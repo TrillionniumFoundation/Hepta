@@ -13,6 +13,8 @@ HTTP_PURE=('http_headers', 'http_admission', 'http_bind', 'http_framing', 'http_
 COMPONENTS=MCP_COMPONENTS+HTTP_COMPONENTS
 PURE=MCP_PURE+HTTP_PURE
 ROLES=COMPONENTS+PURE+('json','sha','bridge','audit')
+PACKER_MAGIC=b'HIAMHP02'
+BRIDGE_REFERENCE_MAGIC=b'HIAMBR01'
 COMPANIONS={**MCP_COMPANIONS,**{role:'examples/hia_bootstrap/mcp_'+role+'.hepta' for role in HTTP_PURE}}
 COMPANIONS['http_chunk']='examples/hia_bootstrap/mcp_http_chunked.hepta'
 COMPANIONS['session']='examples/hia_bootstrap/mcp_http_session_policy.hepta'
@@ -48,7 +50,7 @@ def packer_source():
     count = len(ROLES)
     head = 8 + count * 8 + 64
     code = f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
-    if length(s) < {head + count} or uint(s, 0, 8) != {int.from_bytes(b'HIAMHP01', 'little')}:
+    if length(s) < {head + count} or uint(s, 0, 8) != {int.from_bytes(PACKER_MAGIC, 'little')}:
         return 4294967295
     size = {len(prefix)}
     index = 0
@@ -63,6 +65,21 @@ def packer_source():
         return 4294967295
     if size > 67108864 or length(o) < size:
         return 4294967294
+    reference = {head}
+    index = 0
+    while index < {count - 2}:
+        reference = reference + uint(s, 8 + index * 8, 8)
+        index = index + 1
+    if uint(s, {8 + (count - 2) * 8}, 8) != 48 or uint(s, reference, 8) != {int.from_bytes(BRIDGE_REFERENCE_MAGIC, 'little')}:
+        return 4294967295
+    bridge_size = uint(s, reference + 8, 8)
+    if bridge_size < 64 or bridge_size > 16777216:
+        return 4294967295
+    index = 0
+    while index < 32:
+        if byte(s, reference + 16 + index) != byte(s, {8 + count * 8} + index):
+            return 4294967295
+        index = index + 1
 '''
     helpers = ''
     for bank, start in enumerate(range(0, len(prefix), 512)):
@@ -78,7 +95,7 @@ def packer_source():
         at = holes[name]
         code += f'    write(o, {at}, target - {at + 4}, 4)\n'
         code += f'    target = target + uint(s, {8 + i * 8}, 8)\n'
-    code += f'    write(o, {holes["bridge_size"]}, uint(s, {8 + (count - 2) * 8}, 8), 4)\n'
+    code += f'    write(o, {holes["bridge_size"]}, bridge_size, 4)\n'
     code += f'    copy_bytes(s, o, {8 + count * 8}, {holes["bridge_pin"]}, 32)\n'
     code += f'    write(o, {holes["audit_size"]}, uint(s, {8 + (count - 1) * 8}, 8), 4)\n'
     code += f'    copy_bytes(s, o, {40 + count * 8}, {holes["audit_pin"]}, 32)\n'
@@ -96,7 +113,7 @@ def component_source(name):
         from tools.generate_hia_mcp_http_child import scheduler_source
         return scheduler_source()
     if name=='bootstrap':
-        value=importlib.import_module('tools.generate_hia_mcp_service_bootstrap').source()
+        value=importlib.import_module('tools.generate_hia_mcp_service_bootstrap').source(external_bridge=True)
         needle='get(w, 112) != 4'
         assert value.count(needle)==1
         return value.replace(needle,'get(w, 112) != 6')

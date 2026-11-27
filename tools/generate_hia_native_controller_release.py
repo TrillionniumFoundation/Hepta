@@ -47,7 +47,7 @@ def specifications():
          {r: service.COMPANIONS.get(r, BOOT + 'mcp_service_' + r + '.hepta')
           for r in service.ROLES if r not in ('bridge', 'audit')},
          'mcp_service_packer.hepta', 'tools/hia_mcp_service_syscalls.S', service.template, 67108864),
-        (5, 'hia-mcp-http', b'HIAMHP01', http.ROLES,
+        (5, 'hia-mcp-http', http.PACKER_MAGIC, http.ROLES,
          {r: http.COMPANIONS.get(r, http.source_path(r))
           for r in http.ROLES if r not in ('bridge', 'audit')},
          'mcp_http_packer.hepta', 'tools/hia_mcp_http_syscalls.S', http.template, 67108864),
@@ -228,7 +228,8 @@ def delivery_source(specs):
     write(w, 352, elf, 8)
     write(w, 360, elf, 8)
     if mode == 4 or mode == 5:
-        embedded_fields(mode, s, w)
+        if embedded_fields(mode, s, w) != 0:
+            return 4294967295
     if same(s, w, 32 + wire, 256, base) == False:
         return 4294967295
     index = 0
@@ -268,8 +269,26 @@ def delivery_source(specs):
             continue
         count = len(r['roles'])
         source += f'\ndef embedded_fields_{r["mode"]}(s:readbuf, w:mutbuf) -> u64:\n'
+        if r['mode'] == 5:
+            source += f'''    reference = {32 + 8 + count * 8 + 64}
+    index = 0
+    while index < {count - 2}:
+        reference = reference + uint(s, 40 + index * 8, 8)
+        index = index + 1
+    if uint(s, {40 + (count - 2) * 8}, 8) != 48 or uint(s, reference, 8) != {int.from_bytes(http.BRIDGE_REFERENCE_MAGIC, 'little')}:
+        return 1
+    bridge_size = uint(s, reference + 8, 8)
+    if bridge_size < 64 or bridge_size > 16777216:
+        return 1
+    index = 0
+    while index < 32:
+        if byte(s, reference + 16 + index) != byte(s, {32 + 8 + count * 8} + index):
+            return 1
+        index = index + 1
+'''
         for role, index, at in (('bridge', count - 2, 8 + count * 8), ('audit', count - 1, 40 + count * 8)):
-            source += f'    write(w, {256 + r["holes"][role + "_size"]}, uint(s, {40 + index * 8}, 8), 4)\n'
+            size = 'bridge_size' if r['mode'] == 5 and role == 'bridge' else f'uint(s, {40 + index * 8}, 8)'
+            source += f'    write(w, {256 + r["holes"][role + "_size"]}, {size}, 4)\n'
             source += f'    copy(s, w, {32 + at}, {256 + r["holes"][role + "_pin"]}, 32)\n'
         source += '    return 0\n'
     return source + constant_functions({r['mode']: r['prefix'] for r in specs}) + HELPERS
@@ -338,11 +357,14 @@ def build_recipe(specs):
         packer = r.native_filter(r.compiled[row['packer']], wide=True)
         parts = []
         for role in row['roles']:
-            if row['mode'] in (4, 5) and role in ('bridge', 'audit'):
+            if row['mode'] == 5 and role == 'bridge':
+                bridge = products['hia-mcp-job-bridge']
+                parts.append(r.concat(r.literal(http.BRIDGE_REFERENCE_MAGIC), r.length(bridge), r.digest(bridge)))
+            elif row['mode'] in (4, 5) and role in ('bridge', 'audit'):
                 parts.append(products['hia-mcp-job-bridge' if role == 'bridge' else 'hia-mcp-request-audit'])
             else:
                 parts.append(r.compiled[row['parts'][role]])
-        pins = [r.digest(parts[-2]), r.digest(parts[-1])] if row['mode'] in (4, 5) else []
+        pins = [r.digest(products['hia-mcp-job-bridge']), r.digest(products['hia-mcp-request-audit'])] if row['mode'] in (4, 5) else []
         wire = r.concat(r.literal(row['magic']), *(r.length(part) for part in parts), *pins, *parts)
         executable = r.run(packer, wire, 0)
         r.verify_delivery(row['mode'], wire, executable)

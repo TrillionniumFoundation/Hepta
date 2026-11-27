@@ -190,6 +190,8 @@ def entry(r,m):
     packer=r.source('examples/hia_bootstrap/installed_worker_entry_packer.hepta');adapter=r.source('tools/hia_installed_worker_entry.S')
     instructions=r.literal((struct.pack('<Q',1)+b'\xe8')*3)
     r.node(10,(2,3,elf,code,packer,adapter,r.q(0,0,0),instructions))
+    bridge=r.import_product('hia-mcp-job-bridge')
+    r.publish('controller/hia-mcp-job-bridge',bridge,0o500,r.digest(bridge))
     r.publish('hia-agent-worker',elf,0o500)
 
 def recipes(native_source_authority=None):

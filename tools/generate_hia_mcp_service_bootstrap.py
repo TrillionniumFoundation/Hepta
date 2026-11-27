@@ -208,10 +208,74 @@ def elf(w:mutbuf, at:u64, size:u64, dynamic:u64) -> bool:
 '''
 
 
-def source():
+def source(*, external_bridge=False):
     text = {'ssh_dir': '/usr/bin', 'ssh_name': 'ssh',
             'catalog_pin': sha256((ROOT / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json').read_bytes()).hexdigest()}
     code = SOURCE
+    if external_bridge:
+        # Capture the fixed companion from the actual controller parent held
+        # by descriptor. The immutable 19-role controller package is unchanged.
+        # Native Worker publication and the release DAG bind its bytes/pin.
+        text['external_bridge'] = 'hia-mcp-job-bridge'
+        old = '''    if phase == 33:
+        return call(o, w, 32, 3, get(w, 304), 0, 0, 0, 0, 0, 0)
+'''
+        new = '''    if phase == 33:
+        store(w, 12800, 46)
+        store(w, 12801, 46)
+        store(w, 12802, 0)
+        return call(o, w, 34, 257, get(w, 304), 12800, 720896, 0, 0, 0, 12)
+    if phase == 34:
+        if failed(result) or result < 3:
+            return 0
+        put(w, 1072, result)
+        return call(o, w, 35, 5, result, 9216, 0, 0, 0, 0, 12)
+    if phase == 35:
+        if failed(result) or getn(w, 9240, 4) & 61440 != 16384:
+            return 0
+        owner = getn(w, 9244, 4)
+        if (owner != get(w, 24) and owner != 0) or getn(w, 9240, 4) & 18 != 0:
+            return 0
+        return call(o, w, 36, 3, get(w, 304), 0, 0, 0, 0, 0, 0)
+    if phase == 36:
+        if failed(result):
+            return 0
+        put(w, 304, get(w, 1072))
+        end = text_external_bridge(w, 12800)
+        store(w, end, 0)
+        return capture_role(w, 0, 37, get(w, 304), 12800, BRIDGE_CAP, BRIDGE_IMAGE, role_record(20) + 16, 0)
+    if phase == 37:
+        if get(w, 1112) != get(w, 120) or elf(w, BRIDGE_IMAGE, get(w, 1112), 0) == False or getn(w, 9496, 4) & 73 == 0:
+            return 0
+        put(w, role_record(20), get(w, 1128))
+        put(w, role_record(20) + 8, get(w, 1112))
+        return call(o, w, 32, 3, get(w, 304), 0, 0, 0, 0, 0, 0)
+'''
+        assert code.count(old) == 1
+        code = code.replace(old, new)
+        old = '''    if phase == 42:
+        if failed(result) or elf(w, BRIDGE_IMAGE, get(w, 120), 0) == False:
+            return 0
+        put(w, 1000, 0)
+        put(w, 1008, 50)
+        put(w, 1016, 2)
+        put(w, 1080, BRIDGE_CAP)
+        put(w, 1088, BRIDGE_IMAGE)
+        put(w, 1112, get(w, 120))
+        put(w, 1136, role_record(20) + 16)
+        return enter(w, 7, 0)
+    if phase == 50:
+        put(w, role_record(20), get(w, 1128))
+        put(w, role_record(20) + 8, get(w, 1112))
+'''
+        new = '''    if phase == 42:
+        if failed(result):
+            return 0
+        return enter(w, 0, 50)
+    if phase == 50:
+'''
+        assert code.count(old) == 1
+        code = code.replace(old, new)
     code += '\ndef role_name(w:mutbuf, role:u64, at:u64) -> u64:\n'
     for i, name in enumerate(ROLES):
         text['role_' + str(i)] = name

@@ -101,6 +101,8 @@ mcp_service_bridge_size_hole: .long 0
 .global mcp_service_bridge_hole
 mcp_service_bridge_hole: .long 0
     lea rdi,[r15+BRIDGE_IMAGE]
+    /* HIAMBR01 is only a fixed size/hash reference, not an embedded image. */
+    mov ecx,48
     rep movsb
     lea rsi,[rip+.Lbridge_pin_data]
     lea rdi,[r15+5392]
