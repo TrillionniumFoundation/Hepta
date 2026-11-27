@@ -7,20 +7,16 @@ source-contract producer. Its `source_identity.files` object is empty by design:
 the native build captures the admitted source files and supplies their actual
 pins. No source digest is invented for a missing file.
 
-The metadata migrates 26 production path or command fields and six source
-identity roles to the native build and runtime sources. Thirty old qualification
-or oracle references reside in the single
-`HIA_HISTORICAL_QUALIFICATION_PROVENANCE.json` record. Those entries identify
-historical evidence; they are not filesystem dependencies of the current build.
-`HIA_NATIVE_SELFHOST_METADATA_MIGRATION.json` records each changed field and the
-immutable source contract from which it was derived.
+The static metadata names the native build and runtime sources. Historical
+qualification and oracle references reside in
+`HIA_HISTORICAL_QUALIFICATION_PROVENANCE.json`; they describe earlier evidence
+and are not filesystem dependencies of the current native build.
 
-The migration preserves all original numeric and Boolean leaves, the full
-limits, ABI, support, syntax, profile, compiler-symbol and capacity-derivation
-objects, and the original fixed-point and mutation equations. Hosted-boundary
-statements and conservative qualification flags remain in force. Changing a
-path binding does not qualify an untested hosted API or establish whole-product
-completion.
+Native path bindings preserve the original numeric and Boolean leaves, limits,
+ABI, support, syntax, profile, compiler-symbol and capacity-derivation objects,
+and fixed-point and mutation equations. Hosted-boundary statements and
+conservative qualification flags retain their declared scope. A path binding
+does not qualify an untested API.
 
 The final source authority remains an explicit relative-path catalog. It must
 include the actual HIA sources, readable mechanical assembly, native recipes,
@@ -143,6 +139,8 @@ file capture, producer self-entry refusal, and the frozen generated-contract
 fixed point. Development authors and external test drivers are not required by
 the native runtime or the production recipe.
 
-The component report is evidence for this transform and metadata migration.
-Whole-native qualification remains false until the complete frozen source,
-public build, cold run, final installation and installed rebuild have passed.
+Metadata and converter qualification cover their declared inputs and transforms.
+Complete release acceptance also requires the matching frozen source, public
+build, complete cold run, ordinary release, installation and installed rebuild.
+The selected release and its actual acceptance evidence are identified in
+[CURRENT.md](CURRENT.md).
