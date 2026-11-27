@@ -15,7 +15,7 @@ FROZEN=args.runtime_checkpoint;W=args.runtime_tools_root
 assert hashlib.sha256((FROZEN/'manifest.json').read_bytes()).hexdigest()=='5c1ab0ed1380146524d1e2d2a327d24a3fec2e740acabdb9b767c8c56846110a'
 D=args.output;D.mkdir(exist_ok=False);signal.alarm(400)
 install=D/'install'
-shutil.copytree(args.root.parent,install,symlinks=True,copy_function=os.link)
+shutil.copytree(args.root.parent,install,symlinks=True,copy_function=shutil.copy2)
 path=install/args.root.name
 path.unlink();shutil.copy2(args.root,path)
 assert hashlib.sha256(path.read_bytes()).digest()==hashlib.sha256(args.root.read_bytes()).digest()
