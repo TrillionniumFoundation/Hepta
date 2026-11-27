@@ -297,13 +297,9 @@ fn f10(v0:mutbuf,v1:mutbuf,v2:u64) -> (u32) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf,v1:mutbuf,v2:u64)
   v3:u64 = const() {"value":984}
   v4:u64 = call(v0,v3,v2) {"function":"f66"}
-  v5:u64 = const() {"value":3000}
-  v6:u64 = const() {"value":4192}
-  v7:u64 = const() {"value":106}
-  v8:u64 = const() {"value":4432}
-  v9:u64 = const() {"value":1}
-  v10:u32 = call(v0,v5,v6,v7,v8,v9) {"function":"f38"}
-  ret(v10)
+  v5:u64 = const() {"value":5100}
+  v6:u32 = call(v0,v5) {"function":"f28"}
+  ret(v6)
 end
 fn f11(v0:mutbuf,v1:mutbuf,v2:u64) -> (u32) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf,v1:mutbuf,v2:u64)

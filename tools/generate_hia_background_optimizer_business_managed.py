@@ -9,6 +9,7 @@ from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_multiversion_future import document
 from tools import generate_hia_background_optimizer_business_owner as original
 from tools import hia_background_managed_value_source as managed
+from tools import hia_background_worker_exception_source as worker_error
 ROOT=Path(__file__).resolve().parents[1]
 C=dict(original.C);C.update(managed.MAGICS)
 C.update({k:int.from_bytes(v.encode(),"little")for k,v in dict(
@@ -24,6 +25,7 @@ C.update(D_QUEUE=1200,D_UNKNOWN=1208,D_VOP=1216,MW_STATUS=1224,
  MW_PAIR=1232,MW_RETURN=1240,MW_PENDING_NEXT=1248,MW_PAIR_DONE=1256,MW_CLOSING=1264,
  MW_GLOBAL_PENDING=1272,MW_REPORT_PENDING=1280,MW_REPORT_MODE=1288,MW_ROOT_CHECKED=1296,
  MW_BG=4864,MW_EDGE=4888,MW_PIN=4912,MW_WORK_ROOT=4936,MW_ROOT_ZERO=4960)
+C.update(worker_error.C)
 replace=managed.replace
 replace_def=managed.replace_def
 
@@ -103,7 +105,8 @@ def source_template():
     text=replace(text,"        if get(o,REPORT_OUT+8)!=0:\n            return fail(o,choose(get(o,REPORT_OUT+8)==5,5,7),get(o,REPORT_OUT+8))",
         "        if managed_report(o)==0:\n            return bound_quarantine(o,w,choose(get(o,MW_REPORT_PENDING)==1,1,2),1201)\n        if get(o,MW_REPORT_MODE)!=0:\n            if get(o,REPORT_OUT+24)!=0 or get(o,REPORT_OUT+48)!=0 or get(o,REPORT_OUT+72)!=0:\n                return bound_quarantine(o,w,2,1201)\n            put(o,MW_REPORT_PENDING,0)\n            put(o,MW_REPORT_MODE,0)\n            return again(o,4000)\n        if get(o,REPORT_OUT+8)!=0:\n            return fail(o,choose(get(o,REPORT_OUT+8)==5,5,7),get(o,REPORT_OUT+8))")
     text=managed.apply(text)
-    text+=MANAGED
+    text=replace_def(text,"error_fields",worker_error.SOURCE.split("def error_native(")[0].replace("def error_native_fields(","def error_fields("))
+    text+=MANAGED+worker_error.SOURCE[worker_error.SOURCE.index("def error_native("):]
     return text
 
 MANAGED=r'''
@@ -115,6 +118,8 @@ def managed_lifecycle(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
         return report_task(o,w,phase)
     if phase<5000:
         return 4294967293
+    if phase>=5100 and phase<5500:
+        return error_native(o,w,phase)
     return managed_step(s,o,w,phase)
 def managed_report(o:mutbuf) -> u64:
     if get(o,REPORT_OUT+96)>1 or get(o,REPORT_OUT+104)>2 or get(o,REPORT_OUT+112)>1:
