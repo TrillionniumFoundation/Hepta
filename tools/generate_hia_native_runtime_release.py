@@ -75,7 +75,7 @@ def register_stage(paths, resources, published):
     table = ROOT / BOOT / 'release_stage_sources.tsv'
     lines = table.read_text('ascii').splitlines()
     header = lines[0].split('\t')
-    assert header[0] == 'stage' and 11 <= int(header[1]) <= 16, header
+    assert header[0] == 'stage' and 11 <= int(header[1]) <= 512, header
     records = [line for line in lines[1:] if line.split('\t')[1] != '12']
     before = [line for line in records if int(line.split('\t')[1]) < 12]
     after = [line for line in records if int(line.split('\t')[1]) > 12]

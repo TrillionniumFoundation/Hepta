@@ -1,4 +1,4 @@
-stage	13	81
+stage	24	91
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -576,151 +576,678 @@ resource	12	tools/hia_ndu_evaluator_syscalls.S
 output	12	hia-ndu-evaluator
 output	12	hia-ndu-evaluator-build.json
 framing	12	0	HIANDP01	qualified-source-module-wrapper-output-binding
-stage	13	native-matching-future-family
+stage	13	native-value
 need	13	0	hia-source-build
 need	13	0	selfhost.image.bin
-compile	13	future-0	agent_binary64_format.hepta	agent_binary64_format.hepta
-compile	13	future-0	background_optimizer_future_public_carrier.hepta	background_optimizer_future_public_carrier.hepta
-compile	13	future-0	background_optimizer_future_public_cleanup.hepta	background_optimizer_future_public_cleanup.hepta
-compile	13	future-0	background_optimizer_future_public_cleanup_packer.hepta	background_optimizer_future_public_cleanup_packer.hepta
-compile	13	future-0	background_optimizer_future_public_log.hepta	background_optimizer_future_public_log.hepta
-compile	13	future-0	background_optimizer_future_public_observers.hepta	background_optimizer_future_public_observers.hepta
-compile	13	future-0	background_optimizer_future_public_observers_iterable.hepta	background_optimizer_future_public_observers_iterable.hepta
-compile	13	future-0	background_optimizer_future_public_observers_iterable_packer.hepta	background_optimizer_future_public_observers_iterable_packer.hepta
-compile	13	future-0	background_optimizer_future_public_observers_math.hepta	background_optimizer_future_public_observers_math.hepta
-compile	13	future-0	background_optimizer_future_public_observers_notify.hepta	background_optimizer_future_public_observers_notify.hepta
-compile	13	future-0	background_optimizer_future_public_observers_notify_packer.hepta	background_optimizer_future_public_observers_notify_packer.hepta
-compile	13	future-0	background_optimizer_future_public_observers_packer.hepta	background_optimizer_future_public_observers_packer.hepta
-compile	13	future-0	background_optimizer_future_public_owner.hepta	background_optimizer_future_public_owner.hepta
-compile	13	future-0	background_optimizer_future_public_timeout.hepta	background_optimizer_future_public_timeout.hepta
-compile	13	future-0	background_optimizer_future_release_packer.hepta	background_optimizer_future_release_packer.hepta
-compile	13	future-0	background_optimizer_json_capture.hepta	background_optimizer_json_capture.hepta
-compile	13	future-0	multiversion_background_future_cell.hepta	multiversion_background_future_cell.hepta
-compile	13	future-0	multiversion_future.hepta	multiversion_future.hepta
-compile	13	future-0	multiversion_runtime_handles.hepta	multiversion_runtime_handles.hepta
-compile	13	future-0	native_class_mro.hepta	native_class_mro.hepta
-compile	13	future-0	native_filter_packer.hepta	native_filter_packer.hepta
-compile	13	future-0	publication_cancellation_effects.hepta	publication_cancellation_effects.hepta
-compile	13	future-0	publication_cancellation_packer.hepta	publication_cancellation_packer.hepta
-compile	13	future-0	publication_cancellation_public.hepta	publication_cancellation_public.hepta
-compile	13	future-0	result_value_binary64.hepta	result_value_binary64.hepta
-compile	13	future-0	result_value_classes.hepta	result_value_classes.hepta
-compile	13	future-0	result_value_core.hepta	result_value_core.hepta
-compile	13	future-0	result_value_dict_iterator.hepta	result_value_dict_iterator.hepta
-compile	13	future-0	result_value_export.hepta	result_value_export.hepta
-compile	13	future-0	result_value_import.hepta	result_value_import.hepta
-compile	13	future-0	result_value_owner.hepta	result_value_owner.hepta
-compile	13	future-0	result_value_records.hepta	result_value_records.hepta
-compile	13	future-0	result_value_resources.hepta	result_value_resources.hepta
-compile	13	future-0	result_value_resources_packer.hepta	result_value_resources_packer.hepta
-compile	13	future-0	selfhost.hepta	selfhost.hepta
-compile	13	future-0	source_build_packer.hepta	source_build_packer.hepta
-compile	13	future-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
-compile	13	future-0	source_release_kit.hepta	source_release_kit.hepta
+compile	13	value-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	13	value-0	result_value_cancellation15_binary64.hepta	result_value_cancellation15_binary64.hepta
+compile	13	value-0	result_value_cancellation15_binary64_format.hepta	result_value_cancellation15_binary64_format.hepta
+compile	13	value-0	result_value_cancellation15_callables.hepta	result_value_cancellation15_callables.hepta
+compile	13	value-0	result_value_cancellation15_class_mro.hepta	result_value_cancellation15_class_mro.hepta
+compile	13	value-0	result_value_cancellation15_classes.hepta	result_value_cancellation15_classes.hepta
+compile	13	value-0	result_value_cancellation15_core.hepta	result_value_cancellation15_core.hepta
+compile	13	value-0	result_value_cancellation15_dict_iterator.hepta	result_value_cancellation15_dict_iterator.hepta
+compile	13	value-0	result_value_cancellation15_export.hepta	result_value_cancellation15_export.hepta
+compile	13	value-0	result_value_cancellation15_import.hepta	result_value_cancellation15_import.hepta
+compile	13	value-0	result_value_cancellation15_invocations.hepta	result_value_cancellation15_invocations.hepta
+compile	13	value-0	result_value_cancellation15_json_capture.hepta	result_value_cancellation15_json_capture.hepta
+compile	13	value-0	result_value_cancellation15_owner.hepta	result_value_cancellation15_owner.hepta
+compile	13	value-0	result_value_cancellation15_protocols.hepta	result_value_cancellation15_protocols.hepta
+compile	13	value-0	result_value_cancellation15_records.hepta	result_value_cancellation15_records.hepta
+compile	13	value-0	result_value_cancellation15_resources.hepta	result_value_cancellation15_resources.hepta
+compile	13	value-0	result_value_native15_packer.hepta	result_value_native15_packer.hepta
+compile	13	value-0	selfhost.hepta	selfhost.hepta
+compile	13	value-0	source_build_packer.hepta	source_build_packer.hepta
+compile	13	value-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	13	value-0	source_release_kit.hepta	source_release_kit.hepta
 kit	13	source_native_filter_pack.hepta	native_filter_packer.hepta
-resource	13	docs/HIA_NATIVE_FUTURE_RELEASE_BUILD.json
-resource	13	docs/HIA_NATIVE_FUTURE_RESOURCE_INTEGRATION_QUALIFICATION.json
-resource	13	docs/HIA_NATIVE_FUTURE_RESOURCE_RETIREMENT_QUALIFICATION.json
-resource	13	docs/HIA_NATIVE_VALUE_RESOURCE_QUALIFICATION.json
-resource	13	docs/HIA_PUBLICATION_CANCELLATION_NATIVE.json
-resource	13	tools/hia_background_optimizer_future_public_cleanup_bridge.S
-resource	13	tools/hia_background_optimizer_future_public_observers_bridge.S
-resource	13	tools/hia_background_optimizer_future_public_observers_iterable_bridge.S
-resource	13	tools/hia_background_optimizer_future_public_observers_notify_bridge.S
-resource	13	tools/hia_publication_cancellation_bridge.S
-resource	13	tools/hia_result_value_resources_bridge.S
+resource	13	docs/HIA_NATIVE_VALUE_RELEASE_BUILD.json
+resource	13	tools/hia_result_value_native15_bridge.S
 output	13	hia-result-value.core.bin
-output	13	hia-future-notify.core.bin
-output	13	hia-future-public.core.bin
-output	13	hia-future-observers.core.bin
-output	13	hia-future-iterable.core.bin
-output	13	hia-publication-cancellation.core.bin
-output	13	hia-future-build.json
-framing	13	0	HIABFPP3	source-bound-matching-inherited-future-family
-stage	14	native-generation-lease-owner
+stage	14	native-value-extension
 need	14	0	hia-source-build
 need	14	0	selfhost.image.bin
-need	14	13	hia-result-value.core.bin
-compile	14	lease-0	core_admission.hepta	core_admission.hepta
-compile	14	lease-0	evaluate_reference_wire.hepta	evaluate_reference_wire.hepta
-compile	14	lease-0	generation_lease_owner.hepta	generation_lease_owner.hepta
-compile	14	lease-0	generation_lease_owner_finalizer.hepta	generation_lease_owner_finalizer.hepta
-compile	14	lease-0	generation_lease_owner_handles.hepta	generation_lease_owner_handles.hepta
-compile	14	lease-0	generation_lease_owner_packer.hepta	generation_lease_owner_packer.hepta
-compile	14	lease-0	generation_lease_public_lifecycle.hepta	generation_lease_public_lifecycle.hepta
-compile	14	lease-0	generation_lease_public_lifecycle_packer.hepta	generation_lease_public_lifecycle_packer.hepta
-compile	14	lease-0	generation_lease_typed_effects.hepta	generation_lease_typed_effects.hepta
-compile	14	lease-0	generation_lease_typed_policy.hepta	generation_lease_typed_policy.hepta
-compile	14	lease-0	generation_retention.hepta	generation_retention.hepta
-compile	14	lease-0	json_canonical.hepta	json_canonical.hepta
-compile	14	lease-0	multiversion_abi.hepta	multiversion_abi.hepta
-compile	14	lease-0	multiversion_call.hepta	multiversion_call.hepta
-compile	14	lease-0	multiversion_future.hepta	multiversion_future.hepta
-compile	14	lease-0	multiversion_intake.hepta	multiversion_intake.hepta
-compile	14	lease-0	multiversion_measurement_owner.hepta	multiversion_measurement_owner.hepta
-compile	14	lease-0	multiversion_measurement_typed.hepta	multiversion_measurement_typed.hepta
-compile	14	lease-0	multiversion_prepare_capture.hepta	multiversion_prepare_capture.hepta
-compile	14	lease-0	multiversion_prepare_image.hepta	multiversion_prepare_image.hepta
-compile	14	lease-0	multiversion_prepare_intake.hepta	multiversion_prepare_intake.hepta
-compile	14	lease-0	multiversion_prepare_owner.hepta	multiversion_prepare_owner.hepta
-compile	14	lease-0	multiversion_prepare_process.hepta	multiversion_prepare_process.hepta
-compile	14	lease-0	multiversion_prepare_proof.hepta	multiversion_prepare_proof.hepta
-compile	14	lease-0	multiversion_probe_owner.hepta	multiversion_probe_owner.hepta
-compile	14	lease-0	multiversion_probes.hepta	multiversion_probes.hepta
-compile	14	lease-0	multiversion_profile.hepta	multiversion_profile.hepta
-compile	14	lease-0	multiversion_retirement.hepta	multiversion_retirement.hepta
-compile	14	lease-0	multiversion_runtime_generation.hepta	multiversion_runtime_generation.hepta
-compile	14	lease-0	multiversion_runtime_identity.hepta	multiversion_runtime_identity.hepta
-compile	14	lease-0	multiversion_runtime_information.hepta	multiversion_runtime_information.hepta
-compile	14	lease-0	multiversion_runtime_information_capture.hepta	multiversion_runtime_information_capture.hepta
-compile	14	lease-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
-compile	14	lease-0	multiversion_runtime_numbers.hepta	multiversion_runtime_numbers.hepta
-compile	14	lease-0	multiversion_runtime_public_state.hepta	multiversion_runtime_public_state.hepta
-compile	14	lease-0	multiversion_runtime_snapshot.hepta	multiversion_runtime_snapshot.hepta
-compile	14	lease-0	multiversion_runtime_snapshot_capture.hepta	multiversion_runtime_snapshot_capture.hepta
-compile	14	lease-0	multiversion_runtime_snapshot_number.hepta	multiversion_runtime_snapshot_number.hepta
-compile	14	lease-0	multiversion_values.hepta	multiversion_values.hepta
-compile	14	lease-0	native_controller_filter_packer.hepta	native_controller_filter_packer.hepta
-compile	14	lease-0	native_filter_packer.hepta	native_filter_packer.hepta
-compile	14	lease-0	native_mapping.hepta	native_mapping.hepta
-compile	14	lease-0	native_public_proof_json.hepta	native_public_proof_json.hepta
-compile	14	lease-0	native_public_proof_receipt.hepta	native_public_proof_receipt.hepta
-compile	14	lease-0	native_scalar_proof_hash.hepta	native_scalar_proof_hash.hepta
-compile	14	lease-0	publication_measurement.hepta	publication_measurement.hepta
-compile	14	lease-0	retirement_state.hepta	retirement_state.hepta
-compile	14	lease-0	safe_core_elf_inventory.hepta	safe_core_elf_inventory.hepta
-compile	14	lease-0	scalar_profile.hepta	scalar_profile.hepta
-compile	14	lease-0	scalar_reference.hepta	scalar_reference.hepta
-compile	14	lease-0	selfhost.hepta	selfhost.hepta
-compile	14	lease-0	sha256_stream.hepta	sha256_stream.hepta
-compile	14	lease-0	source_build_packer.hepta	source_build_packer.hepta
-compile	14	lease-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
-compile	14	lease-0	source_release_kit.hepta	source_release_kit.hepta
-compile	14	lease-0	unsigned_decimal_values.hepta	unsigned_decimal_values.hepta
+compile	14	value_extension-0	multiversion_future.hepta	multiversion_future.hepta
+compile	14	value_extension-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
+compile	14	value_extension-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	14	value_extension-0	publication_cancellation_effects.hepta	publication_cancellation_effects.hepta
+compile	14	value_extension-0	publication_cancellation_value_handles.hepta	publication_cancellation_value_handles.hepta
+compile	14	value_extension-0	publication_cancellation_value_public.hepta	publication_cancellation_value_public.hepta
+compile	14	value_extension-0	selfhost.hepta	selfhost.hepta
+compile	14	value_extension-0	source_build_packer.hepta	source_build_packer.hepta
+compile	14	value_extension-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	14	value_extension-0	source_release_kit.hepta	source_release_kit.hepta
+compile	14	value_extension-0	value_extension_cancellation_general.hepta	value_extension_cancellation_general.hepta
+compile	14	value_extension-0	value_extension_cancellation_metadata.hepta	value_extension_cancellation_metadata.hepta
+compile	14	value_extension-0	value_extension_cancellation_packer.hepta	value_extension_cancellation_packer.hepta
+compile	14	value_extension-0	value_extension_cancellation_protocol.hepta	value_extension_cancellation_protocol.hepta
+compile	14	value_extension-0	value_extension_cancellation_types.hepta	value_extension_cancellation_types.hepta
+compile	14	value_extension-0	value_extension_collection_calls.hepta	value_extension_collection_calls.hepta
+compile	14	value_extension-0	value_extension_collection_errors.hepta	value_extension_collection_errors.hepta
+compile	14	value_extension-0	value_extension_collection_intrinsic.hepta	value_extension_collection_intrinsic.hepta
+compile	14	value_extension-0	value_extension_collection_kernel.hepta	value_extension_collection_kernel.hepta
+compile	14	value_extension-0	value_extension_collection_protocol.hepta	value_extension_collection_protocol.hepta
+compile	14	value_extension-0	value_extension_collection_sets.hepta	value_extension_collection_sets.hepta
+compile	14	value_extension-0	value_extension_collections.hepta	value_extension_collections.hepta
+compile	14	value_extension-0	value_extension_identity.hepta	value_extension_identity.hepta
+compile	14	value_extension-0	value_extension_identity_packer.hepta	value_extension_identity_packer.hepta
+compile	14	value_extension-0	value_extension_owner_cancellation.hepta	value_extension_owner_cancellation.hepta
+compile	14	value_extension-0	value_extension_platform.hepta	value_extension_platform.hepta
 kit	14	source_native_filter_pack.hepta	native_filter_packer.hepta
-kit	14	source_native_filter_pack.hepta	native_controller_filter_packer.hepta
-resource	14	docs/HIA_GENERATION_LEASE_OWNER_QUALIFICATION.json
-resource	14	docs/HIA_NATIVE_FUTURE_RELEASE_BUILD.json
-resource	14	docs/HIA_NATIVE_GENERATION_LEASE_RELEASE_BUILD.json
-resource	14	examples/hia_bootstrap/agent_binary64_format.hepta
-resource	14	examples/hia_bootstrap/background_optimizer_json_capture.hepta
-resource	14	examples/hia_bootstrap/native_class_mro.hepta
-resource	14	examples/hia_bootstrap/result_value_binary64.hepta
-resource	14	examples/hia_bootstrap/result_value_classes.hepta
-resource	14	examples/hia_bootstrap/result_value_core.hepta
-resource	14	examples/hia_bootstrap/result_value_dict_iterator.hepta
-resource	14	examples/hia_bootstrap/result_value_export.hepta
-resource	14	examples/hia_bootstrap/result_value_import.hepta
-resource	14	examples/hia_bootstrap/result_value_owner.hepta
-resource	14	examples/hia_bootstrap/result_value_records.hepta
-resource	14	examples/hia_bootstrap/result_value_resources.hepta
-resource	14	examples/hia_bootstrap/result_value_resources_packer.hepta
-resource	14	tools/hia_generation_lease_owner_bridge.S
-resource	14	tools/hia_generation_lease_owner_effects_bridge.S
-resource	14	tools/hia_generation_lease_owner_finalizer_bridge.S
-resource	14	tools/hia_generation_lease_owner_handles_bridge.S
-resource	14	tools/hia_generation_lease_public_lifecycle_bridge.S
-output	14	hia-generation-lease-owner.so
-output	14	hia-generation-lease-lifecycle.core.bin
-output	14	hia-generation-lease-build.json
-framing	14	0	HIAGLOP1	source-bound-owned-lease-and-stage13-values
+resource	14	docs/HIA_NATIVE_VALUE_EXTENSION_RELEASE_BUILD.json
+resource	14	tools/hia_value_extension_cancellation_bridge.S
+resource	14	tools/hia_value_extension_identity_bridge.S
+output	14	hia-result-value-extension.so
+stage	15	native-llvm-engine
+need	15	0	hia-source-build
+need	15	0	selfhost.image.bin
+compile	15	llvm_engine-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
+compile	15	llvm_engine-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	15	llvm_engine-0	program_llvm_analysis.hepta	program_llvm_analysis.hepta
+compile	15	llvm_engine-0	program_llvm_bulk.hepta	program_llvm_bulk.hepta
+compile	15	llvm_engine-0	program_llvm_decode.hepta	program_llvm_decode.hepta
+compile	15	llvm_engine-0	program_llvm_engine_child_packer.hepta	program_llvm_engine_child_packer.hepta
+compile	15	llvm_engine-0	program_llvm_flow.hepta	program_llvm_flow.hepta
+compile	15	llvm_engine-0	program_llvm_memory.hepta	program_llvm_memory.hepta
+compile	15	llvm_engine-0	program_llvm_metadata.hepta	program_llvm_metadata.hepta
+compile	15	llvm_engine-0	program_llvm_module.hepta	program_llvm_module.hepta
+compile	15	llvm_engine-0	program_llvm_outline.hepta	program_llvm_outline.hepta
+compile	15	llvm_engine-0	program_llvm_owner.hepta	program_llvm_owner.hepta
+compile	15	llvm_engine-0	program_llvm_scalar.hepta	program_llvm_scalar.hepta
+compile	15	llvm_engine-0	program_llvm_vector.hepta	program_llvm_vector.hepta
+compile	15	llvm_engine-0	selfhost.hepta	selfhost.hepta
+compile	15	llvm_engine-0	source_build_packer.hepta	source_build_packer.hepta
+compile	15	llvm_engine-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	15	llvm_engine-0	source_release_kit.hepta	source_release_kit.hepta
+kit	15	source_native_filter_pack.hepta	native_filter_packer.hepta
+resource	15	docs/HIA_NATIVE_LLVM_ENGINE_RELEASE_BUILD.json
+resource	15	tools/hia_program_llvm_bridge.S
+output	15	hia-program-llvm-engine.so
+stage	16	native-llvm-budget
+need	16	0	hia-source-build
+need	16	0	selfhost.image.bin
+compile	16	llvm_budget-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
+compile	16	llvm_budget-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	16	llvm_budget-0	native_scalar_proof_hash.hepta	native_scalar_proof_hash.hepta
+compile	16	llvm_budget-0	program_llvm_budget_decode.hepta	program_llvm_budget_decode.hepta
+compile	16	llvm_budget-0	program_llvm_budget_graph.hepta	program_llvm_budget_graph.hepta
+compile	16	llvm_budget-0	program_llvm_budget_heap.hepta	program_llvm_budget_heap.hepta
+compile	16	llvm_budget-0	program_llvm_budget_owner.hepta	program_llvm_budget_owner.hepta
+compile	16	llvm_budget-0	program_llvm_budget_packer.hepta	program_llvm_budget_packer.hepta
+compile	16	llvm_budget-0	program_llvm_budget_report.hepta	program_llvm_budget_report.hepta
+compile	16	llvm_budget-0	program_llvm_budget_values.hepta	program_llvm_budget_values.hepta
+compile	16	llvm_budget-0	program_llvm_budget_values_packer.hepta	program_llvm_budget_values_packer.hepta
+compile	16	llvm_budget-0	selfhost.hepta	selfhost.hepta
+compile	16	llvm_budget-0	source_build_packer.hepta	source_build_packer.hepta
+compile	16	llvm_budget-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	16	llvm_budget-0	source_release_kit.hepta	source_release_kit.hepta
+kit	16	source_native_filter_pack.hepta	native_filter_packer.hepta
+resource	16	docs/HIA_NATIVE_PROGRAM_LLVM_BUDGET_RELEASE_BUILD.json
+resource	16	tools/hia_program_llvm_budget_bridge.S
+resource	16	tools/hia_program_llvm_budget_values_bridge.S
+output	16	hia-program-llvm-budget-values.so
+stage	17	native-llvm-public
+need	17	0	hia-source-build
+need	17	0	selfhost.image.bin
+need	17	16	hia-program-llvm-budget-values.so
+need	17	15	hia-program-llvm-engine.so
+compile	17	llvm_public-0	clang_compile_diagnostics.hepta	clang_compile_diagnostics.hepta
+compile	17	llvm_public-0	clang_compile_receipt.hepta	clang_compile_receipt.hepta
+compile	17	llvm_public-0	clang_inventory_error_text.hepta	clang_inventory_error_text.hepta
+compile	17	llvm_public-0	clang_object_inventory.hepta	clang_object_inventory.hepta
+compile	17	llvm_public-0	clang_origin_error_capture_admit.hepta	clang_origin_error_capture_admit.hepta
+compile	17	llvm_public-0	clang_origin_error_capture_child.hepta	clang_origin_error_capture_child.hepta
+compile	17	llvm_public-0	clang_origin_error_capture_owner.hepta	clang_origin_error_capture_owner.hepta
+compile	17	llvm_public-0	clang_origin_error_capture_storage.hepta	clang_origin_error_capture_storage.hepta
+compile	17	llvm_public-0	clang_origin_error_capture_streams.hepta	clang_origin_error_capture_streams.hepta
+compile	17	llvm_public-0	clang_origin_error_execute.hepta	clang_origin_error_execute.hepta
+compile	17	llvm_public-0	clang_origin_error_identity.hepta	clang_origin_error_identity.hepta
+compile	17	llvm_public-0	clang_origin_location.hepta	clang_origin_location.hepta
+compile	17	llvm_public-0	clang_origin_log_failure.hepta	clang_origin_log_failure.hepta
+compile	17	llvm_public-0	clang_origin_log_hooks.hepta	clang_origin_log_hooks.hepta
+compile	17	llvm_public-0	clang_origin_log_retire.hepta	clang_origin_log_retire.hepta
+compile	17	llvm_public-0	clang_origin_log_transport.hepta	clang_origin_log_transport.hepta
+compile	17	llvm_public-0	clang_stable_file.hepta	clang_stable_file.hepta
+compile	17	llvm_public-0	clang_value_coercion_windows.hepta	clang_value_coercion_windows.hepta
+compile	17	llvm_public-0	clang_value_early_error.hepta	clang_value_early_error.hepta
+compile	17	llvm_public-0	clang_value_error_builder.hepta	clang_value_error_builder.hepta
+compile	17	llvm_public-0	clang_value_error_capture.hepta	clang_value_error_capture.hepta
+compile	17	llvm_public-0	clang_value_error_cleanup.hepta	clang_value_error_cleanup.hepta
+compile	17	llvm_public-0	clang_value_error_fileflow.hepta	clang_value_error_fileflow.hepta
+compile	17	llvm_public-0	clang_value_error_inventory.hepta	clang_value_error_inventory.hepta
+compile	17	llvm_public-0	clang_value_error_secondary.hepta	clang_value_error_secondary.hepta
+compile	17	llvm_public-0	clang_value_error_surface.hepta	clang_value_error_surface.hepta
+compile	17	llvm_public-0	clang_value_exceptions_error.hepta	clang_value_exceptions_error.hepta
+compile	17	llvm_public-0	clang_value_log_binding.hepta	clang_value_log_binding.hepta
+compile	17	llvm_public-0	clang_value_path_windows.hepta	clang_value_path_windows.hepta
+compile	17	llvm_public-0	clang_value_windows.hepta	clang_value_windows.hepta
+compile	17	llvm_public-0	clang_which.hepta	clang_which.hepta
+compile	17	llvm_public-0	core_admission.hepta	core_admission.hepta
+compile	17	llvm_public-0	generation_component_depot_loader.hepta	generation_component_depot_loader.hepta
+compile	17	llvm_public-0	generation_lease_owner_absolute.hepta	generation_lease_owner_absolute.hepta
+compile	17	llvm_public-0	generation_lease_owner_tempdir_codec.hepta	generation_lease_owner_tempdir_codec.hepta
+compile	17	llvm_public-0	json_canonical.hepta	json_canonical.hepta
+compile	17	llvm_public-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
+compile	17	llvm_public-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	17	llvm_public-0	native_mapping.hepta	native_mapping.hepta
+compile	17	llvm_public-0	native_owned_directory_cleanup.hepta	native_owned_directory_cleanup.hepta
+compile	17	llvm_public-0	native_path_resolve_owned.hepta	native_path_resolve_owned.hepta
+compile	17	llvm_public-0	native_reap_timeout_text.hepta	native_reap_timeout_text.hepta
+compile	17	llvm_public-0	native_scalar_proof_hash.hepta	native_scalar_proof_hash.hepta
+compile	17	llvm_public-0	native_string_repr.hepta	native_string_repr.hepta
+compile	17	llvm_public-0	native_utf8_error.hepta	native_utf8_error.hepta
+compile	17	llvm_public-0	program_llvm_engine_depot_catalog.hepta	program_llvm_engine_depot_catalog.hepta
+compile	17	llvm_public-0	program_llvm_public_buffers.hepta	program_llvm_public_buffers.hepta
+compile	17	llvm_public-0	program_llvm_public_cleanup.hepta	program_llvm_public_cleanup.hepta
+compile	17	llvm_public-0	program_llvm_public_depot_build.hepta	program_llvm_public_depot_build.hepta
+compile	17	llvm_public-0	program_llvm_public_depot_components.hepta	program_llvm_public_depot_components.hepta
+compile	17	llvm_public-0	program_llvm_public_depot_owner.hepta	program_llvm_public_depot_owner.hepta
+compile	17	llvm_public-0	program_llvm_public_depot_packer.hepta	program_llvm_public_depot_packer.hepta
+compile	17	llvm_public-0	program_llvm_public_inner_cleanup.hepta	program_llvm_public_inner_cleanup.hepta
+compile	17	llvm_public-0	program_llvm_public_inner_owner.hepta	program_llvm_public_inner_owner.hepta
+compile	17	llvm_public-0	program_llvm_public_log_native_codec.hepta	program_llvm_public_log_native_codec.hepta
+compile	17	llvm_public-0	program_llvm_public_log_owner.hepta	program_llvm_public_log_owner.hepta
+compile	17	llvm_public-0	program_llvm_public_output.hepta	program_llvm_public_output.hepta
+compile	17	llvm_public-0	program_llvm_public_prepare.hepta	program_llvm_public_prepare.hepta
+compile	17	llvm_public-0	program_llvm_public_publish.hepta	program_llvm_public_publish.hepta
+compile	17	llvm_public-0	program_llvm_public_record_fresh.hepta	program_llvm_public_record_fresh.hepta
+compile	17	llvm_public-0	program_llvm_public_tools.hepta	program_llvm_public_tools.hepta
+compile	17	llvm_public-0	program_llvm_public_transport.hepta	program_llvm_public_transport.hepta
+compile	17	llvm_public-0	program_llvm_public_value_buffers.hepta	program_llvm_public_value_buffers.hepta
+compile	17	llvm_public-0	safe_core_elf_inventory.hepta	safe_core_elf_inventory.hepta
+compile	17	llvm_public-0	selfhost.hepta	selfhost.hepta
+compile	17	llvm_public-0	sha256_stream.hepta	sha256_stream.hepta
+compile	17	llvm_public-0	source_build_packer.hepta	source_build_packer.hepta
+compile	17	llvm_public-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	17	llvm_public-0	source_release_kit.hepta	source_release_kit.hepta
+kit	17	source_native_filter_pack.hepta	native_filter_packer.hepta
+resource	17	docs/HIA_NATIVE_PROGRAM_LLVM_PUBLIC_DEPOT_RELEASE_BUILD.json
+resource	17	examples/hia_bootstrap/program_llvm_analysis.hepta
+resource	17	examples/hia_bootstrap/program_llvm_budget_decode.hepta
+resource	17	examples/hia_bootstrap/program_llvm_budget_graph.hepta
+resource	17	examples/hia_bootstrap/program_llvm_budget_heap.hepta
+resource	17	examples/hia_bootstrap/program_llvm_budget_owner.hepta
+resource	17	examples/hia_bootstrap/program_llvm_budget_report.hepta
+resource	17	examples/hia_bootstrap/program_llvm_budget_values.hepta
+resource	17	examples/hia_bootstrap/program_llvm_bulk.hepta
+resource	17	examples/hia_bootstrap/program_llvm_decode.hepta
+resource	17	examples/hia_bootstrap/program_llvm_flow.hepta
+resource	17	examples/hia_bootstrap/program_llvm_memory.hepta
+resource	17	examples/hia_bootstrap/program_llvm_metadata.hepta
+resource	17	examples/hia_bootstrap/program_llvm_module.hepta
+resource	17	examples/hia_bootstrap/program_llvm_outline.hepta
+resource	17	examples/hia_bootstrap/program_llvm_owner.hepta
+resource	17	examples/hia_bootstrap/program_llvm_scalar.hepta
+resource	17	examples/hia_bootstrap/program_llvm_vector.hepta
+resource	17	resources/hia_program_llvm_public_depot_catalog.hiadat
+resource	17	tools/hia_clang_capture_bridge.S
+resource	17	tools/hia_clang_implementation_identity_bridge.S
+resource	17	tools/hia_clang_stable_file_bridge.S
+resource	17	tools/hia_clang_which_bridge.S
+resource	17	tools/hia_generation_component_depot_loader_bridge.S
+resource	17	tools/hia_generation_lease_owner_absolute_bridge.S
+resource	17	tools/hia_native_owned_directory_cleanup_bridge.S
+resource	17	tools/hia_native_path_resolve_owned_bridge.S
+resource	17	tools/hia_program_llvm_bridge.S
+resource	17	tools/hia_program_llvm_budget_bridge.S
+resource	17	tools/hia_program_llvm_budget_values_bridge.S
+resource	17	tools/hia_program_llvm_public_build_bridge.S
+resource	17	tools/hia_program_llvm_public_depot_bridge.S
+resource	17	tools/hia_program_llvm_public_final_inner_bridge.S
+resource	17	tools/hia_program_llvm_public_log_bridge.S
+resource	17	tools/hia_program_llvm_public_record_fresh_bridge.S
+output	17	hia-program-llvm-public.so
+stage	18	native-proof
+need	18	0	hia-source-build
+need	18	0	selfhost.image.bin
+need	18	2	hia-nominal-constructor
+compile	18	proof-0	bounded_unroll_interface.hepta	bounded_unroll_interface.hepta
+compile	18	proof-0	bounded_unroll_receipt.hepta	bounded_unroll_receipt.hepta
+compile	18	proof-0	bounded_unroll_solver.hepta	bounded_unroll_solver.hepta
+compile	18	proof-0	bounded_unroll_transform.hepta	bounded_unroll_transform.hepta
+compile	18	proof-0	bounded_unroll_workflow.hepta	bounded_unroll_workflow.hepta
+compile	18	proof-0	cnf.hepta	cnf.hepta
+compile	18	proof-0	cold_sha256_alias_packer.hepta	cold_sha256_alias_packer.hepta
+compile	18	proof-0	cold_sha256_nonalias.hepta	cold_sha256_nonalias.hepta
+compile	18	proof-0	cold_sha256_stream.hepta	cold_sha256_stream.hepta
+compile	18	proof-0	core_admission.hepta	core_admission.hepta
+compile	18	proof-0	evaluate_reference_wire.hepta	evaluate_reference_wire.hepta
+compile	18	proof-0	general_call_cnf.hepta	general_call_cnf.hepta
+compile	18	proof-0	general_cnf.hepta	general_cnf.hepta
+compile	18	proof-0	json_canonical.hepta	json_canonical.hepta
+compile	18	proof-0	multiversion_prepare_process.hepta	multiversion_prepare_process.hepta
+compile	18	proof-0	multiversion_proof_graph.hepta	multiversion_proof_graph.hepta
+compile	18	proof-0	native_call_closure_graph.hepta	native_call_closure_graph.hepta
+compile	18	proof-0	native_call_graph_linker.hepta	native_call_graph_linker.hepta
+compile	18	proof-0	native_call_proof_packer.hepta	native_call_proof_packer.hepta
+compile	18	proof-0	native_call_proof_policy.hepta	native_call_proof_policy.hepta
+compile	18	proof-0	native_controller_filter_packer.hepta	native_controller_filter_packer.hepta
+compile	18	proof-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	18	proof-0	native_public_call_proof_receipt.hepta	native_public_call_proof_receipt.hepta
+compile	18	proof-0	native_public_proof_json.hepta	native_public_proof_json.hepta
+compile	18	proof-0	native_public_proof_receipt.hepta	native_public_proof_receipt.hepta
+compile	18	proof-0	native_scalar_proof_hash.hepta	native_scalar_proof_hash.hepta
+compile	18	proof-0	native_scalar_proof_packer.hepta	native_scalar_proof_packer.hepta
+compile	18	proof-0	native_scalar_proof_policy.hepta	native_scalar_proof_policy.hepta
+compile	18	proof-0	public_proof_facade.hepta	public_proof_facade.hepta
+compile	18	proof-0	public_proof_facade_packer.hepta	public_proof_facade_packer.hepta
+compile	18	proof-0	public_proof_typed.hepta	public_proof_typed.hepta
+compile	18	proof-0	public_proof_values.hepta	public_proof_values.hepta
+compile	18	proof-0	scalar_reference.hepta	scalar_reference.hepta
+compile	18	proof-0	selfhost.hepta	selfhost.hepta
+compile	18	proof-0	source_build_packer.hepta	source_build_packer.hepta
+compile	18	proof-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	18	proof-0	source_release_kit.hepta	source_release_kit.hepta
+kit	18	source_native_filter_pack.hepta	native_filter_packer.hepta
+kit	18	source_native_filter_pack.hepta	native_controller_filter_packer.hepta
+resource	18	docs/HIA_BACKGROUND_NATIVE_PROOF_QUALIFICATION.json
+resource	18	tools/hia_native_call_proof_syscalls.S
+resource	18	tools/hia_native_scalar_proof_syscalls.S
+resource	18	tools/hia_public_proof_facade_syscalls.S
+output	18	hia-native-scalar-proof
+output	18	hia-native-call-proof
+output	18	hia-rank-public-proof.bin
+output	18	hia-native-proof-build.json
+stage	19	native-background-core
+need	19	0	hia-source-build
+need	19	0	selfhost.image.bin
+compile	19	background_core-0	agent_binary64_format.hepta	agent_binary64_format.hepta
+compile	19	background_core-0	background_optimizer_account_managed.hepta	background_optimizer_account_managed.hepta
+compile	19	background_core-0	background_optimizer_account_managed_packer.hepta	background_optimizer_account_managed_packer.hepta
+compile	19	background_core-0	background_optimizer_admission.hepta	background_optimizer_admission.hepta
+compile	19	background_core-0	background_optimizer_bridge_paths.hepta	background_optimizer_bridge_paths.hepta
+compile	19	background_core-0	background_optimizer_bridge_paths_packer.hepta	background_optimizer_bridge_paths_packer.hepta
+compile	19	background_core-0	background_optimizer_business_repr_collections_formatter.hepta	background_optimizer_business_repr_collections_formatter.hepta
+compile	19	background_core-0	background_optimizer_business_repr_metadata.hepta	background_optimizer_business_repr_metadata.hepta
+compile	19	background_core-0	background_optimizer_business_repr_metadata_failure.hepta	background_optimizer_business_repr_metadata_failure.hepta
+compile	19	background_core-0	background_optimizer_business_repr_metadata_lifecycle.hepta	background_optimizer_business_repr_metadata_lifecycle.hepta
+compile	19	background_core-0	background_optimizer_business_repr_packer.hepta	background_optimizer_business_repr_packer.hepta
+compile	19	background_core-0	background_optimizer_constructor_binding.hepta	background_optimizer_constructor_binding.hepta
+compile	19	background_core-0	background_optimizer_constructor_binding_packer.hepta	background_optimizer_constructor_binding_packer.hepta
+compile	19	background_core-0	background_optimizer_constructor_checks.hepta	background_optimizer_constructor_checks.hepta
+compile	19	background_core-0	background_optimizer_constructor_options.hepta	background_optimizer_constructor_options.hepta
+compile	19	background_core-0	background_optimizer_constructor_options_packer.hepta	background_optimizer_constructor_options_packer.hepta
+compile	19	background_core-0	background_optimizer_decision.hepta	background_optimizer_decision.hepta
+compile	19	background_core-0	background_optimizer_decision_managed.hepta	background_optimizer_decision_managed.hepta
+compile	19	background_core-0	background_optimizer_decision_managed_packer.hepta	background_optimizer_decision_managed_packer.hepta
+compile	19	background_core-0	background_optimizer_execution_managed.hepta	background_optimizer_execution_managed.hepta
+compile	19	background_core-0	background_optimizer_execution_managed_packer.hepta	background_optimizer_execution_managed_packer.hepta
+compile	19	background_core-0	background_optimizer_execution_managed_publication.hepta	background_optimizer_execution_managed_publication.hepta
+compile	19	background_core-0	background_optimizer_freeze.hepta	background_optimizer_freeze.hepta
+compile	19	background_core-0	background_optimizer_job_refs_managed.hepta	background_optimizer_job_refs_managed.hepta
+compile	19	background_core-0	background_optimizer_job_refs_managed_packer.hepta	background_optimizer_job_refs_managed_packer.hepta
+compile	19	background_core-0	background_optimizer_jobs_owner.hepta	background_optimizer_jobs_owner.hepta
+compile	19	background_core-0	background_optimizer_jobs_owner_packer.hepta	background_optimizer_jobs_owner_packer.hepta
+compile	19	background_core-0	background_optimizer_json_capture.hepta	background_optimizer_json_capture.hepta
+compile	19	background_core-0	background_optimizer_ledger_managed.hepta	background_optimizer_ledger_managed.hepta
+compile	19	background_core-0	background_optimizer_ledger_managed_packer.hepta	background_optimizer_ledger_managed_packer.hepta
+compile	19	background_core-0	background_optimizer_native_bundle_linker.hepta	background_optimizer_native_bundle_linker.hepta
+compile	19	background_core-0	background_optimizer_native_core_bundle_packer.hepta	background_optimizer_native_core_bundle_packer.hepta
+compile	19	background_core-0	background_optimizer_native_finalizer.hepta	background_optimizer_native_finalizer.hepta
+compile	19	background_core-0	background_optimizer_native_managed_bind.hepta	background_optimizer_native_managed_bind.hepta
+compile	19	background_core-0	background_optimizer_native_object_construct.hepta	background_optimizer_native_object_construct.hepta
+compile	19	background_core-0	background_optimizer_native_object_construct_packer.hepta	background_optimizer_native_object_construct_packer.hepta
+compile	19	background_core-0	background_optimizer_native_object_methods_packer.hepta	background_optimizer_native_object_methods_packer.hepta
+compile	19	background_core-0	background_optimizer_native_object_owner_packer.hepta	background_optimizer_native_object_owner_packer.hepta
+compile	19	background_core-0	background_optimizer_native_object_retire.hepta	background_optimizer_native_object_retire.hepta
+compile	19	background_core-0	background_optimizer_native_object_retire_packer.hepta	background_optimizer_native_object_retire_packer.hepta
+compile	19	background_core-0	background_optimizer_native_objects.hepta	background_optimizer_native_objects.hepta
+compile	19	background_core-0	background_optimizer_native_optimization_methods.hepta	background_optimizer_native_optimization_methods.hepta
+compile	19	background_core-0	background_optimizer_native_public.hepta	background_optimizer_native_public.hepta
+compile	19	background_core-0	background_optimizer_native_public_packer.hepta	background_optimizer_native_public_packer.hepta
+compile	19	background_core-0	background_optimizer_native_rank_context_packer.hepta	background_optimizer_native_rank_context_packer.hepta
+compile	19	background_core-0	background_optimizer_native_rank_depot_context.hepta	background_optimizer_native_rank_depot_context.hepta
+compile	19	background_core-0	background_optimizer_native_reaper_manager.hepta	background_optimizer_native_reaper_manager.hepta
+compile	19	background_core-0	background_optimizer_native_reaper_manager_packer.hepta	background_optimizer_native_reaper_manager_packer.hepta
+compile	19	background_core-0	background_optimizer_native_reaper_public_packer.hepta	background_optimizer_native_reaper_public_packer.hepta
+compile	19	background_core-0	background_optimizer_native_reaper_thread.hepta	background_optimizer_native_reaper_thread.hepta
+compile	19	background_core-0	background_optimizer_native_reaper_thread_packer.hepta	background_optimizer_native_reaper_thread_packer.hepta
+compile	19	background_core-0	background_optimizer_native_registry.hepta	background_optimizer_native_registry.hepta
+compile	19	background_core-0	background_optimizer_native_registry_packer.hepta	background_optimizer_native_registry_packer.hepta
+compile	19	background_core-0	background_optimizer_native_resource_packer.hepta	background_optimizer_native_resource_packer.hepta
+compile	19	background_core-0	background_optimizer_public_constructor.hepta	background_optimizer_public_constructor.hepta
+compile	19	background_core-0	background_optimizer_public_constructor_packer.hepta	background_optimizer_public_constructor_packer.hepta
+compile	19	background_core-0	background_optimizer_report_deferred.hepta	background_optimizer_report_deferred.hepta
+compile	19	background_core-0	background_optimizer_report_managed_packer.hepta	background_optimizer_report_managed_packer.hepta
+compile	19	background_core-0	background_optimizer_shutdown_managed.hepta	background_optimizer_shutdown_managed.hepta
+compile	19	background_core-0	background_optimizer_shutdown_managed_packer.hepta	background_optimizer_shutdown_managed_packer.hepta
+compile	19	background_core-0	background_optimizer_snapshot_managed.hepta	background_optimizer_snapshot_managed.hepta
+compile	19	background_core-0	background_optimizer_snapshot_managed_packer.hepta	background_optimizer_snapshot_managed_packer.hepta
+compile	19	background_core-0	background_optimizer_submission_managed_packer.hepta	background_optimizer_submission_managed_packer.hepta
+compile	19	background_core-0	background_optimizer_submission_optimization.hepta	background_optimizer_submission_optimization.hepta
+compile	19	background_core-0	background_optimizer_value_freeze.hepta	background_optimizer_value_freeze.hepta
+compile	19	background_core-0	background_optimizer_value_freeze_deferred.hepta	background_optimizer_value_freeze_deferred.hepta
+compile	19	background_core-0	background_optimizer_value_freeze_deferred_packer.hepta	background_optimizer_value_freeze_deferred_packer.hepta
+compile	19	background_core-0	background_optimizer_value_freeze_packer.hepta	background_optimizer_value_freeze_packer.hepta
+compile	19	background_core-0	background_optimizer_value_structure.hepta	background_optimizer_value_structure.hepta
+compile	19	background_core-0	background_optimizer_value_structure_deferred.hepta	background_optimizer_value_structure_deferred.hepta
+compile	19	background_core-0	background_optimizer_value_structure_deferred_packer.hepta	background_optimizer_value_structure_deferred_packer.hepta
+compile	19	background_core-0	background_optimizer_value_transport.hepta	background_optimizer_value_transport.hepta
+compile	19	background_core-0	background_optimizer_value_transport_deferred.hepta	background_optimizer_value_transport_deferred.hepta
+compile	19	background_core-0	background_optimizer_value_transport_deferred_packer.hepta	background_optimizer_value_transport_deferred_packer.hepta
+compile	19	background_core-0	background_optimizer_value_transport_packer.hepta	background_optimizer_value_transport_packer.hepta
+compile	19	background_core-0	background_optimizer_verify_program.hepta	background_optimizer_verify_program.hepta
+compile	19	background_core-0	background_optimizer_verify_program_deferred.hepta	background_optimizer_verify_program_deferred.hepta
+compile	19	background_core-0	background_optimizer_verify_program_packer.hepta	background_optimizer_verify_program_packer.hepta
+compile	19	background_core-0	background_optimizer_verify_raw.hepta	background_optimizer_verify_raw.hepta
+compile	19	background_core-0	background_optimizer_worker_managed.hepta	background_optimizer_worker_managed.hepta
+compile	19	background_core-0	background_optimizer_worker_managed_packer.hepta	background_optimizer_worker_managed_packer.hepta
+compile	19	background_core-0	multiversion_background_queue.hepta	multiversion_background_queue.hepta
+compile	19	background_core-0	multiversion_background_queue_packer.hepta	multiversion_background_queue_packer.hepta
+compile	19	background_core-0	multiversion_prepare_process.hepta	multiversion_prepare_process.hepta
+compile	19	background_core-0	multiversion_prepare_process_packer.hepta	multiversion_prepare_process_packer.hepta
+compile	19	background_core-0	multiversion_values.hepta	multiversion_values.hepta
+compile	19	background_core-0	multiversion_values_packer.hepta	multiversion_values_packer.hepta
+compile	19	background_core-0	native_controller_filter_packer.hepta	native_controller_filter_packer.hepta
+compile	19	background_core-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	19	background_core-0	native_object_text.hepta	native_object_text.hepta
+compile	19	background_core-0	native_path_resolve.hepta	native_path_resolve.hepta
+compile	19	background_core-0	native_path_resolve_packer.hepta	native_path_resolve_packer.hepta
+compile	19	background_core-0	native_path_string_codec.hepta	native_path_string_codec.hepta
+compile	19	background_core-0	native_path_value.hepta	native_path_value.hepta
+compile	19	background_core-0	native_path_value_error.hepta	native_path_value_error.hepta
+compile	19	background_core-0	native_path_value_packer.hepta	native_path_value_packer.hepta
+compile	19	background_core-1	native_posix_path_factory.hepta	native_posix_path_factory.hepta
+compile	19	background_core-1	native_posix_path_factory_packer.hepta	native_posix_path_factory_packer.hepta
+compile	19	background_core-1	native_scalar_repr.hepta	native_scalar_repr.hepta
+compile	19	background_core-1	native_scalar_repr_packer.hepta	native_scalar_repr_packer.hepta
+compile	19	background_core-1	native_string_repr.hepta	native_string_repr.hepta
+compile	19	background_core-1	ndu_rank_native_owner_error.hepta	ndu_rank_native_owner_error.hepta
+compile	19	background_core-1	selfhost.hepta	selfhost.hepta
+compile	19	background_core-1	sha256_stream.hepta	sha256_stream.hepta
+compile	19	background_core-1	source_build_packer.hepta	source_build_packer.hepta
+compile	19	background_core-1	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	19	background_core-1	source_release_kit.hepta	source_release_kit.hepta
+compile	19	background_core-1	unsigned_decimal_values.hepta	unsigned_decimal_values.hepta
+kit	19	source_native_filter_pack.hepta	native_filter_packer.hepta
+kit	19	source_native_filter_pack.hepta	native_controller_filter_packer.hepta
+resource	19	docs/HIA_BACKGROUND_FINAL_NATIVE_RELEASE_CONSTRUCTION.json
+resource	19	examples/hia_bootstrap/background_optimizer_integer_threshold.hiadat
+output	19	hia-background-native-component.so
+output	19	hia-background-native-build.json
+stage	20	native-background-rank
+need	20	0	hia-source-build
+need	20	0	selfhost.image.bin
+need	20	12	hia-ndu-evaluator
+need	20	18	hia-rank-public-proof.bin
+compile	20	background_rank-0	agent_binary64.hepta	agent_binary64.hepta
+compile	20	background_rank-0	agent_binary64_format.hepta	agent_binary64_format.hepta
+compile	20	background_rank-0	background_optimizer_freeze.hepta	background_optimizer_freeze.hepta
+compile	20	background_rank-0	background_optimizer_json_capture.hepta	background_optimizer_json_capture.hepta
+compile	20	background_rank-0	background_optimizer_structure.hepta	background_optimizer_structure.hepta
+compile	20	background_rank-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
+compile	20	background_rank-0	native_controller_filter_packer.hepta	native_controller_filter_packer.hepta
+compile	20	background_rank-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	20	background_rank-0	native_path_resolve.hepta	native_path_resolve.hepta
+compile	20	background_rank-0	ndu_rank_admission.hepta	ndu_rank_admission.hepta
+compile	20	background_rank-0	ndu_rank_binding.hepta	ndu_rank_binding.hepta
+compile	20	background_rank-0	ndu_rank_canonical.hepta	ndu_rank_canonical.hepta
+compile	20	background_rank-0	ndu_rank_clock_budget.hepta	ndu_rank_clock_budget.hepta
+compile	20	background_rank-0	ndu_rank_cost.hepta	ndu_rank_cost.hepta
+compile	20	background_rank-0	ndu_rank_engine_packer.hepta	ndu_rank_engine_packer.hepta
+compile	20	background_rank-0	ndu_rank_json.hepta	ndu_rank_json.hepta
+compile	20	background_rank-0	ndu_rank_main.hepta	ndu_rank_main.hepta
+compile	20	background_rank-0	ndu_rank_native_owner.hepta	ndu_rank_native_owner.hepta
+compile	20	background_rank-0	ndu_rank_native_owner_error.hepta	ndu_rank_native_owner_error.hepta
+compile	20	background_rank-0	ndu_rank_native_owner_error_packer.hepta	ndu_rank_native_owner_error_packer.hepta
+compile	20	background_rank-0	ndu_rank_native_owner_identity.hepta	ndu_rank_native_owner_identity.hepta
+compile	20	background_rank-0	ndu_rank_native_owner_json.hepta	ndu_rank_native_owner_json.hepta
+compile	20	background_rank-0	ndu_rank_native_owner_packer.hepta	ndu_rank_native_owner_packer.hepta
+compile	20	background_rank-0	ndu_rank_native_owner_pump.hepta	ndu_rank_native_owner_pump.hepta
+compile	20	background_rank-0	ndu_rank_process.hepta	ndu_rank_process.hepta
+compile	20	background_rank-0	ndu_rank_report.hepta	ndu_rank_report.hepta
+compile	20	background_rank-0	ndu_rank_selection.hepta	ndu_rank_selection.hepta
+compile	20	background_rank-0	ndu_rank_snapshot.hepta	ndu_rank_snapshot.hepta
+compile	20	background_rank-0	ndu_rank_tasks.hepta	ndu_rank_tasks.hepta
+compile	20	background_rank-0	ndu_rank_unchanged.hepta	ndu_rank_unchanged.hepta
+compile	20	background_rank-0	selfhost.hepta	selfhost.hepta
+compile	20	background_rank-0	sha256_stream.hepta	sha256_stream.hepta
+compile	20	background_rank-0	source_build_packer.hepta	source_build_packer.hepta
+compile	20	background_rank-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	20	background_rank-0	source_release_kit.hepta	source_release_kit.hepta
+kit	20	source_native_filter_pack.hepta	native_filter_packer.hepta
+kit	20	source_native_filter_pack.hepta	native_controller_filter_packer.hepta
+resource	20	docs/HIA_BACKGROUND_FINAL_NATIVE_RELEASE_CONSTRUCTION.json
+resource	20	tools/hia_ndu_rank_context_allocator.S
+resource	20	tools/hia_ndu_rank_context_bridge.S
+resource	20	tools/hia_ndu_rank_context_payload_guard.S
+resource	20	tools/hia_ndu_rank_engine_bridge.S
+resource	20	tools/hia_ndu_rank_native_owner_effects.S
+resource	20	tools/hia_ndu_rank_native_owner_error.S
+resource	20	tools/hia_ndu_rank_native_owner_join.S
+resource	20	tools/hia_ndu_rank_process_bridge.S
+output	20	hia-background-rank.so
+output	20	hia-background-rank-build.json
+stage	21	native-generation-sidecar
+need	21	0	hia-source-build
+need	21	0	selfhost.image.bin
+compile	21	generation_sidecar-0	agent_binary64_format.hepta	agent_binary64_format.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_canonical_cleanup.hepta	background_optimizer_future_canonical_cleanup.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_canonical_notify.hepta	background_optimizer_future_canonical_notify.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_canonical_observers.hepta	background_optimizer_future_canonical_observers.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_canonical_owner.hepta	background_optimizer_future_canonical_owner.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_managed_timeout.hepta	background_optimizer_future_managed_timeout.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_public_carrier.hepta	background_optimizer_future_public_carrier.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_public_log.hepta	background_optimizer_future_public_log.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_public_observers_math.hepta	background_optimizer_future_public_observers_math.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_public_truth.hepta	background_optimizer_future_public_truth.hepta
+compile	21	generation_sidecar-0	background_optimizer_future_public_truth_packer.hepta	background_optimizer_future_public_truth_packer.hepta
+compile	21	generation_sidecar-0	future_callable_adapter.hepta	future_callable_adapter.hepta
+compile	21	generation_sidecar-0	future_resource_canonical_generator.hepta	future_resource_canonical_generator.hepta
+compile	21	generation_sidecar-0	future_resource_canonical_owner.hepta	future_resource_canonical_owner.hepta
+compile	21	generation_sidecar-0	future_resource_canonical_wait.hepta	future_resource_canonical_wait.hepta
+compile	21	generation_sidecar-0	future_resource_registry.hepta	future_resource_registry.hepta
+compile	21	generation_sidecar-0	future_resource_wait_packer.hepta	future_resource_wait_packer.hepta
+compile	21	generation_sidecar-0	future_value_repr_packer.hepta	future_value_repr_packer.hepta
+compile	21	generation_sidecar-0	future_value_repr_percent_inspect.hepta	future_value_repr_percent_inspect.hepta
+compile	21	generation_sidecar-0	generation_lease_owner_absolute.hepta	generation_lease_owner_absolute.hepta
+compile	21	generation_sidecar-0	generation_lease_owner_absolute_packer.hepta	generation_lease_owner_absolute_packer.hepta
+compile	21	generation_sidecar-0	generation_lease_owner_tempdir.hepta	generation_lease_owner_tempdir.hepta
+compile	21	generation_sidecar-0	generation_lease_owner_tempdir_codec.hepta	generation_lease_owner_tempdir_codec.hepta
+compile	21	generation_sidecar-0	generation_lease_owner_tempdir_packer.hepta	generation_lease_owner_tempdir_packer.hepta
+compile	21	generation_sidecar-0	generation_sidecar_canonical_future_packer.hepta	generation_sidecar_canonical_future_packer.hepta
+compile	21	generation_sidecar-0	generation_sidecar_generator_capability_owner.hepta	generation_sidecar_generator_capability_owner.hepta
+compile	21	generation_sidecar-0	generation_sidecar_notify_native_packer.hepta	generation_sidecar_notify_native_packer.hepta
+compile	21	generation_sidecar-0	generation_sidecar_observers_native_packer.hepta	generation_sidecar_observers_native_packer.hepta
+compile	21	generation_sidecar-0	multiversion_canonical_future_cell.hepta	multiversion_canonical_future_cell.hepta
+compile	21	generation_sidecar-0	multiversion_future.hepta	multiversion_future.hepta
+compile	21	generation_sidecar-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
+compile	21	generation_sidecar-0	native_callable_buffers.hepta	native_callable_buffers.hepta
+compile	21	generation_sidecar-0	native_callable_code_owner.hepta	native_callable_code_owner.hepta
+compile	21	generation_sidecar-0	native_callable_code_packer.hepta	native_callable_code_packer.hepta
+compile	21	generation_sidecar-0	native_callable_registry.hepta	native_callable_registry.hepta
+compile	21	generation_sidecar-0	native_controller_filter_packer.hepta	native_controller_filter_packer.hepta
+compile	21	generation_sidecar-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	21	generation_sidecar-0	native_object_text.hepta	native_object_text.hepta
+compile	21	generation_sidecar-0	native_scalar_repr.hepta	native_scalar_repr.hepta
+compile	21	generation_sidecar-0	native_scalar_repr_packer.hepta	native_scalar_repr_packer.hepta
+compile	21	generation_sidecar-0	native_string_repr.hepta	native_string_repr.hepta
+compile	21	generation_sidecar-0	selfhost.hepta	selfhost.hepta
+compile	21	generation_sidecar-0	source_build_packer.hepta	source_build_packer.hepta
+compile	21	generation_sidecar-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	21	generation_sidecar-0	source_release_kit.hepta	source_release_kit.hepta
+kit	21	source_native_filter_pack.hepta	native_filter_packer.hepta
+kit	21	source_native_filter_pack.hepta	native_controller_filter_packer.hepta
+resource	21	docs/HIA_NATIVE_GENERATION_CANONICAL_SIDECAR_RELEASE_BUILD.json
+resource	21	tools/hia_generation_canonical_sidecar_native_bridges.S
+output	21	hia-generation-sidecar-component.so
+stage	22	native-generation-frontend
+need	22	0	hia-source-build
+need	22	0	selfhost.image.bin
+compile	22	generation_frontend-0	background_optimizer_freeze.hepta	background_optimizer_freeze.hepta
+compile	22	generation_frontend-0	background_optimizer_json_capture.hepta	background_optimizer_json_capture.hepta
+compile	22	generation_frontend-0	background_optimizer_value_freeze.hepta	background_optimizer_value_freeze.hepta
+compile	22	generation_frontend-0	background_optimizer_value_freeze_packer.hepta	background_optimizer_value_freeze_packer.hepta
+compile	22	generation_frontend-0	background_optimizer_value_structure.hepta	background_optimizer_value_structure.hepta
+compile	22	generation_frontend-0	background_optimizer_value_transport.hepta	background_optimizer_value_transport.hepta
+compile	22	generation_frontend-0	background_optimizer_value_transport_packer.hepta	background_optimizer_value_transport_packer.hepta
+compile	22	generation_frontend-0	background_optimizer_verify_program.hepta	background_optimizer_verify_program.hepta
+compile	22	generation_frontend-0	background_optimizer_verify_program_packer.hepta	background_optimizer_verify_program_packer.hepta
+compile	22	generation_frontend-0	background_optimizer_verify_raw.hepta	background_optimizer_verify_raw.hepta
+compile	22	generation_frontend-0	generation_runtime_constructor_options.hepta	generation_runtime_constructor_options.hepta
+compile	22	generation_frontend-0	generation_runtime_directory_pathlimit.hepta	generation_runtime_directory_pathlimit.hepta
+compile	22	generation_frontend-0	generation_runtime_directory_windows.hepta	generation_runtime_directory_windows.hepta
+compile	22	generation_frontend-0	generation_runtime_frontend_bind.hepta	generation_runtime_frontend_bind.hepta
+compile	22	generation_frontend-0	generation_runtime_frontend_child_packer.hepta	generation_runtime_frontend_child_packer.hepta
+compile	22	generation_frontend-0	generation_runtime_verify.hepta	generation_runtime_verify.hepta
+compile	22	generation_frontend-0	generation_runtime_verify_exception.hepta	generation_runtime_verify_exception.hepta
+compile	22	generation_frontend-0	multiversion_prepare_process.hepta	multiversion_prepare_process.hepta
+compile	22	generation_frontend-0	multiversion_prepare_process_packer.hepta	multiversion_prepare_process_packer.hepta
+compile	22	generation_frontend-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
+compile	22	generation_frontend-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	22	generation_frontend-0	native_object_text.hepta	native_object_text.hepta
+compile	22	generation_frontend-0	selfhost.hepta	selfhost.hepta
+compile	22	generation_frontend-0	source_build_packer.hepta	source_build_packer.hepta
+compile	22	generation_frontend-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	22	generation_frontend-0	source_release_kit.hepta	source_release_kit.hepta
+kit	22	source_native_filter_pack.hepta	native_filter_packer.hepta
+resource	22	docs/HIA_NATIVE_GENERATION_FRONTEND_RELEASE_BUILD.json
+resource	22	tools/hia_generation_runtime_frontend_child_bind_bridge.S
+resource	22	tools/hia_generation_runtime_frontend_child_directory_bridge.S
+output	22	hia-generation-runtime-frontend-component.so
+stage	23	native-generation-prepare
+need	23	0	hia-source-build
+need	23	0	selfhost.image.bin
+compile	23	generation_prepare-0	core_admission.hepta	core_admission.hepta
+compile	23	generation_prepare-0	evaluate_reference_wire.hepta	evaluate_reference_wire.hepta
+compile	23	generation_prepare-0	generation_lease_owner_generation_clang.hepta	generation_lease_owner_generation_clang.hepta
+compile	23	generation_prepare-0	generation_lease_owner_intake.hepta	generation_lease_owner_intake.hepta
+compile	23	generation_prepare-0	generation_lease_owner_public_fresh_image.hepta	generation_lease_owner_public_fresh_image.hepta
+compile	23	generation_prepare-0	generation_lease_owner_public_generation_packer.hepta	generation_lease_owner_public_generation_packer.hepta
+compile	23	generation_prepare-0	generation_lease_owner_public_prepare.hepta	generation_lease_owner_public_prepare.hepta
+compile	23	generation_prepare-0	generation_lease_owner_tempdir_codec.hepta	generation_lease_owner_tempdir_codec.hepta
+compile	23	generation_prepare-0	generation_public_compile_adapter.hepta	generation_public_compile_adapter.hepta
+compile	23	generation_prepare-0	json_canonical.hepta	json_canonical.hepta
+compile	23	generation_prepare-0	multiversion_abi.hepta	multiversion_abi.hepta
+compile	23	generation_prepare-0	multiversion_intake.hepta	multiversion_intake.hepta
+compile	23	generation_prepare-0	multiversion_prepare_capture.hepta	multiversion_prepare_capture.hepta
+compile	23	generation_prepare-0	multiversion_prepare_image.hepta	multiversion_prepare_image.hepta
+compile	23	generation_prepare-0	multiversion_prepare_owner.hepta	multiversion_prepare_owner.hepta
+compile	23	generation_prepare-0	multiversion_prepare_process.hepta	multiversion_prepare_process.hepta
+compile	23	generation_prepare-0	multiversion_prepare_proof.hepta	multiversion_prepare_proof.hepta
+compile	23	generation_prepare-0	multiversion_probe_owner.hepta	multiversion_probe_owner.hepta
+compile	23	generation_prepare-0	multiversion_probes.hepta	multiversion_probes.hepta
+compile	23	generation_prepare-0	multiversion_profile.hepta	multiversion_profile.hepta
+compile	23	generation_prepare-0	multiversion_retirement.hepta	multiversion_retirement.hepta
+compile	23	generation_prepare-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
+compile	23	generation_prepare-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	23	generation_prepare-0	native_mapping.hepta	native_mapping.hepta
+compile	23	generation_prepare-0	native_public_proof_json.hepta	native_public_proof_json.hepta
+compile	23	generation_prepare-0	native_public_proof_receipt.hepta	native_public_proof_receipt.hepta
+compile	23	generation_prepare-0	native_scalar_proof_hash.hepta	native_scalar_proof_hash.hepta
+compile	23	generation_prepare-0	retirement_state.hepta	retirement_state.hepta
+compile	23	generation_prepare-0	safe_core_elf_inventory.hepta	safe_core_elf_inventory.hepta
+compile	23	generation_prepare-0	scalar_profile.hepta	scalar_profile.hepta
+compile	23	generation_prepare-0	scalar_reference.hepta	scalar_reference.hepta
+compile	23	generation_prepare-0	selfhost.hepta	selfhost.hepta
+compile	23	generation_prepare-0	sha256_stream.hepta	sha256_stream.hepta
+compile	23	generation_prepare-0	source_build_packer.hepta	source_build_packer.hepta
+compile	23	generation_prepare-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	23	generation_prepare-0	source_release_kit.hepta	source_release_kit.hepta
+kit	23	source_native_filter_pack.hepta	native_filter_packer.hepta
+resource	23	docs/HIA_NATIVE_GENERATION_PREPARE_RELEASE_BUILD.json
+resource	23	tools/hia_generation_public_compile_bridge.S
+resource	23	tools/hia_generation_public_prepare_plumbing.S
+output	23	hia-generation-prepare.so
+stage	24	native-generation-root
+need	24	0	hia-source-build
+need	24	0	selfhost.image.bin
+need	24	19	hia-background-native-component.so
+need	24	20	hia-background-rank.so
+need	24	23	hia-generation-prepare.so
+need	24	22	hia-generation-runtime-frontend-component.so
+need	24	21	hia-generation-sidecar-component.so
+need	24	17	hia-program-llvm-public.so
+need	24	14	hia-result-value-extension.so
+need	24	13	hia-result-value.core.bin
+compile	24	generation_root-0	background_rank_proof_depot.hepta	background_rank_proof_depot.hepta
+compile	24	generation_root-0	background_rank_proof_depot_catalog.hepta	background_rank_proof_depot_catalog.hepta
+compile	24	generation_root-0	clang_stable_file.hepta	clang_stable_file.hepta
+compile	24	generation_root-0	generation_background_cancellation_bind.hepta	generation_background_cancellation_bind.hepta
+compile	24	generation_root-0	generation_background_depot_packer.hepta	generation_background_depot_packer.hepta
+compile	24	generation_root-0	generation_component_depot_loader.hepta	generation_component_depot_loader.hepta
+compile	24	generation_root-0	generation_component_identity_catalog.hepta	generation_component_identity_catalog.hepta
+compile	24	generation_root-0	generation_lease_owner_provider.hepta	generation_lease_owner_provider.hepta
+compile	24	generation_root-0	generation_lease_owner_provider_capsule_packer.hepta	generation_lease_owner_provider_capsule_packer.hepta
+compile	24	generation_root-0	generation_lease_owner_publication_finalizer.hepta	generation_lease_owner_publication_finalizer.hepta
+compile	24	generation_root-0	generation_lease_owner_publication_proof_return_component.hepta	generation_lease_owner_publication_proof_return_component.hepta
+compile	24	generation_root-0	generation_lease_owner_publication_proxy.hepta	generation_lease_owner_publication_proxy.hepta
+compile	24	generation_root-0	generation_lease_owner_runtime_policy.hepta	generation_lease_owner_runtime_policy.hepta
+compile	24	generation_root-0	generation_lease_public_lifecycle.hepta	generation_lease_public_lifecycle.hepta
+compile	24	generation_root-0	generation_retention.hepta	generation_retention.hepta
+compile	24	generation_root-0	generation_runtime_borrow.hepta	generation_runtime_borrow.hepta
+compile	24	generation_root-0	generation_runtime_borrow_packer.hepta	generation_runtime_borrow_packer.hepta
+compile	24	generation_root-0	generation_runtime_census_maintenance_global.hepta	generation_runtime_census_maintenance_global.hepta
+compile	24	generation_root-0	generation_runtime_conditional_clock_effects.hepta	generation_runtime_conditional_clock_effects.hepta
+compile	24	generation_root-0	generation_runtime_conditional_handles.hepta	generation_runtime_conditional_handles.hepta
+compile	24	generation_root-0	generation_runtime_conditional_measurement_methods.hepta	generation_runtime_conditional_measurement_methods.hepta
+compile	24	generation_root-0	generation_runtime_conditional_typed_owned.hepta	generation_runtime_conditional_typed_owned.hepta
+compile	24	generation_root-0	generation_runtime_conditional_typed_owned_packer.hepta	generation_runtime_conditional_typed_owned_packer.hepta
+compile	24	generation_root-0	generation_runtime_factory_proxy.hepta	generation_runtime_factory_proxy.hepta
+compile	24	generation_root-0	generation_runtime_frontend_cancellation_install.hepta	generation_runtime_frontend_cancellation_install.hepta
+compile	24	generation_root-0	generation_runtime_frontend_depot_packer.hepta	generation_runtime_frontend_depot_packer.hepta
+compile	24	generation_root-0	generation_runtime_maintenance_global_capsule_packer.hepta	generation_runtime_maintenance_global_capsule_packer.hepta
+compile	24	generation_root-0	generation_runtime_maintenance_owner_packer.hepta	generation_runtime_maintenance_owner_packer.hepta
+compile	24	generation_root-0	generation_runtime_owned_fusion_packer.hepta	generation_runtime_owned_fusion_packer.hepta
+compile	24	generation_root-0	generation_runtime_public_currentproof_factory.hepta	generation_runtime_public_currentproof_factory.hepta
+compile	24	generation_root-0	generation_runtime_public_filesystem_snapshot.hepta	generation_runtime_public_filesystem_snapshot.hepta
+compile	24	generation_root-0	generation_runtime_public_value_sideguard_owner.hepta	generation_runtime_public_value_sideguard_owner.hepta
+compile	24	generation_root-0	generation_sidecar_depot_bind_packer.hepta	generation_sidecar_depot_bind_packer.hepta
+compile	24	generation_root-0	generation_sidecar_publication_bind.hepta	generation_sidecar_publication_bind.hepta
+compile	24	generation_root-0	generation_value_maintenance_bind.hepta	generation_value_maintenance_bind.hepta
+compile	24	generation_root-0	generation_value_maintenance_bind_packer.hepta	generation_value_maintenance_bind_packer.hepta
+compile	24	generation_root-0	multiversion_background_payload.hepta	multiversion_background_payload.hepta
+compile	24	generation_root-0	multiversion_call.hepta	multiversion_call.hepta
+compile	24	generation_root-0	multiversion_future.hepta	multiversion_future.hepta
+compile	24	generation_root-0	multiversion_measurement_owner.hepta	multiversion_measurement_owner.hepta
+compile	24	generation_root-0	multiversion_measurement_typed.hepta	multiversion_measurement_typed.hepta
+compile	24	generation_root-0	multiversion_retirement.hepta	multiversion_retirement.hepta
+compile	24	generation_root-0	multiversion_runtime_identity.hepta	multiversion_runtime_identity.hepta
+compile	24	generation_root-0	multiversion_runtime_information.hepta	multiversion_runtime_information.hepta
+compile	24	generation_root-0	multiversion_runtime_information_capture.hepta	multiversion_runtime_information_capture.hepta
+compile	24	generation_root-0	multiversion_runtime_linker.hepta	multiversion_runtime_linker.hepta
+compile	24	generation_root-0	multiversion_runtime_numbers.hepta	multiversion_runtime_numbers.hepta
+compile	24	generation_root-0	multiversion_runtime_public_state.hepta	multiversion_runtime_public_state.hepta
+compile	24	generation_root-0	multiversion_runtime_snapshot.hepta	multiversion_runtime_snapshot.hepta
+compile	24	generation_root-0	multiversion_runtime_snapshot_number.hepta	multiversion_runtime_snapshot_number.hepta
+compile	24	generation_root-0	multiversion_values.hepta	multiversion_values.hepta
+compile	24	generation_root-0	native_controller_filter_packer.hepta	native_controller_filter_packer.hepta
+compile	24	generation_root-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	24	generation_root-0	native_mapping.hepta	native_mapping.hepta
+compile	24	generation_root-0	native_object_text.hepta	native_object_text.hepta
+compile	24	generation_root-0	native_runtime_depot_resource_catalog.hepta	native_runtime_depot_resource_catalog.hepta
+compile	24	generation_root-0	native_runtime_depot_resources.hepta	native_runtime_depot_resources.hepta
+compile	24	generation_root-0	native_scalar_proof_hash.hepta	native_scalar_proof_hash.hepta
+compile	24	generation_root-0	publication_measurement.hepta	publication_measurement.hepta
+compile	24	generation_root-0	retirement_state.hepta	retirement_state.hepta
+compile	24	generation_root-0	selfhost.hepta	selfhost.hepta
+compile	24	generation_root-0	sha256_stream.hepta	sha256_stream.hepta
+compile	24	generation_root-0	source_build_packer.hepta	source_build_packer.hepta
+compile	24	generation_root-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+compile	24	generation_root-0	source_release_kit.hepta	source_release_kit.hepta
+compile	24	generation_root-0	unsigned_decimal_values.hepta	unsigned_decimal_values.hepta
+kit	24	source_native_filter_pack.hepta	native_filter_packer.hepta
+kit	24	source_native_filter_pack.hepta	native_controller_filter_packer.hepta
+resource	24	docs/HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json
+resource	24	docs/HIA_NATIVE_GENERATION_ROOT_RELEASE_BUILD.json
+resource	24	examples/hia_bootstrap/result_value_cancellation15_binary64.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_binary64_format.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_callables.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_class_mro.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_classes.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_core.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_dict_iterator.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_export.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_import.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_invocations.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_json_capture.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_owner.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_protocols.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_records.hepta
+resource	24	examples/hia_bootstrap/result_value_cancellation15_resources.hepta
+resource	24	tools/hia_generation_runtime_conditional_typed_owned_bridge.S
+resource	24	tools/hia_generation_runtime_maintenance_global_bridge.S
+resource	24	tools/hia_generation_runtime_maintenance_owner_bridge.S
+resource	24	tools/hia_generation_runtime_publication_env_root_bridge.S
+resource	24	tools/hia_generation_value_maintenance_bind_bridge.S
+output	24	hia-generation-component-root.so
