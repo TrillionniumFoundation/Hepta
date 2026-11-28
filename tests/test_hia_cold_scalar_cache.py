@@ -24,7 +24,7 @@ class ColdScalarCacheSourceTests(unittest.TestCase):
         raw = render_assembly(document(source, "seed_cold_endian_shift_backend")).encode()
         self.assertEqual(sha256(raw).hexdigest(), ORIGINAL_HIA)
         previous = ast.parse(source)
-        current = ast.parse(author.program())
+        current = ast.parse(author.original_program())
         originals = {node.name: node for node in previous.body}
         self.assertEqual({node.name for node in current.body} - set(originals), ADDED)
         inverse = copy.deepcopy(current)
@@ -57,7 +57,7 @@ class ColdScalarCacheSourceTests(unittest.TestCase):
                     author.cache_program(source)
 
     def test_register_slot_overwrites_and_non_scalar_boundaries_invalidate(self):
-        nodes = {node.name: node for node in ast.parse(author.program()).body}
+        nodes = {node.name: node for node in ast.parse(author.original_program()).body}
         selected = [copy.deepcopy(nodes[name]) for name in sorted(ADDED)]
         selected.append(copy.deepcopy(nodes["instruction"]))
         loads = []

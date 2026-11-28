@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = "7943019c96438fd6f39bcc3905061a4be8e56d86516fe28c5e4f82c0b96ff565"
 ADDED = {"generate_cached", "instruction_cached", "scalar_cached",
          "mark_shift_entries", "scalar_cache_reset", "scalar_cached_load",
-         "scalar_cache_result", "scalar_cache_eligible"}
+         "scalar_cache_result", "scalar_cache_eligible",
+         "fixed_access_index", "resource_fixed_access"}
 
 
 class ColdBulkScalarCacheSourceTests(unittest.TestCase):
@@ -89,12 +90,13 @@ class ColdBulkScalarCacheSourceTests(unittest.TestCase):
                         if node.name == "seed_cold_bulk_word_backend")
         self.assertEqual(ast.dump(entry), ast.dump(original))
 
-    def test_native_source_is_exact_author_output_and_old_endian_output_is_unchanged(self):
+    def test_native_source_is_exact_author_output_and_historical_endian_is_retained(self):
         raw = render_assembly(document(author.program(), "seed_cold_bulk_word_backend")).encode()
         self.assertEqual(raw, (ROOT / "examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta").read_bytes())
-        endian = render_assembly(document(shared.program(), "seed_cold_endian_shift_backend")).encode()
-        self.assertEqual(sha256(endian).hexdigest(),
+        original = render_assembly(document(shared.original_program(), "seed_cold_endian_shift_backend")).encode()
+        self.assertEqual(sha256(original).hexdigest(),
                          "e41c77c3942dcdab270e8b39f701de29fdb603551a0af0085850be3173219bbd")
+        endian = render_assembly(document(shared.program(), "seed_cold_endian_shift_backend")).encode()
         self.assertEqual(endian, (ROOT / "examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta").read_bytes())
 
     def test_operational_profiles_are_exact_and_bootstrap_choices_are_retained(self):

@@ -10,6 +10,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from tools.generate_hia_seed_cold_backend import program as cold_program
+from tools.hia_seed_constant_access import constant_access_program
 
 
 MARK = '''
@@ -163,8 +164,12 @@ def cache_program(parent, *, profile='endian-shift'):
         raise ValueError('fixed scalar cache transform differs')
     return ast.unparse(ast.fix_missing_locations(tree)) + '\n'
 
-def program():
+def original_program():
     return cache_program(shift_program())
+
+
+def program():
+    return constant_access_program(original_program(), profile='endian-shift')
 
 
 def main():

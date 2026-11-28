@@ -15,6 +15,7 @@ from tools.generate_hia_worker_config_json import document
 from tools.generate_hia_seed_cold_backend import program as cold_program
 from tools.generate_hia_seed_cold_endian_shift_backend import MARK, cache_program
 from tools.hia_seed_word_store import add_word_store
+from tools.hia_seed_constant_access import constant_access_program
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = "7943019c96438fd6f39bcc3905061a4be8e56d86516fe28c5e4f82c0b96ff565"
@@ -110,8 +111,12 @@ def cached_program(parent):
     return ast.unparse(ast.fix_missing_locations(tree)) + "\n"
 
 
-def program():
+def original_program():
     return cached_program(word_program())
+
+
+def program():
+    return constant_access_program(original_program(), profile='bulk-word')
 
 
 def main():
