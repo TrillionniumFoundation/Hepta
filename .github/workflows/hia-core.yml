@@ -386,6 +386,7 @@ jobs:
               'tests.test_hia_cold_construction_front',
               'tests.test_hia_cold_scalar_cache',
               'tests.test_hia_cold_bulk_scalar_cache',
+              'tests.test_hia_seed_constant_access',
               'tests.test_hia_verified_increment_gate',
               'tests.test_hia_increment_source_admission',
               'tests.test_hia_recursive_chain',
@@ -434,6 +435,24 @@ jobs:
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
           PY
+      - name: Native constant-address entries aliases traps and complete SHA state
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_seed_constant_access \
+            --bootstrap native/bootstrap/linux-x86_64/bin \
+            --output "$RUNNER_TEMP/hia-seed-constant-access" \
+            2>&1 | tee "$RUNNER_TEMP/hia-seed-constant-access.log"
+      - name: Preserve native constant-address component evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-seed-constant-access-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-seed-constant-access/
+            ${{ runner.temp }}/hia-seed-constant-access.log
       - name: Complete retained hosted contract controls with all 12 original methods
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30

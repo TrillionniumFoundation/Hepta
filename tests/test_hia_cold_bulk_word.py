@@ -17,6 +17,7 @@ from tools.hia_seed_word_store import add_word_store
 from tools.generate_hia_cold_qualification_driver import policy_source
 from tools.generate_hia_cold_toolchain_build import Stage, PROFILE_SOURCE
 from tools.hia_native_cold_preseed import Builder, PROFILE_SOURCE as PRESEED_PROFILES
+from tests.test_hia_cold_driver_frame import original_source as original_word_driver
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -66,7 +67,9 @@ class ColdBulkWordScopeTests(unittest.TestCase):
             add_word_store(word(), expected_entry='seed_word_backend', new_entry='twice_word_backend')
 
     def test_driver_only_put_changes_and_original_partial_trap_order_remains(self):
-        before, after = functions(policy_source(word=False)), functions(policy_source())
+        # Compare this word-store layer before the separately qualified frame
+        # guard; ColdDriverFrameTests checks its exact complete-source inverse.
+        before, after = functions(policy_source(word=False)), functions(original_word_driver())
         self.assertEqual(set(before), set(after))
         for name in before.keys() - {'put'}:
             self.assertEqual(ast.dump(before[name]), ast.dump(after[name]), name)
