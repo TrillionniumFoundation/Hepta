@@ -1,0 +1,17 @@
+from pathlib import Path
+import subprocess,json,hashlib
+S=Path('/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5/source');W=S.parent
+paths=('MANIFEST.in','examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd','examples/hia_bootstrap/release_stage_sources.tsv','tools/generate_hia_ndu_evaluator_recipe.py','tools/hia_ndu_evaluator_release.py','tools/hia_ndu_rank_release.py','tools/hia_selfhost_contract.py','tools/qualify_hia_ndu_rank_installed.py','tools/qualify_hia_ndu_rank_release.py','docs/HIA_NDU_RELEASE_MEMBERS.md','tests/test_hia_ndu_release_members.py','tools/hia_ndu_release_members.py','tools/install_hia_ndu_release.py')
+assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=S,text=True).strip()=='7363bc092ab25638982fb3fa7392cd88dfc08700'
+subprocess.run(['git','diff','--check'],cwd=S,check=True)
+subprocess.run(['git','add','--',*paths],cwd=S,check=True)
+actual=set(subprocess.check_output(['git','diff','--cached','--name-only','-z'],cwd=S).decode().split('\0'))-{''};assert actual==set(paths),actual
+r=subprocess.run(['git','commit','-m','fix(ndu): publish valid Store members and install exact package resources'],cwd=S,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+(W/'source-commit.stdout').write_bytes(r.stdout);(W/'source-commit.stderr').write_bytes(r.stderr);assert r.returncode==0,(r.stdout,r.stderr)
+head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=S,text=True).strip();tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],cwd=S,text=True).strip()
+bundle=W/'ndu-release-member-names-source.bundle'
+subprocess.run(['git','bundle','create',str(bundle),head,'^7363bc092ab25638982fb3fa7392cd88dfc08700'],cwd=S,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+verify=subprocess.run(['git','bundle','verify',str(bundle)],cwd=S,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+(W/'source-bundle-verify.stdout').write_bytes(verify.stdout);(W/'source-bundle-verify.stderr').write_bytes(verify.stderr);assert verify.returncode==0
+report={'head':head,'tree':tree,'parent':'7363bc092ab25638982fb3fa7392cd88dfc08700','files':list(paths),'bundle':str(bundle),'bundle_bytes':bundle.stat().st_size,'bundle_sha256':hashlib.sha256(bundle.read_bytes()).hexdigest(),'clean':subprocess.check_output(['git','status','--porcelain'],cwd=S)==b'','public_push_claimed':False}
+(W/'source-commit.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report),flush=True)
