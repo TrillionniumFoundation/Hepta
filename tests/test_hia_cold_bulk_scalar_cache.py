@@ -23,7 +23,7 @@ class ColdBulkScalarCacheSourceTests(unittest.TestCase):
         parent = author.word_program()
         self.assertEqual(sha256(parent.encode()).hexdigest(), ORIGINAL)
         original = ast.parse(parent)
-        current = ast.parse(author.program())
+        current = ast.parse(author.constant_program())
         before = {node.name: node for node in original.body}
         after = {node.name: node for node in current.body}
         self.assertEqual(set(after) - set(before), ADDED)

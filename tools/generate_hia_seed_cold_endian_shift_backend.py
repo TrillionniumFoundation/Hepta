@@ -11,6 +11,7 @@ from pathlib import Path
 
 from tools.generate_hia_seed_cold_backend import program as cold_program
 from tools.hia_seed_constant_access import constant_access_program
+from tools.hia_seed_word_reads import guarded_word_read_program
 
 
 MARK = '''
@@ -168,8 +169,12 @@ def original_program():
     return cache_program(shift_program())
 
 
-def program():
+def constant_program():
     return constant_access_program(original_program(), profile='endian-shift')
+
+
+def program():
+    return guarded_word_read_program(constant_program(), profile='endian-shift')
 
 
 def main():
