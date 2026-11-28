@@ -54,7 +54,7 @@ def capture(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             pn = uint(s, at, 8)
             an = uint(s, at + 8, 8)
             size = uint(s, at + 16, 8)
-            if pn == 0 or pn > 4095 or an == 0 or an > 127 or size > choose(tag == AUDIT, 67108864, 1048576):
+            if pn == 0 or pn > 4095 or an == 0 or an > 127 or size > choose(tag == RAW, 67108864, choose(tag == AUDIT, 67108864, 1048576)):
                 return fail(w, 16)
             if size == 0 and protocol == MAGIC:
                 return fail(w, 16)
@@ -73,7 +73,7 @@ def capture(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                     if equal_source(s, alias, mw(w, slot + 8, 8), an) == 1:
                         return fail(w, 16)
                 prior = prior + 1
-            if tag != AUDIT:
+            if tag != RAW and tag != AUDIT:
                 if total > length(o) - 16 - an - size:
                     return fail(w, 17)
             slot = 16384 + 32 * index
@@ -123,7 +123,7 @@ def capture(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             return fail(w, 16)
         actual = mw(w, 4656, 8)
         if mw(w, 72, 8) == 0:
-            if (actual == 0 and mw(w, 120, 8) != AUDIT) or actual > choose(mw(w, 120, 8) == AUDIT, 67108864, 1048576):
+            if (actual == 0 and mw(w, 120, 8) != AUDIT) or actual > choose(mw(w, 120, 8) == RAW, 67108864, choose(mw(w, 120, 8) == AUDIT, 67108864, 1048576)):
                 return fail(w, 16)
             if mw(w, 120, 8) != AUDIT:
                 if mw(w, 112, 8) > length(o) - actual:

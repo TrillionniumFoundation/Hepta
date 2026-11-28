@@ -21,7 +21,8 @@ the hash algorithm and source policy.
 
 ## Bounds and refusal
 
-The audit file limit is 64 MiB. Non-audit captures retain their 1 MiB limit.
+Audit captures and single-file `HIARAW01` RAW captures admit at most 64 MiB.
+Other framed source-capture categories retain their 1 MiB limit.
 Chunking does not change the SHA role's separate 8 MiB input limit, workspace
 sizes, source-count and path constraints, pre-capture and post-capture identity
 and timestamp checks, or publication behavior.
