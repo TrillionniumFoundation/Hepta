@@ -99,6 +99,20 @@ def derived_python_pin(archive):
                 resource in archive.namelist() for resource in (syntax, diagnostic)):
             raise ValueError('the installed assembly ingress requires its renderer and both owners')
         values += (digest(syntax), digest(diagnostic))
+    # These images extend the existing package pin after assembly ingress.
+    # Reconstruct their full identities; the existing exact pin comparison
+    # below continues to reject omitted, reordered or changed values.
+    from hepta.hia_default_native import ASSEMBLY_CANONICAL_RESOURCE, ASSEMBLY_CORE_JSON_RESOURCE
+    canonical = 'hepta/' + ASSEMBLY_CANONICAL_RESOURCE
+    core_json = 'hepta/' + ASSEMBLY_CORE_JSON_RESOURCE
+    if canonical in archive.namelist():
+        if not all(resource in archive.namelist() for resource in (syntax, diagnostic)):
+            raise ValueError('the installed assembly canonicalizer requires both ingress owners')
+        values += (digest(canonical),)
+    if core_json in archive.namelist():
+        if canonical not in archive.namelist():
+            raise ValueError('the installed assembly Core JSON owner has no canonical predecessor')
+        values += (digest(core_json),)
     if provenance.get('derived_pin_resource') is not None:
         resource = PACKAGE_DIRECTORY + '/pin.json'
         data = (json.dumps(values, ensure_ascii=True, separators=(',', ':')) + '\n').encode('ascii')

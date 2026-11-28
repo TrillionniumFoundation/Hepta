@@ -3457,6 +3457,8 @@ SOURCE_FILES = (
     'tools/qualify_hia_ndu_native_wheel.py',
     'docs/HIA_NDU_NATIVE_WHEEL.md',
     'tests/test_hia_ndu_package_sources.py',
+    'tests/test_hia_distribution_pin_successor.py',
+    'tests/fixtures/hia_distribution_fixture_a13b.py.txt',
 )
 
 
