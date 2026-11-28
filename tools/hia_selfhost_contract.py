@@ -3459,6 +3459,9 @@ SOURCE_FILES = (
     'tests/test_hia_ndu_package_sources.py',
     'tests/test_hia_distribution_pin_successor.py',
     'tests/fixtures/hia_distribution_fixture_a13b.py.txt',
+    'tools/hia_machine_abort_observer.py',
+    'tools/qualify_hia_machine_object_callers_abort_v2.py',
+    'tests/test_hia_machine_abort_observer.py',
 )
 
 
