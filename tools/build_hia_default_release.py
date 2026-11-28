@@ -591,7 +591,9 @@ def build(output, compiler, cold_report=None, *, development=False):
         owner_inputs.update(front_inputs)
         pin += (sha256(front_raw).hexdigest(),)
         owner_members[PACKAGE_DIRECTORY + '/cold-report.json'] = cold_bytes
-        from tools.hia_ndu_package import stage_native_members
+        from tools.hia_ndu_package import host_source_members, source_members, stage_native_members
+        files.update(source_members(captured, files))
+        files.update(host_source_members(captured, files))
         normalizer = output / 'native-cli' / 'nominal-constructor' / 'hia-nominal-constructor'
         ndu_members, ndu_inputs = stage_native_members(
             output / 'ndu-native-package', compiler, cold_bytes, sources, native_tools,

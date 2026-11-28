@@ -102,6 +102,67 @@ class CapturedInputs:
             raise ValueError("executed NDU package builder changed")
 
 
+def source_members(captured, existing):
+    """Stage the complete fixed NDU source domain before native member admission.
+
+    These are package resources, distinct from the eight native products.
+    Both fixed original contracts and all 89 source bytes enter the unchanged
+    native 99-record policy before the existing wheel writer creates RECORD.
+    No existing member may be replaced with different bytes.
+    """
+    if type(captured) is not dict or type(existing) is not dict:
+        raise ValueError("NDU source staging requires captured immutable byte maps")
+    pins = {}
+    for name, expected in CONTRACTS:
+        raw = captured.get(name)
+        if type(raw) is not bytes or sha256(raw).hexdigest() != expected:
+            raise ValueError("captured NDU contract differs: " + name)
+        for source, pin in json.loads(raw)["source_files"].items():
+            if source in pins and pins[source] != pin:
+                raise ValueError("fixed NDU contracts disagree on a source")
+            pins[source] = pin
+    if len(pins) != 89:
+        raise ValueError("the complete fixed NDU source domain changed")
+    pins.update(CONTRACTS)
+    if len(pins) != 91:
+        raise ValueError("NDU contracts overlap their implementation source domain")
+    result = {}
+    for name, expected in sorted(pins.items()):
+        raw = captured.get(name)
+        if type(raw) is not bytes or sha256(raw).hexdigest() != expected:
+            raise ValueError("captured NDU package source differs: " + name)
+        key = "hepta/_data/" + name
+        if key in existing:
+            if type(existing[key]) is not bytes or existing[key] != raw:
+                raise ValueError("existing NDU package source differs: " + name)
+        else:
+            result[key] = raw
+    return result
+
+
+def host_source_members(captured, existing):
+    """Bind the installed policy's self-source to its actual packaged module.
+
+    This is a host source resource.  Its bytes come from the same captured Git
+    input as the ordinary module, outside the fixed 99 native input records.
+    The original runtime self-source check and both native contracts stay exact.
+    """
+    if type(captured) is not dict or type(existing) is not dict:
+        raise ValueError("NDU host source staging requires immutable byte maps")
+    name = "hepta/hia_ndu_native_policy.py"
+    raw = captured.get(name)
+    if type(raw) is not bytes:
+        raise ValueError("captured NDU policy source is missing or mutable")
+    if type(existing.get(name)) is not bytes or existing[name] != raw:
+        raise ValueError("packaged NDU policy module differs from captured source")
+    key = "hepta/_data/" + name
+    if key in existing:
+        if type(existing[key]) is not bytes or existing[key] != raw:
+            raise ValueError("packaged NDU policy self-source differs")
+        return {}
+    return {key: raw}
+
+
 def package_input(products, files):
     """Frame all physical products and all already-packaged contract sources."""
     if set(products) != {row[1] for row in MEMBERS}:
