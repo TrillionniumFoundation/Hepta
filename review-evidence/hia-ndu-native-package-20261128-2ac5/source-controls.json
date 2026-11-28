@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "scope": "CURRENT_NDU_PACKAGE_SOURCE_CONTROLS",
+  "source_unchanged": true,
+  "steps": [
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5/native-package-source');sys.argv=['unittest','-v','tests.test_hia_ndu_package_members'];runpy.run_module('unittest',run_name='__main__')"
+      ],
+      "name": "source6",
+      "returncode": 0,
+      "seconds": 0.8964699578937143
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5/native-package-source');sys.argv=['tools.generate_hia_ndu_package_members','--check'];runpy.run_module('tools.generate_hia_ndu_package_members',run_name='__main__')"
+      ],
+      "name": "author-check",
+      "returncode": 0,
+      "seconds": 0.6134102079086006
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5/native-package-source');sys.argv=['tools.hia_native_release_dependencies','--check-source-files'];runpy.run_module('tools.hia_native_release_dependencies',run_name='__main__')"
+      ],
+      "name": "release-dependencies",
+      "returncode": 0,
+      "seconds": 0.11324154189787805
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "diff",
+        "--check"
+      ],
+      "name": "diff-check",
+      "returncode": 0,
+      "seconds": 0.03145662508904934
+    }
+  ]
+}
