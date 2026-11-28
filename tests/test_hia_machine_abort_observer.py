@@ -134,6 +134,25 @@ class AbortObserverNativeTests(unittest.TestCase):
                 item.before.pop(extra)
             self.assertIsNone(item.active)
 
+    def test_matrix_activation_waits_for_the_original_test_lifecycle(self):
+        import importlib
+        module = importlib.import_module('tests.test_hia_program_native')
+        original_subprocess = module.subprocess
+        with tempfile.TemporaryDirectory(prefix='hia-abort-observer-order-') as temporary:
+            item = observer.OwnedAbortObserver(ROOT, Path(temporary))
+            with item:
+                self.assertIsNone(item.module)
+                self.assertIs(module.subprocess, original_subprocess)
+                case = module.DirectExecutionTests(observer.TARGET.rsplit('.', 1)[1])
+                item.begin_matrix(case)
+                self.assertIs(item.active, case)
+                self.assertIs(module.subprocess, item.view)
+                item.end_matrix(case)
+                self.assertIsNone(item.active)
+                self.assertIs(module.subprocess, original_subprocess)
+            with self.assertRaisesRegex(ValueError, '66-child'):
+                item.finish()
+
     def test_hook_interference_is_rejected_and_original_hooks_restored(self):
         with tempfile.TemporaryDirectory(prefix='hia-abort-observer-hooks-') as temporary:
             item = observer.OwnedAbortObserver(ROOT, Path(temporary))
@@ -144,7 +163,7 @@ class AbortObserverNativeTests(unittest.TestCase):
                 item.__exit__(None, None, None)
             self.assertIs(unittest.TextTestResult.startTest, initial_start)
             self.assertIs(unittest.TextTestResult.stopTest, initial_stop)
-            self.assertIs(item.module.subprocess, subprocess)
+            self.assertIsNone(item.module)
 
 
 if __name__ == '__main__':

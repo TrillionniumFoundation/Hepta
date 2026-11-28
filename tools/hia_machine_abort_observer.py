@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from contextlib import AbstractContextManager
 from hashlib import sha256
-import importlib
 import json
 import os
 from pathlib import Path
@@ -151,6 +150,10 @@ class OwnedAbortObserver(AbstractContextManager):
         self.before = {}
         self._entered = False
         self._restored = False
+        self.module = None
+        self.method = None
+        self._module_patched = False
+        self._original_module = None
 
     def record(self, row):
         if self.stream is None:
@@ -167,17 +170,8 @@ class OwnedAbortObserver(AbstractContextManager):
         if (self.before[SELF][0] != _SELF_BYTES
                 or sha256(self.before[self.root / TEST_PATH][0]).hexdigest() != TEST_SHA256):
             raise ValueError('abort observer or original test whole source differs')
-        self.module = importlib.import_module('tests.test_hia_program_native')
-        if Path(self.module.__file__).resolve(strict=True) != self.root / TEST_PATH:
-            raise ValueError('abort observer imported a different test source root')
-        self.method = getattr(self.module.DirectExecutionTests, TARGET.rsplit('.', 1)[1])
-        expected = _method_code(self.before[self.root / TEST_PATH][0], str(self.root / TEST_PATH))
-        if (self.method.__code__ != expected or self.method.__globals__ is not vars(self.module)
-                or self.module.subprocess is not subprocess):
-            raise ValueError('abort observer original executed method or subprocess binding differs')
         self._start = unittest.TextTestResult.startTest
         self._stop = unittest.TextTestResult.stopTest
-        self._original_module = self.module.subprocess
         self.view = _SubprocessView(self)
 
         def start(result, test):
@@ -185,8 +179,7 @@ class OwnedAbortObserver(AbstractContextManager):
             if test.id() == TARGET:
                 if self.active is not None or self.started:
                     raise ValueError('original abort matrix started more than once')
-                self.active = test
-                self.started.append(test.id())
+                self.begin_matrix(test)
             return answer
 
         def stop(result, test):
@@ -194,23 +187,52 @@ class OwnedAbortObserver(AbstractContextManager):
                 return self._stop(result, test)
             finally:
                 if test.id() == TARGET:
-                    if self.active is not test:
-                        raise ValueError('original abort matrix lifecycle differs')
-                    self.stopped.append(test.id())
-                    self.active = None
+                    self.end_matrix(test)
 
         self._start_wrapper, self._stop_wrapper = start, stop
-        self.module.subprocess = self.view
         unittest.TextTestResult.startTest = start
         unittest.TextTestResult.stopTest = stop
         self._entered = True
         return self
 
+    def begin_matrix(self, test):
+        # The original loader has now imported this module in its original
+        # group order. Do not import it earlier in the qualifier lifecycle.
+        self.module = sys.modules['tests.test_hia_program_native']
+        if (Path(self.module.__file__).resolve(strict=True) != self.root / TEST_PATH
+                or type(test) is not self.module.DirectExecutionTests):
+            raise ValueError('abort observer selected a different actual test class or root')
+        self.method = getattr(self.module.DirectExecutionTests, TARGET.rsplit('.', 1)[1])
+        expected = _method_code(self.before[self.root / TEST_PATH][0], str(self.root / TEST_PATH))
+        if (self.method.__code__ != expected or self.method.__globals__ is not vars(self.module)
+                or self.module.subprocess is not subprocess):
+            raise ValueError('abort observer original executed method or subprocess binding differs')
+        self._original_module = self.module.subprocess
+        self.module.subprocess = self.view
+        self._module_patched = True
+        self.active = test
+        self.started.append(test.id())
+
+    def end_matrix(self, test):
+        mismatch = (self.active is not test or not self._module_patched
+                    or self.module.subprocess is not self.view)
+        if self._module_patched:
+            self.module.subprocess = self._original_module
+            self._module_patched = False
+        self.active = None
+        self.stopped.append(test.id())
+        if mismatch:
+            raise ValueError('original abort matrix lifecycle or subprocess binding differs')
+
     def __exit__(self, exc_type, exc, tb):
-        mismatch = (self.module.subprocess is not self.view
-                    or unittest.TextTestResult.startTest is not self._start_wrapper
+        mismatch = (unittest.TextTestResult.startTest is not self._start_wrapper
                     or unittest.TextTestResult.stopTest is not self._stop_wrapper)
-        self.module.subprocess = self._original_module
+        if self._module_patched:
+            mismatch = mismatch or self.module.subprocess is not self.view
+            self.module.subprocess = self._original_module
+            self._module_patched = False
+        if self.module is not None:
+            mismatch = mismatch or self.module.subprocess is not self._original_module
         unittest.TextTestResult.startTest = self._start
         unittest.TextTestResult.stopTest = self._stop
         if self.stream is not None:
@@ -227,7 +249,7 @@ class OwnedAbortObserver(AbstractContextManager):
         for path, value in self.before.items():
             if snapshot(path) != value:
                 raise ValueError('owned abort observer source changed: ' + str(path))
-        if getattr(self.module.DirectExecutionTests, TARGET.rsplit('.', 1)[1]) is not self.method:
+        if self.module is not None and getattr(self.module.DirectExecutionTests, TARGET.rsplit('.', 1)[1]) is not self.method:
             raise ValueError('original abort method changed during observation')
 
     def finish(self):
