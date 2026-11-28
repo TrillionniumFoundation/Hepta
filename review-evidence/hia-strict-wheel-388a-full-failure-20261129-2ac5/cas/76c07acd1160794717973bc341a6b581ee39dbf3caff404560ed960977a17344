@@ -1,0 +1,16 @@
+from pathlib import Path
+import hashlib,json,os,stat,sys,time
+B=Path("/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5")
+P=B/"incoming-388a"/"launcher.py";O=B/"388a-launch-observer-v1";O.mkdir(mode=0o700)
+expected=json.loads("{\"bytes\":3315,\"sha256\":\"9284188f2757ce0400f740c24055d3d7e6eb2a5d87e82067ec04deedfd268e03\"}")
+def ident(s):return(s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+s=P.lstat();assert stat.S_ISREG(s.st_mode)and s.st_nlink==1
+fd=os.open(P,os.O_RDONLY|os.O_NOFOLLOW)
+with os.fdopen(fd,"rb")as f:
+ assert ident(os.fstat(f.fileno()))==ident(s);raw=f.read();assert ident(os.fstat(f.fileno()))==ident(s)
+assert len(raw)==expected["bytes"]and hashlib.sha256(raw).hexdigest()==expected["sha256"]and ident(P.lstat())==ident(s)
+(O/"observer.py").write_text(sys.argv[1]);(O/"launcher.py").write_bytes(raw)
+intent={"schema":"hepta.qa.actual-original-launcher-exec.v1","source_head":"388ab2a578e7ed3be00bd3849ca22705edc9bfab","launcher":str(P),"launcher_pin":expected,"argv":["/usr/bin/python3","-I","-B",str(P)],"physical_identity":list(ident(s)),"atime_is_not_identity":True,"actual_original_launcher_exec_next":True,"no_product_has_executed_in_this_observer":True}
+(O/"intent.json").write_text(json.dumps(intent,sort_keys=True,indent=2)+"\n")
+print("ACTUAL_ORIGINAL_LAUNCHER_EXEC_NEXT",json.dumps(intent),flush=True)
+os.execv("/usr/bin/python3",intent["argv"])

@@ -1,0 +1,136 @@
+from pathlib import Path
+import json,hashlib
+B=Path("/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5")
+D=B/"388a-failure-analysis-v1"
+D.mkdir(mode=0o700)
+sessions={"actual-whole-pep517":"dpty-735cce5ba8f717d413205391184ef37e23699c81083d98fce40ad6b3c89ffdfd","selected-archive-read":"dpty-0a4df7fc73fd5e19297889b7acd1ca6d4a3aed06cf78016f82d7f24e7231e578","component-input-index":"dpty-ebaba16b74689914bcad0457f8dff6e0612d6ad507b0e201fbf8639dfd07d217"}
+for label,sid in sessions.items():
+ p=Path.home()/".local/state/hepta-runtime-mac-worker/terminals"/sid/"output.log"
+ raw=p.read_bytes();(D/(label+".log")).write_bytes(raw)
+diagnosis={"source_head":"388ab2a578e7ed3be00bd3849ca22705edc9bfab","whole_pep517_status":"FAIL_BEFORE_WHEEL","actual_cause":"package_input rejected omitted docs/HIA_NATIVE_NDU_RANK_BUILD.json; full audit found 69 of fixed 91 package source resources omitted by manifest and base-wheel declaration","original_limits_unchanged":True,"native_cold_status":"NATIVE_COLD_SELFHOST_REPLAY_PASS","native_nested_ns":129953887086,"native_cleanup_ns":21832536,"native_wall_ns":145221115675,"whole_wheel_qualification":False,"pip_install_executed":False,"original_17_plus_3_run":False,"machine112_run":False,"sessions":sessions}
+(D/"diagnosis.json").write_text(json.dumps(diagnosis,sort_keys=True,indent=2)+"\n")
+
+from pathlib import Path
+import hashlib,io,json,os,stat,subprocess,sys,tarfile,time
+B=Path("/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5")
+O=B/"strict388a-complete-failure-archive-v1"
+O.mkdir(mode=0o700)
+(O/"capture.py").write_text(sys.argv[1])
+HEAD="388ab2a578e7ed3be00bd3849ca22705edc9bfab"
+roots=(
+"strict-whole-wheel-pep517-388a-v1",
+"strict-whole-wheel-pep517-388a-input-v1",
+"388a-first-failure-read-v1",
+"388a-launch-observer-v1",
+"388a-migration-proof",
+"388a-transport-observer-v1",
+"incoming-388a",
+"388a-failure-analysis-v1",
+)
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def identity(s):
+ return [s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns]
+def metadata(p):
+ s=p.lstat();v={"mode":stat.S_IMODE(s.st_mode),"identity":identity(s)}
+ if stat.S_ISDIR(s.st_mode):v["kind"]="directory"
+ elif stat.S_ISREG(s.st_mode):v.update(kind="file",bytes=s.st_size)
+ elif stat.S_ISLNK(s.st_mode):v.update(kind="symlink",target=os.readlink(p))
+ else:raise ValueError("unsupported original object "+str(p))
+ return v
+def inventory():
+ result={}
+ for name in roots:
+  p=B/name
+  assert p.exists() or p.is_symlink(),name
+  pending=[p]
+  while pending:
+   item=pending.pop();n=item.relative_to(B).as_posix()
+   assert n not in result,n
+   row=metadata(item);result[n]=row
+   if row["kind"]=="directory":pending.extend(sorted(item.iterdir(),reverse=True))
+ return result
+def full_digest(p,row):
+ fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW)
+ h=hashlib.sha256();size=0
+ with os.fdopen(fd,"rb")as f:
+  assert identity(os.fstat(f.fileno()))==row["identity"]
+  while raw:=f.read(1<<20):h.update(raw);size+=len(raw)
+  assert size==row["bytes"] and identity(os.fstat(f.fileno()))==row["identity"]
+ assert identity(p.lstat())==row["identity"]
+ return h.hexdigest()
+start=time.monotonic()
+assert subprocess.check_output(["git","-C",str(B/"source-388a"),"rev-parse","HEAD"]).decode().strip()==HEAD
+assert subprocess.check_output(["git","-C",str(B/"source-388a"),"status","--porcelain=v1","--untracked-files=no"])==b""
+rows=inventory()
+for name,row in rows.items():
+ if row["kind"]=="file":row["sha256"]=full_digest(B/name,row)
+before={n:{k:v for k,v in row.items()if k!="sha256"}for n,row in rows.items()}
+assert inventory()==before
+cold=json.loads((B/"388a-first-failure-read-v1/cold.json").read_bytes())
+assert cold["status"]=="NATIVE_COLD_SELFHOST_REPLAY_PASS" and len(cold["source_manifest"])==1488
+assert cold["qualification_wall_limit_seconds"]==180 and cold["cleanup_wall_limit_seconds"]==3
+backend=B/"strict-whole-wheel-pep517-388a-v1/completed-backend-work/original.tar.gz"
+assert rows[str(backend.relative_to(B))]["sha256"]=="3278427e2e1f7378f097dd3f0af7ff7d9a2757593c92dff5254da931cbf417c7"
+manifest={"schema":"hepta.qa.strict-whole-wheel-original-failure-archive.v1",
+ "source_head":HEAD,"source_tree":"c079f3724c503ca404b18c083ebb4a7d859a2335",
+ "root":str(B),"roots":list(roots),"files":rows,
+ "capture_scope":"complete existing original output trees and exact controllers; complete source is separately retained in its normal Git graph and whole physical input manifests",
+ "native_cold_status":cold["status"],"strict_whole_wheel_status":"FAIL_BEFORE_WHEEL",
+ "machine112_status":"NOT_RUN_388A_WHEEL_NOT_CREATED",
+ "product_reexecuted":False,"inputs_deleted":False}
+manifest_raw=(json.dumps(manifest,sort_keys=True,indent=2)+"\n").encode()
+(O/"manifest.json").write_bytes(manifest_raw)
+class CheckedReader:
+ def __init__(self,stream):self.stream=stream;self.h=hashlib.sha256();self.size=0
+ def read(self,n=-1):
+  raw=self.stream.read(n);self.h.update(raw);self.size+=len(raw);return raw
+archive=O/"originals.tar.gz"
+with tarfile.open(archive,"w:gz",compresslevel=1,format=tarfile.PAX_FORMAT)as tf:
+ info=tarfile.TarInfo("MANIFEST.json");info.size=len(manifest_raw);info.mode=0o400;tf.addfile(info,io.BytesIO(manifest_raw))
+ raw=Path(__file__).read_bytes()if "__file__"in globals()and Path(__file__).is_file()else sys.argv[1].encode()
+ info=tarfile.TarInfo("ARCHIVE_OBSERVER.py");info.size=len(raw);info.mode=0o400;tf.addfile(info,io.BytesIO(raw))
+ for name,row in sorted(rows.items()):
+  p=B/name;assert metadata(p)==before[name]
+  info=tarfile.TarInfo("originals/"+name);info.mode=row["mode"];info.mtime=row["identity"][5]/1e9
+  if row["kind"]=="directory":info.type=tarfile.DIRTYPE;tf.addfile(info)
+  elif row["kind"]=="symlink":info.type=tarfile.SYMTYPE;info.linkname=row["target"];tf.addfile(info)
+  else:
+   info.size=row["bytes"]
+   fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW)
+   with os.fdopen(fd,"rb")as stream:
+    assert identity(os.fstat(stream.fileno()))==row["identity"]
+    checked=CheckedReader(stream);tf.addfile(info,checked)
+    assert checked.size==row["bytes"] and checked.h.hexdigest()==row["sha256"] and not stream.read(1)
+    assert identity(os.fstat(stream.fileno()))==row["identity"]
+  assert metadata(p)==before[name]
+assert inventory()==before
+seen=set()
+with tarfile.open(archive,"r:gz")as tf:
+ for member in tf:
+  if member.name=="MANIFEST.json":
+   assert tf.extractfile(member).read()==manifest_raw;continue
+  if member.name=="ARCHIVE_OBSERVER.py":
+   assert tf.extractfile(member).read()==sys.argv[1].encode();continue
+  assert member.name.startswith("originals/")
+  name=member.name.removeprefix("originals/").rstrip("/")if member.isdir()else member.name.removeprefix("originals/")
+  assert name in rows and name not in seen;seen.add(name);row=rows[name]
+  assert member.mode==row["mode"]
+  if row["kind"]=="directory":assert member.isdir()
+  elif row["kind"]=="symlink":assert member.issym()and member.linkname==row["target"]
+  else:
+   assert member.isfile()and member.size==row["bytes"]
+   h=hashlib.sha256();n=0;stream=tf.extractfile(member)
+   while raw:=stream.read(1<<20):h.update(raw);n+=len(raw)
+   assert n==row["bytes"]and h.hexdigest()==row["sha256"]
+assert seen==set(rows)
+assert inventory()==before
+archive_row=metadata(archive);archive_sha=full_digest(archive,archive_row)
+result={"status":"COMPLETE_ORIGINAL_FAILURE_ARCHIVE_SEQUENTIAL_READBACK_PASS",
+ "source_head":HEAD,"entries":len(rows),"regular_files":sum(v["kind"]=="file"for v in rows.values()),
+ "raw_bytes":sum(v.get("bytes",0)for v in rows.values()),
+ "archive":str(archive),"archive_bytes":archive_row["bytes"],"archive_sha256":archive_sha,
+ "manifest_sha256":sha(manifest_raw),"observer_sha256":sha(sys.argv[1].encode()),
+ "seconds":time.monotonic()-start,"native_execution":False,"product_reexecuted":False,
+ "original_source_untouched":True,"original_outputs_retained":True}
+(O/"readback.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
+print(json.dumps(result,sort_keys=True),flush=True)
