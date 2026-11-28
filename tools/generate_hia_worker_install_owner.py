@@ -106,8 +106,14 @@ def raw_policies():
     dag=replace_once(dag,'    if phase >= 5600:\n','    if phase == 5870 or phase == 5871:\n        return worker_drop(s, o, w, phase, r)\n    if phase == 5890 or phase == 5891:\n        return worker_retain(s, o, w, phase, r)\n    if phase >= 5900:\n        return worker_publish(s, o, w, phase, r)\n    if phase >= 5600:\n')
     dag=replace_once(dag,'        if get(w, 1519984) == N_DAGS:\n','        if get(w, 1800000) == 1 and get(w, 1519984) == '+str(len(base.RELEASE_DAGS)+len(STAGES))+':\n            return resume(s, o, w, 7800)\n        if get(w, 1800000) == 0 and get(w, 1519984) == N_DAGS:\n')
     dag=replace_once(dag,'        path = C_DAG_PATHS + get(w, 1519984) * 16\n','        path = C_DAG_PATHS + get(w, 1519984) * 16\n        if get(w, 1800000) == 1:\n            path = 1812000 + (get(w, 1519984) - N_DAGS) * 16\n')
-    dag=replace_once(dag,'op > 19','op > 22')
-    dag=replace_once(dag,'    if op >= 7 and op <= 10:\n','    if (op >= 7 and op <= 10) or op == 20 or op == 21 or op == 22:\n')
+    # Extend execution only. The base planner must fall back for Worker
+    # operations, whose explicit drop can transfer ownership and reuse IDs.
+    begin=dag.index('def dag_node(')
+    end=dag.index('\ndef ',begin+1)
+    node=dag[begin:end]
+    node=replace_once(node,'op > 19','op > 22')
+    node=replace_once(node,'    if op >= 7 and op <= 10:\n','    if (op >= 7 and op <= 10) or op == 20 or op == 21 or op == 22:\n')
+    dag=dag[:begin]+node+dag[end:]
     dag=replace_once(dag,'    if op == 1:\n','    if op == 22:\n        return worker_drop(s, o, w, 5870, 0)\n    if op == 21:\n        return worker_retain(s, o, w, 5890, 0)\n    if op == 20:\n        return worker_publish(s, o, w, 5900, 0)\n    if op == 1:\n')
     dag+='\n'+WORKER_DAG
     return policy,dag
