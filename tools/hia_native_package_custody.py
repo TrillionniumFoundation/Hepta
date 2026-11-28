@@ -22,6 +22,8 @@ SELF = Path(__file__).absolute()
 SELF_BYTES = SELF.read_bytes()
 SCHEMA = "hepta.hia.native-package-source-custody.v1"
 MANIFEST = "MANIFEST.in"
+# Builder data is captured separately from the installable package members.
+HOST_BUILD_INPUTS = ("tools/hia_cli_unicode_tables.json",)
 HOST_TRANSPORT_INCLUDES = frozenset({
     "hepta/native/carrier_cell_dispatch.inc",
     "hepta/native/carrier_image_dispatch.inc",
@@ -33,7 +35,7 @@ def _require(condition, message):
         raise ValueError(message)
 
 
-def _inventory(root):
+def _inventory(root, *, native_sources=None):
     """Use the committed package declaration and complete tracked Python domain."""
     manifest = _regular(root / MANIFEST, 16 << 20)
     names = {"setup.py", "pyproject.toml", MANIFEST}
@@ -48,6 +50,11 @@ def _inventory(root):
              "native package has no complete tracked implementation inventory")
     names.update(name for name in host if name.startswith("hepta/"))
     execution = names | host
+    if native_sources is not None:
+        _require(type(native_sources) is dict and native_sources,
+                 "package builder requires the complete admitted native inventory")
+        execution.update(_name(name) for name in native_sources)
+        execution.update(_name(name) for name in HOST_BUILD_INPUTS)
     captured = {
         name: _regular(root / name, 64 << 20, allow_empty=True)
         for name in sorted(execution)
@@ -149,7 +156,7 @@ class NativePackageSourceCustody:
         self._compiler_bytes = _regular(self._compiler, 1 << 20)
         _require(self._compiler_bytes == self._cold.compiler_bytes,
                  "package compiler differs from actual cold B3")
-        self._names, self._captured = _inventory(self.root)
+        self._names, self._captured = _inventory(self.root, native_sources=self._cold.sources)
         _require(self._captured.get("tools/hia_native_package_custody.py") == SELF_BYTES,
                  "package custody differs from its executed source")
         _loaded_sources(self.root, self._captured)
@@ -209,7 +216,7 @@ class NativePackageSourceCustody:
         self._cold.unchanged()
         _require(_regular(self._compiler, 1 << 20) == self._compiler_bytes,
                  "package compiler changed")
-        names, captured = _inventory(self.root)
+        names, captured = _inventory(self.root, native_sources=self._cold.sources)
         _require(names == self._names and captured == self._captured,
                  "complete package source inventory changed")
         _loaded_sources(self.root, self._captured)
@@ -222,3 +229,41 @@ class NativePackageSourceCustody:
                      "package source changed at publication: " + name)
         _require(_regular(SELF, 64 << 20) == SELF_BYTES,
                  "executed package custody changed at publication")
+
+
+def verify_package_build_inputs(custody, *, root, compiler_bytes, cold_bytes,
+                                sources, captured):
+    """Admit a builder's inputs through the exact live package source binding.
+
+    The native report remains the complete original native map.  A Python
+    author is accepted only as an already captured Git and execution input of
+    this same package construction; it never joins native cold authority.
+    """
+    _require(type(custody) is NativePackageSourceCustody,
+             "builder requires the exact native package source custody")
+    _require(type(captured) is dict and captured
+             and all(type(name) is str and type(raw) is bytes
+                     for name, raw in captured.items()),
+             "package builder requires complete immutable captured inputs")
+    custody.verify_context(root, compiler_bytes, cold_bytes, sources)
+    for name, raw in captured.items():
+        _name(name)
+        _require(name in custody._captured and custody._captured[name] == raw,
+                 "builder input differs from complete package custody: " + name)
+        if name in sources:
+            _require(sources[name] == sha256(raw).hexdigest(),
+                     "builder native input differs from actual cold: " + name)
+    return {
+        "schema": "hepta.hia.native-package-builder-custody.v1",
+        "package_input_custody_sha256": sha256(custody._receipt_bytes).hexdigest(),
+        "cold_source_head": custody.receipt["cold_source_head"],
+        "host_source_head": custody.receipt["host_source_head"],
+        "host_source_tree": custody.receipt["host_source_tree"],
+        "native_inputs": {name: sha256(raw).hexdigest()
+                          for name, raw in sorted(captured.items()) if name in sources},
+        "host_package_and_authoring_inputs": {
+            name: sha256(raw).hexdigest()
+            for name, raw in sorted(captured.items()) if name not in sources},
+        "host_package_is_native_qualified": False,
+        "whole_native_delivery_qualified": False,
+    }

@@ -168,7 +168,7 @@ def _wheel_contents(path, sources, captured, images):
     return files, distribution, release_tag
 
 
-def _native_cli_scripts(directory, compiler, cold_report, distribution, *, sources):
+def _native_cli_scripts(directory, compiler, cold_report, distribution, *, sources, package_custody=None):
     """Produce pip's scripts directly from the authenticated public Core build."""
     from hepta.hia_program_selfhost import SOURCE_FILES
     from tools.build_hia_core_edit import DISPATCH_ROLES, PROGRAMS, build as build_core
@@ -183,7 +183,8 @@ def _native_cli_scripts(directory, compiler, cold_report, distribution, *, sourc
     def retain(source, image):
         if source in applications:
             captured[source] = image
-    build_core(directory, compiler, cold_report, release_only=True, wheel_layout=True, retain_compiled_image=retain)
+    build_core(directory, compiler, cold_report, release_only=True, wheel_layout=True,
+               retain_compiled_image=retain, package_custody=package_custody)
     receipt = json.loads((directory / 'build.json').read_bytes())
     paths = {name: directory / name for kind, (name, _) in PROGRAMS.items() if kind != 'emit_object'}
     paths['hia-nominal-constructor'] = directory / 'nominal-constructor/hia-nominal-constructor'
@@ -430,12 +431,12 @@ def _write_wheel(path, files, distribution, record_images, *, ndu_members=None):
     return {name: digests[name] for name in sorted(files)}
 
 
-def _cli_package_members(output, compiler, cold_report):
+def _cli_package_members(output, compiler, cold_report, *, package_custody=None):
     from hepta.hia_cli_native import DISCOVERY_BUNDLE_SCHEMA
     from tools.build_hia_cli_discovery_json import build as build_discovery
     from tools.build_hia_cli_native import build as build_cli
 
-    manifest = build_cli(output, compiler, cold_report)
+    manifest = build_cli(output, compiler, cold_report, package_custody=package_custody)
     original = manifest.read_bytes()
     bundle = json.loads(original)
     discovery = build_discovery(output / 'discovery', compiler, cold_report)
@@ -502,7 +503,8 @@ def build(output, compiler, cold_report=None, *, development=False):
     if not development:
         cold_owners = (*CORE_ELF_OWNERS, *proof_owners, INTEGER_OWNER, LEDGER_OWNER, GRAPH_OWNER, ADMISSION_OWNER)
         native_manifests = build_batch(output / 'core-elf', compiler, cold_report,
-                                       candidates=[candidate for _, candidate in cold_owners])
+                                       candidates=[candidate for _, candidate in cold_owners],
+                                       package_custody=package_custody)
         owners.extend((selector, candidate + '/', native_manifests[candidate])
                       for selector, candidate in cold_owners)
     owner_members, manifests, proof_manifests, owner_inputs = {}, [], [], {}
@@ -536,12 +538,14 @@ def build(output, compiler, cold_report=None, *, development=False):
         owner_members['hepta/' + PROOF_BUNDLE_RESOURCE] = proof_bundle
         pin += (sha256(proof_bundle).hexdigest(),)
     if not development:
-        cli_members, cli_inputs, cli_pin = _cli_package_members(output / 'cli-owner', compiler, cold_report)
+        cli_members, cli_inputs, cli_pin = _cli_package_members(
+            output / 'cli-owner', compiler, cold_report, package_custody=package_custody)
         owner_members.update(cli_members)
         owner_inputs.update(cli_inputs)
         pin += (cli_pin,)
         from tools.build_hia_safe_core_binder import build as build_binder
-        executable = build_binder(output / 'elf-binder', compiler, cold_report)
+        executable = build_binder(output / 'elf-binder', compiler, cold_report,
+                                  package_custody=package_custody)
         native_binder = executable.read_bytes()
         owner_inputs[executable] = native_binder
         owner_members['hepta/' + BINDER_RESOURCE] = native_binder
@@ -554,7 +558,8 @@ def build(output, compiler, cold_report=None, *, development=False):
         from tools.build_hia_native_store_release import source_owned_reference
         owned_dir = output / 'owned-reference'
         owned_dir.mkdir(mode=0o700)
-        native_tools = cold_tools(owned_dir, compiler, cold_report, sources)
+        native_tools = cold_tools(owned_dir, compiler, cold_report, sources,
+                                  package_custody=package_custody)
         executable = source_owned_reference(*native_tools, compiler_bytes, sources)
         owner_members['hepta/' + OWNED_VM_RESOURCE] = executable
         pin += tuple(sha256(owner_members['hepta/' + resource]).hexdigest() for resource in (
@@ -571,7 +576,8 @@ def build(output, compiler, cold_report=None, *, development=False):
     ndu_members = None
     if not development:
         cli_scripts, cli_inputs, assembly_images = _native_cli_scripts(
-            output / 'native-cli', compiler, cold_report, distribution, sources=sources)
+            output / 'native-cli', compiler, cold_report, distribution, sources=sources,
+            package_custody=package_custody)
         owner_members.update(cli_scripts)
         owner_inputs.update(cli_inputs)
         for resource in (ASSEMBLY_RENDER_RESOURCE, ASSEMBLY_SYNTAX_RESOURCE, ASSEMBLY_DIAGNOSTIC_RESOURCE,

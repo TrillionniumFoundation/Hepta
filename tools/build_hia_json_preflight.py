@@ -39,7 +39,8 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
     contract = validate_release_contract(ROOT)
     if source_domain(contract) == 'native':
         if type(qualification) is not dict or qualification.get('schema') != SCHEMA:
-            raise ValueError('native source domain requires a native-v2 cold qualification')
+            raise ValueError('native source domain requires a native-v2 cold qualification; '
+                             'a completed matching native cold qualification is required')
         from tools.generate_hia_native_observer import reference_image
         return admit_native_report(compiler_bytes, cold_bytes,
                                    contract=contract,
@@ -306,7 +307,7 @@ def _image_manifest(candidate, protocol, source, image, image_name, compiler_sha
             'image_sha256': sha256(image).hexdigest(), 'compiler_sha256': compiler_sha}
 
 
-def build_batch(output, compiler, cold_report, *, candidates):
+def build_batch(output, compiler, cold_report, *, candidates, package_custody=None):
     """Compile generic helper sources in the sealed HIA source builder."""
     from tools.build_hia_source_build import compile_source_batch
 
@@ -323,9 +324,18 @@ def build_batch(output, compiler, cold_report, *, candidates):
         if sha256(source).hexdigest() != source_identity.get(path.relative_to(ROOT).as_posix()):
             raise ValueError('native candidate source changed after contract admission')
         files[path] = source
+    package_binding = None
+    if package_custody is not None:
+        from tools.hia_native_package_custody import verify_package_build_inputs
+        package_binding = verify_package_build_inputs(
+            package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+            cold_bytes=raw, sources=source_identity,
+            captured={path.relative_to(ROOT).as_posix(): source
+                      for path, source in files.items()})
     output.mkdir(mode=0o700)
     images = compile_source_batch(output / 'bootstrap', compiler, cold_report,
-                                  {path.name: source for path, source in files.items()})
+                                  {path.name: source for path, source in files.items()},
+                                  package_custody=package_custody)
     if (compiler.read_bytes() != compiler_bytes or cold_report.read_bytes() != raw
             or any(path.read_bytes() != source for path, source in files.items())
             or current_sources() != source_identity):
@@ -347,6 +357,13 @@ def build_batch(output, compiler, cold_report, *, candidates):
         path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
         path.chmod(0o600)
         manifests[candidate] = path
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+                cold_bytes=raw, sources=source_identity,
+                captured={path.relative_to(ROOT).as_posix(): source
+                          for path, source in files.items()}) != package_binding:
+            raise ValueError('native batch package custody changed')
     return manifests
 
 

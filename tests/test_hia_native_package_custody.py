@@ -234,6 +234,159 @@ class NativePackageCustodyTests(unittest.TestCase):
             self.assertEqual(ast.dump(select(before), include_attributes=False),
                              ast.dump(select(current), include_attributes=False))
 
+    def _builder_fixture(self):
+        # Only the existing data-only Git fixture is used here.  A constructed
+        # test object grants no native qualification or execution evidence.
+        value = object.__new__(custody.NativePackageSourceCustody)
+        value.root = self.root
+        value._compiler_bytes = self.compiler
+        value._cold = types.SimpleNamespace(
+            report_bytes=json.dumps(self.report).encode(), sources=self.sources)
+        value._captured = dict(self.captured)
+        value._receipt_bytes = custody._canonical(self.capture())
+        return value
+
+    def _verify_builder_fixture(self, value, **changes):
+        request = {"root": self.root, "compiler_bytes": self.compiler,
+                   "cold_bytes": json.dumps(self.report).encode(),
+                   "sources": self.sources, "captured": dict(self.captured)}
+        request.update(changes)
+        def actual_git_readback():
+            if custody._canonical(self.capture()) != value._receipt_bytes:
+                raise ValueError("fixture actual Git custody changed")
+        with patch.object(value, "verify_unchanged", side_effect=actual_git_readback):
+            return custody.verify_package_build_inputs(value, **request)
+
+    def test_builder_custody_keeps_native_and_actual_host_git_inputs_distinct(self):
+        value = self._builder_fixture()
+        result = self._verify_builder_fixture(value)
+        self.assertEqual(set(result["native_inputs"]), set(self.sources))
+        self.assertEqual(set(result["host_package_and_authoring_inputs"]),
+                         set(self.captured) - set(self.sources))
+        self.assertEqual(result["package_input_custody_sha256"],
+                         sha256(value._receipt_bytes).hexdigest())
+        self.assertFalse(result["host_package_is_native_qualified"])
+        self.assertFalse(result["whole_native_delivery_qualified"])
+
+    def test_builder_custody_refuses_imitation_and_subclass_before_callbacks(self):
+        class Imitation:
+            def verify_context(self, *arguments):
+                self.fail("imitation callback entered")
+        class Derived(custody.NativePackageSourceCustody):
+            pass
+        for value in (None, {}, Imitation(), object.__new__(Derived)):
+            with self.subTest(value=type(value)), self.assertRaisesRegex(
+                    ValueError, "exact native package source custody"):
+                custody.verify_package_build_inputs(value, root=self.root,
+                    compiler_bytes=self.compiler, cold_bytes=b"fixture",
+                    sources=self.sources, captured=self.captured)
+
+    def test_builder_custody_binds_root_compiler_report_and_complete_native_map(self):
+        value = self._builder_fixture()
+        variants = ({"root": self.root.parent}, {"compiler_bytes": self.compiler + b"x"},
+                    {"cold_bytes": b"changed"}, {"sources": {}})
+        for change in variants:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self._verify_builder_fixture(value, **change)
+
+    def test_builder_custody_refuses_missing_changed_and_mutable_inputs(self):
+        value = self._builder_fixture()
+        for captured in ({}, {"tools/absent.py": b"absent"},
+                         {"tools/author.py": self.captured["tools/author.py"] + b"x"},
+                         {"native/owner.hepta": self.captured["native/owner.hepta"] + b"x"},
+                         {"tools/author.py": bytearray(self.captured["tools/author.py"])},
+                         {"../tools/author.py": b"bad"}):
+            with self.subTest(captured=list(captured)), self.assertRaises(ValueError):
+                self._verify_builder_fixture(value, captured=captured)
+
+    def test_builder_custody_rechecks_real_late_host_bytes_and_git_head(self):
+        value = self._builder_fixture()
+        self._verify_builder_fixture(value)
+        (self.root / "tools/author.py").write_bytes(b"late bytes\n")
+        with self.assertRaises(ValueError):
+            self._verify_builder_fixture(value)
+        (self.root / "tools/author.py").write_bytes(self.captured["tools/author.py"])
+        self.git("commit", "--allow-empty", "-qm", "new exact commit")
+        with self.assertRaises(ValueError):
+            self._verify_builder_fixture(value)
+
+    def test_source_cli_and_binder_refuse_fake_package_custody_before_output(self):
+        from tools import build_hia_source_build as seed
+        from tools import build_hia_cli_native as cli
+        from tools import build_hia_safe_core_binder as binder
+        from tools import build_hia_json_preflight as preflight
+        compiler, cold = self.root / "compiler", self.root / "cold"
+        compiler.write_bytes(b"data-only compiler")
+        cold.write_bytes(b"data-only cold")
+        calls = (
+            (seed, lambda out: seed._build_captured(
+                out, compiler, cold, package_custody=object())),
+            (cli, lambda out: cli.build(out, compiler, cold, package_custody=object())),
+            (binder, lambda out: binder.build(
+                out, compiler, cold, package_custody=object())),
+            (preflight, lambda out: preflight.build_batch(
+                out, compiler, cold, candidates=["preflight"], package_custody=object())),
+        )
+        source = preflight.ROOT / "examples/hia_bootstrap/json_preflight.hepta"
+        admitted = {source.relative_to(preflight.ROOT).as_posix():
+                    sha256(source.read_bytes()).hexdigest()}
+        for number, (module, call) in enumerate(calls):
+            output = self.root / ("refused-output-" + str(number))
+            with (self.subTest(module=module.__name__),
+                  patch.object(module, "admit_cold_build", return_value=admitted),
+                  self.assertRaisesRegex(ValueError, "exact native package source custody")):
+                call(output)
+            self.assertFalse(output.exists())
+
+    def test_original_source_cli_and_binder_source_map_guards_still_reject(self):
+        from tools import build_hia_source_build as seed
+        from tools import build_hia_cli_native as cli
+        from tools import build_hia_safe_core_binder as binder
+        compiler, cold = self.root / "compiler", self.root / "cold"
+        compiler.write_bytes(b"data-only compiler")
+        cold.write_bytes(b"data-only cold")
+        calls = (
+            (seed, lambda out: seed._build_captured(out, compiler, cold),
+             "source builder source missing from matching cold contract"),
+            (cli, lambda out: cli.build(out, compiler, cold),
+             "CLI bundle inputs are outside the matching current cold closure"),
+            (binder, lambda out: binder.build(out, compiler, cold),
+             "Safe Core binder input differs from admitted cold source"),
+        )
+        for number, (module, call, message) in enumerate(calls):
+            output = self.root / ("legacy-refused-output-" + str(number))
+            with (self.subTest(module=module.__name__),
+                  patch.object(module, "admit_cold_build", return_value={}),
+                  self.assertRaisesRegex(ValueError, message)):
+                call(output)
+            self.assertFalse(output.exists())
+
+    def test_builder_inventory_captures_all_native_inputs_and_explicit_host_data(self):
+        native = "native/private_transport.S"
+        host = "tools/fixed_table.json"
+        added = {
+            native: b"mechanical input fixture; never executed\n",
+            host: b'{"fixture":true}\n',
+            "setup.py": b"# setup fixture\n",
+            "pyproject.toml": b"# backend fixture\n",
+            "MANIFEST.in": b"include native/owner.hepta\n",
+        }
+        for name, raw in added.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        self.commit()
+        native_sources = {**self.sources, native: sha256(added[native]).hexdigest()}
+        with patch.object(custody, "HOST_BUILD_INPUTS", (host,)):
+            names, captured = custody._inventory(self.root, native_sources=native_sources)
+            self.assertNotIn(native, names)
+            self.assertNotIn(host, names)
+            self.assertEqual(captured[native], added[native])
+            self.assertEqual(captured[host], added[host])
+            (self.root / host).unlink()
+            with self.assertRaises(ValueError):
+                custody._inventory(self.root, native_sources=native_sources)
+
 
 if __name__ == "__main__":
     unittest.main()

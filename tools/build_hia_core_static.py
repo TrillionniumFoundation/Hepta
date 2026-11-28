@@ -15,9 +15,10 @@ ROLE_ORDER = ('catalog', 'capabilities', 'normalize_core', 'verify_core_json', '
 KINDS = tuple(kind for kind in ROLE_ORDER if kind not in ('dispatch', 'packed_exec'))
 
 
-def cold_tools(directory, compiler, cold_report, admitted):
+def cold_tools(directory, compiler, cold_report, admitted, *, package_custody=None):
     """Bootstrap the native seed when this builder is invoked independently."""
-    _, seed = _build_captured(directory / 'core-source-seed', compiler, cold_report)
+    _, seed = _build_captured(directory / 'core-source-seed', compiler, cold_report,
+                              package_custody=package_custody)
 
     def call(program, operation, wire):
         result = _run_captured(program, operation, wire, directory)

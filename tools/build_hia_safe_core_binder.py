@@ -39,7 +39,8 @@ OBLIGATION_PARTS = {'binder': OBLIGATION_SOURCE, 'elf': 'examples/hia_bootstrap/
                     'wire': 'examples/hia_bootstrap/core_obligation_wire.hepta'}
 
 
-def build(output, compiler, cold_report, *, observe_machine=False, join_observations=False, prove_obligation=False):
+def build(output, compiler, cold_report, *, observe_machine=False, join_observations=False,
+          prove_obligation=False, package_custody=None):
     if sum((observe_machine, join_observations, prove_obligation)) > 1:
         raise ValueError('choose one specific Safe Core execution stage')
     if observe_machine:
@@ -62,8 +63,15 @@ def build(output, compiler, cold_report, *, observe_machine=False, join_observat
                     'tools/generate_hia_safe_core_machine_observe.py', 'tools/generate_hia_safe_core_observations.py',
                     'tools/generate_hia_safe_core_x64_decode.py', 'tools/generate_hia_safe_core_obligation.py')
     sources = {name: (ROOT / name).read_bytes() for name in source_paths}
-    if any(admission.get(name) != sha256(raw).hexdigest() for name, raw in sources.items()):
-        raise ValueError('Safe Core binder input differs from admitted cold source')
+    package_binding = None
+    if package_custody is None:
+        if any(admission.get(name) != sha256(raw).hexdigest() for name, raw in sources.items()):
+            raise ValueError('Safe Core binder input differs from admitted cold source')
+    else:
+        from tools.hia_native_package_custody import verify_package_build_inputs
+        package_binding = verify_package_build_inputs(
+            package_custody, root=ROOT, compiler_bytes=compiler_raw,
+            cold_bytes=report_raw, sources=admission, captured=sources)
     binding = read_adapter_binding(sources[packer], adapter_source(sources[ADAPTER], proof=prove_obligation),
                                    calls=len(CALLS))
     output.mkdir(mode=0o700)
@@ -90,6 +98,12 @@ def build(output, compiler, cold_report, *, observe_machine=False, join_observat
             or cold_report.read_bytes() != report_raw
             or any(path.read_bytes() != before for path, before in images.values())):
         raise ValueError('Safe Core binder changed before publication')
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_raw,
+                cold_bytes=report_raw, sources=admission,
+                captured=sources) != package_binding:
+            raise ValueError('Safe Core binder package custody changed')
     executable = output / product
     with executable.open('xb') as stream:
         stream.write(binary)
@@ -98,11 +112,18 @@ def build(output, compiler, cold_report, *, observe_machine=False, join_observat
         'schema': f'hepta.hia.{stage}-build.v1',
         'compiler_sha256': sha256(compiler_raw).hexdigest(),
         'cold_report_sha256': sha256(report_raw).hexdigest(),
+        **({} if package_binding is None else {'package_input_custody': package_binding}),
         'native_executable_sha256': sha256(binary).hexdigest(),
         'executable': inspection,
         'application_receipts': receipts,
         'native_packer_receipt': receipt,
     }, indent=2, sort_keys=True) + '\n')
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_raw,
+                cold_bytes=report_raw, sources=admission,
+                captured=sources) != package_binding:
+            raise ValueError('Safe Core binder package custody changed at publication')
     return executable
 
 
