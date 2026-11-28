@@ -20,13 +20,28 @@ def _cold_inputs(work):
     return work / 'cold.cold/qualification.evidence/B3.image.bin', report
 
 
+
+def _select_cold_inputs(work):
+    """Select the actual cold entry by the checked source contract's domain."""
+    from tools.hia_release_contract import source_domain, validate_release_contract
+
+    root = Path(__file__).resolve().parents[1]
+    if source_domain(validate_release_contract(root)) != "native":
+        return _cold_inputs(work)
+    from tools.replay_hia_native_cold import replay
+    from tools.hia_cold_compiler import compiler_from_cold_report
+
+    report = work / "cold.json"
+    replay(report)
+    return compiler_from_cold_report(report), report
+
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     from tools.build_hia_default_release import build
 
     destination = Path(wheel_directory).resolve()
     with TemporaryDirectory(prefix='hia-wheel-') as tmp:
         work = Path(tmp).resolve()
-        compiler, report = _cold_inputs(work)
+        compiler, report = _select_cold_inputs(work)
         wheel = build(work / 'release', compiler, report)
         copyfile(wheel, destination / wheel.name)
         return wheel.name
@@ -41,7 +56,7 @@ def build_editable(wheel_directory, config_settings=None, metadata_directory=Non
     with TemporaryDirectory(prefix='hia-editable-') as tmp:
         work = Path(tmp).resolve()
         base = work / build_python_editable(str(work), config_settings, metadata_directory)
-        compiler, report = _cold_inputs(work)
+        compiler, report = _select_cold_inputs(work)
         sources = admit_cold_build(compiler.read_bytes(), report.read_bytes())
         record_images = _wheel_record_images(work / 'wheel-record', compiler, sources, report.read_bytes())
         with zipfile.ZipFile(base) as archive:

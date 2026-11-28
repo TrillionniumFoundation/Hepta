@@ -118,3 +118,74 @@ These component commands use explicitly recorded development compiler inputs.
 They do not claim matching-current-cold qualification, a complete distribution
 installation, the editable backend, or successful installed rebuild. Those
 results require the final combined source and its ordinary full chain.
+
+## Complete host package custody in a native cold build
+
+The strict wheel builder keeps the original native cold source map unchanged.
+A native cold report qualifies its HIA sources and compiler generations. It
+does not qualify the Python import library, Python authoring modules, or the
+mechanical C source files shipped in a wheel.
+
+The module tools/hia_native_package_custody.py captures the explicit MANIFEST
+inventory and every tracked Python file in hepta/ and tools/ before construction.
+Every captured input must be a regular file whose bytes and executable mode
+match its verified Git commit, directory objects and blob. The complete
+worktree must have no tracked changes. All captured native implementation
+sources must also match the independently admitted native cold map; the two
+fixed carrier C include files are classified as host transport sources.
+Loaded tools and hepta modules and namespaces must belong to that same
+physical source root. The complete inventory, source bytes, Git identity and
+actual B1/B2/B3 inputs are checked again at publication.
+
+A formally prepared native source snapshot may be committed in an ordinary
+successor together with host packaging changes. The report records the
+original cold_source_head and the exact host_source_head separately.
+All native source hashes must remain those of the original admitted report.
+This does not give the new host implementation cold qualification and does
+not by itself establish complete delivery qualification.
+
+The original hosted-source _inputs gate remains unchanged. Only the explicit
+native-cold path uses the separate package source manifest for verifying base
+wheel resources. Native component compilation continues to receive the
+original native map. The NDU constructor receives the exact typed package
+custody object to admit its Python orchestration file; its HIA source and all
+99 native package records retain their original admission.
+
+The wheel provenance and build report include both domains and set
+host_package_is_native_qualified and whole_native_delivery_qualified to
+false. Real wheel construction, complete RECORD verification, actual pip
+installation and the retained installed behavior gates remain separate
+execution requirements. Source custody controls alone do not satisfy them.
+
+The ordinary PEP 517 backend selects the original hosted cold entry or the
+current native cold replay from the validated source-contract domain. The
+native route obtains the compiler through the physical generation reader;
+it does not use the hosted image filename as a substitute for native B3.
+
+
+## Actual execution of captured package sources
+
+The native branch of the ordinary build API enters a fresh Python process
+through hia_native_package_entry.py. Before importing tools or hepta,
+the entry captures every tracked Python source in those two namespaces from
+the clean, verified Git tree. Its private loader compiles and executes those
+immutable bytes directly. A changed or preloaded module cannot be admitted
+merely because its __file__ points at a currently valid file.
+
+This fixes a reproduced boundary error: a long-lived process could retain a
+function from an older commit while the same path and Git tree had moved to
+a newer version. The original physical-file guard accepted that combination.
+The new public API delegates to the fresh entry; its result identifies the
+newly captured and actually executed commit independently of the caller.
+
+The source controls exercise that real two-commit case, temporary replacement
+of a file after capture, changes to loaded and unloaded files, module and
+loader replacement, foreign aliases, package search paths, an untracked
+module, and a changed Git head. These are source-execution controls with
+explicit synthetic outputs; they provide no native or wheel qualification.
+
+The source-execution receipt is part of the existing typed package custody.
+Every captured file, complete Git identity, active module and loader,
+namespace search path, entry, final wheel and final build report are checked
+again before the ordinary build returns. The original native cold admission,
+physical three-generation reader and compiler limits remain unchanged.

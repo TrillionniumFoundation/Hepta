@@ -22,6 +22,7 @@ import zipfile
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
+EXECUTED_SOURCE = Path(__file__).read_bytes()
 if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
@@ -475,7 +476,23 @@ def build(output, compiler, cold_report=None, *, development=False):
     cold_report = None if development else Path(cold_report).resolve(strict=True)
     cold_bytes = None if cold_report is None else cold_report.read_bytes()
     sources = current_sources() if development else admit_cold_build(compiler_bytes, cold_bytes)
-    captured = _inputs(sources)
+    package_custody = None
+    package_sources = sources
+    from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA, read_json
+    if cold_bytes is not None and read_json(cold_bytes).get('schema') == NATIVE_COLD_SCHEMA:
+        from tools.hia_native_package_imports import active_context, run_clean_build
+        if active_context(ROOT) is None:
+            return run_clean_build(ROOT, output, compiler, cold_report)
+        from tools.hia_native_package_custody import NativePackageSourceCustody
+        package_custody = NativePackageSourceCustody(ROOT, compiler, cold_report, sources=sources)
+        captured = package_custody.package_inputs
+        package_sources = package_custody.package_sources
+        if (captured.get(PIN_FILE) != render_pin(None)
+                or package_custody.expected_authoring_source('tools/build_hia_default_release.py')
+                   != EXECUTED_SOURCE):
+            raise ValueError('native package builder or portable pin differs from captured source')
+    else:
+        captured = _inputs(sources)
     output.mkdir(mode=0o700, parents=False, exist_ok=False)
     from tools.build_hia_full_cost import build as build_owner
     manifest_path = build_owner(output / 'component', compiler, cold_report, development=development)
@@ -547,7 +564,7 @@ def build(output, compiler, cold_report=None, *, development=False):
     staging.mkdir(mode=0o700)
     base_wheel, command = _base_wheel(staging, output / 'base-wheel', captured, native_store_only=not development)
     record_images = _wheel_record_images(output / 'wheel-record', compiler, sources, cold_bytes)
-    files, distribution, wheel_tag = _wheel_contents(base_wheel, sources, captured, record_images)
+    files, distribution, wheel_tag = _wheel_contents(base_wheel, package_sources, captured, record_images)
     if (files.get('hepta/_data/examples/hia_bootstrap/full_cost.hepta')
             != captured['examples/hia_bootstrap/full_cost.hepta']):
         raise ValueError('native candidate wheel does not own its exact HIA source')
@@ -572,7 +589,7 @@ def build(output, compiler, cold_report=None, *, development=False):
         normalizer = output / 'native-cli' / 'nominal-constructor' / 'hia-nominal-constructor'
         ndu_members, ndu_inputs = stage_native_members(
             output / 'ndu-native-package', compiler, cold_bytes, sources, native_tools,
-            normalizer, files, cold_report=cold_report)
+            normalizer, files, cold_report=cold_report, package_custody=package_custody)
         owner_members.update(ndu_members.members)
         owner_inputs.update(ndu_inputs)
     pin_raw = render_pin_data(pin)
@@ -582,6 +599,9 @@ def build(output, compiler, cold_report=None, *, development=False):
     provenance = encoded({'schema': 'hepta.hia.default-native-package-provenance.v1',
         'scope': scope, 'target': TARGET, 'source_identity_sha256': source_identity(sources),
         'source_manifest': sources, 'compiler_sha256': sha256(compiler_bytes).hexdigest(),
+        'package_source_manifest': package_sources,
+        'package_input_custody': None if package_custody is None else package_custody.receipt,
+        'host_package_is_native_qualified': False,
         'cold_report_sha256': None if cold_bytes is None else sha256(cold_bytes).hexdigest(),
         'component_build_sha256': sha256(component_report).hexdigest(),
         'default_bundle_sha256': pin[3], 'pin_template_sha256': sha256(captured[PIN_FILE]).hexdigest(),
@@ -601,12 +621,17 @@ def build(output, compiler, cold_report=None, *, development=False):
             or any((ROOT / name).read_bytes() != raw for name, raw in captured.items())
             or any(path.read_bytes() != raw for path, raw in owner_inputs.items())):
         raise ValueError('default candidate inputs changed before wheel publication')
+    if package_custody is not None:
+        package_custody.verify_unchanged()
     members = _write_wheel(wheel, files, distribution, record_images, ndu_members=ndu_members)
     wheel_bytes = wheel.read_bytes() if ndu_members is None else ndu_members.capture_wheel(wheel)
     report = {'schema': SCHEMA, 'scope': scope, 'target': TARGET, 'wheel_tag': wheel_tag,
         'wheel': str(wheel), 'wheel_sha256': sha256(wheel_bytes).hexdigest(),
         'base_wheel_sha256': sha256(base_wheel.read_bytes()).hexdigest(),
         'python_library_wheel_command': command, 'source_manifest': sources,
+        'package_source_manifest': package_sources,
+        'package_input_custody': None if package_custody is None else package_custody.receipt,
+        'host_package_is_native_qualified': False,
         'source_identity_sha256': source_identity(sources), 'compiler_sha256': sha256(compiler_bytes).hexdigest(),
         'cold_report_sha256': None if cold_bytes is None else sha256(cold_bytes).hexdigest(),
         'default_bundle_sha256': pin[3], 'pin': pin, 'members': members,
@@ -624,6 +649,11 @@ def build(output, compiler, cold_report=None, *, development=False):
     if ndu_members is not None:
         ndu_members.verify_unchanged()
         ndu_members.capture_wheel(wheel)
+    if package_custody is not None:
+        package_custody.verify_unchanged()
+        if (wheel.read_bytes() != wheel_bytes
+                or (output / 'build.json').read_bytes() != encoded(report)):
+            raise ValueError('native package wheel or build report changed at publication')
     return wheel
 
 

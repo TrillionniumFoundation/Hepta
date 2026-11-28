@@ -51,14 +51,23 @@ def _physical(path):
 
 
 class CapturedInputs:
-    def __init__(self, root, admitted):
+    def __init__(self, root, admitted, *, package_custody=None):
         self.root = Path(root).resolve(strict=True)
         self.admitted = dict(admitted)
         self.files = {}
         self.identities = {}
         if SELF != self.root / "tools/hia_ndu_package.py":
             raise ValueError("native NDU package builder is outside the selected source root")
-        self.source("tools/hia_ndu_package.py")
+        self._package_custody = package_custody
+        if package_custody is None:
+            self.source("tools/hia_ndu_package.py")
+        else:
+            from tools.hia_native_package_custody import NativePackageSourceCustody
+            if type(package_custody) is not NativePackageSourceCustody or package_custody.root != self.root:
+                raise ValueError("NDU host custody differs from the exact package source domain")
+            raw = self.capture(SELF)
+            if raw != package_custody.expected_authoring_source("tools/hia_ndu_package.py"):
+                raise ValueError("NDU host builder differs from separately captured package source")
         if self.files[SELF] != EXECUTED_SOURCE:
             raise ValueError("executed NDU package builder differs from its physical source")
 
@@ -87,6 +96,8 @@ class CapturedInputs:
             current, identity = _physical(path)
             if current != raw or identity != self.identities[path]:
                 raise ValueError("native NDU package input changed before publication: " + str(path))
+        if self._package_custody is not None:
+            self._package_custody.verify_unchanged()
         if _physical(SELF)[0] != EXECUTED_SOURCE:
             raise ValueError("executed NDU package builder changed")
 
@@ -212,7 +223,7 @@ class NativePackageMembers:
 
 
 def stage_native_members(directory, compiler, cold_bytes, admitted, native_tools,
-                         normalizer, files, *, cold_report=None):
+                         normalizer, files, *, cold_report=None, package_custody=None):
     """Use the production source-kit constructors, then the native package owner."""
     from hepta.hia_json_preflight_native import NativeHiaJsonImage
     from tools.build_hia_native_store_release import NativeReleaseSources
@@ -222,9 +233,14 @@ def stage_native_members(directory, compiler, cold_bytes, admitted, native_tools
     from tools.qualify_hia_selfhost import compile_stage
     from tools.replay_hia_selfhost_cold import cold_compiler_observer
 
+    if package_custody is not None:
+        from tools.hia_native_package_custody import NativePackageSourceCustody
+        if type(package_custody) is not NativePackageSourceCustody:
+            raise ValueError("NDU native package requires its exact typed source custody")
+        package_custody.verify_context(ROOT, Path(compiler).read_bytes(), cold_bytes, admitted)
     directory = Path(directory)
     directory.mkdir(mode=0o700)
-    captured = CapturedInputs(ROOT, admitted)
+    captured = CapturedInputs(ROOT, admitted, package_custody=package_custody)
     compiler_raw = captured.capture(Path(compiler))
     normalizer_raw = captured.capture(Path(normalizer))
     if cold_bytes is not None:
