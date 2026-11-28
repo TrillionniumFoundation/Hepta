@@ -1,0 +1,156 @@
+{
+  "actual_captured_source_entry": true,
+  "actual_current_native_cold": true,
+  "actual_pep517_frontend": true,
+  "all_installed_bytes_restored": true,
+  "calls": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,sysconfig,pip,json,importlib.metadata as m;print(json.dumps({'python':sys.version,'executable':sys.executable,'pip':pip.__version__,'setuptools':m.version('setuptools'),'wheel':m.version('wheel'),'paths':sysconfig.get_paths()},sort_keys=True))"
+      ],
+      "label": "pip-system-identity",
+      "pid": 2321571,
+      "returncode": 0,
+      "seconds": 0.06436125098844059,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9dc9df46c30ab922512f7678efa98d2b9da72c503c8f283d908c837e26f0ea2e",
+      "timeout_s": 30
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "pip",
+        "--disable-pip-version-check",
+        "--no-input",
+        "wheel",
+        "--no-build-isolation",
+        "--no-deps",
+        "--no-clean",
+        "--wheel-dir",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-a13b-v1/wheels",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/source-a13b"
+      ],
+      "label": "actual-pip-pep517-wheel",
+      "pid": 2321572,
+      "returncode": 0,
+      "seconds": 712.7766634960135,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "23d7eb7695266d589fbf4f43f7171f62e79125ea51d47e790db1d70a781d776d",
+      "timeout_s": 6000
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "--without-pip",
+        "--system-site-packages",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-a13b-v1/installed-venv"
+      ],
+      "label": "create-installation-venv",
+      "pid": 2458645,
+      "returncode": 0,
+      "seconds": 0.06984426901908591,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timeout_s": 60
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-a13b-v1/installed-venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,sysconfig,pip,json,importlib.metadata as m;print(json.dumps({'python':sys.version,'executable':sys.executable,'pip':pip.__version__,'setuptools':m.version('setuptools'),'wheel':m.version('wheel'),'paths':sysconfig.get_paths()},sort_keys=True))"
+      ],
+      "label": "pip-installation-identity",
+      "pid": 2458650,
+      "returncode": 0,
+      "seconds": 0.06410591799067333,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9b1b1a5ca4b0b6cbb3a52dd0c5031098b909a8ef7fe22601e4dd6666b2f8177d",
+      "timeout_s": 30
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-a13b-v1/installed-venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "--ignore-installed",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-a13b-v1/wheels/hia_core-0.3.0-1hiafullcostcold-py3-none-linux_x86_64.whl"
+      ],
+      "label": "actual-pip-install",
+      "pid": 2458658,
+      "returncode": 0,
+      "seconds": 0.8155267810216174,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "35269b674896d590461c7f5dbb2704bf3e678a4b4618338e623f55a3c04992c9",
+      "timeout_s": 60
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-native-caller-selection-20261127-2ac5/original-ci-python-prerequisites-v1/bin/python",
+        "-I",
+        "-B",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-a13b-v1/original-installed-gate/run.py",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-a13b-v1/installed-venv/lib/python3.14/site-packages",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/source-a13b",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-a13b-v1/original-installed-gate"
+      ],
+      "label": "original-installed-17-and-default-3",
+      "pid": 2458719,
+      "returncode": 0,
+      "seconds": 26.21451089499169,
+      "stderr_sha256": "dfed51c7d661963fcc8d4bea82f3fc72328018fadf2a25da185e52fccfc2a240",
+      "stdout_sha256": "b4bc38ab78a887babe7fdf0ce9e984f76f9e1e17be8605989a95ccdf526a632d",
+      "timeout_s": 180
+    }
+  ],
+  "compiler_sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
+  "complete_wheel_members": 875,
+  "default_entries": 3,
+  "fresh_cold_report_sha256": "8653c3d24fb17c59548542470a680bd6aa273f0c5304bf5ee03827cac80eb305",
+  "installed_record_members": 878,
+  "installed_unchanged": true,
+  "legacy_retired": false,
+  "mutation_controls": 97,
+  "native_cleanup_seconds": 3,
+  "native_cold_budget_seconds": 180,
+  "native_inputs": 1488,
+  "original_installed_methods": 17,
+  "original_native_cold_budget_preserved": true,
+  "original_native_qualification_relabelled": false,
+  "public_facade_qualified": false,
+  "schema": "hepta.qa.strict-native-whole-wheel.v1",
+  "seconds": 761.1437860759906,
+  "source_files": 10185,
+  "source_head": "a13bca2eff30da736937c710f2ddd4af27b54bc7",
+  "source_tree": "6f36f41be32def794d17b18930e1e1d7f102a019",
+  "source_tree_fallback_used": false,
+  "source_unchanged": true,
+  "status": "PASS",
+  "wheel": {
+    "bytes": 51864401,
+    "path": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-a13b-v1/wheels/hia_core-0.3.0-1hiafullcostcold-py3-none-linux_x86_64.whl",
+    "sha256": "5a7d95f1faf620e384d06cfdffb6fc122d989d23bb335c3dd94367e4036dcf9e"
+  },
+  "wheel_unchanged": true,
+  "whole_native_delivery_qualified": false,
+  "whole_worker_qualified": false
+}

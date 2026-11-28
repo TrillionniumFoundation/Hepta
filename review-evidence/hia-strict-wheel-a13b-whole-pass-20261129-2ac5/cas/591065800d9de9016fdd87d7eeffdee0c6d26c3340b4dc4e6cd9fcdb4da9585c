@@ -1,0 +1,107 @@
+from pathlib import Path
+import hashlib,io,json,os,stat,subprocess,tarfile,time,traceback
+B=Path('/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5')
+S=B/'source-a13b';O=B/'a13b-whole-machine-complete-evidence-v1'
+HEAD='a13bca2eff30da736937c710f2ddd4af27b54bc7'
+def sha(b):return hashlib.sha256(b).hexdigest()
+def enc(v):return(json.dumps(v,sort_keys=True,indent=2)+'\n').encode()
+def ident(s):return[s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns]
+def digest_file(p):
+ h=hashlib.sha256();n=0
+ with p.open('rb')as f:
+  while b:=f.read(1<<20):h.update(b);n+=len(b)
+ return n,h.hexdigest()
+def git(*args):return subprocess.check_output(['git','-C',str(S),*args],env={**os.environ,'GIT_NO_LAZY_FETCH':'1','GIT_OPTIONAL_LOCKS':'0'})
+O.mkdir(mode=0o700);start=time.monotonic()
+result={'schema':'hepta.qa.a13b-complete-whole-and-machine-originals.v1','status':'STARTED','source_head':HEAD}
+try:
+ assert git('rev-parse','HEAD').decode().strip()==HEAD and not git('status','--porcelain=v1','--untracked-files=no').strip()
+ whole=json.loads((B/'strict-whole-wheel-pep517-a13b-v1/result.json').read_bytes())
+ machine=json.loads((B/'machine112-matching-cold-a13b-whole-v1/result.json').read_bytes())
+ assert whole['status']=='PASS' and whole['source_head']==HEAD and whole['original_installed_methods']==17 and whole['default_entries']==3 and whole['mutation_controls']==97
+ assert all(whole[k]is True for k in('actual_pep517_frontend','actual_current_native_cold','actual_captured_source_entry','source_unchanged','installed_unchanged','wheel_unchanged'))
+ assert machine['status']=='FAIL' and machine['complete_three_groups_executed']is False and machine['owner']['status']=='QUALIFICATION_FAILED' and machine['owner']['timed_out']is False
+ roots={
+ 'whole':B/'strict-whole-wheel-pep517-a13b-v1',
+ 'whole-input':B/'strict-whole-wheel-pep517-a13b-input-v1',
+ 'whole-launch':B/'a13b-launch-observer-v1',
+ 'machine-controller':B/'a13b-machine112-controller-v1',
+ 'machine-restoration':B/'a13b-machine112-complete-input-restoration-v1',
+ 'machine-failure':B/'machine112-matching-cold-a13b-whole-v1',
+ 'migration':B/'a13b-migration-proof',
+ }
+ paths={}
+ for prefix,root in roots.items():
+  assert root.is_dir()
+  for p in [root,*sorted(root.rglob('*'))]:
+   name=prefix if p==root else prefix+'/'+p.relative_to(root).as_posix()
+   assert name not in paths;paths[name]=p
+ for name in('source-manifest.json','transport-inputs.json','qualify.py','sitecustomize.py','remote.py','launcher.py','a13b-machine112-full-restore-v2.py','a13b-machine112-original-whole-gate-v1.py'):
+  p=B/'incoming-a13b'/name
+  assert p.is_file(),str(p);paths['transport/'+name]=p
+ for name in('a13b-product-preflight-resource-v1.json','a13b-machine112-initial-failure-analysis.json','a13b-machine112-pin-originals-analysis-v2.json'):
+  p=B/name;assert p.is_file();paths['diagnostics/'+name]=p
+ for name in('tools/qualify_hia_machine_object_callers.py','tools/hia_selfhost_process_owner.py','tools/hia_cold_compiler.py','tools/hia_native_cold_admission.py','tools/hia_component_input_custody.py','tests/hia_distribution_fixture.py','tests/test_hia_machine_object_native.py','tests/test_hia_program_native_review.py','hepta/hia_default_native.py','tools/build_hia_default_release.py'):
+  paths['executed-source/'+name]=S/name
+ for label,session in(
+ ('whole','dpty-d2f041368df982ecbaaecf3c02e4ad8d88628c444bc82227969b8ab74a9179a1'),
+ ('machine','dpty-853c1fe00582d281b65ceecbd8af6cbdb5f86d2763dde3bfef0ca2db50cb62de'),
+ ('pin-analysis','dpty-04c457f67ba352591aee5fb1bc2a373382a74ea231decb962e6ed1aae1104c78')):
+  p=Path('/home/qian-qi/.local/state/hepta-runtime-mac-worker/terminals')/session/'output.log'
+  assert p.is_file();paths['pty/'+label+'.log']=p
+ paths['capture.py']=Path(__file__)
+ rows={};initial={}
+ for name,p in sorted(paths.items()):
+  s=p.lstat();initial[name]=ident(s)
+  row={'original_path':str(p),'mode':stat.S_IMODE(s.st_mode),'identity':initial[name]}
+  if stat.S_ISDIR(s.st_mode):row['kind']='directory'
+  elif stat.S_ISLNK(s.st_mode):row.update(kind='symlink',target=os.readlink(p))
+  else:
+   assert stat.S_ISREG(s.st_mode) and s.st_nlink==1,(name,s.st_mode,s.st_nlink)
+   n,h=digest_file(p);assert n==s.st_size and ident(p.lstat())==initial[name]
+   row.update(kind='file',bytes=n,sha256=h)
+  rows[name]=row
+ manifest={'schema':result['schema'],'source_head':HEAD,'source_tree':git('rev-parse','HEAD^{tree}').decode().strip(),'source_manifest_sha256':sha((B/'incoming-a13b/source-manifest.json').read_bytes()),'scope':'COMPLETE_STRICT_WHOLE_WORKSPACE_AND_ORIGINAL_MACHINE_FAILURE','files':rows,'whole_result':whole,'machine_result':machine,'whole_worker_qualified':False,'public_facade_qualified':False,'legacy_retired':False,'source_git_history_is_separately_public':True,'transport_git_bundle_duplicated':False}
+ mr=enc(manifest)
+ with(O/'manifest.json').open('xb')as f:f.write(mr)
+ archive=O/'originals.tar.gz'
+ with archive.open('xb')as outer:
+  with tarfile.open(fileobj=outer,mode='w:gz',compresslevel=1,format=tarfile.PAX_FORMAT)as tf:
+   for name,p in sorted(paths.items()):
+    assert ident(p.lstat())==initial[name],name
+    ti=tf.gettarinfo(str(p),arcname=name);ti.uid=ti.gid=0;ti.uname=ti.gname=''
+    if rows[name]['kind']=='file':
+     with p.open('rb')as inp:tf.addfile(ti,inp)
+    else:tf.addfile(ti)
+   ti=tarfile.TarInfo('MANIFEST.json');ti.mode=0o400;ti.size=len(mr);tf.addfile(ti,io.BytesIO(mr))
+ archive.chmod(0o400)
+ expected={**rows,'MANIFEST.json':{'kind':'file','mode':0o400,'bytes':len(mr),'sha256':sha(mr)}}
+ seen=set();count=total=0
+ with tarfile.open(archive,mode='r|gz')as tf:
+  for v in tf:
+   name=v.name.rstrip('/')if v.isdir()else v.name
+   assert name in expected and name not in seen,name
+   seen.add(name);row=expected[name];assert v.mode==row['mode'],name
+   if row['kind']=='directory':assert v.isdir()
+   elif row['kind']=='symlink':assert v.issym()and v.linkname==row['target']
+   else:
+    assert v.isfile()and v.size==row['bytes'];h=hashlib.sha256();n=0
+    with tf.extractfile(v)as f:
+     while b:=f.read(1<<20):h.update(b);n+=len(b)
+    assert n==row['bytes']and h.hexdigest()==row['sha256'],name
+    count+=1;total+=n
+ assert seen==set(expected)
+ for name,p in paths.items():
+  assert ident(p.lstat())==initial[name],name
+  if rows[name]['kind']=='file':assert digest_file(p)==(rows[name]['bytes'],rows[name]['sha256']),name
+  elif rows[name]['kind']=='symlink':assert os.readlink(p)==rows[name]['target'],name
+ assert git('rev-parse','HEAD').decode().strip()==HEAD and not git('status','--porcelain=v1','--untracked-files=no').strip()
+ n,h=digest_file(archive)
+ result.update(status='COMPLETE_ORIGINALS_ARCHIVE_AND_READBACK_PASS',archive={'path':str(archive),'bytes':n,'sha256':h},manifest_sha256=sha(mr),members=len(seen),regular_files=count,raw_bytes=total,whole_status='PASS',machine112_status='FAIL',whole_worker_qualified=False,public_facade_qualified=False,legacy_retired=False)
+except BaseException:
+ result.update(status='FAIL',exception=traceback.format_exc())
+finally:
+ result['seconds']=time.monotonic()-start
+ with(O/'result.json').open('x')as f:json.dump(result,f,sort_keys=True,indent=2);f.write('\n')
+ print(json.dumps(result),flush=True)
+raise SystemExit(0 if result['status']=='COMPLETE_ORIGINALS_ARCHIVE_AND_READBACK_PASS'else 1)
