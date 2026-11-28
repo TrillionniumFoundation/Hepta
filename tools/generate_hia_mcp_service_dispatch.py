@@ -369,9 +369,10 @@ def source():
     for i, role in enumerate((16,17,0,1,2,3,4,18,9,14,19,15)):
         code += f'    if index == {i}:\n        return {role}\n'
     code += '    return NONE\n'
-    return authored(code, text=text, extra={
+    from tools.hia_mcp_native_authoring_profile import compact_text_banks
+    return compact_text_banks(authored(code, text=text, extra={
         **DIAGNOSTIC_C,
         'BRIDGE_MAGIC': int.from_bytes(b'HIAMBI01', 'little'),
         'BUSINESS_MAGIC': int.from_bytes(b'HIAMJB01', 'little'),
         'LEASE_MAGIC': int.from_bytes(b'HIAOWN02', 'little'),
-    })
+    }))

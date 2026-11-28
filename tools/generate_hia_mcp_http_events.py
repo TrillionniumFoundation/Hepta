@@ -8,7 +8,8 @@ SOURCE = '\ndef advance(s:readbuf,o:mutbuf,w:mutbuf) -> u32:\n    phase=get(w,0)
 
 def source():
  from tools.generate_hia_mcp_http_metadata_stream import events_source
- return authored(ast.unparse(ast.parse(events_source(SOURCE))),text={'data':'data: ','lf':'\n','id_one':'id: 1/','priming':'data: \nid: 0','slash':'/','retry':'\nretry: 3000\n\n','crlf':'\r\n','terminal':'0\r\n\r\n','heartbeat':':\n\n'},extra={'CACHE_MAGIC':int.from_bytes(b'HIAHEV01','little'),'LARGE_CACHE_MAGIC':int.from_bytes(b'HIAHEV02','little')})
+ from tools.hia_mcp_native_authoring_profile import outline_event_cache_start
+ return outline_event_cache_start(authored(ast.unparse(ast.parse(events_source(SOURCE))),text={'data':'data: ','lf':'\n','id_one':'id: 1/','priming':'data: \nid: 0','slash':'/','retry':'\nretry: 3000\n\n','crlf':'\r\n','terminal':'0\r\n\r\n','heartbeat':':\n\n'},extra={'CACHE_MAGIC':int.from_bytes(b'HIAHEV01','little'),'LARGE_CACHE_MAGIC':int.from_bytes(b'HIAHEV02','little')}))
 def render():return render_assembly(document(source(),'mcp_http_events'))
 if __name__=='__main__':
  p=Path(__file__).resolve().parents[1]/'examples/hia_bootstrap/mcp_http_events.hepta';raw=render();p.write_text(raw);print(p.name,len(raw.encode()))
