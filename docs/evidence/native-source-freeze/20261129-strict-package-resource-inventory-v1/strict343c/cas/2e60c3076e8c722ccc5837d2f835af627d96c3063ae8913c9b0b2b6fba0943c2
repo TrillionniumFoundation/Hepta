@@ -1,0 +1,45 @@
+  error: subprocess-exited-with-error
+  
+  × Building wheel for hia-core (pyproject.toml) did not run successfully.
+  │ exit code: 1
+  ╰─> [35 lines of output]
+      NATIVE_COLD_DEVELOPMENT_STEP preseed 0
+      NATIVE_COLD_DEVELOPMENT_STEP prepare 0
+      NATIVE_COLD_DEVELOPMENT_STEP construct 0
+      NATIVE_COLD_DEVELOPMENT_STEP export 0
+      NATIVE_COLD_DEVELOPMENT_STEP cold 1
+      Traceback (most recent call last):
+        File "/usr/lib/python3/dist-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 389, in <module>
+          main()
+          ~~~~^^
+        File "/usr/lib/python3/dist-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 373, in main
+          json_out["return_val"] = hook(**hook_input["kwargs"])
+                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/usr/lib/python3/dist-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 280, in build_wheel
+          return _build_backend().build_wheel(
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+              wheel_directory, config_settings, metadata_directory
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          )
+          ^
+        File "/home/qq/hia-final-native-package-matching-20261128-2ac5/source-strict-whole-wheel-343c-v1/tools/hia_wheel_backend.py", line 44, in build_wheel
+          compiler, report = _select_cold_inputs(work)
+                             ~~~~~~~~~~~~~~~~~~~^^^^^^
+        File "/home/qq/hia-final-native-package-matching-20261128-2ac5/source-strict-whole-wheel-343c-v1/tools/hia_wheel_backend.py", line 35, in _select_cold_inputs
+          replay(report)
+          ~~~~~~^^^^^^^^
+        File "/home/qq/hia-final-native-package-matching-20261128-2ac5/source-strict-whole-wheel-343c-v1/tools/replay_hia_native_cold.py", line 128, in replay
+          invoke("cold", "hia_native_cold_chain.py", ["--source", ROOT, "--head", head,
+          ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 "--preparation", preparation, "--build", build, "--export", exported,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 "--output", chain, "--stop-after-cold"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/home/qq/hia-final-native-package-matching-20261128-2ac5/source-strict-whole-wheel-343c-v1/tools/replay_hia_native_cold.py", line 74, in invoke
+          raise RuntimeError("native cold stage failed; original evidence retained: " + label)
+      RuntimeError: native cold stage failed; original evidence retained: cold
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  ERROR: Failed building wheel for hia-core
+ERROR: Failed to build one or more wheels

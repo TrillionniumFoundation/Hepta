@@ -1,0 +1,61 @@
+{
+  "calls": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,sysconfig,pip,json,importlib.metadata as m;print(json.dumps({'python':sys.version,'executable':sys.executable,'pip':pip.__version__,'setuptools':m.version('setuptools'),'wheel':m.version('wheel'),'paths':sysconfig.get_paths()},sort_keys=True))"
+      ],
+      "label": "pip-system-identity",
+      "pid": 1246760,
+      "returncode": 0,
+      "seconds": 0.17910344200208783,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9dc9df46c30ab922512f7678efa98d2b9da72c503c8f283d908c837e26f0ea2e",
+      "timeout_s": 30
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "pip",
+        "--disable-pip-version-check",
+        "--no-input",
+        "wheel",
+        "--no-build-isolation",
+        "--no-deps",
+        "--no-clean",
+        "--wheel-dir",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-v1/wheels",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/source"
+      ],
+      "label": "actual-pip-pep517-wheel",
+      "pid": 1246765,
+      "returncode": 1,
+      "seconds": 324.5225321940088,
+      "stderr_sha256": "88beb8f33747b828305b67db6822f14459eb77442b2e7f84059862162adfea74",
+      "stdout_sha256": "701f322580bad67f28237c97b7bf9fc7efd84a2638660e276abaab77cb99a65d",
+      "timeout_s": 6000
+    }
+  ],
+  "compiler_sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
+  "error": "RuntimeError: actual-pip-pep517-wheel failed; complete original output retained",
+  "legacy_retired": false,
+  "native_cleanup_seconds": 3,
+  "native_cold_budget_seconds": 180,
+  "native_inputs": 1488,
+  "original_native_qualification_relabelled": false,
+  "public_facade_qualified": false,
+  "schema": "hepta.qa.strict-native-whole-wheel.v1",
+  "seconds": 426.55913050699746,
+  "source_files": 9523,
+  "source_head": "343c73d286f93fc46629da47a244d2879eb087f3",
+  "source_tree": "02e7f4a9748dc7977ef1f3cb129e9d956ef305c3",
+  "source_unchanged": true,
+  "status": "FAIL",
+  "whole_native_delivery_qualified": false,
+  "whole_worker_qualified": false
+}

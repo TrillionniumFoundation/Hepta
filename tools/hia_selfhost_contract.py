@@ -1013,6 +1013,8 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/test_hia_package_resource_inventory.py',
+    'tests/fixtures/hia_package_resource_inventory_cdc4.py.txt',
     'tools/hia_current_source_generation.py',
     'tools/qualify_hia_current_source_generation.py',
     'tests/test_hia_current_source_generation.py',

@@ -45,7 +45,6 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/ndu_evaluator_transport.hepta',
     'examples/hia_bootstrap/ndu_evaluator_unicode.hiadat',
     'examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd',
-    'examples/hia_bootstrap/selfhost.hepta',
     'examples/hia_bootstrap/source_ndu_evaluator.hepta',
     'tools/hia_ndu_evaluator_join.S',
     'tools/hia_ndu_evaluator_syscalls.S',

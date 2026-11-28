@@ -1,0 +1,84 @@
+
+from pathlib import Path
+import hashlib,json,os,stat,subprocess,tarfile,time,traceback
+W=Path("/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5")
+O=W/"strictcdc4-complete-failure-readback-v1";O.mkdir(mode=0o700)
+expected=json.loads("{\"archive\":\"/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strictcdc4-complete-failure-archive-v1/originals.tar.gz\",\"archive_bytes\":693647628,\"archive_sha256\":\"17bdc17f43056cda0abb9b62c944cc44134f80dc81695de31685976bdcec8e4f\",\"entries\":5488,\"manifest_sha256\":\"2fc9ee7524fa56d57854d81426829f1e38c0d71b33c8aca64b540e68dc5714ea\",\"native_execution\":false,\"observer_sha256\":\"99d5d028dc7a6e94074b8cbd74cc9059aae583fc3330113e18ee7e97eff83c9f\",\"original_outputs_retained\":true,\"original_source_untouched\":true,\"product_reexecuted\":false,\"raw_bytes\":1003635761,\"regular_files\":5402,\"seconds\":19.39872438000748,\"source_head\":\"cdc4f9a918436ed06ae6a1c92ff21dbb7016f629\",\"status\":\"COMPLETE_ORIGINAL_FAILURE_ARCHIVE_SEQUENTIAL_READBACK_PASS\"}")
+archive=O/"originals.tar.gz";start=time.monotonic()
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def digest(path):
+ h=hashlib.sha256()
+ with path.open("rb")as f:
+  while raw:=f.read(1<<20):h.update(raw)
+ return h.hexdigest()
+cmd=["/usr/bin/scp","-q","-o","BatchMode=yes","rog:"+expected["archive"],str(archive)]
+(O/"intent.json").write_text(json.dumps({"argv":cmd,"expected":expected,"data_only":True},sort_keys=True,indent=2)+"\n")
+with (O/"scp.stdout").open("xb")as out,(O/"scp.stderr").open("xb")as err:
+ p=subprocess.run(cmd,stdout=out,stderr=err,timeout=900)
+(O/"scp-terminal.json").write_text(json.dumps({"returncode":p.returncode,"seconds":time.monotonic()-start})+"\n")
+assert p.returncode==0
+assert archive.stat().st_size==expected["archive_bytes"]and digest(archive)==expected["archive_sha256"]
+seen=set();rows=None;controls=set()
+saved={}
+want=set(["strict-whole-wheel-pep517-cdc4-v1/completed-backend-work/original.tar.gz","strict-whole-wheel-pep517-cdc4-v1/completed-backend-work/manifest.json","strict-whole-wheel-pep517-cdc4-v1/completed-backend-work/readback.json","strict-whole-wheel-pep517-cdc4-v1/result.json","strict-whole-wheel-pep517-cdc4-v1/actual-pip-pep517-wheel.stderr","strict-whole-wheel-pep517-cdc4-v1/actual-pip-pep517-wheel.stdout","strict-whole-wheel-pep517-cdc4-v1/original-cleanup-terminal.json","cdc4-failure-analysis-v1/diagnosis.json","cdc4-failure-analysis-v1/originals/cold.json","cdc4-failure-analysis-v1/originals/cold.generations.json","cdc4-failure-analysis-v1/originals/cold.native-cold/campaign.json","cdc4-failure-analysis-v1/actual-whole-pep517.log","cdc4-failure-analysis-v1/wrapper-v1-prelaunch-failure.log","cdc4-failure-analysis-v1/basewheel-component-v1-failure.log","cdc4-failure-analysis-v1/basewheel-component-v2-prelaunch-failure.log","cdc4-failure-analysis-v1/basewheel-component-v3-pass.log","package-resource-inventory-component-v1/wheel-build.stderr","package-resource-inventory-component-v1/wheel-build.stdout","package-resource-inventory-component-v3/report.json","package-resource-inventory-component-v3/intent.json","package-resource-inventory-component-v3/wheel-build.stdout","package-resource-inventory-component-v3/wheel-build.stderr","package-resource-inventory-component-v3/captured-inputs.json","package-resource-inventory-component-v3/base-wheel/hia_core-0.3.0-py3-none-any.whl","incoming-cdc4/source-manifest.json","cdc4-captured-source-entry-failure-read-v1/source-entry-read.json","cdc4-captured-source-entry-failure-read-v1/wheel-build-read.json"])
+
+with tarfile.open(archive,"r:gz")as tf:
+ for member in tf:
+  if member.name in("MANIFEST.json","ARCHIVE_OBSERVER.py"):
+   assert member.name not in controls;controls.add(member.name)
+   raw=tf.extractfile(member).read()
+   if member.name=="MANIFEST.json":
+    assert sha(raw)==expected["manifest_sha256"]
+    (O/"manifest.json").write_bytes(raw);manifest=json.loads(raw);rows=manifest["files"]
+    assert len(rows)==expected["entries"] and manifest["source_head"]=="cdc4f9a918436ed06ae6a1c92ff21dbb7016f629"
+   else:
+    assert sha(raw)==expected["observer_sha256"];(O/"archive-observer.py").write_bytes(raw)
+   continue
+  assert rows is not None and member.name.startswith("originals/")
+  name=member.name.removeprefix("originals/").rstrip("/")if member.isdir()else member.name.removeprefix("originals/")
+  assert name in rows and name not in seen;seen.add(name);row=rows[name]
+  assert member.mode==row["mode"]
+  if row["kind"]=="directory":assert member.isdir()
+  elif row["kind"]=="symlink":assert member.issym()and member.linkname==row["target"]
+  else:
+   assert member.isfile()and member.size==row["bytes"]
+   h=hashlib.sha256();n=0;stream=tf.extractfile(member);out=None
+   if name in want:
+    target=O/"selected-originals"/name;target.parent.mkdir(parents=True,exist_ok=True)
+    out=target.open("xb");saved[name]=str(target)
+   try:
+    while raw:=stream.read(1<<20):
+     h.update(raw);n+=len(raw)
+     if out is not None:out.write(raw)
+   finally:
+    if out is not None:out.close()
+   assert n==row["bytes"]and h.hexdigest()==row["sha256"],name
+assert seen==set(rows)and controls=={"MANIFEST.json","ARCHIVE_OBSERVER.py"}
+inner=Path(saved["strict-whole-wheel-pep517-cdc4-v1/completed-backend-work/original.tar.gz"])
+index=Path(saved["strict-whole-wheel-pep517-cdc4-v1/completed-backend-work/manifest.json"])
+original=json.loads(index.read_bytes());inner_rows=original["files"];inner_seen=set()
+with tarfile.open(inner,"r:gz")as tf:
+ for member in tf:
+  name=member.name.rstrip("/")if member.isdir()else member.name
+  assert name in inner_rows and name not in inner_seen;inner_seen.add(name);row=inner_rows[name]
+  assert member.mode==row["mode"]
+  if row["kind"]=="directory":assert member.isdir()
+  elif row["kind"]=="symlink":assert member.issym()and member.linkname==row["target"]
+  else:
+   assert member.isfile()and member.size==row["bytes"]
+   h=hashlib.sha256();n=0;stream=tf.extractfile(member)
+   while raw:=stream.read(1<<20):h.update(raw);n+=len(raw)
+   assert n==row["bytes"]and h.hexdigest()==row["sha256"],name
+assert inner_seen==set(inner_rows)and len(inner_rows)==6268
+assert digest(archive)==expected["archive_sha256"]and digest(inner)=="fea2112426a7f0b52ccf0f9d9270dd85c23e9259741cee2c2f49f8284f3f5c20"
+report={"status":"MAC_INDEPENDENT_COMPLETE_FAILURE_ARCHIVE_AND_NESTED_BACKEND_READBACK_PASS",
+ "source_head":"cdc4f9a918436ed06ae6a1c92ff21dbb7016f629","archive":str(archive),
+ "archive_bytes":expected["archive_bytes"],"archive_sha256":expected["archive_sha256"],
+ "outer_entries":len(rows),"outer_regular_files":sum(v["kind"]=="file"for v in rows.values()),
+ "outer_raw_bytes":sum(v.get("bytes",0)for v in rows.values()),
+ "nested_backend_entries":len(inner_rows),"nested_regular_files":sum(v["kind"]=="file"for v in inner_rows.values()),
+ "nested_raw_bytes":sum(v.get("bytes",0)for v in inner_rows.values()),
+ "seconds":time.monotonic()-start,"saved":saved,"native_execution":False,
+ "qualification_reused":False,"original_failures_retained":True}
+(O/"readback.json").write_text(json.dumps(report,sort_keys=True,indent=2)+"\n")
+print(json.dumps(report,sort_keys=True),flush=True)

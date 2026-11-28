@@ -1,0 +1,18 @@
+import ast,collections,hashlib,json
+from pathlib import Path
+S=Path("/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5/native-package-source")
+raw=(S/"hepta/hia_agent_contract.py").read_bytes(); tree=ast.parse(raw)
+symbols=('DISCOVERY_FILES','NATIVE_SOURCE_FILES','SOURCE_BUILD_FILES','COMPILER_BUILD_FILES','PUBLICATION_BUILD_FILES','BACKEND_BUILD_FILES','EMITTER_BUILD_FILES','BYTE_WRAPPER_BUILD_FILES','MACHINE_OBJECT_BUILD_FILES','EXECUTION_OBSERVATION_BUILD_FILES','CONTINUATION_BUILD_FILES')
+v={}
+for sym in symbols:
+    nodes=[n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==sym for t in n.targets)]
+    assert len(nodes)==1
+    v[sym]=ast.literal_eval(nodes[0].value)
+where=collections.defaultdict(list)
+for sym,names in v.items():
+    for i,n in enumerate(names):
+        name='docs/'+n if sym=='DISCOVERY_FILES' else n
+        where[name].append((sym,i))
+dup={n:x for n,x in where.items() if len(x)>1}
+result={"source_sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),"counts":{s:len(n) for s,n in v.items()},"duplicate_count":len(dup),"duplicates":dup,"invalid":[n for n in where if Path(n).is_absolute() or '..' in Path(n).parts],"missing":[n for n in where if not (S/n).is_file()]}
+print(json.dumps(result,sort_keys=True,indent=2))
