@@ -118,10 +118,17 @@ receipts, owner controls, and the observed derived executable. The frontend
 qualifier can be repeated on a supported Linux x86-64 host:
 
 ```sh
+python3.14 -B -m tools.generate_hia_cold_toolchain_build
+git diff --exit-code HEAD --
 python3.14 -B -m tools.qualify_hia_cold_construction_front \
   --bootstrap native/bootstrap/linux-x86_64/bin \
   --output /tmp/hepta-construction-front-new-run
 ```
+
+The first command reproduces the untracked development plan metadata normally
+created by source preparation. On a fresh checkout it produced the same 88 source
+inputs and 4,728 nodes without changing any tracked source bytes. The following
+Git check makes that prerequisite explicit before native comparison starts.
 
 These results are component evidence. The local environment forbids ptrace, so
 `whole_cold_qualified`, `whole_native_delivery_qualified`, and
