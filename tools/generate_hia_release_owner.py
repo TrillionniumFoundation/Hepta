@@ -1730,6 +1730,7 @@ DAG_POLICY = r'''def dag(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, r:u64) -> u32
         put(w, 1500032, 2097176)
         put(w, 1500040, 0)
         put(w, 1500104, get(w, 1599904))
+        put(w, 1500312, dag_temp_plan(w))
         return call(o, w, 5003, 3, get(w, 1500000), 0, 0, 0, 0, 0, 0)
     if phase == 5003:
         if get(w, 1500040) == get(w, 1500016):
@@ -1744,6 +1745,21 @@ DAG_POLICY = r'''def dag(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, r:u64) -> u32
         return dag_commit(o, w, 1)
     if phase == 5005:
         return dag_commit(o, w, 0)
+    if phase == 5011:
+        id = get(w, 1500304)
+        if id == 0:
+            return resume(s, o, w, 5003)
+        row = 1048576 + id * 64
+        fd = get(w, row)
+        if fd < 3 or get(w, row + 56) != 1:
+            return finish(o, w, 65)
+        put(w, 1500304, get(w, 1298400 + id * 8))
+        put(w, row + 56, 2)
+        return call(o, w, 5012, 3, fd, 0, 0, 0, 0, 0, 0)
+    if phase == 5012:
+        if failed(r):
+            return finish(o, w, 74)
+        return resume(s, o, w, 5011)
     if phase == 5010:
         if get(w, 1500120) > 2048:
             put(w, 1519984, get(w, 1519984) + 1)
@@ -1758,6 +1774,65 @@ DAG_POLICY = r'''def dag(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, r:u64) -> u32
             return call(o, w, 5010, 3, fd, 0, 0, 0, 0, 0, 0)
         return resume(s, o, w, 5010)
     return finish(o, w, 65)
+
+def dag_temp_plan(w:mutbuf) -> u64:
+    index = 0
+    while index <= 2048:
+        put(w, 1200000 + index * 8, 0)
+        put(w, 1216400 + index * 8, 0)
+        put(w, 1298400 + index * 8, 0)
+        index = index + 1
+    index = 0
+    while index <= 8192:
+        put(w, 1232800 + index * 8, 0)
+        index = index + 1
+    at = 2097176
+    end = 2097152 + get(w, 1500008)
+    ordinal = 1
+    while ordinal <= get(w, 1500016):
+        if at > end or end - at < 32:
+            return 0
+        op = get(w, at)
+        id = get(w, at + 8)
+        count = get(w, at + 16)
+        size = get(w, at + 24)
+        if op < 1 or op > 19 or count > 132 or size > 1048576 or 32 + count * 8 + size > end - at:
+            return 0
+        if op >= 7 and op <= 10:
+            if id != 0:
+                return 0
+        else:
+            if id == 0 or id > 2048 or get(w, 1216400 + id * 8) != 0:
+                return 0
+            put(w, 1216400 + id * 8, ordinal)
+            if op == 12 or op == 13 or op == 17:
+                put(w, 1200000 + id * 8, id)
+            elif op == 15 and count >= 1:
+                parent = get(w, at + 32)
+                if parent <= 2048:
+                    put(w, 1200000 + id * 8, get(w, 1200000 + parent * 8))
+        index = 0
+        while index < count:
+            value = get(w, at + 32 + index * 8)
+            if value > 0 and value <= 2048:
+                root = get(w, 1200000 + value * 8)
+                if root != 0:
+                    put(w, 1216400 + root * 8, ordinal)
+            index = index + 1
+        at = at + 32 + count * 8 + size
+        ordinal = ordinal + 1
+    if at != end:
+        return 0
+    index = 1
+    while index <= 2048:
+        if get(w, 1200000 + index * 8) == index:
+            ordinal = get(w, 1216400 + index * 8)
+            if ordinal == 0 or ordinal > get(w, 1500016):
+                return 0
+            put(w, 1298400 + index * 8, get(w, 1232800 + ordinal * 8))
+            put(w, 1232800 + ordinal * 8, index)
+        index = index + 1
+    return 1
 
 def dag_node(w:mutbuf) -> u64:
     at = get(w, 1500032)
@@ -1799,6 +1874,10 @@ def dag_handle(w:mutbuf, id:u64) -> u64:
     if id == 0 or id > 2048:
         return 0
     at = 1048576 + id * 64
+    if get(w, 1500312) == 1:
+        root = get(w, 1200000 + id * 8)
+        if root != 0 and get(w, 1048576 + root * 64 + 56) == 2:
+            return 0
     return choose(get(w, at) >= 3, at, 0)
 
 def dag_commit(o:mutbuf, w:mutbuf, own:u64) -> u32:
@@ -1818,6 +1897,9 @@ def dag_commit(o:mutbuf, w:mutbuf, own:u64) -> u32:
     put(w, 1500032, get(w, 1500088))
     put(w, 1500040, get(w, 1500040) + 1)
     put(w, 0, 5003)
+    if get(w, 1500312) == 1:
+        put(w, 1500304, get(w, 1232800 + get(w, 1500040) * 8))
+        put(w, 0, 5011)
     put(w, 8, 0)
     return 4
 
