@@ -18,6 +18,7 @@ MODULES = ('tools.generate_hia_core_host_custody',
            'tools.generate_hia_source_agent_helper_manifest',
            'tools.generate_hia_agent_helper_recipe',
            'tools.generate_hia_release_extension_catalog',
+           'tools.generate_hia_ndu_package_members',
            *AUTHORITY_MODULES)
 def main():
     p = argparse.ArgumentParser(description=__doc__)

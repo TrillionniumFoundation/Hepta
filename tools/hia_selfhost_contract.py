@@ -3442,6 +3442,13 @@ SOURCE_FILES = (
     'tools/hia_ndu_release_members.py',
     'tools/install_hia_ndu_release.py',
     'tests/test_hia_ndu_release_members.py',
+    'tools/generate_hia_ndu_package_members.py',
+    'examples/hia_bootstrap/ndu_package_members.hepta',
+    'tools/hia_ndu_package.py',
+    'tests/test_hia_ndu_package_members.py',
+    'tools/qualify_hia_ndu_native_package.py',
+    'tools/qualify_hia_ndu_native_wheel.py',
+    'docs/HIA_NDU_NATIVE_WHEEL.md',
 )
 
 

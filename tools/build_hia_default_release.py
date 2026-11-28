@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import io
 from hashlib import sha256
 import json
 import os
@@ -361,7 +362,7 @@ def _wheel_member(archive, name, images, crc_workspace):
     return raw
 
 
-def _write_zip(stream, files, distribution, encoder):
+def _write_zip(stream, files, distribution, encoder, *, ndu_members=None):
     directory = bytearray()
     prefix = distribution.removesuffix('.dist-info') + '.data/scripts/'
     workspace = ctypes.create_string_buffer(2048)
@@ -374,15 +375,22 @@ def _write_zip(stream, files, distribution, encoder):
                         executable=name.startswith(prefix) and raw.startswith(b'\x7fELF'))
         stream.write(_zip_frame(encoder, ZIP_LOCAL_MEMBER, **metadata))
         stream.write(compressed)
-        directory.extend(_zip_frame(encoder, ZIP_CENTRAL_MEMBER, **metadata))
+        central = _zip_frame(encoder, ZIP_CENTRAL_MEMBER, **metadata)
+        if ndu_members is not None:
+            central = ndu_members.patch_central(name, central)
+        directory.extend(central)
     offset = stream.tell()
     stream.write(directory)
     stream.write(_zip_frame(encoder, ZIP_END_DIRECTORY, size=len(files), compressed=len(directory), offset=offset))
 
 
-def _write_wheel(path, files, distribution, record_images):
+def _write_wheel(path, files, distribution, record_images, *, ndu_members=None):
     if os.path.lexists(path):
         raise FileExistsError(path)
+    if ndu_members is not None:
+        ndu_members.verify_unchanged()
+        if any(files.get(name) != raw for name, raw in ndu_members.members.items()):
+            raise ValueError('wheel omitted or replaced a native NDU member before RECORD')
     hasher, encoder, zipper = record_images[:3]
     record = distribution + '/RECORD'
     entries = bytearray()
@@ -399,8 +407,25 @@ def _write_wheel(path, files, distribution, record_images):
     with TemporaryDirectory(prefix='.hia-wheel-', dir=path.parent) as folder:
         staged = Path(folder) / path.name
         with staged.open('xb') as stream:
-            _write_zip(stream, files, distribution, zipper)
+            _write_zip(stream, files, distribution, zipper, ndu_members=ndu_members)
         os.link(staged, path)
+    if ndu_members is not None:
+        # Re-read the complete final ZIP through the existing HIA ZIP/inflate
+        # owners.  RECORD was formed after all eight admitted members existed.
+        wheel_bytes = ndu_members.capture_wheel(path)
+        with zipfile.ZipFile(io.BytesIO(wheel_bytes)) as archive:
+            names = archive.namelist()
+            if len(names) != len(set(names)) or set(names) != set(files):
+                raise ValueError('final NDU wheel has an incomplete or repeated member inventory')
+            workspace = ctypes.create_string_buffer(2048)
+            for name, expected in files.items():
+                if _wheel_member(archive, name, record_images, workspace) != expected:
+                    raise ValueError('final native NDU wheel changed a recorded member')
+            for name, mode in ndu_members.modes.items():
+                if archive.getinfo(name).external_attr >> 16 != 0o100000 | mode:
+                    raise ValueError('final native NDU wheel changed an exact private member mode')
+        ndu_members.verify_unchanged()
+        ndu_members.capture_wheel(path)
     return {name: digests[name] for name in sorted(files)}
 
 
@@ -526,6 +551,7 @@ def build(output, compiler, cold_report=None, *, development=False):
     if (files.get('hepta/_data/examples/hia_bootstrap/full_cost.hepta')
             != captured['examples/hia_bootstrap/full_cost.hepta']):
         raise ValueError('native candidate wheel does not own its exact HIA source')
+    ndu_members = None
     if not development:
         cli_scripts, cli_inputs, assembly_images = _native_cli_scripts(
             output / 'native-cli', compiler, cold_report, distribution, sources=sources)
@@ -542,6 +568,13 @@ def build(output, compiler, cold_report=None, *, development=False):
         owner_inputs.update(front_inputs)
         pin += (sha256(front_raw).hexdigest(),)
         owner_members[PACKAGE_DIRECTORY + '/cold-report.json'] = cold_bytes
+        from tools.hia_ndu_package import stage_native_members
+        normalizer = output / 'native-cli' / 'nominal-constructor' / 'hia-nominal-constructor'
+        ndu_members, ndu_inputs = stage_native_members(
+            output / 'ndu-native-package', compiler, cold_bytes, sources, native_tools,
+            normalizer, files, cold_report=cold_report)
+        owner_members.update(ndu_members.members)
+        owner_inputs.update(ndu_inputs)
     pin_raw = render_pin_data(pin)
     build_tag = '1hiafullcostdev' if development else '1hiafullcostcold'
     wheel_meta = ('Wheel-Version: 1.0\nGenerator: hepta.default-native-candidate.v1\n'
@@ -568,9 +601,10 @@ def build(output, compiler, cold_report=None, *, development=False):
             or any((ROOT / name).read_bytes() != raw for name, raw in captured.items())
             or any(path.read_bytes() != raw for path, raw in owner_inputs.items())):
         raise ValueError('default candidate inputs changed before wheel publication')
-    members = _write_wheel(wheel, files, distribution, record_images)
+    members = _write_wheel(wheel, files, distribution, record_images, ndu_members=ndu_members)
+    wheel_bytes = wheel.read_bytes() if ndu_members is None else ndu_members.capture_wheel(wheel)
     report = {'schema': SCHEMA, 'scope': scope, 'target': TARGET, 'wheel_tag': wheel_tag,
-        'wheel': str(wheel), 'wheel_sha256': sha256(wheel.read_bytes()).hexdigest(),
+        'wheel': str(wheel), 'wheel_sha256': sha256(wheel_bytes).hexdigest(),
         'base_wheel_sha256': sha256(base_wheel.read_bytes()).hexdigest(),
         'python_library_wheel_command': command, 'source_manifest': sources,
         'source_identity_sha256': source_identity(sources), 'compiler_sha256': sha256(compiler_bytes).hexdigest(),
@@ -580,12 +614,16 @@ def build(output, compiler, cold_report=None, *, development=False):
         'safe_core_proof_selectors': [entry['selector'] for entry in proof_manifests],
         'default_native_cli_control': not development,
         'derived_package_members': sorted(derived),
+        'ndu_native_package': None if ndu_members is None else ndu_members.report,
         'public_cli_entry': None if development else 'native-elf',
         'ordinary_source_default_changed': not development, 'retained_reference_bodies_removed': False,
         'matching_source_cold_component': not development,
         'installed_default_qualification_completed': False,
         'whole_native_delivery_qualified': False, 'production_activated': False}
     (output / 'build.json').write_bytes(encoded(report))
+    if ndu_members is not None:
+        ndu_members.verify_unchanged()
+        ndu_members.capture_wheel(wheel)
     return wheel
 
 
