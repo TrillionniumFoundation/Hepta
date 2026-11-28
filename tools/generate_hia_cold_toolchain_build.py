@@ -29,6 +29,7 @@ TOP_ROOTS = {
     0: BOOTSTRAP[4], 2: BOOTSTRAP[5], 3: BOOTSTRAP[6],
     4: BOOTSTRAP[0], 5: BOOTSTRAP[1], 40: BOOTSTRAP[2],
 }
+COLD_ASSEMBLY = "tmp-cold-assembly"
 OPERATIONAL_PROFILES = {'source_contract_generate': 'v1', 'cold_master': 'word', 'cold_source_export': 'v1', 'cold_plan_inventory': 'v1', 'cold_descriptor_compose': 'v1', 'cold_cli_bind': 'v1'}
 
 PROFILE_SOURCE = {
@@ -223,7 +224,7 @@ class Stage:
             self.seeds = {"v1": self.boot(2)}
         else:
             self.A, self.R, self.G = (
-                self.prior(BOOTSTRAP[0]), self.prior(BOOTSTRAP[1]),
+                self.prior(COLD_ASSEMBLY), self.prior(BOOTSTRAP[1]),
                 self.prior(BOOTSTRAP[3]),
             )
             self.seeds = {"v1": self.prior(BOOTSTRAP[2])}
@@ -284,6 +285,25 @@ class Stage:
         self.p.drop(core, projected)
         self.flats[role] = flat
         return flat
+
+    def frontend_pair(self, role, profile):
+        """Emit both frontends from one current, observed source projection.
+
+        The original emission still rebuilds the exact historical root. The
+        extra emission is a separate native call through the freshly rebuilt
+        cold backend, with its own process receipt and complete journal.
+        """
+        if role not in FRONT or role in self.flats:
+            raise ValueError("dual frontend emission requires one fresh frontend source")
+        core = self.core(role)
+        projected = self.projected(core)
+        original = call(self.p, self.seed(profile), projected,
+                        label=role + ":independent-" + profile + "-machine-emission")
+        cached = call(self.p, self.seed("cold-bulk-word"), projected,
+                      label=role + ":derived-cold-frontend-machine-emission")
+        self.p.drop(core, projected)
+        self.flats[role] = original
+        return original, cached
 
     def framed(self, image, magic, pieces, label, extra=()):
         prefix = self.p.literal(magic)
@@ -361,7 +381,10 @@ def stage_semantic(build):
             s.seeds[profile] = image
             s.publish(image, "tmp-seed-" + profile)
     s.publish(generic, BOOTSTRAP[3], BOOTSTRAP[3])
-    front = [s.flat(role, "word" if role.startswith("seed_front_bulk/") else "v1") for role in FRONT]
+    pairs = [s.frontend_pair(role, "word" if role.startswith("seed_front_bulk/") else "v1")
+             for role in FRONT]
+    front = [pair[0] for pair in pairs]
+    cached_front = [pair[1] for pair in pairs]
     offset_words = []
     for i in range(6):
         prefix = p.concat(*front[3:3+i]) if i else p.literal(b"")
@@ -380,6 +403,21 @@ def stage_semantic(build):
     p.compare(projector, s.boot(1), label="bootstrap-projector-entire-image-equality")
     s.publish(projector, BOOTSTRAP[1], BOOTSTRAP[1])
     p.drop(*offset_words, inner)
+    # The four original rebuilt images and their equality checks above remain
+    # the trust roots. This extra, source-derived image is only a construction
+    # helper for later stages; it is not installed as a bootstrap root.
+    cached_offsets = []
+    for i in range(6):
+        prefix = p.concat(*cached_front[3:3+i]) if i else p.literal(b"")
+        n = p.length(prefix)
+        cached_offsets.append(p.number(n, 48, maximum=64 << 20))
+        p.drop(prefix, n)
+    cached_inner = p.concat(*cached_offsets, *cached_front[3:])
+    cached = s.framed(s.tool("seed_backend_assembly_packer", "v1"),
+                      b"HIASBA01", [*cached_front[:3], cached_inner],
+                      "derive-cached-construction-assembly")
+    s.publish(cached, COLD_ASSEMBLY)
+    p.drop(*cached_offsets, cached_inner, *cached_front)
 
 
 def cold_sha(s):
