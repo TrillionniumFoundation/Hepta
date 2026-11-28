@@ -67,12 +67,12 @@ The checked-in product sources are:
 
 The packer accepts HIAJLNK1 followed by three little-endian u64 byte lengths and
 the policy, metadata decoder, and streaming SHA native images. It emits a static
-Linux x86-64 ELF. The source compiler and packer run natively; the Python authoring
-tool regenerates checked-in HIA during development only.
+Linux x86-64 ELF. The source compiler and packer run natively through the
+ordinary release construction described in the [README](../README.md).
 
-`tools/qualify_hia_job_launch.py` extracts the unmodified runner and private
-directory functions from a supplied v25 runtime jobs.rs, builds the original
-static subprocess fixture, and executes fresh original/native pairs. A native
+The external component comparison corpus retains an independent runner and
+private-directory reference, a static subprocess fixture, and fresh
+reference/native pairs. A native
 case receives an empty PATH and an exec trace. It must execute only native
 images. The comparison covers child admission, complete workload streams,
 terminal fields, native receipt length, and witness binding.
@@ -89,11 +89,8 @@ The shared metadata qualification passed 98 original/native pairs, including:
   and 56000-level nonsemantic nesting;
 - the exact 512 MiB stdin and 64 MiB workload limits and their immediate refusals.
 
-The qualified ELF SHA256 was
-`44347a0c7d35ead4d7cfe54763b4c03d19daf00bd5c6a96a00a798aca6e257ac`
-(592126 bytes). Qualification outputs are external to the source tree.
-
-This checkpoint replaces the bound runner component. The remote START
-submission owner, controller integration, ordinary release registration, and
-default runtime selection are separate integration gates. This document does
-not declare the whole language, CLI, or MCP controller fully rewritten.
+Exact component image pins and comparison results are retained in the external
+qualification records. Release acceptance also requires the remote START
+submission owner, controller integration, ordinary release registration and
+actual runtime selection. The selected release and those results are recorded
+in [CURRENT.md](CURRENT.md).

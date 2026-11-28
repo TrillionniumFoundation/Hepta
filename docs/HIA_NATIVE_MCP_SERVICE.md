@@ -22,10 +22,10 @@ The service configuration component validates the HIA administrative slice. Unre
 
 ## Required complete-server gates
 
-The actual owner still needs authenticated stable configuration and controller capture, canonical argument and original schema admission, original URI/path normalization, the durable Job bridge, complete stdio framing and fragmented-input handling, terminal/response/proof admission, and fresh Direct/MCP public-client qualification from the matching final installation. Missing gates remain missing; none is replaced by component counts.
+Complete-server acceptance requires authenticated stable configuration and controller capture, canonical argument and original schema admission, original URI/path normalization, the durable Job bridge, complete stdio framing and fragmented-input handling, terminal/response/proof admission, and fresh Direct/MCP public-client qualification from the matching final installation. Each result must be bound to the actual installed products; component counts do not establish these outcomes.
 
-## Reproduction
+## Native construction and qualification
 
-The five `generate_hia_mcp_*` authoring modules emit checked-in HIA sources. Their matching `qualify_hia_mcp_*` programs invoke independently compiled flat images on the CPU. The canonical qualifier additionally requires a separately compiled, explicitly SHA256-pinned serde_json oracle. Python and Rust in these qualification drivers are independent development-time references, not the native component's runtime implementation.
+The checked-in HIA policies are compiled and composed by the native release recipes. Follow the [README](../README.md) for source-bound construction. External component comparisons execute actual native images and retain their independent, explicitly pinned canonical-JSON reference. Those comparison tools and historical references are recorded outside the installed product. [CURRENT.md](CURRENT.md) identifies the selected release and its actual acceptance records.
 
 The private configuration frame reserves 9 MiB so an exact 8 MiB configuration plus its independently supplied defaults and catalog pin fits without reducing the public limit. An explicit state directory does not evaluate its unused environment default. Runtime and remote state paths retain the original absolute-path lexical domain, including line breaks; canonical controller-state preparation is a separate native owner stage.

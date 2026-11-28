@@ -1,27 +1,87 @@
-# Installed Worker journal query and evidence
+# Installed native Worker journal evidence
 
-The installed v1 and v2 workloads preserve their original requests, worker code, command order, 60-second child budgets, and every original public and durable-state assertion. The original complete helper bytes are fixed under `tests/fixtures/worker_installed_journal_original_r18/`.
+An installed Worker result is checked against the native Store and the exact
+request that produced it. The selected native Store owns the namespace and WAL;
+its admitted query and transaction interfaces define how records are read.
+The installed worker, its captured profile, the controller, and the release
+inventory identify the implementation under examination.
 
-## Correct request identity
+## Request identity
 
-`HIAAgentService._reference_call` stores requests under `digest({"tool": tool, "key": request_key})`. Both original installed observers queried the raw `request_key`. That query cannot identify the service's namespaced row. R18's two installed methods failed the original `('running',)` assertion; their temporary original databases were subsequently removed by fixture teardown. The old observed value and the old database's real namespaced state are not reconstructed or claimed.
+Keep the public request key, the canonical request digest, the JSON-RPC ID,
+and the MCP audit request ID as separate identities. Recompute a durable
+request's namespace and key using the selected native request owner and the
+actual canonical arguments. Record the tool, context, request key, and digest
+from that same request.
 
-The explicit successor changes only the evidence lookup to the same namespaced identity. Product storage semantics and request arguments are unchanged. The v2 workload and independent reader bind the exact corrected full v1 helper identity; the original helper remains a fixed regression authority, not a passed test result.
+A matching timestamp, a similarly named request, or a genuine row from another
+request does not establish this relationship. An independent reader must join
+the captured input and public response to the exact durable record using the
+identities the implementation actually records.
 
-## Actual snapshots before teardown
+Determine which effects the selected operation defines before expecting a
+journal row. Read operations, mutating requests, cost observations, and local
+slot leases have distinct effects. A read operation's lack of a mutating
+request reservation does not establish a storage failure.
 
-At each existing state-observation boundary, `JournalSnapshots` binds the immediately preceding actual worker receipt and captures the original arguments. SQLite's backup API copies the complete committed source database, including WAL content, into a new retained snapshot while opening the original database read-only. The observer reopens that snapshot, records both the raw-key and namespaced queries, and returns the original three-field state shape without changing values.
+## Capture at the actual observation boundary
 
-Every completed boundary publishes its own immutable progress file. Failed original assertions therefore retain the database bytes that were actually read. A complete index is emitted only after all four v1 or six v2 boundaries and all original assertions complete. The snapshot index is evidence capture, not native qualification.
+Retain the worker's actual input bytes, return status, stdout, stderr, and
+public response before teardown. Capture the Store state required by its
+native reader at the same completed observation boundary. Preserve the
+namespace identity, the relevant WAL extent, and the metadata needed to
+interpret those bytes consistently.
 
-The independent Worker reader reopens every snapshot read-only, recomputes the request namespace and digest from captured arguments, reads the actual stored row, checks its tool, key, state and response, counts artifacts and costs, and compares those results to the producer observations. It also verifies the original eight or ten command receipts, real stdout/stderr, installed wheel, identity flags, request replay and cost assertions. A missing row, raw-key alias, substituted snapshot, partial inventory or changed byte string cannot become a passing full installed result.
+The observation must use the captured bytes it hashes. Reopening a pathname
+and assuming it still identifies the captured state is insufficient. Verify
+descriptor identity and complete extents, use a private immutable capture for
+independent analysis, and retain the actual failure evidence if an assertion
+does not complete.
 
-## Scope
+Progress records describe only observations that really finished. A complete
+campaign index requires every planned command, observation, and original
+assertion to finish. A snapshot or a correctly encoded index alone does not
+qualify an installed Worker.
 
-The nine additional SQLite data controls cover namespacing, cross-tool separation, missing rows, actual completed state, postcapture drift, incomplete inventory, independent snapshot reopening, incorrectly re-signed metadata, a genuine row for another request and unchanged WAL snapshot consumption. Their synthetic command data is explicitly marked and does not qualify an installed worker. The original full v1 and v2 installed methods and their complete independent readers remain required. No whole-native, cold-selfhost or old-stack-removal claim follows from this correction.
+## Independent readback
 
-## Independent reader custody successor
+The reader checks the exact namespace, request key, tool, canonical digest,
+stored state, and stored response. Where the operation defines artifact,
+cost, or lease effects, it checks those records through the corresponding
+native Store interface as well. It compares the result with the captured
+public response and the producer's observation.
 
-The first static reader draft is retained outside the product tree with its failed peer review. Its successor binds v2 journal arguments to the exact already captured worker stdin. Both profiles bind normal/replay and loss/unknown journal digests to the actual public response request IDs, and require paired complete argument equality. A different genuine running row with consistently re-signed metadata cannot supply evidence for the worker request.
+Replay checks use the same complete arguments and identity as the original
+request. Refusal checks retain their original invalid input and expected
+failure. Missing records, wrong namespaces, substituted captures, incomplete
+inventories, changed bytes, and different genuine rows must remain failures
+even when surrounding metadata is internally consistent.
 
-SQLite consumes a byte-for-byte private copy of the snapshot raw bytes that the reader has already captured and hashed. The new temporary directory is private, the copied file becomes read-only, and the connection uses read-only immutable mode. The copy is checked before and after queries, and the original captured snapshot is checked again at the final boundary. This preserves unmodified WAL-format headers and avoids hashing one pathname instance while SQLite opens another.
+A lost acknowledgement or an unfinished native operation cannot be converted
+into a completed durable result by an observer. Preserve the actual state and
+the worker's terminal evidence so recovery can distinguish publication,
+unknown completion, and refusal.
+
+## MCP and process evidence
+
+MCP request auditing records transport lifetime separately from domain Store
+effects. The native audit record, shared slot and generation, actual worker
+PID and start time, and the kernel lease owner must refer to the same request
+when those observations are used to qualify a live call.
+
+Bind the real tool item and its complete result to the selected installed
+service and controller. Keep fallback attempts, transport failures, and
+partial observations visible. A component test, a process exit code, or an
+agent's natural-language response does not replace this evidence.
+
+## Release acceptance
+
+Installed qualification uses the final published package and its verified
+source inventory. It retains complete command receipts and independent
+readback for the effects exercised by each workload. Source construction,
+cold qualification, package reproduction, installation, public-client
+behavior, and live activation remain distinct results.
+
+See [CURRENT.md](CURRENT.md) for the accepted release, its actual installed
+campaigns, and the evidence that binds those results to the final source and
+publication identities.

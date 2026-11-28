@@ -2150,7 +2150,7 @@ worker_emit_proof_hole: .long 0
  jl .Lrefused
  mov [rbp+BOOT_ROOT], rax
  mov edi, eax
- mov esi, 6
+ mov esi, 2
 .Lboot_flock:
  mov eax, 73
  syscall

@@ -124,24 +124,17 @@ ordinary release path. The current metadata, source catalog and all sixty plan
 identities specialize that gate. An older matching component gate does not
 admit a changed source version.
 
-During development, generate and check this production policy with the explicit
-native authority in both commands:
+The checked-in admission policy is the native-v2 specialization for the explicit
+native authority. Construct this captured source with the native entries
+specified in the [README](../README.md): `hia-cold-build`, `hia-cold`, and
+`hia-source-bootstrap`, followed by the ordinary native release builder.
 
-~~~sh
-python3 -B -m tools.generate_hia_source_release_cold_admit \
-  --native-source-authority docs/HIA_NATIVE_SOURCE_AUTHORITY.json
-python3 -B -m tools.generate_hia_source_release_cold_admit \
-  --native-source-authority docs/HIA_NATIVE_SOURCE_AUTHORITY.json --check
-~~~
-
-This selects the full native-v2 specialization. The unflagged generator retains
-the separate hosted-v1 compatibility domain and must not overwrite the final
-native policy. Complete all source/recipe/catalog changes first, regenerate the
-gate, then generate the frozen source contract from the final actual inventory.
-Build new public entries whose authority, recipe and seven root pins match those
-exact captured bytes. Historical entry images bind their own source catalogs and
-cannot attest a later aggregate. Published construction never runs a Python
-generator or qualifier.
+Preparing a changed source version requires consistent HIA policies, recipes,
+source catalogs and admission data before the native source-contract producer
+captures the final inventory. The public entries must bind that authority,
+recipe and all seven independent root pins. An earlier entry binds its own
+source catalog and cannot attest changed source bytes. These native build
+commands do not run the archived development authors or qualifiers.
 
 ## The post-cold bootstrap
 

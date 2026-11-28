@@ -49,7 +49,55 @@ changing an active release and installing runtime job routing are separate
 state transitions with their own current-generation and byte-identity checks.
 Package verification alone does not establish that a live endpoint uses it.
 
+### LLVM compilation dependency
+
+The public LLVM compilation API uses a complete external Clang installation.
+Its native driver admission accepts major versions 20 through 99 for the admitted
+Linux x86-64 target. The default tool name is `clang`; the driver verifies the
+actual executable's version and target before compilation.
+
+Native Worker child launches use an empty environment. In that environment,
+the native tool resolver searches `/bin:/usr/bin`. A caller invoking the API
+inside an existing process uses that process's actual environment; an explicitly
+empty `PATH` makes a bare tool name unresolved. The source construction and
+reconstruction commands below retain their empty-`PATH` execution conditions.
+
 ## Build and qualify from source
+
+### Use the bundled Linux x86-64 bootstrap
+
+`bootstrap/linux-x86_64` contains the seven independent native seed tools,
+the source-bound `hia-cold-build` entry, their checksums and the final build
+evidence. The selected source inventory is
+`bootstrap/linux-x86_64/evidence/source-manifest.json`.
+
+Use a dedicated checkout owned by your account on an executable local
+filesystem. Native source capture requires private directories and read-only
+input files. The following commands verify the bootstrap and set those modes
+on the checkout; build outputs go into a new directory under your home.
+
+```sh
+set -eu
+umask 077
+HIA_SOURCE_ROOT=$(pwd -P)
+HIA_BOOTSTRAP_BIN="$HIA_SOURCE_ROOT/bootstrap/linux-x86_64/bin"
+(cd "$HIA_SOURCE_ROOT/bootstrap/linux-x86_64" && sha256sum --check SHA256SUMS)
+git ls-files -z | xargs -0 -r chmod u=rX,go= --
+find . -path ./.git -prune -o -type d -exec chmod 700 -- {} +
+HIA_BUILD_ROOT=$(mktemp -d "$HOME/hia-native.XXXXXXXX")
+/usr/bin/env -i PATH= LANG=C LC_ALL=C /usr/bin/make \
+  SOURCE="$HIA_SOURCE_ROOT" \
+  BOOTSTRAP="$HIA_BOOTSTRAP_BIN" \
+  NATIVE_BUILD="$HIA_BOOTSTRAP_BIN/hia-cold-build" \
+  OUTPUT_PREFIX="$HIA_BUILD_ROOT/hia"
+```
+
+The `Makefile` sequences the native entries below. Each entry retains its
+source and result checks. A changed checkout needs matching source-bound
+construction inputs and fresh qualification; the bundled evidence identifies
+the distributed source only.
+
+### Native construction stages
 
 The native workflow has three explicit public stages. Each output directory must
 be new. Each named input is an absolute path to the captured, matching artifact;
@@ -101,6 +149,7 @@ tool catalog and validation profiles. Verification, emission, evaluation,
 adoption, use and rollback retain distinct decisions. A serialized receipt is
 evidence about its exact subject; it grants no execution authority by itself.
 
+- [Installed native Slot inspection and generation leases](docs/HIA_NATIVE_SERVICE_SLOT_LEASE.md)
 - [Reading scoped proof results](docs/HIA_AGENT_PROOF_RESULTS.md)
 - [Independent Safe Core machine validation](docs/HIA_SAFE_CORE_MACHINE_VALIDATION.md)
 - [Explicit machine plans](docs/HIA_AGENT_MACHINE_PLANS.md)

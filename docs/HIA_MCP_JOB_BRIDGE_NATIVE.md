@@ -179,8 +179,7 @@ and deeply nested unknown values. Known strings and root field names retain
 their ordinary strict Unicode decoding. The original encoded record byte
 limits remain in force; ignoring fields does not grant a larger input budget.
 
-`tools/generate_hia_mcp_typed_json.py` supplies the shared authoring text
-`IGNORED_VALUE`. Its `ignored_value(w, start, end, stack, capacity)` function
+The shared HIA `ignored_value(w, start, end, stack, capacity)` function
 returns the first byte after a complete value or `NONE`. Callers supply a
 nonoverlapping bounded byte stack and their own strict known-field decoder.
 This helper is compiled into the registry policy, with no additional runtime
@@ -209,18 +208,15 @@ possible JSON value outside those owners' admitted domains.
 
 ## Building and qualification
 
-`tools/generate_hia_mcp_job_bridge.py` is authoring-only. Its `--check` mode
-verifies the checked-in HIA sources against the authoring representation.
-No Python or Rust implementation executes inside the bridge.
+The native release recipe compiles each checked-in HIA policy and companion,
+constructs the native bridge packer and composes the complete image. Follow the
+source-bound construction sequence in the [README](../README.md).
 
-`tools/qualify_hia_mcp_job_bridge_sources.py` accepts `--bootstrap`,
-`--cold-receipt`, and a new `--output` directory. It compiles every checked-in
-HIA policy/companion with the native source compiler, natively builds a small
-standalone bridge packer, then natively links the complete image. The existing
-1 MiB observer budget is unchanged; the complete composition passes through
-the existing 8 MiB standalone native filter. The gate checks exact embedded
-flat bytes and malformed/missing role-packet refusal. This is a source custody
-gate; whole-service routing and fresh-host configuration are separate gates.
+The 1 MiB observer budget is unchanged; the complete composition passes through
+the existing 8 MiB standalone native filter. External source-custody checks
+compare exact embedded flat bytes and malformed or missing role-packet refusal.
+Whole-service routing and actual host configuration have separate acceptance
+records for the matching installation.
 
 Current component evidence includes genuine sealed `/usr/bin/ssh`, actual
 native controller/configuration binding, a matching complete Worker Store,
@@ -233,14 +229,12 @@ qualification.
 
 ## Optional-route qualification
 
-The v95 source compiler with SHA256
-`494833999e25ac74ea6ad1de41235c01bfa036951f212604026cb8be686c78af`
-compiles the seventeen-component bridge to 2,304,109 ELF bytes with SHA256
-`77fa2e20d397d4ce708d64ba59c0b4f10c2b41436fffbb11ceaf60cdc19a849a`.
-The outer twelve-role and HIAOWN02 contracts remain unchanged.
+The selected native bridge retains the outer twelve-role and HIAOWN02
+contracts. Its exact source, image and acceptance records are identified in
+[CURRENT.md](CURRENT.md).
 
-`tools/qualify_hia_mcp_job_bridge_optional.py` consumes a prepared private
-real-SSH fixture. It uses the frozen Rust provider as an external oracle and
+The external optional-route comparison uses a prepared private real-SSH
+fixture and a frozen provider as an independent reference. It
 requires a matching complete native Worker installation. Its ten actual user
 systemd cases cover fresh None execution, null/absent equivalence, explicit
 Some observation, both directions of original/native job creation and

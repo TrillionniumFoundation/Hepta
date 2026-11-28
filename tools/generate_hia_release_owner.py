@@ -2554,7 +2554,7 @@ def dag_source():
         if isinstance(node, ast.FunctionDef) and node.name in needed)
 
 
-RELEASE_DAGS = ('safe', 'constructor', 'core', 'additional', 'controller', 'runtime', 'value', 'value_extension', 'llvm_engine', 'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank', 'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root')
+RELEASE_DAGS = ('safe', 'constructor', 'core', 'additional', 'controller', 'runtime', 'value', 'value_extension', 'llvm_engine', 'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank', 'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root', 'service_slot_lease', 'service_slot_lease_entry')
 
 
 def policy_source(*, stage=False):

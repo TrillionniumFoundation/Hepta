@@ -2,14 +2,13 @@
 
 The native Worker installation can bind an explicit inventory of HIA sources,
 mechanical assembly, native recipe data, and retained qualification inputs.
-This replaces the historical automatic Python source inventory and the backend
-identity recipe's 41 raw Python source captures. It does not weaken source
-capture, table pinning, compiler identity, ABI validation, or image binding.
+The identity binds source capture, table pins, compiler identity, ABI
+validation, and the installed images to that complete selected inventory.
 
 ## Authority input
 
-The development authors accept `--native-source-authority PATH`. The document
-has exactly these fields:
+The release stores its explicit native authority in
+`docs/HIA_NATIVE_SOURCE_AUTHORITY.json`. The document has exactly these fields:
 
 ```json
 {
@@ -28,8 +27,8 @@ no directory glob, Python package inventory, or Rust tree expansion supplies it.
 Paths are sorted, unique printable ASCII relative paths with no empty, dot,
 parent, or `.git` components, backslashes, or quotation marks. The accepted
 source suffixes are `.hepta`, `.S`, `.s`, `.inc`, and `.hiastd`. Native data and
-documentation may use `.hiacases`, `.hiadat`, `.hiabundle`, `.json`, `.tsv`, `.md`,
-or `.txt`. The original limits remain 4,096 entries, 4,095 bytes per path, and
+documentation may use `.hiacases`, `.hiadat`, `.json`, `.tsv`, `.md`, or `.txt`.
+The release also admits the exact root `Makefile` path. The original limits remain 4,096 entries, 4,095 bytes per path, and
 1 MiB for the complete `HIASPI01` inventory. Host-language source paths cannot
 enter this authority.
 
@@ -78,52 +77,43 @@ shape checks retain their prior accepted operation set. The 512-slot,
 unchanged. Authoring rejects an authority that cannot fit those limits; it does
 not truncate the source set or increase a runtime budget.
 
-## Preparation and final integration
+## Coherent native release inputs
 
-The parameter is supported by:
+The distribution keeps the explicit authority in
+`docs/HIA_NATIVE_SOURCE_AUTHORITY.json`. Its native builders consume captured
+HIA sources and recipe tables. The authoritative tables and their validating
+HIA owners must be updated together:
 
-- `tools/generate_hia_worker_install_identity.py`
-- `tools/generate_hia_worker_manifest.py`
-- `tools/generate_hia_worker_install_recipes.py`
+- `worker_install_identity_paths.hiastd` and `source_worker_install_identity.hepta`;
+- `worker_manifest_tables.hiastd` and `source_worker_manifest.hepta`;
+- `HIA_WORKER_MANIFEST_RECORDS.json` and `worker_install_identity.hiastd`.
 
-The installed product consumes the generated HIA and binary recipe tables. It
-does not execute these development authors or import
-`hia_native_worker_source_authority.py`. The unselected legacy author mode is
-retained in this preparation checkpoint so integration can be reviewed before
-final source removal. Its 21 generated products were compared byte for byte
-with the original author outputs.
+Every registered installation recipe must capture its actual dependencies
+from this same authority. A change to the selected path set requires a
+coherent new table and identity binding; a stale count, a truncated source
+map, or a copied result from an earlier inventory cannot supply that binding.
 
-After the final relative path authority is fixed, generation must update
-`worker_install_identity_paths.hiastd`, `source_worker_install_identity.hepta`,
-`worker_manifest_tables.hiastd`, `source_worker_manifest.hepta`,
-`HIA_WORKER_MANIFEST_RECORDS.json`, and `worker_install_identity.hiastd` together.
-The other 15 Worker installation DAGs remain byte-identical. Source-contract
-generation, the complete native cold run, ordinary release, Worker install,
-and installed rebuild must then use that same final source inventory. This
-preparation checkpoint does not freeze a final path count or authorize source
-retirement before those gates.
+Source-contract construction, the complete native cold run, ordinary release,
+Worker installation, and installed package reproduction use the same final
+source inventory. The published native build entries and the installation
+protocol are described in [HIA_NATIVE_PRODUCTION_BUILD.md](HIA_NATIVE_PRODUCTION_BUILD.md)
+and [HIA_WORKER_INSTALL_ENTRY.md](HIA_WORKER_INSTALL_ENTRY.md).
 
-## Qualification
+## Validation
 
-The preparation exercised a 1,025-path candidate containing 900 native
-source/recipe runtime entries. It used the retained v95 native compiler and
-native source packer, with no Python callbacks inside either component.
+Identity validation covers changed selected pins, missing and duplicate
+paths, invalid path bytes and extents, table-pin mismatch, and both the exact
+inventory limits and their over-limit refusals. Manifest validation checks
+the complete selected source-pin map, every retained manifest field, and the
+original refusal conditions.
 
-- 67 actual native identity cases passed, including changed selected pins,
-  missing and duplicate paths, invalid bytes and extents, table-pin mismatch,
-  exactly 4,096 inventory entries, exactly 1 MiB inventory input, and their
-  over-limit refusals. Seventeen malformed authority inputs were rejected by
-  the authoring input reader.
-- All 130 manifest positives and 67 original refusal checks passed with the
-  native authority. The qualifier freshly compiled 112 sources and compared
-  unchanged source images with the independent completed D13 installation.
-  The complete mode-9 map matched the independent captured source-pin map.
-- Exact parsing of all 16 generated installation DAGs found zero Python or
-  Rust source captures. All captures belong to the explicit native authority.
-  The 41 old raw Python captures were removed from the identity DAG; the other
-  15 DAGs were byte-identical.
+Recipe validation parses every registered installation DAG and checks its
+actual captures against the authority. It must retain the full source set
+and the existing runtime budgets. A component qualification establishes only
+the component behavior exercised by that qualification.
 
-The tests above qualify the parameterized native identity and manifest
-components. The final authority, full source-only release, and final install
-remain separate integration gates. The candidate count is evidence of the
-larger source-map path, not a hardcoded final release count.
+The final release also requires source-only construction, complete cold
+qualification, a source-attested native package, native installation,
+installed package reproduction, and the applicable installed public
+campaigns. See [CURRENT.md](CURRENT.md) for the accepted release and its
+actual source, publication, and installed evidence.

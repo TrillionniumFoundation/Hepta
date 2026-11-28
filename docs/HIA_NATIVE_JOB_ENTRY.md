@@ -95,12 +95,12 @@ After an accepted exec, the target's own exit and output behavior is unchanged.
 
 The policy is `job_entry.hepta`; the only companion is `sha256_stream.hepta`.
 `job_entry_packer.hepta` accepts `HIAJEK01`, two u64 flat lengths, then policy and
-SHA flats. The product is a static ELF bounded by 2 MiB. The checked-in authoring
-source and syscall template regenerate both HIA files; host authoring tools do
-not run in the resulting entry or target execution chain.
+SHA flats. The product is a static ELF bounded by 2 MiB. The checked-in HIA
+sources and syscall template are captured by the native release construction.
+See the [README](../README.md) for the source-bound build commands.
 
-`tools/qualify_hia_job_entry.py --entry ELF --output NEW_DIRECTORY` exercises
-both modes using small native probes that check their actual fixed argv,
+The external component qualification exercises both modes using small native
+probes that check their actual fixed argv,
 executable seals and stdin handling. The gate includes maximum stream/image
 bounds, canonical base64 cases, complete-image mutation, truncated/trailing
 frames, overflow, role mismatch and malformed argument controls. Traces verify

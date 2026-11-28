@@ -9,8 +9,8 @@ The scratch group component never reaps that child.
 The authored sources are `system_jobctl_scratch.hepta`,
 `system_jobctl_scratch_directory.hepta` and `system_jobctl_scratch_group.hepta`.
 They use the already qualified `system_jobctl_value.hepta` for serde Value input.
-Python files regenerate HIA or run independent qualifications; they are not
-invoked by the native supervisor's runtime path.
+The checked-in HIA packer and native release recipe construct these companions.
+Independent comparison drivers are retained in external qualification records.
 
 ## Entry and continuations
 

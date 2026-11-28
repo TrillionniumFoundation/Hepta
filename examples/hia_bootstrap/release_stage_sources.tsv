@@ -1,4 +1,4 @@
-stage	24	91
+stage	26	102
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -1251,3 +1251,60 @@ resource	24	tools/hia_generation_runtime_maintenance_owner_bridge.S
 resource	24	tools/hia_generation_runtime_publication_env_root_bridge.S
 resource	24	tools/hia_generation_value_maintenance_bind_bridge.S
 output	24	hia-generation-component-root.so
+stage	25	native-service-slot-lease
+need	25	0	hia-source-build
+need	25	0	selfhost.image.bin
+compile	25	service_slot_lease-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	25	service_slot_lease-0	selfhost.hepta	selfhost.hepta
+compile	25	service_slot_lease-0	service_slot_lease_buffer_filter.hepta	service_slot_lease_buffer_filter.hepta
+compile	25	service_slot_lease-0	service_slot_lease_buffer_packer.hepta	service_slot_lease_buffer_packer.hepta
+compile	25	service_slot_lease-0	service_slot_lease_call.hepta	service_slot_lease_call.hepta
+compile	25	service_slot_lease-0	service_slot_lease_call_packer.hepta	service_slot_lease_call_packer.hepta
+compile	25	service_slot_lease-0	service_slot_lease_filter.hepta	service_slot_lease_filter.hepta
+compile	25	service_slot_lease-0	service_slot_lease_flow.hepta	service_slot_lease_flow.hepta
+compile	25	service_slot_lease-0	service_slot_lease_flow_packer.hepta	service_slot_lease_flow_packer.hepta
+compile	25	service_slot_lease-0	service_slot_lease_invoke_filter.hepta	service_slot_lease_invoke_filter.hepta
+compile	25	service_slot_lease-0	service_slot_lease_invoke_packer.hepta	service_slot_lease_invoke_packer.hepta
+compile	25	service_slot_lease-0	service_slot_lease_store_packer.hepta	service_slot_lease_store_packer.hepta
+compile	25	service_slot_lease-1	service_slot_lease_store_transport.hepta	service_slot_lease_store_transport.hepta
+compile	25	service_slot_lease-1	service_slot_lease_typed_filter_packer.hepta	service_slot_lease_typed_filter_packer.hepta
+compile	25	service_slot_lease-1	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+kit	25	source_native_filter_pack.hepta	native_filter_packer.hepta
+resource	25	docs/HIA_NATIVE_SERVICE_SLOT_LEASE_CALL.json
+resource	25	docs/HIA_NATIVE_SERVICE_SLOT_LEASE_RELEASE_BUILD.json
+resource	25	tools/hia_service_slot_lease_call.S
+resource	25	tools/hia_service_slot_lease_flow_syscalls.S
+resource	25	tools/hia_service_slot_lease_store_unique.S
+resource	25	tools/hia_service_slot_lease_typed_filter.S
+resource	25	tools/hia_worker_descriptor_ports.S
+resource	25	tools/hia_worker_peer_ports.S
+output	25	hia-service-slot-lease-worker-carrier
+output	25	hia-service-slot-lease-filter
+output	25	hia-service-slot-lease-store-unique
+output	25	hia-service-slot-lease-invoke-filter
+output	25	hia-service-slot-lease-buffer-filter
+output	25	hia-service-slot-lease-call
+stage	26	native-service-slot-lease-entry
+need	26	0	hia-source-build
+need	26	0	selfhost.image.bin
+compile	26	service_slot_lease_entry-0	native_filter_packer.hepta	native_filter_packer.hepta
+compile	26	service_slot_lease_entry-0	selfhost.hepta	selfhost.hepta
+compile	26	service_slot_lease_entry-0	service_slot_lease_capsule.hepta	service_slot_lease_capsule.hepta
+compile	26	service_slot_lease_entry-0	service_slot_lease_capsule_check.hepta	service_slot_lease_capsule_check.hepta
+compile	26	service_slot_lease_entry-0	service_slot_lease_capsule_check_packer.hepta	service_slot_lease_capsule_check_packer.hepta
+compile	26	service_slot_lease_entry-0	service_slot_lease_entry.hepta	service_slot_lease_entry.hepta
+compile	26	service_slot_lease_entry-0	service_slot_lease_entry_packer.hepta	service_slot_lease_entry_packer.hepta
+compile	26	service_slot_lease_entry-0	service_slot_lease_install_bind.hepta	service_slot_lease_install_bind.hepta
+compile	26	service_slot_lease_entry-0	service_slot_lease_install_bind_packer.hepta	service_slot_lease_install_bind_packer.hepta
+compile	26	service_slot_lease_entry-0	service_slot_lease_launcher.hepta	service_slot_lease_launcher.hepta
+compile	26	service_slot_lease_entry-0	service_slot_lease_launcher_packer.hepta	service_slot_lease_launcher_packer.hepta
+compile	26	service_slot_lease_entry-0	source_native_filter_pack.hepta	source_native_filter_pack.hepta
+kit	26	source_native_filter_pack.hepta	native_filter_packer.hepta
+resource	26	docs/HIA_NATIVE_SERVICE_SLOT_LEASE_ENTRY_RELEASE_BUILD.json
+resource	26	tools/hia_service_slot_lease_entry.S
+resource	26	tools/hia_service_slot_lease_launcher.S
+output	26	hia-service-slot-lease-launcher
+output	26	hia-service-slot-lease-install-bind
+output	26	hia-service-slot-lease-capsule-check
+output	26	hia-service-slot-lease-entry-pack
+output	26	service-slot-lease-entry.image.bin

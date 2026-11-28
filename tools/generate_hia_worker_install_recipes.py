@@ -203,6 +203,9 @@ def recipes(native_source_authority=None):
         elif kind=='profile':profile(r,m)
         elif kind=='identity':identity(r,m)
         elif kind=='entry':entry(r,m)
+        elif kind=='service_slot_lease':
+            from tools.generate_hia_worker_install_service_slot_lease import service_slot_lease
+            service_slot_lease(r,m)
         elif kind=='configuration':continue
         elif kind.replace('_','-') in KINDS:capsule(r,kind.replace('_','-'))
         else:scheduler(r,next(f for f in m['families'] if f['module']==kind))

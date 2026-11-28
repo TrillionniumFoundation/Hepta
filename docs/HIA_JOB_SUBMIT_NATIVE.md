@@ -115,8 +115,9 @@ The ordinary product consists of:
 The packer consumes `HIAJSBK1`, four u64 lengths, and policy/launch/JSON/SHA flats
 in that order. Its output bound is 4 MiB. Splitting the submission and launch
 owners preserves the existing compiler function, block, instruction, workspace,
-and per-image output limits. Checked-in HIA sources are sufficient for native
-compilation; Python generators and qualifiers are development tools.
+and per-image output limits. Checked-in HIA sources and the native release
+recipe provide the construction inputs. External comparison drivers are
+recorded separately from the installed product.
 
 The first complete component qualification passed 54 fresh original/native
 pairs and 19 malformed-frame/argv controls. It covers actual systemd execution,

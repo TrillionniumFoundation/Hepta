@@ -1,0 +1,227 @@
+{
+  "actual_layout": {
+    "adapter_bytes": 2023,
+    "algorithm_bytes": 396896,
+    "algorithm_offset": 2199,
+    "elf_header_bytes": 176,
+    "external_relocations": 0,
+    "fixed_call_hole": 721
+  },
+  "algorithm_bodies": 1,
+  "compiler": {
+    "bytes": 813129,
+    "path": "/home/qian-qi/hia-followthrough-evidence-20261126-620a/shared-custody/hia-source-build-494833.bin",
+    "sha256": "494833999e25ac74ea6ad1de41235c01bfa036951f212604026cb8be686c78af"
+  },
+  "construction_report": {
+    "bytes": 8089,
+    "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build.json",
+    "sha256": "838f0c5d17f56cef0a1ed4a05d84e973680eb9203d24e4452ee7462d353aca1d"
+  },
+  "controls": {
+    "bytes": 24,
+    "magic": "HIASLC01",
+    "memory_bytes_offset": 8,
+    "wall_ms_offset": 16
+  },
+  "failed_attempts_retained": [
+    "/home/qian-qi/hia-service-slot-lease-call-native-v1-620a",
+    "/home/qian-qi/hia-service-slot-lease-call-native-v2-620a/build.json",
+    "/home/qian-qi/hia-service-slot-lease-call-cases-driver-v1-620a.py",
+    "/home/qian-qi/hia-service-slot-lease-call-cases-v2-620a/report.json"
+  ],
+  "input_fds": {
+    "artifact": 4,
+    "case_json": 3,
+    "controls": 6,
+    "fixed_supervisor": 5
+  },
+  "native_construction_graph": [
+    {
+      "double_compile": true,
+      "op": "compile",
+      "output": {
+        "bytes": 396896,
+        "dual_compile_equal": true,
+        "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/policy.flat",
+        "sha256": "af85aed1853df462e96bf8aedf13233c704c765e61fcbe59e99df9e56816eb1a"
+      },
+      "source": {
+        "bytes": 266849,
+        "kind": "hia",
+        "path": "/run/media/qian-qi/TOSHIBA_DEV_1TB/hia-followthrough-working-20261126-620a/service-lease/examples/hia_bootstrap/service_slot_lease_call.hepta",
+        "relative": "examples/hia_bootstrap/service_slot_lease_call.hepta",
+        "sha256": "e389968c1054538719b1df48d7fea4c4b69ce065a57ccb42299bc7892d3bf997"
+      },
+      "timeout_seconds": 30
+    },
+    {
+      "double_compile": true,
+      "op": "compile",
+      "output": {
+        "bytes": 47335,
+        "dual_compile_equal": true,
+        "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/packer.flat",
+        "sha256": "162a6b38c2cf07ca2bf5081cb6acdb496e3edd9d5d1a706d70e43158ea68eb3f"
+      },
+      "source": {
+        "bytes": 44730,
+        "kind": "hia",
+        "path": "/run/media/qian-qi/TOSHIBA_DEV_1TB/hia-followthrough-working-20261126-620a/service-lease/examples/hia_bootstrap/service_slot_lease_call_packer.hepta",
+        "relative": "examples/hia_bootstrap/service_slot_lease_call_packer.hepta",
+        "sha256": "e1734780cbc55130660569f8fcd6a57b1956a1e84d6a7169f2c3ab6ebf5bfc64"
+      },
+      "timeout_seconds": 30
+    },
+    {
+      "count": 1,
+      "input": {
+        "bytes": 47335,
+        "dual_compile_equal": true,
+        "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/packer.flat",
+        "sha256": "162a6b38c2cf07ca2bf5081cb6acdb496e3edd9d5d1a706d70e43158ea68eb3f"
+      },
+      "kit": {
+        "bytes": 698613,
+        "path": "/tmp/hia-root-owned-capsule-graph-v1-620a/build/small-filter-kit.bin",
+        "sha256": "6294787f6b3a54e049d3a937da67ccbaead07e9ab3859d0dfff7c8e57340cc05"
+      },
+      "op": "native_filter_kit",
+      "output": {
+        "bytes": 47824,
+        "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/packer.filter",
+        "sha256": "3d22df981e8d8b6f58387c7cb63293bffafa53768defa6d46b3d1e94bd1af57b"
+      },
+      "packet_header_bytes": 24,
+      "packet_magic": "HIANPF01",
+      "timeout_seconds": 180
+    },
+    {
+      "input": {
+        "bytes": 396896,
+        "dual_compile_equal": true,
+        "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/policy.flat",
+        "sha256": "af85aed1853df462e96bf8aedf13233c704c765e61fcbe59e99df9e56816eb1a"
+      },
+      "op": "native_packer",
+      "output": {
+        "bytes": 399095,
+        "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/hia-service-slot-lease-call",
+        "sha256": "02655b2be40953a100f75d29c8e95c697372f64da9ece07e67b49735b61c63bc"
+      },
+      "packer": {
+        "bytes": 47824,
+        "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/packer.filter",
+        "sha256": "3d22df981e8d8b6f58387c7cb63293bffafa53768defa6d46b3d1e94bd1af57b"
+      },
+      "packet_header_bytes": 16,
+      "packet_magic": "HIASLCP1",
+      "timeout_seconds": 180
+    }
+  ],
+  "packer": {
+    "bytes": 44730,
+    "native": {
+      "bytes": 47335,
+      "dual_compile_equal": true,
+      "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/packer.flat",
+      "sha256": "162a6b38c2cf07ca2bf5081cb6acdb496e3edd9d5d1a706d70e43158ea68eb3f"
+    },
+    "sha256": "e1734780cbc55130660569f8fcd6a57b1956a1e84d6a7169f2c3ab6ebf5bfc64",
+    "snapshot": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/source/service_slot_lease_call_packer.hepta",
+    "source": "/run/media/qian-qi/TOSHIBA_DEV_1TB/hia-followthrough-working-20261126-620a/service-lease/examples/hia_bootstrap/service_slot_lease_call_packer.hepta",
+    "stats": {
+      "blocks": 31,
+      "functions": 7,
+      "max_function_blocks": 13,
+      "operations": 920
+    }
+  },
+  "physical_cases": 21,
+  "physical_report": {
+    "bytes": 42125,
+    "path": "/home/qian-qi/hia-service-slot-lease-call-cases-v3-620a/report.json",
+    "sha256": "357d76ad35bf98766b6813bfe6a61fb4a058153c244118c635309c02a94e0d9a"
+  },
+  "policy": {
+    "bytes": 266849,
+    "native": {
+      "bytes": 396896,
+      "dual_compile_equal": true,
+      "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/policy.flat",
+      "sha256": "af85aed1853df462e96bf8aedf13233c704c765e61fcbe59e99df9e56816eb1a"
+    },
+    "sha256": "e389968c1054538719b1df48d7fea4c4b69ce065a57ccb42299bc7892d3bf997",
+    "snapshot": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/source/service_slot_lease_call.hepta",
+    "source": "/run/media/qian-qi/TOSHIBA_DEV_1TB/hia-followthrough-working-20261126-620a/service-lease/examples/hia_bootstrap/service_slot_lease_call.hepta",
+    "stats": {
+      "blocks": 952,
+      "functions": 61,
+      "max_function_blocks": 79,
+      "operations": 4223
+    }
+  },
+  "process_model": {
+    "actual_wait4_before_readback": true,
+    "maximum_supervisor_launches": 1,
+    "process_exit_retires_owned_fds_and_maps": true,
+    "repetitions": 1,
+    "warmups": 0
+  },
+  "product": {
+    "bytes": 399095,
+    "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/build/hia-service-slot-lease-call",
+    "sha256": "02655b2be40953a100f75d29c8e95c697372f64da9ece07e67b49735b61c63bc"
+  },
+  "publication": "hia-service-slot-lease-call",
+  "python_rust_c_runtime_dependency": false,
+  "replies": {
+    "all_statuses_keep_actual_loan_rows": true,
+    "complete": "HIASLR01",
+    "complete_header_bytes": 128,
+    "rejection": "HIASLE01",
+    "rejection_bytes": 64,
+    "transport_statuses": [
+      0,
+      1,
+      2
+    ]
+  },
+  "schema": "HIA_NATIVE_SERVICE_SLOT_LEASE_CALL_V1",
+  "scope": {
+    "full_service_flow_qualified": false,
+    "installed_release_qualified": false,
+    "physical_executor_qualified": true,
+    "source_construction": true,
+    "whole_qualified": false
+  },
+  "source_inputs": [
+    {
+      "bytes": 266849,
+      "kind": "hia",
+      "path": "/run/media/qian-qi/TOSHIBA_DEV_1TB/hia-followthrough-working-20261126-620a/service-lease/examples/hia_bootstrap/service_slot_lease_call.hepta",
+      "relative": "examples/hia_bootstrap/service_slot_lease_call.hepta",
+      "sha256": "e389968c1054538719b1df48d7fea4c4b69ce065a57ccb42299bc7892d3bf997"
+    },
+    {
+      "bytes": 44730,
+      "kind": "hia",
+      "path": "/run/media/qian-qi/TOSHIBA_DEV_1TB/hia-followthrough-working-20261126-620a/service-lease/examples/hia_bootstrap/service_slot_lease_call_packer.hepta",
+      "relative": "examples/hia_bootstrap/service_slot_lease_call_packer.hepta",
+      "sha256": "e1734780cbc55130660569f8fcd6a57b1956a1e84d6a7169f2c3ab6ebf5bfc64"
+    },
+    {
+      "bytes": 9400,
+      "kind": "fixed_mechanical_source",
+      "path": "/run/media/qian-qi/TOSHIBA_DEV_1TB/hia-followthrough-working-20261126-620a/service-lease/tools/hia_service_slot_lease_call.S",
+      "relative": "tools/hia_service_slot_lease_call.S",
+      "sha256": "58a33c691d3e3d4d449941b3dfece1e4c77f5696bccf9f8f8ac1ed7ed856dfe3"
+    }
+  ],
+  "source_only_native_inputs": true,
+  "static_consumer_audit": {
+    "bytes": 3561,
+    "path": "/home/qian-qi/hia-service-slot-lease-call-native-v3-620a/consumer-wire-static-audit-v1.json",
+    "sha256": "6f4966ca5a38eb3168e145bbac3cf118f19ff4bf17947329ae780684824cf9d3"
+  }
+}

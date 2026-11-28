@@ -107,17 +107,17 @@ reconstruction, package equality and installation, Worker construction, native
 controller installation, configuration binding, and final publication. A
 successful CLI component check alone is not evidence that those stages passed.
 
-## Reproduction and component qualification
+## Native construction and component qualification
 
-Run `python3 -B -m tools.generate_hia_worker_install_entry --check` to verify the
-checked-in HIA sources, and run the corresponding release-entry generator with
-`--check` to verify that the shared renderer still reproduces the release entry.
-These authoring tools are outside the installed runtime path.
+The native release build constructs this entry alongside its binder, runner,
+builder, capture tool and compiler. Use the source-bound build sequence in the
+[README](../README.md), then the installation command described above.
 
-`tools/qualify_hia_worker_install_entry.py` accepts explicit paths for the
-unbound entry, binder, runner, builder, capture tool, and compiler. It builds an
-external native fixture owner and exercises the real bound command with an
-empty `PATH`; it does not replace the final complete-owner acceptance gate.
+The independent component qualification uses an external native fixture owner
+and exercises the actual bound command with an empty `PATH`. Full installation
+acceptance separately runs the complete native owner and checks the resulting
+Worker, controller, local Service and their identity bindings. The selected
+release's actual records are identified in [CURRENT.md](CURRENT.md).
 
 The 60-case component qualification includes argument order and defaults,
 sealed execution, descriptor isolation, all 32 maximum-length roots, Unicode,

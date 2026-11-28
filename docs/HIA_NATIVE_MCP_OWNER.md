@@ -2,9 +2,9 @@
 
 The service executable runs the public HIA MCP protocol, configuration admission,
 file capture, lifetime controller locks, request scheduling, cancellation and job
-transport in checked-in HIA. The assembly adapter translates bounded offset plans
-to Linux syscalls. Python in tools is development authoring and qualification,
-not an installed service continuation.
+transport in checked-in HIA. The assembly adapter translates bounded offset
+plans to Linux syscalls. These source-bound native images provide the installed
+service execution chain.
 
 ## Process and custody
 

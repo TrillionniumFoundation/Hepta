@@ -1,9 +1,8 @@
 # HIA Core programs and Agent interfaces
 
-HIA is a typed, resource-aware assembly/IR. The executable admission authority is
-`hepta.hia_program.verify_core` / `verify_program`; it does not require the removed
-high-level source language. A caller's hash, producer or proof claim does not
-replace verification of the actual immutable program bytes.
+HIA is typed assembly and Core IR with explicit resource rules. The native
+Core verifier admits the actual immutable program bytes. A caller's hash,
+producer or proof claim does not replace that verification.
 
 This is the Core-only product. No high-level parser, source checker, source
 lowering or migration compatibility route is provided. Existing separately held
@@ -47,47 +46,42 @@ read/mutable contracts and outstanding loans remain checked across calls and
 control-flow joins. The authoritative rules are the current Core verifier and
 its unchanged resource/control-flow regression tests, not a producer's metadata.
 
-Structural composite inputs, where admitted by the hosted Core normalizer, must
-be normalized and reverified. They are not accepted automatically by a narrower
-native byte/JSON/compiler profile. Unsupported representation or capacity is a
+Structural composite inputs use their admitted Core normalization path and
+must be normalized and reverified. They are not accepted automatically by a
+narrower native byte/JSON/compiler profile. Unsupported representation or capacity is a
 refusal; it must not silently select a different ABI or a deleted frontend.
 
 ## Execution and compiler boundaries
 
-The hosted independent Core interpreter provides reference observations. The
-selfhosted HIA compiler supports an explicit bounded assembly profile; the native
-Core JSON frontend emits assembly for that compiler. Native application builds
-bind exact source, compiler and image identities. A trusted native image is not
-a sandbox. OS descriptor, memory mapping, allocator, kernel and hardware
-conditions remain external requirements.
+The self-hosted HIA compiler accepts an explicit bounded assembly profile.
+The native Core JSON frontend emits assembly for that compiler. Native builds
+bind exact source, compiler and image identities. Descriptor custody, memory
+mapping, kernel and hardware behavior remain part of the execution boundary.
+An admitted native image executes machine code and is not an isolation sandbox.
 
-The Linux x86-64 reference interpreter can select a source-bound
-`scalar-reference` image using `HEPTA_HIA_SCALAR_REFERENCE_MANIFEST` or a
-pinned Agent helper bundle. The selected HIA image evaluates scalar arithmetic,
-branches, calls, returns and step/call limits for bounded scalar-only Core.
-Programs that use resource instructions still use the hosted reference
-controller. The selected image handles their scalar operations, checked byte
-loads, stores, copies, moves, fills and swaps, and allocation preflight
-including heap limits and injected failure attempts. Actual allocation and
-capability ownership remain with the controller. The independent interpreter does not
-run or trust the candidate machine code.
+Independent reference execution supplies observations under the selected
+workload, step, call, allocation and resource limits. Reference observations and
+candidate machine-code execution remain separate inputs to verification.
+Scalar interpretation, resource ownership, allocation and cleanup each retain
+their declared contracts; a scalar component result does not establish the
+complete runtime's acceptance.
 
 The native `hia-native` stdio application implements `capabilities`, `verify`,
 `compile`, `render-assembly`, `assemble`, `check-assembly` and `catalog`.
-Build-time `flat`, `elf` and `exec` profile selection is
-explicit. Native runtime needs neither Python nor an external compiler for those
-commands. Its input/node/depth/output and process limits remain enforced. It is
-not the complete hosted Agent service or a general module/build system.
+Build-time `flat`, `elf` and `exec` profile selection is explicit. These commands
+run through native HIA images and retain their input, node, depth, output and
+process limits. Agent storage, leases and runtime orchestration use their
+corresponding installed native products and admitted profiles.
 
 The separate native `hia-normalize-core` filter verifies a complete primitive
-Core v1–v8 document and emits the same sorted JSON as hosted
-`hia normalize` on stdout, without the hosted parser or compiler subset
-limits. Composite normalization and file publication still use other routes.
+Core v1-v8 document and emits canonical sorted JSON on stdout. Composite
+normalization and file publication have separate admitted interfaces. A caller
+must not infer support for those interfaces from primitive normalization alone.
 
-The hosted `hia` entry exposes Core tools including capabilities, verification,
-object building and bounded editing. Use `hia --help` and command help from the
-actual installed version. No `hepta` high-level entry or source migration command
-is part of this distribution.
+The installed `hia` command exposes the public Core CLI. Use `hia --help` and
+command help from that installation. No high-level `hepta` source language or
+source migration command is part of this distribution. The native build and
+installation commands are documented in the [README](../README.md).
 
 ## Agent editing and identities
 
@@ -110,17 +104,22 @@ request, validate a complete JSON schema or persist an edit. Selected missing or
 tampered images/sources fail closed; no numeric/regex fallback is allowed under
 that selector.
 
-## Installation and remaining work
+## Native installation and acceptance
 
-The hosted wheel carries its actual Agent discovery documents and HIA identity
-source under `hepta/_data`. Installed code does not borrow a checkout, cwd or HOME
-resource. Real source distributions, wheels, isolated installs and native-selected
-workers require separate exact-source verification. Host Python/setuptools,
-JSON objects, SQLite, journaling and OS transport are still dependencies.
+The native release package carries its programs, companion images, discovery
+documents and source identity bindings. `hia-release` installs and verifies the
+package; `hia-worker-install` constructs the Worker, controller and local Service
+from the matching source, cold report and package. Installed entries capture
+and verify their own immutable configuration and roles.
 
-Full native Agent editing/persistence, module graph/build orchestration,
-runtime/library coverage, durable publication/recovery, artifact lifecycle,
-native-only installation and clean-machine real-project acceptance remain open.
-A native primitive, removed dependency or passing bootstrap does not close those
-whole-product obligations. No production/default activation follows from this
-reference document.
+Store transactions, journaling, artifact publication, generation leases and
+recovery are implemented by their native HIA owners. Linux process and file
+mechanisms, OpenSSH, and systemd remain explicit host dependencies where their
+interfaces require them. Public LLVM compilation additionally requires the
+admitted Clang installation described in the [README](../README.md).
+
+Acceptance records must identify the exact source, complete cold run, ordinary
+release, installed rebuild, public interfaces and active installation. Results
+for individual components do not substitute for those records. The selected
+release and its actual acceptance evidence are recorded in
+[CURRENT.md](CURRENT.md).
