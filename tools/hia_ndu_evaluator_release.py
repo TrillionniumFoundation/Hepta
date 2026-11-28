@@ -18,6 +18,9 @@ PACKER = "ndu_evaluator_packer.hepta"
 PRODUCT = "_hia_ndu_evaluator.elf"
 CONTRACT_PRODUCT = "_hia_ndu_evaluator_build.json"
 ROLES = ("transport", "evaluator", "number", "debug")
+from tools.hia_ndu_release_members import public_name
+PUBLIC_PRODUCT = public_name(PRODUCT)
+PUBLIC_CONTRACT_PRODUCT = public_name(CONTRACT_PRODUCT)
 
 
 def checked_contract(raw):
@@ -74,8 +77,8 @@ def stage_ndu_evaluator(work, seed, compile_sources, call, compiler, publish):
             or builds.capture_sources({Path(CONTRACT).name: CONTRACT})[Path(CONTRACT).name] != contract_raw):
         raise ValueError("NDU source changed during native construction")
     work = Path(work)
-    for name, raw, expected in ((PRODUCT, first, contract["binary_sha256"]),
-                                (CONTRACT_PRODUCT, contract_raw, CONTRACT_SHA256)):
+    for name, raw, expected in ((PUBLIC_PRODUCT, first, contract["binary_sha256"]),
+                                (PUBLIC_CONTRACT_PRODUCT, contract_raw, CONTRACT_SHA256)):
         target = work / name
         with target.open("xb") as stream:
             stream.write(raw)

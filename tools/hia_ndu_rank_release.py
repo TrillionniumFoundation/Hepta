@@ -27,6 +27,9 @@ PRODUCTS={
  "normalizer":"_hia_ndu_normalizer.elf","proof":"_hia_ndu_public_proof.elf",
  "threshold":"_hia_ndu_threshold.hiadat",
 }
+from tools.hia_ndu_release_members import public_name
+PUBLIC_PRODUCTS = {role: public_name(name) for role, name in PRODUCTS.items()}
+PUBLIC_CONTRACT_PRODUCT = public_name(CONTRACT_PRODUCT)
 ROLES=("main","tasks","r1","r2","r3","r4","r5","r6","r7","r8","r9","r10","r11","r12","r13","r14","r15","r16","r17","r19","r20")
 ROLE_SOURCES={
  "main":"ndu_rank_main","tasks":"ndu_rank_tasks_current","r1":"ndu_rank_json",
@@ -159,10 +162,10 @@ def stage_ndu_rank(work,seed,compile_sources,call,compiler,normalizer,publish):
         raise ValueError("NDU current contract or bound source changed")
     work=Path(work)
     for role,raw in products.items():
-        path=work/PRODUCTS[role]
+        path=work/PUBLIC_PRODUCTS[role]
         with path.open("xb")as stream:stream.write(raw)
         publish(path,expected=contract["products"][role]["sha256"])
-    path=work/CONTRACT_PRODUCT
+    path=work/PUBLIC_CONTRACT_PRODUCT
     with path.open("xb")as stream:stream.write(contract_raw)
     publish(path,expected=sha256(contract_raw).hexdigest())
     return products
@@ -236,6 +239,6 @@ def append_rank_recipe(r,*,root):
     for name,handle in captured.items():r.node(8,(handle,r.source(name)))
     for name,handle in zip(THRESHOLD_SOURCES,chunk_nodes,strict=True):r.node(8,(handle,r.source(name)))
     for alias,path in named.items():r.node(8,(sources[alias],r.source(path)))
-    for role,value in products.items():r.publish(PRODUCTS[role],value,contract["products"][role]["sha256"])
-    r.publish(CONTRACT_PRODUCT,contract_node,sha256(raw).hexdigest())
+    for role,value in products.items():r.publish(PUBLIC_PRODUCTS[role],value,contract["products"][role]["sha256"])
+    r.publish(PUBLIC_CONTRACT_PRODUCT,contract_node,sha256(raw).hexdigest())
     return products

@@ -3439,6 +3439,9 @@ SOURCE_FILES = (
     'tests/test_hia_agent_native_metadata.py',
     'tests/test_hia_agent_native_metadata_integration.py',
     'tests/test_hia_agent_json_wire.py',
+    'tools/hia_ndu_release_members.py',
+    'tools/install_hia_ndu_release.py',
+    'tests/test_hia_ndu_release_members.py',
 )
 
 

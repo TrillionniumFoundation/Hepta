@@ -8,7 +8,8 @@ import struct
 
 from tools.generate_hia_release_stage_recipes import Recipe
 from tools.hia_ndu_evaluator_release import (
-    CONTRACT, CONTRACT_SHA256, POLICY, PACKER, PRODUCT, CONTRACT_PRODUCT,
+    CONTRACT, CONTRACT_SHA256, POLICY, PACKER,
+    PUBLIC_PRODUCT as PRODUCT, PUBLIC_CONTRACT_PRODUCT as CONTRACT_PRODUCT,
     ROLES, checked_contract,
 )
 

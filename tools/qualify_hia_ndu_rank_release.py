@@ -23,8 +23,8 @@ def main():
     from tools.generate_hia_release_owner import template
     from tools.generate_hia_ndu_evaluator_recipe import SOURCE_PATH as RECIPE
     from tools.hia_native_release_dependencies import read_recipe
-    from tools.hia_ndu_rank_release import PRODUCTS,CONTRACT,CONTRACT_PRODUCT,checked_contract
-    from tools.hia_ndu_evaluator_release import PRODUCT as LEAF,CONTRACT_PRODUCT as LEAF_RECEIPT,CONTRACT as LEAF_CONTRACT
+    from tools.hia_ndu_rank_release import PUBLIC_PRODUCTS as PRODUCTS,CONTRACT,PUBLIC_CONTRACT_PRODUCT as CONTRACT_PRODUCT,checked_contract
+    from tools.hia_ndu_evaluator_release import PUBLIC_PRODUCT as LEAF,PUBLIC_CONTRACT_PRODUCT as LEAF_RECEIPT,CONTRACT as LEAF_CONTRACT
     recipe=read_recipe((S/RECIPE).read_bytes());SOURCES=tuple(recipe["sources"]);OUTPUTS=tuple(recipe["publications"])
     assert len(OUTPUTS)==8 and set(OUTPUTS)=={LEAF,LEAF_RECEIPT,CONTRACT_PRODUCT,*PRODUCTS.values()}
     from tools.build_hia_source_build import _named_source_request
@@ -197,7 +197,7 @@ diagnostic_dump:
         report["products"]={p.name:{**pin(p.read_bytes()),"mode":stat.S_IMODE(p.stat().st_mode)} for p in (D/"stage").iterdir()}
         if result.returncode==0:
             if set(report["products"])!=set(OUTPUTS):raise ValueError("native stage18 actual inventory differs")
-            expected={row["resource"]:{k:row[k]for k in("bytes","sha256")}for row in contract["products"].values()}
+            expected={PRODUCTS[role]:{k:row[k]for k in("bytes","sha256")}for role,row in contract["products"].items()}
             expected[CONTRACT_PRODUCT]=pin(before[CONTRACT])
             leaf=json.loads(before[LEAF_CONTRACT])
             expected[LEAF]={"bytes":leaf["binary_bytes"],"sha256":leaf["binary_sha256"]}

@@ -195,13 +195,18 @@ def main():
  for name in sorted(names):
   raw=take(S/name);target=I/"hepta/_data"/name
   target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw);target.chmod(0o444)
- expected_products={row["resource"]for row in contract["products"].values()}|{"_hia_ndu_rank_build.json","_hia_ndu_evaluator.elf","_hia_ndu_evaluator_build.json"}
- if set(report["products"])!=expected_products:raise ValueError("exact stage18 publication names differ")
+ sys.path.insert(0,str(S))
+ from tools import hia_ndu_release_members as deployment
+ take(Path(deployment.__file__))
+ expected_products=deployment.expected_members(take(S/"docs/HIA_NATIVE_NDU_EVALUATOR_BUILD.json"),contract_raw)
+ if set(report["products"])!=set(expected_products):raise ValueError("exact stage18 publication names differ")
  for name,row in report["products"].items():
   raw=take(J/"stage"/name)
   if len(raw)!=row["bytes"]or sha256(raw).hexdigest()!=row["sha256"]:
    raise ValueError("native stage publication changed: "+name)
-  target=I/"hepta"/name;target.write_bytes(raw);target.chmod(row["mode"])
+ installation=deployment.install(J/"stage",I/"hepta")
+ if installation["products"]!=expected_products:raise ValueError("NDU public-to-package installation mapping differs")
+ (D/"component-installation.json").write_text(json.dumps(installation,indent=2)+"\n")
  if len(report["products"])!=8:raise ValueError("stage18 inventory differs")
  for name in("tests/test_hia_ndu_optimizer.py","tests/test_hia_ndu_persistent_ranker.py",
              "tests/test_hia_ndu_scalar_selection.py","tools/qualify_hia_ndu_prepared_ranker.py"):
