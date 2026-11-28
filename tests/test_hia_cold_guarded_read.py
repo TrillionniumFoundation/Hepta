@@ -1,9 +1,8 @@
 """Exact original controller bodies and read/trap fallback for guarded loads."""
 import ast
-import copy
-from hashlib import sha256
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.hia_cold_guarded_read import guarded_u64_read
@@ -13,7 +12,6 @@ from tools import generate_hia_cold_source_bootstrap_entry as bootstrap
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = 'def uint(s:readbuf,at:u64,count:u64) -> u64:\n    value = 0\n    i = 0\n    while i < count:\n        value = value | (byte(s,at+i) << (i*8))\n        i = i+1\n    return value'
-ORIGINAL_POLICY_AST = {'cold_master': 'c6ee6b890efd53f796729497c3d0bf36a47ada7935a78ad76df1bfcb970ab9ac', 'cold_build_entry': 'acd3d7ac09f03e65b77c69ba32023808cc2fbf1a7e26b5a027c5f258df5c2638', 'cold_source_bootstrap_entry': '9aa56c5c6e6bcbbce3e03de103b8221d59bec33f7f713c49494ede0b12e486b6'}
 
 
 class GuardedControllerReadTests(unittest.TestCase):
@@ -21,6 +19,13 @@ class GuardedControllerReadTests(unittest.TestCase):
         for name, author in [("cold_master", master), ("cold_build_entry", constructor),
                              ("cold_source_bootstrap_entry", bootstrap)]:
             with self.subTest(policy=name):
+                # Compare this transform at its actual author boundary. Later
+                # controller changes must still preserve the complete current
+                # body; a fixed hash from an older controller is not that body.
+                owner = master if name == "cold_master" else constructor
+                with patch.object(owner, "guarded_u64_read", side_effect=lambda text: text) as read:
+                    original = ast.parse(author.source())
+                self.assertEqual(read.call_count, 1)
                 tree = ast.parse(author.source())
                 node = next(n for n in tree.body if n.name == "uint")
                 first, *fallback = node.body
@@ -33,8 +38,7 @@ class GuardedControllerReadTests(unittest.TestCase):
                 self.assertEqual([ast.dump(n) for n in fallback],
                     [ast.dump(n) for n in ast.parse(ORIGINAL).body[0].body])
                 node.body = fallback
-                self.assertEqual(sha256(ast.dump(tree).encode()).hexdigest(),
-                    ORIGINAL_POLICY_AST[name])
+                self.assertEqual(ast.dump(tree), ast.dump(original))
 
     def test_changed_duplicate_absent_and_reapplied_helpers_refuse(self):
         changed = [

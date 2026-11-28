@@ -387,6 +387,7 @@ jobs:
               'tests.test_hia_cold_scalar_cache',
               'tests.test_hia_cold_bulk_scalar_cache',
               'tests.test_hia_seed_constant_access',
+              'tests.test_hia_seed_word_reads',
               'tests.test_hia_verified_increment_gate',
               'tests.test_hia_increment_source_admission',
               'tests.test_hia_recursive_chain',
@@ -453,6 +454,24 @@ jobs:
           path: |
             ${{ runner.temp }}/hia-seed-constant-access/
             ${{ runner.temp }}/hia-seed-constant-access.log
+      - name: Native guarded word reads with complete images aliases and traps
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_seed_word_reads \
+            --bootstrap native/bootstrap/linux-x86_64/bin \
+            --output "$RUNNER_TEMP/hia-seed-word-reads" \
+            2>&1 | tee "$RUNNER_TEMP/hia-seed-word-reads.log"
+      - name: Preserve native guarded word-read component evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-seed-word-reads-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-seed-word-reads/
+            ${{ runner.temp }}/hia-seed-word-reads.log
       - name: Complete retained hosted contract controls with all 12 original methods
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30
