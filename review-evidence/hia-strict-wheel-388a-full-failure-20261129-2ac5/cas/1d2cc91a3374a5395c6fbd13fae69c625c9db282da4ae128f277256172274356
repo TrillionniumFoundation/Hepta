@@ -1,0 +1,20 @@
+from pathlib import Path,PurePosixPath
+import json,hashlib,tarfile,time
+B=Path("/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5");Q=B/"strict-whole-wheel-pep517-388a-v1/completed-backend-work";O=B/"388a-first-failure-read-v1";O.mkdir(mode=0o700)
+raw=(Q/"manifest.json").read_bytes();j=json.loads(raw);rows=j["files"];print(type(rows).__name__)
+print(json.dumps(list(rows)[:5] if isinstance(rows,dict)else rows[:3]))
+if isinstance(rows,dict):wanted={k:v for k,v in rows.items() if "source-entry" in k or k in ["cold.json","cold.generations.json"]}
+else:wanted={r["path"]:r for r in rows if "source-entry" in r["path"] or r["path"] in ["cold.json","cold.generations.json"]}
+print(json.dumps({"wanted":wanted}),flush=True)
+captured={}
+with tarfile.open(Q/"original.tar.gz","r|gz") as t:
+ for m in t:
+  name=m.name[2:] if m.name.startswith("./") else m.name
+  if name not in wanted or not m.isfile():continue
+  f=t.extractfile(m);data=f.read();dest=O/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.open("xb").write(data)
+  meta={"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest()};captured[name]=meta
+  if "source-entry" in name and len(data)<65536:meta["text"]=data.decode("utf8","replace")
+  if name=="cold.json":
+   d=json.loads(data);meta["scalars"]={k:v for k,v in d.items() if isinstance(v,(str,int,float,bool))or v is None};meta["dictkeys"]={k:len(v)for k,v in d.items()if isinstance(v,dict)}
+  print(json.dumps({"path":name,**meta}),flush=True)
+(O/"readback.json").write_text(json.dumps({"manifest_sha256":hashlib.sha256(raw).hexdigest(),"captured":captured},indent=2)+"\n")

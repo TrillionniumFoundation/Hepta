@@ -1,0 +1,55 @@
+from pathlib import Path
+import ast,hashlib,json,os,subprocess,sys,time
+N=Path("/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5/native-package-source")
+D=N.parent/"ndu-package-host-self-source-candidate-v1"
+P=N.parent/"ndu-package-host-self-source-preparation-v1"
+(P/"original-pty.log").write_bytes(Path("/Users/qianqi/.local/state/hepta-runtime-mac-worker/terminals/dpty-950e30b3aca22f3589bf42dcbed08a6b390795d508b3b440ab1e8cb971f9b150/output.log").read_bytes())
+(P/"terminal.json").write_text(json.dumps({"status":"PREPARATION_FAILED","cause":"exact builder splice used four-space indentation instead of actual eight","tests_executed":0,"native_executed":False,"helper_inserted_before_splice_refusal":True})+"\n")
+def sha(v):return hashlib.sha256(v).hexdigest()
+def enc(v):return (json.dumps(v,sort_keys=True,indent=2)+"\n").encode()
+pins={"tools/hia_ndu_package.py":"f543be1a2c75d3a209a81e000e0b9440a1a35f1ef4149bfc52c22529eb96eb78",
+"tools/build_hia_default_release.py":"111c9105c3822d4a5155573ddd567efcc2749402839efbfefcc5bdbf9c804148",
+"tests/test_hia_ndu_package_sources.py":"a86e16fd8fde2a931cd129bedded677b6ba45d90be4cb374b8a6a47b7d04f77a"}
+before={name:(D/"before"/name).read_bytes()for name in pins}
+assert all(sha(before[n])==pin for n,pin in pins.items())
+host_function=json.loads("\"def host_source_members(captured, existing):\\n    \\\"\\\"\\\"Bind the installed policy's self-source to its actual packaged module.\\n\\n    This is a host source resource.  Its bytes come from the same captured Git\\n    input as the ordinary module, outside the fixed 99 native input records.\\n    The original runtime self-source check and both native contracts stay exact.\\n    \\\"\\\"\\\"\\n    if type(captured) is not dict or type(existing) is not dict:\\n        raise ValueError(\\\"NDU host source staging requires immutable byte maps\\\")\\n    name = \\\"hepta/hia_ndu_native_policy.py\\\"\\n    raw = captured.get(name)\\n    if type(raw) is not bytes:\\n        raise ValueError(\\\"captured NDU policy source is missing or mutable\\\")\\n    if type(existing.get(name)) is not bytes or existing[name] != raw:\\n        raise ValueError(\\\"packaged NDU policy module differs from captured source\\\")\\n    key = \\\"hepta/_data/\\\" + name\\n    if key in existing:\\n        if type(existing[key]) is not bytes or existing[key] != raw:\\n            raise ValueError(\\\"packaged NDU policy self-source differs\\\")\\n        return {}\\n    return {key: raw}\\n\\n\\n\"")
+host_tests=json.loads("\"class NduPackageHostSourceTests(unittest.TestCase):\\n    @classmethod\\n    def setUpClass(cls):\\n        cls.name = \\\"hepta/hia_ndu_native_policy.py\\\"\\n        cls.key = \\\"hepta/_data/\\\" + cls.name\\n        cls.raw = (ROOT / cls.name).read_bytes()\\n\\n    def test_host_self_source_uses_the_actual_packaged_module_bytes(self):\\n        from tools.hia_ndu_package import host_source_members\\n        captured = {self.name: self.raw, \\\"unrelated.py\\\": b\\\"not a member\\\"}\\n        existing = {self.name: self.raw, \\\"hepta/unrelated.py\\\": b\\\"unchanged\\\"}\\n        before = captured.copy(), existing.copy()\\n        self.assertEqual(host_source_members(captured, existing), {self.key: self.raw})\\n        self.assertEqual((captured, existing), before)\\n\\n    def test_host_self_source_requires_present_immutable_capture(self):\\n        from tools.hia_ndu_package import host_source_members\\n        for captured in ({}, {self.name: bytearray(self.raw)}):\\n            with self.subTest(captured_type=type(captured.get(self.name)).__name__):\\n                existing = {self.name: self.raw}\\n                before = existing.copy()\\n                with self.assertRaises(ValueError):\\n                    host_source_members(captured, existing)\\n                self.assertEqual(existing, before)\\n\\n    def test_host_self_source_requires_the_matching_ordinary_module(self):\\n        from tools.hia_ndu_package import host_source_members\\n        captured = {self.name: self.raw}\\n        for existing in ({}, {self.name: self.raw + b\\\"\\\\n\\\"},\\n                         {self.name: bytearray(self.raw)}):\\n            with self.subTest(module_type=type(existing.get(self.name)).__name__):\\n                before = existing.copy()\\n                with self.assertRaisesRegex(ValueError, \\\"packaged NDU policy module differs\\\"):\\n                    host_source_members(captured, existing)\\n                self.assertEqual(existing, before)\\n\\n    def test_existing_host_self_source_cannot_be_replaced(self):\\n        from tools.hia_ndu_package import host_source_members\\n        captured = {self.name: self.raw}\\n        exact = {self.name: self.raw, self.key: self.raw}\\n        self.assertEqual(host_source_members(captured, exact), {})\\n        for bad in (self.raw + b\\\"\\\\n\\\", bytearray(self.raw)):\\n            existing = {self.name: self.raw, self.key: bad}\\n            before = existing.copy()\\n            with self.assertRaisesRegex(ValueError, \\\"packaged NDU policy self-source differs\\\"):\\n                host_source_members(captured, existing)\\n            self.assertEqual(existing, before)\\n\\n    def test_host_self_source_is_outside_the_unchanged_native_99_records(self):\\n        from tools.hia_ndu_package import host_source_members\\n        captured = {}\\n        for name, pin in CONTRACTS:\\n            raw = (ROOT / name).read_bytes()\\n            self.assertEqual(sha256(raw).hexdigest(), pin)\\n            captured[name] = raw\\n            for source in json.loads(raw)[\\\"source_files\\\"]:\\n                captured[source] = (ROOT / source).read_bytes()\\n        files = source_members(captured, {})\\n        self.assertEqual(len(files), 91)\\n        self.assertNotIn(self.key, files)\\n        products = {row[1]: b\\\"UNQUALIFIED_FRAME_ONLY:\\\" + row[1].encode() for row in MEMBERS}\\n        native_frame = package_input(products, files)\\n        files[self.name] = self.raw\\n        files.update(host_source_members({self.name: self.raw}, files))\\n        self.assertEqual(package_input(products, files), native_frame)\\n        self.assertEqual(struct.unpack_from(\\\"<8s3Q\\\", native_frame),\\n                         (b\\\"HIANDUI1\\\", 1, 99, len(native_frame)))\\n\\n\\n\"")
+raw=before["tools/hia_ndu_package.py"]
+assert (N/"tools/hia_ndu_package.py").read_bytes()==raw.replace(b"def package_input(products, files):",host_function.encode()+b"def package_input(products, files):")
+raw=before["tools/build_hia_default_release.py"]
+assert (N/"tools/build_hia_default_release.py").read_bytes()==raw
+old=b"        from tools.hia_ndu_package import source_members, stage_native_members\n        files.update(source_members(captured, files))\n"
+new=b"        from tools.hia_ndu_package import host_source_members, source_members, stage_native_members\n        files.update(source_members(captured, files))\n        files.update(host_source_members(captured, files))\n"
+assert raw.count(old)==1
+changed=raw.replace(old,new);assert changed.replace(new,old,1)==raw
+(N/"tools/build_hia_default_release.py").write_bytes(changed)
+raw=before["tests/test_hia_ndu_package_sources.py"]
+assert (N/"tests/test_hia_ndu_package_sources.py").read_bytes()==raw
+needle=b'if __name__ == "__main__":';assert raw.count(needle)==1
+changed=raw.replace(needle,host_tests.encode()+needle)
+assert changed.replace(host_tests.encode(),b"",1)==raw
+(N/"tests/test_hia_ndu_package_sources.py").write_bytes(changed)
+for name,raw in before.items():
+ ast.parse((N/name).read_bytes())
+ if name.endswith("test_hia_ndu_package_sources.py"):
+  a=next(x for x in ast.parse(raw).body if isinstance(x,ast.ClassDef)and x.name=="NduPackageSourceTests")
+  b=next(x for x in ast.parse((N/name).read_bytes()).body if isinstance(x,ast.ClassDef)and x.name==a.name)
+  assert ast.dump(a)==ast.dump(b)
+delta={name:{"before":{"bytes":len(raw),"sha256":sha(raw)},"after":{"bytes":len((N/name).read_bytes()),"sha256":sha((N/name).read_bytes())}}for name,raw in before.items()}
+(D/"source-delta.json").write_bytes(enc(delta))
+Q=N.parent/"ndu-package-host-self-source-controls-v2";Q.mkdir(mode=0o700)
+mods=["tests.test_hia_native_package_custody","tests.test_hia_native_package_imports","tests.test_hia_ndu_package_members","tests.test_hia_package_resource_inventory","tests.test_hia_ndu_package_sources"]
+argv=[sys.executable,"-B","-m","unittest","-v",*mods]
+tracked=[*pins,"MANIFEST.in","tools/hia_selfhost_contract.py","setup.py","hepta/hia_ndu_native_policy.py","examples/hia_bootstrap/ndu_package_members.hepta","docs/HIA_NATIVE_SOURCE_AUTHORITY.json"]
+snapshot={n:(N/n).read_bytes()for n in tracked}
+(Q/"intent.json").write_bytes(enc({"argv":argv,"source":str(N),"scope":"HOST_POLICY_SELF_SOURCE_STAGING","original_52_methods_unchanged":True,"source_8_methods_unchanged":True,"new_host_methods":5,"native_execution":False,"outer_budget_s":180}))
+(Q/"source-pins.json").write_bytes(enc({n:{"bytes":len(raw),"sha256":sha(raw)}for n,raw in snapshot.items()}))
+t=time.monotonic()
+with(Q/"stdout").open("wb")as out,(Q/"stderr").open("wb")as err:
+ r=subprocess.run(argv,cwd=N,stdout=out,stderr=err,timeout=180,env={**os.environ,"PYTHONDONTWRITEBYTECODE":"1"})
+stable=all((N/n).read_bytes()==raw for n,raw in snapshot.items())
+report={"returncode":r.returncode,"seconds":time.monotonic()-t,"source_unchanged":stable,"native_execution":False,"output":str(Q)}
+(Q/"terminal.json").write_bytes(enc(report))
+print(json.dumps({"delta":delta,"terminal":report}),flush=True)
+print((Q/"stderr").read_text(),flush=True)
+raise SystemExit(r.returncode if stable else 1)

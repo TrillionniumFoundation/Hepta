@@ -1,0 +1,88 @@
+from pathlib import Path
+import hashlib,io,json,os,stat,subprocess,tarfile,time
+B=Path("/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5")
+D=B/"ndu-package-source-members-all-originals-v1";D.mkdir(mode=0o700)
+SELF=Path(__file__);self_raw=SELF.read_bytes()
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def enc(v):return(json.dumps(v,sort_keys=True,indent=2)+"\n").encode()
+def ident(s):return[s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns]
+def digest(p):
+ h=hashlib.sha256()
+ with p.open("rb")as f:
+  while raw:=f.read(1<<20):h.update(raw)
+ return h.hexdigest()
+F=D/"original-fixture";F.mkdir(mode=0o700)
+S=B/"source-388a";env={**os.environ,"GIT_NO_LAZY_FETCH":"1","GIT_OPTIONAL_LOCKS":"0"}
+assert subprocess.check_output(["git","-C",str(S),"rev-parse","HEAD"],env=env).decode().strip()=="388ab2a578e7ed3be00bd3849ca22705edc9bfab"
+for name in("tests/test_hia_ndu_optimizer.py","tests/test_hia_ndu_persistent_ranker.py","tests/test_hia_ndu_scalar_selection.py","tools/qualify_hia_ndu_prepared_ranker.py","tools/qualify_hia_ndu_rank_installed.py"):
+ raw=(S/name).read_bytes()
+ assert raw==subprocess.check_output(["git","-C",str(S),"show","HEAD:"+name],env=env)
+ p=F/name;p.parent.mkdir(mode=0o700,parents=True,exist_ok=True);p.write_bytes(raw);p.chmod(stat.S_IMODE((S/name).lstat().st_mode))
+R={"component-v1":B/"ndu-package-source-members-component-v1","installed-v2":B/"ndu-package-source-members-installed-v2","component-v3":B/"ndu-package-source-members-component-v3","original-fixture":F}
+extra={"installed-v2-driver.py":B/"ndu-package-source-members-installed-v2-driver.py","component-v1-source-transport.tar.gz":B/"ndu-package-source-members-component-source-v1.tar.gz"}
+initial={};rows={};paths={}
+started=time.monotonic()
+for prefix,root in R.items():
+ assert stat.S_ISDIR(root.lstat().st_mode)
+ entries=[root,*sorted(root.rglob("*"))]
+ for p in entries:
+  name=prefix if p==root else prefix+"/"+p.relative_to(root).as_posix()
+  s=p.lstat();initial[name]=ident(s);paths[name]=p
+  if stat.S_ISDIR(s.st_mode):row={"kind":"directory","mode":stat.S_IMODE(s.st_mode)}
+  elif stat.S_ISLNK(s.st_mode):row={"kind":"symlink","mode":stat.S_IMODE(s.st_mode),"target":os.readlink(p)}
+  else:
+   assert stat.S_ISREG(s.st_mode)and s.st_nlink==1,(name,s.st_mode,s.st_nlink)
+   row={"kind":"file","mode":stat.S_IMODE(s.st_mode),"bytes":s.st_size,"sha256":digest(p)}
+  assert ident(p.lstat())==initial[name]
+  rows[name]={"original_path":str(p),**row}
+for name,p in extra.items():
+ s=p.lstat();assert stat.S_ISREG(s.st_mode)and s.st_nlink==1
+ initial[name]=ident(s);paths[name]=p
+ rows[name]={"original_path":str(p),"kind":"file","mode":stat.S_IMODE(s.st_mode),"bytes":s.st_size,"sha256":digest(p)}
+ assert ident(p.lstat())==initial[name]
+results={k:json.loads((R[k]/("qualification/result.json"if k!="installed-v2"else"result.json")).read_bytes())for k in("component-v1","installed-v2","component-v3")}
+assert results["component-v1"]["status"]=="FAIL" and results["installed-v2"]["status"]=="FAIL"and results["component-v3"]["status"]=="PASS"
+assert results["component-v3"]["original_installed_methods"]==17 and results["component-v3"]["default_entries"]==3 and results["component-v3"]["rank_mutation_controls"]==97
+assert results["component-v3"]["whole_native_delivery_qualified"]is False and results["component-v3"]["physical_inputs_unchanged"]is True
+manifest={"schema":"hepta.ndu-package-source-members-complete-originals.v1","native_component_head":"388ab2a578e7ed3be00bd3849ca22705edc9bfab","results":results,"files":rows,"physical_initial":initial,"native_cold_transferred":False,"whole_qualified":False}
+raw=enc(manifest);(D/"manifest.json").write_bytes(raw)
+A=D/"originals.tar.gz"
+with tarfile.open(A,"w:gz",compresslevel=1,format=tarfile.PAX_FORMAT)as tf:
+ for name,data in(("MANIFEST.json",raw),("CAPTURE.py",self_raw)):
+  ti=tarfile.TarInfo(name);ti.mode=0o400;ti.size=len(data);tf.addfile(ti,io.BytesIO(data))
+ for name,row in sorted(rows.items()):
+  p=paths[name];assert ident(p.lstat())==initial[name]
+  ti=tarfile.TarInfo("originals/"+name);ti.mode=row["mode"]
+  if row["kind"]=="directory":ti.type=tarfile.DIRTYPE;tf.addfile(ti)
+  elif row["kind"]=="symlink":ti.type=tarfile.SYMTYPE;ti.linkname=row["target"];tf.addfile(ti)
+  else:
+   ti.size=row["bytes"]
+   with p.open("rb")as f:tf.addfile(ti,f)
+  assert ident(p.lstat())==initial[name]
+expected={"originals/"+n:r for n,r in rows.items()}
+expected["MANIFEST.json"]={"kind":"file","bytes":len(raw),"sha256":sha(raw),"mode":0o400}
+expected["CAPTURE.py"]={"kind":"file","bytes":len(self_raw),"sha256":sha(self_raw),"mode":0o400}
+seen=set();count=0;total=0
+with tarfile.open(A,"r|gz")as tf:
+ for m in tf:
+  n=m.name.rstrip("/")if m.isdir()else m.name
+  assert n in expected and n not in seen;seen.add(n);row=expected[n]
+  assert m.mode==row["mode"]
+  if row["kind"]=="directory":assert m.isdir()
+  elif row["kind"]=="symlink":assert m.issym()and m.linkname==row["target"]
+  else:
+   assert m.isfile()and m.size==row["bytes"]
+   h=hashlib.sha256();amount=0;f=tf.extractfile(m)
+   while part:=f.read(1<<20):h.update(part);amount+=len(part)
+   assert amount==row["bytes"]and h.hexdigest()==row["sha256"],n
+   count+=1;total+=amount
+assert seen==set(expected)
+for n,p in paths.items():
+ assert ident(p.lstat())==initial[n],n
+ if rows[n]["kind"]=="file":assert digest(p)==rows[n]["sha256"],n
+for prefix,root in R.items():
+ actual={prefix if p==root else prefix+"/"+p.relative_to(root).as_posix()for p in[root,*root.rglob("*")]}
+ assert actual=={n for n in rows if n==prefix or n.startswith(prefix+"/")}
+assert SELF.read_bytes()==self_raw
+report={"status":"COMPLETE_ALL_FAILURE_AND_SUCCESS_ORIGINALS_READBACK_PASS","archive":str(A),"archive_bytes":A.stat().st_size,"archive_sha256":digest(A),"manifest_sha256":sha(raw),"observer_sha256":sha(self_raw),"original_entries":len(rows),"archive_entries":len(seen),"regular_files":count,"raw_bytes":total,"all_source_bytes_modes_stable":True,"component_v1":"FAIL_QA_PREPARATION","installed_v2":"FAIL_14_PASS_3_ERROR","component_v3":"PASS_17_3_97","whole_qualified":False,"seconds":time.monotonic()-started}
+(D/"readback.json").write_bytes(enc(report));print(json.dumps(report),flush=True)
