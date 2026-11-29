@@ -317,6 +317,11 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
                 history.root, {registration.SOURCE: physical}, take=history.capture)
         elif pin(physical) != registration.PRIOR:
             raise ValueError('Store registration original view is unreviewed')
+    from tools import hia_caller_view_source_history as caller_views
+    caller_inputs = {name: history.capture(history.root / name)
+                     for name in caller_views.CURRENT if name in names}
+    _, caller_history = caller_views.prepare(
+        history.root, caller_inputs, take=history.capture)
     destination = Path(destination).absolute()
     destination.mkdir(mode=0o700, exist_ok=False)
     expected = {}
@@ -327,6 +332,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         raw = history.prior_sources.get(name, actual)
         if registration_history is not None and name == registration.SOURCE:
             raw = registration_history['prior']
+        if caller_history is not None and name in caller_views.CURRENT:
+            raw = caller_history['prior_take'](history.root / name)
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -335,7 +342,9 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         path.chmod(mode)
         expected[name] = (raw, mode)
     verify_unchanged(history)
+    caller_views.verify_unchanged(caller_history)
     record = history.review()
+    record['caller_source_view_history'] = (caller_history['review'] if caller_history is not None else None)
     record['historical_view'] = str(destination)
     record['store_registration_source_history'] = (
         registration_history['review'] if registration_history is not None else None)
@@ -345,6 +354,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     try:
         yield destination, record, history
     finally:
+        caller_views.verify_unchanged(caller_history)
         if registration_history is not None:
             registration.verify_unchanged(registration_history)
         verify_unchanged(history)
