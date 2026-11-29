@@ -3652,6 +3652,9 @@ SOURCE_FILES = (
     'tests/fixtures/hia_caller_view_source_history_v1.json',
     'tests/test_hia_caller_view_source_history.py',
     'tools/hia_caller_view_source_history.py',
+    'tests/hia_native_observer_v64_reference.py',
+    'tests/test_hia_native_observer_custody_source_history.py',
+    'tests/test_hia_selfhost_native_observer_custody.py',
 )
 
 
