@@ -3816,6 +3816,7 @@ SOURCE_FILES = (
     'tests/test_hia_installed_resource_history.py',
     'tools/qualify_hia_system_jobctl_real.py',
     'tools/qualify_hia_system_jobctl_visibility.py',
+    'tests/test_hia_agent_macro_default_native.py',
 )
 
 
