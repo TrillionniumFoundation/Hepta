@@ -75,6 +75,24 @@ def source_inputs():
     return {name: (ROOT / name).read_bytes() for name in OWNED_SOURCE_FILES}
 
 
+def admit_component_inputs(cold, sources, inputs):
+    """Bind native source and original Git authoring without merging their domains."""
+    if (type(inputs) is not dict or set(inputs) != set(OWNED_SOURCE_FILES)
+            or any(type(raw) is not bytes for raw in inputs.values())):
+        raise ValueError("bounded-read component input inventory differs")
+    native = cold is not None and cold.native
+    if cold is not None and cold.sources != sources:
+        raise ValueError("bounded-read source map differs from physical cold inputs")
+    required = (SOURCE, ABI) if native else OWNED_SOURCE_FILES
+    if any(sources.get(name) != sha256(inputs[name]).hexdigest() for name in required):
+        raise ValueError("bounded-read build input is outside the current source closure")
+    # Native v2 binds the two native resources to its qualified source map.
+    # Every hosted input still requires the exact clean Git commit, tree,
+    # blob, mode and physical bytes recorded by the original cold campaign.
+    # Legacy and explicit development retain their complete source-map rule.
+    return None if cold is None else cold.capture_custody(inputs, root=ROOT)
+
+
 def observe_compile(directory, compiler, compiler_raw, source, image, receipt):
     """Join the original child request/stdout/receipt and full output bytes."""
     directory, compiler, image = Path(directory), Path(compiler), Path(image)
@@ -144,10 +162,8 @@ def _build(output, compiler, *, cold_report):
     if cold is not None and compiler_raw != cold.compiler_bytes:
         raise ValueError("bounded-read compiler differs from physical cold B3")
     inputs = source_inputs()
-    custody = None if cold is None else cold.capture_custody(inputs, root=ROOT)
+    custody = admit_component_inputs(cold, sources, inputs)
     hashes = {name: sha256(raw).hexdigest() for name, raw in inputs.items()}
-    if any(sources.get(name) != digest for name, digest in hashes.items()):
-        raise ValueError("bounded-read build input is outside the current source closure")
     from tools.generate_hia_bounded_read import entry_abi
     if inputs[ABI] != wire(entry_abi(inputs[SOURCE])):
         raise ValueError("bounded-read source-owned entry ABI differs")

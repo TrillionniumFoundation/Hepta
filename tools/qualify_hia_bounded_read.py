@@ -21,8 +21,11 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 from tools.build_hia_bounded_read import (
-    ABI, CHECK_ROOT, OWNED_SOURCE_FILES, SCHEMA, SOURCE, current_sources,
+    ABI, CHECK_ROOT, SCHEMA, SOURCE, current_sources,
+    admit_component_inputs, source_inputs,
 )
+from tools.hia_cold_compiler import read_cold_build_inputs
+from tools.hia_component_input_custody import verify_component_custody
 from tools.hia_bounded_read_checks.source_common import create, read, require, wire
 from tools import hia_selfhost_process_owner as process_owner
 
@@ -235,14 +238,21 @@ def worker(args):
     }
     before = None
     bundle_before = None
+    inputs, custody, cold = None, None, None
     try:
         before = current_sources()
-        require(all(name in before for name in OWNED_SOURCE_FILES),
-                "finite validation source closure is incomplete")
+        inputs = source_inputs()
+        cold = None if args.development else read_cold_build_inputs(args.cold_report)
+        custody = admit_component_inputs(cold, before, inputs)
+        report["component_source_before"] = {
+            name: sha256(raw).hexdigest() for name, raw in inputs.items()}
+        report["component_input_custody"] = custody
         require(sha256((ROOT / "tools/hia_selfhost_process_owner.py").read_bytes()).hexdigest()
                 == OWNER_SHA, "original process owner differs")
         report["source_before"] = before
         compiler_raw = args.compiler.read_bytes()
+        require(cold is None or compiler_raw == cold.compiler_bytes,
+                "finite validation compiler differs from physical cold B3")
         report["compiler_before"] = {"bytes": len(compiler_raw),
                                       "sha256": sha256(compiler_raw).hexdigest()}
         build_root = output / "build"
@@ -262,6 +272,8 @@ def worker(args):
                 and build["scope"] == expected_scope and build["source_manifest"] == before
                 and build["compiler_sha256"] == report["compiler_before"]["sha256"]
                 and build["manifest"] == bundle_before["value"]
+                and build["owned_source_sha256"] == report["component_source_before"]
+                and wire(build["component_input_custody"]) == wire(custody)
                 and build["build_inputs_stable"] is True, "component build binding differs")
         report["build"] = {"record": build_record, "scope": expected_scope}
         selected = dict(environment(), **{SELECTOR: str(manifest_path)})
@@ -298,6 +310,22 @@ def worker(args):
             report["status"] = "HOLD"
             report["source_preserved"] = False
             report["errors"].append({"phase": "final_source", "type": type(error).__name__,
+                                     "text": str(error)})
+        try:
+            after = source_inputs()
+            report["component_source_after"] = {
+                name: sha256(raw).hexdigest() for name, raw in after.items()}
+            report["component_source_preserved"] = inputs == after
+            require(report["component_source_preserved"],
+                    "finite validation component inputs changed")
+            if cold is not None:
+                cold.unchanged()
+                verify_component_custody(custody, cold.compiler_bytes, cold.report_bytes,
+                                         before, inputs, root=ROOT)
+        except BaseException as error:
+            report["status"] = "HOLD"
+            report["component_source_preserved"] = False
+            report["errors"].append({"phase": "final_component", "type": type(error).__name__,
                                      "text": str(error)})
         create(output / "report.json", wire(report))
     return 0 if report["status"] == "FINITE_BOUNDED_READ_VALIDATION_PASS" else 1

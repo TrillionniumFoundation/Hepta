@@ -45,6 +45,97 @@ class CoreOnlyTests(unittest.TestCase):
                     ValueError, r'absent documented script tests/fixtures/preserved\.py\.txt'):
                 check(root)
 
+    def test_documented_python_artifact_suffixes_use_the_complete_existing_path(self):
+        references = (
+            'tests/fixtures/preserved.py.txt.gz',
+            'tests/fixtures/preserved.py.old',
+            'tools/nested/inspect.py.backup.gz',
+            'tests/fixtures/审查.py.txt.gz',
+        )
+        for reference in references:
+            with self.subTest(reference=reference), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                    target = root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / name, target)
+                artifact = root / reference
+                artifact.parent.mkdir(parents=True, exist_ok=True)
+                raw = b'captured reference bytes; never imported\n'
+                artifact.write_bytes(raw)
+                (root / 'docs/REFERENCE.md').write_text(
+                    'Read `' + reference + '`.\n')
+                self.assertEqual(check(root)['status'], 'PASS')
+                self.assertEqual(artifact.read_bytes(), raw)
+
+    def test_missing_complete_python_artifact_cannot_borrow_shorter_prefixes(self):
+        references = (
+            'tests/fixtures/preserved.py.txt.gz',
+            'tests/fixtures/preserved.py.old',
+            'tools/nested/inspect.py.backup.gz',
+            'tests/fixtures/审查.py.txt.gz',
+        )
+        for reference in references:
+            with self.subTest(reference=reference), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                    target = root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / name, target)
+                prefix = root / (reference.split('.py', 1)[0] + '.py')
+                prefix.parent.mkdir(parents=True, exist_ok=True)
+                prefix.write_text("raise AssertionError('source references must not execute')\n")
+                Path(str(prefix) + '.txt').write_bytes(b'retained source prefix\n')
+                (root / 'docs/REFERENCE.md').write_text(
+                    'Read `' + reference + '`.\n')
+                with self.assertRaises(ValueError) as caught:
+                    check(root)
+                self.assertEqual(
+                    str(caught.exception),
+                    'docs/REFERENCE.md: absent documented script ' + reference)
+
+    def test_documented_scripts_and_text_fixtures_keep_punctuation_boundaries(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            for reference in ('tools/nested/check.release-2.py',
+                              'tests/fixtures/current_case.py.txt',
+                              'tests/fixtures/检查.py.txt'):
+                target = root / reference
+                target.parent.mkdir(parents=True, exist_ok=True)
+                raw = "raise AssertionError('documentation checks must not execute scripts')\n"
+                documents = (
+                    reference, '`' + reference + '`',
+                    '[source](' + reference + ')',
+                    '[source](../' + reference + ')',
+                    '[source](' + reference + '#L17)',
+                    '[source](' + reference + '?raw=1)',
+                    '(' + reference + '), next',
+                    '"' + reference + '"; next',
+                    "Run '" + reference + "'.",
+                    reference + ':17',
+                    'Run ' + reference + '.',
+                    'Run ' + reference + '...',
+                    'Run ' + reference + '。',
+                    '**' + reference + '**',
+                    'python\t' + reference + '\nnext command',
+                    '```sh\npython ' + reference + '\n```\n',
+                )
+                for document in documents:
+                    with self.subTest(reference=reference, document=document):
+                        target.write_text(raw)
+                        (root / 'docs/REFERENCE.md').write_text(document)
+                        self.assertEqual(check(root)['status'], 'PASS')
+                        target.unlink()
+                        with self.assertRaises(ValueError) as caught:
+                            check(root)
+                        self.assertEqual(
+                            str(caught.exception),
+                            'docs/REFERENCE.md: absent documented script ' + reference)
+
     def test_missing_generator_dependency_is_refused_from_the_checked_source_tree(self):
         # This dependency exists in the running checkout. It must still be
         # rejected when it was omitted from the source tree being checked.
