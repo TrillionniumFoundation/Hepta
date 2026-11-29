@@ -28,6 +28,16 @@ if __package__ in (None, ''):
 FIXTURE = 'tests/fixtures/hia_store_transaction_separate_5bf.json'
 FIXTURE_SHA256 = '7c6ebe725943cb69f20e8c2fc2c9aa9d59059bceeb47be7e9d21e6f32c285db8'
 DEADLINE_SECONDS = 1800
+SOURCE_MODES = ('original61', 'current62')
+CURRENT_MODULE_SOURCES = {
+    'tests/test_hia_agent_journal_native.py': {'bytes': 49278, 'sha256': 'ddbde0d7acad16eb5b5229078dafe53e93cc527377de95951f047f27a9c32d64'},
+    'tests/test_hia_execution_budget_native.py': {'bytes': 59209, 'sha256': '0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78'},
+    'tests/test_hia_slot_ledger_native.py': {'bytes': 32270, 'sha256': '1bdfc91035d8a31c72da7c4fb068a204602f06bb058d0e9b5c557b79cdd7319c'},
+}
+CURRENT_ADDITIONAL_IDS = (
+    'tests.test_hia_execution_budget_native.ExecutionBudgetSourceTests.'
+    'test_fixture_cold_refusals_keep_cause_and_precede_all_effects',
+)
 
 
 def encoded(value):
@@ -50,11 +60,22 @@ def _bind_source_admission(proof, digests):
             raise ValueError('transaction Journal admission differs from source capture: ' + name)
 
 
-def admit_separate_inventory(*, with_source_admission=False):
-    raw = (ROOT / FIXTURE).read_bytes()
+def admit_separate_inventory(*, with_source_admission=False, root=None):
+    root = Path(ROOT if root is None else root).resolve(strict=True)
+    captured = {}
+
+    def take(path):
+        path = Path(path)
+        name = path.relative_to(root).as_posix()
+        raw = path.read_bytes()
+        if name in captured and captured[name] != raw:
+            raise ValueError('transaction physical source changed between captures: ' + name)
+        captured[name] = raw
+        return raw
+
+    raw = take(root / FIXTURE)
     if sha256(raw).hexdigest() != FIXTURE_SHA256:
         raise ValueError('independent complete 61-method inventory changed')
-    captured = {FIXTURE: raw}
     value = json.loads(raw)
     adjustments = {}
     names = ['tests.test_hia_agent_journal_native', 'tests.test_hia_execution_budget_native',
@@ -65,40 +86,117 @@ def admit_separate_inventory(*, with_source_admission=False):
             or [row['module'] for row in value['modules']] != names
             or [row['test_count'] for row in value['modules']] != [21, 25, 15]):
         raise ValueError('complete separate original module identity differs')
-    from tests.hia_installed_distribution_history import journal_preparation_source, predecessor
-    installed_predecessors = {}
+    from tools import hia_native_cold_caller_history as cold
+    from tools import hia_caller_view_source_history as callers
+    installed_predecessors, cold_sources = {}, {}
+    physical_sources = {record['path']: take(root / record['path']) for record in value['modules']}
+    history = outer_history = None
+    slot_proofs = {}
+    cold_views = physical_sources
+    view = take
+    if any(callers.JOURNAL_CURRENT.get(name) == _source_pin(data)
+           for name, data in physical_sources.items()):
+        # The two-file Journal domain already admits the separate three-file
+        # caller-view domain. Do not mix their independently fixed inputs.
+        for name, expected in callers.CURRENT.items():
+            if _source_pin(take(root / name)) != expected:
+                raise ValueError('transaction complete caller-view dependency group differs: ' + name)
+        selected = {name: data for name, data in physical_sources.items()
+                    if name in callers.JOURNAL_CURRENT}
+        _, outer_history = callers.prepare(root, selected, take=take)
+    elif any(callers.CURRENT.get(name) == _source_pin(data)
+             for name, data in physical_sources.items()):
+        _, outer_history = callers.prepare(root, physical_sources, take=take)
+    if outer_history is not None:
+        view = outer_history['prior_take']
+        cold_views = {name: view(root / name) for name in physical_sources}
+    if any(cold.KNOWN_CURRENT.get(name) == _source_pin(raw)
+           for name, raw in cold_views.items()):
+        cold_views, history = cold.prepare(root, cold_views, take=view)
+        view = history['prior_take']
+        cold_sources = history['review']['native_cold_caller_sources']
+
+    def installed_source(name, prior, expected):
+        if _source_pin(prior) == expected:
+            return prior
+        from tests import hia_installed_distribution_history as installed
+        from tests import hia_component_authoring_history as component
+        for helper_name, module, fixed in (
+                ('tests/hia_installed_distribution_history.py', installed,
+                 {'bytes': 5991, 'sha256': '383bb1438318495782d0112349fe1be7284b7034093949f394cf658aba787fdb'}),
+                ('tests/hia_component_authoring_history.py', component,
+                 {'bytes': 8216, 'sha256': '123e60ae86247238f758979f0022aefbbe584835afad19a43e9410f9c7b371f3'})):
+            source = take(root / helper_name)
+            if _source_pin(source) != fixed or Path(module.__file__).read_bytes() != source:
+                raise ValueError('transaction installed history reader differs from captured root')
+        try:
+            return installed.predecessor(name, prior, root=root, take=view)
+        except FileNotFoundError as error:
+            raise ValueError('transaction source-history authority is missing: ' + name) from error
+
     for record in value['modules']:
-        physical = (ROOT / record['path']).read_bytes()
-        captured[record['path']] = physical
-        raw = predecessor(record['path'], physical)
-        if raw != physical:
-            installed_predecessors[record['path']] = _source_pin(raw)
-        if len(raw) != record['bytes'] or sha256(raw).hexdigest() != record['sha256']:
-            if record['path'] != _JOURNAL_CALLER:
-                raise ValueError('complete original caller source differs: ' + record['path'])
-            helper = (ROOT / _JOURNAL_HELPER).read_bytes()
+        name = record['path']
+        expected = {key: record[key] for key in ('bytes', 'sha256')}
+        physical = physical_sources[name]
+        prior = cold_views[name]
+        if name == 'tests/test_hia_slot_ledger_native.py' and _source_pin(physical) != expected:
+            from tests import hia_slot_cold_selection_history as slot
+            if _source_pin(physical) == slot.EXPECTED[name]['new']:
+                helper_name = 'tests/hia_slot_cold_selection_history.py'
+                helper = take(root / helper_name)
+                if (_source_pin(helper) != {'bytes': 7337,
+                        'sha256': '23983044eb3dfd16e3ac92eeb9685fb292c99c74bf18f2fb537826360a28d031'}
+                        or Path(slot.__file__).read_bytes() != helper):
+                    raise ValueError('transaction Slot history reader differs from captured root')
+                raw, slot_proofs[name] = slot.reviewed(name, physical, root=root, take=take)
+            else:
+                raw = installed_source(name, prior, expected)
+        elif name == _JOURNAL_CALLER and _source_pin(prior) == {
+                'bytes': 48798, 'sha256': '7d5cebde72523ade809346a30916a48611e18a157230b4f2f6129c0d16b8715c'}:
+            # This exact earlier preparation predates installed migration.
+            raw = prior
+        else:
+            raw = installed_source(name, prior, expected)
+        if raw != prior:
+            installed_predecessors[name] = _source_pin(raw)
+        if _source_pin(raw) != expected:
+            if name != _JOURNAL_CALLER:
+                raise ValueError('complete original caller source differs: ' + name)
+            helper = take(root / _JOURNAL_HELPER)
             if _source_pin(helper) != _JOURNAL_HELPER_PIN:
                 raise ValueError('transaction Journal preparation helper changed')
             from tests import hia_journal_installed_preparation as journal
             if Path(journal.__file__).read_bytes() != helper:
                 raise ValueError('transaction imported a different Journal admission')
-            proof = journal_preparation_source(ROOT, physical,
-                                               {key: record[key] for key in ('bytes', 'sha256')})
-            for name, expected in proof['captured_files'].items():
-                consumed = (ROOT / name).read_bytes()
-                checked = predecessor(name, consumed) if name == _JOURNAL_CALLER else consumed
-                if (_source_pin(checked) != expected
-                        or name in captured and captured[name] != consumed):
-                    raise ValueError('transaction Journal source changed after admission: ' + name)
-                captured[name] = consumed
+            if _source_pin(raw) != journal.CURRENT:
+                raise ValueError('complete original Journal preparation source differs')
+            # Run the unchanged four-input Journal admission over its exact
+            # separately restored data view; never execute the restored test.
+            from tempfile import TemporaryDirectory
+            inputs = {item: (raw if item == name else view(root / item))
+                      for item in journal.SOURCE_PATHS}
+            with TemporaryDirectory(prefix='hia-transaction-journal-history-') as temporary:
+                stage = Path(temporary)
+                for item, data in inputs.items():
+                    destination = stage / item
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes(data)
+                proof = journal.admit_source(stage, name, raw, expected)
+            for consumed_name, pin in proof['captured_files'].items():
+                take(root / consumed_name)
+                checked = inputs[consumed_name]
+                if _source_pin(checked) != pin:
+                    raise ValueError('transaction Journal source changed after admission: ' + consumed_name)
             if captured[_JOURNAL_HELPER] != helper:
                 raise ValueError('transaction Journal helper changed after import')
-            adjustments[record['path']] = proof
+            adjustments[name] = proof
         identities = [name for name in value['ordered_ids'] if name.startswith(record['module'] + '.')]
         if len(identities) != record['test_count']:
             raise ValueError('complete original method list differs: ' + record['module'])
+    cold.verify_unchanged(history)
+    callers.verify_unchanged(outer_history)
     for name, source in captured.items():
-        if (ROOT / name).read_bytes() != source:
+        if (root / name).read_bytes() != source:
             raise ValueError('transaction caller captured source changed: ' + name)
     proof = {
         'schema': 'hepta.hia.transaction-journal-preparation-source-admission.v1',
@@ -107,6 +205,10 @@ def admit_separate_inventory(*, with_source_admission=False):
         'original_module_counts': [21, 25, 15], 'original_outer_seconds': DEADLINE_SECONDS,
         'reviewed_journal_installed_preparation_source_adjustments': adjustments,
         'installed_distribution_predecessors': installed_predecessors,
+        'reviewed_native_cold_caller_sources': cold_sources,
+        'reviewed_caller_view_source_history': (None if outer_history is None
+                                                else outer_history['review']),
+        'reviewed_slot_cold_selection_sources': slot_proofs,
         'captured_files': {name: _source_pin(source) for name, source in captured.items()},
         'terminal_reread_identical': True, 'original_inventory_bytes_unchanged': True,
         'production_source_exceptions': [], 'whole_native': False,
@@ -117,13 +219,39 @@ def admit_separate_inventory(*, with_source_admission=False):
 def source_pins():
     from tools.hia_selfhost_contract import file_digests
     from tools.build_hia_store_transaction import INPUTS
+    inventory, admission = admit_separate_inventory(with_source_admission=True, root=ROOT)
     paths = {*INPUTS, FIXTURE, 'tools/qualify_hia_store_transaction.py',
-             *(row['path'] for row in admit_separate_inventory()['modules'])}
-    return {**file_digests(), **{name: sha256((ROOT / name).read_bytes()).hexdigest()
-                                for name in sorted(paths)}}
+             *(row['path'] for row in inventory['modules']),
+             *admission['captured_files']}
+    return {**file_digests(ROOT), **{name: sha256((ROOT / name).read_bytes()).hexdigest()
+                                   for name in sorted(paths)}}
 
 
-def execute_module(selector, manifest, report_path):
+def _execution_plan(source_mode, selector, planned, original, source_admission):
+    """Check both complete declared domains; this metadata never authorizes code."""
+    if source_mode not in SOURCE_MODES or selector not in original['modules_in_requested_order']:
+        raise ValueError('unknown transaction caller source domain')
+    expected = [name for name in original['ordered_ids'] if name.startswith(selector + '.')]
+    additional = []
+    if source_mode == 'current62':
+        if any(source_admission['captured_files'].get(name) != fixed
+               for name, fixed in CURRENT_MODULE_SOURCES.items()):
+            raise ValueError('current62 requires the complete fixed current caller group')
+        additional = [name for name in CURRENT_ADDITIONAL_IDS if name.startswith(selector + '.')]
+        selected = sorted([*expected, *additional])
+        if list(planned) != selected:
+            raise ValueError('actual complete discovery differs from declared current62 inventory')
+    elif list(planned) != expected:
+        raise ValueError('actual complete discovery differs from frozen static inventory')
+    if len(set(planned)) != len(planned):
+        raise ValueError('transaction source domain has duplicate executable IDs')
+    return {'source_mode': source_mode, 'original_ordered_ids': expected,
+            'additional_current_ids': additional, 'execution_ordered_ids': list(planned),
+            'original_id_positions': {name: list(planned).index(name) for name in expected},
+            'original_same_domain_61_qualification_transferred': False}
+
+
+def execute_module(selector, manifest, report_path, *, source_mode='original61'):
     from tools.run_hia_unittest_gate import load_declared_suite
     from hepta import hia_agent_store as api
     from hepta import hia_store_transaction_native as native
@@ -132,9 +260,8 @@ def execute_module(selector, manifest, report_path):
         raise ValueError('only a complete original module can be selected')
     suite, planned = load_declared_suite([selector])
     planned = list(planned)
-    expected = [name for name in original['ordered_ids'] if name.startswith(selector + '.')]
-    if planned != expected:
-        raise ValueError('actual complete discovery differs from frozen static inventory')
+    plan = _execution_plan(source_mode, selector, planned, original, source_admission)
+    expected = plan['execution_ordered_ids']
     image = native.installed_store_transaction(str(manifest))
     before, started, stopped, outcomes = source_pins(), [], [], []
     _bind_source_admission(source_admission, before)
@@ -192,8 +319,19 @@ def execute_module(selector, manifest, report_path):
     passed = (planned == started == stopped and result.testsRun == len(expected)
               and result.wasSuccessful() and not any(anomalies.values())
               and before == after and not references)
-    record = {'schema': 'hepta.hia.transaction-separate-module.v1',
+    record = {'schema': ('hepta.hia.transaction-current-module.v1' if source_mode == 'current62'
+                         else 'hepta.hia.transaction-separate-module.v1'),
         'status': 'PASS' if passed else 'HOLD', 'selector': selector,
+        'execution_domain': plan,
+        'original_id_coverage': {name: {'planned_index': plan['original_id_positions'][name],
+            'started': started.count(name), 'stopped': stopped.count(name),
+            'outcomes': [outcome for identity, outcome in outcomes if identity == name]}
+            for name in plan['original_ordered_ids']},
+        'current_added_id_coverage': {name: {'started': started.count(name),
+            'stopped': stopped.count(name),
+            'outcomes': [outcome for identity, outcome in outcomes if identity == name]}
+            for name in plan['additional_current_ids']},
+        'original_same_domain_61_gate_pass': passed and source_mode == 'original61',
         'caller_source_admission': source_admission,
         'planned': planned, 'started': started, 'stopped': stopped, 'outcomes': outcomes,
         'unstarted': [name for name in planned if name not in started],
@@ -247,10 +385,19 @@ def main():
     parser.add_argument('--execute-module', help=argparse.SUPPRESS)
     parser.add_argument('--manifest', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--stage-report', type=Path, help=argparse.SUPPRESS)
+    parser.add_argument('--source-mode', choices=SOURCE_MODES, default='original61',
+                        help='original fixed 61 domain, or explicit complete current 62 domain')
     args = parser.parse_args()
     original, source_admission = admit_separate_inventory(with_source_admission=True)
     if args.execute_module:
-        return execute_module(args.execute_module, args.manifest, args.stage_report)
+        return execute_module(args.execute_module, args.manifest, args.stage_report,
+                              source_mode=args.source_mode)
+    from tools.run_hia_unittest_gate import load_declared_suite
+    declared = {}
+    for selector in original['modules_in_requested_order']:
+        _, planned = load_declared_suite([selector])
+        declared[selector] = _execution_plan(
+            args.source_mode, selector, planned, original, source_admission)
     if args.cold_report is not None:
         if args.development_manifest is not None:
             raise ValueError('development image cannot override current cold')
@@ -265,6 +412,8 @@ def main():
         compiler = args.development_compiler.resolve(strict=True)
         cold_raw = None
         scope = 'EXPLICIT_DEVELOPMENT_THREE_COMPLETE_TRANSACTION_CALLER_MODULES'
+    if args.source_mode == 'current62':
+        scope += '_CURRENT_62_SOURCE_DOMAIN'
     args.evidence.mkdir(mode=0o700, parents=True, exist_ok=False)
     before, compiler_raw, begin = source_pins(), compiler.read_bytes(), time.monotonic()
     _bind_source_admission(source_admission, before)
@@ -308,6 +457,7 @@ def main():
         choice = ['--cold-report', str(args.cold_report)] if args.cold_report else ['--development-compiler', str(compiler)]
         command = [sys.executable, '-B', str(Path(__file__).resolve()), *choice,
             '--evidence', str(args.evidence), '--execute-module', selector,
+            '--source-mode', args.source_mode,
             '--manifest', str(manifest), '--stage-report', str(report)]
         remaining = DEADLINE_SECONDS - (time.monotonic() - begin)
         if remaining <= 0:
@@ -335,12 +485,17 @@ def main():
         if value is not None:
             actual_frames += sum(value['actual_transaction_frames'].values())
             actual_events.update(value['actual_native_events'])
-        passed = process.returncode == 0 and not timed_out and value is not None and value['status'] == 'PASS'
+        passed = (process.returncode == 0 and not timed_out and value is not None
+                  and value['status'] == 'PASS' and value.get('execution_domain') == declared[selector]
+                  and value['planned'] == value['started'] == value['stopped']
+                  == declared[selector]['execution_ordered_ids'])
         records.append({'selector': selector, 'status': 'PASS' if passed else 'HOLD',
             'command': command, 'returncode': process.returncode, 'timed_out': timed_out,
             'process_group_killed': group_killed, 'cleanup_pipes_unconfirmed': cleanup_unconfirmed,
             'stage_report': str(report) if value is not None else None,
-            'stage_report_sha256': sha256(report.read_bytes()).hexdigest() if value is not None else None})
+            'stage_report_sha256': sha256(report.read_bytes()).hexdigest() if value is not None else None,
+            'original_id_coverage': None if value is None else value.get('original_id_coverage'),
+            'current_added_id_coverage': None if value is None else value.get('current_added_id_coverage')})
     after = source_pins()
     _bind_source_admission(source_admission, after)
     stable = (before == after and compiler.read_bytes() == compiler_raw
@@ -348,8 +503,15 @@ def main():
               and (cold_raw is None or args.cold_report.read_bytes() == cold_raw))
     passed = (stable and all(row['status'] == 'PASS' for row in records)
               and actual_frames > 0 and all(actual_events[str(event)] > 0 for event in (0, 1, 2, 4)))
-    result = {'schema': 'hepta.hia.transaction-three-complete-callers.v1',
+    result = {'schema': ('hepta.hia.transaction-current-complete-callers.v1'
+                         if args.source_mode == 'current62'
+                         else 'hepta.hia.transaction-three-complete-callers.v1'),
         'status': 'PASS' if passed else 'HOLD', 'scope': scope, 'stages': records,
+        'source_mode': args.source_mode, 'declared_execution_domains': declared,
+        'executed_scope_count': sum(len(plan['execution_ordered_ids']) for plan in declared.values()),
+        'additional_current_ids': list(CURRENT_ADDITIONAL_IDS) if args.source_mode == 'current62' else [],
+        'original_same_domain_61_gate_pass': passed and args.source_mode == 'original61',
+        'original_same_domain_61_qualification_transferred': False,
         'caller_source_admission': source_admission,
         'original_inventory_sha256': FIXTURE_SHA256, 'original_ordered_ids': original['ordered_ids'],
         'original_count': 61, 'source_before': before, 'source_after': after,
@@ -362,7 +524,8 @@ def main():
         'ordinary_112_and_artifact_130_are_separate_gates': True,
         'whole_project_dynamic_caller_closure_claimed': False}
     (args.evidence / 'report.json').write_bytes(encoded(result) + b'\n')
-    print(json.dumps({'status': result['status'], 'scope': scope, 'original_count': 61}))
+    print(json.dumps({'status': result['status'], 'scope': scope, 'source_mode': args.source_mode,
+                      'original_count': 61, 'executed_scope_count': result['executed_scope_count']}))
     return 0 if passed else 1
 
 

@@ -3757,6 +3757,14 @@ SOURCE_FILES = (
     'hepta/hia_current_checker_sources.py',
     'tests/test_hia_current_checker_consumers.py',
     'tests/test_hia_current_checker_identity.py',
+    'tests/test_hia_artifact_terminal_cold_custody.py',
+    'tests/test_hia_cli_cold_source_custody.py',
+    'tests/test_hia_store_transaction_source_custody.py',
+    'tests/test_hia_worker_installed_workload_source.py',
+    'tools/hia_worker_installed_workload_source.py',
+    'tests/fixtures/hia_retained_control_sources_v1.json',
+    'tests/test_hia_retained_control_source_history.py',
+    'tools/hia_retained_control_source_history.py',
 )
 
 
