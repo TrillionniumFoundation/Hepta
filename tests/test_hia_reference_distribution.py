@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReferenceWheelSelectionTests(unittest.TestCase):
-    def test_default_and_false_use_the_unchanged_ordinary_builder(self):
-        from tools import build_hia_default_release as ordinary
+    def test_default_and_false_select_the_complete_native_distribution(self):
+        from tools import build_hia_native_distribution as ordinary
         for settings in (None, {}, {'hia.reference-wheel': 'false'},
                          {'hia.reference-wheel': ['false']}):
             with self.subTest(settings=settings), TemporaryDirectory() as temporary:
@@ -42,7 +42,7 @@ class ReferenceWheelSelectionTests(unittest.TestCase):
                     self.assertEqual((target / source.name).read_bytes(), source.read_bytes())
 
     def test_only_explicit_true_selects_the_reference_execution_adapter(self):
-        from tools import build_hia_default_release as ordinary
+        from tools import build_hia_native_distribution as ordinary
         for value in ('true', ['true']):
             with self.subTest(value=value), TemporaryDirectory() as temporary:
                 work = Path(temporary)

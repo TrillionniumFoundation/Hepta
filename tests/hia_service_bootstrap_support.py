@@ -19,6 +19,7 @@ CASE_TERMINAL_SCHEMA = "hepta.hia.service-bootstrap-case-terminal.v1"
 # additional files are consumed by the development observer and its controls.
 # source_snapshot reads this literal declaration from the physical source.
 OBSERVATION_INPUTS = (
+    'tests/test_hia_bootstrap_observer_exception_retention.py',
     'tests/test_hia_program_runtime_opcode_membership.py',
     'tests/hia_bootstrap_caller_predecessors.py',
     'tests/hia_native_transport_worker_successor.py',

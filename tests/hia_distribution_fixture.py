@@ -297,7 +297,8 @@ def reference_wheel(source, python=None):
         else:
             stage = work / 'source'
             stage.mkdir()
-            stage_cold_sources(stage)
+            from tools.hia_native_sdist import stage_source_snapshot
+            stage_source_snapshot(stage, ROOT)
             wheels = work / 'wheels'
             wheels.mkdir()
             command = [str(python), '-B', '-m', 'pip', 'wheel', '--no-index', '--no-deps',
@@ -313,3 +314,8 @@ def reference_wheel(source, python=None):
         _check_wheel(path, sources, reference=True)
         _reference_cache[key] = (path, sha256(path.read_bytes()).hexdigest())
         return path
+
+
+# Keep the callable name used by byte-frozen historical test bodies. It names
+# the explicit reference distribution here, never the default pip product.
+ordinary_wheel = reference_wheel

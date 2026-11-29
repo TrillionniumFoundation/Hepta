@@ -1,14 +1,12 @@
-"""PEP 517 entry points for the ordinary Linux x86-64 HIA distribution."""
-import ctypes
+"""PEP 517 entry points for the default native Linux x86-64 HIA distribution."""
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
-import zipfile
 
 from setuptools.build_meta import (
-    build_editable as build_python_editable,
-    build_sdist, get_requires_for_build_editable, get_requires_for_build_sdist,
-    get_requires_for_build_wheel, prepare_metadata_for_build_editable,
+    build_sdist as build_python_sdist,
+    get_requires_for_build_sdist as get_python_requires_for_build_sdist,
+    get_requires_for_build_wheel as get_python_requires_for_build_wheel,
     prepare_metadata_for_build_wheel as prepare_python_metadata_for_build_wheel,
 )
 
@@ -49,53 +47,88 @@ def _reference_distribution(config_settings):
     return value == 'true'
 
 
+def get_requires_for_build_wheel(config_settings=None):
+    if _reference_distribution(config_settings):
+        from tools.hia_native_sdist import is_portable_source, run_portable_hook
+        if is_portable_source():
+            return run_portable_hook('get_requires_for_build_wheel', [config_settings], {})
+        return get_python_requires_for_build_wheel(config_settings)
+    return []
+
+
+def get_requires_for_build_sdist(config_settings=None):
+    if _reference_distribution(config_settings):
+        from tools.hia_native_sdist import is_portable_source, run_portable_hook
+        if is_portable_source():
+            return run_portable_hook('get_requires_for_build_sdist', [config_settings], {})
+        return get_python_requires_for_build_sdist(config_settings)
+    return []
+
+
+def get_requires_for_build_editable(config_settings=None):
+    if _reference_distribution(config_settings):
+        raise ValueError('the explicit reference profile requires a wheel build')
+    return []
+
+
 def prepare_metadata_for_build_wheel(metadata_directory, config_settings=None):
-    _reference_distribution(config_settings)
-    return prepare_python_metadata_for_build_wheel(metadata_directory, config_settings)
+    reference = _reference_distribution(config_settings)
+    from tools.hia_native_sdist import is_portable_source, run_portable_hook
+    if is_portable_source():
+        return run_portable_hook('prepare_metadata_for_build_wheel',
+                                 [str(Path(metadata_directory).absolute()), config_settings], {})
+    if reference:
+        return prepare_python_metadata_for_build_wheel(metadata_directory, config_settings)
+    from tools.build_hia_native_distribution import prepare_metadata
+    return prepare_metadata(metadata_directory)
+
+
+def prepare_metadata_for_build_editable(metadata_directory, config_settings=None):
+    if _reference_distribution(config_settings):
+        raise ValueError('the explicit reference profile requires a wheel build')
+    return prepare_metadata_for_build_wheel(metadata_directory, config_settings)
+
 
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
-    if _reference_distribution(config_settings):
+    reference = _reference_distribution(config_settings)
+    from tools.hia_native_sdist import is_portable_source, run_portable_hook
+    if is_portable_source():
+        return run_portable_hook('build_wheel',
+            [str(Path(wheel_directory).absolute()), config_settings,
+             None if metadata_directory is None else str(Path(metadata_directory).absolute())], {})
+    if reference:
         from tools.build_hia_reference_release import build
     else:
-        from tools.build_hia_default_release import build
-
+        from tools.build_hia_native_distribution import build, validate_prepared_metadata
+        validate_prepared_metadata(metadata_directory)
     destination = Path(wheel_directory).resolve()
+    destination.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='hia-wheel-') as tmp:
         work = Path(tmp).resolve()
         compiler, report = _select_cold_inputs(work)
         wheel = build(work / 'release', compiler, report)
-        copyfile(wheel, destination / wheel.name)
+        target = destination / wheel.name
+        if target.exists() or target.is_symlink():
+            raise FileExistsError(target)
+        copyfile(wheel, target)
+        if target.read_bytes() != wheel.read_bytes():
+            raise ValueError('published wheel changed after native construction')
         return wheel.name
 
 
 def build_editable(wheel_directory, config_settings=None, metadata_directory=None):
-    """Keep the Python API editable and install the same physical public ELF programs."""
+    """Install the compiled native programs; HIA source changes require rebuilding."""
     if _reference_distribution(config_settings):
         raise ValueError('the explicit reference profile requires a wheel build')
-    from tools.build_hia_default_release import WHEEL_TAG, _native_cli_scripts, _wheel_member, _wheel_record_images, _write_wheel
-    from tools.build_hia_json_preflight import admit_cold_build
+    return build_wheel(wheel_directory, config_settings, metadata_directory)
 
-    destination = Path(wheel_directory).resolve()
-    with TemporaryDirectory(prefix='hia-editable-') as tmp:
-        work = Path(tmp).resolve()
-        base = work / build_python_editable(str(work), config_settings, metadata_directory)
-        compiler, report = _select_cold_inputs(work)
-        sources = admit_cold_build(compiler.read_bytes(), report.read_bytes())
-        record_images = _wheel_record_images(work / 'wheel-record', compiler, sources, report.read_bytes())
-        with zipfile.ZipFile(base) as archive:
-            workspace = ctypes.create_string_buffer(2048)
-            files = {name: _wheel_member(archive, name, record_images, workspace) for name in archive.namelist()}
-        record, = (name for name in files if name.endswith('.dist-info/RECORD'))
-        distribution = record.removesuffix('/RECORD')
-        programs, _, _ = _native_cli_scripts(work / 'cli', compiler, report, distribution, sources=sources)
-        files.update(programs)
-        current = base.name.removesuffix('.whl').rsplit('-', 3)
-        tag = '-'.join(current[1:])
-        wheel_name = base.name
-        if tag == 'py3-none-any':
-            meta = distribution + '/WHEEL'
-            files[meta] = files[meta].replace(b'Root-Is-Purelib: true', b'Root-Is-Purelib: false').replace(
-                b'Tag: py3-none-any', b'Tag: ' + WHEEL_TAG.encode())
-            wheel_name = current[0] + '-' + WHEEL_TAG + '.whl'
-        _write_wheel(destination / wheel_name, files, distribution, record_images)
-        return wheel_name
+
+def build_sdist(sdist_directory, config_settings=None):
+    _reference_distribution(config_settings)
+    from tools.hia_native_sdist import is_portable_source, run_portable_hook, stamp_source_distribution
+    if is_portable_source():
+        return run_portable_hook('build_sdist',
+                                 [str(Path(sdist_directory).absolute()), config_settings], {})
+    name = build_python_sdist(sdist_directory, config_settings)
+    stamp_source_distribution(Path(sdist_directory) / name)
+    return name

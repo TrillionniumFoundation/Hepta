@@ -13,12 +13,17 @@ release packaging, Store and Worker policies, and build admission. The retained
 assembly adapters supply bounded operating-system and machine-call mechanisms.
 Their exact bytes are source-bound with the HIA programs that use them.
 
-[CURRENT.md](docs/CURRENT.md) identifies the selected source and the actual
-acceptance evidence. A source manifest or an earlier successful build does not
-qualify a changed checkout. Component results and complete release acceptance
+[CURRENT.md](docs/CURRENT.md) explains how to identify the selected source and
+read its matching acceptance evidence. A source manifest or an earlier
+successful build does not qualify a changed checkout. Component results and complete release acceptance
 have separate scopes.
 
 ## Use an installed release
+
+Ordinary pip builds install the complete native command and Worker package.
+Python import API users must explicitly select the reference profile. See
+[Python package distribution and its qualification gate](docs/HIA_NATIVE_PYTHON_DISTRIBUTION.md)
+for the interface change, build commands and matching cold-input requirements.
 
 The standalone release contains `hia` and the companion programs its pinned
 dispatch table names. The public CLI supports capabilities, Core verification,
@@ -30,17 +35,18 @@ hia check-assembly examples/hia_bootstrap/bytesum.hepta
 hia verify examples/hia_program/counter.hepta
 ```
 
-For a captured release package, check its supplied digests and install it into a
+For a captured [HIASET01 release collection](docs/HIA_NATIVE_RELEASE_COLLECTION.md),
+check its supplied digests and use its matching `hia-release-set` installer in a
 new private directory. `SOURCE_COMMIT` is supplementary provenance; the package,
 source manifest and actual executable hashes remain authoritative.
 
 ```sh
 sha256sum --check SHA256SUMS
-chmod 500 hia-release
+chmod 500 hia-release-set
 mkdir -m 700 hia-install
 digest=$(sha256sum store.hiapack | cut -d ' ' -f 1)
-env -i PATH= ./hia-release install "$PWD/hia-install" "$digest" < store.hiapack
-env -i PATH= ./hia-release verify "$PWD/hia-install" "$digest" < store.hiapack
+env -i PATH= ./hia-release-set install "$PWD/hia-install" "$digest" < store.hiapack
+env -i PATH= ./hia-release-set verify "$PWD/hia-install" "$digest" < store.hiapack
 env -i PATH= "$PWD/hia-install/$digest/hia" --version
 ```
 
@@ -64,38 +70,46 @@ reconstruction commands below retain their empty-`PATH` execution conditions.
 
 ## Build and qualify from source
 
-### Use the bundled Linux x86-64 bootstrap
+### Supply an admitted Linux x86-64 bootstrap
 
-`bootstrap/linux-x86_64` contains the seven independent native seed tools,
-the source-bound `hia-cold-build` entry, their checksums and the final build
-evidence. The selected source inventory is
-`bootstrap/linux-x86_64/evidence/source-manifest.json`.
+The `Makefile` takes explicit `BOOTSTRAP` and `NATIVE_BUILD` inputs.
+`BOOTSTRAP` is an absolute directory containing the seven admitted Linux
+x86-64 native seed tools and their corresponding manifest. Verify every
+seed against that manifest's digests before use. `NATIVE_BUILD` is the
+absolute path to the matching source-bound `hia-cold-build` executable.
+Its own digest, source identity and construction evidence must also match
+the selected construction inputs.
+
+These are explicit build inputs; this checkout does not contain a bundled
+bootstrap directory. The release and installed-source-rebuild records
+identify the actual seed locations and bytes used for a qualified build.
 
 Use a dedicated checkout owned by your account on an executable local
 filesystem. Native source capture requires private directories and read-only
-input files. The following commands verify the bootstrap and set those modes
-on the checkout; build outputs go into a new directory under your home.
+input files. After checking the input manifests and digests, replace the
+absolute paths below with those admitted inputs. These commands set the
+checkout modes and write build outputs into a new directory under your home.
 
 ```sh
 set -eu
 umask 077
 HIA_SOURCE_ROOT=$(pwd -P)
-HIA_BOOTSTRAP_BIN="$HIA_SOURCE_ROOT/bootstrap/linux-x86_64/bin"
-(cd "$HIA_SOURCE_ROOT/bootstrap/linux-x86_64" && sha256sum --check SHA256SUMS)
+HIA_BOOTSTRAP_BIN=/absolute/path/to/admitted-native-seeds
+HIA_COLD_BUILD=/absolute/path/to/matching/hia-cold-build
 git ls-files -z | xargs -0 -r chmod u=rX,go= --
 find . -path ./.git -prune -o -type d -exec chmod 700 -- {} +
 HIA_BUILD_ROOT=$(mktemp -d "$HOME/hia-native.XXXXXXXX")
 /usr/bin/env -i PATH= LANG=C LC_ALL=C /usr/bin/make \
   SOURCE="$HIA_SOURCE_ROOT" \
   BOOTSTRAP="$HIA_BOOTSTRAP_BIN" \
-  NATIVE_BUILD="$HIA_BOOTSTRAP_BIN/hia-cold-build" \
+  NATIVE_BUILD="$HIA_COLD_BUILD" \
   OUTPUT_PREFIX="$HIA_BUILD_ROOT/hia"
 ```
 
 The `Makefile` sequences the native entries below. Each entry retains its
 source and result checks. A changed checkout needs matching source-bound
-construction inputs and fresh qualification; the bundled evidence identifies
-the distributed source only.
+construction inputs and fresh qualification. The bootstrap manifest and
+evidence identify their own admitted source and executable bytes.
 
 ### Native construction stages
 
