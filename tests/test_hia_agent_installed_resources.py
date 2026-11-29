@@ -19,6 +19,13 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 # The two declared native package files also belong in the actual wheel;
 # all other support paths remain absent from its package root.
 SDIST_SUPPORT_FILES=(
+    'tests/fixtures/hia_retained393_unified_sources_v1.json',
+    'tests/fixtures/hia_retained_caller_source_fixture_v1.json',
+    'tests/hia_caller_original_preparation.py',
+    'tests/hia_retained_caller_source_fixture.py',
+    'tests/test_hia_behavior_original_entry.py',
+    'tests/test_hia_caller_original_entry.py',
+    'tests/test_hia_retained_caller_source_fixture.py',
     'tests/fixtures/hia_scoped_evaluation_cold_preparation_v2.json',
     'hepta/hia_current_checker_identity.py',
     'hepta/hia_current_checker_sources.py',

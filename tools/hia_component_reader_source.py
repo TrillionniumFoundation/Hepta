@@ -14,9 +14,9 @@ COMPONENT = 'tests/hia_component_authoring_history.py'
 HISTORY = 'tests/hia_installed_resource_history.py'
 FIXTURE = 'tests/fixtures/hia_installed_resource_component_history_v1.json'
 ORIGINAL = {'bytes': 8216, 'sha256': '123e60ae86247238f758979f0022aefbbe584835afad19a43e9410f9c7b371f3'}
-CURRENT = {'bytes': 10831, 'sha256': '12a7c3e85c4f5e01842f48c9efb68cdd00f3d31429b6969f80c5886b9540d58c'}
-HISTORY_PIN = {'bytes': 20746, 'sha256': '344686b2073becb46d8dbd8a9a507a6307c8fff5127b10df3212bad60d3e5446'}
-FIXTURE_PIN = {'bytes': 3454, 'sha256': '7aafadba447b1ad7ccbb645645d1f77f659553604ca3cc3e0deff246dc933c2b'}
+CURRENT = {'bytes': 10831, 'sha256': 'e4703b2a97603421dfbd1f4e4a7c95f92e1b60d3b4665dfcae78edddb06b460b'}
+HISTORY_PIN = {'bytes': 20746, 'sha256': '3b2b829b58f206a74ba1aa010c5349c3d7610a3d63a8b8473a277a91a652be3e'}
+FIXTURE_PIN = {'bytes': 3454, 'sha256': 'f52cf21fb923e7f19ba71fa4a0f41a0783e3d69c18eb2cbc438081872bd65c83'}
 
 
 _RETAINED_INPUTS = {'tests/hia_component_authoring_history.py': {'bytes': 8720,
@@ -28,21 +28,21 @@ _RETAINED_INPUTS = {'tests/hia_component_authoring_history.py': {'bytes': 8720,
 _SOURCE_SUCCESSORS = {'tests/hia_component_authoring_history.py': {'original': {'bytes': 8720,
                                                            'sha256': '50dc9ccf3cfca3f157fa4abdcac099e2b4c3a43879e25319f970d86ebf4d049a'},
                                               'current': {'bytes': 10831,
-                                                          'sha256': '12a7c3e85c4f5e01842f48c9efb68cdd00f3d31429b6969f80c5886b9540d58c'},
+                                                          'sha256': 'e4703b2a97603421dfbd1f4e4a7c95f92e1b60d3b4665dfcae78edddb06b460b'},
                                               'splices': [{'offset': 815,
                                                            'before': '            "bytes": 75642,\n'
                                                                      '            "sha256": '
                                                                      '"6868bf47f02881d8776a85451af9431dfe2ff095446a7adaa1bf01a9a05591fc"\n',
-                                                           'after': '            "bytes": 104186,\n'
+                                                           'after': '            "bytes": 104564,\n'
                                                                     '            "sha256": '
-                                                                    '"16ca09dc28c4715f76702ca86c909333b48c388b8073c9f45bdfe210cb6034a0"\n'},
+                                                                    '"4e200feddf33e250d3d53d30e71a491c53ef081044f10905f85e375cfab622df"\n'},
                                                           {'offset': 1047,
                                                            'before': '            "bytes": 90613,\n'
                                                                      '            "sha256": '
                                                                      '"f152ce2aa3af3f1a8f4caf9e560e7b95a6fd3172d28902a686228136d0a2f75f"\n',
-                                                           'after': '            "bytes": 254435,\n'
+                                                           'after': '            "bytes": 255961,\n'
                                                                     '            "sha256": '
-                                                                    '"58801f36c2b3544a58ce11804d180a497918dac4a2c6de7e855aaadde714073b"\n'},
+                                                                    '"12f8de1c75026713cd2b4a2d46c972a5c3dee4fecb7192c220bf3506f505f2da"\n'},
                                                           {'offset': 4387,
                                                            'before': '',
                                                            'after': 'CALLER_VIEW = '
@@ -137,17 +137,17 @@ _SOURCE_SUCCESSORS = {'tests/hia_component_authoring_history.py': {'original': {
  'tests/hia_installed_resource_history.py': {'original': {'bytes': 17692,
                                                           'sha256': 'f981d0522dfe72668fcd0669b68b79a024be1f62dc533300b1265bc81148c2f3'},
                                              'current': {'bytes': 20746,
-                                                         'sha256': '344686b2073becb46d8dbd8a9a507a6307c8fff5127b10df3212bad60d3e5446'},
+                                                         'sha256': '3b2b829b58f206a74ba1aa010c5349c3d7610a3d63a8b8473a277a91a652be3e'},
                                              'splices': [{'offset': 682,
                                                           'before': 'CURRENT_FIXTURE_SHA256 = '
                                                                     "'f152ce2aa3af3f1a8f4caf9e560e7b95a6fd3172d28902a686228136d0a2f75f'\n",
                                                           'after': 'CURRENT_FIXTURE_SHA256 = '
-                                                                   "'58801f36c2b3544a58ce11804d180a497918dac4a2c6de7e855aaadde714073b'\n"},
+                                                                   "'12f8de1c75026713cd2b4a2d46c972a5c3dee4fecb7192c220bf3506f505f2da'\n"},
                                                          {'offset': 920,
                                                           'before': 'COMPONENT_FIXTURE_SHA256 = '
                                                                     "'dd3169a58463be8e4e8b7c37d78e1dd34d2f56dbf7e87dfc7263538fcc6ceb18'\n",
                                                           'after': 'COMPONENT_FIXTURE_SHA256 = '
-                                                                   "'7aafadba447b1ad7ccbb645645d1f77f659553604ca3cc3e0deff246dc933c2b'\n"},
+                                                                   "'f52cf21fb923e7f19ba71fa4a0f41a0783e3d69c18eb2cbc438081872bd65c83'\n"},
                                                          {'offset': 5930,
                                                           'before': '',
                                                           'after': 'def binding_predecessor(name, '
@@ -288,7 +288,7 @@ _SOURCE_SUCCESSORS = {'tests/hia_component_authoring_history.py': {'original': {
  'tests/fixtures/hia_installed_resource_component_history_v1.json': {'original': {'bytes': 1142,
                                                                                   'sha256': 'dd3169a58463be8e4e8b7c37d78e1dd34d2f56dbf7e87dfc7263538fcc6ceb18'},
                                                                      'current': {'bytes': 3454,
-                                                                                 'sha256': '7aafadba447b1ad7ccbb645645d1f77f659553604ca3cc3e0deff246dc933c2b'},
+                                                                                 'sha256': 'f52cf21fb923e7f19ba71fa4a0f41a0783e3d69c18eb2cbc438081872bd65c83'},
                                                                      'splices': [{'offset': 187,
                                                                                   'before': '      '
                                                                                             '"bytes": '
@@ -301,7 +301,7 @@ _SOURCE_SUCCESSORS = {'tests/hia_component_authoring_history.py': {'original': {
                                                                                            '10831,\n'
                                                                                            '      '
                                                                                            '"sha256": '
-                                                                                           '"12a7c3e85c4f5e01842f48c9efb68cdd00f3d31429b6969f80c5886b9540d58c"\n'},
+                                                                                           '"e4703b2a97603421dfbd1f4e4a7c95f92e1b60d3b4665dfcae78edddb06b460b"\n'},
                                                                                  {'offset': 452,
                                                                                   'before': '        '
                                                                                             '"after": '
@@ -335,18 +335,18 @@ _SOURCE_SUCCESSORS = {'tests/hia_component_authoring_history.py': {'original': {
                                                                                            '\\"current\\": '
                                                                                            '{\\n            '
                                                                                            '\\"bytes\\": '
-                                                                                           '104186,\\n            '
+                                                                                           '104564,\\n            '
                                                                                            '\\"sha256\\": '
-                                                                                           '\\"16ca09dc28c4715f76702ca86c909333b48c388b8073c9f45bdfe210cb6034a0\\"\\n        '
+                                                                                           '\\"4e200feddf33e250d3d53d30e71a491c53ef081044f10905f85e375cfab622df\\"\\n        '
                                                                                            '},\\n        '
                                                                                            '\\"fixture\\": '
                                                                                            '\\"tests/fixtures/hia_installed_resource_successors_v2.json\\",\\n        '
                                                                                            '\\"fixture_pin\\": '
                                                                                            '{\\n            '
                                                                                            '\\"bytes\\": '
-                                                                                           '254435,\\n            '
+                                                                                           '255961,\\n            '
                                                                                            '\\"sha256\\": '
-                                                                                           '\\"58801f36c2b3544a58ce11804d180a497918dac4a2c6de7e855aaadde714073b\\"\\n        '
+                                                                                           '\\"12f8de1c75026713cd2b4a2d46c972a5c3dee4fecb7192c220bf3506f505f2da\\"\\n        '
                                                                                            '},\\n        '
                                                                                            '\\"schema\\": '
                                                                                            '\\"hepta.hia.installed-resource-successors.v2\\"\\n    '

@@ -284,6 +284,9 @@ class BootstrapCarrierPredecessorTests(unittest.TestCase):
         # This fixture constructs the complete prior domain, including its runtime.
         runtime_path = root / carrier.RUNTIME
         runtime_path.write_bytes(carrier.runtime_predecessor(runtime_path.read_bytes()))
+        preparation_path = root / carrier.PREPARATION
+        preparation_path.write_bytes(
+            carrier.preparation_predecessor(preparation_path.read_bytes()))
         (root / carrier.SELF).unlink()
         (root / carrier.FIXTURE).unlink()
         original, proof, saved = history.capture(root)

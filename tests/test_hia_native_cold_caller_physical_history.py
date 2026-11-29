@@ -375,5 +375,11 @@ class NativeColdPhysicalHistoryTests(unittest.TestCase):
                     root, physical, prior + b'\n', journal.ORIGINAL)
 
 
+# Bind this complete original source class to its explicit historical fixture.
+from tests.hia_caller_original_preparation import bind_original_source_class as _bind_original
+NativeColdPhysicalHistoryTests = _bind_original(NativeColdPhysicalHistoryTests, __file__)
+del _bind_original
+
+
 if __name__ == '__main__':
     unittest.main()
