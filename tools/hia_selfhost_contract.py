@@ -3765,6 +3765,17 @@ SOURCE_FILES = (
     'tests/fixtures/hia_retained_control_sources_v1.json',
     'tests/test_hia_retained_control_source_history.py',
     'tools/hia_retained_control_source_history.py',
+    'docs/HIA_INSTALLED_RESOURCE_CONTINUITY.md',
+    'docs/HIA_KERNEL_RFLAGS_EXPERIMENT.md',
+    'tests/fixtures/hia_agent_stdio_catalog_v8.json',
+    'tests/fixtures/hia_installed_resource_component_history_v1.json',
+    'tests/fixtures/hia_installed_resource_successors.json',
+    'tests/fixtures/hia_installed_resource_successors_v2.json',
+    'tests/hia_agent_stdio_catalog_history.py',
+    'tests/hia_installed_resource_history.py',
+    'tests/test_hia_installed_resource_history.py',
+    'tools/qualify_hia_system_jobctl_real.py',
+    'tools/qualify_hia_system_jobctl_visibility.py',
 )
 
 
