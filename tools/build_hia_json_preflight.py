@@ -72,6 +72,7 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
 
 
 CANDIDATES = {
+    'native-build': ('native_build', 'native-build'),
     'agent-query': ('agent_query', 'agent-query'),
     'cli-inspect': ('cli_inspect', 'cli-inspect'),
     'agent-native-metadata': ('agent_native_metadata', 'agent-native-metadata'),
@@ -419,7 +420,7 @@ def main():
     parser.add_argument('--cold-report', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--candidate', default='preflight',
-                        choices=('preflight', 'agent-identity', 'agent-inspection', 'agent-discovery',
+                        choices=('native-build', 'preflight', 'agent-identity', 'agent-inspection', 'agent-discovery',
                                  'mcp-request',
                                  'mcp-reply',
                                  'job-terminal-receipt',
