@@ -17,11 +17,14 @@ ROOT_NAMES = (
     "hia-seed-filter-pack", "hia-cold-qualification-driver",
     "hia-independent-subprocess", "hia-cold-process-owner",
 )
+OPERATIONAL_PROFILES = {'source_contract_generate': 'v1', 'cold_master': 'v1', 'cold_source_export': 'v1', 'cold_plan_inventory': 'v1', 'cold_descriptor_compose': 'v1', 'cold_cli_bind': 'v1'}
+
 PROFILE_SOURCE = {
     "v1": "seed_backend", "div": "seed_div_backend",
     "bulk": "seed_bulk_backend", "div-bulk": "seed_div_bulk_backend",
     "word": "seed_word_backend", "endian": "seed_endian_backend",
     "cold-bulk": "seed_cold_bulk_backend", "cold-endian": "seed_cold_endian_backend",
+    "cold-endian-shift": "seed_cold_endian_shift_backend",
     "cold-bulk-word": "seed_cold_bulk_word_backend",
     "owned": "seed_owned_backend", "vm": "seed_vm_backend",
 }
@@ -118,6 +121,15 @@ class Builder:
             return "cold-bulk-word" if bulk else "word"
         return "div-bulk" if div and bulk else "div" if div else "cold-bulk" if bulk else "v1"
 
+    def operational_profile(self, role):
+        profile = self.profile(role)
+        expected = OPERATIONAL_PROFILES.get(role)
+        if expected is None:
+            return profile
+        if profile != expected:
+            raise ValueError("source requirements differ for fixed cold operational profile: " + role)
+        return "cold-bulk-word"
+
     def backend(self, profile):
         if profile not in self.backends:
             flat = self.flat(PROFILE_SOURCE[profile], "v1")
@@ -128,7 +140,7 @@ class Builder:
         return self.backends[profile]
 
     def flat(self, role, profile=None):
-        profile = self.profile(role) if profile is None else profile
+        profile = self.operational_profile(role) if profile is None else profile
         key = role, profile
         if key not in self.flats:
             raw = self.source_bytes(role)
@@ -146,7 +158,7 @@ class Builder:
         return self.publish(label + ".tool", raw, inventory=False)
 
     def tool(self, role, profile=None):
-        profile = self.profile(role) if profile is None else profile
+        profile = self.operational_profile(role) if profile is None else profile
         key = role, profile
         if key not in self.tools:
             self.tools[key] = self.wrap(self.flat(role, profile), role + "-" + profile)
@@ -172,7 +184,7 @@ class Builder:
         contract = self.tool("source_contract_generate")
         self.publish("hia-source-contract", contract.read_bytes())
         fallback = self.flat("cold_sha256_stream", "word")
-        fast = self.flat("cold_sha256_nonalias", "cold-endian")
+        fast = self.flat("cold_sha256_nonalias", "cold-endian-shift")
         sha = self.framed(self.tool("cold_sha256_alias_packer", "word"),
                           "cold-sha-dispatch", b"HIASHA01", [fallback, fast])
         self.publish("tmp-cold-sha256-flat", sha, executable=False)
@@ -227,7 +239,7 @@ class Builder:
         self.save()
         self.publish("tmp-build-entry-policy", self.flat("cold_build_entry"), executable=False)
         self.publish("tmp-build-entry-packer", self.tool("cold_build_entry_packer").read_bytes())
-        self.publish("tmp-source-bootstrap-entry-policy", self.flat("cold_source_bootstrap_entry", "cold-bulk"), executable=False)
+        self.publish("tmp-source-bootstrap-entry-policy", self.flat("cold_source_bootstrap_entry", "cold-bulk-word"), executable=False)
         self.publish("tmp-source-bootstrap-entry-packer", self.tool("cold_source_bootstrap_entry_packer", "v1").read_bytes())
         for name, expected in self.record["sources"].items():
             assert pin((self.source / name).read_bytes()) == expected, name
