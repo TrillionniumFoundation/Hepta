@@ -3821,6 +3821,12 @@ SOURCE_FILES = (
     'tests/test_hia_ndu_current_transport_fixture.py',
     'tests/test_hia_ndu_optimizer_transport.py',
     'tests/test_hia_ndu_persistent_ranker.py',
+    'tests/fixtures/hia_ndu_rank_original_v1/optimizer-original-034.py.txt',
+    'tests/fixtures/hia_ndu_reference_transport_v1/persistent.py.txt',
+    'tests/fixtures/hia_ndu_reference_transport_v1/prepared.py.txt',
+    'tests/fixtures/hia_ndu_reference_transport_v1/relation.json',
+    'tests/hia_ndu_reference_source_fixture.py',
+    'tests/test_hia_ndu_reference_source_fixture.py',
 )
 
 
