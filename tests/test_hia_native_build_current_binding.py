@@ -75,7 +75,7 @@ else:
  assert rejected,mode
  assert observed is None or observed['source_bytes_modes_stable'] is False
 print(json.dumps({'mode':mode,'rejected':rejected,'passed':True,
-                  'source_head':head,'reason':reason if rejected else None}),sort_keys=True))
+                  'source_head':head,'reason':reason if rejected else None},sort_keys=True))
 '''
 
 
