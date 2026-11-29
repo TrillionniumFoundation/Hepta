@@ -1013,6 +1013,12 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'docs/HIA_INSTALLED_RESOURCE_CONTINUITY.md',
+    'tests/fixtures/hia_installed_resource_component_history_v1.json',
+    'tests/fixtures/hia_installed_resource_successors.json',
+    'tests/fixtures/hia_installed_resource_successors_v2.json',
+    'tests/hia_installed_resource_history.py',
+    'tests/test_hia_installed_resource_history.py',
     'docs/HIA_KERNEL_RFLAGS_EXPERIMENT.md',
     'tests/fixtures/hia_caller_view_source_history_v2.json',
     'tests/test_hia_bootstrap_observer_exception_retention.py',
