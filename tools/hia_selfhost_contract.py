@@ -3941,6 +3941,10 @@ SOURCE_FILES = (
     'tests/fixtures/hia_ndu_reference_transport_v1/relation.json',
     'tests/hia_ndu_reference_source_fixture.py',
     'tests/test_hia_ndu_reference_source_fixture.py',
+    'tools/generate_hia_heap_native_live_arena.py',
+    'tools/qualify_hia_heap_native_live_arena.py',
+    'examples/hia_bootstrap/heap_native_live_arena.hepta',
+    'docs/HIA_HEAP_NATIVE_LIVE_ARENA.md',
 )
 
 
