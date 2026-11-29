@@ -28,6 +28,14 @@ MAX_SOURCE_BYTES = 8 << 20
 # Only single-image contracts with the existing six-argument byte ABI.
 # Multi-image and external executable contracts need a separate custody closure.
 HELPERS = {
+    'HEPTA_HIA_AGENT_NATIVE_METADATA_MANIFEST': ('hia_agent_native_metadata_native', 'NativeAgentMetadata'),
+    'HEPTA_HIA_AGENT_JSON_WIRE_MANIFEST': ('hia_agent_json_wire_native', 'NativeAgentJsonWire'),
+    'HEPTA_HIA_AGENT_QUERY_MANIFEST': ('hia_agent_query_native', 'NativeAgentQuery'),
+    'HEPTA_HIA_CLI_INSPECT_MANIFEST': ('hia_cli_inspect_native', 'NativeCliInspect'),
+    'HEPTA_HIA_BOUNDED_READ_MANIFEST': ('hia_bounded_read_native', 'NativeBoundedRead'),
+    'HEPTA_HIA_JSON_PRETTY_MANIFEST': ('hia_json_pretty_native', 'NativeJsonPretty'),
+    'HEPTA_HIA_ARTIFACT_PAGE_POLICY_MANIFEST': ('hia_artifact_page_policy_native', 'NativeArtifactPagePolicy'),
+    'HEPTA_HIA_JSON_WIRE_MANIFEST': ('hia_json_wire_native', 'NativeJsonWire'),
     "HEPTA_HIA_AGENT_STORE_TRANSPORT_MANIFEST": ("hia_agent_store_transport_native", "NativeAgentStoreTransport"),
     "HEPTA_HIA_SERVICE_READ_MANIFEST": ("hia_service_read_native", "NativeServiceRead"),
     "HEPTA_HIA_SERVICE_ARTIFACT_MANIFEST": ("hia_service_artifact_native", "NativeServiceArtifact"),
@@ -121,6 +129,67 @@ _MECHANICAL_SCOPE = None
 _MECHANICAL_SELECTED = False
 
 
+def _ordinary_active_binding():
+    active = _ACTIVE
+    if type(active).__module__ == __package__ + '.hia_current_carrier_worker_bundle':
+        from .hia_current_carrier_worker_bundle import NativeCurrentCarrierWorkerBinding
+        if type(active) is not NativeCurrentCarrierWorkerBinding:
+            raise ValueError('unknown current carrier Worker custody type')
+        return active.ordinary_binding()
+    return active
+
+
+def _core_companion_binding():
+    from .hia_core_companion_worker_bundle import NativeCoreCompanionWorkerBinding
+    active = _ordinary_active_binding()
+    if type(active) is NativeCoreCompanionWorkerBinding:
+        return active
+    binding = getattr(active, 'base_binding', active)
+    return binding if type(binding) is NativeCoreCompanionWorkerBinding else None
+
+
+def _scheduling_owner_binding():
+    from .hia_core_companion_worker_bundle import NativeCoreCompanionWorkerBinding
+    active = _ordinary_active_binding()
+    if type(active) is NativeCoreCompanionWorkerBinding:
+        scheduling = active.base_binding
+    else:
+        scheduling = getattr(active, 'base_binding', active)
+        if type(scheduling) is NativeCoreCompanionWorkerBinding:
+            scheduling = scheduling.base_binding
+    # Page is optional in an old source/package. Its named extension imports
+    # only when that exact module's object is actually present.
+    if type(scheduling).__module__ == __package__ + '.hia_artifact_page_worker_bundle':
+        from .hia_artifact_page_worker_bundle import NativeArtifactPageWorkerBinding
+        if type(scheduling) is not NativeArtifactPageWorkerBinding:
+            raise ValueError('unknown artifact-page scheduling binding type')
+        scheduling = scheduling.base_binding
+    return scheduling
+
+
+def pinned_core_companion(manifest_path, kind, compiler_sha256):
+    _check_scope_owner()
+    if _SCOPE_OWNER is None:
+        return None
+    binding = _core_companion_binding()
+    if binding is None:
+        raise ValueError('Core companion is outside the pinned Worker capsule')
+    return binding.selected_owner(manifest_path, kind, compiler_sha256)
+
+
+def check_core_companion_image(image):
+    """Keep a captured session with its original live Worker scope."""
+    _check_scope_owner()
+    bound = getattr(image, '_worker_core_companions', None)
+    if bound is None and _SCOPE_OWNER is None:
+        return
+    binding = _core_companion_binding()
+    if binding is None or bound is not binding or _SCOPE_OWNER is None:
+        raise ValueError('Core companion image belongs to its original Worker scope')
+    binding.check_image(image)
+
+
+
 def _digest(value):
     return type(value) is str and re.fullmatch("[0-9a-f]{64}", value) is not None
 
@@ -184,7 +253,7 @@ def check_native_scheduling_scope(owner=None, *, engine=None, constructing=False
     registered worker-report/wire companions use their existing v2 custody.
     """
     _check_scope_owner()
-    scheduling = getattr(_ACTIVE, 'base_binding', _ACTIVE)
+    scheduling = _scheduling_owner_binding()
     bound = getattr(owner, '_worker_scheduling_binding', None)
     if bound is not None and (bound is not scheduling or _SCOPE_OWNER is None):
         raise ValueError('native scheduling owner belongs to its original worker scope')
@@ -208,7 +277,7 @@ def pinned_scheduling(manifest_path, kind, namespace):
     _check_scope_owner()
     if _SCOPE_OWNER is None:
         return None
-    scheduling = getattr(_ACTIVE, 'base_binding', _ACTIVE)
+    scheduling = _scheduling_owner_binding()
     lookup = getattr(scheduling, 'scheduling_owner', None)
     if lookup is None:
         raise ValueError('native scheduling bundle is outside the pinned worker bundle')
@@ -327,6 +396,12 @@ class NativeHelpersBinding:
 
 def _base_binding(captured, expected_sha256, record):
     schema = record.get('schema') if type(record) is dict else None
+    if schema == 'hepta.hia.core-companion-worker-bundle.v1':
+        from .hia_core_companion_worker_bundle import NativeCoreCompanionWorkerBinding
+        return NativeCoreCompanionWorkerBinding(captured, expected_sha256)
+    if schema == 'hepta.hia.artifact-page-worker-bundle.v1':
+        from .hia_artifact_page_worker_bundle import NativeArtifactPageWorkerBinding
+        return NativeArtifactPageWorkerBinding(captured, expected_sha256)
     if schema == 'hepta.hia.native-helpers.v3':
         from .hia_worker_scheduling_bundle import NativeWorkerSchedulingBinding
         return NativeWorkerSchedulingBinding(captured, expected_sha256)
@@ -354,8 +429,11 @@ def native_helpers_scope(path=None, expected_sha256=None):
             raise ValueError("worker native helper selection must come only from its explicit pinned bundle")
         package_pin = None
         if path is None:
-            from .hia_default_native import capture_default_bundle
-            packaged = capture_default_bundle()
+            from .hia_carrier_default import capture_default_bundle as capture_carrier_default
+            packaged = capture_carrier_default()
+            if packaged is None:
+                from .hia_default_native import capture_default_bundle
+                packaged = capture_default_bundle()
             if packaged is not None:
                 path, expected_sha256, package_pin = packaged
                 path = str(path)
@@ -376,6 +454,18 @@ def native_helpers_scope(path=None, expected_sha256=None):
             _MECHANICAL_SELECTED = True
             from .hia_mechanical_worker_bundle import NativeMechanicalWorkerBinding
             binding = NativeMechanicalWorkerBinding(captured, expected_sha256)
+            _MECHANICAL_SCOPE = binding
+        elif schema == 'hepta.hia.native-helpers.v6' and abi == 'hia-worker-native-carriers-v1':
+            _MECHANICAL_SELECTED = True
+            from .hia_native_carrier_worker_bundle import NativeCarrierWorkerBinding
+            binding = NativeCarrierWorkerBinding(captured, expected_sha256)
+            _MECHANICAL_SCOPE = binding
+        elif (schema == 'hepta.hia.current-carrier-worker-bundle.v1'
+              and abi == 'hia-worker-current-native-carriers-v1'):
+            from .hia_current_carrier_worker_bundle import NativeCurrentCarrierWorkerBinding
+            binding = NativeCurrentCarrierWorkerBinding(
+                captured, expected_sha256, package_snapshots=package_pin or ())
+            package_pin = None  # Already captured before this constructor could load an extension.
             _MECHANICAL_SCOPE = binding
         elif schema == 'hepta.hia.native-helpers.v4' and abi == 'hia-worker-artifact-delivery-v1':
             from .hia_artifact_delivery_worker import NativeArtifactWorkerBinding

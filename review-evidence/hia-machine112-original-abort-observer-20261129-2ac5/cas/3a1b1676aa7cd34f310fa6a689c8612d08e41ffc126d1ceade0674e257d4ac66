@@ -1,0 +1,61 @@
+from pathlib import Path
+import hashlib,json,os,stat,subprocess,sys,time,traceback
+B=Path("/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5")
+I=B/"incoming-9be15";O=B/"9be15-normal-migration-v1";O.mkdir(mode=0o700)
+G=B/"repository.git";S=B/"source-machine112-abort-9be15"
+HEAD="9be15c3c3bc59d8a91195503d6e1127cfead0a1b"
+TREE="3802887236f08d85dd916bb7c49bfba6dd6ef7f2"
+def sha(b):return hashlib.sha256(b).hexdigest()
+def enc(v):return(json.dumps(v,sort_keys=True,indent=2)+"\n").encode()
+def save(name,b):
+ with (O/name).open("xb") as f:f.write(b)
+def run(name,args,timeout=900,cwd=G):
+ p=subprocess.run(args,cwd=cwd,capture_output=True,timeout=timeout)
+ save(name+".stdout",p.stdout);save(name+".stderr",p.stderr)
+ p.check_returncode();return p.stdout
+at=time.monotonic();r={"status":"STARTED","head":HEAD,"tree":TREE,"source":str(S)}
+try:
+ m=(I/"source-manifest.json").read_bytes();z=(I/"source.bundle").read_bytes()
+ assert sha(m)=="7abfe2cddc8dc465cebed440bbbabc7f55ffbe38d435f8a7ae893165fb3eee61"
+ assert len(z)==9722 and sha(z)=="cd8572b2ee043e42fae016e69ad2defc8bfe7632c742b4a350bbd04655b1305b"
+ expected=json.loads(m);assert len(expected)==10263
+ assert not (G/"objects/info/alternates").exists() and not (G/"shallow").exists()
+ run("bundle-verify",["git","--git-dir",str(G),"bundle","verify",str(I/"source.bundle")],60)
+ run("fetch",["git","--git-dir",str(G),"fetch",str(I/"source.bundle"),"HEAD:refs/heads/qa-machine-abort-9be15"],60)
+ assert run("new-ref",["git","--git-dir",str(G),"rev-parse","refs/heads/qa-machine-abort-9be15"],30).decode().strip()==HEAD
+ run("worktree",["git","--git-dir",str(G),"worktree","add","--detach",str(S),HEAD])
+ paths=run("tree",["git","ls-tree","-r","-z","--full-tree","HEAD"],60,cwd=S)
+ tree={}
+ for entry in paths.split(b"\0"):
+  if not entry:continue
+  meta,path=entry.split(b"\t",1);mode,kind,oid=meta.decode().split()
+  assert kind=="blob" and mode in ("100644","100755")
+  tree[path.decode()]={"git_blob":oid,"mode":int(mode[-3:],8)}
+ assert set(tree)==set(expected)
+ observed={}
+ for name,item in sorted(expected.items()):
+  assert tree[name]["git_blob"]==item["git_blob"] and tree[name]["mode"]==item["mode"],name
+  p=S/name;a=p.lstat()
+  assert stat.S_ISREG(a.st_mode) and a.st_nlink==1 and stat.S_IMODE(a.st_mode)==item["mode"],name
+  h=hashlib.sha256();g=hashlib.sha1(b"blob "+str(a.st_size).encode()+b"\0");size=0
+  with p.open("rb") as f:
+   while block:=f.read(1<<20):h.update(block);g.update(block);size+=len(block)
+  after=p.lstat()
+  key=lambda st:(st.st_dev,st.st_ino,st.st_mode,st.st_nlink,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+  assert key(a)==key(after),name
+  assert size==item["bytes"] and h.hexdigest()==item["sha256"] and g.hexdigest()==item["git_blob"],name
+  observed[name]={"bytes":size,"sha256":h.hexdigest(),"git_blob":g.hexdigest(),"mode":stat.S_IMODE(a.st_mode)}
+ save("physical-source-readback.json",enc(observed))
+ assert run("tree-head",["git","rev-parse","HEAD^{tree}"],30,cwd=S).decode().strip()==TREE
+ assert not run("status",["git","status","--porcelain","--untracked-files=no"],30,cwd=S).strip()
+ assert not run("product-diff",["git","diff","a13bca2eff30da736937c710f2ddd4af27b54bc7","HEAD","--","hepta","examples","native","docs","setup.py"],30,cwd=S).strip()
+ reachable=run("reachable",["git","rev-list","--objects","--missing=print",HEAD],120,cwd=S)
+ assert not any(line.startswith(b"?") for line in reachable.splitlines())
+ assert not(G/"objects/info/alternates").exists() and not(G/"shallow").exists()
+ assert (I/"source-manifest.json").read_bytes()==m and (I/"source.bundle").read_bytes()==z
+ r.update(status="NORMAL_COMPLETE_GIT_AND_SOURCE_READBACK_PASS",files=len(observed),bytes=sum(v["bytes"]for v in observed.values()),reachable_objects=len(reachable.splitlines()),source_manifest_sha256=sha(m),bundle_sha256=sha(z),new_alternates=False,shallow=False,original_product_bytes_unchanged=True)
+except BaseException:
+ r["status"]="FAIL";r["exception"]=traceback.format_exc()
+finally:
+ r["seconds"]=time.monotonic()-at;save("result.json",enc(r));print(json.dumps(r,sort_keys=True),flush=True)
+raise SystemExit(0 if r["status"].endswith("_PASS")else 1)

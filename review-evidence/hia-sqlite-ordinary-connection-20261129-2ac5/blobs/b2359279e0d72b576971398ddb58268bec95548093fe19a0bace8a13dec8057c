@@ -1,0 +1,129 @@
+from pathlib import Path
+import ast,hashlib,json,os,subprocess,sys,time,traceback,unittest
+W=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5')
+ROOT=W/'ordinary-connection-source-v3'; OUT=W/'ordinary-connection-final-v1'/'regression'
+OUT.mkdir(mode=0o700)
+START=time.monotonic()
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def write(name,v):(OUT/name).write_text(json.dumps(v,sort_keys=True,indent=2)+'\n')
+report={'schema':'hepta.qa.sqlite-current-source-original-thirteen-with-ordinary-connection.v2','status':'STARTED','original_test_head':'831110b8659a48bf9636997212ca67d5360530f9','current_head':'8f17f91c032dfccbc1180e33ef81d710b9ed246f','original_methods_expected':13,'current_source_cold_qualified':False,'ordinary_default_service_cutover':False,'whole_native_delivery_qualified':False,'legacy_retired':False,'pid':os.getpid(),'pgid':os.getpgrp(),'test_bodies_changed':False,'test_method_filters':False}
+def flatten(suite):
+ for item in suite:
+  if isinstance(item,unittest.TestSuite):yield from flatten(item)
+  else:yield item
+class Result(unittest.TextTestResult):
+ def __init__(self,*a,**kw):
+  super().__init__(*a,**kw);self.rows=[];self.subtests=[];self.active=None
+ def startTest(self,test):
+  self.active={'id':test.id(),'start_ns':time.monotonic_ns()};self.rows.append(self.active)
+  print('ORIGINAL_TEST_START '+test.id(),flush=True);super().startTest(test)
+ def addSuccess(self,test):
+  self.active['status']='PASS';super().addSuccess(test)
+ def addError(self,test,err):
+  if self.active is not None:self.active['status']='ERROR'
+  super().addError(test,err)
+ def addFailure(self,test,err):
+  if self.active is not None:self.active['status']='FAIL'
+  super().addFailure(test,err)
+ def addSkip(self,test,reason):
+  if self.active is not None:self.active['status']='SKIP'
+  super().addSkip(test,reason)
+ def addSubTest(self,test,subtest,err):
+  if err is not None and self.active is not None:self.active['status']='FAIL'
+  self.subtests.append({'id':test.id(),'parameters':repr(dict(subtest.params)),'status':'PASS'if err is None else'FAIL'})
+  super().addSubTest(test,subtest,err)
+ def stopTest(self,test):
+  self.active['end_ns']=time.monotonic_ns()
+  self.active['seconds']=(self.active['end_ns']-self.active['start_ns'])/1e9
+  print('ORIGINAL_TEST_TERMINAL '+json.dumps(self.active),flush=True)
+  write('method-progress.json',{'methods':self.rows,'subtests':self.subtests})
+  super().stopTest(test);self.active=None
+try:
+ assert not any(n=='hepta'or n.startswith('hepta.')or n=='tools'or n.startswith('tools.')for n in sys.modules)
+ inputs=json.loads((OUT.parent/'intent.json').read_bytes())
+ sys.path.insert(0,str(ROOT))
+ from tools.build_hia_sqlite_store import build
+ assert Path(sys.modules[build.__module__].__file__).resolve()==ROOT/'tools/build_hia_sqlite_store.py'
+ bt=time.monotonic()
+ manifest=build(OUT/'native-build',Path(inputs['compiler']['path']),Path(inputs['cold_report']['path']),sqlite_library=Path(inputs['sqlite_library']['path']),development=True,compiler_source=Path(inputs['compiler_source']),python=Path(sys.executable))
+ report['build_seconds']=time.monotonic()-bt;report['build_manifest']=str(manifest)
+ meta=json.loads(manifest.read_bytes())
+ assert meta['status']=='DEVELOPMENT_NATIVE_SQLITE_STORE_BUILT'
+ assert meta['current_source_cold_qualified'] is False and meta['whole_native_delivery_qualified'] is False
+ assert meta['compiler_sha256']==inputs['compiler']['sha256'] and meta['cold_report_sha256']==inputs['cold_report']['sha256']
+ assert len(meta['images'])==9 and len(meta['source_manifest'])==26
+ report['actual_hia_images']=meta['images'];report['build_manifest_sha256']=sha(manifest.read_bytes())
+ write('phase-build.json',report)
+ print('ORIGINAL_NINE_IMAGES_BUILT '+json.dumps({'seconds':report['build_seconds'],'manifest':str(manifest),'executable_sha256':meta['executable_sha256']}),flush=True)
+ os.environ['HIA_SQLITE_PLATFORM_TEST_BUILD']=str(manifest)
+ os.environ['HIA_SQLITE_PLATFORM_TEST_DEVELOPMENT']='1'
+ os.environ['HIA_SQLITE_PLATFORM_EVIDENCE']=str(OUT/'actual-evidence')
+ modules=['tests.test_hia_sqlite_store','tests.test_hia_sqlite_store_integration']
+ suite=unittest.defaultTestLoader.loadTestsFromNames(modules)
+ tests=list(flatten(suite));ids=[t.id()for t in tests]
+ assert len(ids)==13 and len(set(ids))==13
+ expected=[]
+ for module in modules:
+  path=ROOT/(module.replace('.','/')+'.py')
+  for cls in ast.parse(path.read_bytes()).body:
+   if isinstance(cls,ast.ClassDef):
+    expected.extend(module+'.'+cls.name+'.'+f.name for f in cls.body if isinstance(f,ast.FunctionDef)and f.name.startswith('test_'))
+ assert sorted(ids)==sorted(expected)
+ counts={c:sum('.'+c+'.'in id for id in ids)for c in('SqliteStoreSourceTests','SqliteStoreNativeTests','SqliteStoreIntegrationTests')}
+ assert counts=={'SqliteStoreSourceTests':6,'SqliteStoreNativeTests':5,'SqliteStoreIntegrationTests':2}
+ report['original_test_ids']=ids;report['class_counts']=counts;write('methods-before.json',report)
+ from tests import hia_sqlite_connection_reference as successor
+ new_suite=unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_sqlite_connection_reference')
+ assert new_suite.countTestCases()==6
+ new_result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(new_suite)
+ new_record={'tests_run':new_result.testsRun,'methods':new_result.rows,
+  'subtests':new_result.subtests,'errors':[(t.id(),e)for t,e in new_result.errors],
+  'failures':[(t.id(),e)for t,e in new_result.failures],'skipped':new_result.skipped,
+  'status':'PASS'if new_result.wasSuccessful()and new_result.testsRun==6 and not new_result.skipped else'FAIL'}
+ write('current-source-successor-controls.json',new_record);report['current_source_successor_controls']=new_record
+ with successor.current_connection_reference(evidence=OUT/'current-source-successor')as successor_record:
+  source_suite=unittest.defaultTestLoader.loadTestsFromNames([
+   'tests.test_hia_store_lifecycle_native.StoreLifecycleSourceTests',
+   'tests.test_hia_execution_budget_native.ExecutionBudgetSourceTests'])
+  assert source_suite.countTestCases()==5
+  source_result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(source_suite)
+  source_record={'tests_run':source_result.testsRun,'methods':source_result.rows,
+   'subtests':source_result.subtests,'errors':[(t.id(),e)for t,e in source_result.errors],
+   'failures':[(t.id(),e)for t,e in source_result.failures],'skipped':source_result.skipped,
+   'status':'PASS'if source_result.wasSuccessful()and source_result.testsRun==5 and not source_result.skipped else'FAIL'}
+  write('original-interface-source-controls.json',source_record);report['original_interface_source_controls']=source_record
+  controls_suite=unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_sqlite_current_reference')
+  assert controls_suite.countTestCases()==4
+  controls=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(controls_suite)
+  control_record={'tests_run':controls.testsRun,'methods':controls.rows,'subtests':controls.subtests,'errors':[(t.id(),e)for t,e in controls.errors],'failures':[(t.id(),e)for t,e in controls.failures],'skipped':[(t.id(),why)for t,why in controls.skipped],'status':'PASS'if controls.wasSuccessful()and controls.testsRun==4 and not controls.skipped else'FAIL'}
+  write('reference-controls.json',control_record);report['reference_controls']=control_record
+  from tests.hia_sqlite_current_reference import original_metadata_reference
+  from tests import test_hia_sqlite_store as original_tests
+  with original_metadata_reference(original_tests,evidence=OUT/'original-metadata-reference')as reference_record:
+   result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(suite)
+  report['reference_domain']={'scope':'explicit_complete_original_831110_preflight','original_test_and_helper_bodies_unchanged':True,'current_public_selector_unchanged':True,'method_calls':reference_record['method_calls'],'preflight_calls':len(reference_record['preflight_calls']),'source_unchanged':reference_record['source_unchanged'],'dispatch_restored':reference_record['dispatch_restored']}
+  assert reference_record['method_calls']==1 and reference_record['source_unchanged']and reference_record['dispatch_restored']
+  assert len(result.subtests)==256
+  assert sum('artifact_metadata'in x['parameters']for x in result.subtests)==42
+  assert len(reference_record['preflight_calls'])==32
+  report.update(tests_run=result.testsRun,method_results=result.rows,subtests=result.subtests,errors=[(t.id(),e)for t,e in result.errors],failures=[(t.id(),e)for t,e in result.failures],skipped=[(t.id(),why)for t,why in result.skipped],expected_failures=[(t.id(),e)for t,e in result.expectedFailures],unexpected_successes=[t.id()for t in result.unexpectedSuccesses])
+ report['source_successor_scope']=successor_record
+ expected_inputs=json.loads((OUT.parent/'source-before.json').read_bytes())
+ loaded={}
+ for name,module in tuple(sys.modules.items()):
+  if name.split('.',1)[0]not in('hepta','tools','tests'):continue
+  file=getattr(module,'__file__',None)
+  if file is None:continue
+  p=Path(file).resolve();rel=p.relative_to(ROOT).as_posix()
+  assert rel in expected_inputs
+  raw=p.read_bytes();assert sha(raw)==expected_inputs[rel]['sha256']
+  loaded[name]={'path':rel,'bytes':len(raw),'sha256':sha(raw)}
+ report['actual_loaded_source_modules']=loaded
+ for rel,pin in {'tests/test_hia_sqlite_store.py':'ba7ac52e9fa1619c163572beb7ee20174f551f49d74f876d7c233ebdaf16dda5','tests/test_hia_sqlite_store_integration.py':'055de8c337d0b455d9605e3f36d19a90baaca2a9838c05c1f38605cc9aa7934c'}.items():
+  assert sha((ROOT/rel).read_bytes())==pin,rel
+ report['status']='PASS'if new_record['status']=='PASS'and source_record['status']=='PASS'and control_record['status']=='PASS'and result.wasSuccessful()and result.testsRun==13 and not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses else'FAIL'
+except BaseException:
+ report['status']='FAIL';report['exception']=traceback.format_exc();traceback.print_exc()
+finally:
+ report['seconds']=time.monotonic()-START;write('qualification.json',report);print('SQLITE_ORIGINAL_13_TERMINAL '+json.dumps({k:v for k,v in report.items()if k not in('subtests','actual_loaded_source_modules','actual_hia_images')}),flush=True)
+raise SystemExit(0 if report['status']=='PASS'else 1)

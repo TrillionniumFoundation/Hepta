@@ -4,8 +4,12 @@ This component gate executes the original native compiler and HIA packers.
 The complete inherited campaign and syscall-failure gates remain independent.
 """
 from pathlib import Path
-import argparse,ctypes as C,hashlib,importlib,json,platform,struct,subprocess
+import argparse,ctypes as C,hashlib,importlib,json,platform,struct,subprocess,sys
 from tools import qualify_hia_future_value_kinds as kinds
+from tools.hia_native_value_profiles import qualified_value_profile, qualified_value_sources
+from tools.hia_native_future_profiles import (
+ TRUTH_SOURCES,TRUTH_PACKER,TRUTH_PRODUCT,TRUTH_BRIDGE,truth_capsule_record,
+)
 
 ROOT=Path(__file__).resolve().parents[1]
 BOOT=ROOT/'examples/hia_bootstrap'
@@ -23,6 +27,11 @@ AUTHORS=(
  'tools/generate_hia_background_optimizer_future_public_cleanup_packer.py',
  'tools/hia_background_optimizer_future_public_cleanup_bridge.S',
  'tools/qualify_hia_future_retirement.py','tools/qualify_hia_future_value_kinds.py',
+ 'tools/hia_native_value_profiles.py',
+ 'tools/hia_native_future_profiles.py',
+ 'tools/generate_hia_background_optimizer_future_public_truth.py',
+ 'tools/generate_hia_background_optimizer_future_public_truth_packer.py',
+ TRUTH_BRIDGE,
  'hepta/hia_background_optimizer.py','hepta/hia_multiversion.py',
 )
 def digest(raw):return hashlib.sha256(raw).hexdigest()
@@ -74,10 +83,10 @@ def build(compiler,output,*,value_qualification_path=None):
  if value_qualification_path is not None:
   qp=Path(value_qualification_path).resolve();qraw=qp.read_bytes();q=json.loads(qraw)
   assert qp.is_relative_to(ROOT) and q['component_qualified'] is True
-  assert q['value_protocol']=='HIABVP05' and q['original_six_campaigns_qualified'] is True
-  assert q['value_roles']==['owner','core','import','export','capture','format','number','dict_iterator','classes','class_mro','records','resources']
+  profile=qualified_value_profile(q)
+  assert profile.protocol in ('HIABVP05','HIABVP09')
   assert q['construction']['compiler']['sha256']==COMPILER_SHA and q['construction']['compiler']['bytes']==813129
-  value_roles=kinds.VALUE+('result_value_resources',);value_packer='result_value_resources_packer';value_protocol='HIABVP05'
+  value_roles=profile.roles;value_packer=profile.packer;value_protocol=profile.protocol
   assert q['value_packer']=='examples/hia_bootstrap/'+value_packer+'.hepta'
   table={row['source_path']:row for row in q['construction']['roles']}
   assert len(table)==len(q['construction']['roles'])
@@ -85,7 +94,7 @@ def build(compiler,output,*,value_qualification_path=None):
    path='examples/hia_bootstrap/'+name+'.hepta';row=table[path];raw=(ROOT/path).read_bytes()
    assert row['two_compile_byteequal'] is True and len(raw)==row['source_bytes'] and digest(raw)==row['source_sha256'],path
    admitted[name]={'bytes':row['bytes'],'sha256':row['sha256']}
-  for path,pin_value in q['source_files'].items():
+  for path,pin_value in qualified_value_sources(q).items():
    source_path=ROOT/path;assert source_path.resolve().is_relative_to(ROOT) and not source_path.is_symlink(),path
    source_raw=source_path.read_bytes()
    if isinstance(pin_value,dict):
@@ -99,7 +108,7 @@ def build(compiler,output,*,value_qualification_path=None):
   value_qualification={'path':str(qp.relative_to(ROOT)),'sha256':digest(qraw),'product':q['construction']['products']['value-component.flat']}
   assert value_qualification['product']['native_pack'] is True and value_qualification['product']['independent_byte_comparison'] is True
  value_reference=importlib.import_module('tools.generate_hia_'+value_packer).reference_flat
- extras=(value_packer,)+EXTRA[1:]
+ extras=(value_packer,)+EXTRA[1:]+(TRUTH_SOURCES[1],TRUTH_PACKER)
  flats={};rows=[]
  for name in value_roles+PUBLIC+extras:
   path=BOOT/(name+'.hepta');source=path.read_bytes();source_files[str(path.relative_to(ROOT))]=digest(source)
@@ -128,7 +137,13 @@ def build(compiler,output,*,value_qualification_path=None):
   expected=value_qualification['product'];assert pin(value)=={'bytes':expected['bytes'],'sha256':expected['sha256']}
  n=flats['background_optimizer_future_public_observers_notify']
  notify=pack('background_optimizer_future_public_observers_notify_packer',b'HIABFNPK'+struct.pack('<3Q',len(n),0,0)+n,True)
- parts=[flats[n]for n in PUBLIC]+[value,notify,flats['background_optimizer_future_public_cleanup']]
+ children=[flats[n]for n in TRUTH_SOURCES]
+ cleanup=pack(TRUTH_PACKER,b'HIABFTPK'+struct.pack('<3Q',2,*map(len,children))+b''.join(children))
+ capsule_reference=importlib.import_module('tools.generate_hia_'+TRUTH_PACKER).reference_flat
+ assert cleanup==capsule_reference(children) and len(cleanup)<=4194304
+ (output/TRUTH_PRODUCT).write_bytes(cleanup)
+ capsule=truth_capsule_record(pin(cleanup))
+ parts=[flats[n]for n in PUBLIC]+[value,notify,cleanup]
  wire=lambda mode:b'HIABFPP3'+struct.pack('<11Q',9,*map(len,parts),mode)+b''.join(parts)
  public=pack('background_optimizer_future_public_cleanup_packer',wire(1))
  obj=pack('background_optimizer_future_public_cleanup_packer',wire(0))
@@ -140,6 +155,7 @@ def build(compiler,output,*,value_qualification_path=None):
  result={'schema':'hepta.hia.future-retirement-build.v1','compiler':pin(compiler_raw),'modules':rows,
          'source_files':source_files,'products':{n:pin(b)for n,b in products.items()},'roles':ROLES,
          'value_protocol':value_protocol,'value_roles':list(value_roles),'value_packer':value_packer,'value_qualification':value_qualification,
+         'public_cleanup_capsule':capsule,
          'native_compile_and_pack':True,'independent_object_and_flat_comparison':True,
          'native_packer_controls':native_packer_controls(output)}
  save(output/'build.json',result);return result
@@ -233,12 +249,14 @@ def main():
  if args.build_only:return
  original,deferred=kinds.behavior(output);retirement=retirement_cases(output)
  report={'schema':'hepta.hia.future-retirement-qualification.v1','component_qualified':True,
+         'python_version':sys.version,'platform':platform.platform(),
          'whole_public_future_closed':False,'whole_background_qualified':False,'whole_native_runtime':False,
          'scope':'native nine-role construction, retained original default Value-kind semantics and normal retirement lifecycles',
          'compiler':result['compiler'],'modules':result['modules'],'source_files':result['source_files'],
          'products':result['products'],'roles':ROLES,'value_image_sha256':result['products']['hia-result-value.core.bin']['sha256'],
          'value_protocol':result.get('value_protocol','HIABVP04'),'value_roles':result.get('value_roles',list(kinds.VALUE)),
          'value_packer':result.get('value_packer','result_value_records_packer'),'value_qualification':result.get('value_qualification'),
+         'public_cleanup_capsule':result['public_cleanup_capsule'],
          'public_product':result['products']['hia-future-public.core.bin'],
          'original_value_kind_cases':original,'retirement_cases':retirement,
          'native_packer_controls':result['native_packer_controls'],

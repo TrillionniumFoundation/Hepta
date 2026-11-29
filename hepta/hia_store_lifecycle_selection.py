@@ -47,3 +47,7 @@ def store_lifecycle_owner(store):
     if type(selected[1]) is not NativeStoreLifecycleOwner:
         raise TypeError('Store lifecycle binding lost its admitted owner')
     return selected[1]
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

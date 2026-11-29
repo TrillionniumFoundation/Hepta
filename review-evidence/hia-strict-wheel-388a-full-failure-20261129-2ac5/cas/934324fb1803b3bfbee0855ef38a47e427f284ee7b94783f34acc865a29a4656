@@ -1,0 +1,427 @@
+"""Execute the real pip PEP 517 backend, then install its whole wheel and retain the original NDU gate."""
+from pathlib import Path
+from hashlib import sha256
+import argparse
+import ast
+import base64
+import csv
+import io
+import json
+import os
+import signal
+import stat
+import subprocess
+import sys
+import tarfile
+import time
+import traceback
+import zipfile
+
+HEAD = "388ab2a578e7ed3be00bd3849ca22705edc9bfab"
+TREE = "c079f3724c503ca404b18c083ebb4a7d859a2335"
+COMPILER = "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+
+def encoded(value):
+    return (json.dumps(value, sort_keys=True, indent=2) + "\n").encode()
+
+def digest(path):
+    h = sha256()
+    with Path(path).open("rb") as stream:
+        while raw := stream.read(1 << 20):
+            h.update(raw)
+    return h.hexdigest()
+
+
+def regular_pin(path):
+    path = Path(path).absolute()
+    before = path.lstat()
+    identity = lambda s: (s.st_dev, s.st_ino, s.st_mode, s.st_nlink,
+                           s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+    if path.resolve(strict=True) != path or not stat.S_ISREG(before.st_mode):
+        raise ValueError("published wheel is not the actual regular file")
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    h = sha256()
+    with os.fdopen(fd, "rb") as stream:
+        if identity(os.fstat(stream.fileno())) != identity(before):
+            raise ValueError("published wheel changed before complete read")
+        while raw := stream.read(1 << 20):
+            h.update(raw)
+        if identity(os.fstat(stream.fileno())) != identity(before):
+            raise ValueError("published wheel changed during complete read")
+    if identity(path.lstat()) != identity(before):
+        raise ValueError("published wheel changed after complete read")
+    return h.hexdigest(), identity(before)
+
+def snapshot(root):
+    result = {}
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        for path in sorted(directory.iterdir()):
+            info = path.lstat()
+            name = path.relative_to(root).as_posix()
+            if stat.S_ISDIR(info.st_mode):
+                pending.append(path)
+            elif stat.S_ISREG(info.st_mode):
+                result[name] = {"kind": "file", "bytes": info.st_size,
+                                "sha256": digest(path), "mode": stat.S_IMODE(info.st_mode)}
+            elif stat.S_ISLNK(info.st_mode):
+                result[name] = {"kind": "symlink", "target": os.readlink(path),
+                                "mode": stat.S_IMODE(info.st_mode)}
+            else:
+                raise ValueError("unexpected installed filesystem object: " + name)
+    return result
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--source", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--manifest", type=Path, required=True)
+    p.add_argument("--observer", type=Path, required=True)
+    p.add_argument("--qa-python", type=Path, required=True)
+    p.add_argument("--tmp", type=Path, required=True)
+    args = p.parse_args()
+    root, output = args.source.resolve(strict=True), args.output.absolute()
+    output.mkdir(mode=0o700)
+    os.umask(0o022)
+    args.tmp.mkdir(mode=0o700)
+    if any((x / ".git").exists() for x in (args.tmp, *args.tmp.parents)):
+        raise ValueError("native temporary root has a Git ancestor")
+    manifest_raw = args.manifest.read_bytes()
+    manifest = json.loads(manifest_raw)
+    assert len(manifest) == 9818
+    source_captures = {}
+    def check_sources():
+        env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1"}
+        def git(*a):
+            return subprocess.check_output(["/usr/bin/git", "-C", str(root), *a], env=env, timeout=60)
+        if git("rev-parse", "HEAD").decode().strip() != HEAD or git("rev-parse", "HEAD^{tree}").decode().strip() != TREE:
+            raise ValueError("whole source commit differs")
+        if git("status", "--porcelain=v1", "--untracked-files=no").strip():
+            raise ValueError("whole source worktree changed")
+        for name, row in manifest.items():
+            path = root / name
+            info = path.lstat()
+            if (not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != row["mode"]
+                    or info.st_size != row["bytes"] or digest(path) != row["sha256"]):
+                raise ValueError("whole tracked physical source differs: " + name)
+    check_sources()
+    (output / "source-before.json").write_bytes(manifest_raw)
+    observed = output / "observer"
+    observed.mkdir(mode=0o700)
+    observer_raw = args.observer.read_bytes()
+    (observed / "sitecustomize.py").write_bytes(observer_raw)
+    (output / "qualification-driver.py").write_bytes(Path(__file__).read_bytes())
+    wheels = output / "wheels"
+    wheels.mkdir(mode=0o700)
+    environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1",
+                   "PIP_DISABLE_PIP_VERSION_CHECK": "1", "PIP_NO_INDEX": "1",
+                   "PYTHONPATH": str(observed), "TMPDIR": str(args.tmp),
+                   "HIA_STRICT_WHEEL_EVIDENCE": str(output)}
+    environment.pop("PYTHONHOME", None)
+    report = {"schema": "hepta.qa.strict-native-whole-wheel.v1", "status": "RUNNING",
+              "source_head": HEAD, "source_tree": TREE, "source_files": len(manifest),
+              "native_inputs": 1488, "compiler_sha256": COMPILER,
+              "original_native_qualification_relabelled": False,
+              "native_cold_budget_seconds": 180, "native_cleanup_seconds": 3,
+              "whole_native_delivery_qualified": False,
+              "whole_worker_qualified": False, "public_facade_qualified": False,
+              "legacy_retired": False, "calls": []}
+    def save():
+        (output / "result.json").write_bytes(encoded(report))
+    def run(label, argv, timeout, *, env=None, cwd=None):
+        start = time.monotonic()
+        row = {"label": label, "argv": list(map(str, argv)), "timeout_s": timeout}
+        report["calls"].append(row)
+        save()
+        print("BEGIN", label, flush=True)
+        with (output / (label + ".stdout")).open("xb") as stdout, (output / (label + ".stderr")).open("xb") as stderr:
+            child = subprocess.Popen(list(map(str, argv)), stdout=stdout, stderr=stderr,
+                                     env=environment if env is None else env, cwd=cwd,
+                                     start_new_session=True)
+            row["pid"] = child.pid
+            save()
+            try:
+                code = child.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                row["observer_timeout"] = True
+                os.killpg(child.pid, signal.SIGTERM)
+                try:
+                    child.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    os.killpg(child.pid, signal.SIGKILL)
+                    child.wait()
+                raise
+        row.update(returncode=code, seconds=time.monotonic() - start,
+                   stdout_sha256=digest(output / (label + ".stdout")),
+                   stderr_sha256=digest(output / (label + ".stderr")))
+        save()
+        print("END", label, code, row["seconds"], flush=True)
+        if code:
+            raise RuntimeError(label + " failed; complete original output retained")
+        return row
+    start = time.monotonic()
+    installed_before = None
+    wheel = wheel_pin = wheel_identity = None
+    try:
+        identity = "import sys,sysconfig,pip,json,importlib.metadata as m;print(json.dumps({'python':sys.version,'executable':sys.executable,'pip':pip.__version__,'setuptools':m.version('setuptools'),'wheel':m.version('wheel'),'paths':sysconfig.get_paths()},sort_keys=True))"
+        run("pip-system-identity", ["/usr/bin/python3", "-I", "-B", "-c", identity], 30)
+        run("actual-pip-pep517-wheel",
+            ["/usr/bin/python3", "-B", "-m", "pip", "--disable-pip-version-check", "--no-input",
+             "wheel", "--no-build-isolation", "--no-deps", "--no-clean",
+             "--wheel-dir", wheels, root], 6000, cwd=output)
+        archive_root = output / "completed-backend-work"
+        archive_index_raw = (archive_root / "manifest.json").read_bytes()
+        archive_index = json.loads(archive_index_raw)
+        archive_readback = json.loads((archive_root / "readback.json").read_bytes())
+        cleanup = json.loads((output / "original-cleanup-terminal.json").read_bytes())
+        if (cleanup["original_cleanup_called"] is not True or cleanup["directory_removed"] is not True
+                or cleanup["retention_complete"] is not True or cleanup["original_exception"] is not None):
+            raise ValueError("original completed-work cleanup did not finish normally")
+        if (archive_readback["status"] != "COMPLETE_ORIGINAL_ARCHIVE_AND_EVERY_MEMBER_READBACK_PASS"
+                or sha256(archive_index_raw).hexdigest() != archive_readback["manifest_sha256"]
+                or digest(archive_root / "original.tar.gz") != archive_readback["archive_sha256"]):
+            raise ValueError("completed PEP517 workspace has no complete preserved original")
+        recovered = output / "recovered"
+        recovered.mkdir(mode=0o700)
+        wanted = {"cold.json", "cold.generations.json", "cold.native-cold/campaign.json",
+                  "release/build.json", "release.source-entry/result.json",
+                  "release.source-entry/request.json"}
+        records = {}
+        with tarfile.open(archive_root / "original.tar.gz", "r:gz") as tar:
+            for member in tar:
+                if member.name in wanted:
+                    raw = tar.extractfile(member).read()
+                    declared = archive_index["files"][member.name]
+                    if len(raw) != declared["bytes"] or sha256(raw).hexdigest() != declared["sha256"]:
+                        raise ValueError("retained control bytes differ")
+                    records[member.name] = json.loads(raw)
+                    path = recovered / member.name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(raw)
+        if set(records) != wanted:
+            raise ValueError("complete current build lacks retained cold or source-execution records")
+        cold, generation = records["cold.json"], records["cold.generations.json"]
+        build, entry = records["release/build.json"], records["release.source-entry/result.json"]
+        if (cold["status"] != "NATIVE_COLD_SELFHOST_REPLAY_PASS"
+                or cold["qualification_wall_limit_seconds"] != 180
+                or cold["cleanup_wall_limit_seconds"] != 3
+                or len(cold["source_manifest"]) != 1488
+                or len(cold["phases"]) != 60
+                or cold["generation_sha256"] != [COMPILER] * 3
+                or generation["source_head"] != HEAD):
+            raise ValueError("PEP517 did not perform this exact complete native cold domain")
+        custody = build["package_input_custody"]
+        if (build["compiler_sha256"] != COMPILER or build["source_manifest"] != cold["source_manifest"]
+                or build["cold_report_sha256"] != sha256((recovered / "cold.json").read_bytes()).hexdigest()
+                or custody["host_source_head"] != HEAD or custody["cold_source_head"] != HEAD
+                or entry["host_source_head"] != HEAD
+                or entry["host_execution"]["source_head"] != HEAD
+                or entry["host_execution"]["preloaded_implementation_modules_allowed"] is not False
+                or build["whole_native_delivery_qualified"] is not False):
+            raise ValueError("whole wheel crossed native and host execution identities")
+        wheel_paths = list(wheels.glob("*.whl"))
+        if len(wheel_paths) != 1:
+            raise ValueError("PEP517 produced an ambiguous wheel inventory")
+        wheel = wheel_paths[0]
+        wheel_pin, wheel_identity = regular_pin(wheel)
+        if wheel_pin != build["wheel_sha256"] or wheel_pin != entry["wheel_sha256"]:
+            raise ValueError("PEP517 publication changed the validated whole wheel")
+        raw_files, zip_modes = {}, {}
+        with zipfile.ZipFile(wheel) as archive:
+            names = archive.namelist()
+            if len(names) != len(set(names)) or set(names) != set(build["members"]):
+                raise ValueError("whole wheel member inventory differs from native writer")
+            for name in names:
+                if Path(name).is_absolute() or any(x in ("", ".", "..") for x in name.split("/")):
+                    raise ValueError("unsafe whole wheel path")
+                raw = archive.read(name)
+                if sha256(raw).hexdigest() != build["members"][name]:
+                    raise ValueError("whole wheel member differs: " + name)
+                raw_files[name] = raw
+                zip_modes[name] = archive.getinfo(name).external_attr >> 16
+        record_names = [n for n in raw_files if n.endswith(".dist-info/RECORD")]
+        if len(record_names) != 1:
+            raise ValueError("whole wheel RECORD is ambiguous")
+        record_name = record_names[0]
+        distribution = record_name.removesuffix("/RECORD")
+        rows = list(csv.reader(io.StringIO(raw_files[record_name].decode())))
+        if len(rows) != len(raw_files) or {r[0] for r in rows} != set(raw_files):
+            raise ValueError("whole wheel RECORD is incomplete")
+        for name, hashed, size in rows:
+            if name == record_name:
+                if hashed or size:
+                    raise ValueError("whole wheel RECORD self row differs")
+            else:
+                expected = "sha256=" + base64.urlsafe_b64encode(sha256(raw_files[name]).digest()).rstrip(b"=").decode()
+                if hashed != expected or size != str(len(raw_files[name])):
+                    raise ValueError("whole wheel RECORD whole bytes differ")
+        clean_env = {k: v for k, v in environment.items() if k not in ("PYTHONPATH", "HIA_STRICT_WHEEL_EVIDENCE")}
+        venv = output / "installed-venv"
+        run("create-installation-venv", ["/usr/bin/python3", "-I", "-B", "-m", "venv",
+            "--without-pip", "--system-site-packages", venv], 60, env=clean_env)
+        baseline = snapshot(venv)
+        (output / "installation-baseline.json").write_bytes(encoded(baseline))
+        python = venv / "bin/python"
+        run("pip-installation-identity", [python, "-I", "-B", "-c", identity], 30, env=clean_env)
+        details = json.loads((output / "pip-installation-identity.stdout").read_bytes())
+        purelib = Path(details["paths"]["purelib"])
+        scripts = Path(details["paths"]["scripts"])
+        if not purelib.is_relative_to(venv) or not scripts.is_relative_to(venv):
+            raise ValueError("installation paths escaped the owned venv")
+        run("actual-pip-install", [python, "-I", "-B", "-m", "pip",
+            "--disable-pip-version-check", "--no-input", "install", "--no-index",
+            "--no-deps", "--no-compile", "--ignore-installed", wheel], 60, env=clean_env, cwd=output)
+        mapped = {}
+        data_prefix = distribution.removesuffix(".dist-info") + ".data/"
+        for name, raw in raw_files.items():
+            if name.startswith(data_prefix):
+                rest = name.removeprefix(data_prefix)
+                if not rest.startswith("scripts/"):
+                    raise ValueError("unexpected whole-wheel installation scheme: " + name)
+                target = scripts / rest.removeprefix("scripts/")
+            else:
+                target = purelib / name
+            relative = target.relative_to(venv).as_posix()
+            if relative in mapped:
+                raise ValueError("wheel member installation collision")
+            mapped[relative] = (name, raw)
+        additions = {(purelib / distribution / n).relative_to(venv).as_posix()
+                     for n in ("INSTALLER", "REQUESTED", "direct_url.json")}
+        installed = snapshot(venv)
+        if set(installed) != set(baseline) | set(mapped) | additions:
+            raise ValueError("pip installed missing or extra whole-wheel members: " + repr({
+                "extra": sorted(set(installed) - set(baseline) - set(mapped) - additions),
+                "missing": sorted((set(mapped) | additions) - set(installed))}))
+        for name, row in baseline.items():
+            if installed.get(name) != row:
+                raise ValueError("pip changed an installation baseline member")
+        for relative, (name, raw) in mapped.items():
+            if name != record_name and (venv / relative).read_bytes() != raw:
+                raise ValueError("pip changed a whole wheel member: " + name)
+        installed_record = purelib / record_name
+        record_rows = list(csv.reader(io.StringIO(installed_record.read_text())))
+        actual_products = set(mapped) | additions
+        seen = set()
+        for name, hashed, size in record_rows:
+            target = (purelib / name).resolve(strict=True)
+            if not target.is_relative_to(venv):
+                raise ValueError("installed RECORD escaped the owned venv")
+            relative = target.relative_to(venv).as_posix()
+            if relative not in actual_products or relative in seen or not stat.S_ISREG(target.lstat().st_mode):
+                raise ValueError("installed RECORD member is missing or repeated")
+            seen.add(relative)
+            raw = target.read_bytes()
+            if target == installed_record:
+                if hashed or size:
+                    raise ValueError("installed RECORD self row differs")
+            else:
+                expected = "sha256=" + base64.urlsafe_b64encode(sha256(raw).digest()).rstrip(b"=").decode()
+                if hashed != expected or size != str(len(raw)):
+                    raise ValueError("installed RECORD does not bind exact bytes")
+        if seen != actual_products:
+            raise ValueError("installed RECORD inventory is incomplete")
+        meta = purelib / distribution
+        if (meta / "INSTALLER").read_bytes() != b"pip\n" or (meta / "REQUESTED").read_bytes() != b"":
+            raise ValueError("pip installation identity differs")
+        direct = json.loads((meta / "direct_url.json").read_bytes())
+        if direct["url"] != wheel.as_uri() or direct["archive_info"]["hashes"]["sha256"] != wheel_pin:
+            raise ValueError("pip did not bind this exact complete wheel")
+        ndu = build["ndu_native_package"]
+        if len(ndu["members"]) != 8 or ndu["input_records"] != 99:
+            raise ValueError("NDU complete native input domain changed")
+        modes = {}
+        for name, row in ndu["members"].items():
+            target = purelib / name
+            raw = target.read_bytes()
+            wanted = 0o755 if row["zip_mode"] & 0o111 else 0o644
+            if (len(raw) != row["bytes"] or sha256(raw).hexdigest() != row["sha256"]
+                    or zip_modes[name] != stat.S_IFREG | row["zip_mode"]
+                    or stat.S_IMODE(target.stat().st_mode) != wanted):
+                raise ValueError("installed NDU whole bytes or actual pip modes differ")
+            modes[name] = {"zip_mode": row["zip_mode"], "installed_mode": wanted, "sha256": row["sha256"]}
+        (output / "actual-ndu-installed-modes.json").write_bytes(encoded(modes))
+        (output / "installed-before.json").write_bytes(encoded(installed))
+        installed_before = installed
+        retained = root / "tools/qualify_hia_ndu_rank_installed.py"
+        retained_raw = retained.read_bytes()
+        values = [ast.literal_eval(n.value) for n in ast.parse(retained_raw).body
+                  if isinstance(n, ast.Assign)
+                  and any(isinstance(t, ast.Name) and t.id == "RUNNER" for t in n.targets)]
+        if len(values) != 1 or type(values[0]) is not str:
+            raise ValueError("retained complete RUNNER was not found")
+        gate = output / "original-installed-gate"
+        gate.mkdir(mode=0o700)
+        runner = gate / "run.py"
+        runner.write_text(values[0])
+        (gate / "intent.json").write_bytes(encoded({
+            "retained_whole_source_sha256": sha256(retained_raw).hexdigest(),
+            "retained_runner_sha256": sha256(values[0].encode()).hexdigest(),
+            "retained_runner_unchanged": True, "original_methods": 17,
+            "default_entries": 3, "mutation_controls": 97, "outer_budget_seconds": 180}))
+        run("original-installed-17-and-default-3",
+            [args.qa_python, "-I", "-B", runner, purelib, root, gate], 180, env=clean_env, cwd=gate)
+        original = json.loads((gate / "report.json").read_bytes())
+        if (original["passed"] is not True or original["current_methods"]["tests_run"] != 17
+                or len(original["default_entries"]) != 3
+                or not all(x["passed"] for x in original["default_entries"])
+                or len(original["rank_mutation_controls"]) != 97
+                or not all(x["refused"] for x in original["rank_mutation_controls"])):
+            raise ValueError("retained complete installed gate did not pass")
+        if retained.read_bytes() != retained_raw or runner.read_text() != values[0]:
+            raise ValueError("retained installed gate source changed")
+        if snapshot(venv) != installed:
+            raise ValueError("installed gate failed to restore every actual member")
+        report.update(status="PASS", actual_pep517_frontend=True,
+                      actual_current_native_cold=True, actual_captured_source_entry=True,
+                      complete_wheel_members=len(raw_files), installed_record_members=len(actual_products),
+                      original_installed_methods=17, default_entries=3, mutation_controls=97,
+                      wheel={"path": str(wheel), "bytes": wheel_identity[4], "sha256": wheel_pin},
+                      fresh_cold_report_sha256=sha256((recovered / "cold.json").read_bytes()).hexdigest(),
+                      original_native_cold_budget_preserved=True,
+                      all_installed_bytes_restored=True, source_tree_fallback_used=False)
+    except BaseException as error:
+        report.update(status="FAIL", error=type(error).__name__ + ": " + str(error))
+        (output / "exception.txt").write_text(traceback.format_exc())
+        traceback.print_exc()
+    finally:
+        try:
+            check_sources()
+            report["source_unchanged"] = True
+        except BaseException:
+            report["source_unchanged"] = False
+            report["status"] = "FAIL"
+            (output / "source-terminal-error.txt").write_text(traceback.format_exc())
+        if installed_before is not None:
+            try:
+                final = snapshot(output / "installed-venv")
+                (output / "installed-after.json").write_bytes(encoded(final))
+                report["installed_unchanged"] = final == installed_before
+                if not report["installed_unchanged"]:
+                    report["status"] = "FAIL"
+                    report["terminal_installed_error"] = "installed bytes or modes changed before return"
+            except BaseException:
+                report["installed_unchanged"] = False
+                report["status"] = "FAIL"
+                (output / "installed-terminal-error.txt").write_text(traceback.format_exc())
+        if wheel is not None and wheel_pin is not None:
+            try:
+                terminal_pin, terminal_identity = regular_pin(wheel)
+                report["wheel_unchanged"] = (terminal_pin == wheel_pin
+                                             and terminal_identity == wheel_identity)
+                if not report["wheel_unchanged"]:
+                    report["status"] = "FAIL"
+                    report["terminal_wheel_error"] = "whole wheel changed before return"
+            except BaseException:
+                report["wheel_unchanged"] = False
+                report["status"] = "FAIL"
+                (output / "wheel-terminal-error.txt").write_text(traceback.format_exc())
+        report["seconds"] = time.monotonic() - start
+        save()
+        print("STRICT_WHOLE_WHEEL_TERMINAL", json.dumps(report), flush=True)
+    return 0 if (report["status"] == "PASS" and report["source_unchanged"]
+                 and report.get("installed_unchanged") is True
+                 and report.get("wheel_unchanged") is True) else 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,18 @@
+{
+  "status": "FAIL",
+  "native_qualification_claimed": false,
+  "original_methods_changed": false,
+  "expected_methods": 9,
+  "tests_run": 9,
+  "failures": [
+    [
+      "test_fixture_cold_admission_precedes_evidence_seed_and_compilation (tests.test_hia_execution_budget_native.ExecutionBudgetSourceTests.test_fixture_cold_admission_precedes_evidence_seed_and_compilation)",
+      "Traceback (most recent call last):\n  File \u001b[35m\"/Users/qianqi/work/hia-sqlite-original-831110-20261129-2ac5/current-source/tools/hia_cold_compiler.py\"\u001b[0m, line \u001b[35m42\u001b[0m, in \u001b[35m_regular\u001b[0m\n    child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)\n\u001b[1;35mNotADirectoryError\u001b[0m: \u001b[35m[Errno 20] Not a directory: 'var'\u001b[0m\n\nThe above exception was the direct cause of the following exception:\n\n\u001b[1;35mValueError\u001b[0m: \u001b[35mcold location is unreadable or redirected: /var/folders/4b/3k3pz4g52rqf29hjr083nzd00000gn/T/tmpi75qchot/cold.json\u001b[0m\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \u001b[35m\"/Users/qianqi/work/hia-sqlite-original-831110-20261129-2ac5/current-source/tests/test_hia_execution_budget_native.py\"\u001b[0m, line \u001b[35m137\u001b[0m, in \u001b[35mtest_fixture_cold_admission_precedes_evidence_seed_and_compilation\u001b[0m\n    with \u001b[31mself.assertRaisesRegex\u001b[0m\u001b[1;31m(ValueError, 'cold report lacks a compiler')\u001b[0m:\n         \u001b[31m~~~~~~~~~~~~~~~~~~~~~~\u001b[0m\u001b[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\u001b[0m\n\u001b[1;35mAssertionError\u001b[0m: \u001b[35m\"cold report lacks a compiler\" does not match \"cold location is unreadable or redirected: /var/folders/4b/3k3pz4g52rqf29hjr083nzd00000gn/T/tmpi75qchot/cold.json\"\u001b[0m\n"
+    ]
+  ],
+  "errors": [],
+  "skipped": [],
+  "original_api_restored": true,
+  "actual_current_sources_unchanged": true,
+  "elapsed_seconds": 8.048715207958594
+}

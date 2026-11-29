@@ -7,6 +7,7 @@ to the administrator-configured runtime authority, not a model-supplied user ID.
 from __future__ import annotations
 
 import base64
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from hashlib import sha256
 import itertools
@@ -35,6 +36,11 @@ from .hia_worker_report_native import selected_json_equality, selected_json_ineq
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
     SAFE_CORE_SERVICE_PROFILE)
+
+
+# Only an active synchronous evaluation window supplies this arithmetic owner.
+# The unselected service and unrelated contexts retain their own policy.
+_EVALUATION_WALL_WINDOW = ContextVar('hia_agent_evaluation_wall_window', default=None)
 
 
 def _now():
@@ -81,6 +87,92 @@ def _build_input_digest(data: bytes) -> str:
     return sha256(data).hexdigest()
 
 
+def _evaluation_owns_build_inputs(service, arguments):
+    """Only the original built-in provider supports a bound observation.
+
+    Static lookup does not invoke a replacement descriptor before its original
+    foreign effect. Explicit replacement providers keep their existing calls.
+    """
+    from inspect import getattr_static
+
+    if (type(arguments) is not dict
+            or getattr_static(type(service), '__getattribute__', None) is not object.__getattribute__):
+        return False
+    for name in ('context', 'candidate_artifact'):
+        reference = arguments.get(name)
+        if (type(reference) is not dict
+                or any(type(key) is not str or type(value) is not str
+                       for key, value in reference.items())):
+            return False
+    return all(getattr_static(service, name, None) is function
+               for name, function in _EVALUATION_BUILD_INPUT_BRIDGES)
+
+
+class _EvaluationBuildInputsCapture:
+    """One candidate observation, admitted at the original receipt boundary.
+
+    This private service view changes only the native-artifact provider used by
+    the existing build-input policy. It never mutates the real service or Store,
+    and both hosted and selected HIA admission still run their complete policy.
+    """
+
+    __slots__ = ('_service', '_context', '_artifact', '_context_items', '_artifact_items',
+                 '_observation', '_pid', '_thread', '_consumed', '_native_calls')
+
+    def __init__(self, service, context, artifact, observation, context_items, artifact_items):
+        import threading
+
+        self._service, self._context, self._artifact = service, context, artifact
+        self._context_items, self._artifact_items = context_items, artifact_items
+        self._observation = observation
+        self._pid, self._thread = os.getpid(), threading.get_ident()
+        self._consumed, self._native_calls = threading.Lock(), 0
+
+    @property
+    def observation(self):
+        return self._observation
+
+    def __getattr__(self, name):
+        if name == '_build_inputs_reference':
+            # Preserve the original dispatch to its component-aware successor.
+            return _ADMISSION_INPUTS_REFERENCE.__get__(self, type(self))
+        return getattr(self._service, name)
+
+    def _native(self, artifact, context=None):
+        if (artifact is not self._artifact or context is not self._context
+                or self._native_calls != 0):
+            reject('E_HIA_RECEIPT_BINDING', 'candidate observation is not the captured build input')
+        self._native_calls += 1
+        return self._observation
+
+    def admit(self, service, ref, context, artifact):
+        import threading
+
+        if not self._consumed.acquire(blocking=False):
+            reject('E_HIA_RECEIPT_BINDING', 'candidate build observation was already consumed')
+        if (service is not self._service or context is not self._context or artifact is not self._artifact
+                or os.getpid() != self._pid or threading.get_ident() != self._thread
+                or tuple(context.items()) != self._context_items
+                or tuple(artifact.items()) != self._artifact_items
+                or not _evaluation_owns_build_inputs(service,
+                    {'context': context, 'candidate_artifact': artifact})):
+            reject('E_HIA_RECEIPT_BINDING', 'candidate build observation changed before admission')
+        record, data, _object, program = _NATIVE_BUILD_INPUTS_BRIDGE(self, ref, context, artifact)
+        if (self._native_calls != 1 or data is not self._observation[0]
+                or program is not self._observation[2]):
+            reject('E_HIA_RECEIPT_BINDING', 'build admission did not consume the captured candidate')
+        return record
+
+
+def _capture_evaluation_build_inputs(service, artifact, context):
+    # Read at the original candidate boundary. In particular, a corrupt native
+    # artifact still rejects before a separately invalid build receipt is read.
+    context_items, artifact_items = tuple(context.items()), tuple(artifact.items())
+    observation = service._native(artifact, context)
+    return _EvaluationBuildInputsCapture(service, context, artifact, observation,
+                                         context_items, artifact_items)
+
+
 def _reference_finite_function(function):
     from .hia_optimization import PURE
 
@@ -110,6 +202,11 @@ def _reference_finite_function(function):
 
 
 def _signatures(program, foreign_buffer_exports=()):
+    from .hia_agent_native_metadata_native import (selected_agent_metadata,
+                                                   call_admitted_metadata_object_image)
+    native = selected_agent_metadata()
+    if native is not None:
+        return call_admitted_metadata_object_image(native, program, foreign_buffer_exports)['signatures']
     selected = os.environ.get('HEPTA_HIA_NATIVE_BUILD_ADMISSION_MANIFEST')
     if selected is not None:
         from .hia_native_build_admission_native import installed_native_build_admission, NativeBuildAdmissionFrame
@@ -137,22 +234,55 @@ def _signatures_reference(program, foreign_buffer_exports=()):
                 "max_buffer_bytes": exports[fn["name"]]}
     return signatures
 
+# Preserve the original comparison entry as the same whole reference function.
+_reference_signatures = _signatures_reference
+
+
 
 def _vm_observation(program, case, *, steps=1_000_000, heap=16 * 1024 * 1024,
-                    foreign_buffer_exports=()):
+                    foreign_buffer_exports=(), _execute=None):
     from .hia_program_runtime import execute_program, HIAProgramBudgetExceeded, HIAProgramTrap
     if case["function"] in dict(foreign_buffer_exports):
         from .hia_agent_buffers import reference_observation
         return reference_observation(program, case, foreign_buffer_exports,
                                      steps=10_000_000, heap=heap)
     try:
-        result = execute_program(program, case["function"], case["arguments"],
-                                 max_steps=steps, max_heap_bytes=heap)
+        result = (execute_program(program, case["function"], case["arguments"],
+                                  max_steps=steps, max_heap_bytes=heap) if _execute is None else
+                  _execute(case["function"], case["arguments"],
+                           max_steps=steps, max_heap_bytes=heap))
     except HIAProgramTrap as exc:
         return {"status": "trapped", "trap_code": exc.code, "ledger": exc.report}
     except HIAProgramBudgetExceeded as exc:
         return {"status": "budget_exceeded", "budget_code": exc.code, "ledger": exc.report}
     return {"status": "returned", "values": result["values"], "ledger": result}
+
+
+_REFERENCE_VM_OBSERVATION = _vm_observation
+
+
+def _behavior_source_snapshot(original, revised):
+    """Capture immutable byte identities, without granting program admission."""
+    sources = tuple((program.canonical_bytes, program.structured_bytes)
+                    for program in (original, revised))
+    if any(type(canonical) is not bytes or
+           structured is not None and type(structured) is not bytes
+           for canonical, structured in sources):
+        return None
+    return sources
+
+
+def _behavior_source_bound_result(inputs, result):
+    """Bind a conclusive result to its actual frozen execution and observations."""
+    if not inputs.current():
+        evidence = {"method": result[2].get("method", "behavior_equivalence"),
+                    "complete": False, "source_unchanged": False}
+        for key in ("checked", "required"):
+            if key in result[2]:
+                evidence[key] = result[2][key]
+        return ("unknown", "Core bytes or execution bindings changed during behavior-equivalence observation",
+                evidence)
+    return result
 
 
 def _value_observation(observation):
@@ -651,6 +781,9 @@ class HIAAgentService:
     def _wall_window(self, context, *, created_ns=None):
         from .hia_agent_store import _native_agent_identity
 
+        evaluation = _EVALUATION_WALL_WINDOW.get()
+        if evaluation is not None and evaluation.matches(self, context, created_ns):
+            return evaluation.observe()
         if created_ns is None:
             created_ns = self.store.context_created_ns(context["ref"]["id"])
         now_ns = time.time_ns()
@@ -1299,13 +1432,23 @@ class HIAAgentService:
         if timeout_ms <= 0:
             return "unknown", "Verification cannot exceed the frozen context deadline", {
                 "method": "context_budget_exhausted", "reason": "context wall budget exhausted"}
-        if original.canonical_bytes == revised.canonical_bytes:
-            return "proved", "Reflexivity for the exact admitted canonical Core bytes, including resources and traps", {
-                "method": "canonical_core_identity", "base_sha256": original.sha256,
-                "candidate_sha256": revised.sha256, "all_inputs": True}
-        left, right = original.as_dict(), revised.as_dict()
-        signatures = _signatures(original)
-        finite = signatures == _signatures(revised) and bool(signatures)
+        sources = _behavior_source_snapshot(original, revised)
+        if sources is None:
+            return "unknown", "Behavior-equivalence inputs lack immutable byte identities", {
+                "method": "behavior_equivalence", "complete": False, "source_unchanged": False}
+        from .hia_behavior_inputs import BehaviorInputs
+        inputs = BehaviorInputs((original, revised), sources)
+        if sources[0][0] == sources[1][0]:
+            inputs.prepare()
+            return _behavior_source_bound_result(
+                inputs, (
+                "proved", "Reflexivity for the exact admitted canonical Core bytes, including resources and traps", {
+                "method": "canonical_core_identity", "base_sha256": sha256(sources[0][0]).hexdigest(),
+                "candidate_sha256": sha256(sources[1][0]).hexdigest(), "all_inputs": True}
+                ))
+        left, right = inputs.programs[0].as_dict(), inputs.programs[1].as_dict()
+        signatures = _signatures(inputs.programs[0])
+        finite = signatures == _signatures(inputs.programs[1]) and bool(signatures)
         # Only pure scalar functions without calls, allocation or ownership can
         # use finite value enumeration as complete semantic evidence. The
         # structural resource/effect checker is used for wider programs.
@@ -1351,14 +1494,17 @@ class HIAAgentService:
             transcript = sha256()
             checked = 0
             deadline = time.monotonic_ns() + min(10000, timeout_ms) * 1_000_000
+            inputs.prepare()
             for name, input_domains in domains.items():
                 for arguments in itertools.product(*input_domains):
                     if time.monotonic_ns() > deadline:
                         return "unknown", "Pure acyclic scalar finite domain; exhaustive enumeration deadline expired", {
                             "method": "finite_domain", "checked": checked, "required": total, "complete": False}
                     case = {"function": name, "arguments": list(arguments)}
-                    before = _vm_observation(original, case, steps=10000)
-                    after = _vm_observation(revised, case, steps=10000)
+                    before = inputs.observation(0, _vm_observation, _REFERENCE_VM_OBSERVATION,
+                                                case, steps=10000)
+                    after = inputs.observation(1, _vm_observation, _REFERENCE_VM_OBSERVATION,
+                                               case, steps=10000)
                     if "budget_exceeded" in {before["status"], after["status"]}:
                         return "unknown", "Pure acyclic scalar finite domain; reference budget prevented completeness", {
                             "method": "finite_domain", "checked": checked, "required": total, "complete": False}
@@ -1368,20 +1514,29 @@ class HIAAgentService:
                     transcript.update(wire({"case": case, "before": first, "after": second}))
                     checked += 1
                     if first != second:
-                        return "refuted", "All scalar inputs in a finite pure acyclic domain; return/first-trap/resource observations", {
+                        return _behavior_source_bound_result(
+                            inputs, (
+                            "refuted", "All scalar inputs in a finite pure acyclic domain; return/first-trap/resource observations", {
                             "method": "finite_domain", "counterexample": case, "before": first, "after": second,
                             "checked": checked, "required": total, "complete": False}
+                            ))
             if time.monotonic_ns() > deadline:
                 return "unknown", "Exhaustive scalar enumeration finished after its frozen verification deadline", {
                     "method": "finite_domain", "checked": checked, "required": total,
                     "complete": False, "deadline_met": False}
-            return "proved", "Exhaustive complete pure acyclic scalar domain (at most 12 total input bits), including first trap and resource ledger", {
+            return _behavior_source_bound_result(
+                inputs, (
+                "proved", "Exhaustive complete pure acyclic scalar domain (at most 12 total input bits), including first trap and resource ledger", {
                 "method": "finite_domain", "checked": checked, "required": total, "complete": True,
                 "all_inputs_in_declared_widths": True, "transcript_sha256": transcript.hexdigest(),
-                "base_sha256": original.sha256, "candidate_sha256": revised.sha256}
-        report = verify_optimization(original, revised, {**DEFAULT_POLICY, "timeout_ms": min(5000, timeout_ms)})
+                "base_sha256": sha256(sources[0][0]).hexdigest(), "candidate_sha256": sha256(sources[1][0]).hexdigest()}
+                ))
+        report = verify_optimization(inputs.programs[0], inputs.programs[1], {**DEFAULT_POLICY, "timeout_ms": min(5000, timeout_ms)})
         status = {"verified": "proved", "rejected": "refuted", "unknown": "unknown", "timeout": "unknown"}[report["status"]]
-        return status, "Existing compositional v1-v7 scalar/effect/trap verifier with identical CFG/interface/ordered effects", report
+        return _behavior_source_bound_result(
+            inputs, (
+            status, "Existing compositional v1-v7 scalar/effect/trap verifier with identical CFG/interface/ordered effects", report
+            ))
 
     def _behavior_equivalence_with_components(self, original, revised, timeout_ms):
         """A conservative proof decision, separate from workload testing."""
@@ -1392,13 +1547,23 @@ class HIAAgentService:
         if timeout_ms <= 0:
             return "unknown", "Verification cannot exceed the frozen context deadline", {
                 "method": "context_budget_exhausted", "reason": "context wall budget exhausted"}
-        if original.canonical_bytes == revised.canonical_bytes:
-            return "proved", "Reflexivity for the exact admitted canonical Core bytes, including resources and traps", {
-                "method": "canonical_core_identity", "base_sha256": original.sha256,
-                "candidate_sha256": revised.sha256, "all_inputs": True}
-        left, right = original.as_dict(), revised.as_dict()
-        signatures = _signatures(original)
-        finite = signatures == _signatures(revised) and bool(signatures)
+        sources = _behavior_source_snapshot(original, revised)
+        if sources is None:
+            return "unknown", "Behavior-equivalence inputs lack immutable byte identities", {
+                "method": "behavior_equivalence", "complete": False, "source_unchanged": False}
+        from .hia_behavior_inputs import BehaviorInputs
+        inputs = BehaviorInputs((original, revised), sources)
+        if sources[0][0] == sources[1][0]:
+            inputs.prepare()
+            return _behavior_source_bound_result(
+                inputs, (
+                "proved", "Reflexivity for the exact admitted canonical Core bytes, including resources and traps", {
+                "method": "canonical_core_identity", "base_sha256": sha256(sources[0][0]).hexdigest(),
+                "candidate_sha256": sha256(sources[1][0]).hexdigest(), "all_inputs": True}
+                ))
+        left, right = inputs.programs[0].as_dict(), inputs.programs[1].as_dict()
+        signatures = _signatures(inputs.programs[0])
+        finite = signatures == _signatures(inputs.programs[1]) and bool(signatures)
         # Only pure scalar functions without calls, allocation or ownership can
         # use finite value enumeration as complete semantic evidence. The
         # structural resource/effect checker is used for wider programs.
@@ -1438,6 +1603,7 @@ class HIAAgentService:
                 transcript = sha256()
             checked = 0
             deadline = time.monotonic_ns() + min(10000, timeout_ms) * 1_000_000
+            inputs.prepare()
             for name, (types, required) in domains.items():
                 if native is None:
                     input_domains = [[False, True] if typ == "bool" else
@@ -1452,8 +1618,10 @@ class HIAAgentService:
                         return "unknown", "Pure acyclic scalar finite domain; exhaustive enumeration deadline expired", {
                             "method": "finite_domain", "checked": checked, "required": total, "complete": False}
                     case = {"function": name, "arguments": list(arguments)}
-                    before = _vm_observation(original, case, steps=10000)
-                    after = _vm_observation(revised, case, steps=10000)
+                    before = inputs.observation(0, _vm_observation, _REFERENCE_VM_OBSERVATION,
+                                                case, steps=10000)
+                    after = inputs.observation(1, _vm_observation, _REFERENCE_VM_OBSERVATION,
+                                               case, steps=10000)
                     if "budget_exceeded" in {before["status"], after["status"]}:
                         return "unknown", "Pure acyclic scalar finite domain; reference budget prevented completeness", {
                             "method": "finite_domain", "checked": checked, "required": total, "complete": False}
@@ -1465,24 +1633,39 @@ class HIAAgentService:
                     same = (first == second if native is None else
                             native.same_observation(wire(first), wire(second)))
                     if not same:
-                        return "refuted", "All scalar inputs in a finite pure acyclic domain; return/first-trap/resource observations", {
+                        return _behavior_source_bound_result(
+                            inputs, (
+                            "refuted", "All scalar inputs in a finite pure acyclic domain; return/first-trap/resource observations", {
                             "method": "finite_domain", "counterexample": case, "before": first, "after": second,
                             "checked": checked, "required": total, "complete": False}
+                            ))
             if time.monotonic_ns() > deadline:
                 return "unknown", "Exhaustive scalar enumeration finished after its frozen verification deadline", {
                     "method": "finite_domain", "checked": checked, "required": total,
                     "complete": False, "deadline_met": False}
-            return "proved", "Exhaustive complete pure acyclic scalar domain (at most 12 total input bits), including first trap and resource ledger", {
+            return _behavior_source_bound_result(
+                inputs, (
+                "proved", "Exhaustive complete pure acyclic scalar domain (at most 12 total input bits), including first trap and resource ledger", {
                 "method": "finite_domain", "checked": checked, "required": total, "complete": True,
                 "all_inputs_in_declared_widths": True, "transcript_sha256": transcript.hexdigest(),
-                "base_sha256": original.sha256, "candidate_sha256": revised.sha256}
-        report = verify_optimization(original, revised, {**DEFAULT_POLICY, "timeout_ms": min(5000, timeout_ms)})
+                "base_sha256": sha256(sources[0][0]).hexdigest(), "candidate_sha256": sha256(sources[1][0]).hexdigest()}
+                ))
+        report = verify_optimization(inputs.programs[0], inputs.programs[1], {**DEFAULT_POLICY, "timeout_ms": min(5000, timeout_ms)})
         status = {"verified": "proved", "rejected": "refuted", "unknown": "unknown", "timeout": "unknown"}[report["status"]]
         if (report.get("solver") or {}).get("name") == "HIA":
-            return status, "HIA native Boolean obligations for scalar CFG transitions, returns and checked overflow over all declared inputs", report
+            return _behavior_source_bound_result(
+                inputs, (
+                status, "HIA native Boolean obligations for scalar CFG transitions, returns and checked overflow over all declared inputs", report
+                ))
         if left["schema"] == right["schema"] == NATIVE_CORE_SCHEMA:
-            return status, "The Core v8 scalar circuit profile did not establish a complete result", report
-        return status, "Existing compositional v1-v7 scalar/effect/trap verifier with identical CFG/interface/ordered effects", report
+            return _behavior_source_bound_result(
+                inputs, (
+                status, "The Core v8 scalar circuit profile did not establish a complete result", report
+                ))
+        return _behavior_source_bound_result(
+            inputs, (
+            status, "Existing compositional v1-v7 scalar/effect/trap verifier with identical CFG/interface/ordered effects", report
+            ))
 
     def _subject(self, args, program):
         subject = args["subject"]
@@ -2476,8 +2659,13 @@ class HIAAgentService:
         started = time.monotonic_ns()
         context = self._context(args["context"])
         baseline_bytes, baseline_meta, baseline_program = self._native(args["baseline_artifact"], args["context"])
-        candidate_bytes, candidate_meta, candidate_program = self._native(args["candidate_artifact"], args["context"])
-        built = self._build_receipt(args["build_receipt"], args["context"], args["candidate_artifact"])
+        if _evaluation_owns_build_inputs(self, args):
+            captured = _capture_evaluation_build_inputs(self, args["candidate_artifact"], args["context"])
+            candidate_bytes, candidate_meta, candidate_program = captured.observation
+            built = captured.admit(self, args["build_receipt"], args["context"], args["candidate_artifact"])
+        else:
+            candidate_bytes, candidate_meta, candidate_program = self._native(args["candidate_artifact"], args["context"])
+            built = self._build_receipt(args["build_receipt"], args["context"], args["candidate_artifact"])
         if baseline_meta["output_kind"] != "shared" or candidate_meta["output_kind"] != "shared":
             reject("E_HIA_EXECUTION_PROFILE", "evaluation requires retained direct shared images", "execution")
         if baseline_meta["signatures"] != candidate_meta["signatures"]:
@@ -2656,8 +2844,13 @@ class HIAAgentService:
         started = time.monotonic_ns()
         context = self._context(args["context"])
         baseline_bytes, baseline_meta, baseline_program = self._native(args["baseline_artifact"], args["context"])
-        candidate_bytes, candidate_meta, candidate_program = self._native(args["candidate_artifact"], args["context"])
-        self._build_receipt(args["build_receipt"], args["context"], args["candidate_artifact"])
+        if _evaluation_owns_build_inputs(self, args):
+            captured = _capture_evaluation_build_inputs(self, args["candidate_artifact"], args["context"])
+            candidate_bytes, candidate_meta, candidate_program = captured.observation
+            captured.admit(self, args["build_receipt"], args["context"], args["candidate_artifact"])
+        else:
+            candidate_bytes, candidate_meta, candidate_program = self._native(args["candidate_artifact"], args["context"])
+            self._build_receipt(args["build_receipt"], args["context"], args["candidate_artifact"])
         if baseline_meta["output_kind"] != "shared" or candidate_meta["output_kind"] != "shared":
             reject("E_HIA_EXECUTION_PROFILE", "evaluation requires retained direct shared images", "execution")
         equal = selected_json_equality()
@@ -3199,6 +3392,8 @@ _NATIVE_BUILD_INPUTS_BRIDGE = HIAAgentService._build_inputs
 _NATIVE_BUILD_GLOBAL_BUILTINS = _signatures.__builtins__
 _ADMISSION_NATIVE_REFERENCE = HIAAgentService._native_reference
 _ADMISSION_INPUTS_REFERENCE = HIAAgentService._build_inputs_reference
+_EVALUATION_BUILD_INPUT_BRIDGES = tuple((name, getattr(HIAAgentService, name)) for name in (
+    '_build_receipt', '_build_receipt_reference', '_build_inputs', '_build_inputs_reference'))
 
 # Preserve the original functions' bound builtins dictionary even if a caller
 # later replaces the module's __builtins__ binding or an explicit provider.
@@ -3227,9 +3422,16 @@ HIAAgentService._hia_artifact = _service_artifact_dispatch
 _SERVICE_READ_REFERENCE = HIAAgentService._hia_read
 _SERVICE_READ_GLOBAL_BUILTINS = _SERVICE_READ_REFERENCE.__builtins__
 HIAAgentService._hia_read_reference = _SERVICE_READ_REFERENCE
+HIAAgentService._reference_hia_read = _SERVICE_READ_REFERENCE
 
 
 def _selected_hia_read(self, arguments):
+    page_selector = os.environ.get('HEPTA_HIA_ARTIFACT_PAGE_MANIFEST')
+    if page_selector is not None:
+        if 'HEPTA_HIA_SERVICE_READ_MANIFEST' in os.environ:
+            raise ValueError('artifact page and complete service read require separate explicit selections')
+        from .hia_artifact_page_native import installed_artifact_page
+        return installed_artifact_page(page_selector).read(self, arguments)
     selector = os.environ.get('HEPTA_HIA_SERVICE_READ_MANIFEST')
     if selector is None:
         if (not issubclass(type(self), HIAAgentService)
@@ -3564,6 +3766,11 @@ def _service_verification_import_behavior_widths(self, original, revised, timeou
     return WIDTHS, integer_range
 
 
+def _service_verification_import_behavior_inputs(self, original, revised, timeout_ms):
+    from .hia_behavior_inputs import BehaviorInputs
+    return BehaviorInputs
+
+
 def _service_verification_import_subject_layout(self, args, program):
     from .hia_program_native import validate_block_layout_plan
     return validate_block_layout_plan
@@ -3593,6 +3800,7 @@ def _service_verification_import_check_elf(self, evidence, subject, context, pro
 _SERVICE_VERIFICATION_IMPORTS = {
     'behavior_optimization': _service_verification_import_behavior_optimization,
     'behavior_widths': _service_verification_import_behavior_widths,
+    'behavior_inputs': _service_verification_import_behavior_inputs,
     'subject_layout': _service_verification_import_subject_layout,
     'verify_emitter': _service_verification_import_verify_emitter,
     'verify_checks': _service_verification_import_verify_checks,
@@ -4037,6 +4245,14 @@ _SERVICE_BOOTSTRAP_IMPORT_PORTS = {
 
 def _service_bootstrap_dispatch___init__(self, state_root, *, artifact_roots=(), native_store=None,
                                          native_edit_query=None, native_candidate_import=None):
+    # Explicit Page admission precedes every Store construction, including
+    # the complete native bootstrap owner. Page effects still run only at read.
+    page_selector = _service_bootstrap_os.environ.get('HEPTA_HIA_ARTIFACT_PAGE_MANIFEST')
+    if page_selector is not None:
+        if 'HEPTA_HIA_SERVICE_READ_MANIFEST' in _service_bootstrap_os.environ:
+            raise ValueError('artifact page and complete service read require separate explicit selections')
+        from .hia_artifact_page_native import installed_artifact_page
+        installed_artifact_page(page_selector)
     selected = _service_bootstrap_os.environ.get('HEPTA_HIA_SERVICE_BOOTSTRAP_MANIFEST')
     arguments = {'self': self, 'state_root': state_root, 'artifact_roots': artifact_roots}
     native_options = {'native_store': native_store, 'native_edit_query': native_edit_query,

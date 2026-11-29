@@ -104,6 +104,8 @@ class EvaluationSourceTests(unittest.TestCase):
                        if isinstance(node, ast.ClassDef) and node.name == 'HIAAgentService')
         retained = next(node for node in service.body
                         if isinstance(node, ast.FunctionDef) and node.name == '_hia_evaluate_reference')
+        from tests.hia_evaluation_capture_successor import original_reference
+        retained = original_reference(retained)
         retained.name = '_hia_evaluate'
         self.assertEqual(ast.dump(retained), ast.dump(ast.parse(FIXTURE.read_bytes()).body[0]))
         value = next(node for node in module.body
@@ -193,9 +195,8 @@ class EvaluationNativeTests(unittest.TestCase):
             cls.root = Path(evidence).absolute()
             cls.root.mkdir(mode=0o700, exist_ok=False)
         if cold is not None:
-            outer = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(outer['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            compiler = compiler_from_cold_report(Path(cold))
         else:
             compiler = Path(development)
         cls.compiler, cls.cold = compiler, cold
@@ -406,13 +407,15 @@ class EvaluationNativeTests(unittest.TestCase):
                                  result.stdout.decode(errors='replace') + result.stderr.decode(errors='replace'))
             return result
 
-        from tests.hia_distribution_fixture import ordinary_wheel
+        from tests.hia_component_install_fixture import component_wheel, verify_component_install
+        component = component_wheel(staging)
         run('wheel', ['-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation', '--no-index',
-                      '--wheel-dir', self.case / 'wheels', ordinary_wheel(staging)])
+                      '--wheel-dir', self.case / 'wheels', component])
         wheel, = (self.case / 'wheels').glob('*.whl')
         installed = self.case / 'installed'
         run('install', ['-m', 'pip', 'install', '--no-deps', '--no-index', '--no-compile',
                         '--target', installed, wheel])
+        verify_component_install(component, installed, installed_from=wheel)
         bundle = self.case / 'bundle.json'
         bundle.write_bytes(encoded({'schema': SCHEMA, 'target': TARGET, 'abi': ABI, 'helpers': [{
             'selector': native.SELECTOR, 'manifest_path': str(self.manifest),

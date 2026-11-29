@@ -1,0 +1,118 @@
+from pathlib import Path
+import hashlib,io,json,os,stat,subprocess,sys,tarfile,time,traceback
+W=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5')
+S=W/'ordinary-connection-source-v2';OUT=W/'ordinary-connection-regression-v1'
+OUT.mkdir(mode=0o700)
+QA='/home/qian-qi/hia-native-caller-selection-20261127-2ac5/original-ci-python-prerequisites-v1/bin/python'
+C=Path('/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5')
+T=Path('/tmp/hia-sqlite-compiler-native-a13b-v2-20261129-2ac5')
+compiler_source=T/'source'
+started=time.monotonic()
+report={'schema':'hepta.qa.sqlite-original-thirteen-regression-owned-controller.v1','status':'STARTED',
+        'base_head':'8f17f91c032dfccbc1180e33ef81d710b9ed246f','source':str(S),
+        'candidate_domain':'complete 10365-file Git base plus twelve new files and two explicitly captured ordinary-interface successors',
+        'qualification_seconds':1800,'cleanup_seconds':3,
+        'current_source_cold_qualified':False,'ordinary_default_service_cutover':False,
+        'whole_native_delivery_qualified':False,'legacy_retired':False}
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+def write(name,value):(OUT/name).write_text(json.dumps(value,indent=2,sort_keys=True)+'\n')
+def read(path):
+    before=path.lstat()
+    assert stat.S_ISREG(before.st_mode) and before.st_nlink==1,str(path)
+    raw=path.read_bytes();after=path.lstat()
+    assert (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns)==(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns),str(path)
+    return raw,stat.S_IMODE(before.st_mode)
+base=json.loads((W/'ordinary-connection-source-prepare-v2/complete-base-source.json').read_bytes())
+assert len(base)==10365 and sum(pin['bytes'] for pin in base.values())==9331801120
+changed={'hepta/hia_agent_store.py','hepta/hia_execution_budget_native.py'}
+prior=W/'ordinary-connection-native-v2'
+prior_report=json.loads((prior/'result.json').read_bytes())
+assert prior_report['status']=='PASS' and prior_report['source_unchanged'] and prior_report['compiler_source_unchanged']
+assert prior_report['suite.tree-terminal.json']['all_captured_reaped']
+candidate=json.loads((prior/'candidate-manifest.json').read_bytes())
+expected={**base,**candidate};assert len(expected)==10377 and set(candidate)&set(base)==changed
+write('candidate-manifest.json',candidate)
+report['ordinary_v2_input']={'path':str(prior/'result.json'),'sha256':sha((prior/'result.json').read_bytes())}
+native_manifest_raw,native_manifest_mode=read(T/'input-manifest.json')
+assert sha(native_manifest_raw)=='0335eeedf9b659a91f93d9dbe11ed1a107fd889905c7fcc3fb7241f9d14d9dc5'
+native_manifest=json.loads(native_manifest_raw);assert len(native_manifest)==3935
+def capture():
+    result={}
+    for name,pin in sorted(expected.items()):
+        raw,mode=read(S/name)
+        assert len(raw)==pin['bytes'] and sha(raw)==pin['sha256'] and mode==pin['mode'],name
+        result[name]={'bytes':len(raw),'sha256':sha(raw),'mode':mode}
+    assert subprocess.check_output(['git','-C',str(S),'rev-parse','HEAD'],text=True).strip()==report['base_head']
+    dirty=subprocess.check_output(['git','-C',str(S),'diff','--name-only','-z']).decode().split('\0')
+    assert set(filter(None,dirty))==changed
+    subprocess.run(['git','-C',str(S),'diff','--cached','--exit-code'],capture_output=True,check=True)
+    return result
+def compiler_capture():
+    result={}
+    for name,pin in sorted(native_manifest.items()):
+        raw,mode=read(compiler_source/name)
+        assert len(raw)==pin['bytes'] and sha(raw)==pin['sha256'] and mode==pin['mode'],name
+        result[name]={'bytes':len(raw),'sha256':sha(raw),'mode':mode}
+    assert read(T/'input-manifest.json')==(native_manifest_raw,native_manifest_mode)
+    return result
+pins={};before=None;compiler_before=None
+try:
+    before=capture();write('source-before.json',before)
+    compiler_before=compiler_capture();write('compiler-source-before.json',compiler_before)
+    copied=json.loads((W/'ordinary-connection-native-input-capture-v2/result.json').read_bytes())
+    assert copied['status']=='COMPLETE_PHYSICAL_NATIVE_AND_EXECUTION_INPUTS_CAPTURED'
+    assert copied['native_count']==1488 and copied['execution_count']==2447 and copied['captured_count']==3935
+    assert copied['input_manifest_sha256']==sha(native_manifest_raw)
+    restore=json.loads((C/'a13b-machine112-complete-input-restoration-v1/result.json').read_bytes())
+    assert restore['status']=='COMPLETE_ORIGINAL_BYTES_AND_MODES_RESTORED'
+    assert restore['source_head']=='a13bca2eff30da736937c710f2ddd4af27b54bc7'
+    for label in ('B1','B2','B3','cold.json','cold.generations.json'):
+        pin=restore['files'][label];path=Path(pin['path']);raw,mode=read(path)
+        assert len(raw)==pin['bytes'] and sha(raw)==pin['sha256']
+        pins[label]={'path':str(path),'bytes':len(raw),'sha256':sha(raw),'mode':mode}
+    lib=Path('/usr/lib/x86_64-linux-gnu/libsqlite3.so.0').resolve(strict=True);raw,mode=read(lib)
+    assert len(raw)==1522152 and sha(raw)=='4633a4be13fdf05cb0f859e04fb06077a1fe30a90e405721a23873bd1f3d88a8'
+    report.update(compiler=pins['B3'],cold_report=pins['cold.json'],compiler_source=str(compiler_source),
+        compiler_source_capture={'native_files':1488,'execution_files':2447,'union_files':3935,
+            'manifest_sha256':sha(native_manifest_raw),'git_history_claimed':False,'new_cold_run_claimed':False},
+        sqlite_library={'path':str(lib),'bytes':len(raw),'sha256':sha(raw),'mode':mode})
+    report['resource_before']={'load':os.getloadavg(),'cpu_pressure':Path('/proc/pressure/cpu').read_text(),
+        'io_pressure':Path('/proc/pressure/io').read_text(),'memory':Path('/proc/meminfo').read_text()}
+    write('intent.json',report)
+    print('SQLITE_ORIGINAL13_REGRESSION_START '+json.dumps({'source':str(S),'output':str(OUT),'budget':1800,'cleanup':3}),flush=True)
+    sys.path.insert(0,str(C/'source-a13b'))
+    from tests import hia_service_bootstrap_support as owner
+    owner_raw=Path(owner.__file__).read_bytes()
+    assert sha(owner_raw)=='b7678e0d583bf1874ebb0c459c0a815847a600ad045e0db58deabba8adb3200d'
+    child=W/'ordinary-connection-regression-child-v1.py';child_raw=child.read_bytes()
+    report['child']={'path':str(child),'bytes':len(child_raw),'sha256':sha(child_raw)}
+    result,inner,_=owner.run_owned_tree(OUT,'suite',[QA,'-I','-B',str(child)],seconds=1800,report_relative='qualification.json')
+    report['owner']=result;report['inner_status']=inner['status']
+    report['status']='PASS' if inner['status']=='PASS' and inner['tests_run']==13 else 'FAIL'
+    assert child.read_bytes()==child_raw and Path(owner.__file__).read_bytes()==owner_raw
+except BaseException:
+    report['status']='FAIL';report['exception']=traceback.format_exc();traceback.print_exc()
+finally:
+    try:
+        final=capture();write('source-terminal.json',final)
+        report['source_unchanged']=before is not None and final==before
+        compiler_final=compiler_capture();write('compiler-source-terminal.json',compiler_final)
+        report['compiler_source_unchanged']=compiler_before is not None and compiler_final==compiler_before
+        if not report['source_unchanged'] or not report['compiler_source_unchanged']:report['status']='FAIL'
+        for pin in pins.values():
+            raw,mode=read(Path(pin['path']))
+            assert len(raw)==pin['bytes'] and sha(raw)==pin['sha256'] and mode==pin['mode']
+        libpin=report.get('sqlite_library')
+        if libpin:
+            raw,mode=read(Path(libpin['path']))
+            assert len(raw)==libpin['bytes'] and sha(raw)==libpin['sha256'] and mode==libpin['mode']
+        report['compiler_inputs_unchanged']=True
+        for name in ('suite.result.json','suite.tree-terminal.json'):
+            if (OUT/name).is_file():report[name]=json.loads((OUT/name).read_bytes())
+    except BaseException:
+        report['status']='FAIL';report['terminal_exception']=traceback.format_exc()
+    report['elapsed_seconds']=time.monotonic()-started
+    write('result.json',report)
+    print('SQLITE_ORIGINAL13_REGRESSION_TERMINAL '+json.dumps(report),flush=True)
+    if (OUT/'suite.stderr.log').is_file():print((OUT/'suite.stderr.log').read_text(errors='replace')[-14000:],flush=True)
+raise SystemExit(0 if report['status']=='PASS' else 1)

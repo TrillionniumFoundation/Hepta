@@ -1,0 +1,30 @@
+from pathlib import Path
+import hashlib,json,os,stat,sys,tarfile,time
+B=Path("/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5");I=B/"incoming-388a";C=B/"388a-transport-observer-v1"
+C.mkdir(mode=0o700);(C/"driver.py").write_text(sys.argv[1]);began=time.monotonic()
+m=json.loads("{\"schema\":\"hepta.qa.normal-source-bundle-transport.v1\",\"archive\":{\"bytes\":1727723520,\"sha256\":\"fb0457737eaa5632d55fbf38d741f8a898dca6c526678502ccda2cbb06d3351b\"},\"files\":{\"package-inventory-from-cdc4.bundle\":{\"bytes\":1725140157,\"sha256\":\"80200eb9add7dd0513e2abdd1adb830a969682b8bc487378f5f57f55435cee29\"},\"source-manifest.json\":{\"bytes\":2458351,\"sha256\":\"0121c6564d840bc4caf276b4d8c5e69b464bc8aa8ac386a9704b1c500732877a\"},\"transport-inputs.json\":{\"bytes\":914,\"sha256\":\"c4c22bbec26e8a56228794b4632c35e55bfebfb73cb48d987926bbd995d0c3fb\"},\"qualify.py\":{\"bytes\":24420,\"sha256\":\"934324fb1803b3bfbee0855ef38a47e427f284ee7b94783f34acc865a29a4656\"},\"sitecustomize.py\":{\"bytes\":8970,\"sha256\":\"8c231ff6af14257a43beee49eaaa7a53c1ed755f467ce23460d7e24c837a8010\"},\"remote.py\":{\"bytes\":7106,\"sha256\":\"2768ed0e199c51380a541a9bdcc56313ce25a4dff1809525d45320bf08857bf1\"},\"launcher.py\":{\"bytes\":3315,\"sha256\":\"9284188f2757ce0400f740c24055d3d7e6eb2a5d87e82067ec04deedfd268e03\"},\"prepared.json\":{\"bytes\":1082,\"sha256\":\"86ad880c0a6278317fa64cdf20a09dfb31261873d65da556f771fd30bf183956\"},\"incremental-object-inventory.txt\":{\"bytes\":39190,\"sha256\":\"6c3026d6c79a2c0d12350adfdac7fc0ed9a1db10d4f914f60d4d9c887eeec4f6\"},\"incremental-object-sizes.txt\":{\"bytes\":10800,\"sha256\":\"8fa81251ed2b970d934deb40a5e6e3c7656173a151a1da3af569d6bea074b766\"},\"bundle-verify.stdout\":{\"bytes\":247,\"sha256\":\"bd02f3fc427ded6715634e3aa67ae833b797068f178b7b79c9e973dc524d6a76\"},\"bundle-verify.stderr\":{\"bytes\":148,\"sha256\":\"b37d3e5c2e68a2515afda91753e37e0e614c7fae5fae2c2de09c4b91b04ed4fc\"}},\"destination\":\"/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/incoming-388a.transport.tar\",\"source_head\":\"388ab2a578e7ed3be00bd3849ca22705edc9bfab\",\"product_executed\":false}")
+def identity(s):return(s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+def pin(p):
+ s=p.lstat();assert stat.S_ISREG(s.st_mode)and s.st_nlink==1
+ h=hashlib.sha256()
+ with p.open("rb")as f:
+  assert identity(os.fstat(f.fileno()))==identity(s)
+  while b:=f.read(1<<20):h.update(b)
+  assert identity(os.fstat(f.fileno()))==identity(s)
+ assert identity(p.lstat())==identity(s)
+ return {"bytes":s.st_size,"sha256":h.hexdigest()}
+archive=Path(m["destination"]);assert pin(archive)==m["archive"]
+I.mkdir(mode=0o700);seen=set()
+with tarfile.open(archive,"r:")as tf:
+ for row in tf:
+  assert row.name in m["files"]and row.name not in seen and row.isfile()and row.mode==0o600
+  seen.add(row.name);expected=m["files"][row.name];assert row.size==expected["bytes"]
+  target=I/row.name
+  with tf.extractfile(row)as f,target.open("xb")as out:
+   while b:=f.read(1<<20):out.write(b)
+  target.chmod(0o600);assert pin(target)==expected
+assert seen==set(m["files"])and pin(archive)==m["archive"]
+(C/"readback.json").write_text(json.dumps({"status":"COMPLETE_NORMAL_SOURCE_TRANSPORT_PASS","archive":m["archive"],"files":m["files"],"seconds":time.monotonic()-began,"product_execution":False},sort_keys=True,indent=2)+"\n")
+print("NORMAL_SUCCESSOR_TRANSPORT_FULL_READBACK_PASS",time.monotonic()-began,flush=True)
+remote=I/"remote.py";raw=remote.read_bytes();assert hashlib.sha256(raw).hexdigest()==m["files"]["remote.py"]["sha256"]
+os.execv("/usr/bin/python3",["/usr/bin/python3","-I","-B",str(remote),raw.decode()])

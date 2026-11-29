@@ -249,8 +249,12 @@ class NativeExecutionBudgetStore:
             # callers taking the HIA Store route above.
             global sqlite3
             import sqlite3
-            connection = sqlite3.connect(self.path.as_uri() + '?mode=rw', uri=True,
-                                         isolation_level=None, timeout=10, check_same_thread=False)
+            from .hia_sqlite_connection_native import NativeSqliteConnection
+            if type(self.official) is NativeSqliteConnection:
+                connection = self.official.budget_connection()
+            else:
+                connection = sqlite3.connect(self.path.as_uri() + '?mode=rw', uri=True,
+                                             isolation_level=None, timeout=10, check_same_thread=False)
             try:
                 connection.row_factory = sqlite3.Row
                 if connection.execute('PRAGMA journal_mode').fetchone()[0].lower() != 'wal':
@@ -521,3 +525,7 @@ class NativeBudgetClaim:
 
     def snapshot(self):
         return self.state.observation()
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

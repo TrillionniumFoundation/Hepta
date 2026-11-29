@@ -1,0 +1,84 @@
+from pathlib import Path
+import hashlib,io,json,os,stat,subprocess,tarfile,time
+W=Path("/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5")
+O=W/"strict388a-complete-failure-readback-v1";O.mkdir(mode=0o700)
+R="/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict388a-complete-failure-archive-v1/"
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def ident(s):return (s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+start=time.monotonic()
+for name in ("manifest.json","readback.json","capture.py","originals.tar.gz"):
+ argv=["/usr/bin/scp","-q","rog:"+R+name,str(O/name)]
+ with (O/(name+".scp.stdout")).open("wb")as out,(O/(name+".scp.stderr")).open("wb")as err:
+  result=subprocess.run(argv,stdout=out,stderr=err,timeout=1200)
+ (O/(name+".scp.json")).write_text(json.dumps({"argv":argv,"returncode":result.returncode})+"\n")
+ result.check_returncode()
+ print("COPIED",name,(O/name).stat().st_size,flush=True)
+manifest_raw=(O/"manifest.json").read_bytes()
+assert sha(manifest_raw)=="f1c4c1be89758e8dc299839f12d2ad6885eb965bd8b09d303bf852847826d657"
+m=json.loads(manifest_raw);rows=m["files"];assert len(rows)==89
+assert m["source_head"]=="388ab2a578e7ed3be00bd3849ca22705edc9bfab"
+observer=(O/"capture.py").read_bytes()
+assert sha(observer)=="6de23ae2305a5c8aaff50e97df36b2f85e7bdc90e48c269405250231e9ced84b"
+A=O/"originals.tar.gz";as0=A.lstat();assert stat.S_ISREG(as0.st_mode)and as0.st_nlink==1
+h=hashlib.sha256()
+with A.open("rb")as f:
+ while b:=f.read(1<<20):h.update(b)
+assert as0.st_size==2375914381 and h.hexdigest()=="d32b4bf3af4dbd34c4a0eaa125e4a5197bcc43a894924b287cb18d38c02c021a"
+expected={"originals/"+name:row for name,row in rows.items()}
+expected["MANIFEST.json"]={"kind":"file","mode":0o400,"bytes":len(manifest_raw),"sha256":sha(manifest_raw)}
+expected["ARCHIVE_OBSERVER.py"]={"kind":"file","mode":0o400,"bytes":len(observer),"sha256":sha(observer)}
+seen=set();files=0;raw_bytes=0;nested={}
+nested_manifest_key="originals/strict-whole-wheel-pep517-388a-v1/completed-backend-work/manifest.json"
+nested_key="originals/strict-whole-wheel-pep517-388a-v1/completed-backend-work/original.tar.gz"
+nested_index=None
+with tarfile.open(A,"r|gz")as tf:
+ for member in tf:
+  name=member.name.rstrip("/")if member.isdir()else member.name
+  assert name in expected and name not in seen,name
+  seen.add(name);row=expected[name];assert member.mode==row["mode"],name
+  if row["kind"]=="directory":assert member.isdir();continue
+  if row["kind"]=="symlink":assert member.issym()and member.linkname==row["target"];continue
+  assert member.isfile()and member.size==row["bytes"]
+  stream=tf.extractfile(member);h=hashlib.sha256();size=0
+  if name==nested_key:
+   assert nested_index is not None
+   class Hashed:
+    def read(self,n=-1):
+     nonlocal_placeholder=0
+     b=stream.read(n);h.update(b);sizes[0]+=len(b);return b
+   sizes=[0];rdr=Hashed();nseen=set();nbytes=0;nfiles=0
+   with tarfile.open(fileobj=rdr,mode="r|gz")as nt:
+    for q in nt:
+     qname=q.name.rstrip("/")if q.isdir()else q.name
+     assert qname in nested_index and qname not in nseen,qname
+     nseen.add(qname);qr=nested_index[qname];assert q.mode==qr["mode"]
+     if qr["kind"]=="directory":assert q.isdir()
+     elif qr["kind"]=="symlink":assert q.issym()and q.linkname==qr["target"]
+     else:
+      assert q.isfile()and q.size==qr["bytes"]
+      qf=nt.extractfile(q);qh=hashlib.sha256();qn=0
+      while qb:=qf.read(1<<20):qh.update(qb);qn+=len(qb)
+      assert qn==qr["bytes"]and qh.hexdigest()==qr["sha256"],qname
+      nbytes+=qn;nfiles+=1
+   while rdr.read(1<<20):pass
+   size=sizes[0]
+   assert nseen==set(nested_index)and len(nseen)==6810 and nfiles==6600 and nbytes==2304665866
+   nested={"entries":len(nseen),"regular_files":nfiles,"raw_bytes":nbytes,"complete":True}
+  elif member.size<=8<<20:
+   raw=stream.read();h.update(raw);size=len(raw)
+   if name.startswith("originals/"):
+    dest=O/"selected-originals"/name.removeprefix("originals/")
+    dest.parent.mkdir(mode=0o700,parents=True,exist_ok=True);dest.write_bytes(raw);dest.chmod(row["mode"])
+   if name==nested_manifest_key:
+    assert sha(raw)=="4f3f3f9aab0f4212b073dc7e0cbdc1e498e4df7857b3196e3675e0af457d4d8f"
+    nested_index=json.loads(raw)["files"]
+  else:
+   while b:=stream.read(1<<20):h.update(b);size+=len(b)
+  assert size==row["bytes"]and h.hexdigest()==row["sha256"],name
+  files+=1;raw_bytes+=size
+assert seen==set(expected)
+assert ident(A.lstat())==ident(as0)
+assert (O/"manifest.json").read_bytes()==manifest_raw
+report={"status":"COMPLETE_OUTER_AND_NESTED_ORIGINALS_INDEPENDENT_READBACK_PASS","source_head":m["source_head"],"source_tree":m["source_tree"],"outer_entries":len(seen),"outer_files":files,"outer_raw_bytes":raw_bytes,"archive_bytes":as0.st_size,"archive_sha256":"d32b4bf3af4dbd34c4a0eaa125e4a5197bcc43a894924b287cb18d38c02c021a","manifest_sha256":sha(manifest_raw),"nested_backend":nested,"whole_wheel_qualified":False,"native_cold_pass":True,"original_17_plus_3_run":False,"machine112_run":False,"seconds":time.monotonic()-start}
+(O/"mac-readback.json").write_text(json.dumps(report,sort_keys=True,indent=2)+"\n")
+print(json.dumps(report),flush=True)

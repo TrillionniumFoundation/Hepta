@@ -1502,10 +1502,32 @@
         }
       ]
     },
+    "tests/test_hia_slot_mechanical_native.py": {
+      "current": {
+        "bytes": 6971,
+        "sha256": "d5d510fa0087a18cbf7a07c9ecfc0fafa0e5fdd781b02ccd274078d0125db7a9"
+      },
+      "original": {
+        "bytes": 6830,
+        "sha256": "b0a737bc8c7967dfa66cc3c35f7d3aa2296a9af16d76e207a7791abb1a93afab"
+      },
+      "splices": [
+        {
+          "after": "            \"--capture-version\", \"deferred-json-snapshots-v3\",\n",
+          "before": "",
+          "offset": 2847
+        },
+        {
+          "after": "                    \"observer_capture_version\": \"deferred-json-snapshots-v3\",\n",
+          "before": "",
+          "offset": 6456
+        }
+      ]
+    },
     "tests/test_hia_slot_operations_native.py": {
       "current": {
-        "bytes": 25340,
-        "sha256": "366e255c6bb0631c395e83d1657390c69f211600cd666815ef3435865bbdf01b"
+        "bytes": 27541,
+        "sha256": "7fabc981814756c1b1baf5d918968b545e86bd4f65ed03d41567b7af33c09d79"
       },
       "original": {
         "bytes": 25198,
@@ -1531,6 +1553,11 @@
           "after": "            raw = installed_wheel_path(installed, name).read_bytes()\n",
           "before": "            raw = (installed / name).read_bytes()\n",
           "offset": 17567
+        },
+        {
+          "after": "class SlotOperationsCompletedActivationTests(ComponentFixture, unittest.TestCase):\n    \"\"\"Additional native regression; the original Native6 scope stays complete.\"\"\"\n    def setUp(self):\n        self.check_sources()\n        self.case = self.folder / self._testMethodName\n        self.case.mkdir(mode=0o700, exist_ok=False)\n\n    def tearDown(self):\n        self.check_sources()\n\n    def test_failed_execute_releases_completed_activation_and_sql_attempt(self):\n        from hepta.hia_native_delivery import ForeignCall\n        from hepta.hia_slot_ledger_native import NativeSlotLedgerStore\n        from hepta.hia_slot_operations_native import SlotOperationsFrame\n        from hepta.hia_slot_operations_selection import slot_operations_owner\n\n        class DB:\n            @property\n            def execute(self):\n                raise AttributeError('failed execute lookup')\n\n        class Store:\n            db = DB()\n\n        with slot_operations_owner(self.controller):\n            store = Store()\n            subject = NativeSlotLedgerStore(store, None)\n            try:\n                subject._execute(store.db, 'SELECT 1')\n            except AttributeError as error:\n                self.assertEqual(str(error), 'failed execute lookup')\n                trace = error.__traceback__\n                effects = []\n                ports = []\n                while trace is not None:\n                    frame = trace.tb_frame\n                    if frame.f_code is SlotOperationsFrame._effect_once.__code__:\n                        effects.append(frame)\n                    if frame.f_code is SlotOperationsFrame._port_execute_call.__code__:\n                        ports.append(frame.f_locals['self'])\n                    trace = trace.tb_next\n                self.assertEqual(len(effects), 1)\n                self.assertEqual(len(ports), 1)\n                self.assertIsNone(ports[0]._pending_foreign)\n                self.assertIsNone(ports[0]._sql_attempt)\n                self.assertFalse(any(isinstance(value, ForeignCall)\n                                     for value in effects[0].f_locals.values()))\n            else:\n                self.fail('the original execute lookup did not raise')\n\n\n",
+          "before": "",
+          "offset": 25140
         }
       ]
     },
@@ -1766,8 +1793,8 @@
     },
     "tools/build_hia_slot_operations.py": {
       "current": {
-        "bytes": 11550,
-        "sha256": "512a528601c4f2ee7bd3d15bf21382604f4f199f61077eb8bdbe0f3123aee94f"
+        "bytes": 11627,
+        "sha256": "b788b643b498b94eae3ce7f88f71e8992c3418cd6a49a0cff22f44bd2e2c143c"
       },
       "original": {
         "bytes": 11510,
@@ -1778,6 +1805,16 @@
           "after": "    'hepta/hia_native_host_support.py',\n",
           "before": "",
           "offset": 1048
+        },
+        {
+          "after": "    'tests/hia_independent_vm.py',\n",
+          "before": "",
+          "offset": 1893
+        },
+        {
+          "after": "    'tests/hia_slot_observer_capture.py',\n",
+          "before": "",
+          "offset": 1938
         }
       ]
     },
@@ -1810,8 +1847,8 @@
     },
     "tools/qualify_hia_slot_mechanical_installed.py": {
       "current": {
-        "bytes": 10703,
-        "sha256": "c65a8b898dad982b460fd4c4d4858e6871ff841a87b17db44b86e3b0fbbdca25"
+        "bytes": 13130,
+        "sha256": "b29604f53af4a0430bf22ae400107a0d76b8a70df4b228e3b04843032239f07d"
       },
       "original": {
         "bytes": 10340,
@@ -1819,9 +1856,39 @@
       },
       "splices": [
         {
+          "after": "import ast\n",
+          "before": "",
+          "offset": 422
+        },
+        {
+          "after": "def additional_package_resources(root):\n    \"\"\"Read the package's explicit extra tuples without importing setup.py.\n\n    These are source inputs to the current wheel, separate from the unchanged\n    Agent installation_manifest catalogue and original worker scenarios.\n    \"\"\"\n    declarations = {\n        'hepta/hia_executable_capture.py': ('PACKAGE_RESOURCES',),\n        'hepta/hia_nominal_program_native.py': ('PACKAGE_RESOURCES',),\n        'setup.py': ('VM_INTEGER_DIVREM_RESOURCES', 'VM_INTEGER_ARITHMETIC_RESOURCES',\n                     'VM_INTEGER_SCALAR_RESOURCES', 'NOMINAL_BYTE_BOUNDARY_RESOURCES'),\n    }\n    names, inputs = [], {}\n    for path, symbols in declarations.items():\n        raw = regular_bytes(root / path)\n        inputs[path] = {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}\n        tree = ast.parse(raw, filename=path)\n        for symbol in symbols:\n            rows = [node for node in tree.body if isinstance(node, ast.Assign)\n                    and any(isinstance(target, ast.Name) and target.id == symbol\n                            for target in node.targets)]\n            if len(rows) != 1:\n                raise ValueError('one explicit extra package resource tuple required: ' + symbol)\n            values = ast.literal_eval(rows[0].value)\n            if (type(values) is not tuple or len(values) != len(set(values))\n                    or any(type(name) is not str or not name\n                           or PurePosixPath(name).is_absolute()\n                           or any(part in ('', '.', '..') for part in name.split('/'))\n                           for name in values)):\n                raise ValueError('invalid explicit extra package resource tuple: ' + symbol)\n            names.extend(values)\n    if len(names) != len(set(names)):\n        raise ValueError('duplicate extra package resource')\n    return tuple(names), inputs\n\n\n",
+          "before": "",
+          "offset": 928
+        },
+        {
           "after": "    def run(label, command, seconds=60, *, cwd=ROOT):\n        result = run_owned(command, cwd=cwd, directory=args.evidence / label,\n",
           "before": "    def run(label, command, seconds=60):\n        result = run_owned(command, cwd=ROOT, directory=args.evidence / label,\n",
           "offset": 1590
+        },
+        {
+          "after": "    # The original identity catalogue is unchanged. Current setup.py also has\n    # explicit package data, which must reach staging before a real wheel build.\n",
+          "before": "    # Exact original resource catalogue; do not widen installation_manifest.\n",
+          "offset": 2000
+        },
+        {
+          "after": "    extra_resources, declarations = additional_package_resources(ROOT)\n    extra_pins = {name: pin(ROOT / name) for name in extra_resources}\n",
+          "before": "",
+          "offset": 2415
+        },
+        {
+          "after": "    for name in (*RESOURCES, *SDIST_SUPPORT_FILES, *extra_resources,\n                 'setup.py', 'pyproject.toml', 'MANIFEST.in'):\n",
+          "before": "    for name in (*RESOURCES, *SDIST_SUPPORT_FILES, 'setup.py', 'pyproject.toml', 'MANIFEST.in'):\n",
+          "offset": 2575
+        },
+        {
+          "after": "        'package_resource_declarations': declarations, 'extra_package_resources': extra_pins,\n",
+          "before": "",
+          "offset": 2876
         },
         {
           "after": "        'original_scope_replaced': False, 'new_version': 5,\n               'wheel_profile': 'explicit-slot-mechanical-cpython-extension', 'source_identity': source_identity}\n",
@@ -1832,6 +1899,11 @@
           "after": "        # This fixture exercises the separately selected CPython mechanical extension.\n        # Build the same Python import-library component used by the release builder.\n        wheels = args.evidence / 'wheels'\n        wheels.mkdir()\n        run('wheel', [sys.executable, '-B', '-c',\n                      'from setuptools.build_meta import build_wheel; import sys; print(build_wheel(sys.argv[1]))',\n                      str(wheels.resolve())], cwd=staging)\n",
           "before": "        run('wheel', [sys.executable, '-B', '-m', 'pip', 'wheel', '--no-deps',\n            '--no-build-isolation', '--no-index', '--wheel-dir', str(args.evidence / 'wheels'), str(staging)])\n",
           "offset": 3191
+        },
+        {
+          "after": "    stable = (admit_product(ROOT, args.product_freeze, args.product_freeze_sha256) == before\n              and additional_package_resources(ROOT) == (extra_resources, declarations)\n              and all(pin(ROOT / name) == expected for name, expected in extra_pins.items()))\n",
+          "before": "    stable = admit_product(ROOT, args.product_freeze, args.product_freeze_sha256) == before\n",
+          "offset": 9799
         }
       ]
     },
@@ -1874,8 +1946,8 @@
     },
     "tools/read_hia_slot_mechanical_installed.py": {
       "current": {
-        "bytes": 25318,
-        "sha256": "cb5a68d6c967aa28b6959c7288bf6d2fb40ca8038f9b9da0ec6b6a08b3ab1c5e"
+        "bytes": 27544,
+        "sha256": "746bb74097b87a9f3451effa7643e7c2f31d473e15b225d0e86c043fe82e868a"
       },
       "original": {
         "bytes": 25318,
@@ -1886,6 +1958,11 @@
           "after": "    need(type(source_names) is tuple and len(source_names) == len(set(source_names)) == 12,\n         \"complete twelve-source closure differs\")\n",
           "before": "    need(type(source_names) is tuple and len(source_names) == len(set(source_names)) == 11,\n         \"complete eleven-source closure differs\")\n",
           "offset": 5993
+        },
+        {
+          "after": "    # Independently derive the explicit extra wheel data from captured source\n    # declarations; compare actual source, staging, RECORD and installed bytes.\n    declarations = {\n        \"hepta/hia_executable_capture.py\": (\"PACKAGE_RESOURCES\",),\n        \"hepta/hia_nominal_program_native.py\": (\"PACKAGE_RESOURCES\",),\n        \"setup.py\": (\"VM_INTEGER_DIVREM_RESOURCES\", \"VM_INTEGER_ARITHMETIC_RESOURCES\",\n                     \"VM_INTEGER_SCALAR_RESOURCES\", \"NOMINAL_BYTE_BOUNDARY_RESOURCES\"),\n    }\n    need(set(report[\"package_resource_declarations\"]) == set(declarations),\n         \"extra wheel declaration authority differs\")\n    extra_names = []\n    for name, symbols in declarations.items():\n        raw = captured.raw(product_root / name, report[\"package_resource_declarations\"][name])\n        tree = ast.parse(raw, filename=name)\n        for symbol in symbols:\n            nodes = [node for node in tree.body if isinstance(node, ast.Assign)\n                     and any(isinstance(target, ast.Name) and target.id == symbol\n                             for target in node.targets)]\n            need(len(nodes) == 1, \"extra wheel resource declaration absent or repeated\")\n            values = ast.literal_eval(nodes[0].value)\n            need(type(values) is tuple and len(values) == len(set(values))\n                 and all(type(value) is str and value\n                         and not PurePosixPath(value).is_absolute()\n                         and all(part not in (\"\", \".\", \"..\") for part in value.split(\"/\"))\n                         for value in values), \"unsafe extra wheel resource declaration\")\n            extra_names.extend(values)\n    need(len(extra_names) == len(set(extra_names))\n         and set(report[\"extra_package_resources\"]) == set(extra_names),\n         \"extra wheel resource inventory differs\")\n    for name in extra_names:\n        raw = captured.raw(product_root / name, report[\"extra_package_resources\"][name])\n        need(captured.raw(evidence / \"source\" / name) == raw,\n             \"staged extra wheel source differs\")\n        member = \"hepta/_data/\" + name\n        same(files[member], digest(raw))\n        need(captured.raw(installed / member) == raw, \"installed extra wheel source differs\")\n",
+          "before": "",
+          "offset": 12796
         }
       ]
     }

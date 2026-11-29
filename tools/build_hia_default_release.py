@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import io
 from hashlib import sha256
 import json
 import os
@@ -21,10 +22,11 @@ import zipfile
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
+EXECUTED_SOURCE = Path(__file__).read_bytes()
 if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
-from hepta.hia_default_native import (ADMISSION_BUNDLE_RESOURCE, ADMISSION_OWNER, ASSEMBLY_RENDER_RESOURCE, ASSEMBLY_SYNTAX_RESOURCE, ASSEMBLY_DIAGNOSTIC_RESOURCE, BINDER_RESOURCE, BUNDLE_RESOURCE, CLI_BUNDLE_RESOURCE, CORE_ELF_OWNERS, CORE_PROOF_OWNERS,
+from hepta.hia_default_native import (ADMISSION_BUNDLE_RESOURCE, ADMISSION_OWNER, ASSEMBLY_RENDER_RESOURCE, ASSEMBLY_SYNTAX_RESOURCE, ASSEMBLY_DIAGNOSTIC_RESOURCE, ASSEMBLY_CANONICAL_RESOURCE, ASSEMBLY_CORE_JSON_RESOURCE, BINDER_RESOURCE, BUNDLE_RESOURCE, CLI_BUNDLE_RESOURCE, CORE_ELF_OWNERS, CORE_PROOF_OWNERS,
                                      CORE_WIRE_OWNER, INTEGER_BUNDLE_RESOURCE, INTEGER_OWNER,
                                      LEDGER_BUNDLE_RESOURCE, LEDGER_OWNER, GRAPH_BUNDLE_RESOURCE, GRAPH_OWNER, OWNED_VM_RESOURCE,
                                      PIN_RESOURCE, PIN_SCHEMA, PROOF_BUNDLE_RESOURCE, SCOPES, SELECTOR,
@@ -166,7 +168,7 @@ def _wheel_contents(path, sources, captured, images):
     return files, distribution, release_tag
 
 
-def _native_cli_scripts(directory, compiler, cold_report, distribution, *, sources):
+def _native_cli_scripts(directory, compiler, cold_report, distribution, *, sources, package_custody=None):
     """Produce pip's scripts directly from the authenticated public Core build."""
     from hepta.hia_program_selfhost import SOURCE_FILES
     from tools.build_hia_core_edit import DISPATCH_ROLES, PROGRAMS, build as build_core
@@ -175,12 +177,14 @@ def _native_cli_scripts(directory, compiler, cold_report, distribution, *, sourc
         'examples/hia_bootstrap/core_cli/assembly_render.hepta': ('hia-render-assembly', ASSEMBLY_RENDER_RESOURCE),
         'examples/hia_bootstrap/core_cli/assembly_syntax_diagnostics.hepta': ('hia-import-assembly', ASSEMBLY_SYNTAX_RESOURCE),
         'examples/hia_bootstrap/core_cli/assembly_diagnostic_report.hepta': ('hia-import-assembly', ASSEMBLY_DIAGNOSTIC_RESOURCE),
+        'examples/hia_bootstrap/json_canonical.hepta': ('hia-import-assembly', ASSEMBLY_CANONICAL_RESOURCE),
     }
     captured = {}
     def retain(source, image):
         if source in applications:
             captured[source] = image
-    build_core(directory, compiler, cold_report, release_only=True, wheel_layout=True, retain_compiled_image=retain)
+    build_core(directory, compiler, cold_report, release_only=True, wheel_layout=True,
+               retain_compiled_image=retain, package_custody=package_custody)
     receipt = json.loads((directory / 'build.json').read_bytes())
     paths = {name: directory / name for kind, (name, _) in PROGRAMS.items() if kind != 'emit_object'}
     paths['hia-nominal-constructor'] = directory / 'nominal-constructor/hia-nominal-constructor'
@@ -240,6 +244,30 @@ def _wheel_record_images(directory, compiler, sources, cold_bytes):
             raise ValueError('wheel record compiler inputs changed')
         images.append(image_type(compiled, receipt['produced_sha256']))
     return tuple(images)
+
+
+def _assembly_core_json_image(directory, compiler, sources, cold_bytes):
+    """Bind assembly's integer policy to the same actual cold compiler/source."""
+    from tools.build_hia_source_build import _check_compile_receipt
+    from tools.qualify_hia_selfhost import compile_stage
+    from tools.replay_hia_selfhost_cold import cold_compiler_observer
+
+    relative = 'examples/hia_bootstrap/core_json_bytes.hepta'
+    path = ROOT / relative
+    raw, compiler_raw = path.read_bytes(), compiler.read_bytes()
+    if sha256(raw).hexdigest() != sources.get(relative):
+        raise ValueError('assembly Core JSON source differs from its admitted identity')
+    observer = cold_compiler_observer(cold_bytes)
+    directory.mkdir(mode=0o700)
+    image, receipt = compile_stage(directory, 'core_json_bytes', compiler, raw, flat_observer=observer)
+    compiled = image.read_bytes()
+    _check_compile_receipt(receipt, compiler=compiler_raw, source=raw, produced=compiled)
+    receipt_path = directory / 'core_json_bytes.receipt.json'
+    inputs = {path: raw, compiler: compiler_raw, image: compiled,
+              receipt_path: receipt_path.read_bytes()}
+    if any(item.read_bytes() != original for item, original in inputs.items()):
+        raise ValueError('assembly Core JSON compiler inputs or output changed')
+    return compiled, inputs
 
 
 def _wheel_record_row(encoder, name, size, digest=None):
@@ -336,7 +364,7 @@ def _wheel_member(archive, name, images, crc_workspace):
     return raw
 
 
-def _write_zip(stream, files, distribution, encoder):
+def _write_zip(stream, files, distribution, encoder, *, ndu_members=None):
     directory = bytearray()
     prefix = distribution.removesuffix('.dist-info') + '.data/scripts/'
     workspace = ctypes.create_string_buffer(2048)
@@ -349,15 +377,22 @@ def _write_zip(stream, files, distribution, encoder):
                         executable=name.startswith(prefix) and raw.startswith(b'\x7fELF'))
         stream.write(_zip_frame(encoder, ZIP_LOCAL_MEMBER, **metadata))
         stream.write(compressed)
-        directory.extend(_zip_frame(encoder, ZIP_CENTRAL_MEMBER, **metadata))
+        central = _zip_frame(encoder, ZIP_CENTRAL_MEMBER, **metadata)
+        if ndu_members is not None:
+            central = ndu_members.patch_central(name, central)
+        directory.extend(central)
     offset = stream.tell()
     stream.write(directory)
     stream.write(_zip_frame(encoder, ZIP_END_DIRECTORY, size=len(files), compressed=len(directory), offset=offset))
 
 
-def _write_wheel(path, files, distribution, record_images):
+def _write_wheel(path, files, distribution, record_images, *, ndu_members=None):
     if os.path.lexists(path):
         raise FileExistsError(path)
+    if ndu_members is not None:
+        ndu_members.verify_unchanged()
+        if any(files.get(name) != raw for name, raw in ndu_members.members.items()):
+            raise ValueError('wheel omitted or replaced a native NDU member before RECORD')
     hasher, encoder, zipper = record_images[:3]
     record = distribution + '/RECORD'
     entries = bytearray()
@@ -374,17 +409,34 @@ def _write_wheel(path, files, distribution, record_images):
     with TemporaryDirectory(prefix='.hia-wheel-', dir=path.parent) as folder:
         staged = Path(folder) / path.name
         with staged.open('xb') as stream:
-            _write_zip(stream, files, distribution, zipper)
+            _write_zip(stream, files, distribution, zipper, ndu_members=ndu_members)
         os.link(staged, path)
+    if ndu_members is not None:
+        # Re-read the complete final ZIP through the existing HIA ZIP/inflate
+        # owners.  RECORD was formed after all eight admitted members existed.
+        wheel_bytes = ndu_members.capture_wheel(path)
+        with zipfile.ZipFile(io.BytesIO(wheel_bytes)) as archive:
+            names = archive.namelist()
+            if len(names) != len(set(names)) or set(names) != set(files):
+                raise ValueError('final NDU wheel has an incomplete or repeated member inventory')
+            workspace = ctypes.create_string_buffer(2048)
+            for name, expected in files.items():
+                if _wheel_member(archive, name, record_images, workspace) != expected:
+                    raise ValueError('final native NDU wheel changed a recorded member')
+            for name, mode in ndu_members.modes.items():
+                if archive.getinfo(name).external_attr >> 16 != 0o100000 | mode:
+                    raise ValueError('final native NDU wheel changed an exact private member mode')
+        ndu_members.verify_unchanged()
+        ndu_members.capture_wheel(path)
     return {name: digests[name] for name in sorted(files)}
 
 
-def _cli_package_members(output, compiler, cold_report):
+def _cli_package_members(output, compiler, cold_report, *, package_custody=None):
     from hepta.hia_cli_native import DISCOVERY_BUNDLE_SCHEMA
     from tools.build_hia_cli_discovery_json import build as build_discovery
     from tools.build_hia_cli_native import build as build_cli
 
-    manifest = build_cli(output, compiler, cold_report)
+    manifest = build_cli(output, compiler, cold_report, package_custody=package_custody)
     original = manifest.read_bytes()
     bundle = json.loads(original)
     discovery = build_discovery(output / 'discovery', compiler, cold_report)
@@ -425,7 +477,23 @@ def build(output, compiler, cold_report=None, *, development=False):
     cold_report = None if development else Path(cold_report).resolve(strict=True)
     cold_bytes = None if cold_report is None else cold_report.read_bytes()
     sources = current_sources() if development else admit_cold_build(compiler_bytes, cold_bytes)
-    captured = _inputs(sources)
+    package_custody = None
+    package_sources = sources
+    from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA, read_json
+    if cold_bytes is not None and read_json(cold_bytes).get('schema') == NATIVE_COLD_SCHEMA:
+        from tools.hia_native_package_imports import active_context, run_clean_build
+        if active_context(ROOT) is None:
+            return run_clean_build(ROOT, output, compiler, cold_report)
+        from tools.hia_native_package_custody import NativePackageSourceCustody
+        package_custody = NativePackageSourceCustody(ROOT, compiler, cold_report, sources=sources)
+        captured = package_custody.package_inputs
+        package_sources = package_custody.package_sources
+        if (captured.get(PIN_FILE) != render_pin(None)
+                or package_custody.expected_authoring_source('tools/build_hia_default_release.py')
+                   != EXECUTED_SOURCE):
+            raise ValueError('native package builder or portable pin differs from captured source')
+    else:
+        captured = _inputs(sources)
     output.mkdir(mode=0o700, parents=False, exist_ok=False)
     from tools.build_hia_full_cost import build as build_owner
     manifest_path = build_owner(output / 'component', compiler, cold_report, development=development)
@@ -435,7 +503,8 @@ def build(output, compiler, cold_report=None, *, development=False):
     if not development:
         cold_owners = (*CORE_ELF_OWNERS, *proof_owners, INTEGER_OWNER, LEDGER_OWNER, GRAPH_OWNER, ADMISSION_OWNER)
         native_manifests = build_batch(output / 'core-elf', compiler, cold_report,
-                                       candidates=[candidate for _, candidate in cold_owners])
+                                       candidates=[candidate for _, candidate in cold_owners],
+                                       package_custody=package_custody)
         owners.extend((selector, candidate + '/', native_manifests[candidate])
                       for selector, candidate in cold_owners)
     owner_members, manifests, proof_manifests, owner_inputs = {}, [], [], {}
@@ -469,12 +538,14 @@ def build(output, compiler, cold_report=None, *, development=False):
         owner_members['hepta/' + PROOF_BUNDLE_RESOURCE] = proof_bundle
         pin += (sha256(proof_bundle).hexdigest(),)
     if not development:
-        cli_members, cli_inputs, cli_pin = _cli_package_members(output / 'cli-owner', compiler, cold_report)
+        cli_members, cli_inputs, cli_pin = _cli_package_members(
+            output / 'cli-owner', compiler, cold_report, package_custody=package_custody)
         owner_members.update(cli_members)
         owner_inputs.update(cli_inputs)
         pin += (cli_pin,)
         from tools.build_hia_safe_core_binder import build as build_binder
-        executable = build_binder(output / 'elf-binder', compiler, cold_report)
+        executable = build_binder(output / 'elf-binder', compiler, cold_report,
+                                  package_custody=package_custody)
         native_binder = executable.read_bytes()
         owner_inputs[executable] = native_binder
         owner_members['hepta/' + BINDER_RESOURCE] = native_binder
@@ -487,7 +558,8 @@ def build(output, compiler, cold_report=None, *, development=False):
         from tools.build_hia_native_store_release import source_owned_reference
         owned_dir = output / 'owned-reference'
         owned_dir.mkdir(mode=0o700)
-        native_tools = cold_tools(owned_dir, compiler, cold_report, sources)
+        native_tools = cold_tools(owned_dir, compiler, cold_report, sources,
+                                  package_custody=package_custody)
         executable = source_owned_reference(*native_tools, compiler_bytes, sources)
         owner_members['hepta/' + OWNED_VM_RESOURCE] = executable
         pin += tuple(sha256(owner_members['hepta/' + resource]).hexdigest() for resource in (
@@ -497,20 +569,45 @@ def build(output, compiler, cold_report=None, *, development=False):
     staging.mkdir(mode=0o700)
     base_wheel, command = _base_wheel(staging, output / 'base-wheel', captured, native_store_only=not development)
     record_images = _wheel_record_images(output / 'wheel-record', compiler, sources, cold_bytes)
-    files, distribution, wheel_tag = _wheel_contents(base_wheel, sources, captured, record_images)
+    files, distribution, wheel_tag = _wheel_contents(base_wheel, package_sources, captured, record_images)
     if (files.get('hepta/_data/examples/hia_bootstrap/full_cost.hepta')
             != captured['examples/hia_bootstrap/full_cost.hepta']):
         raise ValueError('native candidate wheel does not own its exact HIA source')
+    ndu_members = None
+    sqlite_members = None
     if not development:
         cli_scripts, cli_inputs, assembly_images = _native_cli_scripts(
-            output / 'native-cli', compiler, cold_report, distribution, sources=sources)
+            output / 'native-cli', compiler, cold_report, distribution, sources=sources,
+            package_custody=package_custody)
         owner_members.update(cli_scripts)
         owner_inputs.update(cli_inputs)
-        for resource in (ASSEMBLY_RENDER_RESOURCE, ASSEMBLY_SYNTAX_RESOURCE, ASSEMBLY_DIAGNOSTIC_RESOURCE):
+        for resource in (ASSEMBLY_RENDER_RESOURCE, ASSEMBLY_SYNTAX_RESOURCE, ASSEMBLY_DIAGNOSTIC_RESOURCE,
+                         ASSEMBLY_CANONICAL_RESOURCE):
             raw = assembly_images[resource]
             owner_members['hepta/' + resource] = raw
             pin += (sha256(raw).hexdigest(),)
+        front_raw, front_inputs = _assembly_core_json_image(
+            output / 'assembly-core-json', compiler, sources, cold_bytes)
+        owner_members['hepta/' + ASSEMBLY_CORE_JSON_RESOURCE] = front_raw
+        owner_inputs.update(front_inputs)
+        pin += (sha256(front_raw).hexdigest(),)
         owner_members[PACKAGE_DIRECTORY + '/cold-report.json'] = cold_bytes
+        from tools.hia_ndu_package import host_source_members, source_members, stage_native_members
+        files.update(source_members(captured, files))
+        files.update(host_source_members(captured, files))
+        normalizer = output / 'native-cli' / 'nominal-constructor' / 'hia-nominal-constructor'
+        ndu_members, ndu_inputs = stage_native_members(
+            output / 'ndu-native-package', compiler, cold_bytes, sources, native_tools,
+            normalizer, files, cold_report=cold_report, package_custody=package_custody)
+        owner_members.update(ndu_members.members)
+        owner_inputs.update(ndu_inputs)
+        if package_custody is not None:
+            from tools.hia_sqlite_package import stage_native_members as stage_sqlite_members
+            sqlite_members = stage_sqlite_members(
+                output / 'sqlite-native-package', compiler, cold_report, sources, files,
+                package_custody=package_custody)
+            owner_members.update(sqlite_members.members)
+            owner_inputs.update(sqlite_members.inputs)
     pin_raw = render_pin_data(pin)
     build_tag = '1hiafullcostdev' if development else '1hiafullcostcold'
     wheel_meta = ('Wheel-Version: 1.0\nGenerator: hepta.default-native-candidate.v1\n'
@@ -518,6 +615,9 @@ def build(output, compiler, cold_report=None, *, development=False):
     provenance = encoded({'schema': 'hepta.hia.default-native-package-provenance.v1',
         'scope': scope, 'target': TARGET, 'source_identity_sha256': source_identity(sources),
         'source_manifest': sources, 'compiler_sha256': sha256(compiler_bytes).hexdigest(),
+        'package_source_manifest': package_sources,
+        'package_input_custody': None if package_custody is None else package_custody.receipt,
+        'host_package_is_native_qualified': False,
         'cold_report_sha256': None if cold_bytes is None else sha256(cold_bytes).hexdigest(),
         'component_build_sha256': sha256(component_report).hexdigest(),
         'default_bundle_sha256': pin[3], 'pin_template_sha256': sha256(captured[PIN_FILE]).hexdigest(),
@@ -537,11 +637,21 @@ def build(output, compiler, cold_report=None, *, development=False):
             or any((ROOT / name).read_bytes() != raw for name, raw in captured.items())
             or any(path.read_bytes() != raw for path, raw in owner_inputs.items())):
         raise ValueError('default candidate inputs changed before wheel publication')
-    members = _write_wheel(wheel, files, distribution, record_images)
+    if package_custody is not None:
+        package_custody.verify_unchanged()
+    if sqlite_members is not None:
+        sqlite_members.verify_unchanged()
+        if any(files.get(name) != raw for name, raw in sqlite_members.members.items()):
+            raise ValueError('wheel omitted or replaced a SQLite member before RECORD')
+    members = _write_wheel(wheel, files, distribution, record_images, ndu_members=ndu_members)
+    wheel_bytes = wheel.read_bytes() if ndu_members is None else ndu_members.capture_wheel(wheel)
     report = {'schema': SCHEMA, 'scope': scope, 'target': TARGET, 'wheel_tag': wheel_tag,
-        'wheel': str(wheel), 'wheel_sha256': sha256(wheel.read_bytes()).hexdigest(),
+        'wheel': str(wheel), 'wheel_sha256': sha256(wheel_bytes).hexdigest(),
         'base_wheel_sha256': sha256(base_wheel.read_bytes()).hexdigest(),
         'python_library_wheel_command': command, 'source_manifest': sources,
+        'package_source_manifest': package_sources,
+        'package_input_custody': None if package_custody is None else package_custody.receipt,
+        'host_package_is_native_qualified': False,
         'source_identity_sha256': source_identity(sources), 'compiler_sha256': sha256(compiler_bytes).hexdigest(),
         'cold_report_sha256': None if cold_bytes is None else sha256(cold_bytes).hexdigest(),
         'default_bundle_sha256': pin[3], 'pin': pin, 'members': members,
@@ -549,12 +659,24 @@ def build(output, compiler, cold_report=None, *, development=False):
         'safe_core_proof_selectors': [entry['selector'] for entry in proof_manifests],
         'default_native_cli_control': not development,
         'derived_package_members': sorted(derived),
+        'ndu_native_package': None if ndu_members is None else ndu_members.report,
+        'sqlite_native_package': None if sqlite_members is None else sqlite_members.report,
         'public_cli_entry': None if development else 'native-elf',
         'ordinary_source_default_changed': not development, 'retained_reference_bodies_removed': False,
         'matching_source_cold_component': not development,
         'installed_default_qualification_completed': False,
         'whole_native_delivery_qualified': False, 'production_activated': False}
     (output / 'build.json').write_bytes(encoded(report))
+    if ndu_members is not None:
+        ndu_members.verify_unchanged()
+        ndu_members.capture_wheel(wheel)
+    if sqlite_members is not None:
+        sqlite_members.verify_unchanged()
+    if package_custody is not None:
+        package_custody.verify_unchanged()
+        if (wheel.read_bytes() != wheel_bytes
+                or (output / 'build.json').read_bytes() != encoded(report)):
+            raise ValueError('native package wheel or build report changed at publication')
     return wheel
 
 

@@ -309,7 +309,14 @@ def _claim_state_directory(root):
 
 
 class AgentStore:
-    def __init__(self, root, *, native_store=None):
+    def __init__(self, root, *, native_store=None, native_sqlite=None):
+        if native_store is None and native_sqlite is None:
+            from .hia_sqlite_default import initialize_default_agent_store
+            if initialize_default_agent_store(self, root):
+                return
+        if native_sqlite is not None:
+            from .hia_sqlite_connection_selection import initialize_agent_store
+            return initialize_agent_store(self, root, native_sqlite, native_store=native_store)
         from .hia_store_lifecycle_selection import capture_store_lifecycle, bind_store_lifecycle
         owner = capture_store_lifecycle()
         if native_store is not None:
@@ -335,7 +342,7 @@ class AgentStore:
         del self, root
         return owner.finish(frame)
 
-    def _initialize_reference(self, root, *, native_store=None):
+    def _initialize_reference(self, root, *, native_store=None, native_sqlite=None):
         from .hia_execution_budget import admitted_execution_budget, execution_budget_store
         budget_admission = admitted_execution_budget()
         supplied = Path(root).absolute()
@@ -396,7 +403,8 @@ class AgentStore:
             with _claim_state_directory(self.root):
                 if os.path.lexists(self.root / "store" / "namespace.bin"):
                     reject("E_HIA_STORE", "this state root belongs to the explicitly selected native Store")
-                connection = sqlite3.connect(database, isolation_level=None, timeout=10, check_same_thread=False)
+                connect = sqlite3.connect if native_sqlite is None else native_sqlite.connect
+                connection = connect(database, isolation_level=None, timeout=10, check_same_thread=False)
         except BaseException:
             if connection is not None:
                 connection.close()
@@ -570,6 +578,9 @@ class AgentStore:
                 self.db.commit()
 
     def close(self):
+        from .hia_sqlite_default import close_default_agent_store
+        if close_default_agent_store(self):
+            return
         from .hia_store_lifecycle_selection import store_lifecycle_owner
         owner = store_lifecycle_owner(self)
         if owner is None:
@@ -1105,3 +1116,7 @@ def capture_path(path, roots, limit):
     frame = StoreFileCaptureFrame(installed_store_file_capture(selected), CAPTURE_PATH, arguments)
     arguments.clear()
     return frame.finish()
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

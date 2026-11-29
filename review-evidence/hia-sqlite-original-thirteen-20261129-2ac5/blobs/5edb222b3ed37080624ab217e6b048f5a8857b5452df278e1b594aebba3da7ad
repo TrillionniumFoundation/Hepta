@@ -1,0 +1,120 @@
+"""Independent data-only readback of the completed original SQLite execution.
+This does not rerun a product or alter its source, methods, receipts or failures.
+"""
+from pathlib import Path
+import ast, collections, hashlib, json, os, stat, subprocess, time
+W=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5')
+O=W/'original-native-and-semantic-v2'
+R=W/'original-native-and-semantic-v2-readback-v1'
+ROOT=W/'source'
+R.mkdir(mode=0o700)
+START=time.monotonic()
+def digest(b):return hashlib.sha256(b).hexdigest()
+def take(p):
+ p=Path(p);s=p.lstat()
+ assert stat.S_ISREG(s.st_mode) and s.st_nlink==1,str(p)
+ b=p.read_bytes();t=p.lstat()
+ assert (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)==(t.st_dev,t.st_ino,t.st_size,t.st_mtime_ns,t.st_ctime_ns),str(p)
+ return b,{'path':str(p),'bytes':len(b),'sha256':digest(b),'mode':stat.S_IMODE(s.st_mode)}
+def value(p):
+ raw,row=take(p);return json.loads(raw),row
+def save(name,v):
+ with (R/name).open('x') as f:json.dump(v,f,indent=2,sort_keys=True);f.write('\n')
+q,qp=value(O/'suite/qualification.json')
+controller,cp=value(O/'result.json')
+owner,op=value(O/'suite.result.json')
+tree,tp=value(O/'suite.tree-terminal.json')
+intent,ip=value(O/'intent.json')
+manifest,mp=value(W/'incoming/source-manifest.json')
+assert mp['sha256']=='3eabe45f23efe37d761fe0bc6c3bab6694c541130ce7e020b4c3116fa91a3148'
+assert len(manifest)==2345
+assert q['schema']=='hepta.qa.sqlite-complete-retained-original-thirteen.v1'
+assert q['status']=='PASS' and q['tests_run']==13 and q['original_methods_expected']==13
+assert q['original_head']=='831110b8659a48bf9636997212ca67d5360530f9'
+assert q['class_counts']=={'SqliteStoreSourceTests':6,'SqliteStoreNativeTests':5,'SqliteStoreIntegrationTests':2}
+for k in ('errors','failures','skipped','expected_failures','unexpected_successes'):assert q[k]==[],k
+for k in ('test_bodies_changed','test_method_filters','current_source_cold_qualified','ordinary_default_service_cutover','whole_native_delivery_qualified','legacy_retired'):assert q[k] is False,k
+assert len(q['method_results'])==13 and [r['id']for r in q['method_results']]==q['original_test_ids']
+assert len(set(q['original_test_ids']))==13 and all(r['status']=='PASS' for r in q['method_results'])
+test_pins={'tests/test_hia_sqlite_store.py':'ba7ac52e9fa1619c163572beb7ee20174f551f49d74f876d7c233ebdaf16dda5','tests/test_hia_sqlite_store_integration.py':'055de8c337d0b455d9605e3f36d19a90baaca2a9838c05c1f38605cc9aa7934c'}
+ids=[]
+for name,pin in test_pins.items():
+ raw,row=take(ROOT/name);assert row['sha256']==pin
+ module=name[:-3].replace('/','.')
+ for cls in ast.parse(raw).body:
+  if isinstance(cls,ast.ClassDef):ids.extend(module+'.'+cls.name+'.'+f.name for f in cls.body if isinstance(f,ast.FunctionDef)and f.name.startswith('test_'))
+assert sorted(ids)==sorted(q['original_test_ids'])
+assert len(q['subtests'])==256 and all(x['status']=='PASS'for x in q['subtests'])
+metadata=[x for x in q['subtests']if 'artifact_metadata' in ast.literal_eval(x['parameters'])]
+assert len(metadata)==42 and len(q['subtests'])-len(metadata)==214
+assert len({ast.literal_eval(x['parameters'])['artifact_metadata']for x in metadata})==42
+meta,mep=value(O/'suite/actual-evidence/native/test_canonical_scratch_and_accumulated_rows_cover_small_deep_dense_and_large_values/artifact-metadata-chain/observations.json')
+assert meta['schema']=='hepta.hia.sqlite-artifact-metadata-chain.v1' and meta['cases_declared']==42 and len(meta['observations'])==42
+assert [r['label']for r in meta['observations']]==[ast.literal_eval(r['parameters'])['artifact_metadata']for r in metadata]
+assert all(r['actual_default_Store_get_oracle'] is True and r['real_SQL_file_SHA_then_metadata'] is True and r['preflight_actual_wire_equal'] is True and r['all_database_tables_preserved'] is True for r in meta['observations'])
+assert all(r['ordinary_public_adapter_exposed'] is False and r['whole_rollback_complete'] is False for r in meta['observations'])
+assert controller['status']=='PASS' and controller['qualification_status']=='PASS' and controller['tests_run']==13
+assert controller['qualification_seconds']==1800 and controller['cleanup_seconds']==3
+assert controller['source_unchanged'] is True and controller['source_and_dependencies_unchanged'] is True
+assert owner==controller['owner']==controller['owner_terminal']
+assert owner['returncode']==0 and owner['timeout'] is False and owner['reaped'] is True
+assert owner['timeout_seconds']==1800 and owner['cleanup_seconds']==3 and owner['elapsed_seconds']<1800
+assert owner['cleanup_error'] is None and owner['supervisor_error'] is None
+assert owner['cleanup']['after']==[] and owner['cleanup']['descendants_before']==[] and owner['cleanup']['signals']==[]
+assert tree==controller['owned_tree_terminal'] and tree['all_captured_reaped'] is True and tree['unattributed_children']==[]
+assert owner['report']['sha256']==qp['sha256'] and owner['report']['bytes']==qp['bytes']
+assert owner['pid']==q['pid'] and owner['pgid']==q['pgid']
+for suffix,key in (('stdout','stdout'),('stderr','stderr')):
+ raw,pin=take(O/('suite.'+suffix+'.log'))
+ assert pin['bytes']==owner[key]['bytes'] and pin['sha256']==owner[key]['sha256']
+ if suffix=='stderr':assert b'Ran 13 tests in 'in raw and raw.rstrip().endswith(b'OK')
+before,_=value(O/'source-before.json');after,_=value(O/'source-after.json');terminal,_=value(O/'source-terminal.json')
+assert before==after==terminal
+current={}
+for name,row in sorted(manifest.items()):
+ p=ROOT/name;s=p.lstat()
+ if row['kind']=='symlink':
+  assert stat.S_ISLNK(s.st_mode);raw=os.readlink(p).encode()
+ else:
+  raw,pin=take(p)
+ assert len(raw)==row['bytes'] and digest(raw)==row['sha256'] and stat.S_IMODE(s.st_mode)==row['mode'],name
+ current[name]={'bytes':len(raw),'sha256':digest(raw),'mode':stat.S_IMODE(s.st_mode)}
+assert current==before
+assert subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip()==q['original_head']
+assert not subprocess.check_output(['git','-C',str(ROOT),'status','--porcelain=v1','--untracked-files=no']).strip()
+for row in q['actual_loaded_source_modules'].values():
+ assert row['path']in manifest and row['sha256']==manifest[row['path']]['sha256'] and row['bytes']==manifest[row['path']]['bytes']
+build,bp=value(Path(q['build_manifest']))
+assert bp['sha256']==q['build_manifest_sha256']
+assert build['status']=='DEVELOPMENT_NATIVE_SQLITE_STORE_BUILT'
+assert build['current_source_cold_qualified']is False and build['whole_native_delivery_qualified']is False
+assert len(build['source_manifest'])==26 and build['images']==q['actual_hia_images'] and len(build['images'])==9
+for name,pin in build['source_manifest'].items():assert manifest[name]['sha256']==pin
+for row in build['images'].values():
+ raw,pin=take(Path(q['build_manifest']).parent/row['path'])
+ assert pin['bytes']==row['bytes'] and pin['sha256']==row['sha256']
+ep=Path(build['executable_path'])
+if not ep.is_absolute():ep=Path(q['build_manifest']).parent/ep
+raw,executable=take(ep);assert executable['bytes']==build['executable_bytes'] and executable['sha256']==build['executable_sha256']
+for label in ('compiler','cold_report','sqlite_library'):
+ row=intent[label];raw,pin=take(row['path'])
+ assert pin['bytes']==row['bytes'] and pin['sha256']==row['sha256'] and pin['mode']==row['mode']
+assert build['compiler_sha256']==intent['compiler']['sha256'] and build['cold_report_sha256']==intent['cold_report']['sha256']
+for label in ('child','owned_runner'):
+ row=controller[label];raw,pin=take(row['path']);assert pin['sha256']==row['sha256'] and pin['bytes']==row['bytes']
+raw,driver=take(W/'original-thirteen-controller-v2.py')
+assert driver['sha256']=='a40daebe786e457f610d4639270eb56352c605181d22789560c4cc2d9c417013'
+assert b"if(OUT/'suite.stderr.log').is_file():print('ORIGINAL_STDERR_TAIL '+(OUT/'original.stderr').read_text" in raw
+pty=Path('/home/qian-qi/.local/state/hepta-runtime-mac-worker/terminals/dpty-b93644db64dad20d64ee39bee27c22255f67a3957dd54a97d109502e3d058f25/output.log')
+raw,pty_pin=take(pty)
+assert b'SQLITE_ORIGINAL_CONTROLLER_TERMINAL ' in raw and b'FileNotFoundError' in raw and b'/original.stderr' in raw
+assert not (O/'original.stderr').exists() and (O/'suite.stderr.log').is_file()
+with (R/'controller-terminal.raw').open('xb')as f:f.write(raw)
+files=bytes_count=0
+for p in (O/'suite/actual-evidence').rglob('*'):
+ if not p.is_file():continue
+ files+=1;bytes_count+=p.stat().st_size
+assert files==1150 and bytes_count==723334937
+summary={'schema':'hepta.qa.sqlite-original-execution-independent-readback.v1','status':'ORIGINAL_EXECUTION_AND_READBACK_PASS','product_rerun':False,'original_source_head':q['original_head'],'compiler_cold_source_head':intent['compiler_cold_head'],'source_files':len(manifest),'source_bytes':sum(r['bytes']for r in manifest.values()),'source_unchanged':True,'original_13_methods':q['method_results'],'original_subtests':214,'original_metadata_subtests':42,'all_subtests_pass':True,'actual_native_images':9,'actual_native_build_seconds':q['build_seconds'],'actual_owned_seconds':owner['elapsed_seconds'],'qualification_seconds':1800,'cleanup_seconds':3,'all_owned_children_reaped':True,'controller_process_exit_code':1,'controller_process_status':'FAIL_POST_RESULT_DIAGNOSTIC_PATH','controller_failure_preserved':True,'controller_failure_cause':'After all result/source/owner receipts were written, its diagnostic print read original.stderr instead of the existing suite.stderr.log. Original source and product execution are not repeated.','qualification':qp,'controller':cp,'owner':op,'owned_tree':tp,'intent':ip,'source_manifest':mp,'metadata_observations':mep,'build_manifest':bp,'executable':executable,'original_controller_source':driver,'full_controller_terminal':pty_pin,'actual_evidence_files':files,'actual_evidence_bytes':bytes_count,'current_source_cold_qualified':False,'ordinary_default_service_cutover':False,'whole_native_delivery_qualified':False,'legacy_retired':False,'seconds':time.monotonic()-START}
+save('readback.json',summary);save('source-readback.json',current)
+print(json.dumps(summary,sort_keys=True),flush=True)

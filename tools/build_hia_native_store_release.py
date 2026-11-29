@@ -212,6 +212,76 @@ def _stage_helper_images(work, seed, compile_sources, call, compiler, publish):
         publish(image_path, expected=expected['image_sha256'])
 
 
+def _stage_extended_helper_images(work, seed, compile_sources, call, compiler, publish):
+    """Rebuild only the explicit HIAHLM02 helper extension roles."""
+    from tools.build_hia_worker_release import EXTENDED_INSTALLED_HELPERS
+    builds = release_sources(seed, compile_sources, call)
+    author, kit_images, kit_sources = builds.kit_objects('source_helper_manifest.hepta', 'source_build_packer.hepta')
+    if kit_images['selfhost.hepta'] != compiler:
+        raise ValueError('flat helper compiler differs from the admitted cold compiler')
+    selfhost = kit_sources['selfhost.hepta']
+    names = [CANDIDATES[kind][0] + '.hepta' for _, kind in EXTENDED_INSTALLED_HELPERS]
+    _, images, sources = compile_sources({name: name for name in names})
+    compiler_sha = sha256(compiler).hexdigest()
+
+    for (role, kind), name in zip(EXTENDED_INSTALLED_HELPERS, names, strict=True):
+        source, image = sources[name], images[name]
+        frame = struct.pack('<8s5Q', b'HIAHLM02', role, len(source), len(image), len(selfhost), len(compiler))
+        raw = call(author, 'build', frame + source + image + selfhost + compiler)
+        protocol = CANDIDATES[kind][1]
+        image_name = protocol + '.image.bin'
+        expected = _image_manifest(kind, protocol, source, image, image_name, compiler_sha)
+        if json.loads(raw) != expected:
+            raise ValueError('native flat helper manifest differs from the admitted inputs: ' + kind)
+        manifest_path = work / (kind + '-manifest.json')
+        manifest_path.write_bytes(raw)
+        publish(manifest_path)
+        image_path = work / image_name
+        image_path.write_bytes(image)
+        publish(image_path, expected=expected['image_sha256'])
+
+
+
+def _stage_agent_helper_images(work, seed, compile_sources, call, compiler, publish):
+    """Rebuild and independently check the complete HIAHLM03 Agent group."""
+    from tools.build_hia_worker_release import AGENT_INSTALLED_HELPERS
+    builds = release_sources(seed, compile_sources, call)
+    author, owner_images, owner_sources = builds.kit_objects(
+        'source_agent_helper_manifest.hepta', 'source_build_packer.hepta')
+    checker, check_images, _ = builds.kit_objects(
+        'source_agent_helper_stage.hepta', 'source_build_packer.hepta')
+    if (owner_images['selfhost.hepta'] != compiler
+            or check_images['selfhost.hepta'] != compiler):
+        raise ValueError('Agent helper kit compiler differs from the admitted cold compiler')
+    selfhost = owner_sources['selfhost.hepta']
+    names = [CANDIDATES[kind][0] + '.hepta' for _, kind in AGENT_INSTALLED_HELPERS]
+    _, images, sources = builds({name: name for name in names})
+    compiler_sha = sha256(compiler).hexdigest()
+    for (role, kind), name in zip(AGENT_INSTALLED_HELPERS, names, strict=True):
+        source, image = sources[name], images[name]
+        header = struct.pack('<8s5Q', b'HIAHLM03', role,
+                             len(source), len(image), len(selfhost), len(compiler))
+        raw = call(author, 'build', header + source + image + selfhost + compiler)
+        parts = (raw, source, image, compiler)
+        request = (struct.pack('<8s4Q', b'HIASTC01', 15, role, 4, 0)
+                   + b''.join(struct.pack('<Q', len(part)) + part for part in parts))
+        checked = call(checker, 'build', request)
+        if checked != struct.pack('<8s3Q', b'HIASTOK1', 15, role, len(raw)):
+            raise ValueError('independent native Agent helper checker rejected: ' + kind)
+        protocol = CANDIDATES[kind][1]
+        image_name = protocol + '.image.bin'
+        expected = _image_manifest(kind, protocol, source, image, image_name, compiler_sha)
+        if json.loads(raw) != expected:
+            raise ValueError('native Agent helper manifest differs from captured inputs: ' + kind)
+        manifest_path, image_path = work / (kind + '-manifest.json'), work / image_name
+        with manifest_path.open('xb') as stream:
+            stream.write(raw)
+        with image_path.open('xb') as stream:
+            stream.write(image)
+        publish(manifest_path)
+        publish(image_path, expected=expected['image_sha256'])
+
+
 def _stage_safe_proof(work, seed, compile_sources, call, admitted, publish):
     """Recompile and authenticate the five nested proof programs before publishing their verifier."""
     from tools.build_hia_agent_batch_commit import verify_placement
@@ -877,8 +947,13 @@ def _stage_source_members(work, stage, admitted, members, publish, *, compiler_b
     source_capture = captured('hia-source-capture')
 
     def capture_sources(named):
-        from tools.build_hia_source_capture import capture_named_sources
+        from tools.build_hia_source_capture import capture_named_sources, capture_root_sources
 
+        prefixes = ('examples/', 'docs/', 'hepta/', 'tools/')
+        if any(type(path) is str and path.startswith(prefixes) for path in named.values()):
+            explicit = {alias: path if path.startswith(prefixes) else
+                        'examples/hia_bootstrap/' + path for alias, path in named.items()}
+            return capture_root_sources(source_capture, ROOT, explicit, admitted, work)
         return capture_named_sources(source_capture, ROOT, named, admitted, work)
 
     policy_sources = capture_sources({
@@ -1021,6 +1096,14 @@ def _stage_source_members(work, stage, admitted, members, publish, *, compiler_b
         publish(output / 'hia-worker-scalar-implementation')
 
     _stage_helper_images(work, seed, builds, call, compiler_bytes, publish)
+    _stage_extended_helper_images(work, seed, builds, call, compiler_bytes, publish)
+    _stage_agent_helper_images(work, seed, builds, call, compiler_bytes, publish)
+    from tools.hia_core_companion_release import stage_core_companions
+    stage_core_companions(work, seed, builds, call, compiler_bytes, publish)
+    from tools.hia_ndu_evaluator_release import stage_ndu_evaluator
+    stage_ndu_evaluator(work, seed, builds, call, compiler_bytes, publish)
+    from tools.hia_ndu_rank_release import stage_ndu_rank
+    stage_ndu_rank(work, seed, builds, call, compiler_bytes, captured('hia-nominal-constructor'), publish)
     _stage_agent_store(work, seed, builds, call, compiler_bytes, admitted, publish)
     _stage_agent_stdio(work, seed, captured('hia-catalog'), builds, call, compiler_bytes, publish)
     _stage_read_carrier(work, seed, builds, call, admitted, publish)

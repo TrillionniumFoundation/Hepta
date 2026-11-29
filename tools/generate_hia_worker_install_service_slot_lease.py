@@ -7,6 +7,7 @@ installer or a runtime dependency.
 from pathlib import Path
 import struct
 from tools.generate_hia_worker_install_recipes import WorkerRecipe
+from tools.hia_worker_protocols import recipe_path
 from tools.generate_hia_discovery_bootstrap_plan import BOOTSTRAP_FILES
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -61,14 +62,14 @@ def service_slot_lease(r,m=None):
     r.node(10,(2,3,executable,code,packer_source,adapter_source,r.q(0,0,0),instructions))
     r.publish('hia-service-slot-lease',executable,0o500,r.digest(executable))
 
-def build_recipe():
-    r=WorkerRecipe()
+def build_recipe(*,protocol='03'):
+    r=WorkerRecipe(protocol)
     service_slot_lease(r)
     r.release_dead_views()
     assert len(r.nodes)<=8192 and r.next_handle<=2049 and len(r.binary())<=1048576
     assert r.published==['service-slot-lease-capsule.bin','service-slot-lease.json','hia-service-slot-lease']
     return r
 
-def outputs():
-    r=build_recipe()
-    return {RECIPE_PATH:r.binary()}
+def outputs(*,protocol='03'):
+    r=build_recipe(protocol=protocol)
+    return {recipe_path(protocol,'service_slot_lease'):r.binary()}

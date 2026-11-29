@@ -327,7 +327,7 @@ def check_placement(binary, stub, holes, images):
 
 
 def build(output, compiler, cold_report, *, release_only=False, native_tools=None, constructor=None,
-          prover_bytes=None, wheel_layout=False, retain_compiled_image=None):
+          prover_bytes=None, wheel_layout=False, retain_compiled_image=None, package_custody=None):
     compiler_raw, report_raw = compiler.read_bytes(), cold_report.read_bytes()
     admitted = admit_cold_build(compiler_raw, report_raw)
     # The stdin-to-object development probe is not a public dispatcher role.
@@ -349,7 +349,8 @@ def build(output, compiler, cold_report, *, release_only=False, native_tools=Non
         raise ValueError('native Core edit source differs from admitted cold source')
     output.mkdir(mode=0o700)
     if native_tools is None:
-        native_tools = core_static.cold_tools(output, compiler, cold_report, admitted)
+        native_tools = core_static.cold_tools(output, compiler, cold_report, admitted,
+                                             package_custody=package_custody)
     seed, compile_sources, call = native_tools
     compiler_sha256 = digest(compiler_raw)
     receipts = {}

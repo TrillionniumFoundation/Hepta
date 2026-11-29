@@ -283,6 +283,10 @@ class _Machine:
         outputs = ins["out"]
         typ = outputs[0]["type"] if outputs else None
         result = []
+        if op == "x86.tlb.invlpg":
+            raise HIAProgramRejected("x86 INVLPG requires native CPL0 execution", "E_HIA_RUNTIME_UNSUPPORTED")
+        if op == "x86.fence.mfence":
+            raise HIAProgramRejected("x86 MFENCE requires native execution", "E_HIA_RUNTIME_UNSUPPORTED")
         scalar_op = "cast." + attrs["mode"] if op == "int.cast" else op
         package_scalar = None
         if self.scalar_reference is None and scalar_op in NATIVE_SCALAR_OPCODES:
@@ -981,6 +985,20 @@ def execute_program(program, function, arguments, *, max_steps=1_000_000,
     Resource-returning functions remain available as internal core functions.
     """
     checked = verify_program(program)
+    return _execute_verified_program(checked, function, arguments,
+        max_steps=max_steps, max_heap_bytes=max_heap_bytes,
+        allocation_fail_at=allocation_fail_at, max_call_depth=max_call_depth,
+        bounded_resource_limits=bounded_resource_limits)
+
+
+def _execute_verified_program(checked, function, arguments, *, max_steps=1_000_000,
+                              max_heap_bytes=16 * 1024 * 1024, allocation_fail_at=None,
+                              max_call_depth=256, bounded_resource_limits=None):
+    """Execute one admitted snapshot with an independent invocation state.
+
+    Public execution still verifies the actual complete bytes on every call.
+    A request-local reference plan can share only fully verified metadata.
+    """
     if (type(function) is not str or type(arguments) not in (list, tuple)
             or type(max_steps) is not int or not 1 <= max_steps <= 10_000_000
             or type(max_heap_bytes) is not int or not 0 <= max_heap_bytes <= 1024 * 1024 * 1024

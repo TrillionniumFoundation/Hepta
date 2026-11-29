@@ -1,0 +1,75 @@
+from pathlib import Path
+import os,stat,json,hashlib,tarfile,gzip,io,time
+w=Path('/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5')
+out=w/'native-package-mac-originals-v1';out.mkdir(mode=0o700)
+native=w/'native-package-complete-evidence-v1';index=json.loads((native/'native-index.json').read_bytes())
+with tarfile.open(native/'complete-native-package-evidence.tar.gz','r:gz') as tar:
+ manifest=json.loads(tar.extractfile('manifest.json').read())
+pins={'B3.flat':'acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9','hia-source-build':'494833999e25ac74ea6ad1de41235c01bfa036951f212604026cb8be686c78af','hia-ndu-normalizer.elf':'84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6'}
+availability={name:{'sha256':digest,'archived_paths':[r['path'] for r in manifest['files'] if r['sha256']==digest]} for name,digest in pins.items()}
+prereqs=Path('/Users/qianqi/work/hia-root-unified-cold-20261127-2ac5/kernel-generic-integration-v1/alternate-linux-prerequisite-read-v1/prerequisites')
+extra={}
+for name,v in availability.items():
+ if not v['archived_paths']:
+  path=prereqs/name
+  assert path.is_file() and not path.is_symlink(),('missing prerequisite',name)
+  st=path.lstat();raw=path.read_bytes();assert hashlib.sha256(raw).hexdigest()==v['sha256']
+  assert (path.lstat().st_ino,path.lstat().st_mtime_ns,path.lstat().st_ctime_ns)==(st.st_ino,st.st_mtime_ns,st.st_ctime_ns)
+  extra['development-prerequisites/'+name]=(raw,stat.S_IMODE(st.st_mode))
+  v.update(external_original_path=str(path),supplement_member='development-prerequisites/'+name,bytes=len(raw),mode=stat.S_IMODE(st.st_mode))
+(out/'prerequisite-content-availability.json').write_text(json.dumps(availability,sort_keys=True,indent=2)+'\n')
+roots=[p for p in sorted(w.iterdir()) if p.is_dir() and p.name.startswith(('native-package-','native-wheel-','desktop-')) and p.name not in ('native-package-source',out.name)]
+excluded={
+ 'desktop-normal-migration-v1/bundle/20a-from-d3e2.bundle':('9582b4f8d8986277a312132a04464ffad85b82440b0537045ee33205a4071892','original normal Git history input; reconstructed full repository separately retained'),
+ 'desktop-normal-migration-v1/base-history/d3e2-complete-prerequisite.pack':('6d3ff861ecf6e35ad9722b3c93df667ef80545f3f4510ee0bedca6667307d8f2','original normal Git history input; reconstructed full repository separately retained'),
+ 'desktop-migration-complete-proof-v1/complete-migration-proof.tar.gz':('91b6461bf82ec4905c75ad296197ad7ca0e95422fc1e4d1f831a433d8610d7b6','included separately as complete-migration-proof.tar.gz'),
+ 'native-package-complete-evidence-v1/complete-native-package-evidence.tar.gz':(index['archive']['sha256'],'included separately as four complete native evidence parts'),
+}
+for row in index['parts']:
+ excluded['native-package-complete-evidence-v1/'+row['name']]=(row['sha256'],'included separately as native evidence part')
+rows={};payload={};refs={}
+def digest(path):
+ h=hashlib.sha256()
+ with path.open('rb') as f:
+  for raw in iter(lambda:f.read(1024*1024),b''):h.update(raw)
+ return h.hexdigest()
+for root in roots:
+ for p in sorted(root.rglob('*')):
+  if p.is_dir():continue
+  st=p.lstat();assert stat.S_ISREG(st.st_mode),str(p)
+  rel=p.relative_to(w).as_posix()
+  if rel in excluded:
+   expected,reason=excluded[rel];actual=digest(p);assert actual==expected,(rel,actual)
+   refs[rel]={'bytes':st.st_size,'sha256':actual,'mode':stat.S_IMODE(st.st_mode),'custody':reason}
+   continue
+  assert st.st_size<100*1024*1024,(rel,'unexpected large original')
+  raw=p.read_bytes();assert st.st_size==len(raw)
+  rows[rel]={'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'mode':stat.S_IMODE(st.st_mode)}
+  payload[rel]=raw
+for rel,(raw,mode) in extra.items():
+ rows[rel]={'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'mode':mode}
+ payload[rel]=raw
+raw=(out/'prerequisite-content-availability.json').read_bytes()
+rows['prerequisite-content-availability.json']={'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'mode':0o400}
+payload['prerequisite-content-availability.json']=raw
+meta={'schema':'hepta.hia.native-package-mac-originals.v1','files':rows,'separately_retained_artifacts':refs,'source_repository_excluded':'All committed production sources are in exact e671; all five executed physical snapshots are in the native CAS manifest.'}
+raw=(json.dumps(meta,sort_keys=True,indent=2)+'\n').encode()
+payload['manifest.json']=raw;expected=dict(rows);expected['manifest.json']={'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'mode':0o400}
+archive=out/'complete-mac-originals.tar.gz'
+with archive.open('xb') as f,gzip.GzipFile(fileobj=f,mode='wb',mtime=0) as gz,tarfile.open(fileobj=gz,mode='w|') as tar:
+ for rel,raw in sorted(payload.items()):
+  item=tarfile.TarInfo(rel);item.size=len(raw);item.mode=expected[rel]['mode'];item.mtime=0;tar.addfile(item,io.BytesIO(raw))
+seen=set()
+with tarfile.open(archive,'r:gz') as tar:
+ for item in tar:
+  assert item.isfile() and item.name in expected and item.name not in seen
+  raw=tar.extractfile(item).read();e=expected[item.name]
+  assert item.mode==e['mode'] and len(raw)==e['bytes'] and hashlib.sha256(raw).hexdigest()==e['sha256']
+  seen.add(item.name)
+assert seen==set(expected)
+for rel,e in rows.items():
+ if rel.startswith('development-prerequisites/') or rel=='prerequisite-content-availability.json':continue
+ p=w/rel;assert digest(p)==e['sha256'] and stat.S_IMODE(p.lstat().st_mode)==e['mode']
+report={'status':'PASS','archive':{'path':str(archive),'bytes':archive.stat().st_size,'sha256':digest(archive)},'members':len(seen),'raw_bytes':sum(v['bytes'] for v in expected.values()),'separate_artifacts_fully_hashed':refs,'prerequisites':availability,'all_archived_bytes_modes_read_back':True}
+(out/'report.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
+print(json.dumps(report),flush=True)

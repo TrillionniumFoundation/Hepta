@@ -1,0 +1,28 @@
+from pathlib import Path
+import hashlib,json,os,sys,time,unittest,traceback
+S=Path('/Users/qianqi/work/hia-sqlite-original-831110-20261129-2ac5/current-source')
+OUT=S.parent/'ordinary-connection-reference-and-original-sources-v1';OUT.mkdir(mode=0o700)
+sys.path.insert(0,str(S))
+from tests import hia_sqlite_connection_reference as successor
+started=time.monotonic()
+result={'status':'RUNNING','native_qualification_claimed':False,'original_methods_changed':False}
+try:
+ with successor.current_connection_reference(evidence=OUT/'current-source-relation') as record:
+  suite=unittest.defaultTestLoader.loadTestsFromNames([
+    'tests.test_hia_sqlite_current_reference',
+    'tests.test_hia_store_lifecycle_native.StoreLifecycleSourceTests',
+    'tests.test_hia_execution_budget_native.ExecutionBudgetSourceTests',
+  ])
+  result['expected_methods']=suite.countTestCases()
+  runner=unittest.TextTestRunner(verbosity=2).run(suite)
+ result.update(tests_run=runner.testsRun,failures=[(str(t),e) for t,e in runner.failures],
+               errors=[(str(t),e)for t,e in runner.errors],skipped=runner.skipped,
+               status='PASS' if runner.wasSuccessful() and not runner.skipped else 'FAIL',
+               original_api_restored=record['old_api_restored'],
+               actual_current_sources_unchanged=record['capture']['terminal_sources_unchanged'])
+except BaseException:
+ result['status']='FAIL';result['exception']=traceback.format_exc();traceback.print_exc()
+finally:
+ result['elapsed_seconds']=time.monotonic()-started
+ (OUT/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result),flush=True)
+raise SystemExit(0 if result['status']=='PASS' else 1)

@@ -1,0 +1,498 @@
+{
+  "database_identity_statement_count": 1,
+  "module_sha256": "45689901dd6df9b51fedb7726cf36273978b68f4d708150aa3275c7c743a47e2",
+  "native_budget_statement_count": 4,
+  "ordinary_agent_statement_count": 37,
+  "schema": "hepta.hia.sqlite-connection-catalog.v1",
+  "source_manifest": {
+    "hepta/hia_agent_store_native.py": "39127c6105514bf9ec30f9d17cbb8cf0228c083ca2dd5ce1dba99aa4aab697d0",
+    "hepta/hia_execution_budget.py": "6fddebfbcb1d5409f84ab45d7ac6c94e20fbfeefdae805d2ffef9afa87ecc41c",
+    "hepta/hia_execution_budget_native.py": "a7e2ea79eebdc1c7217ddd86a649c3c488098314d4e8aa428de947277bbc2f5e",
+    "hepta/hia_store_lifecycle_native.py": "c800f2d9701698147b4702401908dc37625cdea1ee21d550b5154ea10c9806f1",
+    "tools/generate_hia_sqlite_connection.py": "e974a217ea0142ba76d9e0540cfa48747826b454e348f1d2297274db7eece1e4",
+    "tools/generate_hia_sqlite_store.py": "c754600af566480897ecbe0da2ec49ca319c370f209cfef1aeb295e964a4a3e0",
+    "tools/hia_sqlite_connection_source.py.txt": "a6f0ed1fd97d548210ca67e7d5278a616ec348253d4c3f04389d2af38703051c"
+  },
+  "statements": {
+    "1": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "BEGIN IMMEDIATE"
+    },
+    "10": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS artifacts (id TEXT PRIMARY KEY,sha256 TEXT NOT NULL,uri TEXT UNIQUE NOT NULL,kind TEXT NOT NULL,metadata TEXT NOT NULL,content_key TEXT UNIQUE NOT NULL)"
+    },
+    "100": {
+      "columns": [
+        "id",
+        "sha256",
+        "uri",
+        "kind",
+        "metadata",
+        "content_key"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM artifacts WHERE content_key=?"
+    },
+    "101": {
+      "columns": [
+        "id",
+        "sha256",
+        "uri",
+        "kind",
+        "metadata",
+        "content_key"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM artifacts WHERE id=?"
+    },
+    "102": {
+      "columns": [
+        "id",
+        "sha256",
+        "uri",
+        "kind",
+        "metadata",
+        "content_key"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM artifacts WHERE uri=?"
+    },
+    "103": {
+      "columns": [
+        "id",
+        "sha256",
+        "artifact",
+        "created_ns",
+        "attempts"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM contexts WHERE id=?"
+    },
+    "104": {
+      "columns": [
+        "sequence",
+        "context_id",
+        "tool",
+        "request_id",
+        "wall_ns",
+        "status",
+        "details"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM costs WHERE context_id=? OR context_id IS NULL ORDER BY sequence LIMIT 10001"
+    },
+    "105": {
+      "columns": [
+        "id",
+        "artifact_id",
+        "sha256",
+        "offset"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM cursors WHERE id=?"
+    },
+    "106": {
+      "columns": [
+        "context_id",
+        "used_native_ns",
+        "owner"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM execution_budgets WHERE context_id=?"
+    },
+    "107": {
+      "columns": [
+        "id",
+        "slot",
+        "generation",
+        "artifact",
+        "active"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM leases WHERE id=?"
+    },
+    "108": {
+      "columns": [
+        "key",
+        "digest",
+        "tool",
+        "state",
+        "response",
+        "started_ns"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM requests WHERE key=?"
+    },
+    "109": {
+      "columns": [
+        "name",
+        "context_id",
+        "generation",
+        "epoch",
+        "abi_sha256"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT * FROM slots WHERE name=?"
+    },
+    "11": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS profiles (id TEXT NOT NULL,sha256 TEXT NOT NULL,artifact TEXT NOT NULL,PRIMARY KEY(id,sha256))"
+    },
+    "110": {
+      "columns": [
+        "COUNT(*)"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT COUNT(*) FROM leases WHERE slot=? AND active=1"
+    },
+    "111": {
+      "columns": [
+        "artifact"
+      ],
+      "kind": 1,
+      "parameters": 2,
+      "sql": "SELECT artifact FROM profiles WHERE id=? AND sha256=?"
+    },
+    "112": {
+      "columns": [
+        "artifact"
+      ],
+      "kind": 1,
+      "parameters": 2,
+      "sql": "SELECT artifact FROM versions WHERE slot=? AND generation=?"
+    },
+    "113": {
+      "columns": [
+        "context_id",
+        "used_native_ns",
+        "owner"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT context_id,used_native_ns,owner FROM main.execution_budgets WHERE context_id=?"
+    },
+    "114": {
+      "columns": [
+        "created_ns"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT created_ns FROM contexts WHERE id=?"
+    },
+    "115": {
+      "columns": [
+        "generation"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT generation FROM versions WHERE slot=?"
+    },
+    "116": {
+      "columns": [
+        "id",
+        "attempts"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT id,attempts FROM main.contexts WHERE id=?"
+    },
+    "117": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 4,
+      "sql": "INSERT INTO contexts VALUES (?,?,?,?,0)"
+    },
+    "118": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 6,
+      "sql": "INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)"
+    },
+    "119": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 1,
+      "sql": "INSERT INTO execution_budgets VALUES (?,'0',NULL)"
+    },
+    "12": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS contexts (id TEXT PRIMARY KEY,sha256 TEXT NOT NULL,artifact TEXT NOT NULL,created_ns TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0)"
+    },
+    "120": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 4,
+      "sql": "INSERT INTO leases VALUES (?,?,?,?,1)"
+    },
+    "121": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 2,
+      "sql": "INSERT INTO main.execution_budgets(context_id,used_native_ns,owner) VALUES (?,?,NULL)"
+    },
+    "122": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 6,
+      "sql": "INSERT INTO requests VALUES (?,?,?,?,?,?)"
+    },
+    "123": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 5,
+      "sql": "INSERT INTO slots VALUES (?,?,?,?,?)"
+    },
+    "124": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 3,
+      "sql": "INSERT INTO versions VALUES (?,?,?)"
+    },
+    "125": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 6,
+      "sql": "INSERT OR IGNORE INTO artifacts VALUES (?,?,?,?,?,?)"
+    },
+    "126": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 4,
+      "sql": "INSERT OR IGNORE INTO cursors VALUES (?,?,?,?)"
+    },
+    "127": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 3,
+      "sql": "INSERT OR IGNORE INTO profiles VALUES (?,?,?)"
+    },
+    "128": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 2,
+      "sql": "UPDATE requests SET state='completed',response=? WHERE key=?"
+    },
+    "129": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 4,
+      "sql": "UPDATE slots SET generation=?,epoch=?,context_id=? WHERE name=?"
+    },
+    "13": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS requests (key TEXT PRIMARY KEY,digest TEXT NOT NULL,tool TEXT NOT NULL,state TEXT NOT NULL,response TEXT,started_ns TEXT NOT NULL)"
+    },
+    "130": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 1,
+      "sql": "UPDATE leases SET active=0 WHERE id=?"
+    },
+    "131": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 3,
+      "sql": "UPDATE execution_budgets SET owner=NULL,used_native_ns=? WHERE context_id=? AND owner=?"
+    },
+    "132": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 2,
+      "sql": "UPDATE execution_budgets SET owner=? WHERE context_id=?"
+    },
+    "133": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 3,
+      "sql": "UPDATE main.execution_budgets SET owner=? WHERE context_id=? AND used_native_ns=? AND owner IS NULL"
+    },
+    "134": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 4,
+      "sql": "UPDATE main.execution_budgets SET owner=NULL,used_native_ns=? WHERE context_id=? AND used_native_ns=? AND owner=?"
+    },
+    "135": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 3,
+      "sql": "UPDATE main.contexts SET attempts=? WHERE id=? AND attempts=?"
+    },
+    "136": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 2,
+      "sql": "UPDATE contexts SET attempts=attempts+1 WHERE id=? AND attempts<?"
+    },
+    "14": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS costs (sequence INTEGER PRIMARY KEY AUTOINCREMENT,context_id TEXT,tool TEXT NOT NULL,request_id TEXT NOT NULL,wall_ns TEXT NOT NULL,status TEXT NOT NULL,details TEXT NOT NULL)"
+    },
+    "15": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS cursors (id TEXT PRIMARY KEY,artifact_id TEXT NOT NULL,sha256 TEXT NOT NULL,offset INTEGER NOT NULL)"
+    },
+    "16": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS slots (name TEXT PRIMARY KEY,context_id TEXT NOT NULL,generation TEXT NOT NULL,epoch TEXT NOT NULL,abi_sha256 TEXT NOT NULL)"
+    },
+    "17": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS versions (slot TEXT NOT NULL,generation TEXT NOT NULL,artifact TEXT NOT NULL,PRIMARY KEY(slot,generation))"
+    },
+    "18": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS leases (id TEXT PRIMARY KEY,slot TEXT NOT NULL,generation TEXT NOT NULL,artifact TEXT NOT NULL,active INTEGER NOT NULL)"
+    },
+    "19": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "CREATE TABLE IF NOT EXISTS execution_budgets (context_id TEXT PRIMARY KEY,used_native_ns TEXT NOT NULL,owner TEXT)"
+    },
+    "2": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "COMMIT"
+    },
+    "200": {
+      "columns": [
+        "changes()"
+      ],
+      "kind": 1,
+      "parameters": 0,
+      "sql": "SELECT changes()"
+    },
+    "201": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "\n            CREATE TABLE IF NOT EXISTS artifacts (\n                id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, uri TEXT UNIQUE NOT NULL,\n                kind TEXT NOT NULL, metadata TEXT NOT NULL, content_key TEXT UNIQUE NOT NULL\n            );\n            CREATE TABLE IF NOT EXISTS profiles (\n                id TEXT NOT NULL, sha256 TEXT NOT NULL, artifact TEXT NOT NULL,\n                PRIMARY KEY (id,sha256)\n            );\n            CREATE TABLE IF NOT EXISTS contexts (\n                id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, artifact TEXT NOT NULL,\n                created_ns TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0\n            );\n            CREATE TABLE IF NOT EXISTS requests (\n                key TEXT PRIMARY KEY, digest TEXT NOT NULL, tool TEXT NOT NULL,\n                state TEXT NOT NULL, response TEXT, started_ns TEXT NOT NULL\n            );\n            CREATE TABLE IF NOT EXISTS costs (\n                sequence INTEGER PRIMARY KEY AUTOINCREMENT, context_id TEXT,\n                tool TEXT NOT NULL, request_id TEXT NOT NULL, wall_ns TEXT NOT NULL,\n                status TEXT NOT NULL, details TEXT NOT NULL\n            );\n            CREATE TABLE IF NOT EXISTS cursors (\n                id TEXT PRIMARY KEY, artifact_id TEXT NOT NULL,\n                sha256 TEXT NOT NULL, offset INTEGER NOT NULL\n            );\n            CREATE TABLE IF NOT EXISTS slots (\n                name TEXT PRIMARY KEY, context_id TEXT NOT NULL,\n                generation TEXT NOT NULL, epoch TEXT NOT NULL, abi_sha256 TEXT NOT NULL\n            );\n            CREATE TABLE IF NOT EXISTS versions (\n                slot TEXT NOT NULL, generation TEXT NOT NULL, artifact TEXT NOT NULL,\n                PRIMARY KEY (slot,generation)\n            );\n            CREATE TABLE IF NOT EXISTS leases (\n                id TEXT PRIMARY KEY, slot TEXT NOT NULL, generation TEXT NOT NULL,\n                artifact TEXT NOT NULL, active INTEGER NOT NULL\n            );\n            CREATE TABLE IF NOT EXISTS execution_budgets (\n                context_id TEXT PRIMARY KEY, used_native_ns TEXT NOT NULL,\n                owner TEXT\n            );\n            "
+    },
+    "202": {
+      "columns": [
+        "seq",
+        "name",
+        "file"
+      ],
+      "kind": 1,
+      "parameters": 0,
+      "sql": "PRAGMA database_list"
+    },
+    "203": {
+      "columns": [
+        "context_id",
+        "used_native_ns",
+        "owner"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT context_id,used_native_ns,owner FROM main.execution_budgets WHERE context_id=?"
+    },
+    "204": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 2,
+      "sql": "INSERT INTO main.execution_budgets(context_id,used_native_ns,owner) VALUES (?,?,NULL)"
+    },
+    "205": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 3,
+      "sql": "UPDATE main.execution_budgets SET owner=? WHERE context_id=? AND used_native_ns=? AND owner IS NULL"
+    },
+    "206": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 4,
+      "sql": "UPDATE main.execution_budgets SET owner=NULL,used_native_ns=? WHERE context_id=? AND used_native_ns=? AND owner=?"
+    },
+    "3": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "ROLLBACK"
+    },
+    "4": {
+      "columns": [
+        "id",
+        "slot",
+        "generation",
+        "artifact",
+        "active"
+      ],
+      "kind": 1,
+      "parameters": 1,
+      "sql": "SELECT id,slot,generation,artifact,active FROM leases WHERE id=?"
+    },
+    "5": {
+      "columns": [],
+      "kind": 2,
+      "parameters": 1,
+      "sql": "UPDATE leases SET active=0 WHERE id=?"
+    },
+    "6": {
+      "columns": [
+        "journal_mode"
+      ],
+      "kind": 1,
+      "parameters": 0,
+      "sql": "PRAGMA journal_mode=WAL"
+    },
+    "7": {
+      "columns": [],
+      "kind": 0,
+      "parameters": 0,
+      "sql": "PRAGMA synchronous=FULL"
+    },
+    "8": {
+      "columns": [
+        "journal_mode"
+      ],
+      "kind": 1,
+      "parameters": 0,
+      "sql": "PRAGMA journal_mode"
+    },
+    "9": {
+      "columns": [
+        "name"
+      ],
+      "kind": 1,
+      "parameters": 0,
+      "sql": "SELECT name FROM sqlite_master LIMIT 1"
+    }
+  }
+}

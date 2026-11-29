@@ -1,0 +1,83 @@
+from pathlib import Path
+import hashlib,json,os,shutil,stat,subprocess,sys,time,traceback
+W=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5');ROOT=W/'current-source';OUT=W/'current-native-and-semantic-v1'
+OUT.mkdir(mode=0o700)
+TMP=Path('/dev/shm/hia-sqlite-current-e7a150-rog-v1-20261129-2ac5');TMP.mkdir(mode=0o700)
+B=Path('/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5')
+COMPILER_SOURCE=B/'source-a13b'
+QA='/home/qian-qi/hia-native-caller-selection-20261127-2ac5/original-ci-python-prerequisites-v1/bin/python'
+START=time.monotonic()
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def write(name,v):(OUT/name).write_text(json.dumps(v,sort_keys=True,indent=2)+'\n')
+report={'schema':'hepta.qa.sqlite-current-complete-owned-controller.v1','status':'STARTED','qualification_seconds':1800,'cleanup_seconds':3,'original_test_head':'831110b8659a48bf9636997212ca67d5360530f9','current_head':'e7a150268bfc72e45223a876e9ff06a83ac2d5c1','compiler_cold_head':'a13bca2eff30da736937c710f2ddd4af27b54bc7','current_source_cold_qualified':False,'ordinary_default_service_cutover':False,'whole_native_delivery_qualified':False}
+manifest_raw=(W/'current-incoming-v2/source-manifest.json').read_bytes()
+transfer=json.loads((W/'current-incoming-v2/result.json').read_bytes())
+assert sha(manifest_raw)==transfer['manifest_sha256'] and transfer['head']==report['current_head']
+expected=json.loads(manifest_raw)
+def capture():
+ actual={}
+ for name,row in sorted(expected.items()):
+  p=ROOT/name;s=p.lstat()
+  if row['kind']=='symlink':
+   assert stat.S_ISLNK(s.st_mode);raw=os.readlink(p).encode()
+  else:
+   assert stat.S_ISREG(s.st_mode)and s.st_nlink==1;raw=p.read_bytes()
+  assert len(raw)==row['bytes']and sha(raw)==row['sha256']and stat.S_IMODE(s.st_mode)==row['mode'],name
+  actual[name]={'bytes':len(raw),'sha256':sha(raw),'mode':stat.S_IMODE(s.st_mode)}
+ assert subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip()==report['current_head']
+ assert not subprocess.check_output(['git','-C',str(ROOT),'status','--porcelain=v1','--untracked-files=no']).strip()
+ return actual
+try:
+ before=capture();write('source-before.json',before)
+ prep=json.loads((W/'current-normal-source-materialization-v1/result.json').read_bytes());assert prep['status']=='COMPLETE_CURRENT_GIT_AND_SOURCE_PASS'and prep['head']==report['current_head'] and prep['source_count']==len(expected)
+ restore=json.loads((B/'a13b-machine112-complete-input-restoration-v1/result.json').read_bytes())
+ assert restore['status']=='COMPLETE_ORIGINAL_BYTES_AND_MODES_RESTORED'and restore['source_head']==report['compiler_cold_head']
+ assert subprocess.check_output(['git','-C',str(COMPILER_SOURCE),'rev-parse','HEAD'],text=True).strip()==report['compiler_cold_head']
+ pins={}
+ for label in('B1','B2','B3','cold.json','cold.generations.json'):
+  row=restore['files'][label];p=Path(row['path']);s=p.lstat();raw=p.read_bytes()
+  assert stat.S_ISREG(s.st_mode)and s.st_nlink==1 and len(raw)==row['bytes']and sha(raw)==row['sha256']
+  pins[label]={'path':str(p),'bytes':len(raw),'sha256':sha(raw),'mode':stat.S_IMODE(s.st_mode)}
+ lib=Path('/usr/lib/x86_64-linux-gnu/libsqlite3.so.0').resolve(strict=True);s=lib.stat();raw=lib.read_bytes()
+ assert len(raw)==1522152 and sha(raw)=='4633a4be13fdf05cb0f859e04fb06077a1fe30a90e405721a23873bd1f3d88a8'
+ report.update(compiler=pins['B3'],cold_report=pins['cold.json'],compiler_source=str(COMPILER_SOURCE),sqlite_library={'path':str(lib),'bytes':len(raw),'sha256':sha(raw),'mode':stat.S_IMODE(s.st_mode)},source_manifest_sha256=sha(manifest_raw),current_source_count=len(expected))
+ report['resource_before']={'load':os.getloadavg(),'cpu_pressure':Path('/proc/pressure/cpu').read_text(),'io_pressure':Path('/proc/pressure/io').read_text(),'memory':Path('/proc/meminfo').read_text(),'home_free':shutil.disk_usage(W).free,'tmp_free':shutil.disk_usage(TMP).free}
+ report['actual_interpreter']=subprocess.check_output([QA,'-I','-B','-c','import sys;print(sys.version)'],text=True,timeout=30).strip()
+ child=W/'current-thirteen-child-v1.py'
+ report['child']={'path':str(child),'bytes':child.stat().st_size,'sha256':sha(child.read_bytes())}
+ write('intent.json',report);print('SQLITE_CURRENT_13_START '+json.dumps(report),flush=True)
+ sys.path.insert(0,str(COMPILER_SOURCE))
+ from tests import hia_service_bootstrap_support as module
+ owner_raw=Path(module.__file__).read_bytes()
+ assert sha(owner_raw)=='b7678e0d583bf1874ebb0c459c0a815847a600ad045e0db58deabba8adb3200d'
+ report['owned_runner']={'path':module.__file__,'bytes':len(owner_raw),'sha256':sha(owner_raw)}
+ env={**os.environ,'TMPDIR':str(TMP),'PYTHONDONTWRITEBYTECODE':'1','LC_ALL':'C','LANG':'C'}
+ owner,inner,inner_raw=module.run_owned_tree(OUT,'suite',[QA,'-I','-B',str(child)],seconds=1800,report_relative='qualification.json',env=env)
+ report['owner']=owner
+ qpath=OUT/'suite'/'qualification.json';q=json.loads(qpath.read_bytes())if qpath.is_file()else None
+ report['qualification_status']=None if q is None else q['status'];report['tests_run']=None if q is None else q.get('tests_run')
+ after=capture();write('source-after.json',after);report['source_unchanged']=before==after
+ for row in pins.values():
+  p=Path(row['path']);assert p.stat().st_size==row['bytes']and sha(p.read_bytes())==row['sha256']and stat.S_IMODE(p.stat().st_mode)==row['mode']
+ assert sha(lib.read_bytes())==report['sqlite_library']['sha256']
+ assert Path(module.__file__).read_bytes()==owner_raw
+ assert (W/'current-incoming-v2/source-manifest.json').read_bytes()==manifest_raw
+ assert sha(child.read_bytes())==report['child']['sha256']
+ report['source_and_dependencies_unchanged']=True
+ report['status']='PASS'if owner['returncode']==0 and not owner['timeout'] and owner['reaped']and q is not None and q['status']=='PASS'and q.get('tests_run')==13 else'FAIL'
+except BaseException:
+ report['status']='FAIL';report['exception']=traceback.format_exc();traceback.print_exc()
+finally:
+ try:
+  final=capture();write('source-terminal.json',final)
+  report['source_unchanged']=final==before
+  for row in pins.values():
+   p=Path(row['path']);assert p.stat().st_size==row['bytes']and sha(p.read_bytes())==row['sha256']and stat.S_IMODE(p.stat().st_mode)==row['mode']
+  if(OUT/'suite.result.json').is_file():report['owner_terminal']=json.loads((OUT/'suite.result.json').read_bytes())
+  if(OUT/'suite.tree-terminal.json').is_file():report['owned_tree_terminal']=json.loads((OUT/'suite.tree-terminal.json').read_bytes())
+ except BaseException:
+  report['status']='FAIL';report['terminal_validation_exception']=traceback.format_exc()
+ report['seconds']=time.monotonic()-START;write('result.json',report)
+ print('SQLITE_CURRENT_CONTROLLER_TERMINAL '+json.dumps(report),flush=True)
+ if(OUT/'suite.stderr.log').is_file():print('ORIGINAL_STDERR_TAIL '+(OUT/'suite.stderr.log').read_text(errors='replace')[-12000:],flush=True)
+raise SystemExit(0 if report['status']=='PASS'else 1)

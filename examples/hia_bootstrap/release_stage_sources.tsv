@@ -1,4 +1,4 @@
-stage	26	102
+stage	32	140
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -425,6 +425,68 @@ framing	10	2	HIAMGIS1	hia-wire-policy-checks-required
 framing	10	3	HIAMGEL1	hia-wire-policy-checks-required
 framing	10	4	HIAMGPL1	hia-wire-policy-checks-required
 framing	10	5	HIAMGCL1	hia-wire-policy-checks-required
+stage	27	native-release-dag-helper_extensions
+need	27	0	selfhost.image.bin
+resource	27	examples/hia_bootstrap/artifact_page.hepta
+resource	27	examples/hia_bootstrap/bounded_read.hepta
+resource	27	examples/hia_bootstrap/json_pretty.hepta
+resource	27	examples/hia_bootstrap/json_wire.hepta
+resource	27	examples/hia_bootstrap/release_stage_helper_extensions.hiastd
+resource	27	examples/hia_bootstrap/selfhost.hepta
+resource	27	examples/hia_bootstrap/source_build_packer.hepta
+resource	27	examples/hia_bootstrap/source_helper_extension_stage.hepta
+resource	27	examples/hia_bootstrap/source_helper_manifest.hepta
+output	27	bounded-read-manifest.json
+output	27	bounded-read.image.bin
+output	27	json-pretty-manifest.json
+output	27	json-pretty.image.bin
+output	27	artifact-page-policy-manifest.json
+output	27	artifact-page-policy.image.bin
+output	27	json-wire-manifest.json
+output	27	json-wire.image.bin
+framing	27	0	HIASTD01	source-bound-native-release-dag
+stage	28	native-release-dag-agent_helpers
+need	28	0	selfhost.image.bin
+resource	28	examples/hia_bootstrap/agent_json_wire.hepta
+resource	28	examples/hia_bootstrap/agent_native_metadata.hepta
+resource	28	examples/hia_bootstrap/agent_query.hepta
+resource	28	examples/hia_bootstrap/cli_inspect.hepta
+resource	28	examples/hia_bootstrap/release_stage_agent_helpers.hiastd
+resource	28	examples/hia_bootstrap/selfhost.hepta
+resource	28	examples/hia_bootstrap/source_agent_helper_manifest.hepta
+resource	28	examples/hia_bootstrap/source_agent_helper_stage.hepta
+resource	28	examples/hia_bootstrap/source_build_packer.hepta
+output	28	agent-query-manifest.json
+output	28	agent-query.image.bin
+output	28	cli-inspect-manifest.json
+output	28	cli-inspect.image.bin
+output	28	agent-native-metadata-manifest.json
+output	28	agent-native-metadata.image.bin
+output	28	agent-json-wire-manifest.json
+output	28	agent-json-wire.image.bin
+framing	28	0	HIASTD01	source-bound-native-release-dag
+stage	29	native-release-dag-core_companions
+need	29	0	selfhost.image.bin
+resource	29	examples/hia_bootstrap/core_compare.hepta
+resource	29	examples/hia_bootstrap/core_host_custody.hiadat
+resource	29	examples/hia_bootstrap/core_integer.hepta
+resource	29	examples/hia_bootstrap/core_unpack.hepta
+resource	29	examples/hia_bootstrap/release_stage_core_companions.hiastd
+resource	29	examples/hia_bootstrap/selfhost.hepta
+resource	29	examples/hia_bootstrap/source_build_packer.hepta
+resource	29	examples/hia_bootstrap/source_core_companion_manifest.hepta
+resource	29	examples/hia_bootstrap/source_core_companion_stage.hepta
+resource	29	examples/hia_bootstrap/source_core_host_custody.hepta
+resource	29	hepta/hia_core_compare_abi.json
+resource	29	hepta/hia_core_integer_abi.json
+resource	29	hepta/hia_core_unpack_abi.json
+output	29	core-compare-manifest.json
+output	29	core-compare.image.bin
+output	29	core-integer-manifest.json
+output	29	core-integer.image.bin
+output	29	core-unpack-manifest.json
+output	29	core-unpack.image.bin
+framing	29	0	HIASTD01	source-bound-native-release-dag
 stage	11	native-controllers
 need	11	0	hia-source-build
 need	11	0	selfhost.image.bin
@@ -477,7 +539,9 @@ compile	11	controllers	mcp_job_bridge_status.hepta	mcp_job_bridge_status.hepta
 compile	11	controllers	mcp_job_bridge_transactions.hepta	mcp_job_bridge_transactions.hepta
 compile	11	controllers	mcp_job_bridge_transport.hepta	mcp_job_bridge_transport.hepta
 compile	11	controllers	mcp_request_audit_archive.hepta	mcp_request_audit_archive.hepta
+compile	11	controllers	mcp_request_audit_archive_query.hepta	mcp_request_audit_archive_query.hepta
 compile	11	controllers	mcp_request_audit_files.hepta	mcp_request_audit_files.hepta
+compile	11	controllers	mcp_request_audit_history.hepta	mcp_request_audit_history.hepta
 compile	11	controllers	mcp_request_audit_intent.hepta	mcp_request_audit_intent.hepta
 compile	11	controllers	mcp_request_audit_json.hepta	mcp_request_audit_json.hepta
 compile	11	controllers	mcp_request_audit_layout.hepta	mcp_request_audit_layout.hepta
@@ -552,7 +616,7 @@ output	11	hia-mcp-service
 output	11	hia-mcp-http
 output	11	hia-source-contract
 framing	11	1	HIAJBP01	independent-prefix-and-all-source-images
-framing	11	2	HIARAU01	independent-prefix-and-all-source-images
+framing	11	2	HIARAU03	independent-prefix-and-all-source-images
 framing	11	3	HIAJCT02	independent-prefix-and-all-source-images
 framing	11	4	HIAMSP03	independent-prefix-and-all-source-images
 framing	11	5	HIAMHP02	independent-prefix-and-all-source-images
@@ -1308,3 +1372,187 @@ output	26	hia-service-slot-lease-install-bind
 output	26	hia-service-slot-lease-capsule-check
 output	26	hia-service-slot-lease-entry-pack
 output	26	service-slot-lease-entry.image.bin
+stage	30	native-release-dag-ndu_evaluator
+need	30	0	selfhost.image.bin
+need	30	2	hia-nominal-constructor
+resource	30	docs/HIA_NATIVE_NDU_EVALUATOR_BUILD.json
+resource	30	docs/HIA_NATIVE_NDU_EVALUATOR_QUALIFICATION.json
+resource	30	docs/HIA_NATIVE_NDU_EVALUATOR_RECIPE.json
+resource	30	docs/HIA_NATIVE_NDU_RANK_BUILD.json
+resource	30	examples/hia_bootstrap/agent_binary64.hepta
+resource	30	examples/hia_bootstrap/agent_binary64_format.hepta
+resource	30	examples/hia_bootstrap/background_optimizer_freeze.hepta
+resource	30	examples/hia_bootstrap/background_optimizer_json_capture.hepta
+resource	30	examples/hia_bootstrap/background_optimizer_structure.hepta
+resource	30	examples/hia_bootstrap/bounded_unroll_interface.hepta
+resource	30	examples/hia_bootstrap/bounded_unroll_receipt.hepta
+resource	30	examples/hia_bootstrap/bounded_unroll_solver.hepta
+resource	30	examples/hia_bootstrap/bounded_unroll_transform.hepta
+resource	30	examples/hia_bootstrap/bounded_unroll_workflow.hepta
+resource	30	examples/hia_bootstrap/cnf.hepta
+resource	30	examples/hia_bootstrap/core_admission.hepta
+resource	30	examples/hia_bootstrap/evaluate_reference_wire.hepta
+resource	30	examples/hia_bootstrap/general_call_cnf.hepta
+resource	30	examples/hia_bootstrap/general_cnf.hepta
+resource	30	examples/hia_bootstrap/json_canonical.hepta
+resource	30	examples/hia_bootstrap/multiversion_background_payload.hepta
+resource	30	examples/hia_bootstrap/multiversion_prepare_process.hepta
+resource	30	examples/hia_bootstrap/multiversion_proof_graph.hepta
+resource	30	examples/hia_bootstrap/native_call_closure_graph.hepta
+resource	30	examples/hia_bootstrap/native_call_graph_linker.hepta
+resource	30	examples/hia_bootstrap/native_call_proof_packer.hepta
+resource	30	examples/hia_bootstrap/native_call_proof_policy.hepta
+resource	30	examples/hia_bootstrap/native_filter_packer.hepta
+resource	30	examples/hia_bootstrap/native_path_resolve.hepta
+resource	30	examples/hia_bootstrap/native_public_call_proof_receipt.hepta
+resource	30	examples/hia_bootstrap/native_public_proof_json.hepta
+resource	30	examples/hia_bootstrap/native_public_proof_receipt.hepta
+resource	30	examples/hia_bootstrap/native_scalar_proof_hash.hepta
+resource	30	examples/hia_bootstrap/native_scalar_proof_packer.hepta
+resource	30	examples/hia_bootstrap/native_scalar_proof_policy.hepta
+resource	30	examples/hia_bootstrap/ndu_evaluator.hepta
+resource	30	examples/hia_bootstrap/ndu_evaluator_debug.hepta
+resource	30	examples/hia_bootstrap/ndu_evaluator_number.hepta
+resource	30	examples/hia_bootstrap/ndu_evaluator_packer.hepta
+resource	30	examples/hia_bootstrap/ndu_evaluator_transport.hepta
+resource	30	examples/hia_bootstrap/ndu_evaluator_unicode.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_admission.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_binding.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_canonical.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_clock_budget.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_context_payload_packer.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_context_records.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_context_records_packer.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_cost.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_engine_packer.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_json.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_main.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_native_owner.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_native_owner_error.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_native_owner_error_packer.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_native_owner_identity.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_native_owner_json.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_native_owner_packer.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_native_owner_pump.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_process_current.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_proof_facade.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_proof_facade_packer.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_report.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_selection.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_sha_stream_private.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_snapshot.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_source_kit_packer.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_tasks_current.hepta
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_00.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_01.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_02.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_03.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_04.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_05.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_06.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_07.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_08.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_09.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_threshold_10.hiadat
+resource	30	examples/hia_bootstrap/ndu_rank_unchanged.hepta
+resource	30	examples/hia_bootstrap/public_proof_typed.hepta
+resource	30	examples/hia_bootstrap/public_proof_values.hepta
+resource	30	examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd
+resource	30	examples/hia_bootstrap/scalar_reference.hepta
+resource	30	examples/hia_bootstrap/selfhost.hepta
+resource	30	examples/hia_bootstrap/sha256_stream.hepta
+resource	30	examples/hia_bootstrap/source_build_packer.hepta
+resource	30	examples/hia_bootstrap/source_ndu_evaluator.hepta
+resource	30	examples/hia_bootstrap/source_ndu_rank_pack.hepta
+resource	30	examples/hia_bootstrap/source_ndu_rank_release_kit.hepta
+resource	30	examples/hia_bootstrap/source_release_kit.hepta
+resource	30	tools/hia_ndu_evaluator_join.S
+resource	30	tools/hia_ndu_evaluator_syscalls.S
+output	30	hia-ndu-evaluator.elf
+output	30	hia-ndu-evaluator-native-build.json
+output	30	hia-ndu-rank-engine.bin
+output	30	hia-ndu-rank-context.bin
+output	30	hia-ndu-normalizer.elf
+output	30	hia-ndu-public-proof.elf
+output	30	hia-ndu-threshold.hiadat
+output	30	hia-ndu-rank-build.json
+framing	30	0	HIASTD01	source-bound-native-release-dag
+stage	31	native-release-dag-carrier_policies
+need	31	0	selfhost.image.bin
+need	31	0	hia-source-build
+resource	31	examples/hia_bootstrap/carrier_cell_policy.hepta
+resource	31	examples/hia_bootstrap/carrier_image_policy.hepta
+resource	31	examples/hia_bootstrap/release_stage_carrier_policies.hiastd
+output	31	carrier-image-policy.flat
+output	31	carrier-cell-policy.flat
+output	31	carrier-policies.hiadat
+framing	31	0	HIASTD01	source-bound-native-release-dag
+stage	32	native-release-dag-worker_compat
+need	32	0	selfhost.image.bin
+need	32	0	hia-source-build
+need	32	0	hia-subprocess
+need	32	0	hia-source-capture
+resource	32	examples/hia_bootstrap/release_stage_worker_compat.hiastd
+resource	32	examples/hia_bootstrap/selfhost.hepta
+resource	32	examples/hia_bootstrap/sha256_stream.hepta
+resource	32	examples/hia_bootstrap/source_build_packer.hepta
+resource	32	examples/hia_bootstrap/source_filter_member.hepta
+resource	32	examples/hia_bootstrap/source_release_kit.hepta
+resource	32	examples/hia_bootstrap/source_worker_manifest_compat_v1.hepta
+resource	32	examples/hia_bootstrap/source_worker_manifest_current.hepta
+resource	32	examples/hia_bootstrap/worker_install_v1_byte_wrapper.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_core_emitter.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_core_lowering.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_dag.hepta
+resource	32	examples/hia_bootstrap/worker_install_v1_entry.hepta
+resource	32	examples/hia_bootstrap/worker_install_v1_entry.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_entry_bind.hepta
+resource	32	examples/hia_bootstrap/worker_install_v1_entry_packer.hepta
+resource	32	examples/hia_bootstrap/worker_install_v1_evaluate_full.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_evaluate_intake.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_evaluate_replay.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_execution_observation.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_helpers.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_identity.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_machine_object.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_native.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_owner.hepta
+resource	32	examples/hia_bootstrap/worker_install_v1_owner_packer.hepta
+resource	32	examples/hia_bootstrap/worker_install_v1_profile.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_read.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_readonly.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_report.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v1_service_slot_lease.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_byte_wrapper.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_core_emitter.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_core_lowering.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_dag.hepta
+resource	32	examples/hia_bootstrap/worker_install_v2_entry.hepta
+resource	32	examples/hia_bootstrap/worker_install_v2_entry.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_entry_bind.hepta
+resource	32	examples/hia_bootstrap/worker_install_v2_entry_packer.hepta
+resource	32	examples/hia_bootstrap/worker_install_v2_evaluate_full.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_evaluate_intake.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_evaluate_replay.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_execution_observation.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_helpers.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_identity.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_machine_object.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_native.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_owner.hepta
+resource	32	examples/hia_bootstrap/worker_install_v2_owner_packer.hepta
+resource	32	examples/hia_bootstrap/worker_install_v2_profile.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_read.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_readonly.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_report.hiastd
+resource	32	examples/hia_bootstrap/worker_install_v2_service_slot_lease.hiastd
+resource	32	examples/hia_bootstrap/worker_manifest_compat_v1_tables.hiastd
+resource	32	examples/hia_bootstrap/worker_manifest_current_tables.hiastd
+resource	32	tools/hia_worker_install_entry_syscalls.S
+resource	32	tools/hia_worker_install_owner_syscalls.S
+output	32	hia-worker-install-owner-v1
+output	32	hia-worker-install-v1
+output	32	hia-worker-install-owner-v2
+output	32	hia-worker-install-v2
+output	32	worker-compat-publication.bin
+framing	32	0	HIASTD01	source-bound-native-release-dag

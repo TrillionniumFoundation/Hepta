@@ -130,11 +130,12 @@ def _compiled_sources(raw, sources):
     return {name: members[name + '.bin'] for name in sources}
 
 
-def compile_source_batch(bootstrap, compiler, cold_report, sources):
+def compile_source_batch(bootstrap, compiler, cold_report, sources, *, package_custody=None):
     """Build all selected source/image pairs in one sealed HIA process."""
     if not 1 <= len(sources) <= 128:
         raise ValueError('native batch source inventory exceeds the builder profile')
-    _, executable = _build_captured(bootstrap, compiler, cold_report)
+    _, executable = _build_captured(bootstrap, compiler, cold_report,
+                                    package_custody=package_custody)
     run = _run_captured(executable, 'sources', _named_source_request(sources), bootstrap)
     if run.returncode or run.stderr:
         raise ValueError('HIA refused the complete native batch: ' + str(run.returncode))
@@ -311,13 +312,20 @@ def _rebuild_source_seed(bootstrap, wire, sources, images, directory):
     return previous, prior_kit, generations
 
 
-def _build_captured(output: Path, compiler: Path, cold_report: Path):
+def _build_captured(output: Path, compiler: Path, cold_report: Path, *, package_custody=None):
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
     from tools.qualify_hia_selfhost import CAPACITY, release_compiler_calls
     source_bytes = {name: (ROOT / name).read_bytes() for name in SOURCES}
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
-    if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
-        raise ValueError('source builder source missing from matching cold contract')
+    package_binding = None
+    if package_custody is None:
+        if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
+            raise ValueError('source builder source missing from matching cold contract')
+    else:
+        from tools.hia_native_package_custody import verify_package_build_inputs
+        package_binding = verify_package_build_inputs(
+            package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+            cold_bytes=cold_bytes, sources=admitted, captured=source_bytes)
     if not 0 < len(compiler_bytes) <= 1 << 20:
         raise ValueError('compiler image exceeds the retained image limit')
     if any(len(source_bytes[name]) > CAPACITY for name in (SOURCES[0], SOURCES[2])):
@@ -358,6 +366,12 @@ def _build_captured(output: Path, compiler: Path, cold_report: Path):
             or any(path.read_bytes() != raw for path, raw in images.values())
             or current_sources() != admitted):
         raise ValueError('source builder inputs changed before publication')
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+                cold_bytes=cold_bytes, sources=admitted,
+                captured=source_bytes) != package_binding:
+            raise ValueError('source builder package custody changed')
     executable = output / 'hia-source-build'
     report = {
         'schema': 'hepta.hia.source-build-bootstrap.v1',
@@ -381,7 +395,15 @@ def _build_captured(output: Path, compiler: Path, cold_report: Path):
         'host_bootstrap_and_cold_custody_driver': True,
         'all_input_equivalence_proved': False, 'whole_native_delivery_qualified': False,
     }
+    if package_binding is not None:
+        report['package_input_custody'] = package_binding
     _publish_captured(output, native_executable, report, sourcekit=native_kit)
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+                cold_bytes=cold_bytes, sources=admitted,
+                captured=source_bytes) != package_binding:
+            raise ValueError('source builder package custody changed at publication')
     return executable, native_executable
 
 

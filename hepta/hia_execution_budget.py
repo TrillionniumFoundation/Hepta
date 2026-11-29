@@ -72,3 +72,7 @@ class _ReferenceBudgetClaim:
     def complete(self):
         self.store.db.execute('UPDATE execution_budgets SET owner=NULL,used_native_ns=? WHERE context_id=? AND owner=?',
             (str(self.used + self.native_ns), self.context, self.owner))
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

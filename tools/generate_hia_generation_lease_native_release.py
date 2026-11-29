@@ -1,6 +1,6 @@
 """Author the source-bound GenerationLease owner as native release stage 14.
 
-Stage 13 supplies the already qualified twelve-role Value product. This recipe
+Stage 13 supplies the already qualified sixteen-role Value product. This recipe
 binds its bytes and embeds that exact image once; it does not publish a second
 Value implementation. All construction, source capture, hashing, packing and
 linking in the retained recipe are HIA operations.
@@ -25,12 +25,25 @@ def pin(r,value,record):
     r.node(8,(r.length(value),r.q(record['bytes'])))
 
 
+def pin_kit_body(r,kit,record):
+    """Bind the verified ELF extent without confusing it with its object footer."""
+    # checked_kit retains the HIAKIMG1 frame after native footer, call-site and
+    # source/object comparisons. Its final 64 bytes are construction evidence;
+    # the retained receipt authenticates only the executable body.
+    r.node(8,(r.length(kit),r.q(record['bytes']+64)))
+    body=r.node(15,(kit,0,record['bytes']))
+    pin(r,body,record)
+
+
 def build_recipe():
     raw=(ROOT/RECEIPT).read_bytes();receipt=json.loads(raw)
     assert receipt['schema']=='hepta.hia.generation-lease-native-release-build.v1'
+    assert receipt['owner_profile']==dict(protocol='HIAGLOP2',role_count=55,carrier_role_count=50)
     assert receipt['status']=='PASS' and receipt['native_construction_passed']
     assert receipt['source_bound_enclosing_owner'] and receipt['owner_behavior_passed']
     assert receipt['value_import']['stage']==13 and receipt['value_import']['name']==VALUE_PRODUCT
+    assert receipt['value_profile']==dict(protocol='HIABVP09',role_count=16,
+        packer=BOOT+'result_value_platform_packer.hepta')
     assert not receipt['full_release_pass'] and not receipt['production_activated']
     paths=sorted(row['path'] for row in receipt['modules'])
     assert len(paths)==len(set(paths))
@@ -46,8 +59,8 @@ def build_recipe():
         pin(r,r.source(path),record)
     r.small_builder=r.checked_kit('native_filter_packer.hepta')
     r.wide_builder=r.checked_kit(WIDE_FILTER)
-    pin(r,r.small_builder,receipt['kits']['small'])
-    pin(r,r.wide_builder,receipt['kits']['wide'])
+    pin_kit_body(r,r.small_builder,receipt['kits']['small'])
+    pin_kit_body(r,r.wide_builder,receipt['kits']['wide'])
     wrappers={}
     for name,wide in (('generation_lease_owner_packer',True),
                       ('multiversion_runtime_linker',True),
@@ -63,8 +76,8 @@ def build_recipe():
     parts=[flat('generation_lease_owner'),flat('generation_lease_public_lifecycle'),values,
            flat('generation_lease_typed_policy'),flat('generation_lease_owner_finalizer')]
     parts.extend(r.compiled[row['path']] for row in owner.CARRIER_SOURCES)
-    assert len(parts)==54 and tuple(row['role'] for row in owner.CARRIER_SOURCES)==owner.carrier.ROLES
-    wire=r.concat(r.literal(b'HIAGLOP1'),r.q(54),*(r.length(p) for p in parts),*parts)
+    assert len(parts)==len(owner.ROLES)==55 and tuple(row['role'] for row in owner.CARRIER_SOURCES)==owner.carrier.ROLES
+    wire=r.concat(r.literal(b'HIAGLOP2'),r.q(55),*(r.length(p) for p in parts),*parts)
     obj=r.run(wrappers['generation_lease_owner_packer'],wire,0)
     pin(r,obj,receipt['owner_object'])
     image=r.run(wrappers['multiversion_runtime_linker'],obj,0)
@@ -94,12 +107,33 @@ def registration(paths,resources,published):
              'kit\t14\t'+FILTER_POLICY+'\t'+WIDE_FILTER]
     rows += ['resource\t14\t'+path for path in resources]
     rows += ['output\t14\t'+name for name in published]
-    rows += ['framing\t14\t0\tHIAGLOP1\tsource-bound-owned-lease-and-stage13-values']
+    rows += ['framing\t14\t0\tHIAGLOP2\tsource-bound-owned-lease-and-stage13-values']
     return rows
+
+
+def register_stage(paths,resources,published,*,root=ROOT):
+    """Retain the other stages and derive the complete shared-table header."""
+    from tools.hia_native_release_dependencies import read_source_table
+    table=Path(root)/BOOT/'release_stage_sources.tsv'
+    lines=table.read_text('ascii').splitlines()
+    if not lines or len(lines[0].split('\t'))!=3 or lines[0].split('\t')[0]!='stage':
+        raise ValueError('missing native release source table header')
+    records=[line for line in lines[1:] if int(line.split('\t')[1])!=14]
+    before=[line for line in records if int(line.split('\t')[1])<14]
+    after=[line for line in records if int(line.split('\t')[1])>14]
+    records=before+registration(paths,resources,published)+after
+    stages=max(int(line.split('\t')[1]) for line in records)
+    outputs=sum(line.startswith('output\t') for line in records)
+    raw=('\n'.join([f'stage\t{stages}\t{outputs}',*records])+'\n').encode('ascii')
+    read_source_table(raw)
+    if len(raw)>262144:
+        raise ValueError('native release source table exceeds its retained byte budget')
+    table.write_bytes(raw)
 
 
 def main():
     r,paths,resources=build_recipe();(ROOT/RECIPE).write_bytes(r.binary())
+    register_stage(paths,resources,r.published)
     print(json.dumps(dict(recipe=RECIPE,bytes=len(r.binary()),nodes=len(r.nodes),
                           handles=r.next_handle-1,source_count=len(paths),
                           registration=registration(paths,resources,r.published)),indent=2))

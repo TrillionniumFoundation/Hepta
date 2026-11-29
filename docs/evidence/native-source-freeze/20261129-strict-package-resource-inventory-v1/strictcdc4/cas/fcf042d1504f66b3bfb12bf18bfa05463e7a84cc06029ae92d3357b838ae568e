@@ -1,0 +1,15 @@
+import hashlib,json,os,subprocess,time
+from pathlib import Path
+S=Path("/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5/native-package-source")
+D=S.parent/"strict-package-resource-inventory-v1/source-controls-v2";D.mkdir(mode=0o700)
+names=("hepta/hia_agent_contract.py","setup.py","MANIFEST.in","docs/HIA_NATIVE_SOURCE_AUTHORITY.json","docs/HIA_COLD_NATIVE_SOURCE_FILES.json","tests/test_hia_package_resource_inventory.py","tests/fixtures/hia_package_resource_inventory_cdc4.py.txt")
+before={n:(S/n).read_bytes() for n in names}
+argv=["/opt/homebrew/opt/python@3.14/bin/python3.14","-I","-B","-c",'import sys,unittest;sys.path.insert(0,sys.argv[1]);unittest.main(module=None,argv=["unittest","-v",*sys.argv[2:]])',str(S),"tests.test_hia_native_package_custody","tests.test_hia_native_package_imports","tests.test_hia_ndu_package_members","tests.test_hia_package_resource_inventory"]
+(D/"intent.json").write_text(json.dumps({"argv":argv,"timeout":180,"native_execution":False,"whole_wheel_qualification":False},indent=2)+"\n")
+start=time.monotonic()
+with (D/"stdout").open("xb") as out,(D/"stderr").open("xb") as err:
+ p=subprocess.run(argv,cwd=S,stdout=out,stderr=err,timeout=180)
+same=all((S/n).read_bytes()==raw for n,raw in before.items())
+record={"returncode":p.returncode,"seconds":time.monotonic()-start,"inputs_unchanged":same,"inputs":{n:{"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()} for n,raw in before.items()}}
+(D/"terminal.json").write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
+print(json.dumps(record));print((D/"stderr").read_text());assert same;raise SystemExit(p.returncode)

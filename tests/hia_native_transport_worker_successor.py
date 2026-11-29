@@ -130,12 +130,101 @@ def reverse_evaluation(raw, record):
     return restored
 
 
-def _reverse_sqlite_boundary(path, raw, fixed, predecessor, previous_fixture, previous_pin):
+def _installed_predecessor(name, raw, *, root=None, take=Path.read_bytes):
+    """Use canonical root-bound history only when its authorities are present."""
+    from tests.hia_installed_distribution_history import predecessor, FIXTURE as installed
+    from tests.hia_component_authoring_history import FIXTURE as component
+    root = ROOT if root is None else Path(root)
+    present = []
+    for authority in (installed, component):
+        try:
+            take(root / authority)
+        except FileNotFoundError:
+            present.append(False)
+        else:
+            present.append(True)
+    if any(present) and not all(present):
+        raise ValueError('installed source history requires both complete authorities')
+    if not any(present):
+        # Original small mask fixtures intentionally contain no newer history.
+        # Return no exception; the original exact source gates still run.
+        return raw
+    if (name == 'tests/test_hia_evaluation_native.py'
+            and _pin(raw) == {'bytes': 50368, 'sha256':
+                '8e55e6c0adda8629c5c484173262b63f726c727b2eeefbaf4926622e59a6cec0'}):
+        helper = take(root / 'tools/hia_evaluation_cold_source_history.py')
+        if _pin(helper) != {'bytes': 8539, 'sha256':
+                'd3d1375b2fcd4ab670cb7a2611d36077c9a31acd9b0d2290c8bc482d6077d91c'}:
+            raise ValueError('installed Evaluation cold history reader differs')
+        from tools import hia_evaluation_cold_source_history as cold
+        if Path(cold.__file__).read_bytes() != helper:
+            raise ValueError('installed Evaluation imported another cold history reader')
+        projected, history = cold.prepare(root, {name: raw}, take=take)
+        try:
+            return predecessor(name, projected[name], root=root, take=history['prior_take'])
+        finally:
+            cold.verify_unchanged(history)
+    return predecessor(name, raw, root=root, take=take)
+
+
+def _prior_take(name, current, prior, *, root=None, take=Path.read_bytes):
+    """Bind one reviewed projection to the complete input of the preceding view."""
+    root = ROOT if root is None else Path(root)
+    if (type(name) is not str or not name or Path(name).is_absolute()
+            or Path(name).as_posix() != name or '..' in Path(name).parts):
+        raise ValueError('transport projection source path is not canonical')
+    source = root / name
+    if (type(current) is not bytes or type(prior) is not bytes
+            or take(source) != current):
+        raise ValueError('transport historical projection differs from its input view')
+
+    def read(path):
+        path = Path(path)
+        try:
+            relative = path.relative_to(root)
+        except ValueError as error:
+            raise ValueError('transport historical reader escaped its source root') from error
+        if not relative.parts or '..' in relative.parts:
+            raise ValueError('transport historical reader escaped its source root')
+        raw = take(path)
+        if path == source:
+            if raw != current:
+                raise ValueError('transport projection input changed between reads: ' + name)
+            return prior
+        return raw
+
+    return read
+
+
+def _cold_source(name, raw, *, root=None, take=Path.read_bytes):
+    from tools.hia_native_cold_caller_history import cold_caller_source
+    return cold_caller_source(ROOT if root is None else Path(root), name, raw, take=take)
+
+
+def _cold_view(name, raw, *, root=None, take=Path.read_bytes):
+    selected, proof = _cold_source(name, raw, root=root, take=take)
+    return selected, proof, _prior_take(name, raw, selected, root=root, take=take)
+
+
+def _installed_view(name, raw, *, root=None, take=Path.read_bytes):
+    selected, proof, prior_take = _cold_view(name, raw, root=root, take=take)
+    prior = _installed_predecessor(name, selected, root=root, take=prior_take)
+    return prior, proof, _prior_take(name, selected, prior, root=root, take=prior_take)
+
+
+def _bind_cold(entry, physical, proof):
+    from tools.hia_native_cold_caller_history import bind_cold_caller_adjustment
+    return bind_cold_caller_adjustment(entry, physical, proof)
+
+
+def _reverse_sqlite_boundary(path, raw, fixed, predecessor, previous_fixture, previous_pin,
+                             *, root=None, take=Path.read_bytes):
     """Restore a fixed test-only predecessor before replaying its own inverse."""
     from tests.hia_store_delivery_successor import reverse_exact
 
-    from tests.hia_installed_distribution_history import predecessor as installed_predecessor
-    raw = installed_predecessor(path, raw)
+    root = ROOT if root is None else Path(root)
+    selected, _, prior_take = _cold_view(path, raw, root=root, take=take)
+    raw = _installed_predecessor(path, selected, root=root, take=prior_take)
     if _pin(fixed) != SQLITE_BOUNDARY_FIXTURE_PIN:
         raise ValueError('transport SQLite boundary provenance changed')
     value = json.loads(fixed)
@@ -148,14 +237,18 @@ def _reverse_sqlite_boundary(path, raw, fixed, predecessor, previous_fixture, pr
     if (type(record) is not dict or set(record) != {'predecessor_fixture', 'record'}
             or record['predecessor_fixture'] != {'path': predecessor, **_pin(previous_fixture)}):
         raise ValueError('transport SQLite boundary predecessor differs')
-    return reverse_exact(raw, record['record'], previous_pin)
+    restored = reverse_exact(raw, record['record'], previous_pin)
+    prior_take(root / path)
+    return restored
 
 
-def restore_evaluation_store(raw, fixture):
+def restore_evaluation_store(raw, fixture, *, root=None, take=Path.read_bytes):
     from tests.hia_store_delivery_successor import reverse_exact
-
-    from tests.hia_installed_distribution_history import predecessor
-    raw = predecessor(EVALUATION, raw)
+    from tests.hia_store_source_history import restore_evaluation_test
+    root = ROOT if root is None else Path(root)
+    selected = restore_evaluation_test(raw, root=root, take=take)
+    prior_take = _prior_take(EVALUATION, raw, selected, root=root, take=take)
+    raw = _installed_predecessor(EVALUATION, selected, root=root, take=prior_take)
     if sha256(fixture).hexdigest() != EVALUATION_STORE_FIXTURE_SHA256:
         raise ValueError('evaluation typed Store test provenance changed')
     record = json.loads(fixture)
@@ -171,7 +264,9 @@ def restore_evaluation_store(raw, fixture):
         if raw.count(after) != 1:
             raise ValueError('reviewed evaluation inventory assertion changed')
         raw = raw.replace(after, before, 1)
-    return reverse_exact(raw, record, EVALUATION_NEW)
+    restored = reverse_exact(raw, record, EVALUATION_NEW)
+    prior_take(root / EVALUATION)
+    return restored
 
 
 SQL_SOURCE_FIXTURE = 'tests/fixtures/delivery_typed_sql_source.json'
@@ -179,8 +274,12 @@ SQL_SOURCE_FIXTURE_PIN = {'bytes': 2329, 'sha256': 'ca2e446dfbe9b38e6df4bb06f99c
 SQL_EFFECT_TEST = 'tests/hia_native_delivery_sql.py'
 
 
-def restore_sql_source(name, raw, capture, expected):
+def restore_sql_source(name, raw, capture, expected, *, root=None, take=None):
     from tests.hia_store_delivery_successor import reverse_exact
+    root = ROOT if root is None else Path(root)
+    if take is None:
+        take = lambda path: capture(path.relative_to(root).as_posix())
+    raw, _, prior_take = _cold_view(name, raw, root=root, take=take)
 
     authority = capture(SQL_SOURCE_FIXTURE)
     if _pin(authority) != SQL_SOURCE_FIXTURE_PIN:
@@ -190,7 +289,9 @@ def restore_sql_source(name, raw, capture, expected):
             or set(data['files']) != {DELIVERY, QUALIFIER_DEPENDENCY_PATH}
             or data['helper'] != {'path': SQL_EFFECT_TEST, **_pin(capture(SQL_EFFECT_TEST))}):
         raise ValueError('typed delivery SQL proof or scope changed')
-    return reverse_exact(raw, data['files'][name], expected)
+    restored = reverse_exact(raw, data['files'][name], expected)
+    prior_take(root / name)
+    return restored
 
 
 def _admit_terminal_sources_before_qualifiers(original_value, *, original_kind):
@@ -210,6 +311,17 @@ def _admit_terminal_sources_before_qualifiers(original_value, *, original_kind):
                != _canonical(OLD[DELIVERY])):
         raise ValueError('transport successor independent original source pins differ')
     captured = {name: (ROOT / name).read_bytes() for name in PATHS}
+    history_sources = {}
+    cold_proofs = {}
+
+    def capture_history(path):
+        name = path.relative_to(ROOT).as_posix()
+        raw = path.read_bytes()
+        if name in history_sources and history_sources[name] != raw:
+            raise ValueError('transport source-history fixture changed between captures')
+        history_sources[name] = raw
+        return raw
+
     sql_sources = {}
     def capture_sql(path):
         if path not in sql_sources:
@@ -235,16 +347,25 @@ def _admit_terminal_sources_before_qualifiers(original_value, *, original_kind):
             raise ValueError('transport successor changes its exact reviewed scope')
         from tests.hia_installed_distribution_history import predecessor
         for name in PATHS:
-            current = predecessor(name, captured[name])
+            selected, proof, prior_take = _cold_view(name, captured[name], take=capture_history)
+            if proof is not None:
+                cold_proofs[name] = proof
+            current = _installed_predecessor(name, selected, root=ROOT, take=prior_take)
+            prior_take = _prior_take(name, selected, current, take=prior_take)
             if name == TRANSPORT and _pin(current) == SQLITE_BOUNDARY_SOURCES[TRANSPORT]:
                 boundary = (ROOT / SQLITE_BOUNDARY_FIXTURE).read_bytes()
                 current = _reverse_sqlite_boundary(
-                    name, current, boundary, FIXTURE, frozen, value['files'][name]['new'])
+                    name, current, boundary, FIXTURE, frozen, value['files'][name]['new'],
+                    take=prior_take)
             if (name == DELIVERY and sha256(current).hexdigest()
                     == '0a0ffdc697284b55e7cc3ad96dc3bbf72ac77d769443d3f8e84e5a6672b0a23d'):
-                current = restore_sql_source(name, current, capture_sql, value['files'][name]['new'])
+                current = restore_sql_source(name, current, capture_sql, value['files'][name]['new'],
+                                             take=prior_take)
             reverse_one(current, value['files'][name], OLD[name])
     evaluation_raw = (ROOT / EVALUATION).read_bytes()
+    _, evaluation_cold = _cold_source(EVALUATION, evaluation_raw, take=capture_history)
+    if evaluation_cold is not None:
+        cold_proofs[EVALUATION] = evaluation_cold
     if any(_canonical(parsed[kind]['unchanged_files'][EVALUATION])
            != _canonical(EVALUATION_OLD) for kind in ORIGINALS):
         raise ValueError('evaluation successor independent original pins differ')
@@ -279,7 +400,7 @@ def _admit_terminal_sources_before_qualifiers(original_value, *, original_kind):
         reviewed = evaluation_raw
         if _pin(reviewed) != EVALUATION_NEW:
             evaluation_store_frozen = (ROOT / EVALUATION_STORE_FIXTURE).read_bytes()
-            reviewed = restore_evaluation_store(reviewed, evaluation_store_frozen)
+            reviewed = restore_evaluation_store(reviewed, evaluation_store_frozen, take=capture_history)
         reverse_evaluation(reviewed, evaluation_value['record'])
     # Never refresh a prior pin from a later read. This closes the exact raw
     # consumption and terminal reread for every source and both old authorities.
@@ -287,6 +408,7 @@ def _admit_terminal_sources_before_qualifiers(original_value, *, original_kind):
             for kind, item in ORIGINALS.items())
             or any((ROOT / name).read_bytes() != captured[name] for name in PATHS)
             or any((ROOT / name).read_bytes() != raw for name, raw in sql_sources.items())
+            or any((ROOT / name).read_bytes() != raw for name, raw in history_sources.items())
             or (frozen is not None and (ROOT / FIXTURE).read_bytes() != frozen)
             or (boundary is not None and (ROOT / SQLITE_BOUNDARY_FIXTURE).read_bytes() != boundary)
             or (ROOT / EVALUATION).read_bytes() != evaluation_raw
@@ -368,6 +490,18 @@ def _admit_terminal_sources_before_qualifiers(original_value, *, original_kind):
             })
         result['separate_test_successor_count'] = 3
         result['c019_unchanged_originals_after_both_reviews'] = 83
+    if cold_proofs:
+        physical = {**captured, **history_sources, EVALUATION: evaluation_raw}
+        for name, proof in cold_proofs.items():
+            scope = result['source_adjustments'] if name != DELIVERY else result['shared_adjustments']
+            if name in scope:
+                scope[name] = _bind_cold(scope[name], physical[name], proof)
+            if name == DELIVERY and name in result['shared_dependency_review']:
+                result['shared_dependency_review'][name] = _pin(physical[name])
+        result['native_cold_caller_source_admission'] = {
+            'sources': cold_proofs,
+            'actual_captured_files': {name: _pin(raw) for name, raw in physical.items()},
+            'terminal_reread_identical': True, 'original_inventories_unchanged': True}
     return result
 
 
@@ -565,12 +699,68 @@ QUALIFIER_STORE_DEPENDENCY_PIN = {'bytes': 13980, 'sha256': '99d25f2f21b71babf31
 QUALIFIER_STORE_CURRENT = {'bytes': 22723, 'sha256': '85f92bf60694e2d7950ced55e3632b0d6a9a078a1ae7762c4f491254d46ddb65'}
 
 
+CURRENT_TERMINAL_HISTORY_HELPER = 'tools/hia_terminal_admission_source_history.py'
+CURRENT_TERMINAL_HISTORY_HELPER_PIN = {"bytes":3529,"sha256":"405d93691921d8e5b324a00c15aa41e4a991450b3255d21e2afc2c6554bebca5"}
+CURRENT_TERMINAL_SOURCE_PIN = {"bytes":26873,"sha256":"0c902e969fdd89e27430c61089ae4071340bd9096a439c1a71d182c75a6e11e3"}
+
+
+def _current_terminal_dependency(raw, capture):
+    if _pin(raw) == {"bytes":29791,"sha256":"46111a1e82ba4fbb7153162325ddbdda531d6e0d18de80a6ad58adcb6a3c0b0b"}:
+        helper_path = 'tools/hia_native_cold_composition_history.py'
+        helper = capture(helper_path)
+        if _pin(helper) != {"bytes":10987,"sha256":"c5a53a1adf23dfefb8f24f3a8cc82d7cf64324362746ac5d25be2f2a663d7b28"}:
+            raise ValueError('native cold terminal composition reader changed')
+        from tools import hia_native_cold_composition_history as composition
+        if Path(composition.__file__).read_bytes() != helper:
+            raise ValueError('native cold terminal imported another composition reader')
+        projected, current = composition.prepare(
+            ROOT, {QUALIFIER_DEPENDENCY_PATH: raw},
+            take=lambda path: capture(path.relative_to(ROOT).as_posix()))
+        try:
+            older, review = _current_terminal_dependency(
+                projected[QUALIFIER_DEPENDENCY_PATH],
+                lambda name: current['prior_take'](ROOT / name))
+            if review is None:
+                raise ValueError('native cold terminal lost its retained source admission')
+            composition.verify_unchanged(current)
+            return older, {
+                'schema': 'hepta.hia.native-cold-terminal-composition-review.v1',
+                'physical': _pin(raw), 'predecessor': _pin(older),
+                'composition_review': current['review'],
+                'historical_terminal_review': review,
+                'prior_projection_is_physical_source': False,
+                'terminal_reread_identical': True}
+        finally:
+            composition.verify_unchanged(current)
+    if _pin(raw) != CURRENT_TERMINAL_SOURCE_PIN:
+        return raw, None
+    helper = capture(CURRENT_TERMINAL_HISTORY_HELPER)
+    if _pin(helper) != CURRENT_TERMINAL_HISTORY_HELPER_PIN:
+        raise ValueError('current terminal dependency history helper changed')
+    from tools import hia_terminal_admission_source_history as history
+    if Path(history.__file__).read_bytes() != helper:
+        raise ValueError('current terminal dependency imported another history helper')
+    return history.predecessor(ROOT, QUALIFIER_DEPENDENCY_PATH, raw,
+        take=lambda path: capture(path.relative_to(ROOT).as_posix()))
+
+
 def reviewed_qualifier_dependency(raw, capture):
-    from tests.hia_installed_distribution_history import predecessor
-    raw = predecessor(QUALIFIER_DEPENDENCY_PATH, raw)
+    physical = capture(QUALIFIER_DEPENDENCY_PATH)
+    selected, _ = _current_terminal_dependency(physical, capture)
+    if raw not in (physical, selected):
+        raise ValueError('qualifier dependency is not its reviewed physical predecessor')
+    raw = selected
+    prior_take = _prior_take(QUALIFIER_DEPENDENCY_PATH, physical, raw,
+        take=lambda name: capture(name.relative_to(ROOT).as_posix()))
+    selected = _installed_predecessor(QUALIFIER_DEPENDENCY_PATH, raw, root=ROOT,
+                                      take=prior_take)
+    prior_take = _prior_take(QUALIFIER_DEPENDENCY_PATH, raw, selected, take=prior_take)
+    raw = selected
     sql_successor = _pin(raw)['sha256'] == 'fb0c4be8fc93e0a1658c4672f2110ab1298f5cfde85c72988843a449477a56a8'
     if sql_successor:
-        raw = restore_sql_source(QUALIFIER_DEPENDENCY_PATH, raw, capture, {'bytes': 23506, 'sha256': '44b53db9a34ffe236652473d02ab45697d3612ba9b7ec556b0ea4e96d0568893'})
+        raw = restore_sql_source(QUALIFIER_DEPENDENCY_PATH, raw, capture,
+            {'bytes': 23506, 'sha256': '44b53db9a34ffe236652473d02ab45697d3612ba9b7ec556b0ea4e96d0568893'},
+            take=prior_take)
     build_successor = _pin(raw)['sha256'] == '44b53db9a34ffe236652473d02ab45697d3612ba9b7ec556b0ea4e96d0568893'
     if build_successor:
         from tests.hia_store_delivery_successor import EVALUATE_FIXTURE, evaluate_records, reverse_exact
@@ -606,6 +796,7 @@ def reviewed_qualifier_dependency(raw, capture):
 def _admit_qualifier_dependency(raw, capture):
     from tests.hia_store_delivery_successor import EVALUATE_FIXTURE, EVALUATE_FIXTURE_SHA256
     actual = _pin(raw)
+    raw, current_source_history = _current_terminal_dependency(raw, capture)
     raw, sql_successor, build_successor, emission_successor, store_successor = reviewed_qualifier_dependency(raw, capture)
     frozen = capture(QUALIFIER_DEPENDENCY_FIXTURE)
     if _pin(frozen) != QUALIFIER_DEPENDENCY_FIXTURE_PIN:
@@ -635,6 +826,8 @@ def _admit_qualifier_dependency(raw, capture):
             'exact_splice_count': 6, 'complete_original_inverse_verified': True,
             'complete_current_forward_replay_verified': True,
             'original_qualifier_authority_unchanged': True, 'production_source_exception': False}
+    if current_source_history is not None:
+        proof['current_terminal_source_history'] = current_source_history
     if sql_successor:
         proof['typed_delivery_sql'] = {'path': SQL_SOURCE_FIXTURE, **SQL_SOURCE_FIXTURE_PIN}
     if build_successor:
@@ -671,6 +864,11 @@ def _admit_qualifier_sources(original_value, original_kind, prior, frozen):
         if path not in captured:
             captured[path] = (ROOT / path).read_bytes()
         return captured[path]
+    previous_native = prior.get('native_cold_caller_source_admission')
+    if previous_native is not None:
+        for path, expected in previous_native['actual_captured_files'].items():
+            if _pin(capture(path)) != expected:
+                raise ValueError('qualifier native caller input changed after prior admission: ' + path)
     authorities = {}
     for kind, (path, expected) in ORIGINALS.items():
         raw = capture(path)
@@ -708,14 +906,21 @@ def _admit_qualifier_sources(original_value, original_kind, prior, frozen):
         raw = capture(path)
         if path == TRANSPORT and 'sqlite_boundary_successor' in prior['source_adjustments'].get(path, {}):
             raw = _reverse_sqlite_boundary(path, raw, capture(SQLITE_BOUNDARY_FIXTURE),
-                                           FIXTURE, capture(FIXTURE), expected)
+                                           FIXTURE, capture(FIXTURE), expected,
+                                           take=lambda name: capture(name.relative_to(ROOT).as_posix()))
         if path == DELIVERY and _pin(raw) != expected:
             raw = restore_sql_source(path, raw, capture, expected)
         if path == EVALUATION and 'typed_store_test_successor' in prior['source_adjustments'].get(path, {}):
-            raw = restore_evaluation_store(raw, capture(EVALUATION_STORE_FIXTURE))
+            raw = restore_evaluation_store(raw, capture(EVALUATION_STORE_FIXTURE),
+                                           take=lambda name: capture(name.relative_to(ROOT).as_posix()))
         if _pin(raw) != expected:
             raise ValueError('qualifier prior terminal source changed after its admission')
-    raw_sources = {path: capture(path) for path in QUALIFIER_PATHS}
+    from tests.hia_cold_caller_selection_history import reviewed as review_selection, bind_adjustment
+    native_records = {path: _cold_view(path, capture(path),
+        take=lambda name: capture(name.relative_to(ROOT).as_posix())) for path in QUALIFIER_PATHS}
+    selection_records = {path: review_selection(path, native_records[path][0], root=ROOT,
+        take=native_records[path][2]) for path in QUALIFIER_PATHS}
+    raw_sources = {path: entry[0] for path, entry in selection_records.items()}
     all_old = all(_pin(raw_sources[path]) == QUALIFIER_RECORDS[path]['old'] for path in QUALIFIER_PATHS)
     all_new = all(_pin(raw_sources[path]) == QUALIFIER_RECORDS[path]['new'] for path in QUALIFIER_PATHS)
     if not all_old and not all_new:
@@ -742,6 +947,9 @@ def _admit_qualifier_sources(original_value, original_kind, prior, frozen):
                 'scope': QUALIFIER_SCOPE, 'exact_splice_count': 3,
                 'complete_original_inverse_verified': True, 'full_forward_replay_verified': True,
                 'production_source_exception': False}
+            adjustments[path] = bind_adjustment(adjustments[path], native_records[path][0],
+                                                selection_records[path][1])
+            adjustments[path] = _bind_cold(adjustments[path], captured[path], native_records[path][1])
     if set(adjustments) - set(authorities[original_kind]['unchanged_files']):
         raise ValueError('qualifier source adjustment escaped its original caller inventory')
     if set(adjustments) & set(prior['source_adjustments']):
@@ -992,21 +1200,49 @@ def _admit_diagnostic_sources(original_value, original_kind, prior, frozen):
             or diagnostic['original_native_budget_ms'] != 1):
         raise ValueError('delivery diagnostic existing deadline authority was not retained')
     restored, states, adjustments = {}, {}, {}
+    scoped_histories = []
     for path in DIAGNOSTIC_PATHS:
         raw, record = capture(path), value['files'][path]
         expected = DIAGNOSTIC_RECORDS[path]
         from tests.hia_installed_distribution_history import predecessor
-        reviewed = predecessor(path, raw)
+        from tests.hia_cold_caller_selection_history import reviewed as review_selection, bind_adjustment
+        from tools import hia_scoped_caller_admission_history as scoped_history
+        physical_take = lambda name: capture(name.relative_to(ROOT).as_posix())
+        projected, scoped = scoped_history.prepare(ROOT, {path: raw}, take=physical_take)
+        if scoped is not None:
+            scoped_histories.append(scoped)
+        scoped_source = projected[path]
+        native_source, native_proof, prior_take = _cold_view(path, scoped_source,
+            take=physical_take if scoped is None else scoped['prior_take'])
+        selected, result_history = native_source, None
+        if (path == 'tests/test_hia_agent_native_tools.py'
+                and _pin(native_source) == {'bytes': 47052, 'sha256':
+                    '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2'}):
+            from tools import hia_current_caller_source_history as current_history
+            helper = capture('tools/hia_current_caller_source_history.py')
+            if (_pin(helper) != {'bytes': 3838, 'sha256':
+                    '9f773647bacc0a59f8ddff7b45e27f9d5474bb96a7f2368fa7e18a2a98141558'}
+                    or Path(current_history.__file__).read_bytes() != helper):
+                raise ValueError('delivery current caller composition helper differs')
+            selected, result_history = current_history.result_predecessor(ROOT, path, native_source,
+                                                                         take=prior_take)
+            prior_take = _prior_take(path, native_source, selected, take=prior_take)
+        previous = selected
+        selected, selection_proof = review_selection(path, selected, root=ROOT, take=prior_take)
+        prior_take = _prior_take(path, previous, selected, take=prior_take)
+        reviewed = _installed_predecessor(path, selected, root=ROOT, take=prior_take)
+        prior_take = _prior_take(path, selected, reviewed, take=prior_take)
         caller_update = (path == 'tools/qualify_hia_evaluation_callers.py'
                          and sha256(reviewed).hexdigest() == '4ff2b72e17ff08e0016379cd5242b6293344ba644eb607ea490c85f3a4c1a339')
         if caller_update:
             from tests.hia_store_delivery_successor import EVALUATE_FIXTURE, evaluate_records, reverse_exact
             update = evaluate_records(capture(EVALUATE_FIXTURE))['evaluation_qualifier']
             reviewed = reverse_exact(reviewed, update, expected['new'])
-        boundary = _pin(raw) == SQLITE_BOUNDARY_SOURCES.get(path)
+        boundary = _pin(reviewed) == SQLITE_BOUNDARY_SOURCES.get(path)
         if boundary:
-            reviewed = _reverse_sqlite_boundary(path, raw, capture(SQLITE_BOUNDARY_FIXTURE),
-                                                DIAGNOSTIC_FIXTURE, frozen, expected['new'])
+            reviewed = _reverse_sqlite_boundary(path, reviewed, capture(SQLITE_BOUNDARY_FIXTURE),
+                                                DIAGNOSTIC_FIXTURE, frozen, expected['new'],
+                                                take=prior_take)
         if _pin(raw) == expected['old']:
             preview = _diagnostic_transform(raw, record, path, reverse=False)
             restored[path] = reverse_diagnostic_source(preview, record, path)
@@ -1027,20 +1263,35 @@ def _admit_diagnostic_sources(original_value, original_kind, prior, frozen):
                     'complete_original_inverse_verified': True,
                     'complete_current_forward_replay_verified': True,
                     'production_source_exception': False}
+                # Bind the inner admitted source before restoring the outer physical source.
                 if caller_update:
-                    adjustments[path].update(current_bytes=len(raw), current_sha256=sha256(raw).hexdigest(),
+                    adjustments[path].update(current_bytes=len(native_source), current_sha256=sha256(native_source).hexdigest(),
                                              original_evaluation_callers_verified=183)
                 if boundary:
                     adjustments[path].update({
-                        'current_bytes': len(raw), 'current_sha256': sha256(raw).hexdigest(),
+                        'current_bytes': len(native_source), 'current_sha256': sha256(native_source).hexdigest(),
                         'sqlite_boundary_successor': {
                             'authority': {'path': SQLITE_BOUNDARY_FIXTURE, **SQLITE_BOUNDARY_FIXTURE_PIN},
                             'restores_reviewed_diagnostic_source_exactly': True,
                         },
                     })
+                if result_history is not None:
+                    adjustments[path].update(current_bytes=len(native_source), current_sha256=sha256(native_source).hexdigest(),
+                                             native_result_source_history=result_history)
+                adjustments[path] = bind_adjustment(adjustments[path], native_source, selection_proof)
+                adjustments[path] = _bind_cold(adjustments[path], scoped_source, native_proof)
+                if scoped is not None:
+                    entry = adjustments[path]
+                    if (entry['current_bytes'] != len(scoped_source)
+                            or entry['current_sha256'] != sha256(scoped_source).hexdigest()):
+                        raise ValueError('delivery scoped caller predecessor review differs')
+                    entry.update(current_bytes=len(raw), current_sha256=sha256(raw).hexdigest(),
+                                 scoped_caller_source_history=scoped['review'])
     if (set(adjustments) - set(authorities[original_kind]['unchanged_files'])
             or set(adjustments) & set(prior['source_adjustments'])):
         raise ValueError('delivery diagnostic source adjustment escaped or overlapped its fixed scope')
+    for scoped in scoped_histories:
+        scoped_history.verify_unchanged(scoped)
     for path, raw in captured.items():
         if (ROOT / path).read_bytes() != raw:
             raise ValueError('delivery diagnostic captured bytes changed at terminal reread: ' + path)
@@ -1117,7 +1368,10 @@ def _admit_journal_preparation_sources(original_value, original_kind, prior, fro
                 raise ValueError('delivery literal Journal changed at terminal reread: ' + name)
         return prior
     from tests.hia_installed_distribution_history import journal_preparation_source, predecessor
-    previous_source = predecessor(JOURNAL_PREPARATION_PATH, source)
+    native_source, native_proof, prior_take = _cold_view(JOURNAL_PREPARATION_PATH, source,
+        take=lambda name: capture(name.relative_to(ROOT).as_posix()))
+    previous_source = _installed_predecessor(JOURNAL_PREPARATION_PATH, native_source, root=ROOT,
+                                           take=prior_take)
     if _pin(previous_source) != JOURNAL_PREPARATION_NEW:
         raise ValueError('delivery Journal source is not the exact preparation successor')
     # The latest available complete source proof subsumes all earlier captures.
@@ -1149,11 +1403,20 @@ def _admit_journal_preparation_sources(original_value, original_kind, prior, fro
     from tests import hia_journal_installed_preparation as journal
     if Path(journal.__file__).read_bytes() != helper:
         raise ValueError('delivery imported a different Journal preparation helper')
-    proof = journal_preparation_source(ROOT, source, original['unchanged_files'][JOURNAL_PREPARATION_PATH])
+    if native_proof is not None:
+        from tools.hia_cold_caller_sources import journal_preparation_from_predecessor
+        proof = journal_preparation_from_predecessor(ROOT, source, native_source,
+            original['unchanged_files'][JOURNAL_PREPARATION_PATH],
+            take=lambda name: capture(name.relative_to(ROOT).as_posix()))
+    else:
+        proof = journal_preparation_source(ROOT, source,
+            original['unchanged_files'][JOURNAL_PREPARATION_PATH],
+            take=lambda name: capture(name.relative_to(ROOT).as_posix()))
     for name, expected in proof['captured_files'].items():
         data = capture(name)
         if name == JOURNAL_PREPARATION_PATH:
-            data = predecessor(name, data)
+            data, _, _ = _installed_view(name, data,
+                take=lambda name: capture(name.relative_to(ROOT).as_posix()))
         if _canonical(_pin(data)) != _canonical(expected):
             raise ValueError('delivery Journal capture changed after preparation admission: ' + name)
     adjustment = {
@@ -1172,6 +1435,7 @@ def _admit_journal_preparation_sources(original_value, original_kind, prior, fro
         if (ROOT / name).read_bytes() != raw:
             raise ValueError('delivery Journal captured source changed at terminal reread: ' + name)
     result = dict(prior)
+    adjustment = _bind_cold(adjustment, source, native_proof)
     result['source_adjustments'] = {**prior['source_adjustments'], JOURNAL_PREPARATION_PATH: adjustment}
     result['journal_installed_preparation_source_admission'] = {
         'schema': 'hepta.hia.delivery-journal-installed-preparation-admission.v1',
@@ -1223,6 +1487,14 @@ def _admit_component_successors(original, prior):
     from tests.hia_store_delivery_successor import reverse_exact
 
     captured = {path: (ROOT / path).read_bytes() for path in COMPONENT_PATHS}
+
+    def capture(name):
+        raw = (ROOT / name).read_bytes()
+        if name in captured and captured[name] != raw:
+            raise ValueError('component history input changed between captures')
+        captured[name] = raw
+        return raw
+
     prior_pins = {path: original['unchanged_files'][path] for path in COMPONENT_PATHS}
     changed = {path for path, raw in captured.items() if _pin(raw) != prior_pins[path]}
     if not changed:
@@ -1245,13 +1517,16 @@ def _admit_component_successors(original, prior):
         old = prior_pins[name]
         record = value['files'][name].get(old['sha256'])
         from tests.hia_installed_distribution_history import predecessor
-        reverse_exact(predecessor(name, captured[name]), record, old)
+        selected, native_proof, _ = _installed_view(name, captured[name],
+            take=lambda name: capture(name.relative_to(ROOT).as_posix()))
+        reverse_exact(selected, record, old)
         adjustments[name] = {
             'path': name, 'original_bytes': old['bytes'], 'original_sha256': old['sha256'],
             'current_bytes': len(captured[name]), 'current_sha256': sha256(captured[name]).hexdigest(),
             'reversible_patch_fixture_sha256': COMPONENT_FIXTURE_SHA256,
             'scope': 'fixed integrated Journal, proof identity, ledger, Store or release custody successor',
         }
+        adjustments[name] = _bind_cold(adjustments[name], captured[name], native_proof)
     if ((ROOT / COMPONENT_FIXTURE).read_bytes() != frozen
             or any((ROOT / name).read_bytes() != raw for name, raw in captured.items())):
         raise ValueError('native Delivery component bytes changed during admission')
@@ -1359,6 +1634,10 @@ def _admit_ordinary_caller_sources(original_value, original_kind, prior, frozen)
     restored, states, adjustments = {}, {}, {}
     for path in ORDINARY_CALLER_PATHS:
         source, expected, record = capture(path), ORDINARY_CALLER_RECORDS[path], value['files'][path]
+        from tests.hia_cold_caller_selection_history import reviewed as review_selection, bind_adjustment
+        native_source, native_proof, prior_take = _cold_view(path, source,
+            take=lambda name: capture(name.relative_to(ROOT).as_posix()))
+        selected, selection_proof = review_selection(path, native_source, root=ROOT, take=prior_take)
         if _pin(source) == expected['old']:
             preview = _ordinary_caller_transform(source, record, path, reverse=False)
             restored[path] = reverse_ordinary_caller(preview, record, path)
@@ -1366,7 +1645,7 @@ def _admit_ordinary_caller_sources(original_value, original_kind, prior, frozen)
                 raise ValueError('ordinary caller literal original replay differs')
             states[path] = 'EXACT_ORIGINAL'
         else:
-            restored[path] = reverse_ordinary_caller(source, record, path)
+            restored[path] = reverse_ordinary_caller(selected, record, path)
             states[path] = 'EXACT_REVIEWED_SUCCESSOR'
             adjustments[path] = {
                 'path': path, 'original_bytes': expected['old']['bytes'],
@@ -1377,6 +1656,8 @@ def _admit_ordinary_caller_sources(original_value, original_kind, prior, frozen)
                 'complete_original_inverse_verified': True,
                 'complete_current_forward_replay_verified': True, 'production_source_exception': False,
             }
+            adjustments[path] = bind_adjustment(adjustments[path], native_source, selection_proof)
+            adjustments[path] = _bind_cold(adjustments[path], source, native_proof)
     if not adjustments:
         for path, raw in captured.items():
             if (ROOT / path).read_bytes() != raw:
@@ -1509,8 +1790,19 @@ def _admit_build_inventory_control(inventory, prior):
     frozen = (ROOT / EVALUATE_FIXTURE).read_bytes()
     record = evaluate_records(frozen)['build_inventory_test']
     from tests.hia_installed_distribution_history import predecessor
-    reverse_exact(predecessor(name, raw), record, expected)
-    if (ROOT / name).read_bytes() != raw or (ROOT / EVALUATE_FIXTURE).read_bytes() != frozen:
+    captured = {name: raw, EVALUATE_FIXTURE: frozen}
+
+    def capture(path):
+        key = path.relative_to(ROOT).as_posix()
+        data = path.read_bytes()
+        if key in captured and captured[key] != data:
+            raise ValueError('build inventory history input changed between captures')
+        captured[key] = data
+        return data
+
+    selected, native_proof, _ = _installed_view(name, raw, take=capture)
+    reverse_exact(selected, record, expected)
+    if any((ROOT / path).read_bytes() != data for path, data in captured.items()):
         raise ValueError('build caller inventory proof changed during admission')
     if name in prior['source_adjustments']:
         raise ValueError('build caller inventory successor overlapped an earlier review')
@@ -1519,29 +1811,80 @@ def _admit_build_inventory_control(inventory, prior):
                   'current_bytes': len(raw), 'current_sha256': sha256(raw).hexdigest(),
                   'reversible_patch_fixture_sha256': EVALUATE_FIXTURE_SHA256,
                   'scope': 'original caller order plus the exact independently reviewed address-space test'}
+    adjustment = _bind_cold(adjustment, raw, native_proof)
     return {**prior, 'source_adjustments': {**prior['source_adjustments'], name: adjustment}}
 
 
 def delivery_sources(root, inventory, prior):
-    """Bind newly installed-test sources to the original complete delivery inventory."""
-    from tests.hia_installed_distribution_history import FIXTURE, FIXTURE_SHA256, _records, predecessor
+    """Bind complete cold and installation histories to the original inventory."""
+    from tests.hia_installed_distribution_history import FIXTURE_SHA256, _records
+    from tools.hia_native_cold_caller_history import KNOWN_CURRENT
+    from tools import hia_native_cold_composition_history as composition
 
+    root = Path(root)
     adjustments = dict(prior['source_adjustments'])
-    captured = {}
+    captured, compositions = {}, []
+    shared = dict(prior.get('shared_dependency_review', {}))
+    shared_adjustments = dict(prior.get('shared_adjustments', {}))
+
+    def capture(path):
+        name = path.relative_to(root).as_posix()
+        data = path.read_bytes()
+        if name in captured and captured[name] != data:
+            raise ValueError('installed caller history changed between captures')
+        captured[name] = data
+        return data
+
+    records = _records(root=root, take=capture)
     for name, old in inventory['unchanged_files'].items():
-        if name not in _records() or name in adjustments:
+        if name in adjustments:
             continue
-        data = (root / name).read_bytes()
-        previous = predecessor(name, data)
+        if name not in records and name not in KNOWN_CURRENT and name not in composition.CURRENT:
+            continue
+        data = capture(root / name)
+        projected, composed = composition.prepare(root, {name: data}, take=capture)
+        if composed is not None:
+            compositions.append(composed)
+        outer = projected[name]
+        selected, native_proof, view = _cold_view(name, outer, root=root,
+            take=capture if composed is None else composed['prior_take'])
+        previous = _installed_predecessor(name, selected, root=root, take=view)
         if previous == data or _pin(previous) != old:
             continue
-        adjustments[name] = {
+        adjustment = {
             'path': name, 'original_sha256': old['sha256'], 'original_bytes': old['bytes'],
-            'current_sha256': sha256(data).hexdigest(), 'current_bytes': len(data),
-            'scope': 'normal offline installation with original component qualification',
-            'reversible_patch_fixture_sha256': FIXTURE_SHA256,
+            'current_sha256': sha256(outer).hexdigest(), 'current_bytes': len(outer),
+            'scope': 'complete fixed source predecessors bound to the original inventory',
+            'reversible_patch_fixture_sha256': (FIXTURE_SHA256 if previous != selected
+                else native_proof['authority']['sha256'] if native_proof is not None
+                else composition.FIXTURE_PIN['sha256']),
         }
-        captured[name] = data
+        adjustment = _bind_cold(adjustment, outer, native_proof)
+        if composed is not None:
+            if (adjustment['current_bytes'] != len(outer)
+                    or adjustment['current_sha256'] != sha256(outer).hexdigest()):
+                raise ValueError('installed caller composition lost its complete predecessor')
+            adjustment.update(current_bytes=len(data), current_sha256=sha256(data).hexdigest(),
+                              native_composition_source_history=composed['review'])
+        adjustments[name] = adjustment
+    for name, old in inventory.get('shared_dependency_review', {}).items():
+        if name in shared or name not in KNOWN_CURRENT:
+            continue
+        data = capture(root / name)
+        previous, native_proof, _ = _cold_view(name, data, root=root, take=capture)
+        if native_proof is None or _pin(previous) != old:
+            continue
+        entry = {
+            'path': name, 'original_bytes': old['bytes'], 'original_sha256': old['sha256'],
+            'current_bytes': len(previous), 'current_sha256': sha256(previous).hexdigest(),
+            'scope': 'complete fixed cold selection of an original shared dependency',
+            'reversible_patch_fixture_sha256': native_proof['authority']['sha256'],
+        }
+        shared_adjustments[name] = _bind_cold(entry, data, native_proof)
+        shared[name] = dict(native_proof['physical_current'])
+    for composed in compositions:
+        composition.verify_unchanged(composed)
     if any((root / name).read_bytes() != data for name, data in captured.items()):
         raise ValueError('the installed caller source changed before finishing delivery admission')
-    return {**prior, 'source_adjustments': adjustments}
+    return {**prior, 'source_adjustments': adjustments, 'shared_dependency_review': shared,
+            'shared_adjustments': shared_adjustments}

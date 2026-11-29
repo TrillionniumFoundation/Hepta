@@ -18,8 +18,9 @@ if __package__ in {None, ''}:
 
 
 def current_sources():
-    from tools.hia_selfhost_contract import CONTRACT_PATH, validate_contract
-    contract = validate_contract()
+    from tools.hia_selfhost_contract import CONTRACT_PATH
+    from tools.hia_release_contract import validate_release_contract
+    contract = validate_release_contract(ROOT)
     return {**contract['source_identity']['files'],
             CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
 
@@ -32,7 +33,18 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
     source map before publishing executable bytes.
     """
     from tools.hia_selfhost_contract import PROFILE
-    qualification = json.loads(cold_bytes)
+    from tools.hia_native_cold_admission import SCHEMA, admit_native_report, read_json
+    from tools.hia_release_contract import source_domain, validate_release_contract
+    qualification = read_json(cold_bytes)
+    contract = validate_release_contract(ROOT)
+    if source_domain(contract) == 'native':
+        if type(qualification) is not dict or qualification.get('schema') != SCHEMA:
+            raise ValueError('native source domain requires a native-v2 cold qualification; '
+                             'a completed matching native cold qualification is required')
+        from tools.generate_hia_native_observer import reference_image
+        return admit_native_report(compiler_bytes, cold_bytes,
+                                   contract=contract,
+                                   sources=current_sources(), observer_bytes=reference_image())
     compiler_sha = sha256(compiler_bytes).hexdigest()
     required_checks = {
         'export_manifest_matches_qualification', 'isolated_python_without_site',
@@ -60,6 +72,14 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
 
 
 CANDIDATES = {
+    'agent-query': ('agent_query', 'agent-query'),
+    'cli-inspect': ('cli_inspect', 'cli-inspect'),
+    'agent-native-metadata': ('agent_native_metadata', 'agent-native-metadata'),
+    'agent-json-wire': ('agent_json_wire', 'agent-json-wire'),
+    'bounded-read': ('bounded_read', 'bounded-read'),
+    'json-pretty': ('json_pretty', 'json-pretty'),
+    'artifact-page-policy': ('artifact_page', 'artifact-page-policy'),
+    'json-wire': ('json_wire', 'json-wire'),
     'machine-plan': ('machine_plan', 'machine-plan'),
     'safe-core-x64-decode': ('safe_core_x64_decode', 'safe-core-x64-decode'),
     'core-proof-wire': ('core_proof_wire', 'core-proof-wire'),
@@ -270,14 +290,24 @@ CANDIDATES = {
 }
 
 
-def _image_manifest(candidate, protocol, source, image, image_name, compiler_sha):
+def image_manifest_schema(candidate, protocol):
+    if candidate == 'agent-native-metadata':
+        return 'hepta.hia.agent-native-metadata.v2'
+    if candidate == 'bounded-read':
+        return 'hepta.hia.bounded-read-native.v3'
+    if candidate == 'artifact-page-policy':
+        return 'hepta.hia.artifact-page-native.v2'
     version = '2' if candidate in ('agent-journal', 'machine-encoding') else '1'
-    return {'schema': 'hepta.hia.' + protocol + '-native.v' + version,
+    return 'hepta.hia.' + protocol + '-native.v' + version
+
+
+def _image_manifest(candidate, protocol, source, image, image_name, compiler_sha):
+    return {'schema': image_manifest_schema(candidate, protocol),
             'source_sha256': sha256(source).hexdigest(), 'image_path': image_name,
             'image_sha256': sha256(image).hexdigest(), 'compiler_sha256': compiler_sha}
 
 
-def build_batch(output, compiler, cold_report, *, candidates):
+def build_batch(output, compiler, cold_report, *, candidates, package_custody=None):
     """Compile generic helper sources in the sealed HIA source builder."""
     from tools.build_hia_source_build import compile_source_batch
 
@@ -294,9 +324,18 @@ def build_batch(output, compiler, cold_report, *, candidates):
         if sha256(source).hexdigest() != source_identity.get(path.relative_to(ROOT).as_posix()):
             raise ValueError('native candidate source changed after contract admission')
         files[path] = source
+    package_binding = None
+    if package_custody is not None:
+        from tools.hia_native_package_custody import verify_package_build_inputs
+        package_binding = verify_package_build_inputs(
+            package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+            cold_bytes=raw, sources=source_identity,
+            captured={path.relative_to(ROOT).as_posix(): source
+                      for path, source in files.items()})
     output.mkdir(mode=0o700)
     images = compile_source_batch(output / 'bootstrap', compiler, cold_report,
-                                  {path.name: source for path, source in files.items()})
+                                  {path.name: source for path, source in files.items()},
+                                  package_custody=package_custody)
     if (compiler.read_bytes() != compiler_bytes or cold_report.read_bytes() != raw
             or any(path.read_bytes() != source for path, source in files.items())
             or current_sources() != source_identity):
@@ -318,6 +357,13 @@ def build_batch(output, compiler, cold_report, *, candidates):
         path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
         path.chmod(0o600)
         manifests[candidate] = path
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+                cold_bytes=raw, sources=source_identity,
+                captured={path.relative_to(ROOT).as_posix(): source
+                          for path, source in files.items()}) != package_binding:
+            raise ValueError('native batch package custody changed')
     return manifests
 
 

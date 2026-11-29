@@ -1,0 +1,100 @@
+from pathlib import Path
+import hashlib,json,os,stat,subprocess,sys,time,traceback
+os.umask(0o022)
+B=Path("/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5")
+I=B/"incoming-388a";O=B/"388a-migration-proof";O.mkdir(mode=0o700)
+(O/"driver.py").write_text(sys.argv[1])
+R=B/"repository.git";S=B/"source-388a"
+HEAD="388ab2a578e7ed3be00bd3849ca22705edc9bfab";TREE="c079f3724c503ca404b18c083ebb4a7d859a2335"
+BASE="cdc4f9a918436ed06ae6a1c92ff21dbb7016f629"
+env={**os.environ,"GIT_OPTIONAL_LOCKS":"0","GIT_NO_LAZY_FETCH":"1","GIT_TERMINAL_PROMPT":"0"}
+report={"status":"RUNNING","source_head":HEAD,"source_tree":TREE,"source_parent":BASE,"calls":[],"historical_qualification_reused":False,"cold_started":False}
+def enc(v):return (json.dumps(v,sort_keys=True,indent=2)+"\n").encode()
+def save():(O/"result.json").write_bytes(enc(report))
+def pin(path):
+ before=path.lstat();assert stat.S_ISREG(before.st_mode) and before.st_nlink==1
+ identity=lambda s:(s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+ h=hashlib.sha256()
+ with path.open("rb")as f:
+  assert identity(os.fstat(f.fileno()))==identity(before)
+  while raw:=f.read(1<<20):h.update(raw)
+  assert identity(os.fstat(f.fileno()))==identity(before)
+ assert identity(path.lstat())==identity(before)
+ return {"bytes":before.st_size,"sha256":h.hexdigest()}
+def run(label,argv,limit=1200):
+ begin=time.monotonic();row={"label":label,"argv":list(map(str,argv)),"timeout_s":limit}
+ report["calls"].append(row);save();print("BEGIN",label,flush=True)
+ with (O/(label+".stdout")).open("xb")as out,(O/(label+".stderr")).open("xb")as err:
+  p=subprocess.run(row["argv"],env=env,stdout=out,stderr=err,timeout=limit)
+ row.update(returncode=p.returncode,seconds=time.monotonic()-begin);save();print("END",label,p.returncode,row["seconds"],flush=True)
+ if p.returncode:
+  print((O/(label+".stderr")).read_text(errors="replace")[-6000:],flush=True)
+  raise RuntimeError(label+" failed")
+ return (O/(label+".stdout")).read_bytes()
+def git(*args):return ["/usr/bin/git","-c","gc.auto=0","-c","maintenance.auto=false","-c","pack.threads=2","--git-dir",str(R),*args]
+started=time.monotonic()
+try:
+ assert not (R/"shallow").exists()and not (R/"objects/info/alternates").exists()
+ prior=json.loads((B/"cdc4-migration-proof/result.json").read_bytes())
+ assert prior["status"]=="NORMAL_COMPLETE_GIT_AND_PHYSICAL_SOURCE_PASS"and prior["source_head"]==BASE
+ spec=json.loads((I/"transport-inputs.json").read_bytes())
+ assert spec["source_head"]==HEAD and spec["source_tree"]==TREE and spec["source_files"]==9818 and spec["source_bytes"]==5081704366
+ assert spec["qualification_reused"]is False and spec["native_domain_changed"]is False
+ for name,row in [("source-manifest.json",spec["manifest"]),("package-inventory-from-cdc4.bundle",spec["bundle"]),("qualify.py",spec["qualification_driver"]),("sitecustomize.py",spec["observer"])]:
+  assert pin(I/name)=={k:row[k]for k in("bytes","sha256")},name
+ run("verify-successor-normal-bundle",git("bundle","verify",str(I/"package-inventory-from-cdc4.bundle")),120)
+ src=spec["bundle"]["ref"];dst="refs/heads/strict-native-whole-wheel-388a"
+ run("fetch-successor-normal-bundle",git("fetch","--no-tags","--no-auto-maintenance",str(I/"package-inventory-from-cdc4.bundle"),src+":"+dst),120)
+ assert run("actual-successor-ref",git("rev-parse",dst),30).decode().strip()==HEAD
+ assert run("actual-successor-parent",git("rev-parse",HEAD+"^"),30).decode().strip()==BASE
+ assert run("actual-successor-tree",git("rev-parse",HEAD+"^{tree}"),30).decode().strip()==TREE
+ history=run("complete-normal-successor-history",git("rev-list","--objects","--missing=print",HEAD),120)
+ assert not any(line.startswith(b"?")for line in history.splitlines())
+ ids=b"".join(x+b"\n"for x in sorted({line.split(b" ",1)[0]for line in history.splitlines()}))
+ (O/"complete-history-object-ids.txt").write_bytes(ids)
+ report["normal_complete_history"]={"objects":len(ids.splitlines()),"object_ids_sha256":hashlib.sha256(ids).hexdigest()}
+ assert not S.exists()
+ run("new-owned-worktree",git("worktree","add","--detach",str(S),HEAD),1200)
+ manifest_raw=(I/"source-manifest.json").read_bytes();manifest=json.loads(manifest_raw)
+ entries=run("complete-current-tree",git("ls-tree","-r","-z","--full-tree",HEAD),60)
+ actual={}
+ for line in entries.split(b"\0"):
+  if not line:continue
+  fields,name=line.split(b"\t",1);mode,kind,oid=fields.decode().split();assert kind=="blob"
+  actual[name.decode()]={"git_blob":oid,"mode":0o755 if mode=="100755"else 0o644}
+ assert set(actual)==set(manifest)and len(manifest)==9818
+ total=0
+ for name,row in manifest.items():
+  assert actual[name]["git_blob"]==row["git_blob"]and actual[name]["mode"]==row["mode"]
+  p=S/name;info=p.lstat()
+  assert p.resolve(strict=True)==p and stat.S_ISREG(info.st_mode)and info.st_nlink==1
+  assert stat.S_IMODE(info.st_mode)==row["mode"]
+  assert pin(p)=={k:row[k]for k in("bytes","sha256")},name
+  total+=row["bytes"]
+ assert total==5081704366
+ roots=("hia-seed-assembly","hia-seed-projector","hia-seed-backend","hia-seed-filter-pack","hia-cold-qualification-driver","hia-independent-subprocess","hia-cold-process-owner")
+ distribution=S/"native/bootstrap/linux-x86_64"
+ raw=(distribution/"manifest.json").read_bytes();dist=json.loads(raw)
+ assert len(raw)==3577 and hashlib.sha256(raw).hexdigest()=="d1c78fa1aa7181b60dfa578ccbf9ec645045b4124ad0893a957fed5a9c648263"
+ assert dist["source"]=={"commit":"5622dafbcfa10ad0c6f99214994ee7dcf71523e0","repository":"TrillionniumFoundation/Hepta","tree":"3987d656b5baf0138abe2ad8500f798a72bd45f5"}
+ assert run("original-seven-root-source-tree",git("rev-parse",dist["source"]["commit"]+"^{tree}"),30).decode().strip()==dist["source"]["tree"]
+ physical=[]
+ for name in roots:
+  row=dist["executables"][name];assert row["path"]=="bin/"+name
+  p=distribution/row["path"];actual=pin(p)
+  assert actual=={k:row[k]for k in("bytes","sha256")}
+  physical.append({"name":name,"path":str(p),**actual})
+ receipt={"schema":"hepta.hia.native-cold-bootstrap-inputs.v1","bootstrap":physical,
+ "distribution_manifest":{"path":str(distribution/"manifest.json"),**pin(distribution/"manifest.json")},
+ "historical_source":dist["source"],"historical_qualification_reused":False}
+ (O/"bootstrap-inputs.json").write_bytes(enc(receipt))
+ assert run("source-clean",["/usr/bin/git","-C",str(S),"status","--porcelain=v1","--untracked-files=no"],60)==b""
+ assert run("normal-not-shallow",git("rev-parse","--is-shallow-repository"),30).strip()==b"false"
+ assert not (R/"objects/info/alternates").exists()
+ run("actual-system-python",["/usr/bin/python3","--version"],30)
+ report.update(status="NORMAL_COMPLETE_GIT_AND_PHYSICAL_SOURCE_PASS",source=str(S),repository=str(R),
+ source_files=len(manifest),source_bytes=total,source_manifest_sha256=hashlib.sha256(manifest_raw).hexdigest(),
+ no_alternates=True,shallow=False,bootstrap=receipt,seconds=time.monotonic()-started)
+ save();print(json.dumps(report,sort_keys=True),flush=True)
+except BaseException:
+ report.update(status="FAIL",error=traceback.format_exc(),seconds=time.monotonic()-started);save();raise

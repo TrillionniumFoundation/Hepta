@@ -67,6 +67,43 @@ def _source_pin(raw):
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
 
 
+_SCOPED_HISTORY = 'tools/hia_scoped_caller_source_history.py'
+_SCOPED_HISTORY_PIN = {"bytes":7154,"sha256":"608b2a291cfe41d5314d15da320d835c03ee5453b9987e76d383a80ce94fe773"}
+_SCOPED_SOURCE_DIGESTS = {
+    'tests/test_hia_agent_native_tools.py': {
+        '64462e8735d8be3838396808dc05391e4437b2dba093fcc265468df6abb4cb70',
+        '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2'},
+    'tests/test_hia_agent_native_machine_validation.py': {
+        '0c03b958462d2d2b8f7304b52bf419a9832037c3db4e51fa940053176fad0cbb'},
+    'tests/test_hia_agent_native_proof_contract.py': {
+        'cb958dfdac9ae83b421a55c34109247dbda64af85171525969da55ad3a6d1f03'},
+    'tests/test_hia_agent_journal_native.py': {
+        '97dec702780d755cc5c2ffa59e5a798c98dc48a17735f9b8983bfdb610d2f263'},
+    'tests/test_hia_service_context_native.py': {
+        '94bba1ba99cfeb29baa9eb34072514803af288a11d964f950c46bea431e92c1b'},
+}
+
+
+def _review_scoped_caller(root, capture, name, raw, expected):
+    if sha256(raw).hexdigest() not in _SCOPED_SOURCE_DIGESTS.get(name, set()):
+        return raw, None
+    helper = capture(_SCOPED_HISTORY)
+    if {'bytes': len(helper), 'sha256': sha256(helper).hexdigest()} != _SCOPED_HISTORY_PIN:
+        raise ValueError('scoped caller complete source-history helper changed')
+    from tools import hia_scoped_caller_source_history as history
+    if Path(history.__file__).read_bytes() != helper:
+        raise ValueError('scoped caller imported another source-history helper')
+    saved = {name: raw, _SCOPED_HISTORY: helper}
+    def take(path):
+        relative = Path(path).relative_to(root).as_posix()
+        if relative not in saved:
+            saved[relative] = capture(relative)
+        elif capture(relative) != saved[relative]:
+            raise ValueError('scoped caller selected source view changed between layers')
+        return saved[relative]
+    return history.predecessor(root, name, raw, expected, take=take)
+
+
 def admit_original_scope(root, scope_name):
     """Read one complete fixed scope and its exact reviewed source successors.
 
@@ -80,11 +117,20 @@ def admit_original_scope(root, scope_name):
     captured = {}
 
     def capture(name):
-        if name in captured:
-            raise ValueError('duplicate bootstrap caller source consumption: ' + name)
         raw = (root / name).read_bytes()
+        if name in captured and captured[name] != raw:
+            raise ValueError('bootstrap caller source changed between captures: ' + name)
         captured[name] = raw
         return raw
+
+    def capture_path(path):
+        name = Path(path).relative_to(root).as_posix()
+        if name not in captured:
+            return capture(name)
+        observed = (root / name).read_bytes()
+        if observed != captured[name]:
+            raise ValueError('bootstrap physical history input changed between layers')
+        return observed
 
     frozen = capture(FIXTURE)
     if sha256(frozen).hexdigest() != FIXTURE_SHA256:
@@ -92,14 +138,34 @@ def admit_original_scope(root, scope_name):
     scope = json.loads(frozen)['scopes'][scope_name]
     from tests.hia_bootstrap_caller_predecessors import bootstrap_caller_predecessor
 
+    from tools import hia_native_cold_caller_history as native_history
+    cold_histories = []
+    cold_adjustments = {}
     adjustments = {}
     journal_adjustments = {}
     predecessors = {}
     for name, expected in scope['files'].items():
         physical = capture(name)
-        raw = bootstrap_caller_predecessor(root, name, physical, expected, capture)
-        if raw != physical:
-            predecessors[name] = {'physical': _source_pin(physical), 'predecessor': _source_pin(raw)}
+        selected, selected_take, cold_history = physical, capture_path, None
+        if _source_pin(physical) == native_history.KNOWN_CURRENT.get(name):
+            projected, cold_history = native_history.prepare(
+                root, {name: physical}, take=capture_path)
+            selected, selected_take = projected[name], cold_history['prior_take']
+            cold_histories.append(cold_history)
+        def prior_capture(relative):
+            return selected_take(root / relative)
+        raw, predecessor_review = _review_scoped_caller(
+            root, prior_capture, name, selected, expected)
+        if predecessor_review is not None:
+            predecessors[name] = (predecessor_review if cold_history is None else {
+                'physical': _source_pin(physical), 'predecessor': _source_pin(raw),
+                'historical_input': _source_pin(selected),
+                'prior_scope_review': predecessor_review,
+                'prior_projection_is_physical_source': False})
+        else:
+            raw = bootstrap_caller_predecessor(root, name, selected, expected, prior_capture)
+            if raw != selected:
+                predecessors[name] = {'physical': _source_pin(physical), 'predecessor': _source_pin(raw)}
         if _source_pin(raw) == expected:
             continue
         if name == _JOURNAL_CALLER:
@@ -116,11 +182,15 @@ def admit_original_scope(root, scope_name):
             from tests import hia_journal_installed_preparation as preparation
             if Path(preparation.__file__).read_bytes() != helper:
                 raise ValueError('bootstrap imported a different Journal preparation')
-            if raw == physical:
+            if cold_history is not None:
+                from tools import hia_cold_caller_sources as cold_sources
+                detail = cold_sources.journal_preparation_from_predecessor(
+                    root, physical, selected, expected, take=capture_path)
+            elif raw == physical:
                 detail = preparation.admit_source(root, name, raw, expected)
             else:
                 from tests.hia_installed_distribution_history import journal_preparation_source
-                detail = journal_preparation_source(root, physical, expected)
+                detail = journal_preparation_source(root, physical, expected, take=capture_path)
 
             actual = {item: _source_pin(captured[item]) for item in
                       (_JOURNAL_CALLER, _JOURNAL_HELPER, _JOURNAL_FIXTURE, _JOURNAL_ARCHIVE)}
@@ -144,6 +214,12 @@ def admit_original_scope(root, scope_name):
             raise ValueError('bootstrap caller diagnostic original identity differs')
         adjustments[name] = diagnostics.admit(
             name, raw, expected['sha256'], provenance)
+    for history in cold_histories:
+        native_history.verify_unchanged(history)
+        for name, review in history['review']['native_cold_caller_sources'].items():
+            if name in cold_adjustments and cold_adjustments[name] != review:
+                raise ValueError('bootstrap native cold source reviews disagree')
+            cold_adjustments[name] = review
     for name, raw in captured.items():
         if (root / name).read_bytes() != raw:
             raise ValueError('bootstrap caller captured bytes changed: ' + name)
@@ -162,6 +238,8 @@ def admit_original_scope(root, scope_name):
         'production_source_exceptions': [],
         'whole_native': False,
     }
+    if cold_adjustments:
+        proof['reviewed_native_cold_caller_adjustments'] = cold_adjustments
     if predecessors:
         proof['reviewed_scope_predecessors'] = predecessors
     if journal_adjustments:
@@ -202,9 +280,11 @@ def main():
     before=file_digests()
     bind_scope_admission_to_source_capture(source_admission,before)
     args.evidence.mkdir(mode=0o700,parents=True,exist_ok=False)
+    cold_inputs = None
     if args.cold_report is not None:
-        outer=json.loads(args.cold_report.read_bytes());nested=json.loads(Path(outer['nested_report']).read_bytes())
-        compiler=Path(nested['generations'][-1]['produced_image'])
+        from tools.hia_cold_compiler import read_cold_build_inputs
+        cold_inputs = read_cold_build_inputs(args.cold_report)
+        compiler = cold_inputs.compiler
         manifest=build(args.evidence/'bootstrap',compiler,args.cold_report)
         mode='MATCHING_SOURCE_COLD_COMPLETE_CALLERS'
     else:
@@ -330,6 +410,8 @@ def main():
         suite,actual=load_declared_suite(scope['modules'])
         if list(actual)!=planned:raise ValueError('runtime TestLoader differs from the complete pinned caller inventory')
         result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(suite)
+    if cold_inputs is not None:
+        cold_inputs.unchanged()
     after=file_digests();stable=before==after
     stable=stable and compiler.read_bytes()==compiler_raw and manifest.read_bytes()==manifest_raw and (ROOT/FIXTURE).read_bytes()==raw
     success=(result.wasSuccessful() and not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses

@@ -1,0 +1,96 @@
+from pathlib import Path
+import hashlib,json,os,stat,tarfile,io,time
+W=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5')
+O=W/'current-complete-evidence-v1';O.mkdir(mode=0o700)
+T=time.monotonic();files={};pins={};origins={}
+def sha(b):return hashlib.sha256(b).hexdigest()
+def add(name,path,pin=None):
+ p=Path(path);assert name not in files and name and not name.startswith('/') and '..'not in Path(name).parts
+ assert p.exists()or p.is_symlink(),str(p)
+ files[name]=p
+ if pin is not None:pins[name]=pin
+def directory(name,path):
+ p=Path(path);assert p.is_dir()
+ for child in sorted(p.rglob('*')):
+  if child.is_symlink()or child.is_file():add(name+'/'+child.relative_to(p).as_posix(),child)
+  else:assert child.is_dir(),str(child)
+for label in ('current-native-and-semantic-v1','current-native-and-semantic-v2','current-author-compatibility-v1','current-normal-source-materialization-v1','current-normal-source-materialization-v2','current-incoming-v2','current-incoming-v3'):
+ directory(label,W/label)
+for version,source,label in ((1,W/'current-source','source-e7a150'),(2,W/'current-reference-source-v2','source-8f17f9')):
+ build=json.loads((W/('current-native-and-semantic-v'+str(version))/'suite/native-build/build.json').read_bytes())
+ sources=dict(build['current_source_manifest'])
+ for name,h in build['source_manifest'].items():
+  if name in sources:assert sources[name]==h
+  sources[name]=h
+ q=json.loads((W/('current-native-and-semantic-v'+str(version))/'suite/qualification.json').read_bytes())
+ for row in q.get('actual_loaded_source_modules',{}).values():
+  if row['path']in sources:assert sources[row['path']]==row['sha256']
+  sources[row['path']]=row['sha256']
+ for name,h in sorted(sources.items()):add(label+'/'+name,source/name,h)
+ origins[label]={'root':str(source),'head':q['current_head'],'captured_source_files':len(sources),'build_source_count':len(build['current_source_manifest'])}
+ if version==2:
+  compiler_root=Path(build['compiler_source_provenance']['source'])
+  for name,h in sorted(build['compiler_source_manifest'].items()):add('compiler-source-a13b/'+name,compiler_root/name,h)
+  origins['compiler-source-a13b']={'root':str(compiler_root),'head':'a13bca2eff30da736937c710f2ddd4af27b54bc7','captured_source_files':len(build['compiler_source_manifest'])}
+  for name,row in build['tool_files'].items():add('tool-files/'+name,Path(row['path']),row['sha256'])
+  for path,row in build['system_dependencies'].items():add('system-dependencies/'+Path(path).name,Path(path),row['sha256'])
+for ver in (1,2):
+ for stem in ('current-source-materialize','current-thirteen-child','current-thirteen-controller'):
+  p=W/(stem+'-v'+str(ver)+'.py');add('controllers/'+p.name,p)
+restore=Path('/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/a13b-machine112-complete-input-restoration-v1/result.json')
+add('compiler-inputs/restoration.json',restore)
+for name,row in json.loads(restore.read_bytes())['files'].items():
+ add('compiler-inputs/'+name,Path(row['path']),row['sha256'])
+add('compiler-inputs/owned-runner.py',Path('/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/source-a13b/tests/hia_service_bootstrap_support.py'),'b7678e0d583bf1874ebb0c459c0a815847a600ad045e0db58deabba8adb3200d')
+for label,sid in (
+('v1-materialization','dpty-e61c342b750a91f3ffb13bed6c4037d7eae2d5c87ff0bb367239f89f498f311a'),
+('v1-original-thirteen-fail','dpty-d13770aa6510d49099508e29252884636af07959c24ded7e1b45628127a63ff1'),
+('current-author','dpty-e3f805962fc2189aef030b52e1ee5353be2017ff9d94979f7f170e137d700d14'),
+('v2-materialization','dpty-256696497945ab7862349123e5779bcc280997ed5df89b4936ccb6312e384fdd'),
+('v2-original-thirteen-pass','dpty-de701f4ca0e7aafb698fc22051019c6e8a12cca5fa1b7c41f33c1a7009ed568f')):
+ add('terminal-originals/'+label+'.log',Path('/home/qian-qi/.local/state/hepta-runtime-mac-worker/terminals')/sid/'output.log')
+add('controllers/capture-current-sqlite-complete-v1.py',W/'capture-current-sqlite-complete-v1.py')
+records=[]
+def key(s):return(s.st_dev,s.st_ino,s.st_size,s.st_mode,s.st_mtime_ns,s.st_ctime_ns)
+class Reader:
+ def __init__(self,f):self.f=f;self.h=hashlib.sha256();self.n=0
+ def read(self,size=-1):
+  b=self.f.read(size);self.h.update(b);self.n+=len(b);return b
+archive=O/'complete-current-originals.tar.gz'
+with tarfile.open(archive,'x:gz',compresslevel=3)as tf:
+ for name,p in sorted(files.items()):
+  before=p.lstat();row={'path':name,'physical_source':str(p),'mode':stat.S_IMODE(before.st_mode)}
+  ti=tarfile.TarInfo(name);ti.mode=row['mode'];ti.uid=ti.gid=0;ti.mtime=0
+  if stat.S_ISLNK(before.st_mode):
+   value=os.readlink(p);raw=os.fsencode(value);ti.type=tarfile.SYMTYPE;ti.linkname=value
+   tf.addfile(ti);row.update(kind='symlink',bytes=len(raw),sha256=sha(raw))
+  else:
+   assert stat.S_ISREG(before.st_mode),str(p);ti.size=before.st_size;ti.type=tarfile.REGTYPE
+   with p.open('rb')as stream:
+    r=Reader(stream);tf.addfile(ti,r)
+    assert not stream.read(1) and r.n==before.st_size
+   row.update(kind='file',bytes=r.n,sha256=r.h.hexdigest())
+  assert key(before)==key(p.lstat()),str(p)
+  if name in pins:assert row['sha256']==pins[name],name
+  records.append(row)
+manifest={'schema':'hepta.evidence.sqlite-current-complete-archive.v1','source_head':'8f17f91c032dfccbc1180e33ef81d710b9ed246f','source_origins':origins,'complete_qualification_outputs':True,'files':records,'count':len(records),'logical_bytes':sum(r['bytes']for r in records),'current_source_cold_qualified':False,'ordinary_default_service_cutover':False,'whole_native_delivery_qualified':False,'complete_tracked_tree_source_manifest_count':10365,'historical_evidence_source_blobs_owned_in_normal_git':True}
+raw=(json.dumps(manifest,sort_keys=True,indent=2)+'\n').encode();(O/'archive-manifest.json').write_bytes(raw)
+expected={r['path']:r for r in records};seen=set()
+with tarfile.open(archive,'r|gz')as tf:
+ for member in tf:
+  assert member.name in expected and member.name not in seen
+  row=expected[member.name];assert member.mode==row['mode']
+  if row['kind']=='symlink':
+   assert member.issym();b=os.fsencode(member.linkname);n=len(b);h=sha(b)
+  else:
+   assert member.isfile()and member.size==row['bytes'];f=tf.extractfile(member);hs=hashlib.sha256();n=0
+   for b in iter(lambda:f.read(1<<20),b''):hs.update(b);n+=len(b)
+   h=hs.hexdigest()
+  assert n==row['bytes']and h==row['sha256'],member.name;seen.add(member.name)
+assert seen==set(expected)
+h=hashlib.sha256()
+with archive.open('rb')as f:
+ for b in iter(lambda:f.read(8<<20),b''):h.update(b)
+result={'status':'COMPLETE_CURRENT_ORIGINALS_ARCHIVE_AND_FULL_READBACK_PASS','source_head':manifest['source_head'],'members':len(records),'logical_bytes':manifest['logical_bytes'],'archive':{'path':str(archive),'bytes':archive.stat().st_size,'sha256':h.hexdigest()},'manifest':{'path':str(O/'archive-manifest.json'),'bytes':len(raw),'sha256':sha(raw)},'source_origins':origins,'product_reexecuted':False,'seconds':time.monotonic()-T}
+(O/'result.json').write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
+print(json.dumps(result,sort_keys=True),flush=True)

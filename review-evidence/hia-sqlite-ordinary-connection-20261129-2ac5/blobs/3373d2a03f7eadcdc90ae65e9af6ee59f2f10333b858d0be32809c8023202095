@@ -1,0 +1,89 @@
+from pathlib import Path
+import hashlib,json,os,sys,time,traceback,unittest
+W=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5')
+S=W/'ordinary-connection-source-v3'
+OUT=W/'ordinary-connection-final-v1'/'component'
+OUT.mkdir(mode=0o700)
+sys.path.insert(0,str(S))
+started=time.monotonic()
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+report={'schema':'hepta.qa.sqlite-ordinary-connection.v2','status':'RUNNING',
+        'pid':os.getpid(),'pgid':os.getpgrp(),'argv':sys.argv,
+        'current_source_cold_qualified':False,'ordinary_default_service_cutover':False,
+        'whole_native_delivery_qualified':False,'legacy_retired':False}
+try:
+    inputs=json.loads((OUT.parent/'intent.json').read_bytes())
+    from tools.build_hia_sqlite_connection import build
+    t=time.monotonic()
+    manifest=build(OUT/'native-build',Path(inputs['compiler']['path']),Path(inputs['cold_report']['path']),
+        sqlite_library=Path(inputs['sqlite_library']['path']),development=True,
+        compiler_source=Path(inputs['compiler_source']),python=Path(sys.executable))
+    report['build_seconds']=time.monotonic()-t
+    metadata=json.loads(manifest.read_bytes())
+    assert metadata['closed_platform_effect_abi']==6 and not metadata['current_source_cold_qualified']
+    report['build_manifest']={'path':str(manifest),'bytes':manifest.stat().st_size,'sha256':sha(manifest.read_bytes())}
+    print('NATIVE_CONNECTION_BUILT '+json.dumps(report['build_manifest']),flush=True)
+    from tools.qualify_hia_selfhost import compile_stage
+    control_root=OUT/'native-controls';control_root.mkdir(mode=0o700)
+    controls={};control_pins={}
+    t=time.monotonic()
+    for label,source_name,schema in (
+        ('lifecycle','examples/hia_bootstrap/store_lifecycle.hepta','hepta.hia.store-lifecycle-native.v1'),
+        ('budget','examples/hia_bootstrap/execution_budget.hepta','hepta.hia.execution-budget-native.v1')):
+        raw=(S/source_name).read_bytes()
+        assert metadata['compiler_source_manifest'][source_name]==sha(raw),source_name
+        image,receipt=compile_stage(control_root,label,Path(inputs['compiler']['path']),raw)
+        image.chmod(0o600)
+        image_raw=image.read_bytes()
+        value={'schema':schema,'source_sha256':sha(raw),'image_path':image.name,
+               'image_sha256':sha(image_raw),'compiler_sha256':inputs['compiler']['sha256']}
+        path=control_root/(label+'.json')
+        with path.open('x') as stream:json.dump(value,stream,sort_keys=True);stream.write('\n')
+        controls[label]=path
+        control_pins[label]={'source_name':source_name,'source_sha256':sha(raw),'image_path':str(image),
+                            'image_sha256':sha(image_raw),'manifest_path':str(path),'manifest_sha256':sha(path.read_bytes()),
+                            'compile_receipt':receipt}
+    report['control_build_seconds']=time.monotonic()-t
+    report['controls']=control_pins
+    previous_build=W/'ordinary-connection-native-v2'/'suite'/'native-build'
+    old_meta=json.loads((previous_build/'build.json').read_bytes())
+    comparison={}
+    for label,pin in metadata['images'].items():
+        current=(manifest.parent/pin['path']).read_bytes()
+        prior=(previous_build/old_meta['images'][label]['path']).read_bytes()
+        assert current==prior
+        comparison[label]={'bytes':len(current),'sha256':sha(current)}
+    report['complete_v6_images_equal_prior_component']=comparison
+    for label,pin in control_pins.items():
+        prior=W/'ordinary-connection-native-v2'/'suite'/'native-controls'/(label+'.image.bin')
+        assert Path(pin['image_path']).read_bytes()==prior.read_bytes()
+    report['original_lifecycle_budget_images_equal_prior_component']=True
+    from tests import test_hia_sqlite_connection as qualification
+    from tests import test_hia_sqlite_agent_store_connection as public
+    assert Path(qualification.__file__).resolve()==S/'tests/test_hia_sqlite_connection.py'
+    assert Path(public.__file__).resolve()==S/'tests/test_hia_sqlite_agent_store_connection.py'
+    qualification.MANIFEST=manifest
+    qualification.OUTPUT=OUT/'checks';qualification.OUTPUT.mkdir(mode=0o700)
+    public.MANIFEST=manifest
+    public.OUTPUT=OUT/'ordinary-checks';public.OUTPUT.mkdir(mode=0o700)
+    public.LIFECYCLE_MANIFEST=controls['lifecycle'];public.BUDGET_MANIFEST=controls['budget']
+    suite=unittest.TestSuite((
+        unittest.defaultTestLoader.loadTestsFromTestCase(qualification.OrdinaryConnectionTests),
+        unittest.defaultTestLoader.loadTestsFromTestCase(public.AgentStoreConnectionTests)))
+    assert suite.countTestCases()==9
+    report['test_ids']=[case.id() for group in suite for case in group]
+    t=time.monotonic();result=unittest.TextTestRunner(verbosity=2).run(suite)
+    report.update(tests_run=result.testsRun,failures=result.failures,errors=result.errors,skipped=result.skipped,
+                  test_seconds=time.monotonic()-t,status='PASS' if result.wasSuccessful() and not result.skipped else 'FAIL')
+    for pin in control_pins.values():
+        assert sha((S/pin['source_name']).read_bytes())==pin['source_sha256']
+        assert sha(Path(pin['image_path']).read_bytes())==pin['image_sha256']
+        assert sha(Path(pin['manifest_path']).read_bytes())==pin['manifest_sha256']
+    assert sha(manifest.read_bytes())==report['build_manifest']['sha256']
+except BaseException:
+    report['status']='FAIL';report['exception']=traceback.format_exc();traceback.print_exc()
+finally:
+    report['elapsed_seconds']=time.monotonic()-started
+    (OUT/'report.json').write_text(json.dumps(report,indent=2,sort_keys=True,default=str)+'\n')
+    print(json.dumps(report,default=str),flush=True)
+raise SystemExit(0 if report['status']=='PASS' else 1)

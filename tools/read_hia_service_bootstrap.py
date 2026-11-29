@@ -15,7 +15,7 @@ BASIS_IDS=(
  "close.body-and-finally-error-context.outer1","_profiles.complete-all27-outer-writes.outer0",
  "_profile.provider-returns-opaque-object.outer0","_program.normal.outer0",
  "generator_protocol.send-none.outer0","generator_protocol.body-StopIteration-PEP479.outer0")
-CHANNELS=("observations.jsonl","late-events.jsonl","raw-tracebacks.jsonl")
+CHANNELS=("observations.jsonl","late-events.jsonl","raw-tracebacks.jsonl","case-terminals.jsonl")
 def equal(left,right,message):
     if not s.same(left,right):raise ValueError(message)
 def integer(value,expected=None):
@@ -32,7 +32,7 @@ def stream_identity(path,pin):
 def terminal_receipt(directory,record,start,result,checkpoint,captured):
     """Independently recheck the completed process and checkpoint-prefix chain."""
     terminal=capture(directory/"process-terminal.json",record["terminal"],captured)
-    if (terminal["schema"]!="hepta.hia.service-bootstrap-process-terminal.v2"
+    if (terminal["schema"]!="hepta.hia.service-bootstrap-process-terminal.v3"
             or terminal["status"]!="TERMINAL_COMPLETE"
             or terminal["label"]!=record["label"] or terminal["lane"]!=checkpoint["lane"]
             or terminal["natural_exit"] is not True or terminal["owned_group_gone"] is not True):
@@ -127,7 +127,8 @@ def receipt(parent,label,record,captured,source,*,lane,seconds):
         stream_identity(parent/(label+"."+suffix+".log"),result[suffix])
     integer(result["stderr"]["bytes"],0)
     integer(report["differences"],0)
-    if (report["schema"]!="hepta.hia.service-bootstrap-finite-observations.v2"
+    if (report["schema"]!="hepta.hia.service-bootstrap-finite-observations.v3"
+            or report.get("case_terminal_protocol")!=s.CASE_TERMINAL_SCHEMA
             or report["late_differences"] is not None
             or report["process_terminal_required"] is not True
             or report["late_comparison"]!="PENDING_PROCESS_TERMINAL"):
@@ -144,6 +145,7 @@ def receipt(parent,label,record,captured,source,*,lane,seconds):
 
 
 def rows(directory,report,cases):
+    s.case_terminals(directory,report,cases)
     count=0
     for ordinal,raw,row in s.json_lines(directory/"observations.jsonl",report["files"]["observations.jsonl"]):
         if ordinal>=len(cases):raise ValueError("extra original row")
@@ -168,10 +170,11 @@ def rows(directory,report,cases):
 def original_authority(path,pin,captured):
     path=Path(path);root=path.parent
     value=capture(path,pin,captured)
-    if (value["schema"]!="hepta.hia.service-bootstrap-original-authority.v2"
+    if (value["schema"]!="hepta.hia.service-bootstrap-original-authority.v3"
+            or value.get("case_terminal_protocol")!=s.CASE_TERMINAL_SCHEMA
             or value["process_terminal_complete"] is not True
             or value["checkpoint_reports_preserved"] is not True
-            or value["late_comparison_scope"]!="NATURAL_PROCESS_EXIT"):
+            or value["late_comparison_scope"]!="CASE_LOCAL_COLLECTION_THEN_NATURAL_PROCESS_EXIT"):
         raise ValueError("wrong complete original authority")
     source=s.source_snapshot()
     equal(value["source_before"],source,"authority current source differs")
@@ -236,15 +239,16 @@ def read_finite(directory,authority_path,authority_pin,lane):
     directory=Path(directory);captured=[]
     authority,cases,(original_path,original_report),source=original_authority(authority_path,authority_pin,captured)
     comparison=capture(directory/"report.json",None,captured)
-    if comparison["schema"]!="hepta.hia.service-bootstrap-finite-comparison.v2" or comparison["status"]!="PASS_FINITE_ONLY":
+    if comparison["schema"]!="hepta.hia.service-bootstrap-finite-comparison.v3" or comparison["status"]!="PASS_FINITE_ONLY":
         raise ValueError("finite comparison report is incomplete")
     equal(comparison["authority"],authority_pin,"finite authority pin differs")
     equal(comparison["complete_inputs"],authority["complete_inputs"],"comparison input pin differs")
     candidate_path,report=receipt(directory,"candidate",comparison["candidate"],captured,source,lane=lane,seconds=1800)
     equal(report["expected_authority"],authority_pin,"candidate expected authority differs")
     equal(report["input"],authority["complete_inputs"],"candidate parsed input bytes differ")
+    _read_finite_source_domains(candidate_path, report, captured, source, lane, comparison)
     for _ in rows(candidate_path,report,cases):pass
-    for channel in ("observations.jsonl","late-events.jsonl"):
+    for channel in ("observations.jsonl","late-events.jsonl","case-terminals.jsonl"):
         if not s.identical_files(original_path/channel,candidate_path/channel,
                 original_report["files"][channel],report["files"][channel]):
             raise ValueError("full actual/raw original channel differs: "+channel)
@@ -268,7 +272,9 @@ def read_finite(directory,authority_path,authority_pin,lane):
           "candidate imports preceded complete originals")
     integer(report["files"]["differences.jsonl"]["bytes"],0)
     integer(report["files"]["late-differences.jsonl"]["bytes"],0)
-    if (comparison["late_comparison_scope"]!="BOTH_NATURAL_PROCESS_TERMINALS"
+    if (comparison["late_comparison_scope"]!="CASE_LOCAL_COLLECTION_AND_BOTH_NATURAL_PROCESS_TERMINALS"
+            or comparison.get("case_terminal_protocol")!=s.CASE_TERMINAL_SCHEMA
+            or comparison.get("complete_case_terminals_equal") is not True
             or comparison["checkpoint_reports_preserved"] is not True
             or comparison["complete_late_byte_equality"] is not True):
         raise ValueError("late equality was not established at both completed process terminals")
@@ -295,6 +301,184 @@ def read_finite(directory,authority_path,authority_pin,lane):
             "actual_full_raw_equal":True,"complete_late_equal":True,"raw_tracebacks_preserved":True,
             "whole_native_stack_qualified":False}
 
+
+
+def _read_current_dispatch_control(value, expected_code, lane):
+    if (type(value) is not dict or set(value) != {'schema', 'status', 'domain', 'lane',
+            'physical_source', 'actual_public_code', 'current_reference_code', 'option_names',
+            'actual_public_complete_code', 'current_reference_complete_code',
+            'init_cases', 'init_rows', 'program_cases', 'program_rows', 'current_source_unchanged',
+            'retained_poison_calls', 'complete_current_semantics_qualified', 'whole_native_stack_qualified'}
+            or value['schema'] != 'hepta.hia.bootstrap-current-dispatch-controls.v3'
+            or value['status'] != 'PASS_CURRENT_INIT_AND_PROGRAM_ONLY'
+            or value['domain'] != 'CURRENT_PHYSICAL_PUBLIC_DISPATCH' or value['lane'] != lane
+            or value['current_source_unchanged'] is not True
+            or value['retained_poison_calls'] != []
+            or value['complete_current_semantics_qualified'] is not False
+            or value['whole_native_stack_qualified'] is not False):
+        raise ValueError('current Bootstrap dispatcher scope or evidence differs')
+    equal(value['actual_public_code'], expected_code['public'], 'current public source code differs')
+    equal(value['current_reference_code'], expected_code['retained'], 'current reference source code differs')
+    equal(value['actual_public_complete_code'], expected_code['public_complete'],
+          'current complete public source code differs')
+    equal(value['current_reference_complete_code'], expected_code['retained_complete'],
+          'current complete reference source code differs')
+    equal(value['option_names'], ['native_store', 'native_edit_query', 'native_candidate_import'],
+          'current constructor option order differs')
+    integer(value['init_cases'], 8)
+    bits = [[a,b,c] for a in (False,True) for b in (False,True) for c in (False,True)]
+    if type(value['init_rows']) is not list or len(value['init_rows']) != 8:
+        raise ValueError('current constructor complete option combinations are missing')
+    init_events = ['selected_candidate_budget', 'selected_slot_ledger', 'catalog',
+                   'installation_manifest', 'AgentStore', 'profiles']
+    def entries(row, *, reference):
+        n = integer(row['entries'])
+        if reference or lane == 'unselected':
+            integer(n, 0)
+        elif n == 0:
+            raise ValueError('selected current dispatcher has no actual entry')
+    for row, combination in zip(value['init_rows'], bits):
+        if type(row) is not dict or set(row) != {'options', 'reference', 'current', 'actual_service_subclass'}:
+            raise ValueError('current constructor observation shape differs')
+        equal(row['options'], combination, 'current constructor combination order differs')
+        if row['actual_service_subclass'] is not True:
+            raise ValueError('current constructor did not use an actual Service subclass')
+        for key in ('reference', 'current'):
+            item = row[key]
+            if (type(item) is not dict or set(item) != {'events', 'entries', 'opaque_option_identity',
+                    'complete_state_identity', 'tool_role_and_item_identity', 'profile_calls',
+                    'explicit_store_keyword_preserved', 'frame_options_forwarded'}):
+                raise ValueError('current constructor result shape differs')
+            equal(item['events'], init_events, 'current constructor foreign effect order differs')
+            entries(item, reference=key == 'reference')
+            for field in ('opaque_option_identity', 'complete_state_identity',
+                          'tool_role_and_item_identity', 'explicit_store_keyword_preserved'):
+                if item[field] is not True:
+                    raise ValueError('current constructor identity or keyword semantics differ')
+            integer(item['profile_calls'], 1)
+            if item['frame_options_forwarded'] is not (key == 'current' and lane != 'unselected'):
+                raise ValueError('current frame option forwarding differs')
+    cases = (
+        'native-success', 'native-refusal-valid', 'native-refusal-invalid', 'native-throws',
+        'store-throws', 'native-getter-order', 'none-reference-override', 'native-reference-throws',
+        'none-admission-override', 'native-admission-override',
+        'none-reference-default', 'none-reference-invalid',
+    )
+    events = {
+        'native-success': ['store.get', 'native.retained_program'],
+        'native-refusal-valid': ['store.get', 'native.retained_program', 'reference_import'],
+        'native-refusal-invalid': ['store.get', 'native.retained_program', 'reference_import'],
+        'native-throws': ['store.get', 'native.retained_program'],
+        'store-throws': ['store.get'],
+        'native-getter-order': ['store.get', 'native.getter', 'native.getter', 'native.retained_program'],
+        'none-reference-override': ['store.get', 'reference_import'],
+        'native-reference-throws': ['store.get', 'native.retained_program', 'reference_import'],
+        'none-admission-override': ['store.get', 'admission-override'],
+        'native-admission-override': ['store.get', 'admission-override'],
+        'none-reference-default': ['store.get', 'reference_import'],
+        'none-reference-invalid': ['store.get', 'reference_import'],
+    }
+    integer(value['program_cases'], len(cases))
+    if type(value['program_rows']) is not list or len(value['program_rows']) != len(cases):
+        raise ValueError('current retained-program cases are incomplete')
+    opaque_returns = {'native-success', 'native-getter-order', 'none-reference-override',
+                      'none-admission-override', 'native-admission-override'}
+    opaque_errors = {'native-throws', 'store-throws', 'native-reference-throws'}
+    for row, case in zip(value['program_rows'], cases):
+        if (type(row) is not dict or set(row) != {'case', 'reference', 'current', 'actual_service_subclass'}
+                or row['case'] != case or row['actual_service_subclass'] is not True):
+            raise ValueError('current retained-program identity or case order differs')
+        for key in ('reference', 'current'):
+            item = row[key]
+            if type(item) is not dict or set(item) != {'events', 'outcome', 'entries'}:
+                raise ValueError('current retained-program result shape differs')
+            equal(item['events'], events[case], 'current retained-program effect/getter order differs')
+            entries(item, reference=key == 'reference')
+        equal(row['reference']['outcome'], row['current']['outcome'],
+              'current retained-program original and selected outcomes differ')
+        outcome = row['current']['outcome']
+        if case in opaque_returns:
+            equal(outcome, {'kind':'return','type':'object','opaque_identity':True},
+                  'current retained-program opaque return identity differs')
+        elif case == 'none-reference-default':
+            equal(outcome, {'kind':'return','type':'VerifiedProgram','opaque_identity':False,
+                            'default_program_exact':True}, 'current default program differs')
+        elif case in opaque_errors:
+            equal(outcome, {'kind':'raise','type':'LookupError','message':'opaque-provider-failure',
+                            'supplied_exception_identity':True}, 'current provider exception identity differs')
+        elif case == 'native-refusal-valid':
+            equal(outcome, {'kind':'raise','type':'ValueError',
+                            'message':'native Agent retained-program refusal disagrees with hosted admission',
+                            'supplied_exception_identity':False}, 'current native-refusal diagnostic differs')
+        elif (type(outcome) is not dict or set(outcome) != {'kind','type','message','supplied_exception_identity'}
+                or outcome['kind'] != 'raise' or outcome['type'] != 'HIAEditRejected'
+                or type(outcome['message']) is not str or not outcome['message']
+                or outcome['supplied_exception_identity'] is not False):
+            raise ValueError('current invalid-source reference diagnostic differs')
+    return value
+
+def _read_finite_source_domains(candidate_path, report, captured, source, lane, comparison):
+    from tools import hia_bootstrap_source_history as history
+    reader = captured_bytes(ROOT / history.HELPER, source[history.HELPER], captured)
+    if Path(history.__file__).read_bytes() != reader:
+        raise ValueError('Bootstrap source relation reader differs from captured bytes')
+    historical, expected, saved = history.capture(ROOT, take=lambda path:
+        captured_bytes(path, source[path.relative_to(ROOT).as_posix()], captured))
+    expected.update(history.graph_bindings(saved[history.SOURCE], historical))
+    equal(report['candidate_source_domain'],
+          'HISTORICAL_FIVE_BODY_COMPATIBILITY',
+          'Bootstrap candidate historical/current domain differs')
+    proof = capture(candidate_path/'historical-source-binding.json',
+                    report['files']['historical-source-binding.json'], captured)
+    equal(proof, expected, 'complete historical source binding differs')
+    equal(report['public_code_binding'], expected['historical_code']['public'],
+          'historical public wrappers do not match the restored full source')
+    current = _read_current_dispatch_process(
+        candidate_path, report, captured, source, lane, comparison, expected['current_code'])
+    equal(current['physical_source'], expected['physical_source'],
+          'current dispatcher physical source differs')
+    history.unchanged(ROOT, saved, take=lambda path:
+        captured_bytes(path, source[path.relative_to(ROOT).as_posix()], captured))
+    return {'historical_source': proof, 'current_dispatch': current}
+
+
+def _read_current_dispatch_process(candidate_path, candidate, captured, source, lane, comparison, expected_code):
+    record = comparison['current_dispatch']
+    if (type(record) is not dict or set(record) != {'label', 'start', 'result', 'report'}
+            or record['label'] != 'current-dispatch'):
+        raise ValueError('current dispatcher owned process record differs')
+    parent = Path(candidate_path).parent
+    report, result, start = owned_child(
+        parent, 'current-dispatch', 'tests/hia_bootstrap_current_dispatch.py',
+        60, captured, fixed=record)
+    if (report['schema'] != 'hepta.hia.bootstrap-current-dispatch-process.v1'
+            or report['status'] != 'PASS_CURRENT_INIT_AND_PROGRAM_PROCESS_ONLY'
+            or report['lane'] != lane or report['whole_native_stack_qualified'] is not False):
+        raise ValueError('current dispatcher fresh process scope differs')
+    if (integer(report['pid']) == 0
+            or report['pid'] == candidate['pid']
+            or integer(report['pgid']) == candidate['pgid']):
+        raise ValueError('current dispatcher shares the historical process or group')
+    for field in ('source_before', 'source_after'):
+        equal(report[field], source, 'current dispatcher actual source differs')
+    equal(report['manifest'], comparison['manifest'], 'current dispatcher actual manifest differs')
+    terminal = capture(Path(candidate_path) / 'process-terminal.json',
+                       comparison['candidate_terminal'], captured)
+    if (integer(start['started_time_ns']) < integer(terminal['sealed_time_ns'])
+            or integer(result['ended_time_ns']) < start['started_time_ns']):
+        raise ValueError('current controls ran before historical natural-terminal admission')
+    command = [report['executable'], '-I', '-B',
+               str(ROOT / 'tests/hia_bootstrap_current_dispatch.py'),
+               '--lane', lane, '--output', str(parent / 'current-dispatch')]
+    if lane == 'native':
+        argv = candidate['argv']
+        if argv.count('--manifest') != 1 or argv.index('--manifest') + 1 >= len(argv):
+            raise ValueError('historical native manifest argument differs')
+        command += ['--manifest', argv[argv.index('--manifest') + 1]]
+    equal(start['command'], command, 'current controls do not use the declared exact invocation')
+    integer(result['stdout']['bytes'], 0)
+    current = report['current_dispatch']
+    return _read_current_dispatch_control(current, expected_code, lane)
 
 
 def owned_child(parent,label,filename,seconds,captured,*,fixed=None,stderr_empty=True):
@@ -373,43 +557,123 @@ def literal_assignment(path,name,captured):
             return ast.literal_eval(node.value)
     raise ValueError("literal source declaration missing: "+name)
 
+def native_cold_inputs(path,cold,captured):
+    from tools.hia_component_cold_readback import native_cold_inputs as read_inputs
+    inputs=read_inputs(ROOT,path,read=lambda member:captured_bytes(member,None,captured))
+    if not inputs.native:
+        raise ValueError("native readback cannot substitute a hosted cold domain")
+    equal(inputs.report,cold,"native original cold report differs")
+    for member,raw in inputs.files:
+        equal(captured_bytes(member,None,captured),raw,"actual native cold input changed")
+    inputs.unchanged()
+    return inputs
+
+def native_source_custody(inputs,source,captured):
+    from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS
+    values={name:captured_bytes(ROOT/name,pin,captured) for name,pin in source.items()}
+    values.update({name:captured_bytes(ROOT/name,None,captured) for name in NATIVE_CUSTODY_INPUTS})
+    return inputs.capture_custody(values,root=ROOT)
+
+def native_builder_input_names(path,captured):
+    """Read explicit source declarations without executing builders or products."""
+    raw=captured_bytes(path,None,captured)
+    names={}
+    def read(node,local):
+        if isinstance(node,ast.Constant) and type(node.value)is str:return node.value
+        if isinstance(node,ast.Name) and node.id in local:return local[node.id]
+        if isinstance(node,(ast.Tuple,ast.List)):
+            result=[]
+            for item in node.elts:
+                if isinstance(item,ast.Starred):result.extend(read(item.value,local))
+                else:result.append(read(item,local))
+            return tuple(result)
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Add):
+            return read(node.left,local)+read(node.right,local)
+        if isinstance(node,ast.JoinedStr):
+            return ''.join(read(part,local) for part in node.values)
+        if isinstance(node,ast.FormattedValue) and node.conversion==-1 and node.format_spec is None:
+            value=read(node.value,local)
+            if type(value)is str:return value
+        if isinstance(node,ast.GeneratorExp) and len(node.generators)==1:
+            clause=node.generators[0]
+            if isinstance(clause.target,ast.Name) and not clause.is_async and not clause.ifs:
+                return tuple(read(node.elt,{**local,clause.target.id:value})
+                             for value in read(clause.iter,local))
+        raise ValueError("unsupported explicit native builder input declaration")
+    for node in ast.parse(raw).body:
+        if isinstance(node,ast.Assign) and len(node.targets)==1 and isinstance(node.targets[0],ast.Name):
+            key=node.targets[0].id
+            if key in ("SOURCE_NAME","ORIGINAL_DIRECTORY","METHOD_NAMES","INPUTS"):
+                if key in names:raise ValueError("duplicate builder input declaration")
+                names[key]=read(node.value,names)
+    result=names.get("INPUTS")
+    if type(result)is not tuple or not result or len(result)!=len(set(result)) or any(
+            type(name)is not str or Path(name).is_absolute() or ".." in Path(name).parts for name in result):
+        raise ValueError("native builder input whitelist differs")
+    return result
+
+def native_component_custody(build,inputs,captured):
+    from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS
+    builders={"hepta.hia.service-bootstrap.v1":"service_bootstrap",
+              "hepta.hia.store-artifact-profile.v1":"store_artifact_profile",
+              "hepta.hia.store-transaction.v1":"store_transaction",
+              "hepta.hia.service-context-native.v1":"service_context"}
+    schema=build["manifest"]["schema"]
+    if schema not in builders:raise ValueError("undeclared native component custody owner")
+    names=native_builder_input_names(ROOT/("tools/build_hia_"+builders[schema]+".py"),captured)
+    values={name:captured_bytes(ROOT/name,None,captured) for name in names}
+    equal(build["component_inputs"],{name:s.bytes_pin(raw)["sha256"] for name,raw in values.items()},
+          "native component fixed input whitelist or actual bytes differ")
+    development={name:captured_bytes(ROOT/name,None,captured) for name in NATIVE_CUSTODY_INPUTS}
+    equal(build.get("development_inputs"),{name:s.bytes_pin(raw)["sha256"] for name,raw in development.items()},
+          "native component development dependencies differ")
+    custody=inputs.capture_custody({**values,**development},root=ROOT)
+    equal(build.get("component_input_custody"),custody,"native component source/Git custody differs")
+
 def construction(root,pin,captured,source,*,require_cold):
     root=Path(root)
     report=capture(root/"construction.json",pin,captured)
     compiler_path=Path(report["compiler_path"])
     compiler=captured_bytes(compiler_path,report["compiler"],captured)
-    cold=None
+    cold=None;native_inputs=None
     if report["scope"]=="MATCHING_SOURCE_COLD":
         cold=capture(report["cold_report_path"],report["cold_report"],captured)
-        required={
-            "export_manifest_matches_qualification","isolated_python_without_site",
-            "nested_full_qualification_pass","nested_process_exit_zero","no_ancestor_git_identity",
-            "no_bytecode_cache_created","no_inherited_home_or_python_cache",
-            "no_inherited_seed_or_successor_images","origin_hashes_preserved",
-            "owned_process_tree_cleanup_confirmed","source_export_hashes_preserved"}
-        profile=literal_assignment(ROOT/"tools/hia_selfhost_contract.py","PROFILE",captured)
-        if (cold["schema"]!="hepta.hia.selfhost-cold-replay.v1" or cold["profile"]!=profile
-                or cold["status"]!="COLD_SELFHOST_REPLAY_PASS" or set(cold["checks"])!=required
-                or any(v is not True for v in cold["checks"].values())):
-            raise ValueError("matching complete cold admission differs")
-        integer(cold["returncode"],0)
-        equal(cold["generation_sha256"],[report["compiler"]["sha256"]]*3,"cold compiler generations differ")
-        full=cold["source_manifest"]
-        contract_path=literal_assignment(ROOT/"tools/hia_selfhost_contract.py","CONTRACT_PATH",captured)
-        contract=capture(ROOT/contract_path,None,captured)
-        expected={**contract["source_identity"]["files"]}
-        expected[contract_path]=s.bytes_pin(next(raw for p,raw in reversed(captured) if p==ROOT/contract_path))["sha256"]
-        equal(full,expected,"cold full declared source map differs")
-        for name,digest in full.items():
-            if type(name) is not str or Path(name).is_absolute() or ".." in Path(name).parts:
-                raise ValueError("cold source leaves the product root")
-            raw_source=captured_bytes(ROOT/name,None,captured)
-            equal(s.bytes_pin(raw_source)["sha256"],digest,"cold current source bytes differ")
-        for name,value in source.items():
-            if full.get(name)!=value["sha256"]:raise ValueError("component source is not in this cold")
-        nested=capture(cold["nested_report"],None,captured)
-        if Path(nested["generations"][-1]["produced_image"]).resolve()!=compiler_path.resolve():
-            raise ValueError("cold compiler path differs")
+        from tools.hia_native_cold_admission import SCHEMA
+        if cold.get("schema")==SCHEMA:
+            native_inputs=native_cold_inputs(report["cold_report_path"],cold,captured)
+            if native_inputs.compiler!=compiler_path.absolute() or native_inputs.compiler_bytes!=compiler:
+                raise ValueError("native construction compiler path or bytes differ")
+            native_source_custody(native_inputs,source,captured)
+        else:
+            required={
+                "export_manifest_matches_qualification","isolated_python_without_site",
+                "nested_full_qualification_pass","nested_process_exit_zero","no_ancestor_git_identity",
+                "no_bytecode_cache_created","no_inherited_home_or_python_cache",
+                "no_inherited_seed_or_successor_images","origin_hashes_preserved",
+                "owned_process_tree_cleanup_confirmed","source_export_hashes_preserved"}
+            profile=literal_assignment(ROOT/"tools/hia_selfhost_contract.py","PROFILE",captured)
+            if (cold["schema"]!="hepta.hia.selfhost-cold-replay.v1" or cold["profile"]!=profile
+                    or cold["status"]!="COLD_SELFHOST_REPLAY_PASS" or set(cold["checks"])!=required
+                    or any(v is not True for v in cold["checks"].values())):
+                raise ValueError("matching complete cold admission differs")
+            integer(cold["returncode"],0)
+            equal(cold["generation_sha256"],[report["compiler"]["sha256"]]*3,"cold compiler generations differ")
+            full=cold["source_manifest"]
+            contract_path=literal_assignment(ROOT/"tools/hia_selfhost_contract.py","CONTRACT_PATH",captured)
+            contract=capture(ROOT/contract_path,None,captured)
+            expected={**contract["source_identity"]["files"]}
+            expected[contract_path]=s.bytes_pin(next(raw for p,raw in reversed(captured) if p==ROOT/contract_path))["sha256"]
+            equal(full,expected,"cold full declared source map differs")
+            for name,digest in full.items():
+                if type(name) is not str or Path(name).is_absolute() or ".." in Path(name).parts:
+                    raise ValueError("cold source leaves the product root")
+                raw_source=captured_bytes(ROOT/name,None,captured)
+                equal(s.bytes_pin(raw_source)["sha256"],digest,"cold current source bytes differ")
+            for name,value in source.items():
+                if full.get(name)!=value["sha256"]:raise ValueError("component source is not in this cold")
+            nested=capture(cold["nested_report"],None,captured)
+            if Path(nested["generations"][-1]["produced_image"]).resolve()!=compiler_path.resolve():
+                raise ValueError("cold compiler path differs")
     elif report["scope"]=="DEVELOPMENT_ONLY":
         if require_cold or report["cold_report"] is not None or report["cold_report_path"] is not None:
             raise ValueError("DEV evidence cannot satisfy matching-cold qualification")
@@ -428,13 +692,14 @@ def construction(root,pin,captured,source,*,require_cold):
         elif build.get("source_manifest") is not None:
             raise ValueError("development builder invented cold source admission")
         if "component_inputs" in build:
-            for name,digest in build["component_inputs"].items():
-                if Path(name).is_absolute() or ".." in Path(name).parts:
-                    raise ValueError("builder input leaves its declared product root")
-                raw_input=captured_bytes(ROOT/name,None,captured)
-                equal(s.bytes_pin(raw_input)["sha256"],digest,"actual companion builder input differs")
-                if cold is not None and cold["source_manifest"].get(name)!=digest:
-                    raise ValueError("companion input is not in the same current cold")
+            from tools.hia_component_cold_readback import read_component_inputs
+            read_component_inputs(ROOT,build,compiler,None if cold is None else report["cold_report_path"],
+                read=lambda path:captured_bytes(path,None,captured))
+            if key=="bootstrap":
+                equal(build["component_inputs"],{name:value["sha256"] for name,value in source.items()},
+                      "complete bootstrap source snapshot differs from its builder inputs")
+            if native_inputs is not None:
+                native_component_custody(build,native_inputs,captured)
         verify_pack(manifest_path,manifest,build,compiler,source_raw,image,captured)
     unchanged(captured)
     return report,declarations,images
@@ -597,9 +862,9 @@ def zip_installation(root,expected,captured):
     if expected["RECORD_file_bytes_expected_identical"] is not False:
         raise ValueError("pip RECORD is being misrepresented as byte-identical to wheel RECORD")
     equal(expected["installed_record"]["path"],record_name,"installed RECORD path differs")
-    packaged=installed/"hepta/_data/examples/hia_bootstrap/service_bootstrap.hepta"
+    packaged=installed/"hepta/_data/examples/hia_bootstrap/service_bootstrap_word.hepta"
     actual=captured_bytes(packaged,None,captured)
-    source=captured_bytes(ROOT/"examples/hia_bootstrap/service_bootstrap.hepta",None,captured)
+    source=captured_bytes(ROOT/"examples/hia_bootstrap/service_bootstrap_word.hepta",None,captured)
     if actual!=source:raise ValueError("installed bootstrap HIA source differs")
     return installed
 
@@ -903,6 +1168,19 @@ SELECTIONS={
            "tests.test_hia_service_bootstrap_qualification.ServiceBootstrapQualificationSourceTests"),
  "native":("tests.test_hia_service_bootstrap_qualification.ServiceBootstrapNativeTests",
            "tests.test_hia_service_bootstrap_qualification.ServiceBootstrapResourceTests")}
+# Preserve the original six Source methods and name both reviewed additions.
+# Counting alone would allow one original method to be replaced by another.
+ORIGINAL_SOURCE_METHOD_IDS=(
+    SELECTIONS["source"][0]+".test_five_original_definitions_signatures_and_retained_prefix",
+    SELECTIONS["source"][0]+".test_complete_protocol_graph_and_effect_set",
+    SELECTIONS["source"][0]+".test_packaged_source_and_complete_original_caller_scope",
+    SELECTIONS["source"][1]+".test_01_generated_complete_graph_original_sources_and_actual_profile_limits",
+    SELECTIONS["source"][1]+".test_02_complete_prior_originals_and_all_derived_faults_through_VM",
+    SELECTIONS["source"][1]+".test_03_complete_unselected_public_domain_and_lazy_empty_refusal")
+SUPPLEMENTAL_SOURCE_METHOD_IDS=(
+    SELECTIONS["source"][0]+".test_reviewed_scope_proof_matches_physical_captures_and_independent_reader",
+    SELECTIONS["source"][0]+".test_historical_service_inverse_refuses_changed_physical_input")
+
 def method_ids(suite,captured):
     result=[]
     for selector in SELECTIONS[suite]:
@@ -912,7 +1190,12 @@ def method_ids(suite,captured):
         node=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name==classname)
         result.extend(module+"."+classname+"."+name for name in sorted(
             n.name for n in node.body if isinstance(n,ast.FunctionDef) and n.name.startswith("test_")))
-    integer(len(result),6 if suite=="source" else 12)
+    if suite=="source":
+        expected=ORIGINAL_SOURCE_METHOD_IDS+SUPPLEMENTAL_SOURCE_METHOD_IDS
+        integer(len(result),len(expected))
+        equal(sorted(result),sorted(expected),"source suite original/supplement method inventory differs")
+    else:
+        integer(len(result),12)
     return result
 
 def read_suite(directory,report_pin,*,require_cold):
@@ -1296,6 +1579,43 @@ def _restore_caller_journal_source(raw, provenance):
     return original
 
 
+_SCOPED_HISTORY = 'tools/hia_scoped_caller_source_history.py'
+_SCOPED_HISTORY_PIN = {"bytes":7154,"sha256":"608b2a291cfe41d5314d15da320d835c03ee5453b9987e76d383a80ce94fe773"}
+_SCOPED_SOURCE_DIGESTS = {
+    'tests/test_hia_agent_native_tools.py': {
+        '64462e8735d8be3838396808dc05391e4437b2dba093fcc265468df6abb4cb70',
+        '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2'},
+    'tests/test_hia_agent_native_machine_validation.py': {
+        '0c03b958462d2d2b8f7304b52bf419a9832037c3db4e51fa940053176fad0cbb'},
+    'tests/test_hia_agent_native_proof_contract.py': {
+        'cb958dfdac9ae83b421a55c34109247dbda64af85171525969da55ad3a6d1f03'},
+    'tests/test_hia_agent_journal_native.py': {
+        '97dec702780d755cc5c2ffa59e5a798c98dc48a17735f9b8983bfdb610d2f263'},
+    'tests/test_hia_service_context_native.py': {
+        '94bba1ba99cfeb29baa9eb34072514803af288a11d964f950c46bea431e92c1b'},
+}
+
+
+def _read_scoped_caller(root, capture, name, raw, expected):
+    if sha256(raw).hexdigest() not in _SCOPED_SOURCE_DIGESTS.get(name, set()):
+        return raw, None
+    helper = capture(_SCOPED_HISTORY)
+    if {'bytes': len(helper), 'sha256': sha256(helper).hexdigest()} != _SCOPED_HISTORY_PIN:
+        raise ValueError('scoped caller complete source-history helper changed')
+    from tools import hia_scoped_caller_source_history as history
+    if Path(history.__file__).read_bytes() != helper:
+        raise ValueError('scoped caller imported another source-history helper')
+    saved = {name: raw, _SCOPED_HISTORY: helper}
+    def take(path):
+        relative = Path(path).relative_to(root).as_posix()
+        if relative not in saved:
+            saved[relative] = capture(relative)
+        elif capture(relative) != saved[relative]:
+            raise ValueError('scoped caller selected source view changed between layers')
+        return saved[relative]
+    return history.predecessor(root, name, raw, expected, take=take)
+
+
 def _read_caller_source_admission(scope_name, declaration, inner, captured):
     """Recheck actual current callers and the optional exact successor proof."""
     if type(scope_name) is not str or scope_name not in ('ordinary', 'journal', 'context'):
@@ -1306,11 +1626,15 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
     consumed = {}
 
     def take(name, expected=None):
-        if name in consumed:
-            raise ValueError('duplicate caller source admission input')
         raw = captured_bytes(ROOT / name, expected, captured)
-        consumed[name] = s.bytes_pin(raw)
+        observed = s.bytes_pin(raw)
+        if name in consumed and consumed[name] != observed:
+            raise ValueError('caller physical source changed between layers')
+        consumed[name] = observed
         return raw
+
+    def take_path(path):
+        return take(Path(path).relative_to(ROOT).as_posix())
 
     frozen = take(_CALLER_SCOPE_AUTHORITY, _CALLER_SCOPE_AUTHORITY_PIN)
     scope = s.parse(frozen)['scopes'][scope_name]
@@ -1319,14 +1643,34 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
     integer(scope['outer_seconds'], 1800)
     from tests.hia_bootstrap_caller_predecessors import bootstrap_caller_predecessor
 
+    from tools import hia_native_cold_caller_history as native_history
+    cold_histories = []
+    cold_adjustments = {}
     adjustments = {}
     journal_adjustments = {}
     predecessors = {}
     for name, old_pin in scope['files'].items():
         physical = take(name)
-        raw = bootstrap_caller_predecessor(ROOT, name, physical, old_pin, take)
-        if raw != physical:
-            predecessors[name] = {'physical': s.bytes_pin(physical), 'predecessor': s.bytes_pin(raw)}
+        selected, selected_take, cold_history = physical, take_path, None
+        if s.bytes_pin(physical) == native_history.KNOWN_CURRENT.get(name):
+            projected, cold_history = native_history.prepare(
+                ROOT, {name: physical}, take=take_path)
+            selected, selected_take = projected[name], cold_history['prior_take']
+            cold_histories.append(cold_history)
+        def prior_take(relative):
+            return selected_take(ROOT / relative)
+        raw, predecessor_review = _read_scoped_caller(
+            ROOT, prior_take, name, selected, old_pin)
+        if predecessor_review is not None:
+            predecessors[name] = (predecessor_review if cold_history is None else {
+                'physical': s.bytes_pin(physical), 'predecessor': s.bytes_pin(raw),
+                'historical_input': s.bytes_pin(selected),
+                'prior_scope_review': predecessor_review,
+                'prior_projection_is_physical_source': False})
+        else:
+            raw = bootstrap_caller_predecessor(ROOT, name, selected, old_pin, prior_take)
+            if raw != selected:
+                predecessors[name] = {'physical': s.bytes_pin(physical), 'predecessor': s.bytes_pin(raw)}
         if s.same(s.bytes_pin(raw), old_pin):
             continue
         if name == _CALLER_JOURNAL_PATH:
@@ -1337,6 +1681,15 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
             take(_CALLER_JOURNAL_HELPER, _CALLER_JOURNAL_HELPER_PIN)
             provenance = take(_CALLER_JOURNAL_FIXTURE, _CALLER_JOURNAL_FIXTURE_PIN)
             archive = take(_CALLER_JOURNAL_ARCHIVE, _CALLER_JOURNAL_OLD)
+            if raw != physical:
+                installed = take('tests/fixtures/hia_installed_distribution_sources.json')
+                authoring = take('tests/fixtures/hia_component_authoring_successor_v1.json')
+                equal(s.bytes_pin(installed),
+                      {'bytes': 104444, 'sha256': '6b81c5c6f611e4b75fc3228936a32b1753ca33649706cda37bbae6007f69001d'},
+                      'Journal complete installed source authority differs')
+                equal(sha256(authoring).hexdigest(),
+                      '5aa32081d30e10ef29edec087c209031b21e617d9d00dcdb6338f404b01f2f5d',
+                      'Journal complete authoring source authority differs')
             if _restore_caller_journal_source(raw, provenance) != archive:
                 raise ValueError('Journal preparation original archive differs')
             authority = s.parse(provenance)
@@ -1358,6 +1711,23 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
                      _CALLER_JOURNAL_FIXTURE, _CALLER_JOURNAL_ARCHIVE)},
                 'terminal_reread_identical': True, 'production_source_exceptions': [],
             }
+            if cold_history is not None:
+                view_names = (_CALLER_JOURNAL_PATH, _CALLER_JOURNAL_HELPER,
+                    _CALLER_JOURNAL_FIXTURE, _CALLER_JOURNAL_ARCHIVE,
+                    'tests/fixtures/hia_installed_distribution_sources.json',
+                    'tests/fixtures/hia_component_authoring_successor_v1.json')
+                physical_names = (*view_names, native_history.FIXTURE,
+                                  native_history.PREVIOUS_FIXTURE)
+                journal_adjustments[name]['native_cold_source_projection'] = {
+                    'path': name, 'physical_current': s.bytes_pin(physical),
+                    'declared_predecessor': s.bytes_pin(selected),
+                    'actual_captured_files': {item: dict(consumed[item])
+                                              for item in physical_names},
+                    'historical_view_files': {item: (s.bytes_pin(selected)
+                        if item == name else dict(consumed[item])) for item in view_names},
+                    'terminal_reread_identical': True,
+                    'whole_native_delivery_qualified': False,
+                }
             continue
         if name != _CALLER_DIAGNOSTICS_PATH:
             raise ValueError('an original complete caller module changed: ' + name)
@@ -1375,6 +1745,12 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
             'original_deadline_seconds': 5, 'original_native_budget_ms': 1,
             'production_source_exception': False,
         }
+    for history in cold_histories:
+        native_history.verify_unchanged(history)
+        for name, review in history['review']['native_cold_caller_sources'].items():
+            if name in cold_adjustments and cold_adjustments[name] != review:
+                raise ValueError('independent native cold source reviews disagree')
+            cold_adjustments[name] = review
     proof = {
         'schema': 'hepta.hia.service-bootstrap-caller-source-admission.v1',
         'scope': scope_name,
@@ -1387,6 +1763,8 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
         'terminal_reread_identical': True, 'original_inventory_bytes_unchanged': True,
         'production_source_exceptions': [], 'whole_native': False,
     }
+    if cold_adjustments:
+        proof['reviewed_native_cold_caller_adjustments'] = cold_adjustments
     if predecessors:
         proof['reviewed_scope_predecessors'] = predecessors
     if journal_adjustments:
@@ -1394,7 +1772,7 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
     if 'caller_source_admission' in inner:
         equal(inner['caller_source_admission'], proof,
               'caller producer source proof differs from independent full-source readback')
-    elif adjustments or journal_adjustments or predecessors:
+    elif adjustments or journal_adjustments or predecessors or cold_adjustments:
         raise ValueError('a current caller successor requires its exact source proof')
     # Original unmodified callers still admit the prior v2 report with no new
     # proof field. A changed caller cannot obtain that legacy path.
@@ -1469,40 +1847,63 @@ def read_callers(directory,report_pin,*,require_cold):
     equal(s.bytes_pin(image)["sha256"],manifest["image_sha256"],"actual caller image changed")
     equal(manifest["image_sha256"],inner["actual_image_sha256"],"caller mapped another image")
     equal(manifest["compiler_sha256"],inner["compiler_sha256"],"caller compiler identity differs")
-    equal(manifest["source_sha256"],s.bytes_pin(captured_bytes(ROOT/"examples/hia_bootstrap/service_bootstrap.hepta",None,captured))["sha256"],
+    equal(manifest["source_sha256"],s.bytes_pin(captured_bytes(ROOT/"examples/hia_bootstrap/service_bootstrap_word.hepta",None,captured))["sha256"],
           "caller image current source differs")
     if inner["qualification_mode"]=="MATCHING_SOURCE_COLD_COMPLETE_CALLERS":
         if argv.count("--cold-report")!=1:raise ValueError("matching-cold caller command missing authority")
         cold_path=Path(argv[argv.index("--cold-report")+1])
         cold=capture(cold_path,None,captured)
-        contract_path=literal_assignment(ROOT/"tools/hia_selfhost_contract.py","CONTRACT_PATH",captured)
-        contract_raw=captured_bytes(ROOT/contract_path,None,captured)
-        expected_full={**inner["source_before"],contract_path:s.bytes_pin(contract_raw)["sha256"]}
-        equal(cold["source_manifest"],expected_full,"caller used another complete cold source")
-        required={"export_manifest_matches_qualification","isolated_python_without_site",
-            "nested_full_qualification_pass","nested_process_exit_zero","no_ancestor_git_identity",
-            "no_bytecode_cache_created","no_inherited_home_or_python_cache",
-            "no_inherited_seed_or_successor_images","origin_hashes_preserved",
-            "owned_process_tree_cleanup_confirmed","source_export_hashes_preserved"}
-        if (cold["schema"]!="hepta.hia.selfhost-cold-replay.v1"
-                or cold["status"]!="COLD_SELFHOST_REPLAY_PASS"
-                or cold["profile"]!=literal_assignment(ROOT/"tools/hia_selfhost_contract.py","PROFILE",captured)
-                or set(cold["checks"])!=required or any(value is not True for value in cold["checks"].values())):
-            raise ValueError("caller complete cold admission differs")
-        integer(cold["returncode"],0)
-        equal(cold["generation_sha256"],[inner["compiler_sha256"]]*3,"caller compiler differs from cold")
-        build=capture(manifest_path.parent/"build.json",None,captured)
-        equal(build["manifest"],manifest,"caller actual builder output differs")
-        equal(build["source_manifest"],cold["source_manifest"],"caller builder current cold source differs")
-        equal(build["cold_report_sha256"],s.bytes_pin(next(raw1 for p,raw1 in reversed(captured) if p==cold_path))["sha256"],
-              "caller cold raw identity differs")
-        nested=capture(cold["nested_report"],None,captured)
-        compiler=captured_bytes(Path(nested["generations"][-1]["produced_image"]),None,captured)
-        equal(s.bytes_pin(compiler)["sha256"],inner["compiler_sha256"],"actual caller cold compiler differs")
-        source_raw=captured_bytes(ROOT/"examples/hia_bootstrap/service_bootstrap.hepta",None,captured)
-        verify_pack(manifest_path,manifest,build,compiler,source_raw,image,captured)
-        for name,digest in build["component_inputs"].items():
-            if expected_full.get(name)!=digest:raise ValueError("caller build input lacks exact cold identity")
+        from tools.hia_native_cold_admission import SCHEMA
+        if cold.get("schema")==SCHEMA:
+            inputs=native_cold_inputs(cold_path,cold,captured)
+            compiler=inputs.compiler_bytes
+            equal(s.bytes_pin(inputs.compiler_bytes)["sha256"],inner["compiler_sha256"],
+                  "actual caller native compiler differs")
+            from tools.hia_selfhost_contract import file_digests
+            equal(inner["source_before"],file_digests(ROOT),"complete current host observation source differs")
+            observer_source={name:s.bytes_pin(captured_bytes(ROOT/name,None,captured))
+                             for name in inner["source_before"]}
+            native_source_custody(inputs,observer_source,captured)
+            build=capture(manifest_path.parent/"build.json",None,captured)
+            equal(build["manifest"],manifest,"caller actual builder output differs")
+            equal(build["source_manifest"],inputs.sources,"caller builder native source differs")
+            equal(build["cold_report_sha256"],s.bytes_pin(inputs.report_bytes)["sha256"],
+                  "caller native cold raw identity differs")
+            native_component_custody(build,inputs,captured)
+            source_raw=captured_bytes(ROOT/"examples/hia_bootstrap/service_bootstrap_word.hepta",None,captured)
+            verify_pack(manifest_path,manifest,build,inputs.compiler_bytes,source_raw,image,captured)
+        else:
+            contract_path=literal_assignment(ROOT/"tools/hia_selfhost_contract.py","CONTRACT_PATH",captured)
+            contract_raw=captured_bytes(ROOT/contract_path,None,captured)
+            expected_full={**inner["source_before"],contract_path:s.bytes_pin(contract_raw)["sha256"]}
+            equal(cold["source_manifest"],expected_full,"caller used another complete cold source")
+            required={"export_manifest_matches_qualification","isolated_python_without_site",
+                "nested_full_qualification_pass","nested_process_exit_zero","no_ancestor_git_identity",
+                "no_bytecode_cache_created","no_inherited_home_or_python_cache",
+                "no_inherited_seed_or_successor_images","origin_hashes_preserved",
+                "owned_process_tree_cleanup_confirmed","source_export_hashes_preserved"}
+            if (cold["schema"]!="hepta.hia.selfhost-cold-replay.v1"
+                    or cold["status"]!="COLD_SELFHOST_REPLAY_PASS"
+                    or cold["profile"]!=literal_assignment(ROOT/"tools/hia_selfhost_contract.py","PROFILE",captured)
+                    or set(cold["checks"])!=required or any(value is not True for value in cold["checks"].values())):
+                raise ValueError("caller complete cold admission differs")
+            integer(cold["returncode"],0)
+            equal(cold["generation_sha256"],[inner["compiler_sha256"]]*3,"caller compiler differs from cold")
+            build=capture(manifest_path.parent/"build.json",None,captured)
+            equal(build["manifest"],manifest,"caller actual builder output differs")
+            equal(build["source_manifest"],cold["source_manifest"],"caller builder current cold source differs")
+            equal(build["cold_report_sha256"],s.bytes_pin(next(raw1 for p,raw1 in reversed(captured) if p==cold_path))["sha256"],
+                  "caller cold raw identity differs")
+            nested=capture(cold["nested_report"],None,captured)
+            compiler=captured_bytes(Path(nested["generations"][-1]["produced_image"]),None,captured)
+            equal(s.bytes_pin(compiler)["sha256"],inner["compiler_sha256"],"actual caller cold compiler differs")
+            source_raw=captured_bytes(ROOT/"examples/hia_bootstrap/service_bootstrap_word.hepta",None,captured)
+            verify_pack(manifest_path,manifest,build,compiler,source_raw,image,captured)
+            for name,digest in build["component_inputs"].items():
+                if expected_full.get(name)!=digest:raise ValueError("caller build input lacks exact cold identity")
+        from tools.hia_component_cold_readback import read_component_inputs
+        read_component_inputs(ROOT,build,compiler,cold_path,
+            read=lambda path:captured_bytes(path,None,captured))
     elif inner["qualification_mode"]=="DEVELOPMENT_COMPLETE_CALLERS":
         if require_cold:raise ValueError("DEV caller result is not current cold qualification")
     else:raise ValueError("undeclared caller construction scope")

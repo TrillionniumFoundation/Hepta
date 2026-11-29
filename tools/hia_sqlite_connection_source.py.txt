@@ -1,0 +1,464 @@
+def connection_driver(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(w) < 2048 or length(o) < 256 or length(s) < 128:
+        return 4294967293
+    if valid_packet(s) == 0:
+        return 4294967295
+    magic = read_word(s, 0)
+    if magic == REQUEST_MAGIC:
+        if read_word(s, 16) != 0 or read_word(s, 24) != 0:
+            return 4294967295
+        if read_word(s, 32) != 0 or read_word(s, 40) != 0 or read_word(s, 48) != 0 or read_word(s, 56) != 0:
+            return 4294967295
+        if read_word(s, 72) != 0 or read_word(s, 80) != 0 or read_word(s, 88) != 0:
+            return 4294967295
+        operation = read_word(s, 8)
+        if operation == 0 or operation == 2:
+            if valid_request(s) == 0:
+                return 4294967295
+            return request(s, o, w)
+        if operation < 7 or operation > 10:
+            return 4294967295
+        return connection_request(s, o, w)
+    if magic != EVENT_MAGIC or get(w, 0) != STATE_MAGIC:
+        return 4294967295
+    if read_word(s, 8) != get(w, 16) or read_word(s, 16) != get(w, 8):
+        return 4294967295
+    if get(w, 24) >= 300:
+        if connection_resources(s, w) == 0:
+            return 4294967295
+        return connection_event(s, o, w)
+    if event_resources(s, w) == 0:
+        return 4294967295
+    if get(w, 24) == 100:
+        return sql_event(s, o, w)
+    return event(s, o, w)
+
+def connection_grow(o:mutbuf, w:mutbuf, need_work:u64, need_output:u64) -> u32:
+    if need_work <= length(w) and need_output <= length(o):
+        return 0
+    if need_work < length(w):
+        need_work = length(w)
+    if need_output < length(o):
+        need_output = length(o)
+    fill_range(o, 0, 64, 0)
+    put(o, 0, GROW_MAGIC)
+    put(o, 8, 1)
+    put(o, 16, need_work)
+    put(o, 24, need_output)
+    put(o, 32, length(w))
+    put(o, 40, length(o))
+    return 4294967292
+
+def connection_request(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if get(w, 0) != STATE_MAGIC or get(w, 24) != 0:
+        return 4294967295
+    role = read_word(s, 64)
+    if role != 1 and role != 2:
+        return 4294967295
+    operation = read_word(s, 8)
+    if operation == 8 or operation == 10:
+        if read_word(s, 104) != 0:
+            return 4294967295
+    else:
+        if read_word(s, 104) == 0:
+            return 4294967295
+    if get(w, 264) != 0 or get(w, 328) != 1 or get(w, 56) != 0:
+        return response(o, w, 6, 0, 0)
+    if get(w, 56 + role * 8) == 0:
+        return response(o, w, 6, 0, 0)
+    if (operation == 9 and role != 1) or (operation == 10 and role != 2):
+        return 4294967295
+    base = get(w, 136)
+    size = length(s)
+    if base > 18446744073709551615 - 512 or size > (18446744073709551615 - base - 512) >> 1:
+        return 4294967293
+    growth = widen(connection_grow(o, w, base + size * 2 + 512, 4096))
+    if growth != 0:
+        return growth
+    copy_source(s, w, 0, base, size)
+    put(w, 144, size)
+    put(w, 808, role)
+    put(w, 816, operation)
+    put(w, 312, 0)
+    fill_range(w, 704, 104, 0)
+    put(w, 768, 18446744073709551615)
+    put(w, 904, 0)
+    if operation == 7 or operation == 9:
+        at = field_start(w, base, 0)
+        size0 = field_size(w, base, 0)
+        if size0 == 0 or byte(w, at) != 5:
+            return response(o, w, 10, 0, 0)
+        normal = base + size
+        normalized = connection_normalize(w, at + 1, size0 - 1, normal)
+        statement = connection_find(o, w, normal, normalized)
+        if operation == 9:
+            statement = 0
+            if read_word(s, 104) == 1 and connection_literal_equal(o, w, at + 1, size0 - 1, 201) != 0:
+                statement = 10
+        if statement == 0:
+            return response(o, w, 10, 0, 0)
+        put(w, 704, statement)
+        put(w, 720, connection_columns(statement))
+        put(w, 792, connection_kind(statement))
+        put(w, 800, connection_bindings(statement))
+        start = normal + size0
+        put(w, 744, start)
+        put(w, 752, start + 64)
+        fill_range(w, start, 64, 0)
+    put(w, 24, 300)
+    return path_effect(o, w, 11, 0, 0)
+
+def connection_space(w:mutbuf, at:u64, remaining:u64) -> u64:
+    a = byte(w, at)
+    if (a >= 9 and a <= 13) or (a >= 28 and a <= 32):
+        return 1
+    if remaining >= 2:
+        b = byte(w, at + 1)
+        if a == 194 and (b == 133 or b == 160):
+            return 2
+        if remaining >= 3:
+            c = byte(w, at + 2)
+            if a == 225 and b == 154 and c == 128:
+                return 3
+            if a == 226 and b == 128 and ((c >= 128 and c <= 138) or c == 168 or c == 169 or c == 175):
+                return 3
+            if a == 226 and b == 129 and c == 159:
+                return 3
+            if a == 227 and b == 128 and c == 128:
+                return 3
+    return 0
+
+def connection_normalize(w:mutbuf, source:u64, size:u64, target:u64) -> u64:
+    index = 0
+    used = 0
+    pending = 0
+    while index < size:
+        gap = connection_space(w, source + index, size - index)
+        if gap != 0:
+            if used != 0:
+                pending = 1
+            index = index + gap
+        else:
+            if pending != 0:
+                store(w, target + used, 32)
+                used = used + 1
+                pending = 0
+            store(w, target + used, byte(w, source + index))
+            used = used + 1
+            index = index + 1
+    return used
+
+def connection_resources(s:readbuf, w:mutbuf) -> u64:
+    if read_word(s, 104) != 1:
+        return 0
+    phase = get(w, 24)
+    op = read_word(s, 8)
+    role = read_word(s, 32)
+    slot = read_word(s, 40)
+    generation = read_word(s, 48)
+    if phase == 350:
+        return choose(op == 33 and role == 0 and slot == 0 and generation == 0 and read_word(s, 56) == 0, 1, 0)
+    if phase >= 300 and phase <= 302:
+        return choose(op == 11 and role == 0 and slot == 0 and generation == 0, 1, 0)
+    if phase == 340:
+        return choose(op == 2 and role == 2 and slot == 1 and generation == get(w, 72) and generation != 0 and read_word(s, 56) == 0, 1, 0)
+    if phase == 303 or phase == 316 or phase == 318 or phase == 319:
+        expected = choose(phase == 303 or phase == 319, 1, get(w, 808))
+        return choose(op == 9 and role == expected and slot == expected - 1 and generation == get(w, 56 + expected * 8) and generation != 0 and read_word(s, 56) == 0, 1, 0)
+    if phase == 310:
+        if op != 4:
+            return 0
+        if read_word(s, 24) != 0:
+            expected = get(w, 808)
+            return choose(role == expected and slot == expected - 1 and generation == get(w, 56 + expected * 8) and read_word(s, 56) == 0, 1, 0)
+        if get(w, 320) == 18446744073709551615:
+            return 0
+        return choose(role == 3 and slot == 2 and generation == get(w, 320) + 1 and read_word(s, 56) == get(w, 808), 1, 0)
+    expected_op = 0
+    if phase == 311:
+        expected_op = 5
+    if phase == 312:
+        expected_op = 6
+    if phase == 313:
+        expected_op = 7
+    if phase == 314:
+        expected_op = 8
+    return choose(expected_op != 0 and op == expected_op and role == 3 and slot == 2 and generation == get(w, 56) and generation != 0 and read_word(s, 56) == get(w, 808), 1, 0)
+
+def connection_event(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    phase = get(w, 24)
+    rc = read_word(s, 24)
+    if phase == 350:
+        if rc != 0 and rc != 18446744073709551599:
+            put(w, 312, rc)
+            return response(o, w, 4, 0, 0)
+        put(w, 24, 1)
+        return path_effect(o, w, 11, 0, 0)
+    if phase == 340:
+        if rc != 0:
+            put(w, 312, rc)
+            put(w, 264, 1)
+            return response(o, w, 5, 0, 0)
+        put(w, 72, 0)
+        return response(o, w, 0, 0, 0)
+    if phase >= 300 and phase <= 302:
+        if rc != 0 or private_file(s) == 0:
+            put(w, 264, 1)
+            return response(o, w, 4, 0, 0)
+        expected_dev = 216
+        expected_ino = 224
+        if phase == 301:
+            expected_dev = 272
+            expected_ino = 280
+        if phase == 302:
+            expected_dev = 288
+            expected_ino = 296
+        if read_word(s, 80) != get(w, expected_dev) or read_word(s, 88) != get(w, expected_ino):
+            put(w, 264, 1)
+            return response(o, w, 4, 0, 0)
+        if phase < 302:
+            put(w, 24, phase + 1)
+            return path_effect(o, w, 11, 0, phase - 299)
+        if get(w, 816) == 10:
+            put(w, 24, 340)
+            return effect(o, w, 2, 2, 0, 0, 0)
+        if get(w, 816) == 9:
+            put(w, 24, 319)
+            return effect(o, w, 9, 1, 0, 0, 0)
+        if get(w, 816) == 8:
+            put(w, 24, 318)
+            return effect(o, w, 9, get(w, 808), 0, 0, 0)
+        if get(w, 808) == 2:
+            put(w, 24, 303)
+            return effect(o, w, 9, 1, 0, 0, 0)
+        return connection_sql(o, w, get(w, 704))
+    if phase == 303:
+        if rc != 0 or read_word(s, 64) > 1:
+            return 4294967295
+        if read_word(s, 64) != 1:
+            return response(o, w, 12, 0, 0)
+        return connection_sql(o, w, get(w, 704))
+    if phase == 319:
+        if rc != 0 or read_word(s, 64) > 1:
+            return 4294967295
+        if read_word(s, 64) == 0:
+            return connection_sql(o, w, 2)
+        return connection_sql(o, w, 10)
+    if phase == 318:
+        if rc != 0 or read_word(s, 64) > 1:
+            return 4294967295
+        put(w, 336, read_word(s, 64))
+        return response(o, w, 0, 336, 8)
+    if phase == 310:
+        if rc != 0:
+            put(w, 312, rc)
+            return connection_terminal(o, w)
+        put(w, 56, read_word(s, 48))
+        put(w, 320, read_word(s, 48))
+        put(w, 80, get(w, 808))
+        if get(w, 760) != 0:
+            return connection_step(o, w)
+        count = get(w, get(w, 136) + 104) - 1
+        if count != get(w, 800):
+            put(w, 784, 11)
+            return connection_finalize(o, w)
+        put(w, 712, 0)
+        if count == 0:
+            return connection_step(o, w)
+        return connection_bind(o, w)
+    if phase == 311:
+        if rc != 0:
+            put(w, 312, rc)
+            return connection_finalize(o, w)
+        put(w, 712, get(w, 712) + 1)
+        if get(w, 712) < get(w, 800):
+            return connection_bind(o, w)
+        return connection_step(o, w)
+    if phase == 312:
+        if rc == 100:
+            if get(w, 760) == 0 and get(w, 720) == 0:
+                put(w, 264, 1)
+                put(w, 784, 6)
+                return connection_finalize(o, w)
+            put(w, 728, 0)
+            put(w, 24, 313)
+            return effect(o, w, 7, 3, 0, 0, 0)
+        if rc != 101:
+            put(w, 312, rc)
+        return connection_finalize(o, w)
+    if phase == 313:
+        if rc != 0:
+            put(w, 312, rc)
+            return connection_finalize(o, w)
+        size = read_word(s, 128)
+        kind = read_word(s, 64)
+        count = read_word(s, 72)
+        if get(w, 760) != 0:
+            if count != 1 or kind != 1 or size != 8 or get(w, 736) != 0:
+                put(w, 264, 1)
+                put(w, 784, 6)
+                return connection_finalize(o, w)
+            put(w, 768, read_word(s, 136))
+            put(w, 736, 1)
+            return connection_step(o, w)
+        if count != get(w, 720) or kind < 1 or kind > 5:
+            put(w, 264, 1)
+            put(w, 784, 6)
+            return connection_finalize(o, w)
+        if ((kind == 1 or kind == 2) and size != 8) or (kind == 5 and size != 0):
+            put(w, 264, 1)
+            put(w, 784, 6)
+            return connection_finalize(o, w)
+        at = get(w, 752)
+        if at > 18446744073709551615 - 16 or size > 18446744073709551615 - at - 16:
+            return 4294967293
+        need = at + 16 + size
+        if need > length(w):
+            target = need
+            if length(w) <= 9223372036854775807 and length(w) * 2 > target:
+                target = length(w) * 2
+            return connection_grow(o, w, target, length(o))
+        put(w, at, kind)
+        put(w, at + 8, size)
+        copy_source(s, w, 136, at + 16, size)
+        put(w, 752, need)
+        column = get(w, 728) + 1
+        put(w, 728, column)
+        if column < count:
+            put(w, 24, 313)
+            return effect(o, w, 7, 3, column, 0, 0)
+        if get(w, 736) == 18446744073709551615:
+            return 4294967295
+        put(w, 736, get(w, 736) + 1)
+        return connection_step(o, w)
+    if phase == 314:
+        put(w, 56, 0)
+        if get(w, 312) == 0 and rc != 0:
+            put(w, 312, rc)
+        if get(w, 312) != 0 or get(w, 784) != 0:
+            return connection_terminal(o, w)
+        if get(w, 760) != 0:
+            if get(w, 736) != 1:
+                put(w, 264, 1)
+                return response(o, w, 6, 0, 0)
+            put(w, 736, 0)
+            return connection_terminal(o, w)
+        if get(w, 816) == 9:
+            current = get(w, 32)
+            if current == 2:
+                put(w, 904, 0)
+                return connection_sql(o, w, 10)
+            if current < 19:
+                return connection_sql(o, w, current + 1)
+            return connection_terminal(o, w)
+        if get(w, 792) == 2:
+            put(w, 760, 1)
+            return connection_sql(o, w, 200)
+        return connection_terminal(o, w)
+    if phase == 316:
+        if rc != 0 or read_word(s, 64) > 1:
+            return 4294967295
+        if get(w, 312) != 0 and get(w, 904) != 0:
+            put(w, 264, 1)
+            if get(w, 808) == 1:
+                put(w, 120, 2)
+        elif get(w, 808) == 1:
+            put(w, 120, choose(read_word(s, 64) == 0, 1, 0))
+        return connection_result(o, w)
+    return 4294967295
+
+def connection_sql(o:mutbuf, w:mutbuf, statement:u64) -> u32:
+    put(w, 24, 310)
+    put(w, 32, statement)
+    put(w, 80, get(w, 808))
+    size = sql_size(statement)
+    count = widen(effect(o, w, 4, get(w, 808), 0, 0, size))
+    if count >= 4294967292:
+        return count
+    sql_bytes(o, statement)
+    return count
+
+def connection_bind(o:mutbuf, w:mutbuf) -> u32:
+    index = get(w, 712) + 1
+    base = get(w, 136)
+    at = field_start(w, base, index)
+    size = field_size(w, base, index)
+    if size == 0:
+        put(w, 784, 8)
+        return connection_finalize(o, w)
+    kind = byte(w, at)
+    if kind == 3:
+        result = signed_integer(w, at + 1, size - 1)
+        if result != 1:
+            put(w, 784, choose(result == 2, 7, 8))
+            return connection_finalize(o, w)
+        put(w, 24, 311)
+        return buffer_effect(o, w, 5, 3, index, 3, 336, 8)
+    if kind > 6 or (kind <= 2 and size != 1) or (kind == 4 and size != 9):
+        put(w, 784, choose(kind == 9, 9, 8))
+        return connection_finalize(o, w)
+    put(w, 24, 311)
+    return buffer_effect(o, w, 5, 3, index, kind, at + 1, size - 1)
+
+def connection_step(o:mutbuf, w:mutbuf) -> u32:
+    if get(w, 32) == 2 and get(w, 760) == 0:
+        put(w, 904, 1)
+        if get(w, 808) == 1:
+            put(w, 120, 2)
+    put(w, 24, 312)
+    return effect(o, w, 6, 3, 0, 0, 0)
+
+def connection_finalize(o:mutbuf, w:mutbuf) -> u32:
+    put(w, 24, 314)
+    return effect(o, w, 8, 3, 0, 0, 0)
+
+def connection_terminal(o:mutbuf, w:mutbuf) -> u32:
+    put(w, 24, 316)
+    return effect(o, w, 9, get(w, 808), 0, 0, 0)
+
+def connection_result(o:mutbuf, w:mutbuf) -> u32:
+    if get(w, 312) != 0:
+        return response(o, w, 5, 0, 0)
+    if get(w, 784) != 0:
+        return response(o, w, get(w, 784), 0, 0)
+    if get(w, 816) == 9:
+        return response(o, w, 0, 0, 0)
+    at = get(w, 744)
+    size = get(w, 752) - at
+    if size > 18446744073709551615 - 136:
+        return 4294967293
+    growth = widen(connection_grow(o, w, length(w), size + 136))
+    if growth != 0:
+        return growth
+    put(w, at, ROWS_MAGIC)
+    put(w, at + 8, 1)
+    put(w, at + 16, get(w, 704))
+    put(w, at + 24, get(w, 736))
+    put(w, at + 32, get(w, 720))
+    put(w, at + 40, get(w, 768))
+    put(w, at + 48, size)
+    put(w, at + 56, 0)
+    return response(o, w, 0, at, size)
+
+def connection_literal_equal(o:mutbuf, w:mutbuf, at:u64, size:u64, statement:u64) -> u64:
+    if sql_size(statement) != size:
+        return 0
+    sql_bytes(o, statement)
+    index = 0
+    while index < size:
+        if byte(o, 136 + index) != byte(w, at + index):
+            return 0
+        index = index + 1
+    return 1
+
+def connection_find(o:mutbuf, w:mutbuf, at:u64, size:u64) -> u64:
+    statement = 1
+    while statement < 203:
+        if statement == 20:
+            statement = 100
+        if statement == 137:
+            statement = 202
+        if connection_literal_equal(o, w, at, size, statement) != 0:
+            return statement
+        statement = statement + 1
+    return 0

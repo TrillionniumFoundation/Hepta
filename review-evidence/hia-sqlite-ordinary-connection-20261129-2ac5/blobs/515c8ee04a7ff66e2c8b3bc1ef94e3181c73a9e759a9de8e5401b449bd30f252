@@ -1,0 +1,36 @@
+from pathlib import Path
+import hashlib,io,json,os,subprocess,tarfile,time
+S=Path('/Users/qianqi/work/hia-sqlite-original-831110-20261129-2ac5/current-source');W=S.parent
+O=W/'ordinary-connection-source-commit-v1';O.mkdir(mode=0o700)
+HEAD='c461e0f76c1b38e48bbafdf8c9cd9f8943471805'
+assert subprocess.check_output(['git','-C',str(S),'rev-parse','HEAD'],text=True).strip()==HEAD
+ar=W/'ordinary-connection-transport-v6/candidate.tar.gz';raw=ar.read_bytes()
+assert hashlib.sha256(raw).hexdigest()=='ef9b15c07746971dd363b50cb00ad34c9b5a2a82630c75b4baedb543b71e0840'
+with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')as tf:expected=json.loads(tf.extractfile('manifest.json').read())
+assert len(expected)==19
+for name,pin in expected.items():
+ r=(S/name).read_bytes()
+ assert len(r)==pin['bytes']and hashlib.sha256(r).hexdigest()==pin['sha256'],name
+dirty=set(filter(None,subprocess.check_output(['git','-C',str(S),'diff','--name-only','-z']).decode().split('\0')))
+untracked=set(filter(None,subprocess.check_output(['git','-C',str(S),'ls-files','--others','--exclude-standard','-z']).decode().split('\0')))
+assert dirty=={'MANIFEST.in','hepta/hia_agent_store.py','hepta/hia_execution_budget_native.py','tools/hia_selfhost_contract.py'}
+assert dirty|untracked==set(expected)and len(untracked)==15
+assert not subprocess.check_output(['git','-C',str(S),'diff','--cached','--name-only'])
+for name in ('tests/test_hia_sqlite_store.py','tests/test_hia_sqlite_store_integration.py','tests/hia_sqlite_current_reference.py','tests/test_hia_sqlite_current_reference.py','tests/test_hia_execution_budget_native.py'):
+ assert (S/name).read_bytes()==subprocess.check_output(['git','-C',str(S),'show',HEAD+':'+name])
+(O/'full-source-diff.patch').write_bytes(subprocess.check_output(['git','-C',str(S),'diff','--binary']))
+subprocess.run(['git','-C',str(S),'add','--',*sorted(expected)],capture_output=True,check=True)
+message='Add HIA-owned ordinary SQLite connections and shared budget roles'
+done=subprocess.run(['git','-C',str(S),'commit','-m',message],capture_output=True)
+(O/'commit.stdout').write_bytes(done.stdout);(O/'commit.stderr').write_bytes(done.stderr)
+assert done.returncode==0,done.stderr
+head=subprocess.check_output(['git','-C',str(S),'rev-parse','HEAD'],text=True).strip()
+tree=subprocess.check_output(['git','-C',str(S),'rev-parse','HEAD^{tree}'],text=True).strip()
+parents=subprocess.check_output(['git','-C',str(S),'show','-s','--format=%P','HEAD'],text=True).strip().split()
+assert parents==[HEAD]and not subprocess.check_output(['git','-C',str(S),'status','--porcelain=v1'])
+for name,pin in expected.items():
+ r=subprocess.check_output(['git','-C',str(S),'show',head+':'+name])
+ assert len(r)==pin['bytes']and hashlib.sha256(r).hexdigest()==pin['sha256']
+record={'status':'ORDINARY_SOURCE_COMMIT_COMPLETE','head':head,'tree':tree,'parents':parents,'paths':expected,'normal_commit':True,'ordinary_component_methods':9,'original_sqlite_methods':13,'original_sqlite_subtests':256,'source_successor_controls':7,'original_reference_controls':4,'inherited_budget_source_control_failure_retained':True,'unwrapped_five_source_controls_pass':False,'whole_native_delivery_qualified':False,'ordinary_default_service_cutover':False,'legacy_retired':False}
+(O/'result.json').write_text(json.dumps(record,indent=2,sort_keys=True)+'\n')
+print(json.dumps({k:v for k,v in record.items()if k!='paths'}),flush=True)

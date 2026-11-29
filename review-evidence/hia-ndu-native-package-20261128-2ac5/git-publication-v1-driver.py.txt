@@ -1,0 +1,42 @@
+import pathlib,subprocess,json,hashlib,stat,time,sys
+W=pathlib.Path("/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5");N=W/"native-package-source"
+O=W/"native-package-evidence-publication-v1";O.mkdir(mode=0o700,exist_ok=False)
+(O/"driver.py").write_text(SCRIPT)
+prefix="review-evidence/hia-ndu-native-package-20261128-2ac5";E=N/prefix
+base="20a188f8981f90a25e70fb611029dfb3229bf3b0";source="e671746ad7b0c8c40532bb2bf43c4d7538532e0f"
+commands=[]
+def run(args):
+ t=time.monotonic();r=subprocess.run(["git","-C",str(N),*args],stdout=subprocess.PIPE,stderr=subprocess.PIPE);i=len(commands)
+ (O/f"git-{i:02d}.stdout").write_bytes(r.stdout);(O/f"git-{i:02d}.stderr").write_bytes(r.stderr)
+ row={"argv":["git","-C",str(N),*args],"returncode":r.returncode,"seconds":time.monotonic()-t}
+ commands.append(row);(O/"commands.json").write_text(json.dumps(commands,indent=2)+"\n")
+ if r.returncode:raise RuntimeError(row|{"stderr":r.stderr.decode(errors="replace")})
+ return r.stdout
+assert run(["rev-parse","HEAD"]).decode().strip()==source
+assert run(["symbolic-ref","--short","HEAD"]).decode().strip()=="codex/hia-ndu-native-package-members-20261128-2ac5"
+assert run(["status","--porcelain=v1"]).decode()==f"?? {prefix}/\n"
+m=json.loads((E/"artifact-manifest.json").read_text());assert m["source_commit"]==source
+names={p.name for p in E.iterdir()};assert names==set(m["files"])|{"artifact-manifest.json"}
+for name,row in m["files"].items():
+ p=E/name;s=p.lstat();assert stat.S_ISREG(s.st_mode) and not p.is_symlink() and s.st_nlink==1,(name,"physical")
+ raw=p.read_bytes();assert len(raw)==row["bytes"] and hashlib.sha256(raw).hexdigest()==row["sha256"],name
+ assert row["git_mode"]=="100644" and len(raw)<100*1024*1024,name
+summary=json.loads((E/"summary.json").read_text())
+for name in summary["source_paths"]:
+ raw=(N/name).read_bytes();assert raw==run(["show",source+":"+name]),name
+run(["add","--",prefix])
+staged=run(["diff","--cached","--name-only"]).decode().splitlines()
+assert len(staged)==20 and all(x.startswith(prefix+"/") for x in staged),staged
+run(["commit","-m","Preserve complete native NDU wheel qualification and migration evidence"])
+head=run(["rev-parse","HEAD"]).decode().strip();tree=run(["rev-parse","HEAD^{tree}"]).decode().strip()
+assert run(["rev-parse","HEAD^"]).decode().strip()==source
+assert run(["diff-tree","--no-commit-id","--name-only","-r","HEAD"]).decode().splitlines()==staged
+assert run(["status","--porcelain=v1"])==b""
+bundle=O/"ndu-native-package-complete.bundle"
+run(["-c","pack.threads=2","bundle","create",str(bundle),"refs/heads/codex/hia-ndu-native-package-members-20261128-2ac5","^"+base])
+run(["bundle","verify",str(bundle)])
+h=hashlib.sha256()
+with bundle.open("rb") as f:
+ for b in iter(lambda:f.read(1024*1024),b""):h.update(b)
+report={"schema":"hepta.hia.ndu-native-package-publication.v1","status":"PASS","head":head,"tree":tree,"source_commit":source,"source_tree":run(["rev-parse",source+"^{tree}"]).decode().strip(),"parent":source,"base":base,"evidence_files":len(staged),"production_paths_unchanged":summary["source_paths"],"clean":True,"bundle":{"path":str(bundle),"bytes":bundle.stat().st_size,"sha256":h.hexdigest()},"matching_current_cold":False}
+(O/"report.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2),flush=True)
