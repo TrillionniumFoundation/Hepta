@@ -57,7 +57,7 @@ def scratch_start(o:mutbuf, w:mutbuf, phase:u64, result:u64) -> u32:
             if scratch_receipt(w) == 0:
                 return 0
             return scratch_atomic_begin(o, w, 3044, 1, get(w, SC_JSON), get(w, SC_JSON_SIZE))
-        if operation != 0:
+        if operation != 0 and operation != 5:
             return 0
         put(w, SC_OWN_FD, NONE)
         put(w, SC_PARENT_FD, NONE)
@@ -72,6 +72,8 @@ def scratch_start(o:mutbuf, w:mutbuf, phase:u64, result:u64) -> u32:
         if result >= 4294967000 or scratch_selected(w) == 0:
             return sc_finish(w)
         put(w, SC_SELECTED, 1)
+        if get(w, SC_OP) == 5:
+            return sc_finish(w)
         if get(w, SC_STATE_SIZE) >= 1048576:
             sc_error(w, E_EMPTY, 36)
             return sc_finish(w)
@@ -477,7 +479,7 @@ def source_program():
  return compose(source)
 def main():
  p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');a=p.parse_args()
- doc=document(source_program(),'system_jobctl_scratch');text=render_assembly(doc);path=ROOT/'examples/hia_bootstrap/system_jobctl_scratch.hepta'
+ doc=document(source_program(),'system_jobctl_scratch',closed_entry='advance');text=render_assembly(doc);path=ROOT/'examples/hia_bootstrap/system_jobctl_scratch.hepta'
  if a.check:assert path.read_text()==text
  else:path.write_text(text)
  print(path.name,len(text),'functions',len(doc['functions']),'blocks',sum(len(f['blocks'])for f in doc['functions']),'ops',sum(len(b['ops'])for f in doc['functions']for b in f['blocks']),flush=True)

@@ -3,6 +3,7 @@ from hashlib import sha256
 import json,os,re,signal,stat,subprocess,sys,time
 
 D=Path(sys.argv[1]);assert os.geteuid()==0
+diagnostics=len(sys.argv)>2 and sys.argv[2]=='--diagnostics'
 os.umask(0o022)
 for target,name in [('/var/lib','hia-start-private-varlib'),('/etc','hia-start-private-etc')]:
  subprocess.run(['/usr/bin/mount','-t','tmpfs','-o','mode=0755',name,target],check=True)
@@ -43,6 +44,47 @@ case('pty-cancel-stop-failure',request={'op':'pty'},env={'HIA_START_DELAY_MS':'3
 for n in [128,4095,4096,4097,8191,8192,8193,16383]:
  case('pty-stdin-'+str(n),request={'op':'pty'},env={'HIA_START_RUN_MODE':'stdin'},json_bytes=n,tail=b'T'*12000)
 
+
+# The original fixed Rust launch configuration selects invisible /proc even for
+# engine jobs, while its own original-group proof correctly refuses that view.
+# The repaired native START changes this one property only for ScratchOwner's
+# exact, noninteractive engine selection. Keep all original observations here.
+engine_stdin='{"schema":"hepta.rea.static-request.v1","profile":{"provider":"jadx"}}'
+for label,change,selected in [
+ ('jadx',{},True),
+ ('ghidra',{'stdin':engine_stdin.replace('jadx','ghidra')},True),
+ ('duplicate-provider',{'stdin':'{"schema":"hepta.rea.static-request.v1","profile":{"provider":"other","provider":"jadx"}}'},True),
+ ('other-provider',{'stdin':engine_stdin.replace('jadx','other')},False),
+ ('wrong-schema',{'stdin':engine_stdin.replace('static-request.v1','static-request.v2')},False),
+ ('invalid-json',{'stdin':'{'},False),
+ ('array-json',{'stdin':'[]'},False),
+ ('extra-argument',{'args':['rea-static-worker','extra']},False),
+ ('wrong-argument',{'args':['other']},False),
+ ('no-stdin',{'stdin':None},False),
+ ('empty-stdin',{'stdin':''},False),
+ ('interactive',{'op':'pty'},False),
+]:
+ case('engine-proc-'+label,request={'args':['rea-static-worker'],'stdin':engine_stdin,**change},engine_proc=selected)
+
+
+# Preserve the original 41 controls; this opt-in campaign drives the actual
+# native continuation with a byte corpus, including read-chunk boundaries.
+if diagnostics:
+ cases=[]
+ payloads=[('empty',b''),('single-bytes',b''.join(bytes([i,0]) for i in range(256))),
+           ('all-pairs',b''.join(bytes([i,j,0]) for i in range(256) for j in range(256))),
+           ('valid-unicode','ASCII Ω 中 😀\r\n\x00'.encode())]
+ sequences=[b'\xc2',b'\xc2\xa9',b'\xe0\xa0',b'\xe0\xa0\x80',b'\xed\xa0\x80',
+            b'\xf0\x90\x80',b'\xf0\x90\x80\x80',b'\xf4\x90\x80\x80',
+            b'\xf1\x80\xff',b'\r\n\x00']
+ for i,sequence in enumerate(sequences):
+  payloads.append(('terminal-'+str(i),sequence))
+  for prefix in [4093,4094,4095,4096,4097]:
+   payloads.append(('boundary-'+str(i)+'-'+str(prefix),b'x'*prefix+sequence+b'Z'+sequence))
+ payloads.append(('nine-MiB',b'q'*(9*1024*1024)+b'\xf1\x80\x00\xff\r\n'))
+ for name,payload in payloads:
+  case('stderr-'+name,env={'HIA_START_RUN_RC':'17','HIA_START_RUN_MODE':'stderr-file'},diagnostic_payload=payload)
+
 def discard(path):
  if path.is_symlink() or path.is_file() or (path.exists() and not path.is_dir()):path.unlink()
  elif path.is_dir():
@@ -71,6 +113,7 @@ def inventory():
 rows=[]
 for c in cases:
  samples=[]
+ stderr_samples=[]
  for image in [reference,native]:
   discard(registry)
   for n in ['launch-count','show-count','stop-count','launch-argv']:discard(probe/n)
@@ -79,6 +122,7 @@ for c in cases:
    q['stdin']='';raw=json.dumps(q,separators=(',',':'),ensure_ascii=False).encode();q['stdin']='x'*(c['json_bytes']-len(raw))
   raw=json.dumps(q,separators=(',',':'),ensure_ascii=False).encode()
   stdin=probe/'input';stdin.write_bytes(raw+b'\n'+c.get('tail',b''))
+  if diagnostics:(probe/'launch-error').write_bytes(c['diagnostic_payload'])
   command=[str(image)]
   if c.get('trace') and image==native:
    command=['/usr/bin/strace','-f','-qq','-s','200','-e','trace=execve,execveat,wait4,fsync,renameat,rename,flock','-o',str(D/(c['name']+'.trace')),*command]
@@ -105,17 +149,28 @@ for c in cases:
   response=stdout[len(prefix):]
   parsed=json.loads(response) if response else None
   if process.returncode==0:assert stderr==b'' and response.endswith(b'\n'),(c['name'],image.name,stderr)
+  stderr_samples.append(stderr)
+  stderr_path=None
+  if diagnostics:
+   stderr_path=str(D/(c['name']+'-'+image.name+'.stderr'));Path(stderr_path).write_bytes(stderr)
   inv=inventory()
   argv=(probe/'launch-argv').read_bytes() if (probe/'launch-argv').exists() else b''
   argv=re.sub(rb'(Description=Hepta Runtime [^ ]+ )[0-9a-f]{32}',rb'\1<kernel-nonce>',argv)
   counts={n:(probe/(n+'-count')).stat().st_size if (probe/(n+'-count')).exists() else 0 for n in ['launch','show','stop']}
-  samples.append({'rc':process.returncode,'response':parsed,'prefix_sha256':sha256(prefix).hexdigest(),'inventory':inv,'argv_hex':argv.hex(),'counts':counts,'stderr_hex':stderr.hex(),'seconds':time.monotonic()-started})
+  samples.append({'rc':process.returncode,'response':parsed,'prefix_sha256':sha256(prefix).hexdigest(),'inventory':inv,'argv_hex':argv.hex(),'counts':counts,'stderr_hex':stderr.hex() if not diagnostics else None,'stderr_bytes':len(stderr),'stderr_sha256':sha256(stderr).hexdigest(),'stderr_path':stderr_path,'seconds':time.monotonic()-started})
  expected,actual=samples
  compared=['rc','response','prefix_sha256','inventory','argv_hex','counts','stderr_hex']
- passed=all(expected[k]==actual[k] for k in compared)
- row={'case':c['name'],'passed':passed,'reference':expected,'native':actual};rows.append(row)
+ delta=None
+ comparison_expected=dict(expected)
+ if c.get('engine_proc'):
+  before=bytes.fromhex(expected['argv_hex']);after=bytes.fromhex(actual['argv_hex'])
+  assert before.count(b'ProtectProc=invisible')==1 and after.count(b'ProtectProc=default')==1
+  comparison_expected['argv_hex']=before.replace(b'ProtectProc=invisible',b'ProtectProc=default').hex()
+  delta={'field':'systemd ProtectProc','original':'invisible','native':'default','reason':'complete original engine process-group visibility'}
+ passed=all(comparison_expected[k]==actual[k] for k in compared) and stderr_samples[0]==stderr_samples[1]
+ row={'case':c['name'],'passed':passed,'reference':expected,'native':actual,'intentional_behavior_correction':delta,'byte_stderr_equal':stderr_samples[0]==stderr_samples[1]};rows.append(row)
  print(json.dumps(row,ensure_ascii=False),flush=True)
- (D/'qualification.json').write_text(json.dumps({'status':'running' if passed else 'failed','cases':rows,'error_diagnostics_exact':True,'scope':'Complete START/PTY control, argv, process, binding, cancellation, and persistent registry under private fixed external command fixtures'},indent=2)+'\n')
+ (D/'qualification.json').write_text(json.dumps({'status':'running' if passed else 'failed','cases':rows,'error_diagnostics_exact':True,'profile':'diagnostics-stream' if diagnostics else 'original-41','scope':'Complete START/PTY control, argv, process, binding, cancellation, and persistent registry under private fixed external command fixtures'},indent=2)+'\n')
  if not passed:raise SystemExit(1)
-(D/'qualification.json').write_text(json.dumps({'status':'passed','cases':rows,'error_diagnostics_exact':True,'scope':'Complete START/PTY control, argv, process, binding, cancellation, and persistent registry under private fixed external command fixtures; actual systemd and DynamicUser supervisor remain separate'},indent=2)+'\n')
+(D/'qualification.json').write_text(json.dumps({'status':'passed','cases':rows,'error_diagnostics_exact':True,'profile':'diagnostics-stream' if diagnostics else 'original-41','scope':'Complete START/PTY control, argv, process, binding, cancellation, and persistent registry under private fixed external command fixtures; actual systemd and DynamicUser supervisor remain separate'},indent=2)+'\n')
 print(json.dumps({'status':'passed','cases':len(rows)}),flush=True)

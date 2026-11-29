@@ -24,6 +24,7 @@ int main(int argc,char **argv){
   unsigned long out=number("HIA_START_OUT"),err=number("HIA_START_ERR");unsigned char data[65536];memset(data,'q',sizeof data);
   while(out||err){size_t n=out>sizeof data?sizeof data:out;all(1,data,n);out-=n;n=err>sizeof data?sizeof data:err;all(2,data,n);err-=n;}
   if(!strcmp(mode,"stderr-invalid")){const unsigned char b[]={0xff,0xe1,0x80,'\r','\n','x',0};all(2,b,sizeof b);}
+  if(!strcmp(mode,"stderr-file")){int e=open("/var/lib/qa-probes/launch-error",O_RDONLY);if(e<0)return 97;unsigned char b[16384];for(;;){ssize_t n=read(e,b,sizeof b);if(n<0&&errno==EINTR)continue;if(n<0)return 98;if(!n)break;all(2,b,(size_t)n);}close(e);}
   unsigned long delay=number("HIA_START_DELAY_MS");while(delay){unsigned long ms=delay>100?100:delay;usleep((useconds_t)(ms*1000));delay-=ms;}
   int sig=(int)number("HIA_START_CHILD_SIGNAL");if(sig)raise(sig);
   return (int)number("HIA_START_RUN_RC");

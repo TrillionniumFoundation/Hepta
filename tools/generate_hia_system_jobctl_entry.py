@@ -77,6 +77,8 @@ def entry(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if mode == 2:
             put(w, 0, 2000)
     if mode == 1:
+        if phase == 3000 or phase == 3001:
+            return 21
         return 25
     if mode != 2:
         return 0

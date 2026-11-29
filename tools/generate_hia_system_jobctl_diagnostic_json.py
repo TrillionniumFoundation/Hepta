@@ -1036,7 +1036,7 @@ def source_program():
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
-    program=document(source_program(),'system_jobctl_diagnostic_json')
+    program=document(source_program(),'system_jobctl_diagnostic_json',closed_entry='diagnostic_json')
     result=render_assembly(program)
     target=ROOT/SOURCE
     if args.check:
