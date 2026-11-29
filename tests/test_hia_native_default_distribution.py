@@ -1,0 +1,177 @@
+"""Default native frontend controls; complete build/install gates are separate."""
+from hashlib import sha256
+import ast
+import base64
+import csv
+import io
+import json
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+import zipfile
+from unittest.mock import patch
+
+from tools import build_hia_native_distribution as native
+from tools import hia_wheel_backend as backend
+from tools import hia_native_sdist as source_distribution
+from tests import hia_native_default_source_history as successor
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def minimal_elf():
+    body = bytearray(120)
+    body[:7] = b"\x7fELF\x02\x01\x01"
+    struct.pack_into("<HH", body, 16, 2, 62)
+    struct.pack_into("<Q", body, 32, 64)
+    struct.pack_into("<HHH", body, 52, 64, 56, 1)
+    struct.pack_into("<I", body, 64, 1)
+    return bytes(body)
+
+
+def archive_fixture(root, change=None):
+    """Independent ZIP reader fixture, not a source-qualified executable."""
+    elf = minimal_elf()
+    metadata = {
+        native.DIST + "/METADATA": native.METADATA,
+        native.DIST + "/WHEEL": native.WHEEL_SET,
+        native.DIST + "/native-package.json": (json.dumps({
+            "schema": "hepta.hia.native-wheel-set-package.v1",
+            "package_sha256": "1" * 64, "package_bytes": 512,
+            "member_count": 1, "volumes": 1,
+            "original_dispatcher_sha256": "2" * 64,
+            "wheel_dispatcher_sha256": sha256(elf).hexdigest(),
+        }, separators=(",", ":")) + "\n").encode(),
+    }
+    files = {native.SCRIPTS + "hia": elf, **metadata}
+    if change == "python":
+        files[native.SCRIPTS + "legacy.py"] = b"print('forbidden')\n"
+    if change == "shell":
+        files[native.SCRIPTS + "hia"] = b"#!/bin/sh\ntrue\n"
+    if change == "interpreter":
+        raw = bytearray(elf)
+        struct.pack_into("<I", raw, 64, 3)
+        files[native.SCRIPTS + "hia"] = bytes(raw)
+    record = io.StringIO(newline="")
+    writer = csv.writer(record, lineterminator="\n")
+    for name, raw in files.items():
+        writer.writerow([name, "sha256=" + base64.urlsafe_b64encode(sha256(raw).digest()).rstrip(b"=").decode(), str(len(raw))])
+    writer.writerow([native.DIST + "/RECORD", "", ""])
+    files[native.DIST + "/RECORD"] = record.getvalue().encode()
+    if change == "record":
+        files[native.DIST + "/RECORD"] = files[native.DIST + "/RECORD"].replace(b"sha256=", b"sha257=", 1)
+    target = root / native.WHEEL_NAME
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED) as archive:
+        for name, raw in files.items():
+            info = zipfile.ZipInfo(name)
+            info.create_system = 3
+            info.external_attr = (0o100500 if name == native.SCRIPTS + "hia" else 0o100400) << 16
+            archive.writestr(info, raw)
+    return target
+
+
+class NativeArchiveReaderControls(unittest.TestCase):
+    def test_complete_collection_record_and_actual_member_inventory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            wheel = archive_fixture(Path(temporary))
+            actual = native.verify_native_wheel(wheel, required_profile="collection")
+            self.assertEqual(actual["member_count"], 1)
+            self.assertEqual(actual["profile"], "collection")
+            self.assertTrue(actual["no_hosted_runtime_files"])
+            expected = {"hia": {"bytes": len(minimal_elf()), "sha256": sha256(minimal_elf()).hexdigest(), "mode": 0o500}}
+            native.verify_native_wheel(wheel, expected, required_profile="collection")
+            expected["hia"]["bytes"] += 1
+            with self.assertRaises(ValueError):
+                native.verify_native_wheel(wheel, expected, required_profile="collection")
+
+    def test_hosted_files_interpreters_and_wrong_record_are_rejected(self):
+        for change in ("python", "shell", "interpreter", "record"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as temporary:
+                with self.assertRaises(ValueError):
+                    native.verify_native_wheel(archive_fixture(Path(temporary), change))
+
+    def test_source_report_profile_cannot_be_selected_by_filename(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            wheel = archive_fixture(Path(temporary))
+            with self.assertRaises(ValueError):
+                native.verify_native_wheel(wheel, required_profile="legacy")
+
+    def test_readback_rejects_redirected_artifact(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            wheel = archive_fixture(root)
+            link = root / "redirect.whl"
+            link.symlink_to(wheel)
+            with self.assertRaises(ValueError):
+                native.verify_native_wheel(link)
+
+
+class NativeFrontendSourceControls(unittest.TestCase):
+    def test_historical_qa_callable_is_explicit_reference(self):
+        from tests import hia_distribution_fixture as fixture
+        self.assertIs(fixture.ordinary_wheel, fixture.reference_wheel)
+        self.assertEqual(fixture.reference_build_settings(),
+                         ("--config-settings", "hia.reference-wheel=true"))
+
+    def test_native_dependency_and_editable_hooks_do_not_select_hosted_builders(self):
+        for settings in (None, {}, {"hia.reference-wheel": "false"}):
+            self.assertEqual(backend.get_requires_for_build_wheel(settings), [])
+            self.assertEqual(backend.get_requires_for_build_editable(settings), [])
+            self.assertEqual(backend.get_requires_for_build_sdist(settings), [])
+            with patch.object(backend, "build_wheel", return_value="actual-native-builder-selected") as selected:
+                self.assertEqual(backend.build_editable("directory", settings), "actual-native-builder-selected")
+                selected.assert_called_once_with("directory", settings, None)
+
+    def test_metadata_cannot_switch_from_collection_to_legacy(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / native.DIST
+            root.mkdir()
+            (root / "METADATA").write_bytes(native.METADATA)
+            (root / "WHEEL").write_bytes(native.WHEEL_SET)
+            native.validate_prepared_metadata(root)
+            (root / "WHEEL").write_bytes(native.WHEEL)
+            with self.assertRaises(ValueError):
+                native.validate_prepared_metadata(root)
+
+    def test_all_changed_sources_have_exact_whole_predecessors(self):
+        records = json.loads((ROOT / successor.FIXTURE).read_bytes())
+        from tests.hia_reference_profile_history import restore
+        for name, record in records["files"].items():
+            actual = (ROOT / name).read_bytes()
+            previous = successor.predecessor(ROOT, name, actual)
+            self.assertEqual(successor.pin(previous), record["original"])
+            self.assertEqual(restore(actual, record), previous)
+            with self.assertRaises(ValueError):
+                successor.predecessor(ROOT, name, actual + b"\n")
+
+    def test_predecessor_refuses_changed_authority_at_terminal_readback(self):
+        name = "tools/hia_wheel_backend.py"
+        actual = (ROOT / name).read_bytes()
+        for changed in (name, successor.SOURCE, successor.FIXTURE, successor.HELPER):
+            counts = {}
+            def take(path):
+                relative = path.relative_to(ROOT).as_posix()
+                raw = path.read_bytes()
+                counts[relative] = counts.get(relative, 0) + 1
+                return raw + b"\n" if relative == changed and counts[relative] > 1 else raw
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                successor.predecessor(ROOT, name, actual, take=take)
+
+    def test_portable_source_cannot_accept_an_unbound_marker(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / source_distribution.MARKER).write_text("{}")
+            with self.assertRaises(ValueError):
+                with source_distribution.materialized_source(root):
+                    self.fail("unbound source archive was materialized")
+
+    def test_portable_source_names_cannot_escape(self):
+        for name in ("../outside", "/absolute", "a/../outside", ".git/config", "a\\outside", "a\0bad"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                source_distribution._safe(name)
+
+
+
+if __name__ == "__main__":
+    unittest.main()

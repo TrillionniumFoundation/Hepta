@@ -131,7 +131,9 @@ class ReferenceProfileContinuityTests(unittest.TestCase):
             with self.subTest(name=name):
                 actual = (ROOT / name).read_bytes()
                 prior = native_history.predecessor(ROOT, name, actual)
-                self.assertEqual(history._pin(actual), records[name]['current'])
+                from tests.hia_native_default_source_history import predecessor as default_predecessor
+                previous = default_predecessor(ROOT, name, actual)
+                self.assertEqual(history._pin(previous), records[name]['current'])
                 self.assertEqual(history._pin(prior), records[name]['original'])
                 if name.startswith('tests/test_'):
                     def controls(raw):

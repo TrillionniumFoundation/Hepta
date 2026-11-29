@@ -69,7 +69,9 @@ def reference_source(name, data, *, root=ROOT, take=Path.read_bytes):
         record = relation['files'][name]
         if record['original'] != original['files'][name]['current']:
             raise ValueError('reference migration target differs from the original complete authority')
-        restored = history.restore(data, record)
+        from tests.hia_native_default_source_history import predecessor as default_predecessor
+        projected = default_predecessor(root, name, data, take=lambda path: capture(str(path.relative_to(root))))
+        restored = history.restore(projected, record)
         # Exercise the original full inverse and forward replay as well.
         history.restore(restored, original['files'][name])
         return restored

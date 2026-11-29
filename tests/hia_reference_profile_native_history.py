@@ -61,10 +61,12 @@ def predecessor(root, name, data, *, take=Path.read_bytes):
                 or value.get('base_commit') != BASE_COMMIT
                 or set(value.get('files', {})) != set(PATHS)):
             raise ValueError('reference/native whole-source scope differs')
+        from tests.hia_native_default_source_history import predecessor as default_predecessor
+        projected = default_predecessor(root, name, data, take=lambda path: capture(str(path.relative_to(root))))
         record = value['files'][name]
-        if pin(data) == record['original']:
-            return data
-        return history.restore(data, record)
+        if pin(projected) == record['original']:
+            return projected
+        return history.restore(projected, record)
     finally:
         for relative, expected in tuple(captured.items()):
             if capture(relative) != expected:

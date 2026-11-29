@@ -1013,6 +1013,13 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'docs/HIA_NATIVE_PYTHON_DISTRIBUTION.md',
+    'tests/fixtures/hia_native_default_source_predecessors.json',
+    'tests/hia_native_default_source_history.py',
+    'tests/test_hia_native_default_distribution.py',
+    'tools/build_hia_native_distribution.py',
+    'tools/hia_native_sdist.py',
+    'tools/qualify_hia_native_default_distribution.py',
     'tools/generate_hia_native_wheel_collection.py',
     'tools/generate_hia_native_wheel_collection_packer.py',
     'tools/hia_native_wheel_collection_syscalls.S',
