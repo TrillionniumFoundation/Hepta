@@ -1,0 +1,23 @@
+from pathlib import Path
+import hashlib,json,stat,os
+B=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5')
+rows=[];metas=[]
+exclude={'ordinary-connection-source-v1','ordinary-connection-source-v2','ordinary-connection-source-v3'}
+for p in sorted(B.glob('ordinary-connection-*')):
+ st=p.lstat()
+ if p.name in exclude:
+  rows.append({'name':p.name,'excluded_full_source':True});continue
+ if p.is_dir():
+  files=[]
+  for q in p.rglob('*'):
+   if q.is_file()or q.is_symlink():files.append(q)
+  rows.append({'name':p.name,'files':len(files),'bytes':sum(q.lstat().st_size for q in files),'kind':'directory'})
+  for q in files:
+   if q.name=='build.json':
+    raw=q.read_bytes();data=json.loads(raw);record={'path':str(q),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'keys':list(data)}
+    for k in ('current_source_manifest','source_manifest','compiler_source_manifest','images','tool_files','system_dependencies','compiler_source_provenance'):
+     value=data.get(k)
+     record[k]={'count':len(value),'sample':list(value.items())[:3]} if isinstance(value,dict) and k not in('compiler_source_provenance','tool_files','system_dependencies')else value
+    metas.append(record)
+ else:rows.append({'name':p.name,'bytes':st.st_size,'kind':'file'})
+print(json.dumps({'rows':rows,'builds':metas},sort_keys=True))

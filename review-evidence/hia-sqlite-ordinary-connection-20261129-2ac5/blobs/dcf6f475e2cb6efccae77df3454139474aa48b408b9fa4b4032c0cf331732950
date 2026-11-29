@@ -1,0 +1,9 @@
+from pathlib import Path
+import hashlib,json,stat
+S=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5/ordinary-connection-source-v3')
+f=json.loads((S/'tests/fixtures/hia_sqlite_connection_source_successor_v1.json').read_bytes())
+rows=[]
+for n,pin in f['required_sources'].items():
+ p=S/n;raw=p.read_bytes();st=p.stat();actual={'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'mode':stat.S_IMODE(st.st_mode)}
+ if actual!=pin:rows.append({'path':n,'fixture':pin,'actual':actual})
+print(json.dumps({'differences':rows,'count':len(rows)},sort_keys=True))

@@ -1,0 +1,173 @@
+from pathlib import Path
+import hashlib,io,json,os,stat,subprocess,sys,tarfile,time,traceback
+W=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5')
+S=W/'ordinary-connection-source-v3';OUT=W/'ordinary-connection-final-v2'
+OUT.mkdir(mode=0o700)
+QA='/home/qian-qi/hia-native-caller-selection-20261127-2ac5/original-ci-python-prerequisites-v1/bin/python'
+C=Path('/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5')
+T=Path('/tmp/hia-sqlite-compiler-native-a13b-v2-20261129-2ac5')
+compiler_source=T/'source'
+started=time.monotonic()
+report={'schema':'hepta.qa.sqlite-ordinary-and-retained-owned-controller.v1','status':'STARTED',
+        'base_head':'8f17f91c032dfccbc1180e33ef81d710b9ed246f','source':str(S),
+        'candidate_domain':'complete 10380-file prior captured source plus three explicit QA-only successors',
+        'component_seconds':180,'retained_regression_seconds':1800,'cleanup_seconds':3,
+        'current_source_cold_qualified':False,'ordinary_default_service_cutover':False,
+        'whole_native_delivery_qualified':False,'legacy_retired':False}
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+def write(name,value):(OUT/name).write_text(json.dumps(value,indent=2,sort_keys=True)+'\n')
+def read(path):
+    before=path.lstat()
+    assert stat.S_ISREG(before.st_mode) and before.st_nlink==1,str(path)
+    raw=path.read_bytes();after=path.lstat()
+    assert (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns)==(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns),str(path)
+    return raw,stat.S_IMODE(before.st_mode)
+prior_out=W/'ordinary-connection-final-v1'
+prior_result_raw,prior_result_mode=read(prior_out/'result.json')
+prior_result=json.loads(prior_result_raw)
+assert prior_result['status']=='FAIL' and prior_result['gates']['component']['status']=='PASS'
+assert prior_result['source_unchanged'] and prior_result['compiler_source_unchanged'] and prior_result['compiler_inputs_unchanged']
+prior_maps={}
+for label in ('source-before.json','source-terminal.json'):
+    raw,mode=read(prior_out/label);prior_maps[label]={'bytes':len(raw),'sha256':sha(raw),'mode':mode}
+base=json.loads((prior_out/'source-terminal.json').read_bytes())
+assert base==json.loads((prior_out/'source-before.json').read_bytes()) and len(base)==10380
+old_candidate=json.loads((prior_out/'candidate-manifest.json').read_bytes())
+changed={'hepta/hia_agent_store.py','hepta/hia_execution_budget_native.py','tools/hia_selfhost_contract.py','MANIFEST.in'}
+qa_changes={'tests/fixtures/hia_sqlite_connection_source_successor_v1.json','tests/hia_sqlite_connection_reference.py','tests/test_hia_sqlite_connection_reference.py'}
+archive=W/'ordinary-connection-candidate-v4.tar.gz';archive_raw,_=read(archive)
+assert len(archive_raw)==233291 and sha(archive_raw)=='ef9b15c07746971dd363b50cb00ad34c9b5a2a82630c75b4baedb543b71e0840'
+original=OUT/'previous-qa-sources';original.mkdir(mode=0o700)
+with tarfile.open(fileobj=io.BytesIO(archive_raw),mode='r:gz') as tf:
+    members=tf.getmembers();names=[m.name for m in members]
+    assert all(m.isfile() and not m.issym() and not m.islnk() for m in members)
+    assert len(names)==len(set(names))==20 and names[0]=='manifest.json'
+    candidate=json.loads(tf.extractfile(members[0]).read())
+    assert set(names[1:])==set(candidate)==set(old_candidate) and len(candidate)==19
+    actual_changes=set()
+    for member in members[1:]:
+        name=member.name;relative=Path(name)
+        assert not relative.is_absolute() and '..' not in relative.parts
+        data=tf.extractfile(member).read();pin=candidate[name]
+        assert len(data)==pin['bytes'] and sha(data)==pin['sha256'] and pin['mode']==0o644
+        target=S/name;raw,mode=read(target)
+        oldpin=old_candidate[name]
+        assert len(raw)==oldpin['bytes'] and sha(raw)==oldpin['sha256'] and mode==oldpin['mode']
+        if raw!=data:
+            actual_changes.add(name);assert name in qa_changes
+            saved=original/name;saved.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+            with saved.open('xb') as stream:stream.write(raw)
+            saved.chmod(mode)
+            with target.open('wb') as stream:stream.write(data)
+            target.chmod(0o644)
+    assert actual_changes==qa_changes
+write('candidate-manifest.json',candidate)
+report['source_generation']='explicit physical source mode successor; product bytes unchanged'
+report['prior_failed_joint_gate']={'path':str(prior_out),'result':{'bytes':len(prior_result_raw),'sha256':sha(prior_result_raw),'mode':prior_result_mode},'source_maps':prior_maps,'same_product_inputs':True,'explicit_qa_changes':sorted(qa_changes)}
+expected={**base,**candidate};assert len(expected)==10380
+native_manifest_raw,native_manifest_mode=read(T/'input-manifest.json')
+assert sha(native_manifest_raw)=='0335eeedf9b659a91f93d9dbe11ed1a107fd889905c7fcc3fb7241f9d14d9dc5'
+native_manifest=json.loads(native_manifest_raw);assert len(native_manifest)==3935
+def capture():
+    result={}
+    for name,pin in sorted(expected.items()):
+        raw,mode=read(S/name)
+        assert len(raw)==pin['bytes'] and sha(raw)==pin['sha256'] and mode==pin['mode'],name
+        result[name]={'bytes':len(raw),'sha256':sha(raw),'mode':mode}
+    assert subprocess.check_output(['git','-C',str(S),'rev-parse','HEAD'],text=True).strip()==report['base_head']
+    dirty=subprocess.check_output(['git','-C',str(S),'diff','--name-only','-z']).decode().split('\0')
+    assert set(filter(None,dirty))==changed
+    subprocess.run(['git','-C',str(S),'diff','--cached','--exit-code'],capture_output=True,check=True)
+    return result
+def compiler_capture():
+    result={}
+    for name,pin in sorted(native_manifest.items()):
+        raw,mode=read(compiler_source/name)
+        assert len(raw)==pin['bytes'] and sha(raw)==pin['sha256'] and mode==pin['mode'],name
+        result[name]={'bytes':len(raw),'sha256':sha(raw),'mode':mode}
+    assert read(T/'input-manifest.json')==(native_manifest_raw,native_manifest_mode)
+    return result
+pins={};before=None;compiler_before=None
+try:
+    before=capture();write('source-before.json',before)
+    compiler_before=compiler_capture();write('compiler-source-before.json',compiler_before)
+    copied=json.loads((W/'ordinary-connection-native-input-capture-v2/result.json').read_bytes())
+    assert copied['status']=='COMPLETE_PHYSICAL_NATIVE_AND_EXECUTION_INPUTS_CAPTURED'
+    assert copied['native_count']==1488 and copied['execution_count']==2447 and copied['captured_count']==3935
+    assert copied['input_manifest_sha256']==sha(native_manifest_raw)
+    restore=json.loads((C/'a13b-machine112-complete-input-restoration-v1/result.json').read_bytes())
+    assert restore['status']=='COMPLETE_ORIGINAL_BYTES_AND_MODES_RESTORED'
+    assert restore['source_head']=='a13bca2eff30da736937c710f2ddd4af27b54bc7'
+    for label in ('B1','B2','B3','cold.json','cold.generations.json'):
+        pin=restore['files'][label];path=Path(pin['path']);raw,mode=read(path)
+        assert len(raw)==pin['bytes'] and sha(raw)==pin['sha256']
+        pins[label]={'path':str(path),'bytes':len(raw),'sha256':sha(raw),'mode':mode}
+    lib=Path('/usr/lib/x86_64-linux-gnu/libsqlite3.so.0').resolve(strict=True);raw,mode=read(lib)
+    assert len(raw)==1522152 and sha(raw)=='4633a4be13fdf05cb0f859e04fb06077a1fe30a90e405721a23873bd1f3d88a8'
+    report.update(compiler=pins['B3'],cold_report=pins['cold.json'],compiler_source=str(compiler_source),
+        compiler_source_capture={'native_files':1488,'execution_files':2447,'union_files':3935,
+            'manifest_sha256':sha(native_manifest_raw),'git_history_claimed':False,'new_cold_run_claimed':False},
+        sqlite_library={'path':str(lib),'bytes':len(raw),'sha256':sha(raw),'mode':mode})
+    report['resource_before']={'load':os.getloadavg(),'cpu_pressure':Path('/proc/pressure/cpu').read_text(),
+        'io_pressure':Path('/proc/pressure/io').read_text(),'memory':Path('/proc/meminfo').read_text()}
+    write('intent.json',report)
+    print('SQLITE_CONNECTION_NATIVE_START '+json.dumps({'source':str(S),'output':str(OUT),'component_budget':180,'regression_budget':1800,'cleanup':3}),flush=True)
+    sys.path.insert(0,str(C/'source-a13b'))
+    from tests import hia_service_bootstrap_support as owner
+    owner_raw=Path(owner.__file__).read_bytes()
+    assert sha(owner_raw)=='b7678e0d583bf1874ebb0c459c0a815847a600ad045e0db58deabba8adb3200d'
+    report['gates']={}
+    for label,child_name,seconds,report_name,count in (
+        ('component','ordinary-connection-final-component-v2.py',180,'report.json',9),
+        ('regression','ordinary-connection-final-regression-v2.py',1800,'qualification.json',13)):
+        child=W/child_name;child_raw=child.read_bytes()
+        entry={'child':{'path':str(child),'bytes':len(child_raw),'sha256':sha(child_raw)},
+               'seconds':seconds,'cleanup_seconds':3,'expected_tests':count}
+        report['gates'][label]=entry
+        env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','LC_ALL':'C','LANG':'C',
+             'TMPDIR':str(OUT/'temporary-inputs')}
+        Path(env['TMPDIR']).mkdir(mode=0o700,exist_ok=True)
+        try:
+            result,inner,_=owner.run_owned_tree(OUT,label,[QA,'-I','-B',str(child)],
+                seconds=seconds,report_relative=report_name,env=env)
+            entry['owner']=result;entry['inner_status']=inner['status'];entry['tests_run']=inner['tests_run']
+            entry['status']='PASS'if inner['status']=='PASS'and inner['tests_run']==count else'FAIL'
+            if label=='regression':
+                entry['original_subtests']=len(inner['subtests'])
+                assert len(inner['subtests'])==256
+                assert inner['current_source_successor_controls']['tests_run']==7
+                assert inner['original_interface_source_controls']['tests_run']==5
+                assert inner['reference_controls']['tests_run']==4
+        except BaseException:
+            entry['status']='FAIL';entry['exception']=traceback.format_exc();traceback.print_exc()
+        assert child.read_bytes()==child_raw and Path(owner.__file__).read_bytes()==owner_raw
+        print('SQLITE_GATE_TERMINAL '+json.dumps({'label':label,**entry}),flush=True)
+    report['status']='PASS'if all(item['status']=='PASS'for item in report['gates'].values())else'FAIL'
+
+except BaseException:
+    report['status']='FAIL';report['exception']=traceback.format_exc();traceback.print_exc()
+finally:
+    try:
+        final=capture();write('source-terminal.json',final)
+        report['source_unchanged']=before is not None and final==before
+        compiler_final=compiler_capture();write('compiler-source-terminal.json',compiler_final)
+        report['compiler_source_unchanged']=compiler_before is not None and compiler_final==compiler_before
+        if not report['source_unchanged'] or not report['compiler_source_unchanged']:report['status']='FAIL'
+        for pin in pins.values():
+            raw,mode=read(Path(pin['path']))
+            assert len(raw)==pin['bytes'] and sha(raw)==pin['sha256'] and mode==pin['mode']
+        libpin=report.get('sqlite_library')
+        if libpin:
+            raw,mode=read(Path(libpin['path']))
+            assert len(raw)==libpin['bytes'] and sha(raw)==libpin['sha256'] and mode==libpin['mode']
+        report['compiler_inputs_unchanged']=True
+        for name in ('component.result.json','component.tree-terminal.json','regression.result.json','regression.tree-terminal.json'):
+            if (OUT/name).is_file():report[name]=json.loads((OUT/name).read_bytes())
+    except BaseException:
+        report['status']='FAIL';report['terminal_exception']=traceback.format_exc()
+    report['elapsed_seconds']=time.monotonic()-started
+    write('result.json',report)
+    print('SQLITE_CONNECTION_TERMINAL '+json.dumps(report),flush=True)
+    for label in ('component','regression'):
+        if (OUT/(label+'.stderr.log')).is_file():print((OUT/(label+'.stderr.log')).read_text(errors='replace')[-14000:],flush=True)
+raise SystemExit(0 if report['status']=='PASS' else 1)

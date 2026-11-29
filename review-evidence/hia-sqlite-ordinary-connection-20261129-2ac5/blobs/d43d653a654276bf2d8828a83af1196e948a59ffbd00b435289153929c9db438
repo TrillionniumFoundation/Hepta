@@ -1,0 +1,22 @@
+from pathlib import Path
+import hashlib,io,json,os,stat,sys,tarfile
+W=Path('/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5')
+archive=W/'ordinary-connection-execution-v2.tar.gz'
+raw=archive.read_bytes()
+assert len(raw)==242158 and hashlib.sha256(raw).hexdigest()=='24c4418ed313a874b694e5f5ddced30c92bfc6eedfb567aa01fcbffec66aff87'
+expected=json.loads("{\"ordinary-connection-candidate-v4.tar.gz\":{\"bytes\":233291,\"sha256\":\"ef9b15c07746971dd363b50cb00ad34c9b5a2a82630c75b4baedb543b71e0840\",\"mode\":420},\"ordinary-connection-final-component-v2.py\":{\"bytes\":5723,\"sha256\":\"296467ffe0b3dc005b16090568e441498874463e2c307205eaaa7f37f6f7dd3b\",\"mode\":420},\"ordinary-connection-final-regression-v2.py\":{\"bytes\":10344,\"sha256\":\"21a5f24546160de75efbf47a977a9589f0008ae46913767c3417d73568156968\",\"mode\":420},\"ordinary-connection-final-controller-v2.py\":{\"bytes\":12038,\"sha256\":\"bec7dc40e8bd04dde389b32af16562c1187d189ded6dfc7c417e289ea46b0cc1\",\"mode\":420}}")
+with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')as tf:
+ members=tf.getmembers();assert [m.name for m in members][0]=='manifest.json'
+ manifest=json.loads(tf.extractfile(members[0]).read())
+ assert manifest==expected and len(members)==5 and {m.name for m in members[1:]}==set(expected)
+ for m in members[1:]:
+  assert m.isfile()and '/'not in m.name and m.mode==0o644
+  content=tf.extractfile(m).read();pin=expected[m.name]
+  assert len(content)==pin['bytes']and hashlib.sha256(content).hexdigest()==pin['sha256']
+  p=W/m.name
+  with p.open('xb')as out:out.write(content)
+  p.chmod(0o644)
+  assert p.read_bytes()==content
+ print('SQLITE_FINAL_V2_LAUNCHER_ADMITTED '+json.dumps({'pid':os.getpid(),'archive':str(archive),'sha256':hashlib.sha256(raw).hexdigest(),'members':expected}),flush=True)
+qa='/home/qian-qi/hia-native-caller-selection-20261127-2ac5/original-ci-python-prerequisites-v1/bin/python'
+os.execv(qa,[qa,'-I','-B',str(W/'ordinary-connection-final-controller-v2.py')])
