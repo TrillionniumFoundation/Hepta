@@ -876,7 +876,7 @@ def source_program():
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');args=p.parse_args()
-    doc=document(source_program(),'system_jobctl_start');path=ROOT/'examples/hia_bootstrap/system_jobctl_start.hepta';text=render_assembly(doc)
+    doc=document(source_program(),'system_jobctl_start',closed_entry='start');path=ROOT/'examples/hia_bootstrap/system_jobctl_start.hepta';text=render_assembly(doc)
     if args.check:assert path.read_text()==text
     else:path.write_text(text)
     print(path.name,len(text),'functions',len(doc['functions']),'blocks',sum(len(f['blocks']) for f in doc['functions']),'ops',sum(len(b['ops']) for f in doc['functions'] for b in f['blocks']),flush=True)

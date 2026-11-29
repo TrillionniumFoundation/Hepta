@@ -968,7 +968,7 @@ def source_program():
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');a=p.parse_args()
-    doc=document(source_program(),'system_jobctl_observation');text=render_assembly(doc);path=ROOT/'examples/hia_bootstrap/system_jobctl_observation.hepta'
+    doc=document(source_program(),'system_jobctl_observation',closed_entry='observation');text=render_assembly(doc);path=ROOT/'examples/hia_bootstrap/system_jobctl_observation.hepta'
     if a.check:assert path.read_text()==text
     else:path.write_text(text)
     print(path.name,len(text),'functions',len(doc['functions']),'blocks',sum(len(f['blocks']) for f in doc['functions']),'ops',sum(len(b['ops']) for f in doc['functions'] for b in f['blocks']),flush=True)

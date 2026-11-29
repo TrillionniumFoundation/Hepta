@@ -488,7 +488,95 @@ class RequestBuilder(LinkerBuilder):
             return self.op('buffer.store.u64.le',[args[0],self.cast(args[1],'usize'),self.cast(args[2],'u64')])
         return super().expr(node)
 
-def document(source,module):
+def compact_component_source(source, entry):
+    """Lower exact word aliases and retain the closed entry's direct call graph.
+
+    Jobctl's ELF transport calls only offset zero of each fixed component.
+    All retained functions keep their order and every non-wrapper operation.
+    Full source_program() results remain available to the other authors.
+    This helper never changes the native image or source-language limits.
+    """
+    tree = ast.parse(source)
+    if not tree.body or not all(isinstance(n, ast.FunctionDef) for n in tree.body):
+        raise ValueError('closed Jobctl components contain only functions')
+    functions = {node.name: node for node in tree.body}
+    if len(functions) != len(tree.body) or tree.body[0].name != entry:
+        raise ValueError('closed Jobctl component entry or function identity changed')
+    expected_get = ast.parse('def get(w:mutbuf, at:u64) -> u64:\n    return word_load(w, at)').body[0]
+    expected_put = ast.parse('def put(w:mutbuf, at:u64, value:u64) -> u64:\n    word_store(w, at, value)\n    return 0').body[0]
+    expected_getn = ast.parse('def getn(w:mutbuf, at:u64, size:u64) -> u64:\n    if size == 8:\n        return word_load(w, at)\n    return 0').body[0]
+    if any(name in functions for name in ('word_load', 'word_store')):
+        raise ValueError('native word primitives must not be shadowed')
+    for name, expected in (('get', expected_get), ('put', expected_put)):
+        if name not in functions or ast.dump(functions[name]) != ast.dump(expected):
+            raise ValueError('Jobctl word alias changed: ' + name)
+    getn = functions.get('getn')
+    if (getn is None or ast.dump(getn.args) != ast.dump(expected_getn.args)
+            or ast.dump(getn.returns) != ast.dump(expected_getn.returns)
+            or getn.decorator_list or not getn.body
+            or ast.dump(getn.body[0]) != ast.dump(expected_getn.body[0])):
+        raise ValueError('Jobctl eight-byte read branch changed')
+    for function in tree.body:
+        locals_ = {argument.arg for argument in function.args.args}
+        locals_.update(node.id for node in ast.walk(function)
+                       if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store))
+        if locals_.intersection(('get', 'put', 'getn', 'word_load', 'word_store')):
+            raise ValueError('Jobctl word aliases must not be locally shadowed')
+        calls = {id(node.func) for node in ast.walk(function)
+                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)}
+        for node in ast.walk(function):
+            if (isinstance(node, ast.Name) and node.id in functions
+                    and node.id not in locals_ and id(node) not in calls):
+                raise ValueError('closed Jobctl function used as a value: ' + node.id)
+
+    class DirectWordAliases(ast.NodeTransformer):
+        def visit_Expr(self, node):
+            node = self.generic_visit(node)
+            if (isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name)
+                    and node.value.func.id == 'put'):
+                if len(node.value.args) != 3 or node.value.keywords:
+                    raise ValueError('Jobctl put alias arity changed')
+                node.value.func.id = 'word_store'
+            return node
+
+        def visit_Call(self, node):
+            node = self.generic_visit(node)
+            if isinstance(node.func, ast.Name) and node.func.id == 'get':
+                if len(node.args) != 2 or node.keywords:
+                    raise ValueError('Jobctl get alias arity changed')
+                node.func.id = 'word_load'
+            if (isinstance(node.func, ast.Name) and node.func.id == 'getn'
+                    and len(node.args) == 3 and isinstance(node.args[2], ast.Constant)
+                    and type(node.args[2].value) is int and node.args[2].value == 8):
+                if node.keywords:
+                    raise ValueError('Jobctl getn alias arity changed')
+                node.func.id = 'word_load'
+                node.args = node.args[:2]
+            return node
+
+    tree = DirectWordAliases().visit(tree)
+    functions = {node.name: node for node in tree.body}
+    pending, reachable = [entry], set()
+    while pending:
+        name = pending.pop()
+        if name in reachable:
+            continue
+        reachable.add(name)
+        pending.extend(node.func.id for node in ast.walk(functions[name])
+                       if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                       and node.func.id in functions and node.func.id not in reachable)
+    tree.body = [node for node in tree.body if node.name in reachable]
+    result = ast.unparse(ast.fix_missing_locations(tree)) + '\n'
+    if ast.dump(ast.parse(result)) != ast.dump(tree):
+        raise ValueError('closed Jobctl source round trip changed its program')
+    return result
+
+
+def document(source,module,*,closed_entry=None):
+    if closed_entry is not None:
+        if not module.startswith("system_jobctl_"):
+            raise ValueError("closed lowering requires a Jobctl component")
+        source=compact_component_source(source,closed_entry)
     nodes=ast.parse(source).body
     names={node.name:'f'+str(i) for i,node in enumerate(nodes)}
     signatures={node.name:([arg.annotation.id for arg in node.args.args],node.returns.id) for node in nodes}
