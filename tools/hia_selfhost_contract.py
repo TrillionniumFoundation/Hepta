@@ -3656,6 +3656,7 @@ SOURCE_FILES = (
     'tests/test_hia_native_observer_custody_source_history.py',
     'tests/test_hia_selfhost_native_observer_custody.py',
     'tests/test_hia_bounded_read_inspect_history.py',
+    'tests/test_hia_compile_stage_receipt_identity.py',
 )
 
 
