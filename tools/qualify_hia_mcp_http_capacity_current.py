@@ -162,6 +162,10 @@ def qualify(bootstrap, output):
         executable = output/'original-source-build'
         executable.write_bytes(compiler)
         executable.chmod(0o500)
+        captured[str(executable)] = {'bytes': len(compiler), 'sha256': COMPILER, 'mode': 0o500}
+        recheck_current_inputs({str(executable): captured[str(executable)]})
+        report['captured_project_module_scope'] = 'project modules loaded before qualification; not the full producer import closure'
+        report['actual_compiler_file_checked_before_after_each_process_and_finally'] = True
         _, holes = template()
         targets = {name: at+4+struct.unpack_from('<i', compiler, at)[0]
                    for name, at in holes.items()}
@@ -173,8 +177,10 @@ def qualify(bootstrap, output):
 
         def compiled(name, raw):
             (output/(name+'.hepta')).write_bytes(raw)
+            recheck_current_inputs({str(executable): captured[str(executable)]})
             result = subprocess.run([str(executable), 'compile'], input=raw,
                                     capture_output=True, timeout=10)
+            recheck_current_inputs({str(executable): captured[str(executable)]})
             assert result.returncode == 0, (name, result.returncode, result.stderr)
             assert 0 < len(result.stdout) <= 1 << 20
             (output/(name+'.flat')).write_bytes(result.stdout)
