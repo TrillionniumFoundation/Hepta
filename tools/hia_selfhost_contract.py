@@ -3927,6 +3927,10 @@ SOURCE_FILES = (
     'tests/test_hia_hosted_manifest_inputs.py',
     'examples/hia_bootstrap/cold_sha256_stream.hepta',
     'tests/test_hia_agent_macro_default_native.py',
+    'tools/generate_hia_heap_native_kernel_packet.py',
+    'tools/qualify_hia_heap_native_kernel_packet.py',
+    'examples/hia_bootstrap/heap_native_kernel_packet.hepta',
+    'docs/HIA_HEAP_NATIVE_KERNEL_PACKET.md',
 )
 
 
