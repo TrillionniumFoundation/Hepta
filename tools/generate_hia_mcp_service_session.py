@@ -82,23 +82,16 @@ def service_session(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if role == 5:
         if session_get(w, 56) == 0:
             return tool_missing(o, session_id(s, o, w))
-        if session_get(w, 56) >= 12 and session_get(w, 56) <= 14:
-            return session_dispatch(o, w, 2, modern)
-        status = widen(route(s, o, w))
-        if status != 88:
-            return tool_wire(o, session_id(s, o, w))
-        if get(o, 8) != 5 or get(o, 56) != session_get(w, 56) or get(o, 80) != 0:
-            return tool_wire(o, session_id(s, o, w))
+        # The independent SDK owns typed envelope and known-field admission.
+        # Preserve its raw argument span; schema, canonical Value projection,
+        # the serialized argument bound and owner admission remain mandatory.
         return session_dispatch(o, w, 2, modern)
     if role == 8:
         uri = session_get(w, 48)
         if session_hia_uri(s, span_at(uri)) == 0:
             return session_nonhia(s, o, w, modern)
-        status = widen(route(s, o, w))
-        if status != 88:
-            return resource_wire(o, session_id(s, o, w))
-        if get(o, 8) != 8 or get(o, 80) != 0 or get(o, 72) == 0:
-            return resource_wire(o, session_id(s, o, w))
+        # The SDK has already supplied a typed URI span. Resource policy is
+        # enforced after the owner assembles its canonical resource arguments.
         return session_dispatch(o, w, 5, modern)
     return session_method(s, o, w)
 
@@ -310,6 +303,21 @@ def render(*, allow_line_bom=True):
     static_prefix = ('def prefix(o:mutbuf) -> u64:\n' + literal_writes(PREFIX, offset='0')
                      + f'\n    return {len(PREFIX)}\n')
     policy = POLICY
+    if not allow_line_bom:
+        # The line SDK also serves the HTTP owner. Preserve the former strict
+        # HTTP body refusal at the two HIA routes now using typed SDK spans.
+        sites = (
+            ('        # The independent SDK owns typed envelope and known-field admission.',
+             'session_get(w, 56) <= 11 and ', 'tool_wire'),
+            ('        # The SDK has already supplied a typed URI span.',
+             '', 'resource_wire'),
+        )
+        for marker, condition, refusal in sites:
+            if policy.count(marker) != 1:
+                raise ValueError('reviewed HTTP typed route site changed')
+            guard = (f'        if {condition}length(s) >= 3 and byte(s, 0) == 239 and byte(s, 1) == 187 and byte(s, 2) == 191:\n'
+                     f'            return {refusal}(o, session_id(s, o, w))\n')
+            policy = policy.replace(marker, guard + marker, 1)
     constants = {'WORKSPACE': WORKSPACE_BYTES, 'RESPONSE_CAPACITY': RESPONSE_BYTES,
                  'SESSION_OFFSET': STATE_OFFSET, 'SDK_OFFSET': SDK_OFFSET,
                  'SDK_MAGIC': SDK_MAGIC, 'SESSION_CLOSE': CLOSE,
