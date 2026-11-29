@@ -57,13 +57,21 @@ in separate environments when comparing their behavior.
 ## Complete default-call and installation gate
 
 Run this gate after all source changes are committed and the selected native
-source contract has been regenerated. The output directory must be new.
+source contract has been regenerated. The output directory must be new. Use a
+private temporary directory on an executable local filesystem with room for
+the complete source views, build products and installation checks.
 
 ```sh
-python3 -B tools/qualify_hia_native_default_distribution.py \
-  --source "$PWD" --output "$HOME/hia-default-qualification" \
+umask 077
+HIA_QUAL_ROOT=$(mktemp -d "$HOME/hia-default-qualification.XXXXXXXX")
+mkdir -m 700 "$HIA_QUAL_ROOT/tmp"
+TMPDIR="$HIA_QUAL_ROOT/tmp" python3 -B tools/qualify_hia_native_default_distribution.py \
+  --source "$PWD" --output "$HIA_QUAL_ROOT/default" \
   --build-default --reuse-cold-for-false
 ```
+
+The temporary-directory choice does not change any gate deadline, test domain
+or required source readback.
 
 The gate calls the actual public `build_wheel` hook twice: first without
 configuration, then with explicit `hia.reference-wheel=false`. Both calls
