@@ -92,13 +92,22 @@ def admit_source_authority(captured, root):
     from tests.hia_installed_distribution_history import predecessor
     from tests import hia_installed_distribution_history as installed
     from tests import hia_component_authoring_history as component
+    component_histories = []
     for name, module, expected in (
             ('tests/hia_installed_distribution_history.py', installed,
              {'bytes': 5991, 'sha256': '383bb1438318495782d0112349fe1be7284b7034093949f394cf658aba787fdb'}),
             ('tests/hia_component_authoring_history.py', component,
              {'bytes': 8216, 'sha256': '123e60ae86247238f758979f0022aefbbe584835afad19a43e9410f9c7b371f3'})):
         data = captured.raw(root / name)
-        require(digest(data) == expected and regular_bytes(module.__file__) == data,
+        require(regular_bytes(module.__file__) == data,
+                'independent terminal installed history reader differs from captured root')
+        compared = data
+        if digest(data) != expected and name == 'tests/hia_component_authoring_history.py':
+            from tools import hia_component_reader_source as component_source
+            compared, review = component_source.prepare(root, data, take=captured.raw)
+            component_histories.append(review)
+            captured.component_readers.append(review)
+        require(digest(compared) == expected,
                 'independent terminal installed history reader differs from captured root')
 
     from tools import hia_native_cold_caller_history as cold
@@ -141,11 +150,14 @@ def admit_source_authority(captured, root):
                 root, 'artifact-terminal', {name: physical_dependency}, take=captured.raw)
             compared = restored[name]
         equal(digest(compared), expected)
+    for review in component_histories:
+        component_source.verify_unchanged(review)
     cold.verify_unchanged(history)
     retained.verify_unchanged(dependency_history)
     return {'schema': value['schema'], 'authority': digest(raw), 'worker_profile': profile,
             'original_sources': originals, 'current_sources': current,
             'observation_sources': observation_sources,
+            'reviewed_component_reader_sources': [history.review for history in component_histories],
             'reviewed_dependency_source_history': (None if dependency_history is None
                 else dependency_history['review']),
             'legacy_pass_transferred': False, 'original_Native8_replaced': False}
@@ -214,6 +226,7 @@ class Captures:
     """Independent complete byte capture and terminal reread."""
     def __init__(self):
         self.records = {}
+        self.component_readers = []
 
     def raw(self, path):
         path = Path(path)
@@ -224,6 +237,10 @@ class Captures:
         return raw
 
     def stable(self):
+        if self.component_readers:
+            from tools import hia_component_reader_source as component_source
+            for history in self.component_readers:
+                component_source.verify_unchanged(history)
         for path, raw in self.records.items():
             require(regular_bytes(path) == raw, 'independent terminal source changed at completion')
 

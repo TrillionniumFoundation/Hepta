@@ -41,6 +41,10 @@ def _physical(path):
 
 
 def verify_workload_source(admission):
+    if admission["component_histories"]:
+        from tools import hia_component_reader_source as component_source
+        for history in admission["component_histories"]:
+            component_source.verify_unchanged(history)
     root = admission["root"]
     for name, raw in admission["captured"].items():
         if _physical(root / name) != raw:
@@ -54,7 +58,7 @@ def capture_workload_source(root, *, take=Path.read_bytes):
     root = Path(root).absolute()
     if root.resolve(strict=True) != root:
         raise ValueError("workload root must not traverse a symbolic link")
-    captured, loaded = {}, {}
+    captured, loaded, component_histories = {}, {}, []
 
     def capture(path):
         path = Path(path).absolute()
@@ -81,7 +85,14 @@ def capture_workload_source(root, *, take=Path.read_bytes):
         for name, module in zip(READERS, modules):
             raw = capture(root / name)
             loaded[name] = Path(module.__file__).absolute()
-            if pin(raw) != READERS[name] or _physical(loaded[name]) != raw:
+            if _physical(loaded[name]) != raw:
+                raise ValueError("fixed workload history reader differs from captured root")
+            compared = raw
+            if pin(raw) != READERS[name] and name == 'tests/hia_component_authoring_history.py':
+                from tools import hia_component_reader_source as component_source
+                compared, review = component_source.prepare(root, raw, take=capture)
+                component_histories.append(review)
+            if pin(compared) != READERS[name]:
                 raise ValueError("fixed workload history reader differs from captured root")
         loaded[SOURCE] = Path(__file__).absolute()
         if capture(root / SOURCE) != _physical(loaded[SOURCE]):
@@ -93,13 +104,15 @@ def capture_workload_source(root, *, take=Path.read_bytes):
     if pin(original) != ORIGINAL:
         raise ValueError("complete original installed workload differs")
     admission = {"root": root, "physical": physical, "original": original,
-                 "captured": captured, "loaded": loaded}
+                 "captured": captured, "loaded": loaded,
+                 "component_histories": component_histories}
     verify_workload_source(admission)
     admission["proof"] = {
         "schema": "hepta.hia.worker-installed-workload-source.v1",
         "source_root": str(root), "path": WORKLOAD, "mode": mode,
         "physical": pin(physical), "original": ORIGINAL,
         "inputs": {name: pin(raw) for name, raw in sorted(captured.items())},
+        "reviewed_component_reader_sources": [history.review for history in component_histories],
         "historical_bytes_executed": False, "native_distribution_qualified": False,
     }
     return admission

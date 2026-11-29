@@ -3764,6 +3764,8 @@ SOURCE_FILES = (
     'tools/hia_worker_installed_workload_source.py',
     'tests/fixtures/hia_retained_control_sources_v1.json',
     'tests/test_hia_retained_control_source_history.py',
+    'tools/hia_component_reader_source.py',
+    'tests/test_hia_component_reader_source.py',
     'tools/hia_retained_control_source_history.py',
     'docs/HIA_INSTALLED_RESOURCE_CONTINUITY.md',
     'docs/HIA_KERNEL_RFLAGS_EXPERIMENT.md',

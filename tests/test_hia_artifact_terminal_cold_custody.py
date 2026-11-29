@@ -27,6 +27,9 @@ HISTORY = (
     retained.FIXTURE,
     retained.SELF,
     retained.ENGINE,
+    'tools/hia_component_reader_source.py',
+    'tests/hia_installed_resource_history.py',
+    'tests/fixtures/hia_installed_resource_component_history_v1.json',
 )
 
 

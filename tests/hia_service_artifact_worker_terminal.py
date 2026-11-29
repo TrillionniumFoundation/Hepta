@@ -102,13 +102,23 @@ class SourceAuthority:
         from tests.hia_installed_distribution_history import predecessor
         from tests import hia_installed_distribution_history as installed
         from tests import hia_component_authoring_history as component
+        self._component_histories = []
         for name, module, expected in (
                 ('tests/hia_installed_distribution_history.py', installed,
                  {'bytes': 5991, 'sha256': '383bb1438318495782d0112349fe1be7284b7034093949f394cf658aba787fdb'}),
                 ('tests/hia_component_authoring_history.py', component,
                  {'bytes': 8216, 'sha256': '123e60ae86247238f758979f0022aefbbe584835afad19a43e9410f9c7b371f3'})):
             data = self.read(name)
-            if pin(data) != expected or regular_bytes(module.__file__) != data:
+            if regular_bytes(module.__file__) != data:
+                raise ValueError('terminal installed history reader differs from captured root')
+            compared = data
+            if pin(data) != expected and name == 'tests/hia_component_authoring_history.py':
+                from tools import hia_component_reader_source as component_source
+                compared, review = component_source.prepare(
+                    self.root, data,
+                    take=lambda path: self.read(Path(path).relative_to(self.root).as_posix()))
+                self._component_histories.append(review)
+            if pin(compared) != expected:
                 raise ValueError('terminal installed history reader differs from captured root')
 
         from tools import hia_native_cold_caller_history as cold
@@ -155,6 +165,10 @@ class SourceAuthority:
         return raw
 
     def finish(self):
+        if self._component_histories:
+            from tools import hia_component_reader_source as component_source
+            for history in self._component_histories:
+                component_source.verify_unchanged(history)
         from tools import hia_native_cold_caller_history as cold
         from tools import hia_retained_control_source_history as retained
         cold.verify_unchanged(self._native_history)
@@ -171,6 +185,7 @@ class SourceAuthority:
                 'observation_sources': {name: pin(self.captured[name]) for name in (
                     'tests/hia_service_artifact_worker_terminal.py',
                     'tools/read_hia_service_artifact_worker_terminal.py')},
+                'reviewed_component_reader_sources': [history.review for history in self._component_histories],
                 'reviewed_dependency_source_history': (None if self._retained_history is None
                     else self._retained_history['review']),
                 'legacy_pass_transferred': False, 'original_Native8_replaced': False}
