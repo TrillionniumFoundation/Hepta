@@ -8,7 +8,11 @@ ROOT=Path(__file__).resolve().parents[1]
 if __package__ in {None,""}: sys.path.insert(0,str(ROOT))
 from tools.hia_selfhost_contract import SOURCE_FILES, CONTRACT_PATH
 from tools.hia_release_contract import source_domain, validate_release_contract
-BOOTSTRAP_FILES=(*SOURCE_FILES,CONTRACT_PATH)
+# The hosted seed package binds every hepta Python source automatically.
+# This explicit bootstrap inventory contains the remaining release inputs.
+BOOTSTRAP_FILES=(*(name for name in SOURCE_FILES
+                   if not (name.startswith('hepta/') and name.endswith('.py'))),
+                 CONTRACT_PATH)
 
 def describe(root=ROOT):
     contract=validate_release_contract(root)
