@@ -104,16 +104,16 @@ def replace_once(source, old, new):
 
 def candidate_source():
     words = dict(gen.W)
-    for word in (PROFILE, "privilege", "atomic", "x86.tlb.invlpg", "x86.cr0.write", "x86.cr3.write", "x86.cr4.write", "x86.cr0.read", "x86.cr2.read", "x86.cr3.read", "x86.cr4.read", "x86.irq.disable", "x86.irq.enable", "x86.io.in8", "x86.io.out8", "x86.io.in16", "x86.io.out16", "x86.io.in32", "x86.io.out32", "x86.fence.mfence", "x86.atomic.cmpxchg64", "x86.mmio.read32", "x86.mmio.write32", *msr.WORDS, *idtr.WORDS, iretq.WORD, *tr.WORDS, kernel_frame.WORD, kernel_irq.WORD, irq_stack.WORD, irq_stack.GENERATION_WORD, irq_stack.BOUND_WORD, irq_stack.SLAB_WORD, irq_stack.FRAME_SLAB_WORD):
+    for word in (PROFILE, "privilege", "atomic", "x86.tlb.invlpg", "x86.cr0.write", "x86.cr3.write", "x86.cr4.write", "x86.cr0.read", "x86.cr2.read", "x86.cr3.read", "x86.cr4.read", "x86.rflags.read", "x86.irq.disable", "x86.irq.enable", "x86.io.in8", "x86.io.out8", "x86.io.in16", "x86.io.out16", "x86.io.in32", "x86.io.out32", "x86.fence.mfence", "x86.atomic.cmpxchg64", "x86.mmio.read32", "x86.mmio.write32", *msr.WORDS, *idtr.WORDS, iretq.WORD, *tr.WORDS, kernel_frame.WORD, kernel_irq.WORD, irq_stack.WORD, irq_stack.GENERATION_WORD, irq_stack.BOUND_WORD, irq_stack.SLAB_WORD, irq_stack.FRAME_SLAB_WORD):
         if word in words:
             raise ValueError("candidate keyword already present")
         words[word] = max(words.values()) + 1
     if [words[x] - words[irq_stack.WORD] for x in (irq_stack.WORD, irq_stack.GENERATION_WORD, irq_stack.BOUND_WORD, irq_stack.SLAB_WORD, irq_stack.FRAME_SLAB_WORD)] != list(range(5)):
         raise ValueError("raw stack token interval changed")
-    # The sixteen experimental opcodes occupy a contiguous token interval.
+    # The seventeen experimental opcodes occupy a contiguous token interval.
     # Keep the native compiler within its audited candidate capacity.
     if [words[name] - words["x86.tlb.invlpg"] for name in
-            ("x86.tlb.invlpg", "x86.cr0.write", "x86.cr3.write", "x86.cr4.write", "x86.cr0.read", "x86.cr2.read", "x86.cr3.read", "x86.cr4.read", "x86.irq.disable", "x86.irq.enable", "x86.io.in8", "x86.io.out8", "x86.io.in16", "x86.io.out16", "x86.io.in32", "x86.io.out32")] != list(range(16)):
+            ("x86.tlb.invlpg", "x86.cr0.write", "x86.cr3.write", "x86.cr4.write", "x86.cr0.read", "x86.cr2.read", "x86.cr3.read", "x86.cr4.read", "x86.rflags.read", "x86.irq.disable", "x86.irq.enable", "x86.io.in8", "x86.io.out8", "x86.io.in16", "x86.io.out16", "x86.io.in32", "x86.io.out32")] != list(range(17)):
         raise ValueError("kernel token interval changed")
     source = gen.SOURCE
     layout, names, _, _ = candidate_layout()
@@ -325,7 +325,7 @@ def candidate_source():
         # CLI/STI, explicit privilege effect, not an authority proof.
         emit(o, w, 250 + op - @x86.irq.disable@)
         return 0
-    if op >= @x86.cr0.read@ and op <= @x86.cr4.read@:
+    if op >= @x86.cr0.read@ and op <= @x86.rflags.read@:
         if get(w, 200) != 1 or n != 0 or t != 1 or get(w, 288) != 1 or get(w, 256) != 0:
             return fail(w, 65)
         expect(s, w, 10)
@@ -334,9 +334,12 @@ def candidate_source():
             return 0
         # MOV RAX, CR0/CR2/CR3/CR4 (0F 20 /r). The checked token
         # interval indexes packed CR numbers 0x4320 (17184), low nibble first.
-        emit(o, w, 15)
-        emit(o, w, 32)
-        emit(o, w, 192 + 8 * ((17184 >> (4 * (op - @x86.cr0.read@))) & 15))
+        if op == @x86.rflags.read@:
+            # PUSHFQ/POP RAX: transient eight-byte stack use, net zero.
+            # Captures the architectural PUSHFQ image at this operation.
+            emit_bytes(o, w, 22684, 2)
+        else:
+            emit_bytes(o, w, 12591119 + (524288 * ((17184 >> (4 * (op - @x86.cr0.read@))) & 15)), 3)
         store_var(o, w, v, 0)
         return 0
     if op >= @x86.cr0.write@ and op <= @x86.cr4.write@:
@@ -1167,7 +1170,7 @@ def run(output):
     for label, bad in cr2_refusals.items():
         compile_cli(exe, bad, output, label, expected=2)
     extra_reads = {}
-    for reg, expected_hex in (("cr0", "0f20c0"), ("cr4", "0f20e0")):
+    for reg, expected_hex in (("cr0", "0f20c0"), ("cr4", "0f20e0"), ("rflags", "9c58")):
         opcode = ("x86." + reg + ".read").encode()
         subject = cr3_program().replace(b"x86.cr3.read", opcode)
         native = compile_cli(exe, subject, output, reg + "-1")
@@ -1175,7 +1178,7 @@ def run(output):
             raise AssertionError(reg + " native ELF repeat failed")
         native_text = text_bytes(output, reg, native)
         asm = output / (reg + "-oracle.s")
-        asm.write_text(".text\n movq %" + reg + ", %rax\n")
+        asm.write_text(".text\n pushfq\n popq %rax\n" if reg == "rflags" else ".text\n movq %" + reg + ", %rax\n")
         oracle_object = output / (reg + "-oracle.o")
         subprocess.run(["as", "--64", "-o", str(oracle_object), str(asm)], check=True)
         reg_oracle = text_bytes(output, reg + "-oracle-copy", oracle_object.read_bytes())
