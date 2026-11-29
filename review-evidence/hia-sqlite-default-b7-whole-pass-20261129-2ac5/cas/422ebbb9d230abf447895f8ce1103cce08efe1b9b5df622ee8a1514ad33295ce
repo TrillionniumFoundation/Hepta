@@ -1,0 +1,556 @@
+{
+  "actual_captured_source_entry": true,
+  "actual_current_native_cold": true,
+  "actual_pep517_frontend": true,
+  "all_installed_bytes_restored": true,
+  "calls": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,sysconfig,pip,json,importlib.metadata as m;print(json.dumps({'python':sys.version,'executable':sys.executable,'pip':pip.__version__,'setuptools':m.version('setuptools'),'wheel':m.version('wheel'),'paths':sysconfig.get_paths()},sort_keys=True))"
+      ],
+      "label": "pip-system-identity",
+      "pid": 1018424,
+      "returncode": 0,
+      "seconds": 0.06456835201242939,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9dc9df46c30ab922512f7678efa98d2b9da72c503c8f283d908c837e26f0ea2e",
+      "timeout_s": 30
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "pip",
+        "--disable-pip-version-check",
+        "--no-input",
+        "wheel",
+        "--no-build-isolation",
+        "--no-deps",
+        "--no-clean",
+        "--wheel-dir",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/wheels",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/source-sqlite-default-b045"
+      ],
+      "label": "actual-pip-pep517-wheel",
+      "pid": 1018426,
+      "returncode": 0,
+      "seconds": 756.8119467790239,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "2c34fd383ea44dff5a867ca00e0c947afde4036d57f3605b7f6ff848d006e337",
+      "timeout_s": 6000
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "--without-pip",
+        "--system-site-packages",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv"
+      ],
+      "label": "create-installation-venv",
+      "pid": 1123484,
+      "returncode": 0,
+      "seconds": 0.039069129968993366,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timeout_s": 60
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,sysconfig,pip,json,importlib.metadata as m;print(json.dumps({'python':sys.version,'executable':sys.executable,'pip':pip.__version__,'setuptools':m.version('setuptools'),'wheel':m.version('wheel'),'paths':sysconfig.get_paths()},sort_keys=True))"
+      ],
+      "label": "pip-installation-identity",
+      "pid": 1123485,
+      "returncode": 0,
+      "seconds": 0.06429765000939369,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c5779d8351ee18cac319e7c95fdcaeddab5b72f3a0e9c5d9ace5c2416267ed8a",
+      "timeout_s": 30
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "--ignore-installed",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/wheels/hia_core-0.3.0-1hiafullcostcold-py3-none-linux_x86_64.whl"
+      ],
+      "label": "actual-pip-install",
+      "pid": 1123486,
+      "returncode": 0,
+      "seconds": 1.0670136180124246,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "35269b674896d590461c7f5dbb2704bf3e678a4b4618338e623f55a3c04992c9",
+      "timeout_s": 60
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-native-caller-selection-20261127-2ac5/original-ci-python-prerequisites-v1/bin/python",
+        "-I",
+        "-B",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/original-installed-gate/run.py",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/lib/python3.14/site-packages",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/source-sqlite-default-b045",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/original-installed-gate"
+      ],
+      "label": "original-installed-17-and-default-3",
+      "pid": 1123599,
+      "returncode": 0,
+      "seconds": 29.123973368958104,
+      "stderr_sha256": "7197347f2f8b0e3c7136879931e7ee3b99abbd0936f7b930bc290b60f1f37f7c",
+      "stdout_sha256": "5cbab310c2ae1cf7b01149251a4029eb77f9fe3f2c015415337c98428778b590",
+      "timeout_s": 180
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-native-caller-selection-20261127-2ac5/original-ci-python-prerequisites-v1/bin/python",
+        "-I",
+        "-B",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-qualification-inputs/qualify-sqlite-installed.py",
+        "--source",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/source-sqlite-default-b045",
+        "--installed",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/lib/python3.14/site-packages",
+        "--output",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default",
+        "--reference",
+        "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-qualification-inputs/retained-agent-store.py"
+      ],
+      "label": "original-sqlite-semantic-and-ordinary-default",
+      "pid": 1124941,
+      "returncode": 0,
+      "seconds": 3.8713027250487357,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fe67d7d3be17dd2dd08437d214ae319de604cac9e1447219aa14aceede81c01e",
+      "timeout_s": 180
+    }
+  ],
+  "compiler_sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
+  "complete_wheel_members": 950,
+  "default_entries": 3,
+  "fresh_cold_report_sha256": "79b6efe3e5323c68b870bc9488d5cf60b72a41cb3b2f8a05bf0e49dc951d8c40",
+  "installed_record_members": 953,
+  "installed_unchanged": true,
+  "legacy_retired": false,
+  "mutation_controls": 97,
+  "native_cleanup_seconds": 3,
+  "native_cold_budget_seconds": 180,
+  "native_inputs": 1495,
+  "original_installed_methods": 17,
+  "original_native_cold_budget_preserved": true,
+  "original_native_qualification_relabelled": false,
+  "public_facade_qualified": false,
+  "schema": "hepta.qa.strict-native-whole-wheel.v1",
+  "seconds": 821.3277400729712,
+  "source_files": 10746,
+  "source_head": "b7aba0522f926f34d1e1699c136a857c09c2cdbd",
+  "source_tree": "85de793f6a0f38db4ebb4326657865402e3ee77d",
+  "source_tree_fallback_used": false,
+  "source_unchanged": true,
+  "sqlite_default_installed": {
+    "actual_public_default_kwargs": {},
+    "component_factory": [
+      {
+        "actual_development_argument": false,
+        "actual_package_capture_type": "PackageSqliteCapture",
+        "database": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-001/native/state.sqlite3",
+        "evidence": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-001/native-evidence",
+        "original_fixture_development_argument": true
+      },
+      {
+        "actual_development_argument": false,
+        "actual_package_capture_type": "PackageSqliteCapture",
+        "database": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-002/native/state.sqlite3",
+        "evidence": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-002/native-evidence",
+        "original_fixture_development_argument": true
+      },
+      {
+        "actual_development_argument": false,
+        "actual_package_capture_type": "PackageSqliteCapture",
+        "database": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-003/native/state.sqlite3",
+        "evidence": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-003/native-evidence",
+        "original_fixture_development_argument": true
+      },
+      {
+        "actual_development_argument": false,
+        "actual_package_capture_type": "PackageSqliteCapture",
+        "database": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-004/native/state.sqlite3",
+        "evidence": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-004/native-evidence",
+        "original_fixture_development_argument": true
+      },
+      {
+        "actual_development_argument": false,
+        "actual_package_capture_type": "PackageSqliteCapture",
+        "database": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-004/native/state.sqlite3",
+        "evidence": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-004/restart-evidence",
+        "original_fixture_development_argument": true
+      },
+      {
+        "actual_development_argument": false,
+        "actual_package_capture_type": "PackageSqliteCapture",
+        "database": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-005/native/state.sqlite3",
+        "evidence": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/component-five/case-005/native-evidence",
+        "original_fixture_development_argument": true
+      }
+    ],
+    "component_original_bodies": {
+      "test_all_37_original_statements": "0b2fc1ee5ab5ad397551f8290d7163c38b75b679891632c32edb97c7d91382c8",
+      "test_bindings_affinity_duplicates_and_error_recovery": "7f73d5cafd2dcbcdc5c8510e1ad3bfc953efc456d977910d0e885c0b0c3f1871",
+      "test_native_script_and_unknown_statement_refusal": "079e35dd5d392f7d163a983a669a40dda38f2b01becef0256e120808c841a11a",
+      "test_restart_creation_and_complete_row_growth": "9def1247ac611d982ffe213da2becf18caa010782d25543f0877f2381b8a0e27",
+      "test_transaction_rollback_commit_and_real_budget_role": "11cc1303166130b73452ca8e7417618ec9a34aecb8b45bbf00d68ae0082c0ff2"
+    },
+    "component_original_methods": 5,
+    "default_transport_originals": [
+      {
+        "files": {
+          "connection-00000000/native-trace.bin": {
+            "bytes": 176892,
+            "mode": 420,
+            "sha256": "fc8a3b6f53196af007e77c9fa7a041aee3e38fedc57e66f336abd7f14fcc2153"
+          },
+          "connection-00000000/startup-maps.txt": {
+            "bytes": 3264,
+            "mode": 420,
+            "sha256": "c13891a11edb43efc2a1affcb2799e0a6c14984b7a3986c5dc5eca7527ba34e0"
+          },
+          "connection-00000000/startup.json": {
+            "bytes": 1803,
+            "mode": 420,
+            "sha256": "4822fab0e747da9f2a4b75f9d4923a6371e3dbc44643563c7744a051398cbbe3"
+          }
+        },
+        "original_directory_removed": true,
+        "original_retirement_completed": true,
+        "retained": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/default-transport-001",
+        "temporary": "/dev/shm/hia-strict-native-wheel-sqlite-default-b7-rog-20261129-2ac5/temporary-work/hia-sqlite-connection-t0en939v"
+      },
+      {
+        "files": {
+          "connection-00000000/native-trace.bin": {
+            "bytes": 170946,
+            "mode": 420,
+            "sha256": "1a87d38638f0a62f6aa28ae86aa23a35ab603453cbb460051c29c6fc9fed4a36"
+          },
+          "connection-00000000/startup-maps.txt": {
+            "bytes": 3264,
+            "mode": 420,
+            "sha256": "305468a4beacc455cfa0735b3e9612c5bb95abc3eef9e43d0feb33e7c98ad3a2"
+          },
+          "connection-00000000/startup.json": {
+            "bytes": 1803,
+            "mode": 420,
+            "sha256": "bc60812b4301d4872bb0c0f0703326daeef4e62b2735e2ce90f086ef63389172"
+          }
+        },
+        "original_directory_removed": true,
+        "original_retirement_completed": true,
+        "retained": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/default-transport-002",
+        "temporary": "/dev/shm/hia-strict-native-wheel-sqlite-default-b7-rog-20261129-2ac5/temporary-work/hia-sqlite-connection-d5r3vhdu"
+      },
+      {
+        "files": {
+          "connection-00000000/native-trace.bin": {
+            "bytes": 94161,
+            "mode": 420,
+            "sha256": "6d629d69dd5a538de8e1c38d470eef7defde0b3ed641473befbb7ccbc79b64c9"
+          },
+          "connection-00000000/startup-maps.txt": {
+            "bytes": 3264,
+            "mode": 420,
+            "sha256": "40119b05f2f3e561dce30631863b414bb67eb4d1a4c688bf54ecfedc853fd4f3"
+          },
+          "connection-00000000/startup.json": {
+            "bytes": 1803,
+            "mode": 420,
+            "sha256": "21963c17e0588a53aa1a23164375a2a510709477226a4ae2a132094f5f2b26de"
+          }
+        },
+        "original_directory_removed": true,
+        "original_retirement_completed": true,
+        "retained": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/default-transport-003",
+        "temporary": "/dev/shm/hia-strict-native-wheel-sqlite-default-b7-rog-20261129-2ac5/temporary-work/hia-sqlite-connection-et7uozye"
+      },
+      {
+        "files": {
+          "connection-00000000/native-trace.bin": {
+            "bytes": 170946,
+            "mode": 420,
+            "sha256": "ced6a13f99af97b86f58ec9e260f7d52f0fcbc980d8e973c35bd0a7dd35aefe3"
+          },
+          "connection-00000000/startup-maps.txt": {
+            "bytes": 3264,
+            "mode": 420,
+            "sha256": "06b9f8f4bf35e0a8ee2314e61e4b5e6a284789bb8c4b364ade4eb6d35b1d50df"
+          },
+          "connection-00000000/startup.json": {
+            "bytes": 1803,
+            "mode": 420,
+            "sha256": "b52e84fbfb590243ae56b9ef7787ddf678ee684b8d43ce5084474019ac0590ea"
+          }
+        },
+        "original_directory_removed": true,
+        "original_retirement_completed": true,
+        "retained": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/default-transport-004",
+        "temporary": "/dev/shm/hia-strict-native-wheel-sqlite-default-b7-rog-20261129-2ac5/temporary-work/hia-sqlite-connection-1h4kjeqc"
+      },
+      {
+        "files": {
+          "connection-00000000/native-trace.bin": {
+            "bytes": 94161,
+            "mode": 420,
+            "sha256": "bd5e8216822bba9e34acb6435a3faee5cdd4451ca275f1a4d9651b21ade35bda"
+          },
+          "connection-00000000/startup-maps.txt": {
+            "bytes": 3264,
+            "mode": 420,
+            "sha256": "4128dab68da49afae5967152e93b188c324aa8214304de4173fab8c63dc17311"
+          },
+          "connection-00000000/startup.json": {
+            "bytes": 1803,
+            "mode": 420,
+            "sha256": "58249bb965f3709af3ed6ab2ba57ebb1d84c29c9a4560c752475240991fb777f"
+          }
+        },
+        "original_directory_removed": true,
+        "original_retirement_completed": true,
+        "retained": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/default-transport-005",
+        "temporary": "/dev/shm/hia-strict-native-wheel-sqlite-default-b7-rog-20261129-2ac5/temporary-work/hia-sqlite-connection-ve2fpyf0"
+      },
+      {
+        "files": {
+          "connection-00000000/native-trace.bin": {
+            "bytes": 141201,
+            "mode": 420,
+            "sha256": "3a12d34d93648aa09b7a43909b4455b3f69bdc8b0f9e4a357a4e951e4d9da313"
+          },
+          "connection-00000000/startup-maps.txt": {
+            "bytes": 3264,
+            "mode": 420,
+            "sha256": "a5e13b46c2c6ac671a4fd76f9fba99f33cad65f3d8a58a8f45e99798e3fac32e"
+          },
+          "connection-00000000/startup.json": {
+            "bytes": 1803,
+            "mode": 420,
+            "sha256": "20de78caf3e5bf8903dc509db7c2dedf320dc2aa08dde90ffee677a549e30c57"
+          }
+        },
+        "original_directory_removed": true,
+        "original_retirement_completed": true,
+        "retained": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/default-transport-006",
+        "temporary": "/dev/shm/hia-strict-native-wheel-sqlite-default-b7-rog-20261129-2ac5/temporary-work/hia-sqlite-connection-7rpykxun"
+      },
+      {
+        "files": {
+          "connection-00000000/native-trace.bin": {
+            "bytes": 294998,
+            "mode": 420,
+            "sha256": "ab622e1aaa42b715de44f1ea48847c061eb47ca7552ac36d7246955f802e42d6"
+          },
+          "connection-00000000/startup-maps.txt": {
+            "bytes": 3264,
+            "mode": 420,
+            "sha256": "9223cc24d798382283dcd885169ee9dc83fe6d2136f3ccfa029132fd38802eec"
+          },
+          "connection-00000000/startup.json": {
+            "bytes": 1803,
+            "mode": 420,
+            "sha256": "f0e360da5822578d4b97d8f249565dd4014594bcdce338deb06fca3650184b61"
+          }
+        },
+        "original_directory_removed": true,
+        "original_retirement_completed": true,
+        "retained": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/default-transport-007",
+        "temporary": "/dev/shm/hia-strict-native-wheel-sqlite-default-b7-rog-20261129-2ac5/temporary-work/hia-sqlite-connection-4qzlljfg"
+      },
+      {
+        "files": {
+          "connection-00000000/native-trace.bin": {
+            "bytes": 95030,
+            "mode": 420,
+            "sha256": "dfce9a548b5b4aa50719b7a0227afe19c6a704572aeb18a6a2fb0b7cdd5f4c09"
+          },
+          "connection-00000000/startup-maps.txt": {
+            "bytes": 3264,
+            "mode": 420,
+            "sha256": "14a70cd6b89fe532fc04a2dc6b90d4c092a389e681e9d6659ab5ea755c1dd7ed"
+          },
+          "connection-00000000/startup.json": {
+            "bytes": 1803,
+            "mode": 420,
+            "sha256": "89c51ec0b08a8b83c041a6613fe5e4934e03befe7ccc21d1fdf8bc00e35ce23d"
+          }
+        },
+        "original_directory_removed": true,
+        "original_retirement_completed": true,
+        "retained": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/default-transport-008",
+        "temporary": "/dev/shm/hia-strict-native-wheel-sqlite-default-b7-rog-20261129-2ac5/temporary-work/hia-sqlite-connection-_0wyddqk"
+      }
+    ],
+    "explicit_development_admission_method_relabelled": false,
+    "host_package_is_native_qualified": false,
+    "no_environment_default": true,
+    "ordinary_default_factory": [
+      {
+        "actual_public_kwargs": {},
+        "native_pid": 1124990,
+        "package_manifest": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/lib/python3.14/site-packages/hepta/_data/native/default/sqlite/connection/build.json",
+        "root": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/ordinary-three/ordinary-001/native"
+      },
+      {
+        "actual_public_kwargs": {},
+        "native_pid": 1124991,
+        "package_manifest": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/lib/python3.14/site-packages/hepta/_data/native/default/sqlite/connection/build.json",
+        "root": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/ordinary-three/ordinary-002/lifecycle-0-native"
+      },
+      {
+        "actual_public_kwargs": {},
+        "native_pid": 1124992,
+        "package_manifest": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/lib/python3.14/site-packages/hepta/_data/native/default/sqlite/connection/build.json",
+        "root": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/ordinary-three/ordinary-002/lifecycle-0-native"
+      },
+      {
+        "actual_public_kwargs": {},
+        "native_pid": 1124997,
+        "package_manifest": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/lib/python3.14/site-packages/hepta/_data/native/default/sqlite/connection/build.json",
+        "root": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/ordinary-three/ordinary-002/lifecycle-1-native"
+      },
+      {
+        "actual_public_kwargs": {},
+        "native_pid": 1125034,
+        "package_manifest": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/lib/python3.14/site-packages/hepta/_data/native/default/sqlite/connection/build.json",
+        "root": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/ordinary-three/ordinary-002/lifecycle-1-native"
+      },
+      {
+        "actual_public_kwargs": {},
+        "native_pid": 1125056,
+        "package_manifest": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/lib/python3.14/site-packages/hepta/_data/native/default/sqlite/connection/build.json",
+        "root": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/ordinary-three/ordinary-003/native"
+      },
+      {
+        "actual_public_kwargs": {},
+        "native_pid": 1125058,
+        "package_manifest": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/installed-venv/lib/python3.14/site-packages/hepta/_data/native/default/sqlite/connection/build.json",
+        "root": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/sqlite-installed-default/ordinary-three/ordinary-003/native"
+      }
+    ],
+    "ordinary_original_bodies": {
+      "test_artifact_and_profile_ordinary_methods_preserve_full_records": "4fdd0c7c3be5b659ec0ac46caba3cfe3b9338256970cd8a3aa1ee14214524352",
+      "test_journal_cursor_transaction_and_restart_through_ordinary_methods": "f4104bb99173aa9ecb61071c9db5ba89e750f597ce3b9a41bc03809738bc5648",
+      "test_native_budget_uses_same_process_separate_role_and_main_identity": "f6a6a81ccf2677a553280bfe3eb92a0ff758b1ad125e5b2045a2509a9ea46b0a"
+    },
+    "ordinary_original_methods": 3,
+    "python_sqlite_connect_forbidden_on_actual_default": true,
+    "refusals": [
+      {
+        "message": "installed SQLite default declaration is missing",
+        "name": "missing-bundle",
+        "state_created": false,
+        "type": "ValueError"
+      },
+      {
+        "message": "SQLite package resource differs from installed RECORD: hepta/_data/native/default/sqlite/bundle.json",
+        "name": "changed-bundle",
+        "state_created": false,
+        "type": "ValueError"
+      },
+      {
+        "message": "SQLite package has an incomplete fixed resource inventory",
+        "name": "rebound-incomplete-source-inventory",
+        "state_created": false,
+        "type": "ValueError"
+      },
+      {
+        "message": "SQLite connection lacks its distinct native/package source admission",
+        "name": "rebound-development-manifest",
+        "state_created": false,
+        "type": "ValueError"
+      },
+      {
+        "message": "SQLite package component image differs: driver",
+        "name": "rebound-image-with-original-component-manifest",
+        "state_created": false,
+        "type": "ValueError"
+      },
+      {
+        "message": "a completed native-v2 cold qualification is required",
+        "name": "rebound-failed-cold-status",
+        "state_created": false,
+        "type": "ValueError"
+      },
+      {
+        "message": "complete sixty-phase native catalog required",
+        "name": "rebound-incomplete-cold-catalog",
+        "state_created": false,
+        "type": "ValueError"
+      },
+      {
+        "message": "SQLite connection belongs to another captured package",
+        "name": "foreign-manifest",
+        "state_created": false,
+        "type": "ValueError"
+      }
+    ],
+    "retirement_observer_changes_product_return_or_cleanup": false,
+    "same_native_process_two_roles": true,
+    "schema": "hepta.qa.sqlite-installed-default.v1",
+    "source_inputs": {
+      "tests/test_hia_sqlite_agent_store_connection.py": {
+        "bytes": 13195,
+        "sha256": "01ee07b03529ff4215db8c3ac1a24dd57086472a8177ae622eed35032aaaf6db"
+      },
+      "tests/test_hia_sqlite_connection.py": {
+        "bytes": 14331,
+        "sha256": "67f086ac797d6296c3d79ff814a01ddd309eadd000586c2366d3871db76c21de"
+      }
+    },
+    "status": "PASS",
+    "whole_native_delivery_qualified": false,
+    "whole_reference_source": {
+      "bytes": 54703,
+      "sha256": "7fe2a3ab964858edd3225fa3c9dfe19a9e118b17d9c3d9225064330b2d31653e"
+    },
+    "whole_worker_qualified": false
+  },
+  "sqlite_default_package_members": 80,
+  "sqlite_input_sources": {
+    "qualify-sqlite-installed.py": {
+      "bytes": 17599,
+      "sha256": "b76ae99b6d9f568427b1bbf81f17cf8d6474803e1d2b4d9e4709ebe3829b1a59"
+    },
+    "retained-agent-store.py": {
+      "bytes": 54703,
+      "sha256": "7fe2a3ab964858edd3225fa3c9dfe19a9e118b17d9c3d9225064330b2d31653e"
+    }
+  },
+  "sqlite_qualification_inputs_unchanged": true,
+  "status": "PASS",
+  "wheel": {
+    "bytes": 54463762,
+    "path": "/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5/strict-whole-wheel-pep517-sqlite-default-b7-v1/wheels/hia_core-0.3.0-1hiafullcostcold-py3-none-linux_x86_64.whl",
+    "sha256": "ea13efe656830aab493cc8e5068f83a0392c82159aee2965426059e70d5b499d"
+  },
+  "wheel_unchanged": true,
+  "whole_native_delivery_qualified": false,
+  "whole_worker_qualified": false
+}

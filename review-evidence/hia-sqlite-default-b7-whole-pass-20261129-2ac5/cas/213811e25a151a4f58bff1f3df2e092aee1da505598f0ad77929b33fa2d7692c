@@ -1,0 +1,78 @@
+from pathlib import Path
+from hashlib import sha256
+import ast, importlib.util, io, json, marshal, os, struct, sys, types, unittest
+O=Path(__file__).resolve().parent
+S=Path('/Users/qianqi/work/hia-sqlite-original-831110-20261129-2ac5/current-source')
+sys.path.insert(0,str(S))
+def pin(raw): return {'bytes':len(raw),'sha256':sha256(raw).hexdigest()}
+def output(name,obj): (O/name).write_text(json.dumps(obj,sort_keys=True,indent=2)+'\n')
+old=(O/'prior-qualify.py').read_bytes()
+new=(O/'qualify-sqlite-installed.py').read_bytes()
+assert sha256(old).hexdigest()=='b76ae99b6d9f568427b1bbf81f17cf8d6474803e1d2b4d9e4709ebe3829b1a59'
+def only_load(raw):
+    tree=ast.parse(raw)
+    node,=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='load']
+    namespace={'importlib':__import__('importlib'),'sys':sys}
+    exec(compile(ast.Module(body=[node],type_ignores=[]),'<captured-loader>','exec',dont_inherit=True),namespace)
+    return namespace['load']
+old_load,new_load=only_load(old),only_load(new)
+# Only the loader, its two callers, and explicit evidence fields changed.
+a,b=ast.parse(old),ast.parse(new)
+for an,bn in zip(a.body,b.body):
+    if isinstance(an,ast.FunctionDef) and an.name in ('load','main'): continue
+    assert ast.dump(an,include_attributes=False)==ast.dump(bn,include_attributes=False)
+rows=[]
+source_names=('tests/test_hia_sqlite_connection.py','tests/test_hia_sqlite_agent_store_connection.py')
+class_names=('OrdinaryConnectionTests','AgentStoreConnectionTests')
+hashes=('67f086ac797d6296c3d79ff814a01ddd309eadd000586c2366d3871db76c21de','01ee07b03529ff4215db8c3ac1a24dd57086472a8177ae622eed35032aaaf6db')
+for index,(relative,classname,expected) in enumerate(zip(source_names,class_names,hashes)):
+    raw=(S/relative).read_bytes()
+    assert sha256(raw).hexdigest()==expected
+    root=O/('counterexample-'+str(index));root.mkdir(mode=0o700)
+    path=root/Path(relative).name;path.write_bytes(raw)
+    tree=ast.parse(raw);cl,=[n for n in tree.body if isinstance(n,ast.ClassDef) and n.name==classname]
+    names=[n.name for n in cl.body if isinstance(n,ast.FunctionDef) and n.name.startswith('test_')]
+    selected=[n for n in names if n!='test_selection_and_late_manifest_refuse_before_state_creation']
+    stub='import unittest\nclass '+classname+'(unittest.TestCase):\n'+''.join('    def '+n+'(self):\n        pass\n' for n in names)
+    (root/'stale-source.py.txt').write_text(stub)
+    code=compile(stub,str(path),'exec',dont_inherit=True)
+    st=path.stat()
+    pyc=Path(importlib.util.cache_from_source(str(path)));pyc.parent.mkdir(mode=0o700)
+    pyc_raw=importlib.util.MAGIC_NUMBER+struct.pack('<III',0,int(st.st_mtime)&0xffffffff,len(raw))+marshal.dumps(code)
+    pyc.write_bytes(pyc_raw)
+    old_module=old_load('_counterexample_old_'+str(index),path)
+    log=io.StringIO()
+    result=unittest.TextTestRunner(stream=log,verbosity=2).run(unittest.TestSuite(getattr(old_module,classname)(name) for name in selected))
+    assert result.wasSuccessful() and result.testsRun==len(selected) and not result.skipped
+    (root/'old-loader-false-pass.log').write_text(log.getvalue())
+    current=new_load('_counterexample_new_'+str(index),path,raw)
+    expected_module=types.ModuleType('_expected_'+str(index))
+    expected_module.__file__=str(path)
+    sys.modules[expected_module.__name__]=expected_module
+    exec(compile(raw,str(path),'exec',dont_inherit=True),expected_module.__dict__)
+    comparisons=[]
+    for name in names:
+        old_code=getattr(getattr(old_module,classname),name).__code__
+        got=getattr(getattr(current,classname),name).__code__
+        want=getattr(getattr(expected_module,classname),name).__code__
+        assert marshal.dumps(got)==marshal.dumps(want),name
+        assert marshal.dumps(old_code)!=marshal.dumps(want),name
+        comparisons.append({'name':name,'captured_code':pin(marshal.dumps(want)),'old_pyc_code':pin(marshal.dumps(old_code)),'executed_code':pin(marshal.dumps(got))})
+    assert path.read_bytes()==raw and (S/relative).read_bytes()==raw and pyc.read_bytes()==pyc_raw
+    rows.append({'source':relative,'whole_source':pin(raw),'actual_old_loader_empty_methods_passed':result.testsRun,'original_method_code_all_bound_to_captured_bytes':True,'pyc':pin(pyc_raw),'methods':comparisons})
+# A changed physical file after capture cannot change which source is executed.
+probe=O/'late-source.py';raw=b"VALUE = 'captured'\n";probe.write_bytes(b"VALUE = 'changed-on-disk'\n")
+actual=new_load('_late_capture',probe,raw)
+assert actual.VALUE=='captured' and probe.read_bytes()==b"VALUE = 'changed-on-disk'\n"
+# Captured execution exceptions retain their real type, value and cause.
+try:
+    new_load('_exception_capture',probe,b"raise ValueError('captured-execution-error')\n")
+except ValueError as error:
+    assert str(error)=='captured-execution-error' and error.__cause__ is None
+else: raise AssertionError('captured execution error was swallowed')
+try: new_load('_nonbytes_capture',probe,'VALUE=1')
+except AssertionError: pass
+else: raise AssertionError('non-bytes capture was accepted')
+report={'status':'PASS','scope':'QA_CAPTURED_SOURCE_EXECUTION_ONLY','prior_qualifier':pin(old),'new_qualifier':pin(new),'actual_false_pass_methods':sum(r['actual_old_loader_empty_methods_passed'] for r in rows),'original_method_code_controls':sum(len(r['methods']) for r in rows),'additional_controls':3,'rows':rows,'original_test_files_unchanged':True,'product_or_full_installed_gate_run':False,'in_flight_whole_inputs_modified':False}
+output('report.json',report)
+print(json.dumps({k:v for k,v in report.items() if k!='rows'},sort_keys=True))

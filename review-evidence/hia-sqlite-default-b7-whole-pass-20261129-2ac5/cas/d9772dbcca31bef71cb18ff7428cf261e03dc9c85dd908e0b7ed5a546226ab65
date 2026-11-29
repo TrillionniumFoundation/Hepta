@@ -1,0 +1,114 @@
+from pathlib import Path
+import hashlib,io,json,os,stat,subprocess,tarfile,time,traceback
+B=Path('/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5')
+S=B/'source-sqlite-default-b045';O=B/'sqlite-default-b7-complete-evidence-v1'
+HEAD='b7aba0522f926f34d1e1699c136a857c09c2cdbd'
+def sha(b):return hashlib.sha256(b).hexdigest()
+def enc(v):return(json.dumps(v,sort_keys=True,indent=2)+'\n').encode()
+def ident(s):return[s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns]
+def digest_file(p):
+ h=hashlib.sha256();n=0
+ with p.open('rb')as f:
+  while b:=f.read(1<<20):h.update(b);n+=len(b)
+ return n,h.hexdigest()
+def git(*args):return subprocess.check_output(['git','-C',str(S),*args],env={**os.environ,'GIT_NO_LAZY_FETCH':'1','GIT_OPTIONAL_LOCKS':'0'})
+O.mkdir(mode=0o700);start=time.monotonic()
+result={'schema':'hepta.qa.sqlite-default-b7-complete-originals.v1','status':'STARTED','source_head':HEAD}
+try:
+ assert git('rev-parse','HEAD').decode().strip()==HEAD and not git('status','--porcelain=v1','--untracked-files=no').strip()
+ whole=json.loads((B/'strict-whole-wheel-pep517-sqlite-default-b7-v1/result.json').read_bytes())
+ successor=json.loads((B/'strict-whole-wheel-pep517-sqlite-default-b7-captured-qa-v2/result.json').read_bytes())
+ assert whole['status']=='PASS' and whole['source_head']==HEAD and whole['original_installed_methods']==17 and whole['default_entries']==3 and whole['mutation_controls']==97
+ assert all(whole[k] is True for k in ('actual_pep517_frontend','actual_current_native_cold','actual_captured_source_entry','source_unchanged','installed_unchanged','wheel_unchanged'))
+ assert whole['native_inputs']==1495 and whole['native_cold_budget_seconds']==180 and whole['native_cleanup_seconds']==3
+ assert whole['complete_wheel_members']==950 and whole['installed_record_members']==953
+ assert successor['status']=='PASS' and successor['source_head']==HEAD
+ assert successor['prior_whole_report']['sha256']==sha((B/'strict-whole-wheel-pep517-sqlite-default-b7-v1/result.json').read_bytes())
+ assert all(successor[k] is True for k in ('complete_qa_and_prior_record_inputs_unchanged','source_unchanged','installed_unchanged','wheel_unchanged'))
+ assert successor['sqlite_default_installed']['original_modules_executed_from_captured_whole_bytes'] is True
+ assert successor['sqlite_default_installed']['timestamp_pyc_used_for_original_methods'] is False
+ assert successor['sqlite_default_installed']['component_original_methods']==5 and successor['sqlite_default_installed']['ordinary_original_methods']==3
+ assert len(successor['sqlite_default_installed']['refusals'])==8
+ roots={
+ 'whole':B/'strict-whole-wheel-pep517-sqlite-default-b7-v1',
+ 'whole-input':B/'strict-whole-wheel-pep517-sqlite-default-b7-input-v1',
+ 'captured-qa-successor':B/'strict-whole-wheel-pep517-sqlite-default-b7-captured-qa-v2',
+ 'migration-initial-failure':B/'sqlite-default-b7-migration-proof',
+ 'migration-complete-successor':B/'sqlite-default-b7-migration-proof-v2',
+ 'transport':B/'incoming-sqlite-default-b7',
+ }
+ paths={}
+ for prefix,root in roots.items():
+  assert root.is_dir()
+  for p in [root,*sorted(root.rglob('*'))]:
+   name=prefix if p==root else prefix+'/'+p.relative_to(root).as_posix()
+   assert name not in paths;paths[name]=p
+ for name in ('tools/build_hia_default_release.py','tools/hia_sqlite_package.py','tools/hia_native_package_custody.py',
+              'hepta/hia_sqlite_default.py','hepta/hia_sqlite_cold_admission.py','hepta/hia_sqlite_connection_native.py',
+              'hepta/hia_sqlite_connection_selection.py','hepta/hia_agent_store.py',
+              'tests/test_hia_sqlite_connection.py','tests/test_hia_sqlite_agent_store_connection.py',
+              'tools/qualify_hia_ndu_rank_installed.py'):
+  path=S/name
+  assert path.is_file(),name
+  paths['executed-source/'+name]=path
+ for label,session in(
+ ('whole','dpty-2444b18a45823bf04037206104595c51bba557e25c9b9d15e9c2efd8152e6366'),
+ ('captured-qa-successor','dpty-6cf49a5b42074ab77bccb1b5acd74f2cc125d35edd261e6814b550444caafaa9')):
+  p=Path('/home/qian-qi/.local/state/hepta-runtime-mac-worker/terminals')/session/'output.log'
+  assert p.is_file();paths['pty/'+label+'.log']=p
+ paths['capture.py']=Path(__file__)
+ rows={};initial={}
+ for name,p in sorted(paths.items()):
+  s=p.lstat();initial[name]=ident(s)
+  row={'original_path':str(p),'mode':stat.S_IMODE(s.st_mode),'identity':initial[name]}
+  if stat.S_ISDIR(s.st_mode):row['kind']='directory'
+  elif stat.S_ISLNK(s.st_mode):row.update(kind='symlink',target=os.readlink(p))
+  else:
+   assert stat.S_ISREG(s.st_mode) and s.st_nlink==1,(name,s.st_mode,s.st_nlink)
+   n,h=digest_file(p);assert n==s.st_size and ident(p.lstat())==initial[name]
+   row.update(kind='file',bytes=n,sha256=h)
+  rows[name]=row
+ manifest={'schema':result['schema'],'source_head':HEAD,'source_tree':git('rev-parse','HEAD^{tree}').decode().strip(),'source_manifest_sha256':sha((B/'incoming-sqlite-default-b7/source-manifest.json').read_bytes()),'scope':'COMPLETE_STRICT_WHEEL_DEFAULT_SQLITE_AND_CAPTURED_SOURCE_QA','files':rows,'whole_result':whole,'captured_qa_result':successor,'whole_worker_qualified':False,'public_facade_qualified':False,'legacy_retired':False,'full_source_history_owned_without_alternates':True,'source_git_history_published_at_capture':False}
+ mr=enc(manifest)
+ with(O/'manifest.json').open('xb')as f:f.write(mr)
+ archive=O/'originals.tar.gz'
+ with archive.open('xb')as outer:
+  with tarfile.open(fileobj=outer,mode='w:gz',compresslevel=1,format=tarfile.PAX_FORMAT)as tf:
+   for name,p in sorted(paths.items()):
+    assert ident(p.lstat())==initial[name],name
+    ti=tf.gettarinfo(str(p),arcname=name);ti.uid=ti.gid=0;ti.uname=ti.gname=''
+    if rows[name]['kind']=='file':
+     with p.open('rb')as inp:tf.addfile(ti,inp)
+    else:tf.addfile(ti)
+   ti=tarfile.TarInfo('MANIFEST.json');ti.mode=0o400;ti.size=len(mr);tf.addfile(ti,io.BytesIO(mr))
+ archive.chmod(0o400)
+ expected={**rows,'MANIFEST.json':{'kind':'file','mode':0o400,'bytes':len(mr),'sha256':sha(mr)}}
+ seen=set();count=total=0
+ with tarfile.open(archive,mode='r|gz')as tf:
+  for v in tf:
+   name=v.name.rstrip('/')if v.isdir()else v.name
+   assert name in expected and name not in seen,name
+   seen.add(name);row=expected[name];assert v.mode==row['mode'],name
+   if row['kind']=='directory':assert v.isdir()
+   elif row['kind']=='symlink':assert v.issym()and v.linkname==row['target']
+   else:
+    assert v.isfile()and v.size==row['bytes'];h=hashlib.sha256();n=0
+    with tf.extractfile(v)as f:
+     while b:=f.read(1<<20):h.update(b);n+=len(b)
+    assert n==row['bytes']and h.hexdigest()==row['sha256'],name
+    count+=1;total+=n
+ assert seen==set(expected)
+ for name,p in paths.items():
+  assert ident(p.lstat())==initial[name],name
+  if rows[name]['kind']=='file':assert digest_file(p)==(rows[name]['bytes'],rows[name]['sha256']),name
+  elif rows[name]['kind']=='symlink':assert os.readlink(p)==rows[name]['target'],name
+ assert git('rev-parse','HEAD').decode().strip()==HEAD and not git('status','--porcelain=v1','--untracked-files=no').strip()
+ n,h=digest_file(archive)
+ result.update(status='COMPLETE_ORIGINALS_ARCHIVE_AND_READBACK_PASS',archive={'path':str(archive),'bytes':n,'sha256':h},manifest_sha256=sha(mr),members=len(seen),regular_files=count,raw_bytes=total,whole_status='PASS',captured_source_sqlite_default_status='PASS',whole_worker_qualified=False,public_facade_qualified=False,legacy_retired=False)
+except BaseException:
+ result.update(status='FAIL',exception=traceback.format_exc())
+finally:
+ result['seconds']=time.monotonic()-start
+ with(O/'result.json').open('x')as f:json.dump(result,f,sort_keys=True,indent=2);f.write('\n')
+ print(json.dumps(result),flush=True)
+raise SystemExit(0 if result['status']=='COMPLETE_ORIGINALS_ARCHIVE_AND_READBACK_PASS'else 1)

@@ -1,0 +1,353 @@
+"""Real installed ordinary SQLite defaults and unchanged v6 semantic bodies.
+
+The old test modules remain whole, byte-bound inputs. Only their construction
+fixtures select the actual installed package instead of the old DEV manifest.
+Original statement, lifecycle, row, transaction, budget and trace assertions run
+unchanged. The retained AgentStore reference is a separate full original module.
+"""
+from pathlib import Path
+from hashlib import sha256
+import argparse
+import ast
+import base64
+import csv
+import importlib.util
+import io
+import json
+import os
+import stat
+import sys
+import types
+import unittest
+from unittest.mock import patch
+
+def encoded(value):
+    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode()
+
+def pin(raw):
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+def load(name, path, source_bytes):
+    assert type(source_bytes) is bytes
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    exec(compile(source_bytes, str(path), 'exec', dont_inherit=True),
+         module.__dict__)
+    return module
+
+def method_pins(raw, classname):
+    node, = [n for n in ast.parse(raw).body if isinstance(n, ast.ClassDef) and n.name == classname]
+    return {n.name: sha256(ast.dump(n, include_attributes=False).encode()).hexdigest()
+            for n in node.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and n.name.startswith('test_')}
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('source', 'installed', 'output', 'reference'):
+        parser.add_argument('--' + name, type=Path, required=True)
+    args = parser.parse_args()
+    root, installed = args.source.resolve(strict=True), args.installed.resolve(strict=True)
+    out = args.output.absolute()
+    out.mkdir(mode=0o700)
+    sys.path.insert(0, str(installed))
+    import hepta
+    from hepta import hia_agent_store as ordinary
+    from hepta import hia_sqlite_default as default
+    from hepta.hia_sqlite_connection_native import NativeSqliteConnection
+    import sqlite3
+    assert Path(hepta.__file__).resolve().parent == installed / 'hepta'
+    assert Path(ordinary.__file__).resolve().parent == installed / 'hepta'
+    for name in tuple(sys.modules):
+        module = sys.modules[name]
+        path = getattr(module, '__file__', None)
+        if name == 'hepta' or name.startswith('hepta.'):
+            assert path is not None and Path(path).resolve().is_relative_to(installed), (name, path)
+    source_names = ('tests/test_hia_sqlite_connection.py',
+                    'tests/test_hia_sqlite_agent_store_connection.py')
+    source_bytes = {n: (root / n).read_bytes() for n in source_names}
+    expected = {
+        'tests/test_hia_sqlite_connection.py': '67f086ac797d6296c3d79ff814a01ddd309eadd000586c2366d3871db76c21de',
+        'tests/test_hia_sqlite_agent_store_connection.py': '01ee07b03529ff4215db8c3ac1a24dd57086472a8177ae622eed35032aaaf6db',
+    }
+    for name, raw in source_bytes.items():
+        assert sha256(raw).hexdigest() == expected[name], name
+    ref_raw = args.reference.read_bytes()
+    assert sha256(ref_raw).hexdigest() == '7fe2a3ab964858edd3225fa3c9dfe19a9e118b17d9c3d9225064330b2d31653e'
+    reference = types.ModuleType('hepta._retained_sqlite_agent_store')
+    reference.__package__ = 'hepta'
+    reference.__file__ = str(args.reference)
+    sys.modules[reference.__name__] = reference
+    exec(compile(ref_raw, str(args.reference), 'exec', dont_inherit=True), reference.__dict__)
+    captured = default.capture_default_package()
+    assert type(captured) is default.PackageSqliteCapture
+    captured.verify_unchanged()
+    native_rows = []
+    factory_rows = []
+    component = load('_installed_sqlite_component_original',
+                     root / source_names[0], source_bytes[source_names[0]])
+    component.MANIFEST = captured.manifest
+    component.OUTPUT = out / 'component-five'
+    component.OUTPUT.mkdir(mode=0o700)
+    original_native = NativeSqliteConnection
+
+    def installed_connection(manifest, database, *, evidence, allow_development):
+        assert Path(manifest) == captured.manifest and allow_development is True
+        result = original_native(manifest, database, evidence=evidence,
+                                 _package_custody=captured)
+        native_rows.append({'database': str(database), 'evidence': str(evidence),
+                            'original_fixture_development_argument': True,
+                            'actual_development_argument': False,
+                            'actual_package_capture_type': type(captured).__name__})
+        return result
+
+    component.NativeSqliteConnection = installed_connection
+    component_bodies = method_pins(source_bytes[source_names[0]], 'OrdinaryConnectionTests')
+    assert len(component_bodies) == 5
+    with (out / 'component-five.log').open('w') as log:
+        component_result = unittest.TextTestRunner(stream=log, verbosity=2).run(
+            unittest.defaultTestLoader.loadTestsFromTestCase(component.OrdinaryConnectionTests))
+    assert component_result.testsRun == 5 and not component_result.skipped
+    assert component_result.wasSuccessful(), (out / 'component-five.log').read_text()
+    captured.verify_unchanged()
+    public = load('_installed_sqlite_public_original', root / source_names[1],
+                  source_bytes[source_names[1]])
+    public.OUTPUT = out / 'ordinary-three'
+    public.OUTPUT.mkdir(mode=0o700)
+    public.MANIFEST = captured.manifest
+    public.LIFECYCLE_MANIFEST = installed / 'hepta' / default.DIRECTORY / 'lifecycle/manifest.json'
+    public.BUDGET_MANIFEST = installed / 'hepta' / default.DIRECTORY / 'budget/manifest.json'
+    marker = object()
+    original_class = ordinary.AgentStore
+    original_methods = method_pins(source_bytes[source_names[1]], 'AgentStoreConnectionTests')
+    assert len(original_methods) == 4
+    names = tuple(n for n in sorted(original_methods)
+                  if n != 'test_selection_and_late_manifest_refuse_before_state_creation')
+
+    def selected_fixture(self, label):
+        return marker
+
+    def public_or_reference(state_root, *, native_sqlite=None, native_store=None):
+        if native_sqlite is marker:
+            assert native_store is None
+            result = original_class(state_root)
+            assert type(result.db) is NativeSqliteConnection
+            binding = default._binding(result)
+            assert type(binding['package']) is default.PackageSqliteCapture
+            factory_rows.append({'root': str(state_root), 'actual_public_kwargs': {},
+                                 'package_manifest': str(binding['package'].manifest),
+                                 'native_pid': result.db._transport.process.pid})
+            return result
+        assert native_sqlite is None and native_store is None
+        return reference.AgentStore(state_root)
+
+    retire_originals = []
+    original_retire = default._retire_transport_files
+
+    def retain_then_retire(binding):
+        temporary = binding.get('temporary')
+        if temporary is None:
+            return original_retire(binding)
+        before = temporary.lstat()
+        assert (before.st_dev, before.st_ino) == binding['temporary_identity']
+        destination = out / ('default-transport-%03d' % (len(retire_originals) + 1))
+        destination.mkdir(mode=0o700)
+        retained = {}
+        for path in sorted(temporary.rglob('*')):
+            if path.is_dir():
+                continue
+            info = path.lstat()
+            assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+            raw = path.read_bytes()
+            after = path.lstat()
+            assert (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns) == (
+                after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
+            name = path.relative_to(temporary).as_posix()
+            copied = destination / name
+            copied.parent.mkdir(parents=True, exist_ok=True)
+            with copied.open('xb') as stream:
+                stream.write(raw)
+            copied.chmod(stat.S_IMODE(info.st_mode))
+            assert copied.read_bytes() == raw
+            retained[name] = {**pin(raw), 'mode': stat.S_IMODE(info.st_mode)}
+        row = {'temporary': str(temporary), 'retained': str(destination),
+               'files': retained, 'original_retirement_completed': False}
+        retire_originals.append(row)
+        (destination / 'manifest.json').write_bytes(encoded(row))
+        result = original_retire(binding)
+        row['original_retirement_completed'] = True
+        row['original_directory_removed'] = not temporary.exists()
+        (destination / 'manifest.json').write_bytes(encoded(row))
+        return result
+
+    with patch.object(default, '_retire_transport_files', retain_then_retire):
+        public.AgentStore = public_or_reference
+        public.AgentStoreConnectionTests.selection = selected_fixture
+        suite = unittest.TestSuite(public.AgentStoreConnectionTests(name) for name in names)
+        with (out / 'ordinary-three.log').open('w') as log:
+            ordinary_result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
+        assert ordinary_result.testsRun == 3 and not ordinary_result.skipped
+        assert ordinary_result.wasSuccessful(), (out / 'ordinary-three.log').read_text()
+
+        # An ordinary call with no selector/environment obtains both actual roles.
+        clean = {k: v for k, v in os.environ.items() if not k.startswith('HEPTA_HIA_')}
+        with patch.dict(os.environ, clean, clear=True):
+            with patch.object(sqlite3, 'connect', side_effect=AssertionError('Python SQLite fallback')):
+                store = original_class(out / 'plain-default-state')
+                transport = store.db._transport
+                try:
+                    assert type(store.db) is NativeSqliteConnection
+                    assert store.execution_budgets.db._transport is transport
+                    assert store.execution_budgets.db._role == 2 and store.db._role == 1
+                    with store.transaction():
+                        store.journal_reserve('e' * 64, 'f' * 64, 'hia_artifact', '123')
+                    assert tuple(store.journal_lookup('e' * 64)) == (
+                        'e' * 64, 'f' * 64, 'hia_artifact', 'running', None, '123')
+                    native_trace = transport.evidence / 'native-trace.bin'
+                    (out / 'plain-default-trace.before-close.bin').write_bytes(native_trace.read_bytes())
+                finally:
+                    store.close()
+                assert transport.process.returncode == 0 and transport._closed
+                assert not transport.evidence.exists()
+        captured.verify_unchanged()
+
+    # Each refused declaration is restored before the following fresh capture.
+    package = installed / 'hepta'
+    record_path = default._record_path(package)
+    bundle_path = package / default.BUNDLE_RESOURCE
+    manifest_path = package / default.CONNECTION_RESOURCE
+    cold_path = package / default.COLD_RESOURCE
+    driver_path = package / default.DIRECTORY / 'connection/driver.image'
+    baseline = {p: p.read_bytes() for p in
+                (record_path, bundle_path, manifest_path, cold_path, driver_path)}
+    baseline_modes = {p: stat.S_IMODE(p.stat().st_mode) for p in baseline}
+    refusals = []
+
+    def replace_record(changed):
+        rows = list(csv.reader(io.StringIO(baseline[record_path].decode())))
+        for row in rows:
+            target = installed / row[0]
+            if target in changed:
+                raw = changed[target]
+                row[1] = 'sha256=' + base64.urlsafe_b64encode(sha256(raw).digest()).rstrip(b'=').decode()
+                row[2] = str(len(raw))
+        text = io.StringIO()
+        writer = csv.writer(text, lineterminator='\n')
+        writer.writerows(rows)
+        return text.getvalue().encode()
+
+    def refuse(label, changed):
+        state = out / ('refused-' + label)
+        assert not state.exists()
+        try:
+            for path, raw in changed.items():
+                if raw is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(raw)
+            try:
+                accepted = original_class(state)
+            except (ValueError, TypeError) as error:
+                refusals.append({'name': label, 'type': type(error).__name__,
+                                 'message': str(error), 'state_created': state.exists()})
+                assert not state.exists()
+            else:
+                accepted.close()
+                raise AssertionError('altered native declaration was accepted: ' + label)
+        finally:
+            for path in changed:
+                assert path in baseline
+                path.write_bytes(baseline[path])
+                path.chmod(baseline_modes[path])
+        default.capture_default_package().verify_unchanged()
+
+    refuse('missing-bundle', {bundle_path: None})
+    refuse('changed-bundle', {bundle_path: baseline[bundle_path] + b'\n'})
+    short = json.loads(baseline[bundle_path])
+    short['sources'].pop('hepta/hia_sqlite_connection_native.py')
+    raw = encoded(short)
+    refuse('rebound-incomplete-source-inventory',
+           {bundle_path: raw, record_path: replace_record({bundle_path: raw})})
+    development = json.loads(baseline[manifest_path])
+    development.update(schema='hepta.hia.sqlite-connection-build.v1',
+                       status='DEVELOPMENT_NATIVE_SQLITE_CONNECTION_BUILT',
+                       current_source_cold_qualified=False,
+                       current_source_contract_validated=False)
+    raw = encoded(development)
+    rebound = json.loads(baseline[bundle_path])
+    rebound['resources'][default.CONNECTION_RESOURCE] = pin(raw)
+    bundle_raw = encoded(rebound)
+    changed = {manifest_path: raw, bundle_path: bundle_raw}
+    refuse('rebound-development-manifest',
+           {**changed, record_path: replace_record(changed)})
+    altered_image = bytearray(baseline[driver_path])
+    altered_image[-1] ^= 1
+    raw = bytes(altered_image)
+    rebound = json.loads(baseline[bundle_path])
+    resource = default.DIRECTORY + '/connection/driver.image'
+    rebound['resources'][resource] = pin(raw)
+    changed = {driver_path: raw, bundle_path: encoded(rebound)}
+    refuse('rebound-image-with-original-component-manifest',
+           {**changed, record_path: replace_record(changed)})
+    for label, change in (
+            ('failed-cold-status', lambda value: value.update(status='FAIL', returncode=124)),
+            ('incomplete-cold-catalog', lambda value: value['phases'].pop())):
+        cold = json.loads(baseline[cold_path])
+        change(cold)
+        cold_raw = encoded(cold)
+        digest = sha256(cold_raw).hexdigest()
+        metadata = json.loads(baseline[manifest_path])
+        metadata['cold_report_sha256'] = digest
+        metadata['package_input_custody']['cold_report_sha256'] = digest
+        manifest_raw = encoded(metadata)
+        rebound = json.loads(baseline[bundle_path])
+        rebound['cold_report_sha256'] = digest
+        rebound['resources'][default.COLD_RESOURCE] = pin(cold_raw)
+        rebound['resources'][default.CONNECTION_RESOURCE] = pin(manifest_raw)
+        changed = {cold_path: cold_raw, manifest_path: manifest_raw,
+                   bundle_path: encoded(rebound)}
+        refuse('rebound-' + label, {**changed, record_path: replace_record(changed)})
+    captured2 = default.capture_default_package()
+    foreign = out / 'foreign-manifest.json'
+    foreign.write_bytes(baseline[manifest_path])
+    try:
+        captured2.verify_build(foreign, foreign.read_bytes())
+    except ValueError as error:
+        refusals.append({'name': 'foreign-manifest', 'type': type(error).__name__,
+                         'message': str(error), 'state_created': False})
+    else:
+        raise AssertionError('a foreign-root manifest borrowed package custody')
+    captured2.verify_unchanged()
+    assert len(refusals) == 8 and retire_originals
+    assert all(row['original_retirement_completed'] and row['original_directory_removed']
+               for row in retire_originals)
+    for n, raw in source_bytes.items():
+        assert (root / n).read_bytes() == raw
+    assert args.reference.read_bytes() == ref_raw
+    assert all(path.read_bytes() == raw for path, raw in baseline.items())
+    assert method_pins(source_bytes[source_names[0]], 'OrdinaryConnectionTests') == component_bodies
+    report = {
+        'schema': 'hepta.qa.sqlite-installed-default.v1', 'status': 'PASS',
+        'component_original_methods': 5, 'component_original_bodies': component_bodies,
+        'original_modules_executed_from_captured_whole_bytes': True,
+        'timestamp_pyc_used_for_original_methods': False,
+        'ordinary_original_methods': 3,
+        'ordinary_original_bodies': {n: original_methods[n] for n in names},
+        'explicit_development_admission_method_relabelled': False,
+        'component_factory': native_rows, 'ordinary_default_factory': factory_rows,
+        'no_environment_default': True, 'same_native_process_two_roles': True,
+        'default_transport_originals': retire_originals,
+        'retirement_observer_changes_product_return_or_cleanup': False,
+        'actual_public_default_kwargs': {},
+        'python_sqlite_connect_forbidden_on_actual_default': True,
+        'refusals': refusals,
+        'source_inputs': {n: pin(raw) for n, raw in source_bytes.items()},
+        'whole_reference_source': pin(ref_raw),
+        'host_package_is_native_qualified': False,
+        'whole_worker_qualified': False, 'whole_native_delivery_qualified': False,
+    }
+    (out / 'report.json').write_bytes(encoded(report))
+    print(json.dumps(report, sort_keys=True))
+
+if __name__ == '__main__':
+    main()
