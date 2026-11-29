@@ -3663,6 +3663,7 @@ SOURCE_FILES = (
     'tools/qualify_hia_behavior_imports.py',
     'tests/test_hia_behavior_import_gate.py',
     'tests/test_hia_behavior_verification_source_gate.py',
+    'tests/test_hia_behavior_original_entry.py',
     'tests/test_hia_caller_qualifier_source_gate.py',
     'tests/fixtures/hia_original_qualifier_source_domain_v1.json',
     'tests/test_hia_compile_stage_receipt_identity.py',
