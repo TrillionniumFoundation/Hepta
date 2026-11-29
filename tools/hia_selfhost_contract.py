@@ -3476,6 +3476,21 @@ SOURCE_FILES = (
     'tools/build_hia_sqlite_store.py',
     'tools/generate_hia_sqlite_store.py',
     'tools/hia_sqlite_platform.S',
+    'docs/HIA_SQLITE_CONNECTION.md',
+    'docs/HIA_SQLITE_CONNECTION_CATALOG.json',
+    'examples/hia_bootstrap/sqlite_connection.hepta',
+    'hepta/hia_sqlite_connection_native.py',
+    'hepta/hia_sqlite_connection_selection.py',
+    'tests/test_hia_sqlite_agent_store_connection.py',
+    'tests/test_hia_sqlite_connection.py',
+    'tools/build_hia_sqlite_connection.py',
+    'tools/generate_hia_sqlite_connection.py',
+    'tools/generate_hia_sqlite_connection_platform.py',
+    'tools/hia_sqlite_connection_platform.S',
+    'tools/hia_sqlite_connection_source.py.txt',
+    'tests/fixtures/hia_sqlite_connection_source_successor_v1.json',
+    'tests/hia_sqlite_connection_reference.py',
+    'tests/test_hia_sqlite_connection_reference.py',
 )
 
 
