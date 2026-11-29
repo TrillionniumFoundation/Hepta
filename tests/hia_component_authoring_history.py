@@ -19,13 +19,13 @@ FIXTURE_SHA256 = '5aa32081d30e10ef29edec087c209031b21e617d9d00dcdb6338f404b01f2f
 CURRENT_INPUTS = {
     'tests/test_hia_agent_installed_resources.py': {
         "current": {
-            "bytes": 75642,
-            "sha256": "6868bf47f02881d8776a85451af9431dfe2ff095446a7adaa1bf01a9a05591fc"
+            "bytes": 100284,
+            "sha256": "dc2e2675f879617d927fcd62fa9ec7231213ae9fe9220f1d2df609a9c68d94a3"
         },
         "fixture": "tests/fixtures/hia_installed_resource_successors_v2.json",
         "fixture_pin": {
-            "bytes": 90613,
-            "sha256": "f152ce2aa3af3f1a8f4caf9e560e7b95a6fd3172d28902a686228136d0a2f75f"
+            "bytes": 165007,
+            "sha256": "0846e0532a74ef62995eaa311afce4b05bc6fa4ffc7607691205877737d392e0"
         },
         "schema": "hepta.hia.installed-resource-successors.v2"
     },

@@ -24,7 +24,7 @@ ENGINE = 'tools/hia_frozen_component_sources.py'
 ENGINE_PIN = {'bytes': 15561, 'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'}
 COMPONENT_AUTHORING = 'tests/hia_component_authoring_history.py'
 RESOURCE_HISTORY = 'tests/hia_installed_resource_history.py'
-RESOURCE_HISTORY_PIN = {'bytes': 17692, 'sha256': 'f981d0522dfe72668fcd0669b68b79a024be1f62dc533300b1265bc81148c2f3'}
+RESOURCE_HISTORY_PIN = {'bytes': 17692, 'sha256': '06ef671fccc95a43f81c12bcc36c571fb09fe8e44ad0e7e3a7177092ecd20dcb'}
 TESTS = {
     'scoped': 'tests/test_hia_scoped_caller_source_history.py',
     'evaluation': 'tests/test_hia_evaluation_caller_admission.py',
