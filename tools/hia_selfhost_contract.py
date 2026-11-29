@@ -1013,6 +1013,21 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'docs/HIA_NATIVE_MANAGED_WORKER_STATE.md',
+    'hepta/hia_agent_macro_discovery.py',
+    'tests/fixtures/hia_system_jobctl_diagnostic_json_pre_compaction.py',
+    'tools/generate_hia_store_path_transport.py',
+    'tools/generate_hia_system_jobctl_control.py',
+    'tools/generate_hia_system_jobctl_diagnostic_json.py',
+    'tools/generate_hia_system_jobctl_start.py',
+    'tools/generate_hia_system_jobctl_worker_profile.py',
+    'tools/hia_open_nofollow.S',
+    'tools/hia_system_jobctl_start_fixture.c',
+    'tools/qualify_hia_store_loader_custody.py',
+    'tools/qualify_hia_store_path_transport.py',
+    'tools/qualify_hia_system_jobctl_diagnostic_compaction.py',
+    'tools/qualify_hia_system_jobctl_worker_profile.py',
+    'tools/qualify_hia_worker_release_custody.py',
     'docs/HIA_NATIVE_METADATA_IDENTITY_COMPONENT.md',
     'examples/hia_bootstrap/mcp_request_audit_batch.hepta',
     'examples/hia_bootstrap/mcp_request_audit_index.hepta',

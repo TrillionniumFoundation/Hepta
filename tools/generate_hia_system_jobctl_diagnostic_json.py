@@ -24,6 +24,8 @@ IGNORE_STACK = 4 << 20
 META = 65536
 RANGES = 32768
 RANGE_DATA = 49152
+LITERAL_INDEX = 98304
+LITERAL_DATA = 131072
 
 # Primitive tags: Value, IgnoredAny, String, bool, u8, u16, u64, i32, u128,
 # Vec<String>, BTreeMap<String,String>, TerminalProtocol, unit, PathBuf.
@@ -964,15 +966,58 @@ def widen(value:u32) -> u64:
 
 
 def literal_function(values):
-    source = '\ndef literal(o:mutbuf, at:u64, identity:u64) -> u64:\n'
+    """Publish fixed UTF-8 data in an otherwise unused private scratch range."""
+    maximum = max(values)
+    assert LITERAL_INDEX + (maximum + 1) * 8 <= LITERAL_DATA
+    data = bytearray()
+    rows = []
     for identity, text in sorted(values.items()):
         raw = text.encode('utf8')
-        source += f'    if identity == {identity}:\n'
-        for offset in range(0, len(raw), 8):
-            chunk = raw[offset:offset + 8]
-            source += f'        putn(o, at + {offset}, {int.from_bytes(chunk, "little")}, {len(chunk)})\n'
-        source += f'        return at + {len(raw)}\n'
-    return source + '    return at\n'
+        assert raw and len(raw) < 1 << 32
+        rows.append((identity, (len(raw) << 32) | len(data)))
+        data.extend(raw)
+    assert LITERAL_DATA + len(data) + 7 < STRING
+    source = ('\ndef literal_data(w:mutbuf) -> u64:\n'
+              '    index = 0\n'
+              f'    while index <= {maximum}:\n'
+              '        word_store(w, LITERAL_INDEX + index * 8, 0)\n'
+              '        index = index + 1\n')
+    for identity, descriptor in rows:
+        source += f'    word_store(w, LITERAL_INDEX + {identity * 8}, {descriptor})\n'
+    for offset in range(0, len(data), 8):
+        source += f'    word_store(w, LITERAL_DATA + {offset}, {int.from_bytes(data[offset:offset+8], "little")})\n'
+    source += '    return 0\n'
+    source += f"""
+def literal(o:mutbuf, w:mutbuf, at:u64, identity:u64) -> u64:
+    if identity > {maximum}:
+        return at
+    descriptor = get(w, LITERAL_INDEX + identity * 8)
+    size = descriptor >> 32
+    source = LITERAL_DATA + (descriptor & 4294967295)
+    offset = 0
+    while offset < size:
+        width = choose(size - offset < 8, size - offset, 8)
+        putn(o, at + offset, getn(w, source + offset, width), width)
+        offset = offset + width
+    return at + size
+"""
+    return source
+
+
+def literal_workspace(source):
+    """Only the two internal literal helpers gain their owning scratch view."""
+    tree = ast.parse(source)
+    for function in tree.body:
+        if function.name == 'expected':
+            assert [a.arg for a in function.args.args] == ['o', 'at', 'kind']
+            function.args.args.insert(1, ast.arg(arg='w', annotation=ast.Name(id='mutbuf', ctx=ast.Load())))
+        for node in ast.walk(function):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ('literal', 'expected'):
+                assert len(node.args) == 3 and not node.keywords
+                assert isinstance(node.args[0], ast.Name) and node.args[0].id == 'o'
+                assert 'w' in {a.arg for a in function.args.args}
+                node.args.insert(1, ast.Name(id='w', ctx=ast.Load()))
+    return ast.unparse(ast.fix_missing_locations(tree)) + '\n'
 
 
 def source_program():
@@ -989,23 +1034,30 @@ def source_program():
     expect.update({100+i:'struct '+name for i,(name,_,_,_) in enumerate(SCHEMAS)})
     values.update({2000+i:text for i,text in expect.items()})
     generated = '\ndef expected(o:mutbuf, at:u64, kind:u64) -> u64:\n    return literal(o, at, 2000 + kind)\n'
-    generated += '\ndef key_id(w:mutbuf) -> u64:\n'
+    maximum = max(len(key.encode()) for key in KEY_ID)
+    generated += ('\ndef key_id(w:mutbuf) -> u64:\n'
+                  '    size = get(w, 16448)\n'
+                  f'    if size == 0 or size > {maximum}:\n        return 0\n')
+    for offset in range(0, maximum, 8):
+        generated += f'    word_{offset} = 0\n'
+        generated += (f'    if size > {offset}:\n'
+                      f'        word_{offset} = getn(w, STRING + {offset}, choose(size - {offset} < 8, size - {offset}, 8))\n')
     for key, identity in KEY_ID.items():
         raw = key.encode()
-        condition = ' and '.join(f'getn(w, STRING + {i}, {len(raw[i:i+8])}) == {int.from_bytes(raw[i:i+8], "little")}' for i in range(0, len(raw), 8))
-        generated += f'    if get(w, 16448) == {len(raw)} and {condition}:\n        return {identity}\n'
+        condition = ' and '.join(f'word_{i} == {int.from_bytes(raw[i:i+8], "little")}' for i in range(0, len(raw), 8))
+        generated += f'    if size == {len(raw)} and {condition}:\n        return {identity}\n'
     generated += '    return 0\n\ndef metadata(w:mutbuf) -> u64:\n'
     for index, (_, minimum, denied, fields) in enumerate(SCHEMAS):
         at = META + index * 160
         required = sum(1 << i for i, (_, _, req) in enumerate(fields) if req)
         words = [len(fields), required, minimum, int(denied)] + [(kind << 32) | KEY_ID[name] for name, kind, _ in fields]
         for offset, value in enumerate(words):
-            generated += f'    put(w, {at + offset * 8}, {value})\n'
+            generated += f'    word_store(w, {at + offset * 8}, {value})\n'
     # Derived by the exact Rust 1.95 char/string Debug oracle. All Unicode
     # scalar values are represented; no locale-dependent printability lookup.
     ranges_path = ROOT/'tools/hia_system_jobctl_debug_ranges.txt'
     ranges = ast.literal_eval(ranges_path.read_text())
-    generated += f'    put(w, RANGES, {len(ranges)})\n'
+    generated += f'    word_store(w, RANGES, {len(ranges)})\n'
     encoded = bytearray()
     previous = 127
     for start, end in ranges:
@@ -1017,8 +1069,8 @@ def source_program():
         previous = end
     assert len(encoded) < META - RANGE_DATA
     for i in range(0, len(encoded), 8):
-        generated += f'    put(w, RANGE_DATA + {i}, {int.from_bytes(encoded[i:i+8], "little")})\n'
-    generated += '    load_ranges(w)\n    return 0\n\ndef maximum128(index:u64) -> u64:\n'
+        generated += f'    word_store(w, RANGE_DATA + {i}, {int.from_bytes(encoded[i:i+8], "little")})\n'
+    generated += '    literal_data(w)\n    load_ranges(w)\n    return 0\n\ndef maximum128(index:u64) -> u64:\n'
     for i, value in enumerate(b'340282366920938463463374607431768211455'):
         generated += f'    if index == {i}:\n        return {value}\n'
     generated += '    return 0\n'
@@ -1027,6 +1079,7 @@ def source_program():
     formatter = replace_once(formatter, '            cursor = format_emit(w, cursor, tens + 48)',
         '            if hundreds != 0 or tens != 0:\n                cursor = format_emit(w, cursor, tens + 48)')
     source = '\n'.join((POLICY, RENDER, generated, literal_function(values), decimal_program(), formatter))
+    source = literal_workspace(source)
     constants = {key:value for key,value in globals().items() if key.isupper() and type(value) is int}
     constants['NONE'] = (1 << 64) - 1
     for key in sorted(constants, key=len, reverse=True):
