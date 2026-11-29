@@ -233,3 +233,6 @@ def install(namespace):
     cls.setUp, cls.write_fixture = setup, write
     namespace["_hia_ndu_current_fixture_installed"] = True
     guard()
+    if kind == "persistent":
+        from tests.hia_ndu_reference_source_fixture import install as install_reference
+        install_reference(namespace)
