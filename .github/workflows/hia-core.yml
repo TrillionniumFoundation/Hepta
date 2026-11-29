@@ -9,7 +9,7 @@ jobs:
         with:
           python-version: '3.14'
       - name: Install the frozen caller inventory dependency
-        run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1
+        run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
       - name: Regenerate actual HIA sources
         run: |
           set -eu
@@ -80,15 +80,16 @@ jobs:
             ${{ runner.temp }}/hia-executable-capture-source.log
             ${{ runner.temp }}/hia-executable-capture-receipt-source/
             ${{ runner.temp }}/hia-executable-capture-receipt-source.log
-      - name: Exact original caller terminal admission Source2 controls
+      - name: Complete original393 Source domain with caller admission and independent readback
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30
         env:
           HEPTA_HIA_CALLER_TERMINAL_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-caller-terminal-source
+          HEPTA_HIA_CALLER_TERMINAL_READBACK_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-caller-terminal-readback-source
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_terminal_admission.CallerTerminalAdmissionSourceTests \
-            2>&1 | tee "$RUNNER_TEMP/hia-caller-terminal-source.log"
+          python -B tools/qualify_hia_current_source_generation.py --source . --output "$RUNNER_TEMP/hia-retained-original393-source" \
+            2>&1 | tee "$RUNNER_TEMP/hia-retained-original393-source.log"
       - name: Preserve complete caller terminal source admission evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -99,16 +100,10 @@ jobs:
           retention-days: 7
           path: |
             ${{ runner.temp }}/hia-caller-terminal-source/
-            ${{ runner.temp }}/hia-caller-terminal-source.log
-      - name: Independent caller terminal readback Source2 controls
-        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
-        timeout-minutes: 30
-        env:
-          HEPTA_HIA_CALLER_TERMINAL_READBACK_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-caller-terminal-readback-source
-        run: |
-          set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_terminal_readback.CallerTerminalReadbackSourceTests \
-            2>&1 | tee "$RUNNER_TEMP/hia-caller-terminal-readback-source.log"
+            ${{ runner.temp }}/hia-retained-original393-source.log
+            ${{ runner.temp }}/hia-retained-original393-source/result.json
+            ${{ runner.temp }}/hia-retained-original393-source/tests.stdout
+            ${{ runner.temp }}/hia-retained-original393-source/tests.stderr
       - name: Preserve complete independent caller source readback evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -119,7 +114,8 @@ jobs:
           retention-days: 7
           path: |
             ${{ runner.temp }}/hia-caller-terminal-readback-source/
-            ${{ runner.temp }}/hia-caller-terminal-readback-source.log
+            ${{ runner.temp }}/hia-retained-original393-source/tests.stderr
+            ${{ runner.temp }}/hia-retained-original393-source/result.json
       - name: Exact qualifier successor Source two methods
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30
@@ -127,7 +123,8 @@ jobs:
           HEPTA_HIA_CALLER_QUALIFIER_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-caller-qualifier-source
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_qualifier_successor.CallerQualifierSuccessorSourceTests \
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_qualifier_source_gate 2>&1 | tee "$RUNNER_TEMP/hia-caller-qualifier-entry-controls.log"
+          python -B tools/qualify_hia_current_source_generation.py --domain caller-qualifier --source . --output "$RUNNER_TEMP/hia-caller-qualifier-gate" \
             2>&1 | tee "$RUNNER_TEMP/hia-caller-qualifier-source.log"
       - name: Preserve complete qualifier successor source evidence
         if: always()
@@ -140,6 +137,11 @@ jobs:
           path: |
             ${{ runner.temp }}/hia-caller-qualifier-source/
             ${{ runner.temp }}/hia-caller-qualifier-source.log
+            ${{ runner.temp }}/hia-caller-qualifier-entry-controls.log
+            ${{ runner.temp }}/hia-caller-qualifier-gate/result.json
+            ${{ runner.temp }}/hia-caller-qualifier-gate/consumption.json
+            ${{ runner.temp }}/hia-caller-qualifier-gate/tests.stdout
+            ${{ runner.temp }}/hia-caller-qualifier-gate/tests.stderr
       - name: Complete HIA integer divrem Source three methods
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30
@@ -736,7 +738,8 @@ jobs:
           HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-service-verification-source
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_service_verification_native.ServiceVerificationSourceTests 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-source.log"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_verification_source_gate 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-source-entry-controls.log"
+          python -B tools/qualify_hia_behavior_imports.py --domain verification-source --source . --output "$RUNNER_TEMP/hia-service-verification-source" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-source.log"
       - name: Preserve complete verification Source observations
         if: always()
         uses: actions/upload-artifact@v4
@@ -747,6 +750,7 @@ jobs:
           path: |
             ${{ runner.temp }}/hia-service-verification-source/
             ${{ runner.temp }}/hia-service-verification-source.log
+            ${{ runner.temp }}/hia-service-verification-source-entry-controls.log
       - name: Complete seven verification import capsule contracts
         if: always()
         timeout-minutes: 30

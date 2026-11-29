@@ -1,8 +1,9 @@
-"""Run all three original seven-capsule methods from the admitted predecessor.
+"""Run fixed original import or verification Source methods from current custody.
 
-The existing carrier and v7 readers retain their exact authority. This entry
-only materializes their complete view and records actual unittest consumption.
-It grants no qualification of the current eight-capsule or native graph.
+The existing carrier and v7 readers retain their exact authority. Each explicit
+three-method domain executes its complete source and records actual consumption.
+The default remains all seven import capsules and their 329 fault observations.
+No historical domain qualifies the current eight-capsule or native graph.
 """
 from __future__ import annotations
 
@@ -38,8 +39,36 @@ METHODS = (
 )
 IDS = tuple(MODULE + "." + CLASS + "." + name for name in METHODS)
 SUBTEST_COUNTS = dict(zip(IDS, (7, 14, 308)))
+VERIFICATION_SOURCE = "tests/test_hia_service_verification_native.py"
+VERIFICATION_PIN = {"bytes": 18622,
+                    "sha256": "8b665a4d65ddfc11ff52a50882e6f54d08428d1be3b91e2bebee716da3a0a8e8"}
+VERIFICATION_MODULE = "tests.test_hia_service_verification_native"
+VERIFICATION_CLASS = "ServiceVerificationSourceTests"
+VERIFICATION_METHODS = (
+    "test_01_original_full_methods_public_binding_and_complete_generated_profile",
+    "test_02_all_fixed_base_originals_twice_then_public_independent_VM",
+    "test_03_full_original_unselected_public_domain_lazy_and_empty_selector",
+)
+VERIFICATION_IDS = tuple(VERIFICATION_MODULE + "." + VERIFICATION_CLASS + "." + name
+                         for name in VERIFICATION_METHODS)
+VERIFICATION_REQUIRED = (
+    "hepta", "hepta.hia_agent_service", "hepta.hia_service_verification_native",
+    "hepta.hia_agent_assembly", "tests", VERIFICATION_MODULE,
+    "tests.hia_service_verification_controls", "tests.hia_service_verification_oracle",
+    "tools.generate_hia_service_verification", "tools.qualify_hia_service_verification_finite",
+    "tools.read_hia_service_verification_finite",
+)
 _EXECUTED_PATH = Path(__file__).resolve()
 _EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()
+
+
+def _domain(name):
+    if name == "imports":
+        return TEST_SOURCE, TEST_PIN, MODULE, CLASS, METHODS, IDS, SUBTEST_COUNTS
+    if name == "verification-source":
+        return (VERIFICATION_SOURCE, VERIFICATION_PIN, VERIFICATION_MODULE,
+                VERIFICATION_CLASS, VERIFICATION_METHODS, VERIFICATION_IDS, {})
+    raise ValueError("unlisted original behavior test domain")
 
 
 def _pin(raw):
@@ -96,26 +125,31 @@ class _Events(unittest.TextTestResult):
         super().addSubTest(test, subtest, err)
 
 
-def _complete(record):
-    expected = list(IDS)
-    return (all(record.get(key) == expected for key in
+def _complete(record, *, domain="imports"):
+    _, _, _, _, _, ids, counts = _domain(domain)
+    expected = list(ids)
+    return (record.get("domain") == domain
+            and all(record.get(key) == expected for key in
                 ("planned", "started", "finished", "successes"))
-            and record.get("tests_run") == len(IDS)
+            and type(record.get("tests_run")) is int and record["tests_run"] == len(ids)
             and not any(record.get(key) for key in
                         ("errors", "failures", "skipped", "expected_failures",
                          "unexpected_successes", "discovery_error"))
             and isinstance(record.get("subtests"), list)
-            and Counter(row.get("test_id") for row in record["subtests"]) == SUBTEST_COUNTS
+            and Counter(row.get("test_id") for row in record["subtests"]) == counts
             and all(row.get("status") == "success" for row in record["subtests"]))
 
 
-def _run_suite(suite, *, stream=None):
+def _run_suite(suite, *, stream=None, domain="imports"):
+    _, _, _, _, _, ids, _ = _domain(domain)
     planned = [test.id() for test in _tests(suite)]
-    if planned != list(IDS):
+    if planned != list(ids):
         raise ValueError("original import gate requires exactly its three complete method IDs")
     result = unittest.TextTestRunner(verbosity=2, stream=stream,
                                      resultclass=_Events).run(suite)
-    record = {"schema": "hepta.hia.original-import-consumption.v1",
+    record = {"schema": ("hepta.hia.original-import-consumption.v1" if domain == "imports"
+                         else "hepta.hia.original-verification-source-consumption.v1"),
+              "domain": domain,
               "planned": planned, "started": result.started,
               "finished": result.finished, "successes": result.successes,
               "tests_run": result.testsRun, "subtests": result.subtests,
@@ -124,30 +158,78 @@ def _run_suite(suite, *, stream=None):
               "skipped": [(test.id(), reason) for test, reason in result.skipped],
               "expected_failures": [(test.id(), detail) for test, detail in result.expectedFailures],
               "unexpected_successes": [test.id() for test in result.unexpectedSuccesses]}
-    record["complete_pass"] = _complete(record)
+    record["complete_pass"] = _complete(record, domain=domain)
     return record
 
 
-def _child(source, receipt):
-    path = source / TEST_SOURCE
+def _business_modules(source):
+    rows = {}
+    for name, module in tuple(sys.modules.items()):
+        if (name.split(".", 1)[0] not in ("hepta", "tests", "tools")
+                or name == carrier.__name__):
+            continue
+        declared = getattr(module, "__file__", None)
+        if declared is None:
+            continue
+        path = Path(declared).resolve(strict=True)
+        if not path.is_relative_to(source):
+            raise ValueError("original verification imported outside its admitted view: " + name)
+        rows[name] = {"path": str(path), "source": _pin(path.read_bytes())}
+    return rows
+
+
+def _source_consumption(record, source, view):
+    rows = record.get("business_modules")
+    if (type(rows) is not dict or not set(VERIFICATION_REQUIRED) <= set(rows)
+            or record.get("all_business_modules_from_admitted_view") is not True):
+        return False
+    source = Path(source).resolve()
+    for name, row in rows.items():
+        if (type(name) is not str or name.split(".", 1)[0] not in ("hepta", "tests", "tools")
+                or name == carrier.__name__ or type(row) is not dict
+                or set(row) != {"path", "source"} or type(row["path"]) is not str):
+            return False
+        path = Path(row["path"])
+        if not path.is_absolute() or not path.is_relative_to(source):
+            return False
+        relative = path.relative_to(source).as_posix()
+        candidates = (name.replace(".", "/") + ".py", name.replace(".", "/") + "/__init__.py")
+        if relative not in candidates or relative not in view or row["source"] != _pin(view[relative]):
+            return False
+    return True
+
+
+def _child(source, receipt, *, domain="imports"):
+    name, pin, module_name, class_name, methods, _, _ = _domain(domain)
+    source = Path(source).resolve(strict=True)
+    if domain == "verification-source":
+        # Both imports and subprocess ROOT values must refer to the full admitted
+        # predecessor. The current carrier is only the external custody reader.
+        sys.path[:] = [str(source)] + [item for item in sys.path
+                                      if Path(item).resolve() != ROOT]
+    path = source / name
     captures = {}
-    raw = carrier._read(source, TEST_SOURCE, Path.read_bytes, captures)
-    if _pin(raw) != TEST_PIN:
-        raise ValueError("original import module differs from its complete fixed source")
-    module = types.ModuleType(MODULE)
+    raw = carrier._read(source, name, Path.read_bytes, captures)
+    if _pin(raw) != pin:
+        raise ValueError("original behavior module differs from its complete fixed source")
+    module = types.ModuleType(module_name)
     module.__file__, module.__package__ = str(path), "tests"
-    sys.modules[MODULE] = module
+    sys.modules[module_name] = module
     exec(compile(raw, str(path), "exec"), module.__dict__)
-    case = getattr(module, CLASS)
+    case = getattr(module, class_name)
     discovered = unittest.defaultTestLoader.getTestCaseNames(case)
-    if tuple(discovered) != METHODS:
-        raise ValueError("original import method inventory changed")
-    record = _run_suite(unittest.defaultTestLoader.loadTestsFromTestCase(case))
-    carrier._read(source, TEST_SOURCE, Path.read_bytes, captures)
-    record["original_module"] = TEST_PIN
+    if tuple(discovered) != methods:
+        raise ValueError("original behavior method inventory changed")
+    record = _run_suite(unittest.defaultTestLoader.loadTestsFromTestCase(case), domain=domain)
+    carrier._read(source, name, Path.read_bytes, captures)
+    record["original_module"] = pin
+    if domain == "verification-source":
+        record["business_modules"] = _business_modules(source)
+        record["all_business_modules_from_admitted_view"] = True
+        required = set(VERIFICATION_REQUIRED) <= set(record["business_modules"])
+        record["complete_pass"] = record["complete_pass"] and required
     _write(receipt, record)
     return 0 if record["complete_pass"] else 1
-
 
 def _verify_view(source, view, modes):
     files = set()
@@ -165,14 +247,15 @@ def _verify_view(source, view, modes):
             raise ValueError("original import view bytes or mode changed")
 
 
-def qualify(root, output):
+def qualify(root, output, *, domain="imports"):
+    test_source, test_pin, _, _, _, ids, _ = _domain(domain)
     root, output = Path(root).resolve(), Path(output).resolve()
     if output.exists() or output.is_relative_to(root):
         raise ValueError("import evidence requires a new directory outside its source root")
     entry = {}
     _same_entry(root, entry)
     view, admitted = carrier.prepare(root)
-    if _pin(view[TEST_SOURCE]) != TEST_PIN:
+    if _pin(view[test_source]) != test_pin:
         raise ValueError("carrier did not restore the complete original import module")
     _same_entry(root, entry)
     # Preserve the old preparation's actual current captures and private view.
@@ -181,13 +264,14 @@ def qualify(root, output):
     source = output / "source"
     source.mkdir(mode=0o700)
     modes = {name: admitted["captures"][name][1] for name in view}
-    record = {"schema": "hepta.hia.current-to-original-import-gate.v1",
-              "planned": list(IDS), "scope": carrier.SCOPE,
+    record = {"schema": ("hepta.hia.current-to-original-import-gate.v1" if domain == "imports"
+                         else "hepta.hia.current-to-original-verification-source-gate.v1"),
+              "domain": domain, "planned": list(ids), "scope": carrier.SCOPE,
               "current_graph_qualified": False, "whole_native_stack_qualified": False,
               "physical_before": carrier._pins(admitted["captures"]),
               "entry_before": carrier._pins(entry),
               "preparation": admitted["preparation"],
-              "original_module": TEST_PIN}
+              "original_module": test_pin}
     began = time.monotonic()
     try:
         for name, raw in view.items():
@@ -200,7 +284,9 @@ def qualify(root, output):
         env = {key: value for key, value in os.environ.items()
                if not key.startswith("HEPTA_HIA_")}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
-        command = [sys.executable, "-I", "-B", str(_EXECUTED_PATH),
+        if domain == "verification-source":
+            env["HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE"] = str(output / "observations")
+        command = [sys.executable, "-I", "-B", str(_EXECUTED_PATH), "--domain", domain,
                    "--child-source", str(source), "--child-receipt", str(output / "consumption.json")]
         record["argv"] = command
         with (output / "stdout").open("xb") as stdout, (output / "stderr").open("xb") as stderr:
@@ -209,7 +295,10 @@ def qualify(root, output):
         record["returncode"] = process.returncode
         consumption = json.loads((output / "consumption.json").read_bytes())
         record["consumption"] = consumption
-        record["status"] = "PASS" if process.returncode == 0 and _complete(consumption) else "FAIL"
+        complete = _complete(consumption, domain=domain)
+        if domain == "verification-source":
+            complete = complete and _source_consumption(consumption, source, view)
+        record["status"] = "PASS" if process.returncode == 0 and complete else "FAIL"
     except BaseException as error:
         record["status"], record["error"] = "FAIL", repr(error)
         raise
@@ -235,6 +324,7 @@ def qualify(root, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--domain", choices=("imports", "verification-source"), default="imports")
     parser.add_argument("--source", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--child-source", type=Path, help=argparse.SUPPRESS)
@@ -243,10 +333,10 @@ def main():
     if args.child_source is not None or args.child_receipt is not None:
         if args.child_source is None or args.child_receipt is None or args.source is not None or args.output is not None:
             parser.error("incomplete private child arguments")
-        return _child(args.child_source, args.child_receipt)
+        return _child(args.child_source, args.child_receipt, domain=args.domain)
     if args.source is None or args.output is None:
         parser.error("--source and --output are required")
-    report = qualify(args.source, args.output)
+    report = qualify(args.source, args.output, domain=args.domain)
     for name, stream in (("stdout", sys.stdout), ("stderr", sys.stderr)):
         stream.write((args.output / name).read_text(errors="replace"))
     print(json.dumps({"status": report["status"], "planned": report["planned"],

@@ -5,10 +5,13 @@ explicit fixed complete predecessors. Original test IDs, method bodies,
 assertions, all 47 selectors and the original 900-second budget are retained.
 The explicit Store view restores reviewed Store, Budget, lifecycle selector
 and Journal predecessors while retaining complete live inputs through readback.
+A separate caller-qualifier domain runs its two fixed methods and all 278
+original observations through the existing cold-to-installed source relation.
 A successful historical gate does not qualify current product execution.
 """
 from __future__ import annotations
 import argparse
+from collections import Counter
 from hashlib import sha256
 import json
 import os
@@ -18,6 +21,7 @@ import signal
 import subprocess
 import sys
 import time
+import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ''):
@@ -75,13 +79,118 @@ SELECTORS = (
 EXPECTED_TESTS = 393
 ORIGINAL_TIMEOUT = 900
 
+QUALIFIER_SELECTOR = "tests.test_hia_caller_qualifier_successor.CallerQualifierSuccessorSourceTests"
+QUALIFIER_SOURCE = "tests/test_hia_caller_qualifier_successor.py"
+QUALIFIER_PIN = {"bytes": 34209,
+                 "sha256": "3d3ef94e841a7b3e29da749993b7d85e2aae7361d0602b0ca470353b529aeb2a"}
+QUALIFIER_METHODS = (
+    "test_01_complete_qualifier_matrix_and_absent_authority_preserve_old_boundary",
+    "test_02_whole_source_authorities_exact_splices_and_actual_terminal_rereads",
+)
+QUALIFIER_IDS = tuple(QUALIFIER_SELECTOR + "." + name for name in QUALIFIER_METHODS)
+QUALIFIER_SUBTESTS = dict(zip(QUALIFIER_IDS, (108, 170)))
+
+
+class _QualifierEvents(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.started, self.finished, self.successes, self.subtests = [], [], [], []
+
+    def startTest(self, test):
+        self.started.append(test.id())
+        super().startTest(test)
+
+    def stopTest(self, test):
+        self.finished.append(test.id())
+        super().stopTest(test)
+
+    def addSuccess(self, test):
+        self.successes.append(test.id())
+        super().addSuccess(test)
+
+    def addSubTest(self, test, subtest, err):
+        self.subtests.append({"test_id": test.id(), "subtest_id": subtest.id(),
+                             "status": "success" if err is None else "failed"})
+        super().addSubTest(test, subtest, err)
+
+
+def _qualifier_complete(record):
+    return (all(record.get(name) == list(QUALIFIER_IDS) for name in
+                ("planned", "started", "finished", "successes"))
+            and type(record.get("tests_run")) is int and record["tests_run"] == 2
+            and not any(record.get(name) for name in
+                        ("errors", "failures", "skipped", "expected_failures", "unexpected_successes"))
+            and isinstance(record.get("subtests"), list)
+            and Counter(row.get("test_id") for row in record["subtests"]) == QUALIFIER_SUBTESTS
+            and all(row.get("status") == "success" for row in record["subtests"]))
+
+
+def _run_qualifier_suite(suite, *, stream=None):
+    def flatten(group):
+        for item in group:
+            if isinstance(item, unittest.TestSuite):
+                yield from flatten(item)
+            elif isinstance(item, unittest.TestCase):
+                yield item.id()
+            else:
+                raise ValueError("non-TestCase qualifier source plan")
+    planned = list(flatten(suite))
+    if planned != list(QUALIFIER_IDS):
+        raise ValueError("qualifier source entry requires its exact original two method IDs")
+    actual = unittest.TextTestRunner(verbosity=2, stream=stream,
+                                     resultclass=_QualifierEvents).run(suite)
+    record = {"schema": "hepta.hia.original-caller-qualifier-source-consumption.v1",
+              "planned": planned, "started": actual.started, "finished": actual.finished,
+              "successes": actual.successes, "tests_run": actual.testsRun,
+              "subtests": actual.subtests,
+              "errors": [(test.id(), text) for test, text in actual.errors],
+              "failures": [(test.id(), text) for test, text in actual.failures],
+              "skipped": [(test.id(), text) for test, text in actual.skipped],
+              "expected_failures": [(test.id(), text) for test, text in actual.expectedFailures],
+              "unexpected_successes": [test.id() for test in actual.unexpectedSuccesses]}
+    record["complete_pass"] = _qualifier_complete(record)
+    return record
+
+
+def _qualifier_child(receipt):
+    from tools.run_hia_unittest_gate import load_declared_suite
+    path = ROOT / QUALIFIER_SOURCE
+    before = path.read_bytes()
+    if {"bytes": len(before), "sha256": sha256(before).hexdigest()} != QUALIFIER_PIN:
+        raise ValueError("original qualifier complete module changed")
+    suite, planned = load_declared_suite((QUALIFIER_SELECTOR,))
+    if planned != QUALIFIER_IDS:
+        raise ValueError("original qualifier declared inventory changed")
+    module = sys.modules["tests.test_hia_caller_qualifier_successor"]
+    if Path(module.__file__).resolve() != path:
+        raise ValueError("original qualifier imported outside its physical view")
+    record = _run_qualifier_suite(suite)
+    if path.read_bytes() != before:
+        raise ValueError("original qualifier module changed during execution")
+    record["original_module"] = QUALIFIER_PIN
+    with Path(receipt).open("x") as stream:
+        json.dump(record, stream, sort_keys=True, indent=2)
+        stream.write("\n")
+    return 0 if record["complete_pass"] else 1
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, required=True)
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--domain', choices=('original393', 'caller-qualifier'), default='original393')
+    parser.add_argument('--child-qualifier', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--python', type=Path, default=Path(sys.executable))
     args = parser.parse_args()
+    if args.child_qualifier is not None:
+        if args.source is not None or args.output is not None or args.domain != 'original393':
+            parser.error('inconsistent private qualifier child arguments')
+        raise SystemExit(_qualifier_child(args.child_qualifier))
+    if args.source is None or args.output is None:
+        parser.error('--source and --output are required')
+    selectors = SELECTORS if args.domain == 'original393' else (QUALIFIER_SELECTOR,)
+    expected_tests = EXPECTED_TESTS if args.domain == 'original393' else 2
+    timeout_seconds = ORIGINAL_TIMEOUT if args.domain == 'original393' else 1800
     source = args.source.resolve(strict=True)
     output = args.output.absolute()
     output.mkdir(mode=0o700, exist_ok=False)
@@ -96,12 +205,18 @@ def main():
     extra = (history.SELF, history.FIXTURE, 'tools/qualify_hia_current_source_generation.py',
              'tests/test_hia_current_source_generation.py')
     paths = sorted(set(paths) | set(extra))
-    modules = sorted(set('/'.join(name.split('.')[:2]) + '.py' for name in SELECTORS))
+    modules = sorted(set('/'.join(name.split('.')[:2]) + '.py' for name in selectors))
     raw_modules = {n: (source / n).read_bytes() for n in modules}
-    result = {'schema': 'hepta.hia.current-physical-original393-source-controls.v1',
-              'source_head': head, 'scope': 'EXPLICIT_RETAINED_393_SOURCE_CONTROL_DOMAIN',
-              'original_selectors': list(SELECTORS), 'expected_tests': EXPECTED_TESTS,
-              'original_timeout_seconds': ORIGINAL_TIMEOUT,
+    if args.domain == 'caller-qualifier' and history.pin(raw_modules[QUALIFIER_SOURCE]) != QUALIFIER_PIN:
+        raise ValueError('original qualifier source module is not its complete fixed bytes')
+    result = {'schema': ('hepta.hia.current-physical-original393-source-controls.v1'
+                         if args.domain == 'original393'
+                         else 'hepta.hia.current-physical-original-caller-qualifier-source2.v1'),
+              'domain': args.domain, 'source_head': head,
+              'scope': ('EXPLICIT_RETAINED_393_SOURCE_CONTROL_DOMAIN' if args.domain == 'original393'
+                        else 'EXPLICIT_ORIGINAL_CALLER_QUALIFIER_SOURCE2_DOMAIN'),
+              'original_selectors': list(selectors), 'expected_tests': expected_tests,
+              'original_timeout_seconds': timeout_seconds,
               'physical_current_source_qualified': False,
               'current_product_execution_qualified': False,
               'whole_native_stack_qualified': False, 'passed': False}
@@ -111,7 +226,8 @@ def main():
     try:
         with history.original_source_view(
                 source, output / 'source-view', paths,
-                project_registration=True, project_store_sources=True) as (view, review, custody):
+                project_registration=True, project_store_sources=True,
+                project_qualifier_caller=args.domain == 'caller-qualifier') as (view, review, custody):
             result['source_preparation'] = review
             for name, raw in raw_modules.items():
                 if (view / name).read_bytes() != raw:
@@ -126,11 +242,15 @@ def main():
                 raise ValueError('original source gate interpreter is not executable')
             result['python_entrypoint'] = {'invoked': str(python_entry),
                                           'resolved_binary': str(resolved_entry)}
-            argv = [str(python_entry), '-B',
-                    'tools/run_hia_unittest_gate.py', *SELECTORS]
+            argv = ([str(python_entry), '-B', 'tools/run_hia_unittest_gate.py', *SELECTORS]
+                    if args.domain == 'original393' else
+                    [str(python_entry), '-I', '-B', str(view / 'tools/qualify_hia_current_source_generation.py'),
+                     '--child-qualifier', str(output / 'consumption.json')])
             result['argv'] = argv
             save()
             env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+            if args.domain == 'caller-qualifier':
+                env.setdefault('HEPTA_HIA_CALLER_QUALIFIER_SOURCE_EVIDENCE', str(output / 'observations'))
             started = time.monotonic()
             with (output / 'tests.stdout').open('xb') as stdout, (output / 'tests.stderr').open('xb') as stderr:
                 child = subprocess.Popen(argv, cwd=view, env=env, stdout=stdout,
@@ -139,7 +259,7 @@ def main():
                 save()
                 timeout = False
                 try:
-                    code = child.wait(timeout=ORIGINAL_TIMEOUT)
+                    code = child.wait(timeout=timeout_seconds)
                 except subprocess.TimeoutExpired:
                     timeout = True
                     os.killpg(child.pid, signal.SIGKILL)
@@ -153,8 +273,15 @@ def main():
             result['stderr'] = history.pin(data)
             result['stdout'] = history.pin((output / 'tests.stdout').read_bytes())
             result['passed'] = (code == 0 and not timeout
-                                and result['reported_tests'] == EXPECTED_TESTS
+                                and result['reported_tests'] == expected_tests
                                 and re.search(rb'^OK$', data, re.M) is not None)
+            if args.domain == 'caller-qualifier':
+                receipt = output / 'consumption.json'
+                consumption = json.loads(receipt.read_bytes()) if receipt.is_file() else None
+                result['consumption'] = consumption
+                result['passed'] = result['passed'] and consumption is not None and _qualifier_complete(consumption)
+                if receipt.is_file():
+                    result['consumption_pin'] = history.pin(receipt.read_bytes())
             history.verify_unchanged(custody)
         result['source_preparation'] = review
         save()
