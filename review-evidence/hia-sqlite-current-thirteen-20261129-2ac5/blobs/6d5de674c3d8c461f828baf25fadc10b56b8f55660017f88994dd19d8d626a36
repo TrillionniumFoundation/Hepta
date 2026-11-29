@@ -1,0 +1,83 @@
+from pathlib import Path
+import hashlib,json,os,subprocess,tarfile,time
+W=Path('/Users/qianqi/work/hia-sqlite-original-831110-20261129-2ac5')
+O=W/'current-complete-mac-readback-v1';O.mkdir(mode=0o700)
+R='/home/qian-qi/hia-sqlite-original-831110-20261129-2ac5/current-complete-evidence-v1'
+T=time.monotonic()
+for name in ('result.json','archive-manifest.json','complete-current-originals.tar.gz'):
+ p=subprocess.run(['/usr/bin/scp','rog:'+R+'/'+name,str(O/name)],capture_output=True,timeout=1800)
+ (O/(name+'.scp.stdout')).write_bytes(p.stdout);(O/(name+'.scp.stderr')).write_bytes(p.stderr)
+ assert p.returncode==0,(name,p.returncode,p.stderr)
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+remote=json.loads((O/'result.json').read_bytes())
+assert remote['status']=='COMPLETE_CURRENT_ORIGINALS_ARCHIVE_AND_FULL_READBACK_PASS'
+assert remote['source_head']=='8f17f91c032dfccbc1180e33ef81d710b9ed246f'
+ar=O/'complete-current-originals.tar.gz'
+h=hashlib.sha256()
+with ar.open('rb')as f:
+ for b in iter(lambda:f.read(8<<20),b''):h.update(b)
+assert ar.stat().st_size==remote['archive']['bytes']==587394777 and h.hexdigest()==remote['archive']['sha256']=='edef26683f63d46dd2c1c12083f685ae84ad1d14f6b4e7dcc8cd9468e25f7f03'
+raw=(O/'archive-manifest.json').read_bytes()
+assert len(raw)==5129621 and sha(raw)==remote['manifest']['sha256']=='089d5f53b24da4d2871518050736d718b8b189e6f8f1a15aa1445591c2017e08'
+am=json.loads(raw);expected={x['path']:x for x in am['files']};assert len(expected)==len(am['files'])==11500
+assert sum(x['bytes']for x in expected.values())==2601574587
+selected=set()
+for case in ('current-native-and-semantic-v1','current-native-and-semantic-v2'):
+ selected.update(case+'/'+name for name in ('result.json','suite/qualification.json','suite.result.json','suite.tree-terminal.json','source-before.json','source-terminal.json','suite/native-build/build.json'))
+selected.update(('current-native-and-semantic-v2/source-after.json','current-native-and-semantic-v2/suite/reference-controls.json','current-native-and-semantic-v2/suite/original-metadata-reference/reference.json'))
+selected.add('current-incoming-v3/source-manifest.json')
+retained={};seen=set()
+with tarfile.open(ar,'r|gz')as tf:
+ for m in tf:
+  assert m.name in expected and m.name not in seen,m.name
+  row=expected[m.name];assert m.mode==row['mode']
+  if row['kind']=='symlink':
+   assert m.issym();value=os.fsencode(m.linkname);n=len(value);digest=sha(value)
+  else:
+   assert m.isfile()and m.size==row['bytes'];stream=tf.extractfile(m);hs=hashlib.sha256();n=0;parts=[]if m.name in selected else None
+   for b in iter(lambda:stream.read(1<<20),b''):
+    hs.update(b);n+=len(b)
+    if parts is not None:parts.append(b)
+   digest=hs.hexdigest()
+   if parts is not None:retained[m.name]=b''.join(parts)
+  assert n==row['bytes']and digest==row['sha256'],m.name
+  seen.add(m.name)
+assert seen==set(expected)and set(retained)==selected
+for name,b in retained.items():
+ p=O/'selected'/name;p.parent.mkdir(mode=0o700,parents=True,exist_ok=True);p.write_bytes(b)
+v1=json.loads(retained['current-native-and-semantic-v1/suite/qualification.json'])
+v2=json.loads(retained['current-native-and-semantic-v2/suite/qualification.json'])
+outer=json.loads(retained['current-native-and-semantic-v2/result.json'])
+owner=json.loads(retained['current-native-and-semantic-v2/suite.result.json'])
+tree=json.loads(retained['current-native-and-semantic-v2/suite.tree-terminal.json'])
+controls=json.loads(retained['current-native-and-semantic-v2/suite/reference-controls.json'])
+reference=json.loads(retained['current-native-and-semantic-v2/suite/original-metadata-reference/reference.json'])
+assert v1['status']=='FAIL'and v1['tests_run']==13 and len(v1['subtests'])==256
+assert len(v1['failures'])==33 and not v1['errors']and not v1['skipped']
+assert sum(x['status']=='FAIL'for x in v1['method_results'])==2
+assert v2['status']=='PASS'and v2['tests_run']==13 and len(v2['subtests'])==256
+assert all(x['status']=='PASS'for x in v2['method_results']+v2['subtests'])
+assert v2['errors']==v2['failures']==v2['skipped']==v2['expected_failures']==v2['unexpected_successes']==[]
+assert sum('artifact_metadata'in r['parameters']for r in v2['subtests'])==42
+assert controls['status']=='PASS'and controls['tests_run']==4 and not controls['errors']and not controls['failures']and not controls['skipped']
+assert reference['method_calls']==1 and len(reference['preflight_calls'])==32 and reference['source_unchanged']and reference['dispatch_restored']
+for row in reference['preflight_calls']:
+ item=expected['current-native-and-semantic-v2/suite/original-metadata-reference/'+row['wire']]
+ assert item['bytes']==row['bytes']and item['sha256']==row['sha256']
+ assert row['selector_present']and row['selector']==''
+assert outer['status']=='PASS'and outer['source_unchanged']and outer['source_and_dependencies_unchanged']
+assert owner['returncode']==0 and owner['timeout']is False and owner['reaped']is True and owner['timeout_seconds']==1800 and owner['cleanup_seconds']==3 and owner['elapsed_seconds']<1800
+assert tree['all_captured_reaped']and tree['unattributed_children']==[]
+for case in ('current-native-and-semantic-v1','current-native-and-semantic-v2'):
+ assert retained[case+'/source-before.json']==retained[case+'/source-terminal.json']
+assert retained['current-native-and-semantic-v2/source-after.json']==retained['current-native-and-semantic-v2/source-before.json']
+assert len(json.loads(retained['current-incoming-v3/source-manifest.json']))==10365
+for v,label in ((v1,'source-e7a150'),(v2,'source-8f17f9')):
+ meta=json.loads(retained['current-native-and-semantic-v'+('1'if v is v1 else'2')+'/suite/native-build/build.json'])
+ for table in ('source_manifest','current_source_manifest'):
+  for name,pin in meta[table].items():assert expected[label+'/'+name]['sha256']==pin
+ for name,pin in meta['compiler_source_manifest'].items():assert expected['compiler-source-a13b/'+name]['sha256']==pin
+ assert len(meta['images'])==9 and meta['runtime_python_sql_decisions']is False and meta['current_source_cold_qualified']is False and meta['ordinary_default_service_cutover']is False and meta['whole_native_delivery_qualified']is False
+result={'status':'INDEPENDENT_COMPLETE_CURRENT_READBACK_PASS','source_head':remote['source_head'],'members':len(seen),'logical_bytes':2601574587,'archive_bytes':ar.stat().st_size,'archive_sha256':h.hexdigest(),'manifest_sha256':sha(raw),'original_methods':13,'original_subtests':214,'metadata_subtests':42,'reference_controls':4,'reference_preflight_calls':32,'actual_owned_seconds':owner['elapsed_seconds'],'outer_seconds':outer['seconds'],'first_current_failed_assertions':33,'first_current_failed_methods':2,'first_current_failure_retained':True,'current_source_cold_qualified':False,'ordinary_default_service_cutover':False,'whole_native_delivery_qualified':False,'legacy_retired':False,'product_reexecuted':False,'seconds':time.monotonic()-T}
+(O/'independent-readback.json').write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
+print(json.dumps(result,sort_keys=True),flush=True)
