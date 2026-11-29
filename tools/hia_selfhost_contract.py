@@ -3658,6 +3658,11 @@ SOURCE_FILES = (
     'tests/test_hia_native_observer_custody_source_history.py',
     'tests/test_hia_selfhost_native_observer_custody.py',
     'tests/test_hia_bounded_read_inspect_history.py',
+    'hepta/hia_machine_transport.py',
+    'hepta/hia_exception_delivery.py',
+    'tools/hia_exception_delivery.py',
+    'tests/test_hia_machine_code_composition.py',
+    'tests/test_hia_core_emitter_global_lookup.py',
 )
 
 

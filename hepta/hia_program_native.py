@@ -92,6 +92,7 @@ def _implementation_hash():
         "hia_json_preflight.py", "hia_program_composite.py", "hia_program_native.py",
         "hia_machine_x64.py", "hia_machine_encoding_native.py",
         "hia_machine_state_native.py", "hia_machine_instructions_native.py", "hia_machine_plan_native.py",
+        "hia_machine_transport.py", "hia_exception_delivery.py",
         "hia_core_lowering_native.py", "hia_core_lowering_selection.py",
         "hia_core_emitter_native.py", "hia_core_emitter_selection.py",
         "hia_host_import.py", "hia_byte_wrapper_native.py", "hia_byte_wrapper_selection.py",
