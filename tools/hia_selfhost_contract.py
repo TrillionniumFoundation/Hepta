@@ -3734,6 +3734,7 @@ SOURCE_FILES = (
     'tests/test_hia_bounded_read_inspect_history.py',
     'tests/test_hia_retained393_store_sources.py',
     'tests/fixtures/hia_retained393_store_sources_v1.json',
+    'tests/fixtures/hia_retained393_unified_sources_v1.json',
     'tools/qualify_hia_behavior_imports.py',
     'tests/test_hia_behavior_import_gate.py',
     'tests/test_hia_behavior_verification_source_gate.py',

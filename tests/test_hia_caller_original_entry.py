@@ -409,5 +409,308 @@ class OriginalCallerEntryProjectionTests(unittest.TestCase):
                     'original_class_entry_projection']['physical_current'] = entry.ENTRIES[self.control]['original']
 
 
+class RetainedStoreEntryProjectionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.name = generation.STORE_TEST_ENTRY
+        cls.names = (*generation.RETAINED_STORE_CURRENT, cls.name)
+        with tempfile.TemporaryDirectory(prefix='hia-retained-store-entry-inputs-') as temporary:
+            with generation.original_source_view(ROOT, Path(temporary) / 'view', cls.names,
+                    project_store_sources=True) as (view, review, history):
+                cls.physical = dict(history.captures)
+                cls.modes = {name: row[1] for name, row in history._initial.items()}
+                cls.original = (view / cls.name).read_bytes()
+                cls.review = deepcopy(review['retained_store_test_entry_source_history'])
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='hia-retained-store-entry-root-')
+        self.addCleanup(temporary.cleanup)
+        self.folder = Path(temporary.name)
+        self.root = self.folder / 'physical'
+        self.root.mkdir()
+        for name, raw in self.physical.items():
+            write(self.root, name, raw, self.modes[name])
+
+    def test_store_data_relation_is_explicit_and_original_file_needs_no_new_authority(self):
+        from tests import hia_retained_caller_source_fixture as retained
+        self.assertEqual(entry.pin(self.physical[self.name]), generation.STORE_TEST_ENTRY_CURRENT)
+        self.assertEqual(entry.pin(self.original), generation.STORE_TEST_ENTRY_ORIGINAL)
+        self.assertEqual(self.review['scope'], 'EXPLICIT_OUTER_HISTORICAL_SOURCE_DATA_ONLY')
+        self.assertFalse(self.review['historical_test_methods_executed'])
+        self.assertFalse(self.review['qualification_transferred'])
+        with generation.original_source_view(self.root, self.folder / 'default', self.names) as (view, review, history):
+            self.assertIsNone(review['retained_store_test_entry_source_history'])
+            self.assertEqual((view / self.name).read_bytes(), self.physical[self.name])
+        (self.root / self.name).write_bytes(self.original)
+        for name in (retained.SOURCE, retained.FIXTURE):
+            (self.root / name).unlink()
+        with generation.original_source_view(self.root, self.folder / 'old-domain', self.names,
+                project_store_sources=True) as (view, review, history):
+            self.assertEqual((view / self.name).read_bytes(), self.original)
+            self.assertIsNone(review['retained_store_test_entry_source_history'])
+            self.assertNotIn(retained.FIXTURE, history.captures)
+            self.assertNotIn(retained.SOURCE, history.captures)
+
+    def test_new_store_entry_requires_complete_source_reader_fixture_and_engine(self):
+        from tests import hia_retained_caller_source_fixture as retained
+        for name in (self.name, retained.SOURCE, retained.FIXTURE, retained.ENGINE):
+            path = self.root / name
+            before = path.read_bytes()
+            for index, raw in enumerate((before + b'\n', before[:-1], None)):
+                destination = self.folder / (Path(name).stem + '-bad-' + str(index))
+                try:
+                    if raw is None:
+                        path.unlink()
+                    else:
+                        path.write_bytes(raw)
+                    with self.subTest(path=name, index=index), self.assertRaises((ValueError, OSError)):
+                        with generation.original_source_view(self.root, destination, self.names,
+                                project_store_sources=True):
+                            self.fail('unreviewed Store entry reached historical consumption')
+                    self.assertFalse(destination.exists())
+                finally:
+                    path.write_bytes(before)
+
+    def test_new_store_entry_rereads_all_physical_inputs_and_original_view(self):
+        from tests import hia_retained_caller_source_fixture as retained
+        for name in (self.name, retained.SOURCE, retained.FIXTURE, retained.ENGINE):
+            path = self.root / name
+            before, mode = entry._physical(self.root, name)
+            for fault in ('bytes', 'mode'):
+                try:
+                    with self.subTest(path=name, fault=fault), self.assertRaises(ValueError):
+                        with generation.original_source_view(self.root,
+                                self.folder / (Path(name).stem + '-late-' + fault), self.names,
+                                project_store_sources=True):
+                            if fault == 'bytes':
+                                path.write_bytes(before + b'\n')
+                            else:
+                                path.chmod(mode ^ 0o100)
+                finally:
+                    path.write_bytes(before)
+                    path.chmod(mode)
+        with self.assertRaises(ValueError):
+            with generation.original_source_view(self.root, self.folder / 'view-drift', self.names,
+                    project_store_sources=True) as (view, review, history):
+                (view / self.name).write_bytes(self.physical[self.name])
+        with self.assertRaises(ValueError):
+            with generation.original_source_view(self.root, self.folder / 'review-drift', self.names,
+                    project_store_sources=True) as (view, review, history):
+                review['retained_store_test_entry_source_history']['qualification_transferred'] = True
+
+    def test_store_final_callback_cannot_change_an_outer_source_after_its_previous_check(self):
+        from tests import hia_retained_caller_source_fixture as retained
+        enabled, armed, fired = [], [], []
+        target = self.root / generation.BUILDER
+        initial = target.read_bytes()
+        last = self.root / sorted((self.name, retained.SOURCE, retained.FIXTURE, retained.ENGINE))[-1]
+        real = retained.verify_test_source
+        def take(path):
+            raw = path.read_bytes()
+            if armed and path == last and not fired:
+                target.write_bytes(initial + b'\n')
+                fired.append(path)
+            return raw
+        def verify(held):
+            if enabled:
+                armed.append(True)
+            try:
+                return real(held)
+            finally:
+                armed.clear()
+        try:
+            with mock.patch.object(retained, 'verify_test_source', side_effect=verify):
+                with self.assertRaisesRegex(ValueError, 'input changed after final take'):
+                    with generation.original_source_view(self.root, self.folder / 'last-callback',
+                            self.names, take=take, project_store_sources=True):
+                        enabled.append(True)
+            self.assertEqual(fired, [last])
+        finally:
+            target.write_bytes(initial)
+
+    def test_outer_source_above_narrow_reader_size_limit_remains_exactly_bound(self):
+        name = 'tests/retained_outer_large_input.bin'
+        raw = b'outer-current-source\x00' * 104858
+        self.assertGreater(len(raw), 2 << 20)
+        write(self.root, name, raw)
+        names = (*self.names, name)
+        with generation.original_source_view(self.root, self.folder / 'large-outer', names,
+                project_store_sources=True) as (view, review, history):
+            self.assertEqual(history.captures[name], raw)
+            self.assertEqual((view / name).read_bytes(), raw)
+            self.assertEqual((view / self.name).read_bytes(), self.original)
+        with self.assertRaises(ValueError):
+            with generation.original_source_view(self.root, self.folder / 'large-outer-drift', names,
+                    project_store_sources=True):
+                (self.root / name).write_bytes(raw[:-1])
+
+
+class UnifiedOriginal393ProjectionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.names = (*generation.RETAINED_STORE_CURRENT, *generation.UNIFIED393_CURRENT,
+                     generation.COMPONENT_ENTRY)
+        with tempfile.TemporaryDirectory(prefix='hia-unified393-inputs-') as temporary:
+            with generation.original_source_view(ROOT, Path(temporary) / 'view', cls.names,
+                    project_store_sources=True) as (view, review, history):
+                cls.physical = dict(history.captures)
+                cls.modes = {name: row[1] for name, row in history._initial.items()}
+                cls.originals = {name: (view / name).read_bytes() for name in generation.UNIFIED393_CURRENT}
+                cls.review = deepcopy(review['retained_unified393_source_history'])
+                cls.component_original = (view / generation.COMPONENT_ENTRY).read_bytes()
+                cls.component_review = deepcopy(review['retained_original_component_reader_history'])
+        from tools import hia_component_reader_source as relation
+        cls.component_inputs = (relation.COMPONENT, relation.SOURCE, relation.HISTORY, relation.FIXTURE)
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='hia-unified393-root-')
+        self.addCleanup(temporary.cleanup)
+        self.folder = Path(temporary.name)
+        self.root = self.folder / 'physical'
+        self.root.mkdir()
+        for name, raw in self.physical.items():
+            write(self.root, name, raw, self.modes[name])
+
+    def test_complete_five_git_sources_are_only_projected_in_explicit_original_domain(self):
+        self.assertEqual(self.review['original_131_source_domain_count'], 131)
+        self.assertTrue(self.review['complete_inverse_and_forward_replay_verified'])
+        self.assertFalse(self.review['physical_capture_rewritten'])
+        self.assertFalse(self.review['current_product_execution_qualified'])
+        self.assertEqual(entry.pin(self.component_original), generation.COMPONENT_ENTRY_ORIGINAL)
+        self.assertTrue(self.component_review['historical_view_contains_original_executing_reader'])
+        self.assertFalse(self.component_review['current_product_execution_qualified'])
+        self.assertEqual({name: entry.pin(raw) for name, raw in self.originals.items()},
+                         generation.UNIFIED393_PRIOR)
+        with generation.original_source_view(self.root, self.folder / 'default', self.names) as (view, review, history):
+            self.assertIsNone(review['retained_unified393_source_history'])
+            for name in generation.UNIFIED393_CURRENT:
+                self.assertEqual((view / name).read_bytes(), self.physical[name])
+                self.assertEqual(entry.pin(history.captures[name]), generation.UNIFIED393_CURRENT[name])
+        for name, raw in self.originals.items():
+            (self.root / name).write_bytes(raw)
+        (self.root / generation.COMPONENT_ENTRY).write_bytes(self.component_original)
+        (self.root / generation.UNIFIED393_FIXTURE).unlink()
+        (self.root / generation.COMPONENT_ENTRY_READER).unlink()
+        with generation.original_source_view(self.root, self.folder / 'original', self.names,
+                project_store_sources=True) as (view, review, history):
+            self.assertIsNone(review['retained_unified393_source_history'])
+            self.assertIsNone(review['retained_original_component_reader_history'])
+            self.assertNotIn(generation.UNIFIED393_FIXTURE, history.captures)
+            for name, raw in self.originals.items():
+                self.assertEqual((view / name).read_bytes(), raw)
+
+    def test_unknown_truncated_missing_reverted_or_partial_source_group_refuses(self):
+        for name in generation.UNIFIED393_CURRENT:
+            path = self.root / name
+            initial = path.read_bytes()
+            for index, changed in enumerate((initial + b'\n', initial[:-1], None, self.originals[name])):
+                destination = self.folder / (path.stem + '-bad-' + str(index))
+                try:
+                    if changed is None:
+                        path.unlink()
+                    else:
+                        path.write_bytes(changed)
+                    with self.subTest(path=name, index=index), self.assertRaises((ValueError, OSError)):
+                        with generation.original_source_view(self.root, destination, self.names,
+                                project_store_sources=True):
+                            self.fail('unreviewed unified source reached original controls')
+                    self.assertFalse(destination.exists())
+                finally:
+                    path.write_bytes(initial)
+            with self.subTest(path=name, fault='partial-name-inventory'), self.assertRaises(ValueError):
+                with generation.original_source_view(self.root, self.folder / (path.stem + '-partial'),
+                        [item for item in self.names if item != name], project_store_sources=True):
+                    self.fail('partial current group reached original controls')
+
+    def test_all_original_authorities_and_complete_new_relation_are_required(self):
+        for name in (generation.UNIFIED393_FIXTURE, *generation.UNIFIED393_AUTHORITIES,
+                     *self.component_inputs):
+            path = self.root / name
+            initial = path.read_bytes()
+            for index, changed in enumerate((initial + b'\n', initial[:-1], None)):
+                destination = self.folder / (path.stem + '-authority-' + str(index))
+                try:
+                    if changed is None:
+                        path.unlink()
+                    else:
+                        path.write_bytes(changed)
+                    with self.subTest(path=name, index=index), self.assertRaises((ValueError, OSError)):
+                        with generation.original_source_view(self.root, destination, self.names,
+                                project_store_sources=True):
+                            self.fail('changed original authority reached original controls')
+                    self.assertFalse(destination.exists())
+                finally:
+                    path.write_bytes(initial)
+
+    def test_all_sources_authorities_views_and_reviews_are_checked_after_consumption(self):
+        names = (*generation.UNIFIED393_CURRENT, generation.UNIFIED393_FIXTURE,
+                 *generation.UNIFIED393_AUTHORITIES, *self.component_inputs)
+        for name in names:
+            path = self.root / name
+            initial, mode = entry._physical(self.root, name)
+            for fault in ('bytes', 'mode'):
+                try:
+                    with self.subTest(path=name, fault=fault), self.assertRaises(ValueError):
+                        with generation.original_source_view(self.root,
+                                self.folder / (path.stem + '-late-' + fault), self.names,
+                                project_store_sources=True):
+                            if fault == 'bytes':
+                                path.write_bytes(initial + b'\n')
+                            else:
+                                path.chmod(mode ^ 0o100)
+                finally:
+                    path.write_bytes(initial)
+                    path.chmod(mode)
+        for name in generation.UNIFIED393_CURRENT:
+            with self.subTest(path=name, fault='projected-view'), self.assertRaises(ValueError):
+                with generation.original_source_view(self.root, self.folder / (Path(name).stem + '-view'),
+                        self.names, project_store_sources=True) as (view, review, history):
+                    (view / name).write_bytes(self.physical[name])
+        with self.assertRaises(ValueError):
+            with generation.original_source_view(self.root, self.folder / 'review', self.names,
+                    project_store_sources=True) as (view, review, history):
+                review['retained_unified393_source_history']['current_product_execution_qualified'] = True
+        with self.assertRaises(ValueError):
+            with generation.original_source_view(self.root, self.folder / 'component-review', self.names,
+                    project_store_sources=True) as (view, review, history):
+                review['retained_original_component_reader_history']['physical_capture_rewritten'] = True
+
+    def test_component_terminal_callbacks_cannot_change_outer_sources_or_custody(self):
+        from tools import hia_component_reader_source as relation
+        real = relation.verify_unchanged
+        for fault in ('outer-source', 'captured-scope'):
+            enabled, active, fired = [], [], []
+            target = self.root / generation.BUILDER
+            initial = target.read_bytes()
+            last = self.root / sorted(self.component_inputs)[-1]
+            def take(path):
+                raw = path.read_bytes()
+                if active and path == last and not fired:
+                    if fault == 'outer-source':
+                        target.write_bytes(initial + b'\n')
+                    else:
+                        active[-1].scope = (self.root / 'changed-scope', active[-1].take)
+                    fired.append(path)
+                return raw
+            def verify(held):
+                if enabled:
+                    active.append(held)
+                try:
+                    return real(held)
+                finally:
+                    active.clear()
+            try:
+                message = ('input changed after final take' if fault == 'outer-source'
+                           else 'custody changed after callbacks')
+                with mock.patch.object(relation, 'verify_unchanged', side_effect=verify):
+                    with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, message):
+                        with generation.original_source_view(self.root, self.folder / fault,
+                                self.names, take=take, project_store_sources=True):
+                            enabled.append(True)
+                self.assertEqual(fired, [last])
+            finally:
+                target.write_bytes(initial)
+
+
 if __name__ == '__main__':
     unittest.main()
