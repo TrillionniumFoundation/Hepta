@@ -207,6 +207,12 @@ def main():
     paths = sorted(set(paths) | set(extra))
     modules = sorted(set('/'.join(name.split('.')[:2]) + '.py' for name in selectors))
     raw_modules = {n: (source / n).read_bytes() for n in modules}
+    physical_modules = dict(raw_modules)
+    from tests import hia_caller_original_preparation as entry
+    entry.verify_executed_source(source)
+    for name, raw in raw_modules.items():
+        if name in entry.ENTRIES:
+            raw_modules[name] = entry.original_control_source(name, raw)
     if args.domain == 'caller-qualifier' and history.pin(raw_modules[QUALIFIER_SOURCE]) != QUALIFIER_PIN:
         raise ValueError('original qualifier source module is not its complete fixed bytes')
     result = {'schema': ('hepta.hia.current-physical-original393-source-controls.v1'
@@ -227,12 +233,15 @@ def main():
         with history.original_source_view(
                 source, output / 'source-view', paths,
                 project_registration=True, project_store_sources=True,
-                project_qualifier_caller=args.domain == 'caller-qualifier') as (view, review, custody):
+                project_qualifier_caller=args.domain == 'caller-qualifier',
+                project_caller_entries=True) as (view, review, custody):
             result['source_preparation'] = review
             for name, raw in raw_modules.items():
                 if (view / name).read_bytes() != raw:
                     raise ValueError('original source test module changed during preparation: ' + name)
             result['original_test_modules'] = {n: history.pin(raw) for n, raw in raw_modules.items()}
+            result['physical_test_modules'] = {n: history.pin(raw) for n, raw in physical_modules.items()}
+            result['physical_modules_projected'] = physical_modules != raw_modules
             result['all_original_test_modules_byte_identical'] = True
             # Invoke the requested venv entrypoint. Resolving its symlink first
             # selects the base interpreter and loses the original Z3 environment.

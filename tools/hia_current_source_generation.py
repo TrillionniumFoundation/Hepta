@@ -500,7 +500,20 @@ def _qualifier_caller_sources(history, names):
     engine_raw = history.capture(history.root / ENGINE)
     if sha256(engine_raw).hexdigest() != ENGINE_SHA256 or Path(engine.__file__).read_bytes() != engine_raw:
         raise ValueError('qualifier immutable inverse engine differs')
-    actual = {name: history.capture(history.root / name) for name in QUALIFIER_DOMAIN_INPUTS}
+    physical = {name: history.capture(history.root / name) for name in QUALIFIER_DOMAIN_INPUTS}
+    actual = dict(physical)
+    entry_projection = None
+    control = QUALIFIER_ORIGINAL_CONTROL['path']
+    original_control_pin = {key: QUALIFIER_ORIGINAL_CONTROL[key] for key in ('bytes', 'sha256')}
+    if pin(physical[control]) != original_control_pin:
+        from tests import hia_caller_original_preparation as entry
+        reader = history.capture(history.root / entry.SOURCE)
+        entry.verify_executed_source(history.root)
+        actual[control] = entry.original_control_source(control, physical[control])
+        entry_projection = {'reader': {'path': entry.SOURCE, **pin(reader)},
+                            'physical_current': pin(physical[control]),
+                            'complete_original': pin(actual[control]),
+                            'inverse_and_forward_replay_verified': True}
     for name, raw in actual.items():
         row = value['files'][name]
         if (type(row) is not dict or set(row) != {
@@ -511,8 +524,6 @@ def _qualifier_caller_sources(history, names):
             raise ValueError('qualifier physical complete source is mixed or unreviewed: ' + name)
         if name.startswith('tests/fixtures/') and row['current'] != row['original']:
             raise ValueError('qualifier original fixed authority was changed: ' + name)
-    control = QUALIFIER_ORIGINAL_CONTROL['path']
-    original_control_pin = {key: QUALIFIER_ORIGINAL_CONTROL[key] for key in ('bytes', 'sha256')}
     if (pin(actual[control]) != original_control_pin
             or value['files'][control]['original'] != original_control_pin):
         raise ValueError('qualifier original complete test module changed')
@@ -537,10 +548,12 @@ def _qualifier_caller_sources(history, names):
         'authority': {'path': QUALIFIER_DOMAIN_FIXTURE, **QUALIFIER_DOMAIN_FIXTURE_PIN},
         'current_commit': value['current_commit'], 'original_commit': value['original_commit'],
         'source_count': len(QUALIFIER_DOMAIN_INPUTS),
-        'complete_physical_sources': {name: pin(raw) for name, raw in actual.items()},
+        'complete_physical_sources': {name: pin(raw) for name, raw in physical.items()},
+        'original_class_entry_projection': entry_projection,
         'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
         'captured_authorities': {name: pin(history.captures[name])
-                                for name in (SELF, QUALIFIER_DOMAIN_FIXTURE, ENGINE)},
+                                for name in (SELF, QUALIFIER_DOMAIN_FIXTURE, ENGINE,
+                                    *(() if entry_projection is None else (entry.SOURCE,)))},
         'complete_inverse_and_forward_replay_verified': True,
         'original_test_methods_changed': False, 'original_fixed_authorities_changed': False,
         'physical_projection_is_current_source': False,
@@ -549,10 +562,34 @@ def _qualifier_caller_sources(history, names):
     return restored, custody
 
 
+def _caller_class_sources(history, names):
+    from tests import hia_caller_original_preparation as entry
+    entry.verify_executed_source(history.root)
+    reader = history.capture(history.root / entry.SOURCE)
+    restored, physical = {}, {}
+    for name in entry.ENTRIES:
+        if name not in names:
+            continue
+        raw = history.capture(history.root / name)
+        physical[name] = pin(raw)
+        restored[name] = entry.original_control_source(name, raw)
+    return restored, {
+        'scope': 'EXPLICIT_ORIGINAL_CALLER_CLASS_SOURCE_DATA_ONLY',
+        'reader': {'path': entry.SOURCE, **pin(reader)},
+        'physical_current_sources': physical,
+        'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
+        'complete_inverse_and_forward_replay_verified': True,
+        'original_method_bodies_changed': False,
+        'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+        'whole_native_stack_qualified': False,
+    }
+
+
 @contextmanager
 def original_source_view(root, destination, names, *, take=Path.read_bytes,
                          project_registration=False, project_store_sources=False,
-                         project_qualifier_caller=False):
+                         project_qualifier_caller=False, project_caller_entries=False):
     """Materialize an explicitly selected prior domain and retain actual inputs."""
     if type(project_registration) is not bool:
         raise ValueError('Store registration view must be explicitly boolean')
@@ -560,6 +597,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         raise ValueError('retained Store source projection must be explicitly boolean')
     if type(project_qualifier_caller) is not bool:
         raise ValueError('qualifier caller projection must be explicitly boolean')
+    if type(project_caller_entries) is not bool:
+        raise ValueError('original caller entry projection must be explicitly boolean')
     _, history = prepare(root, take=take, project_reader=True)
     registration_history = None
     if project_registration:
@@ -590,6 +629,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         qualifier_sources, qualifier_history = _qualifier_caller_sources(history, names)
     qualifier_review = qualifier_history['review'] if qualifier_history is not None else None
     qualifier_review_before = json.dumps(qualifier_review, sort_keys=True)
+    class_sources, class_review = ({}, None)
+    if project_caller_entries:
+        class_sources, class_review = _caller_class_sources(history, names)
+    class_review_before = json.dumps(class_review, sort_keys=True)
     destination = Path(destination).absolute()
     destination.mkdir(mode=0o700, exist_ok=False)
     expected = {}
@@ -606,6 +649,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raw = journal_history['prior_take'](history.root / name)
         if name in qualifier_sources:
             raw = qualifier_sources[name]
+        if name in class_sources:
+            if name in qualifier_sources and raw != class_sources[name]:
+                raise ValueError('original caller class and qualifier views differ')
+            raw = class_sources[name]
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -621,6 +668,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['journal_caller_source_history'] = (journal_history['review'] if journal_history is not None else None)
     record['retained_store_source_history'] = store_review
     record['caller_qualifier_source_history'] = qualifier_review
+    record['original_caller_class_source_history'] = class_review
     record['historical_view'] = str(destination)
     record['store_registration_source_history'] = (
         registration_history['review'] if registration_history is not None else None)
@@ -638,6 +686,16 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             from tools import hia_native_cold_caller_history as cold
             cold.verify_unchanged(qualifier_history)
         verify_unchanged(history)
+        if class_review is not None:
+            from tests import hia_caller_original_preparation as entry
+            entry.verify_executed_source(history.root)
+            if json.dumps(record.get('original_caller_class_source_history'), sort_keys=True) != class_review_before:
+                raise ValueError('original caller class source review changed')
+            # All callbacks have finished; retain complete current physical
+            # bytes independently of the separately materialized old files.
+            for name, expected_source in history._initial.items():
+                if entry._physical(history.root, name) != expected_source:
+                    raise ValueError('original caller class physical source changed at terminal: ' + name)
         if json.dumps(record.get('caller_qualifier_source_history'), sort_keys=True) != qualifier_review_before:
             raise ValueError('qualifier caller source review changed during its fixed controls')
         if json.dumps(record.get('retained_store_source_history'), sort_keys=True) != store_review_before:
