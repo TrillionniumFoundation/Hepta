@@ -3,6 +3,7 @@ from collections import Counter
 from contextlib import ExitStack
 from hashlib import sha256
 import json
+import stat
 from pathlib import Path
 import tempfile
 import unittest
@@ -31,6 +32,7 @@ class StoreTransactionSourceCustodyTests(unittest.TestCase):
             root=ROOT, with_source_admission=True)
         cls.data = {name: (ROOT / name).read_bytes()
                     for name in cls.proof['captured_files']}
+        cls.modes = {name: stat.S_IMODE((ROOT / name).stat().st_mode) for name in cls.data}
         cls.records = {row['path']: row for row in cls.inventory['modules']}
         cls.original = {subject.FIXTURE: cls.data[subject.FIXTURE]}
         _, outer = caller_history.prepare(ROOT, {journal.PATH: cls.data[journal.PATH]})
@@ -60,6 +62,7 @@ class StoreTransactionSourceCustodyTests(unittest.TestCase):
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(raw)
+            path.chmod(self.modes[name])
         return root
 
     def admit(self, root):
