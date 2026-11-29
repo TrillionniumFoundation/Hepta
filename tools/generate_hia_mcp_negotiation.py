@@ -42,7 +42,7 @@ def negotiation(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 version_node = lookup(w, params, 7)
                 capabilities = lookup(w, params, 8)
                 client = lookup(w, params, 9)
-                if is_kind(w, version_node, 4) != 0 and is_kind(w, capabilities, 6) != 0:
+                if is_kind(w, version_node, 4) != 0 and capabilities_identity(w, capabilities) != 0:
                     if client_identity(w, client) != 0:
                         action = 1
                         version = version_of(w, version_node)
@@ -74,10 +74,14 @@ def negotiation(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     return DESCRIPTOR
 
 def client_identity(w:mutbuf, client:u64) -> u64:
-    if is_kind(w, client, 6) == 0:
+    if is_kind(w, client, 6) != 0:
+        name = lookup(w, client, 5)
+        version = lookup(w, client, 10)
+    elif is_kind(w, client, 5) != 0 and get(w, client + 32) == 6:
+        name = sequence_member(w, client, 0)
+        version = sequence_member(w, client, 2)
+    else:
         return 0
-    name = lookup(w, client, 5)
-    version = lookup(w, client, 10)
     if is_kind(w, name, 4) == 0 or is_kind(w, version, 4) == 0:
         return 0
     return 1
@@ -89,6 +93,24 @@ def is_kind(w:mutbuf, value:u64, kind:u64) -> u64:
 
 def version_of(w:mutbuf, node:u64) -> u64:
     return protocol_version(w, get(w, node + 24), get(w, node + 32))
+
+def capabilities_identity(w:mutbuf, capabilities:u64) -> u64:
+    if is_kind(w, capabilities, 6) != 0:
+        return 1
+    if is_kind(w, capabilities, 5) != 0 and get(w, capabilities + 32) == 5:
+        return 1
+    return 0
+
+def sequence_member(w:mutbuf, parent:u64, selected:u64) -> u64:
+    child = get(w, parent + 24)
+    index = 0
+    while child != NONE:
+        node = 64 + child * 72
+        if index == selected:
+            return node
+        child = get(w, node + 16)
+        index = index + 1
+    return NONE
 '''
 
 
