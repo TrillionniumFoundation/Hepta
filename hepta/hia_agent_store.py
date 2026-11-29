@@ -310,6 +310,10 @@ def _claim_state_directory(root):
 
 class AgentStore:
     def __init__(self, root, *, native_store=None, native_sqlite=None):
+        if native_store is None and native_sqlite is None:
+            from .hia_sqlite_default import initialize_default_agent_store
+            if initialize_default_agent_store(self, root):
+                return
         if native_sqlite is not None:
             from .hia_sqlite_connection_selection import initialize_agent_store
             return initialize_agent_store(self, root, native_sqlite, native_store=native_store)
@@ -574,6 +578,9 @@ class AgentStore:
                 self.db.commit()
 
     def close(self):
+        from .hia_sqlite_default import close_default_agent_store
+        if close_default_agent_store(self):
+            return
         from .hia_store_lifecycle_selection import store_lifecycle_owner
         owner = store_lifecycle_owner(self)
         if owner is None:
@@ -1109,3 +1116,7 @@ def capture_path(path, roots, limit):
     frame = StoreFileCaptureFrame(installed_store_file_capture(selected), CAPTURE_PATH, arguments)
     arguments.clear()
     return frame.finish()
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

@@ -442,3 +442,7 @@ def unconfirmed_lifecycle_count():
     """Observation only; unknown continuations have no in-process replay/close."""
     with _custody_lock():
         return sum(frame.unconfirmed for frame in _FRAME_CUSTODY.values())
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

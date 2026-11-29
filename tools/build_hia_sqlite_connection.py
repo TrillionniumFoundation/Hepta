@@ -59,16 +59,25 @@ def snapshot(development):
 
 def build(output, compiler, cold_report, *, sqlite_library, development=False,
           compiler_source=None, python=Path(sys.executable), cc=Path('/usr/bin/cc'),
-          readelf=Path('/usr/bin/readelf'), ldconfig=Path('/usr/sbin/ldconfig')):
+          readelf=Path('/usr/bin/readelf'), ldconfig=Path('/usr/sbin/ldconfig'),
+          package_custody=None):
     compiler, cold_report = Path(compiler), Path(cold_report)
     compiler_raw, cold_raw = compiler.read_bytes(), cold_report.read_bytes()
     captured = {name: (ROOT / name).read_bytes() for name in SOURCES}
-    full = snapshot(development)
+    if package_custody is not None and (development or compiler_source is not None):
+        raise ValueError('package SQLite construction requires actual native cold custody')
+    full = snapshot(development) if package_custody is None else None
     admitted, provenance = previous._cold(compiler_raw, cold_raw, development=development,
         compiler_source=compiler_source, python=python)
-    if not development and any(admitted.get(name) != sha256(raw).hexdigest()
-                               for name, raw in captured.items()):
-        raise ValueError('connection source is absent from its matching cold source')
+    if package_custody is None:
+        if not development and any(admitted.get(name) != sha256(raw).hexdigest()
+                                   for name, raw in captured.items()):
+            raise ValueError('connection source is absent from its matching cold source')
+    else:
+        from tools.hia_native_package_custody import verify_package_build_inputs
+        verify_package_build_inputs(package_custody, root=ROOT,
+            compiler_bytes=compiler_raw, cold_bytes=cold_raw, sources=admitted, captured=captured)
+        full = dict(sorted({**admitted, **package_custody.package_sources}.items()))
     catalog = json.loads(captured['docs/HIA_SQLITE_CONNECTION_CATALOG.json'])
     if (catalog.get('schema') != 'hepta.hia.sqlite-connection-catalog.v1'
             or catalog.get('ordinary_agent_statement_count') != 37
@@ -111,8 +120,16 @@ def build(output, compiler, cold_report, *, sqlite_library, development=False,
         raise ValueError('connection compiler/cold input changed')
     again, _ = previous._cold(compiler_raw, cold_raw, development=development,
         compiler_source=compiler_source, python=python)
-    if again != admitted or snapshot(development) != full:
+    if again != admitted:
         raise ValueError('connection complete source admission changed')
+    if package_custody is None:
+        if snapshot(development) != full:
+            raise ValueError('connection complete source admission changed')
+    else:
+        verify_package_build_inputs(package_custody, root=ROOT,
+            compiler_bytes=compiler_raw, cold_bytes=cold_raw, sources=admitted, captured=captured)
+        if dict(sorted({**admitted, **package_custody.package_sources}.items())) != full:
+            raise ValueError('connection native/package source admission changed')
     if any((ROOT / name).read_bytes() != raw for name, raw in captured.items()):
         raise ValueError('connection captured source changed')
     if any(images[name].read_bytes() != raw or (output / (name + '.image')).read_bytes() != raw
@@ -150,6 +167,15 @@ def build(output, compiler, cold_report, *, sqlite_library, development=False,
         'ordinary_default_service_cutover': False, 'whole_native_delivery_qualified': False,
         'legacy_retired': False,
     }
+    if package_custody is not None:
+        from hepta.hia_sqlite_default import BUILD_SCHEMA, BUILD_STATUS
+        value.update(schema=BUILD_SCHEMA, status=BUILD_STATUS,
+            current_source_cold_qualified=False, current_source_contract_validated=False,
+            native_source_cold_qualified=True, host_package_is_native_qualified=False,
+            current_source_manifest_kind='NATIVE_AND_PACKAGE_SOURCE_INPUTS',
+            package_input_custody=package_custody.receipt)
+        verify_package_build_inputs(package_custody, root=ROOT,
+            compiler_bytes=compiler_raw, cold_bytes=cold_raw, sources=admitted, captured=captured)
     path = output / 'build.json'
     with path.open('x') as stream:
         json.dump(value, stream, indent=2, sort_keys=True)

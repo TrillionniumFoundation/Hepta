@@ -15,10 +15,12 @@ from .hia_store_lifecycle_native import LifecycleFrame, StoreLifecycleUnknown
 
 
 class NativeSqliteSelection:
-    def __init__(self, manifest, *, evidence, allow_development=False):
+    def __init__(self, manifest, *, evidence, allow_development=False, _package_custody=None):
         if type(allow_development) is not bool:
             raise TypeError('development selection must be explicit')
-        self._admitted = _BuildInputs(manifest, allow_development=allow_development)
+        self._admitted = _BuildInputs(manifest, allow_development=allow_development,
+                                      package_custody=_package_custody)
+        self._package_custody = _package_custody
         self.manifest = self._admitted._manifest
         self.evidence = Path(evidence).absolute()
         self.allow_development = allow_development
@@ -29,7 +31,8 @@ class NativeSqliteSelection:
     def check(self):
         if os.getpid() != self._creator:
             raise ValueError('SQLite selection belongs to its creator process')
-        current = _BuildInputs(self.manifest, allow_development=self.allow_development)
+        current = _BuildInputs(self.manifest, allow_development=self.allow_development,
+                               package_custody=self._package_custody)
         original = self._admitted
         if (current._manifest_bytes != original._manifest_bytes
                 or current.binary != original.binary
@@ -53,7 +56,8 @@ class NativeSqliteSelection:
             self._serial += 1
         return NativeSqliteConnection(self.manifest, database, evidence=selected,
             allow_development=self.allow_development,
-            _expected_manifest=self._admitted._manifest_bytes)
+            _expected_manifest=self._admitted._manifest_bytes,
+            _package_custody=self._package_custody)
 
 
 class _SelectedLifecycleFrame(LifecycleFrame):
@@ -101,3 +105,7 @@ def initialize_agent_store(store, root, selection, *, native_store=None):
         raise StoreLifecycleUnknown('selected SQLite lifecycle belongs to a different owner')
     del store, root, selection
     return frame.finish()
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

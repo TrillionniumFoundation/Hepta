@@ -992,3 +992,7 @@ class NativeStoreConnection:
             process.stdout.close()
         if status and not self.failed:
             raise StoreProtocolError('native Store did not close cleanly')
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

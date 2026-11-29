@@ -371,3 +371,7 @@ class NativeSqliteStore:
             self.close()
         else:
             self._abort()
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

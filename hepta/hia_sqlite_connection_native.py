@@ -134,19 +134,29 @@ def trace_records(raw):
 
 class _BuildInputs:
     """Capture the complete fixed native build before any database effects."""
-    def __init__(self, manifest, *, allow_development=False):
+    def __init__(self, manifest, *, allow_development=False, package_custody=None):
         self._manifest=Path(manifest).absolute()
         self._manifest_bytes=self._manifest.read_bytes()
         metadata=json.loads(self._manifest_bytes,object_pairs_hook=_pairs)
-        if metadata.get('schema')!=SCHEMA or metadata.get('closed_platform_effect_abi')!=6:
-            raise ValueError('unknown native SQLite store build')
-        development=metadata.get('current_source_cold_qualified') is False
-        if development:
-            if not allow_development or metadata.get('status')!='DEVELOPMENT_NATIVE_SQLITE_CONNECTION_BUILT':
-                raise ValueError('development SQLite store is not a qualified distribution')
-        elif (metadata.get('current_source_cold_qualified') is not True
-              or metadata.get('status')!='SOURCE_QUALIFIED_NATIVE_SQLITE_CONNECTION_BUILT'):
-            raise ValueError('platform build has no explicit source admission')
+        package_schema = 'hepta.hia.sqlite-connection-native-package-build.v1'
+        if metadata.get('schema') == package_schema:
+            from .hia_sqlite_default import PackageSqliteCapture
+            if type(package_custody) is not PackageSqliteCapture or allow_development:
+                raise ValueError('packaged SQLite requires its actual installed package custody')
+            package_custody.verify_build(self._manifest, self._manifest_bytes)
+            package_custody.verify_unchanged()
+        else:
+            if package_custody is not None:
+                raise ValueError('ordinary component cannot borrow package source custody')
+            if metadata.get('schema')!=SCHEMA or metadata.get('closed_platform_effect_abi')!=6:
+                raise ValueError('unknown native SQLite store build')
+            development=metadata.get('current_source_cold_qualified') is False
+            if development:
+                if not allow_development or metadata.get('status')!='DEVELOPMENT_NATIVE_SQLITE_CONNECTION_BUILT':
+                    raise ValueError('development SQLite store is not a qualified distribution')
+            elif (metadata.get('current_source_cold_qualified') is not True
+                  or metadata.get('status')!='SOURCE_QUALIFIED_NATIVE_SQLITE_CONNECTION_BUILT'):
+                raise ValueError('platform build has no explicit source admission')
         for name in RUNTIME_SOURCES:
             path = _agent_resource_path(name)
             if previous._hash(path.read_bytes())!=metadata.get('runtime_source_sha256',{}).get(name):
@@ -187,16 +197,20 @@ class _BuildInputs:
             self.dependency_identities[path]=identity
         self.metadata=metadata
         self.binary = binary
+        self._package_custody = package_custody
 
 
 class _Transport(previous.NativeSqliteStore):
     """One admitted child and one serialized HIA authority for both DB roles."""
-    def __init__(self,manifest,database,*,evidence,allow_development=False,expected_manifest=None):
+    def __init__(self,manifest,database,*,evidence,allow_development=False,expected_manifest=None,
+                 package_custody=None):
         self._lock=threading.RLock()
         self._owner_pid=os.getpid()
         self.process=None
         self._closed=False
-        admitted = _BuildInputs(manifest, allow_development=allow_development)
+        admitted = _BuildInputs(manifest, allow_development=allow_development,
+                                package_custody=package_custody)
+        self._package_custody = package_custody
         if expected_manifest is not None and admitted._manifest_bytes != expected_manifest:
             raise ValueError('selected connection manifest changed before startup')
         for name in ('_manifest', '_manifest_bytes', '_captured_sources', 'catalog',
@@ -246,7 +260,14 @@ class _Transport(previous.NativeSqliteStore):
         self._sequence=0
 
 
+    def _check(self):
+        super()._check()
+        if self._package_custody is not None:
+            self._package_custody.check_identity()
+
     def _verify_sources(self):
+        if self._package_custody is not None:
+            self._package_custody.verify_unchanged()
         for name, (path, raw) in self._captured_sources.items():
             if path.read_bytes() != raw:
                 raise ValueError('connection source changed: ' + name)
@@ -408,9 +429,11 @@ class NativeSqliteConnection:
     The budget view cannot acquire write authority while the main transaction
     is active. A native error never falls back to a Python SQLite connection.
     """
-    def __init__(self, manifest, database, *, evidence, allow_development=False, _expected_manifest=None):
+    def __init__(self, manifest, database, *, evidence, allow_development=False, _expected_manifest=None,
+                 _package_custody=None):
         self._transport = _Transport(manifest, database, evidence=evidence,
-                                     allow_development=allow_development, expected_manifest=_expected_manifest)
+                                     allow_development=allow_development, expected_manifest=_expected_manifest,
+                                     package_custody=_package_custody)
         self._role, self._closed, self._row_factory = 1, False, None
         self._budget = None
 
@@ -494,3 +517,7 @@ class NativeSqliteConnection:
             self.commit()
         else:
             self.rollback()
+
+# Retain this module's executing code and source for installed-package admission.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

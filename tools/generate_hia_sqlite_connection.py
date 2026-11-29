@@ -6,6 +6,7 @@ only explicit connection operations and owns the complete fixed Agent SQL table.
 """
 from __future__ import annotations
 import ast
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -194,6 +195,9 @@ def document(source):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
     captured = {name: (ROOT / name).read_bytes() for name in INPUTS}
     captured['tools/generate_hia_sqlite_connection.py'] = Path(__file__).read_bytes()
     source, statements, metadata = source_program(captured)
@@ -215,8 +219,12 @@ def main():
     }
     for name, raw in outputs.items():
         path = ROOT / name
-        path.write_bytes(raw)
-        path.chmod(0o644)
+        if args.check:
+            if path.read_bytes() != raw:
+                raise ValueError('SQLite connection generated source differs: ' + name)
+        else:
+            path.write_bytes(raw)
+            path.chmod(0o644)
     print(json.dumps({'status': 'SOURCE_AUTHORED', 'functions': len(program['functions']),
         'blocks': sum(len(f['blocks']) for f in program['functions']),
         'operations': sum(len(b['ops']) for f in program['functions'] for b in f['blocks']),

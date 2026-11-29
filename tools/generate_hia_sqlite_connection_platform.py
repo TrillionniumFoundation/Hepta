@@ -5,6 +5,7 @@ growth. The v5 source remains byte-for-byte unchanged. This layer never parses
 SQL, selects a transaction, interprets a row, or publishes a SQLite pointer.
 """
 from hashlib import sha256
+import argparse
 import json
 from pathlib import Path
 
@@ -140,14 +141,21 @@ def derive(raw):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
     before = (ROOT / BASE).read_bytes()
     own = Path(__file__).read_bytes()
     result = derive(before)
     if (ROOT / BASE).read_bytes() != before or Path(__file__).read_bytes() != own:
         raise ValueError('platform author input changed')
     path = ROOT / OUTPUT
-    path.write_bytes(result)
-    path.chmod(0o644)
+    if args.check:
+        if path.read_bytes() != result:
+            raise ValueError('SQLite connection mechanical source differs')
+    else:
+        path.write_bytes(result)
+        path.chmod(0o644)
     print(json.dumps({'status':'SOURCE_AUTHORED', 'native_qualified':False,
         'base':{'path':BASE, 'bytes':len(before), 'sha256':sha256(before).hexdigest()},
         'output':{'path':OUTPUT, 'bytes':len(result), 'sha256':sha256(result).hexdigest()}}, sort_keys=True))

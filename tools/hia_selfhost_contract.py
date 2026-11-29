@@ -1013,6 +1013,7 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/test_hia_sqlite_default_package.py',
     'tests/test_hia_package_resource_inventory.py',
     'tests/fixtures/hia_package_resource_inventory_cdc4.py.txt',
     'tools/hia_current_source_generation.py',
@@ -3491,6 +3492,9 @@ SOURCE_FILES = (
     'tests/fixtures/hia_sqlite_connection_source_successor_v1.json',
     'tests/hia_sqlite_connection_reference.py',
     'tests/test_hia_sqlite_connection_reference.py',
+    'hepta/hia_sqlite_default.py',
+    'tools/hia_sqlite_package.py',
+    'docs/HIA_SQLITE_DEFAULT_PACKAGE.md',
 )
 
 

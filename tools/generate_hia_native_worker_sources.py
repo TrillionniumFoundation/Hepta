@@ -19,6 +19,8 @@ MODULES = ('tools.generate_hia_core_host_custody',
            'tools.generate_hia_agent_helper_recipe',
            'tools.generate_hia_release_extension_catalog',
            'tools.generate_hia_ndu_package_members',
+           'tools.generate_hia_sqlite_connection',
+           'tools.generate_hia_sqlite_connection_platform',
            *AUTHORITY_MODULES)
 def main():
     p = argparse.ArgumentParser(description=__doc__)

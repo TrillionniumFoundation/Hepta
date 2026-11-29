@@ -574,6 +574,7 @@ def build(output, compiler, cold_report=None, *, development=False):
             != captured['examples/hia_bootstrap/full_cost.hepta']):
         raise ValueError('native candidate wheel does not own its exact HIA source')
     ndu_members = None
+    sqlite_members = None
     if not development:
         cli_scripts, cli_inputs, assembly_images = _native_cli_scripts(
             output / 'native-cli', compiler, cold_report, distribution, sources=sources,
@@ -600,6 +601,13 @@ def build(output, compiler, cold_report=None, *, development=False):
             normalizer, files, cold_report=cold_report, package_custody=package_custody)
         owner_members.update(ndu_members.members)
         owner_inputs.update(ndu_inputs)
+        if package_custody is not None:
+            from tools.hia_sqlite_package import stage_native_members as stage_sqlite_members
+            sqlite_members = stage_sqlite_members(
+                output / 'sqlite-native-package', compiler, cold_report, sources, files,
+                package_custody=package_custody)
+            owner_members.update(sqlite_members.members)
+            owner_inputs.update(sqlite_members.inputs)
     pin_raw = render_pin_data(pin)
     build_tag = '1hiafullcostdev' if development else '1hiafullcostcold'
     wheel_meta = ('Wheel-Version: 1.0\nGenerator: hepta.default-native-candidate.v1\n'
@@ -631,6 +639,10 @@ def build(output, compiler, cold_report=None, *, development=False):
         raise ValueError('default candidate inputs changed before wheel publication')
     if package_custody is not None:
         package_custody.verify_unchanged()
+    if sqlite_members is not None:
+        sqlite_members.verify_unchanged()
+        if any(files.get(name) != raw for name, raw in sqlite_members.members.items()):
+            raise ValueError('wheel omitted or replaced a SQLite member before RECORD')
     members = _write_wheel(wheel, files, distribution, record_images, ndu_members=ndu_members)
     wheel_bytes = wheel.read_bytes() if ndu_members is None else ndu_members.capture_wheel(wheel)
     report = {'schema': SCHEMA, 'scope': scope, 'target': TARGET, 'wheel_tag': wheel_tag,
@@ -648,6 +660,7 @@ def build(output, compiler, cold_report=None, *, development=False):
         'default_native_cli_control': not development,
         'derived_package_members': sorted(derived),
         'ndu_native_package': None if ndu_members is None else ndu_members.report,
+        'sqlite_native_package': None if sqlite_members is None else sqlite_members.report,
         'public_cli_entry': None if development else 'native-elf',
         'ordinary_source_default_changed': not development, 'retained_reference_bodies_removed': False,
         'matching_source_cold_component': not development,
@@ -657,6 +670,8 @@ def build(output, compiler, cold_report=None, *, development=False):
     if ndu_members is not None:
         ndu_members.verify_unchanged()
         ndu_members.capture_wheel(wheel)
+    if sqlite_members is not None:
+        sqlite_members.verify_unchanged()
     if package_custody is not None:
         package_custody.verify_unchanged()
         if (wheel.read_bytes() != wheel_bytes
