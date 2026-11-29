@@ -154,6 +154,7 @@ class NativeHiaJsonImage:
                 or sha256(image).hexdigest() != expected_sha256):
             raise ValueError('native HIA JSON executable identity mismatch')
         self.image_sha256 = expected_sha256
+        self._admitted_source_sha256 = None
         mapped = mmap.mmap(-1, len(image), prot=mmap.PROT_READ | mmap.PROT_WRITE)
         mapped.write(image)
         address = ctypes.addressof(ctypes.c_char.from_buffer(mapped))
@@ -165,6 +166,31 @@ class NativeHiaJsonImage:
         self._image_address = address
         self._image_size = len(image)
         self._entry = ctypes.CFUNCTYPE(ctypes.c_uint64, *([ctypes.c_void_p, ctypes.c_uint64] * 3))(address)
+
+    @property
+    def admitted_source_sha256(self):
+        """The exact source bound to this executable mapping, once admitted."""
+        return self._admitted_source_sha256
+
+    @admitted_source_sha256.setter
+    def admitted_source_sha256(self, source_sha):
+        # Existing component factories perform this binding by assignment.
+        # Preserve first/same-source binding without allowing public rebinding.
+        current = getattr(self, '_admitted_source_sha256', None)
+        if current is not None:
+            if type(source_sha) is str and source_sha == current:
+                return
+            raise AttributeError('native HIA image source admission is read-only')
+        self._bind_manifest_source(source_sha)
+
+    def _bind_manifest_source(self, source_sha):
+        if (type(source_sha) is not str or len(source_sha) != 64
+                or any(character not in '0123456789abcdef' for character in source_sha)):
+            raise ValueError('invalid native HIA image source admission')
+        current = getattr(self, '_admitted_source_sha256', None)
+        if current is not None and current != source_sha:
+            raise ValueError('native HIA image source admission changed')
+        self._admitted_source_sha256 = source_sha
 
     def _checked_default_entry(self, *arguments):
         binding = getattr(self, '_default_package_binding', None)
@@ -250,7 +276,7 @@ def _load_manifest(path: str, raw: bytes, source_sha: str, schema: str, factory)
     # Bind the package source captured in this cache key to native image
     # identity. Exact type inspection must not observe a foreign __class__.
     if issubclass(type(selected), NativeHiaJsonImage):
-        selected.admitted_source_sha256 = source_sha
+        selected._bind_manifest_source(source_sha)
     return selected
 
 

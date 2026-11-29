@@ -75,19 +75,37 @@ def _selected_instruction_owner(encoding, state):
 
 @contextmanager
 def native_encoding_scope():
-    """Pin one explicit selection, including no selection, across a whole emit."""
+    """Pin explicitly selected instruction bytes for one native compilation."""
     owner = _selected_owner()
     state = _selected_state_owner(owner)
     instructions = _selected_instruction_owner(owner, state)
-    token = _NATIVE_OWNER.set(owner)
-    state_token = _NATIVE_STATE_OWNER.set(state)
-    instruction_token = _NATIVE_INSTRUCTION_OWNER.set(instructions)
+    previous = (_NATIVE_OWNER.get(), _NATIVE_STATE_OWNER.get(),
+                _NATIVE_INSTRUCTION_OWNER.get())
+    tokens = [None, None, None]
+
+    def restore(variable, index):
+        token = tokens[index]
+        if token is not None:
+            # Token.reset also restores an originally absent ContextVar key.
+            variable.reset(token)
+        elif variable.get() is not previous[index]:
+            # A completed set can lose its returned token to an interruption.
+            # Restore the prior owner; never leave that new selection active.
+            variable.set(previous[index])
+
     try:
+        tokens[0] = _NATIVE_OWNER.set(owner)
+        tokens[1] = _NATIVE_STATE_OWNER.set(state)
+        tokens[2] = _NATIVE_INSTRUCTION_OWNER.set(instructions)
         yield
     finally:
-        _NATIVE_INSTRUCTION_OWNER.reset(instruction_token)
-        _NATIVE_STATE_OWNER.reset(state_token)
-        _NATIVE_OWNER.reset(token)
+        try:
+            restore(_NATIVE_INSTRUCTION_OWNER, 2)
+        finally:
+            try:
+                restore(_NATIVE_STATE_OWNER, 1)
+            finally:
+                restore(_NATIVE_OWNER, 0)
 
 
 def native_implementation_identity():
@@ -100,7 +118,8 @@ def native_implementation_identity():
     from .hia_machine_encoding_native import SOURCE
     def admitted_identity(image, source):
         source_sha = sha256(source.read_bytes()).hexdigest()
-        if source_sha != image.admitted_source_sha256:
+        admitted = image.admitted_source_sha256
+        if type(admitted) is not str or source_sha != admitted:
             raise ValueError('native HIA machine source identity mismatch')
         return source_sha + ':' + image.image_sha256
     identity = admitted_identity(owner, SOURCE)

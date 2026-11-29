@@ -3674,6 +3674,11 @@ SOURCE_FILES = (
     'tools/qualify_hia_store_path_transport.py',
     'tools/qualify_hia_store_loader_custody.py',
     'tests/test_hia_owned_reference_entry_guard.py',
+    'hepta/hia_machine_transport.py',
+    'hepta/hia_exception_delivery.py',
+    'tools/hia_exception_delivery.py',
+    'tests/test_hia_machine_code_composition.py',
+    'tests/test_hia_core_emitter_global_lookup.py',
 )
 
 
