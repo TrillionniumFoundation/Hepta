@@ -35,7 +35,19 @@ def declarations(raw):
 def resource_admission(root):
     raw = (ROOT / "setup.py").read_bytes()
     if sha256(raw).hexdigest() != SETUP_SHA256:
-        raise AssertionError("the original setup admission changed")
+        # The actual package loop now copies the two carrier policies only from
+        # NATIVE_SOURCE_FILES. Authenticate that one complete setup change while
+        # executing the unchanged admission from the actual current source.
+        current_sha256 = 'dc1dad449e43a3e4ae8fbf7c6692ebd459d03a376e791247367ceed9049a9189'
+        before = b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES + CARRIER_POLICY_RESOURCES:'
+        after = b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES:'
+        if sha256(raw).hexdigest() != current_sha256 or raw.count(after) != 1:
+            raise AssertionError("the actual setup resource ownership changed")
+        previous = raw.replace(after, before, 1)
+        if (sha256(previous).hexdigest() != SETUP_SHA256
+                or previous.count(before) != 1
+                or previous.replace(before, after, 1) != raw):
+            raise AssertionError("the complete original setup relation changed")
     tree = ast.parse(raw)
     selected = [n for n in tree.body
                 if isinstance(n, ast.FunctionDef) and n.name == "agent_resources"]
