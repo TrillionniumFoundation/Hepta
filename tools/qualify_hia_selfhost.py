@@ -282,7 +282,7 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
 
 
 def _compile_observation_size(result, output, *, image_format, compiler_sha256,
-                              source_sha256, input_bytes):
+                              source_sha256, input_bytes, workspace_bytes=CAPACITY):
     """Admit the existing child's byte ABI without importing a later builder.
 
     Seed images retain their packed return convention; linked self-host and
@@ -293,7 +293,8 @@ def _compile_observation_size(result, output, *, image_format, compiler_sha256,
     encodings = {"seed-shared": "packed-ABI-status-and-u32",
                  "flat-x86-64": "zero-extended-u32",
                  "linked-selfhost": "zero-extended-u32"}
-    if type(result) is not dict or type(output) is not bytes or image_format not in encodings:
+    if (type(result) is not dict or type(output) is not bytes or image_format not in encodings
+            or type(workspace_bytes) is not int or workspace_bytes not in (CAPACITY, 2 * CAPACITY)):
         return None
     size = result.get("core_u32")
     limits = result.get("limits")
@@ -314,20 +315,28 @@ def _compile_observation_size(result, output, *, image_format, compiler_sha256,
             or len(output) != CAPACITY or result.get("output_sha256") != digest(output)
             or type(limits) is not dict
             or type(limits.get("output_capacity")) is not int or limits["output_capacity"] != CAPACITY
-            or type(limits.get("workspace_bytes")) is not int or limits["workspace_bytes"] != CAPACITY):
+            or type(limits.get("workspace_bytes")) is not int or limits["workspace_bytes"] != workspace_bytes):
         return None
     return size
 
 def compile_stage(directory, label, image, source, *, image_format="flat-x86-64", workspace_fill=0,
-                  output_extension=".image.bin", compiler_function_offsets=(), flat_observer=None):
+                  output_extension=".image.bin", compiler_function_offsets=(), flat_observer=None,
+                  workspace_size=CAPACITY):
+    # The explicit kernel experiment has a separate 2 MiB scratch profile.
+    # Its source/output envelope and the ordinary 1 MiB default stay fixed.
+    if type(workspace_size) is not int or workspace_size not in (CAPACITY, 2 * CAPACITY):
+        raise ValueError("undeclared compiler workspace profile")
     compiler_bytes = Path(image).read_bytes()
     source_sha, input_bytes = digest(source), len(source)
     observer_options = {} if flat_observer is None else {"flat_observer": flat_observer}
+    if workspace_size != CAPACITY:
+        observer_options["workspace_size"] = workspace_size
     result, output = invoke(directory, label, image, source, image_format=image_format,
                             workspace_fill=workspace_fill, compiler_function_offsets=compiler_function_offsets,
                             **observer_options)
     size = _compile_observation_size(result, output, image_format=image_format,
-        compiler_sha256=digest(compiler_bytes), source_sha256=source_sha, input_bytes=input_bytes)
+        compiler_sha256=digest(compiler_bytes), source_sha256=source_sha, input_bytes=input_bytes,
+        workspace_bytes=workspace_size)
     if (size is None or Path(image).read_bytes() != compiler_bytes
             or digest(source) != source_sha or len(source) != input_bytes):
         raise AssertionError({"compile_failed": label, "receipt": result})

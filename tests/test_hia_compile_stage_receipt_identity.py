@@ -17,6 +17,54 @@ from tools.qualify_hia_selfhost import CAPACITY, compile_stage
 
 
 class CompileStageReceiptIdentityTests(unittest.TestCase):
+    def test_declared_kernel_workspace_is_bound_without_changing_output_capacity(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            compiler = root / "compiler"
+            compiler.write_bytes(b"recording compiler; never executed")
+            source = b"recording source"
+            output = custody.CompileStageCustodyTests.output()
+            for declared in (CAPACITY, 2 * CAPACITY):
+                receipt = custody.CompileStageCustodyTests.receipt(compiler, source)
+                receipt["limits"]["workspace_bytes"] = declared
+                label = "workspace-" + str(declared)
+                with self.subTest(workspace=declared), patch(
+                        "tools.qualify_hia_selfhost.invoke", return_value=(receipt, output)) as observe:
+                    produced, result = compile_stage(
+                        root, label, compiler, source, workspace_size=declared)
+                self.assertEqual(produced.read_bytes(), b"code")
+                self.assertEqual(result["limits"]["output_capacity"], CAPACITY)
+                self.assertEqual(len(output), CAPACITY)
+                options = {"image_format": "flat-x86-64", "workspace_fill": 0,
+                           "compiler_function_offsets": ()}
+                if declared != CAPACITY:
+                    options["workspace_size"] = declared
+                observe.assert_called_once_with(root, label, compiler, source, **options)
+            for label, options, observed in (
+                    ("implicit-two", {}, 2 * CAPACITY),
+                    ("kernel-receipt-one", {"workspace_size": 2 * CAPACITY}, CAPACITY),
+                    ("ordinary-receipt-two", {"workspace_size": CAPACITY}, 2 * CAPACITY)):
+                receipt = custody.CompileStageCustodyTests.receipt(compiler, source)
+                receipt["limits"]["workspace_bytes"] = observed
+                with self.subTest(case=label), patch(
+                        "tools.qualify_hia_selfhost.invoke", return_value=(receipt, output)):
+                    with self.assertRaises(AssertionError):
+                        compile_stage(root, label, compiler, source, **options)
+                self.assertFalse((root / (label + ".image.bin")).exists())
+
+    def test_undeclared_workspace_profiles_refuse_before_observation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for number, value in enumerate((False, True, 0, -1, CAPACITY + 1,
+                                          3 * CAPACITY, float(CAPACITY), None, "2097152")):
+                label = "invalid-" + str(number)
+                with self.subTest(workspace=value), patch("tools.qualify_hia_selfhost.invoke") as observe:
+                    with self.assertRaisesRegex(ValueError, "undeclared compiler workspace profile"):
+                        compile_stage(root, label, root / "absent-compiler", b"source",
+                                      workspace_size=value)
+                    observe.assert_not_called()
+                self.assertFalse((root / (label + ".image.bin")).exists())
+
     def test_original_receipt_identity_fields_reject_malformed_success(self):
         mutations = (
             ("high-return-word", lambda r: r.update(result_u64=(1 << 32) + 4)),
