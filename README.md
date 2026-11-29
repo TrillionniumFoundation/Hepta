@@ -20,6 +20,11 @@ have separate scopes.
 
 ## Use an installed release
 
+Ordinary pip builds install the complete native command and Worker package.
+Python import API users must explicitly select the reference profile. See
+[Python package distribution and its qualification gate](docs/HIA_NATIVE_PYTHON_DISTRIBUTION.md)
+for the interface change, build commands and matching cold-input requirements.
+
 The standalone release contains `hia` and the companion programs its pinned
 dispatch table names. The public CLI supports capabilities, Core verification,
 assembly admission, compilation, assembly rendering and opcode discovery.
