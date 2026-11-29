@@ -3840,6 +3840,10 @@ SOURCE_FILES = (
     'tools/qualify_hia_heap_native_mechanics.py',
     'tools/qualify_hia_heap_native_objects.py',
     'tools/qualify_hia_heap_native_value_protocol.py',
+    'tools/generate_hia_heap_native_kernel_packet.py',
+    'tools/qualify_hia_heap_native_kernel_packet.py',
+    'examples/hia_bootstrap/heap_native_kernel_packet.hepta',
+    'docs/HIA_HEAP_NATIVE_KERNEL_PACKET.md',
 )
 
 
