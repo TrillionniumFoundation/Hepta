@@ -88,7 +88,7 @@ class AgentResourceBuild(build_py):
         super().run()
         self._agent_outputs=[]
         names = agent_resources()
-        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES + CARRIER_POLICY_RESOURCES:
+        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES:
             source=ROOT/name
             if not source.is_file():raise ValueError('missing Agent package resource: '+name)
             target=Path(self.build_lib)/'hepta/_data'/name
@@ -116,4 +116,9 @@ setup(cmdclass={'build_py':AgentResourceBuild, 'build_ext':MechanicalBuildExt, '
                              'native/carrier_image_abi.c', 'native/carrier_image_dispatch.inc',
                              'native/carrier_cell_abi.c', 'native/carrier_cell_dispatch.inc',
                              'native/native_carrier_build.py', 'hia_carrier_image_abi.json',
-                             'hia_carrier_cell_abi.json']})
+                             'hia_carrier_cell_abi.json',
+                             'native/core_exception_mechanical.c',
+                             'native/verified_record_mechanical.c',
+                             'native/CORE_EXCEPTION_CPYTHON_NOTICE.txt',
+                             'native/VERIFIED_RECORD_CPYTHON_NOTICE.txt',
+                             'native/CPYTHON_LICENSE.txt']})
