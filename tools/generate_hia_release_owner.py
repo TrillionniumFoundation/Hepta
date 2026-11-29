@@ -725,6 +725,13 @@ def business(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, r:u64) -> u32:
     if phase == 4001:
         return call(o, w, 4002, 72, get(w, 200), 1033, 15, 0, 0, 0, 0)
     if phase == 4002:
+        runner = find_collection_product(w, C_SET_RUNNER_NAME, L_SET_RUNNER_NAME)
+        if runner == 0:
+            return finish(o, w, 65)
+        put(w, 1530096, get(w, runner))
+        put(w, 1530104, get(w, runner + 8))
+        return hash_view(o, w, get(w, runner), 0, get(w, runner + 8), 4007)
+    if phase == 4007:
         if final_frame(s, w) == 0:
             return finish(o, w, 65)
         view(w, 0, get(w, 200), 0, get(w, 256))
@@ -1423,18 +1430,21 @@ def compiler_manifest(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, r:u64) -> u32:
     return finish(o, w, 65)
 
 def final_frame(s:readbuf, w:mutbuf) -> u64:
-    finalizer = find_product(w, C_FINALIZE_NAME, L_FINALIZE_NAME)
-    packer = find_product(w, C_DIRECTORY_NAME, L_DIRECTORY_NAME)
-    installer = find_product(w, C_INSTALLER_NAME, L_INSTALLER_NAME)
+    finalizer = find_collection_product(w, C_FINALIZE_NAME, L_FINALIZE_NAME)
+    packer = find_collection_product(w, C_DIRECTORY_NAME, L_DIRECTORY_NAME)
+    installer = find_collection_product(w, C_INSTALLER_NAME, L_INSTALLER_NAME)
+    runner = find_collection_product(w, C_SET_RUNNER_NAME, L_SET_RUNNER_NAME)
     artifact = find_product(w, C_ARTIFACT_NAME, L_ARTIFACT_NAME)
-    if finalizer == 0 or packer == 0 or installer == 0 or artifact == 0:
+    if finalizer == 0 or packer == 0 or installer == 0 or artifact == 0 or runner == 0:
+        return 0
+    if get(w, runner) != get(w, 1530096) or get(w, runner + 8) != get(w, 1530104):
         return 0
     put(w, 1530080, get(w, finalizer))
     put(w, 1530000, uint(s, 32))
     put(w, 1530008, uint(s, 40))
     put(w, 1530016, uint(s, 88))
     put(w, 1530024, uint(s, 96))
-    put(w, 1530032, get(w, 232))
+    put(w, 1530032, get(w, 1530096))
     put(w, 1530040, get(w, packer))
     put(w, 1530048, get(w, 216))
     put(w, 1530056, get(w, installer))
@@ -1453,7 +1463,7 @@ def final_frame(s:readbuf, w:mutbuf) -> u64:
     copy(s, w, 6272, 288, uint(s, 104))
     i = 0
     while i < 32:
-        ch = byte(s, 128 + i)
+        ch = byte(w, 4096 + i)
         store(w, 6272 + uint(s, 104) + i * 2, hex_digit(ch >> 4))
         store(w, 6273 + uint(s, 104) + i * 2, hex_digit(ch & 15))
         i = i + 1
@@ -1697,6 +1707,21 @@ def put(w:mutbuf, at:u64, value:u64) -> u64:
     i = 0
     while i < 8:
         store(w, at + i, (value >> (i * 8)) & 255)
+        i = i + 1
+    return 0
+
+
+def find_collection_product(w:mutbuf, name:u64, size:u64) -> u64:
+    count = get(w, 1599904)
+    if count > 512:
+        return 0
+    i = 0
+    while i < count:
+        at = 1600000 + i * 160
+        if get(w, at + 16) == size and same(w, at + 32, name, size) == 1:
+            if get(w, at) < 3 or get(w, at + 8) < 176 or get(w, at + 8) > 67108864:
+                return 0
+            return at
         i = i + 1
     return 0
 '''
@@ -2566,6 +2591,7 @@ def dag_codec_output(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, r:u64) -> u32:
 
 TEXT = {
     'EMPTY': b'', 'DOT': b'.', 'MEMFD': b'hia-release-owner', 'RUNNER': b'hia-subprocess',
+    'SET_RUNNER_NAME': b'hia-subprocess-set',
     'CHILD': b'hia-release-child', 'ENV': b'PATH=', 'SOURCES': b'sources', 'PACK': b'pack',
     'BUILD': b'build', 'COMPILE': b'compile', 'PROC': b'/proc/self/fd/',
     'CORE_PREFIX': b'examples/hia_bootstrap/', 'POLICY_ROLE': b'source_build_policy.hepta',
@@ -2573,11 +2599,11 @@ TEXT = {
     'COMPOSER_POLICY': b'source_release_kit.hepta', 'PLAN_POLICY': b'source_release_member_plan.hepta',
     'FILTER_POLICY': b'source_filter_member.hepta', 'STAGE_POLICY': b'source_release_stage_plan.hepta',
     'RECIPE_PATH': b'examples/hia_bootstrap/release_member_sources.tsv', 'DATA_ALIAS': b'data',
-    'SEED_NAME': b'hia-source-build', 'DIRECTORY_NAME': b'hia-directory-package-build',
+    'SEED_NAME': b'hia-source-build', 'DIRECTORY_NAME': b'hia-directory-release-set',
     'PORT_NAME': b'hia-worker-port', 'CORE_NAME': b'hia-core-json',
     'ARTIFACT_NAME': b'hia-artifact', 'COMPILER_NAME': b'selfhost.image.bin',
     'SCHEMA_FLAG': b'--schema', 'SCHEMA_NAME': b'hepta.hia.program.v1',
-    'FINALIZE_NAME': b'hia-release-finalize', 'INSTALLER_NAME': b'hia-release',
+    'FINALIZE_NAME': b'hia-release-set-finalize', 'INSTALLER_NAME': b'hia-release-set',
     'COLD_POLICY': b'source_release_cold_admit.hepta', 'COLD_NAME': b'hia-release-cold-admit', 'AUDIT_ALIAS': b'source-',
     'OWNER_NAME': b'hia-release-owner', 'CAPTURE_NAME': b'hia-source-capture',
     'ENTRY_NAME': b'hia-release-build', 'ENTRY_ALIAS': b'hia-release-build.hepta',
@@ -2641,7 +2667,7 @@ def dag_source():
 # reactivated: they bind historical compiler bytes and duplicate the value
 # publication. Independent helper, NDU, carrier and worker products follow
 # their imported products in this explicit dependency order.
-RELEASE_DAGS = ('safe', 'constructor', 'core', 'additional', 'helper_extensions', 'agent_helpers', 'core_companions', 'controller', 'runtime', 'value', 'value_extension', 'llvm_engine', 'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank', 'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root', 'service_slot_lease', 'service_slot_lease_entry', 'ndu_evaluator', 'carrier_policies', 'worker_compat')
+RELEASE_DAGS = ('safe', 'constructor', 'core', 'additional', 'helper_extensions', 'agent_helpers', 'core_companions', 'controller', 'runtime', 'value', 'value_extension', 'llvm_engine', 'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank', 'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root', 'service_slot_lease', 'service_slot_lease_entry', 'ndu_evaluator', 'carrier_policies', 'worker_compat', 'collection')
 
 
 def policy_source(*, stage=False):

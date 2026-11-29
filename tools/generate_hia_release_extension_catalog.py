@@ -40,9 +40,10 @@ BASE_GROUPS = {
 EXTENSION_STAGES = {
     'helper_extensions': 27, 'agent_helpers': 28, 'core_companions': 29,
     'ndu_evaluator': 30, 'carrier_policies': 31, 'worker_compat': 32,
+    'collection': 33,
 }
 HISTORICAL_EXTENSION_STAGES = {name: number - 12
-                               for name, number in EXTENSION_STAGES.items()}
+                               for name, number in EXTENSION_STAGES.items() if name != 'collection'}
 
 
 def catalog_layout(names):

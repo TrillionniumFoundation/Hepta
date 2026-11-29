@@ -1,4 +1,4 @@
-stage	32	140
+stage	33	144
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -1556,3 +1556,27 @@ output	32	hia-worker-install-owner-v2
 output	32	hia-worker-install-v2
 output	32	worker-compat-publication.bin
 framing	32	0	HIASTD01	source-bound-native-release-dag
+stage	33	native-release-dag-collection
+need	33	0	selfhost.image.bin
+resource	33	examples/hia_bootstrap/native_filter_packer.hepta
+resource	33	examples/hia_bootstrap/release_collection_directory_packer.hepta
+resource	33	examples/hia_bootstrap/release_collection_directory_policy.hepta
+resource	33	examples/hia_bootstrap/release_collection_finalize.hepta
+resource	33	examples/hia_bootstrap/release_collection_install_packer.hepta
+resource	33	examples/hia_bootstrap/release_collection_install_policy.hepta
+resource	33	examples/hia_bootstrap/release_finalize_packer.hepta
+resource	33	examples/hia_bootstrap/release_stage_collection.hiastd
+resource	33	examples/hia_bootstrap/selfhost.hepta
+resource	33	examples/hia_bootstrap/sha256_stream.hepta
+resource	33	examples/hia_bootstrap/source_native_filter_pack.hepta
+resource	33	examples/hia_bootstrap/subprocess_collection.hepta
+resource	33	examples/hia_bootstrap/subprocess_packer.hepta
+resource	33	tools/hia_release_collection_directory_syscalls.S
+resource	33	tools/hia_release_collection_install_syscalls.S
+resource	33	tools/hia_release_finalize_syscalls.S
+resource	33	tools/hia_subprocess_syscalls.S
+output	33	hia-release-set
+output	33	hia-directory-release-set
+output	33	hia-release-set-finalize
+output	33	hia-subprocess-set
+framing	33	0	HIASTD01	source-bound-native-release-dag

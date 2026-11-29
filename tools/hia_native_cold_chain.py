@@ -189,11 +189,113 @@ class ResourceObserver:
         return dict(complete=self.error is None, error=self.error, path=str(self.path), **pin(self.path.read_bytes()))
 
 
+COLLECTION_LIMIT = 1073872896
+COLLECTION_MANIFEST_LIMIT = 131072
+COLLECTION_VOLUME_LIMIT = 268435456
+
+
+def collection_members(raw, expected_sha256):
+    """Independently read back every HIASET01 byte and its native receipt digest."""
+    def require(condition, message):
+        if not condition:
+            raise ValueError("release collection " + message)
+    require(type(raw) is bytes and 64 <= len(raw) <= COLLECTION_LIMIT,
+            "complete extent differs")
+    require(type(expected_sha256) is str
+            and re.fullmatch(r"[0-9a-f]{64}", expected_sha256) is not None
+            and sha256(raw).hexdigest() == expected_sha256,
+            "whole-source digest differs from the native receipt")
+    magic, version, volumes, count, manifest_bytes, total_bytes, payload_bytes, reserved = (
+        struct.unpack_from("<8s7Q", raw))
+    require(magic == b"HIASET01" and version == 1 and reserved == 0,
+            "header identity differs")
+    require(1 <= volumes <= 4 and 1 <= count <= 384,
+            "volume or member domain differs")
+    require(total_bytes == len(raw)
+            and 64 + volumes * 64 + count * 73 <= manifest_bytes
+            <= min(COLLECTION_MANIFEST_LIMIT, len(raw)), "manifest extent differs")
+    view = memoryview(raw)
+    actual, volume_rows = [], []
+    next_volume, total_payload, previous = manifest_bytes, 0, b""
+    for number in range(volumes):
+        descriptor = 64 + number * 64
+        start, size, first, files = struct.unpack_from("<4Q", raw, descriptor)
+        declared_digest = raw[descriptor + 32:descriptor + 64]
+        require(start == next_volume and first == len(actual)
+                and 24 <= size <= COLLECTION_VOLUME_LIMIT
+                and size <= len(raw) - start, "volume partition differs")
+        end = start + size
+        require(sha256(view[start:end]).digest() == declared_digest,
+                "volume digest differs")
+        old_magic, old_count, old_reserved = struct.unpack_from("<8s2Q", raw, start)
+        require(1 <= old_count <= 384 and old_reserved == 0 and files == old_count
+                and old_count <= count - len(actual), "legacy volume member domain differs")
+        expected_magic = (b"HIAREL01" if old_count <= 256 and size <= 134217728
+                          else b"HIAREL02")
+        require(old_magic == expected_magic, "legacy volume magic is not canonical")
+        cursor = start + 24
+        for unused in range(old_count):
+            require(cursor <= end and end - cursor >= 24, "legacy member header is truncated")
+            length, mode, extent = struct.unpack_from("<3Q", raw, cursor)
+            cursor += 24
+            require(1 <= length <= 127 and mode in (0o400, 0o500)
+                    and length <= end - cursor, "legacy member name or mode differs")
+            name = raw[cursor:cursor + length]
+            require(re.fullmatch(rb"[A-Za-z0-9][A-Za-z0-9._-]*", name) is not None
+                    and name > previous, "global member ordering or name differs")
+            cursor += length
+            require(extent <= end - cursor, "legacy member payload is truncated")
+            digest = sha256(view[cursor:cursor + extent]).digest()
+            actual.append((name, mode, extent, number, cursor - start, digest, cursor))
+            total_payload += extent
+            previous, cursor = name, cursor + extent
+        require(cursor == end, "legacy volume has unclaimed trailing bytes")
+        volume_rows.append(dict(offset=start, bytes=size, first_member=first,
+                                files=files, sha256=declared_digest.hex()))
+        next_volume = end
+    require(next_volume == len(raw) and len(actual) == count
+            and total_payload == payload_bytes, "complete payload coverage differs")
+    cursor, members = 64 + volumes * 64, {}
+    for name, mode, extent, number, relative, digest, absolute in actual:
+        require(cursor <= manifest_bytes and manifest_bytes - cursor >= 72,
+                "manifest member header is truncated")
+        declared = struct.unpack_from("<5Q", raw, cursor)
+        require(declared == (len(name), mode, extent, number, relative),
+                "manifest member and legacy volume differ")
+        require(raw[cursor + 40:cursor + 72] == digest, "member digest differs")
+        require(len(name) <= manifest_bytes - cursor - 72
+                and raw[cursor + 72:cursor + 72 + len(name)] == name,
+                "manifest member name differs")
+        members[name.decode("ascii")] = dict(
+            mode=mode, offset=absolute, bytes=extent, sha256=digest.hex())
+        cursor += 72 + len(name)
+    require(cursor == manifest_bytes, "manifest has unclaimed trailing bytes")
+    return members, dict(volumes=volumes, members=count, manifest_bytes=manifest_bytes,
+                         payload_bytes=payload_bytes, volume_rows=volume_rows)
+
+
+def admit_release_plan(raw, expected_pin, requested="auto"):
+    """Select a readback protocol only from the captured development plan."""
+    assert type(raw) is bytes
+    assert type(expected_pin) is dict and set(expected_pin) == {"bytes", "sha256"}
+    assert type(expected_pin["bytes"]) is int and type(expected_pin["sha256"]) is str
+    assert pin(raw) == expected_pin
+    assert type(requested) is str and requested in ("auto", "package", "collection")
+    plan = read_json(raw)
+    assert type(plan) is dict
+    declared = plan.get("release_format", "package")
+    assert type(declared) is str and declared in ("package", "collection")
+    assert requested == "auto" or requested == declared
+    return plan, declared
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "preparation", "build", "export", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--head", required=True)
+    parser.add_argument("--release-format", choices=("auto", "package", "collection"), default="auto",
+                        help="Read the pinned post-bootstrap release profile; an explicit format must agree.")
     parser.add_argument("--stop-after-cold", action="store_true",
                         help="Qualify the full native cold compiler only; do not claim release, install or rebuild qualification.")
     parser.add_argument("--cold-storage", type=Path,
@@ -221,7 +323,13 @@ def main():
     toolchain = args.build / "toolchain"
     expected_source_manifest = (args.preparation / "source-manifest.hiasxm").read_bytes()
     assert pin(expected_source_manifest) == build["source_manifest"]
-    post_plan = read_json((source / "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json").read_bytes())
+    post_plan_name = "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json"
+    assert post_plan_name in source_pins
+    post_plan_raw = regular(source / post_plan_name)
+    post_plan, release_format = admit_release_plan(post_plan_raw, source_pins[post_plan_name], args.release_format)
+    collection_mode = release_format == "collection"
+    package_limit = COLLECTION_LIMIT if collection_mode else 268435456
+    installer_name = "hia-release-set" if collection_mode else "hia-release"
     assert len(post_plan["stages"]) == 1 and post_plan["maximum_stage_imports"] <= 64
     output = args.output
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -237,6 +345,9 @@ def main():
         (cold_storage / "evidence").mkdir(mode=0o700)
     report = dict(schema="hepta.hia.current-native-production-chain.v1", passed=False,
                   source_head=head, source=str(source), native_source=str(native_source),
+                  release_format=release_format,
+                  release_profile_basis=dict(path=post_plan_name, **pin(post_plan_raw), requested=args.release_format,
+                                             declared=post_plan.get("release_format", "package")),
                   whole_cold_qualified=False, whole_native_delivery_qualified=False,
                   whole_stack_rewritten_in_hia=False, production_activated=False,
                   qualification_wall_limit_seconds=180, cleanup_wall_limit_seconds=3,
@@ -411,6 +522,8 @@ def main():
         assert regular(post / "build.receipt", 128) == post_receipt
         installed = {row["path"]: row for row in post_plan["publications"] if row["flags"] == 1}
         expected_tools = {"cold-inputs.receipt", "hia-source-build", "hia-release-owner", "hia-subprocess", "hia-source-capture", "hia-release-build", "hia-source-bootstrap", "hia-release"}
+        if collection_mode:
+            expected_tools.add("hia-release-set")
         assert set(installed) == expected_tools
         header = struct.unpack_from("<7Q", post_receipt, 8)
         assert header[:4] == (1, 1, len(sources), len(installed)) and header[-1] == 0
@@ -463,24 +576,38 @@ def main():
                                                "--timeout-seconds", "1800"], timeout=1830)
         finalize = read_json(finalize_raw)
         package = release / "store.hiapack"
-        package_raw = regular(package, 268435456, single_link=False, mode=0o400)
+        package_raw = regular(package, package_limit, single_link=False, mode=0o400)
         package_pin = pin(package_raw)
-        members = package_members(package_raw)
-        assert finalize == dict(schema="hepta.hia.release-finalize.v1", **package_pin, files=len(members), published=True, source_attested=True)
+        collection_review = None
+        if collection_mode:
+            members, collection_review = collection_members(package_raw, finalize.get("sha256"))
+            assert finalize == dict(schema="hepta.hia.release-set-finalize.v1", **package_pin,
+                                    files=len(members), volumes=collection_review["volumes"],
+                                    published=True, source_attested=True)
+        else:
+            members = package_members(package_raw)
+            assert finalize == dict(schema="hepta.hia.release-finalize.v1", **package_pin, files=len(members), published=True, source_attested=True)
         report["ordinary_release"] = dict(path=str(package), **package_pin, files=len(members), nlink=package.stat().st_nlink,
                                           receipt=pin(finalize_raw), source_attested=True)
+        if collection_review is not None:
+            report["ordinary_release"]["collection"] = collection_review
         save()
         depot = output / "depot"
         depot.mkdir(mode=0o700)
         installed_root = depot / package_pin["sha256"]
         receipts = {}
         for operation in ("install", "verify"):
-            entry = post / "hia-release" if operation == "install" else installed_root / "hia-release"
+            entry = post / installer_name if operation == "install" else installed_root / installer_name
             if operation == "verify":
-                assert pin(regular(entry, mode=0o500)) == {k: members["hia-release"][k] for k in ("bytes", "sha256")}
+                assert pin(regular(entry, mode=0o500)) == {k: members[installer_name][k] for k in ("bytes", "sha256")}
             raw = run("depot-" + operation, [entry, operation, depot, package_pin["sha256"]], packet_path=package)
             receipt = read_json(raw)
-            assert receipt == dict(schema="hepta.hia.release-install.v1", **package_pin, files=len(members), published=operation == "install")
+            if collection_mode:
+                assert receipt == dict(schema="hepta.hia.release-set-install.v1", **package_pin,
+                                       files=len(members), volumes=collection_review["volumes"],
+                                       published=operation == "install")
+            else:
+                assert receipt == dict(schema="hepta.hia.release-install.v1", **package_pin, files=len(members), published=operation == "install")
             receipts[operation] = pin(raw)
         assert stat.S_IMODE(installed_root.stat().st_mode) == 0o500 and installed_root.stat().st_uid == os.geteuid()
         assert {p.name for p in installed_root.iterdir()} == set(members)
@@ -499,7 +626,7 @@ def main():
                                                        "--compiler", compiler, "--cold-report", cold / "final-cold.json", "--source", native_source,
                                                        "--timeout-seconds", "1800"], timeout=1830)
         assert read_json(rebuilt_raw) == finalize
-        assert regular(rebuilt / "store.hiapack", 268435456, single_link=False, mode=0o400) == package_raw
+        assert regular(rebuilt / "store.hiapack", package_limit, single_link=False, mode=0o400) == package_raw
         check_sources()
         assert regular(cold / "final-cold.json") == cold_raw
         for name, expected in tool_rows.items():

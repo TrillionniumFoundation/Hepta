@@ -7,6 +7,7 @@ This development serializer supplies only relative paths and topology.
 """
 from pathlib import Path
 import argparse
+import ast
 import json
 
 from tools.generate_hia_cold_toolchain_build import (
@@ -147,8 +148,10 @@ def source_bundle(p, members, label):
     return result
 
 
-def construct_release_bootstrap(s, b3):
+def construct_release_bootstrap(s, b3, *, release_format="legacy"):
     """Reusable construction body; production calls it only after strict admission."""
+    if release_format not in ("legacy", "collection"):
+        raise ValueError("unknown native release profile")
     p = s.p
     target = TargetCompiler(s, b3)
     policy = target.flat("source_build_policy")
@@ -231,8 +234,14 @@ def construct_release_bootstrap(s, b3):
     installer = target.pack("release_install_packer", b"HIAINS01",
                             [target.flat("release_install_policy"), sha],
                             "release-package-installer")
-    return {"builder": bootstrap, "owner": owner, "runner": runner,
-            "capture": capture, "entry": bound, "installer": installer}
+    result = {"builder": bootstrap, "owner": owner, "runner": runner,
+              "capture": capture, "entry": bound, "installer": installer}
+    if release_format == "collection":
+        result["installer_set"] = target.pack(
+            "release_collection_install_packer", b"HIAINS01",
+            [target.flat("release_collection_install_policy"), sha],
+            "release-collection-installer")
+    return result
 
 
 def rebuild_public_self(s):
@@ -253,17 +262,40 @@ def rebuild_public_self(s):
     p.drop(*pins)
 
 
-def build_plans(root=ROOT):
+def release_profile(root, requested=None):
+    if requested is not None:
+        if requested not in ("legacy", "collection"):
+            raise ValueError("unknown native post construction release profile")
+        return requested
+    source = (Path(root) / "tools/generate_hia_release_owner.py").read_text()
+    module = ast.parse(source)
+    declarations = [node.value for node in module.body if isinstance(node, ast.Assign)
+                    and any(isinstance(name, ast.Name) and name.id == "RELEASE_DAGS"
+                            for name in node.targets)]
+    if len(declarations) != 1:
+        raise ValueError("release DAG registration is not an exact declaration")
+    names = ast.literal_eval(declarations[0])
+    if not isinstance(names, (tuple, list)) or any(type(name) is not str for name in names):
+        raise ValueError("release DAG domain is malformed")
+    return "collection" if "collection" in names else "legacy"
+
+
+def build_plans(root=ROOT, *, release_format=None):
+    release_format = release_profile(root, release_format)
     build = Build(Path(root), plan_prefix=PLANS)
     s = independent_roots(build.stage("source-bootstrap"))
     b3 = admit_actual_cold(s)
-    release = construct_release_bootstrap(s, b3)
+    release = construct_release_bootstrap(s, b3, release_format=release_format)
     rebuild_public_self(s)
     # Preserve the baseline seven publications and append the independently
     # source-built native installer; installation never needs host extraction.
     s.publish(release["installer"], "hia-release", "hia-release")
+    if release_format == "collection":
+        s.publish(release["installer_set"], "hia-release-set", "hia-release-set")
     result = build.finish(Path(root) / PLANS)
     result["schema"] = "hepta.hia.native-source-bootstrap-build.v1"
+    if release_format == "collection":
+        result["release_format"] = "collection"
     result["target_compiler_required"] = True
     result["target_compiler_authority"] = "current captured cold input, after strict native whole admission"
     result["source_paths"] = sorted(set(result["source_paths"]) | {POST_RECIPE})
@@ -274,8 +306,9 @@ def build_plans(root=ROOT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--release-format", choices=("auto", "legacy", "collection"), default="auto")
     args = parser.parse_args()
-    result = build_plans(args.root)
+    result = build_plans(args.root, release_format=None if args.release_format == "auto" else args.release_format)
     print(json.dumps({"stages": len(result["stages"]),
                       "maximum_stage_imports": result["maximum_stage_imports"],
                       "nodes": result["total_nodes"],
