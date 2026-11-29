@@ -2,6 +2,8 @@
 from hashlib import sha256
 from pathlib import Path
 import os
+import json
+import tempfile
 import sys
 import unittest
 from unittest.mock import patch
@@ -13,13 +15,13 @@ from tools import hia_selfhost_program_reference as reference
 
 class HostedProgramReferenceTests(unittest.TestCase):
     def setUp(self):
-        self.public = public.emit_program_machine, public._inspect_object
+        self.public = public.emit_program_machine, public._inspect_object, public.compile_program_machine
         self.assertIsNone(reference._ACTIVE.get())
 
     def tearDown(self):
         self.assertIsNone(reference._ACTIVE.get())
         self.assertIs(sys.modules.get('hepta.hia_program_native'), public)
-        self.assertEqual((public.emit_program_machine, public._inspect_object), self.public)
+        self.assertEqual((public.emit_program_machine, public._inspect_object, public.compile_program_machine), self.public)
 
     def test_complete_old_source_executes_from_its_real_private_path(self):
         from hepta.hia_agent_assembly import assemble_program
@@ -156,6 +158,78 @@ class HostedProgramReferenceTests(unittest.TestCase):
         self.assertIs(caught.exception, marker)
         self.assertNotIn(owner.name, sys.modules)
         self.assertFalse(owner.private.exists())
+
+
+    def test_seed_compilation_requires_its_separate_explicit_purpose(self):
+        with self.assertRaisesRegex(ValueError, 'explicit cold reference scope'):
+            reference.compile_program_machine(None)
+        with reference.hosted_reference_scope() as owner:
+            with self.assertRaisesRegex(ValueError, 'unknown hosted reference operation'):
+                reference.compile_program_machine(None)
+            with self.assertRaisesRegex(ValueError, 'B0 reference scope'):
+                reference.current_seed_reference()
+            with self.assertRaisesRegex(ValueError, 'B0 reference scope'):
+                owner.seed_source_evidence()
+            with self.assertRaisesRegex(ValueError, 'mixed hosted reference purposes'):
+                with reference.hosted_reference_scope('bootstrap-seed'):
+                    self.fail('mixed source domain entered')
+            self.assertIs(reference._ACTIVE.get(), owner)
+        with self.assertRaisesRegex(ValueError, 'unknown hosted reference purpose'):
+            with reference.hosted_reference_scope('unknown'):
+                self.fail('unknown source domain entered')
+
+    def test_actual_seed_uses_complete_private_coordinator_and_honest_receipt(self):
+        from tools import qualify_hia_selfhost as qualifier
+        with tempfile.TemporaryDirectory(prefix='hia-hosted-seed-test-') as temporary:
+            output, receipt = qualifier.build_seed(temporary, qualifier.SAMPLE.read_bytes())
+            self.assertTrue(output.read_bytes().startswith(b'\x7fELF'))
+            self.assertEqual(receipt['artifact_sha256'], sha256(output.read_bytes()).hexdigest())
+            self.assertTrue(receipt['seed_only'])
+            self.assertEqual(receipt['foreign_buffer_exports'], [['f0', qualifier.CAPACITY]])
+            evidence = receipt['hosted_coordinator_reference']
+            self.assertEqual(evidence['scope'], 'EXPLICIT_HOSTED_B0_COORDINATOR_REFERENCE')
+            self.assertEqual(evidence['source_fixture']['sha256'], reference.REFERENCE_SHA256)
+            private = evidence['executing_module']
+            self.assertEqual(private['sha256'], reference.REFERENCE_SHA256)
+            self.assertFalse(Path(private['path']).exists())
+            self.assertNotIn(private['name'], sys.modules)
+            self.assertNotIn(private['path'], receipt['loaded_seed_modules'])
+            self.assertNotEqual(evidence['private_hash_inputs']['hepta/hia_program_native.py']['sha256'],
+                                evidence['current_sources']['hepta/hia_program_native.py']['sha256'])
+            self.assertFalse(evidence['current_public_native_route_replaced'])
+            self.assertFalse(evidence['whole_native_stack_qualified'])
+            self.assertEqual(json.loads((Path(temporary) / 'B0.receipt.json').read_bytes()), receipt)
+
+    def test_seed_receipt_late_private_dependency_change_is_rejected(self):
+        with reference.hosted_reference_scope('bootstrap-seed') as owner:
+            first = owner.seed_source_evidence()
+            first['executing_module']['sha256'] = '0' * 64
+            self.assertEqual(owner.seed_source_evidence()['executing_module']['sha256'],
+                             reference.REFERENCE_SHA256)
+            path = owner.private / 'hepta/hia_opcodes.py'
+            raw, mode = read_source_record(path)
+            try:
+                path.chmod(0o600);path.write_bytes(raw + b'\n');path.chmod(mode)
+                with self.assertRaisesRegex(ValueError, 'private hash input changed'):
+                    owner.seed_source_evidence()
+            finally:
+                path.chmod(0o600);path.write_bytes(raw);path.chmod(mode)
+
+    def test_seed_scope_error_and_purpose_tamper_restore_original_scope(self):
+        with self.assertRaisesRegex(RuntimeError, 'seed marker'):
+            with reference.hosted_reference_scope('bootstrap-seed') as owner:
+                self.assertIs(reference.current_seed_reference(), owner)
+                with reference.hosted_reference_scope('bootstrap-seed') as nested:
+                    self.assertIs(nested, owner)
+                original = owner.purpose
+                try:
+                    owner.purpose = 'scalar-exports'
+                    with self.assertRaisesRegex(ValueError, 'custody fields changed'):
+                        owner.check()
+                finally:
+                    owner.purpose = original
+                raise RuntimeError('seed marker')
+        self.assertNotIn(owner.name, sys.modules)
 
 
 if __name__ == '__main__':

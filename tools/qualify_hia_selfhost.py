@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 from tools.hia_selfhost_contract import CONTRACT_PATH, file_digests, validate_contract
+from tools.hia_selfhost_program_reference import hosted_reference_scope
 from tools.hia_selfhost_cases import (backward_bytesum_source, backward_chain_source,
                                      call_graph_invalid_sources, recursion_refusals)
 SOURCE = ROOT / "examples/hia_bootstrap/selfhost.hepta"
@@ -103,10 +104,12 @@ def checkout_identity():
         return {"kind": "source_export", "identity_authority": "source_manifest"}
 
 
+@hosted_reference_scope('bootstrap-seed')
 def build_seed(directory, source=None):
     """The explicit B0 trust boundary; never called for a later generation."""
     from hepta.hia_agent_assembly import assemble_program
-    from hepta.hia_program_native import emit_program_machine, compile_program_machine
+    from tools.hia_selfhost_program_reference import (
+        emit_program_machine, compile_program_machine, current_seed_reference)
     source = SOURCE.read_bytes() if source is None else source
     checked = assemble_program(source)
     machine = emit_program_machine(checked, foreign_buffer_exports=(("f0", CAPACITY),))
@@ -135,13 +138,23 @@ def build_seed(directory, source=None):
                          "sha256": digest(Path(sys.executable).read_bytes()),
                          "version": sys.version, "isolated": bool(sys.flags.isolated),
                          "no_site": bool(sys.flags.no_site)}
+    reference = current_seed_reference()
     module_files = {}
+    private_module_observed = False
     for name, module in tuple(sys.modules.items()):
+        if name == reference.name:
+            if module is not reference.module:
+                raise ValueError("B0 hosted reference module was replaced")
+            private_module_observed = True
+            continue
         if name == "hepta" or name.startswith("hepta."):
             path = Path(module.__file__).resolve()
             relative = path.relative_to(ROOT).as_posix()
             module_files[relative] = digest(path.read_bytes())
+    if not private_module_observed:
+        raise ValueError("B0 hosted reference module disappeared")
     receipt["loaded_seed_modules"] = module_files
+    receipt["hosted_coordinator_reference"] = reference.seed_source_evidence()
     (Path(directory) / "B0.receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     return output, receipt
 

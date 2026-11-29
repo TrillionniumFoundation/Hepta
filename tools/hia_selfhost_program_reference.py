@@ -1,6 +1,6 @@
 """An explicit hosted coordinator oracle for the source-only cold exporter.
 
-Only the two existing scalar-export reference operations are exposed.  The
+Only the scalar-export oracle and explicit B0 seed construction are exposed. The
 complete pre-port coordinator is retained byte-for-byte at its own real path;
 its relative imports use the captured current package.  Its sibling hash
 inputs are physical copies of those same current files, with only the named
@@ -25,7 +25,11 @@ ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = 'tests/fixtures/hia_hosted_program_native_reference_v1.py.txt'
 REFERENCE_BYTES = 63001
 REFERENCE_SHA256 = '67abf0b1d27d99557ef24e6feeb777232cc7b64ff7ca45ac2cbfa64ff7f0af7c'
-OPERATIONS = ('emit_program_machine', '_inspect_object')
+OPERATIONS = ('emit_program_machine', '_inspect_object', 'compile_program_machine')
+PURPOSES = {
+    'scalar-exports': ('emit_program_machine', '_inspect_object'),
+    'bootstrap-seed': ('emit_program_machine', 'compile_program_machine'),
+}
 _SOURCE = Path(__file__).resolve()
 _EXECUTED_SOURCE = read_source_record(_SOURCE)
 _ACTIVE = ContextVar('hia_selfhost_fixed_hosted_program_reference', default=None)
@@ -98,7 +102,10 @@ def _function_stamps(module):
 
 
 class _Reference:
-    def __init__(self, temporary):
+    def __init__(self, temporary, purpose):
+        _require(type(purpose) is str and purpose in PURPOSES, 'unknown hosted reference purpose')
+        self.purpose = purpose
+        self.allowed = PURPOSES[purpose]
         _require(_SOURCE == Path(__file__).resolve()
                  and read_source_record(_SOURCE) == _EXECUTED_SOURCE,
                  'the executing reference reader changed')
@@ -144,7 +151,8 @@ class _Reference:
             self.function_stamps = _function_stamps(module)
             self.sealed = (self.private, self.path, self.name, module, vars(module),
                            self.names, self.sources, self.reference, self.public,
-                           self.copies, self.functions, self.function_stamps)
+                           self.copies, self.functions, self.function_stamps,
+                           self.purpose, self.allowed)
             self.check()
         except BaseException:
             self.close()
@@ -154,7 +162,8 @@ class _Reference:
         _require(self.active and self.functions is not None, 'reference scope is closed or incomplete')
         _require((self.private, self.path, self.name, self.module, vars(self.module),
                   self.names, self.sources, self.reference, self.public,
-                  self.copies, self.functions, self.function_stamps) == self.sealed,
+                  self.copies, self.functions, self.function_stamps,
+                  self.purpose, self.allowed) == self.sealed,
                  'reference custody fields changed')
         _require(type(self.module) is ModuleType and sys.modules.get(self.name) is self.module
                  and self.module.__file__ == str(self.path)
@@ -191,12 +200,38 @@ class _Reference:
                      'current reference dependency changed: ' + name)
 
     def invoke(self, name, *args, **kwargs):
-        _require(name in OPERATIONS, 'unknown hosted reference operation')
+        _require(type(name) is str and name in self.allowed, 'unknown hosted reference operation')
         self.check()
         try:
             return self.functions[OPERATIONS.index(name)](*args, **kwargs)
         finally:
             self.check()
+
+    def seed_source_evidence(self):
+        """Describe the actual private B0 compiler without relabeling its source."""
+        _require(self.purpose == 'bootstrap-seed', 'seed evidence requires the B0 reference scope')
+        self.check()
+        answer = {
+            'scope': 'EXPLICIT_HOSTED_B0_COORDINATOR_REFERENCE',
+            'permitted_operations': list(self.allowed),
+            'source_fixture': {'path': REFERENCE, 'bytes': REFERENCE_BYTES,
+                               'sha256': REFERENCE_SHA256, 'mode': self.reference[1]},
+            'executing_module': {'name': self.name, 'path': str(self.path),
+                                  'bytes': REFERENCE_BYTES, 'sha256': REFERENCE_SHA256,
+                                  'mode': 0o400},
+            'current_dependency_root': str(ROOT),
+            'private_hash_inputs': {
+                name: {'bytes': len(raw), 'sha256': sha256(raw).hexdigest(), 'mode': mode}
+                for name, raw, mode in self.copies},
+            'current_sources': {
+                name: {'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
+                       'mode': self.sources.modes[name]}
+                for name, raw in sorted(self.sources.raw.items())},
+            'current_public_native_route_replaced': False,
+            'whole_native_stack_qualified': False,
+        }
+        self.check()
+        return answer
 
     def close(self):
         self.active = False
@@ -205,18 +240,20 @@ class _Reference:
 
 
 @contextmanager
-def hosted_reference_scope():
+def hosted_reference_scope(purpose='scalar-exports'):
     """Bind only explicit cold reference calls; always reset the actual token."""
+    _require(type(purpose) is str and purpose in PURPOSES, 'unknown hosted reference purpose')
     previous = _ACTIVE.get()
     if previous is not None:
         previous.check()
+        _require(previous.purpose == purpose, 'mixed hosted reference purposes')
         try:
             yield previous
         finally:
             previous.check()
         return
     with tempfile.TemporaryDirectory(prefix='hia-fixed-hosted-program-') as temporary:
-        owner = _Reference(temporary)
+        owner = _Reference(temporary, purpose)
         token = _ACTIVE.set(owner)
         try:
             yield owner
@@ -238,6 +275,20 @@ def _inspect_object(*args, **kwargs):
     owner = _ACTIVE.get()
     _require(owner is not None, 'an explicit cold reference scope is required')
     return owner.invoke('_inspect_object', *args, **kwargs)
+
+
+def current_seed_reference():
+    owner = _ACTIVE.get()
+    _require(owner is not None and owner.purpose == 'bootstrap-seed',
+             'an explicit B0 reference scope is required')
+    owner.check()
+    return owner
+
+
+def compile_program_machine(*args, **kwargs):
+    owner = _ACTIVE.get()
+    _require(owner is not None, 'an explicit cold reference scope is required')
+    return owner.invoke('compile_program_machine', *args, **kwargs)
 
 
 loaded.register_loaded_module(__name__)
