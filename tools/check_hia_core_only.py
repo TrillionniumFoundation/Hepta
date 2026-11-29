@@ -132,7 +132,7 @@ def check(root=ROOT):
             # A genuine ./hepta or /path/hepta invocation remains forbidden.
             if re.search(r'(?<![\w.])hepta[ \t]+(?:hia|check|build|run|lower)\b',text):
                 problems.append('removed CLI instruction: '+str(p.relative_to(root)))
-            for reference in re.findall(r'\b(?:tools|tests)/[\w/.-]+\.py\b',text):
+            for reference in re.findall(r'\b(?:tools|tests)/[\w/.-]+\.py(?:\.txt)?\b',text):
                 if not (root/reference).is_file():
                     problems.append(f'{p.relative_to(root)}: absent documented script {reference}')
     for name in ['docs/HIA_SOURCE_SCALAR_EXPORTS_20261028.md',

@@ -9,6 +9,42 @@ import unittest
 from tools.check_hia_core_only import check, ROOT
 
 class CoreOnlyTests(unittest.TestCase):
+
+    def test_retained_python_fixture_documentation_resolves_the_complete_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            fixture = root / 'tests/fixtures/preserved.py.txt'
+            fixture.parent.mkdir(parents=True)
+            original = b"retained Python source fixture; never imported\n"
+            fixture.write_bytes(original)
+            note = root / 'docs/REFERENCE.md'
+            note.write_text('The exact source is tests/fixtures/preserved.py.txt.\n')
+            self.assertFalse(fixture.with_suffix('').exists())
+            self.assertEqual(check(root)['status'], 'PASS')
+            self.assertEqual(fixture.read_bytes(), original)
+            self.assertEqual(note.read_text(),
+                             'The exact source is tests/fixtures/preserved.py.txt.\n')
+
+    def test_missing_retained_fixture_cannot_borrow_an_existing_python_prefix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            prefix = root / 'tests/fixtures/preserved.py'
+            prefix.parent.mkdir(parents=True)
+            prefix.write_text('VALUE = 1\n')
+            (root / 'docs/REFERENCE.md').write_text(
+                'The exact source is tests/fixtures/preserved.py.txt.\n')
+            with self.assertRaisesRegex(
+                    ValueError, r'absent documented script tests/fixtures/preserved\.py\.txt'):
+                check(root)
+
     def test_missing_generator_dependency_is_refused_from_the_checked_source_tree(self):
         # This dependency exists in the running checkout. It must still be
         # rejected when it was omitted from the source tree being checked.
