@@ -201,3 +201,7 @@ class ArtifactDeliveryNativeTests(unittest.TestCase):
 
     def test_actual_installed_worker_provider_Store_peer_journal_and_scope_custody(self):
         self.child('installed')
+
+# Retain the original D5 source-data domain without changing its test methods.
+from tests.hia_artifact_delivery_source_fixture import install as _install_d5_source_fixture
+_install_d5_source_fixture(ArtifactDeliverySourceTests, globals())

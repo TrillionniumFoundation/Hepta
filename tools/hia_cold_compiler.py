@@ -15,6 +15,9 @@ from tools.hia_native_cold_admission import SCHEMA as NATIVE_SCHEMA, read_json
 
 INDEX_SCHEMA = "hepta.hia.native-cold-generation-index.v1"
 MAX_REPORT_BYTES = 16 * 1024 * 1024
+# Hosted qualification retains complete observations for its larger authoring
+# source domain. Native reports and native location indexes keep the old bound.
+MAX_HOSTED_QUALIFICATION_BYTES = 64 * 1024 * 1024
 MAX_COMPILER_BYTES = 1024 * 1024
 NATIVE_CUSTODY_INPUTS = ("tools/hia_cold_compiler.py", "tools/hia_component_input_custody.py")
 
@@ -145,8 +148,10 @@ class ColdBuildInputs:
                 (self.location_path, self.location_bytes), *self.generations)
 
     def unchanged(self):
+        location_limit = (MAX_REPORT_BYTES if self.native
+                          else MAX_HOSTED_QUALIFICATION_BYTES)
         _require(_regular(self.report_path, MAX_REPORT_BYTES) == self.report_bytes
-                 and _regular(self.location_path, MAX_REPORT_BYTES) == self.location_bytes
+                 and _regular(self.location_path, location_limit) == self.location_bytes
                  and all(_regular(path, MAX_COMPILER_BYTES) == raw
                          for path, raw in self.generations),
                  "cold generation inputs changed after complete admission")
@@ -185,7 +190,7 @@ def read_cold_build_inputs(cold_report, *, generation_index=None):
         _require(report.get("schema") == "hepta.hia.selfhost-cold-replay.v1"
                  and generation_index is None, "unrecognized cold source domain")
         nested_path = _path(report.get("nested_report"))
-        nested_raw = _regular(nested_path, MAX_REPORT_BYTES)
+        nested_raw = _regular(nested_path, MAX_HOSTED_QUALIFICATION_BYTES)
         _require(sha256(nested_raw).hexdigest() == report.get("nested_report_sha256"),
                  "legacy nested cold report bytes differ from their original binding")
         nested = read_json(nested_raw)

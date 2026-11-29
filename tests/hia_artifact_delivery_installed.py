@@ -663,7 +663,7 @@ def _run(root, manifests, cleanup):
     with zipfile.ZipFile(wheel) as archive:
         for row in wheel_records:
             if not row['name'].endswith('.dist-info/RECORD'):
-                assert (installed / row['name']).read_bytes() == archive.read(row['name'])
+                assert installed_wheel_path(installed, row['name']).read_bytes() == archive.read(row['name'])
     (root / 'wheel-records.json').write_bytes(encoded(wheel_records) + b'\n')
     assert len(copies) == 6
     assert {item['label'] for item in copies} == {

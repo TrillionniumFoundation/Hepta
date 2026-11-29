@@ -13,10 +13,11 @@ from setuptools.build_meta import (
 
 def _cold_inputs(work):
     from tools.replay_hia_selfhost_cold import cold_replay
+    from tools.hia_cold_compiler import compiler_from_cold_report
 
     report = work / 'cold.json'
     cold_replay(report)
-    return work / 'cold.cold/qualification.evidence/B3.image.bin', report
+    return compiler_from_cold_report(report), report
 
 
 

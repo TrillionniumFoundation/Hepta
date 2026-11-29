@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = "HIA_SOURCE_DISTRIBUTION.json"
 SCHEMA = "hepta.hia.native-default-source-distribution.v1"
 REQUIRED = (
-    "pyproject.toml", "tools/hia_wheel_backend.py",
+    "pyproject.toml", "setup.py", "tools/hia_wheel_backend.py",
+    "hepta/native/slot_mechanical_build.py", "hepta/native/slot_mechanical.c",
     "tools/hia_native_sdist.py", "tools/build_hia_native_distribution.py",
     "tools/build_hia_native_command_wheel.py",
     "docs/HIA_NATIVE_SOURCE_AUTHORITY.json", "docs/HIA_SELFHOST_CORE_SUPPORT.json",
@@ -229,6 +230,25 @@ def run_portable_hook(hook, args, kwargs, root=ROOT):
         return result["result"]
 
 
+def _git_source_inventory(root):
+    """Bind the actual project root, tracked path set and build origin."""
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0")
+    def git(*args):
+        return subprocess.check_output(["/usr/bin/git", *args], cwd=root, env=environment)
+    actual = Path(git("rev-parse", "--show-toplevel").decode().strip())
+    _require(actual == root, "source snapshot Git root differs")
+    head = git("rev-parse", "HEAD").decode().strip()
+    _require(len(head) == 40 and all(c in "0123456789abcdef" for c in head),
+             "source snapshot Git origin is not a complete commit")
+    listing = git("ls-files", "--cached", "-z")
+    _require(listing.endswith(b"\0"), "source snapshot tracked inventory is empty or truncated")
+    names = tuple(part.decode("utf-8") for part in listing[:-1].split(b"\0"))
+    _require(len(names) == len(set(names)), "source snapshot tracked inventory has duplicates")
+    for name in names:
+        _safe(name)
+    return head, tuple(sorted(names))
+
+
 def stage_source_snapshot(destination, root=ROOT):
     """Stage the complete declared development inputs for an explicit QA build."""
     from tools.hia_selfhost_contract import SOURCE_FILES
@@ -236,7 +256,8 @@ def stage_source_snapshot(destination, root=ROOT):
     root, destination = Path(root).absolute(), Path(destination).absolute()
     _require(destination.is_dir() and not any(destination.iterdir()),
              "source snapshot needs a new empty destination")
-    names = sorted(set(SOURCE_FILES) | set(REQUIRED))
+    origin, tracked = _git_source_inventory(root)
+    names = sorted(set(tracked) | set(SOURCE_FILES) | set(REQUIRED))
     files, captures = {}, {}
     for name in names:
         _safe(name)
@@ -253,13 +274,13 @@ def stage_source_snapshot(destination, root=ROOT):
                  {k: before[k] for k in ("bytes", "sha256")}, "staged source input differs")
         files[name] = {k: actual[k] for k in ("bytes", "sha256", "mode")}
         captures[name] = before
-    origin = subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD"], cwd=root,
-        env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0"), text=True).strip()
     record = {"schema": SCHEMA, "default_wheel_profile": "complete-native-command-distribution",
               "reference_profile_requires_explicit_selection": True,
               "source_archive_contains_development_inputs": True, "origin_head": origin,
               "origin_head_is_not_a_reconstructed_build_identity": True, "files": files}
-    (destination / MARKER).write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
     for name, before in captures.items():
         _require(fingerprint(root / name) == before, "source input changed at staging readback")
+    _require(_git_source_inventory(root) == (origin, tracked),
+             "source snapshot Git origin or complete tracked inventory changed")
+    (destination / MARKER).write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
     return record

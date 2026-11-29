@@ -175,7 +175,8 @@ def copy(w:mutbuf,target:u64,source:u64,n:u64) -> u64:
 def old_init(w:mutbuf) -> u64:
     return 0
 '''
-TEXT={20200:b"hepta.hia.release-set-install.v1\0",
+TEXT={20104:b"inventory-set\0",
+      20200:b"hepta.hia.release-set-install.v1\0",
       20500:b"hia-directory-release-set\0",
       20628:b"hia-release-set\0",
       20800:b'{"schema":"hepta.hia.release-set-finalize.v1","sha256":"\0',
@@ -231,6 +232,9 @@ def program():
     # Distinct HIASUB02 profile, preserving the old runner/owner byte domains.
     patch_constant(functions["f6"],"b58","v497",536870912,collection.CONSTANTS["SET_LIMIT"])
     patch_constant(functions["f9"],"b0","v75",536870912,collection.CONSTANTS["SET_LIMIT"])
+    # Keep the legacy inventory operation in its original 256 MiB domain.
+    # The explicit collection selector serializes the same source attestation.
+    patch_constant(functions["f9"],"b3","v135",9,len(TEXT[20104])-1)
     request_old=int.from_bytes(b"HIASUB01","little")
     reply_old=int.from_bytes(b"HIASBR01","little")
     changes=[]
