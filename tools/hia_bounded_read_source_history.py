@@ -10,6 +10,8 @@ def prior_take(name, actual):
     if type(name) is not str or type(actual) is not bytes:
         raise TypeError("historical source view requires an exact path and bytes")
     if name in _NATIVE_OWNER_RELATIONS:
+        if name == "hepta/hia_program_tools.py":
+            actual = _before_inspect_entry(actual)
         return _native_owner_prior_take(name, actual)
     if name == "tests/test_hia_program_tools.py":
         current_sha = "3f637a36f31b92d014c846e61994741e251011e53b50dd1468e65c212f3482b5"
@@ -47,4 +49,30 @@ def _native_owner_prior_take(name, actual):
     prior = b"".join(result)
     if sha256(prior).hexdigest() != prior_sha:
         raise ValueError("complete original native owner bytes differ")
+    return prior
+
+
+_INSPECT_SUCCESSOR_SHA256 = "b75c28f97c8a38a309ebcdd0f75ee38034981e2e320f5036671a81c6b75ca6f2"
+_INSPECT_ANCHOR = (b"def inspect_program(document):\n"
+                   b"    from .hia_program import verify_program\n"
+                   b"    verified = verify_program(document)\n")
+_INSPECT_ENTRY = (b"    from .hia_cli_inspect_native import selected_inspect\n"
+                  b"    selected = selected_inspect(verified)\n"
+                  b"    if selected is not None:\n"
+                  b"        return selected\n")
+
+
+def _before_inspect_entry(actual):
+    """Recover one complete predecessor; this view never authorizes compilation."""
+    if sha256(actual).hexdigest() != _INSPECT_SUCCESSOR_SHA256:
+        return actual
+    joined = _INSPECT_ANCHOR + _INSPECT_ENTRY
+    if actual.count(joined) != 1:
+        raise ValueError("fixed inspect entry source relation differs")
+    prior = actual.replace(joined, _INSPECT_ANCHOR, 1)
+    expected = _NATIVE_OWNER_RELATIONS["hepta/hia_program_tools.py"][0]
+    if (sha256(prior).hexdigest() != expected
+            or prior.count(_INSPECT_ANCHOR) != 1
+            or prior.replace(_INSPECT_ANCHOR, joined, 1) != actual):
+        raise ValueError("complete pre-inspect source or forward replay differs")
     return prior
