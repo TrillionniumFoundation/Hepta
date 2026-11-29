@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 from hashlib import sha256
+from functools import lru_cache
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -145,6 +146,37 @@ def _module_path(module, *, root, captured):
     return candidate
 
 
+@lru_cache(maxsize=512)
+def _static_import_names(name, raw):
+    """Cache only immutable syntax results keyed by full source bytes and name.
+
+    The bounded cache owns no path, physical read, module resolution, role,
+    manifest, loaded owner, or executable identity.
+    """
+    names = []
+    module = name[:-3].replace("/", ".")
+    package = module if module.endswith(".__init__") else module.rsplit(".", 1)[0]
+    if package.endswith(".__init__"):
+        package = package[:-9]
+    for node in ast.walk(ast.parse(raw)):
+        modules = []
+        if isinstance(node, ast.Import):
+            modules.extend(item.name for item in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                parts = package.split(".")
+                _require(node.level <= len(parts), "relative import escapes the checker package")
+                prefix = ".".join(parts[:len(parts) - node.level + 1])
+                imported = prefix + ("." + node.module if node.module else "")
+            else:
+                imported = node.module or ""
+            modules.append(imported)
+            if node.module is None or imported == "hepta":
+                modules.extend(imported + "." + item.name for item in node.names if item.name != "*")
+        names.extend(modules)
+    return tuple(names)
+
+
 def python_source_closure(seeds, *, root=ROOT):
     """Follow actual static package imports, including function-local imports."""
     root = Path(root)
@@ -160,31 +192,12 @@ def python_source_closure(seeds, *, root=ROOT):
             captured[name] = read_source_record(root / name)
         raw, mode = captured[name]
         result[name] = raw, mode
-        module = name[:-3].replace("/", ".")
-        package = module if module.endswith(".__init__") else module.rsplit(".", 1)[0]
-        if package.endswith(".__init__"):
-            package = package[:-9]
-        for node in ast.walk(ast.parse(raw)):
-            modules = []
-            if isinstance(node, ast.Import):
-                modules.extend(item.name for item in node.names)
-            elif isinstance(node, ast.ImportFrom):
-                if node.level:
-                    parts = package.split(".")
-                    _require(node.level <= len(parts), "relative import escapes the checker package")
-                    prefix = ".".join(parts[:len(parts) - node.level + 1])
-                    imported = prefix + ("." + node.module if node.module else "")
-                else:
-                    imported = node.module or ""
-                modules.append(imported)
-                if node.module is None or imported == "hepta":
-                    modules.extend(imported + "." + item.name for item in node.names if item.name != "*")
-            for imported in modules:
-                if imported not in resolved:
-                    resolved[imported] = _module_path(imported, root=root, captured=captured)
-                selected = resolved[imported]
-                if selected is not None and selected not in result:
-                    pending.append(selected)
+        for imported in _static_import_names(name, raw):
+            if imported not in resolved:
+                resolved[imported] = _module_path(imported, root=root, captured=captured)
+            selected = resolved[imported]
+            if selected is not None and selected not in result:
+                pending.append(selected)
     return result
 
 
