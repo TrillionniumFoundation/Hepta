@@ -10,8 +10,6 @@ def prior_take(name, actual):
     if type(name) is not str or type(actual) is not bytes:
         raise TypeError("historical source view requires an exact path and bytes")
     if name in _NATIVE_OWNER_RELATIONS:
-        if name == "hepta/hia_program_tools.py":
-            actual = _before_inspect_entry(actual)
         return _native_owner_prior_take(name, actual)
     if name == "tests/test_hia_program_tools.py":
         current_sha = "3f637a36f31b92d014c846e61994741e251011e53b50dd1468e65c212f3482b5"
@@ -35,10 +33,40 @@ def prior_take(name, actual):
 
 _NATIVE_OWNER_RELATIONS = {'hepta/hia_program_tools.py': ('fa0d5f4dd465858c910f93afed7d309ae8a376b12904f714321860ebc91ae0ac', 'f25118745cd5eb4a9b9023f531812597b776196498591232f49d5bc93966c501', ((1993, 1993, b'', b'# Preserve the exact original function/code for fallback and environment\n# observation. The selected native owner never invokes its policy body.\n'), (2030, 2031, b'\n', b''), (2070, 2070, b'', b'\n'), (2641, 2641, b'', b'\n'), (6653, 6741, b"')\n    if selected == '':\n        raise ValueError('JSON wire selector must not be empty", b''), (23198, 23201, b'ept', b'i'))), 'hepta/hia_bounded_read_native.py': ('b8a9fe6b74679f0e4dbdef1f6c7432dee2886d634ddb4bb04bd664a158b9cbfb', '2fca4080ee7c87de9e5dbb3eeb0e8f80693715cfde993f88d82ffca2dd45f6d3', ((1259, 1262, b'ept', b'i'), (1263, 1263, b'', b'asm'))), 'tools/generate_hia_bounded_read.py': ('2f02ca3a5994b01e49d77f670813e976647558185cc738b99a76912556fbb2dc', '425244f1745d0ac028a752b69fff54d88451c265f435a7dde7fc72b02d42d378', ((10371, 10374, b'ept', b'i'), (10375, 10375, b'', b'asm')))}
 
+# The verified Inspect handoff was added after the original bounded-read
+# relation. It leaves read_bounded and the retained Inspect fallback untouched.
+# Reverse only this complete physical successor to the already fixed physical
+# predecessor; the original relation and historical whole-file hash stay fixed.
+_NATIVE_OWNER_SUCCESSORS = {
+    "hepta/hia_program_tools.py": (
+        "b75c28f97c8a38a309ebcdd0f75ee38034981e2e320f5036671a81c6b75ca6f2",
+        "fa0d5f4dd465858c910f93afed7d309ae8a376b12904f714321860ebc91ae0ac",
+        ((14436, 14588,
+          b"    from .hia_cli_inspect_native import selected_inspect\n"
+          b"    selected = selected_inspect(verified)\n"
+          b"    if selected is not None:\n"
+          b"        return selected\n", b""),),
+    ),
+}
+
+
 def _native_owner_prior_take(name, actual):
     current_sha, prior_sha, edits = _NATIVE_OWNER_RELATIONS[name]
     if sha256(actual).hexdigest() != current_sha:
-        raise ValueError("current physical native owner differs from fixed relation")
+        successor = _NATIVE_OWNER_SUCCESSORS.get(name)
+        if (successor is None or sha256(actual).hexdigest() != successor[0]
+                or successor[1] != current_sha):
+            raise ValueError("current physical native owner differs from fixed relation")
+        actual = _apply_native_owner_relation(actual, successor[2])
+        if sha256(actual).hexdigest() != current_sha:
+            raise ValueError("complete native owner predecessor bytes differ")
+    prior = _apply_native_owner_relation(actual, edits)
+    if sha256(prior).hexdigest() != prior_sha:
+        raise ValueError("complete original native owner bytes differ")
+    return prior
+
+
+def _apply_native_owner_relation(actual, edits):
     result, cursor = [], 0
     for start, end, expected, replacement in edits:
         if not 0 <= cursor <= start <= end <= len(actual) or actual[start:end] != expected:
@@ -46,33 +74,4 @@ def _native_owner_prior_take(name, actual):
         result.extend((actual[cursor:start], replacement))
         cursor = end
     result.append(actual[cursor:])
-    prior = b"".join(result)
-    if sha256(prior).hexdigest() != prior_sha:
-        raise ValueError("complete original native owner bytes differ")
-    return prior
-
-
-_INSPECT_SUCCESSOR_SHA256 = "b75c28f97c8a38a309ebcdd0f75ee38034981e2e320f5036671a81c6b75ca6f2"
-_INSPECT_ANCHOR = (b"def inspect_program(document):\n"
-                   b"    from .hia_program import verify_program\n"
-                   b"    verified = verify_program(document)\n")
-_INSPECT_ENTRY = (b"    from .hia_cli_inspect_native import selected_inspect\n"
-                  b"    selected = selected_inspect(verified)\n"
-                  b"    if selected is not None:\n"
-                  b"        return selected\n")
-
-
-def _before_inspect_entry(actual):
-    """Recover one complete predecessor; this view never authorizes compilation."""
-    if sha256(actual).hexdigest() != _INSPECT_SUCCESSOR_SHA256:
-        return actual
-    joined = _INSPECT_ANCHOR + _INSPECT_ENTRY
-    if actual.count(joined) != 1:
-        raise ValueError("fixed inspect entry source relation differs")
-    prior = actual.replace(joined, _INSPECT_ANCHOR, 1)
-    expected = _NATIVE_OWNER_RELATIONS["hepta/hia_program_tools.py"][0]
-    if (sha256(prior).hexdigest() != expected
-            or prior.count(_INSPECT_ANCHOR) != 1
-            or prior.replace(_INSPECT_ANCHOR, joined, 1) != actual):
-        raise ValueError("complete pre-inspect source or forward replay differs")
-    return prior
+    return b"".join(result)

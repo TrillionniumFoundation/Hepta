@@ -1990,6 +1990,7 @@ include tests/fixtures/hia_bootstrap_observer_metadata_successor_v1.json
 include tests/hia_bootstrap_observer_recovery_history.py
 include tests/test_hia_bootstrap_generator_frame_lifetime.py
 include tests/test_hia_bootstrap_observer_recovery_history.py
+include tests/test_hia_bootstrap_observer_exception_retention.py
 include tests/test_hia_bootstrap_observer_source_custody.py
 include tests/test_hia_store_registration_source_history.py
 include tools/hia_store_registration_source_history.py
@@ -2078,6 +2079,7 @@ include tools/qualify_hia_native_default_distribution.py
 
 # Physical caller admission and explicit fixed-source predecessor controls.
 include tests/fixtures/hia_caller_view_source_history_v1.json
+include tests/fixtures/hia_caller_view_source_history_v2.json
 include tests/test_hia_caller_view_source_history.py
 include tools/hia_caller_view_source_history.py
 
@@ -2088,4 +2090,25 @@ include tests/test_hia_selfhost_native_observer_custody.py
 
 # Exact bounded-read inspect-entry source-history control.
 include tests/test_hia_bounded_read_inspect_history.py
+
+# Complete retained-source qualification entries.
+include tests/test_hia_retained393_store_sources.py
+include tests/fixtures/hia_retained393_store_sources_v1.json
+
+# Complete retained-source qualification entries.
+include tools/qualify_hia_behavior_imports.py
+include tests/test_hia_behavior_import_gate.py
+
+# Integrated complete native and retained-source controls.
 include tests/test_hia_compile_stage_receipt_identity.py
+
+# Integrated complete native and retained-source controls.
+include tests/test_hia_selfhost_native_observer_transport.py
+
+# Integrated complete native and retained-source controls.
+include tools/generate_hia_store_path_transport.py
+include tools/hia_open_nofollow.S
+include tools/qualify_hia_worker_release_custody.py
+include tools/qualify_hia_store_path_transport.py
+include tools/qualify_hia_store_loader_custody.py
+include tests/test_hia_owned_reference_entry_guard.py

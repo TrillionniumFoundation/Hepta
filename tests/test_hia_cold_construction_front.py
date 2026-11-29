@@ -55,6 +55,22 @@ class ColdConstructionFrontTests(unittest.TestCase):
         self.assertEqual(stage.A, stage.bound[(2, row["index"])])
         self.assertNotIn(BOOTSTRAP[0], [row["alias"] for row in stage.bindings])
 
+    def test_post_bootstrap_sha_rebuild_has_no_prior_stage_dependency(self):
+        from tools.generate_hia_cold_source_bootstrap import independent_roots
+        from tools.generate_hia_cold_toolchain_build import cold_sha
+        build = Build(ROOT, plan_prefix="examples/hia_bootstrap/cold_source_bootstrap_plans/")
+        stage = independent_roots(build.stage("source-bootstrap"))
+        cold_sha(stage)
+        sources = {row["source"] for row in stage.bindings if row["kind"] == 1}
+        self.assertIn("examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta", sources)
+        self.assertFalse(any(row["kind"] == 2 for row in stage.bindings))
+        calls = {row["label"]: row for row in stage.p.describe() if row["operation"] == 5}
+        original = calls["seed_cold_endian_shift_backend:independent-v1-machine-emission"]
+        self.assertEqual(original["args"][0], stage.bound[(0, 2)])
+        fast = calls["cold_sha256_nonalias:independent-cold-endian-shift-machine-emission"]
+        self.assertEqual(fast["args"][0], stage.seeds["cold-endian-shift"])
+        self.assertEqual(stage.A, stage.bound[(0, 0)])
+
     def test_independent_post_cold_root_selection_and_duplicate_refusal(self):
         other = Build(ROOT, plan_prefix="examples/hia_bootstrap/cold_source_bootstrap_plans/")
         stage = other.stage("source-bootstrap").semantic_roots()

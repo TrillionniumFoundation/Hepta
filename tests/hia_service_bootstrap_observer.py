@@ -66,6 +66,17 @@ class CaseTerminal:
             raise ValueError("case terminal is incomplete or already closed")
         self._outside_case()
         self._closed = True
+        # The observer owns these exception catalog references. Release them
+        # after sealing, while each World is still owned, so their tracebacks
+        # cannot leave otherwise-dead Worlds to an allocation-dependent cyclic
+        # collection order. The exceptions themselves, their traceback/context/
+        # cause fields, and every external/provider reference stay untouched.
+        for world in self._worlds:
+            world.error_names = []
+            world.outer = None
+            world.second_outer = None
+            world.generator_error = None
+        del world
         self._worlds.clear()
         self._gc.collect()
         self._outside_case()

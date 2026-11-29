@@ -1034,7 +1034,7 @@ def admit_recipes(s:readbuf, w:mutbuf) -> u64:
         i = i + 1
     if at != 200704 + get(w, 112):
         return 0
-    if get(w, 270352) != L_DIRECTORY_NAME or same(w, get(w, 270344), C_DIRECTORY_NAME, L_DIRECTORY_NAME) == 0:
+    if get(w, 270352) != L_MEMBER_DIRECTORY_NAME or same(w, get(w, 270344), C_MEMBER_DIRECTORY_NAME, L_MEMBER_DIRECTORY_NAME) == 0:
         return 0
     return 1
 
@@ -2727,6 +2727,8 @@ def policy_source(*, stage=False):
         for value in row:
             word(cursor, value)
             cursor += 8
+    # The initial member constructs packages; the later collection role is distinct.
+    data('MEMBER_DIRECTORY_NAME', b'hia-directory-package-build')
     if cursor >= 700000:
         raise ValueError('release-owner constants overlap the exact-byte comparison scratch')
     words.update({'MAGIC_' + key: int.from_bytes(raw, 'little') for key, raw in MAGICS.items()})

@@ -157,4 +157,3 @@ class NativeObserverTests(unittest.TestCase):
         (directory / 'result.json').write_text(json.dumps({'actual_VM_windows': len(wrappers),
             'wrappers_sha256': wrappers, 'one_original_source_snapshot': True,
             'final_source_change_refused': True}, indent=2, sort_keys=True) + '\n')
-

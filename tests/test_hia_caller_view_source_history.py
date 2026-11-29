@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class CallerViewSourceHistoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.names = (*history.CURRENT, history.SELF, history.FIXTURE)
+        cls.names = (*history.CURRENT, history.SELF, history.FIXTURE, history.PREVIOUS_FIXTURE)
         cls.actual = {name: (ROOT / name).read_bytes() for name in cls.names}
         for name, expected in history.CURRENT.items():
             if history.pin(cls.actual[name]) != expected:
@@ -49,7 +49,11 @@ class CallerViewSourceHistoryTests(unittest.TestCase):
                 return {(owner.name, node.name): ast.dump(node, include_attributes=False)
                     for owner in module.body if isinstance(owner, ast.ClassDef)
                     for node in owner.body if isinstance(node, ast.FunctionDef) and node.name.startswith('test_')}
-            self.assertEqual(cases(old[name]), cases(supplied[name]))
+            before, after = cases(old[name]), cases(supplied[name])
+            self.assertEqual({key: after[key] for key in before}, before)
+            self.assertEqual(set(after) - set(before), {
+                ('ExecutionBudgetSourceTests',
+                 'test_fixture_cold_refusals_keep_cause_and_precede_all_effects')})
             history.verify_unchanged(proof)
             self.assertTrue(proof['review']['terminal_reread_identical'])
             self.assertFalse(proof['review']['whole_native_delivery_qualified'])
@@ -75,7 +79,7 @@ class CallerViewSourceHistoryTests(unittest.TestCase):
             history.verify_unchanged(proof)
 
     def test_authorities_must_exist_and_equal_the_executed_fixed_reader(self):
-        for name in (history.SELF, history.FIXTURE):
+        for name in (history.SELF, history.FIXTURE, history.PREVIOUS_FIXTURE):
             for missing in (False, True):
                 with self.subTest(path=name, missing=missing), self.tree() as root:
                     path = root / name
@@ -143,6 +147,119 @@ class CallerViewSourceHistoryTests(unittest.TestCase):
             (root / name).write_bytes(subject._physical[name] + b'\n')
             with self.assertRaises(ValueError):
                 take(root / name)
+
+
+
+class CallerViewBudgetSuccessorTerminalTests(unittest.TestCase):
+    """Keep the original eighteen-caller gate strict for the merged budget source."""
+
+    @classmethod
+    def setUpClass(cls):
+        from tools import qualify_hia_store_artifact_profile_callers as store
+        cls.store = store
+        cls.original = json.loads((ROOT / store.FIXTURE_NAME).read_bytes())
+        evidence = []
+        store.admit_original_sources(ROOT, cls.original, terminal_evidence=evidence)
+        if len(evidence) != 1:
+            raise AssertionError('Store caller admission omitted its complete evidence')
+        cls.reference = evidence[0]
+        cls.physical = {}
+        for name, expected in cls.reference['captured_files'].items():
+            raw = (ROOT / name).read_bytes()
+            if history.pin(raw) != expected:
+                raise AssertionError('current caller control input changed: ' + name)
+            cls.physical[name] = raw
+
+    @contextmanager
+    def tree(self):
+        with tempfile.TemporaryDirectory(prefix='hia-budget-caller-terminal-') as directory:
+            root = Path(directory)
+            for name, raw in self.physical.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+            yield root
+
+    def test_original_eighteen_callers_bind_both_complete_budget_predecessors(self):
+        from tools import hia_native_cold_caller_history as cold
+        name = history.UPDATED_PATH
+        with self.tree() as root:
+            evidence = []
+            self.store.admit_original_sources(root, self.original, terminal_evidence=evidence)
+            self.assertEqual(len(evidence), 1)
+            proof = evidence[0]
+            self.assertEqual(proof['original_source_count'], 18)
+            self.assertEqual(proof['production_source_exceptions'], [])
+            self.assertTrue(proof['original_inventory_bytes_unchanged'])
+            self.assertTrue(proof['terminal_reread_identical'])
+            self.assertEqual(proof['captured_files'],
+                             {path: history.pin(raw) for path, raw in self.physical.items()})
+            viewed = proof['caller_view_source_admission'][name]
+            self.assertEqual(viewed['captured_inputs'][name], history.CURRENT[name])
+            self.assertEqual(viewed['complete_predecessors'][name], history.PRIOR[name])
+            self.assertEqual(viewed['original_authority'],
+                             {'path': history.PREVIOUS_FIXTURE, **history.PREVIOUS_FIXTURE_PIN})
+            self.assertFalse(viewed['prior_projection_is_physical_source'])
+            self.assertFalse(viewed['physical_capture_rewritten'])
+            self.assertFalse(viewed['whole_native_delivery_qualified'])
+            native = proof['native_cold_caller_source_admission'][name]
+            relation = native['native_cold_caller_sources'][name]
+            self.assertEqual(relation['physical_current'], history.PRIOR[name])
+            self.assertEqual(history.PRIOR[name], cold.KNOWN_CURRENT[name])
+            expected = cold.KNOWN_PINS[name][1]
+            self.assertEqual(relation['predecessor'],
+                             {'bytes': expected[0], 'sha256': expected[1]})
+            self.assertTrue(relation['complete_predecessor_restored'])
+            self.assertTrue(relation['complete_current_replayed'])
+            self.assertTrue(native['terminal_reread_identical'])
+
+    def test_known_budget_path_unknown_hash_and_truncations_receive_no_terminal_admission(self):
+        name = history.UPDATED_PATH
+        raw = self.physical[name]
+        mutations = {
+            'unknown-extra-byte': raw + b'\n',
+            'truncated-last-byte': raw[:-1],
+            'truncated-middle': raw[:len(raw) // 2],
+            'unknown-same-length': bytes([raw[0] ^ 1]) + raw[1:],
+        }
+        for label, changed in mutations.items():
+            with self.subTest(fault=label), self.tree() as root:
+                (root / name).write_bytes(changed)
+                selected, borrowed = history.prepare(root, {name: changed})
+                self.assertEqual(selected, {name: changed})
+                self.assertIsNone(borrowed)
+                evidence = []
+                with self.assertRaisesRegex(ValueError, 'original Store caller source differs'):
+                    self.store.admit_original_sources(root, self.original, terminal_evidence=evidence)
+                self.assertEqual(evidence, [])
+                self.assertEqual((root / name).read_bytes(), changed)
+
+    def test_exact_reader_and_both_authorities_cannot_drift_at_terminal(self):
+        finish = terminal._CapturedAdmission.finish
+        for name in (history.UPDATED_PATH, history.SELF, history.FIXTURE, history.PREVIOUS_FIXTURE):
+            with self.subTest(path=name), self.tree() as root:
+                def change_then_finish(subject):
+                    path = root / name
+                    path.write_bytes(path.read_bytes() + b'\n')
+                    return finish(subject)
+                evidence = []
+                with patch.object(terminal._CapturedAdmission, 'finish', change_then_finish):
+                    with self.assertRaises(ValueError):
+                        self.store.admit_original_sources(root, self.original, terminal_evidence=evidence)
+                self.assertEqual(evidence, [])
+
+    def test_previous_authority_and_two_other_relations_are_unchanged(self):
+        previous_raw = self.physical[history.PREVIOUS_FIXTURE]
+        previous = json.loads(previous_raw)
+        current = json.loads(self.physical[history.FIXTURE])
+        self.assertEqual(history.pin(previous_raw), history.PREVIOUS_FIXTURE_PIN)
+        self.assertEqual(current['updated_paths'], [history.UPDATED_PATH])
+        self.assertEqual(current['updated_source_commit'],
+                         'e6e3c12d6563b66eb22b030c12b4b0dd5febe39c')
+        for name in history.CURRENT:
+            self.assertEqual(current['files'][name]['prior'], previous['files'][name]['prior'])
+            if name != history.UPDATED_PATH:
+                self.assertEqual(current['files'][name], previous['files'][name])
 
 
 if __name__ == '__main__':

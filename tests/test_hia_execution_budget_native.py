@@ -144,6 +144,48 @@ class ExecutionBudgetSourceTests(unittest.TestCase):
                     ColdFixture.setUpClass()
             self.assertFalse(evidence.exists())
 
+    def test_fixture_cold_refusals_keep_cause_and_precede_all_effects(self):
+        from tools.hia_native_cold_admission import SCHEMA as NATIVE_SCHEMA
+        class ColdFixture(ExecutionBudgetNativeTests):
+            pass
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cold = root / 'cold.json'
+            nested = root / 'nested.json'
+            nested.write_text('{"generations":[]}')
+            native_index = cold.with_suffix('.generations.json')
+            native_index.write_text('{}')
+            cases = (
+                ({}, 'unrecognized cold source domain'),
+                ({'schema': 'hepta.hia.selfhost-cold-replay.v1',
+                  'nested_report': str(nested),
+                  'nested_report_sha256': sha256(nested.read_bytes()).hexdigest()},
+                 'legacy cold report has no complete three-generation record'),
+                ({'schema': NATIVE_SCHEMA},
+                 'native generation index has a false authority claim or invalid shape'),
+            )
+            evidence = root / 'must-not-exist'
+            selected = {'HEPTA_HIA_EXECUTION_BUDGET_COLD_REPORT': str(cold),
+                        'HEPTA_HIA_EXECUTION_BUDGET_EVIDENCE': str(evidence)}
+            for document, cause in cases:
+                with self.subTest(document=document):
+                    raw = json.dumps(document).encode()
+                    cold.write_bytes(raw)
+                    with patch.dict(os.environ, selected, clear=True), patch(
+                            'tools.qualify_hia_selfhost.build_seed',
+                            side_effect=AssertionError('seed entered')) as seed, patch(
+                            'tools.qualify_hia_selfhost.compile_stage',
+                            side_effect=AssertionError('compile entered')) as compile_stage:
+                        with self.assertRaisesRegex(
+                                ValueError, 'execution budget cold report lacks a compiler') as caught:
+                            ColdFixture.setUpClass()
+                        self.assertIsInstance(caught.exception.__cause__, ValueError)
+                        self.assertEqual(str(caught.exception.__cause__), cause)
+                        seed.assert_not_called()
+                        compile_stage.assert_not_called()
+                    self.assertEqual(cold.read_bytes(), raw)
+                    self.assertFalse(evidence.exists())
+
     def test_generated_source_and_independent_vm_full_claim_run_completion(self):
         from tools.generate_hia_execution_budget import document
         from hepta.hia_agent_assembly import render_assembly
@@ -176,14 +218,13 @@ class ExecutionBudgetNativeTests(unittest.TestCase):
             from tools.build_hia_execution_budget import admit_cold_build
             cold = Path(cold)
             cold_bytes = cold.read_bytes()
-            preliminary = json.loads(cold_bytes)
-            if type(preliminary) is not dict or 'schema' not in preliminary:
-                raise ValueError('execution budget cold report lacks a compiler')
-            from tools.hia_cold_compiler import read_cold_build_inputs; _cold_inputs = read_cold_build_inputs(cold); report = _cold_inputs.report
+            from tools.hia_cold_compiler import read_cold_build_inputs
             try:
+                _cold_inputs = read_cold_build_inputs(cold)
+                report = _cold_inputs.report
                 nested = _cold_inputs.location
                 compiler = Path(nested['generations'][-1]['produced_image'])
-            except (KeyError, IndexError, TypeError) as error:
+            except (KeyError, IndexError, TypeError, ValueError, OSError) as error:
                 raise ValueError('execution budget cold report lacks a compiler') from error
             compiler_bytes = compiler.read_bytes()
             admit_cold_build(compiler_bytes, cold_bytes)
