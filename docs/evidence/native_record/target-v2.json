@@ -1,0 +1,199 @@
+{
+  "actual_object_pairs": 1268,
+  "actual_policy_calls": 512,
+  "all_inputs_unchanged": true,
+  "archive": {
+    "bytes": 139424,
+    "sha256": "cf30bb68b84a379d103a46f6aeb256fb9751075836bf494e99f391d0a255d67e"
+  },
+  "build/build.json": {
+    "bytes": 44893,
+    "sha256": "e5388d68a5982187affccdf6d0a26dbe2623e3ebc97d9819b957b61bca551318"
+  },
+  "controller": {
+    "bytes": 11958,
+    "sha256": "291a0b4146cf834258ea41c0e13c13f81b86c9b998b93e3d1961a0bafc286c20"
+  },
+  "helper_head": "6db645224a0cfd8a188bd78e0ae2c6e02e6481a7",
+  "input_count": 12,
+  "objects/report.json": {
+    "bytes": 685533,
+    "sha256": "17234c4738b885ca84460db2512df12a8c20c023b68b725c9190720a72c9d8a9"
+  },
+  "passed": true,
+  "policy/report.json": {
+    "bytes": 6376,
+    "sha256": "b233d918fe7c906b10651872bd248bbb97023546f878dd71047f67dac72fc5c9"
+  },
+  "postowners": [],
+  "preowners": [],
+  "private/report.json": {
+    "bytes": 6659,
+    "sha256": "d4c326bce7d0582f656235aacc208eb529cbd652d78f647f8fec0eabf144559a"
+  },
+  "private_isolated_processes": 10,
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "python_api_replacement": false,
+  "python_binary": {
+    "bytes": 7477160,
+    "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+  },
+  "qualification_harness": {
+    "archive_sha256": "e2f006df039510f0d913a9eda5fe554d6e607130dbc2b8072a56ef688fb0c4f0",
+    "files": 949,
+    "loaded_sources": {
+      "compiler_runner": "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/qualify_hia_selfhost.py",
+      "image_loader": "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/hia_json_preflight_native.py",
+      "loaded_sources": {
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/__init__.py": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/hia_json_preflight_native.py": "c54e1a4cf889b834863d0d274f828319c9e637b84dbcb69e5685165f86a1731f",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/hia_loaded_source.py": "f50c160e9d181b40b48902cbd5d15f078f20ea91096d3dd07599524f135e2f5a",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/hia_native_admission_io.py": "749db0a1c56d87b4ee5f89ad437412b3d87e0c5beef331d26d17be6bcd1d9403",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/hia_selfhost_cases.py": "abaef65d2d979ff8f8f67b0a233c6e63db995026ca6130178ded66e7f6d141be",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/hia_selfhost_contract.py": "5aa99656813a3098d2a28e99b5134ba8ba3b40a1f835d322fa9df011e93cf27a",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/hia_selfhost_limits.py": "d747df8aaf56ddcea8d51521022d3000762ffc1a6a23f82cd98f67de90bdeea5",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/qualify_hia_selfhost.py": "d04356c6473aacf52bb56deaa857f40480e921e7a5f17ee912473b50a5c9e74c"
+      }
+    },
+    "manifest_sha256": "59bbd850cf9dbb1c9a2924f264073377b182a1ed162a57019b9aff1e8bbcc74f",
+    "root": "/home/qian-qi/hia-native-command-wheel-current-63dc-v3/retained"
+  },
+  "schema": "hepta.verified-record-target-qualification.v1",
+  "scope": "actual record storage and seven native protocols; verification/reporting/pickle/full reflection and GC schedule remain open",
+  "steps": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-c",
+        "import json,hashlib,pathlib,sys; import tools.qualify_hia_selfhost as q; import hepta.hia_json_preflight_native as n; rows={str(pathlib.Path(m.__file__).resolve()):hashlib.sha256(pathlib.Path(m.__file__).read_bytes()).hexdigest() for m in tuple(sys.modules.values()) if getattr(m,'__file__',None) and str(m.__file__).startswith('/home/qian-qi/hia-native-final-run24-620a/candidate-workspace')}; print(json.dumps({'compiler_runner':q.__file__,'image_loader':n.__file__,'loaded_sources':rows},sort_keys=True))"
+      ],
+      "label": "qualification-harness-admission",
+      "pid": 1008206,
+      "reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1546,
+        "sha256": "827e15ed00848a4466aea618bf1db377d88b129f5aeda550ddb0850a84e43710"
+      },
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "wall_ns": 71734480
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/inputs/source/tools/qualify_hia_verified_record_build.py",
+        "--root",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/inputs/source",
+        "--compiler",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/inputs/compiler/B3.flat",
+        "--compiler-sha",
+        "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
+        "--output",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/build"
+      ],
+      "label": "native-build",
+      "pid": 1008207,
+      "reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 232,
+        "sha256": "f84a7ae4215cccfb5fb18456374dc9b0f085f10c8347a66341256eabc4949c25"
+      },
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "wall_ns": 521347141
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/inputs/source/tools/qualify_hia_verified_record_policy.py",
+        "--image",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/build/verified_record.image.bin",
+        "--output",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/policy"
+      ],
+      "label": "native-policy",
+      "pid": 1008254,
+      "reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 62,
+        "sha256": "9005e4c8a10fa8c1361f3484c3243453221420db3ca0cca7ebb831002194738f"
+      },
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "wall_ns": 35210956
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/inputs/source/tools/qualify_hia_verified_record_objects.py",
+        "--source",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/inputs/reference/hia_program.py",
+        "--extension",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/build/_hia_verified_record_mechanical.cpython-314-x86_64-linux-gnu.so",
+        "--output",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/objects"
+      ],
+      "label": "object-protocol",
+      "pid": 1008256,
+      "reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 53,
+        "sha256": "3f02cd5edeebc850d21f0faa32e55253700a1765cf39f8554e36b44460b398f9"
+      },
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "wall_ns": 166774499
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/inputs/source/tools/qualify_hia_verified_record_private.py",
+        "--extension",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/build/_hia_verified_record_mechanical.cpython-314-x86_64-linux-gnu.so",
+        "--output",
+        "/home/qian-qi/hia-verified-record-target-63dc-v2/private"
+      ],
+      "label": "private-construction",
+      "pid": 1008259,
+      "reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 43,
+        "sha256": "c469cf2ba06880eb569b45ff6eed35b7fdb495f2db7741c46bb0f574a2b1daca"
+      },
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "wall_ns": 248862981
+    }
+  ],
+  "total_wall_ns": 1096575254
+}
