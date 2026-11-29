@@ -188,7 +188,7 @@ def _capture_package():
                 or (pin_path.parent / BUNDLE_RESOURCE).parent.exists()):
             raise ValueError('portable native-default pin bytes changed')
         return None
-    if (type(value) is not tuple or len(value) not in (7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 19, 20)
+    if (type(value) is not tuple or len(value) not in (7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 19, 20, 21)
             or any(type(item) is not str for item in value)
             or value[:3] != (PIN_SCHEMA, TARGET, BUNDLE_RESOURCE)
             or value[4] not in SCOPES

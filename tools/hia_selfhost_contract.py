@@ -1531,6 +1531,8 @@ SOURCE_FILES = (
     'tools/qualify_hia_artifact_read_callers.py',
     'tests/hia_artifact_read_cases.py',
     'tests/test_hia_artifact_read_native.py',
+    'tests/hia_artifact_read_installed.py',
+    'tests/test_hia_native_build_package_pin.py',
     'docs/HIA_ARTIFACT_READ_NATIVE.md',
     'tests/fixtures/hia_agent_service_5810.py.txt',
     'tests/fixtures/hia_artifact_page_original_ff636/docs__HIA_ARTIFACT_READ_NATIVE.md.txt',
