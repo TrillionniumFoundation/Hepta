@@ -533,7 +533,7 @@ def run(lane, inputs_path, output, *, expected=None, expected_pin=None, manifest
     ordering = ["source-and-inputs-captured"]
     authority = None
     captured_authority = []
-    expected_directory = expected_report = None
+    expected_directory = expected_files = None
     if lane == "original":
         if expected is not None or manifest is not None:
             raise ValueError("an original lane has no candidate authority or image")
@@ -551,6 +551,11 @@ def run(lane, inputs_path, output, *, expected=None, expected_pin=None, manifest
             "authority":expected_pin,"ordered_ids":authority["ordered_ids"],
             "complete_original_count":len(cases),
             "all_original_bytes_admitted_before_candidate_import":True})
+        # Admission consumed all reports and raw channels before candidate imports.
+        # Keep only the immutable captures and file pins needed by final rereads;
+        # parsed authority/coverage metadata must not outlive its admission phase.
+        expected_files = expected_report["files"]
+        del authority, expected_report
         ordering.append("all-original-bytes-admitted")
         backend = (UnselectedBackend(compatibility=True) if lane == "unselected"
                    else Backend(lane, manifest, compatibility=True))
@@ -619,7 +624,7 @@ def run(lane, inputs_path, output, *, expected=None, expected_pin=None, manifest
             if expected_stream.read(1):
                 raise ValueError("candidate did not consume every original record")
             expected_identity = {"bytes":expected_size,"sha256":expected_digest.hexdigest()}
-            if expected_identity != expected_report["files"]["observations.jsonl"]:
+            if expected_identity != expected_files["observations.jsonl"]:
                 raise ValueError("actual expected bytes consumed differ from their prior pin")
     except BaseException as error:
         fatal = {"id":current_id,"type":type(error).__name__,"text":str(error)}
@@ -648,8 +653,8 @@ def run(lane, inputs_path, output, *, expected=None, expected_pin=None, manifest
     support.exact_reread(inputs_path,input_raw)
     for path, raw in captured_authority:
         support.exact_reread(path,raw)
-    if expected_report is not None:
-        for name,pin in expected_report["files"].items():
+    if expected_files is not None:
+        for name,pin in expected_files.items():
             if support.file_pin(expected_directory/name)!=pin:
                 raise ValueError("original raw file changed after candidate consumption")
     if done != [case["id"] for case in cases] or (lane in ("vm","native") and total_entries <= 0):

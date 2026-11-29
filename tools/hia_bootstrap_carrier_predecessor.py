@@ -17,6 +17,14 @@ FIXTURE_PIN = {'bytes': 4352, 'sha256': 'cdbfebee1210c4fc38b74338fbd4f96b5de97ae
 SOURCE = 'hepta/hia_service_verification_native.py'
 CURRENT = {'bytes': 128296, 'sha256': 'ed4c39fc93e9a6109e31ededdb95f57dad40b7acb26219f105cb10d40fcc502c', 'git_blob': '4bc3e3543578ea66708aa853911dd296bde7b62b'}
 PRIOR = {'bytes': 127707, 'sha256': 'c93e6d2a59aeb19dbd0c18c2de6af6be31adf16b4547db8b191bf36e504d3a81', 'git_blob': 'cd5bd50ab254810ee316570f7facf337895faff0'}
+# The arithmetic fast path is a distinct whole-source successor of the
+# fixed v7 runtime. Only the private historical view applies this inverse.
+RUNTIME = 'hepta/hia_program_runtime.py'
+RUNTIME_CURRENT = {'bytes': 52550, 'sha256': '639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca', 'git_blob': '54a54bc2268877202063c9a063c7ede7f116dba7'}
+RUNTIME_PRIOR = {'bytes': 52245, 'sha256': '76f184195ffc37dab2e327a2170e0999aa51349b9e1f62475084719d675686f4', 'git_blob': 'ec1022db9b980ab86ee76295345741d3001cf49d'}
+_RUNTIME_OLD = b'        elif op in {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}:\n'
+_RUNTIME_NEW = b'        elif op in ({"int.add.checked", "int.add.wrap", "int.sub.checked",\n                     "int.sub.wrap", "int.mul.checked", "int.mul.wrap"}\n                    # Literal types avoid mutable type/str globals and opcode hooks.\n                    if ().__class__.__class__(op) is "".__class__ else\n                    {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}):\n'
+
 BASE_READER = 'tools/hia_bootstrap_source_history.py'
 BEHAVIOR_READER = 'tools/hia_behavior_source_history.py'
 BEHAVIOR_READER_PIN = {'bytes': 7856, 'sha256': 'b8118ce79cd80711e1d6a2e170fcdc5e99b9aa104eee38571ceed423e8c92b7a', 'git_blob': 'af8e08a6d4d14827090cab451d0814d1773a27f6'}
@@ -34,6 +42,21 @@ def identity(raw):
         raise ValueError('carrier source must be complete immutable bytes')
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
             'git_blob': sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()}
+
+
+def runtime_predecessor(raw):
+    """Restore the complete v7 runtime without executing either runtime."""
+    actual = identity(raw)
+    if actual == RUNTIME_PRIOR:
+        return raw
+    if actual != RUNTIME_CURRENT or raw.count(_RUNTIME_NEW) != 1:
+        raise ValueError('unreviewed runtime opcode whole source')
+    restored = raw.replace(_RUNTIME_NEW, _RUNTIME_OLD, 1)
+    if (identity(restored) != RUNTIME_PRIOR
+            or restored.count(_RUNTIME_OLD) != 1
+            or restored.replace(_RUNTIME_OLD, _RUNTIME_NEW, 1) != raw):
+        raise ValueError('runtime whole-source inverse or forward replay differs')
+    return restored
 
 
 def _pairs(items):
@@ -256,6 +279,8 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
     prepared = {name: captures[name] for name in
                 (*original['stage_files'], BEHAVIOR_READER, BEHAVIOR_FIXTURE)}
     prepared[SOURCE] = (prior, captures[SOURCE][1])
+    prepared[RUNTIME] = (runtime_predecessor(captures[RUNTIME][0]),
+                         captures[RUNTIME][1])
     view = None
     inner = None
     with TemporaryDirectory(prefix='hia-bootstrap-carrier-v7-') as directory:
@@ -277,6 +302,14 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
             preparation = {
                 'schema': SCHEMA, 'source': SOURCE,
                 'actual_source': dict(CURRENT), 'prepared_source': dict(PRIOR),
+                'runtime_source_history': {
+                    'source': RUNTIME,
+                    'actual_source': identity(captures[RUNTIME][0]),
+                    'prepared_source': identity(prepared[RUNTIME][0]),
+                    'complete_inverse_verified': True,
+                    'complete_forward_replay_verified': True,
+                    'current_semantics_qualified': False,
+                },
                 'reader': {'path': SELF, **identity(captures[SELF][0])},
                 'fixture': {'path': FIXTURE, **FIXTURE_PIN},
                 'actual_physical': _pins(captures),

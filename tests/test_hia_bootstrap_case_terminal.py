@@ -360,7 +360,7 @@ class CaseTerminalTests(unittest.TestCase):
 
 class CaseByteStorageTests(unittest.TestCase):
     def setUp(self):
-        from tests.hia_runtime_dispatch_source_history import observer_source_view
+        from tests.hia_bootstrap_observer_recovery_history import observer_source_view
         view = self.enterContext(observer_source_view(ROOT))
         self.enterContext(patch.object(sys.modules[__name__], "ROOT", view))
 

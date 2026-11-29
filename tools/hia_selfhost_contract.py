@@ -1013,6 +1013,17 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/test_hia_program_runtime_opcode_membership.py',
+    'tests/fixtures/hia_bootstrap_observer_metadata_successor_v1.json',
+    'tests/hia_bootstrap_observer_recovery_history.py',
+    'tests/test_hia_bootstrap_generator_frame_lifetime.py',
+    'tests/test_hia_bootstrap_observer_recovery_history.py',
+    'tests/test_hia_bootstrap_observer_source_custody.py',
+    'tests/test_hia_store_registration_source_history.py',
+    'tools/hia_store_registration_source_history.py',
+    'tools/qualify_hia_mcp_line_bom.py',
+    'tools/qualify_hia_mcp_typed_initialization.py',
+    'tools/qualify_hia_mcp_typed_projection.py',
     'tools/generate_hia_worker_install_service_slot_lease.py',
     'tests/test_hia_native_release_dependencies.py',
     'docs/HIA_NATIVE_COMMAND_WHEEL.md',

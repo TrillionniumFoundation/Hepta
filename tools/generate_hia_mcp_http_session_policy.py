@@ -19,7 +19,7 @@ def render():
  assert found==2
  namespace={'__name__':'http_session_policy_author','__file__':base.__file__}
  exec(compile(ast.fix_missing_locations(tree),base.__file__,'exec'),namespace)
- return namespace['render']()
+ return namespace['render'](allow_line_bom=False)
 if __name__=='__main__':
  p=Path(__file__).resolve().parents[1]/'examples/hia_bootstrap/mcp_http_session_policy.hepta'
  raw=render();p.write_text(raw);print(p.name,len(raw.encode()))

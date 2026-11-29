@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -13,6 +14,24 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "hepta.hia.service-bootstrap"
 CASE_TERMINAL_SCHEMA = "hepta.hia.service-bootstrap-case-terminal.v1"
+
+# The component builder retains its frozen construction-input history. These
+# additional files are consumed by the development observer and its controls.
+# source_snapshot reads this literal declaration from the physical source.
+OBSERVATION_INPUTS = (
+    'tests/test_hia_program_runtime_opcode_membership.py',
+    'tests/hia_bootstrap_caller_predecessors.py',
+    'tests/hia_native_transport_worker_successor.py',
+    'tests/hia_store_delivery_successor.py',
+    'tests/hia_store_source_history.py',
+    'tools/generate_hia_execution_budget.py',
+    'tools/qualify_hia_fixed_word_access.py',
+    'tests/test_hia_bootstrap_observer_source_custody.py',
+    'tests/test_hia_bootstrap_generator_frame_lifetime.py',
+    'tests/hia_bootstrap_observer_recovery_history.py',
+    'tests/fixtures/hia_bootstrap_observer_metadata_successor_v1.json',
+    'tests/test_hia_bootstrap_observer_recovery_history.py',
+)
 
 def case_terminals(directory, report, cases):
     """Read every case boundary as data; never import an observer or product."""
@@ -129,24 +148,118 @@ def identical_files(left, right, left_pin, right_pin):
     if not same(file_pin(left), left_pin) or not same(file_pin(right), right_pin):
         raise ValueError("original stream changed during its comparison")
     return True
-def source_snapshot():
-    path = ROOT / "tools/build_hia_service_bootstrap.py"
-    raw = path.read_bytes()
+def _source_bytes(name, *, root=None):
+    """Read one physical source through stable, non-following descriptors."""
+    if type(name) is not str:
+        raise ValueError("bootstrap source name is not text")
+    relative = Path(name)
+    if (not name or relative.is_absolute() or relative.as_posix() != name
+            or any(part in (".", "..") for part in relative.parts)):
+        raise ValueError("bootstrap input leaves its source root")
+    root = ROOT if root is None else Path(root)
+    if not root.is_absolute():
+        raise ValueError("bootstrap source root is not absolute")
+    descriptors, directories = [], []
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    try:
+        parent = os.open(root.anchor, directory_flags)
+        descriptors.append(parent)
+        for part in root.parts[1:] + relative.parts[:-1]:
+            child = os.open(part, directory_flags, dir_fd=parent)
+            descriptors.append(child)
+            directories.append((parent, part, child))
+            parent = child
+        descriptor = os.open(relative.name, os.O_RDONLY | os.O_NOFOLLOW
+                             | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent)
+        descriptors.append(descriptor)
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            raise ValueError("bootstrap source must be one regular physical file")
+        def identity(value):
+            return (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
+                    value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+        chunks = []
+        while True:
+            chunk = os.read(descriptor, 1 << 20)
+            if not chunk:
+                break
+            chunks.append(chunk)
+        raw = b"".join(chunks)
+        if (len(raw) != before.st_size or identity(os.fstat(descriptor)) != identity(before)
+                or identity(os.stat(relative.name, dir_fd=parent, follow_symlinks=False))
+                != identity(before)):
+            raise ValueError("bootstrap physical source changed while captured")
+        for ancestor, part, child in directories:
+            opened = os.fstat(child)
+            current = os.stat(part, dir_fd=ancestor, follow_symlinks=False)
+            if ((opened.st_dev, opened.st_ino, opened.st_mode)
+                    != (current.st_dev, current.st_ino, current.st_mode)):
+                raise ValueError("bootstrap source directory changed while captured")
+        return raw
+    except OSError as error:
+        raise ValueError("bootstrap physical source cannot be captured: " + name) from error
+    finally:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+
+def _source_identity(root, name):
+    """Bind declaration inodes as well as bytes across the complete capture."""
+    path = Path(root) / name
+    def stamp(value):
+        return (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
+                value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+    try:
+        parents = []
+        for parent in reversed(path.parents):
+            value = parent.lstat()
+            parents.append((value.st_dev, value.st_ino, value.st_mode))
+        return stamp(path.lstat()), tuple(parents)
+    except OSError as error:
+        raise ValueError("bootstrap declaration identity is unavailable") from error
+
+
+def _literal_inputs(raw, label):
     tree = ast.parse(raw)
-    node = next(n for n in tree.body if isinstance(n, ast.Assign)
-                and any(isinstance(t, ast.Name) and t.id == "INPUTS" for t in n.targets))
-    names = ast.literal_eval(node.value)
-    if type(names) is not tuple or any(type(name) is not str for name in names):
-        raise ValueError("bootstrap INPUTS must be its explicit literal source tuple")
-    result = {}
-    for name in names:
-        if Path(name).is_absolute() or ".." in Path(name).parts:
-            raise ValueError("bootstrap input leaves its source root")
-        item = (ROOT / name).read_bytes()
-        result[name] = bytes_pin(item)
-    if result["tools/build_hia_service_bootstrap.py"] != bytes_pin(raw):
-        raise ValueError("builder changed while reading its source closure")
-    exact_reread(path, raw)
+    nodes = [node for node in tree.body if isinstance(node, ast.Assign)
+             and any(isinstance(target, ast.Name) and target.id == label
+                     for target in node.targets)]
+    if len(nodes) != 1:
+        raise ValueError("bootstrap input declaration must be unique: " + label)
+    names = ast.literal_eval(nodes[0].value)
+    if (type(names) is not tuple or any(type(name) is not str for name in names)
+            or len(names) != len(set(names))):
+        raise ValueError("bootstrap inputs must be an explicit unique literal tuple")
+    return names
+
+
+def _verify_executed_support():
+    if (_source_identity(_EXECUTED_ROOT, _SUPPORT_NAME) != _EXECUTED_IDENTITY
+            or _source_bytes(_SUPPORT_NAME, root=_EXECUTED_ROOT) != _EXECUTED_SOURCE
+            or _source_identity(_EXECUTED_ROOT, _SUPPORT_NAME) != _EXECUTED_IDENTITY):
+        raise ValueError("bootstrap executing support differs from its loaded source")
+
+
+def source_snapshot():
+    _verify_executed_support()
+    builder_name = "tools/build_hia_service_bootstrap.py"
+    declarations = {}
+    for name, label in ((builder_name, "INPUTS"), (_SUPPORT_NAME, "OBSERVATION_INPUTS")):
+        before = _source_identity(ROOT, name)
+        raw = _source_bytes(name)
+        if _source_identity(ROOT, name) != before:
+            raise ValueError("bootstrap declaration changed during initial capture")
+        declarations[name] = (raw, before, _literal_inputs(raw, label))
+    names = declarations[builder_name][2] + declarations[_SUPPORT_NAME][2]
+    if len(names) != len(set(names)):
+        raise ValueError("component and observation source inputs overlap")
+    result = {name: bytes_pin(_source_bytes(name)) for name in names}
+    for name, (raw, identity, unused_names) in declarations.items():
+        if (result.get(name) != bytes_pin(raw)
+                or _source_identity(ROOT, name) != identity
+                or _source_bytes(name) != raw
+                or _source_identity(ROOT, name) != identity):
+            raise ValueError("bootstrap declaration changed across its source closure")
+    _verify_executed_support()
     return result
 def assert_snapshot(before):
     if not same(source_snapshot(), before):
@@ -487,3 +600,12 @@ def differences(expected, actual, path=""):
             rows.extend(differences(left,right,path+"/"+str(i)))
         return rows
     return [] if expected == actual else [{"path":path, "expected":expected, "actual":actual}]
+
+# Capture the implementation which this process imported, independently of any
+# temporary source root used by physical-input controls.
+_SUPPORT_NAME = "tests/hia_service_bootstrap_support.py"
+_EXECUTED_ROOT = Path(__file__).absolute().parents[1]
+_EXECUTED_IDENTITY = _source_identity(_EXECUTED_ROOT, _SUPPORT_NAME)
+_EXECUTED_SOURCE = _source_bytes(_SUPPORT_NAME, root=_EXECUTED_ROOT)
+if _source_identity(_EXECUTED_ROOT, _SUPPORT_NAME) != _EXECUTED_IDENTITY:
+    raise ValueError("bootstrap support changed while its import was captured")

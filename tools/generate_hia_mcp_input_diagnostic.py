@@ -219,7 +219,7 @@ def diagnose(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return 4294967293
     put(o, 48, 262144)
     put(o, 56, 128)
-    size = widen(decode_json(s, w, o))
+    size = widen(decode_mcp_argument_json(s, w, o, raw))
     if size >= 4294967292:
         return size
     if size > database(w):
@@ -324,9 +324,41 @@ def prepare_raw(s:readbuf, w:mutbuf) -> u64:
                 head = raw_merge(w, head, width)
                 width = width * 2
             word_store(w, node + 24, head)
+            raw_retain_last(w, node)
         elif kind == 3:
             word_store(w, node, raw_number_kind(s, w, node))
         index = index + 1
+    return 0
+
+def raw_same_key(w:mutbuf, left:u64, right:u64) -> bool:
+    a = 64 + left * 56
+    b = 64 + right * 56
+    size = get(w, a + 48)
+    return size == get(w, b + 48) and equal_memory(w, get(w, a + 40), get(w, b + 40), size)
+
+def raw_retain_last(w:mutbuf, node:u64) -> u64:
+    # Stable sorting keeps wire order for equal decoded keys. Keep only the
+    # last value in each equal run, as serde Value does before schema checks.
+    child = get(w, node + 24)
+    head = 18446744073709551615
+    previous = 18446744073709551615
+    count = 0
+    while child != 18446744073709551615:
+        following = get(w, 80 + child * 56)
+        while following != 18446744073709551615 and raw_same_key(w, child, following):
+            child = following
+            following = get(w, 80 + child * 56)
+        if previous == 18446744073709551615:
+            head = child
+        else:
+            word_store(w, 80 + previous * 56, child)
+        previous = child
+        count = count + 1
+        child = following
+    if previous != 18446744073709551615:
+        word_store(w, 80 + previous * 56, 18446744073709551615)
+    word_store(w, node + 24, head)
+    word_store(w, node + 32, count)
     return 0
 
 def schema_word(w:mutbuf, at:u64) -> u64:
@@ -684,6 +716,31 @@ def render_error(w:mutbuf, o:mutbuf) -> u32:
 '''
 
 
+def mcp_argument_decoder():
+    # This explicit private parameter changes only the admitted MCP Value
+    # selector. raw=0 keeps the original duplicate-key refusal byte for byte.
+    # The generic Agent/Core decoder source and all its other owners are intact.
+    source = data_source()
+    changes = (
+        ('def decode_json(s:readbuf, o:mutbuf, w:mutbuf) -> u32:',
+         'def decode_mcp_argument_json(s:readbuf, o:mutbuf, w:mutbuf, value_duplicates:u64) -> u32:'),
+        ('widen(preflight(s, w, o))', 'widen(preflight(s, w, o, value_duplicates))'),
+        ('def preflight(s:readbuf, o:mutbuf, w:mutbuf) -> u32:',
+         'def preflight(s:readbuf, o:mutbuf, w:mutbuf, value_duplicates:u64) -> u32:'),
+        ('insert_key(s, o, w, slots, get(w, slot + 16), index + 1)',
+         'insert_key(s, o, w, slots, get(w, slot + 16), index + 1, value_duplicates)'),
+        ('def insert_key(s:readbuf, o:mutbuf, w:mutbuf, slots:u64, scope:u64, start:u64) -> u64:',
+         'def insert_key(s:readbuf, o:mutbuf, w:mutbuf, slots:u64, scope:u64, start:u64, value_duplicates:u64) -> u64:'),
+        ('if same_key(s, item & 4294967295, start) == 1:\n                return 4',
+         'if same_key(s, item & 4294967295, start) == 1:\n                return choose(value_duplicates == 1, 0, 4)'),
+    )
+    for old, new in changes:
+        if source.count(old) != 1:
+            raise ValueError(('reviewed private MCP decoder site changed', old))
+        source = source.replace(old, new, 1)
+    return source
+
+
 def source_program(raw=None):
     raw=CATALOG.read_bytes() if raw is None else raw
     tables=Tables(raw)
@@ -696,7 +753,7 @@ def source_program(raw=None):
     integer=PAYLOAD_HELPERS[PAYLOAD_HELPERS.index('\ndef unrestricted_integer('):PAYLOAD_HELPERS.index('\ndef unit_number(')]
     return '\n'.join((POLICY,tables.source(),
         table('pinned_catalog',[(1,sha256(raw).hexdigest())]),helpers,integer,
-        data_source(),decimal_program()))
+        mcp_argument_decoder(),decimal_program()))
 
 
 def main():

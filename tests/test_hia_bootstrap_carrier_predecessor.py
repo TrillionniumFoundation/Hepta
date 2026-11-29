@@ -65,7 +65,7 @@ class BootstrapCarrierPredecessorTests(unittest.TestCase):
 
     def test_fixed_readers_fixtures_and_related_sources_are_required(self):
         root = self.stage()
-        names = (carrier.SELF, carrier.FIXTURE, carrier.BEHAVIOR_READER,
+        names = (carrier.SELF, carrier.FIXTURE, carrier.RUNTIME, carrier.BEHAVIOR_READER,
                  carrier.BEHAVIOR_FIXTURE, carrier.BASE_READER,
                  'hepta/hia_cell_frame.py',
                  'examples/hia_bootstrap/carrier_cell_policy.hepta')
@@ -78,7 +78,7 @@ class BootstrapCarrierPredecessorTests(unittest.TestCase):
                     carrier.prepare(root)
                 path.write_bytes(raw)
                 path.chmod(mode)
-                if name in (carrier.SELF, carrier.FIXTURE, carrier.BEHAVIOR_READER,
+                if name in (carrier.SELF, carrier.FIXTURE, carrier.RUNTIME, carrier.BEHAVIOR_READER,
                             carrier.BEHAVIOR_FIXTURE):
                     path.write_bytes(raw + b'\n')
                     with self.subTest(name=name, action='changed'), self.assertRaises(ValueError):
@@ -129,7 +129,7 @@ class BootstrapCarrierPredecessorTests(unittest.TestCase):
     def test_actual_late_bytes_modes_and_cached_take_cannot_rebind_capture(self):
         root = self.stage()
         view, admitted = carrier.prepare(root)
-        names = (carrier.SOURCE, carrier.SELF, carrier.FIXTURE, carrier.BEHAVIOR_READER,
+        names = (carrier.SOURCE, carrier.RUNTIME, carrier.SELF, carrier.FIXTURE, carrier.BEHAVIOR_READER,
                  carrier.BEHAVIOR_FIXTURE, 'hepta/hia_service_artifact_native.py',
                  'hepta/hia_native_helpers.py', 'hepta/hia_cell_frame.py',
                  'examples/hia_bootstrap/carrier_cell_policy.hepta')
@@ -184,7 +184,7 @@ class BootstrapCarrierPredecessorTests(unittest.TestCase):
     def test_actual_mutation_after_complete_inner_v7_admission_is_refused(self):
         root = self.stage()
         original = behavior.prepare
-        names = (carrier.SOURCE, 'hepta/hia_service_artifact_native.py',
+        names = (carrier.SOURCE, carrier.RUNTIME, 'hepta/hia_service_artifact_native.py',
                  'hepta/hia_native_helpers.py', 'hepta/hia_cell_frame.py')
         for name in names:
             path = root / name
@@ -250,7 +250,7 @@ class BootstrapCarrierPredecessorTests(unittest.TestCase):
     def test_returned_actual_and_prior_inventories_cannot_be_truncated_or_swapped(self):
         root = self.stage()
         view, admitted = carrier.prepare(root)
-        for name in (carrier.SELF, carrier.SOURCE, carrier.FIXTURE, 'hepta/hia_cell_frame.py'):
+        for name in (carrier.SELF, carrier.SOURCE, carrier.RUNTIME, carrier.FIXTURE, 'hepta/hia_cell_frame.py'):
             row = admitted['captures'].pop(name)
             try:
                 with self.subTest(name=name), self.assertRaises(ValueError):
@@ -281,6 +281,9 @@ class BootstrapCarrierPredecessorTests(unittest.TestCase):
         relation = json.loads((root / carrier.FIXTURE).read_bytes())
         path = root / carrier.SOURCE
         path.write_bytes(carrier._record(path.read_bytes(), relation['record']))
+        # This fixture constructs the complete prior domain, including its runtime.
+        runtime_path = root / carrier.RUNTIME
+        runtime_path.write_bytes(carrier.runtime_predecessor(runtime_path.read_bytes()))
         (root / carrier.SELF).unlink()
         (root / carrier.FIXTURE).unlink()
         original, proof, saved = history.capture(root)
@@ -289,6 +292,51 @@ class BootstrapCarrierPredecessorTests(unittest.TestCase):
         self.assertNotIn(carrier.FIXTURE, saved)
         self.assertNotIn('physical_predecessor_preparation', proof['current_source_preparation'])
         history.unchanged(root, saved)
+
+
+    def test_runtime_private_predecessor_preserves_actual_complete_capture(self):
+        view, admitted = carrier.prepare(ROOT)
+        actual = (ROOT / carrier.RUNTIME).read_bytes()
+        self.assertEqual(carrier.identity(actual), carrier.RUNTIME_CURRENT)
+        self.assertEqual(admitted['captures'][carrier.RUNTIME][0], actual)
+        prior = carrier.runtime_predecessor(actual)
+        original = json.loads((ROOT / carrier.BEHAVIOR_FIXTURE).read_bytes())
+        current_record = original['entries'][carrier.RUNTIME]['current']
+        expected = zlib.decompress(base64.b64decode(current_record['zlib_base64'], validate=True))
+        self.assertEqual(prior, expected)
+        self.assertEqual(carrier.identity(prior), carrier.RUNTIME_PRIOR)
+        self.assertEqual(admitted['preparation']['prepared_v7_physical'][carrier.RUNTIME],
+                         {**carrier.RUNTIME_PRIOR, 'mode': admitted['captures'][carrier.RUNTIME][1]})
+        proof = admitted['preparation']['runtime_source_history']
+        self.assertEqual(proof['actual_source'], carrier.RUNTIME_CURRENT)
+        self.assertEqual(proof['prepared_source'], carrier.RUNTIME_PRIOR)
+        self.assertTrue(proof['complete_inverse_verified'])
+        self.assertTrue(proof['complete_forward_replay_verified'])
+        self.assertFalse(proof['current_semantics_qualified'])
+        self.assertEqual(carrier.identity((ROOT / carrier.BEHAVIOR_READER).read_bytes()), carrier.BEHAVIOR_READER_PIN)
+        self.assertEqual(carrier.identity((ROOT / carrier.BEHAVIOR_FIXTURE).read_bytes()), carrier.BEHAVIOR_FIXTURE_PIN)
+        carrier.verify_unchanged(admitted)
+
+    def test_runtime_inverse_rejects_partial_unknown_and_mutable_sources(self):
+        current = (ROOT / carrier.RUNTIME).read_bytes()
+        prior = carrier.runtime_predecessor(current)
+        self.assertIs(carrier.runtime_predecessor(prior), prior)
+        self.assertEqual(prior.replace(carrier._RUNTIME_OLD, carrier._RUNTIME_NEW, 1), current)
+        bad = (current + b'\n', prior + b'\n', current[:-1],
+               current.replace(b'Literal types avoid', b'Literal types evade', 1),
+               current.replace(carrier._RUNTIME_NEW, carrier._RUNTIME_OLD, 1) + b'# partial\n',
+               bytearray(current))
+        for index, raw in enumerate(bad):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                carrier.runtime_predecessor(raw)
+        root = self.stage()
+        path = root / carrier.RUNTIME
+        raw = path.read_bytes()
+        path.write_bytes(raw + b'\n')
+        with self.assertRaisesRegex(ValueError, 'unreviewed runtime opcode'):
+            carrier.prepare(root)
+        path.write_bytes(raw)
+        carrier.prepare(root)
 
     def test_preparation_is_data_only_in_a_fresh_import_blocked_process(self):
         code = (
