@@ -385,5 +385,9 @@ class ServiceArtifactWorkerTerminalSourceTests(unittest.TestCase):
         authority.finish()
 
 
+from tests.hia_retained_caller_source_fixture import bind as _bind_retained_source_fixture
+_bind_retained_source_fixture(ServiceArtifactWorkerTerminalSourceTests, 'artifact-terminal')
+
+
 if __name__ == '__main__':
     unittest.main()

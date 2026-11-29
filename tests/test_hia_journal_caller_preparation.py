@@ -235,5 +235,9 @@ class JournalCallerPreparationSourceTests(unittest.TestCase):
                 self.assertEqual(transaction.admit_separate_inventory(), self.transaction)
 
 
+from tests.hia_retained_caller_source_fixture import bind as _bind_retained_source_fixture
+_bind_retained_source_fixture(JournalCallerPreparationSourceTests, 'journal-callers')
+
+
 if __name__ == '__main__':
     unittest.main()

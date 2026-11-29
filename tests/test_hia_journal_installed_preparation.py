@@ -323,5 +323,9 @@ class JournalInstalledPreparationSourceTests(unittest.TestCase):
         self.assertTrue(seen)
 
 
+from tests.hia_retained_caller_source_fixture import bind as _bind_retained_source_fixture
+_bind_retained_source_fixture(JournalInstalledPreparationSourceTests, 'journal-installed')
+
+
 if __name__ == '__main__':
     unittest.main()

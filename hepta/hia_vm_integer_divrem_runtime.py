@@ -18,7 +18,10 @@ import sys
 from types import CodeType, FunctionType, MappingProxyType
 import weakref
 
-from .hia_reference_runtime_sources import (PACKAGE_INTEGER_SHA256, PACKAGE_LEDGER_RUNTIME_SHA256S,
+from .hia_reference_runtime_sources import (CURRENT_OPCODE_MEMBERSHIP_SHA256,
+                                            CURRENT_PREPARED_RUNTIME_SHA256,
+                                            OPCODE_MEMBERSHIP_SHA256,
+                                            PACKAGE_INTEGER_SHA256, PACKAGE_LEDGER_RUNTIME_SHA256S,
                                             PACKAGE_SCALAR_DISPATCH_SHA256S,
                                             PACKAGE_SCALAR_SHA256,
                                             RESOURCE_RUNTIME_SHA256S, word_runtime_source)
@@ -105,6 +108,12 @@ result = [_native_value]
 
 
 _ARITHMETIC_TEST = 'op in {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}'
+_CURRENT_ARITHMETIC_TEST = """op in (
+    {"int.add.checked", "int.add.wrap", "int.sub.checked",
+     "int.sub.wrap", "int.mul.checked", "int.mul.wrap"}
+    if ().__class__.__class__(op) is "".__class__ else
+    {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")})
+"""
 _ARITHMETIC_BODY = """a, b = args
 _native_status, _native_value = _hia_evaluate(self, op, typ, a, b)
 if _native_status == 3:
@@ -241,13 +250,17 @@ def _select_integer_dispatch(operation, execute, selected_tests, *, package_defa
     dispatch[0].func.attr = "invoke"
 
 
-def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False):
+def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False,
+            return_helpers=False):
     """Compile definitions only; no original module/class body is executed."""
     if type(integer_arithmetic) is not bool:
         raise ValueError("derived integer arithmetic profile must be explicit")
     if type(integer_scalar) is not bool or integer_scalar and not integer_arithmetic:
         raise ValueError("derived scalar profile requires the complete integer arithmetic profile")
+    if type(return_helpers) is not bool:
+        raise ValueError("derived helper inventory selection must be explicit")
     _retained_runtime_source(raw)
+    digest = sha256(raw).hexdigest()
     tree = ast.parse(raw)
     machine = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "_Machine")
     operations = [n for n in machine.body if isinstance(n, ast.FunctionDef) and n.name == "operation"]
@@ -256,6 +269,19 @@ def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False):
     if len(operations) != 1 or len(invokes) != 1 or len(publics) != 1:
         raise ValueError("original interpreter definitions differ")
     operation, invoke, execute = copy.deepcopy(operations[0]), copy.deepcopy(invokes[0]), copy.deepcopy(publics[0])
+    execution_original = publics[0]
+    public_entry = None
+    if digest in (CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256):
+        verified = [n for n in tree.body if isinstance(n, ast.FunctionDef)
+                    and n.name == "_execute_verified_program"]
+        if len(verified) != 1:
+            raise ValueError("reviewed verified-snapshot definition differs")
+        public_entry = execute
+        execution_original = verified[0]
+        execute = copy.deepcopy(execution_original)
+    arithmetic_source_test = (_CURRENT_ARITHMETIC_TEST
+        if digest in (OPCODE_MEMBERSHIP_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256)
+        else _ARITHMETIC_TEST)
     test = ast.dump(ast.parse(_DIV_TEST, mode="eval").body, include_attributes=False)
     matches = [n for n in ast.walk(operation)
                if isinstance(n, ast.If) and ast.dump(n.test, include_attributes=False) == test]
@@ -272,7 +298,7 @@ def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False):
         raise ValueError("non-div/rem operation changed")
     selected.body = changed_body
     if integer_arithmetic:
-        arithmetic_test = ast.dump(ast.parse(_ARITHMETIC_TEST, mode="eval").body,
+        arithmetic_test = ast.dump(ast.parse(arithmetic_source_test, mode="eval").body,
                                    include_attributes=False)
         arithmetic_matches = [n for n in ast.walk(operation) if isinstance(n, ast.If)
                               and ast.dump(n.test, include_attributes=False) == arithmetic_test]
@@ -355,13 +381,13 @@ def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False):
         raise ValueError("original public machine construction differs")
     constructors[0].func.id = "_hia_factory"
     constructors[0].func.id = "_Machine"
-    if ast.dump(execute, include_attributes=False) != ast.dump(publics[0], include_attributes=False):
-        raise ValueError("original public body changed")
+    if ast.dump(execute, include_attributes=False) != ast.dump(execution_original, include_attributes=False):
+        raise ValueError("original execution body changed")
     constructors[0].func.id = "_hia_factory"
     if sha256(raw).hexdigest() in RESOURCE_RUNTIME_SHA256S:
         tests = [_DIV_TEST]
         if integer_arithmetic:
-            tests.append(_ARITHMETIC_TEST)
+            tests.append(arithmetic_source_test)
         if integer_scalar:
             tests.extend(source for source, _body in _SCALAR_REPLACEMENTS)
         digest = sha256(raw).hexdigest()
@@ -371,14 +397,42 @@ def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False):
         elif digest == PACKAGE_INTEGER_SHA256:
             package_guard = "self.scalar_reference is None and op in DEFAULT_INTEGER_OPERATIONS and typ in WIDTHS"
         _select_integer_dispatch(operation, execute, tests, package_default=package_guard)
+    if public_entry is not None:
+        # Preserve the actual public verification boundary and the complete
+        # private execution body. Only its call target is captured, and all
+        # derived code/closures are checked after verification before that call.
+        calls = [n for n in public_entry.body if isinstance(n, ast.Return)
+                 and isinstance(n.value, ast.Call)
+                 and isinstance(n.value.func, ast.Name)
+                 and n.value.func.id == "_execute_verified_program"]
+        if len(calls) != 1:
+            raise ValueError("reviewed public verified-snapshot call differs")
+        public_return = calls[0]
+        call_index = public_entry.body.index(public_return)
+        public_guard = ast.parse("_hia_factory.check()").body[0]
+        ast.increment_lineno(public_guard, public_return.lineno - 1)
+        public_return.value.func.id = "_hia_execute_verified"
+        public_entry.body.insert(call_index, public_guard)
+        # Invert both introduced nodes and compare the entire public wrapper.
+        public_entry.body.pop(call_index)
+        public_return.value.func.id = "_execute_verified_program"
+        if ast.dump(public_entry, include_attributes=False) != ast.dump(publics[0], include_attributes=False):
+            raise ValueError("original public verification body changed")
+        public_return.value.func.id = "_hia_execute_verified"
+        public_entry.body.insert(call_index, public_guard)
     # The enclosing function creates closure code only. Its body is never run.
-    outer = ast.parse("def _bind(_hia_evaluate, _hia_guard, _hia_factory):\n    pass\n").body[0]
+    parameters = "_hia_evaluate, _hia_guard, _hia_factory"
+    if public_entry is not None:
+        parameters += ", _hia_execute_verified"
+    outer = ast.parse("def _bind(" + parameters + "):\n    pass\n").body[0]
     container = ast.parse("class _Machine:\n    pass\n").body[0]
     ast.copy_location(container, machine)
     container.body = [operation, invoke]
     outer.lineno, outer.col_offset = machine.lineno - 1, 0
     outer.end_lineno, outer.end_col_offset = execute.end_lineno, execute.end_col_offset
     outer.body = [container, execute]
+    if public_entry is not None:
+        outer.body.append(public_entry)
     futures = [n for n in tree.body if isinstance(n, ast.ImportFrom) and n.module == "__future__"]
     unit = ast.fix_missing_locations(ast.Module(body=futures + [outer], type_ignores=[]))
     compiled = compile(unit, "<hia-divrem-derived:" + sha256(raw).hexdigest() + ">", "exec",
@@ -386,6 +440,17 @@ def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False):
     environment = {"_hia_evaluate": factory.evaluate, "_hia_guard": factory.guard,
                    "_hia_factory": factory}
     cells = {name: _cell(value) for name, value in environment.items()}
+    verified_helpers = []
+    if public_entry is not None:
+        code = _find_code(compiled, "_bind.<locals>._execute_verified_program")
+        if any(name not in cells for name in code.co_freevars):
+            raise ValueError("derived verified execution captured an unexpected dependency")
+        base = original._execute_verified_program
+        helper = FunctionType(code, original.__dict__, base.__name__, base.__defaults__,
+                              tuple(cells[name] for name in code.co_freevars))
+        helper.__kwdefaults__ = None if base.__kwdefaults__ is None else dict(base.__kwdefaults__)
+        verified_helpers.append(helper)
+        cells["_hia_execute_verified"] = _cell(helper)
     functions = []
     for qualified, base in (
             ("_bind.<locals>._Machine.operation", original._Machine.operation),
@@ -398,7 +463,8 @@ def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False):
                           tuple(cells[name] for name in code.co_freevars))
         fn.__kwdefaults__ = None if base.__kwdefaults__ is None else dict(base.__kwdefaults__)
         functions.append(fn)
-    return tuple(functions)
+    result = tuple(functions)
+    return (*result, tuple(verified_helpers)) if return_helpers else result
 
 
 class _Factory:
@@ -461,11 +527,14 @@ class _Factory:
                     "exec", dont_inherit=True, optimize=sys.flags.optimize)
             if not _same_code(fn.__code__, _find_code(dependency_code[path], fn.__qualname__)):
                 raise ValueError("live interpreter dependency code differs: " + name)
-        self.operation, self.invoke, self.execute = _derive(raw, self,
+        self.operation, self.invoke, self.execute, self._derived_helpers = _derive(raw, self,
             integer_arithmetic=(binding._protocol is wire.IntegerArithmeticProtocol
                                 or binding._protocol is wire.IntegerScalarProtocol),
-            integer_scalar=binding._protocol is wire.IntegerScalarProtocol)
-        self.derived_stamps = tuple(_stamp(fn) for fn in (self.operation, self.invoke, self.execute))
+            integer_scalar=binding._protocol is wire.IntegerScalarProtocol,
+            return_helpers=True)
+        self._derived_helpers_identity = self._derived_helpers
+        self.derived_stamps = tuple(_stamp(fn) for fn in
+                                   (self.operation, self.invoke, self.execute, *self._derived_helpers))
         self.machine_type = type("_NativeDivRemMachine", (self.base_type,),
                                  {"__slots__": (), "operation": self.operation,
                                   "invoke": self.invoke, "__module__": __name__})
@@ -482,8 +551,11 @@ class _Factory:
                 or original._Machine is not self.base_type
                 or any(type(mapping) is not MappingProxyType or tuple(mapping.items()) != items
                        for _name, mapping, items in self.word_orders)
+                or self._derived_helpers is not self._derived_helpers_identity
+                or len(self.derived_stamps) != 3 + len(self._derived_helpers)
                 or any(fn is not stamp[0] for fn, stamp in zip(
-                    (self.operation, self.invoke, self.execute), self.derived_stamps))
+                    (self.operation, self.invoke, self.execute, *self._derived_helpers),
+                    self.derived_stamps))
                 or tuple(original.__dict__) != tuple(name for name, _ in self.namespace)
                 or any(original.__dict__.get(name) is not value for name, value in self.namespace)
                 or tuple(self.builtins) != tuple(name for name, _ in self.builtin_items)

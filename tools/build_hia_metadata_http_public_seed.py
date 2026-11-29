@@ -62,6 +62,17 @@ def build(bootstrap, existing, audit, output):
             else:
                 raw = (existing/name).read_bytes()
                 assert pin(raw) == parent_report['products'][name]['executable']
+                # HIAMHP02 captures this verified native companion from the
+                # parent of the held controller directory. The reference in
+                # the executable still binds its complete size and SHA-256.
+                companion = output/name
+                assert not companion.exists()
+                companion.write_bytes(raw)
+                companion.chmod(0o500)
+                assert pin(companion.read_bytes()) == pin(raw)
+                report['external_companions'] = {
+                    name: {'relative_path': name, 'executable': pin(raw),
+                           'controller_parent': True}}
             embedded.append(raw)
         def compiled(relative):
             raw = (ROOT/relative).read_bytes()
@@ -75,10 +86,14 @@ def build(bootstrap, existing, audit, output):
             images[relative] = flat
             print('NATIVE_HTTP_COMPILED', relative, len(flat), flush=True)
             return flat
+        bridge_reference = (http.BRIDGE_REFERENCE_MAGIC
+                            +struct.pack('<Q', len(embedded[0]))
+                            +sha256(embedded[0]).digest())
+        assert len(bridge_reference) == 48
         parts = [compiled(http.COMPANIONS.get(role, http.source_path(role)))
-                 for role in http.ROLES if role not in ('bridge', 'audit')]+embedded
+                 for role in http.ROLES if role not in ('bridge', 'audit')]+[bridge_reference, embedded[1]]
         extra = sha256(embedded[0]).digest()+sha256(embedded[1]).digest()
-        wire = struct.pack('<8s'+'Q'*len(parts), b'HIAMHP01', *map(len, parts))+extra+b''.join(parts)
+        wire = struct.pack('<8s'+'Q'*len(parts), http.PACKER_MAGIC, *map(len, parts))+extra+b''.join(parts)
         packer = compiled('examples/hia_bootstrap/mcp_http_packer.hepta')
         status, elf = native_call(packer, wire, 64 << 20)
         assert status == len(elf) and 176 < status <= 64 << 20 and elf.startswith(b'\x7fELF')
@@ -104,7 +119,9 @@ def build(bootstrap, existing, audit, output):
         path.chmod(0o500)
         report.update(passed=True, executable=pin(elf),
                       exact_complete_template_and_parts=True,
-                      embedded={'bridge': pin(embedded[0]), 'audit': pin(embedded[1])})
+                      embedded={'bridge': pin(embedded[0]), 'audit': pin(embedded[1])},
+                      packer_magic=http.PACKER_MAGIC.decode('ascii'),
+                      bridge_reference=pin(bridge_reference))
         return report
     finally:
         seeds.save()

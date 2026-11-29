@@ -396,10 +396,12 @@ def default_image(selector):
     # One primary factory per package-owned selector; registered binding
     # keys include the resolved manifest and the exact package source path.
     selected_path = str(Path(binding.selections[selector]).resolve(strict=True))
-    image, = (image for key, image in binding.images.items() if key[0] == selected_path)
+    (key, image), = (item for item in binding.images.items() if item[0][0] == selected_path)
     # Break the index back-edge; the selected image keeps the snapshots.
     binding.images.clear()
     image._default_package_binding = binding
+    from .hia_json_preflight_native import _observe_current_checker_image
+    _observe_current_checker_image(*key, image, 'package')
     return image
 
 
@@ -448,7 +450,7 @@ def _default_package_image(owner, resource, pin_index, *, owned_vm=False):
         raise ValueError('unexpected owner for ' + candidate + ' in the cold distribution')
     binding.snapshots.extend(pins)
     binding.check_files()
-    image, = binding.images.values()
+    (key, image), = binding.images.items()
     if owned_vm:
         from hashlib import sha256
         executable = helpers._read(directory / OWNED_VM_RESOURCE, 16 << 20)
@@ -459,6 +461,8 @@ def _default_package_image(owner, resource, pin_index, *, owned_vm=False):
         binding.check_files()
     binding.images.clear()
     image._default_package_binding = binding
+    from .hia_json_preflight_native import _observe_current_checker_image
+    _observe_current_checker_image(*key, image, 'package')
     return image
 
 
