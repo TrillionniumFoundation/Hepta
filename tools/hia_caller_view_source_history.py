@@ -8,8 +8,11 @@ import json
 from pathlib import Path
 
 SELF = 'tools/hia_caller_view_source_history.py'
-FIXTURE = 'tests/fixtures/hia_caller_view_source_history_v1.json'
-FIXTURE_PIN = {'bytes': 10989, 'sha256': '3e0fd199097b928487d2af63a7cb0827f91a6381aff11d3b9c93f9df94892473'}
+FIXTURE = 'tests/fixtures/hia_caller_view_source_history_v2.json'
+FIXTURE_PIN = {'bytes': 20138, 'sha256': 'cc8a16e6dbb72712d6031bd4a805674171038ac660f220cfcdaaafce3c81f320'}
+PREVIOUS_FIXTURE = 'tests/fixtures/hia_caller_view_source_history_v1.json'
+PREVIOUS_FIXTURE_PIN = {'bytes': 10989, 'sha256': '3e0fd199097b928487d2af63a7cb0827f91a6381aff11d3b9c93f9df94892473'}
+UPDATED_PATH = 'tests/test_hia_execution_budget_native.py'
 CURRENT = {
     "tests/hia_caller_terminal_admission.py": {
         "bytes": 31387,
@@ -20,8 +23,8 @@ CURRENT = {
         "sha256": "c845d587176abb9de4f4b9a74c3a0324bada9e3b491549e332ba91328bb8330f"
     },
     "tests/test_hia_execution_budget_native.py": {
-        "bytes": 56908,
-        "sha256": "82a132a439d89b85e82f43835ccd6661203f60a545603c849bd1ce3f6238b9ec"
+        "bytes": 59209,
+        "sha256": "0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78"
     }
 }
 PRIOR = {
@@ -165,6 +168,7 @@ class _History:
             if pin(raw) != PRIOR[name] or pin(self.captures[name]) != CURRENT[name]:
                 raise ValueError('caller source history full source identities changed')
         self.review.update(authority={'path': FIXTURE, **FIXTURE_PIN},
+            original_authority={'path': PREVIOUS_FIXTURE, **PREVIOUS_FIXTURE_PIN},
             captured_inputs={name: pin(raw) for name, raw in self.captures.items()},
             complete_predecessors={name: pin(raw) for name, raw in self.views.items()},
             complete_current_forward_replay_verified=True, terminal_reread_identical=True)
@@ -184,16 +188,39 @@ def prepare(root, supplied, *, take=Path.read_bytes):
     frozen = state.capture(state.root / FIXTURE)
     if pin(frozen) != FIXTURE_PIN:
         raise ValueError('caller source history fixed authority changed')
+    previous_raw = state.capture(state.root / PREVIOUS_FIXTURE)
+    if pin(previous_raw) != PREVIOUS_FIXTURE_PIN:
+        raise ValueError('caller source history original authority changed')
     value = json.loads(frozen, object_pairs_hook=_pairs)
-    if (set(value) != {'schema', 'base_commit', 'files', 'original_fixed_authorities_changed',
-                      'original_test_methods_and_budgets_changed', 'whole_native_delivery_qualified'}
-            or value['schema'] != SCHEMA
-            or value['base_commit'] != 'e72d3d8c22b42c905b6c97e1f3b10d51442bb5f2'
-            or set(value['files']) != set(CURRENT)
-            or value['original_fixed_authorities_changed'] is not False
-            or value['original_test_methods_and_budgets_changed'] is not False
-            or value['whole_native_delivery_qualified'] is not False):
-        raise ValueError('caller source history fixed scope differs')
+    previous = json.loads(previous_raw, object_pairs_hook=_pairs)
+    original_fields = {'schema', 'base_commit', 'files', 'original_fixed_authorities_changed',
+                       'original_test_methods_and_budgets_changed', 'whole_native_delivery_qualified'}
+    successor_fields = {'previous_authority', 'updated_paths', 'updated_source_commit',
+                        'updated_source_parent_commit'}
+    if (type(value) is not dict or type(previous) is not dict
+            or set(value) != original_fields | successor_fields
+            or set(previous) != original_fields
+            or value['schema'] != 'hepta.hia.caller-view-source-history.v2'
+            or previous['schema'] != SCHEMA
+            or value['previous_authority'] != {'path': PREVIOUS_FIXTURE, **PREVIOUS_FIXTURE_PIN}
+            or value['updated_paths'] != [UPDATED_PATH]
+            or value['updated_source_commit'] != 'e6e3c12d6563b66eb22b030c12b4b0dd5febe39c'
+            or value['updated_source_parent_commit'] != '3164fc9c2bfa9820b1cc1c7295c68e0397169242'):
+        raise ValueError('caller source history fixed successor scope differs')
+    for document in (previous, value):
+        if (document['base_commit'] != 'e72d3d8c22b42c905b6c97e1f3b10d51442bb5f2'
+                or type(document['files']) is not dict or set(document['files']) != set(CURRENT)
+                or document['original_fixed_authorities_changed'] is not False
+                or document['original_test_methods_and_budgets_changed'] is not False
+                or document['whole_native_delivery_qualified'] is not False):
+            raise ValueError('caller source history fixed scope differs')
+    for name, row in value['files'].items():
+        original = previous['files'][name]
+        if (type(row) is not dict or set(row) != {'current', 'prior', 'splices'}
+                or row['current'] != CURRENT[name] or row['prior'] != PRIOR[name]
+                or row['prior'] != original['prior']
+                or (name != UPDATED_PATH and row != original)):
+            raise ValueError('caller source history changed an unselected original relation')
     state.records = value['files']
     projected = {name: state.prior_take(state.root / name) for name in supplied}
     state.verify()
