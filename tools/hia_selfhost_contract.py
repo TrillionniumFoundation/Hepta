@@ -3391,6 +3391,7 @@ SOURCE_FILES = (
     'docs/HIA_EXECUTABLE_CAPTURE.md',
     'tests/hia_executable_capture_receipt_controls.py',
     'tests/test_hia_executable_capture_receipt.py',
+    'tests/test_hia_executable_capture_cold_custody.py',
     'tests/fixtures/executable_capture_receipt_controls_v2.json',
     'tests/test_hia_slot_fixed_words.py',
     'tests/hia_slot_fixed_word_cases.json',
