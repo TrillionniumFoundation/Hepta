@@ -3741,6 +3741,14 @@ SOURCE_FILES = (
     'tools/hia_exception_delivery.py',
     'tests/test_hia_machine_code_composition.py',
     'tests/test_hia_core_emitter_global_lookup.py',
+    'tests/test_hia_artifact_terminal_cold_custody.py',
+    'tests/test_hia_cli_cold_source_custody.py',
+    'tests/test_hia_store_transaction_source_custody.py',
+    'tests/test_hia_worker_installed_workload_source.py',
+    'tools/hia_worker_installed_workload_source.py',
+    'tests/fixtures/hia_retained_control_sources_v1.json',
+    'tests/test_hia_retained_control_source_history.py',
+    'tools/hia_retained_control_source_history.py',
 )
 
 

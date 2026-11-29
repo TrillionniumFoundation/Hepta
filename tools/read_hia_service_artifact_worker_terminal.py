@@ -75,7 +75,7 @@ def original_source(current, specification):
 
 
 def admit_source_authority(captured, root):
-    root = Path(root)
+    root = Path(root).resolve()
     observation_sources = {}
     for name in ('tests/hia_service_artifact_worker_terminal.py',
                  'tools/read_hia_service_artifact_worker_terminal.py'):
@@ -90,13 +90,36 @@ def admit_source_authority(captured, root):
             and type(value['current_lost_ack_exit']) is int and value['current_lost_ack_exit'] == 2,
             'explicit terminal version contract differs')
     from tests.hia_installed_distribution_history import predecessor
+    from tests import hia_installed_distribution_history as installed
+    from tests import hia_component_authoring_history as component
+    for name, module, expected in (
+            ('tests/hia_installed_distribution_history.py', installed,
+             {'bytes': 5991, 'sha256': '383bb1438318495782d0112349fe1be7284b7034093949f394cf658aba787fdb'}),
+            ('tests/hia_component_authoring_history.py', component,
+             {'bytes': 8216, 'sha256': '123e60ae86247238f758979f0022aefbbe584835afad19a43e9410f9c7b371f3'})):
+        data = captured.raw(root / name)
+        require(digest(data) == expected and regular_bytes(module.__file__) == data,
+                'independent terminal installed history reader differs from captured root')
 
+    from tools import hia_native_cold_caller_history as cold
+    physical = {}
+    for name in value['source_successors']:
+        path = PurePosixPath(name)
+        require(not path.is_absolute() and '..' not in path.parts, 'unsafe terminal source path')
+        physical[name] = captured.raw(root / name)
+    history = None
+    projected, take = physical, captured.raw
+    if any(cold.KNOWN_CURRENT.get(name) == digest(data)
+           for name, data in physical.items()):
+        projected, history = cold.prepare(root, physical, take=captured.raw)
+        take = history['prior_take']
     originals, current = {}, {}
     for name, specification in value['source_successors'].items():
         path = PurePosixPath(name)
         require(not path.is_absolute() and '..' not in path.parts, 'unsafe terminal source path')
         data = captured.raw(root / name)
-        originals[name] = digest(original_source(predecessor(name, data, original_source), specification))
+        originals[name] = digest(original_source(predecessor(name, projected[name], original_source,
+            root=root, take=take), specification))
         current[name] = digest(data)
     equal(digest(captured.raw(root / 'tests/fixtures/worker_unknown_original_r17b/hia_agent_worker.py.txt')),
           WORKERS[1])
@@ -105,13 +128,26 @@ def admit_source_authority(captured, root):
     require(len(versions) == 1, 'undeclared complete worker terminal source')
     version, = versions
     profile = {'version': version, 'lost_ack_exit': 1 if version == 1 else 2, 'worker': worker}
+    from tools import hia_retained_control_source_history as retained
+    dependency_history = None
     for name, expected in value['current_dependencies'].items():
         path = PurePosixPath(name)
         require(not path.is_absolute() and '..' not in path.parts, 'unsafe terminal dependency path')
-        equal(digest(captured.raw(root / name)), expected)
+        physical_dependency = captured.raw(root / name)
+        compared = physical_dependency
+        if (name in retained.GROUPS['artifact-terminal']
+                and digest(physical_dependency) == retained.CURRENT[name]):
+            restored, dependency_history = retained.prepare(
+                root, 'artifact-terminal', {name: physical_dependency}, take=captured.raw)
+            compared = restored[name]
+        equal(digest(compared), expected)
+    cold.verify_unchanged(history)
+    retained.verify_unchanged(dependency_history)
     return {'schema': value['schema'], 'authority': digest(raw), 'worker_profile': profile,
             'original_sources': originals, 'current_sources': current,
             'observation_sources': observation_sources,
+            'reviewed_dependency_source_history': (None if dependency_history is None
+                else dependency_history['review']),
             'legacy_pass_transferred': False, 'original_Native8_replaced': False}
 
 
