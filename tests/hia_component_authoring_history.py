@@ -17,6 +17,18 @@ FIXTURE_SHA256 = '5aa32081d30e10ef29edec087c209031b21e617d9d00dcdb6338f404b01f2f
 # Newer inputs retain their separate whole-file fixtures. The existing 28-file
 # authoring relation and every original expected predecessor remain unchanged.
 CURRENT_INPUTS = {
+    'tests/test_hia_agent_installed_resources.py': {
+        "current": {
+            "bytes": 75642,
+            "sha256": "6868bf47f02881d8776a85451af9431dfe2ff095446a7adaa1bf01a9a05591fc"
+        },
+        "fixture": "tests/fixtures/hia_installed_resource_successors_v2.json",
+        "fixture_pin": {
+            "bytes": 90613,
+            "sha256": "f152ce2aa3af3f1a8f4caf9e560e7b95a6fd3172d28902a686228136d0a2f75f"
+        },
+        "schema": "hepta.hia.installed-resource-successors.v2"
+    },
     "tools/build_hia_service_bootstrap.py": {
         "current": {
             "bytes": 10309,
