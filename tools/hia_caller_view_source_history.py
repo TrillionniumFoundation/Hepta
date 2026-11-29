@@ -13,6 +13,10 @@ FIXTURE_PIN = {'bytes': 20138, 'sha256': 'cc8a16e6dbb72712d6031bd4a805674171038a
 PREVIOUS_FIXTURE = 'tests/fixtures/hia_caller_view_source_history_v1.json'
 PREVIOUS_FIXTURE_PIN = {'bytes': 10989, 'sha256': '3e0fd199097b928487d2af63a7cb0827f91a6381aff11d3b9c93f9df94892473'}
 UPDATED_PATH = 'tests/test_hia_execution_budget_native.py'
+JOURNAL_CURRENT = {
+    'tests/test_hia_agent_journal_native.py': {'bytes': 49278, 'sha256': 'ddbde0d7acad16eb5b5229078dafe53e93cc527377de95951f047f27a9c32d64'},
+    'tools/qualify_hia_agent_journal_callers.py': {'bytes': 9803, 'sha256': '3d2d72f64d6db4e3fcbee718d3062d23aabb6adfaf68e29dca3c0b5baba107b0'},
+}
 CURRENT = {
     "tests/hia_caller_terminal_admission.py": {
         "bytes": 31387,
@@ -177,6 +181,12 @@ class _History:
 def prepare(root, supplied, *, take=Path.read_bytes):
     if type(supplied) is not dict:
         raise ValueError('caller source history inputs are not a mapping')
+    if any(name in JOURNAL_CURRENT and pin(raw) == JOURNAL_CURRENT[name]
+           for name, raw in supplied.items()):
+        if any(name in CURRENT and pin(raw) == CURRENT[name] for name, raw in supplied.items()):
+            raise ValueError('journal caller sources require their separate explicit history domain')
+        from tools import hia_journal_caller_source_history as journal_history
+        return journal_history.prepare(root, supplied, take=take)
     if not any(name in CURRENT and pin(raw) == CURRENT[name] for name, raw in supplied.items()):
         return dict(supplied), None
     state = _History(root, take)
@@ -230,6 +240,10 @@ def prepare(root, supplied, *, take=Path.read_bytes):
 
 def verify_unchanged(history):
     if history is None:
+        return
+    if type(history) is dict and history.get('_journal_successor') is True:
+        from tools import hia_journal_caller_source_history as journal_history
+        journal_history.verify_unchanged(history)
         return
     if (type(history) is not dict or set(history) != {'_state', 'prior_take', 'captures', 'review'}
             or type(history['_state']) is not _History

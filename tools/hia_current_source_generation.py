@@ -431,6 +431,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
                      for name in caller_views.CURRENT if name in names}
     _, caller_history = caller_views.prepare(
         history.root, caller_inputs, take=history.capture)
+    journal_inputs = {name: history.capture(history.root / name)
+                      for name in caller_views.JOURNAL_CURRENT if name in names}
+    _, journal_history = caller_views.prepare(
+        history.root, journal_inputs, take=history.capture)
     store_sources, store_review = ({}, None)
     if project_store_sources:
         store_sources, store_review = _retained_store_sources(history, names)
@@ -447,6 +451,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raw = registration_history['prior']
         if caller_history is not None and name in caller_views.CURRENT:
             raw = caller_history['prior_take'](history.root / name)
+        if journal_history is not None and name in caller_views.JOURNAL_CURRENT:
+            raw = journal_history['prior_take'](history.root / name)
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -456,8 +462,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         expected[name] = (raw, mode)
     verify_unchanged(history)
     caller_views.verify_unchanged(caller_history)
+    caller_views.verify_unchanged(journal_history)
     record = history.review()
     record['caller_source_view_history'] = (caller_history['review'] if caller_history is not None else None)
+    record['journal_caller_source_history'] = (journal_history['review'] if journal_history is not None else None)
     record['retained_store_source_history'] = store_review
     record['historical_view'] = str(destination)
     record['store_registration_source_history'] = (
@@ -469,6 +477,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         yield destination, record, history
     finally:
         caller_views.verify_unchanged(caller_history)
+        caller_views.verify_unchanged(journal_history)
         if registration_history is not None:
             registration.verify_unchanged(registration_history)
         verify_unchanged(history)
