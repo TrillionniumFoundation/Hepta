@@ -14,10 +14,10 @@ PATH = 'tests/test_hia_agent_installed_resources.py'
 FIXTURE = 'tests/fixtures/hia_installed_resource_successors.json'
 FIXTURE_SHA256 = '1e67761e9fe72cdb4dba0c725de8b40ca980712406170d07a44358cf24b0319a'
 CURRENT_FIXTURE = 'tests/fixtures/hia_installed_resource_successors_v2.json'
-CURRENT_FIXTURE_SHA256 = '15e444d97f78c9b4ebea8cb876bb895a512147324b85de8269832cd01da259a3'
+CURRENT_FIXTURE_SHA256 = '58801f36c2b3544a58ce11804d180a497918dac4a2c6de7e855aaadde714073b'
 COMPONENT_PATH = 'tests/hia_component_authoring_history.py'
 COMPONENT_FIXTURE = 'tests/fixtures/hia_installed_resource_component_history_v1.json'
-COMPONENT_FIXTURE_SHA256 = '0c5acd47be1af3c015199bca78c38d9d44cc651d3b6da301dfb72c441e8b6f6c'
+COMPONENT_FIXTURE_SHA256 = '7aafadba447b1ad7ccbb645645d1f77f659553604ca3cc3e0deff246dc933c2b'
 ROOT = Path(__file__).resolve().parents[1]
 
 

@@ -355,14 +355,27 @@ def recipes():
 
 
 def main():
-    for relative, data in read_adapters().items():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true',
+                        help='verify every complete generated resource without writing')
+    args = parser.parse_args()
+
+    def publish(relative, raw):
         path = ROOT / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        if args.check:
+            if path.read_bytes() != raw:
+                raise SystemExit('generated release resource differs: ' + relative)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+
+    for relative, data in read_adapters().items():
+        publish(relative, data)
         print(relative, len(data))
     for name, recipe in recipes().items():
         raw = recipe.binary()
-        (ROOT / PROGRAMS / name).write_bytes(raw)
+        publish(PROGRAMS + name, raw)
         print(name, 'nodes', len(recipe.nodes), 'publishes', len(recipe.published), 'bytes', len(raw))
 
 

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import platform
 import shutil
+import sys
 import tempfile
 import unittest
 
@@ -42,6 +43,12 @@ def _retained_native_worker_helper_count(root):
 
 
 class SelfhostContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        from tests.hia_hosted_contract_source_fixture import bind_hosted_contract_case
+        bind_hosted_contract_case(cls, sys.modules[__name__])
+
     def test_hosted_agent_discovery_resources_are_in_actual_source_identity(self):
         from hepta.hia_agent_contract import DISCOVERY_FILES
         declared = validate_contract()["source_identity"]["files"]
@@ -397,6 +404,12 @@ def cold_failure_diagnostic(output, result):
 @unittest.skipUnless(platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"}
                      and shutil.which("ld"), "Linux x86-64 and GNU ld required")
 class SelfhostColdReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        from tests.hia_hosted_contract_source_fixture import bind_hosted_contract_case
+        bind_hosted_contract_case(cls, sys.modules[__name__])
+
     def test_source_only_clean_rebuild_has_original_and_modified_fixed_points(self):
         with tempfile.TemporaryDirectory(prefix="hia-cold-replay-test-") as temporary:
             output = Path(temporary) / "cold.json"

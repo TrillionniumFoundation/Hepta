@@ -1,0 +1,270 @@
+"""Current compiler/proof input inventory without importing optional owners.
+
+The ten build roles come from the actual retained contract declaration. They
+identify this compiler/verification input domain, not a whole native release.
+Every observation uses the existing descriptor-relative source opener and a
+fresh stable read. A returned inventory is evidence, never execution authority.
+"""
+from __future__ import annotations
+
+import ast
+from hashlib import sha256
+import json
+import os
+from pathlib import Path, PurePosixPath
+import stat
+import sys
+from types import ModuleType
+
+from .hia_loaded_source import _open_source_without_symlinks, MAX_SOURCE_BYTES
+from .hia_native_admission_io import source_resource_path
+
+PROFILE = "hepta.hia.current-checker-sources.v1"
+BUILD_ROLES = (
+    "NATIVE_SOURCE_FILES", "SOURCE_BUILD_FILES", "COMPILER_BUILD_FILES",
+    "PUBLICATION_BUILD_FILES", "BACKEND_BUILD_FILES", "EMITTER_BUILD_FILES",
+    "BYTE_WRAPPER_BUILD_FILES", "MACHINE_OBJECT_BUILD_FILES",
+    "EXECUTION_OBSERVATION_BUILD_FILES", "CONTINUATION_BUILD_FILES",
+)
+CONTRACT = "hepta/hia_agent_contract.py"
+PACKAGE = Path(__file__).resolve().parent
+ROOT = PACKAGE.parent
+
+
+class CurrentCheckerSourceRejected(ValueError):
+    pass
+
+
+def _require(condition, message):
+    if not condition:
+        raise CurrentCheckerSourceRejected("E_HIA_CURRENT_CHECKER_SOURCE: " + message)
+
+
+def _relative(name):
+    _require(type(name) is str and name.isascii() and "\\" not in name,
+             "source path must be a relative ASCII name")
+    path = PurePosixPath(name)
+    _require(not path.is_absolute() and str(path) == name
+             and all(part not in ("", ".", "..") for part in name.split("/")),
+             "source path is outside the declared root")
+    return name
+
+
+def read_source_record(path):
+    """Read even an empty Python package marker without following any symlink."""
+    descriptor = _open_source_without_symlinks(Path(path))
+    try:
+        before = os.fstat(descriptor)
+        _require(stat.S_ISREG(before.st_mode) and 0 <= before.st_size <= MAX_SOURCE_BYTES,
+                 "input is not a bounded regular source")
+        parts, remaining = [], MAX_SOURCE_BYTES + 1
+        while remaining:
+            chunk = os.read(descriptor, min(65536, remaining))
+            if not chunk:
+                break
+            parts.append(chunk)
+            remaining -= len(chunk)
+        raw = b"".join(parts)
+        after = os.fstat(descriptor)
+        fields = ("st_dev", "st_ino", "st_mode", "st_size", "st_mtime_ns", "st_ctime_ns")
+        _require(len(raw) == before.st_size
+                 and all(getattr(before, name) == getattr(after, name) for name in fields),
+                 "source changed during its descriptor read")
+        return raw, stat.S_IMODE(before.st_mode)
+    finally:
+        os.close(descriptor)
+
+
+def read_source_bytes(path):
+    return read_source_record(path)[0]
+
+
+def build_source_roles(root=ROOT):
+    """Parse only literal declarations; never execute the Agent contract."""
+    root = Path(root)
+    raw = read_source_bytes(root / CONTRACT)
+    declared = {}
+    for node in ast.parse(raw).body:
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+            continue
+        targets = node.targets if isinstance(node, ast.Assign) else (node.target,)
+        for target in targets:
+            if not isinstance(target, ast.Name) or target.id not in BUILD_ROLES:
+                continue
+            _require(target.id not in declared, "duplicate native build role declaration")
+            try:
+                values = ast.literal_eval(node.value)
+            except (ValueError, TypeError, SyntaxError) as error:
+                raise CurrentCheckerSourceRejected("native build roles must remain literal tuples") from error
+            _require(type(values) is tuple and values, "empty or non-tuple native build role")
+            names = tuple(_relative(value) for value in values)
+            _require(len(set(names)) == len(names), "duplicate path in native build role")
+            _require(all((name.startswith(("examples/hia_bootstrap/", "docs/", "tools/"))
+                          or name.startswith("hepta/") and PurePosixPath(name).suffix == ".json")
+                         and PurePosixPath(name).suffix in {".hepta", ".hiastd", ".hiadat", ".json", ".S", ".py"}
+                         for name in names), "unreviewed native build source kind")
+            declared[target.id] = names
+    _require(set(declared) == set(BUILD_ROLES), "current native build role inventory differs")
+    _require(read_source_bytes(root / CONTRACT) == raw, "build role authority changed")
+    return {role: declared[role] for role in BUILD_ROLES}
+
+
+def build_asset_paths(root=ROOT):
+    roles = build_source_roles(root)
+    return tuple(dict.fromkeys(name for role in BUILD_ROLES for name in roles[role]))
+
+
+def _physical(name, *, root=ROOT):
+    _relative(name)
+    if name.startswith("hepta/"):
+        return Path(root) / name
+    if Path(root) == ROOT:
+        return source_resource_path(__file__, name)
+    return Path(root) / name
+
+
+def _module_path(module, *, root, captured):
+    if module == "hepta":
+        candidate = "hepta/__init__.py"
+    elif module.startswith("hepta."):
+        candidate = module.replace(".", "/") + ".py"
+    else:
+        return None
+    path = Path(root) / candidate
+    try:
+        if candidate not in captured:
+            captured[candidate] = read_source_record(path)
+    except FileNotFoundError:
+        package = candidate[:-3] + "/__init__.py"
+        try:
+            if package not in captured:
+                captured[package] = read_source_record(Path(root) / package)
+        except FileNotFoundError:
+            return None
+        return package
+    return candidate
+
+
+def python_source_closure(seeds, *, root=ROOT):
+    """Follow actual static package imports, including function-local imports."""
+    root = Path(root)
+    pending = list(dict.fromkeys(_relative(name) for name in seeds))
+    result, captured, resolved = {}, {}, {}
+    while pending:
+        name = pending.pop()
+        if name in result:
+            continue
+        _require(name.startswith("hepta/") and name.endswith(".py"),
+                 "checker Python dependency must belong to its package")
+        if name not in captured:
+            captured[name] = read_source_record(root / name)
+        raw, mode = captured[name]
+        result[name] = raw, mode
+        module = name[:-3].replace("/", ".")
+        package = module if module.endswith(".__init__") else module.rsplit(".", 1)[0]
+        if package.endswith(".__init__"):
+            package = package[:-9]
+        for node in ast.walk(ast.parse(raw)):
+            modules = []
+            if isinstance(node, ast.Import):
+                modules.extend(item.name for item in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                if node.level:
+                    parts = package.split(".")
+                    _require(node.level <= len(parts), "relative import escapes the checker package")
+                    prefix = ".".join(parts[:len(parts) - node.level + 1])
+                    imported = prefix + ("." + node.module if node.module else "")
+                else:
+                    imported = node.module or ""
+                modules.append(imported)
+                if node.module is None or imported == "hepta":
+                    modules.extend(imported + "." + item.name for item in node.names if item.name != "*")
+            for imported in modules:
+                if imported not in resolved:
+                    resolved[imported] = _module_path(imported, root=root, captured=captured)
+                selected = resolved[imported]
+                if selected is not None and selected not in result:
+                    pending.append(selected)
+    return result
+
+
+class SourceSnapshot:
+    """Before-use and terminal byte custody for one current proof operation."""
+    def __init__(self, filenames):
+        self.root = ROOT
+        seeds = tuple("hepta/" + name for name in filenames)
+        seeds += ("hepta/hia_current_checker_sources.py", "hepta/hia_current_checker_identity.py")
+        self.roles = build_source_roles(self.root)
+        records = python_source_closure(seeds, root=self.root)
+        names = (CONTRACT, *(name for role in BUILD_ROLES for name in self.roles[role]))
+        for name in names:
+            if name not in records:
+                records[name] = read_source_record(_physical(name, root=self.root))
+        self.raw = {name: record[0] for name, record in records.items()}
+        self.modes = {name: record[1] for name, record in records.items()}
+        self.physical = {str(_physical(name, root=self.root)): name for name in self.raw}
+        self.loaded = {}
+        self._check_modules()
+        self._identity = {
+            "profile": PROFILE,
+            "build_roles": {name: list(paths) for name, paths in self.roles.items()},
+            "sources": {name: {"sha256": sha256(raw).hexdigest(), "bytes": len(raw),
+                               "mode": self.modes[name]}
+                        for name, raw in sorted(self.raw.items())},
+            "whole_native_stack_qualified": False,
+        }
+
+    def _check_modules(self, *, only=None):
+        from . import hia_loaded_source as loaded
+        for name, raw in self.raw.items():
+            if not name.startswith("hepta/") or not name.endswith(".py"):
+                continue
+            module_name = name[:-3].replace("/", ".")
+            if module_name.endswith(".__init__"):
+                module_name = module_name[:-9]
+            if only is not None and module_name not in only:
+                continue
+            module = sys.modules.get(module_name)
+            previous = self.loaded.get(module_name)
+            if module is None:
+                _require(previous is None, "an executed checker dependency disappeared")
+                continue
+            _require(type(module) is ModuleType, "checker dependency is not its actual module")
+            namespace = vars(module)
+            path = Path(namespace.get("__file__", ""))
+            _require(path.is_absolute() and path == _physical(name, root=self.root),
+                     "checker dependency was loaded from another source root: " + module_name)
+            if previous is None:
+                self.loaded[module_name] = (module, namespace)
+            else:
+                _require(previous[0] is module and previous[1] is namespace,
+                         "checker dependency module was replaced")
+            if module_name in loaded._MODULES:
+                _require(loaded._module_identity(module_name) == sha256(raw).hexdigest(),
+                         "executed checker source differs from its pre-use capture")
+
+    def check(self):
+        _require(self.roles == build_source_roles(self.root), "native build role authority changed")
+        for name, raw in self.raw.items():
+            path = _physical(name, root=self.root)
+            _require(read_source_record(path) == (raw, self.modes[name]),
+                     "checker source changed: " + name)
+        self._check_modules()
+
+    def source_identity(self, source):
+        name = self.physical.get(str(Path(source)))
+        _require(name is not None, "selected source is outside the captured checker root")
+        _require(read_source_record(Path(source)) == (self.raw[name], self.modes[name]),
+                 "selected source changed before native consumption: " + name)
+        return name, sha256(self.raw[name]).hexdigest()
+
+    def identity(self):
+        self.check()
+        return self.digest()
+
+    def digest(self):
+        return sha256(json.dumps(self._identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

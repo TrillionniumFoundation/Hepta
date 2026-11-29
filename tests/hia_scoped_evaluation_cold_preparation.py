@@ -12,8 +12,11 @@ from pathlib import Path, PurePosixPath
 import tempfile
 
 SELF = 'tests/hia_scoped_evaluation_cold_preparation.py'
-FIXTURE = 'tests/fixtures/hia_scoped_evaluation_cold_preparation_v1.json'
-FIXTURE_SHA256 = '3b16b8a76f356df199da6ec95bb57b688351fd3482e34ef9fda5c59cc1e9b100'
+FIXTURE = 'tests/fixtures/hia_scoped_evaluation_cold_preparation_v2.json'
+FIXTURE_SHA256 = 'e6fecc1612e11889ee2750985d0e7fe1640cb083f45f157acc1f4230e8411e89'
+PREVIOUS_FIXTURE = 'tests/fixtures/hia_scoped_evaluation_cold_preparation_v1.json'
+PREVIOUS_FIXTURE_PIN = {'bytes': 40763, 'sha256': '3b16b8a76f356df199da6ec95bb57b688351fd3482e34ef9fda5c59cc1e9b100'}
+UPDATED_QUALIFIERS = ('tools/qualify_hia_service_discovery_callers.py', 'tools/qualify_hia_service_verification_callers.py')
 _EXECUTED_PATH = Path(__file__).resolve()
 _EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()
 COLD = 'tools/hia_native_cold_caller_history.py'
@@ -24,10 +27,11 @@ ENGINE = 'tools/hia_frozen_component_sources.py'
 ENGINE_PIN = {'bytes': 15561, 'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'}
 COMPONENT_AUTHORING = 'tests/hia_component_authoring_history.py'
 RESOURCE_HISTORY = 'tests/hia_installed_resource_history.py'
-RESOURCE_HISTORY_PIN = {'bytes': 20746, 'sha256': '4027bb60cd08072ff84a4b264fcb01e93f8882bc40101f958e4b5124e5d1b621'}
+RESOURCE_HISTORY_PIN = {'bytes': 20746, 'sha256': '344686b2073becb46d8dbd8a9a507a6307c8fff5127b10df3212bad60d3e5446'}
 CALLER_VIEW = 'tools/hia_caller_view_source_history.py'
-CALLER_VIEW_PIN = {'bytes': 11973, 'sha256': '613ab940bc23259f88f0fc09bc2c8f50a8825ba3e3171d2675b8c217481177fe'}
+CALLER_VIEW_PIN = {'bytes': 12966, 'sha256': 'b3d3046167f13d7a5a61e07c64b7159f2c670beabf4ef5141e1997f087da59e5'}
 EXECUTION_BUDGET = 'tests/test_hia_execution_budget_native.py'
+JOURNAL = 'tests/test_hia_agent_journal_native.py'
 EXECUTION_BUDGET_CURRENT = {'bytes': 59209, 'sha256': '0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78'}
 TESTS = {
     'scoped': 'tests/test_hia_scoped_caller_source_history.py',
@@ -86,8 +90,39 @@ def historical_view(root, domain, *, take=Path.read_bytes):
     if sha256(frozen).hexdigest() != FIXTURE_SHA256:
         raise ValueError('source fixture fixed complete relation changed')
     authority = json.loads(frozen)
+    previous_frozen = capture(root / PREVIOUS_FIXTURE)
+    if pin(previous_frozen) != PREVIOUS_FIXTURE_PIN:
+        raise ValueError('source fixture previous complete authority changed')
+    previous = json.loads(previous_frozen)
+    original_fields = {
+        'base_commit', 'domains', 'files', 'native_product_execution_claimed',
+        'original_test_methods_modified', 'schema'}
+    if (type(previous) is not dict or set(previous) != original_fields
+            or previous.get('schema') != 'hepta.hia.scoped-evaluation-cold-test-preparation.v1'
+            or type(authority) is not dict
+            or set(authority) != original_fields | {'previous_authority', 'updated_paths'}
+            or authority.get('previous_authority') != {
+                'path': PREVIOUS_FIXTURE, **PREVIOUS_FIXTURE_PIN}
+            or authority.get('updated_paths') != list(UPDATED_QUALIFIERS)
+            or type(authority.get('files')) is not dict
+            or set(authority['files']) != set(previous['files'])):
+        raise ValueError('source fixture successor authority scope differs')
+    for field in ('base_commit', 'domains', 'native_product_execution_claimed',
+                  'original_test_methods_modified'):
+        if authority[field] != previous[field]:
+            raise ValueError('source fixture changed a retained authority field: ' + field)
+    for name, old_row in previous['files'].items():
+        new_row = authority['files'][name]
+        if name in UPDATED_QUALIFIERS:
+            if (type(new_row) is not dict or set(new_row) != set(old_row)
+                    or any(new_row[field] != old_row[field]
+                           for field in ('old_bytes', 'old_sha256'))
+                    or new_row == old_row):
+                raise ValueError('source fixture changed an original qualifier endpoint: ' + name)
+        elif new_row != old_row:
+            raise ValueError('source fixture changed an unrelated complete relation: ' + name)
     if (type(authority) is not dict
-            or authority.get('schema') != 'hepta.hia.scoped-evaluation-cold-test-preparation.v1'
+            or authority.get('schema') != 'hepta.hia.scoped-evaluation-cold-test-preparation.v2'
             or authority.get('base_commit') != '322d93c44587986248bac21ad37243fa266517fc'
             or authority.get('original_test_methods_modified') is not False
             or authority.get('native_product_execution_claimed') is not False
@@ -118,19 +153,20 @@ def historical_view(root, domain, *, take=Path.read_bytes):
         raise ValueError('source fixture caller inventory differs')
     values = {name: capture(root / _name(name)) for name in row['inputs']}
     caller_view, caller_history = None, None
-    if (domain == 'evaluation' and EXECUTION_BUDGET in values
-            and pin(values[EXECUTION_BUDGET]) != row['inputs'][EXECUTION_BUDGET]):
+    caller_name = EXECUTION_BUDGET if domain == 'evaluation' else JOURNAL
+    if (caller_name in values
+            and pin(values[caller_name]) != row['inputs'][caller_name]):
         caller_bytes = capture(root / CALLER_VIEW)
         if pin(caller_bytes) != CALLER_VIEW_PIN:
-            raise ValueError('evaluation caller-view source reader differs')
+            raise ValueError(domain + ' caller-view source reader differs')
         from tools import hia_caller_view_source_history as caller_view
         if Path(caller_view.__file__).read_bytes() != caller_bytes:
-            raise ValueError('evaluation imported another caller-view reader')
+            raise ValueError(domain + ' imported another caller-view reader')
         projected, caller_history = caller_view.prepare(
-            root, {EXECUTION_BUDGET: values[EXECUTION_BUDGET]}, take=capture)
+            root, {caller_name: values[caller_name]}, take=capture)
         if caller_history is None:
-            raise ValueError('evaluation execution budget relation is unreviewed')
-        values[EXECUTION_BUDGET] = projected[EXECUTION_BUDGET]
+            raise ValueError(domain + ' caller relation is unreviewed')
+        values[caller_name] = projected[caller_name]
     resource_history = None
     if (domain == 'evaluation' and COMPONENT_AUTHORING in values
             and pin(values[COMPONENT_AUTHORING]) != row['inputs'][COMPONENT_AUTHORING]):
@@ -156,7 +192,7 @@ def historical_view(root, domain, *, take=Path.read_bytes):
     for name in row['callers']:
         selected = values[name]
         selected_take = (caller_history['prior_take']
-                         if name == EXECUTION_BUDGET and caller_history is not None
+                         if name == caller_name and caller_history is not None
                          else capture)
         if pin(selected) == composition.CURRENT.get(name):
             previous, history = composition.prepare(root, {name: selected}, take=selected_take)
@@ -204,7 +240,7 @@ def historical_view(root, domain, *, take=Path.read_bytes):
                 if (stage / name).read_bytes() != raw:
                     raise ValueError('declared historical source view changed: ' + name)
     finally:
-        if caller_history is not None:
+        if caller_history is not None and domain == 'evaluation':
             caller_view.verify_unchanged(caller_history)
         for history in cold_histories:
             cold.verify_unchanged(history)
@@ -216,6 +252,8 @@ def historical_view(root, domain, *, take=Path.read_bytes):
         if (resource_history is not None
                 and Path(resource_history.__file__).read_bytes() != resource_bytes):
             raise ValueError('installed resource source-history reader changed at terminal')
+        if caller_history is not None and domain == 'scoped':
+            caller_view.verify_unchanged(caller_history)
         if _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE:
             raise ValueError('source fixture executing reader changed at terminal')
         review['terminal_reread_identical'] = True

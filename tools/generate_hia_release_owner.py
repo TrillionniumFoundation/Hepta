@@ -1034,7 +1034,7 @@ def admit_recipes(s:readbuf, w:mutbuf) -> u64:
         i = i + 1
     if at != 200704 + get(w, 112):
         return 0
-    if get(w, 270352) != L_DIRECTORY_NAME or same(w, get(w, 270344), C_DIRECTORY_NAME, L_DIRECTORY_NAME) == 0:
+    if get(w, 270352) != L_MEMBER_DIRECTORY_NAME or same(w, get(w, 270344), C_MEMBER_DIRECTORY_NAME, L_MEMBER_DIRECTORY_NAME) == 0:
         return 0
     return 1
 
@@ -2670,6 +2670,27 @@ def dag_source():
 RELEASE_DAGS = ('safe', 'constructor', 'core', 'additional', 'helper_extensions', 'agent_helpers', 'core_companions', 'controller', 'runtime', 'value', 'value_extension', 'llvm_engine', 'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank', 'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root', 'service_slot_lease', 'service_slot_lease_entry', 'ndu_evaluator', 'carrier_policies', 'worker_compat', 'collection')
 
 
+_CONSTANT_ZERO_WORDS = '''def constant_zero_words(w:mutbuf, at:u64, end:u64) -> u64:
+    while at < end:
+        put(w, at, 0)
+        at = at + 8
+    return 0
+'''
+
+
+def _constant_data_writes(start, raw):
+    # Preserve the original ascending eight-byte writes, including the
+    # terminator word. One shared loop keeps large zero tables within the
+    # unchanged native compiler instruction limit without splitting constants.
+    if len(raw) >= 64 and not any(raw):
+        end = start + (len(raw) // 8 + 1) * 8
+        return [f'    constant_zero_words(w, {start}, {end})']
+    return [
+        f'    put(w, {start + offset}, {int.from_bytes((raw + bytes(1))[offset:offset + 8].ljust(8, bytes(1)), "little")})'
+        for offset in range(0, len(raw) + 1, 8)
+    ]
+
+
 def policy_source(*, stage=False):
     words, constants = {}, []
     cursor = 600000
@@ -2679,9 +2700,7 @@ def policy_source(*, stage=False):
         start = cursor
         words['C_' + key] = start
         words['L_' + key] = len(raw)
-        for offset in range(0, len(raw) + 1, 8):
-            chunk = (raw + b'\0')[offset:offset + 8].ljust(8, b'\0')
-            constants.append(f'    put(w, {start + offset}, {int.from_bytes(chunk, "little")})')
+        constants.extend(_constant_data_writes(start, raw))
         cursor = (cursor + len(raw) + 16) & ~7
         return start
 
@@ -2727,6 +2746,8 @@ def policy_source(*, stage=False):
         for value in row:
             word(cursor, value)
             cursor += 8
+    # The initial member constructs packages; the later collection role is distinct.
+    data('MEMBER_DIRECTORY_NAME', b'hia-directory-package-build')
     if cursor >= 700000:
         raise ValueError('release-owner constants overlap the exact-byte comparison scratch')
     words.update({'MAGIC_' + key: int.from_bytes(raw, 'little') for key, raw in MAGICS.items()})
@@ -2738,6 +2759,7 @@ def policy_source(*, stage=False):
         raise ValueError('unresolved HIA owner constants: ' + repr(sorted(set(unresolved))))
     if not stage:
         program += '\n\ndef constants(w:mutbuf) -> u64:\n' + '\n'.join(constants) + '\n    return 0\n'
+        program += '\n' + _CONSTANT_ZERO_WORDS
     return program
 
 

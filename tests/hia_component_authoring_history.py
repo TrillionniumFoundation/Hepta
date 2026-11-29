@@ -19,13 +19,13 @@ FIXTURE_SHA256 = '5aa32081d30e10ef29edec087c209031b21e617d9d00dcdb6338f404b01f2f
 CURRENT_INPUTS = {
     'tests/test_hia_agent_installed_resources.py': {
         "current": {
-            "bytes": 100794,
-            "sha256": "f255312ee5df8f1f175aafa3aa3d2e95c866c77d975e2866d43d77d621d8215b"
+            "bytes": 104186,
+            "sha256": "16ca09dc28c4715f76702ca86c909333b48c388b8073c9f45bdfe210cb6034a0"
         },
         "fixture": "tests/fixtures/hia_installed_resource_successors_v2.json",
         "fixture_pin": {
-            "bytes": 240739,
-            "sha256": "15e444d97f78c9b4ebea8cb876bb895a512147324b85de8269832cd01da259a3"
+            "bytes": 254435,
+            "sha256": "58801f36c2b3544a58ce11804d180a497918dac4a2c6de7e855aaadde714073b"
         },
         "schema": "hepta.hia.installed-resource-successors.v2"
     },
@@ -106,7 +106,7 @@ ENGINE = 'tools/hia_frozen_component_sources.py'
 ENGINE_PIN = {'bytes': 15561, 'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'}
 
 CALLER_VIEW = 'tools/hia_caller_view_source_history.py'
-CALLER_VIEW_PIN = {'bytes': 11973, 'sha256': '613ab940bc23259f88f0fc09bc2c8f50a8825ba3e3171d2675b8c217481177fe'}
+CALLER_VIEW_PIN = {'bytes': 12966, 'sha256': 'b3d3046167f13d7a5a61e07c64b7159f2c670beabf4ef5141e1997f087da59e5'}
 NATIVE_COLD = 'tools/hia_native_cold_caller_history.py'
 NATIVE_COLD_PIN = {'bytes': 44659, 'sha256': '0beac4d7b6f9ca0f87aa7b8f6b63cf2ec0a234228e7358d8ff0f33f8e78ee6e1'}
 EXECUTION_BUDGET = 'tests/test_hia_execution_budget_native.py'

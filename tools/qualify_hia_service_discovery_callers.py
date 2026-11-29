@@ -35,6 +35,9 @@ _DIAGNOSTICS_CALLER = 'tests/test_hia_agent_native_tools.py'
 _JOURNAL_CALLER = 'tests/test_hia_agent_journal_native.py'
 _JOURNAL_HELPER = 'tests/hia_journal_installed_preparation.py'
 _JOURNAL_HELPER_PIN = {'bytes': 15935, 'sha256': '8938ae45ca0342ab5b67dd2eabb615d4b39d7e55b554513b5aa39a7463e59797'}
+_JOURNAL_CURRENT = {'bytes': 49278, 'sha256': 'ddbde0d7acad16eb5b5229078dafe53e93cc527377de95951f047f27a9c32d64'}
+_CALLER_VIEW = 'tools/hia_caller_view_source_history.py'
+_CALLER_VIEW_PIN = {'bytes': 12966, 'sha256': 'b3d3046167f13d7a5a61e07c64b7159f2c670beabf4ef5141e1997f087da59e5'}
 
 
 def _source_pin(raw):
@@ -103,15 +106,47 @@ def admit_original_scope(root, scope_name):
         raise ValueError('complete discovery caller count differs')
     from tools import hia_native_cold_caller_history as native_history
     cold_histories, cold_adjustments = [], {}
+    journal_histories, journal_cold_histories, journal_successors = [], [], {}
     diagnostics, journals, predecessors = {}, {}, {}
     for name, expected in scope['files'].items():
         physical = capture(name)
         selected, selected_take, cold_history = physical, capture_path, None
-        if _source_pin(physical) == native_history.KNOWN_CURRENT.get(name):
-            projected, cold_history = native_history.prepare(
+        journal_history = None
+        if name == _JOURNAL_CALLER and _source_pin(physical) == _JOURNAL_CURRENT:
+            caller_bytes = capture(_CALLER_VIEW)
+            if _source_pin(caller_bytes) != _CALLER_VIEW_PIN:
+                raise ValueError('Journal caller-view source reader differs')
+            from tools import hia_caller_view_source_history as caller_view
+            if Path(caller_view.__file__).read_bytes() != caller_bytes:
+                raise ValueError('Journal imported another caller-view reader')
+            previous, journal_history = caller_view.prepare(
                 root, {name: physical}, take=capture_path)
+            if journal_history is None or journal_history.get('_journal_successor') is not True:
+                raise ValueError('Journal current caller source relation is absent')
+            selected, selected_take = previous[name], journal_history['prior_take']
+            journal_histories.append(journal_history)
+        cold_input, cold_take = selected, selected_take
+        if _source_pin(selected) == native_history.KNOWN_CURRENT.get(name):
+            projected, cold_history = native_history.prepare(
+                root, {name: selected}, take=selected_take)
             selected, selected_take = projected[name], cold_history['prior_take']
-            cold_histories.append(cold_history)
+            if journal_history is None:
+                cold_histories.append(cold_history)
+            else:
+                journal_cold_histories.append(cold_history)
+        if journal_history is not None:
+            if cold_history is None:
+                raise ValueError('Journal successor lost its original cold caller relation')
+            journal_successors[name] = {
+                'physical_current': _source_pin(physical),
+                'declared_prior_input': _source_pin(cold_input),
+                'declared_cold_predecessor': _source_pin(selected),
+                'current_source_history': journal_history['review'],
+                'prior_cold_source_history': cold_history['review'],
+                'prior_projection_is_physical_source': False,
+                'physical_capture_rewritten': False,
+                'whole_native': False,
+            }
         def prior_capture(relative):
             return selected_take(root / relative)
         raw, predecessor_review = _review_scoped_caller(
@@ -144,7 +179,9 @@ def admit_original_scope(root, scope_name):
             if cold_history is not None:
                 from tools import hia_cold_caller_sources as cold_sources
                 proof = cold_sources.journal_preparation_from_predecessor(
-                    root, physical, selected, expected, take=capture_path)
+                    root, cold_input, selected, expected, take=cold_take)
+                if journal_history is not None:
+                    proof = {**proof, 'current_journal_source_projection': journal_successors[name]}
             elif raw == physical:
                 proof = journal.admit_source(root, name, raw, expected)
             else:
@@ -166,6 +203,10 @@ def admit_original_scope(root, scope_name):
             if name in cold_adjustments and cold_adjustments[name] != review:
                 raise ValueError('discovery native cold source reviews disagree')
             cold_adjustments[name] = review
+    for history in journal_cold_histories:
+        native_history.verify_unchanged(history)
+    for history in journal_histories:
+        caller_view.verify_unchanged(history)
     for name, raw in captured.items():
         if (root / name).read_bytes() != raw:
             raise ValueError('discovery caller captured bytes changed: ' + name)
@@ -177,6 +218,8 @@ def admit_original_scope(root, scope_name):
         'original_outer_seconds': scope['outer_seconds'],
         'reviewed_diagnostic_source_adjustments': diagnostics,
         'reviewed_journal_installed_preparation_source_adjustments': journals,
+        **({'reviewed_current_journal_caller_adjustments': journal_successors}
+           if journal_successors else {}),
         **({'reviewed_scope_predecessors': predecessors} if predecessors else {}),
         **({'reviewed_native_cold_caller_adjustments': cold_adjustments}
            if cold_adjustments else {}),

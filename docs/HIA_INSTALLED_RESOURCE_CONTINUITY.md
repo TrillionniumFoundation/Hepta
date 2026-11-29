@@ -103,8 +103,8 @@ The source package carries the fixed 15-file Linux bootstrap bundle, including
 its manifest, eight executable Git members and seven evidence members. These
 are explicitly declared development inputs, not additions to the HIA native
 source authority. The original trust-root bytes and pins remain unchanged.
-The complete source package support declaration has 1,810 names; combined with
-the 346 actual Agent resources, its exact MANIFEST domain has 2,156 names.
+The complete source package support declaration has 1,874 names; combined with
+the 346 actual Agent resources, its exact MANIFEST domain has 2,220 names.
 The new binding observer and all fixed bootstrap inputs are independently
 registered in development source and MANIFEST catalogs.
 
