@@ -13,9 +13,10 @@ from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_system_jobctl_request import document, request_source
 from tools import generate_hia_system_jobctl_control as control
 from tools import generate_hia_system_jobctl_record as record
+from tools.generate_hia_system_jobctl_scratch_common import C as SCRATCH_CONSTANTS
 
 ROOT=Path(__file__).resolve().parents[1]
-CONSTANTS={**control.CONSTANTS,**record.CONSTANTS,
+CONSTANTS={**control.CONSTANTS,**record.CONSTANTS,**SCRATCH_CONSTANTS,
  'DIGEST':43008,'NONCE':43104,'TIMESTAMP':43200,'PROTOCOL':43300,'PENDING':43400,
  'BOOT':102<<20,'SHA_STATE':106<<20,'SHA_OUT':33024,
  'SPEC_OUT':122<<20,'SPEC_SIZE':41432,'START_REUSED':41440,
@@ -26,10 +27,10 @@ CONSTANTS={**control.CONSTANTS,**record.CONSTANTS,
  'SIGNAL_HANDLER':41744,'SIGNAL_RESTORER':41752,'START_WAIT':41760,
  'START_SLEEP':41840,'START_REMAINING':41856,'START_SIGNAL':41800,
  'REPLY_SIZE':41784,'REPLY_USED':41792,'REPLY_SOURCE':41872,
- 'START_REPLY':104<<20,'START_REPLY_SIZE':41920,
+ 'START_REPLY':104<<20,'START_REPLY_SIZE':41920,'START_PROC_ARGUMENT':41944,
  'BARRIER_ROOT_FD':41656,'BARRIER_PARENT_FD':41664,
  'COMMAND':124<<20,'COMMAND_END':126<<20,'ARGV':126<<20,'COMMAND_COUNT':41672,'COMMAND_CURSOR':41680}
-COMMAND_VALUES=['/usr/bin/systemd-run', '--quiet', '--collect', '--unit', '--pty', '--wait', '--property', 'Description=Hepta Runtime ', 'DynamicUser=yes', 'Slice=hepta-runtime-jobs.slice', 'SupplementaryGroups=hepta-workspace', 'StateDirectory=hepta-job-', 'StateDirectoryMode=0700', 'LoadCredential=spec:', 'BindPaths=', 'WorkingDirectory=/workspace', 'InaccessiblePaths=-/var/lib/hepta-runtime -/etc/hepta-runtime -/run/user -/run/dbus -/run/systemd/private -/run/docker.sock -/run/libvirt', 'ProtectHome=yes', 'ProtectSystem=strict', 'PrivateTmp=yes', 'PrivateDevices=yes', 'NoNewPrivileges=yes', 'CapabilityBoundingSet=', 'RestrictSUIDSGID=yes', 'ProtectKernelTunables=yes', 'ProtectKernelModules=yes', 'ProtectControlGroups=yes', 'RestrictRealtime=yes', 'LockPersonality=yes', 'ProtectProc=invisible', 'KillMode=control-group', 'TimeoutStopSec=3s', 'TasksMax=infinity', 'UMask=0007', 'MemorySwapMax=0', 'CPUQuota=', 'MemoryMax=', 'Nice=', 'RuntimeMaxSec=', ':/workspace', 'PrivateNetwork=yes', 'RestrictAddressFamilies=AF_UNIX AF_NETLINK', '--', '/usr/local/libexec/hepta-runtime-jobctl', 'supervise', 'supervise-pty']
+COMMAND_VALUES=['/usr/bin/systemd-run', '--quiet', '--collect', '--unit', '--pty', '--wait', '--property', 'Description=Hepta Runtime ', 'DynamicUser=yes', 'Slice=hepta-runtime-jobs.slice', 'SupplementaryGroups=hepta-workspace', 'StateDirectory=hepta-job-', 'StateDirectoryMode=0700', 'LoadCredential=spec:', 'BindPaths=', 'WorkingDirectory=/workspace', 'InaccessiblePaths=-/var/lib/hepta-runtime -/etc/hepta-runtime -/run/user -/run/dbus -/run/systemd/private -/run/docker.sock -/run/libvirt', 'ProtectHome=yes', 'ProtectSystem=strict', 'PrivateTmp=yes', 'PrivateDevices=yes', 'NoNewPrivileges=yes', 'CapabilityBoundingSet=', 'RestrictSUIDSGID=yes', 'ProtectKernelTunables=yes', 'ProtectKernelModules=yes', 'ProtectControlGroups=yes', 'RestrictRealtime=yes', 'LockPersonality=yes', 'ProtectProc=invisible', 'KillMode=control-group', 'TimeoutStopSec=3s', 'TasksMax=infinity', 'UMask=0007', 'MemorySwapMax=0', 'CPUQuota=', 'MemoryMax=', 'Nice=', 'RuntimeMaxSec=', ':/workspace', 'PrivateNetwork=yes', 'RestrictAddressFamilies=AF_UNIX AF_NETLINK', '--', '/usr/local/libexec/hepta-runtime-jobctl', 'supervise', 'supervise-pty', 'ProtectProc=default']
 TEXT={'identity_error':'job identity mismatch','different_request':'job ID already bound to a different request',
  'invalid_utf8':'stream did not contain valid UTF-8','bad_nonce':'kernel launch nonce is not 128-bit lowercase hexadecimal',
  'launch_failure':'systemd launch failed: ',
@@ -46,7 +47,8 @@ TEXT={'identity_error':'job identity mismatch','different_request':'job ID alrea
  'start_reply_end':',"workspace":"/workspace"}',
  'pty_reply':'{"pty_exit_code":','null':'null',
  'spec_request':'{"request":','spec_nonce':',"nonce":','spec_boot':',"boot_id":',
- 'spec_workspace':',"workspace":','spec_protocol':',"terminal_protocol":'}
+ 'spec_workspace':',"workspace":','spec_protocol':',"terminal_protocol":',
+ 'worker_state_env':'Environment=STATE_DIRECTORY=/var/lib/hepta-job-'}
 
 POLICY=r'''
 def start(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -181,6 +183,14 @@ def launched(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, result:u64) -> u32:
     if phase == 700:
         if build_command(w) == 0:
             return 0
+        return select_engine_launch(w)
+    if phase == 706:
+        if get(w, SC_SELECTED) == 1:
+            row = ARGV + get(w, START_PROC_ARGUMENT) * 16
+            at = get(w, row)
+            stop = command_text(w, 46, at)
+            store(w, stop, 0)
+            put(w, row + 8, stop - at)
         if get(w, 40) == 2:
             put(w, 0, 701)
             return 15
@@ -329,6 +339,31 @@ def launched(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, result:u64) -> u32:
         return call(o, w, 781, 60, 0, 0, 0, 0, 0, 0, 0)
     return 0
 
+def select_engine_launch(w:mutbuf) -> u32:
+    put(w, SC_OP, 5)
+    put(w, SC_NEXT, 706)
+    put(w, SC_INTERACTIVE, choose(get(w, 40) == 2, 1, 0))
+    child = get(w, TABLE + 24)
+    count = 0
+    if child != NONE:
+        count = node(w, child, 32)
+    put(w, SC_ARGC, count)
+    put(w, SC_ARG, 0)
+    put(w, SC_ARG_SIZE, 0)
+    if count == 1:
+        child = node(w, child, 24)
+        put(w, SC_ARG, ARENA + node(w, child, 24))
+        put(w, SC_ARG_SIZE, node(w, child, 32))
+    put(w, SC_STDIN_PRESENT, present(w, 6))
+    if present(w, 6) == 1:
+        child = get(w, TABLE + 48)
+        size = node(w, child, 32)
+        copy(w, SC_WORK, ARENA + node(w, child, 24), size)
+        put(w, SC_STDIN, SC_WORK)
+        put(w, SC_STDIN_SIZE, size)
+    put(w, 0, 3000)
+    return 21
+
 def launch_process(w:mutbuf) -> u32:
     put(w, 51200, choose(get(w, 40) == 2, 1, 0))
     put(w, 51208, 730)
@@ -412,6 +447,8 @@ def build_command(w:mutbuf) -> u64:
             return 0
         at = get(w, COMMAND_CURSOR)
         stop = command_text(w, 7 + property, at)
+        if property == 22:
+            put(w, START_PROC_ARGUMENT, get(w, COMMAND_COUNT))
         if property == 0:
             copy(w, stop, JOB_ID, get(w, 48))
             stop = stop + get(w, 48)
@@ -421,6 +458,10 @@ def build_command(w:mutbuf) -> u64:
         elif property == 4:
             copy(w, stop, JOB_ID, get(w, 48))
             stop = stop + get(w, 48)
+            if get(w, WP_SELECTED) == 1:
+                store(w, stop, 32)
+                copy(w, stop + 1, WP_NAME, get(w, WP_NAME_SIZE))
+                stop = stop + 1 + get(w, WP_NAME_SIZE)
         elif property == 6:
             copy(w, stop, REGISTRY, get(w, 64))
             stop = text_spec(w, stop + get(w, 64))
@@ -452,6 +493,14 @@ def build_command(w:mutbuf) -> u64:
         if argument(w, stop) == 0:
             return 0
         property = property + 1
+    if get(w, WP_SELECTED) == 1:
+        if constant_argument(w, 6) == 0:
+            return 0
+        at = get(w, COMMAND_CURSOR)
+        stop = text_worker_state_env(w, at)
+        copy(w, stop, JOB_ID, get(w, 48))
+        if argument(w, stop + get(w, 48)) == 0:
+            return 0
     if get(w, 2064) == 0:
         if constant_argument(w, 6) == 0 or constant_argument(w, 40) == 0 or constant_argument(w, 6) == 0 or constant_argument(w, 41) == 0:
             return 0
