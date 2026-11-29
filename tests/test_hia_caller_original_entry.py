@@ -901,5 +901,115 @@ class CurrentOriginal393SourceSuccessorTests(unittest.TestCase):
                 target.chmod(self.modes[target_name])
 
 
+class CompleteScopedOriginal393ReaderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.names = tuple(dict.fromkeys((*generation.SCOPED_SOURCE_CURRENT,
+            *generation.CURRENT_RESOURCE_INPUTS, *generation.SCOPED_SOURCE_AUTHORITIES,
+            generation.ENGINE, generation.SCOPED_READER)))
+        cls.physical = {name: (ROOT / name).read_bytes() for name in cls.names}
+        cls.modes = {name: entry._physical(ROOT, name)[1] for name in cls.names}
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='hia-complete-scoped-reader-')
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        for name, raw in self.physical.items():
+            write(self.root, name, raw, self.modes[name])
+
+    def admit(self, *, names=None, take=Path.read_bytes):
+        names = self.names if names is None else names
+        state = generation.PhysicalHistory(self.root, take)
+        qualifiers, review = generation._scoped_source_predecessors(
+            state, names, {'physical_profile': 'current'})
+        reader, reader_review = generation._scoped_reader_predecessor(
+            state, names, qualifiers, review)
+        generation._terminal_physical(state)
+        return {**qualifiers, **reader}, reader_review, state
+
+    def test_complete_three_file_group_replays_to_the_exact_v1_reader(self):
+        restored, review, state = self.admit()
+        row = generation.SCOPED_READER_SOURCE_RELATION
+        expected = {**generation.SCOPED_SOURCE_PRIOR, generation.SCOPED_READER:
+                    {'bytes': row['old_bytes'], 'sha256': row['old_sha256']}}
+        self.assertEqual({name: entry.pin(raw) for name, raw in restored.items()}, expected)
+        self.assertEqual(review['complete_retained_current'], expected)
+        self.assertEqual(review['complete_physical_current'],
+                         {name: entry.pin(self.physical[name]) for name in restored})
+        constants = {n.targets[0].id: ast.literal_eval(n.value)
+            for n in ast.parse(restored[generation.SCOPED_READER]).body
+            if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+            and n.targets[0].id in ('FIXTURE', 'FIXTURE_SHA256')}
+        fixed_name = next(iter(generation.SCOPED_SOURCE_AUTHORITIES))
+        self.assertEqual(constants['FIXTURE'], fixed_name)
+        self.assertEqual(constants['FIXTURE_SHA256'],
+                         generation.SCOPED_SOURCE_AUTHORITIES[fixed_name]['sha256'])
+        self.assertEqual(state.captures,
+                         {name: self.physical[name] for name in state.captures})
+        self.assertTrue(review['complete_inverse_and_forward_replay_verified'])
+        self.assertFalse(review['physical_capture_rewritten'])
+        self.assertFalse(review['current_product_execution_qualified'])
+
+    def test_omitted_reverted_changed_or_truncated_reader_refuses_the_group(self):
+        restored, _, _ = self.admit()
+        name = generation.SCOPED_READER
+        with self.assertRaises(ValueError):
+            self.admit(names=[item for item in self.names if item != name])
+        path = self.root / name
+        for replacement in (None, restored[name], self.physical[name] + b'\n',
+                            self.physical[name][:-1]):
+            try:
+                if replacement is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(replacement)
+                with self.subTest(missing=replacement is None), self.assertRaises((ValueError, OSError)):
+                    self.admit()
+            finally:
+                path.write_bytes(self.physical[name])
+                path.chmod(self.modes[name])
+
+    def test_all_three_physical_sources_and_modes_remain_bound_after_projection(self):
+        for name in (*generation.SCOPED_SOURCE_CURRENT, generation.SCOPED_READER):
+            path = self.root / name
+            for fault in ('bytes', 'mode'):
+                _, _, state = self.admit()
+                try:
+                    if fault == 'bytes':
+                        path.write_bytes(self.physical[name] + b'\n')
+                    else:
+                        path.chmod(self.modes[name] ^ 0o100)
+                    with self.subTest(path=name, fault=fault), self.assertRaises(ValueError):
+                        generation._terminal_physical(state)
+                finally:
+                    path.write_bytes(self.physical[name])
+                    path.chmod(self.modes[name])
+
+    def test_final_inverse_engine_callback_cannot_rewrite_the_captured_reader(self):
+        name = generation.SCOPED_READER
+        path = self.root / name
+        for fault in ('bytes', 'mode'):
+            engine_reads, fired = [], []
+            def take(target):
+                raw = target.read_bytes()
+                if target == self.root / generation.ENGINE:
+                    engine_reads.append(target)
+                    if len(engine_reads) == 2:
+                        if fault == 'bytes':
+                            path.write_bytes(self.physical[name] + b'\n')
+                        else:
+                            path.chmod(self.modes[name] ^ 0o100)
+                        fired.append(name)
+                return raw
+            try:
+                with self.subTest(fault=fault), self.assertRaises(ValueError):
+                    self.admit(take=take)
+                self.assertEqual(fired, [name])
+            finally:
+                path.write_bytes(self.physical[name])
+                path.chmod(self.modes[name])
+
+
+
 if __name__ == '__main__':
     unittest.main()
