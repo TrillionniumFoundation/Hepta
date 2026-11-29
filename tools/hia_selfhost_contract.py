@@ -1013,6 +1013,15 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/fixtures/hia_http_capacity_original/diagnostic_author_v1.py.txt',
+    'tests/fixtures/hia_http_capacity_original/events_author_v1.py.txt',
+    'tests/fixtures/hia_http_capacity_original/historical-capacity-report.json',
+    'tests/fixtures/hia_http_capacity_original/original-source-build.elf.gz',
+    'tests/fixtures/hia_http_capacity_original/original-sources-21.stdin.gz',
+    'tests/fixtures/hia_http_capacity_original/qualifier_v1.py.txt',
+    'tests/fixtures/hia_index_word_original/original_observations_v1.jsonl.gz',
+    'tests/test_hia_mcp_http_capacity_current.py',
+    'tools/qualify_hia_mcp_http_capacity_current.py',
     'docs/HIA_NATIVE_METADATA_IDENTITY_COMPONENT.md',
     'examples/hia_bootstrap/mcp_request_audit_batch.hepta',
     'examples/hia_bootstrap/mcp_request_audit_index.hepta',
