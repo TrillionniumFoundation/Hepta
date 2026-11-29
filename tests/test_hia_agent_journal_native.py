@@ -537,13 +537,18 @@ class JournalNativeTests(unittest.TestCase):
             else:
                 folder.mkdir()
                 label = 'agent-data-json' if name == 'data' else 'json-preflight'
-                image, _receipt = compile_stage(folder, label, compiler, module.SOURCE.read_bytes())
+                source_bytes, compiler_bytes = module.SOURCE.read_bytes(), compiler.read_bytes()
+                image, _receipt = compile_stage(folder, label, compiler, source_bytes)
+                if ((folder / (label + '.input.bin')).read_bytes() != source_bytes
+                        or module.SOURCE.read_bytes() != source_bytes
+                        or compiler.read_bytes() != compiler_bytes):
+                    raise AssertionError('development selector inputs changed during compilation')
                 original_manifest = folder / 'manifest.json'
                 original_manifest.write_text(json.dumps({
                     'schema': module.SCHEMA if name == 'data' else 'hepta.hia.json-preflight-native.v1',
-                    'source_sha256': sha256(module.SOURCE.read_bytes()).hexdigest(),
+                    'source_sha256': sha256(source_bytes).hexdigest(),
                     'image_path': image.name, 'image_sha256': sha256(image.read_bytes()).hexdigest(),
-                    'compiler_sha256': sha256(compiler.read_bytes()).hexdigest()}))
+                    'compiler_sha256': sha256(compiler_bytes).hexdigest()}))
             for fault in ('new-selector', 'selector-switch', 'manifest', 'source', 'warm-image', 'new-image'):
                 observations = []
                 for native in (False, True):
