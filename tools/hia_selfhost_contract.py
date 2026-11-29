@@ -3935,6 +3935,10 @@ SOURCE_FILES = (
     'tests/test_hia_ndu_current_transport_fixture.py',
     'tests/test_hia_ndu_optimizer_transport.py',
     'tests/test_hia_ndu_persistent_ranker.py',
+    'tools/generate_hia_heap_native_live_arena.py',
+    'tools/qualify_hia_heap_native_live_arena.py',
+    'examples/hia_bootstrap/heap_native_live_arena.hepta',
+    'docs/HIA_HEAP_NATIVE_LIVE_ARENA.md',
 )
 
 
