@@ -1013,6 +1013,19 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta',
+    'tests/test_hia_cold_bulk_scalar_cache.py',
+    'tests/test_hia_cold_construction_front.py',
+    'tests/test_hia_cold_scalar_cache.py',
+    'tests/test_hia_seed_constant_access.py',
+    'tests/test_hia_seed_word_reads.py',
+    'tools/generate_hia_seed_cold_endian_shift_backend.py',
+    'tools/hia_seed_constant_access.py',
+    'tools/hia_seed_constant_access_controls.py',
+    'tools/hia_seed_word_reads.py',
+    'tools/qualify_hia_cold_construction_front.py',
+    'tools/qualify_hia_seed_constant_access.py',
+    'tools/qualify_hia_seed_word_reads.py',
     'docs/HIA_NATIVE_RELEASE_COLLECTION.md',
     'examples/hia_bootstrap/release_collection_admit.hepta',
     'examples/hia_bootstrap/release_collection_directory_packer.hepta',

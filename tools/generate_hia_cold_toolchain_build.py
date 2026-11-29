@@ -29,11 +29,15 @@ TOP_ROOTS = {
     0: BOOTSTRAP[4], 2: BOOTSTRAP[5], 3: BOOTSTRAP[6],
     4: BOOTSTRAP[0], 5: BOOTSTRAP[1], 40: BOOTSTRAP[2],
 }
+COLD_ASSEMBLY = "tmp-cold-assembly"
+OPERATIONAL_PROFILES = {'source_contract_generate': 'v1', 'cold_master': 'v1', 'cold_source_export': 'v1', 'cold_plan_inventory': 'v1', 'cold_descriptor_compose': 'v1', 'cold_cli_bind': 'v1'}
+
 PROFILE_SOURCE = {
     "v1": "seed_backend", "div": "seed_div_backend",
     "bulk": "seed_bulk_backend", "div-bulk": "seed_div_bulk_backend",
     "word": "seed_word_backend", "endian": "seed_endian_backend",
     "cold-bulk": "seed_cold_bulk_backend", "cold-endian": "seed_cold_endian_backend",
+    "cold-endian-shift": "seed_cold_endian_shift_backend",
     "cold-bulk-word": "seed_cold_bulk_word_backend",
     "owned": "seed_owned_backend",
     "vm": "seed_vm_backend",
@@ -220,7 +224,7 @@ class Stage:
             self.seeds = {"v1": self.boot(2)}
         else:
             self.A, self.R, self.G = (
-                self.prior(BOOTSTRAP[0]), self.prior(BOOTSTRAP[1]),
+                self.prior(COLD_ASSEMBLY), self.prior(BOOTSTRAP[1]),
                 self.prior(BOOTSTRAP[3]),
             )
             self.seeds = {"v1": self.prior(BOOTSTRAP[2])}
@@ -248,6 +252,15 @@ class Stage:
             return "cold-bulk-word" if bulk else "word"
         return "div-bulk" if div and bulk else "div" if div else "cold-bulk" if bulk else "v1"
 
+    def operational_profile(self, role):
+        profile = self.profile(role)
+        expected = OPERATIONAL_PROFILES.get(role)
+        if expected is None:
+            return profile
+        if profile != expected:
+            raise ValueError("source requirements differ for fixed cold operational profile: " + role)
+        return "cold-bulk-word"
+
     def core(self, role):
         source = self.source(BOOT + role + ".hepta")
         return call(self.p, self.A, source, argv=("hia-seed-assembly", "--agent-compact"),
@@ -264,7 +277,7 @@ class Stage:
     def flat(self, role, profile=None):
         if role in self.flats:
             return self.flats[role]
-        profile = self.profile(role) if profile is None else profile
+        profile = self.operational_profile(role) if profile is None else profile
         core = self.core(role)
         projected = self.projected(core)
         flat = call(self.p, self.seed(profile), projected,
@@ -272,6 +285,25 @@ class Stage:
         self.p.drop(core, projected)
         self.flats[role] = flat
         return flat
+
+    def frontend_pair(self, role, profile):
+        """Emit both frontends from one current, observed source projection.
+
+        The original emission still rebuilds the exact historical root. The
+        extra emission is a separate native call through the freshly rebuilt
+        cold backend, with its own process receipt and complete journal.
+        """
+        if role not in FRONT or role in self.flats:
+            raise ValueError("dual frontend emission requires one fresh frontend source")
+        core = self.core(role)
+        projected = self.projected(core)
+        original = call(self.p, self.seed(profile), projected,
+                        label=role + ":independent-" + profile + "-machine-emission")
+        cached = call(self.p, self.seed("cold-bulk-word"), projected,
+                      label=role + ":derived-cold-frontend-machine-emission")
+        self.p.drop(core, projected)
+        self.flats[role] = original
+        return original, cached
 
     def framed(self, image, magic, pieces, label, extra=()):
         prefix = self.p.literal(magic)
@@ -349,7 +381,10 @@ def stage_semantic(build):
             s.seeds[profile] = image
             s.publish(image, "tmp-seed-" + profile)
     s.publish(generic, BOOTSTRAP[3], BOOTSTRAP[3])
-    front = [s.flat(role, "word" if role.startswith("seed_front_bulk/") else "v1") for role in FRONT]
+    pairs = [s.frontend_pair(role, "word" if role.startswith("seed_front_bulk/") else "v1")
+             for role in FRONT]
+    front = [pair[0] for pair in pairs]
+    cached_front = [pair[1] for pair in pairs]
     offset_words = []
     for i in range(6):
         prefix = p.concat(*front[3:3+i]) if i else p.literal(b"")
@@ -368,11 +403,26 @@ def stage_semantic(build):
     p.compare(projector, s.boot(1), label="bootstrap-projector-entire-image-equality")
     s.publish(projector, BOOTSTRAP[1], BOOTSTRAP[1])
     p.drop(*offset_words, inner)
+    # The four original rebuilt images and their equality checks above remain
+    # the trust roots. This extra, source-derived image is only a construction
+    # helper for later stages; it is not installed as a bootstrap root.
+    cached_offsets = []
+    for i in range(6):
+        prefix = p.concat(*cached_front[3:3+i]) if i else p.literal(b"")
+        n = p.length(prefix)
+        cached_offsets.append(p.number(n, 48, maximum=64 << 20))
+        p.drop(prefix, n)
+    cached_inner = p.concat(*cached_offsets, *cached_front[3:])
+    cached = s.framed(s.tool("seed_backend_assembly_packer", "v1"),
+                      b"HIASBA01", [*cached_front[:3], cached_inner],
+                      "derive-cached-construction-assembly")
+    s.publish(cached, COLD_ASSEMBLY)
+    p.drop(*cached_offsets, cached_inner, *cached_front)
 
 
 def cold_sha(s):
     fallback = s.flat("cold_sha256_stream", "word")
-    fast = s.flat("cold_sha256_nonalias", "cold-endian")
+    fast = s.flat("cold_sha256_nonalias", "cold-endian-shift")
     image = s.framed(s.tool("cold_sha256_alias_packer", "word"),
                     b"HIASHA01", [fallback, fast],
                     "cold-SHA-exact-alias-dispatch-and-independent-policies")
@@ -418,7 +468,7 @@ def stage_orchestration(build, entry=True):
     if entry:
         s.publish(s.flat("cold_build_entry"), "tmp-build-entry-policy", executable=False)
         s.publish(s.tool("cold_build_entry_packer"), "tmp-build-entry-packer")
-        s.publish(s.flat("cold_source_bootstrap_entry", "cold-bulk"),
+        s.publish(s.flat("cold_source_bootstrap_entry", "cold-bulk-word"),
                   "tmp-source-bootstrap-entry-policy", executable=False)
         s.publish(s.tool("cold_source_bootstrap_entry_packer", "v1"),
                   "tmp-source-bootstrap-entry-packer")
