@@ -1,8 +1,10 @@
 """Physical refusal controls for the current component reader's exact history."""
 from contextlib import contextmanager
 from pathlib import Path
+import importlib.util
 import os
 import stat
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -216,6 +218,36 @@ class ComponentReaderSourceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 subject.prepare(root, self.current)
 
+
+    def test_first_admission_rejects_source_changed_after_import(self):
+        root = self.stage()
+        path = root / subject.SOURCE
+        raw = path.read_bytes()
+        name = 'hia_component_reader_import_custody_control'
+        specification = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(specification)
+        with patch.dict(sys.modules, {name: module}):
+            specification.loader.exec_module(module)
+            self.assertEqual(module._EXECUTED_SOURCE, raw)
+            self.assertEqual(module._EXECUTED_PATH, path)
+            addition = b'\n# post-import source change before first admission'
+            self.assertEqual(len(addition), 51)
+            path.write_bytes(raw + addition)
+            try:
+                with self.assertRaisesRegex(ValueError, 'import-time source'):
+                    module.prepare(root, self.current)
+            finally:
+                path.write_bytes(raw)
+            # The import snapshot also binds the actual loaded source path.
+            other = root / 'other-executed-source.py'
+            other.write_bytes(raw)
+            with patch.object(module, '__file__', str(other)):
+                with self.assertRaisesRegex(ValueError, 'import-time source'):
+                    module.prepare(root, self.current)
+            original, admission = module.prepare(root, self.current)
+            self.assertEqual(original, self.prior)
+            module.verify_unchanged(admission)
+
     def test_capture_aliases_and_scope_cannot_be_rewritten_after_admission(self):
         root = self.stage()
         _, admission = subject.prepare(root, self.current)
@@ -242,4 +274,3 @@ class ComponentReaderSourceTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-

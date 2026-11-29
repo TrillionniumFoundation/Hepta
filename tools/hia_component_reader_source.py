@@ -61,6 +61,17 @@ def _physical(path):
         os.close(directory)
 
 
+_EXECUTED_PATH = Path(__file__).absolute()
+_EXECUTED_SOURCE, _EXECUTED_MODE = _physical(_EXECUTED_PATH)
+
+
+def _verify_executed_source():
+    origin = globals().get('__file__')
+    if (type(origin) is not str or Path(origin).absolute() != _EXECUTED_PATH
+            or _physical(_EXECUTED_PATH) != (_EXECUTED_SOURCE, _EXECUTED_MODE)):
+        raise ValueError('component reader differs from its complete import-time source')
+
+
 class Admission:
     def __init__(self, root, take):
         self.root = Path(root).absolute()
@@ -119,6 +130,7 @@ class Admission:
 def verify_unchanged(admission):
     if admission is None:
         return
+    _verify_executed_source()
     if type(admission) is not Admission or admission.sealed is None:
         raise ValueError('component reader admission is not sealed')
     if (tuple(sorted(admission.captured.items())),
@@ -138,10 +150,12 @@ def verify_unchanged(admission):
     for name, (path, value) in admission.sealed[1]:
         if _physical(path) != value or value[0] != expected[name][0]:
             raise ValueError('component reader loaded source changed at terminal readback')
+    _verify_executed_source()
 
 
 def prepare(root, data, *, take=Path.read_bytes):
     """Admit only the complete 8720-byte extension against its unchanged 8216-byte predecessor."""
+    _verify_executed_source()
     if pin(data) != CURRENT:
         raise ValueError('unrecognized complete extended component reader')
     state = Admission(root, take)
@@ -150,7 +164,8 @@ def prepare(root, data, *, take=Path.read_bytes):
     for name, fixed in ((HISTORY, HISTORY_PIN), (FIXTURE, FIXTURE_PIN)):
         if pin(state.read(state.root / name)) != fixed:
             raise ValueError('component reader fixed source-history authority changed: ' + name)
-    state.read(state.root / SOURCE)
+    if state.read(state.root / SOURCE) != _EXECUTED_SOURCE:
+        raise ValueError('component reader selected source differs from its import-time source')
     from tests import hia_component_authoring_history as component
     from tests import hia_installed_resource_history as history
     import sys
@@ -163,4 +178,3 @@ def prepare(root, data, *, take=Path.read_bytes):
         raise ValueError('complete component reader predecessor differs')
     state.seal()
     return original, state
-
