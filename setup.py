@@ -102,6 +102,15 @@ class AgentResourceBuild(build_py):
 class ColdSourceDistribution(sdist):
     """Include the source needed to reproduce the installed native command from an sdist."""
 
+    def run(self):
+        super().run()
+        helper_spec = spec_from_file_location(
+            '_hepta_native_sdist_build', ROOT / 'tools/hia_native_sdist.py')
+        helper = module_from_spec(helper_spec)
+        helper_spec.loader.exec_module(helper)
+        for archive in self.archive_files:
+            helper.stamp_source_distribution(Path(archive), root=ROOT)
+
     def make_release_tree(self, base_dir, files):
         contract = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
         manifest = json.loads((ROOT / contract).read_bytes())['source_identity']['files']

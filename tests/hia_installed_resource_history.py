@@ -14,10 +14,10 @@ PATH = 'tests/test_hia_agent_installed_resources.py'
 FIXTURE = 'tests/fixtures/hia_installed_resource_successors.json'
 FIXTURE_SHA256 = '1e67761e9fe72cdb4dba0c725de8b40ca980712406170d07a44358cf24b0319a'
 CURRENT_FIXTURE = 'tests/fixtures/hia_installed_resource_successors_v2.json'
-CURRENT_FIXTURE_SHA256 = '0846e0532a74ef62995eaa311afce4b05bc6fa4ffc7607691205877737d392e0'
+CURRENT_FIXTURE_SHA256 = '15e444d97f78c9b4ebea8cb876bb895a512147324b85de8269832cd01da259a3'
 COMPONENT_PATH = 'tests/hia_component_authoring_history.py'
 COMPONENT_FIXTURE = 'tests/fixtures/hia_installed_resource_component_history_v1.json'
-COMPONENT_FIXTURE_SHA256 = '16cbb0ab87f245becce1f9563d7f88890232c40eaefe18f8fa40b62b984c43da'
+COMPONENT_FIXTURE_SHA256 = '0c5acd47be1af3c015199bca78c38d9d44cc651d3b6da301dfb72c441e8b6f6c'
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -143,6 +143,32 @@ def current_predecessor(name, data, *, root=None, take=Path.read_bytes):
         capture.verify()
 
 
+def binding_predecessor(name, data, *, root=None, take=Path.read_bytes):
+    """Replay the exact prior observation; retain and reread all physical inputs."""
+    if name != PATH:
+        return data
+    capture = _Capture(ROOT if root is None else root, take)
+    try:
+        value = _current(capture.read(CURRENT_FIXTURE))
+        relation, review = value['binding_caller_relation'], value['binding_review']
+        if (review['schema'] != 'hepta.hia.installed-resource-binding-successor.v1'
+                or review['historical_projection_is_physical_source'] is not False
+                or relation['original'] != {
+                    'bytes': 100284,
+                    'sha256': 'dc2e2675f879617d927fcd62fa9ec7231213ae9fe9220f1d2df609a9c68d94a3'}
+                or review['helper']['path'] != 'tests/hia_native_resource_bindings.py'):
+            raise ValueError('installed resource binding history scope differs')
+        if pin(data) != relation['current']:
+            return data
+        if capture.read(PATH) != data:
+            raise ValueError('binding caller argument differs from its physical source')
+        if pin(capture.read(review['helper']['path'])) != review['helper']['pin']:
+            raise ValueError('complete native resource observation helper differs')
+        return _reverse(data, relation)
+    finally:
+        capture.verify()
+
+
 def component_authoring_predecessor(name, data, *, root=None, take=Path.read_bytes):
     """Project only the exact extended component reader for its older QA domain."""
     if name != COMPONENT_PATH:
@@ -212,12 +238,41 @@ def _function(capture, name, symbol, namespace):
     return namespace[symbol]
 
 
+def _word_inventory_successor(capture, value):
+    review = value['word_inventory_successor']
+    resource = 'examples/hia_bootstrap/service_bootstrap_word.hepta'
+    if (review['schema'] != 'hepta.hia.installed-word-resource-successor.v1'
+            or review['path'] != 'hepta/hia_agent_contract.py'
+            or review['resource'] != resource
+            or review['archive_used_to_derive_inventory'] is not False):
+        raise ValueError('Word resource source successor differs')
+    current = capture.read(review['path'])
+    previous = _reverse(current, review['producer_relation'])
+    if pin(previous) != {
+            'bytes': 36639,
+            'sha256': 'dc57d5fd034cc8e76dbb63078f6e4ebfa1180ca6ba751cc56bdce30b9465e20c'}:
+        raise ValueError('complete previous Agent resource producer differs')
+    native = _literal(capture, review['path'], 'NATIVE_SOURCE_FILES')
+    if (len(native) != 246 or len(set(native)) != 246 or resource not in native
+            or 'examples/hia_bootstrap/service_bootstrap.hepta' not in native):
+        raise ValueError('complete native resource successor domain differs')
+    for key, size in (('baseline', 406), ('complete', 493)):
+        prior = review['previous_inventory'][key]
+        names = prior['names']
+        if (prior['count'] != size or len(names) != size or names != sorted(set(names))
+                or resource in names
+                or value['inventory'][key]['names'] != sorted([*names, resource])
+                or value['inventory'][key]['count'] != size + 1):
+            raise ValueError('complete prior and current Word resource inventory differs')
+
+
 def reviewed_inventory(root, current_expected, *, take=Path.read_bytes):
     """Derive and verify current data names from independently frozen producers."""
     capture = _Capture(root, take)
     try:
         original = _parse(capture.read(FIXTURE))
         value = _current(capture.read(CURRENT_FIXTURE))
+        _word_inventory_successor(capture, value)
         domain = value['inventory']
         baseline = set(domain['baseline']['names'])
         if set(current_expected) != baseline:

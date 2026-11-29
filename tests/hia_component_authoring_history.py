@@ -19,13 +19,13 @@ FIXTURE_SHA256 = '5aa32081d30e10ef29edec087c209031b21e617d9d00dcdb6338f404b01f2f
 CURRENT_INPUTS = {
     'tests/test_hia_agent_installed_resources.py': {
         "current": {
-            "bytes": 100284,
-            "sha256": "dc2e2675f879617d927fcd62fa9ec7231213ae9fe9220f1d2df609a9c68d94a3"
+            "bytes": 100794,
+            "sha256": "f255312ee5df8f1f175aafa3aa3d2e95c866c77d975e2866d43d77d621d8215b"
         },
         "fixture": "tests/fixtures/hia_installed_resource_successors_v2.json",
         "fixture_pin": {
-            "bytes": 165007,
-            "sha256": "0846e0532a74ef62995eaa311afce4b05bc6fa4ffc7607691205877737d392e0"
+            "bytes": 240739,
+            "sha256": "15e444d97f78c9b4ebea8cb876bb895a512147324b85de8269832cd01da259a3"
         },
         "schema": "hepta.hia.installed-resource-successors.v2"
     },
@@ -105,12 +105,46 @@ CURRENT_INPUTS = {
 ENGINE = 'tools/hia_frozen_component_sources.py'
 ENGINE_PIN = {'bytes': 15561, 'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'}
 
+CALLER_VIEW = 'tools/hia_caller_view_source_history.py'
+CALLER_VIEW_PIN = {'bytes': 11973, 'sha256': '613ab940bc23259f88f0fc09bc2c8f50a8825ba3e3171d2675b8c217481177fe'}
+NATIVE_COLD = 'tools/hia_native_cold_caller_history.py'
+NATIVE_COLD_PIN = {'bytes': 44659, 'sha256': '0beac4d7b6f9ca0f87aa7b8f6b63cf2ec0a234228e7358d8ff0f33f8e78ee6e1'}
+EXECUTION_BUDGET = 'tests/test_hia_execution_budget_native.py'
+EXECUTION_BUDGET_CURRENT = {'bytes': 59209, 'sha256': '0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78'}
+
 
 def _pin(raw):
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
 
 
 def _current_predecessor(name, raw, *, root, take):
+    if name == EXECUTION_BUDGET and _pin(raw) == EXECUTION_BUDGET_CURRENT:
+        helper = take(root / CALLER_VIEW)
+        if _pin(helper) != CALLER_VIEW_PIN:
+            raise ValueError('execution budget caller-view reader differs')
+        from tools import hia_caller_view_source_history as caller_view
+        if Path(caller_view.__file__).read_bytes() != helper:
+            raise ValueError('execution budget imported another caller-view reader')
+        projected, history = caller_view.prepare(root, {name: raw}, take=take)
+        if history is None:
+            raise ValueError('execution budget caller-view relation is absent')
+        cold_history = None
+        try:
+            cold_bytes = take(root / NATIVE_COLD)
+            if _pin(cold_bytes) != NATIVE_COLD_PIN:
+                raise ValueError('execution budget native-cold reader differs')
+            from tools import hia_native_cold_caller_history as native_cold
+            if Path(native_cold.__file__).read_bytes() != cold_bytes:
+                raise ValueError('execution budget imported another native-cold reader')
+            if _pin(projected[name]) != native_cold.KNOWN_CURRENT.get(name):
+                raise ValueError('execution budget native-cold predecessor differs')
+            projected, cold_history = native_cold.prepare(
+                root, projected, take=history['prior_take'])
+            return projected[name]
+        finally:
+            if cold_history is not None:
+                native_cold.verify_unchanged(cold_history)
+            caller_view.verify_unchanged(history)
     spec = CURRENT_INPUTS.get(name)
     if spec is None or _pin(raw) != spec['current']:
         return raw

@@ -1013,6 +1013,22 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'native/bootstrap/linux-x86_64/bin/hia-cold-build',
+    'native/bootstrap/linux-x86_64/bin/hia-cold-process-owner',
+    'native/bootstrap/linux-x86_64/bin/hia-cold-qualification-driver',
+    'native/bootstrap/linux-x86_64/bin/hia-independent-subprocess',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-assembly',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-backend',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-filter-pack',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-projector',
+    'native/bootstrap/linux-x86_64/evidence/construction-report.json',
+    'native/bootstrap/linux-x86_64/evidence/custody.json',
+    'native/bootstrap/linux-x86_64/evidence/entry-packet.hiaqbe',
+    'native/bootstrap/linux-x86_64/evidence/initial-tools-report.json',
+    'native/bootstrap/linux-x86_64/evidence/published-build-campaign.json',
+    'native/bootstrap/linux-x86_64/evidence/source-manifest.json',
+    'native/bootstrap/linux-x86_64/manifest.json',
+    'tests/hia_native_resource_bindings.py',
     'docs/HIA_NATIVE_MANAGED_WORKER_STATE.md',
     'hepta/hia_agent_macro_discovery.py',
     'tests/fixtures/hia_system_jobctl_diagnostic_json_pre_compaction.py',

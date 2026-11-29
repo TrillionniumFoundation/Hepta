@@ -37,18 +37,34 @@ and checks them again at exit; the projected historical bytes are never reported
 as the current physical source. The separate fixtures avoid a self-referential
 hash dependency, and every earlier fixture and expected identity remains intact.
 
-All thirty original methods remain. Twenty eight are identical as complete
-ASTs. The two reviewed changes select the explicit reference profile and extend
-the exact installed resource observation to current products. Existing Worker,
-owner, byte, image manifest, package exclusion, VM, syscall and time limits are
-retained.
+All thirty original methods remain. The complete caller at commit `7577c133`
+is retained by a whole-file inverse, including its original 28 unchanged ASTs
+and two reviewed method changes. That historical projection is never presented
+as current physical source. The final physical caller has 27 unchanged ASTs;
+its three reviewed differences are the source binding observation, setUpClass,
+and the exact wheel resource inventory. The original installed source-binding
+method and every byte assertion in it remain unchanged. Existing Worker,
+owner, image manifest, package exclusion, VM, syscall and time limits remain.
+
+The binding observer explicitly retains the original 100 resources, adds eight
+runtime resources, and observes 138 native construction and identity inputs.
+It checks 107 actual SOURCE/SOURCES bindings, the legacy bootstrap-to-Word
+successor, and all 246 real Worker identity reads. Every intercepted operation
+forwards the original function and return value. Actual serializer output is
+independently decoded; full paths preserve same-stem `.hepta` and `.hiastd`
+members. The identical observer is embedded in the isolated installed child.
+Both its complete source and the caller are captured and reread by the fixed
+history relation. Unknown source bytes remain inadmissible.
 
 ## Current independently declared domains
 
 The test constructs its baseline from the actual Agent resource declarations
 and the unchanged complete native owner rules. The frozen current baseline has
-406 names and contains every one of the original 261 names. Producer evolution
-accounts for the remaining 145 names. No wheel supplies an expected name.
+407 names and contains every one of the original 261 names. Producer evolution
+accounts for the remaining 146 names. The explicit new Word resource is added
+to the actual Agent producer, so setup copies it and Worker identity includes
+its actual bytes. Its complete previous producer and previous 406-name baseline
+are retained by fixed source history. No wheel supplies an expected name.
 
 | Domain | Current observation |
 | --- | --- |
@@ -60,8 +76,9 @@ accounts for the remaining 145 names. No wheel supplies an expected name.
 | Native NDU products | Eight package-root members with fixed construction identities and archive modes |
 | Assembly companions | Five images; original pin slots 15–17 and current extensions 18–19 |
 
-The current data inventory is exactly 493 names: 406 baseline names plus 87
-additional distinct names. The source extension contains 104 names; its 22
+The current data inventory is exactly 494 names: 407 baseline names plus 87
+additional distinct names. The complete prior 493-name inventory remains a
+strict subset; the sole new name is the actual Word bootstrap source. The source extension contains 104 names; its 22
 explicit overlaps with the baseline are retained and checked. Five assembly
 images account for the remaining added native data. The eight NDU products are
 package-root members and are checked separately, including both fixed receipts,
@@ -79,6 +96,24 @@ domain remains in the historical fixture. The current evaluator, rank engine,
 context, normalizer, proof, threshold and their two receipts use their current
 HIA implementation and the separately retained independent Rust reference
 identity. Historical source replay grants no new runtime authority.
+
+## Source distribution custody
+
+The source package carries the fixed 15-file Linux bootstrap bundle, including
+its manifest, eight executable Git members and seven evidence members. These
+are explicitly declared development inputs, not additions to the HIA native
+source authority. The original trust-root bytes and pins remain unchanged.
+The complete source package support declaration has 1,810 names; combined with
+the 346 actual Agent resources, its exact MANIFEST domain has 2,156 names.
+The new binding observer and all fixed bootstrap inputs are independently
+registered in development source and MANIFEST catalogs.
+
+Direct setup sdist now uses the same source-custody stamping function as the
+backend. The stamp requires every fixed bootstrap input, checks the actual
+archive members, and materializes a new independent Git identity. Repeated
+stamping is byte-identical. The production provenance tests retain their real
+missing-marker and stale-contract failures; these component results do not
+establish full cold or installed qualification.
 
 ## Required qualification
 

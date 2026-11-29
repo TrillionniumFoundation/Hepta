@@ -49,21 +49,39 @@ class InstalledResourceHistoryTests(unittest.TestCase):
                     for cls in ast.parse(source).body if isinstance(cls, ast.ClassDef)
                     for node in cls.body if isinstance(node, ast.FunctionDef)}
 
-        old, new = methods(original), methods(raw)
+        prior = history.binding_predecessor(history.PATH, raw, root=ROOT)
+        self.assertEqual(history.pin(prior), {
+            'bytes': 100284,
+            'sha256': 'dc2e2675f879617d927fcd62fa9ec7231213ae9fe9220f1d2df609a9c68d94a3'})
+        old, new = methods(original), methods(prior)
         self.assertEqual(set(old), set(new))
         self.assertEqual(len(old), 30)
         self.assertEqual({name for name in old if old[name] != new[name]}, {
             ('AgentInstalledResourceTests', 'setUpClass'),
             ('AgentInstalledResourceTests', 'test_wheel_resources_are_exact_and_worker_identity_matches_source')})
         self.assertEqual(sum(old[name] == new[name] for name in old), 28)
+        actual = methods(raw)
+        self.assertEqual(set(actual), set(old))
+        expected_changes = {
+            ('AgentInstalledResourceSourceTests', 'test_complete_source_binding_map_matches_each_actual_runtime_bridge'),
+            ('AgentInstalledResourceTests', 'setUpClass'),
+            ('AgentInstalledResourceTests', 'test_wheel_resources_are_exact_and_worker_identity_matches_source')}
+        self.assertEqual({name for name in old if old[name] != actual[name]}, expected_changes)
+        self.assertEqual({name for name in new if new[name] != actual[name]}, expected_changes)
+        self.assertEqual(sum(old[name] == actual[name] for name in old), 27)
+        installed = ('AgentInstalledResourceTests', 'test_all_native_Source_bindings_are_actual_installed_package_bytes')
+        self.assertEqual(actual[installed], new[installed])
+        self.assertEqual(actual[installed], old[installed])
 
     def test_unreviewed_whole_sources_and_fixed_fixtures_are_not_admitted(self):
         raw = (ROOT / history.PATH).read_bytes()
         for changed in (raw + b'# unreviewed change\n', raw[:-1], b'X' + raw[1:]):
             self.assertEqual(history.current_predecessor(history.PATH, changed, root=ROOT), changed)
             self.assertEqual(history.reference_source(history.PATH, changed, root=ROOT), changed)
+            self.assertEqual(history.binding_predecessor(history.PATH, changed, root=ROOT), changed)
         self.assertEqual(history.current_predecessor('another.py', raw, root=ROOT), raw)
         self.assertEqual(history.reference_source('another.py', raw, root=ROOT), raw)
+        self.assertEqual(history.binding_predecessor('another.py', raw, root=ROOT), raw)
         with self.assertRaises(ValueError):
             history._parse((ROOT / history.FIXTURE).read_bytes() + b'\n')
         with self.assertRaises(ValueError):
@@ -74,6 +92,12 @@ class InstalledResourceHistoryTests(unittest.TestCase):
         relation = history.current_records(ROOT)['current_caller_relation']
         for offset in (True, False, -1, 1 << 30):
             changed = copy.deepcopy(relation)
+            changed['splices'][0]['offset'] = offset
+            with self.assertRaises(ValueError):
+                history._reverse(raw, changed)
+        binding = history.current_records(ROOT)['binding_caller_relation']
+        for offset in (True, False, -1, 1 << 30):
+            changed = copy.deepcopy(binding)
             changed['splices'][0]['offset'] = offset
             with self.assertRaises(ValueError):
                 history._reverse(raw, changed)
@@ -98,6 +122,23 @@ class InstalledResourceHistoryTests(unittest.TestCase):
             history.current_predecessor(history.PATH, raw, root=ROOT,
                 take=lambda path: raw + b' ' if path == ROOT / history.PATH else path.read_bytes())
 
+        helper = 'tests/hia_native_resource_bindings.py'
+        for target in (history.CURRENT_FIXTURE, history.PATH, helper):
+            calls = {}
+
+            def take(path):
+                data = path.read_bytes()
+                calls[path] = calls.get(path, 0) + 1
+                return data + b' ' if path == ROOT / target and calls[path] > 1 else data
+
+            with self.assertRaises(ValueError):
+                history.binding_predecessor(history.PATH, raw, root=ROOT, take=take)
+        for target in (history.PATH, helper):
+            with self.assertRaises(ValueError):
+                history.binding_predecessor(history.PATH, raw, root=ROOT,
+                    take=lambda path: path.read_bytes() + b' ' if path == ROOT / target
+                                      else path.read_bytes())
+
     def test_current_producers_retain_original_domain_and_cover_complete_new_domain(self):
         original = history.records(ROOT)
         current = history.current_records(ROOT)['inventory']
@@ -106,16 +147,30 @@ class InstalledResourceHistoryTests(unittest.TestCase):
         self.assertEqual(len(original['legacy_domain']['names']), 261)
         self.assertEqual(len(original['reviewed_additional']['names']), 29)
         self.assertTrue(set(original['legacy_domain']['names']) <= baseline)
-        self.assertEqual(len(baseline), 406)
+        self.assertEqual(len(baseline), 407)
         self.assertEqual(len(sources), 104)
         self.assertEqual(len(set(sources)), 104)
         self.assertEqual(len(images), 5)
-        self.assertEqual(len(actual), 493)
+        self.assertEqual(len(actual), 494)
         self.assertEqual(actual, set(current['complete']['names']))
         self.assertEqual(len(actual - baseline), 87)
         self.assertEqual(len(current['ndu_fixed_sources']), 91)
         self.assertEqual(len(current['ndu_native_members']), 8)
         self.assertEqual(tuple(images[:3]), tuple(original['reviewed_additional']['assembly']))
+        prior = history.current_records(ROOT)['word_inventory_successor']['previous_inventory']
+        self.assertEqual(len(prior['baseline']['names']), 406)
+        self.assertEqual(len(prior['complete']['names']), 493)
+        word = 'examples/hia_bootstrap/service_bootstrap_word.hepta'
+        self.assertEqual(baseline - set(prior['baseline']['names']), {word})
+        self.assertEqual(actual - set(prior['complete']['names']), {word})
+        self.assertTrue(set(prior['baseline']['names']) <= baseline)
+        self.assertTrue(set(prior['complete']['names']) <= actual)
+        self.assertTrue(set(original['legacy_domain']['names']) <= set(prior['baseline']['names']))
+        for changed in (b' ', b'# producer changed\n'):
+            with self.assertRaises(ValueError):
+                history.reviewed_inventory(ROOT, baseline,
+                    take=lambda path: path.read_bytes() + changed
+                        if path == ROOT / 'hepta/hia_agent_contract.py' else path.read_bytes())
 
     def test_missing_or_unreviewed_baseline_still_refuses(self):
         baseline = set(history.current_records(ROOT)['inventory']['baseline']['names'])

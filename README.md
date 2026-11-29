@@ -80,9 +80,12 @@ absolute path to the matching source-bound `hia-cold-build` executable.
 Its own digest, source identity and construction evidence must also match
 the selected construction inputs.
 
-These are explicit build inputs; this checkout does not contain a bundled
-bootstrap directory. The release and installed-source-rebuild records
-identify the actual seed locations and bytes used for a qualified build.
+The checkout includes the fixed bootstrap trust inputs in
+`native/bootstrap/linux-x86_64/`, together with their manifest and
+construction evidence. Continue to supply `BOOTSTRAP` and `NATIVE_BUILD`
+explicitly after checking those recorded identities. The release and
+installed-source-rebuild records bind the actual seed locations and bytes
+to the particular source build being qualified.
 
 Use a dedicated checkout owned by your account on an executable local
 filesystem. Native source capture requires private directories and read-only

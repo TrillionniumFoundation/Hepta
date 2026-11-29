@@ -24,7 +24,11 @@ ENGINE = 'tools/hia_frozen_component_sources.py'
 ENGINE_PIN = {'bytes': 15561, 'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'}
 COMPONENT_AUTHORING = 'tests/hia_component_authoring_history.py'
 RESOURCE_HISTORY = 'tests/hia_installed_resource_history.py'
-RESOURCE_HISTORY_PIN = {'bytes': 17692, 'sha256': '06ef671fccc95a43f81c12bcc36c571fb09fe8e44ad0e7e3a7177092ecd20dcb'}
+RESOURCE_HISTORY_PIN = {'bytes': 20746, 'sha256': '4027bb60cd08072ff84a4b264fcb01e93f8882bc40101f958e4b5124e5d1b621'}
+CALLER_VIEW = 'tools/hia_caller_view_source_history.py'
+CALLER_VIEW_PIN = {'bytes': 11973, 'sha256': '613ab940bc23259f88f0fc09bc2c8f50a8825ba3e3171d2675b8c217481177fe'}
+EXECUTION_BUDGET = 'tests/test_hia_execution_budget_native.py'
+EXECUTION_BUDGET_CURRENT = {'bytes': 59209, 'sha256': '0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78'}
 TESTS = {
     'scoped': 'tests/test_hia_scoped_caller_source_history.py',
     'evaluation': 'tests/test_hia_evaluation_caller_admission.py',
@@ -113,6 +117,20 @@ def historical_view(root, domain, *, take=Path.read_bytes):
             or set(row['reviewed_callers']) != set(row['callers'])):
         raise ValueError('source fixture caller inventory differs')
     values = {name: capture(root / _name(name)) for name in row['inputs']}
+    caller_view, caller_history = None, None
+    if (domain == 'evaluation' and EXECUTION_BUDGET in values
+            and pin(values[EXECUTION_BUDGET]) != row['inputs'][EXECUTION_BUDGET]):
+        caller_bytes = capture(root / CALLER_VIEW)
+        if pin(caller_bytes) != CALLER_VIEW_PIN:
+            raise ValueError('evaluation caller-view source reader differs')
+        from tools import hia_caller_view_source_history as caller_view
+        if Path(caller_view.__file__).read_bytes() != caller_bytes:
+            raise ValueError('evaluation imported another caller-view reader')
+        projected, caller_history = caller_view.prepare(
+            root, {EXECUTION_BUDGET: values[EXECUTION_BUDGET]}, take=capture)
+        if caller_history is None:
+            raise ValueError('evaluation execution budget relation is unreviewed')
+        values[EXECUTION_BUDGET] = projected[EXECUTION_BUDGET]
     resource_history = None
     if (domain == 'evaluation' and COMPONENT_AUTHORING in values
             and pin(values[COMPONENT_AUTHORING]) != row['inputs'][COMPONENT_AUTHORING]):
@@ -136,7 +154,10 @@ def historical_view(root, domain, *, take=Path.read_bytes):
     projected = dict(values)
     cold_histories, composition_histories = [], []
     for name in row['callers']:
-        selected, selected_take = values[name], capture
+        selected = values[name]
+        selected_take = (caller_history['prior_take']
+                         if name == EXECUTION_BUDGET and caller_history is not None
+                         else capture)
         if pin(selected) == composition.CURRENT.get(name):
             previous, history = composition.prepare(root, {name: selected}, take=selected_take)
             if history is None:
@@ -161,6 +182,7 @@ def historical_view(root, domain, *, take=Path.read_bytes):
         'reviewed_callers': dict(row['reviewed_callers']),
         'native_cold_reviews': [h['review'] for h in cold_histories],
         'composition_reviews': [h['review'] for h in composition_histories],
+        'caller_view_review': caller_history['review'] if caller_history is not None else None,
         'physical_capture_rewritten': False,
         'historical_view_is_current_repository': False,
         'native_product_execution_claimed': False,
@@ -182,6 +204,8 @@ def historical_view(root, domain, *, take=Path.read_bytes):
                 if (stage / name).read_bytes() != raw:
                     raise ValueError('declared historical source view changed: ' + name)
     finally:
+        if caller_history is not None:
+            caller_view.verify_unchanged(caller_history)
         for history in cold_histories:
             cold.verify_unchanged(history)
         for history in composition_histories:

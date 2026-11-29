@@ -23,11 +23,30 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "HIA_SOURCE_DISTRIBUTION.json"
 SCHEMA = "hepta.hia.native-default-source-distribution.v1"
+# Fixed development trust inputs, separate from the native-only source authority.
+BOOTSTRAP_RESOURCES = (
+    "native/bootstrap/linux-x86_64/bin/hia-cold-build",
+    "native/bootstrap/linux-x86_64/bin/hia-cold-process-owner",
+    "native/bootstrap/linux-x86_64/bin/hia-cold-qualification-driver",
+    "native/bootstrap/linux-x86_64/bin/hia-independent-subprocess",
+    "native/bootstrap/linux-x86_64/bin/hia-seed-assembly",
+    "native/bootstrap/linux-x86_64/bin/hia-seed-backend",
+    "native/bootstrap/linux-x86_64/bin/hia-seed-filter-pack",
+    "native/bootstrap/linux-x86_64/bin/hia-seed-projector",
+    "native/bootstrap/linux-x86_64/evidence/construction-report.json",
+    "native/bootstrap/linux-x86_64/evidence/custody.json",
+    "native/bootstrap/linux-x86_64/evidence/entry-packet.hiaqbe",
+    "native/bootstrap/linux-x86_64/evidence/initial-tools-report.json",
+    "native/bootstrap/linux-x86_64/evidence/published-build-campaign.json",
+    "native/bootstrap/linux-x86_64/evidence/source-manifest.json",
+    "native/bootstrap/linux-x86_64/manifest.json",
+)
 REQUIRED = (
     "pyproject.toml", "tools/hia_wheel_backend.py",
     "tools/hia_native_sdist.py", "tools/build_hia_native_distribution.py",
     "tools/build_hia_native_command_wheel.py",
     "docs/HIA_NATIVE_SOURCE_AUTHORITY.json", "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    *BOOTSTRAP_RESOURCES,
 )
 
 

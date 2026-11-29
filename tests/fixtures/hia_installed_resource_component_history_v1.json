@@ -4,8 +4,8 @@
   "path": "tests/hia_component_authoring_history.py",
   "relation": {
     "current": {
-      "bytes": 8722,
-      "sha256": "176305911b3e06ca1cf657f229f3bfa49dd44d3eb024ec798edc2bb502622d0e"
+      "bytes": 10831,
+      "sha256": "3b6a5f66db23047dd73de2b76e8d26ad7a99dbbdbdda3e18f84cfccd354c68e9"
     },
     "original": {
       "bytes": 8216,
@@ -13,9 +13,19 @@
     },
     "splices": [
       {
-        "after": "    'tests/test_hia_agent_installed_resources.py': {\n        \"current\": {\n            \"bytes\": 100284,\n            \"sha256\": \"dc2e2675f879617d927fcd62fa9ec7231213ae9fe9220f1d2df609a9c68d94a3\"\n        },\n        \"fixture\": \"tests/fixtures/hia_installed_resource_successors_v2.json\",\n        \"fixture_pin\": {\n            \"bytes\": 165007,\n            \"sha256\": \"0846e0532a74ef62995eaa311afce4b05bc6fa4ffc7607691205877737d392e0\"\n        },\n        \"schema\": \"hepta.hia.installed-resource-successors.v2\"\n    },\n",
+        "after": "    'tests/test_hia_agent_installed_resources.py': {\n        \"current\": {\n            \"bytes\": 100794,\n            \"sha256\": \"f255312ee5df8f1f175aafa3aa3d2e95c866c77d975e2866d43d77d621d8215b\"\n        },\n        \"fixture\": \"tests/fixtures/hia_installed_resource_successors_v2.json\",\n        \"fixture_pin\": {\n            \"bytes\": 240739,\n            \"sha256\": \"15e444d97f78c9b4ebea8cb876bb895a512147324b85de8269832cd01da259a3\"\n        },\n        \"schema\": \"hepta.hia.installed-resource-successors.v2\"\n    },\n",
         "before": "",
         "offset": 741
+      },
+      {
+        "after": "CALLER_VIEW = 'tools/hia_caller_view_source_history.py'\nCALLER_VIEW_PIN = {'bytes': 11973, 'sha256': '613ab940bc23259f88f0fc09bc2c8f50a8825ba3e3171d2675b8c217481177fe'}\nNATIVE_COLD = 'tools/hia_native_cold_caller_history.py'\nNATIVE_COLD_PIN = {'bytes': 44659, 'sha256': '0beac4d7b6f9ca0f87aa7b8f6b63cf2ec0a234228e7358d8ff0f33f8e78ee6e1'}\nEXECUTION_BUDGET = 'tests/test_hia_execution_budget_native.py'\nEXECUTION_BUDGET_CURRENT = {'bytes': 59209, 'sha256': '0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78'}\n\n",
+        "before": "",
+        "offset": 3883
+      },
+      {
+        "after": "    if name == EXECUTION_BUDGET and _pin(raw) == EXECUTION_BUDGET_CURRENT:\n        helper = take(root / CALLER_VIEW)\n        if _pin(helper) != CALLER_VIEW_PIN:\n            raise ValueError('execution budget caller-view reader differs')\n        from tools import hia_caller_view_source_history as caller_view\n        if Path(caller_view.__file__).read_bytes() != helper:\n            raise ValueError('execution budget imported another caller-view reader')\n        projected, history = caller_view.prepare(root, {name: raw}, take=take)\n        if history is None:\n            raise ValueError('execution budget caller-view relation is absent')\n        cold_history = None\n        try:\n            cold_bytes = take(root / NATIVE_COLD)\n            if _pin(cold_bytes) != NATIVE_COLD_PIN:\n                raise ValueError('execution budget native-cold reader differs')\n            from tools import hia_native_cold_caller_history as native_cold\n            if Path(native_cold.__file__).read_bytes() != cold_bytes:\n                raise ValueError('execution budget imported another native-cold reader')\n            if _pin(projected[name]) != native_cold.KNOWN_CURRENT.get(name):\n                raise ValueError('execution budget native-cold predecessor differs')\n            projected, cold_history = native_cold.prepare(\n                root, projected, take=history['prior_take'])\n            return projected[name]\n        finally:\n            if cold_history is not None:\n                native_cold.verify_unchanged(cold_history)\n            caller_view.verify_unchanged(history)\n",
+        "before": "",
+        "offset": 4019
       }
     ]
   },

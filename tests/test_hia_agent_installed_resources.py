@@ -19,8 +19,24 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 # The two declared native package files also belong in the actual wheel;
 # all other support paths remain absent from its package root.
 SDIST_SUPPORT_FILES=(
+    'native/bootstrap/linux-x86_64/bin/hia-cold-build',
+    'native/bootstrap/linux-x86_64/bin/hia-cold-process-owner',
+    'native/bootstrap/linux-x86_64/bin/hia-cold-qualification-driver',
+    'native/bootstrap/linux-x86_64/bin/hia-independent-subprocess',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-assembly',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-backend',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-filter-pack',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-projector',
+    'native/bootstrap/linux-x86_64/evidence/construction-report.json',
+    'native/bootstrap/linux-x86_64/evidence/custody.json',
+    'native/bootstrap/linux-x86_64/evidence/entry-packet.hiaqbe',
+    'native/bootstrap/linux-x86_64/evidence/initial-tools-report.json',
+    'native/bootstrap/linux-x86_64/evidence/published-build-campaign.json',
+    'native/bootstrap/linux-x86_64/evidence/source-manifest.json',
+    'native/bootstrap/linux-x86_64/manifest.json',
     'docs/HIA_INSTALLED_RESOURCE_CONTINUITY.md',
     'tests/hia_installed_resource_history.py',
+    'tests/hia_native_resource_bindings.py',
     'tests/test_hia_installed_resource_history.py',
     'tests/fixtures/hia_installed_resource_successors.json',
     'tests/fixtures/hia_installed_resource_successors_v2.json',
@@ -975,21 +991,14 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
             self.assertLessEqual(set(RESOURCES),set(paths))
 
     def test_complete_source_binding_map_matches_each_actual_runtime_bridge(self):
-        from importlib import import_module
-        observed={}
-        for resource in NATIVE_SOURCE_FILES:
-            name=Path(resource).stem
-            if name in BUNDLED_SOURCE_BINDINGS:
-                module,key=BUNDLED_SOURCE_BINDINGS[name]
-                source=import_module(module).SOURCES[key]
-            elif name=='native_mapping':
-                source=import_module('hepta.native_mapping_native').SOURCE
-            else:
-                source=import_module('hepta.hia_'+name+'_native').SOURCE
+        from tests.hia_native_resource_bindings import observe_native_source_bindings
+        observed=observe_native_source_bindings(ROOT,BUNDLED_SOURCE_BINDINGS)
+        self.assertEqual(set(observed),set(NATIVE_SOURCE_FILES))
+        for resource,source in observed.items():
             self.assertEqual(source,ROOT/resource)
-            observed[name]=source
         self.assertEqual(len(observed),len(NATIVE_SOURCE_FILES))
-        self.assertLessEqual(set(BUNDLED_SOURCE_BINDINGS),set(observed))
+        self.assertLessEqual(set(BUNDLED_SOURCE_BINDINGS),
+                             {Path(name).stem for name in observed})
 
 class AgentInstalledResourceTests(unittest.TestCase):
     @classmethod
@@ -1158,7 +1167,8 @@ class AgentInstalledResourceTests(unittest.TestCase):
             cls.source_builder=cls.source_build/'hia-source-build'
             cls.source_builder.write_bytes(code);cls.source_builder.chmod(0o500)
         prefix=CHILD.split('from hepta.cli import')[0]
-        cls.child='import sys\nsys.path.insert(0,sys.argv[1])\n'+prefix+'\nBUNDLED_SOURCE_BINDINGS='+repr(BUNDLED_SOURCE_BINDINGS)+'\n'+'''
+        from tests.hia_native_resource_bindings import observer_source
+        cls.child='import sys\nsys.path.insert(0,sys.argv[1])\n'+prefix+'\nBUNDLED_SOURCE_BINDINGS='+repr(BUNDLED_SOURCE_BINDINGS)+'\n'+observer_source()+'''
 from pathlib import Path
 from hepta import hia_agent_store as store
 from hepta.hia_agent_identity_native import SOURCE
@@ -1267,21 +1277,13 @@ elif sys.argv[2] in ('source-build','nominal-json'):
         sys.stdout.buffer.write(packed.stdout)
     assert not any(n=='tools' or n.startswith('tools.') for n in sys.modules)
 elif sys.argv[2]=='source-bindings':
-    from importlib import import_module
-    from hepta.hia_agent_contract import NATIVE_SOURCE_FILES
-    names=[Path(name).stem for name in NATIVE_SOURCE_FILES]
+    bindings=observe_native_source_bindings(
+        Path(sys.argv[1])/'hepta/_data',BUNDLED_SOURCE_BINDINGS)
     observed={}
-    for name in names:
-        if name in BUNDLED_SOURCE_BINDINGS:
-            module,key=BUNDLED_SOURCE_BINDINGS[name]
-            source=import_module(module).SOURCES[key]
-        elif name=='native_mapping':
-            source=import_module('hepta.native_mapping_native').SOURCE
-        else:
-            source=import_module('hepta.hia_'+name+'_native').SOURCE
+    for resource,source in bindings.items():
         assert Path(sys.argv[1]) in source.parents,source
         assert source.is_file(),source
-        observed[name]=str(source.relative_to(Path(sys.argv[1])/'hepta/_data'))
+        observed[resource]=str(source.relative_to(Path(sys.argv[1])/'hepta/_data'))
     print(__import__('json').dumps(observed,sort_keys=True))
 elif sys.argv[2] in ('native-Core','native-Core-whole'):
     import os
@@ -1563,8 +1565,8 @@ assert not blocked.intersection(sys.modules)
             from tests.hia_installed_resource_history import reviewed_inventory, assembly_identity, ndu_identity
             baseline=native|set(RESOURCES)|set(EXECUTABLE_CAPTURE_RESOURCES)|set(VM_INTEGER_DIVREM_RESOURCES)|set(VM_INTEGER_ARITHMETIC_RESOURCES)|set(VM_INTEGER_SCALAR_RESOURCES)
             more_sources,more_images,expected=reviewed_inventory(ROOT,baseline)
-            self.assertEqual(len(baseline),406)
-            self.assertEqual(len(expected),493)
+            self.assertEqual(len(baseline),407)
+            self.assertEqual(len(expected),494)
             self.assertEqual(bundled,expected)
             assembly_identity(z,ROOT)
             ndu_identity(z,self.installed,ROOT)
