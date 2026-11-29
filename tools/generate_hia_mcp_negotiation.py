@@ -97,7 +97,7 @@ def render():
               .replace('FALLBACK', str(VERSIONS.index(LEGACY_FALLBACK) + 1))
               .replace('DESCRIPTOR', str(DESCRIPTOR)))
     source = '\n'.join((policy, comparison_table('protocol_version', VERSIONS),
-                       source_program(methods=METHODS_WITH_DISCOVERY, keys=(*KEYS, *_EXTRA_KEYS))))
+                       source_program(methods=METHODS_WITH_DISCOVERY, keys=(*KEYS, *_EXTRA_KEYS), allow_line_bom=True)))
     return render_assembly(document(source, 'mcp_negotiation'))
 
 

@@ -274,7 +274,7 @@ def _writer(name, value):
     return '\n'.join(lines)+'\n'
 
 
-def render():
+def render(*, allow_line_bom=True):
     import json
     versions = json.dumps(list(VERSIONS), separators=(',', ':')).encode()
     writes = (
@@ -337,7 +337,7 @@ def render():
     negotiation=(NEGOTIATION.replace('NONE',str(NONE)).replace('FALLBACK',str(VERSIONS.index(LEGACY_FALLBACK)+1)).replace('DESCRIPTOR',str(DESCRIPTOR)))
     source='\n'.join((policy,static_prefix,'\n'.join(version),'\n'.join(future),'\n'.join(hia),'\n'.join(job),*helpers,negotiation,
         comparison_table('protocol_version',VERSIONS),source_program(methods=METHODS_WITH_DISCOVERY,
-        keys=(*KEYS,*_EXTRA_KEYS,'cursor','requestId'),capture_resource_uri=True)))
+        keys=(*KEYS,*_EXTRA_KEYS,'cursor','requestId'),capture_resource_uri=True,allow_line_bom=allow_line_bom)))
     return render_assembly(document(source,'mcp_service_session'))
 
 

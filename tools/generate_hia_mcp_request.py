@@ -191,7 +191,28 @@ def comparison_table(name, values):
     return '\n'.join(lines)
 
 
-def source_program(*, methods=METHODS, keys=KEYS, capture_resource_uri=False):
+
+MCP_LINE_START = r'''
+def mcp_line_start(s:readbuf) -> u64:
+    if length(s) >= 3:
+        if byte(s, 0) == 239 and byte(s, 1) == 187 and byte(s, 2) == 191:
+            return 3
+    return 0
+'''
+
+
+def mcp_line_json_decoder():
+    # rmcp's line transport strips one leading UTF-8 BOM.  Keep the input
+    # unchanged here so every exported ID/params/argument span still addresses
+    # the original frame.  Core JSON and the default request source stay strict.
+    decoder = json_decoder(wire_spans=True)
+    initial_cursor = '    put(w, 0, 0)\n'
+    if decoder.count(initial_cursor) != 2:
+        raise ValueError('MCP preflight/arena initial cursor sites changed')
+    return decoder.replace(initial_cursor, '    put(w, 0, mcp_line_start(s))\n') + MCP_LINE_START
+
+
+def source_program(*, methods=METHODS, keys=KEYS, capture_resource_uri=False, allow_line_bom=False):
     policy = POLICY
     if capture_resource_uri:
         keys = (*keys, 'uri')
@@ -206,11 +227,11 @@ def source_program(*, methods=METHODS, keys=KEYS, capture_resource_uri=False):
                       comparison_table('tool_id', tool_names()),
                       comparison_table('method_id', methods),
                       comparison_table('key_id', keys),
-                      json_decoder(wire_spans=True)))
+                      mcp_line_json_decoder() if allow_line_bom else json_decoder(wire_spans=True)))
 
 
 def render():
-    return render_assembly(document(source_program(capture_resource_uri=True), 'mcp_request_route'))
+    return render_assembly(document(source_program(capture_resource_uri=True, allow_line_bom=True), 'mcp_request_route'))
 
 
 def main():
