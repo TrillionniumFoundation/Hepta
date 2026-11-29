@@ -130,11 +130,15 @@ def derived_python_pin(archive):
     return sha256(expected).hexdigest()
 
 
-def _check_wheel(path, sources):
+def _check_wheel(path, sources, *, reference=False):
     from hepta.hia_default_native import SCOPES
     from tools.build_hia_default_release import PACKAGE_DIRECTORY, source_identity
 
     with zipfile.ZipFile(path) as wheel:
+        reference_members = [name for name in wheel.namelist()
+                             if name.endswith('.dist-info/hia-reference-profile.json')]
+        if bool(reference_members) != reference or len(reference_members) > 1:
+            raise ValueError('ordinary and explicit reference distribution profiles differ')
         provenance = json.loads(wheel.read(PACKAGE_DIRECTORY + '/provenance.json'))
         derived_python_pin(wheel)
         scripts = [name for name in wheel.namelist() if name.endswith('.data/scripts/hia')]
@@ -221,3 +225,91 @@ def compare_vm_routes(collect):
     assert operation_reports == graph_reports
     return graph_reports
 """
+
+
+def reference_build_settings():
+    """Select the hosted API QA profile only for an explicitly requested build."""
+    return ('--config-settings', 'hia.reference-wheel=true')
+
+
+def reference_fixture_environment(environment=None):
+    """Carry exactly the three verified packaging inputs into a reference child."""
+    environment = os.environ if environment is None else environment
+    path = environment.get('HEPTA_HIA_TEST_DISTRIBUTION_WHEEL')
+    digest = environment.get('HEPTA_HIA_TEST_DISTRIBUTION_SHA256')
+    if (path is None) != (digest is None):
+        raise ValueError('a reference fixture requires its path and SHA-256 together')
+    if digest is not None and (len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest)):
+        raise ValueError('a reference fixture requires a lowercase full SHA-256')
+    names = ('HEPTA_HIA_TEST_PACKAGING_PYTHON',
+             'HEPTA_HIA_TEST_DISTRIBUTION_WHEEL',
+             'HEPTA_HIA_TEST_DISTRIBUTION_SHA256')
+    return {name: environment[name] for name in names if name in environment}
+
+
+def clean_reference_environment(environment=None):
+    """Preserve packaging inputs without forwarding native provider selectors."""
+    environment = os.environ if environment is None else environment
+    return {**{name: value for name, value in environment.items()
+               if name not in ('PYTHONPATH', 'PYTHONHOME') and not name.startswith('HEPTA_HIA_')},
+            **reference_fixture_environment(environment)}
+
+
+_reference_cache = {}
+
+
+def reference_wheel(source, python=None):
+    """Build or admit a source-bound reference wheel in a distinct cache domain."""
+    from tools.build_hia_reference_release import verify_reference_wheel
+    from tools.build_hia_default_release import source_identity
+
+    source = Path(source)
+    selected = reference_fixture_environment()
+    python = python or selected.get('HEPTA_HIA_TEST_PACKAGING_PYTHON', sys.executable)
+    sources = _sources()
+    if source != ROOT:
+        for name, digest in sources.items():
+            path = source / name
+            if path.exists() and (not path.is_file() or path.is_symlink()
+                                  or sha256(path.read_bytes()).hexdigest() != digest):
+                raise ValueError('reference fixture staged different cold source: ' + name)
+    supplied = selected.get('HEPTA_HIA_TEST_DISTRIBUTION_WHEEL')
+    digest = selected.get('HEPTA_HIA_TEST_DISTRIBUTION_SHA256')
+    key = (str(python), source_identity(sources), supplied, digest)
+    with _lock:
+        if key in _reference_cache:
+            path, prior = _reference_cache[key]
+            if sha256(path.read_bytes()).hexdigest() != prior:
+                raise ValueError('the verified reference wheel changed')
+            verify_reference_wheel(path, sources)
+            return path
+        temporary = TemporaryDirectory(prefix='hia-reference-distribution-')
+        atexit.register(temporary.cleanup)
+        work = Path(temporary.name)
+        if supplied is not None:
+            original = Path(supplied).resolve(strict=True)
+            raw = original.read_bytes()
+            if sha256(raw).hexdigest() != digest:
+                raise ValueError('the supplied reference wheel has the wrong SHA-256')
+            path = work / original.name
+            path.write_bytes(raw)
+            path.chmod(0o400)
+        else:
+            stage = work / 'source'
+            stage.mkdir()
+            stage_cold_sources(stage)
+            wheels = work / 'wheels'
+            wheels.mkdir()
+            command = [str(python), '-B', '-m', 'pip', 'wheel', '--no-index', '--no-deps',
+                       '--no-build-isolation', *reference_build_settings(),
+                       '--wheel-dir', str(wheels), str(stage)]
+            result = subprocess.run(command, cwd=work, env=clean_reference_environment(),
+                                    capture_output=True)
+            if result.returncode:
+                raise RuntimeError('explicit reference wheel build failed:\n'
+                                   + (result.stdout + result.stderr).decode(errors='replace'))
+            path, = wheels.glob('*.whl')
+        verify_reference_wheel(path, sources)
+        _check_wheel(path, sources, reference=True)
+        _reference_cache[key] = (path, sha256(path.read_bytes()).hexdigest())
+        return path

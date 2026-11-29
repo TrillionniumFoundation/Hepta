@@ -8,7 +8,8 @@ import zipfile
 from setuptools.build_meta import (
     build_editable as build_python_editable,
     build_sdist, get_requires_for_build_editable, get_requires_for_build_sdist,
-    get_requires_for_build_wheel, prepare_metadata_for_build_editable, prepare_metadata_for_build_wheel,
+    get_requires_for_build_wheel, prepare_metadata_for_build_editable,
+    prepare_metadata_for_build_wheel as prepare_python_metadata_for_build_wheel,
 )
 
 
@@ -35,8 +36,28 @@ def _select_cold_inputs(work):
     replay(report)
     return compiler_from_cold_report(report), report
 
+
+def _reference_distribution(config_settings):
+    """Preserve ordinary builds unless the caller explicitly selects reference QA."""
+    if config_settings is None or 'hia.reference-wheel' not in config_settings:
+        return False
+    value = config_settings['hia.reference-wheel']
+    if type(value) is list and len(value) == 1:
+        value = value[0]
+    if type(value) is not str or value not in ('true', 'false'):
+        raise ValueError('hia.reference-wheel must be exactly true or false')
+    return value == 'true'
+
+
+def prepare_metadata_for_build_wheel(metadata_directory, config_settings=None):
+    _reference_distribution(config_settings)
+    return prepare_python_metadata_for_build_wheel(metadata_directory, config_settings)
+
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
-    from tools.build_hia_default_release import build
+    if _reference_distribution(config_settings):
+        from tools.build_hia_reference_release import build
+    else:
+        from tools.build_hia_default_release import build
 
     destination = Path(wheel_directory).resolve()
     with TemporaryDirectory(prefix='hia-wheel-') as tmp:
@@ -49,6 +70,8 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
 
 def build_editable(wheel_directory, config_settings=None, metadata_directory=None):
     """Keep the Python API editable and install the same physical public ELF programs."""
+    if _reference_distribution(config_settings):
+        raise ValueError('the explicit reference profile requires a wheel build')
     from tools.build_hia_default_release import WHEEL_TAG, _native_cli_scripts, _wheel_member, _wheel_record_images, _write_wheel
     from tools.build_hia_json_preflight import admit_cold_build
 

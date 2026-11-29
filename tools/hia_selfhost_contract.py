@@ -1013,6 +1013,15 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/fixtures/hia_reference_profile_current_sources.json',
+    'tests/fixtures/hia_reference_profile_native_base_sources.json',
+    'tests/fixtures/hia_reference_profile_successors.json',
+    'tests/hia_reference_profile_history.py',
+    'tests/hia_reference_profile_migration.py',
+    'tests/hia_reference_profile_native_history.py',
+    'tests/test_hia_reference_distribution.py',
+    'tests/test_hia_reference_profile_history.py',
+    'tools/build_hia_reference_release.py',
     'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta',
     'tests/test_hia_cold_bulk_scalar_cache.py',
     'tests/test_hia_cold_construction_front.py',
