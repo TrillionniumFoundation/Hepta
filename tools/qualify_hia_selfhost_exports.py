@@ -6,12 +6,14 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
+from tools.hia_selfhost_program_reference import hosted_reference_scope
 
 
+@hosted_reference_scope()
 def independent_reference():
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import execute_program
-    from hepta.hia_program_native import emit_program_machine
+    from tools.hia_selfhost_program_reference import emit_program_machine
     from tools.hia_selfhost_exports_cases import document,allocated_document,dense_document,assembly,refusals,SCALAR_TYPES
     doc=document();reversed_doc=json.loads(json.dumps(doc));reversed_doc['functions'].reverse();reversed_doc['exports'].reverse()
     programs=[('scalar',doc),('allocator',allocated_document()),('dense',dense_document()),('reordered',reversed_doc)]
@@ -66,10 +68,11 @@ def independent_reference():
         'all_input_correctness_proved':False,'whole_stack_rewrite_complete':False}
 
 
+@hosted_reference_scope()
 def qualify(directory,compiler,checks,reference,label):
     from tools.qualify_hia_selfhost import compile_stage,invoke,observe_native_tool,INVALID,NO_SPACE
     from tools.hia_selfhost_process_owner import run_owned
-    from hepta.hia_program_native import _inspect_object
+    from tools.hia_selfhost_program_reference import _inspect_object
     directory=Path(directory);observations=[]
     for row in reference['programs']:
         name=label+'-exports-'+row['name'];source=row['source'].encode()
