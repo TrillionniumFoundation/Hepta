@@ -3413,6 +3413,7 @@ SOURCE_FILES = (
     'tests/hia_vm_integer_divrem_cases.py',
     'tests/hia_vm_integer_divrem_controls.py',
     'tests/test_hia_vm_integer_divrem_native.py',
+    'tests/test_hia_vm_integer_prepared_boundary.py',
     'tests/fixtures/vm_integer_divrem_inputs_v1.json',
     'tests/fixtures/vm_integer_divrem_runtime_ce39.py.txt',
     'docs/HIA_VM_INTEGER_DIVREM.md',
