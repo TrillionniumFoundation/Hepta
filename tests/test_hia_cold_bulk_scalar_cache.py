@@ -105,7 +105,7 @@ class ColdBulkScalarCacheSourceTests(unittest.TestCase):
         from tools.hia_native_cold_preseed import Builder, OPERATIONAL_PROFILES as PRESEED
         expected = {
             "source_contract_generate": "v1",
-            "cold_master": "v1",
+            "cold_master": "word",
             "cold_source_export": "v1",
             "cold_plan_inventory": "v1",
             "cold_descriptor_compose": "v1",

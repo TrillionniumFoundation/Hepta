@@ -1103,6 +1103,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta',
     'tests/test_hia_cold_bulk_scalar_cache.py',
     'tests/test_hia_cold_construction_front.py',
+    'tests/test_hia_cold_driver_frame_current.py',
     'tests/test_hia_cold_scalar_cache.py',
     'tests/test_hia_seed_constant_access.py',
     'tests/test_hia_seed_word_reads.py',
@@ -3741,6 +3742,14 @@ SOURCE_FILES = (
     'tools/hia_exception_delivery.py',
     'tests/test_hia_machine_code_composition.py',
     'tests/test_hia_core_emitter_global_lookup.py',
+    'tools/hia_cold_driver_frame.py',
+    'tools/hia_cold_guarded_read.py',
+    'tools/hia_cold_guarded_write.py',
+    'tools/hia_cold_sha_blocks.py',
+    'tools/qualify_hia_cold_driver_frame.py',
+    'tests/test_hia_cold_guarded_read.py',
+    'tests/test_hia_cold_guarded_write.py',
+    'tests/test_hia_cold_driver_frame.py',
 )
 
 

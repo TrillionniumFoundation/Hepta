@@ -30,7 +30,7 @@ TOP_ROOTS = {
     4: BOOTSTRAP[0], 5: BOOTSTRAP[1], 40: BOOTSTRAP[2],
 }
 COLD_ASSEMBLY = "tmp-cold-assembly"
-OPERATIONAL_PROFILES = {'source_contract_generate': 'v1', 'cold_master': 'v1', 'cold_source_export': 'v1', 'cold_plan_inventory': 'v1', 'cold_descriptor_compose': 'v1', 'cold_cli_bind': 'v1'}
+OPERATIONAL_PROFILES = {'source_contract_generate': 'v1', 'cold_master': 'word', 'cold_source_export': 'v1', 'cold_plan_inventory': 'v1', 'cold_descriptor_compose': 'v1', 'cold_cli_bind': 'v1'}
 
 PROFILE_SOURCE = {
     "v1": "seed_backend", "div": "seed_div_backend",
