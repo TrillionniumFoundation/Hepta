@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-from tools.hia_behavior_source_history import original_view
+from tools.hia_bootstrap_carrier_predecessor import original_view
 
 ROOT = Path(__file__).resolve().parents[1]
 _PREPARATION = Path(__file__).resolve()

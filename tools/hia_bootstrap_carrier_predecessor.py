@@ -5,6 +5,7 @@ actual inputs, and the fixed v7 reader validates the full prepared group.
 This preparation grants no current graph or native-stack qualification.
 """
 from __future__ import annotations
+from contextlib import contextmanager
 from hashlib import sha1, sha256
 import json
 from pathlib import Path
@@ -24,6 +25,14 @@ RUNTIME_CURRENT = {'bytes': 52550, 'sha256': '639eb998926598a5af1268098667c41959
 RUNTIME_PRIOR = {'bytes': 52245, 'sha256': '76f184195ffc37dab2e327a2170e0999aa51349b9e1f62475084719d675686f4', 'git_blob': 'ec1022db9b980ab86ee76295345741d3001cf49d'}
 _RUNTIME_OLD = b'        elif op in {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}:\n'
 _RUNTIME_NEW = b'        elif op in ({"int.add.checked", "int.add.wrap", "int.sub.checked",\n                     "int.sub.wrap", "int.mul.checked", "int.mul.wrap"}\n                    # Literal types avoid mutable type/str globals and opcode hooks.\n                    if ().__class__.__class__(op) is "".__class__ else\n                    {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}):\n'
+
+# The public test preparation retains its original methods and child limits.
+# Only its import selects this complete current-to-v7 preparation.
+PREPARATION = 'tests/hia_behavior_original_preparation.py'
+PREPARATION_CURRENT = {'bytes': 4533, 'sha256': 'bd7bd67b309a414e95b5225acc24599d88041dcbb2bc8568df43dbf8f4273f2d', 'git_blob': '9d2d94d5ccdbdeaba6b03120ce8b038ef0cdc94c'}
+PREPARATION_PRIOR = {'bytes': 4527, 'sha256': '90329d03eac4a6cc2b725061e2749421c25ddf402d9c7c68f2a3ec1c28a86e6e', 'git_blob': '189e75a5459ad75b244a5c5acfc9e3e06082878b'}
+_PREPARATION_OLD = b'from tools.hia_behavior_source_history import original_view\n'
+_PREPARATION_NEW = b'from tools.hia_bootstrap_carrier_predecessor import original_view\n'
 
 BASE_READER = 'tools/hia_bootstrap_source_history.py'
 BEHAVIOR_READER = 'tools/hia_behavior_source_history.py'
@@ -56,6 +65,21 @@ def runtime_predecessor(raw):
             or restored.count(_RUNTIME_OLD) != 1
             or restored.replace(_RUNTIME_OLD, _RUNTIME_NEW, 1) != raw):
         raise ValueError('runtime whole-source inverse or forward replay differs')
+    return restored
+
+
+def preparation_predecessor(raw):
+    """Restore the complete v7 preparation without changing an original method."""
+    actual = identity(raw)
+    if actual == PREPARATION_PRIOR:
+        return raw
+    if actual != PREPARATION_CURRENT or raw.count(_PREPARATION_NEW) != 1:
+        raise ValueError('unreviewed behavior preparation whole source')
+    restored = raw.replace(_PREPARATION_NEW, _PREPARATION_OLD, 1)
+    if (identity(restored) != PREPARATION_PRIOR
+            or restored.count(_PREPARATION_OLD) != 1
+            or restored.replace(_PREPARATION_OLD, _PREPARATION_NEW, 1) != raw):
+        raise ValueError('preparation whole-source inverse or forward replay differs')
     return restored
 
 
@@ -281,6 +305,8 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
     prepared[SOURCE] = (prior, captures[SOURCE][1])
     prepared[RUNTIME] = (runtime_predecessor(captures[RUNTIME][0]),
                          captures[RUNTIME][1])
+    prepared[PREPARATION] = (preparation_predecessor(captures[PREPARATION][0]),
+                             captures[PREPARATION][1])
     view = None
     inner = None
     with TemporaryDirectory(prefix='hia-bootstrap-carrier-v7-') as directory:
@@ -310,6 +336,14 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
                     'complete_forward_replay_verified': True,
                     'current_semantics_qualified': False,
                 },
+                'preparation_source_history': {
+                    'source': PREPARATION,
+                    'actual_source': identity(captures[PREPARATION][0]),
+                    'prepared_source': identity(prepared[PREPARATION][0]),
+                    'complete_inverse_verified': True,
+                    'complete_forward_replay_verified': True,
+                    'current_semantics_qualified': False,
+                },
                 'reader': {'path': SELF, **identity(captures[SELF][0])},
                 'fixture': {'path': FIXTURE, **FIXTURE_PIN},
                 'actual_physical': _pins(captures),
@@ -333,3 +367,82 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
     history = _History(root, take, captures, view, original['entries'], preparation)
     verify_unchanged(history)
     return view, history
+
+
+def _verify_physical_view(root, expected):
+    """After all supplied callbacks, read every complete physical input again."""
+    captured = {}
+    for name, (raw, mode) in expected.items():
+        value = _read(root, name, Path.read_bytes, captured)
+        if value != raw or captured[name][1] != mode:
+            raise ValueError('carrier original entry physical source changed: ' + name)
+    _loaded_reader(captured)
+
+
+def _verify_original_view(root, expected):
+    files, directories = set(), set()
+    for path in root.rglob('*'):
+        info = path.lstat()
+        name = path.relative_to(root).as_posix()
+        if stat.S_ISLNK(info.st_mode):
+            raise ValueError('carrier original entry view acquired a symlink')
+        if stat.S_ISREG(info.st_mode):
+            if info.st_nlink != 1:
+                raise ValueError('carrier original entry view acquired a hard link')
+            files.add(name)
+        elif stat.S_ISDIR(info.st_mode):
+            directories.add(name)
+        else:
+            raise ValueError('carrier original entry view acquired a special file')
+    wanted_directories = {parent.as_posix() for name in expected
+                          for parent in Path(name).parents if parent != Path('.')}
+    if files != set(expected) or directories != wanted_directories:
+        raise ValueError('carrier original entry view inventory changed')
+    captured = {}
+    for name, (raw, mode) in expected.items():
+        value = _read(root, name, Path.read_bytes, captured)
+        if value != raw or captured[name][1] != mode:
+            raise ValueError('carrier original entry view bytes or mode changed: ' + name)
+
+
+@contextmanager
+def original_view(root, destination, *, take=Path.read_bytes):
+    """Execute the unchanged original methods from this explicit carrier domain.
+
+    A complete old v7 checkout retains its original preparation and reader. This
+    entry admits only the physical carrier group; unknown groups never fall back.
+    """
+    root = Path(root).resolve(strict=True)
+    destination = Path(destination).absolute()
+    if (destination.exists() or destination.is_symlink()
+            or destination.resolve().is_relative_to(root)):
+        raise ValueError('carrier original entry needs a new view outside its source')
+    view, history = prepare(root, take=take)
+    physical = dict(history['captures'])
+    expected = {name: (raw, physical[name][1]) for name, raw in view.items()}
+    destination.mkdir(mode=0o700)
+    for name, (raw, mode) in expected.items():
+        path = destination / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open('xb') as stream:
+            stream.write(raw)
+        path.chmod(mode)
+    _verify_original_view(destination, expected)
+    _verify_physical_view(root, physical)
+    report = {'schema': 'hepta.hia.carrier-original-entry-preparation.v1',
+              'scope': SCOPE, 'current_graph_qualified': False,
+              'whole_native_stack_qualified': False,
+              'physical_current_before': _pins(physical),
+              'complete_predecessor': _pins(expected),
+              'physical_predecessor_preparation': history['preparation']}
+    frozen = json.loads(json.dumps(report, sort_keys=True, separators=(',', ':')))
+    try:
+        yield destination, report, history
+    finally:
+        verify_unchanged(history)
+        _verify_physical_view(root, physical)
+        _verify_original_view(destination, expected)
+        if any(report.get(name) != value for name, value in frozen.items()):
+            raise ValueError('carrier original entry source proof or scope changed')
+        report['physical_current_after'] = _pins(physical)
+        report['physical_and_projected_unchanged'] = True
