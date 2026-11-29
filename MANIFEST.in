@@ -2054,3 +2054,15 @@ include tools/build_hia_reference_release.py
 
 # Worker private controller descriptor and digest binding.
 include tests/test_hia_worker_collection_controller_binding.py
+
+# Native collection wheel owner, carrier, and custody controls.
+include tools/generate_hia_native_wheel_collection.py
+include tools/generate_hia_native_wheel_collection_packer.py
+include tools/hia_native_wheel_collection_syscalls.S
+include examples/hia_bootstrap/native_wheel_collection.hepta
+include examples/hia_bootstrap/native_wheel_collection_packer.hepta
+include tools/build_hia_native_command_wheel.py
+include tools/qualify_hia_native_wheel_collection.py
+include tests/test_hia_native_wheel_collection.py
+include tests/test_hia_native_command_wheel.py
+include docs/HIA_NATIVE_COMMAND_WHEEL_COLLECTION.md

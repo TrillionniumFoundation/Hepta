@@ -1013,6 +1013,16 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tools/generate_hia_native_wheel_collection.py',
+    'tools/generate_hia_native_wheel_collection_packer.py',
+    'tools/hia_native_wheel_collection_syscalls.S',
+    'examples/hia_bootstrap/native_wheel_collection.hepta',
+    'examples/hia_bootstrap/native_wheel_collection_packer.hepta',
+    'tools/build_hia_native_command_wheel.py',
+    'tools/qualify_hia_native_wheel_collection.py',
+    'tests/test_hia_native_wheel_collection.py',
+    'tests/test_hia_native_command_wheel.py',
+    'docs/HIA_NATIVE_COMMAND_WHEEL_COLLECTION.md',
     'tests/test_hia_worker_collection_controller_binding.py',
     'tests/fixtures/hia_reference_profile_current_sources.json',
     'tests/fixtures/hia_reference_profile_native_base_sources.json',

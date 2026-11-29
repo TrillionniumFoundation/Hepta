@@ -24,13 +24,17 @@ def pin(path):
     return {'bytes': size, 'sha256': h.hexdigest()}
 
 
-def build(source, package, package_sha, compiler, compiler_sha, cold, cold_sha, output):
+def build(source, package, package_sha, compiler, compiler_sha, cold, cold_sha, output, *, release_format="package"):
     from tools import build_hia_core_static as core_static
     from tools.build_hia_core_edit import DISPATCH, SELFHOST_ENTRY, DISPATCH_ROLES
     from tools.build_hia_source_build import _run_captured, _named_source_request, _compiled_sources
     from tools.build_hia_native_store_release import NativeReleaseSources
     from tools.generate_hia_source_release_cold_admit import native_authority_contract, CONTRACT_PATH, _object
 
+    if release_format not in ("package", "collection"):
+        raise ValueError("unsupported native wheel release format")
+    if release_format == "collection" and not __debug__:
+        raise ValueError("collection dispatch qualification requires enabled original custody assertions")
     assert core_static.ROOT == source
     assert pin(package)['sha256'] == package_sha
     assert pin(compiler)['sha256'] == compiler_sha
@@ -41,7 +45,20 @@ def build(source, package, package_sha, compiler, compiler_sha, cold, cold_sha, 
         raw = (source/CONTRACT_PATH).read_bytes()
         assert json.loads(raw, object_pairs_hook=_object) == contract
         sources = {**contract['source_identity']['files'], CONTRACT_PATH: digest(raw)}
-        assert len(sources) == 1617 and not any(name.endswith('.py') for name in sources)
+        if release_format == "package":
+            assert len(sources) == 1617 and not any(name.endswith('.py') for name in sources)
+        else:
+            # The complete current authority, not a historical fixed count.
+            # native_authority_contract above recomputes every admitted pin.
+            required_collection = {
+                "examples/hia_bootstrap/release_stage_collection.hiastd",
+                "examples/hia_bootstrap/native_wheel_collection.hepta",
+                "examples/hia_bootstrap/native_wheel_collection_packer.hepta",
+                "tools/hia_native_wheel_collection_syscalls.S",
+            }
+            if not required_collection <= sources.keys() or any(
+                    name.endswith((".py", ".pyc", ".pyo", ".pth")) for name in sources):
+                raise ValueError("collection wheel native source closure differs")
         return sources, raw
     admitted, contract_raw = read_native_sources()
     cold_raw = cold.read_bytes()
@@ -49,22 +66,38 @@ def build(source, package, package_sha, compiler, compiler_sha, cold, cold_sha, 
     required = {*DISPATCH_ROLES, 'hia-selfhost-component', 'hia-source-build', 'hia', 'hia-release-cold-admit'}
     members = {}
     inventory = []
-    with package.open('rb') as stream:
-        magic, count, flags = struct.unpack('<8sQQ', stream.read(24))
-        assert magic in (b'HIAREL01', b'HIAREL02') and 0 < count <= 384 and flags == 0
-        extended = count > 256 or original_pins[str(package)]['bytes'] > 128 << 20
-        assert (magic == b'HIAREL02') == extended
-        for _ in range(count):
-            name_size, mode, size = struct.unpack('<QQQ', stream.read(24))
-            assert 0 < name_size <= 127 and mode in (0o400, 0o500)
-            name = stream.read(name_size).decode('ascii')
-            raw = stream.read(size)
-            assert len(raw) == size and name not in {r['name'] for r in inventory}
-            inventory.append({'name': name, 'mode': mode, 'bytes': size, 'sha256': digest(raw)})
+    if release_format == "package":
+        with package.open('rb') as stream:
+            magic, count, flags = struct.unpack('<8sQQ', stream.read(24))
+            assert magic in (b'HIAREL01', b'HIAREL02') and 0 < count <= 384 and flags == 0
+            extended = count > 256 or original_pins[str(package)]['bytes'] > 128 << 20
+            assert (magic == b'HIAREL02') == extended
+            for _ in range(count):
+                name_size, mode, size = struct.unpack('<QQQ', stream.read(24))
+                assert 0 < name_size <= 127 and mode in (0o400, 0o500)
+                name = stream.read(name_size).decode('ascii')
+                raw = stream.read(size)
+                assert len(raw) == size and name not in {r['name'] for r in inventory}
+                inventory.append({'name': name, 'mode': mode, 'bytes': size, 'sha256': digest(raw)})
+                if name in required:
+                    assert mode == 0o500 and raw.startswith(b'\x7fELF\x02\x01\x01')
+                    members[name] = raw
+            assert stream.read() == b'' and set(members) == required
+    else:
+        from tools.hia_native_cold_chain import collection_members
+        package_raw = package.read_bytes()
+        descriptions, collection_details = collection_members(package_raw, package_sha)
+        for name, entry in descriptions.items():
+            inventory.append({"name":name, "mode":entry["mode"], "bytes":entry["bytes"],
+                              "sha256":entry["sha256"]})
             if name in required:
-                assert mode == 0o500 and raw.startswith(b'\x7fELF\x02\x01\x01')
-                members[name] = raw
-        assert stream.read() == b'' and set(members) == required
+                data = package_raw[entry["offset"]:entry["offset"]+entry["bytes"]]
+                if entry["mode"] != 0o500 or not data.startswith(b"\x7fELF\x02\x01\x01"):
+                    raise ValueError("collection dispatcher role is not a native executable: " + name)
+                members[name] = data
+        del package_raw
+        if set(members) != required:
+            raise ValueError("collection release omits required native dispatcher roles")
     assert [r['name'] for r in inventory] == sorted(r['name'] for r in inventory)
 
     output.mkdir(mode=0o700, exist_ok=False)
@@ -76,6 +109,7 @@ def build(source, package, package_sha, compiler, compiler_sha, cold, cold_sha, 
     sources_dir.mkdir(mode=0o700)
     report = {'schema': 'hepta.native-wheel-dispatch-qualification.v1', 'passed': False,
               'scope': 'existing HIA wheel layout for source-bound native command dispatcher',
+              'release_format': release_format,
               'phase': 'source-captured-awaiting-native-admission', 'input_pins': original_pins,
               'source_manifest': admitted, 'release_inventory': inventory,
               'calls': [], 'captured_sources': {},
@@ -220,6 +254,7 @@ if __name__ == '__main__':
         parser.add_argument('--' + name, type=Path, required=True)
     for name in ('package-sha', 'compiler-sha', 'cold-sha'):
         parser.add_argument('--' + name, required=True)
+    parser.add_argument('--release-format', choices=('package','collection'), default='package')
     args = parser.parse_args()
     build(args.source.resolve(), args.package, args.package_sha, args.compiler,
-          args.compiler_sha, args.cold, args.cold_sha, args.output)
+          args.compiler_sha, args.cold, args.cold_sha, args.output, release_format=args.release_format)
