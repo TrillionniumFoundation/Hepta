@@ -27,6 +27,12 @@ SCHEMA = 'hepta.hia.json-preflight-native.v1'
 # consumer installs scoped observers only while validating its actual inputs.
 _INPUT_IMAGE_OBSERVERS = ContextVar('hia_native_input_image_observers', default=())
 _INPUT_IMAGE_SELECTIONS = ContextVar('hia_native_input_image_selections', default=None)
+_CURRENT_CHECKER_IMAGE_OBSERVERS = ContextVar('hia_current_checker_image_observers', default=())
+
+
+def _observe_current_checker_image(manifest, source, schema, factory, image, origin):
+    for observe in _CURRENT_CHECKER_IMAGE_OBSERVERS.get():
+        observe(manifest, source, schema, factory, image, origin)
 
 # Text rendering only: the HIA scanner chooses a reason at the original
 # refusal point and returns it in private state offset 32. The last reason
@@ -295,6 +301,8 @@ def _installed_json_image(manifest_path: str, source: Path, schema: str, factory
         if selected is not None:
             for observe in _INPUT_IMAGE_OBSERVERS.get():
                 observe(manifest_path, source, schema, factory, selected)
+            _observe_current_checker_image(str(Path(manifest_path).resolve(strict=True)),
+                                           source, schema, factory, selected, 'pinned')
             return selected
     path = Path(manifest_path).resolve(strict=True)
     with path.open('rb', buffering=8192) as handle:
@@ -315,6 +323,7 @@ def _installed_json_image(manifest_path: str, source: Path, schema: str, factory
             selections[key] = selected
     for observe in _INPUT_IMAGE_OBSERVERS.get():
         observe(manifest_path, source, schema, factory, selected)
+    _observe_current_checker_image(str(path), source, schema, factory, selected, 'installed')
     return selected
 
 

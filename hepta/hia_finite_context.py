@@ -236,12 +236,16 @@ def _wire(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
 
 
+_IMPLEMENTATION_INPUTS = (
+    "hia_finite_context.py", "hia_guarded_batch.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_program_llvm.py",
+    "hia_program_runtime.py", "hia_translation_validation.py", "hia_scalar_lowering_check.py",
+    "hia_native_differential.py", "hia_adaptive.py", "clang_capture.py", "elf_shared_abi.py",
+)
+
+
 def _implementation():
-    names = ("hia_finite_context.py", "hia_guarded_batch.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_program_llvm.py",
-             "hia_program_runtime.py", "hia_translation_validation.py", "hia_scalar_lowering_check.py",
-             "hia_native_differential.py", "hia_adaptive.py", "clang_capture.py", "elf_shared_abi.py")
-    return sha256(_wire({name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                         for name in names})).hexdigest()
+    from .hia_current_checker_identity import checker_identity
+    return checker_identity(_IMPLEMENTATION_INPUTS)
 
 
 def checked_profile(document):
@@ -667,7 +671,9 @@ class FiniteU32Bank:
         self._child_cleanup_uncertain = False
         self._closed = self._poisoned = False
         self._preparing = False
-        self._implementation = _implementation()
+        from .hia_current_checker_identity import checker_sources
+        self._checker_sources = checker_sources(_IMPLEMENTATION_INPUTS)
+        self._implementation = self._checker_sources.identity()
 
     def __copy__(self):
         raise FiniteContextRejected("finite native bank ownership cannot be copied")
@@ -695,7 +701,7 @@ class FiniteU32Bank:
 
     def _open(self):
         _require(not self._closed and not self._poisoned, "bank is closed or poisoned; replay forbidden")
-        _require(_implementation() == self._implementation, "context/checker implementation changed")
+        _require(self._checker_sources.identity() == self._implementation, "context/checker implementation changed")
         import fcntl
         for pin in self._pins:
             _require(not pin["release"].attempted, "image already released")
@@ -945,74 +951,81 @@ def build_bank(baseline, candidates, directory, *, clang, cases, oracle, report=
     bank's reference, cache a native result, or replenish consumed trace nonces.
     """
     started = time.monotonic_ns()
-    row = {} if report is None else report
-    _require(type(row) is dict, "report must be an ordinary dictionary")
-    _require(type(reuse_oracle) is bool, "exact oracle-reference opt-in required")
-    _require(type(allow_map_repeat) is bool, "exact map-repeat profile opt-in required")
-    _require(type(allow_timed_xor_fold) is bool and not (allow_map_repeat and allow_timed_xor_fold),
-             "one exact explicit extended context profile required")
-    _require(platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"},
-             "finite context currently requires actual Linux x86-64")
-    root = checked_profile(baseline)
-    _require(type(candidates) is dict and 1 <= len(candidates) <= MAX_IMAGES and "baseline" in candidates
-             and all(type(k) is str and re.fullmatch(r"[a-z][a-z0-9_]{0,63}", k) for k in candidates),
-             "bounded named bank with an explicit baseline required")
-    _require(checked_profile(candidates["baseline"]).sha256 == root.sha256, "baseline candidate differs from root")
-    _require(callable(oracle) and type(cases) is list and 1 <= len(cases) <= 64
-             and all(type(args) is list and len(args) == 2
-                     and all(type(v) is int and 0 <= v <= MASK32 for v in args) for args in cases),
-             "bounded exact u32 native corpus and trusted step oracle required")
-    directory = Path(directory)
-    _require(directory.is_dir() and not any(directory.iterdir()), "new empty build directory required")
-    labels = tuple(candidates)
-    profile = (TIMED_XOR_FOLD_PROFILE if allow_timed_xor_fold else
-               MAP_REPEAT_PROFILE if allow_map_repeat else PROFILE)
-    row.update(profile=profile, baseline_sha256=root.sha256, labels=list(labels), candidates={},
-               serialized_receipts_authorize_execution=False, machine_code_semantics_proved=False,
-               global_optimality_proved=False, economic_benefit_proved=False,
-               abi={"function": "calculate", "params": ["u32", "u32"], "returns": ["u32"],
-                    "calling_convention": "C-Linux-x86_64", "persistent_state": []})
-    row["oracle_reference_reuse"] = {"enabled": reuse_oracle, "profile": ORACLE_REFERENCE_PROFILE,
-        "trusted_deterministic_reference_required": reuse_oracle, "determinism_proved": False}
-    row["map_repeat"] = {"enabled": allow_map_repeat, "max_repetitions": MAX_REPETITIONS,
-                         "max_executed_calls_per_trace": MAX_EXECUTED_CALLS,
-                         "max_stored_u32_inputs_per_trace": MAX_CALLS,
-                         "unchanged_wall_seconds": WALL_SECONDS, "unchanged_cpu_seconds": CPU_SECONDS}
-    row["timed_xor_fold"] = {"enabled": allow_timed_xor_fold, "wire_mode": 3,
-        "repetitions": 1, "max_stored_bytes_per_trace": MAX_CALLS,
-        "timer_scope": "native xor-fold loop including input loads, indirect kernel calls, rolling checksum and loop overhead",
-        "unchanged_wall_seconds": WALL_SECONDS, "unchanged_cpu_seconds": CPU_SECONDS,
-        "legacy_mode_0_and_1_event_fields_unchanged": True}
-    bank = FiniteU32Bank(_CONSTRUCTION, root, labels, oracle, row, reuse_oracle=reuse_oracle,
-                        allow_map_repeat=allow_map_repeat, allow_timed_xor_fold=allow_timed_xor_fold)
-    try:
-        images = []
-        for label in labels:
-            output = directory / (label + ".so")
-            child_report = row["candidates"][label] = {}
-            digest = _build_image(root, candidates[label], output, clang=clang, cases=cases, oracle=oracle,
-                                  report=child_report)
-            images.append(bank._pin(output, digest))
-        driver = _build_driver(directory, clang)
-        row["driver"] = driver
-        bank._driver = bank._pin(driver["path"], driver["sha256"])
-        bank._images = tuple(images)
-        row["bank_sha256"] = sha256(_wire({"profile": profile, "root": root.sha256,
-            "images": [[name, pin["sha256"]] for name, pin in zip(labels, images)],
-            "driver": driver["sha256"], "implementation": bank._implementation,
-            "oracle_reference_reuse": reuse_oracle})).hexdigest()
-        bank._bank_sha256 = row["bank_sha256"]
-        bank._open()
-        row["status"] = "prepared"
-        return bank
-    except BaseException as error:
-        row.update(status="preparation-failed", error={"type": type(error).__name__, "message": str(error)})
-        release = bank.close()
-        if not release["complete"]:
-            error.add_note("finite context preparation release uncertain; no retry")
-            # Retain the actual owner with the exception; a receipt cannot
-            # discharge uncertain ownership or authorize a numeric close retry.
-            error.finite_context_owner = bank
-        raise
-    finally:
-        row["preparation_wall_ns"] = time.monotonic_ns() - started
+    from .hia_current_checker_identity import checker_scope
+    with checker_scope(_IMPLEMENTATION_INPUTS) as checker_capture:
+        row = {} if report is None else report
+        _require(type(row) is dict, "report must be an ordinary dictionary")
+        _require(type(reuse_oracle) is bool, "exact oracle-reference opt-in required")
+        _require(type(allow_map_repeat) is bool, "exact map-repeat profile opt-in required")
+        _require(type(allow_timed_xor_fold) is bool and not (allow_map_repeat and allow_timed_xor_fold),
+                 "one exact explicit extended context profile required")
+        _require(platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"},
+                 "finite context currently requires actual Linux x86-64")
+        root = checked_profile(baseline)
+        _require(type(candidates) is dict and 1 <= len(candidates) <= MAX_IMAGES and "baseline" in candidates
+                 and all(type(k) is str and re.fullmatch(r"[a-z][a-z0-9_]{0,63}", k) for k in candidates),
+                 "bounded named bank with an explicit baseline required")
+        _require(checked_profile(candidates["baseline"]).sha256 == root.sha256, "baseline candidate differs from root")
+        _require(callable(oracle) and type(cases) is list and 1 <= len(cases) <= 64
+                 and all(type(args) is list and len(args) == 2
+                         and all(type(v) is int and 0 <= v <= MASK32 for v in args) for args in cases),
+                 "bounded exact u32 native corpus and trusted step oracle required")
+        directory = Path(directory)
+        _require(directory.is_dir() and not any(directory.iterdir()), "new empty build directory required")
+        labels = tuple(candidates)
+        profile = (TIMED_XOR_FOLD_PROFILE if allow_timed_xor_fold else
+                   MAP_REPEAT_PROFILE if allow_map_repeat else PROFILE)
+        row.update(profile=profile, baseline_sha256=root.sha256, labels=list(labels), candidates={},
+                   serialized_receipts_authorize_execution=False, machine_code_semantics_proved=False,
+                   global_optimality_proved=False, economic_benefit_proved=False,
+                   abi={"function": "calculate", "params": ["u32", "u32"], "returns": ["u32"],
+                        "calling_convention": "C-Linux-x86_64", "persistent_state": []})
+        row["oracle_reference_reuse"] = {"enabled": reuse_oracle, "profile": ORACLE_REFERENCE_PROFILE,
+            "trusted_deterministic_reference_required": reuse_oracle, "determinism_proved": False}
+        row["map_repeat"] = {"enabled": allow_map_repeat, "max_repetitions": MAX_REPETITIONS,
+                             "max_executed_calls_per_trace": MAX_EXECUTED_CALLS,
+                             "max_stored_u32_inputs_per_trace": MAX_CALLS,
+                             "unchanged_wall_seconds": WALL_SECONDS, "unchanged_cpu_seconds": CPU_SECONDS}
+        row["timed_xor_fold"] = {"enabled": allow_timed_xor_fold, "wire_mode": 3,
+            "repetitions": 1, "max_stored_bytes_per_trace": MAX_CALLS,
+            "timer_scope": "native xor-fold loop including input loads, indirect kernel calls, rolling checksum and loop overhead",
+            "unchanged_wall_seconds": WALL_SECONDS, "unchanged_cpu_seconds": CPU_SECONDS,
+            "legacy_mode_0_and_1_event_fields_unchanged": True}
+        bank = FiniteU32Bank(_CONSTRUCTION, root, labels, oracle, row, reuse_oracle=reuse_oracle,
+                            allow_map_repeat=allow_map_repeat, allow_timed_xor_fold=allow_timed_xor_fold)
+        try:
+            images = []
+            for label in labels:
+                output = directory / (label + ".so")
+                child_report = row["candidates"][label] = {}
+                digest = _build_image(root, candidates[label], output, clang=clang, cases=cases, oracle=oracle,
+                                      report=child_report)
+                images.append(bank._pin(output, digest))
+            driver = _build_driver(directory, clang)
+            row["driver"] = driver
+            bank._driver = bank._pin(driver["path"], driver["sha256"])
+            bank._images = tuple(images)
+            row["bank_sha256"] = sha256(_wire({"profile": profile, "root": root.sha256,
+                "images": [[name, pin["sha256"]] for name, pin in zip(labels, images)],
+                "driver": driver["sha256"], "implementation": bank._implementation,
+                "oracle_reference_reuse": reuse_oracle})).hexdigest()
+            bank._bank_sha256 = row["bank_sha256"]
+            bank._open()
+            row["checker_inputs"] = checker_capture.finish()
+            row["status"] = "prepared"
+            return bank
+        except BaseException as error:
+            row.update(status="preparation-failed", error={"type": type(error).__name__, "message": str(error)})
+            release = bank.close()
+            if not release["complete"]:
+                error.add_note("finite context preparation release uncertain; no retry")
+                # Retain the actual owner with the exception; a receipt cannot
+                # discharge uncertain ownership or authorize a numeric close retry.
+                error.finite_context_owner = bank
+            raise
+        finally:
+            row["preparation_wall_ns"] = time.monotonic_ns() - started
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

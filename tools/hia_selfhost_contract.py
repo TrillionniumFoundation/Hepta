@@ -3750,6 +3750,10 @@ SOURCE_FILES = (
     'tests/test_hia_cold_guarded_read.py',
     'tests/test_hia_cold_guarded_write.py',
     'tests/test_hia_cold_driver_frame.py',
+    'hepta/hia_current_checker_identity.py',
+    'hepta/hia_current_checker_sources.py',
+    'tests/test_hia_current_checker_consumers.py',
+    'tests/test_hia_current_checker_identity.py',
 )
 
 

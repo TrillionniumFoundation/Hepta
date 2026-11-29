@@ -242,9 +242,28 @@ def _source_inventory(evidence):
 
 def _worker_sources(evidence):
     from hepta.hia_agent_contract import DISCOVERY_FILES
+    from hepta.hia_current_checker_sources import build_asset_paths, read_source_record
     paths = sorted((ROOT / "hepta").rglob("*.py"))
     paths += [ROOT / "docs" / name for name in DISCOVERY_FILES]
-    return {str(path.relative_to(ROOT)): evidence.put(_read_regular(path), binary=True) for path in paths}
+    assets = build_asset_paths(ROOT)
+    paths += [ROOT / name for name in assets]
+    def capture(path):
+        # Keep the macro gate's original no-hardlink and object-size refusal,
+        # and add descriptor-relative parent custody from the common reader.
+        raw = _read_regular(path)
+        record = read_source_record(path)
+        _require(record[0] == raw, "Worker input changed during capture: " + str(path))
+        return record
+    captured = {path: capture(path) for path in dict.fromkeys(paths)}
+    result = {str(path.relative_to(ROOT)): evidence.put(record[0], binary=True)
+              for path, record in captured.items()}
+    _require(build_asset_paths(ROOT) == assets, "Worker build input inventory changed during capture")
+    _require(sorted((ROOT / "hepta").rglob("*.py")) == sorted(path for path in captured
+             if path.is_relative_to(ROOT / "hepta") and path.suffix == ".py"),
+             "Worker Python input inventory changed during capture")
+    for path, record in captured.items():
+        _require(capture(path) == record, "Worker input changed during capture: " + str(path))
+    return result
 
 
 def _task_documents():
