@@ -1043,6 +1043,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta',
     'tests/test_hia_cold_bulk_scalar_cache.py',
     'tests/test_hia_cold_construction_front.py',
+    'tests/test_hia_cold_driver_frame_current.py',
     'tests/test_hia_cold_scalar_cache.py',
     'tests/test_hia_seed_constant_access.py',
     'tests/test_hia_seed_word_reads.py',
@@ -3658,6 +3659,14 @@ SOURCE_FILES = (
     'tests/test_hia_native_observer_custody_source_history.py',
     'tests/test_hia_selfhost_native_observer_custody.py',
     'tests/test_hia_bounded_read_inspect_history.py',
+    'tools/hia_cold_driver_frame.py',
+    'tools/hia_cold_guarded_read.py',
+    'tools/hia_cold_guarded_write.py',
+    'tools/hia_cold_sha_blocks.py',
+    'tools/qualify_hia_cold_driver_frame.py',
+    'tests/test_hia_cold_guarded_read.py',
+    'tests/test_hia_cold_guarded_write.py',
+    'tests/test_hia_cold_driver_frame.py',
 )
 
 
