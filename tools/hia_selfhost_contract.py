@@ -1013,6 +1013,10 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/fixtures/hia_agent_stdio_catalog_v8.json',
+    'tests/hia_agent_stdio_catalog_history.py',
+    'tools/qualify_hia_system_jobctl_real.py',
+    'tools/qualify_hia_system_jobctl_visibility.py',
     'docs/HIA_INSTALLED_RESOURCE_CONTINUITY.md',
     'tests/fixtures/hia_installed_resource_component_history_v1.json',
     'tests/fixtures/hia_installed_resource_successors.json',
