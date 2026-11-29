@@ -176,6 +176,9 @@ class ExecutionBudgetNativeTests(unittest.TestCase):
             from tools.build_hia_execution_budget import admit_cold_build
             cold = Path(cold)
             cold_bytes = cold.read_bytes()
+            preliminary = json.loads(cold_bytes)
+            if type(preliminary) is not dict or 'schema' not in preliminary:
+                raise ValueError('execution budget cold report lacks a compiler')
             from tools.hia_cold_compiler import read_cold_build_inputs; _cold_inputs = read_cold_build_inputs(cold); report = _cold_inputs.report
             try:
                 nested = _cold_inputs.location

@@ -155,6 +155,7 @@ class _CapturedAdmission:
         self._physical = {}
         self._result_source_history = {}
         self._native_source_histories = {}
+        self._caller_source_histories = {}
         self._slot_source_history = {}
         self._consumed = []
         self._accepted = set()
@@ -204,13 +205,19 @@ class _CapturedAdmission:
                         or Path(current_history.__file__).read_bytes() != helper):
                     raise ValueError('caller terminal current source history helper differs')
             selected, selected_take = physical, self._capture_path
+            from tools import hia_caller_view_source_history as caller_history
+            projected, caller_view = caller_history.prepare(
+                self._root, {name: physical}, take=self._capture_path)
+            if caller_view is not None:
+                selected, selected_take = projected[name], caller_view['prior_take']
+                self._caller_source_histories[name] = caller_view
             from tools import hia_native_cold_caller_history as native_history
             from tools import hia_frozen_component_sources as frozen
-            if name not in frozen.CURRENT and _pin(physical) == native_history.KNOWN_CURRENT.get(name):
+            if name not in frozen.CURRENT and _pin(selected) == native_history.KNOWN_CURRENT.get(name):
                 if self._capture_path(self._root / _SELF) != _EXECUTED_SOURCE:
                     raise ValueError('caller terminal executing reader differs from its current source')
                 projected, history = native_history.prepare(
-                    self._root, {name: physical}, take=self._capture_path)
+                    self._root, {name: selected}, take=selected_take)
                 selected, selected_take = projected[name], history['prior_take']
                 self._native_source_histories[name] = history
             if (name == 'tests/test_hia_slot_ledger_native_integration.py'
@@ -238,6 +245,15 @@ class _CapturedAdmission:
             if name in self._native_source_histories:
                 native_history.verify_unchanged(self._native_source_histories[name])
         return self._captured[name]
+
+    def _source_view(self, name):
+        """Expose only one admitted predecessor over live physical dependencies."""
+        from tests.hia_native_transport_worker_successor import _prior_take
+        if self._finished:
+            raise ValueError('caller terminal source view is closed')
+        selected = self._capture(name)
+        return _prior_take(name, self._physical[name], selected,
+                           root=self._root, take=self._capture_path)
 
     def _admit_pair_and_evaluation(self):
         from tests import hia_native_transport_worker_successor as delivery
@@ -278,9 +294,10 @@ class _CapturedAdmission:
                 if name == TRANSPORT and _pin(raw) == delivery.SQLITE_BOUNDARY_SOURCES[name]:
                     raw = delivery._reverse_sqlite_boundary(name, raw,
                         self._capture(delivery.SQLITE_BOUNDARY_FIXTURE), FIXTURE, frozen,
-                        pair['files'][name]['new'])
+                        pair['files'][name]['new'], root=self._root, take=self._source_view(name))
                 if name == DELIVERY and _pin(raw) != pair['files'][name]['new']:
-                    raw = delivery.restore_sql_source(name, raw, self._capture, pair['files'][name]['new'])
+                    raw = delivery.restore_sql_source(name, raw, self._capture, pair['files'][name]['new'],
+                        root=self._root, take=self._source_view(name))
                 reverse_one(raw, pair['files'][name], OLD[name])
             self._state = 'EXACT_TERMINAL_V2_PAIR'
             self._allowed[TRANSPORT] = self._adjustment(
@@ -316,7 +333,9 @@ class _CapturedAdmission:
                 raise ValueError('caller evaluation provenance scope differs')
             approved = evaluation
             if _pin(evaluation) != EVALUATION_NEW:
-                approved = delivery.restore_evaluation_store(evaluation, self._capture(delivery.EVALUATION_STORE_FIXTURE))
+                approved = delivery.restore_evaluation_store(self._physical[EVALUATION],
+                    self._capture(delivery.EVALUATION_STORE_FIXTURE),
+                    root=self._root, take=self._capture_path)
             reverse_evaluation(approved, value['record'])
             self._state = 'EXACT_TERMINAL_V2_PAIR_WITH_EVALUATION_V2'
             self._allowed[EVALUATION] = self._adjustment(
@@ -342,7 +361,8 @@ class _CapturedAdmission:
         if _pin(raw) == delivery.SQLITE_BOUNDARY_SOURCES[name]:
             approved = delivery._reverse_sqlite_boundary(name, raw,
                 self._capture(delivery.SQLITE_BOUNDARY_FIXTURE), delivery.DIAGNOSTIC_FIXTURE,
-                self._capture(delivery.DIAGNOSTIC_FIXTURE), diagnostics.CURRENT)
+                self._capture(delivery.DIAGNOSTIC_FIXTURE), diagnostics.CURRENT,
+                root=self._root, take=self._source_view(name))
         proof = diagnostics.admit(name, approved, self._records[name], self._capture(diagnostics.FIXTURE))
         if raw != approved:
             proof.update(current=_pin(raw), sqlite_boundary_provenance={
@@ -489,6 +509,9 @@ class _CapturedAdmission:
                 or self._accepted != set(self._allowed)
                 or self._accepted_diagnostics != set(self._diagnostics)):
             raise ValueError('caller terminal original source consumption is incomplete')
+        from tools import hia_caller_view_source_history as caller_history
+        for history in self._caller_source_histories.values():
+            caller_history.verify_unchanged(history)
         from tools import hia_native_cold_caller_history as native_history
         for history in self._native_source_histories.values():
             native_history.verify_unchanged(history)
@@ -504,6 +527,9 @@ class _CapturedAdmission:
                 'reviewed_diagnostic_source_adjustments': dict(self._diagnostics),
                 **({'native_result_source_admission': dict(self._result_source_history)}
                    if self._result_source_history else {}),
+                **({'caller_view_source_admission': {
+                    name: history['review'] for name, history in self._caller_source_histories.items()}}
+                   if self._caller_source_histories else {}),
                 **({'native_cold_caller_source_admission': {
                     name: history['review'] for name, history in self._native_source_histories.items()}}
                    if self._native_source_histories else {}),
