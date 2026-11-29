@@ -752,7 +752,8 @@ jobs:
         timeout-minutes: 30
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_service_verification_imports.ServiceVerificationImportSourceTests 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-imports.log"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_import_gate 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-import-entry-controls.log"
+          python -B tools/qualify_hia_behavior_imports.py --source . --output "$RUNNER_TEMP/hia-service-verification-imports" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-imports.log"
       - name: Preserve verification import capsule contracts
         if: always()
         uses: actions/upload-artifact@v4
@@ -760,7 +761,10 @@ jobs:
           name: service-verification-imports-${{ github.run_id }}-${{ github.run_attempt }}
           include-hidden-files: true
           if-no-files-found: error
-          path: ${{ runner.temp }}/hia-service-verification-imports.log
+          path: |
+            ${{ runner.temp }}/hia-service-verification-imports/
+            ${{ runner.temp }}/hia-service-verification-imports.log
+            ${{ runner.temp }}/hia-service-verification-import-entry-controls.log
       - name: Bootstrap fixed-word original and complete packet Source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30

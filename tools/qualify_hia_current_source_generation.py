@@ -3,6 +3,8 @@
 The four product/source successors and the appended composition reader have
 explicit fixed complete predecessors. Original test IDs, method bodies,
 assertions, all 47 selectors and the original 900-second budget are retained.
+The explicit Store view restores reviewed Store, Budget, lifecycle selector
+and Journal predecessors while retaining complete live inputs through readback.
 A successful historical gate does not qualify current product execution.
 """
 from __future__ import annotations
@@ -109,7 +111,7 @@ def main():
     try:
         with history.original_source_view(
                 source, output / 'source-view', paths,
-                project_registration=True) as (view, review, custody):
+                project_registration=True, project_store_sources=True) as (view, review, custody):
             result['source_preparation'] = review
             for name, raw in raw_modules.items():
                 if (view / name).read_bytes() != raw:
