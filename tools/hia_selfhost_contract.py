@@ -3680,6 +3680,10 @@ SOURCE_FILES = (
     'tools/hia_exception_delivery.py',
     'tests/test_hia_machine_code_composition.py',
     'tests/test_hia_core_emitter_global_lookup.py',
+    'hepta/hia_current_checker_identity.py',
+    'hepta/hia_current_checker_sources.py',
+    'tests/test_hia_current_checker_consumers.py',
+    'tests/test_hia_current_checker_identity.py',
 )
 
 
