@@ -22,6 +22,8 @@ GRAPH_BUNDLE_RESOURCE = '_data/native/default/full_cost/reference-graph-bundle.j
 GRAPH_OWNER = ('HEPTA_HIA_EVALUATE_REFERENCE_WIRE_MANIFEST', 'evaluate-reference-wire')
 ADMISSION_BUNDLE_RESOURCE = '_data/native/default/full_cost/core-admission-bundle.json'
 ADMISSION_OWNER = ('HEPTA_HIA_CORE_ADMISSION_MANIFEST', 'core-admission')
+NATIVE_BUILD_BUNDLE_RESOURCE = '_data/native/default/full_cost/native-build-bundle.json'
+NATIVE_BUILD_OWNER = ('HEPTA_HIA_NATIVE_BUILD_MANIFEST', 'native-build')
 OWNED_VM_RESOURCE = '_data/native/default/full_cost/hia-owned-reference-wire'
 PROOF_BUNDLE_RESOURCE = '_data/native/default/full_cost/proof-bundle.json'
 BINDER_RESOURCE = '_data/native/default/full_cost/hia-safe-core-bind'
@@ -66,7 +68,7 @@ def _verify_data_resources(directory, value):
 
     from .hia_native_helpers import _read
 
-    if len(value) not in ((10, 11, 12, 14, 15, 16, 18, 19, 20) if value[4] == SCOPES[0] else (7,)):
+    if len(value) not in ((10, 11, 12, 14, 15, 16, 18, 19, 20, 21) if value[4] == SCOPES[0] else (7,)):
         raise ValueError('incomplete native-default data pin')
     contract_name = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
     contract = _read(directory / '_data' / contract_name, 4 << 20)
@@ -96,6 +98,8 @@ def _verify_data_resources(directory, value):
         resources.append((ASSEMBLY_CANONICAL_RESOURCE, value[18]))
     if len(value) >= 20:
         resources.append((ASSEMBLY_CORE_JSON_RESOURCE, value[19]))
+    if len(value) >= 21:
+        resources.append((NATIVE_BUILD_BUNDLE_RESOURCE, value[20]))
     for path, expected in resources:
         raw = _read(directory / path, 16 << 20).raw
         if sha256(raw).hexdigest() != expected:
@@ -403,6 +407,11 @@ def default_image(selector):
     from .hia_json_preflight_native import _observe_current_checker_image
     _observe_current_checker_image(*key, image, 'package')
     return image
+
+
+def default_native_build_image():
+    """Select the package-owned developer build coordinator."""
+    return _default_package_image(NATIVE_BUILD_OWNER, NATIVE_BUILD_BUNDLE_RESOURCE, 20)
 
 
 def default_integer_image():

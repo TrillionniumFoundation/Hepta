@@ -27,7 +27,7 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from hepta.hia_default_native import (ADMISSION_BUNDLE_RESOURCE, ADMISSION_OWNER, ASSEMBLY_RENDER_RESOURCE, ASSEMBLY_SYNTAX_RESOURCE, ASSEMBLY_DIAGNOSTIC_RESOURCE, ASSEMBLY_CANONICAL_RESOURCE, ASSEMBLY_CORE_JSON_RESOURCE, BINDER_RESOURCE, BUNDLE_RESOURCE, CLI_BUNDLE_RESOURCE, CORE_ELF_OWNERS, CORE_PROOF_OWNERS,
-                                     CORE_WIRE_OWNER, INTEGER_BUNDLE_RESOURCE, INTEGER_OWNER,
+                                     CORE_WIRE_OWNER, NATIVE_BUILD_OWNER, NATIVE_BUILD_BUNDLE_RESOURCE, INTEGER_BUNDLE_RESOURCE, INTEGER_OWNER,
                                      LEDGER_BUNDLE_RESOURCE, LEDGER_OWNER, GRAPH_BUNDLE_RESOURCE, GRAPH_OWNER, OWNED_VM_RESOURCE,
                                      PIN_RESOURCE, PIN_SCHEMA, PROOF_BUNDLE_RESOURCE, SCOPES, SELECTOR,
                                      TARGET, render_pin, render_pin_data)
@@ -501,14 +501,14 @@ def build(output, compiler, cold_report=None, *, development=False):
     proof_owners = (*CORE_PROOF_OWNERS, CORE_WIRE_OWNER)
     proof_selectors = {selector for selector, _ in proof_owners}
     if not development:
-        cold_owners = (*CORE_ELF_OWNERS, *proof_owners, INTEGER_OWNER, LEDGER_OWNER, GRAPH_OWNER, ADMISSION_OWNER)
+        cold_owners = (*CORE_ELF_OWNERS, *proof_owners, INTEGER_OWNER, LEDGER_OWNER, GRAPH_OWNER, ADMISSION_OWNER, NATIVE_BUILD_OWNER)
         native_manifests = build_batch(output / 'core-elf', compiler, cold_report,
                                        candidates=[candidate for _, candidate in cold_owners],
                                        package_custody=package_custody)
         owners.extend((selector, candidate + '/', native_manifests[candidate])
                       for selector, candidate in cold_owners)
     owner_members, manifests, proof_manifests, owner_inputs = {}, [], [], {}
-    vm_manifests = {owner[0]: [] for owner in (INTEGER_OWNER, LEDGER_OWNER, GRAPH_OWNER, ADMISSION_OWNER)}
+    vm_manifests = {owner[0]: [] for owner in (INTEGER_OWNER, LEDGER_OWNER, GRAPH_OWNER, ADMISSION_OWNER, NATIVE_BUILD_OWNER)}
     for selector, directory, path in owners:
         manifest_raw = path.read_bytes()
         manifest = json.loads(manifest_raw)
@@ -551,7 +551,8 @@ def build(output, compiler, cold_report=None, *, development=False):
         owner_members['hepta/' + BINDER_RESOURCE] = native_binder
         pin += (sha256(native_binder).hexdigest(),)
         for owner, resource in ((INTEGER_OWNER, INTEGER_BUNDLE_RESOURCE), (LEDGER_OWNER, LEDGER_BUNDLE_RESOURCE),
-                                (GRAPH_OWNER, GRAPH_BUNDLE_RESOURCE), (ADMISSION_OWNER, ADMISSION_BUNDLE_RESOURCE)):
+                                (GRAPH_OWNER, GRAPH_BUNDLE_RESOURCE), (ADMISSION_OWNER, ADMISSION_BUNDLE_RESOURCE),
+                                (NATIVE_BUILD_OWNER, NATIVE_BUILD_BUNDLE_RESOURCE)):
             vm_bundle = encoded({**bundle_header, 'helpers': vm_manifests[owner[0]]})
             owner_members['hepta/' + resource] = vm_bundle
         from tools.build_hia_core_static import cold_tools
@@ -608,6 +609,10 @@ def build(output, compiler, cold_report=None, *, development=False):
                 package_custody=package_custody)
             owner_members.update(sqlite_members.members)
             owner_inputs.update(sqlite_members.inputs)
+    if not development:
+        if len(pin) != 20:
+            raise ValueError('native-build package owner requires the complete current package pin')
+        pin += (sha256(owner_members['hepta/' + NATIVE_BUILD_BUNDLE_RESOURCE]).hexdigest(),)
     pin_raw = render_pin_data(pin)
     build_tag = '1hiafullcostdev' if development else '1hiafullcostcold'
     wheel_meta = ('Wheel-Version: 1.0\nGenerator: hepta.default-native-candidate.v1\n'
