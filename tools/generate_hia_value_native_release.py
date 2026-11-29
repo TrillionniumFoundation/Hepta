@@ -1,4 +1,4 @@
-"""Declare the one final sixteen-leaf HIA Value release product.
+"""Declare the one final fifteen-leaf HIA Value release product.
 
 Every runtime leaf is captured and compiled independently. The native HIA packer
 emits exactly the already qualified Value body; consumers import this single
@@ -17,11 +17,17 @@ def pin(r,value,record):
  r.node(8,(r.digest(value),r.literal(bytes.fromhex(record['sha256']))))
  r.node(8,(r.length(value),r.q(record['bytes'])))
 
+def pin_kit(r,value,record):
+ # Native kit objects carry a checked 64-byte HIAKOBJ1 trailer after the ELF.
+ r.node(8,(r.length(value),r.q(record['bytes']+64)))
+ executable=r.node(15,(value,0,record['bytes']))
+ pin(r,executable,record)
+
 def build_recipe():
  raw=(ROOT/RECEIPT).read_bytes();receipt=json.loads(raw)
- assert receipt['schema']=='hepta.hia.value-native-release-build.v1'
+ assert receipt['schema']=='hepta.hia.value-native-release-build.v2'
  assert receipt['status']=='PASS'and receipt['native_construction_passed']
- assert receipt['recursive_algorithm_leaves']==16 and receipt['value_protocol']=='HIABVP09'
+ assert receipt['recursive_algorithm_leaves']==15 and receipt['value_protocol']=='HIABVP15'
  assert not receipt['full_release_pass']and not receipt['production_activated']
  paths=sorted(row['path']for row in receipt['modules'])
  assert len(paths)==len(set(paths))and all(p.endswith('.hepta')for p in paths)
@@ -36,12 +42,12 @@ def build_recipe():
   assert Path(path).suffix in('.hepta','.S')
   pin(r,r.source(path),record)
  r.small_builder=r.checked_kit('native_filter_packer.hepta')
- pin(r,r.small_builder,receipt['kits']['small'])
- packer=r.native_filter(r.compiled[BOOT+'result_value_platform_packer.hepta'],wide=False)
- pin(r,packer,receipt['wrappers']['result_value_platform_packer'])
+ pin_kit(r,r.small_builder,receipt['kits']['small'])
+ packer=r.native_filter(r.compiled[BOOT+'result_value_native15_packer.hepta'],wide=False)
+ pin(r,packer,receipt['wrappers']['result_value_native15_packer'])
  parts=[r.compiled[path]for path in receipt['algorithm_leaf_paths']]
- assert len(parts)==16 and len(set(receipt['algorithm_leaf_paths']))==16
- wire=r.concat(r.literal(b'HIABVP09'),r.q(16),*(r.length(p)for p in parts),r.q(1),*parts)
+ assert len(parts)==15 and len(set(receipt['algorithm_leaf_paths']))==15
+ wire=r.concat(r.literal(b'HIABVP15'),r.q(15),*(r.length(p)for p in parts),r.q(1),*parts)
  body=r.run(packer,wire,0);pin(r,body,receipt['products'][PUBLISHED[0]])
  r.publish(PUBLISHED[0],body,receipt['products'][PUBLISHED[0]]['sha256'])
  pin(r,r.source(RECEIPT),dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest()))
@@ -59,7 +65,7 @@ def registration(stage,paths,resources,published):
  rows+=['kit\t'+s+'\t'+FILTER_POLICY+'\tnative_filter_packer.hepta']
  rows+=['resource\t'+s+'\t'+p for p in resources]
  rows+=['output\t'+s+'\t'+p for p in published]
- rows+=['framing\t'+s+'\t1\tHIABVP09\tsixteen-recursive-HIA-leaves-one-final-Value']
+ rows+=['framing\t'+s+'\t1\tHIABVP15\tfifteen-recursive-HIA-leaves-one-final-Value']
  return rows
 
 def main():
