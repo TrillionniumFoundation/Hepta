@@ -116,4 +116,9 @@ setup(cmdclass={'build_py':AgentResourceBuild, 'build_ext':MechanicalBuildExt, '
                              'native/carrier_image_abi.c', 'native/carrier_image_dispatch.inc',
                              'native/carrier_cell_abi.c', 'native/carrier_cell_dispatch.inc',
                              'native/native_carrier_build.py', 'hia_carrier_image_abi.json',
-                             'hia_carrier_cell_abi.json']})
+                             'hia_carrier_cell_abi.json',
+                             'native/core_exception_mechanical.c',
+                             'native/verified_record_mechanical.c',
+                             'native/CORE_EXCEPTION_CPYTHON_NOTICE.txt',
+                             'native/VERIFIED_RECORD_CPYTHON_NOTICE.txt',
+                             'native/CPYTHON_LICENSE.txt']})

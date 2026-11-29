@@ -34,20 +34,23 @@ def declarations(raw):
 
 def resource_admission(root):
     raw = (ROOT / "setup.py").read_bytes()
-    if sha256(raw).hexdigest() != SETUP_SHA256:
-        # The actual package loop now copies the two carrier policies only from
-        # NATIVE_SOURCE_FILES. Authenticate that one complete setup change while
-        # executing the unchanged admission from the actual current source.
-        current_sha256 = 'dc1dad449e43a3e4ae8fbf7c6692ebd459d03a376e791247367ceed9049a9189'
-        before = b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES + CARRIER_POLICY_RESOURCES:'
-        after = b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES:'
-        if sha256(raw).hexdigest() != current_sha256 or raw.count(after) != 1:
-            raise AssertionError("the actual setup resource ownership changed")
-        previous = raw.replace(after, before, 1)
-        if (sha256(previous).hexdigest() != SETUP_SHA256
-                or previous.count(before) != 1
-                or previous.replace(before, after, 1) != raw):
-            raise AssertionError("the complete original setup relation changed")
+    # Keep the complete original setup authority. The two explicit relations
+    # only declare already-packaged source data and remove duplicate copies;
+    # execute agent_resources from the actual source after authenticating it.
+    reviewed = raw
+    relations = (('9bb5d8bffc705f630de783f7b9e25fd2e82c6597f25f3c456f059a561612370b', 'dc1dad449e43a3e4ae8fbf7c6692ebd459d03a376e791247367ceed9049a9189', b"                             'hia_carrier_cell_abi.json']})", b"                             'hia_carrier_cell_abi.json',\n                             'native/core_exception_mechanical.c',\n                             'native/verified_record_mechanical.c',\n                             'native/CORE_EXCEPTION_CPYTHON_NOTICE.txt',\n                             'native/VERIFIED_RECORD_CPYTHON_NOTICE.txt',\n                             'native/CPYTHON_LICENSE.txt']})"), ('dc1dad449e43a3e4ae8fbf7c6692ebd459d03a376e791247367ceed9049a9189', 'c665df306dc9c673b566dd12ed639cb3c9fd37d12ecb6ffdb411d08ee58e05ca', b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES + CARRIER_POLICY_RESOURCES:', b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES:'))
+    for current, prior, before, after in relations:
+        if sha256(reviewed).hexdigest() == current:
+            if reviewed.count(after) != 1:
+                raise AssertionError("the actual setup resource declaration changed")
+            previous = reviewed.replace(after, before, 1)
+            if (sha256(previous).hexdigest() != prior
+                    or previous.count(before) != 1
+                    or previous.replace(before, after, 1) != reviewed):
+                raise AssertionError("the complete setup resource relation changed")
+            reviewed = previous
+    if sha256(reviewed).hexdigest() != SETUP_SHA256:
+        raise AssertionError("the original setup admission changed")
     tree = ast.parse(raw)
     selected = [n for n in tree.body
                 if isinstance(n, ast.FunctionDef) and n.name == "agent_resources"]
