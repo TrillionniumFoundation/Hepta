@@ -3931,6 +3931,10 @@ SOURCE_FILES = (
     'tools/qualify_hia_heap_native_kernel_packet.py',
     'examples/hia_bootstrap/heap_native_kernel_packet.hepta',
     'docs/HIA_HEAP_NATIVE_KERNEL_PACKET.md',
+    'tests/hia_ndu_current_transport_fixture.py',
+    'tests/test_hia_ndu_current_transport_fixture.py',
+    'tests/test_hia_ndu_optimizer_transport.py',
+    'tests/test_hia_ndu_persistent_ranker.py',
 )
 
 

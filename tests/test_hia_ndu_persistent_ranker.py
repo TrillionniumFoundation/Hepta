@@ -479,5 +479,9 @@ class NativePersistentRankerTests(unittest.TestCase):
         self.assertEqual(sequences, [0, 1])
 
 
+
+from tests.hia_ndu_current_transport_fixture import install as _install_current_transport_fixture
+_install_current_transport_fixture(globals())
+
 if __name__ == "__main__":
     unittest.main()
