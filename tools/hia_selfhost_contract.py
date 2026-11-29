@@ -1013,6 +1013,7 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/test_hia_worker_collection_controller_binding.py',
     'tests/fixtures/hia_reference_profile_current_sources.json',
     'tests/fixtures/hia_reference_profile_native_base_sources.json',
     'tests/fixtures/hia_reference_profile_successors.json',
