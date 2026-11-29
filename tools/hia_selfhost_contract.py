@@ -3649,6 +3649,10 @@ SOURCE_FILES = (
     'docs/HIA_SQLITE_DEFAULT_PACKAGE.md',
     'hepta/hia_sqlite_cold_admission.py',
     'tests/test_hia_sqlite_default_cold_admission.py',
+    'tests/fixtures/hia_caller_view_source_history_v1.json',
+    'tests/fixtures/hia_caller_view_source_history_v2.json',
+    'tests/test_hia_caller_view_source_history.py',
+    'tools/hia_caller_view_source_history.py',
 )
 
 

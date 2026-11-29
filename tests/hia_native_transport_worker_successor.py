@@ -705,6 +705,27 @@ CURRENT_TERMINAL_SOURCE_PIN = {"bytes":26873,"sha256":"0c902e969fdd89e27430c6108
 
 
 def _current_terminal_dependency(raw, capture):
+    from tools import hia_caller_view_source_history as caller_history
+    projected, caller_view = caller_history.prepare(
+        ROOT, {QUALIFIER_DEPENDENCY_PATH: raw},
+        take=lambda path: capture(path.relative_to(ROOT).as_posix()))
+    if caller_view is not None:
+        try:
+            older, review = _current_terminal_dependency(
+                projected[QUALIFIER_DEPENDENCY_PATH],
+                lambda name: caller_view['prior_take'](ROOT / name))
+            if review is None:
+                raise ValueError('caller source view lost its complete terminal predecessor')
+            caller_history.verify_unchanged(caller_view)
+            return older, {
+                'schema': 'hepta.hia.caller-view-terminal-source-review.v1',
+                'physical': _pin(raw), 'predecessor': _pin(older),
+                'caller_view_review': caller_view['review'],
+                'historical_terminal_review': review,
+                'prior_projection_is_physical_source': False,
+                'terminal_reread_identical': True}
+        finally:
+            caller_history.verify_unchanged(caller_view)
     if _pin(raw) == {"bytes":29791,"sha256":"46111a1e82ba4fbb7153162325ddbdda531d6e0d18de80a6ad58adcb6a3c0b0b"}:
         helper_path = 'tools/hia_native_cold_composition_history.py'
         helper = capture(helper_path)
