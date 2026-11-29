@@ -310,6 +310,7 @@ def build_defaults(source, output, *, reuse_cold_for_false=False):
             package_pin = adapter.fingerprint(package)
             installer = construction / "source-bootstrap/hia-release-set"
             depot = case / "ordinary-depot"
+            depot.mkdir(mode=0o700, exist_ok=False)
             installed = capture(case, "ordinary-native-install",
                                 [installer, "install", depot, package_pin["sha256"]],
                                 input_path=package, native=True, timeout=60)
