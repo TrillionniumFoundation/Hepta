@@ -995,6 +995,7 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
     'tests/test_hia_release_install_fd.py',
     'tests/test_hia_release_member_check.py',
     'tests/test_hia_release_owner.py',
+    'tests/test_hia_release_owner_constants.py',
     'tests/test_hia_release_safe_checks.py',
     'tests/test_hia_release_stage_plan.py',
     'tests/test_hia_release_stage_recipes.py',
