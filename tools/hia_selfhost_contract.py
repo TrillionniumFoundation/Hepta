@@ -3817,6 +3817,10 @@ SOURCE_FILES = (
     'tools/qualify_hia_system_jobctl_real.py',
     'tools/qualify_hia_system_jobctl_visibility.py',
     'tests/test_hia_agent_macro_default_native.py',
+    'tests/hia_ndu_current_transport_fixture.py',
+    'tests/test_hia_ndu_current_transport_fixture.py',
+    'tests/test_hia_ndu_optimizer_transport.py',
+    'tests/test_hia_ndu_persistent_ranker.py',
 )
 
 

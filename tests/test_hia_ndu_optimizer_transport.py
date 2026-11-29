@@ -260,5 +260,9 @@ class NDUOptimizerTransportTests(unittest.TestCase):
             launch.assert_not_called()
 
 
+
+from tests.hia_ndu_current_transport_fixture import install as _install_current_transport_fixture
+_install_current_transport_fixture(globals())
+
 if __name__ == "__main__":
     unittest.main()
