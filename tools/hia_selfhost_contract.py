@@ -3462,6 +3462,20 @@ SOURCE_FILES = (
     'tools/hia_machine_abort_observer.py',
     'tools/qualify_hia_machine_object_callers_abort_v2.py',
     'tests/test_hia_machine_abort_observer.py',
+    'docs/HIA_SQLITE_PLATFORM.md',
+    'docs/HIA_SQLITE_CURRENT_REFERENCE.md',
+    'examples/hia_bootstrap/sqlite_agent_transaction.hepta',
+    'examples/hia_bootstrap/sqlite_rollback_policy.hepta',
+    'examples/hia_bootstrap/sqlite_store.hepta',
+    'hepta/hia_sqlite_store_native.py',
+    'tests/fixtures/hia_sqlite_original_preflight_831110.py.txt',
+    'tests/hia_sqlite_current_reference.py',
+    'tests/test_hia_sqlite_current_reference.py',
+    'tests/test_hia_sqlite_store.py',
+    'tests/test_hia_sqlite_store_integration.py',
+    'tools/build_hia_sqlite_store.py',
+    'tools/generate_hia_sqlite_store.py',
+    'tools/hia_sqlite_platform.S',
 )
 
 
