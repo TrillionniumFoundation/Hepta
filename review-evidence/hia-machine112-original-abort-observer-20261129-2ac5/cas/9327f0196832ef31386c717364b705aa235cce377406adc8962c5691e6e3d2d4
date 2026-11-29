@@ -1,0 +1,142 @@
+from pathlib import Path
+import hashlib,io,json,os,stat,subprocess,tarfile,time,traceback
+B=Path('/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5')
+S=B/'source-machine112-abort-9be15'
+G=B/'machine112-matching-cold-a13b-abort9be15-v1'
+O=B/'machine112-9be15-complete-evidence-v1'
+HEAD='9be15c3c3bc59d8a91195503d6e1127cfead0a1b'
+TREE='3802887236f08d85dd916bb7c49bfba6dd6ef7f2'
+PRODUCT='a13bca2eff30da736937c710f2ddd4af27b54bc7'
+def sha(b):return hashlib.sha256(b).hexdigest()
+def enc(v):return(json.dumps(v,sort_keys=True,indent=2)+'\n').encode()
+def ident(s):return[s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns]
+def digest_file(p):
+ h=hashlib.sha256();n=0
+ with p.open('rb')as f:
+  while b:=f.read(1<<20):h.update(b);n+=len(b)
+ return n,h.hexdigest()
+def git(*a):return subprocess.check_output(['git','-C',str(S),*a],env={**os.environ,'GIT_NO_LAZY_FETCH':'1','GIT_OPTIONAL_LOCKS':'0'})
+O.mkdir(mode=0o700);start=time.monotonic()
+result={'schema':'hepta.qa.machine112-original-complete-evidence.v1','status':'STARTED','qa_source_head':HEAD,'product_cold_source_head':PRODUCT,'machine112_status':'PASS','previous_machine112_status':'FAIL_TIMEOUT','whole_native_delivery_qualified':False,'whole_worker_qualified':False,'public_facade_qualified':False,'legacy_retired':False}
+try:
+ assert git('rev-parse','HEAD').decode().strip()==HEAD
+ assert git('rev-parse','HEAD^{tree}').decode().strip()==TREE
+ assert not git('status','--porcelain=v1','--untracked-files=no').strip()
+ gate=json.loads((G/'result.json').read_bytes());q=json.loads((G/'qualification/report.json').read_bytes())
+ assert gate['status']=='PASS'and gate['owner']['status']=='OWNED_PROCESS_COMPLETED'and not gate['owner']['timed_out']
+ assert gate['qualification_seconds']==180 and gate['cleanup_seconds']==3
+ assert gate['owner']['cleanup']['complete']and gate['owner']['cleanup']['observed_echild']
+ assert gate['owner']['cleanup']['elapsed_ns']<3_000_000_000
+ assert all(gate[k]is True for k in('source_unchanged','cold_inputs_unchanged','whole_wheel_unchanged','product_bytes_unchanged_from_a13b','complete_three_groups_executed'))
+ assert q['status']=='PASS'and q['complete_three_groups_executed']
+ assert [g['tests_run']for g in q['groups']]==[11,51,50]
+ for g in q['groups']:
+  assert g['strict_pass']and g['expected_methods']==g['tests_run']==len(g['executed_ids'])==len(g['loaded_ids'])
+  assert g['executed_ids']==g['loaded_ids']and len(set(g['executed_ids']))==g['tests_run']
+  assert not any(g[k]for k in('errors','failures','skipped','expectedFailures','unexpectedSuccesses','loader_errors'))
+ child_rows=[json.loads(x)for x in(G/'qualification/abort-children.jsonl').read_text().splitlines()]
+ assert len(child_rows)==66
+ for i,row in enumerate(child_rows):
+  assert row['sequence']==i and row['returncode']==-6 and row['timeout_seconds']==10 and row['image_unchanged']
+  assert row['stdout']==row['stderr']==''and row['original_argv'][0:2]==row['actual_argv'][0:2]
+  assert row['original_argv'][3:]==row['actual_argv'][3:]and row['actual_argv'][2].endswith(row['original_argv'][2])
+ assert sum(x['elapsed_ns']for x in child_rows)==gate['owned_abort_observer']['observer']['child_calls_elapsed_ns']
+ controls=json.loads((B/'machine112-abort-observer-controls-v1/control-result.json').read_bytes())
+ assert controls['status']=='PASS'and controls['tests']==12 and not controls['skipped']
+ previous=B/'machine112-qa4fa248-failure-complete-evidence-v1'
+ previous_manifest=(previous/'manifest.json').read_bytes();previous_result=json.loads((previous/'result.json').read_bytes())
+ assert sha(previous_manifest)=='d6448fe9fa757903a4f3b632ff729803049824e2bf402a7e21063aee192cff65'
+ assert digest_file(previous/'originals.tar.gz')==(198478737,'40462cd29cf81f0083dfaceaaa6be529057245ef6d7fbf0b1f1fedbb673d056a')
+ assert previous_result['machine112_status']=='FAIL_TIMEOUT'
+ roots={
+  'gate':G,
+  'observer-controls':B/'machine112-abort-observer-controls-v1',
+  'example-diagnostic':B/'machine112-core-example-profile-v2',
+  'core50-diagnostic':B/'machine112-original-core50-timing-v1',
+  'apport-cause-v1':B/'machine112-core50-apport-cause-v1',
+  'apport-cause-v2':B/'machine112-core50-apport-cause-v2',
+  'apport-cause-v3':B/'machine112-core50-apport-cause-v3',
+  'migration-v1':B/'9be15-normal-migration-v1',
+  'migration-modes-v2':B/'9be15-normal-migration-modes-v2',
+  'transport':B/'incoming-9be15',
+  'previous-complete-failure':previous,
+  'actual-success-temporary':Path('/dev/shm/hia-machine112-abort9be15-rog-20261129-2ac5'),
+  'actual-core50-temporary':Path('/dev/shm/hia-machine112-core50-diagnostic-20261129-2ac5')}
+ paths={}
+ for prefix,root in roots.items():
+  assert root.is_dir(),str(root)
+  for p in[root,*sorted(root.rglob('*'))]:
+   name=prefix if p==root else prefix+'/'+p.relative_to(root).as_posix()
+   assert name not in paths;paths[name]=p
+ for name in('4fa248-machine112-core-example-profile-v1.py','4fa248-machine112-core-example-profile-v2.py','4fa248-machine112-core50-timing-v1.py','4fa248-machine112-apport-cause-v1.py','4fa248-machine112-apport-cause-v2.py','4fa248-machine112-apport-cause-v3.py','9be15-machine112-abort-controls-v1.py','9be15-machine112-original-whole-gate-v1.py','9be15-machine112-original-whole-gate-v2.py'):
+  paths['drivers/'+name]=B/name
+ source_names=['tools/hia_machine_abort_observer.py','tools/qualify_hia_machine_object_callers_abort_v2.py','tests/test_hia_machine_abort_observer.py','tools/qualify_hia_machine_object_callers.py','tools/hia_selfhost_process_owner.py','tools/hia_cold_compiler.py','tools/hia_native_cold_admission.py','tests/hia_distribution_fixture.py','tests/test_hia_distribution_pin_successor.py','tests/fixtures/hia_distribution_fixture_a13b.py.txt','hepta/hia_default_native.py','hepta/hia_program_native.py','hepta/hia_core_lowering_native.py','hepta/hia_machine_object_native.py','tools/hia_selfhost_contract.py','MANIFEST.in']
+ source_names+=sorted({module.replace('.','/')+'.py'for g in q['groups']for module in g['modules']})
+ for rel in source_names:paths['executed-source/'+rel]=S/rel
+ for p in sorted((S/'examples/hia_program').glob('*.hepta')):paths['executed-source/examples/hia_program/'+p.name]=p
+ for label,sid in[
+  ('whole112','dpty-e7771f4ad50b8c45b19544c32b893e7177e141691845d1556e3d9093f32ef73a'),
+  ('new12-controls','dpty-771763706f75fa35392730bfdfd558ffd650cb47f39962eb95ff168b346e8ba7'),
+  ('core50-diagnostic','dpty-29c1572780d4360c88e0a39ede931e615296b841f8ede70246425739195305a2'),
+  ('example-diagnostic','dpty-0ab8427f134a7914c23c6c3e8719799dd77dfec8a0aea1c0e5de2b7f6c0d3db3'),
+  ('normal-migration-v1','dpty-0b87b7b81c9906c6a3aca53c0f169e31a3a8b855ed60cf309714ca51a068ab34'),
+  ('independent-receipts-read','dpty-04d18f2b7e397150d1d099149106cb192bd0d7b20a2f25990039c0b4ef7d8778'),
+  ('retained-files-inventory','dpty-22c97b8c774d6ac7b1f107b0e8c248b15370f187aba54f7a88d1beb03e7dd16d')]:
+  paths['pty/'+label+'.log']=Path('/home/qian-qi/.local/state/hepta-runtime-mac-worker/terminals')/sid/'output.log'
+ paths['capture.py']=Path(__file__)
+ paths['actual-cold-restoration.json']=B/'a13b-machine112-complete-input-restoration-v1/result.json'
+ paths['same-whole-wheel-result.json']=B/'strict-whole-wheel-pep517-a13b-v1/result.json'
+ rows={};initial={}
+ for name,p in sorted(paths.items()):
+  s=p.lstat();initial[name]=ident(s);row={'original_path':str(p),'mode':stat.S_IMODE(s.st_mode),'identity':initial[name]}
+  if stat.S_ISDIR(s.st_mode):row['kind']='directory'
+  elif stat.S_ISLNK(s.st_mode):row.update(kind='symlink',target=os.readlink(p))
+  else:
+   assert stat.S_ISREG(s.st_mode)and s.st_nlink==1,(name,s.st_mode,s.st_nlink)
+   n,h=digest_file(p);assert n==s.st_size and ident(p.lstat())==initial[name]
+   row.update(kind='file',bytes=n,sha256=h)
+  rows[name]=row
+ manifest={**result,'status':'CAPTURED_INPUTS','qa_source_tree':TREE,'files':rows,'original_result':gate,'scope':'ALL_RETAINED_OUTPUTS_FROM_ORIGINAL112_AND_EXACT_QA_SUCCESSOR_WITH_COMPLETE_PRIOR_FAILURE','original_test_cleanup_preserved':True,'full_git_source_and_actual_a13b_cold_originals_separately_retained':True,'nested_previous_archive_manifest_sha256':sha(previous_manifest)}
+ mr=enc(manifest)
+ with(O/'manifest.json').open('xb')as f:f.write(mr)
+ archive=O/'originals.tar.gz'
+ with archive.open('xb')as outer:
+  with tarfile.open(fileobj=outer,mode='w:gz',compresslevel=1,format=tarfile.PAX_FORMAT)as tf:
+   for name,p in sorted(paths.items()):
+    assert ident(p.lstat())==initial[name],name
+    ti=tf.gettarinfo(str(p),arcname=name);ti.uid=ti.gid=0;ti.uname=ti.gname=''
+    if rows[name]['kind']=='file':
+     with p.open('rb')as f:tf.addfile(ti,f)
+    else:tf.addfile(ti)
+   ti=tarfile.TarInfo('MANIFEST.json');ti.mode=0o400;ti.size=len(mr);tf.addfile(ti,io.BytesIO(mr))
+ archive.chmod(0o400)
+ expect={**rows,'MANIFEST.json':{'kind':'file','mode':0o400,'bytes':len(mr),'sha256':sha(mr)}}
+ seen=set();count=total=0
+ with tarfile.open(archive,'r|gz')as tf:
+  for ti in tf:
+   name=ti.name.rstrip('/')if ti.isdir()else ti.name
+   assert name in expect and name not in seen,name
+   seen.add(name);row=expect[name];assert ti.mode==row['mode']
+   if row['kind']=='directory':assert ti.isdir()
+   elif row['kind']=='symlink':assert ti.issym()and ti.linkname==row['target']
+   else:
+    assert ti.isfile()and ti.size==row['bytes'];h=hashlib.sha256();n=0
+    with tf.extractfile(ti)as f:
+     while b:=f.read(1<<20):h.update(b);n+=len(b)
+    assert(n,h.hexdigest())==(row['bytes'],row['sha256']),name
+    count+=1;total+=n
+ assert seen==set(expect)
+ for name,p in paths.items():
+  assert ident(p.lstat())==initial[name],name
+  if rows[name]['kind']=='file':assert digest_file(p)==(rows[name]['bytes'],rows[name]['sha256']),name
+  elif rows[name]['kind']=='symlink':assert os.readlink(p)==rows[name]['target'],name
+ assert git('rev-parse','HEAD').decode().strip()==HEAD and not git('status','--porcelain=v1','--untracked-files=no').strip()
+ n,h=digest_file(archive)
+ result.update(status='COMPLETE_ORIGINALS_AND_READBACK_PASS',archive={'path':str(archive),'bytes':n,'sha256':h},manifest_sha256=sha(mr),members=len(seen),regular_files=count,raw_bytes=total,source_unchanged=True,complete_previous_failed_archive_included=True)
+except BaseException:
+ result.update(status='FAIL',exception=traceback.format_exc())
+finally:
+ result['seconds']=time.monotonic()-start
+ with(O/'result.json').open('x')as f:json.dump(result,f,sort_keys=True,indent=2);f.write('\n')
+ print(json.dumps(result),flush=True)
+raise SystemExit(0 if result['status']=='COMPLETE_ORIGINALS_AND_READBACK_PASS'else 1)

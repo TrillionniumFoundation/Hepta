@@ -1,0 +1,36 @@
+from pathlib import Path
+import ast,hashlib,json,os,subprocess,sys,time
+S=Path("/Users/qianqi/work/hia-ndu-release-member-names-20261128-2ac5/native-package-source")
+W=S.parent;O=W/"machine112-abort-observer-source-v1";O.mkdir(mode=0o700)
+names=("tools/hia_machine_abort_observer.py","tools/qualify_hia_machine_object_callers_abort_v2.py","tests/test_hia_machine_abort_observer.py")
+def run(argv):
+ p=subprocess.run(argv,cwd=S,capture_output=True,check=True)
+ return p.stdout
+assert run(["git","rev-parse","HEAD"]).strip()==b"4fa2485373d3574c47064fa0fc2ddce012eec1da"
+p=S/"tools/hia_selfhost_contract.py";before=p.read_bytes()
+assert hashlib.sha256(before).hexdigest()=="cae2b1432f4c04efcf899c70df293e66e6da1c3aa175252187031734f1fda335"
+tree=ast.parse(before);node=next(n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="SOURCE_FILES" for t in n.targets))
+old=ast.literal_eval(node.value);assert not(set(names)&set(old))
+lines=before.decode().splitlines(keepends=True);assert lines[node.end_lineno-1]==")\n"
+lines[node.end_lineno-1:node.end_lineno-1]=["    "+repr(name)+",\n" for name in names]
+after="".join(lines).encode()
+tree2=ast.parse(after);node2=next(n for n in tree2.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="SOURCE_FILES" for t in n.targets))
+assert ast.literal_eval(node2.value)==old+names
+prefix="    'tests/fixtures/hia_distribution_fixture_a13b.py.txt',\n"
+addition="".join("    "+repr(name)+",\n" for name in names).encode()
+assert after.replace(addition,b"",1)==before
+m=S/"MANIFEST.in";mb=m.read_bytes();assert hashlib.sha256(mb).hexdigest()=="da03dae9cc24060951fdd1c961276cc7bb285a3065e6cc24e5f47df57cdaede4"
+ma=mb+"".join("include "+name+"\n" for name in names).encode()
+for name,data in (("contract-before.py",before),("contract-after.py",after),("manifest-before.in",mb),("manifest-after.in",ma)):
+ with (O/name).open("xb") as stream:stream.write(data)
+p.write_bytes(after);m.write_bytes(ma)
+allnames=(*names,"tools/hia_selfhost_contract.py","MANIFEST.in")
+record={"scope":"QA_OBSERVER_SOURCE_CANDIDATE_NOT_FULL112_QUALIFIED","parent":run(["git","rev-parse","HEAD"]).decode().strip(),"files":{}}
+for name in allnames:
+ b=(S/name).read_bytes();record["files"][name]={"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest()}
+for name,digest in (("tools/qualify_hia_machine_object_callers.py","8c345d59cb08b126efc53a2f79cea238447081c249a05cb551a23b0f313aa131"),("tests/test_hia_program_native.py","a2ad0811fa1c248326a8b217ae0f4520e5444bb19cd19d2be7e66256b926667b")):
+ assert hashlib.sha256((S/name).read_bytes()).hexdigest()==digest
+record["unchanged_originals"]={"qualifier":True,"test_bodies":True}
+(O/"source-candidate.json").write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
+for name in names:compile((S/name).read_bytes(),str(S/name),"exec",dont_inherit=True)
+print(json.dumps(record,sort_keys=True),flush=True)

@@ -1,0 +1,67 @@
+from pathlib import Path
+import hashlib,json,os,stat,subprocess,time,traceback
+B=Path("/home/qian-qi/hia-strict-native-wheel-343c-rog-20261128-2ac5")
+I=B/"incoming-9be15";S=B/"source-machine112-abort-9be15";G=B/"repository.git"
+O=B/"9be15-normal-migration-modes-v2";O.mkdir(mode=0o700)
+HEAD="9be15c3c3bc59d8a91195503d6e1127cfead0a1b"
+def enc(v):return(json.dumps(v,sort_keys=True,indent=2)+"\n").encode()
+def save(n,v):
+ with(O/n).open("xb")as f:f.write(v)
+def git(*args):return subprocess.check_output(["git",*args],cwd=S)
+at=time.monotonic();r={"head":HEAD,"status":"STARTED","scope":"CANONICAL_GIT_MODES_ON_NEW_PRIVATE_OWNED_WORKTREE_ONLY"}
+try:
+ prior=(B/"9be15-normal-migration-v1/result.json").read_bytes();failure=json.loads(prior)
+ assert failure["status"]=="FAIL" and failure["head"]==HEAD and "AssertionError: .gitattributes" in failure["exception"]
+ assert git("rev-parse","HEAD").decode().strip()==HEAD
+ assert git("rev-parse","HEAD^{tree}").decode().strip()=="3802887236f08d85dd916bb7c49bfba6dd6ef7f2"
+ assert S.resolve(strict=True)==S
+ raw=(I/"source-manifest.json").read_bytes()
+ assert hashlib.sha256(raw).hexdigest()=="7abfe2cddc8dc465cebed440bbbabc7f55ffbe38d435f8a7ae893165fb3eee61"
+ expected=json.loads(raw);assert len(expected)==10263
+ tree={}
+ for row in git("ls-tree","-r","-z","--full-tree","HEAD").split(b"\0"):
+  if row:
+   meta,name=row.split(b"\t",1);mode,kind,oid=meta.decode().split()
+   assert kind=="blob" and mode in("100644","100755")
+   tree[name.decode()]={"git_blob":oid,"mode":int(mode[-3:],8)}
+ assert set(tree)==set(expected)
+ initial={};changes=[]
+ for name,item in sorted(expected.items()):
+  assert tree[name]=={"git_blob":item["git_blob"],"mode":item["mode"]}
+  p=S/name;fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
+  try:
+   a=os.fstat(fd);assert stat.S_ISREG(a.st_mode)and a.st_nlink==1 and a.st_uid==os.getuid(),name
+   assert stat.S_IMODE(a.st_mode)in(item["mode"],item["mode"]&0o700),name
+   h=hashlib.sha256();g=hashlib.sha1(b"blob "+str(a.st_size).encode()+b"\0");size=0
+   with os.fdopen(os.dup(fd),"rb")as stream:
+    while block:=stream.read(1<<20):h.update(block);g.update(block);size+=len(block)
+   mid=os.fstat(fd)
+   key=lambda v:(v.st_dev,v.st_ino,v.st_mode,v.st_nlink,v.st_size,v.st_mtime_ns,v.st_ctime_ns)
+   assert key(a)==key(mid)and size==item["bytes"]and h.hexdigest()==item["sha256"]and g.hexdigest()==item["git_blob"],name
+   initial[name]={"bytes":size,"sha256":h.hexdigest(),"git_blob":g.hexdigest(),"mode":stat.S_IMODE(a.st_mode)}
+   if stat.S_IMODE(a.st_mode)!=item["mode"]:
+    os.fchmod(fd,item["mode"]);changes.append({"path":name,"before":stat.S_IMODE(a.st_mode),"after":item["mode"],"bytes":size,"sha256":h.hexdigest()})
+   z=os.fstat(fd);assert z.st_dev==a.st_dev and z.st_ino==a.st_ino and z.st_nlink==1 and z.st_size==a.st_size and z.st_mtime_ns==a.st_mtime_ns and stat.S_IMODE(z.st_mode)==item["mode"],name
+  finally:os.close(fd)
+ save("before-canonical-modes.json",enc(initial));save("canonical-mode-changes.json",enc(changes))
+ actual={}
+ for name,item in sorted(expected.items()):
+  p=S/name;a=p.lstat();h=hashlib.sha256();size=0
+  assert stat.S_ISREG(a.st_mode)and a.st_nlink==1 and stat.S_IMODE(a.st_mode)==item["mode"]
+  with p.open("rb")as f:
+   while block:=f.read(1<<20):h.update(block);size+=len(block)
+  z=p.lstat();assert (a.st_dev,a.st_ino,a.st_mode,a.st_nlink,a.st_size,a.st_mtime_ns,a.st_ctime_ns)==(z.st_dev,z.st_ino,z.st_mode,z.st_nlink,z.st_size,z.st_mtime_ns,z.st_ctime_ns)
+  assert size==item["bytes"]and h.hexdigest()==item["sha256"],name
+  actual[name]={"bytes":size,"sha256":h.hexdigest(),"mode":stat.S_IMODE(z.st_mode),"git_blob":item["git_blob"]}
+ save("physical-source-readback.json",enc(actual))
+ assert not git("status","--porcelain","--untracked-files=no").strip()
+ assert not git("diff","a13bca2eff30da736937c710f2ddd4af27b54bc7","HEAD","--","hepta","examples","native","docs","setup.py").strip()
+ reach=git("rev-list","--objects","--missing=print",HEAD)
+ assert not any(x.startswith(b"?")for x in reach.splitlines())
+ save("reachable.stdout",reach)
+ assert not(G/"objects/info/alternates").exists()and not(G/"shallow").exists()
+ assert (I/"source-manifest.json").read_bytes()==raw
+ r.update(status="NORMAL_COMPLETE_GIT_AND_SOURCE_READBACK_PASS",files=len(actual),bytes=sum(v["bytes"]for v in actual.values()),mode_changes=len(changes),reachable_objects=len(reach.splitlines()),source_manifest_sha256=hashlib.sha256(raw).hexdigest(),prior_failure_sha256=hashlib.sha256(prior).hexdigest(),source=str(S),original_product_bytes_unchanged=True,new_alternates=False,shallow=False)
+except BaseException:r["status"]="FAIL";r["exception"]=traceback.format_exc()
+finally:r["seconds"]=time.monotonic()-at;save("result.json",enc(r));print(json.dumps(r,sort_keys=True),flush=True)
+raise SystemExit(0 if r["status"].endswith("_PASS")else 1)
