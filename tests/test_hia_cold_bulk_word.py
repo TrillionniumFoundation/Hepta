@@ -108,5 +108,31 @@ class ColdBulkWordScopeTests(unittest.TestCase):
             self.assertEqual(profiles['cold-bulk-word'], 'seed_cold_bulk_word_backend')
 
 
+    def test_post_bootstrap_rebuild_uses_the_actual_entry_feature_profile(self):
+        from tools.generate_hia_cold_toolchain_build import Build
+        from tools.generate_hia_cold_source_bootstrap import independent_roots, rebuild_public_self
+
+        role = 'cold_source_bootstrap_entry'
+        stage = independent_roots(Build(ROOT).stage('post-entry-profile-control'))
+        required = stage.profile(role)
+        self.assertEqual(required, 'cold-bulk-word')
+        rebuild_public_self(stage)
+        nodes = stage.p.describe()
+        emissions = [node for node in nodes
+                     if node['operation'] == 5
+                     and node['label'].startswith(role + ':independent-')]
+        self.assertEqual(len(emissions), 1)
+        self.assertEqual(emissions[0]['args'][0], stage.seeds[required])
+        self.assertEqual(emissions[0]['label'],
+                         role + ':independent-' + required + '-machine-emission')
+        comparisons = [node for node in nodes if node['label'] ==
+                       'post-entry-entire-image-equals-current-captured-executable']
+        self.assertEqual(len(comparisons), 1)
+        self.assertEqual(comparisons[0]['operation'], 6)
+        self.assertEqual(comparisons[0]['args'][2], 0)
+        self.assertEqual([row['path'] for row in stage.publications],
+                         ['hia-source-bootstrap'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -251,7 +251,7 @@ def rebuild_public_self(s):
     recipe = s.source(POST_RECIPE)
     pins = [p.sha256(authority), p.sha256(recipe)]
     pins.extend(p.sha256(s.boot(i)) for i in range(7))
-    policy = s.flat("cold_source_bootstrap_entry", "cold-bulk")
+    policy = s.flat("cold_source_bootstrap_entry", "cold-bulk-word")
     sha = cold_sha(s)
     packer = s.tool("cold_source_bootstrap_entry_packer", "v1")
     rebuilt = s.framed(packer, b"HIASBP01", [policy, sha],
