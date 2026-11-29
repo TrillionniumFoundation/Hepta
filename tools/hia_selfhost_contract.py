@@ -3658,6 +3658,12 @@ SOURCE_FILES = (
     'tests/test_hia_native_observer_custody_source_history.py',
     'tests/test_hia_selfhost_native_observer_custody.py',
     'tests/test_hia_bounded_read_inspect_history.py',
+    'tools/generate_hia_store_path_transport.py',
+    'tools/hia_open_nofollow.S',
+    'tools/qualify_hia_worker_release_custody.py',
+    'tools/qualify_hia_store_path_transport.py',
+    'tools/qualify_hia_store_loader_custody.py',
+    'tests/test_hia_owned_reference_entry_guard.py',
 )
 
 
