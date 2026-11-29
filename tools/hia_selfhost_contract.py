@@ -3664,6 +3664,12 @@ SOURCE_FILES = (
     'tests/test_hia_behavior_import_gate.py',
     'tests/test_hia_compile_stage_receipt_identity.py',
     'tests/test_hia_selfhost_native_observer_transport.py',
+    'tools/generate_hia_store_path_transport.py',
+    'tools/hia_open_nofollow.S',
+    'tools/qualify_hia_worker_release_custody.py',
+    'tools/qualify_hia_store_path_transport.py',
+    'tools/qualify_hia_store_loader_custody.py',
+    'tests/test_hia_owned_reference_entry_guard.py',
 )
 
 
