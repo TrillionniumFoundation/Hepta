@@ -310,6 +310,14 @@ def advise_macro(raw, *, bridge=None, timeout_ns=1_000_000_000,
               "net_benefit_established": False, "forecast_is_observed_benefit": False}
     remaining = data["budget"]["wall_ns"] - totals["observed_wall_ns"]
     tokens = data["budget"]["model_tokens"] - totals["observed_model_tokens"]
+    if bridge is None and totals["complete"] and remaining > 0 and tokens >= 0:
+        # Selecting package paths is distinct from admitting an executable.
+        # The opt-in stop guard below still never reads an unused image.
+        from .hia_ndu_evaluator_native import default_ndu_bridge
+        try:
+            bridge = default_ndu_bridge()
+        except (OptimizationRejected, OSError) as error:
+            result.update(reason="native_evaluator_rejected", native_error=str(error))
     if not totals["complete"]:
         result["reason"] = "unknown_observed_costs"
     elif remaining <= 0 or tokens < 0:

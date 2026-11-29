@@ -3926,6 +3926,7 @@ SOURCE_FILES = (
     'tools/build_hia_nominal_tokens.py',
     'tests/test_hia_hosted_manifest_inputs.py',
     'examples/hia_bootstrap/cold_sha256_stream.hepta',
+    'tests/test_hia_agent_macro_default_native.py',
 )
 
 
