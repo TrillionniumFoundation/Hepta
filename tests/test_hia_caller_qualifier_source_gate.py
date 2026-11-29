@@ -92,7 +92,9 @@ class CallerQualifierSourceGateTests(unittest.TestCase):
                 self.assertFalse(gate._qualifier_complete(changed))
 
     def test_changed_or_missing_complete_original_module_refuses_before_any_method(self):
-        raw = (ROOT / gate.QUALIFIER_SOURCE).read_bytes()
+        from tests.hia_caller_original_preparation import original_control_source
+        raw = original_control_source(gate.QUALIFIER_SOURCE,
+                                      (ROOT / gate.QUALIFIER_SOURCE).read_bytes())
         self.assertEqual(generation.pin(raw), gate.QUALIFIER_PIN)
         with tempfile.TemporaryDirectory(prefix="hia-qualifier-original-pin-") as temporary:
             root = Path(temporary)
@@ -127,6 +129,13 @@ class CallerQualifierProjectionTests(unittest.TestCase):
                 cls.authorities = tuple(sorted(
                     (set(selected["actual_captured_files"]) - set(cls.names))
                     | set(selected["original_source_domain"]["captured_authorities"])))
+        # This retained fixture exercises the unchanged original Source2 domain.
+        # The new bare-discovery entry has its own physical-current controls.
+        from tests import hia_caller_original_preparation as entry
+        cls.sources[gate.QUALIFIER_SOURCE] = entry.original_control_source(
+            gate.QUALIFIER_SOURCE, cls.sources[gate.QUALIFIER_SOURCE])
+        cls.sources.pop(entry.SOURCE, None)
+        cls.authorities = tuple(name for name in cls.authorities if name != entry.SOURCE)
         cls.currents = {name: cls.sources[name] for name in cls.names}
 
     def setUp(self):

@@ -286,6 +286,11 @@ def _source8_terminal_physical(history):
     """Keep the physical inventory current after all nested take callbacks."""
     from tools import hia_source8_builder_history as source8
     source8.verify_physical_unchanged(history.source8_builder_history)
+    _terminal_physical(history)
+
+
+def _terminal_physical(history):
+    """Reread the complete outer domain without invoking any supplied callback."""
     if (history.prior_sources != history._prior
             or history.captures != {n: row[0] for n, row in history._initial.items()}):
         raise ValueError('source generation terminal actual or prior custody changed')
@@ -500,7 +505,20 @@ def _qualifier_caller_sources(history, names):
     engine_raw = history.capture(history.root / ENGINE)
     if sha256(engine_raw).hexdigest() != ENGINE_SHA256 or Path(engine.__file__).read_bytes() != engine_raw:
         raise ValueError('qualifier immutable inverse engine differs')
-    actual = {name: history.capture(history.root / name) for name in QUALIFIER_DOMAIN_INPUTS}
+    physical = {name: history.capture(history.root / name) for name in QUALIFIER_DOMAIN_INPUTS}
+    actual = dict(physical)
+    entry_projection = None
+    control = QUALIFIER_ORIGINAL_CONTROL['path']
+    original_control_pin = {key: QUALIFIER_ORIGINAL_CONTROL[key] for key in ('bytes', 'sha256')}
+    if pin(physical[control]) != original_control_pin:
+        from tests import hia_caller_original_preparation as entry
+        reader = history.capture(history.root / entry.SOURCE)
+        entry.verify_executed_source(history.root)
+        actual[control] = entry.original_control_source(control, physical[control])
+        entry_projection = {'reader': {'path': entry.SOURCE, **pin(reader)},
+                            'physical_current': pin(physical[control]),
+                            'complete_original': pin(actual[control]),
+                            'inverse_and_forward_replay_verified': True}
     for name, raw in actual.items():
         row = value['files'][name]
         if (type(row) is not dict or set(row) != {
@@ -511,8 +529,6 @@ def _qualifier_caller_sources(history, names):
             raise ValueError('qualifier physical complete source is mixed or unreviewed: ' + name)
         if name.startswith('tests/fixtures/') and row['current'] != row['original']:
             raise ValueError('qualifier original fixed authority was changed: ' + name)
-    control = QUALIFIER_ORIGINAL_CONTROL['path']
-    original_control_pin = {key: QUALIFIER_ORIGINAL_CONTROL[key] for key in ('bytes', 'sha256')}
     if (pin(actual[control]) != original_control_pin
             or value['files'][control]['original'] != original_control_pin):
         raise ValueError('qualifier original complete test module changed')
@@ -537,10 +553,12 @@ def _qualifier_caller_sources(history, names):
         'authority': {'path': QUALIFIER_DOMAIN_FIXTURE, **QUALIFIER_DOMAIN_FIXTURE_PIN},
         'current_commit': value['current_commit'], 'original_commit': value['original_commit'],
         'source_count': len(QUALIFIER_DOMAIN_INPUTS),
-        'complete_physical_sources': {name: pin(raw) for name, raw in actual.items()},
+        'complete_physical_sources': {name: pin(raw) for name, raw in physical.items()},
+        'original_class_entry_projection': entry_projection,
         'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
         'captured_authorities': {name: pin(history.captures[name])
-                                for name in (SELF, QUALIFIER_DOMAIN_FIXTURE, ENGINE)},
+                                for name in (SELF, QUALIFIER_DOMAIN_FIXTURE, ENGINE,
+                                    *(() if entry_projection is None else (entry.SOURCE,)))},
         'complete_inverse_and_forward_replay_verified': True,
         'original_test_methods_changed': False, 'original_fixed_authorities_changed': False,
         'physical_projection_is_current_source': False,
@@ -549,10 +567,225 @@ def _qualifier_caller_sources(history, names):
     return restored, custody
 
 
+UNIFIED393_FIXTURE = 'tests/fixtures/hia_retained393_unified_sources_v1.json'
+UNIFIED393_FIXTURE_PIN = {'bytes': 48385, 'sha256': '9450b452203461d33567d16c9074e4602fac43bab139e4152a4a6fd5eff885e2'}
+UNIFIED393_COMMITS = {'current': 'cde19588403376c0ac39f399d4bb31d20a493da6',
+ 'original': '0775f1b5eb0f0596b19c1d18196574c1cdd6854f'}
+UNIFIED393_CURRENT = {'tests/test_hia_agent_installed_resources.py': {'bytes': 75642,
+                                                 'sha256': '6868bf47f02881d8776a85451af9431dfe2ff095446a7adaa1bf01a9a05591fc'},
+ 'tests/test_hia_agent_stdio.py': {'bytes': 45571,
+                                   'sha256': 'a61b3445e179ffe2ac11cff4969b52904de593d8552b5cea2d30e374e745cfcb'},
+ 'tests/test_hia_machine_instructions_native.py': {'bytes': 28072,
+                                                   'sha256': '10458513e22b3daf3910da10f8b7d8739a034564be841d4c8f77e64f78b3c762'},
+ 'tests/test_hia_machine_state_native.py': {'bytes': 32775,
+                                            'sha256': '2a3fa9e836230d6d1f5ed971acb7d55f996bc53d12a3d8d247eb00e1d23bca56'},
+ 'tools/qualify_hia_store_transaction.py': {'bytes': 32639,
+                                            'sha256': '56df0f7b7f9a5c8f880c550008344ecd8c133dc6cc5d6bc521e771603d897d6f'}}
+UNIFIED393_PRIOR = {'tests/test_hia_agent_installed_resources.py': {'bytes': 74769,
+                                                 'sha256': '03ef282856ab2f587a120a4b7e38e55c78c5f74d29dcd3a37716cdf54f8b09da'},
+ 'tests/test_hia_agent_stdio.py': {'bytes': 44700,
+                                   'sha256': 'fa3c4279373efdb47bfaf71b179014e44f84ef1d4b9e931a5c09a3467a873531'},
+ 'tests/test_hia_machine_instructions_native.py': {'bytes': 28015,
+                                                   'sha256': '7dbf47f0851b1e145e926763961a17c1cf7b2d62a077d0f47e7b349ba320dff1'},
+ 'tests/test_hia_machine_state_native.py': {'bytes': 32718,
+                                            'sha256': '593217dab6ebe1d28b75b6cd4d168e9648c19bfde2896d6e283136f3289e6932'},
+ 'tools/qualify_hia_store_transaction.py': {'bytes': 21711,
+                                            'sha256': '05dd836fd4e1bc8b4d1e556339f3c4caef86e0f8fea1d7404cb5c1e8a5df5802'}}
+UNIFIED393_GIT_SOURCES = {'tests/test_hia_agent_installed_resources.py': {'current_blob': '05709cac0e3bf2381205d0ed6a453ae67a133346',
+                                                 'current_commit': 'cde19588403376c0ac39f399d4bb31d20a493da6',
+                                                 'original_blob': '253639f9b60fd1138625c8648fc1cf252047b7cb',
+                                                 'original_commit': '0775f1b5eb0f0596b19c1d18196574c1cdd6854f'},
+ 'tests/test_hia_agent_stdio.py': {'current_blob': 'da1059db1bd72271c93d9970630ad64599f405c6',
+                                   'current_commit': 'cde19588403376c0ac39f399d4bb31d20a493da6',
+                                   'original_blob': 'ef9f6c184f026cf6c9d04449d933aa8811703020',
+                                   'original_commit': '0775f1b5eb0f0596b19c1d18196574c1cdd6854f'},
+ 'tests/test_hia_machine_instructions_native.py': {'current_blob': '78e132bde4ecf70eb3a0c14a74cfdbd7f0a606d2',
+                                                   'current_commit': 'cde19588403376c0ac39f399d4bb31d20a493da6',
+                                                   'original_blob': '12bef03fec37074fe79cd088c462a57fd7d91cad',
+                                                   'original_commit': '0775f1b5eb0f0596b19c1d18196574c1cdd6854f'},
+ 'tests/test_hia_machine_state_native.py': {'current_blob': 'c2fd328c730d0815c49eb9927326207428f3f246',
+                                            'current_commit': 'cde19588403376c0ac39f399d4bb31d20a493da6',
+                                            'original_blob': 'ef56e9235027c8e2864b7d6b20b998ed43357053',
+                                            'original_commit': '0775f1b5eb0f0596b19c1d18196574c1cdd6854f'},
+ 'tools/qualify_hia_store_transaction.py': {'current_blob': '8ddd7f6e044b66decd6abc27e391fe68520288eb',
+                                            'current_commit': 'cde19588403376c0ac39f399d4bb31d20a493da6',
+                                            'original_blob': 'c76aa02da8a114159e63ffb94da7acb33d1c8219',
+                                            'original_commit': '0775f1b5eb0f0596b19c1d18196574c1cdd6854f'}}
+UNIFIED393_AUTHORITIES = {'tests/fixtures/hia_native_cold_original_test_view_v1.json': {'bytes': 134652,
+                                                               'sha256': 'e95838fab3eaefa788e3166dd3c5a6f7aa200930574d581172c0a1c2608c85f5'},
+ 'tests/hia_native_cold_original_fixture.py': {'bytes': 18504,
+                                               'sha256': '0aa8339733930df44755de10eaec844ef245bae2c4a0c3673c2e3ffe8386308b'},
+ 'tools/hia_frozen_component_sources.py': {'bytes': 15561,
+                                           'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'},
+ 'tools/hia_native_cold_caller_history.py': {'bytes': 44659,
+                                             'sha256': '0beac4d7b6f9ca0f87aa7b8f6b63cf2ec0a234228e7358d8ff0f33f8e78ee6e1'}}
+
+
+STORE_TEST_ENTRY = 'tests/test_hia_store_transaction_native.py'
+STORE_TEST_ENTRY_CURRENT = {'bytes': 56436,
+    'sha256': '0236a24e6f5268fc31ff7febb7bfa4cf5e013db6a3d30e70548378a5168459f9'}
+STORE_TEST_ENTRY_ORIGINAL = {'bytes': 56263,
+    'sha256': '9358259e492e459acd14a42053a01aa7bafcbff6b95cce125e5da2018cce105d'}
+STORE_TEST_ENTRY_READER = 'tests/hia_retained_caller_source_fixture.py'
+STORE_TEST_ENTRY_READER_PIN = {'bytes': 28203,
+    'sha256': 'e11aad0da0aa987fe68c8e8a1c93a336b6ffa66c2c0580c925ca5cf387d42d03'}
+COMPONENT_ENTRY = 'tests/hia_component_authoring_history.py'
+COMPONENT_ENTRY_CURRENT = {'bytes': 8720,
+    'sha256': '50dc9ccf3cfca3f157fa4abdcac099e2b4c3a43879e25319f970d86ebf4d049a'}
+COMPONENT_ENTRY_ORIGINAL = {'bytes': 8216,
+    'sha256': '123e60ae86247238f758979f0022aefbbe584835afad19a43e9410f9c7b371f3'}
+COMPONENT_ENTRY_READER = 'tools/hia_component_reader_source.py'
+COMPONENT_ENTRY_READER_PIN = {'bytes': 8284,
+    'sha256': 'e9cc811ee686512920797d2efd718f15a9a552cb59bcda98b183643cfcdc1725'}
+
+
+def _unified393_sources(history, names):
+    """Restore five complete source files solely for the original 131-source reader."""
+    selected = set(UNIFIED393_CURRENT).intersection(names)
+    if not selected:
+        return {}, None
+    if selected != set(UNIFIED393_CURRENT):
+        raise ValueError('unified original393 source view omitted its complete group')
+    physical = {name: history.capture(history.root / name) for name in UNIFIED393_CURRENT}
+    actual = {name: pin(raw) for name, raw in physical.items()}
+    if actual == UNIFIED393_PRIOR:
+        return {}, None
+    if actual != UNIFIED393_CURRENT:
+        raise ValueError('unified original393 physical source group is mixed or unreviewed')
+    frozen = history.capture(history.root / UNIFIED393_FIXTURE)
+    if pin(frozen) != UNIFIED393_FIXTURE_PIN:
+        raise ValueError('unified original393 complete source relation changed')
+    value = json.loads(frozen, object_pairs_hook=_pairs)
+    fields = {'schema', 'scope', 'source_commits', 'git_sources', 'base_authorities', 'files',
+              'original_131_source_domain_count', 'original_test_methods_changed',
+              'original_fixed_authorities_changed', 'physical_capture_rewritten',
+              'current_product_execution_qualified', 'whole_native_stack_qualified'}
+    if (type(value) is not dict or set(value) != fields
+            or value['schema'] != 'hepta.hia.retained393-unified-source-relations.v1'
+            or value['scope'] != 'EXPLICIT_ORIGINAL393_SOURCE_DATA_ONLY'
+            or value['source_commits'] != UNIFIED393_COMMITS
+            or value['git_sources'] != UNIFIED393_GIT_SOURCES
+            or value['base_authorities'] != UNIFIED393_AUTHORITIES
+            or type(value['original_131_source_domain_count']) is not int
+            or value['original_131_source_domain_count'] != 131
+            or type(value['files']) is not dict or set(value['files']) != set(UNIFIED393_CURRENT)
+            or any(value[name] is not False for name in (
+                'original_test_methods_changed', 'original_fixed_authorities_changed',
+                'physical_capture_rewritten', 'current_product_execution_qualified',
+                'whole_native_stack_qualified'))):
+        raise ValueError('unified original393 complete source relation scope differs')
+    for name, expected in UNIFIED393_AUTHORITIES.items():
+        if pin(history.capture(history.root / name)) != expected:
+            raise ValueError('unified original393 original authority changed: ' + name)
+    from tools import hia_frozen_component_sources as engine
+    from tools import hia_native_cold_caller_history as cold
+    for module, name in ((engine, ENGINE), (cold, cold.HISTORY_SOURCE)):
+        if Path(module.__file__).read_bytes() != history.captures[name]:
+            raise ValueError('unified original393 imported another physical reader')
+    if (len(cold.KNOWN_CURRENT) != 131
+            or {name: cold.KNOWN_CURRENT[name] for name in UNIFIED393_PRIOR} != UNIFIED393_PRIOR):
+        raise ValueError('unified original393 lost the complete original 131-source endpoints')
+    projected = {}
+    for name, raw in physical.items():
+        row = value['files'][name]
+        if ({'bytes': row['new_bytes'], 'sha256': row['new_sha256']} != UNIFIED393_CURRENT[name]
+                or {'bytes': row['old_bytes'], 'sha256': row['old_sha256']} != UNIFIED393_PRIOR[name]):
+            raise ValueError('unified original393 whole-file endpoints differ: ' + name)
+        projected[name] = engine.history_inverse(raw, row, UNIFIED393_PRIOR[name])
+    return projected, {
+        'schema': 'hepta.hia.retained393-unified-source-review.v1',
+        'scope': 'EXPLICIT_ORIGINAL393_SOURCE_DATA_ONLY',
+        'source_commits': dict(UNIFIED393_COMMITS),
+        'complete_current_sources': actual,
+        'complete_original_sources': {name: pin(raw) for name, raw in projected.items()},
+        'complete_original_authorities': {name: pin(history.captures[name])
+                                          for name in UNIFIED393_AUTHORITIES},
+        'complete_inverse_and_forward_replay_verified': True,
+        'original_131_source_domain_count': 131,
+        'physical_capture_rewritten': False, 'original_fixed_authorities_changed': False,
+        'original_test_methods_changed': False, 'current_product_execution_qualified': False,
+        'whole_native_stack_qualified': False,
+    }
+
+
+def _original_component_entry(history, names, unified_review):
+    if COMPONENT_ENTRY not in names:
+        return {}, None
+    raw = history.capture(history.root / COMPONENT_ENTRY)
+    if pin(raw) == COMPONENT_ENTRY_ORIGINAL:
+        if unified_review is not None:
+            raise ValueError('unified original393 component reader group is mixed')
+        return {}, None
+    if pin(raw) != COMPONENT_ENTRY_CURRENT or unified_review is None:
+        raise ValueError('unified original393 component reader lacks its complete current group')
+    reader = history.capture(history.root / COMPONENT_ENTRY_READER)
+    if pin(reader) != COMPONENT_ENTRY_READER_PIN:
+        raise ValueError('unified original393 component relation reader changed')
+    from tools import hia_component_reader_source as relation
+    if Path(relation.__file__).read_bytes() != reader:
+        raise ValueError('unified original393 imported another component relation reader')
+    original, held = relation.prepare(history.root, raw, take=history.capture)
+    if pin(original) != COMPONENT_ENTRY_ORIGINAL:
+        raise ValueError('unified original393 component reader predecessor differs')
+    guard = (held.root, held.take, held.scope, held.sealed, held.review_raw)
+    review = {
+        'scope': 'EXPLICIT_ORIGINAL393_COMPONENT_READER_VIEW',
+        'comparison_admission': held.review,
+        'physical_current_reader': pin(raw), 'historical_view_reader': pin(original),
+        'historical_view_contains_original_executing_reader': True,
+        'physical_capture_rewritten': False, 'current_product_execution_qualified': False,
+        'whole_native_stack_qualified': False,
+    }
+    return {COMPONENT_ENTRY: original}, (held, guard, review)
+
+
+def _store_test_entry_source(history, names):
+    if STORE_TEST_ENTRY not in names:
+        return {}, None
+    raw = history.capture(history.root / STORE_TEST_ENTRY)
+    if pin(raw) == STORE_TEST_ENTRY_ORIGINAL:
+        return {}, None
+    if pin(raw) != STORE_TEST_ENTRY_CURRENT:
+        raise ValueError('retained Store test entry complete source is unreviewed')
+    reader = history.capture(history.root / STORE_TEST_ENTRY_READER)
+    if pin(reader) != STORE_TEST_ENTRY_READER_PIN:
+        raise ValueError('retained Store test entry complete reader changed')
+    from tests import hia_retained_caller_source_fixture as retained
+    original, held = retained.original_test_source(
+        history.root, STORE_TEST_ENTRY, raw, take=history.capture)
+    if pin(original) != STORE_TEST_ENTRY_ORIGINAL:
+        raise ValueError('retained Store test entry differs from its fixed original')
+    return {STORE_TEST_ENTRY: original}, held
+
+
+def _caller_class_sources(history, names):
+    from tests import hia_caller_original_preparation as entry
+    entry.verify_executed_source(history.root)
+    reader = history.capture(history.root / entry.SOURCE)
+    restored, physical = {}, {}
+    for name in entry.ENTRIES:
+        if name not in names:
+            continue
+        raw = history.capture(history.root / name)
+        physical[name] = pin(raw)
+        restored[name] = entry.original_control_source(name, raw)
+    return restored, {
+        'scope': 'EXPLICIT_ORIGINAL_CALLER_CLASS_SOURCE_DATA_ONLY',
+        'reader': {'path': entry.SOURCE, **pin(reader)},
+        'physical_current_sources': physical,
+        'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
+        'complete_inverse_and_forward_replay_verified': True,
+        'original_method_bodies_changed': False,
+        'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+        'whole_native_stack_qualified': False,
+    }
+
+
 @contextmanager
 def original_source_view(root, destination, names, *, take=Path.read_bytes,
                          project_registration=False, project_store_sources=False,
-                         project_qualifier_caller=False):
+                         project_qualifier_caller=False, project_caller_entries=False):
     """Materialize an explicitly selected prior domain and retain actual inputs."""
     if type(project_registration) is not bool:
         raise ValueError('Store registration view must be explicitly boolean')
@@ -560,6 +793,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         raise ValueError('retained Store source projection must be explicitly boolean')
     if type(project_qualifier_caller) is not bool:
         raise ValueError('qualifier caller projection must be explicitly boolean')
+    if type(project_caller_entries) is not bool:
+        raise ValueError('original caller entry projection must be explicitly boolean')
     _, history = prepare(root, take=take, project_reader=True)
     registration_history = None
     if project_registration:
@@ -582,14 +817,29 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     _, journal_history = caller_views.prepare(
         history.root, journal_inputs, take=history.capture)
     store_sources, store_review = ({}, None)
+    store_test_sources, store_test_history = ({}, None)
+    unified_sources, unified_review = ({}, None)
+    component_sources, component_history = ({}, None)
     if project_store_sources:
         store_sources, store_review = _retained_store_sources(history, names)
+        store_test_sources, store_test_history = _store_test_entry_source(history, names)
+        unified_sources, unified_review = _unified393_sources(history, names)
+        component_sources, component_history = _original_component_entry(history, names, unified_review)
+    unified_review_before = json.dumps(unified_review, sort_keys=True)
+    component_review = component_history[2] if component_history is not None else None
+    component_review_before = json.dumps(component_review, sort_keys=True)
     store_review_before = json.dumps(store_review, sort_keys=True)
+    store_test_review = store_test_history.report if store_test_history is not None else None
+    store_test_review_before = json.dumps(store_test_review, sort_keys=True)
     qualifier_sources, qualifier_history = ({}, None)
     if project_qualifier_caller:
         qualifier_sources, qualifier_history = _qualifier_caller_sources(history, names)
     qualifier_review = qualifier_history['review'] if qualifier_history is not None else None
     qualifier_review_before = json.dumps(qualifier_review, sort_keys=True)
+    class_sources, class_review = ({}, None)
+    if project_caller_entries:
+        class_sources, class_review = _caller_class_sources(history, names)
+    class_review_before = json.dumps(class_review, sort_keys=True)
     destination = Path(destination).absolute()
     destination.mkdir(mode=0o700, exist_ok=False)
     expected = {}
@@ -606,6 +856,20 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raw = journal_history['prior_take'](history.root / name)
         if name in qualifier_sources:
             raw = qualifier_sources[name]
+        if name in class_sources:
+            if name in qualifier_sources and raw != class_sources[name]:
+                raise ValueError('original caller class and qualifier views differ')
+            raw = class_sources[name]
+        if name in store_test_sources:
+            raw = store_test_sources[name]
+        if name in unified_sources:
+            if name in qualifier_sources and raw != unified_sources[name]:
+                raise ValueError('unified original393 and qualifier source views differ')
+            raw = unified_sources[name]
+        if name in component_sources:
+            if name in qualifier_sources and raw != component_sources[name]:
+                raise ValueError('unified original393 and qualifier component reader views differ')
+            raw = component_sources[name]
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -620,7 +884,11 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['caller_source_view_history'] = (caller_history['review'] if caller_history is not None else None)
     record['journal_caller_source_history'] = (journal_history['review'] if journal_history is not None else None)
     record['retained_store_source_history'] = store_review
+    record['retained_store_test_entry_source_history'] = store_test_review
+    record['retained_unified393_source_history'] = unified_review
+    record['retained_original_component_reader_history'] = component_review
     record['caller_qualifier_source_history'] = qualifier_review
+    record['original_caller_class_source_history'] = class_review
     record['historical_view'] = str(destination)
     record['store_registration_source_history'] = (
         registration_history['review'] if registration_history is not None else None)
@@ -638,6 +906,40 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             from tools import hia_native_cold_caller_history as cold
             cold.verify_unchanged(qualifier_history)
         verify_unchanged(history)
+        if store_test_history is not None:
+            from tests import hia_retained_caller_source_fixture as retained
+            retained.verify_test_source(store_test_history)
+            if (history.prior_sources != history._prior
+                    or history.captures != {name: row[0] for name, row in history._initial.items()}):
+                raise ValueError('retained Store entry changed the outer physical capture')
+            # The narrow reader has now finished its own callbacks. Reread
+            # every outer input so its final callback cannot alter an earlier
+            # production source outside the reader's four-input relation.
+        if component_history is not None:
+            from tools import hia_component_reader_source as relation
+            held, guard, _ = component_history
+            relation.verify_unchanged(held)
+            if ((held.root, held.take, held.scope, held.sealed, held.review_raw) != guard
+                    or (tuple(sorted(held.captured.items())), tuple(sorted(held.loaded.items()))) != guard[3]):
+                raise ValueError('unified original393 component custody changed after callbacks')
+        if store_test_history is not None or unified_review is not None or component_history is not None:
+            _terminal_physical(history)
+        if json.dumps(record.get('retained_original_component_reader_history'), sort_keys=True) != component_review_before:
+            raise ValueError('unified original393 component reader review changed')
+        if json.dumps(record.get('retained_unified393_source_history'), sort_keys=True) != unified_review_before:
+            raise ValueError('unified original393 source review changed')
+        if json.dumps(record.get('retained_store_test_entry_source_history'), sort_keys=True) != store_test_review_before:
+            raise ValueError('retained Store test entry source review changed')
+        if class_review is not None:
+            from tests import hia_caller_original_preparation as entry
+            entry.verify_executed_source(history.root)
+            if json.dumps(record.get('original_caller_class_source_history'), sort_keys=True) != class_review_before:
+                raise ValueError('original caller class source review changed')
+            # All callbacks have finished; retain complete current physical
+            # bytes independently of the separately materialized old files.
+            for name, expected_source in history._initial.items():
+                if entry._physical(history.root, name) != expected_source:
+                    raise ValueError('original caller class physical source changed at terminal: ' + name)
         if json.dumps(record.get('caller_qualifier_source_history'), sort_keys=True) != qualifier_review_before:
             raise ValueError('qualifier caller source review changed during its fixed controls')
         if json.dumps(record.get('retained_store_source_history'), sort_keys=True) != store_review_before:

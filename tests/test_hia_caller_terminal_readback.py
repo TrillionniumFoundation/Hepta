@@ -420,5 +420,11 @@ class CallerTerminalReadbackSourceTests(unittest.TestCase):
         self.assertEqual(len(self.actual), 63)
 
 
+# Bind this complete original source class to its explicit historical fixture.
+from tests.hia_caller_original_preparation import bind_original_source_class as _bind_original
+CallerTerminalReadbackSourceTests = _bind_original(CallerTerminalReadbackSourceTests, __file__)
+del _bind_original
+
+
 if __name__ == '__main__':
     unittest.main()
