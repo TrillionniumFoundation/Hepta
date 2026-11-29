@@ -97,6 +97,8 @@ class DistributionPinSuccessorTests(unittest.TestCase):
 
     def test_whole_original_inverse_and_all_other_bytes_are_exact(self):
         raw = (ROOT / 'tests/hia_distribution_fixture.py').read_bytes()
+        from tests.hia_reference_profile_native_history import predecessor
+        raw = predecessor(ROOT, 'tests/hia_distribution_fixture.py', raw)
         inserted = INSERTED.encode()
         self.assertEqual(raw.count(inserted), 1)
         inverse = raw.replace(inserted, b'', 1)

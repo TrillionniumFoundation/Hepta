@@ -123,5 +123,43 @@ class ReferenceProfileContinuityTests(unittest.TestCase):
                     'HEPTA_HIA_TEST_DISTRIBUTION_SHA256': value})
 
 
+
+    def test_native_base_projection_keeps_complete_existing_test_and_all_assertions(self):
+        from tests import hia_reference_profile_native_history as native_history
+        records = __import__('json').loads((ROOT / native_history.FIXTURE).read_bytes())['files']
+        for name in native_history.PATHS:
+            with self.subTest(name=name):
+                actual = (ROOT / name).read_bytes()
+                prior = native_history.predecessor(ROOT, name, actual)
+                self.assertEqual(history._pin(actual), records[name]['current'])
+                self.assertEqual(history._pin(prior), records[name]['original'])
+                if name.startswith('tests/test_'):
+                    def controls(raw):
+                        return [ast.dump(node, include_attributes=False)
+                                for node in ast.walk(ast.parse(raw))
+                                if isinstance(node, ast.Assert)
+                                or isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                                and node.func.attr.startswith('assert')
+                                or isinstance(node, ast.keyword) and node.arg in ('timeout', 'wall_seconds')]
+                    self.assertEqual(controls(actual), controls(prior))
+                for damaged in (actual + b'\n', actual[:-1], b'!' + actual[1:]):
+                    with self.assertRaises(ValueError):
+                        native_history.predecessor(ROOT, name, damaged)
+
+    def test_native_base_projection_rereads_every_physical_dependency(self):
+        from tests import hia_reference_profile_native_history as native_history
+        name = 'tests/hia_distribution_fixture.py'
+        actual = (ROOT / name).read_bytes()
+        for changed in (name, native_history.FIXTURE, native_history.HELPER, native_history.SOURCE):
+            counts = {}
+            def take(path):
+                relative = str(path.relative_to(ROOT))
+                raw = path.read_bytes()
+                counts[relative] = counts.get(relative, 0) + 1
+                return raw + b'\n' if relative == changed and counts[relative] > 1 else raw
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                native_history.predecessor(ROOT, name, actual, take=take)
+
+
 if __name__ == '__main__':
     unittest.main()
