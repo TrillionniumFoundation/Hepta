@@ -1084,6 +1084,7 @@ SOURCE_FILES = (
     'tests/hia_bootstrap_observer_recovery_history.py',
     'tests/test_hia_bootstrap_generator_frame_lifetime.py',
     'tests/test_hia_bootstrap_observer_recovery_history.py',
+    'tests/test_hia_bootstrap_observer_exception_retention.py',
     'tests/test_hia_bootstrap_observer_source_custody.py',
     'tests/test_hia_store_registration_source_history.py',
     'tools/hia_store_registration_source_history.py',
