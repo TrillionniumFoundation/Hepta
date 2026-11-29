@@ -20,7 +20,7 @@ ROOT = Path(__file__).absolute().parents[1]
 
 CHILD = r'''
 from pathlib import Path
-import json,os,subprocess,sys
+import ctypes,json,os,platform,subprocess,sys
 root,component,mode=Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3]
 sys.path.insert(0,str(root))
 from tools import qualify_hia_native_build_current as subject
@@ -37,7 +37,9 @@ if mode=='manifest_source':
  value=json.loads(manifest.read_bytes());value['source_sha256']='0'*64
  manifest.write_text(json.dumps(value)+'\n')
 if mode=='compiler_bytes':
- raw=bytearray(compiler.read_bytes());raw[-1]^=1;compiler.write_bytes(raw)
+ raw=bytearray(compiler.read_bytes());raw[-1]^=1
+ permission=compiler.stat().st_mode&0o777;compiler.chmod(permission|0o200)
+ compiler.write_bytes(raw);compiler.chmod(permission)
 if mode=='receipt_result':
  value=json.loads(receipt.read_bytes());value['produced_sha256']='0'*64
  receipt.write_text(json.dumps(value)+'\n')
@@ -50,7 +52,10 @@ try:
  with subject.current_build_binding(manifest,expected_head=head,compiler=compiler,
                                     compile_receipt=receipt) as observed:
   assert observed['source_head']==head and observed['source_bytes_modes_stable'] is False
-  assert public._host() is None
+  assert public._host()=={'system':platform.system(),'machine':platform.machine(),
+                          'byteorder':sys.byteorder,'pointer_bits':ctypes.sizeof(ctypes.c_void_p)*8,
+                          'long_bits':ctypes.sizeof(ctypes.c_long)*8,
+                          'size_t_bits':ctypes.sizeof(ctypes.c_size_t)*8}
   if mode=='late_source':producer.write_bytes(producer.read_bytes()+b'\n# terminal drift\n')
   if mode=='late_mode':producer.chmod(producer.stat().st_mode&0o777&~0o200)
   if mode=='late_head':
