@@ -1,0 +1,7 @@
+# SQLite default native source preparation
+
+The original seven-root preseed and unified preparation passed at source 2d9b, with 1495 native sources and all 60 phase plans/479882 nodes unchanged. All 331 original files were archived and independently read back on both hosts. All 18 derived changes are retained before and after. The first Mac import stopped before copying any source because its private 0600 files differed from the canonical Git/ROG 0644 modes. Its original driver and terminal failure are retained; the second import verifies every old full byte and Git blob before explicitly materializing these same 18 derived files as 0644. No product stage was repeated. Matching whole cold and installed-default behavior remain unqualified.
+
+The second import completed the exact source copy and staging, then its new observer wrongly expected 33 staged paths where the explicit inventory contains 32. That assertion failure is retained. The third step checks the complete named inventory and all copied bytes/modes, and only performs the not-yet-executed ordinary commit and bundle. No source generator or product gate is repeated.
+
+The third commit wrapper stopped at its blanket whitespace check because original PTY terminal records intentionally retain CRLF/escape bytes. Its complete terminal and check output are preserved. The final continuation checks all production and non-log evidence source paths without rewriting any original terminal bytes, then performs the still-unexecuted ordinary commit.
