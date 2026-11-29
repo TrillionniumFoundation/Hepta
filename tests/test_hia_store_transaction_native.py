@@ -1006,3 +1006,7 @@ raise SystemExit(status)
             'bundle_sha256': pin, 'observations': observations,
             'scope': 'actual installed original worker hia_artifact and exact replay; transaction selected',
             'whole_native_stack_qualified': False})
+
+
+from tests.hia_retained_caller_source_fixture import bind as _bind_retained_source_fixture
+_bind_retained_source_fixture(StoreTransactionSourceTests, 'store-transaction')
