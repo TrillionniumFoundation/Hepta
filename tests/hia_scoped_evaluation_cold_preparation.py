@@ -22,6 +22,9 @@ COMPOSITION = 'tools/hia_native_cold_composition_history.py'
 COMPOSITION_PIN = {'bytes': 10987, 'sha256': 'c5a53a1adf23dfefb8f24f3a8cc82d7cf64324362746ac5d25be2f2a663d7b28'}
 ENGINE = 'tools/hia_frozen_component_sources.py'
 ENGINE_PIN = {'bytes': 15561, 'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'}
+COMPONENT_AUTHORING = 'tests/hia_component_authoring_history.py'
+RESOURCE_HISTORY = 'tests/hia_installed_resource_history.py'
+RESOURCE_HISTORY_PIN = {'bytes': 17692, 'sha256': 'f981d0522dfe72668fcd0669b68b79a024be1f62dc533300b1265bc81148c2f3'}
 TESTS = {
     'scoped': 'tests/test_hia_scoped_caller_source_history.py',
     'evaluation': 'tests/test_hia_evaluation_caller_admission.py',
@@ -110,6 +113,17 @@ def historical_view(root, domain, *, take=Path.read_bytes):
             or set(row['reviewed_callers']) != set(row['callers'])):
         raise ValueError('source fixture caller inventory differs')
     values = {name: capture(root / _name(name)) for name in row['inputs']}
+    resource_history = None
+    if (domain == 'evaluation' and COMPONENT_AUTHORING in values
+            and pin(values[COMPONENT_AUTHORING]) != row['inputs'][COMPONENT_AUTHORING]):
+        resource_bytes = capture(root / RESOURCE_HISTORY)
+        if pin(resource_bytes) != RESOURCE_HISTORY_PIN:
+            raise ValueError('installed resource source-history reader differs')
+        from tests import hia_installed_resource_history as resource_history
+        if Path(resource_history.__file__).read_bytes() != resource_bytes:
+            raise ValueError('installed resource source-history imported another reader')
+        values[COMPONENT_AUTHORING] = resource_history.component_authoring_predecessor(
+            COMPONENT_AUTHORING, values[COMPONENT_AUTHORING], root=root, take=capture)
     if {name: pin(data) for name, data in values.items()} != row['inputs']:
         raise ValueError('source fixture complete support input changed')
     from tools import hia_native_cold_caller_history as cold
@@ -175,6 +189,9 @@ def historical_view(root, domain, *, take=Path.read_bytes):
         for name, raw in tuple(captured.items()):
             if capture(root / name) != raw:
                 raise ValueError('source fixture changed at terminal: ' + name)
+        if (resource_history is not None
+                and Path(resource_history.__file__).read_bytes() != resource_bytes):
+            raise ValueError('installed resource source-history reader changed at terminal')
         if _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE:
             raise ValueError('source fixture executing reader changed at terminal')
         review['terminal_reread_identical'] = True
