@@ -189,86 +189,111 @@ class JournalCallerSourceHistoryTests(unittest.TestCase):
                     legacy.prepare(root, self.supplied(root))
 
 
-class JournalOriginalCallerTerminalTests(unittest.TestCase):
+class JournalNativeColdCallerHistoryTests(unittest.TestCase):
+    """Exercise the two Journal callers through their unchanged cold reader."""
     @classmethod
     def setUpClass(cls):
-        from tools import qualify_hia_store_artifact_profile_callers as callers
-        cls.callers = callers
-        cls.original = json.loads((ROOT / callers.FIXTURE_NAME).read_bytes())
-        evidence = []
-        callers.admit_original_sources(ROOT, cls.original, terminal_evidence=evidence)
-        if len(evidence) != 1 or evidence[0]['original_source_count'] != 18:
-            raise AssertionError('Journal source control lost the original eighteen caller gate')
-        cls.reference = evidence[0]
-        cls.actual = {}
-        for name, expected in cls.reference['captured_files'].items():
-            raw = (ROOT / name).read_bytes()
-            if history.pin(raw) != expected:
-                raise AssertionError('original caller physical source changed: ' + name)
-            cls.actual[name] = raw
-        from tools import hia_frozen_component_sources as inverse
-        rows = json.loads(cls.actual[history.FIXTURE])['files']
-        cls.prior = {name: inverse.history_inverse(cls.actual[name], rows[name], expected)
-                     for name, expected in history.PRIOR.items()}
+        from tools import hia_native_cold_caller_history as cold
+        cls.cold = cold
+        cls.cold_prior, proof, cold_proof = cls.admit(ROOT)
+        cls.actual = dict(proof['captures'])
+        cls.modes = {name: stat.S_IMODE((ROOT / name).stat().st_mode) for name in cls.actual}
+        cls.prior = dict(proof['_state'].views)
+        frozen = json.loads(cls.actual[cold.FIXTURE])['files']
+        cls.original_pins = {name: frozen[name]['predecessor'] for name in history.CURRENT}
+        if {name: history.pin(raw) for name, raw in cls.cold_prior.items()} != cls.original_pins:
+            raise AssertionError('Journal caller did not reach both complete original cold sources')
+        if set(cold_proof['review']['native_cold_caller_sources']) != set(history.CURRENT):
+            raise AssertionError('Journal caller omitted one actual cold source relation')
+
+    @classmethod
+    def admit(cls, root, *, take=Path.read_bytes):
+        supplied = {name: (root / name).read_bytes() for name in history.CURRENT}
+        predecessors, proof = legacy.prepare(root, supplied, take=take)
+        if proof is None:
+            raise AssertionError('known current Journal callers lost their explicit source history')
+        original, cold_proof = cls.cold.prepare(root, predecessors, take=proof['prior_take'])
+        cls.cold.verify_unchanged(cold_proof)
+        legacy.verify_unchanged(proof)
+        return original, proof, cold_proof
 
     @contextmanager
     def tree(self):
-        with tempfile.TemporaryDirectory(prefix='hia-journal-original-terminal-') as directory:
+        with tempfile.TemporaryDirectory(prefix='hia-journal-cold-consumer-') as directory:
             root = Path(directory)
             for name, raw in self.actual.items():
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(raw)
+                path.chmod(self.modes[name])
             yield root
 
-    def test_exact_journal_successors_reach_all_eighteen_original_callers(self):
+    def test_both_complete_journal_callers_reach_the_actual_original_cold_reader(self):
         with self.tree() as root:
-            evidence = []
-            self.callers.admit_original_sources(root, self.original, terminal_evidence=evidence)
-            self.assertEqual(len(evidence), 1)
-            record = evidence[0]
-            self.assertEqual(record['original_source_count'], 18)
-            self.assertEqual(record['production_source_exceptions'], [])
-            self.assertTrue(record['original_inventory_bytes_unchanged'])
-            self.assertTrue(record['terminal_reread_identical'])
-            views = [review for name, review in record['caller_view_source_admission'].items()
-                     if name in history.CURRENT]
-            self.assertTrue(views)
+            original, proof, cold_proof = self.admit(root)
+            self.assertEqual(original, self.cold_prior)
+            self.assertEqual({name: history.pin(raw) for name, raw in original.items()},
+                             self.original_pins)
             for name in history.CURRENT:
-                self.assertEqual(record['captured_files'][name], history.CURRENT[name])
-            for review in views:
-                self.assertEqual(review['complete_current'], history.CURRENT)
-                self.assertEqual(review['complete_predecessors'], history.PRIOR)
-                self.assertFalse(review['prior_projection_is_physical_source'])
-                self.assertFalse(review['whole_native_stack_qualified'])
+                self.assertEqual(history.pin(proof['captures'][name]), history.CURRENT[name])
+                self.assertEqual(cold_proof['captures'][name], self.prior[name])
+                self.assertNotEqual(proof['captures'][name], cold_proof['captures'][name])
+                row = cold_proof['review']['native_cold_caller_sources'][name]
+                self.assertEqual(row['physical_current'], history.PRIOR[name])
+                self.assertEqual(row['predecessor'], self.original_pins[name])
+                self.assertTrue(row['complete_predecessor_restored'])
+                self.assertTrue(row['complete_current_replayed'])
+                self.assertFalse(row['whole_native_delivery_qualified'])
+            self.assertEqual(proof['review']['complete_current'], history.CURRENT)
+            self.assertTrue(proof['review']['terminal_reread_identical'])
+            self.assertTrue(cold_proof['review']['terminal_reread_identical'])
+            self.assertFalse(proof['review']['prior_projection_is_physical_source'])
+            self.assertFalse(proof['review']['physical_capture_rewritten'])
+            self.assertFalse(proof['review']['current_product_execution_qualified'])
+            self.assertFalse(proof['review']['whole_native_stack_qualified'])
+            self.assertEqual({name: (root / name).read_bytes() for name in self.actual}, self.actual)
 
-    def test_unknown_truncated_and_reverted_listed_members_fail_the_real_terminal(self):
+    def test_unknown_truncated_and_reverted_listed_members_never_enter_the_cold_reader(self):
         for name in history.CURRENT:
             raw = self.actual[name]
             for changed in (raw + b'\n', raw[:-1], bytes([raw[0] ^ 1]) + raw[1:], self.prior[name]):
                 with self.subTest(path=name, bytes=len(changed)), self.tree() as root:
                     (root / name).write_bytes(changed)
-                    evidence = []
-                    with self.assertRaises((ValueError, OSError)):
-                        self.callers.admit_original_sources(root, self.original, terminal_evidence=evidence)
-                    self.assertEqual(evidence, [])
+                    with patch.object(self.cold, 'prepare', wraps=self.cold.prepare) as entered:
+                        with self.assertRaises((ValueError, OSError)):
+                            self.admit(root)
+                        entered.assert_not_called()
 
-    def test_every_new_and_original_authority_is_physically_reread_at_terminal(self):
-        from tests import hia_caller_terminal_admission as terminal
-        finish = terminal._CapturedAdmission.finish
-        names = (*history.CURRENT, history.SELF, history.FIXTURE, history.DISPATCHER,
-                 history.ENGINE, *history.AUTHORITIES, legacy.FIXTURE, legacy.PREVIOUS_FIXTURE)
-        for name in names:
+    def test_every_actual_cold_and_journal_input_remains_bound_at_terminal(self):
+        for name in self.actual:
             with self.subTest(path=name), self.tree() as root:
-                def change_then_finish(subject):
-                    path = root / name
-                    path.write_bytes(path.read_bytes() + b'\n')
-                    return finish(subject)
-                evidence = []
-                with patch.object(terminal._CapturedAdmission, 'finish', change_then_finish):
-                    with self.assertRaises(ValueError):
-                        self.callers.admit_original_sources(root, self.original, terminal_evidence=evidence)
-                self.assertEqual(evidence, [])
+                _, proof, cold_proof = self.admit(root)
+                path = root / name
+                path.write_bytes(path.read_bytes() + b'\n')
+                with self.assertRaises(ValueError):
+                    self.cold.verify_unchanged(cold_proof)
+                    legacy.verify_unchanged(proof)
+        # The original cold reader has already completed here. Its dependency
+        # captures still cannot let the final callback hide an earlier mutation.
+        with self.tree() as root:
+            armed, calls, selected = [False], [0], [None]
+            target = next(iter(history.CURRENT))
+            def take(path):
+                raw = path.read_bytes()
+                if armed[0] and path == root / selected[0]:
+                    calls[0] += 1
+                    if calls[0] == 2:
+                        (root / target).write_bytes(self.actual[target] + b'\n')
+                return raw
+            _, proof, cold_proof = self.admit(root, take=take)
+            self.cold.verify_unchanged(cold_proof)
+            selected[0] = tuple(proof['_state']._initial)[-1]
+            self.assertIn(selected[0], proof['_state'].legacy['captures'])
+            self.assertNotEqual(selected[0], target)
+            armed[0] = True
+            with self.assertRaisesRegex(ValueError, 'changed after final take'):
+                legacy.verify_unchanged(proof)
+            self.assertEqual(calls[0], 2)
 
 
 if __name__ == '__main__':
