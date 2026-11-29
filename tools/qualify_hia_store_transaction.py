@@ -92,6 +92,7 @@ def admit_separate_inventory(*, with_source_admission=False, root=None):
     physical_sources = {record['path']: take(root / record['path']) for record in value['modules']}
     history = outer_history = None
     slot_proofs = {}
+    component_histories = []
     cold_views = physical_sources
     view = take
     if any(callers.JOURNAL_CURRENT.get(name) == _source_pin(data)
@@ -127,7 +128,14 @@ def admit_separate_inventory(*, with_source_admission=False, root=None):
                 ('tests/hia_component_authoring_history.py', component,
                  {'bytes': 8216, 'sha256': '123e60ae86247238f758979f0022aefbbe584835afad19a43e9410f9c7b371f3'})):
             source = take(root / helper_name)
-            if _source_pin(source) != fixed or Path(module.__file__).read_bytes() != source:
+            if Path(module.__file__).read_bytes() != source:
+                raise ValueError('transaction installed history reader differs from captured root')
+            compared = source
+            if _source_pin(source) != fixed and helper_name == 'tests/hia_component_authoring_history.py':
+                from tools import hia_component_reader_source as component_source
+                compared, review = component_source.prepare(root, source, take=take)
+                component_histories.append(review)
+            if _source_pin(compared) != fixed:
                 raise ValueError('transaction installed history reader differs from captured root')
         try:
             return installed.predecessor(name, prior, root=root, take=view)
@@ -193,6 +201,10 @@ def admit_separate_inventory(*, with_source_admission=False, root=None):
         identities = [name for name in value['ordered_ids'] if name.startswith(record['module'] + '.')]
         if len(identities) != record['test_count']:
             raise ValueError('complete original method list differs: ' + record['module'])
+    if component_histories:
+        from tools import hia_component_reader_source as component_source
+        for review in component_histories:
+            component_source.verify_unchanged(review)
     cold.verify_unchanged(history)
     callers.verify_unchanged(outer_history)
     for name, source in captured.items():
@@ -209,6 +221,7 @@ def admit_separate_inventory(*, with_source_admission=False, root=None):
         'reviewed_caller_view_source_history': (None if outer_history is None
                                                 else outer_history['review']),
         'reviewed_slot_cold_selection_sources': slot_proofs,
+        'reviewed_component_reader_sources': [history.review for history in component_histories],
         'captured_files': {name: _source_pin(source) for name, source in captured.items()},
         'terminal_reread_identical': True, 'original_inventory_bytes_unchanged': True,
         'production_source_exceptions': [], 'whole_native': False,

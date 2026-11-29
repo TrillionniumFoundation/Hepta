@@ -35,7 +35,8 @@ class InstalledWorkloadSourceCustodyTests(unittest.TestCase):
         fixtures = [name for name in self.admission["captured"] if name.endswith(".json")]
         self.assertEqual(set(fixtures), {
             "tests/fixtures/hia_component_authoring_successor_v1.json",
-            "tests/fixtures/hia_installed_distribution_sources.json"})
+            "tests/fixtures/hia_installed_distribution_sources.json",
+            "tests/fixtures/hia_installed_resource_component_history_v1.json"})
         for name in fixtures:
             with self.subTest(name=name):
                 path = self.root / name
