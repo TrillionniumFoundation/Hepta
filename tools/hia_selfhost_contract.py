@@ -1028,6 +1028,7 @@ SOURCE_FILES = (
     'hepta/hia_native_build_selection.py',
     'examples/hia_bootstrap/native_build.hepta',
     'tests/test_hia_native_build_current_protocol.py',
+    'tests/test_hia_current_checker_parse_cache.py',
     'tests/test_hia_native_build_current_selection.py',
     'tests/test_hia_native_build_current_binding.py',
     'tests/fixtures/hia_native_build_current_callers_v1.json',
