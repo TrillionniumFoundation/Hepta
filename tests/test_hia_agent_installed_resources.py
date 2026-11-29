@@ -19,6 +19,12 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 # The two declared native package files also belong in the actual wheel;
 # all other support paths remain absent from its package root.
 SDIST_SUPPORT_FILES=(
+    'docs/HIA_INSTALLED_RESOURCE_CONTINUITY.md',
+    'tests/hia_installed_resource_history.py',
+    'tests/test_hia_installed_resource_history.py',
+    'tests/fixtures/hia_installed_resource_successors.json',
+    'tests/fixtures/hia_installed_resource_successors_v2.json',
+    'tests/fixtures/hia_installed_resource_component_history_v1.json',
     'tools/rebase_hia_agent_store_plan.py',
     *NATIVE_JOB_LIFECYCLE_FILES,
     *NATIVE_WORKER_INSTALL_OWNER_FILES,
@@ -551,7 +557,8 @@ class AgentInstalledResourceTests(unittest.TestCase):
             paths=tar.getnames();prefix=paths[0].split('/')[0]+'/'
             for name in (*RESOURCES,*SDIST_SUPPORT_FILES):
                 assert tar.extractfile(prefix+name).read()==(ROOT/name).read_bytes()
-        build('wheel',['-m','pip','wheel', '--no-index','--no-deps','--no-build-isolation','--wheel-dir',cls.folder/'wheels',archive])
+        build('wheel',['-m','pip','wheel', '--no-index','--no-deps','--no-build-isolation',
+                       '--config-settings','hia.reference-wheel=true','--wheel-dir',cls.folder/'wheels',archive])
         wheel,=(cls.folder/'wheels').glob('*.whl');cls.wheel=wheel;cls.installed=cls.folder/'installed'
         build('install',['-m','pip','install','--no-deps','--no-index','--target',cls.installed,wheel])
         cls.native=cls.folder/'native';cls.native.mkdir()
@@ -1087,8 +1094,16 @@ assert not blocked.intersection(sys.modules)
                 native.add(full + 'pin.json')
             bundled={name.removeprefix('hepta/_data/') for name in z.namelist()
                      if name.startswith('hepta/_data/') and not name.endswith('/')}
-            self.assertEqual(bundled,native|set(RESOURCES)|set(EXECUTABLE_CAPTURE_RESOURCES)|set(VM_INTEGER_DIVREM_RESOURCES)|set(VM_INTEGER_ARITHMETIC_RESOURCES)|set(VM_INTEGER_SCALAR_RESOURCES))
-            for name in (*RESOURCES,*EXECUTABLE_CAPTURE_RESOURCES,*VM_INTEGER_DIVREM_RESOURCES,*VM_INTEGER_ARITHMETIC_RESOURCES,*VM_INTEGER_SCALAR_RESOURCES):
+            from tests.hia_installed_resource_history import reviewed_inventory, assembly_identity, ndu_identity
+            baseline=native|set(RESOURCES)|set(EXECUTABLE_CAPTURE_RESOURCES)|set(VM_INTEGER_DIVREM_RESOURCES)|set(VM_INTEGER_ARITHMETIC_RESOURCES)|set(VM_INTEGER_SCALAR_RESOURCES)
+            more_sources,more_images,expected=reviewed_inventory(ROOT,baseline)
+            self.assertEqual(len(baseline),406)
+            self.assertEqual(len(expected),493)
+            self.assertEqual(bundled,expected)
+            assembly_identity(z,ROOT)
+            ndu_identity(z,self.installed,ROOT)
+            native.update(more_images)
+            for name in (*RESOURCES,*EXECUTABLE_CAPTURE_RESOURCES,*VM_INTEGER_DIVREM_RESOURCES,*VM_INTEGER_ARITHMETIC_RESOURCES,*VM_INTEGER_SCALAR_RESOURCES,*more_sources):
                 self.assertEqual(z.read('hepta/_data/'+name),(ROOT/name).read_bytes())
                 self.assertEqual((self.installed/'hepta/_data'/name).read_bytes(),(ROOT/name).read_bytes())
             for name in native:
