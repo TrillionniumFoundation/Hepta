@@ -43,6 +43,12 @@ ROLE_SCHEMAS = {
 }
 PACKAGE_INPUTS = (
     'hepta/hia_sqlite_default.py',
+    'hepta/hia_sqlite_cold_admission.py',
+    'tools/hia_native_cold_admission.py',
+    'tools/generate_hia_native_observer.py',
+    'docs/HIA_SELFHOST_CORE_SUPPORT.json',
+    'docs/HIA_NATIVE_SELFHOST_METADATA.json',
+    'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',
     'hepta/hia_store_lifecycle_selection.py',
     'hepta/hia_native_delivery.py',
     'hepta/hia_budget_resource_custody.py',
@@ -57,7 +63,7 @@ PACKAGE_INPUTS = (
     'examples/hia_bootstrap/execution_budget.hepta',
 )
 EXECUTED_MODULES = (
-    'hia_sqlite_default.py', 'hia_sqlite_store_native.py',
+    'hia_sqlite_default.py', 'hia_sqlite_cold_admission.py', 'hia_sqlite_store_native.py',
     'hia_sqlite_connection_native.py', 'hia_sqlite_connection_selection.py',
     'hia_agent_store.py', 'hia_agent_store_native.py',
     'hia_store_lifecycle_native.py', 'hia_store_lifecycle_selection.py',
@@ -189,14 +195,21 @@ class PackageSqliteCapture:
         _require(sha256(compiler).hexdigest() == value['compiler_sha256']
                  and sha256(cold).hexdigest() == value['cold_report_sha256'],
                  'SQLite package compiler/cold records differ')
-        cold_value = json.loads(cold, object_pairs_hook=_pairs)
-        _require(cold_value.get('schema') == 'hepta.hia.selfhost-cold-replay.v2'
-                 and cold_value.get('generation_sha256')
-                     == [value['compiler_sha256']] * 3,
-                 'SQLite package lacks the original actual native fixed point')
-        self.cold_sources = cold_value.get('source_manifest')
-        _require(type(self.cold_sources) is dict and self.cold_sources,
-                 'SQLite package has no native source identity')
+        from .hia_sqlite_cold_admission import (
+            CONTRACT_SOURCE, METADATA_SOURCE, AUTHORITY_SOURCE, admit_installed_cold,
+            ORIGINAL_ADMISSION_SHA256, ORIGINAL_OBSERVER_SHA256,
+        )
+        def source_bytes(name):
+            return self.snapshots[self.directory / '_data' / name].raw
+        _require(sha256(source_bytes('tools/hia_native_cold_admission.py')).hexdigest()
+                     == ORIGINAL_ADMISSION_SHA256
+                 and sha256(source_bytes('tools/generate_hia_native_observer.py')).hexdigest()
+                     == ORIGINAL_OBSERVER_SHA256,
+                 'SQLite package cold reader/reference source relationship differs')
+        self.cold_sources = admit_installed_cold(
+            compiler, cold, contract_bytes=source_bytes(CONTRACT_SOURCE),
+            metadata_bytes=source_bytes(METADATA_SOURCE),
+            authority_bytes=source_bytes(AUTHORITY_SOURCE))
         for name, expected in value['sources'].items():
             if name in self.cold_sources or Path(name).suffix in ('.hepta', '.S', '.s', '.inc', '.hiastd'):
                 _require(self.cold_sources.get(name) == expected['sha256'],

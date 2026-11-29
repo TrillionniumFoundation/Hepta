@@ -3495,6 +3495,8 @@ SOURCE_FILES = (
     'hepta/hia_sqlite_default.py',
     'tools/hia_sqlite_package.py',
     'docs/HIA_SQLITE_DEFAULT_PACKAGE.md',
+    'hepta/hia_sqlite_cold_admission.py',
+    'tests/test_hia_sqlite_default_cold_admission.py',
 )
 
 

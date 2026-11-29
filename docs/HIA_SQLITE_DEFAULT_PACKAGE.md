@@ -47,3 +47,10 @@ installed-default qualification, matching-source cold qualification for a
 different source head, or complete Worker/public delivery. Those results remain
 separate until their corresponding actual gates complete. Existing reference
 bodies and retained failure evidence remain available.
+
+Installed cold-report re-admission retains all original reader functions and
+the exact independent observer. The captured full contract, native authority,
+and fixed metadata remain independent inputs: all 14 checks, 60 phases, three
+compiler generations, 19 families, and the original 180+3 limits are checked
+again. Synthetic parser controls establish only rejection behavior and do not
+qualify any compiler, SQLite image, or installed default.
