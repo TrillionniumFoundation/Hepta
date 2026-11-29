@@ -381,9 +381,10 @@ MACHINE_OBJECT_BUILD_FILES = (
     'examples/hia_bootstrap/machine_object_011.hepta',
 )
 
-# Build-input custody assets, not loadable native image adapters. The streaming
-# SHA source is already in NATIVE_SOURCE_FILES and is deliberately not repeated.
+# Build-input custody assets, not loadable native image adapters. The selected
+# cold stream is distinct from the retained generic stream in NATIVE_SOURCE_FILES.
 PUBLICATION_BUILD_FILES = (
+    'examples/hia_bootstrap/cold_sha256_stream.hepta',
     'examples/hia_bootstrap/artifact_publication_policy.hepta',
     'examples/hia_bootstrap/artifact_publication_packer.hepta',
     'tools/hia_artifact_publication_syscalls.S',

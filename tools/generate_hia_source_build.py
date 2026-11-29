@@ -86,6 +86,8 @@ def arguments(s:readbuf, w:mutbuf) -> u32:
         op = 4
     if n == 9 and uint(s, 16, 8) == INVENTORY_WORD and byte(s, 24) == 121:
         op = 5
+    if n == 13 and uint(s, 16, 8) == INVENTORY_WORD and uint(s, 24, 5) == INVENTORY_SET_SUFFIX_WORD:
+        op = 6
     if op == 0:
         return bad(w, 16)
     put(w, 8, op)
@@ -93,7 +95,7 @@ def arguments(s:readbuf, w:mutbuf) -> u32:
     return 0
 
 def admit(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
-    if get(w, 8) == 5:
+    if get(w, 8) == 5 or get(w, 8) == 6:
         return inventory(s, o, w)
     if get(w, 8) == 3:
         if length(s) == 0:
@@ -203,12 +205,19 @@ def admit(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     return 0
 
 def inventory(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    # Both selectors serialize captured source identities, not package data.
+    # Only explicit inventory-set admits the established HIASET01 byte domain;
+    # its native installer still admits all volumes and source attestations.
     if length(s) < 24 or uint(s, 0, 8) != INVENTORY_MAGIC:
         return bad(w, 16)
     count = uint(s, 8, 8)
     package_bytes = uint(s, 16, 8)
-    if count == 0 or count > MAX_RELEASE_MEMBERS or package_bytes < 24 or package_bytes > RELEASE_WIRE_LIMIT:
-        return bad(w, 16)
+    if get(w, 8) == 6:
+        if count == 0 or count > SET_RELEASE_MEMBERS or package_bytes < 64 or package_bytes > SET_RELEASE_WIRE_LIMIT:
+            return bad(w, 16)
+    else:
+        if count == 0 or count > MAX_RELEASE_MEMBERS or package_bytes < 24 or package_bytes > RELEASE_WIRE_LIMIT:
+            return bad(w, 16)
     at = 24
     used = 16
     i = 0
@@ -314,7 +323,7 @@ def name_before(s:readbuf, left:u64, left_size:u64, right:u64, right_size:u64) -
 def select(s:readbuf, w:mutbuf) -> u32:
     op = get(w, 8)
     index = get(w, 32)
-    if op == 1 or op == 3 or op == 5:
+    if op == 1 or op == 3 or op == 5 or op == 6:
         if get(w, 16) != 2 or index > get(w, 24):
             return bad(w, 16)
         if index == get(w, 24):
@@ -506,7 +515,11 @@ def policy_source():
     roles += ['    return 0']
     source = POLICY.replace('ROLE_FUNCTION', '\n'.join(roles))
     from tools.generate_hia_release_install import MAX_RELEASE_MEMBERS, WIRE_LIMIT as RELEASE_WIRE_LIMIT
+    from tools.generate_hia_release_collection import CONSTANTS as COLLECTION
     values = {'INVENTORY_WORD': int.from_bytes(b'inventor', 'little'),
+              'INVENTORY_SET_SUFFIX_WORD': int.from_bytes(b'y-set', 'little'),
+              'SET_RELEASE_WIRE_LIMIT': COLLECTION['SET_LIMIT'],
+              'SET_RELEASE_MEMBERS': COLLECTION['MEMBER_LIMIT'],
               'INVENTORY_MAGIC': int.from_bytes(b'HIAINV01', 'little'),
               'ATTEST_MAGIC': int.from_bytes(b'HIAATT01', 'little'),
               'MAX_RELEASE_MEMBERS': MAX_RELEASE_MEMBERS, 'RELEASE_WIRE_LIMIT': RELEASE_WIRE_LIMIT,

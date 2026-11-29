@@ -31,6 +31,12 @@ SOURCE8_BUILDER_READER_SHA256 = '917d3cec041891638f71f48ac931bbf3a7476ff297a0620
 STORE_REGISTRATION_READER = 'tools/hia_store_registration_source_history.py'
 STORE_REGISTRATION_READER_SHA256 = 'f7b11b7c81e256304da56adda48b6ba1f0087654662653e45a64f6be84ed2cb2'
 REGISTERED_STORE_READER_CURRENT = {'bytes': 48443, 'sha256': '8d667378649fd825414026a5dacff11d001be9e497d6da4b362e15612f1c5426'}
+PUBLICATION_STREAM_READER = 'tools/hia_publication_stream_source_history.py'
+PUBLICATION_STREAM_READER_SHA256 = 'cb25675a59a2f0ad80f159a31f9942f9d32905477ba6b762db562c03fe39e986'
+PUBLICATION_STREAM_CURRENT = {
+    'hepta/artifact_publication_native.py': {'bytes': 17330, 'sha256': 'd6584803c0a1fe7acb09b56ac2acc7e8c33d67d2ea47e344dc3bd40d524679a5'},
+    'tests/test_hia_artifact_delivery.py': {'bytes': 13304, 'sha256': '2eaa3bbc1836fbb2fc88d5b69e255fa84ab1820375d698440aa814f6859b0944'},
+}
 CURRENT = {
     SERVICE: {'bytes': 274230, 'sha256': '7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525'},
     REGISTRY: {'bytes': 35618, 'sha256': '747c63098d9989971e40d737d7c1ffd96caa60b6095d8dc0d1015dcbe08cfb37'},
@@ -128,6 +134,7 @@ class PhysicalHistory:
         self.bootstrap = None
         self.project_reader = False
         self.source8_builder_history = None
+        self.publication_stream_history = None
 
     def capture(self, path):
         path, name = _name(self.root, path)
@@ -157,7 +164,7 @@ class PhysicalHistory:
         actual = self.capture(path)
         if self.prior_sources != self._prior:
             raise ValueError('source generation prior view was rewritten')
-        return self.prior_sources.get(name, actual)
+        return _publication_stream_prior(self, name, self.prior_sources.get(name, actual))
 
     def review(self):
         return {
@@ -173,11 +180,34 @@ class PhysicalHistory:
                 pin(self.captures[STORE_READER]) == REGISTERED_STORE_READER_CURRENT),
             'source8_builder_history': (self.source8_builder_history.review()
                 if self.source8_builder_history is not None else None),
+            'publication_stream_source_history': (self.publication_stream_history.review()
+                if self.publication_stream_history is not None else None),
             'physical_capture_rewritten': False,
             'prior_projection_is_physical_source': False,
             'current_product_execution_qualified': False,
             'whole_native_stack_qualified': False,
         }
+
+
+def _publication_stream_prior(history, name, raw):
+    """Select only the two complete, explicitly reviewed new source files."""
+    if name not in PUBLICATION_STREAM_CURRENT or pin(raw) != PUBLICATION_STREAM_CURRENT[name]:
+        return raw
+    reader_raw = history.capture(history.root / PUBLICATION_STREAM_READER)
+    if sha256(reader_raw).hexdigest() != PUBLICATION_STREAM_READER_SHA256:
+        raise ValueError('publication stream source reader differs')
+    from tools import hia_publication_stream_source_history as publication
+    if Path(publication.__file__).read_bytes() != reader_raw:
+        raise ValueError('publication stream reader belongs to another source')
+    if history.publication_stream_history is None:
+        history.publication_stream_history = publication.Snapshot(history.root, history.capture)
+    return history.publication_stream_history.project(name, raw)
+
+
+def _publication_stream_terminal(history):
+    if history.publication_stream_history is not None:
+        history.publication_stream_history.verify_physical()
+        _terminal_physical(history)
 
 
 def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
@@ -255,9 +285,8 @@ def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
         for name, raw in supplied.items():
             if type(name) is not str or h.capture(h.root / name) != raw:
                 raise ValueError('source generation argument is not its actual capture')
+    projected = {name: h.prior_take(h.root / name) for name in (supplied or {})}
     verify_unchanged(h)
-    projected = {name: h.prior_sources.get(name, raw)
-                 for name, raw in (supplied or {}).items()}
     return projected, h
 
 
@@ -280,6 +309,9 @@ def verify_unchanged(history):
         raise ValueError('source generation physical inventory changed at terminal')
     if history.source8_builder_history is not None:
         _source8_terminal_physical(history)
+    if history.publication_stream_history is not None:
+        history.publication_stream_history.verify()
+        _publication_stream_terminal(history)
 
 
 def _source8_terminal_physical(history):
@@ -317,6 +349,7 @@ def maybe_prepare(root, supplied, *, take=Path.read_bytes):
         return dict(supplied), None
     direct = any((name in CURRENT and pin(raw) == CURRENT[name])
                  or (name == BUILDER and pin(raw) == SOURCE8_BUILDER)
+                 or (name in PUBLICATION_STREAM_CURRENT and pin(raw) == PUBLICATION_STREAM_CURRENT[name])
                  for name, raw in supplied.items())
     if SERVICE in supplied and pin(supplied[SERVICE]) not in (
             CURRENT[SERVICE], PRIOR[SERVICE],
@@ -870,6 +903,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             if name in qualifier_sources and raw != component_sources[name]:
                 raise ValueError('unified original393 and qualifier component reader views differ')
             raw = component_sources[name]
+        raw = _publication_stream_prior(history, name, raw)
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -880,6 +914,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     verify_unchanged(history)
     caller_views.verify_unchanged(caller_history)
     caller_views.verify_unchanged(journal_history)
+    _publication_stream_terminal(history)
     record = history.review()
     record['caller_source_view_history'] = (caller_history['review'] if caller_history is not None else None)
     record['journal_caller_source_history'] = (journal_history['review'] if journal_history is not None else None)
@@ -950,6 +985,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
                     or path.stat().st_nlink != 1 or path.read_bytes() != raw
                     or stat.S_IMODE(path.stat().st_mode) != mode):
                 raise ValueError('original source view changed during its fixed controls: ' + name)
+        _publication_stream_terminal(history)
         record['actual_after'] = history.review()['complete_physical_sources']
         if store_review is not None:
             store_review['terminal_reread_identical'] = True

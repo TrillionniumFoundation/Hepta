@@ -45,8 +45,8 @@ def encoded(value):
 
 
 def clean_environment():
-    return {key: value for key, value in os.environ.items()
-            if key not in ('PYTHONPATH', 'PYTHONHOME') and not key.startswith('HEPTA_HIA_')}
+    from tests.hia_distribution_fixture import clean_reference_environment
+    return clean_reference_environment()
 
 
 def source_pins():
