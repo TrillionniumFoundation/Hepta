@@ -109,5 +109,107 @@ class NativeReleaseOwnerSourceTests(unittest.TestCase):
                 inventory({name: pins['z.hepta']})
 
 
+class NativeReleaseOwnerRoleSourceTests(unittest.TestCase):
+    """Keep the initial package builder distinct from final collection tools."""
+
+    @staticmethod
+    def policy():
+        from tools.generate_hia_release_owner import policy_source
+        namespace = dict(readbuf=bytes, mutbuf=bytearray, u64=int, u32=int,
+                         byte=lambda buf, at: buf[at],
+                         store=lambda buf, at, value: buf.__setitem__(at, value),
+                         length=len,
+                         choose=lambda condition, yes, no: yes if condition else no,
+                         word_load=lambda buf, at: struct.unpack_from('<Q', buf, at)[0])
+        exec(compile(policy_source(), 'release-owner-policy', 'exec'), namespace)
+        return namespace
+
+    @staticmethod
+    def recipes():
+        lines = (BOOT / 'release_member_sources.tsv').read_text('ascii').splitlines()
+        declared = int(lines[0].split('\t')[1])
+        rows = [line.split('\t') for line in lines[1:]]
+        if len(rows) != declared:
+            raise AssertionError('actual member inventory is incomplete')
+        return rows
+
+    @staticmethod
+    def packet(rows):
+        raw = bytearray(struct.pack('<8sQ', b'HIARLST1', len(rows)))
+        for row in rows:
+            cells = row[:2]
+            for source in row[2:]:
+                cells += source.split('=')
+            raw.append(len(cells))
+            for cell in cells:
+                data = cell.encode('ascii')
+                raw += bytes([len(data)]) + data
+        return bytes(raw)
+
+    def admit(self, raw, expected=204):
+        policy = self.policy()
+        workspace = bytearray(4194304)
+        policy['constants'](workspace)
+        workspace[200704:200704 + len(raw)] = raw
+        struct.pack_into('<Q', workspace, 112, len(raw))
+        request = bytearray(288)
+        struct.pack_into('<Q', request, 120, expected)
+        return policy['admit_recipes'](request, workspace)
+
+    def test_complete_current_member_plan_admits_original_first_role(self):
+        rows = self.recipes()
+        self.assertEqual(len(rows), 204)
+        self.assertEqual(rows[0][0], 'hia-directory-package-build')
+        self.assertEqual(self.admit(self.packet(rows)), 1)
+
+    def test_changed_first_role_order_count_duplicates_and_extents_refuse(self):
+        original = self.recipes()
+        for name in ('hia-directory-release-set', 'hia-directory-package-builx'):
+            rows = [row[:] for row in original]
+            rows[0][0] = name
+            with self.subTest(first_role=name):
+                self.assertEqual(self.admit(self.packet(rows)), 0)
+        rows = [row[:] for row in original]
+        rows[0], rows[1] = rows[1], rows[0]
+        self.assertEqual(self.admit(self.packet(rows)), 0)
+        rows = [row[:] for row in original]
+        rows[1][0] = rows[0][0]
+        self.assertEqual(self.admit(self.packet(rows)), 0)
+        raw = self.packet(original)
+        for changed in (raw[:-1], raw + b'\0',
+                        raw[:8] + struct.pack('<Q', 0) + raw[16:],
+                        raw[:8] + struct.pack('<Q', 257) + raw[16:]):
+            with self.subTest(packet_bytes=len(changed), prefix=changed[:16].hex()):
+                self.assertEqual(self.admit(changed), 0)
+        self.assertEqual(self.admit(raw, expected=203), 0)
+        self.assertEqual(self.admit(raw, expected=0), 1)
+
+    def test_final_frame_requires_the_later_collection_directory(self):
+        products, _ = decode_dag((BOOT / 'release_stage_collection.hiastd').read_bytes())
+        self.assertIn('hia-directory-release-set', products)
+        policy = self.policy()
+        for name, accepted in (('hia-directory-release-set', 1),
+                               ('hia-directory-package-build', 0)):
+            with self.subTest(final_directory_role=name):
+                workspace = bytearray(4194304)
+                policy['constants'](workspace)
+                roles = ('hia-release-set-finalize', name, 'hia-release-set',
+                         'hia-subprocess-set')
+                struct.pack_into('<Q', workspace, 1599904, len(roles))
+                for index, role in enumerate(roles):
+                    data = role.encode('ascii')
+                    at = 1600000 + index * 160
+                    struct.pack_into('<3Q', workspace, at, 10 + index, 176, len(data))
+                    workspace[at + 32:at + 32 + len(data)] = data
+                struct.pack_into('<2Q', workspace, 1530096, 13, 176)
+                struct.pack_into('<Q', workspace, 104, 1)
+                artifact = b'hia-artifact'
+                workspace[200704:200704 + len(artifact)] = artifact
+                struct.pack_into('<4Q', workspace, 294912, 30, 176, 200704, len(artifact))
+                self.assertEqual(policy['final_frame'](bytes(288), workspace), accepted)
+                if accepted:
+                    self.assertEqual(struct.unpack_from('<Q', workspace, 1530040)[0], 11)
+
+
 if __name__ == '__main__':
     unittest.main()
