@@ -374,8 +374,17 @@ def _view(captured, root, take):
         raise ValueError('current Store imported another evaluation source reader')
     affected = {name: raw for name, raw in source.items() if name in frozen.CURRENT}
     cold_history = None
+    registration_history = None
     try:
         selected_take = capture
+        lifecycle = capture(root / 'hepta/hia_store_lifecycle_native.py')
+        if pin(lifecycle) == {
+                'bytes': 22611,
+                'sha256': '88c797c9b0b096f9edd5960b278ef86ffb0abf5fd8b3b8cb1f8d85d58c67c5e8'}:
+            from tools import hia_store_registration_source_history as registration
+            affected, registration_history = registration.prepare(
+                root, affected, take=capture)
+            selected_take = registration_history['prior_take']
         evaluation = capture(root / frozen.EVALUATION_TEST)
         if pin(evaluation) == COLD_CURRENT[frozen.EVALUATION_TEST]:
             cold_raw = capture(root / COLD_HELPER)
@@ -384,11 +393,15 @@ def _view(captured, root, take):
             from tools import hia_evaluation_cold_source_history as cold
             if Path(cold.__file__).read_bytes() != cold_raw:
                 raise ValueError('current Store imported another evaluation cold reader')
-            affected, cold_history = cold.prepare(root, affected, take=capture)
+            affected, cold_history = cold.prepare(root, affected, take=selected_take)
             selected_take = cold_history['prior_take']
         projected, history = window.prepare(root, affected, take=selected_take)
         if cold_history is not None:
             history['evaluation_cold_history'] = cold_history
+        if registration_history is not None:
+            history['store_registration_history'] = registration_history
+            history['review']['store_registration_source_history'] = deepcopy(
+                registration_history['review'])
     except ValueError as error:
         raise ValueError('Store history partially reverted or unreviewed composition: '
                          + str(error)) from error
@@ -410,6 +423,13 @@ def _reread(root, take, saved, window_history=None):
             if cold_history is not None:
                 from tools import hia_evaluation_cold_source_history as cold
                 cold.verify_unchanged(cold_history)
+            registration_history = window_history.get('store_registration_history')
+            if registration_history is not None:
+                from tools import hia_store_registration_source_history as registration
+                registration.verify_unchanged(registration_history)
+                if (window_history['review'].get('store_registration_source_history')
+                        != registration_history['review']):
+                    raise ValueError('Store registration source review changed')
     if SELF in saved and (saved[SELF] != _EXECUTED_SELF_BYTES
             or _EXECUTED_SELF_PATH.read_bytes() != _EXECUTED_SELF_BYTES):
         raise ValueError('current Store executed source changed at terminal')
@@ -483,6 +503,15 @@ def verify_unchanged(history):
     physical = {name: pin(history['captures'][name]) for name in frozen.CURRENT}
     cold_history = history['window_history'].get('evaluation_cold_history')
     expected = PHYSICAL_CURRENT if cold_history is not None else WINDOW_PHYSICAL_CURRENT
+    registration_history = history['window_history'].get('store_registration_history')
+    if registration_history is not None:
+        from tools import hia_store_registration_source_history as registration
+        registration.verify_unchanged(registration_history)
+        if (pin(registration_history['prior']) != expected[registration.SOURCE]
+                or history['window_history']['review'].get('store_registration_source_history')
+                != registration_history['review']):
+            raise ValueError('current Store registration composition lost its exact predecessor')
+        expected = {**expected, registration.SOURCE: registration.CURRENT}
     if cold_history is not None and (
             cold_history['review'].get('physical') != COLD_CURRENT
             or cold_history['review'].get('prior_projection') != WINDOW_CURRENT

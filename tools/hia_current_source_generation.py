@@ -28,6 +28,9 @@ CHANGED_INPUTS = (SERVICE, REGISTRY, BUILDER, VERIFICATION_TEST)
 SOURCE8_BUILDER = {'bytes': 31169, 'sha256': 'f2ebc4b904ad8b34ff4dac8cb9268edfcb7cf71279ce217d536fbd894648dbc6'}
 SOURCE8_BUILDER_READER = 'tools/hia_source8_builder_history.py'
 SOURCE8_BUILDER_READER_SHA256 = '917d3cec041891638f71f48ac931bbf3a7476ff297a062070d1dbc5d3afc185f'
+STORE_REGISTRATION_READER = 'tools/hia_store_registration_source_history.py'
+STORE_REGISTRATION_READER_SHA256 = 'f7b11b7c81e256304da56adda48b6ba1f0087654662653e45a64f6be84ed2cb2'
+REGISTERED_STORE_READER_CURRENT = {'bytes': 48443, 'sha256': '8d667378649fd825414026a5dacff11d001be9e497d6da4b362e15612f1c5426'}
 CURRENT = {
     SERVICE: {'bytes': 274230, 'sha256': '7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525'},
     REGISTRY: {'bytes': 35618, 'sha256': '747c63098d9989971e40d737d7c1ffd96caa60b6095d8dc0d1015dcbe08cfb37'},
@@ -134,6 +137,8 @@ class PhysicalHistory:
                 for n, (raw, mode) in sorted(self._initial.items())},
             'explicit_prior_sources': {n: pin(raw) for n, raw in sorted(self._prior.items())},
             'reader_projected_for_original_source_controls': self.project_reader,
+            'store_registration_reader_projection': (
+                pin(self.captures[STORE_READER]) == REGISTERED_STORE_READER_CURRENT),
             'source8_builder_history': (self.source8_builder_history.review()
                 if self.source8_builder_history is not None else None),
             'physical_capture_rewritten': False,
@@ -197,6 +202,14 @@ def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
         raw = (h.source8_builder_history.prior_take(h.root / name)
                if name == BUILDER and h.source8_builder_history is not None
                else h.capture(h.root / name))
+        if name == STORE_READER and pin(raw) == REGISTERED_STORE_READER_CURRENT:
+            registration_raw = h.capture(h.root / STORE_REGISTRATION_READER)
+            if sha256(registration_raw).hexdigest() != STORE_REGISTRATION_READER_SHA256:
+                raise ValueError('source generation Store registration reader differs')
+            from tools import hia_store_registration_source_history as registration
+            if Path(registration.__file__).read_bytes() != registration_raw:
+                raise ValueError('source generation imported another Store registration reader')
+            raw = registration.reader_predecessor(raw)
         restored = engine.history_inverse(raw, relation['files'][name], expected)
         if name != STORE_READER or project_reader:
             h.prior_sources[name] = restored
@@ -287,9 +300,23 @@ def maybe_prepare(root, supplied, *, take=Path.read_bytes):
 
 
 @contextmanager
-def original_source_view(root, destination, names, *, take=Path.read_bytes):
-    """Materialize the explicit fixed source-test view and retain actual inputs."""
+def original_source_view(root, destination, names, *, take=Path.read_bytes,
+                         project_registration=False):
+    """Materialize an explicitly selected prior domain and retain actual inputs."""
+    if type(project_registration) is not bool:
+        raise ValueError('Store registration view must be explicitly boolean')
     _, history = prepare(root, take=take, project_reader=True)
+    registration_history = None
+    if project_registration:
+        from tools import hia_store_registration_source_history as registration
+        if registration.SOURCE not in names:
+            raise ValueError('Store registration view omitted its complete source')
+        physical = history.capture(history.root / registration.SOURCE)
+        if pin(physical) == registration.CURRENT:
+            _, registration_history = registration.prepare(
+                history.root, {registration.SOURCE: physical}, take=history.capture)
+        elif pin(physical) != registration.PRIOR:
+            raise ValueError('Store registration original view is unreviewed')
     destination = Path(destination).absolute()
     destination.mkdir(mode=0o700, exist_ok=False)
     expected = {}
@@ -298,6 +325,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes):
             raise ValueError('original source view has a non-string source name')
         actual = history.capture(history.root / name)
         raw = history.prior_sources.get(name, actual)
+        if registration_history is not None and name == registration.SOURCE:
+            raw = registration_history['prior']
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -308,12 +337,16 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes):
     verify_unchanged(history)
     record = history.review()
     record['historical_view'] = str(destination)
+    record['store_registration_source_history'] = (
+        registration_history['review'] if registration_history is not None else None)
     record['historical_sources'] = {n: {**pin(raw), 'mode': mode}
                                    for n, (raw, mode) in expected.items()}
     record['terminal_reread_identical'] = False
     try:
         yield destination, record, history
     finally:
+        if registration_history is not None:
+            registration.verify_unchanged(registration_history)
         verify_unchanged(history)
         for name, (raw, mode) in expected.items():
             path = destination / name

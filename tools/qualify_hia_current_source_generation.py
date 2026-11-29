@@ -107,7 +107,9 @@ def main():
         (output / 'result.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n')
     save()
     try:
-        with history.original_source_view(source, output / 'source-view', paths) as (view, review, custody):
+        with history.original_source_view(
+                source, output / 'source-view', paths,
+                project_registration=True) as (view, review, custody):
             result['source_preparation'] = review
             for name, raw in raw_modules.items():
                 if (view / name).read_bytes() != raw:
