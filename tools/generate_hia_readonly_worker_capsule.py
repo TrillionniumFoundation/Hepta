@@ -464,7 +464,14 @@ def source_program(*, artifact=False, evaluate_replay=False, evaluate_intake=Fal
 
 
 if __name__ == '__main__':
-    Path(SOURCE).write_text(render_assembly(document(source_program(), 'worker_readonly_capsule')),
-                            encoding='utf-8')
-    Path(NATIVE_SOURCE).write_text(render_assembly(document(source_program(artifact=True), 'worker_native_capsule')),
-                                   encoding='utf-8')
+    # Every installed capsule consumer uses this same routing authority.
+    # Keep optional replay/intake packages consistent with the ordinary Worker.
+    for name, options in (
+        (SOURCE, {}),
+        (NATIVE_SOURCE, {'artifact': True}),
+        (REPLAY_SOURCE, {'artifact': True, 'evaluate_replay': True}),
+        (INTAKE_SOURCE, {'artifact': True, 'evaluate_intake': True}),
+    ):
+        path = Path(name)
+        path.write_text(render_assembly(document(source_program(**options), path.stem)),
+                        encoding='utf-8')

@@ -1313,6 +1313,7 @@ SOURCE_FILES = (
     'tests/fixtures/hia_controller_catalog_author_original_v1.json',
     'tests/hia_ndu_native_controls.py',
     'tests/test_hia_controller_catalog_preservation.py',
+    'tests/test_hia_worker_capsule_generation_entry.py',
     'tools/build_hia_ndu_evaluator.py',
     'tools/generate_hia_ndu_evaluator_recipe.py',
     'tools/generate_hia_ndu_evaluator_release.py',
