@@ -2658,6 +2658,7 @@ SOURCE_FILES = (
     'tests/test_hia_release_launch.py',
     'tests/test_hia_release_launch_qualifier.py',
     'tests/test_hia_release_launch_current_inputs.py',
+    'tests/test_hia_release_launch_native_observer.py',
     'docs/HIA_RELEASE_SELECTION_NATIVE.md',
     'tools/generate_hia_retirement_state.py',
     'tools/build_hia_retirement_state.py',

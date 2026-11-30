@@ -85,6 +85,10 @@ EXTRA_REQUIRED_SOURCES = (
     'tools/qualify_hia_selfhost.py',
     'tools/qualify_hia_selfhost_cli.py',
     'tools/hia_selfhost_child.py',
+    'tools/replay_hia_selfhost_cold.py',
+    'tools/hia_selfhost_native_observer.py',
+    'tools/read_hia_cold_native_transport.py',
+    'tools/generate_hia_native_observer.py',
     'tools/hia_selfhost_contract.py',
     'examples/hia_bootstrap/agent_stdio_dispatch.hepta',
     'examples/hia_bootstrap/agent_stdio_packer.hepta',
@@ -226,19 +230,92 @@ def guard_authority(authority):
     _admit_required_sources(authority['source_manifest'])
 
 
-def _observation(directory, label, image, payload):
+def _native_observer_binding(directory, label, image, payload, observer, request, receipt, output):
+    """Re-read the complete original native process response and invocation frame."""
+    from tools.generate_hia_release_launch import _physical_input
+    from tools.read_hia_cold_native_transport import decode_original_process_streams
+    from tools.hia_selfhost_native_observer import WORKSPACE_FIELDS
+    require(type(observer) is bytes and observer.startswith(b'\x7fELF'),
+            'explicit matching cold native observer bytes required')
+    paths = [Path(image)] + [Path(directory) / (label + suffix) for suffix in (
+        '.request.json', '.receipt.json', '.input.bin', '.output.bin',
+        '.process-streams.json', '.process.stdout.zlib', '.process.stderr.zlib')]
+    held = tuple((path, *_physical_input(path)) for path in paths)
+    actual = {path: raw for path, raw, mode in held}
+    image_bytes = actual[Path(image)]
+    require(0 < len(image_bytes) <= 4 * CAPACITY and type(payload) is bytes and len(payload) <= CAPACITY,
+            'native observer image/source exceeds unchanged bounds')
+    request_path = Path(directory) / (label + '.request.json')
+    input_path = Path(directory) / (label + '.input.bin')
+    output_path = Path(directory) / (label + '.output.bin')
+    request_raw = actual[request_path]
+    frame = (b'HIAOBS02' + struct.pack('<6Q', len(image_bytes), len(payload), CAPACITY,
+                                     CAPACITY, 0, (1 << 64) - 1) + image_bytes + payload)
+    expected = {
+        'format': 'flat-x86-64', 'transport': 'HIA-emitted-static-ELF-observer-v2',
+        'image': str(Path(image).resolve()), 'image_sha256': sha256(image_bytes).hexdigest(),
+        'source': str(input_path.resolve()), 'source_sha256': sha256(payload).hexdigest(),
+        'capacity': CAPACITY, 'workspace_size': CAPACITY, 'workspace_fill': 0,
+        'observer_sha256': sha256(observer).hexdigest(), 'shared_output_fd': None,
+        'observe_trap_writes': False, 'output_initial_sha256': sha256(b'\xa5' * CAPACITY).hexdigest(),
+        'frame_sha256': sha256(frame).hexdigest(), 'output': str(output_path.resolve()),
+    }
+    require(request == expected and _json(request_raw) == request
+            and request.get('observe_trap_writes') is False and request.get('shared_output_fd') is None
+            and type(request.get('workspace_fill')) is int
+            and actual[input_path] == payload and actual[output_path] == output
+            and _json(actual[Path(directory) / (label + '.receipt.json')]) == receipt,
+            'complete native observer request or captured bytes differ: ' + label)
+    record, streams = decode_original_process_streams(
+        actual[Path(directory) / (label + '.process-streams.json')], request_raw,
+        {name: actual[Path(directory) / (label + '.process.' + name + '.zlib')]
+         for name in ('stdout', 'stderr')}, label=label)
+    original = streams['stdout']
+    boundary = 24 + len(payload) + CAPACITY
+    require(type(record['returncode']) is int and record['returncode'] == 0
+            and record['timed_out'] is False and streams['stderr'] == b''
+            and len(output) == CAPACITY and len(original) == boundary + CAPACITY
+            and original[:8] == b'HIAOBR02'
+            and type(receipt.get('result_u64')) is int
+            and type(receipt.get('native_elapsed_ns')) is int and receipt['native_elapsed_ns'] >= 0
+            and struct.unpack_from('<2Q', original, 8) == (receipt['result_u64'], receipt['native_elapsed_ns'])
+            and original[24:24 + len(payload)] == payload
+            and original[24 + len(payload):boundary] == output
+            and receipt.get('runner_sha256') == expected['observer_sha256']
+            and receipt.get('transport') == expected['transport']
+            and receipt.get('fresh_native_exec') is True and receipt.get('successor_process_reuse') is False,
+            'original native process response differs: ' + label)
+    workspace = {str(at): struct.unpack_from('<Q', original, boundary + at)[0]
+                 for at in WORKSPACE_FIELDS if CAPACITY >= at + 8}
+    require(receipt.get('workspace_header') == workspace
+            and all(type(value) is int for value in receipt['workspace_header'].values()),
+            'original native workspace differs: ' + label)
+    for path, raw, mode in held:
+        require(_physical_input(path) == (raw, mode),
+                'native observer input changed after complete process observation: ' + str(path))
+    return expected['observer_sha256']
+
+
+def _observation(directory, label, image, payload, *, native_observer=None):
     """Bind the actual request, receipt and full output to captured call inputs."""
     from tools.qualify_hia_selfhost import CHILD, _compile_observation_size
     directory, image = Path(directory), Path(image)
-    receipt = _json((directory / (label + '.receipt.json')).read_bytes())
-    request = _json((directory / (label + '.request.json')).read_bytes())
+    def read(path):
+        if native_observer is None:
+            return path.read_bytes()
+        from tools.generate_hia_release_launch import _physical_input
+        return _physical_input(path)[0]
+    receipt = _json(read(directory / (label + '.receipt.json')))
+    request = _json(read(directory / (label + '.request.json')))
     source = directory / (label + '.input.bin')
     output_path = directory / (label + '.output.bin')
-    output = output_path.read_bytes()
-    image_sha, source_sha = sha256(image.read_bytes()).hexdigest(), sha256(payload).hexdigest()
-    require(type(request) is dict and set(request) == {'capacity', 'format', 'image', 'image_sha256',
-            'output', 'source', 'source_sha256', 'workspace_fill', 'workspace_size'}
-            and source.read_bytes() == payload and request.get('image') == str(image.resolve())
+    output = read(output_path)
+    image_sha, source_sha = sha256(read(image)).hexdigest(), sha256(payload).hexdigest()
+    native_fields = ({'transport', 'observer_sha256', 'shared_output_fd', 'observe_trap_writes',
+                      'output_initial_sha256', 'frame_sha256'} if native_observer is not None else set())
+    require(type(request) is dict and set(request) == ({'capacity', 'format', 'image', 'image_sha256',
+            'output', 'source', 'source_sha256', 'workspace_fill', 'workspace_size'} | native_fields)
+            and read(source) == payload and request.get('image') == str(image.resolve())
             and request.get('source') == str(source.resolve())
             and request.get('output') == str(output_path.resolve())
             and request.get('format') == 'flat-x86-64'
@@ -250,8 +327,11 @@ def _observation(directory, label, image, payload):
             'actual native request differs from captured inputs: ' + label)
     size = _compile_observation_size(receipt, output, image_format='flat-x86-64',
                                    compiler_sha256=image_sha, source_sha256=source_sha, input_bytes=len(payload))
+    runner_sha = (sha256(CHILD.read_bytes()).hexdigest() if native_observer is None else
+                  _native_observer_binding(directory, label, image, payload, native_observer,
+                                           request, receipt, output))
     require(size is not None and receipt.get('case') == label
-            and receipt.get('runner_sha256') == sha256(CHILD.read_bytes()).hexdigest(),
+            and receipt.get('runner_sha256') == runner_sha,
             'actual native receipt differs from captured inputs: ' + label)
     limits = receipt.get('limits')
     require(limits == {'address_bytes': 268435456, 'core_dumpable': False,
@@ -262,8 +342,8 @@ def _observation(directory, label, image, payload):
     return receipt, output[:size]
 
 
-def _compile_observation(directory, label, compiler, source):
-    receipt, produced = _observation(directory, label, compiler, source)
+def _compile_observation(directory, label, compiler, source, *, native_observer=None):
+    receipt, produced = _observation(directory, label, compiler, source, native_observer=native_observer)
     path = Path(directory) / (label + '.image.bin')
     require(receipt.get('produced_image') == str(path) and receipt.get('produced_sha256') == sha256(produced).hexdigest()
             and type(receipt.get('produced_bytes')) is int and receipt['produced_bytes'] == len(produced)
@@ -320,7 +400,10 @@ def _agent_build(folder, sample_folder, authority):
     sources = {name: (ROOT / 'examples/hia_bootstrap' / (name + '.hepta')).read_bytes() for name in names}
     dispatch, dr = _compile_observation(folder, 'agent-dispatch', compiler, sources['agent_stdio_dispatch'])
     packer, pr = _compile_observation(folder, 'agent-packer', compiler, sources['agent_stdio_packer'])
-    frontend, fr = _compile_observation(folder / 'frontend', 'core-json-frontend', compiler, sources['core_json_frontend'])
+    from tools.replay_hia_selfhost_cold import cold_compiler_observer
+    native_observer = cold_compiler_observer(Path(authority['cold_report']).read_bytes())
+    frontend, fr = _compile_observation(folder / 'frontend', 'core-json-frontend', compiler,
+                                        sources['core_json_frontend'], native_observer=native_observer)
     manifest = _json((folder / 'frontend/manifest.json').read_bytes())
     front_build = _json((folder / 'frontend/build.json').read_bytes())
     require(manifest == {'schema': 'hepta.hia.core-json-frontend-native.v1',
