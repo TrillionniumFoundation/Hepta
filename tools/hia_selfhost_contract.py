@@ -3986,6 +3986,11 @@ SOURCE_FILES = (
     'tests/test_hia_current_checker_role_cache.py',
     'tests/hia_loaded_source_ordinary_fixture.py',
     'tests/test_hia_loaded_source_ordinary_fixture.py',
+    'docs/HIA_HEAP_NATIVE_LIVE_IMPORT.md',
+    'examples/hia_bootstrap/heap_native_live_import.hepta',
+    'examples/hia_bootstrap/heap_native_live_validate.hepta',
+    'tools/generate_hia_heap_native_live_import.py',
+    'tools/qualify_hia_heap_native_live_import.py',
 )
 
 

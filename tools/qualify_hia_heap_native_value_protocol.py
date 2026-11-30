@@ -484,6 +484,100 @@ def controls(native,value):
         record('transfer-storage-identity-after-actual-native-call-'+name)
     assert native.call(checked.state,3,resume)==0
     assert len(rows)==536,len(rows)
+    rows.extend(cap_binding_controls(native,value))
+    assert len(rows)==982,len(rows)
+    return rows
+
+
+def cap_binding_controls(native,value):
+    """Cross-bind actual request caps to retained slots, including paired drift."""
+    k={**common.C,**protocol.C};rows=[]
+    def record(name,**extra):rows.append(dict(case=name,passed=True,**extra))
+    d=Driver(native,value)
+    d.send(4,keep=True);dictionary=d.adopt_primary()
+    key=d.scalar(4,b'bound-key');item=d.scalar(2,b'17')
+    d.send(4,keep=True);other_dictionary=d.adopt_primary()
+    other_key=d.scalar(4,b'other-key');other_item=d.scalar(2,b'29')
+    slots=[d.slot(x)for x in(dictionary,key,item)]
+    substitutes=[bytes(d.state[d.slot(x):d.slot(x)+24])for x in(other_dictionary,other_key,other_item)]
+    resume=d.issue(10,a=slots[0],b=slots[1],c=slots[2])
+    issued=bytes(d.state)
+    mutations=[(position,byte_index,None)for position in range(3)for byte_index in range(24)]
+    mutations += [(position,None,substitutes[position])for position in range(3)]
+    def paired(original,position,byte_index,replacement):
+        state=bytearray(original)
+        at=word(state,k['HV_REQUEST'])+24+position*24
+        held=word(state,k['HV_SNAPSHOT'])+24+position*24
+        if replacement is None:
+            state[at+byte_index]^=1;state[held+byte_index]^=1
+        else:
+            state[at:at+24]=replacement;state[held:held+24]=replacement
+        return state
+    before=len(value.calls)
+    for position,byte_index,replacement in mutations:
+        state=paired(issued,position,byte_index,replacement)
+        assert native.call(state,2)==1
+        assert word(state,k['HV_PENDING'])==1
+        assert word(state,k['HV_COMPLETED'])==word(issued,k['HV_COMPLETED'])
+        record('paired-request-cap-before-entry-'+str(position)+'-'+str(byte_index),
+               actual_replacement_cap=replacement is not None)
+    assert len(value.calls)==before
+    assert native.call(d.state,2)==0
+    at,n=word(d.state,k['HV_REQUEST']),word(d.state,k['HV_REQUEST_N'])
+    code,out=value.call(bytes(d.state[at:at+n]))
+    assert code==0 and word(out,8)==0 and out[24:48]==bytes(24)
+    d.state[k['HMC_VALUE_REPLY']:k['HMC_VALUE_REPLY']+len(out)]=out
+    put(d.state,k['HV_RETURN'],code);put(d.state,k['HV_RETURNED'],1)
+    returned=bytes(d.state);before=len(value.calls)
+    for position,byte_index,replacement in mutations:
+        state=paired(returned,position,byte_index,replacement)
+        assert native.call(state,3,resume)==1
+        assert word(state,k['HMC_UNKNOWN'])==1 and word(state,k['HV_PENDING'])==2
+        assert word(state,k['HV_COMPLETED'])==word(returned,k['HV_COMPLETED'])
+        record('paired-request-cap-after-real-call-'+str(position)+'-'+str(byte_index),
+               actual_replacement_cap=replacement is not None)
+    assert len(value.calls)==before
+    assert native.call(d.state,3,resume)==0
+    completed=bytes(d.state);assert native.call(d.state,10)==0
+    for position,byte_index,replacement in mutations:
+        state=paired(completed,position,byte_index,replacement)
+        assert native.call(state,10)==1
+        assert word(state,k['HV_PENDING'])==0 and word(state,k['HV_COMPLETED'])==word(completed,k['HV_COMPLETED'])
+        record('paired-completed-request-cap-before-reply-use-'+str(position)+'-'+str(byte_index),
+               actual_replacement_cap=replacement is not None)
+        state=paired(completed,position,byte_index,replacement)
+        assert native.call(state,1,k['HV_Q6'],7,slots[0],0,0,0,0,0,0,31001)==k['HMC_BAD']
+        assert word(state,k['HV_SEQUENCE'])==word(completed,k['HV_SEQUENCE'])
+        assert word(state,k['HMC_UNKNOWN'])==1
+        record('paired-completed-request-cap-before-storage-reuse-'+str(position)+'-'+str(byte_index),
+               actual_replacement_cap=replacement is not None)
+    assert len(value.calls)==before
+    out=d.send(7,magic='HV_Q6',a=slots[0])
+    assert word(out,8)==0 and word(out,16)==6 and word(out,48)==1
+    record('exact-three-real-caps-execute-and-next-request-reuses-storage')
+    empty=Driver(native,value);resume=empty.issue(2,magic='HV_Q6',arg0=0)
+    issued=bytes(empty.state);before=len(value.calls)
+    for position in range(3):
+        for byte_index in range(24):
+            state=paired(issued,position,byte_index,None)
+            assert native.call(state,2)==1
+            record('paired-null-request-cap-before-entry-'+str(position)+'-'+str(byte_index))
+    assert len(value.calls)==before
+    out=empty.execute(resume)
+    assert word(out,8)==0 and word(out,16)==0 and word(empty.state,k['HV_OWNED_REMAINING'])==1
+    completed=bytes(empty.state);before=len(value.calls)
+    for position in range(3):
+        for byte_index in range(24):
+            state=paired(completed,position,byte_index,None)
+            assert native.call(state,4,k['HMC_TEMP'])==1
+            assert word(state,k['HV_OWNED_REMAINING'])==1 and bytes(state[k['HMC_TEMP']:k['HMC_TEMP']+32])==bytes(32)
+            record('paired-null-request-cap-before-owned-transfer-'+str(position)+'-'+str(byte_index))
+    assert len(value.calls)==before
+    assert native.call(empty.state,4,k['HMC_TEMP'])==0
+    empty.adopt_primary()
+    assert word(empty.state,k['HV_OWNED_REMAINING'])==0
+    record('exact-null-cap-constructor-keeps-real-owned-delivery')
+    assert len(rows)==446,len(rows)
     return rows
 
 
