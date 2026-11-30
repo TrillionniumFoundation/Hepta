@@ -40,6 +40,7 @@ def hd_export(o:mutbuf) -> u32:
     hput(o,HMC_OBJECT_OUTCOME,0)
     hput(o,HMC_OBJECT_CLASSIFICATION,0)
     hput(o,HMC_OBJECT_FINISHED,hget(o,HMC_SEQUENCE))
+    hput(o,HD_PHASE,0)
     hput(o,HE_PHASE,0)
     return 0
 '''
@@ -78,6 +79,12 @@ def bind(source,common,protocol,pool,wire,objects,exporter,record):
     integer_names={'ho_room','hi_unchanged','hi_enter','hi_issue','hi_complete'}
     integer=[n for n in ast.parse(objects.SOURCE).body if isinstance(n,ast.FunctionDef)and n.name in integer_names]
     assert {n.name for n in integer}==integer_names
+    # The exporter owns its own phase; integer transport must not activate
+    # the independent objects continuation while serializing a record.
+    issue=next(n for n in integer if n.name=='hi_issue')
+    phase_writes=[n for n in issue.body if ast.unparse(n)=='hput(o, HO_PHASE, 32014)']
+    assert len(phase_writes)==1
+    issue.body.remove(phase_writes[0])
     combined=ast.parse(source+'\n'+SOURCE+'\n'+pool.SOURCE+'\n'+wire.SOURCE)
     combined.body += tree.body+held+integer
     constants={**objects.C,**exporter.C,**record.C}

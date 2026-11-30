@@ -269,6 +269,39 @@ def controls(images,values,reference,original_program):
         else:raise AssertionError(('changed scalar-entrypoint input accepted',selected))
         if selected=='unknown-Value-return':assert word(d.state,d.k['HV_PENDING'])==2 and word(d.state,d.k['HMC_UNKNOWN'])==1
         record('strict-scalar-entrypoint-custody-'+selected)
+    # Reuse the same actual continuation arena across complete operations.
+    # The original single-operation controls above remain unchanged.
+    sequential_document={'functions':[],'exports':['main','字😀','main'],'text':'integer export','number':-(1<<511)}
+    canonical=json.dumps(sequential_document,ensure_ascii=False,separators=(',',':')).encode()
+    structured=b' {"source": 1} \n'
+    sequence=((common.C['HP_DOCUMENT'],0),(common.C['HP_ATTRIBUTE'],0),
+              (common.C['HP_ATTRIBUTE'],1),(common.C['HP_ATTRIBUTE'],2),
+              (common.C['HP_ATTRIBUTE'],3),(common.C['HP_DOCUMENT'],0),
+              (common.C['HP_ATTRIBUTE'],0))
+    for profile,encode in((1,reference['hia_heap_bound_native.py']['_wire']),(2,reference['hia_instruction_policy_native.py']['transport'])):
+        value=actual(canonical,structured);d=driver()
+        for index,(operation,choice)in enumerate(sequence):
+            retained=values.cap(5,a=value)
+            d.begin(retained,operation,choice,profile);identifier,raw=d.execute()
+            if operation==common.C['HP_DOCUMENT']:
+                assert raw==encode([identifier,sequential_document])
+                assert python_value(values,d.cap(identifier))==sequential_document
+                assert word(d.state,objects.C['HO_PHASE'])==0
+            elif choice==3:
+                assert raw==encode(True)
+            else:
+                assert raw==encode(identifier)
+                if choice<2:
+                    assert values.text(d.cap(identifier))==sha256(canonical if choice==0 else structured).hexdigest()
+                else:
+                    snapshot=values.cap(128,magic=b'HIABVQ05',a=d.cap(identifier))
+                    length=word(values.request(7,magic=b'HIABVQ06',a=snapshot),48)
+                    entries=[values.text(values.cap(12,magic=b'HIABVQ07',a=snapshot,b=values.scalar(i)))for i in range(length)]
+                    assert len(entries)==2 and frozenset(entries)==frozenset(('main','字😀'))
+            assert word(d.state,common.C['HMC_PENDING'])==0
+            assert word(d.state,common.C['HMC_COMPLETED'])==index+1
+            record('sequential-complete-record-'+str(profile)+'-'+str(index),operation=operation,choice=choice,
+                   complete_original_wire_equal=True,actual_sequence=index+1,previous_permission_consumed=True)
     return dict(cases=rows,drivers=drivers)
 
 

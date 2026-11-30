@@ -270,6 +270,7 @@ def hds_step(o:mutbuf) -> u32:
         hput(o,HMC_OBJECT_OUTCOME,0)
         hput(o,HMC_OBJECT_CLASSIFICATION,0)
         hput(o,HMC_OBJECT_FINISHED,hget(o,HMC_SEQUENCE))
+        hput(o,HD_PHASE,0)
         hput(o,HDS_PHASE,0)
         return 0
     return hfail(o,39499)
