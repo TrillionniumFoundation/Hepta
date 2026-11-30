@@ -1,4 +1,4 @@
-stage	33	144
+stage	34	147
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -1583,3 +1583,34 @@ output	33	hia-directory-release-set
 output	33	hia-release-set-finalize
 output	33	hia-subprocess-set
 framing	33	0	HIASTD01	source-bound-native-release-dag
+stage	34	native-release-dag-native-wheel
+need	34	0	selfhost.image.bin
+need	34	0	hia-source-build
+need	34	0	hia-source-capture
+resource	34	examples/hia_bootstrap/native_filter_packer.hepta
+resource	34	examples/hia_bootstrap/native_wheel_build.hiastd
+resource	34	examples/hia_bootstrap/native_wheel_collection.hepta
+resource	34	examples/hia_bootstrap/native_wheel_collection_packer.hepta
+resource	34	examples/hia_bootstrap/native_wheel_dag.hepta
+resource	34	examples/hia_bootstrap/native_wheel_entry.hepta
+resource	34	examples/hia_bootstrap/native_wheel_entry_bind.hepta
+resource	34	examples/hia_bootstrap/native_wheel_entry_packer.hepta
+resource	34	examples/hia_bootstrap/native_wheel_frames.hepta
+resource	34	examples/hia_bootstrap/native_wheel_owner.hepta
+resource	34	examples/hia_bootstrap/native_wheel_owner_packer.hepta
+resource	34	examples/hia_bootstrap/native_wheel_writer_driver.hepta
+resource	34	examples/hia_bootstrap/release_stage_native_wheel.hiastd
+resource	34	examples/hia_bootstrap/selfhost.hepta
+resource	34	examples/hia_bootstrap/sha256_stream.hepta
+resource	34	examples/hia_bootstrap/source_build_packer.hepta
+resource	34	examples/hia_bootstrap/source_native_filter_pack.hepta
+resource	34	examples/hia_bootstrap/subprocess_wheel.hepta
+resource	34	examples/hia_bootstrap/subprocess_wheel_packer.hepta
+resource	34	tools/hia_native_wheel_collection_syscalls.S
+resource	34	tools/hia_release_build_entry_syscalls.S
+resource	34	tools/hia_release_owner_syscalls.S
+resource	34	tools/hia_subprocess_syscalls.S
+output	34	hia-wheel-owner
+output	34	hia-subprocess-wheel
+output	34	hia-wheel-build
+framing	34	0	HIASTD01	source-bound-native-release-dag

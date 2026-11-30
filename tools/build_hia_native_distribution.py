@@ -1,9 +1,10 @@
-"""Build the default command distribution from the matching native cold campaign.
+"""PEP 517 compatibility for the HIA-owned native distribution.
 
-This module is a development frontend. Product source capture, compilation,
-release construction and wheel emission execute the HIA owners. No hosted
-Python package is installed by this distribution. The explicit reference
-adapter remains a separate caller of build_hia_default_release.
+Cold construction, release, install, verification, source rebuild and
+wheel publication execute the native coordinator. This development ABI
+adapter transports arguments and projects its exact published receipts.
+The independent archive reader remains available to the original gates.
+
 """
 from __future__ import annotations
 
@@ -96,132 +97,6 @@ def _git_head(root):
         text=True, timeout=20).strip()
 
 
-class NativeCampaign:
-    """Bind the public cold entry's physical outputs, never a fabricated receipt."""
-    def __init__(self, source, compiler, cold_report):
-        from tools.hia_cold_compiler import read_cold_build_inputs
-        from tools.hia_native_cold_chain import manifest
-
-        self.source = Path(source).resolve(strict=True)
-        self.cold_report = Path(cold_report).absolute()
-        self.compiler = Path(compiler).absolute()
-        self.captured = {}
-        self.inputs = read_cold_build_inputs(self.cold_report)
-        _require(self.inputs.native, "the default distribution requires the complete native cold profile")
-        _require(self.compiler == self.inputs.compiler,
-                 "default distribution compiler is not the admitted physical B3")
-        self.head = _git_head(self.source)
-        _require(self.head == self.inputs.source_head,
-                 "native distribution source commit differs from the cold campaign")
-        self.campaign = self.cold_report.with_suffix(".native-cold")
-        campaign = self.read_json(self.campaign / "campaign.json")
-        _require(campaign.get("schema") == "hepta.hia.native-cold-development-campaign.v1"
-                 and campaign.get("passed") is True and campaign.get("source_head") == self.head
-                 and campaign.get("native_report") == {
-                     "path": str(self.cold_report), **_pin(self.inputs.report_bytes)}
-                 and campaign.get("native_source_manifest") == self.inputs.sources,
-                 "default distribution has no matching completed native cold campaign")
-        self.preparation = self.campaign / "preparation"
-        self.build_directory = self.campaign / "build"
-        self.toolchain = self.build_directory / "toolchain"
-        self.bootstrap = self.build_directory / "bootstrap"
-        prep_path = self.preparation / "report.json"
-        prep = self.read_json(prep_path)
-        build_path = self.build_directory / "qualification.json"
-        build = self.read_json(build_path)
-        exported = self.read_json(self.campaign / "export/qualification.json")
-        chain = self.read_json(self.campaign / "chain/qualification.json")
-        _require(prep.get("passed") is True and prep.get("changed_sources") == []
-                 and build.get("passed") is True and exported.get("passed") is True
-                 and chain.get("passed") is True and chain.get("whole_cold_qualified") is True,
-                 "native build/export/cold preparation did not pass")
-        _require(build.get("source_head") == exported.get("source_head")
-                 == chain.get("source_head") == self.head
-                 and build.get("target_or_successor_compiler_used") is False
-                 and build.get("no_python_or_host_compiler_descendant") is True,
-                 "native construction has another source or execution domain")
-        _require(build.get("preparation") == {"path": str(prep_path),
-                 **_content_pin(self.captured[prep_path])}
-                 and exported.get("build") == {"path": str(build_path),
-                 **_content_pin(self.captured[build_path])},
-                 "native campaign receipts do not bind one physical construction")
-        _require(exported.get("all_exported_files_exact") is True
-                 and exported.get("no_legacy_language_files") is True
-                 and exported.get("no_compiled_images") is True,
-                 "native source export has not been verified")
-        self.native_source = Path(exported["native_only_copy"]).absolute()
-        _require(self.native_source.is_relative_to(self.campaign / "export"),
-                 "native source export escaped its campaign")
-        self.sources = self.read_json(self.preparation / "source-manifest.json")
-        _require(self.sources == self.inputs.sources, "native export sources differ from original cold admission")
-        source_manifest = self.read(self.preparation / "source-manifest.hiasxm")
-        _require(build.get("source_manifest") == _pin(source_manifest)
-                 and self.read(self.toolchain / "source.manifest.hiasxm") == source_manifest,
-                 "native toolchain has a different source manifest")
-        rows = manifest(source_manifest)
-        _require(set(rows) == set(self.sources), "native source manifest has a different complete scope")
-        for name, expected in rows.items():
-            _require(expected["sha256"] == self.sources[name], "native source manifest digest differs: " + name)
-            for root in (self.source, self.native_source):
-                _require(_content_pin(self.capture(root / name)) == expected,
-                         "native physical source differs: " + name)
-        actual = {p.relative_to(self.native_source).as_posix()
-                  for p in self.native_source.rglob("*") if not p.is_dir()}
-        _require(actual == set(self.sources), "native source export has missing or extra members")
-        self.installed_tools = build.get("installed")
-        _require(type(self.installed_tools) is dict
-                 and "hia-source-bootstrap" in self.installed_tools,
-                 "native construction omitted the source bootstrap")
-        for name, expected in self.installed_tools.items():
-            _require(Path(name).name == name
-                     and _content_pin(self.capture(self.toolchain / name)) == expected,
-                     "native construction tool changed: " + name)
-        bootstrap_rows = build.get("bootstrap")
-        _require(type(bootstrap_rows) is list and bootstrap_rows,
-                 "native construction omitted its historical bootstrap bindings")
-        for row in bootstrap_rows:
-            path = self.bootstrap / row["name"]
-            _require(Path(row["path"]).absolute() == path
-                     and _content_pin(self.capture(path)) == _content_pin(row),
-                     "native bootstrap input changed")
-        self.cold_directory = self.compiler.parent.parent.parent
-        original_report = self.cold_directory / "final-cold.json"
-        _require(self.read(original_report) == self.inputs.report_bytes,
-                 "post-bootstrap cold directory differs from the admitted original report")
-        self.source_manifest = source_manifest
-        self.verify_unchanged()
-
-    def capture(self, path):
-        path = Path(path).absolute()
-        row = fingerprint(path)
-        if path in self.captured:
-            _require(self.captured[path] == row, "native campaign input changed: " + str(path))
-        self.captured[path] = row
-        return row
-
-    def read(self, path):
-        path = Path(path).absolute()
-        before = self.capture(path)
-        _require(before["bytes"] <= 67108864, "native campaign document exceeds its bounded domain")
-        raw = path.read_bytes()
-        _require(_pin(raw) == _content_pin(before), "native campaign read changed")
-        self.capture(path)
-        return raw
-
-    def read_json(self, path):
-        return _json(self.read(path))
-
-    def verify_unchanged(self):
-        self.inputs.unchanged()
-        _require(_git_head(self.source) == self.head, "native source Git HEAD changed")
-        for path, expected in tuple(self.captured.items()):
-            _require(fingerprint(path) == expected, "native distribution source changed: " + str(path))
-
-    def review(self):
-        return {"source_head": self.head, "cold_report": _pin(self.inputs.report_bytes),
-                "compiler": _pin(self.inputs.compiler_bytes),
-                "native_source": str(self.native_source), "source_count": len(self.sources),
-                "physical_inputs": {str(path): _content_pin(row) for path, row in self.captured.items()}}
 
 
 def _save(path, value):
@@ -432,124 +307,453 @@ def validate_prepared_metadata(metadata_directory):
              "prepared native metadata has unexpected additional files")
 
 
-def build(output, compiler, cold_report):
-    """Build a complete native command wheel with the unchanged public input shape."""
-    _require(not sys.flags.optimize, "native distribution requires enabled qualification assertions")
+# These functions replace the development orchestration in the public adapter.
+# The native coordinator owns all stages, admission, deadlines and publication.
+
+NATIVE_FRONTEND = "native/frontend/linux-x86_64/bin"
+NATIVE_BOOTSTRAP = "native/bootstrap/linux-x86_64/bin"
+NATIVE_ROOT_NAMES = (
+    "hia-seed-assembly", "hia-seed-projector", "hia-seed-backend",
+    "hia-seed-filter-pack", "hia-cold-qualification-driver",
+    "hia-independent-subprocess", "hia-cold-process-owner",
+)
+NATIVE_STAGES = (
+    ("bootstrap", 360), ("cold", 360), ("post-bootstrap", 360),
+    ("ordinary-release", 1830), ("install", 360), ("verify", 360),
+    ("installed-rebuild", 1830), ("wheel", 3600),
+)
+
+
+def _absolute_path(value):
+    _require(isinstance(value, (str, Path)), "native path is not a string or Path")
+    text = str(value)
+    path = Path(text)
+    _require(path.is_absolute() and len(text.encode()) <= 4095
+             and "\0" not in text and ".." not in path.parts,
+             "native path is not an absolute bounded path")
+    _require(not any(p.is_symlink() for p in (path, *path.parents)),
+             "native path is redirected: " + text)
+    return path
+
+
+def _read_bound_file(row, captured, *, maximum=16777216, within=None):
+    """Read a native receipt's exact file; this does not grant qualification."""
+    _require(type(row) is dict and set(row) >= {"path", "bytes", "sha256"},
+             "native receipt omitted a physical file binding")
+    path = _absolute_path(row["path"])
+    if within is not None:
+        _require(path.is_relative_to(within), "native receipt escaped its output directory")
+    before = fingerprint(path)
+    _require(type(row["bytes"]) is int and 0 <= row["bytes"] <= maximum
+             and _content_pin(before) == _content_pin(row),
+             "native receipt file differs: " + str(path))
+    if "mode" in row:
+        _require(type(row["mode"]) is int and before["mode"] == row["mode"],
+                 "native receipt file mode differs: " + str(path))
+    raw = path.read_bytes()
+    _require(_pin(raw) == _content_pin(before) and fingerprint(path) == before,
+             "native receipt file changed during readback: " + str(path))
+    if str(path) in captured:
+        _require(captured[str(path)] == before, "native receipt file changed between reads")
+    captured[str(path)] = before
+    return raw
+
+
+def _publish_new(path, raw):
+    path = _absolute_path(path)
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor, "wb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+        os.fchmod(stream.fileno(), 0o400)
+    _require(_content_pin(fingerprint(path)) == _pin(raw), "published bridge bytes changed")
+
+
+def _publish_json(path, value):
+    _publish_new(path, (json.dumps(value, sort_keys=True, indent=2) + "\n").encode())
+
+
+def _unchanged(captured):
+    for name, expected in captured.items():
+        _require(fingerprint(name) == expected, "native bridge input changed: " + name)
+
+
+def _committed_source(root, head):
+    _require(_git_head(root) == head, "native bridge source commit changed")
+    result = subprocess.run(
+        ["/usr/bin/git", "--no-replace-objects", "diff", "--no-ext-diff", "--quiet", "--exit-code", "HEAD", "--"],
+        cwd=root, env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0"),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+    _require(result.returncode == 0, "native bridge source differs from its committed bytes")
+
+
+def _capture_native_sources(source, captured):
+    authority = source / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
+    row = fingerprint(authority)
+    raw = _read_bound_file({"path": str(authority), **_content_pin(row)}, captured, maximum=1048576)
+    document = _json(raw)
+    _require(type(document) is dict and set(document) == {"schema", "paths"}
+             and document["schema"] == "hepta.hia.native-source-authority.v1",
+             "native source authority has another shape")
+    names = document["paths"]
+    _require(type(names) is list and 1 <= len(names) <= 4096
+             and all(type(name) is str for name in names) and names == sorted(set(names)),
+             "native source authority has an ambiguous inventory")
+    # The serializer takes the union of the declared authority and the selected
+    # topology. Bind the actual native capture table, not a count-only inference.
+    table_path = source / "examples/hia_bootstrap/cold_build_sources.hiadat"
+    table_pin = fingerprint(table_path)
+    table = _read_bound_file({"path": str(table_path), **_content_pin(table_pin)},
+                            captured, maximum=1048576)
+    _require(len(table) >= 32 and table[:8] == b"HIATBS01"
+             and struct.unpack_from("<3Q", table, 8) == (1, len(names), 0),
+             "native source capture table header differs")
+    table_names = []
+    offset = 32
+    for _ in names:
+        _require(offset + 8 <= len(table), "native source capture table is truncated")
+        length = struct.unpack_from("<Q", table, offset)[0]
+        offset += 8
+        end = offset + length
+        padded = end + (-length) % 8
+        _require(1 <= length <= 4095 and padded <= len(table)
+                 and table[end:padded] == bytes(padded - end),
+                 "native source capture table member extent differs")
+        table_names.append(table[offset:end].decode("ascii"))
+        offset = padded
+    _require(offset == len(table) and table_names == names,
+             "native topology and declared source authority differ")
+    sources = {}
+    for name in names:
+        relative = PurePosixPath(name)
+        _require(re.fullmatch(r"[A-Za-z0-9_./-]+", name) is not None
+                 and relative.as_posix() == name and not relative.is_absolute()
+                 and all(part not in ("", ".", "..", ".git", "__pycache__") for part in relative.parts),
+                 "native source authority path escaped")
+        path = source / name
+        before = fingerprint(path)
+        _require(0 <= before["bytes"] <= 67108864, "native source exceeds its original capture limit")
+        if str(path) in captured:
+            _require(captured[str(path)] == before, "native source changed before execution")
+        captured[str(path)] = before
+        sources[name] = _content_pin(before)
+    return sources
+
+
+def _frontend_inputs(source, bootstrap, frontend, head, captured):
+    """Bind the delivered products to their committed derived-component manifest."""
+    relative = "native/frontend/linux-x86_64/manifest.json"
+    manifest_path = source / relative
+    initial = fingerprint(manifest_path)
+    manifest_raw = _read_bound_file({"path": str(manifest_path), **_content_pin(initial)},
+                                    captured, maximum=1048576)
+    tracked = subprocess.check_output(
+        ["/usr/bin/git", "--no-replace-objects", "show", head + ":" + relative], cwd=source,
+        env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0"), timeout=20)
+    _require(tracked == manifest_raw, "native frontend manifest differs from the selected source commit")
+    document = _json(manifest_raw)
+    names = (*NATIVE_ROOT_NAMES, "hia-cold-build")
+    product_names = ("hia-native-distribution", "hia-subprocess-wheel")
+    _require(document.get("schema") == "hepta.hia.native-distribution-frontend.v1"
+             and document.get("target") == "linux-x86_64"
+             and document.get("entry_protocol") == "hepta.hia.native-distribution-build.v1"
+             and document.get("cold_only_protocol") == "hepta.hia.native-distribution-cold.v1"
+             and set(document["executables"]) == set(product_names)
+             and set(document["bootstrap"]["executables"]) == set(names),
+             "native frontend declaration has another entry or bootstrap domain")
+    construction = document["construction"]
+    _require(construction.get("method") == "seven-seed-native-assembly-projector-backend-packer"
+             and construction.get("root_names") == list(NATIVE_ROOT_NAMES)
+             and construction.get("root_count") == 7
+             and construction.get("bootstrap_publication_count_unchanged") == 8
+             and construction.get("additional_trust_roots") == 0
+             and construction.get("independent_rebuilds") == 2
+             and construction.get("complete_product_bytes_equal") is True
+             and construction.get("native_packer_and_binder_executed") is True
+             and construction.get("target_or_successor_compiler_used_for_compilation") is False
+             and construction.get("source_and_inputs_unchanged") is True,
+             "native frontend is not the declared independently derived component pair")
+    _require(document.get("whole_cold_qualified") is False
+             and document.get("whole_native_distribution_qualified") is False,
+             "frontend construction must not substitute for the requested execution")
+    bootstrap_raw = _read_bound_file(
+        {"path": str(bootstrap.parent / "manifest.json"), **document["bootstrap"]["manifest"]},
+        captured, maximum=1048576)
+    bootstrap_document = _json(bootstrap_raw)
+    _require(bootstrap_document.get("schema") == "hepta.hia.native-bootstrap-distribution.v1"
+             and bootstrap_document.get("target") == "linux-x86_64"
+             and set(bootstrap_document["executables"]) == set(names),
+             "the original bootstrap declaration differs")
+    _require({p.name for p in bootstrap.iterdir()} == set(names)
+             and {p.name for p in frontend.iterdir()} == set(product_names)
+             and {p.name for p in frontend.parent.iterdir()} == {"bin", "manifest.json", "sources.hiasxm"},
+             "native executable directory has a different complete inventory")
+    products = {}
+    digests = []
+    for name in (*names, *product_names):
+        is_bootstrap = name in names
+        root = bootstrap if is_bootstrap else frontend
+        row = (document["bootstrap"]["executables"][name] if is_bootstrap
+               else document["executables"][name])
+        if is_bootstrap:
+            declared = bootstrap_document["executables"][name]
+            _require(declared["path"] == "bin/" + name
+                     and _content_pin(declared) == _content_pin(row),
+                     "bootstrap product differs from its original manifest")
+        else:
+            _require(row.get("path") == "bin/" + name and row.get("mode") == 0o500,
+                     "native frontend product declaration differs")
+        raw = _read_bound_file({"path": str(root / name), **_content_pin(row)}, captured,
+                               maximum=16777216)
+        actual = captured[str(root / name)]
+        _require(bool(actual["mode"] & 0o100) and not actual["mode"] & 0o022,
+                 "native executable lacks the protected executable mode")
+        _elf_header(raw, name, True)
+        products[name] = raw
+        if is_bootstrap:
+            digests.append(row["sha256"])
+    digests.append(document["executables"]["hia-subprocess-wheel"]["sha256"])
+    binding = document["entry_binding"]
+    _require(binding.get("order") == [*names, "hia-subprocess-wheel"]
+             and binding.get("sha256") == digests and type(binding.get("table_offset")) is int,
+             "native entry companion table differs")
+    entry = products["hia-native-distribution"]
+    offset = binding["table_offset"]
+    _require(176 <= offset <= len(entry) - 288
+             and entry[offset:offset + 288] == b"".join(bytes.fromhex(value) for value in digests),
+             "native entry does not contain the complete nine-input binding")
+    for name, row in (("native_policy", document["native_policy"]),
+                      ("native_sha", document["native_sha"]),
+                      ("subprocess_policy", document["subprocess_policy"])):
+        _require(type(row["bytes"]) is int and 0 < row["bytes"] <= 1048576,
+                 "frontend native image extent differs: " + name)
+    policy_size, sha_size = document["native_policy"]["bytes"], document["native_sha"]["bytes"]
+    _require(offset + 288 <= len(entry) - policy_size - sha_size
+             and _pin(entry[-sha_size:]) == document["native_sha"]
+             and _pin(entry[-sha_size-policy_size:-sha_size]) == document["native_policy"]
+             and _pin(products["hia-subprocess-wheel"][-document["subprocess_policy"]["bytes"]:])
+                 == document["subprocess_policy"],
+             "frontend products lost their complete native policy images")
+    from tools.hia_native_cold_chain import manifest
+    source_row = document["source_manifest"]
+    _require(source_row.get("path") == "sources.hiasxm", "frontend source manifest path differs")
+    source_raw = _read_bound_file({"path": str(frontend.parent / "sources.hiasxm"),
+                                  **_content_pin(source_row)}, captured, maximum=1048576)
+    sources = manifest(source_raw)
+    _require(sources == document.get("native_sources"), "frontend source table differs from its declaration")
+    required = {"examples/hia_bootstrap/" + name + ".hepta" for name in
+                ("native_distribution_entry", "native_distribution_entry_packer",
+                 "native_distribution_entry_bind", "subprocess_wheel", "subprocess_wheel_packer")}
+    _require(required <= set(sources), "frontend omitted a production HIA source")
+    for name, row in sources.items():
+        _read_bound_file({"path": str(source / name), **row}, captured, maximum=67108864)
+    _unchanged(captured)
+    return {"path": str(manifest_path), **_pin(manifest_raw)}
+
+
+def _invoke_distribution(output, *, cold_directory=None, cold_only=False):
+    """Call one native owner and read its result without implementing its stages."""
+    _require(not sys.flags.optimize, "native distribution requires enabled assertions")
     _require(sys.platform == "linux" and os.uname().machine == "x86_64",
-             "default native distribution requires Linux x86-64")
-    output = Path(output).absolute()
-    output.mkdir(mode=0o700, parents=False, exist_ok=False)
-    report = {"schema": SCHEMA, "passed": False, "profile": "complete-native-command-distribution",
-              "started_utc": datetime.now(timezone.utc).isoformat(), "calls": [],
-              "whole_native_delivery_qualified": False}
-    _save(output / "build.json", report)
-    campaign = None
+             "native distribution requires Linux x86-64")
+    _require(not cold_only or cold_directory is None, "cold-only cannot reuse a cold directory")
+    output = _absolute_path(Path(output).absolute())
+    _require(output.parent.is_dir() and not output.exists(), "native output must be a new directory")
+    source = _absolute_path(ROOT.absolute())
+    bootstrap = _absolute_path(source / NATIVE_BOOTSTRAP)
+    frontend = _absolute_path(source / NATIVE_FRONTEND)
+    entry = frontend / "hia-native-distribution"
+    head = _git_head(source)
+    _committed_source(source, head)
+    captured = {}
+    frontend_manifest = _frontend_inputs(source, bootstrap, frontend, head, captured)
+    source_before = _capture_native_sources(source, captured)
+    _committed_source(source, head)
+    control = output.with_name(output.name + ".observer")
+    _absolute_path(control)
+    control.mkdir(mode=0o700, parents=False, exist_ok=False)
+    observer = {"schema": "hepta.hia.native-distribution-pep-observer.v1", "passed": False,
+                "source_head": head, "calls": [], "qualification_granted_by_bridge": False,
+                "frontend_manifest": frontend_manifest}
+    _save(control / "build.json", observer)
+    command = [entry, "--source", source, "--bootstrap", bootstrap,
+               "--frontend", frontend, "--output", output]
+    if cold_only:
+        command.append("--cold-only")
+    elif cold_directory is not None:
+        cold_directory = _absolute_path(Path(cold_directory).absolute())
+        command.extend(("--cold", cold_directory))
+    expected_stages = NATIVE_STAGES[:2] if cold_only else NATIVE_STAGES
+    # Each original deadline remains inside HIA. This observer only bounds the
+    # sum of those stages and their existing cleanup allowances, plus transport.
+    timeout = sum(seconds + 3 for name, seconds in expected_stages
+                  if name != "cold" or cold_directory is None) + 30
     try:
-        campaign = NativeCampaign(ROOT, compiler, cold_report)
-        report["campaign"] = campaign.review()
-        _save(output / "build.json", report)
-        post = output / "source-bootstrap"
-        raw = _native_call(output, "post-bootstrap", [
-            campaign.toolchain / "hia-source-bootstrap", "--source", campaign.native_source,
-            "--cold", campaign.cold_directory, "--bootstrap", campaign.bootstrap,
-            "--output", post], 360, report)
-        _require(len(raw) == 128 and raw[:8] == b"HIASBOK1"
-                 and (post / "build.receipt").read_bytes() == raw,
-                 "native post-bootstrap did not return its exact receipt")
+        stdout = _native_call(control, "native-owner", command, timeout, observer)
+        _require(0 < len(stdout) <= 262144 and stdout.endswith(b"\n"),
+                 "native owner returned an unbounded receipt")
+        receipt_path = output / "distribution.json"
+        receipt_raw = _read_bound_file({"path": str(receipt_path), **_pin(stdout)},
+                                       captured, maximum=262144, within=output)
+        _require(receipt_raw == stdout, "native stdout differs from its published receipt")
+        receipt = _json(receipt_raw)
+        expected_schema = ("hepta.hia.native-distribution-cold.v1" if cold_only
+                           else "hepta.hia.native-distribution-build.v1")
+        _require(type(receipt) is dict and receipt.get("schema") == expected_schema
+                 and receipt.get("passed") is True
+                 and receipt.get("scope") == ("cold_only" if cold_only else "distribution")
+                 and receipt.get("cold_fresh") is (cold_directory is None)
+                 and receipt.get("native_distribution_qualified") is (not cold_only)
+                 and receipt.get("source_and_inputs_unchanged") is True
+                 and receipt.get("whole_worker_or_public_qualification_claimed") is False,
+                 "native owner did not publish the requested terminal scope")
+        _require(receipt.get("source") == str(source) and receipt.get("bootstrap") == str(bootstrap)
+                 and receipt.get("frontend") == str(frontend) and receipt.get("output") == str(output),
+                 "native receipt does not bind the requested physical directories")
+        actual_cold = _absolute_path(receipt["cold_directory"])
+        _require(actual_cold == (output / "cold" if cold_directory is None else cold_directory),
+                 "native receipt selected another cold directory")
+        _require(_absolute_path(receipt["cold"]["path"]) == actual_cold / "final-cold.json"
+                 and _absolute_path(receipt["compiler"]["path"]) == actual_cold / "qualification/base/B3.flat",
+                 "native receipt selected another cold report or compiler")
+        _read_bound_file(receipt["cold"], captured)
+        _read_bound_file(receipt["compiler"], captured, maximum=1048576)
         from tools.hia_native_cold_chain import manifest
-        source_manifest = campaign.read(post / "source.manifest.hiasxm")
-        tool_manifest = campaign.read(post / "toolchain.manifest.hiasxm")
-        header = struct.unpack_from("<7Q", raw, 8)
-        post_plan = campaign.read_json(ROOT / "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json")
-        publications = {row["path"]: row for row in post_plan["publications"] if row["flags"] == 1}
-        _require(header[:4] == (1, len(post_plan["stages"]), len(campaign.sources), len(publications))
-                 and header[4:6] == (len(source_manifest), len(tool_manifest)) and header[6] == 0
-                 and raw[64:96] == sha256(source_manifest).digest()
-                 and raw[96:128] == sha256(tool_manifest).digest()
-                 and source_manifest == campaign.source_manifest,
-                 "native post-bootstrap source/tool receipt differs from the captured plan")
-        tools = manifest(tool_manifest)
-        _require(set(tools) == set(publications), "native post-bootstrap publications differ")
-        for name, expected in tools.items():
-            row = campaign.capture(post / name)
-            _require(_content_pin(row) == expected and row["mode"] == publications[name]["mode"],
-                     "native post-bootstrap product changed: " + name)
-        inputs = (b"HIASBIN1" + bytes.fromhex(sha256(campaign.inputs.compiler_bytes).hexdigest())
-                  + sha256(campaign.inputs.report_bytes).digest() + b"HIAADC01"
-                  + sha256(campaign.inputs.compiler_bytes).digest()
-                  + struct.pack("<Q", len(campaign.sources)))
-        _require(campaign.read(post / "cold-inputs.receipt") == inputs,
-                 "native post-bootstrap did not admit the original complete cold")
-        campaign.verify_unchanged()
-        release = output / "release"
-        raw = _native_call(output, "ordinary-release", [
-            post / "hia-release-build", "--output", release, "--compiler", campaign.compiler,
-            "--cold-report", campaign.cold_directory / "final-cold.json",
-            "--source", campaign.native_source, "--timeout-seconds", "1800"], 1830, report)
-        finalizer = _json(raw)
-        package = release / "store.hiapack"
-        package_pin = _content_pin(campaign.capture(package))
-        _require(finalizer.get("schema") in (
-                     "hepta.hia.release-finalize.v1", "hepta.hia.release-set-finalize.v1")
-                 and finalizer.get("published") is True and finalizer.get("source_attested") is True
-                 and {key: finalizer.get(key) for key in ("bytes", "sha256")} == package_pin,
-                 "native release did not publish its exact source-attested package")
-        report["release"] = {"path": str(package), **package_pin, "finalizer": finalizer}
-        _save(output / "build.json", report)
-        from tools.build_hia_native_command_wheel import build as native_wheel
-        wheel = Path(native_wheel(ROOT, package, package_pin["sha256"],
-                    campaign.compiler, sha256(campaign.inputs.compiler_bytes).hexdigest(),
-                    campaign.cold_directory / "final-cold.json",
-                    sha256(campaign.inputs.report_bytes).hexdigest(), output / "wheel")).absolute()
-        _require(wheel.parent == output / "wheel" and wheel.name == WHEEL_NAME,
-                 "native wheel producer returned another output path")
-        producer_path = output / "wheel/build.json"
-        producer_pin = fingerprint(producer_path)
-        producer = _json(producer_path.read_bytes())
-        _require(all(producer.get(key) is True for key in (
-                     "passed", "native_zip_all_bytes", "complete_release_members_preserved",
-                     "source_and_inputs_unchanged"))
-                 and _content_pin(producer["package"]) == package_pin
-                 and _content_pin(producer["compiler"]) == _pin(campaign.inputs.compiler_bytes)
-                 and _content_pin(producer["cold"]) == _pin(campaign.inputs.report_bytes),
-                 "native wheel producer lost its actual product/input binding")
-        dispatch = producer["dispatch_qualification"]
-        _require(all(dispatch.get(key) is True for key in (
-                     "passed", "exact_native_v2_cold_admitted", "ordinary_reproduced_equal",
-                     "source_seed_reproduces_current_B3", "original_180_plus_3_gate_unchanged",
-                     "only_dispatcher_changed", "original_source_and_release_unchanged"))
-                 and dispatch["source_manifest"] == campaign.sources,
-                 "native wheel did not retain its complete source/dispatcher qualification")
-        expected = {}
-        for row in producer["wheel_members"]:
-            _require(set(row) == {"name", "mode", "bytes", "sha256"} and row["name"] not in expected,
-                     "native wheel producer repeated or shortened a member")
-            expected[row["name"]] = {key: row[key] for key in ("mode", "bytes", "sha256")}
-        archive = verify_native_wheel(wheel, required_profile="collection",
-                                      expected_archive_members=expected)
-        _require(archive["wheel"] == _content_pin(producer["wheel"])
-                 and _content_pin(archive["members"]["hia"]) == producer["wheel_dispatch"]
-                 and archive["provenance"]["package_sha256"] == package_pin["sha256"]
-                 and archive["provenance"]["package_bytes"] == package_pin["bytes"]
-                 and fingerprint(producer_path) == producer_pin,
-                 "native wheel readback differs from its actual production report")
-        report["native_wheel_build"] = _content_pin(producer_pin)
-        report["archive_readback"] = archive
-        campaign.verify_unchanged()
-        report.update(passed=True, terminal_inputs_unchanged=True,
-                      finished_utc=datetime.now(timezone.utc).isoformat(), wheel=str(wheel))
-        _save(output / "build.json", report)
-        return wheel
+        source_raw = _read_bound_file(receipt["source_manifest"], captured, maximum=1048576, within=output)
+        sources = manifest(source_raw)
+        _require(type(receipt.get("source_count")) is int and len(sources) == receipt["source_count"],
+                 "native receipt source count differs from its complete manifest")
+        _require(sources == source_before, "native owner did not retain the complete source capture")
+        for name, row in sources.items():
+            _read_bound_file({"path": str(source / name), **row}, captured,
+                             maximum=67108864, within=source)
+        _read_bound_file(receipt["toolchain_manifest"], captured, maximum=1048576, within=output)
+        stages = receipt.get("stages")
+        _require(type(stages) is list and len(stages) == len(expected_stages),
+                 "native owner omitted a stage receipt")
+        for row, (name, seconds) in zip(stages, expected_stages):
+            executed = name != "cold" or cold_directory is None
+            _require(type(row) is dict and row.get("name") == name
+                     and row.get("executed") is executed
+                     and row.get("wall_limit_seconds") == seconds
+                     and row.get("cleanup_wall_limit_seconds") == 3,
+                     "native stage identity or original deadline differs: " + name)
+            if executed:
+                for stream in ("stdout", "stderr", "receipt"):
+                    _read_bound_file(row[stream], captured, within=output)
+                _require(row["stderr"]["bytes"] == 0, "native stage returned stderr: " + name)
+        generations = receipt.get("generations")
+        _require(type(generations) is list and len(generations) == 3,
+                 "native receipt omitted a physical generation")
+        for number, row in enumerate(generations, 1):
+            path = actual_cold / "qualification/base" / ("B" + str(number) + ".flat")
+            _require(row.get("name") == "B" + str(number)
+                     and _absolute_path(row["artifact"]["path"]) == path,
+                     "native generation path differs")
+            _read_bound_file(row["artifact"], captured, maximum=1048576)
+        _unchanged(captured)
+        _committed_source(source, head)
+        observer.update(passed=receipt["passed"], native_receipt={"path": str(receipt_path), **_pin(receipt_raw)},
+                        physical_inputs={path: _content_pin(row) for path, row in captured.items()})
+        _save(control / "build.json", observer)
+        return receipt, sources, captured, observer
     except BaseException:
-        report["error"] = traceback.format_exc()
+        observer["error"] = traceback.format_exc()
         raise
     finally:
-        if campaign is not None:
-            try:
-                campaign.verify_unchanged()
-            except BaseException:
-                report["passed"] = False
-                report["terminal_input_error"] = traceback.format_exc()
-                _save(output / "build.json", report)
-                raise
-        _save(output / "build.json", report)
+        _save(control / "build.json", observer)
+
+
+def replay_native_cold(output):
+    """Publish the native cold bytes and the original location-only index ABI."""
+    requested = _absolute_path(Path(output).absolute())
+    index_path = requested.with_suffix(".generations.json")
+    _require(not requested.exists() and not index_path.exists(), "native cold location output already exists")
+    requested.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    receipt, sources, captured, observer = _invoke_distribution(
+        requested.with_suffix(".native-cold"), cold_only=True)
+    cold_raw = _read_bound_file(receipt["cold"], captured)
+    cold = _json(cold_raw)
+    rows = []
+    for row in receipt["generations"]:
+        artifact = row["artifact"]
+        rows.append({"name": row["name"], "produced_image": artifact["path"],
+                     "produced_bytes": artifact["bytes"], "produced_sha256": artifact["sha256"]})
+    index = {"schema": "hepta.hia.native-cold-generation-index.v1",
+             "source_head": observer["source_head"],
+             "native_report": {"path": str(requested), **_pin(cold_raw)},
+             "generations": rows, "location_index_only": True,
+             "hosted_qualification_claimed": False}
+    _unchanged(captured)
+    _committed_source(ROOT, observer["source_head"])
+    _publish_json(index_path, index)
+    _publish_new(requested, cold_raw)
+    return cold
+
+
+def build(output, compiler, cold_report):
+    """Keep the public ABI while HIA owns the complete provided-cold build."""
+    output = _absolute_path(Path(output).absolute())
+    compiler = _absolute_path(Path(compiler).absolute())
+    cold_report = _absolute_path(Path(cold_report).absolute())
+    inputs = {str(path): fingerprint(path) for path in (compiler, cold_report)}
+    cold_directory = compiler.parent.parent.parent
+    _require(compiler == cold_directory / "qualification/base/B3.flat",
+             "provided compiler is not a physical native B3 location")
+    actual_cold = cold_directory / "final-cold.json"
+    _require(_content_pin(fingerprint(actual_cold)) == _content_pin(inputs[str(cold_report)]),
+             "public cold report is not the exact native cold report")
+    receipt, sources, captured, observer = _invoke_distribution(output, cold_directory=cold_directory)
+    _require(_content_pin(receipt["compiler"]) == _content_pin(inputs[str(compiler)])
+             and _content_pin(receipt["cold"]) == _content_pin(inputs[str(cold_report)])
+             and receipt.get("installed_rebuild_equal") is True
+             and receipt.get("installed_verify_passed") is True,
+             "native build did not retain the provided inputs and installed rebuild")
+    producer_raw = _read_bound_file(receipt["wheel_receipt"], captured, maximum=131072, within=output)
+    producer = _json(producer_raw)
+    _require(producer == receipt.get("wheel_qualification")
+             and producer.get("schema") == "hepta.hia.native-wheel-build.v1"
+             and producer.get("passed") is True and producer.get("zip_readback_verified") is True
+             and producer.get("source_and_package_fenced") is True and producer.get("published") is True,
+             "native wheel receipt differs from the completed owner result")
+    for name in ("package", "compiler", "cold", "wheel"):
+        _require(_content_pin(producer[name]) == _content_pin(receipt[name]),
+                 "native wheel input or product differs: " + name)
+    wheel = _absolute_path(receipt["wheel"]["path"])
+    _require(wheel == output / "wheel" / WHEEL_NAME and receipt.get("wheel_path") == str(wheel),
+             "native wheel escaped the public output location")
+    _require(_content_pin(fingerprint(wheel)) == _content_pin(receipt["wheel"]),
+             "native wheel changed before public readback")
+    # These are field/format projections of the original native receipts. The
+    # native owner, never this adapter, grants the three dispatch gate results.
+    dispatch = dict(producer["dispatch_qualification"])
+    dispatch.update(source_manifest={name: row["sha256"] for name, row in sources.items()},
+                    ordinary_dispatch=producer["ordinary_dispatch"])
+    producer = dict(producer, dispatch_qualification=dispatch,
+                    native_receipt=receipt["wheel_receipt"], source_manifest=receipt["source_manifest"],
+                    native_zip_all_bytes=producer["zip_readback_verified"],
+                    complete_release_members_preserved=producer["zip_readback_verified"],
+                    source_and_inputs_unchanged=receipt["source_and_inputs_unchanged"],
+                    qualification_granted_by_bridge=False)
+    expected = {}
+    for row in producer["wheel_members"]:
+        _require(set(row) == {"name", "mode", "bytes", "sha256"} and row["name"] not in expected,
+                 "native wheel inventory repeated or shortened a member")
+        expected[row["name"]] = {key: row[key] for key in ("mode", "bytes", "sha256")}
+    archive = verify_native_wheel(wheel, required_profile="collection", expected_archive_members=expected)
+    _require(archive["wheel"] == _content_pin(receipt["wheel"]),
+             "independent wheel readback differs from the native published product")
+    _unchanged(inputs)
+    _unchanged(captured)
+    _committed_source(ROOT, observer["source_head"])
+    _publish_json(output / "wheel/build.json", producer)
+    report = {"schema": SCHEMA, "passed": receipt["passed"],
+              "profile": "complete-native-command-distribution", "source_head": observer["source_head"],
+              "calls": observer["calls"], "native_receipt": observer["native_receipt"],
+              "native_wheel_build": _content_pin(fingerprint(output / "wheel/build.json")),
+              "archive_readback": archive, "wheel": str(wheel), "release": receipt["package"],
+              "terminal_inputs_unchanged": receipt["source_and_inputs_unchanged"],
+              "whole_native_delivery_qualified": False, "qualification_granted_by_bridge": False}
+    _publish_json(output / "build.json", report)
+    return wheel

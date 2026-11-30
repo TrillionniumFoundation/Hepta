@@ -427,6 +427,16 @@ def verify_test_source(admission):
     _executed()
 
 
+SETUP_FRONTEND_SOURCE_SUCCESSOR = {'hunks': [{'new_hex': '202020202020202068656c7065725f73706563203d20737065635f66726f6d5f66696c655f6c6f636174696f6e280a202020202020202020202020275f68657074615f6e61746976655f73646973745f6275696c64272c20524f4f54202f2027746f6f6c732f6869615f6e61746976655f73646973742e707927290a202020202020202068656c706572203d206d6f64756c655f66726f6d5f737065632868656c7065725f73706563290a202020202020202068656c7065725f737065632e6c6f616465722e657865635f6d6f64756c652868656c706572290a2020202020202020737570657228292e6d616b655f72656c656173655f74726565280a202020202020202020202020626173655f6469722c20736f72746564287365742866696c657329207c20736574286d616e696665737429207c207b636f6e74726163747d207c207365742868656c7065722e52455155495245442929290a',
+            'new_offset': 6684,
+            'old_hex': '2020202020202020737570657228292e6d616b655f72656c656173655f7472656528626173655f6469722c20736f72746564287365742866696c657329207c20736574286d616e696665737429207c207b636f6e74726163747d29290a',
+            'old_offset': 6684}],
+ 'new_bytes': 8127,
+ 'new_sha256': '02b0d85ab00ca090a20ba9891b884ffd3b03c1a966b290c6cc8269096ae1b030',
+ 'old_bytes': 7873,
+ 'old_sha256': '5c901b1268409280f6ecd2e53dcb2260543b296a2fd337e76ef13c897f119b39'}
+
+
 def _current_source_predecessors(state, selected, physical, engine):
     """Keep the old four-domain authority; admit one complete new physical group."""
     changed = set(selected['current']).intersection(SOURCE_SUCCESSORS)
@@ -460,10 +470,15 @@ def _current_source_predecessors(state, selected, physical, engine):
         if selected['current'][name] != expected:
             raise ValueError('retained packaging successor changed its original endpoint')
         raw = state.read(name)
+        physical_pin = _pin(raw)
+        frontend = SETUP_FRONTEND_SOURCE_SUCCESSOR
+        if physical_pin == {'bytes': frontend['new_bytes'], 'sha256': frontend['new_sha256']}:
+            raw = engine.history_inverse(raw, frontend,
+                {'bytes': row['new_bytes'], 'sha256': row['new_sha256']})
         if _pin(raw) != {'bytes': row['new_bytes'], 'sha256': row['new_sha256']}:
             raise ValueError('retained packaging successor is mixed or unreviewed')
         restored[name] = engine.history_inverse(raw, row, expected)
-        captured[name] = _pin(raw)
+        captured[name] = physical_pin
     for name, expected in selected['current'].items():
         prior[name] = restored.get(name, physical[name])
         if _pin(prior[name]) != expected:

@@ -114,7 +114,12 @@ class ColdSourceDistribution(sdist):
     def make_release_tree(self, base_dir, files):
         contract = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
         manifest = json.loads((ROOT / contract).read_bytes())['source_identity']['files']
-        super().make_release_tree(base_dir, sorted(set(files) | set(manifest) | {contract}))
+        helper_spec = spec_from_file_location(
+            '_hepta_native_sdist_build', ROOT / 'tools/hia_native_sdist.py')
+        helper = module_from_spec(helper_spec)
+        helper_spec.loader.exec_module(helper)
+        super().make_release_tree(
+            base_dir, sorted(set(files) | set(manifest) | {contract} | set(helper.REQUIRED)))
 
 
 setup(cmdclass={'build_py':AgentResourceBuild, 'build_ext':MechanicalBuildExt, 'sdist':ColdSourceDistribution},

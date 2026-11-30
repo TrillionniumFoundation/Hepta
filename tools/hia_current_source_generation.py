@@ -637,7 +637,7 @@ STORE_TEST_ENTRY_CURRENT = {'bytes': 56436,
 STORE_TEST_ENTRY_ORIGINAL = {'bytes': 56263,
     'sha256': '9358259e492e459acd14a42053a01aa7bafcbff6b95cce125e5da2018cce105d'}
 STORE_TEST_ENTRY_READER = 'tests/hia_retained_caller_source_fixture.py'
-STORE_TEST_ENTRY_READER_PIN = {'bytes': 189122, 'sha256': '4be575a21a7bb4af176380d1c66d16c1783445a3064f67fea61f97b307bf65d2'}
+STORE_TEST_ENTRY_READER_PIN = {'bytes': 190676, 'sha256': '9061c151ad544dd8b03c7071b090b056d18acec53aaa5509eb50fc42c8c970dd'}
 COMPONENT_ENTRY = 'tests/hia_component_authoring_history.py'
 COMPONENT_ENTRY_CURRENT = {'bytes': 10831, 'sha256': 'e4703b2a97603421dfbd1f4e4a7c95f92e1b60d3b4665dfcae78edddb06b460b'}
 COMPONENT_ENTRY_ORIGINAL = {'bytes': 8216,

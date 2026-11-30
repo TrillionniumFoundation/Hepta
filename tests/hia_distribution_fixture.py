@@ -25,7 +25,10 @@ def _sources():
 
 def stage_cold_sources(directory):
     """Fill the fixture's source tree with the exact admitted sdist inputs."""
+    from tools.hia_native_sdist import stage_frontend_sources
+
     directory = Path(directory)
+    stage_frontend_sources(directory, root=ROOT)
     for name, digest in _sources().items():
         path = directory / name
         if path.exists():
