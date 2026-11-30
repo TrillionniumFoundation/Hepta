@@ -3976,6 +3976,9 @@ SOURCE_FILES = (
     'tools/generate_hia_proof_native_release.py',
     'tools/generate_hia_proof_sha256.py',
     'tools/hia_proof_current_qualification.py',
+    'tools/hia_current_compiler_binding.py',
+    'tools/qualify_hia_current_compiler_binding.py',
+    'tests/test_hia_current_compiler_binding.py',
 )
 
 

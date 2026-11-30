@@ -7,6 +7,7 @@ product. Python is only the development author of the retained HIASTD01 data.
 from pathlib import Path
 import hashlib,json
 from tools.generate_hia_native_controller_release import ControllerRecipe,BOOT,FILTER_POLICY
+from tools.hia_current_compiler_binding import bind_author
 
 ROOT=Path(__file__).resolve().parents[1]
 RECIPE=BOOT+'release_stage_value.hiastd'
@@ -54,6 +55,7 @@ def build_recipe():
  resources=sorted((set(receipt['source_files'])-set(paths))|{RECEIPT})
  assert tuple(r.published)==PUBLISHED
  assert len(r.nodes)<=8192 and r.next_handle<=2049 and len(r.binary())<=1048576
+ resources = bind_author(r, 'value', ROOT, resources)
  return r,paths,resources
 
 def registration(stage,paths,resources,published):

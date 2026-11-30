@@ -7,6 +7,7 @@ from pathlib import Path
 import json
 
 from tools.generate_hia_native_controller_release import ControllerRecipe, BOOT, FILTER_POLICY
+from tools.hia_current_compiler_binding import bind_author
 
 ROOT = Path(__file__).resolve().parents[1]
 RECIPE_PATH = BOOT + 'release_stage_runtime.hiastd'
@@ -68,6 +69,7 @@ def build_recipe():
     assert len(r.nodes) <= 8192 and r.next_handle <= 2049
     assert len(r.binary()) <= 1048576
     resources = sorted(set(receipt['source_files']) - set(paths) | {NDU_RECEIPT})
+    resources = bind_author(r, 'runtime', ROOT, resources)
     return r, paths, resources
 
 

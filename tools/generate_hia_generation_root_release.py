@@ -12,6 +12,7 @@ import json
 from tools.generate_hia_native_controller_release import (
     BOOT, FILTER_POLICY, WIDE_FILTER, ControllerRecipe,
 )
+from tools.hia_current_compiler_binding import bind_author
 
 ROOT = Path(__file__).resolve().parents[1]
 RECIPE = BOOT + 'release_stage_generation_root.hiastd'
@@ -120,6 +121,7 @@ def build_recipe():
     resources = sorted((set(receipt['source_files']) - set(paths)) | {RECEIPT})
     assert tuple(recipe.published) == PUBLISHED
     assert len(recipe.nodes) <= 8192 and recipe.next_handle <= 2049 and len(recipe.binary()) <= 1048576
+    resources = bind_author(recipe, 'generation_root', ROOT, resources)
     return recipe, paths, resources
 
 

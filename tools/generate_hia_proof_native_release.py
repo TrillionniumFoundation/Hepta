@@ -15,6 +15,7 @@ from tools.generate_hia_native_controller_release import (
 )
 from tools import generate_hia_proof_sha256 as proof_sha
 from tools import hia_proof_current_qualification as current_qualification
+from tools.hia_current_compiler_binding import bind_author
 
 ROOT = Path(__file__).resolve().parents[1]
 RECIPE = BOOT + "release_stage_proof.hiastd"
@@ -222,6 +223,7 @@ def _recipe_from_record(raw, record):
     assert tuple(r.published) == PUBLISHED
     assert len(r.nodes) <= 8192 and r.next_handle <= 2049
     assert len(r.binary()) <= 1048576
+    resources = bind_author(r, 'proof', ROOT, resources)
     return r, paths, resources
 
 
