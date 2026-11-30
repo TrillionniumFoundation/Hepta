@@ -27,6 +27,36 @@ ROOT_NAMES = (
     'hia-seed-filter-pack', 'hia-cold-qualification-driver',
     'hia-independent-subprocess', 'hia-cold-process-owner',
 )
+ORIGINAL_ROOT_PINS = {
+    "hia-cold-process-owner": {
+        "bytes": 169691,
+        "sha256": "c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6"
+    },
+    "hia-cold-qualification-driver": {
+        "bytes": 515477,
+        "sha256": "a741e4a0bc27f7f5bd4820080913f80a999957e4fa51b49df1655c26977693de"
+    },
+    "hia-independent-subprocess": {
+        "bytes": 155730,
+        "sha256": "85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b"
+    },
+    "hia-seed-assembly": {
+        "bytes": 2253647,
+        "sha256": "671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c"
+    },
+    "hia-seed-backend": {
+        "bytes": 150975,
+        "sha256": "d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb"
+    },
+    "hia-seed-filter-pack": {
+        "bytes": 14373,
+        "sha256": "bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0"
+    },
+    "hia-seed-projector": {
+        "bytes": 418284,
+        "sha256": "bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369"
+    }
+}
 BOOTSTRAP_NAMES = (*ROOT_NAMES, 'hia-cold-build')
 PRODUCT_NAMES = ('hia-native-distribution', 'hia-subprocess-wheel')
 PRESEED_PIN = (13447, '68bb4b58fc4eb48b5897eaaa97f922a1a3388a21b3d4b373516f02562d7382dc')
@@ -279,6 +309,9 @@ def main():
                         help='Existing bootstrap/bin containing exactly the original eight executables')
     parser.add_argument('--bootstrap-manifest', type=Path, required=True)
     parser.add_argument('--bootstrap-manifest-sha256', required=True)
+    parser.add_argument('--initial-root-receipt', type=Path,
+                        help='Explicit transport receipt for the unchanged original seven construction roots')
+    parser.add_argument('--initial-root-receipt-sha256')
     parser.add_argument('--expected-head', required=True)
     parser.add_argument('--expected-tree', required=True)
     parser.add_argument('--authoring-report', type=Path, required=True)
@@ -287,11 +320,23 @@ def main():
                         help='Explicit development-only generated HIA overlay; no existing support overrides')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    need((args.initial_root_receipt is None) == (args.initial_root_receipt_sha256 is None),
+         'initial-root receipt and its SHA-256 must be supplied together')
+    if args.initial_root_receipt is not None:
+        need(args.initial_root_receipt.is_absolute() and args.initial_root_receipt.anchor == '/'
+             and '..' not in args.initial_root_receipt.parts,
+             'initial-root receipt must be an absolute path without parent traversal')
+        need(re.fullmatch('[0-9a-f]{64}', args.initial_root_receipt_sha256) is not None,
+             'initial-root receipt SHA-256 differs')
     need(sys.flags.optimize == 0, 'construction assertions must be enabled')
     sys.dont_write_bytecode = True
     for value in (args.bootstrap_manifest_sha256, args.expected_head, args.expected_tree,
                   args.authoring_report_sha256):
         need(bool(re.fullmatch('[0-9a-f]{40}|[0-9a-f]{64}', value)), 'invalid expected identity')
+    for path in (args.source, args.output, args.bootstrap, args.bootstrap_manifest,
+                 args.authoring_report, args.overlay):
+        if path is not None:
+            need(path.is_absolute() and path.anchor == '/' and '..' not in path.parts, 'noncanonical absolute path')
     source = args.source.absolute()
     output = args.output.absolute()
     bootstrap_dir = args.bootstrap.absolute()
@@ -300,8 +345,9 @@ def main():
                  args.authoring_report.absolute().parent):
         need(root.is_dir() and all(stat.S_ISDIR(parent.lstat().st_mode) for parent in (root, *root.parents)),
              'source or input directory has a symlink')
-    need(not output.exists() and not output.is_symlink() and output.parent.is_dir(),
-         'frontend output must be a new directory below an existing directory')
+    need(not output.exists() and not output.is_symlink() and output.parent.is_dir()
+         and all(stat.S_ISDIR(parent.lstat().st_mode) for parent in output.parents),
+         'frontend output must be a new directory below physical directory ancestors')
     for root in (source, bootstrap_dir, overlay):
         if root is not None:
             need(not output.is_relative_to(root) and not root.is_relative_to(output),
@@ -333,6 +379,35 @@ def main():
         bootstrap[name] = pin(raw)
         if name in ROOT_NAMES:
             rows.append({'name': name, 'path': str(path), **pin(raw)})
+    initial_root_receipt = None
+    if args.initial_root_receipt is not None:
+        initial_raw = capture.read(args.initial_root_receipt)
+        need(sha256(initial_raw).hexdigest() == args.initial_root_receipt_sha256,
+             'initial-root receipt identity differs')
+        initial_document = unique(initial_raw)
+        need(initial_document['schema'] == 'hepta.hia.native-cold-bootstrap-inputs.v1'
+             and initial_document['historical_qualification_reused'] is False
+             and [row['name'] for row in initial_document['bootstrap']] == list(ROOT_NAMES),
+             'initial-root receipt does not describe the original seven input roots')
+        rows = []
+        for row in initial_document['bootstrap']:
+            name = row['name']
+            expected = ORIGINAL_ROOT_PINS[name]
+            need({key: row[key] for key in ('bytes', 'sha256')} == expected,
+                 'initial-root receipt changed an original trusted input: ' + name)
+            path = Path(row['path'])
+            need(path.is_absolute() and path.anchor == '/' and '..' not in path.parts
+                 and not path.is_relative_to(output),
+                 'initial-root input path differs')
+            raw = capture.read(path, expected)
+            mode = stat.S_IMODE(path.lstat().st_mode)
+            need(raw.startswith(b'\x7fELF\x02\x01\x01') and mode & 0o100 and not mode & 0o022,
+                 'initial-root input is not a protected native executable')
+            rows.append({'name': name, 'path': str(path), **pin(raw)})
+        initial_root_receipt = {'path': str(args.initial_root_receipt), **pin(initial_raw)}
+    need({row['name']: {key: row[key] for key in ('bytes', 'sha256')} for row in rows}
+         == ORIGINAL_ROOT_PINS,
+         'runtime bootstrap is derived; supply the explicit unchanged original seven-root receipt')
     authoring_raw = capture.read(args.authoring_report.absolute())
     need(sha256(authoring_raw).hexdigest() == args.authoring_report_sha256,
          'actual authoring report identity differs')
@@ -359,6 +434,9 @@ def main():
               'whole_native_distribution_qualified': False,
               'native_distribution_executed': False,
               'bootstrap_manifest': {'path': str(args.bootstrap_manifest), **pin(manifest_raw)},
+              'construction_initial_root_receipt': initial_root_receipt,
+              'construction_initial_root_pins': ORIGINAL_ROOT_PINS,
+              'runtime_bootstrap_separate_from_construction_roots': True,
               'authoring_report': {'path': str(args.authoring_report), **pin(authoring_raw)},
               'iterations': [], 'capture': capture.rows}
     try:

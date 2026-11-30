@@ -46,6 +46,20 @@ HISTORICAL_EXTENSION_STAGES = {name: number - 12
                                for name, number in EXTENSION_STAGES.items() if name != 'collection'}
 
 
+# The wheel stage is admitted only as the complete current 28-DAG successor.
+# Earlier current and historical profiles retain their exact registrations.
+NATIVE_WHEEL_DAGS = (
+    'safe', 'constructor', 'core', 'additional',
+    'helper_extensions', 'agent_helpers', 'core_companions',
+    'controller', 'runtime', 'value', 'value_extension', 'llvm_engine',
+    'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank',
+    'generation_sidecar', 'generation_frontend', 'generation_prepare',
+    'generation_root', 'service_slot_lease', 'service_slot_lease_entry',
+    'ndu_evaluator', 'carrier_policies', 'worker_compat', 'collection',
+    'native_wheel',
+)
+
+
 def catalog_layout(names):
     """Choose one complete base domain; retired recipes cannot mix with it."""
     retired = {'future', 'generation_lease'}
@@ -54,6 +68,12 @@ def catalog_layout(names):
             raise ValueError('retired release DAG cannot enter the current catalog')
         base, extensions, profile = (
             HISTORICAL_BASE_GROUPS, HISTORICAL_EXTENSION_STAGES, 'historical-fourteen')
+    elif 'native_wheel' in names:
+        if tuple(names) != NATIVE_WHEEL_DAGS:
+            raise ValueError('native wheel requires the complete registered release DAG order')
+        base, extensions, profile = (
+            BASE_GROUPS, {**EXTENSION_STAGES, 'native_wheel': 34},
+            'current-native-wheel-thirty-four')
     else:
         base, extensions, profile = BASE_GROUPS, EXTENSION_STAGES, 'current-twenty-six'
     if tuple(name for name in names if name in base) != tuple(base):
@@ -70,6 +90,11 @@ def catalog_layout(names):
 INITIAL_PRODUCTS = frozenset(('hia-source-build', 'hia-elf-link', 'selfhost.image.bin',
                               'hia-subprocess', 'hia-source-capture'))
 PREFIX = 'native-release-dag-'
+
+
+def catalog_marker(name):
+    # The existing wheel stage author uses this explicit wire spelling.
+    return PREFIX + ('native-wheel' if name == 'native_wheel' else name)
 
 
 def imports(raw):
@@ -103,13 +128,14 @@ def generated_table(root=ROOT, *, source_table=None):
     if not set(base_numbers) <= set(grouped):
         raise ValueError('original release stage group missing')
     extra_names = tuple(name for name in names if name not in base)
+    marker_names = {catalog_marker(name): name for name in extra_names}
     for number, rows in grouped.items():
         if number in base_numbers:
             continue
         markers = [row.split('\t')[2] for row in rows if row.startswith('stage\t')]
-        if len(markers) != 1 or markers[0] not in {PREFIX + name for name in extra_names}:
+        if len(markers) != 1 or markers[0] not in marker_names:
             raise ValueError('unrecognized stage must not be discarded')
-        name = markers[0][len(PREFIX):]
+        name = marker_names[markers[0]]
         if number != extension_numbers[name]:
             raise ValueError('extension stage identity changed: ' + name)
     records, publications, producers, stages = [], [], {}, {}
@@ -125,7 +151,7 @@ def generated_table(root=ROOT, *, source_table=None):
         else:
             number = extension_numbers[name]
             stages[name] = number
-            selected = [f'stage\t{number}\t{PREFIX}{name}']
+            selected = [f'stage\t{number}\t{catalog_marker(name)}']
             for product in imports(raw):
                 producer = producers.get(product, 0 if product in INITIAL_PRODUCTS else None)
                 if producer is None:
