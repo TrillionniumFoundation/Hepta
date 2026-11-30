@@ -3991,6 +3991,10 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/heap_native_live_validate.hepta',
     'tools/generate_hia_heap_native_live_import.py',
     'tools/qualify_hia_heap_native_live_import.py',
+    'docs/HIA_HEAP_NATIVE_STATIC_INITIAL.md',
+    'examples/hia_bootstrap/heap_native_static_initial.hepta',
+    'tools/generate_hia_heap_native_static_initial.py',
+    'tools/qualify_hia_heap_native_static_initial.py',
 )
 
 
