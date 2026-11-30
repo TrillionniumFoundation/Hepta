@@ -321,10 +321,45 @@ def custody_controls(driver, packet, raw, expected, encode, record):
                     checkpoint, (at + delta, held + delta), role=role)
     ready = bytes(state)
     refuses('same-sequence-finished-import-replay', ready)
+    # The completed validator entry is a read-only proof of the actual whole
+    # result, not another import or a fabricated validation transaction.
+    before_calls = len(driver.value.calls)
+    for repetition in range(3):
+        assert driver.call(state, raw, 'validate') == 0
+        assert bytes(state) == ready and len(driver.value.calls) == before_calls
+        record('terminal-read-only-' + str(repetition))
+    for field in ('HM_READY', 'HM_SEQUENCE', 'HM_VALIDATE_PENDING',
+                  'HM_VALIDATE_RETURN', 'HM_VALIDATE_RETURNED', 'HM_COUNT',
+                  'HM_ADOPTED', 'HM_FIRST_ID', 'HM_WIRE_N', 'HM_DISPOSITION',
+                  'HMC_INPUT', 'HMC_INPUT_N', 'HMC_POOL_N', 'HMC_DATA_NEXT'):
+        refuses('terminal-descriptor-' + field, ready, (k[field],), role='validate')
+    for field, size_field in (('HL_SOURCE', 'HL_SOURCE_N'),
+                              ('HM_SOURCE_COPY', 'HL_SOURCE_N'),
+                              ('HL_WIRE', 'HL_WIRE_N'),
+                              ('HM_WIRE_COPY', 'HL_WIRE_N'),
+                              ('HM_WIRE', 'HM_WIRE_N'),
+                              ('HM_TARGET_COPY', 'HM_WIRE_N')):
+        address, size = word(ready, k[field]), word(ready, k[size_field])
+        for delta in sorted({0, size // 2, size - 1}):
+            refuses('terminal-complete-bytes-' + field + '-' + str(delta),
+                    ready, (address + delta,), role='validate')
+    target, size = word(ready, k['HM_WIRE']), word(ready, k['HM_WIRE_N'])
+    shadow = word(ready, k['HM_TARGET_COPY'])
+    for delta in sorted({0, 8, 16, 24, size // 2, size - 1}):
+        refuses('terminal-coordinated-wire-' + str(delta), ready,
+                (target + delta, shadow + delta), role='validate')
+    request, request_size = word(ready, k['HV_REQUEST']), word(ready, k['HV_REQUEST_N'])
+    held_request = word(ready, k['HV_SNAPSHOT'])
+    for delta in (*range(16, 96, 8), 112, 120, request_size - 1):
+        refuses('terminal-coordinated-value-' + str(delta), ready,
+                (request + delta, held_request + delta), role='validate')
+    refuses('terminal-changed-envelope', ready, role='validate',
+            wire=raw[:-1] + bytes([raw[-1] ^ 1]))
     # Inspect real newly owned values only from the actual successful state.
     assert [driver.observe_scalar(driver.capability(state, 16 + i)) for i in range(len(scalars))] == scalars
     assert [driver.capability(state, i) for i in range(16)] == seeded
     driver.consume(state)
+    refuses('terminal-refuses-consumed-outer', bytes(state), role='validate')
     driver.retire()
 
 
@@ -413,6 +448,10 @@ def main():
                 assert len([call for call in calls if call['role'] == 67]) == len(scalars)
                 assert len([call for call in calls if call['role'] == 70]) == sum(type(item) is int for item in scalars)
                 assert word(state, driver.k['HMC_POOL_N']) == len(seeded) + len(scalars)
+                complete_state = bytes(state)
+                before_readback = len(value.calls)
+                assert driver.call(state, raw, 'validate') == 0
+                assert bytes(state) == complete_state and len(value.calls) == before_readback
                 assert [driver.capability(state, i) for i in range(len(seeded))] == seeded
                 observed = [driver.observe_scalar(driver.capability(state, len(seeded) + i)) for i in range(len(scalars))]
                 assert observed == scalars and [type(v) for v in observed] == [type(v) for v in scalars]
