@@ -15,7 +15,7 @@ from types import CodeType, FunctionType, MappingProxyType, MethodType
 from . import hia_program_runtime as _runtime
 from . import hia_program_runtime_prepared as _metadata
 
-_RUNTIME_SHA256 = "76f184195ffc37dab2e327a2170e0999aa51349b9e1f62475084719d675686f4"
+_RUNTIME_SHA256 = "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"
 _RUNTIME_PATH = Path(__file__).resolve().with_name("hia_program_runtime.py")
 _RUNTIME_BYTES = _RUNTIME_PATH.read_bytes()
 _MACHINE = _runtime._Machine
