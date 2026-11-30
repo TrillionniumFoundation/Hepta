@@ -31,6 +31,7 @@ PURPOSES = {
     'bootstrap-seed': ('emit_program_machine', 'compile_program_machine'),
     'linked-reference': ('emit_program_machine', 'compile_program_machine'),
     'ordinary-source': ('emit_program_machine',),
+    'worker-manifest-source': (),
 }
 ORDINARY_RESOURCES = (
     'pyproject.toml', 'docs/HIA_CORE_LOWERING_ABI.json',
@@ -39,6 +40,9 @@ ORDINARY_RESOURCES = (
 )
 ORDINARY_READERS = ('tests/test_hia_verified_source.py',
                     'tests/hia_loaded_source_ordinary_fixture.py')
+WORKER_READERS = ('tests/test_hia_reference_distribution.py',
+                  'tests/hia_native_distribution_source_fixture.py',
+                  'tools/build_hia_reference_release.py')
 _SOURCE = Path(__file__).resolve()
 _EXECUTED_SOURCE = read_source_record(_SOURCE)
 _ACTIVE = ContextVar('hia_selfhost_fixed_hosted_program_reference', default=None)
@@ -110,6 +114,29 @@ def _function_stamps(module):
                  for name, function in functions)
 
 
+def _worker_manifest_resources():
+    # This is the exact current manifest's declared resource domain.  Only the
+    # retained whole coordinator differs in the private development oracle.
+    from hepta import hia_agent_contract as contract
+    _require(Path(contract.__file__).resolve() == ROOT / 'hepta/hia_agent_contract.py',
+             'worker manifest reader belongs to another physical package')
+    groups = ('NATIVE_SOURCE_FILES', 'SOURCE_BUILD_FILES', 'COMPILER_BUILD_FILES',
+              'PUBLICATION_BUILD_FILES', 'BACKEND_BUILD_FILES', 'EMITTER_BUILD_FILES',
+              'BYTE_WRAPPER_BUILD_FILES', 'MACHINE_OBJECT_BUILD_FILES',
+              'EXECUTION_OBSERVATION_BUILD_FILES', 'CONTINUATION_BUILD_FILES')
+    names = set(ORDINARY_RESOURCES)
+    names.update('docs/' + name for name in contract.DISCOVERY_FILES)
+    for group in groups:
+        values = getattr(contract, group)
+        _require(type(values) is tuple and all(type(name) is str for name in values),
+                 'worker manifest resource group differs: ' + group)
+        names.update(values)
+    _require(all(name and not Path(name).is_absolute() and '..' not in Path(name).parts
+                 and Path(name).as_posix() == name and '\\' not in name for name in names),
+             'worker manifest resource escaped its source root')
+    return tuple(sorted(names))
+
+
 class _Reference:
     def __init__(self, temporary, purpose):
         _require(type(purpose) is str and purpose in PURPOSES, 'unknown hosted reference purpose')
@@ -139,12 +166,15 @@ class _Reference:
             copies.append((name, content, 0o400))
         self.copies = tuple(copies)
         self.extra_current, self.extra_copies = (), ()
-        if purpose == 'ordinary-source':
+        if purpose in ('ordinary-source', 'worker-manifest-source'):
+            resources = (ORDINARY_RESOURCES if purpose == 'ordinary-source'
+                         else _worker_manifest_resources())
+            readers = ORDINARY_READERS if purpose == 'ordinary-source' else WORKER_READERS
             self.extra_current = tuple((name, *read_source_record(ROOT / name))
-                                       for name in ORDINARY_RESOURCES + ORDINARY_READERS)
+                                       for name in resources + readers)
             extra_copies = []
             for name, content, _ in self.extra_current:
-                if name not in ORDINARY_RESOURCES:
+                if name not in resources:
                     continue
                 path = self.private / name
                 path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -213,7 +243,9 @@ class _Reference:
         _require(_python_names() == self.names, 'current package source inventory changed')
         private_names = tuple(sorted(path.relative_to(self.private).as_posix()
                                     for path in self.private.rglob('*.py')))
-        _require(private_names == self.names, 'private source inventory changed')
+        expected_private_names = tuple(sorted(set(self.names) | {
+            name for name, _, _ in self.extra_copies if name.endswith('.py')}))
+        _require(private_names == expected_private_names, 'private source inventory changed')
         for name, raw, mode in self.copies:
             _require(read_source_record(self.private / name) == (raw, mode),
                      'private hash input changed: ' + name)
@@ -254,6 +286,10 @@ class _Reference:
     def ordinary_source_evidence(self):
         _require(self.purpose == 'ordinary-source', 'ordinary evidence requires its reference scope')
         return self._source_evidence('EXPLICIT_HOSTED_ORDINARY_SOURCE_TEST')
+
+    def worker_source_evidence(self):
+        _require(self.purpose == 'worker-manifest-source', 'worker evidence requires its reference scope')
+        return self._source_evidence('EXPLICIT_HOSTED_WORKER_MANIFEST_SOURCE_TEST')
 
     def _source_evidence(self, scope):
         self.check()

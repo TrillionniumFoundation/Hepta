@@ -136,5 +136,10 @@ class ReferenceWheelArchiveTests(unittest.TestCase):
                 reference._reference_metadata(invalid, '1control')
 
 
+# Retain this complete original method in its explicit source domain.
+from tests.hia_native_distribution_source_fixture import install_source_fixture as _install_source_fixture
+_install_source_fixture(__import__("sys").modules[__name__], 'worker-reference')
+del _install_source_fixture
+
 if __name__ == '__main__':
     unittest.main()

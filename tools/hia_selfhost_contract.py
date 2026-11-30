@@ -3999,6 +3999,8 @@ SOURCE_FILES = (
     'tools/generate_hia_heap_native_static_initial.py',
     'tools/qualify_hia_heap_native_static_initial.py',
     'tests/test_hia_worker_capsule_generation_entry.py',
+    'tests/hia_native_distribution_source_fixture.py',
+    'tests/test_hia_native_distribution_source_fixture.py',
 )
 
 

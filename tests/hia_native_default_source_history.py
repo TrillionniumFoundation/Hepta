@@ -31,10 +31,16 @@ def predecessor(root, name, data, *, take=Path.read_bytes):
             or PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts):
         raise ValueError("default source history path escaped")
     pin(data)
+    from hepta.hia_current_checker_sources import read_source_record
     captured = {}
+    physical = {}
     def capture(relative):
         raw = take(root / relative)
         pin(raw)
+        pair = read_source_record(root / relative)
+        if raw != pair[0] or (relative in physical and physical[relative] != pair):
+            raise ValueError("default source history input is not its unchanged physical source")
+        physical[relative] = pair
         if relative in captured and captured[relative] != raw:
             raise ValueError("default source history input changed between captures")
         captured[relative] = raw
@@ -54,12 +60,27 @@ def predecessor(root, name, data, *, take=Path.read_bytes):
                 or type(records.get("files")) is not dict):
             raise ValueError("default source history complete domain differs")
         if name not in records["files"]:
+            if name in ('tests/test_hia_agent_installed_resources.py',
+                        'tests/test_hia_execution_budget_native.py'):
+                from tests import hia_native_distribution_source_fixture as current
+                return current.reviewed_reference_successor(root, name, data,
+                    take=lambda path: capture(path.relative_to(root).as_posix()))
             return data
         record = records["files"][name]
         if pin(data) == record["original"]:
             return data
+        if pin(data) != record["current"]:
+            from tests import hia_native_distribution_source_fixture as current
+            reader = current.SOURCE.relative_to(current.ROOT).as_posix()
+            if capture(reader) != current.EXECUTED_SOURCE[0]:
+                raise ValueError("current distribution source reader changed")
+            data = current.reviewed_current_source(name, data)
         return history.restore(data, record)
     finally:
         for relative, expected in tuple(captured.items()):
             if capture(relative) != expected:
                 raise ValueError("default source history input changed at terminal readback")
+        # All callbacks have returned; finish with ordinary physical reads.
+        for relative, expected in tuple(physical.items()):
+            if read_source_record(root / relative) != expected:
+                raise ValueError("default source history input changed after its final callback")
