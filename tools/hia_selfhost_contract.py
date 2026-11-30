@@ -3994,6 +3994,8 @@ SOURCE_FILES = (
     'tools/hia_current_compiler_binding.py',
     'tools/qualify_hia_current_compiler_binding.py',
     'tests/test_hia_current_compiler_binding.py',
+    'tests/hia_native_distribution_source_fixture.py',
+    'tests/test_hia_native_distribution_source_fixture.py',
 )
 
 
