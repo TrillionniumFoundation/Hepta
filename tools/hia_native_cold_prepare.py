@@ -91,6 +91,8 @@ def main():
         assert preseed["passed"] and preseed["target_or_successor_compiler_used"] is False
         for name, expected in preseed["sources"].items():
             assert pin((source / name).read_bytes()) == expected, ("changed preseed source", name)
+        module("proof-sha-source", "tools.generate_hia_proof_sha256", [])
+        module("proof-native-release", "tools.generate_hia_proof_native_release", [])
         module("release-stage-recipes", "tools.generate_hia_release_stage_recipes", [])
         module("worker-native-authority", "tools.generate_hia_native_worker_sources",
                ["--native-source-authority", str(authority_path)])
@@ -165,6 +167,8 @@ def main():
         for name in ("source_release_cold_admit", "cold_report_admit"):
             module(name + "-check", "tools.generate_hia_" + name,
                    ["--contract-root", str(source), "--native-source-authority", str(authority_path), "--check"])
+        module("proof-sha-source-check", "tools.generate_hia_proof_sha256", ["--check"])
+        module("proof-native-release-check", "tools.generate_hia_proof_native_release", ["--check"])
         module("release-stage-recipes-check", "tools.generate_hia_release_stage_recipes", ["--check"])
         module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])
         assert authority_path.read_bytes() == authority_raw and metadata_path.read_bytes() == metadata_raw
