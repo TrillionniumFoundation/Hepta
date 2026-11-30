@@ -3999,6 +3999,11 @@ SOURCE_FILES = (
     'tools/generate_hia_heap_native_static_initial.py',
     'tools/qualify_hia_heap_native_static_initial.py',
     'tests/test_hia_worker_capsule_generation_entry.py',
+    'tools/generate_hia_heap_native_payload_import.py',
+    'tools/qualify_hia_heap_native_payload_import.py',
+    'examples/hia_bootstrap/heap_native_payload_import.hepta',
+    'examples/hia_bootstrap/heap_native_payload_export.hepta',
+    'docs/HIA_HEAP_NATIVE_PAYLOAD_IMPORT.md',
 )
 
 
