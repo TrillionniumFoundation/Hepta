@@ -17,10 +17,14 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 
+from tools.hia_selfhost_program_reference import hosted_reference_scope, current_linked_reference
+
+
+@hosted_reference_scope('linked-reference')
 def qualify(directory, compiler):
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import HIAProgramRejected
-    from hepta.hia_program_native import emit_program_machine, compile_program_machine
+    from tools.hia_selfhost_program_reference import emit_program_machine, compile_program_machine
     from tools.hia_selfhost_chain_cases import cases
     from tools.hia_selfhost_chain_flow_cases import cases as flow_cases, refusals, profile_refusal_ids, expanded_name_cases as flow_name_cases
     from tools.hia_selfhost_parameter_cases import cases as parameter_cases, refusals as parameter_refusals, expanded_name_cases as parameter_name_cases
@@ -101,6 +105,7 @@ def qualify(directory, compiler):
             "tools/hia_selfhost_chain_flow_cases.py",
             "tools/hia_selfhost_parameter_cases.py",
             "examples/hia_bootstrap/selfhost.hepta")}
+        report["hosted_coordinator_reference"] = current_linked_reference().linked_source_evidence()
         (directory / "qualification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     return report
 

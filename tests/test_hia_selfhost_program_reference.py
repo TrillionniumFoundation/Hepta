@@ -232,5 +232,42 @@ class HostedProgramReferenceTests(unittest.TestCase):
         self.assertNotIn(owner.name, sys.modules)
 
 
+    def test_linked_reference_compiles_actual_object_without_granting_seed_scope(self):
+        from hepta.hia_agent_assembly import assemble_program
+        from tools.hia_selfhost_exports_cases import allocated_document, assembly
+        checked = assemble_program(assembly(allocated_document()))
+        with tempfile.TemporaryDirectory(prefix='hia-linked-reference-test-') as temporary:
+            with reference.hosted_reference_scope('linked-reference') as owner:
+                self.assertIs(reference.current_linked_reference(), owner)
+                with self.assertRaisesRegex(ValueError, 'B0 reference scope'):
+                    reference.current_seed_reference()
+                with self.assertRaisesRegex(ValueError, 'unknown hosted reference operation'):
+                    owner.invoke('_inspect_object', b'', ())
+                image = reference.emit_program_machine(checked)
+                output = Path(temporary) / 'reference.o'
+                receipt = reference.compile_program_machine(image, program=checked, output=output, kind='object')
+                self.assertEqual(output.read_bytes(), image.object_bytes)
+                self.assertEqual(receipt['artifact_sha256'], image.sha256)
+                evidence = owner.linked_source_evidence()
+                self.assertEqual(evidence['scope'], 'EXPLICIT_HOSTED_LINKED_COORDINATOR_REFERENCE')
+                self.assertEqual(evidence['executing_module']['path'], str(owner.path))
+                self.assertFalse(evidence['whole_native_stack_qualified'])
+        self.assertNotIn(owner.name, sys.modules)
+
+    def test_linked_reference_rejects_mixed_scope_and_late_source_change(self):
+        with reference.hosted_reference_scope('linked-reference') as owner:
+            with self.assertRaisesRegex(ValueError, 'mixed hosted reference purposes'):
+                with reference.hosted_reference_scope('scalar-exports'):
+                    self.fail('mixed linked/scalar reference entered')
+            path = owner.path
+            raw, mode = read_source_record(path)
+            try:
+                path.chmod(0o600);path.write_bytes(raw + b'\n');path.chmod(mode)
+                with self.assertRaises(ValueError):
+                    owner.linked_source_evidence()
+            finally:
+                path.chmod(0o600);path.write_bytes(raw);path.chmod(mode)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,6 +1,6 @@
 """An explicit hosted coordinator oracle for the source-only cold exporter.
 
-Only the scalar-export oracle and explicit B0 seed construction are exposed. The
+Only explicit scalar/linked reference oracles and B0 construction are exposed. The
 complete pre-port coordinator is retained byte-for-byte at its own real path;
 its relative imports use the captured current package.  Its sibling hash
 inputs are physical copies of those same current files, with only the named
@@ -29,6 +29,7 @@ OPERATIONS = ('emit_program_machine', '_inspect_object', 'compile_program_machin
 PURPOSES = {
     'scalar-exports': ('emit_program_machine', '_inspect_object'),
     'bootstrap-seed': ('emit_program_machine', 'compile_program_machine'),
+    'linked-reference': ('emit_program_machine', 'compile_program_machine'),
 }
 _SOURCE = Path(__file__).resolve()
 _EXECUTED_SOURCE = read_source_record(_SOURCE)
@@ -210,9 +211,16 @@ class _Reference:
     def seed_source_evidence(self):
         """Describe the actual private B0 compiler without relabeling its source."""
         _require(self.purpose == 'bootstrap-seed', 'seed evidence requires the B0 reference scope')
+        return self._source_evidence('EXPLICIT_HOSTED_B0_COORDINATOR_REFERENCE')
+
+    def linked_source_evidence(self):
+        _require(self.purpose == 'linked-reference', 'linked evidence requires its reference scope')
+        return self._source_evidence('EXPLICIT_HOSTED_LINKED_COORDINATOR_REFERENCE')
+
+    def _source_evidence(self, scope):
         self.check()
         answer = {
-            'scope': 'EXPLICIT_HOSTED_B0_COORDINATOR_REFERENCE',
+            'scope': scope,
             'permitted_operations': list(self.allowed),
             'source_fixture': {'path': REFERENCE, 'bytes': REFERENCE_BYTES,
                                'sha256': REFERENCE_SHA256, 'mode': self.reference[1]},
@@ -281,6 +289,14 @@ def current_seed_reference():
     owner = _ACTIVE.get()
     _require(owner is not None and owner.purpose == 'bootstrap-seed',
              'an explicit B0 reference scope is required')
+    owner.check()
+    return owner
+
+
+def current_linked_reference():
+    owner = _ACTIVE.get()
+    _require(owner is not None and owner.purpose == 'linked-reference',
+             'an explicit linked reference scope is required')
     owner.check()
     return owner
 
