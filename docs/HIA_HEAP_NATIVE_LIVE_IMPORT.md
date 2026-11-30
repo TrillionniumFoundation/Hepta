@@ -55,6 +55,15 @@ state and an empty workspace. Its call is bound to the driver phase, outer
 sequence, complete issued frame and actual pending validator entry. Only the
 fixed internal bridge calls these roles and records their actual returns.
 
+After actual completion, role 86 also accepts a read-only terminal validation
+of the same complete `HIALPR01` envelope. It requires phase 10, the original
+ready sequence, no pending validator entry and the actual completed return.
+It rechecks the complete source, last Value request, parser representation,
+append-only pool and full final wire without changing any state bytes. This
+path creates no new pending permission and consumes no object. An ordinary
+role 81 same-sequence replay remains refused. The enclosing owner must bind
+this terminal validation to its immediate result publication.
+
 The private import fields start at offset 4096, in the object-role region used
 exclusively for this primitive. The role captures 1024 bytes there. The complete
 live parser state at 14336 and the graph integer-call state at 6144 remain
@@ -138,27 +147,27 @@ Each pair was byte identical. The original limits remain 128 functions,
 
 | Module | Functions | Blocks | Operations | Maximum block parameters | Native bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Live import, role 81 | 66 | 1383 | 4672 | 13 | 374069 |
-| Completed live validation, role 86 | 48 | 889 | 2546 | 14 | 224873 |
+| Live import, role 81 | 66 | 1385 | 4680 | 13 | 374465 |
+| Completed live validation, role 86 | 48 | 913 | 2603 | 14 | 232795 |
 
-The role 81 HIA source is 287284 bytes with SHA-256
-`1256a91c9ab40d0db8cfe9cba7c76b4d879527cee7e52384007fbe68fe121ec2`;
+The role 81 HIA source is 287681 bytes with SHA-256
+`0192bcd56ab7653b7882d79bfeaf71718782ed10e2ef1349d83a1e20ddfa4ebd`;
 its native image is
-`227c0e6ad23b9a1601b09a0250d2e578bd31a9212bd38465a234728817d52d27`.
-The role 86 HIA source is 166505 bytes with SHA-256
-`7f5341ffd1b7432ec50008c63c989ae7bc204709b402446e22c0713fd60285fe`;
+`9da8903aa1cc6488c132c5421a60dff9e899bae539ef2faa53de973495e3eb1a`.
+The role 86 HIA source is 170953 bytes with SHA-256
+`e3dab32bc720b4d963f2a11b653e8194e8aa83d497c60fb15c1b2db61ccc5df3`;
 its native image is
-`bc3dbe2b2219027188ba416a10b41ce934efce8637990f49140f82ea00b95994`.
+`4caf58711a7b355d884dba62b3ec7e0d1d928454109e8b69b95211ab33b98ee3`.
 
-The current production qualification passed all 2063 controls in
-20.716519650995906 seconds. It executed all 327 retained real kernel frames
+The current production qualification passed all 2175 controls in
+19.54336756799603 seconds. It executed all 327 retained real kernel frames
 from 17 original test methods, compared the complete recorded output and arena
 bytes, and then ran the actual native parser, importer, integer helper and
 Parent Value operations. Every successful wire matched the independent pinned
 old reader plus the original scalar adoption order. Growth, semantic errors
 and ABI refusal retained their original behavior.
 
-The run made 16831 production calls, 2987 fixed foreign calls, 8845 actual
+The run made 17269 production calls, 2987 fixed foreign calls, 8845 actual
 Parent Value calls and 3351 real owner-buffer growth events. Counts of Parent
 Value calls include fixture setup, direct scalar inspection and real cleanup.
 Existing capabilities and newly adopted values were inspected through the
@@ -173,8 +182,12 @@ returns, duplicate enters, coordinated request-and-copy changes and final
 wire-and-snapshot changes. The original successful state alone continues to
 real completion and cleanup.
 
-Construction evidence is under `construction-v4`. The successful complete
-qualification is under `native-controls-v3`; its detail report has SHA-256
+Current construction evidence is under the heap owner's `packet-live-v1`.
+Its complete current qualification is under `terminal-controls`; the detail
+report is 15715253 bytes with SHA-256
+`d84b06bb7c1ca16f2b20d651340b802cdab7f4f5b9428d54dbef455e2b2c9f95`.
+The preceding 2063-control run remains under the independent import worktree's
+`native-controls-v3`, with detail SHA-256
 `4e4737c3210abdbf20d4bdb447ca1ced4497d5e12e993c08a963588233e6e607`.
 The first qualification retained its partial evidence and failed because
 the test selected adoption zero for the legacy integer checkpoint, where the
@@ -185,12 +198,27 @@ The first completed 1935-control qualification preceded an independent audit.
 A separate actual native diagnostic reproduced 15 late-request/header cases
 that the earlier image wrongly accepted, including final readiness after
 coordinated request and snapshot changes. That historical diagnostic remains
-under `late-request-diagnostic-v1`. The current qualification retains every
-original control and adds 128 checks at actual reached entry, owned-return,
+under `late-request-diagnostic-v1`. The 2063-control qualification retained every
+original control and added 128 checks at actual reached entry, owned-return,
 adoption, final-validation and final-delivery checkpoints. Every added case is
 refused before any cloned capability is sent to Value. Both current modules
 were rebuilt against the corrected shared Value transport with source SHA-256
 `d66a29066cd86a1badb73998c09d730704cb202b0a841a780233c295e0e182d8`.
+
+The current 2175-control successor adds 112 checks for the completed-state
+readback. It repeats successful terminal reads without changing any captured
+state or calling Value, and rejects changed descriptors, complete sources,
+wire and snapshot pairs, request and snapshot pairs, and consumed outer
+permissions. The actual Parent and object-release checks still execute for
+every original successful scenario.
+
+The sealing step removed one redundant final newline from each of the two
+Python author/qualifier files after the run. The complete before and after
+hashes and exact unchanged Python AST are recorded in
+`sealed-live-terminal-v1/report.json`. The canonical generated HIA bytes and
+both actual native images are unchanged by that formatting-only correction;
+the sealed Python bytes are not represented as the exact bytes executed in
+the preceding qualification.
 
 This gate verifies the two production images with the actual Parent Value
 owner. Final controller composition, original whole-heap/static methods,
