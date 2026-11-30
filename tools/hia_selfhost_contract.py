@@ -3945,6 +3945,10 @@ SOURCE_FILES = (
     'tools/qualify_hia_heap_native_live_arena.py',
     'examples/hia_bootstrap/heap_native_live_arena.hepta',
     'docs/HIA_HEAP_NATIVE_LIVE_ARENA.md',
+    'tools/generate_hia_heap_native_iteration.py',
+    'tools/qualify_hia_heap_native_iteration.py',
+    'examples/hia_bootstrap/heap_native_iteration.hepta',
+    'docs/HIA_HEAP_NATIVE_ITERATION.md',
 )
 
 
