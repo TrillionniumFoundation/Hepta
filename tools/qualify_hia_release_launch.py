@@ -345,9 +345,14 @@ def _observation(directory, label, image, payload, *, native_observer=None):
 def _compile_observation(directory, label, compiler, source, *, native_observer=None):
     receipt, produced = _observation(directory, label, compiler, source, native_observer=native_observer)
     path = Path(directory) / (label + '.image.bin')
+    def produced_bytes():
+        if native_observer is None:
+            return path.read_bytes()
+        from tools.generate_hia_release_launch import _physical_input
+        return _physical_input(path)[0]
     require(receipt.get('produced_image') == str(path) and receipt.get('produced_sha256') == sha256(produced).hexdigest()
             and type(receipt.get('produced_bytes')) is int and receipt['produced_bytes'] == len(produced)
-            and path.read_bytes() == produced, 'compiled image differs from actual output: ' + label)
+            and produced_bytes() == produced, 'compiled image differs from actual output: ' + label)
     return path, receipt
 
 

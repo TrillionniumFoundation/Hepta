@@ -150,6 +150,44 @@ class ReleaseLaunchNativeObserverTests(unittest.TestCase):
         self.assertNotEqual(completed.returncode, 0)
         self.assertIn(b'ValueError', completed.stderr)
 
+    def test_produced_image_fifo_after_complete_observer_callback_is_refused(self):
+        code = r"""
+from hashlib import sha256
+import os
+from unittest import mock
+from tests.test_hia_release_launch_native_observer import ReleaseLaunchNativeObserverTests
+from tools import qualify_hia_release_launch as q
+from tools import qualify_hia_selfhost as compiler
+case=ReleaseLaunchNativeObserverTests()
+try:
+    value=case.fixture()
+    path=value['root']/(value['label']+'.image.bin')
+    produced=value['output'][:1];path.write_bytes(produced)
+    value['receipt'].update(case=value['label'],produced_image=str(path),produced_sha256=sha256(produced).hexdigest(),produced_bytes=1,
+        limits={'address_bytes':268435456,'core_dumpable':False,'cpu_seconds':10,'output_capacity':q.CAPACITY,'stack_bytes':8388608,'workspace_bytes':q.CAPACITY})
+    case.retain(value)
+    actual=q._native_observer_binding
+    def after(*args,**kwargs):
+        result=actual(*args,**kwargs)
+        path.unlink();os.mkfifo(path)
+        return result
+    with mock.patch.object(compiler,'_compile_observation_size',return_value=1):
+        admitted=q._compile_observation(value['root'],value['label'],value['image'],value['payload'],native_observer=value['observer'])
+        assert admitted[0]==path
+        with mock.patch.object(q,'_native_observer_binding',after):
+            try:
+                q._compile_observation(value['root'],value['label'],value['image'],value['payload'],native_observer=value['observer'])
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('late FIFO produced image was admitted')
+finally:
+    case.doCleanups()
+"""
+        completed = subprocess.run([sys.executable, '-B', '-c', code], cwd=subject.ROOT,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+
     def test_receipt_transport_reuse_and_boolean_scalar_cannot_be_relabelled(self):
         for name, new in (('fresh_native_exec', False), ('successor_process_reuse', True),
                           ('runner_sha256', '0' * 64), ('native_elapsed_ns', True)):
