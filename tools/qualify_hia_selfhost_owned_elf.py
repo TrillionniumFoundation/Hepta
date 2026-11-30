@@ -76,10 +76,14 @@ def inspect_owned_object(data):
         "object_sha256": digest(data), "object_bytes": len(data), "inspection_only": True}
 
 
+from tools.hia_selfhost_program_reference import hosted_reference_scope, current_linked_reference
+
+
+@hosted_reference_scope('linked-reference')
 def qualify(directory, compiler):
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import HIAProgramRejected
-    from hepta.hia_program_native import emit_program_machine, compile_program_machine
+    from tools.hia_selfhost_program_reference import emit_program_machine, compile_program_machine
     from tools.hia_selfhost_owned_elf_cases import cases, refusals, reference, expanded_name_cases as owned_name_cases
     from tools.hia_selfhost_owned_flow_cases import cases as flow_cases, refusals as flow_refusals, expanded_name_cases as flow_name_cases
     from tools.qualify_hia_selfhost import compile_stage, invoke, observe_native_tool, INVALID, NO_SPACE
@@ -156,6 +160,7 @@ def qualify(directory, compiler):
             "tools/generate_hia_selfhost.py", "tools/hia_selfhost_owned_elf.py", "tools/hia_selfhost_owned_elf_cases.py",
             "tools/hia_selfhost_owned_flow_cases.py",
             "tools/qualify_hia_selfhost_owned_elf.py", "examples/hia_bootstrap/selfhost.hepta")}
+        report["hosted_coordinator_reference"] = current_linked_reference().linked_source_evidence()
         (directory / "qualification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     return report
 

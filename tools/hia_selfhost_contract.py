@@ -3976,6 +3976,14 @@ SOURCE_FILES = (
     'tools/generate_hia_proof_native_release.py',
     'tools/generate_hia_proof_sha256.py',
     'tools/hia_proof_current_qualification.py',
+    'tests/hia_artifact_read_installed.py',
+    'tests/test_hia_native_build_package_pin.py',
+    'tests/fixtures/hia_hosted_program_native_reference_v1.py.txt',
+    'tests/test_hia_selfhost_program_reference.py',
+    'tools/hia_selfhost_program_reference.py',
+    'tests/test_hia_current_checker_evidence.py',
+    'tests/test_hia_current_checker_path_phases.py',
+    'tests/test_hia_current_checker_role_cache.py',
 )
 
 

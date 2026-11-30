@@ -210,8 +210,12 @@ def validate_native(observed, case, *, direct):
     return True
 
 
+from tools.hia_selfhost_program_reference import hosted_reference_scope, current_linked_reference
+
+
+@hosted_reference_scope('linked-reference')
 def qualify(directory, compiler):
-    from hepta.hia_program_native import emit_program_machine, compile_program_machine
+    from tools.hia_selfhost_program_reference import emit_program_machine, compile_program_machine
     from tools.qualify_hia_selfhost import compile_stage, observe_native_tool
     from tools.qualify_hia_selfhost_owned_elf import inspect_owned_object
     directory, compiler = Path(directory), Path(compiler)
@@ -291,6 +295,7 @@ def qualify(directory, compiler):
         if changed:
             report["status"] = "FAIL"
             report["changed_source_files"] = changed
+        report["hosted_coordinator_reference"] = current_linked_reference().linked_source_evidence()
         (directory / "qualification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
         if changed:
             raise AssertionError("qualification source changed during the run: " + repr(changed))

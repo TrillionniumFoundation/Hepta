@@ -80,17 +80,16 @@ def read_source_bytes(path):
     return read_source_record(path)[0]
 
 
-def build_source_roles(root=ROOT):
-    """Parse only literal declarations; never execute the Agent contract."""
-    root = Path(root)
-    raw = read_source_bytes(root / CONTRACT)
+@lru_cache(maxsize=8)
+def _literal_build_roles(raw, role_names):
+    """Parse immutable full contract bytes; retain no source or module authority."""
     declared = {}
     for node in ast.parse(raw).body:
         if not isinstance(node, (ast.Assign, ast.AnnAssign)):
             continue
         targets = node.targets if isinstance(node, ast.Assign) else (node.target,)
         for target in targets:
-            if not isinstance(target, ast.Name) or target.id not in BUILD_ROLES:
+            if not isinstance(target, ast.Name) or target.id not in role_names:
                 continue
             _require(target.id not in declared, "duplicate native build role declaration")
             try:
@@ -105,10 +104,18 @@ def build_source_roles(root=ROOT):
                          and PurePosixPath(name).suffix in {".hepta", ".hiastd", ".hiadat", ".json", ".S", ".py"}
                          for name in names), "unreviewed native build source kind")
             declared[target.id] = names
-    _require(set(declared) == set(BUILD_ROLES), "current native build role inventory differs")
-    _require(read_source_bytes(root / CONTRACT) == raw, "build role authority changed")
-    return {role: declared[role] for role in BUILD_ROLES}
+    _require(set(declared) == set(role_names), "current native build role inventory differs")
+    return tuple((role, declared[role]) for role in role_names)
 
+
+
+def build_source_roles(root=ROOT):
+    """Freshly read the authority twice; cache only its literal syntax result."""
+    root = Path(root)
+    raw = read_source_bytes(root / CONTRACT)
+    declared = _literal_build_roles(raw, tuple(BUILD_ROLES))
+    _require(read_source_bytes(root / CONTRACT) == raw, "build role authority changed")
+    return dict(declared)
 
 def build_asset_paths(root=ROOT):
     roles = build_source_roles(root)
@@ -122,6 +129,33 @@ def _physical(name, *, root=ROOT):
     if Path(root) == ROOT:
         return source_resource_path(__file__, name)
     return Path(root) / name
+
+
+def _physical_paths(names, *, root=ROOT):
+    """Derive one phase's names from a freshly observed resource location.
+
+    Only the common pathname prefix is shared. Every source still has its own
+    descriptor-relative, no-follow read. Callers compare the complete path map
+    again after their reads and callbacks, so this is not a cached location or
+    a retained filesystem capability.
+    """
+    root = Path(root)
+    names = tuple(names)
+    _require(all(type(name) is str and name.isascii() and "\\" not in name for name in names),
+             "source path must be a relative ASCII name")
+    resources = (source_resource_path(__file__, "") if root == ROOT else root)
+    return dict(_path_projection(root, resources, names))
+
+
+@lru_cache(maxsize=32)
+def _path_projection(root, resources, names):
+    """Reuse only immutable pathname arithmetic after a fresh prefix lookup.
+
+    No descriptor, file observation, manifest, selected owner or admission is
+    retained here. The public phase function returns a separate mapping.
+    """
+    return tuple((name, (root if name.startswith("hepta/") else resources) / _relative(name))
+                 for name in names)
 
 
 def _module_path(module, *, root, captured):
@@ -210,22 +244,37 @@ class SourceSnapshot:
         self.roles = build_source_roles(self.root)
         records = python_source_closure(seeds, root=self.root)
         names = (CONTRACT, *(name for role in BUILD_ROLES for name in self.roles[role]))
+        paths = _physical_paths(dict.fromkeys((*records, *names)), root=self.root)
         for name in names:
             if name not in records:
-                records[name] = read_source_record(_physical(name, root=self.root))
+                records[name] = read_source_record(paths[name])
         self.raw = {name: record[0] for name, record in records.items()}
         self.modes = {name: record[1] for name, record in records.items()}
-        self.physical = {str(_physical(name, root=self.root)): name for name in self.raw}
+        self.physical = {str(paths[name]): name for name in self.raw}
         self.loaded = {}
         self._check_modules()
-        self._identity = {
-            "profile": PROFILE,
-            "build_roles": {name: list(paths) for name, paths in self.roles.items()},
-            "sources": {name: {"sha256": sha256(raw).hexdigest(), "bytes": len(raw),
-                               "mode": self.modes[name]}
-                        for name, raw in sorted(self.raw.items())},
-            "whole_native_stack_qualified": False,
-        }
+        _require(_physical_paths(self.raw, root=self.root) == paths,
+                 "checker source locations changed during capture")
+        # Evidence is a pure projection of this capture, not admission authority.
+        # Preserve immutable inputs now; ordinary custody-only callers never
+        # need to hash all native sources merely to discard a report.
+        self._evidence_roles = tuple((name, tuple(paths)) for name, paths in self.roles.items())
+        self._evidence_records = tuple((name, raw, self.modes[name])
+                                       for name, raw in sorted(self.raw.items()))
+        self._identity_document = None
+
+    @property
+    def _identity(self):
+        if self._identity_document is None:
+            self._identity_document = {
+                "profile": PROFILE,
+                "build_roles": {name: list(paths) for name, paths in self._evidence_roles},
+                "sources": {name: {"sha256": sha256(raw).hexdigest(), "bytes": len(raw),
+                                   "mode": mode}
+                            for name, raw, mode in self._evidence_records},
+                "whole_native_stack_qualified": False,
+            }
+        return self._identity_document
 
     def _check_modules(self, *, only=None):
         from . import hia_loaded_source as loaded
@@ -258,11 +307,15 @@ class SourceSnapshot:
 
     def check(self):
         _require(self.roles == build_source_roles(self.root), "native build role authority changed")
+        paths = _physical_paths(self.raw, root=self.root)
+        _require({str(path): name for name, path in paths.items()} == self.physical,
+                 "checker source locations changed")
         for name, raw in self.raw.items():
-            path = _physical(name, root=self.root)
-            _require(read_source_record(path) == (raw, self.modes[name]),
+            _require(read_source_record(paths[name]) == (raw, self.modes[name]),
                      "checker source changed: " + name)
         self._check_modules()
+        _require(_physical_paths(self.raw, root=self.root) == paths,
+                 "checker source locations changed during their final reads")
 
     def source_identity(self, source):
         name = self.physical.get(str(Path(source)))
