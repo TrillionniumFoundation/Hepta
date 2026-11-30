@@ -398,3 +398,8 @@ finally:
             finally:
                 path.write_text(raw)
         ''')
+
+
+# The retained ordinary-hosted case has an explicit physical source fixture.
+from tests.hia_loaded_source_ordinary_fixture import install_ordinary_reference_fixture as _install_ordinary_reference_fixture
+_install_ordinary_reference_fixture(sys.modules[__name__])

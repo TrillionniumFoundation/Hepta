@@ -3984,6 +3984,8 @@ SOURCE_FILES = (
     'tests/test_hia_current_checker_evidence.py',
     'tests/test_hia_current_checker_path_phases.py',
     'tests/test_hia_current_checker_role_cache.py',
+    'tests/hia_loaded_source_ordinary_fixture.py',
+    'tests/test_hia_loaded_source_ordinary_fixture.py',
 )
 
 

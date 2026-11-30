@@ -1,6 +1,6 @@
 """An explicit hosted coordinator oracle for the source-only cold exporter.
 
-Only explicit scalar/linked reference oracles and B0 construction are exposed. The
+Only explicit hosted reference oracles, B0 and the retained ordinary source test are exposed. The
 complete pre-port coordinator is retained byte-for-byte at its own real path;
 its relative imports use the captured current package.  Its sibling hash
 inputs are physical copies of those same current files, with only the named
@@ -30,7 +30,15 @@ PURPOSES = {
     'scalar-exports': ('emit_program_machine', '_inspect_object'),
     'bootstrap-seed': ('emit_program_machine', 'compile_program_machine'),
     'linked-reference': ('emit_program_machine', 'compile_program_machine'),
+    'ordinary-source': ('emit_program_machine',),
 }
+ORDINARY_RESOURCES = (
+    'pyproject.toml', 'docs/HIA_CORE_LOWERING_ABI.json',
+    'docs/HIA_CORE_EMITTER_ABI.json', 'docs/HIA_BYTE_WRAPPER_ABI.json',
+    'docs/HIA_MACHINE_OBJECT_ABI.json',
+)
+ORDINARY_READERS = ('tests/test_hia_verified_source.py',
+                    'tests/hia_loaded_source_ordinary_fixture.py')
 _SOURCE = Path(__file__).resolve()
 _EXECUTED_SOURCE = read_source_record(_SOURCE)
 _ACTIVE = ContextVar('hia_selfhost_fixed_hosted_program_reference', default=None)
@@ -130,6 +138,21 @@ class _Reference:
             path.chmod(0o400)
             copies.append((name, content, 0o400))
         self.copies = tuple(copies)
+        self.extra_current, self.extra_copies = (), ()
+        if purpose == 'ordinary-source':
+            self.extra_current = tuple((name, *read_source_record(ROOT / name))
+                                       for name in ORDINARY_RESOURCES + ORDINARY_READERS)
+            extra_copies = []
+            for name, content, _ in self.extra_current:
+                if name not in ORDINARY_RESOURCES:
+                    continue
+                path = self.private / name
+                path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                with path.open('xb') as stream:
+                    stream.write(content)
+                    os.fchmod(stream.fileno(), 0o400)
+                extra_copies.append((name, content, 0o400))
+            self.extra_copies = tuple(extra_copies)
         self.path = self.private / 'hepta/hia_program_native.py'
         self.name = 'hepta._hia_hosted_program_reference_' + uuid4().hex
         self.module = None
@@ -153,7 +176,7 @@ class _Reference:
             self.sealed = (self.private, self.path, self.name, module, vars(module),
                            self.names, self.sources, self.reference, self.public,
                            self.copies, self.functions, self.function_stamps,
-                           self.purpose, self.allowed)
+                           self.purpose, self.allowed, self.extra_current, self.extra_copies)
             self.check()
         except BaseException:
             self.close()
@@ -164,7 +187,7 @@ class _Reference:
         _require((self.private, self.path, self.name, self.module, vars(self.module),
                   self.names, self.sources, self.reference, self.public,
                   self.copies, self.functions, self.function_stamps,
-                  self.purpose, self.allowed) == self.sealed,
+                  self.purpose, self.allowed, self.extra_current, self.extra_copies) == self.sealed,
                  'reference custody fields changed')
         _require(type(self.module) is ModuleType and sys.modules.get(self.name) is self.module
                  and self.module.__file__ == str(self.path)
@@ -199,6 +222,17 @@ class _Reference:
         for path, name in self.sources.physical.items():
             _require(read_source_record(Path(path)) == (self.sources.raw[name], self.sources.modes[name]),
                      'current reference dependency changed: ' + name)
+        for name, raw, mode in self.extra_current:
+            _require(read_source_record(ROOT / name) == (raw, mode),
+                     'current ordinary fixture input changed: ' + name)
+        for name, raw, mode in self.extra_copies:
+            _require(read_source_record(self.private / name) == (raw, mode),
+                     'private ordinary fixture resource changed: ' + name)
+        _require((self.private, self.path, self.name, self.module, vars(self.module),
+                  self.names, self.sources, self.reference, self.public,
+                  self.copies, self.functions, self.function_stamps,
+                  self.purpose, self.allowed, self.extra_current, self.extra_copies) == self.sealed,
+                 'reference custody changed during terminal observation')
 
     def invoke(self, name, *args, **kwargs):
         _require(type(name) is str and name in self.allowed, 'unknown hosted reference operation')
@@ -216,6 +250,10 @@ class _Reference:
     def linked_source_evidence(self):
         _require(self.purpose == 'linked-reference', 'linked evidence requires its reference scope')
         return self._source_evidence('EXPLICIT_HOSTED_LINKED_COORDINATOR_REFERENCE')
+
+    def ordinary_source_evidence(self):
+        _require(self.purpose == 'ordinary-source', 'ordinary evidence requires its reference scope')
+        return self._source_evidence('EXPLICIT_HOSTED_ORDINARY_SOURCE_TEST')
 
     def _source_evidence(self, scope):
         self.check()
@@ -235,6 +273,12 @@ class _Reference:
                 name: {'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
                        'mode': self.sources.modes[name]}
                 for name, raw in sorted(self.sources.raw.items())},
+            'extra_current_inputs': {
+                name: {'bytes': len(raw), 'sha256': sha256(raw).hexdigest(), 'mode': mode}
+                for name, raw, mode in self.extra_current},
+            'extra_private_resources': {
+                name: {'bytes': len(raw), 'sha256': sha256(raw).hexdigest(), 'mode': mode}
+                for name, raw, mode in self.extra_copies},
             'current_public_native_route_replaced': False,
             'whole_native_stack_qualified': False,
         }
