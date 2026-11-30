@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -81,6 +83,26 @@ class ReleaseLaunchCurrentInputsTests(unittest.TestCase):
                     with self.assertRaises((OSError, ValueError)):
                         subject.adapter_source()
                 selection.assert_not_called()
+
+    def test_fifo_input_is_rejected_without_waiting_for_a_writer(self):
+        with tempfile.TemporaryDirectory(prefix='hia-launch-fifo-') as temporary:
+            fifo = Path(temporary) / 'source'
+            code = """from pathlib import Path
+import os,sys
+sys.path.insert(0,sys.argv[1])
+from tools import generate_hia_release_launch as subject
+path=Path(sys.argv[2]);os.mkfifo(path)
+try:
+ subject._physical_input(path)
+except ValueError as error:
+ assert str(error)=='regular independent selected-launch input required'
+else:
+ raise AssertionError('FIFO admitted as a regular source')
+"""
+            result = subprocess.run([sys.executable, '-I', '-B', '-c', code,
+                                     str(ROOT), str(fifo)], capture_output=True, timeout=3)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, b'')
 
     def test_dependency_changed_by_selection_author_is_rejected(self):
         root = self.private()

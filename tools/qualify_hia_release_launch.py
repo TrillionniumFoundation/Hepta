@@ -320,14 +320,14 @@ def _agent_build(folder, sample_folder, authority):
     sources = {name: (ROOT / 'examples/hia_bootstrap' / (name + '.hepta')).read_bytes() for name in names}
     dispatch, dr = _compile_observation(folder, 'agent-dispatch', compiler, sources['agent_stdio_dispatch'])
     packer, pr = _compile_observation(folder, 'agent-packer', compiler, sources['agent_stdio_packer'])
-    frontend, fr = _compile_observation(folder / 'frontend', 'core-frontend', compiler, sources['core_json_frontend'])
+    frontend, fr = _compile_observation(folder / 'frontend', 'core-json-frontend', compiler, sources['core_json_frontend'])
     manifest = _json((folder / 'frontend/manifest.json').read_bytes())
     front_build = _json((folder / 'frontend/build.json').read_bytes())
-    require(manifest == {'schema': 'hepta.hia.core-frontend-native.v1',
+    require(manifest == {'schema': 'hepta.hia.core-json-frontend-native.v1',
                         'source_sha256': sha256(sources['core_json_frontend']).hexdigest(),
                         'image_path': frontend.name, 'image_sha256': sha256(frontend.read_bytes()).hexdigest(),
                         'compiler_sha256': authority['compiler_sha256']}
-            and front_build.get('schema') == 'hepta.hia.core-frontend-build.v1'
+            and front_build.get('schema') == 'hepta.hia.core-json-frontend-build.v1'
             and front_build.get('status') == 'NATIVE_CANDIDATE_BUILT'
             and front_build.get('source_manifest') == authority['source_manifest']
             and front_build.get('cold_report_sha256') == authority['cold_report_sha256']
