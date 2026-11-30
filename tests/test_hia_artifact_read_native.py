@@ -378,6 +378,14 @@ class ArtifactReadNativeTests(unittest.TestCase):
         (folder / 'build.stdout').write_bytes(result.stdout); (folder / 'build.stderr').write_bytes(result.stderr)
         self.assertEqual(result.returncode, 0, result.stderr)
         wheels = list(wheel_dir.glob('*.whl')); self.assertEqual(len(wheels), 1)
+        # The setup.py wheel above remains the original bounded packaging check.
+        # Installed execution consumes the separately constructed, source-bound
+        # complete default wheel, including its real native-build package owner.
+        from tests.hia_artifact_read_installed import native_default_wheel
+        selection = native_default_wheel(ROOT, build, folder / 'native-default-wheel')
+        selected_wheel, default_custody = selection.__enter__()
+        self.addCleanup(selection.__exit__, None, None, None)
+        wheels = [selected_wheel]
         site = folder / 'site'; site.mkdir()
         with zipfile.ZipFile(wheels[0]) as archive: archive.extractall(site)
         for name in ('artifact_page.hepta', 'json_wire.hepta'):
@@ -396,6 +404,9 @@ from hepta.hia_agent_service import HIAAgentService
 from hepta.hia_agent_contract import installation_manifest
 from hepta.hia_artifact_page_native import SOURCE
 assert 'tools' not in sys.modules and 'tests' not in sys.modules
+from hepta.hia_default_native import _capture_package
+package=_capture_package()
+assert package is not None and len(package[1])>=21 and package[0]==Path(sys.argv[1])/'hepta'
 before=installation_manifest()
 store=AgentStore(sys.argv[2]); service=HIAAgentService.__new__(HIAAgentService); service.store=store
 ref=store.put(('x'*511+'雪🧪'*150).encode(),'input')
@@ -426,6 +437,7 @@ print(json.dumps({'status':'PASS','calls':calls+1,'source':str(SOURCE),'installe
         report = json.loads(result.stdout); self.assertEqual(report['status'], 'PASS')
         self.assertTrue(Path(report['source']).is_relative_to(site))
         self.observations['installed'] = report
+        self.observations['installed_default_custody'] = default_custody
 
 
 if __name__ == '__main__':
