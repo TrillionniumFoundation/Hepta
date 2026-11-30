@@ -155,6 +155,58 @@ def constant_source(protocol="03"):
     words['W_MAGIC_OPTIONS']=int.from_bytes(selected.options_magic,'little')
     return words,'\ndef worker_constants(w:mutbuf) -> u64:\n'+'\n'.join(rows)+'\n    return 0\n'
 
+def compact_owner_constants(source):
+    """Keep every shared-state word write while reducing constant-call sites."""
+    nodes = ast.parse(source).body
+    functions = {node.name: node for node in nodes if isinstance(node, ast.FunctionDef)}
+    if 'worker_constant_pair' in functions:
+        raise ValueError('Worker constant-pair helper already exists')
+    constants = functions['constants']
+    if len(constants.args.args) != 1 or constants.args.args[0].arg != 'w':
+        raise ValueError('Worker constant initializer signature differs')
+
+    def write(statement):
+        if not isinstance(statement, ast.Expr) or not isinstance(statement.value, ast.Call):
+            return None
+        call = statement.value
+        if not isinstance(call.func, ast.Name) or call.func.id != 'put' or call.keywords or len(call.args) != 3:
+            return None
+        target, address, value = call.args
+        if not isinstance(target, ast.Name) or target.id != 'w':
+            return None
+        if not all(isinstance(item, ast.Constant) and type(item.value) is int for item in (address, value)):
+            return None
+        if address.value < 0 or address.value >= (1 << 64) - 8 or address.value % 8 or not 0 <= value.value < (1 << 64):
+            return None
+        return address.value, value.value
+
+    previous_end = constants.lineno
+    for statement in constants.body:
+        if statement.lineno <= previous_end:
+            raise ValueError('Worker constant initializer statements share a line')
+        previous_end = statement.end_lineno
+    lines = source.splitlines()
+    replacement = [lines[constants.lineno - 1]]
+    index = 0
+    pairs = 0
+    while index < len(constants.body):
+        statement = constants.body[index]
+        first = write(statement)
+        second = write(constants.body[index + 1]) if index + 1 < len(constants.body) else None
+        if first is not None and second is not None and second[0] == first[0] + 8:
+            replacement.append('    worker_constant_pair(w, %d, %d, %d)' % (first[0], first[1], second[1]))
+            index += 2
+            pairs += 1
+        else:
+            replacement.extend(lines[statement.lineno - 1:statement.end_lineno])
+            index += 1
+    if pairs == 0:
+        raise ValueError('Worker constants contain no adjacent literal word writes')
+    original = ast.get_source_segment(source, constants)
+    source = replace_once(source, original, '\n'.join(replacement))
+    return source + '\n\ndef worker_constant_pair(w:mutbuf, at:u64, first:u64, second:u64) -> u64:\n    put(w, at, first)\n    put(w, at + 8, second)\n    return 0\n'
+
+
 def policy_source(*,stage=False,protocol="03"):
     policy,dag=raw_policies();words,constants=constant_source(protocol);old=(base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER'])
     base.POLICY=policy+constants;base.DAG_POLICY=dag;base.MAGICS['OWNER']=b'HIAWIN01'
@@ -163,6 +215,7 @@ def policy_source(*,stage=False,protocol="03"):
     for name,value in words.items():source=re.sub(r'\b'+name+r'\b',str(value),source)
     if re.search(r'\bW_[A-Z_]+\b',source):raise ValueError('unresolved Worker constants')
     if not stage:
+        source=compact_owner_constants(source)
         nodes=ast.parse(source).body;functions={n.name:n for n in nodes};needed={'advance'};pending=['advance']
         while pending:
             name=pending.pop()
