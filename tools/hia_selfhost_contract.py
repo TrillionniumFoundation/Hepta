@@ -3966,6 +3966,11 @@ SOURCE_FILES = (
     'tools/qualify_hia_heap_native_record_fields.py',
     'tools/qualify_hia_heap_native_references.py',
     'tools/qualify_hia_heap_native_unicode_object.py',
+    'docs/HIA_HEAP_NATIVE_LIVE_IMPORT.md',
+    'examples/hia_bootstrap/heap_native_live_import.hepta',
+    'examples/hia_bootstrap/heap_native_live_validate.hepta',
+    'tools/generate_hia_heap_native_live_import.py',
+    'tools/qualify_hia_heap_native_live_import.py',
 )
 
 
