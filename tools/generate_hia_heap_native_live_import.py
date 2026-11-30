@@ -59,6 +59,14 @@ VALIDATOR = r'''
 def heap_live_validate(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     if length(o)<HMC_DATA or length(w)!=0:
         return HMC_BAD
+    if hget(o,HM_PHASE)==10:
+        if hget(o,HM_READY)!=hget(o,HMC_SEQUENCE) or hget(o,HM_VALIDATE_PENDING)!=0 or hget(o,HM_VALIDATE_RETURN)!=0 or hget(o,HM_VALIDATE_RETURNED)!=1:
+            return hfail(o,45110)
+        if hm_source(o)==False or hm_completed_sources(s,o)==False:
+            return hfail(o,45111)
+        if hl_result(o,2)==False or hget(o,HL_CURSOR)!=hget(o,HL_MEASURED) or hm_source(o)==False or hm_represented(o)==False:
+            return hfail(o,45112)
+        return 0
     if hget(o,HM_VALIDATE_PENDING)!=2 or hget(o,HM_VALIDATE_RETURNED)!=0 or hget(o,HM_VALIDATE_RETURN)!=HMC_MAX:
         return hfail(o,45100)
     if hget(o,HM_PHASE)!=1 and hget(o,HM_PHASE)!=9:
@@ -175,7 +183,7 @@ def hm_source(o:mutbuf) -> bool:
         if hl_equal(o,hget(o,HG_OUTPUT),hget(o,HM_FOREIGN_COPY),hget(o,HM_FOREIGN_N))==False:
             return False
     phase=hget(o,HM_PHASE)
-    if hget(o,HV_PENDING)!=0 or phase==8 or ((phase==3 or phase==9) and hget(o,HM_ADOPTED)!=0):
+    if hget(o,HV_PENDING)!=0 or phase==8 or ((phase==3 or phase==9 or phase==10) and hget(o,HM_ADOPTED)!=0):
         if hm_value_source(o)==False:
             return False
     return True
@@ -240,7 +248,7 @@ def hm_represented(o:mutbuf) -> bool:
         return False
     if hget(o,HM_PHASE)==1:
         return hget(o,HM_ADOPTED)==0 and hget(o,HM_TARGET)==0 and hget(o,HM_WIRE_N)==0
-    if hget(o,HM_PHASE)!=9 or hget(o,HM_ADOPTED)!=count:
+    if (hget(o,HM_PHASE)!=9 and hget(o,HM_PHASE)!=10) or hget(o,HM_ADOPTED)!=count:
         return False
     if status==1:
         return hget(o,HM_DISPOSITION)==1 and hget(o,HM_NEEDED)==hget(o,HL_ARENA_NEEDED) and hget(o,HM_WIRE_N)==0
@@ -619,6 +627,8 @@ def hm_finish(o:mutbuf) -> u32:
         return hfail(o,45094)
     hput(o,HM_READY,hget(o,HM_SEQUENCE))
     hput(o,HM_PHASE,10)
+    if hm_capture(o)==False:
+        return hfail(o,45097)
     return 0
 
 def hm_step(o:mutbuf) -> u32:

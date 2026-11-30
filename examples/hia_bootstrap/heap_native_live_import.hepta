@@ -840,26 +840,29 @@ block b99(v587:mutbuf,v591:u64)
   v601:u64 = const() {"value":9}
   v602:bool = compare.eq(v591,v601)
   v603:bool = bool.or(v600,v602)
-  branch v603 b101(v587) b100(v587,v603)
+  v604:u64 = const() {"value":10}
+  v605:bool = compare.eq(v591,v604)
+  v606:bool = bool.or(v603,v605)
+  branch v606 b101(v587) b100(v587,v606)
 block b100(v593:mutbuf,v598:bool)
   branch v598 b103(v593) b107(v593)
-block b101(v604:mutbuf)
-  v618:u64 = const() {"value":4184}
-  v619:u64 = call(v604,v618) {"function":"f58"}
-  v620:u64 = const() {"value":0}
-  v621:bool = compare.ne(v619,v620)
-  jump b100(v604,v621)
-block b103(v622:mutbuf)
-  v632:bool = call(v622) {"function":"f8"}
-  v633:bool = const() {"value":false}
-  v634:bool = compare.eq(v632,v633)
-  branch v634 b105(v622) b107(v622)
-block b105(v635:mutbuf)
-  v645:bool = const() {"value":false}
-  ret(v645)
-block b107(v646:mutbuf)
-  v651:bool = const() {"value":true}
-  ret(v651)
+block b101(v607:mutbuf)
+  v621:u64 = const() {"value":4184}
+  v622:u64 = call(v607,v621) {"function":"f58"}
+  v623:u64 = const() {"value":0}
+  v624:bool = compare.ne(v622,v623)
+  jump b100(v607,v624)
+block b103(v625:mutbuf)
+  v635:bool = call(v625) {"function":"f8"}
+  v636:bool = const() {"value":false}
+  v637:bool = compare.eq(v635,v636)
+  branch v637 b105(v625) b107(v625)
+block b105(v638:mutbuf)
+  v648:bool = const() {"value":false}
+  ret(v648)
+block b107(v649:mutbuf)
+  v654:bool = const() {"value":true}
+  ret(v654)
 end
 fn f7(v0:mutbuf) -> (bool) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf)
@@ -2817,9 +2820,18 @@ block b32(v137:mutbuf)
   v143:u64 = const() {"value":4096}
   v144:u64 = const() {"value":10}
   v145:u64 = call(v137,v143,v144) {"function":"f60"}
-  v146:u64 = const() {"value":0}
-  v147:u32 = int.cast(v146) {"mode":"wrap"}
-  ret(v147)
+  v146:bool = call(v137) {"function":"f4"}
+  v147:bool = const() {"value":false}
+  v148:bool = compare.eq(v146,v147)
+  branch v148 b33(v137) b34(v137)
+block b33(v149:mutbuf)
+  v153:u64 = const() {"value":45097}
+  v154:u32 = call(v149,v153) {"function":"f65"}
+  ret(v154)
+block b34(v151:mutbuf)
+  v155:u64 = const() {"value":0}
+  v156:u32 = int.cast(v155) {"mode":"wrap"}
+  ret(v156)
 end
 fn f21(v0:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf)
