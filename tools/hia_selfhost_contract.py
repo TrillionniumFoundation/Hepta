@@ -3994,6 +3994,10 @@ SOURCE_FILES = (
     'tools/hia_current_compiler_binding.py',
     'tools/qualify_hia_current_compiler_binding.py',
     'tests/test_hia_current_compiler_binding.py',
+    'docs/HIA_HEAP_NATIVE_STATIC_INITIAL.md',
+    'examples/hia_bootstrap/heap_native_static_initial.hepta',
+    'tools/generate_hia_heap_native_static_initial.py',
+    'tools/qualify_hia_heap_native_static_initial.py',
 )
 
 
