@@ -124,6 +124,8 @@ def hv_general_request(operation:u64,a:u64,b:u64,c:u64,arg0:u64,arg1:u64,n:u64) 
         return False
     if operation==125:
         return b==0 and arg0<=1
+    if operation==127:
+        return a!=0 and b!=0 and arg0==0
     if operation==131:
         return a==0 and b==0
     if operation==138:
