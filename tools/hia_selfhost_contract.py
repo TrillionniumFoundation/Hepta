@@ -3941,6 +3941,16 @@ SOURCE_FILES = (
     'tests/fixtures/hia_ndu_reference_transport_v1/relation.json',
     'tests/hia_ndu_reference_source_fixture.py',
     'tests/test_hia_ndu_reference_source_fixture.py',
+    'examples/hia_bootstrap/proof_sha256_nonalias.hepta',
+    'tests/fixtures/hia_proof_current_evidence_v2.tar.gz',
+    'tests/fixtures/hia_proof_original_controls_v1.tar.gz',
+    'tests/fixtures/hia_proof_original_inputs_v1.tar.gz',
+    'tests/fixtures/hia_proof_reference_oracles_v1.tar.gz',
+    'tests/test_hia_proof_current_qualification.py',
+    'tests/test_hia_proof_sha_source_profile.py',
+    'tools/generate_hia_proof_native_release.py',
+    'tools/generate_hia_proof_sha256.py',
+    'tools/hia_proof_current_qualification.py',
 )
 
 

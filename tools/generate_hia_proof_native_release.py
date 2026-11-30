@@ -13,6 +13,8 @@ import json
 from tools.generate_hia_native_controller_release import (
     BOOT, FILTER_POLICY, WIDE_FILTER, ControllerRecipe,
 )
+from tools import generate_hia_proof_sha256 as proof_sha
+from tools import hia_proof_current_qualification as current_qualification
 
 ROOT = Path(__file__).resolve().parents[1]
 RECIPE = BOOT + "release_stage_proof.hiastd"
@@ -71,19 +73,36 @@ def pin(recipe, view, record):
     recipe.node(8, (recipe.digest(view), recipe.literal(digest)))
 
 
+def pin_kit_executable(recipe, kit, record):
+    """Check the ELF domain while retaining the native checked kit handle.
+
+    Operation 3 already validates the complete 64-byte image index and all
+    three embedded call targets. Its typed handle retains that footer for
+    source/image custody; execution uses the independently checked ELF extent.
+    """
+    size = record["bytes"]
+    assert type(size) is int and size >= 176
+    recipe.node(8, (recipe.length(kit), recipe.q(size + 64)))
+    executable = recipe.node(15, (kit, 0, size))
+    pin(recipe, executable, record)
+
+
 def declaration():
     raw = (ROOT / RECEIPT).read_bytes()
     record = json.loads(raw)
-    assert record["schema"] == "hepta.hia.current-proof-native-release.v1"
-    assert record["component_qualified"] is True
-    assert record["current_source_native_construction"] is True
-    assert record["native_filter_construction_passed"] is True
-    assert record["original_assertions_domains_timeouts_unchanged"] is True
-    groups = record["original_groups"]
-    assert len(groups) == len(ORIGINAL_GROUPS)
-    assert {row["script"] for row in groups} == set(ORIGINAL_GROUPS)
-    assert all(row["passed"] is True and row["current_products_bound"] is True
-               for row in groups)
+    if record["schema"] == current_qualification.SCHEMA:
+        current_qualification.admit(ROOT, record)
+    else:
+        assert record["schema"] == "hepta.hia.current-proof-native-release.v1"
+        assert record["component_qualified"] is True
+        assert record["current_source_native_construction"] is True
+        assert record["native_filter_construction_passed"] is True
+        assert record["original_assertions_domains_timeouts_unchanged"] is True
+        groups = record["original_groups"]
+        assert len(groups) == len(ORIGINAL_GROUPS)
+        assert {row["script"] for row in groups} == set(ORIGINAL_GROUPS)
+        assert all(row["passed"] is True and row["current_products_bound"] is True
+                   for row in groups)
     assert record["normalizer"]["current_source_constructed"] is True
     assert record["normalizer"]["name"] == NORMALIZER
     trees = record["recursive_algorithm_trees"]
@@ -98,11 +117,31 @@ def declaration():
     # These are component proofs. Whole-cold/installed-owner gates remain
     # separate, and cannot be converted to true by this data generator.
     assert record["whole_native_release"] is False
+    source_profile(record)
     return raw, record
+
+
+def source_profile(record):
+    """Bind the proof role to a whole-current-source reversible derivation."""
+    compatible, profile = proof_sha.produce()
+    assert (ROOT / proof_sha.OUTPUT_SOURCE).read_bytes() == compatible
+    assert record["proof_sha_source_profile"] == profile
+    sources = record["source_files"]
+    assert sources[proof_sha.CURRENT_SOURCE] == profile["source_pin"]
+    assert sources[proof_sha.OUTPUT_SOURCE] == profile["output_pin"]
+    paths = [row["path"] for row in record["modules"]]
+    assert proof_sha.OUTPUT_SOURCE in paths and proof_sha.CURRENT_SOURCE not in paths
 
 
 def build_recipe():
     raw, record = declaration()
+    return _recipe_from_record(raw, record)
+
+
+def _recipe_from_record(raw, record):
+    """Construct only the graph after its explicit versioned control admission."""
+    assert json.loads(raw) == record
+    source_profile(record)
     modules = record["modules"]
     paths = sorted(row["path"] for row in modules)
     assert len(paths) == len(set(paths))
@@ -119,7 +158,7 @@ def build_recipe():
     required.update(BOOT + name + ".hepta" for name in FACADE_PREFIX
                     if name != "cold_sha256_combined")
     required.update(BOOT + name + ".hepta" for name in (
-        "cold_sha256_stream", "cold_sha256_nonalias", "bounded_unroll_receipt",
+        "cold_sha256_stream", "proof_sha256_nonalias", "bounded_unroll_receipt",
     ))
     assert required <= set(paths)
 
@@ -135,8 +174,8 @@ def build_recipe():
 
     r.small_builder = r.checked_kit("native_filter_packer.hepta")
     r.wide_builder = r.checked_kit(WIDE_FILTER)
-    pin(r, r.small_builder, record["kits"]["small"])
-    pin(r, r.wide_builder, record["kits"]["wide"])
+    pin_kit_executable(r, r.small_builder, record["kits"]["small"])
+    pin_kit_executable(r, r.wide_builder, record["kits"]["wide"])
     wrappers = {}
     for name, wide in (
         ("cold_sha256_alias_packer", False),
@@ -157,7 +196,7 @@ def build_recipe():
         return r.run(wrappers[name], packet, 0)
 
     combined = packed("cold_sha256_alias_packer", b"HIASHA01",
-                      (flat("cold_sha256_stream"), flat("cold_sha256_nonalias")))
+                      (flat("cold_sha256_stream"), flat("proof_sha256_nonalias")))
     pin(r, combined, record["combined_sha"])
     scalar = packed("native_scalar_proof_packer", b"HIAMVK02",
                     tuple(flat(name) for name in SCALAR))
@@ -213,9 +252,16 @@ def registration(stage, paths, resources, *, normalizer_stage=2):
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
     recipe, paths, resources = build_recipe()
     target = ROOT / RECIPE
-    target.write_bytes(recipe.binary())
+    if args.check:
+        assert target.read_bytes() == recipe.binary(), "native proof recipe is stale"
+    else:
+        target.write_bytes(recipe.binary())
     print(json.dumps({
         "recipe": RECIPE, "bytes": len(recipe.binary()),
         "sha256": sha256(recipe.binary()).hexdigest(),
