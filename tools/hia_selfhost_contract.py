@@ -3931,6 +3931,9 @@ SOURCE_FILES = (
     'tests/fixtures/hia_hosted_program_native_reference_v1.py.txt',
     'tests/test_hia_selfhost_program_reference.py',
     'tools/hia_selfhost_program_reference.py',
+    'tests/test_hia_current_checker_evidence.py',
+    'tests/test_hia_current_checker_path_phases.py',
+    'tests/test_hia_current_checker_role_cache.py',
 )
 
 
