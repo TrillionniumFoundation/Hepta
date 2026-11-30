@@ -19,7 +19,7 @@ from unittest.mock import patch
 
 from hepta import hia_loaded_source as loaded
 from hepta.hia_current_checker_sources import read_source_record
-from tools.hia_selfhost_program_reference import hosted_reference_scope
+from tools.hia_selfhost_program_reference import REFERENCE, hosted_reference_scope
 
 SOURCE = Path(__file__).resolve()
 ROOT = SOURCE.parents[1]
@@ -175,10 +175,25 @@ def install_ordinary_reference_fixture(module):
                  'the original TestCase child caller was replaced')
         original_root, solver_root, case_root = module.ROOT, module.SOLVER_ROOT, case.root
         core = read_source_record(case_root / 'multiply_add.hepta')
+        reference_reader = read_source_record(ROOT / 'tools/hia_selfhost_program_reference.py')
         calls = []
         actual_run = subprocess.run
         with _reference_environment(), hosted_reference_scope('ordinary-source') as owner:
             current, resources = _private_resources(owner)
+            # Hold the complete current capture before any child or cleanup
+            # callback.  Its terminal authority never comes from mutable owner
+            # dictionaries after the hosted scope has been closed.
+            terminal_inputs = tuple(
+                (Path(path), owner.sources.raw[name], owner.sources.modes[name])
+                for path, name in sorted(owner.sources.physical.items()))
+            terminal_inputs += tuple((ROOT / name, raw, mode)
+                                     for name, (raw, mode) in sorted(current.items()))
+            terminal_inputs += (
+                (ROOT / REFERENCE, *owner.reference),
+                (ROOT / 'tools/hia_selfhost_program_reference.py', *reference_reader),
+                (case_root / 'multiply_add.hepta', *core),
+            )
+            terminal_python_names = tuple(owner.names)
             expected_source = textwrap.dedent(prelude) + textwrap.dedent(
                 payload.replace('REPOSITORY', repr(str(owner.private))))
             expected_command = [sys.executable, '-I', '-B', '-c', expected_source,
@@ -237,9 +252,19 @@ def install_ordinary_reference_fixture(module):
                  and case.root == case_root and _stamp(original) == method_stamp
                  and _stamp(child) == child_stamp,
                  'the original test changed during final reference cleanup')
-        for name, record in current.items():
-            _require(read_source_record(ROOT / name) == record,
-                     'ordinary fixture input changed during final cleanup: ' + name)
+        names = []
+        for base, directories, filenames in os.walk(ROOT / 'hepta', followlinks=False):
+            base = Path(base)
+            _require(not base.is_symlink()
+                     and not any((base / name).is_symlink() for name in directories),
+                     'current package directory changed during final cleanup')
+            names.extend((base / name).relative_to(ROOT).as_posix()
+                         for name in filenames if name.endswith('.py'))
+        _require(tuple(sorted(names)) == terminal_python_names,
+                 'current package inventory changed during final cleanup')
+        for path, raw, mode in terminal_inputs:
+            _require(read_source_record(path) == (raw, mode),
+                     'ordinary fixture input changed during final cleanup: ' + str(path))
         _require(read_source_record(ROOT / TEST) == pair
                  and read_source_record(SOURCE) == EXECUTED_SOURCE,
                  'test or reader source changed during final reference cleanup')

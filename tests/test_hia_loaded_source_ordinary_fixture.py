@@ -149,5 +149,33 @@ class OrdinarySourceFixtureTests(unittest.TestCase):
                 self._invoke()
 
 
+    def test_last_cleanup_callback_cannot_change_complete_hepta_capture(self):
+        path, raw, _ = self._physical('hepta/hia_opcodes.py')
+        def mutate(owner):
+            self.assertIn('hepta/hia_opcodes.py', owner.sources.raw)
+            original = owner.close
+            def late():
+                original()
+                path.write_bytes(raw + b'\n# late hepta source drift\n')
+            owner.close = late
+        with patch.object(subprocess, 'run', self._child_double(mutate)):
+            with self.assertRaisesRegex(
+                    ValueError, r'ordinary fixture input changed during final cleanup: .*/hepta/hia_opcodes\.py$'):
+                self._invoke()
+
+    def test_last_cleanup_callback_cannot_change_reference_reader(self):
+        path, raw, _ = self._physical('tools/hia_selfhost_program_reference.py')
+        def mutate(owner):
+            original = owner.close
+            def late():
+                original()
+                path.write_bytes(raw + b'\n# late hosted reader drift\n')
+            owner.close = late
+        with patch.object(subprocess, 'run', self._child_double(mutate)):
+            with self.assertRaisesRegex(
+                    ValueError, r'ordinary fixture input changed during final cleanup: .*/tools/hia_selfhost_program_reference\.py$'):
+                self._invoke()
+
+
 if __name__ == '__main__':
     unittest.main()
