@@ -42,11 +42,24 @@ SPECS = (
      (("subprocess_policy_call_hole", 0),)),
 )
 OUTPUTS = tuple(row[0] for row in SPECS)
+# SPECS retains the original component slot names.  The collection family
+# binds its SHA slot to the existing cold source; the global stream source and
+# every other release family keep their original identities.
+SOURCE_BINDINGS = {
+    PROGRAMS + "sha256_stream.hepta": PROGRAMS + "cold_sha256_stream.hepta",
+}
+
+
+def component_source(slot):
+    name = PROGRAMS + slot
+    return SOURCE_BINDINGS.get(name, name)
+
+
 COMPILED = tuple(sorted({
     PROGRAMS + FILTER_POLICY, PROGRAMS + "native_filter_packer.hepta",
     PROGRAMS + "selfhost.hepta",
     *(PROGRAMS + row[1] for row in SPECS),
-    *(PROGRAMS + path for row in SPECS for path in row[3]),
+    *(component_source(path) for row in SPECS for path in row[3]),
 }))
 SOURCES = tuple(sorted(set(COMPILED) | {row[4] for row in SPECS}))
 
@@ -126,7 +139,7 @@ class CollectionRecipe(ControllerRecipe):
             prefix, offsets, adapter_pin = template(root, adapter, calls)
             self.node(9, (self.source_views[adapter],), adapter_pin)
             native_packer = self.native_filter(self.compiled[PROGRAMS + packer], wide=False)
-            parts = tuple(self.compiled[PROGRAMS + path] for path in sources)
+            parts = tuple(self.compiled[component_source(path)] for path in sources)
             wire = self.concat(self.literal(magic),
                                *(self.length(part) for part in parts), *parts)
             actual = self.run(native_packer, wire, 0)
