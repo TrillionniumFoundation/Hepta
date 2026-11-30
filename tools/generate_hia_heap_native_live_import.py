@@ -174,8 +174,10 @@ def hm_source(o:mutbuf) -> bool:
             return False
         if hl_equal(o,hget(o,HG_OUTPUT),hget(o,HM_FOREIGN_COPY),hget(o,HM_FOREIGN_N))==False:
             return False
-    if hget(o,HV_PENDING)!=0 and hm_value_source(o)==False:
-        return False
+    phase=hget(o,HM_PHASE)
+    if hget(o,HV_PENDING)!=0 or phase==8 or ((phase==3 or phase==9) and hget(o,HM_ADOPTED)!=0):
+        if hm_value_source(o)==False:
+            return False
     return True
 
 def hm_integer_source(o:mutbuf) -> bool:
@@ -204,6 +206,13 @@ def hm_value_source(o:mutbuf) -> bool:
     at=hget(o,HV_REQUEST)
     if hget(o,HV_REQUEST_N)!=n+128 or hget(o,at)!=HV_Q6 or hget(o,at+8)!=2 or hget(o,at+96)!=n or hget(o,at+104)!=kind:
         return False
+    if hget(o,at+112)!=0 or hget(o,at+120)!=0:
+        return False
+    i=16
+    while i<96:
+        if hget(o,at+i)!=0:
+            return False
+        i=i+8
     return hl_equal(o,at+128,tail,n)
 
 def hm_identifier(o:mutbuf,at:u64,limit:u64,expected:u64) -> u64:

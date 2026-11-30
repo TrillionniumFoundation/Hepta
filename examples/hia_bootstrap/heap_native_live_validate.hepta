@@ -735,21 +735,45 @@ block b94(v554:mutbuf)
   v562:bool = const() {"value":false}
   ret(v562)
 block b96(v563:mutbuf)
-  v567:u64 = const() {"value":1288}
+  v567:u64 = const() {"value":4096}
   v568:u64 = call(v563,v567) {"function":"f43"}
-  v569:u64 = const() {"value":0}
-  v570:bool = compare.ne(v568,v569)
-  branch v570 b97(v563) b98(v563,v570)
-block b97(v571:mutbuf)
-  v581:bool = call(v571) {"function":"f6"}
-  v582:bool = const() {"value":false}
-  v583:bool = compare.eq(v581,v582)
-  jump b98(v571,v583)
-block b98(v576:mutbuf,v580:bool)
-  v584:bool = const() {"value":false}
-  v585:bool = const() {"value":true}
-  v586:bool = select(v580,v584,v585)
-  ret(v586)
+  v569:u64 = const() {"value":1288}
+  v570:u64 = call(v563,v569) {"function":"f43"}
+  v571:u64 = const() {"value":0}
+  v572:bool = compare.ne(v570,v571)
+  branch v572 b98(v563,v568,v572) b97(v563,v568)
+block b97(v573:mutbuf,v577:u64)
+  v585:u64 = const() {"value":8}
+  v586:bool = compare.eq(v577,v585)
+  jump b98(v573,v577,v586)
+block b98(v579:mutbuf,v583:u64,v584:bool)
+  branch v584 b100(v579,v584) b99(v579,v583)
+block b99(v587:mutbuf,v591:u64)
+  v599:u64 = const() {"value":3}
+  v600:bool = compare.eq(v591,v599)
+  v601:u64 = const() {"value":9}
+  v602:bool = compare.eq(v591,v601)
+  v603:bool = bool.or(v600,v602)
+  branch v603 b101(v587) b100(v587,v603)
+block b100(v593:mutbuf,v598:bool)
+  branch v598 b103(v593) b107(v593)
+block b101(v604:mutbuf)
+  v618:u64 = const() {"value":4184}
+  v619:u64 = call(v604,v618) {"function":"f43"}
+  v620:u64 = const() {"value":0}
+  v621:bool = compare.ne(v619,v620)
+  jump b100(v604,v621)
+block b103(v622:mutbuf)
+  v632:bool = call(v622) {"function":"f6"}
+  v633:bool = const() {"value":false}
+  v634:bool = compare.eq(v632,v633)
+  branch v634 b105(v622) b107(v622)
+block b105(v635:mutbuf)
+  v645:bool = const() {"value":false}
+  ret(v645)
+block b107(v646:mutbuf)
+  v651:bool = const() {"value":true}
+  ret(v651)
 end
 fn f5(v0:mutbuf) -> (bool) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf)
@@ -905,10 +929,49 @@ block b16(v144:mutbuf)
   v156:bool = const() {"value":false}
   ret(v156)
 block b17(v150:mutbuf,v152:u64,v153:u64,v155:u64)
-  v157:u64 = const() {"value":128}
+  v157:u64 = const() {"value":112}
   v158:u64 = int.add.wrap(v155,v157)
-  v159:bool = call(v150,v158,v153,v152) {"function":"f10"}
-  ret(v159)
+  v159:u64 = call(v150,v158) {"function":"f43"}
+  v160:u64 = const() {"value":0}
+  v161:bool = compare.ne(v159,v160)
+  branch v161 b19(v150,v152,v153,v155,v161) b18(v150,v152,v153,v155)
+block b18(v162:mutbuf,v164:u64,v165:u64,v167:u64)
+  v176:u64 = const() {"value":120}
+  v177:u64 = int.add.wrap(v167,v176)
+  v178:u64 = call(v162,v177) {"function":"f43"}
+  v179:u64 = const() {"value":0}
+  v180:bool = compare.ne(v178,v179)
+  jump b19(v162,v164,v165,v167,v180)
+block b19(v169:mutbuf,v171:u64,v172:u64,v174:u64,v175:bool)
+  branch v175 b20(v169) b21(v169,v171,v172,v174)
+block b20(v181:mutbuf)
+  v193:bool = const() {"value":false}
+  ret(v193)
+block b21(v187:mutbuf,v189:u64,v190:u64,v192:u64)
+  v194:u64 = const() {"value":16}
+  jump b22(v187,v189,v190,v192,v194)
+block b22(v195:mutbuf,v197:u64,v198:u64,v200:u64,v201:u64)
+  v202:u64 = const() {"value":96}
+  v203:bool = compare.lt(v201,v202)
+  branch v203 b23(v195,v197,v198,v200,v201) b24(v195,v197,v198,v200)
+block b23(v204:mutbuf,v206:u64,v207:u64,v209:u64,v210:u64)
+  v218:u64 = int.add.wrap(v209,v210)
+  v219:u64 = call(v204,v218) {"function":"f43"}
+  v220:u64 = const() {"value":0}
+  v221:bool = compare.ne(v219,v220)
+  branch v221 b25(v204) b26(v204,v206,v207,v209,v210)
+block b24(v211:mutbuf,v213:u64,v214:u64,v216:u64)
+  v239:u64 = const() {"value":128}
+  v240:u64 = int.add.wrap(v216,v239)
+  v241:bool = call(v211,v240,v214,v213) {"function":"f10"}
+  ret(v241)
+block b25(v222:mutbuf)
+  v236:bool = const() {"value":false}
+  ret(v236)
+block b26(v229:mutbuf,v231:u64,v232:u64,v234:u64,v235:u64)
+  v237:u64 = const() {"value":8}
+  v238:u64 = int.add.wrap(v235,v237)
+  jump b22(v229,v231,v232,v234,v238)
 end
 fn f7(v0:mutbuf,v1:u64,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf,v1:u64,v2:u64,v3:u64)

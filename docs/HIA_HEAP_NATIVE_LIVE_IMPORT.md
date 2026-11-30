@@ -103,6 +103,14 @@ scalar. The complete Value constructor tail is compared with the original
 string or the retained actual integer output. Altering a request and its usual
 transport copy together does not change that original source binding.
 
+The constructor binding also remains active after the actual Value return,
+before adoption, after adoption until the next scalar selection, and on both
+sides of final validation. Every reserved and unused constructor header word
+is zero. These checks compare against the original scalar and constructor
+contract, rather than relying on agreement between a request and its copy.
+The shared Value transport separately binds all three actual request
+capabilities to their captured slots before execution and after completion.
+
 The output produced so far is captured after each native transition. At the
 final validator call, the result is independently checked against the original
 wire facts and the exact append-only ID sequence. Legacy rows must preserve
@@ -130,27 +138,27 @@ Each pair was byte identical. The original limits remain 128 functions,
 
 | Module | Functions | Blocks | Operations | Maximum block parameters | Native bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Live import, role 81 | 65 | 1351 | 4595 | 13 | 367583 |
-| Completed live validation, role 86 | 48 | 874 | 2513 | 14 | 221571 |
+| Live import, role 81 | 66 | 1383 | 4672 | 13 | 374069 |
+| Completed live validation, role 86 | 48 | 889 | 2546 | 14 | 224873 |
 
-The role 81 HIA source is 282147 bytes with SHA-256
-`39b8645a9f766856316b3900cb3ee89becae07ef8c9173dcf7ebbbd4f5110e9b`;
+The role 81 HIA source is 287284 bytes with SHA-256
+`1256a91c9ab40d0db8cfe9cba7c76b4d879527cee7e52384007fbe68fe121ec2`;
 its native image is
-`4ece93540fe79719839a428df67f333bba9dab5beab56265faadb4e3765af769`.
-The role 86 HIA source is 164086 bytes with SHA-256
-`9d303c4c012bc8b7fae0c2c9343028d325f47638bb43daa77a08113a30ce8033`;
+`227c0e6ad23b9a1601b09a0250d2e578bd31a9212bd38465a234728817d52d27`.
+The role 86 HIA source is 166505 bytes with SHA-256
+`7f5341ffd1b7432ec50008c63c989ae7bc204709b402446e22c0713fd60285fe`;
 its native image is
-`43e2be07d7ae8b1dc8a6e12fc114c79a68a47082a5bf12f52fde4120eda5dc71`.
+`bc3dbe2b2219027188ba416a10b41ce934efce8637990f49140f82ea00b95994`.
 
-The current production qualification passed all 1935 controls in
-21.235356707999017 seconds. It executed all 327 retained real kernel frames
+The current production qualification passed all 2063 controls in
+20.716519650995906 seconds. It executed all 327 retained real kernel frames
 from 17 original test methods, compared the complete recorded output and arena
 bytes, and then ran the actual native parser, importer, integer helper and
 Parent Value operations. Every successful wire matched the independent pinned
 old reader plus the original scalar adoption order. Growth, semantic errors
 and ABI refusal retained their original behavior.
 
-The run made 16703 production calls, 2987 fixed foreign calls, 8845 actual
+The run made 16831 production calls, 2987 fixed foreign calls, 8845 actual
 Parent Value calls and 3351 real owner-buffer growth events. Counts of Parent
 Value calls include fixture setup, direct scalar inspection and real cleanup.
 Existing capabilities and newly adopted values were inspected through the
@@ -165,13 +173,24 @@ returns, duplicate enters, coordinated request-and-copy changes and final
 wire-and-snapshot changes. The original successful state alone continues to
 real completion and cleanup.
 
-Construction evidence is under `construction-v3`. The successful complete
-qualification is under `native-controls-v2`; its detail report has SHA-256
-`902b1c3cec0554eb75be777558cd56b505eba6470ace5376f2a57ded78897f8c`.
-The preceding qualification retained its partial evidence and failed because
+Construction evidence is under `construction-v4`. The successful complete
+qualification is under `native-controls-v3`; its detail report has SHA-256
+`4e4737c3210abdbf20d4bdb447ca1ced4497d5e12e993c08a963588233e6e607`.
+The first qualification retained its partial evidence and failed because
 the test selected adoption zero for the legacy integer checkpoint, where the
 actual first scalar is a name. The correction selects the first genuinely
 reached integer checkpoint; no production behavior or assertion was relaxed.
+
+The first completed 1935-control qualification preceded an independent audit.
+A separate actual native diagnostic reproduced 15 late-request/header cases
+that the earlier image wrongly accepted, including final readiness after
+coordinated request and snapshot changes. That historical diagnostic remains
+under `late-request-diagnostic-v1`. The current qualification retains every
+original control and adds 128 checks at actual reached entry, owned-return,
+adoption, final-validation and final-delivery checkpoints. Every added case is
+refused before any cloned capability is sent to Value. Both current modules
+were rebuilt against the corrected shared Value transport with source SHA-256
+`d66a29066cd86a1badb73998c09d730704cb202b0a841a780233c295e0e182d8`.
 
 This gate verifies the two production images with the actual Parent Value
 owner. Final controller composition, original whole-heap/static methods,

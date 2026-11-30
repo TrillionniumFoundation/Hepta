@@ -281,6 +281,10 @@ def custody_controls(driver, packet, raw, expected, encode, record):
         for delta in (0, n - 1):
             refuses('changed-' + family + '-request-' + str(delta), issued, (at + delta,), command=command)
         refuses('coordinated-' + family + '-tail-and-copy', issued, (at + n - 1, held + n - 1), command=command)
+        if phase == 7:
+            for delta in (*range(16, 96, 8), 112, 120):
+                refuses('coordinated-value-zero-header-' + str(delta), issued,
+                        (at + delta, held + delta), command=command)
     taken = snapshot('step', 8)
     for i in range(32):
         refuses('actual-owned-transient-byte-' + str(i), taken, (k['HMC_TEMP'] + i,))
@@ -298,6 +302,23 @@ def custody_controls(driver, packet, raw, expected, encode, record):
     held = word(active_final, k['HM_TARGET_COPY'])
     refuses('coordinated-final-wire-and-shadow', active_final,
             (target + n - 1, held + n - 1), role='validate')
+    returned_final = next(v for (stage, phase, adopted), v in snapshots.items()
+                          if stage == 'returned' and phase == 9)
+    # A completed Value request must still describe the original scalar.
+    # These are real reached checkpoints after the actual owned return,
+    # after adoption, and on both sides of the final independent validator.
+    for name, checkpoint, role in (
+            ('completed-before-adopt', taken, 'import'),
+            ('adopted-before-next-scalar', appended, 'import'),
+            ('final-validator-entry', active_final, 'validate'),
+            ('final-ready-delivery', returned_final, 'import')):
+        at = word(checkpoint, k['HV_REQUEST'])
+        held = word(checkpoint, k['HV_SNAPSHOT'])
+        size = word(checkpoint, k['HV_REQUEST_N'])
+        assert size > 128
+        for delta in (*range(16, 96, 8), 112, 120, size - 1):
+            refuses('coordinated-late-value-' + name + '-' + str(delta),
+                    checkpoint, (at + delta, held + delta), role=role)
     ready = bytes(state)
     refuses('same-sequence-finished-import-replay', ready)
     # Inspect real newly owned values only from the actual successful state.
