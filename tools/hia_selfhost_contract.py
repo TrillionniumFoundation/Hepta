@@ -3949,6 +3949,23 @@ SOURCE_FILES = (
     'tools/qualify_hia_heap_native_iteration.py',
     'examples/hia_bootstrap/heap_native_iteration.hepta',
     'docs/HIA_HEAP_NATIVE_ITERATION.md',
+    'docs/HIA_HEAP_NATIVE_COMPONENT_SUCCESSORS.md',
+    'tools/generate_hia_heap_native_hash.py',
+    'tools/generate_hia_heap_native_hash_exception.py',
+    'tools/generate_hia_heap_native_hash_unicode.py',
+    'tools/generate_hia_heap_native_items.py',
+    'tools/generate_hia_heap_native_record_digest.py',
+    'tools/generate_hia_heap_native_record_export.py',
+    'tools/generate_hia_heap_native_record_fields.py',
+    'tools/generate_hia_heap_native_references.py',
+    'tools/generate_hia_heap_native_scalar_entrypoints.py',
+    'tools/generate_hia_heap_native_unicode_object.py',
+    'tools/qualify_hia_heap_native_hash.py',
+    'tools/qualify_hia_heap_native_hash_unicode.py',
+    'tools/qualify_hia_heap_native_items.py',
+    'tools/qualify_hia_heap_native_record_fields.py',
+    'tools/qualify_hia_heap_native_references.py',
+    'tools/qualify_hia_heap_native_unicode_object.py',
 )
 
 
