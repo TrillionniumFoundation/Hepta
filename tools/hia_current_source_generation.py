@@ -28,6 +28,10 @@ CHANGED_INPUTS = (SERVICE, REGISTRY, BUILDER, VERIFICATION_TEST)
 SOURCE8_BUILDER = {'bytes': 31169, 'sha256': 'f2ebc4b904ad8b34ff4dac8cb9268edfcb7cf71279ce217d536fbd894648dbc6'}
 SOURCE8_BUILDER_READER = 'tools/hia_source8_builder_history.py'
 SOURCE8_BUILDER_READER_SHA256 = '917d3cec041891638f71f48ac931bbf3a7476ff297a062070d1dbc5d3afc185f'
+SOURCE8_DISPATCH = 'hepta/hia_program_runtime_dispatch.py'
+SOURCE8_DISPATCH_CURRENT = {'bytes': 23556, 'sha256': 'e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264'}
+SOURCE8_DISPATCH_BINDING_READER = 'tools/hia_source8_dispatch_binding_history.py'
+SOURCE8_DISPATCH_BINDING_READER_PIN = {'bytes': 15108, 'sha256': '28356140232e96337b8172ad2465210b8c6467a59f61d2b9175f81cc95b5bbf1'}
 STORE_REGISTRATION_READER = 'tools/hia_store_registration_source_history.py'
 STORE_REGISTRATION_READER_SHA256 = 'f7b11b7c81e256304da56adda48b6ba1f0087654662653e45a64f6be84ed2cb2'
 REGISTERED_STORE_READER_CURRENT = {'bytes': 48443, 'sha256': '8d667378649fd825414026a5dacff11d001be9e497d6da4b362e15612f1c5426'}
@@ -128,6 +132,7 @@ class PhysicalHistory:
         self.bootstrap = None
         self.project_reader = False
         self.source8_builder_history = None
+        self.source8_dispatch_binding = False
 
     def capture(self, path):
         path, name = _name(self.root, path)
@@ -216,8 +221,21 @@ def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
             from tools import hia_source8_builder_history as source8
             if Path(source8.__file__).read_bytes() != reader_raw:
                 raise ValueError('source generation imported another Source8 builder reader')
-            projected, h.source8_builder_history = source8.prepare(
-                h.root, {BUILDER: raw}, take=h.capture)
+            dispatch_raw = h.capture(h.root / SOURCE8_DISPATCH)
+            if pin(dispatch_raw) == SOURCE8_DISPATCH_CURRENT:
+                binding_raw = h.capture(h.root / SOURCE8_DISPATCH_BINDING_READER)
+                if pin(binding_raw) != SOURCE8_DISPATCH_BINDING_READER_PIN:
+                    raise ValueError('source generation dispatch binding reader differs')
+                from tools import hia_source8_dispatch_binding_history as binding
+                if (Path(binding.__file__).read_bytes() != binding_raw
+                        or binding._EXECUTED_SOURCE != binding_raw):
+                    raise ValueError('source generation imported another dispatch binding reader')
+                projected, h.source8_builder_history = binding.prepare(
+                    h.root, {BUILDER: raw}, take=h.capture)
+                h.source8_dispatch_binding = True
+            else:
+                projected, h.source8_builder_history = source8.prepare(
+                    h.root, {BUILDER: raw}, take=h.capture)
             raw = projected[BUILDER]
         if pin(raw) != CURRENT[name]:
             raise ValueError('source generation is mixed or unreviewed: ' + name)
@@ -269,7 +287,10 @@ def verify_unchanged(history):
     for name in tuple(history._initial):
         history.capture(history.root / name)
     if history.source8_builder_history is not None:
-        from tools import hia_source8_builder_history as source8
+        if history.source8_dispatch_binding:
+            from tools import hia_source8_dispatch_binding_history as source8
+        else:
+            from tools import hia_source8_builder_history as source8
         source8.verify_unchanged(history.source8_builder_history)
     elif pin(history.captures[BUILDER]) == SOURCE8_BUILDER:
         raise ValueError('source generation lost its explicit Source8 builder history')
@@ -284,7 +305,10 @@ def verify_unchanged(history):
 
 def _source8_terminal_physical(history):
     """Keep the physical inventory current after all nested take callbacks."""
-    from tools import hia_source8_builder_history as source8
+    if history.source8_dispatch_binding:
+        from tools import hia_source8_dispatch_binding_history as source8
+    else:
+        from tools import hia_source8_builder_history as source8
     source8.verify_physical_unchanged(history.source8_builder_history)
     _terminal_physical(history)
 
