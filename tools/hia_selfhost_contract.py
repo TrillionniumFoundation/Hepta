@@ -3991,6 +3991,9 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/heap_native_live_validate.hepta',
     'tools/generate_hia_heap_native_live_import.py',
     'tools/qualify_hia_heap_native_live_import.py',
+    'tools/hia_current_compiler_binding.py',
+    'tools/qualify_hia_current_compiler_binding.py',
+    'tests/test_hia_current_compiler_binding.py',
 )
 
 
