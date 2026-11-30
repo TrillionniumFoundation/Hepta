@@ -203,12 +203,19 @@ def admit(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     return 0
 
 def inventory(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
-    if length(s) < 24 or uint(s, 0, 8) != INVENTORY_MAGIC:
+    if length(s) < 24:
+        return bad(w, 16)
+    inventory_magic = uint(s, 0, 8)
+    if inventory_magic != INVENTORY_MAGIC and inventory_magic != COLLECTION_INVENTORY_MAGIC:
         return bad(w, 16)
     count = uint(s, 8, 8)
     package_bytes = uint(s, 16, 8)
-    if count == 0 or count > MAX_RELEASE_MEMBERS or package_bytes < 24 or package_bytes > RELEASE_WIRE_LIMIT:
-        return bad(w, 16)
+    if inventory_magic == INVENTORY_MAGIC:
+        if count == 0 or count > MAX_RELEASE_MEMBERS or package_bytes < 24 or package_bytes > RELEASE_WIRE_LIMIT:
+            return bad(w, 16)
+    else:
+        if count == 0 or count > COLLECTION_MEMBER_LIMIT or package_bytes < 64 or package_bytes > COLLECTION_WIRE_LIMIT:
+            return bad(w, 16)
     at = 24
     used = 16
     i = 0
@@ -506,9 +513,13 @@ def policy_source():
     roles += ['    return 0']
     source = POLICY.replace('ROLE_FUNCTION', '\n'.join(roles))
     from tools.generate_hia_release_install import MAX_RELEASE_MEMBERS, WIRE_LIMIT as RELEASE_WIRE_LIMIT
+    from tools import generate_hia_release_collection as collection
     values = {'INVENTORY_WORD': int.from_bytes(b'inventor', 'little'),
               'INVENTORY_MAGIC': int.from_bytes(b'HIAINV01', 'little'),
               'ATTEST_MAGIC': int.from_bytes(b'HIAATT01', 'little'),
+              'COLLECTION_INVENTORY_MAGIC': int.from_bytes(b'HIAINV02', 'little'),
+              'COLLECTION_MEMBER_LIMIT': collection.CONSTANTS['MEMBER_LIMIT'],
+              'COLLECTION_WIRE_LIMIT': collection.CONSTANTS['SET_LIMIT'],
               'MAX_RELEASE_MEMBERS': MAX_RELEASE_MEMBERS, 'RELEASE_WIRE_LIMIT': RELEASE_WIRE_LIMIT,
               'POLICY_WORK_BYTES': MIN_POLICY_WORK_BYTES, 'TEMPLATE_SIZE': len(template()[0]),
               'BUNDLE_MAGIC': BUNDLE_MAGIC, 'PACK_MAGIC': PACK_MAGIC,

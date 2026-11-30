@@ -7,6 +7,7 @@ JSON output are authored in HIA, with the original descriptor/atomic protocol.
 from __future__ import annotations
 import argparse
 import ast
+import re
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -224,6 +225,36 @@ def program():
            for function in source["functions"] for block in function["blocks"] for operation in block["ops"]):
         raise ValueError("collection state slot is no longer reserved")
     replacement=replacements()
+    # HIAINV02 is the explicit collection-size inventory profile.  Keep
+    # the legacy direct-HIA program and all original record bytes intact.
+    inventory_site = (
+        'block b33(v263:readbuf,v264:mutbuf,v265:mutbuf)\n'
+        '  v269:u64 = const() {"value":196624}\n'
+        '  v270:u64 = const() {"value":48}\n'
+        '  v271:u64 = call(v265,v270) {"function":"f33"}\n'
+        '  v272:u64 = call(v265,v269,v271) {"function":"f35"}\n'
+        '  v273:u64 = const() {"value":2}\n'
+        '  v274:u64 = call(v265,v273) {"function":"f22"}\n'
+        '  v275:u64 = const() {"value":196608}\n'
+    )
+    legacy_f8_text = original.decode().split("fn f8(", 1)[1].split("\nend\n", 1)[0]
+    variables = {int(name[1:]) for name in re.findall(r"\bv[0-9]+\b", legacy_f8_text)}
+    first_variable = max(variables) + 1
+    second_variable = first_variable + 1
+    if first_variable in variables or second_variable in variables:
+        raise ValueError("collection inventory variable collision")
+    inventory_magic = int.from_bytes(b"HIAINV02", "little")
+    inventory_patch = inventory_site + (
+        f'  v{first_variable}:u64 = const() {{"value":{inventory_magic}}}\n'
+        f'  v{second_variable}:u64 = call(v265,v275,v{first_variable}) {{"function":"f35"}}\n'
+    )
+    if original.decode().count(inventory_site) != 1:
+        raise ValueError("legacy finalizer collection inventory patch site changed")
+    inventory_source = assemble_program(
+        original.decode().replace(inventory_site, inventory_patch, 1)
+    ).as_dict()
+    replacement["f8"] = next(function for function in inventory_source["functions"]
+                             if function["name"] == "f8")
     source["functions"]=[replacement.get(function["name"],function) for function in source["functions"]]
     initializer=deepcopy(original_functions["f37"]);initializer["name"]="f38"
     source["functions"].append(initializer)
@@ -244,7 +275,7 @@ def program():
     if len(changes)!=2:
         raise ValueError("legacy finalizer subprocess request/receipt sites changed")
     changed={name for name in original_functions if functions[name]!=original_functions[name]}
-    if changed!={"f6","f9","f17","f18","f24","f37"}:
+    if changed!={"f6","f8","f9","f17","f18","f24","f37"}:
         raise ValueError("unexpected collection finalizer changed functions: "+repr(changed))
     source["module"]="release_collection_finalize"
     source["schema"]="hepta.hia.program.v9"
