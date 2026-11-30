@@ -249,6 +249,19 @@ def hv_issue(o:mutbuf,magic:u64,operation:u64,a:u64,b:u64,c:u64,arg0:u64,arg1:u6
     hput(o,HV_CLASSIFICATION,HMC_MAX)
     return HV_CALL
 
+def hv_request_caps(o:mutbuf,at:u64) -> bool:
+    if at<HMC_DATA or hspan(o,at,128)==False:
+        return False
+    i=0
+    while i<3:
+        j=0
+        while j<24:
+            if byte(o,at+24+i*24+j)!=byte(o,HV_A_COPY+i*32+j):
+                return False
+            j=j+1
+        i=i+1
+    return True
+
 def hv_unchanged(o:mutbuf) -> bool:
     if hv_outer(o)==False or hget(o,HV_STATE)!=1:
         return False
@@ -270,6 +283,8 @@ def hv_unchanged(o:mutbuf) -> bool:
         return False
     reply=hget(o,HV_REPLY_SNAPSHOT)
     if reply!=held+n or reply!=hget(o,HV_CAPTURED_REPLY_SNAPSHOT) or hspan(o,reply,HV_REPLY_BYTES)==False:
+        return False
+    if hv_request_caps(o,at)==False:
         return False
     i=0
     while i<n:
@@ -431,6 +446,8 @@ def hv_saved_reply(o:mutbuf) -> bool:
     if at<HMC_DATA or n<128 or hspan(o,at,n)==False or hspan(o,held,n)==False or hspan(o,snapshot,HV_REPLY_BYTES)==False:
         return False
     if held!=at+n or snapshot!=held+n:
+        return False
+    if hv_request_caps(o,at)==False:
         return False
     i=0
     while i<n:
