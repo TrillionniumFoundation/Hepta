@@ -1199,7 +1199,22 @@ NATIVE_COLD_CI_PREDECESSORS = {'tests/test_hia_native_cold_ci.py': {'current': {
                                                              'original': '                               '
                                                                          'timeout_seconds=240, '
                                                                          'environment=environment)\n',
-                                                             'original_offset': 12519}]}}
+                                                             'original_offset': 12519}]},
+ 'tools/hia_cold_compiler.py': {'current': {'bytes': 10874,
+             'sha256': 'd5b1a0c3a7bf212afafae976705d1abf60679437d0febcefe93ad1dcb86aa38a'},
+ 'original': {'bytes': 10691,
+              'sha256': '849366a2dba026adac77aa6f5105698982362d84c31d3f434e8cd4bdce802f0c'},
+ 'splices': [{'current': '    try:\n'
+                         '        return read_cold_build_inputs(cold_report, '
+                         'generation_index=generation_index).compiler\n'
+                         '    except ValueError as error:\n'
+                         "        raise ValueError('a completed matching native cold qualification "
+                         "is required: '\n"
+                         '                         + str(error)) from error\n',
+              'current_offset': 10315,
+              'original': '    return read_cold_build_inputs(cold_report, '
+                          'generation_index=generation_index).compiler\n',
+              'original_offset': 10315}]}}
 
 
 def original_native_cold_ci_source(name, raw):
