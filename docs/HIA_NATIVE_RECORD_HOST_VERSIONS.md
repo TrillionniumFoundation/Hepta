@@ -69,8 +69,35 @@ dataclass source, C compiler, observed profiles, compiled extensions, native
 compile receipts and logs are retained in
 `docs/evidence/native_record/four-runtime-cpython{311,312,313,314}-components.json.gz`.
 `four-runtime-local-results.json` records each archive identity and source map.
-At this commit the new four-version CI is configured but has not yet executed;
-these are local results, not a claim about a later CI run.
+The implementation commit first recorded these local results. Its exact-source
+four-version CI subsequently completed, as recorded below.
+
+## Exact-source CI results
+
+[PR workflow run 46632559054](https://github.com/TrillionniumFoundation/Hepta/actions/runs/46632559054)
+checked out `62d3332b0aed475d3568921a8e44f6325774e7cc`, tree
+`96ca363e8961b22ffd2f4b68eee7bde875b71914`. All four jobs completed every
+step successfully, including checked-in source regeneration equality, three
+actual native bootstrap generations, all 14 component commands / 12 reports,
+and the independent native-image identity check:
+
+| Actual CI runtime | Job | Component evidence SHA256 |
+|---|---:|---|
+| CPython 3.11.18 | 142590592875 | `10d86fb55ee9734e2df8fe2efe4bb82279a9db6ef3f2511b3a93a4037d64e471` |
+| CPython 3.12.16 | 142590592309 | `5630931dddadeff9f9b0d5cf998bc38ac7040a4fb870e518f760f3e741443c33` |
+| CPython 3.13.18 | 142590592888 | `4691374c9491fed83951bfb15773ffbb23e34fba14616b211bcb17c0ba7f15d7` |
+| CPython 3.14.10 | 142590592791 | `1dcd899c1d08b4f35c9d3fe7ab0326232815ac18b4f2d446e1252fc99b00f873` |
+
+All eight complete bootstrap/component archives were recovered from their
+numbered raw-byte log streams and independently verified for length, SHA256
+and Git blob identity. They are retained as
+`docs/evidence/native_record/four-runtime-62d3332-cpython{311,312,313,314}-{bootstrap,components}.json.gz`.
+The full job steps, archive identities, observed host profiles and metrics are
+in `four-runtime-62d3332-ci-results.json`. Every one of the 29 component source
+pins, 296 retained public providers, and 3,042 bootstrap source pins was checked
+against the exact checked Git commit. The bootstrap inventory is the existing
+B0 component trust boundary; it is not the separate final native cold domain.
+No qualification is transferred to later implementation changes.
 
 ## Retained failures and measurement isolation
 
