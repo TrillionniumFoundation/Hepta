@@ -300,7 +300,9 @@ class AgentQueryIntegrationTests(AgentQueryFixture, unittest.TestCase):
     def test_actual_sdist_wheel_and_worker_bundle_need_no_per_call_environment(self):
         from hepta.hia_agent_contract import (
             DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES,
-            COMPILER_BUILD_FILES, PUBLICATION_BUILD_FILES,
+            COMPILER_BUILD_FILES, PUBLICATION_BUILD_FILES, EMITTER_BUILD_FILES,
+            BACKEND_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, CONTINUATION_BUILD_FILES,
+            MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES,
         )
         from tests.test_hia_edit_query import fixture
         from tools.hia_agent_native_qualification import exhaustive_u8_workload
@@ -314,7 +316,9 @@ class AgentQueryIntegrationTests(AgentQueryFixture, unittest.TestCase):
                 shutil.copy2(ROOT / filename, stage / filename)
         resources = (*('docs/' + name for name in DISCOVERY_FILES),
                      *NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES,
-                     *COMPILER_BUILD_FILES, *PUBLICATION_BUILD_FILES)
+                     *COMPILER_BUILD_FILES, *PUBLICATION_BUILD_FILES, *EMITTER_BUILD_FILES,
+                     *BACKEND_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *CONTINUATION_BUILD_FILES,
+                     *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES)
         self.assertIn("examples/hia_bootstrap/agent_query.hepta", NATIVE_SOURCE_FILES)
         for relative in resources:
             target = stage / relative
