@@ -44,10 +44,18 @@ def payload_sha256(wire) -> bytes:
     No service, installation or compiler trust root is changed by selection.
     """
     stream_manifest=os.environ.get('HEPTA_HIA_SHA256_STREAM_MANIFEST')
+    if stream_manifest == '':
+        raise ValueError('SHA256 stream selector must not be empty')
     if stream_manifest and type(wire) is bytes:
         from .hia_sha256_stream_native import installed_stream_hasher
         return installed_stream_hasher(stream_manifest).digest(wire)
     manifest=os.environ.get('HEPTA_HIA_SHA256_MANIFEST')
+    if manifest == '':
+        raise ValueError('SHA256 selector must not be empty')
     if manifest and type(wire) is bytes and len(wire)<=MAX_BYTES:
         return installed_hasher(manifest).digest(wire)
     return _foreign_sha256(wire).digest()
+
+# Bind this executing input adapter, including selectors and native custody.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

@@ -1,8 +1,9 @@
 """Exact object-to-load-image binding for the narrow Safe Core checker.
 
 This is deliberately not a general ELF linker verifier.  It accepts the closed
-GNU-ld shared-library shape used by Safe Core: two functions, one ``abort`` PLT
-slot, immediate binding, no startup hooks, and no text relocations.  The loader,
+shared-library shapes used by Safe Core: a direct exported function or
+an internal function plus its entry wrapper, one ``abort`` PLT slot, immediate
+binding, no startup hooks, and no text relocations. The loader,
 libc's nonreturning abort and ELF parsing implementation remain trusted.
 """
 from __future__ import annotations
@@ -24,6 +25,19 @@ def require(condition, message):
 
 class _ELF:
     def __init__(self, data, kind):
+        from .hia_safe_core_elf_inventory_native import selected_safe_core_elf_inventory
+
+        selected = self._native_inventory = selected_safe_core_elf_inventory()
+        if selected is None:
+            self._reference_inventory(data, kind)
+            return
+        self.sections, self.segments, self.authorities = selected.inventory(data, kind, authorities=True)
+        self.data = data
+        self.by_name = {section['name']: section for section in self.sections}
+
+    def _reference_inventory(self, data, kind):
+        self._native_inventory = None
+        self.authorities = {}
         require(type(data) is bytes and 64 <= len(data) <= 8 * 1024 * 1024,
                 "expected bounded immutable ELF bytes")
         self.data = data
@@ -93,6 +107,11 @@ class _ELF:
         return struct.unpack(fmt, self.slice(offset, struct.calcsize(fmt)))
 
     def string(self, offset, size, index):
+        if self._native_inventory is not None:
+            return self._native_inventory.string(self.data, offset, size, index)
+        return self._reference_string(offset, size, index)
+
+    def _reference_string(self, offset, size, index):
         require(0 <= index < size, "string index is outside the table")
         data = self.slice(offset, size)
         end = data.find(b"\0", index)
@@ -103,13 +122,18 @@ class _ELF:
             raise SafeCoreELFRejected("non-ASCII ELF name") from exc
 
     def section(self, name, typ=None):
-        require(name in self.by_name, "missing section " + name)
-        result = self.by_name[name]
+        result = self.authorities[name] if name in self.authorities else self.by_name.get(name)
+        require(result is not None, "missing section " + name)
         require(typ is None or result["type"] == typ, "section kind differs: " + name)
         return result
 
     def symbols(self, name):
         section = self.section(name)
+        if self._native_inventory is not None:
+            return self._native_inventory.symbols(self.data, section['index'])
+        return self._reference_symbols(section)
+
+    def _reference_symbols(self, section):
         require(section["type"] in (2, 11) and section["entsize"] == 24 and
                 section["size"] % 24 == 0 and section["size"] <= 24 * 32,
                 "symbol table is outside the profile")
@@ -124,6 +148,11 @@ class _ELF:
         return result
 
     def load_binding(self, section, permissions):
+        if self._native_inventory is not None:
+            return self._native_inventory.load_binding(self.data, section, permissions)
+        return self._reference_load_binding(section, permissions)
+
+    def _reference_load_binding(self, section, permissions):
         matches = [seg for seg in self.segments if seg["type"] == 1 and
                    seg["addr"] <= section["addr"] and
                    section["addr"] + section["size"] <= seg["addr"] + seg["filesz"]]
@@ -136,6 +165,19 @@ class _ELF:
 
 
 def _functions(elf, section, table):
+    if elf._native_inventory is not None:
+        index = elf.section(table)['index']
+        return elf._native_inventory.functions(elf.data, index, section)
+    return _reference_functions(elf, section, table)
+
+
+def _owned_functions(elf, section, kind):
+    if elf._native_inventory is None:
+        return _reference_functions(elf, section, ".symtab")
+    return elf._native_inventory.owned_functions(elf.data, kind)
+
+
+def _reference_functions(elf, section, table):
     rows = elf.symbols(table)
     result = {}
     for row in rows:
@@ -147,6 +189,24 @@ def _functions(elf, section, table):
                 "function is repeated or lies outside exact text")
         result[row["name"]] = row
     return result
+
+
+def _reference_function_link(srcfunc, dstfunc, export, size, address):
+    direct = set(srcfunc) == {export}
+    expected = {export} if direct else {export, "__hia_native_fn_0"}
+    require(set(srcfunc) == set(dstfunc) == expected and (direct or len(expected) == 2),
+            "closed function inventory differs")
+    spans = sorted((row["value"], row["value"] + row["size"]) for row in srcfunc.values())
+    require(spans[0][0] == 0 and spans[-1][1] == size and
+            all(left[1] == right[0] for left, right in zip(spans, spans[1:])),
+            "function ranges do not exactly partition text")
+    for name, row in srcfunc.items():
+        dest = dstfunc[name]
+        require(dest["value"] == address + row["value"] and
+                dest["size"] == row["size"] and
+                (dest["info"], dest["other"]) == (row["info"], row["other"]),
+                "linker changed a function identity or extent")
+    return direct
 
 
 def _elf_hash(name):
@@ -167,14 +227,25 @@ def _gnu_hash(name):
     return value
 
 
-def _lookup_tables(final, tags, dynsymbols, export):
-    """Bind loader name/version lookup, not merely symbol-table spellings."""
+def _reference_dynamic_order(dynsymbols, export):
     require(len(dynsymbols) == 3 and dynsymbols[0] ==
             {"name": "", "info": 0, "other": 0, "shndx": 0, "value": 0, "size": 0} and
             dynsymbols[1] == {"name": "abort", "info": 18, "other": 0, "shndx": 0, "value": 0, "size": 0} and
             dynsymbols[2]["name"] == export, "closed dynamic symbol order differs")
-    table = final.section(".hash", 5)
-    require(tags.get(4) == table["addr"] and table["size"] >= 8,
+
+
+def _lookup_tables(final, tags, dynsymbols, export):
+    """Bind loader name/version lookup, not merely symbol-table spellings."""
+    _reference_dynamic_order(dynsymbols, export)
+    _reference_sysv_lookup(final.section(".hash", 5), tags.get(4), dynsymbols)
+    _reference_gnu_lookup(final.section(".gnu.hash", 0x6ffffff6), tags.get(0x6ffffef5), export)
+    versions = final.section(".gnu.version", 0x6fffffff)
+    needed = final.section(".gnu.version_r", 0x6ffffffe)
+    _reference_symbol_versions(final, tags, versions, needed)
+
+
+def _reference_sysv_lookup(table, authority, dynsymbols):
+    require(authority == table["addr"] and table["size"] >= 8,
             "SysV hash authority differs")
     buckets, chains = struct.unpack_from("<II", table["data"])
     require(1 <= buckets <= 64 and chains == 3 and table["size"] == 8 + 4 * (buckets + chains),
@@ -191,8 +262,9 @@ def _lookup_tables(final, tags, dynsymbols, export):
             index = nexts[index]
     require(seen == {1, 2}, "SysV lookup omits a dynamic symbol")
 
-    table = final.section(".gnu.hash", 0x6ffffff6)
-    require(tags.get(0x6ffffef5) == table["addr"] and table["size"] >= 16,
+
+def _reference_gnu_lookup(table, authority, export):
+    require(authority == table["addr"] and table["size"] >= 16,
             "GNU hash authority differs")
     count, first, bloom_size, shift = struct.unpack_from("<IIII", table["data"])
     require(1 <= count <= 64 and first == 2 and bloom_size in {1, 2, 4, 8} and shift < 32 and
@@ -208,7 +280,8 @@ def _lookup_tables(final, tags, dynsymbols, export):
     require(bloom == expected_bloom and bucket_words == expected_buckets and chain == value | 1,
             "GNU lookup does not exactly resolve the checked export")
 
-    versions, needed = final.section(".gnu.version", 0x6fffffff), final.section(".gnu.version_r", 0x6ffffffe)
+
+def _reference_symbol_versions(final, tags, versions, needed):
     require(tags.get(0x6ffffff0) == versions["addr"] and versions["data"] == struct.pack("<HHH", 0, 2, 1) and
             tags.get(0x6ffffffe) == needed["addr"] and tags.get(0x6fffffff) == 1 and needed["size"] == 32,
             "loader symbol-version authority differs")
@@ -222,115 +295,7 @@ def _lookup_tables(final, tags, dynsymbols, export):
             "abort is not bound to the reviewed libc symbol version")
 
 
-def bind_final_artifact(object_bytes, final_bytes, export):
-    """Bind untrusted supplied ELF bytes without a producer's text or symbol map."""
-    obj = _ELF(object_bytes, 1)
-    text = obj.section(".text", 1)["data"]
-    return bind_final_image(object_bytes, text, final_bytes, export)
-
-def bind_final_image(object_bytes, text_bytes, final_bytes, export):
-    """Check every relocated byte and return exact machine-entry coordinates.
-
-    This consumes bytes, never objdump output or a producer-supplied symbol map.
-    The returned abort call sites have been checked through E8, PLT, GOT,
-    R_X86_64_JUMP_SLOT and the loader's actual dynamic table.
-    """
-    obj, final = _ELF(object_bytes, 1), _ELF(final_bytes, 3)
-    inspect_owned_shared_elf(final_bytes, (export,))
-    allocated = {".hash", ".gnu.hash", ".dynsym", ".dynstr", ".gnu.version", ".gnu.version_r",
-                 ".rela.plt", ".plt", ".text", ".eh_frame", ".dynamic", ".got"}
-    for section in final.sections:
-        # The dynamic table names loader authorities independently of section
-        # flags.  Their allocation bit cannot opt out of the PT_LOAD binding
-        # below; otherwise the checker may inspect bytes the loader never uses.
-        if section["name"] in allocated:
-            require(section["flags"] & 2,
-                    "loader section lacks required allocation flag: " + section["name"])
-        if section["flags"] & 2:
-            require(section["name"] in allocated and section["flags"] in {2, 3, 6, 0x42},
-                    "unreviewed allocated loader section")
-            if section["size"]:
-                permissions = 6 if section["flags"] & 1 else 5 if section["flags"] & 4 else 4
-                final.load_binding(section, permissions)
-    require(final.section(".eh_frame")["size"] == 0,
-            "unreviewed nonempty unwinding metadata")
-    source, linked = obj.section(".text", 1), final.section(".text", 1)
-    require(source["flags"] == linked["flags"] == 6 and source["addr"] == 0 and
-            source["data"] == text_bytes and source["size"] == linked["size"],
-            "source and final text shapes differ")
-    require(linked["size"] <= 64 * 1024, "Safe Core text budget exceeded")
-    srcfunc = _functions(obj, source, ".symtab")
-    dstfunc = _functions(final, linked, ".symtab")
-    expected = {export, "__hia_native_fn_0"}
-    require(set(srcfunc) == set(dstfunc) == expected, "closed function inventory differs")
-    spans = sorted((row["value"], row["value"] + row["size"]) for row in srcfunc.values())
-    require(spans[0][0] == 0 and spans[0][1] == spans[1][0] and
-            spans[1][1] == source["size"], "function ranges do not exactly partition text")
-    for name, row in srcfunc.items():
-        dest = dstfunc[name]
-        require(dest["value"] == linked["addr"] + row["value"] and
-                dest["size"] == row["size"] and
-                (dest["info"], dest["other"]) == (row["info"], row["other"]),
-                "linker changed a function identity or extent")
-    dynamic_exports = _functions(final, linked, ".dynsym")
-    require(set(dynamic_exports) == {export} and
-            dynamic_exports[export] == dstfunc[export], "loader export identity differs")
-    dynsymbols = final.symbols(".dynsym")
-    undefined = [row["name"] for row in dynsymbols if row["name"] and row["shndx"] == 0]
-    require(undefined == ["abort"], "Safe Core admits only the nonreturning abort import")
-
-    plt, got, rela = (final.section(".plt", 1), final.section(".got", 1),
-                      final.section(".rela.plt", 4))
-    require(plt["flags"] == 6 and plt["size"] == 32 and got["flags"] == 3 and got["size"] == 32,
-            "PLT/GOT shape is outside the immediate-binding profile")
-    require({s["name"] for s in final.sections if s["flags"] & 4} == {".text", ".plt"},
-            "unexpected executable section")
-    textload = final.load_binding(linked, 5)
-    require([s for s in final.segments if s["type"] == 1 and s["flags"] & 1] == [textload],
-            "additional executable load segment")
-    require(final.load_binding(plt, 5) == textload and plt["addr"] == textload["addr"] and
-            linked["addr"] == plt["addr"] + plt["size"] and
-            linked["addr"] + linked["size"] == textload["addr"] + textload["filesz"],
-            "executable segment contains unbound bytes")
-    writable = final.load_binding(got, 6)
-    relros = [s for s in final.segments if s["type"] == 0x6474E552]
-    require(len(relros) == 1, "expected exactly one RELRO authority")
-    relro = relros[0]
-    require(relro["flags"] == 4 and relro["align"] == 1 and
-            relro["filesz"] == relro["memsz"] and relro["memsz"] > 0 and
-            writable["addr"] <= relro["addr"] and
-            relro["addr"] + relro["memsz"] <= writable["addr"] + writable["filesz"] and
-            relro["offset"] - writable["offset"] == relro["addr"] - writable["addr"],
-            "RELRO differs from the reviewed writable load mapping")
-    # glibc elf/dl-reloc.c:_dl_protect_relro protects
-    # [ALIGN_DOWN(start), ALIGN_DOWN(end)) with PROT_READ.
-    # Raw GOT containment alone neither establishes its effective protection
-    # nor prevents a forged RELRO range from removing execution from .text.
-    protected_start = relro["addr"] // 4096 * 4096
-    protected_end = (relro["addr"] + relro["memsz"]) // 4096 * 4096
-    require(writable["addr"] // 4096 * 4096 <= protected_start < protected_end <=
-            (writable["addr"] + writable["memsz"] + 4095) // 4096 * 4096 and
-            protected_start <= got["addr"] and got["addr"] + got["size"] <= protected_end,
-            "GOT is outside the effective RELRO page protection")
-    require([s["name"] for s in final.sections if s["type"] in (4, 9)] == [".rela.plt"] and
-            rela["entsize"] == 24 and rela["size"] == 24 and
-            rela["link"] == final.section(".dynsym")["index"] and rela["info"] == got["index"],
-            "unreviewed dynamic relocation inventory")
-    slot, info, addend = struct.unpack("<QQq", rela["data"])
-    require(info & 0xffffffff == 7 and info >> 32 < len(dynsymbols) and
-            dynsymbols[info >> 32]["name"] == "abort" and addend == 0 and
-            slot == got["addr"] + 24, "abort GOT relocation changed")
-    p = plt["data"]
-    require(p[:2] == b"\xff\x35" and p[6:8] == b"\xff\x25" and p[12:16] == b"\x0f\x1f\x40\0" and
-            plt["addr"] + 6 + struct.unpack("<i", p[2:6])[0] == got["addr"] + 8 and
-            plt["addr"] + 12 + struct.unpack("<i", p[8:12])[0] == got["addr"] + 16 and
-            p[16:18] == b"\xff\x25" and plt["addr"] + 22 + struct.unpack("<i", p[18:22])[0] == slot and
-            p[22:27] == b"\x68\0\0\0\0" and p[27] == 0xe9 and
-            plt["addr"] + 32 + struct.unpack("<i", p[28:32])[0] == plt["addr"],
-            "abort PLT instruction or GOT target differs")
-
-    dynamic = final.section(".dynamic", 6)
-    final.load_binding(dynamic, 6)
+def _reference_dynamic_tags(final, dynamic, got, rela):
     authorities = [s for s in final.segments if s["type"] == 2]
     require(len(authorities) == 1 and authorities[0]["offset"] == dynamic["offset"] and
             authorities[0]["addr"] == dynamic["addr"] and authorities[0]["filesz"] == dynamic["size"],
@@ -351,13 +316,50 @@ def bind_final_image(object_bytes, text_bytes, final_bytes, export):
     require(tags.get(3) == got["addr"] and tags.get(2) == 24 and tags.get(20) == 7 and
             tags.get(23) == rela["addr"] and tags.get(30) == 8 and tags.get(0x6ffffffb) == 1,
             "PLT is not the exact immediately bound abort slot")
-    _lookup_tables(final, tags, dynsymbols, export)
+    return tags
 
-    relsec = obj.section(".rela.text", 4)
-    require(relsec["entsize"] == 24 and relsec["size"] == 48 and
-            relsec["info"] == source["index"] and relsec["link"] == obj.section(".symtab")["index"],
-            "object relocation inventory is outside the one-function profile")
+
+def _reference_relro(final, writable, got):
+    relros = [s for s in final.segments if s["type"] == 0x6474E552]
+    require(len(relros) == 1, "expected exactly one RELRO authority")
+    relro = relros[0]
+    require(relro["flags"] == 4 and relro["align"] == 1 and
+            relro["filesz"] == relro["memsz"] and relro["memsz"] > 0 and
+            writable["addr"] <= relro["addr"] and
+            relro["addr"] + relro["memsz"] <= writable["addr"] + writable["filesz"] and
+            relro["offset"] - writable["offset"] == relro["addr"] - writable["addr"],
+            "RELRO differs from the reviewed writable load mapping")
+    # glibc elf/dl-reloc.c:_dl_protect_relro protects
+    # [ALIGN_DOWN(start), ALIGN_DOWN(end)) with PROT_READ.
+    # Raw GOT containment alone neither establishes its effective protection
+    # nor prevents a forged RELRO range from removing execution from .text.
+    protected_start = relro["addr"] // 4096 * 4096
+    protected_end = (relro["addr"] + relro["memsz"]) // 4096 * 4096
+    require(writable["addr"] // 4096 * 4096 <= protected_start < protected_end <=
+            (writable["addr"] + writable["memsz"] + 4095) // 4096 * 4096 and
+            protected_start <= got["addr"] and got["addr"] + got["size"] <= protected_end,
+            "GOT is outside the effective RELRO page protection")
+
+def _reference_plt_slot(plt, got, rela, dynsymbols):
+    slot, info, addend = struct.unpack("<QQq", rela["data"])
+    require(info & 0xffffffff == 7 and info >> 32 < len(dynsymbols) and
+            dynsymbols[info >> 32]["name"] == "abort" and addend == 0 and
+            slot == got["addr"] + 24, "abort GOT relocation changed")
+    p = plt["data"]
+    require(p[:2] == b"\xff\x35" and p[6:8] == b"\xff\x25" and p[12:16] == b"\x0f\x1f\x40\0" and
+            plt["addr"] + 6 + struct.unpack("<i", p[2:6])[0] == got["addr"] + 8 and
+            plt["addr"] + 12 + struct.unpack("<i", p[8:12])[0] == got["addr"] + 16 and
+            p[16:18] == b"\xff\x25" and plt["addr"] + 22 + struct.unpack("<i", p[18:22])[0] == slot and
+            p[22:27] == b"\x68\0\0\0\0" and p[27] == 0xe9 and
+            plt["addr"] + 32 + struct.unpack("<i", p[28:32])[0] == plt["addr"],
+            "abort PLT instruction or GOT target differs")
+
+
+def _reference_object_relocations(obj, relsec, text_bytes, linked, plt, dstfunc):
     objectsymbols = obj.symbols(".symtab")
+    expected_calls = {"abort"}
+    if len(dstfunc) == 2:
+        expected_calls.add("__hia_native_fn_0")
     expected_text = bytearray(text_bytes)
     calls, records = {}, []
     for at in range(0, relsec["size"], 24):
@@ -367,7 +369,7 @@ def bind_final_image(object_bytes, text_bytes, final_bytes, export):
                 text_bytes[offset - 1:offset + 4] == b"\xe8\0\0\0\0",
                 "object relocation does not name an E8 rel32 operand")
         name = objectsymbols[info >> 32]["name"]
-        require(name in {"abort", "__hia_native_fn_0"} and offset - 1 not in calls,
+        require(name in expected_calls and offset - 1 not in calls,
                 "unreviewed or duplicate call relocation")
         target = plt["addr"] + 16 if name == "abort" else dstfunc[name]["value"]
         displacement = target - (linked["addr"] + offset + 4)
@@ -376,16 +378,186 @@ def bind_final_image(object_bytes, text_bytes, final_bytes, export):
         calls[offset - 1] = "abort" if name == "abort" else target - linked["addr"]
         records.append(dict(offset=offset, symbol=name, type=4, addend=-4,
                             linked_target=target, displacement=displacement))
-    require({r["symbol"] for r in records} == {"abort", "__hia_native_fn_0"} and
+    require({r["symbol"] for r in records} == expected_calls and
             bytes(expected_text) == linked["data"],
             "final text differs outside exact resolved call fields")
-    return {"text": linked["data"], "text_vaddr": linked["addr"],
-            "entry": srcfunc[export]["value"], "calls": calls,
-            "binding": {"object_sha256": sha256(object_bytes).hexdigest(),
-                        "final_image_sha256": sha256(final_bytes).hexdigest(),
-                        "linked_text_sha256": sha256(linked["data"]).hexdigest(),
-                        "linked_text_file_offset": linked["offset"],
-                        "linked_text_vaddr": linked["addr"], "relocations": records,
-                        "entry_offset": srcfunc[export]["value"],
+    return calls, records
+
+
+def bind_final_artifact(object_bytes, final_bytes, export, *, native_wire=False, projector=None, binder=None):
+    """Bind untrusted supplied ELF bytes without a producer's text or symbol map."""
+    if binder is not None:
+        return binder.bind(object_bytes, final_bytes, export, native_wire=native_wire)
+    obj = _ELF(object_bytes, 1)
+    text = obj.section(".text", 1)["data"]
+    return bind_final_image(object_bytes, text, final_bytes, export, native_wire=native_wire, projector=projector)
+
+def _reference_dynamic_symbols(final, text, export):
+    exports = _functions(final, text, ".dynsym")
+    name = export["name"]
+    require(set(exports) == {name} and exports[name] == export, "loader export identity differs")
+    symbols = final.symbols(".dynsym")
+    undefined = [row["name"] for row in symbols if row["name"] and row["shndx"] == 0]
+    require(undefined == ["abort"], "Safe Core admits only the nonreturning abort import")
+    return symbols
+
+
+def _reference_loader_sections(final):
+    allocated = {".hash", ".gnu.hash", ".dynsym", ".dynstr", ".gnu.version", ".gnu.version_r",
+                 ".rela.plt", ".plt", ".text", ".eh_frame", ".dynamic", ".got"}
+    for section in final.sections:
+        # The dynamic table names loader authorities independently of section
+        # flags.  Their allocation bit cannot opt out of the PT_LOAD binding
+        # below; otherwise the checker may inspect bytes the loader never uses.
+        if section["name"] in allocated:
+            require(section["flags"] & 2,
+                    "loader section lacks required allocation flag: " + section["name"])
+        if section["flags"] & 2:
+            require(section["name"] in allocated and section["flags"] in {2, 3, 6, 0x42},
+                    "unreviewed allocated loader section")
+            if section["size"]:
+                permissions = 6 if section["flags"] & 1 else 5 if section["flags"] & 4 else 4
+                final.load_binding(section, permissions)
+
+def _reference_executable_layout(final, linked, plt, got):
+    require(plt["flags"] == 6 and plt["size"] == 32 and got["flags"] == 3 and got["size"] == 32,
+            "PLT/GOT shape is outside the immediate-binding profile")
+    require({s["name"] for s in final.sections if s["flags"] & 4} == {".text", ".plt"},
+            "unexpected executable section")
+    textload = final.load_binding(linked, 5)
+    require([s for s in final.segments if s["type"] == 1 and s["flags"] & 1] == [textload],
+            "additional executable load segment")
+    require(final.load_binding(plt, 5) == textload and plt["addr"] == textload["addr"] and
+            linked["addr"] == plt["addr"] + plt["size"] and
+            linked["addr"] + linked["size"] == textload["addr"] + textload["filesz"],
+            "executable segment contains unbound bytes")
+
+
+def _reference_dynamic_relocations(final, rela, got):
+    require([s["name"] for s in final.sections if s["type"] in (4, 9)] == [".rela.plt"] and
+            rela["entsize"] == 24 and rela["size"] == 24 and
+            rela["link"] == final.section(".dynsym")["index"] and rela["info"] == got["index"],
+            "unreviewed dynamic relocation inventory")
+
+
+def _reference_object_inventory(obj, rela, text, direct):
+    require(rela["entsize"] == 24 and rela["size"] == (24 if direct else 48) and
+            rela["info"] == text["index"] and rela["link"] == obj.section(".symtab")["index"],
+            "object relocation inventory is outside the one-function profile")
+
+
+def _reference_unwinding(section):
+    require(section["size"] == 0, "unreviewed nonempty unwinding metadata")
+
+
+def _reference_text_geometry(source, linked, text_bytes):
+    require(source["flags"] == linked["flags"] == 6 and source["addr"] == 0 and
+            source["data"] == text_bytes and source["size"] == linked["size"],
+            "source and final text shapes differ")
+    require(linked["size"] <= 64 * 1024, "Safe Core text budget exceeded")
+
+
+def bind_final_image(object_bytes, text_bytes, final_bytes, export, *, native_wire=False, projector=None):
+    """Check every relocated byte and return exact machine-entry coordinates.
+
+    This consumes bytes, never objdump output or a producer-supplied symbol map.
+    The returned abort call sites have been checked through E8, PLT, GOT,
+    R_X86_64_JUMP_SLOT and the loader's actual dynamic table.
+    """
+    obj, final = _ELF(object_bytes, 1), _ELF(final_bytes, 3)
+    inspect_owned_shared_elf(final_bytes, (export,))
+    if final._native_inventory is None:
+        _reference_loader_sections(final)
+        _reference_unwinding(final.section(".eh_frame"))
+    else:
+        final._native_inventory.verify_loader_sections(final.data)
+        final._native_inventory.verify_unwinding(final.data, final.section(".eh_frame"))
+    source, linked = obj.section(".text", 1), final.section(".text", 1)
+    if obj._native_inventory is None or type(text_bytes) is not bytes:
+        _reference_text_geometry(source, linked, text_bytes)
+    else:
+        obj._native_inventory.verify_text_geometry(obj.data, source, linked, text_bytes)
+    relocation_wire = None
+    if obj._native_inventory is None:
+        srcfunc = _owned_functions(obj, source, 1)
+        dstfunc = _owned_functions(final, linked, 3)
+        direct = _reference_function_link(srcfunc, dstfunc, export, source["size"], linked["addr"])
+        entry = srcfunc[export]["value"]
+    elif projector is not None:
+        obj_receipt = obj._native_inventory.owned_function_receipt(obj.data, 1, raw=True)
+        final_receipt = final._native_inventory.owned_function_receipt(final.data, 3, raw=True)
+        direct, entry, _, helper = obj._native_inventory.verify_raw_function_link(
+            obj_receipt, final_receipt, export, projector,
+        )
+    else:
+        obj_receipt = obj._native_inventory.owned_function_receipt(obj.data, 1)
+        final_receipt = final._native_inventory.owned_function_receipt(final.data, 3)
+        direct, entry, _, helper = obj._native_inventory.verify_owned_function_link(
+            obj_receipt, final_receipt, export, receipt=True,
+        )
+    if final._native_inventory is None:
+        dynsymbols = _reference_dynamic_symbols(final, linked, dstfunc[export])
+        plt, got, rela = (final.section(".plt", 1), final.section(".got", 1),
+                          final.section(".rela.plt", 4))
+        _reference_executable_layout(final, linked, plt, got)
+        writable = final.load_binding(got, 6)
+        _reference_relro(final, writable, got)
+        _reference_dynamic_relocations(final, rela, got)
+        _reference_plt_slot(plt, got, rela, dynsymbols)
+        dynamic = final.section(".dynamic", 6)
+        final.load_binding(dynamic, 6)
+        tags = _reference_dynamic_tags(final, dynamic, got, rela)
+        _lookup_tables(final, tags, dynsymbols, export)
+        offset, address, mapped_text = linked["offset"], linked["addr"], linked["data"]
+    else:
+        offset, address, extent, abort = final._native_inventory.verify_final_loader(
+            final.data, export, receipt=True,
+        )
+        mapped_text = final.data[offset:offset + extent]
+
+    relsec = obj.section(".rela.text", 4)
+    if obj._native_inventory is None:
+        _reference_object_inventory(obj, relsec, source, direct)
+        calls, records = _reference_object_relocations(obj, relsec, text_bytes, linked, plt, dstfunc)
+    elif projector is not None:
+        calls, records, relocation_wire = obj._native_inventory.object_relocation_wire(
+            obj.data, mapped_text, address, abort, helper, projector, wire=native_wire,
+        )
+    else:
+        obj._native_inventory.verify_object_inventory(obj.data, relsec, source, obj.section(".symtab"), direct=direct)
+        # Check all names in table order (including unreferenced entries)
+        # before interpreting relocations, as in the retained checker.
+        obj.symbols(".symtab")
+        calls, records, relocation_wire = obj._native_inventory.object_relocations_owned(
+            obj.data, relsec, source, mapped_text, address, abort, helper, wire=native_wire,
+        )
+    return _binding_result(object_bytes, final_bytes, export, offset, address, mapped_text, entry,
+                           direct, calls, records, relocation_wire)
+
+
+def _binding_result(object_bytes, final_bytes, export, offset, address, mapped_text, entry,
+                    direct, calls, records, relocation_wire):
+    from .hia_sha256_stream_native import selected_stream_hasher
+
+    hasher = selected_stream_hasher()
+    digest = sha256 if hasher is None else hasher.new
+    object_digest, image_digest, text_digest = (
+        digest(data).hexdigest() for data in (object_bytes, final_bytes, mapped_text)
+    )
+    result = {"text": mapped_text, "text_vaddr": address,
+            "entry": entry, "calls": calls,
+            "binding": {"object_sha256": object_digest, "final_image_sha256": image_digest,
+                        "linked_text_sha256": text_digest,
+                        "linked_text_file_offset": offset,
+                        "linked_text_vaddr": address, "relocations": records,
+                        "entry_offset": entry,
+                        "function_shape": "direct_entry" if direct else "internal_with_wrapper",
                         "entry_symbol": export, "dynamic_binding": "NOW",
                         "external_semantics": "libc abort is nonreturning"}}
+    if relocation_wire is not None:
+        result["_native_relocation_wire"] = relocation_wire
+    return result
+
+# Bind this executing module, including its top-level constants, to retained source.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

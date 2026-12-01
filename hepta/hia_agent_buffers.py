@@ -63,6 +63,8 @@ def _buffer_bytes_reference(value):
 
 def buffer_size(value):
     manifest = os.environ.get('HEPTA_HIA_AGENT_SNAPSHOT_MANIFEST')
+    if manifest == '':
+        raise ValueError('Agent snapshot selector must not be empty')
     if manifest:
         from .hia_agent_snapshot_native import installed_snapshot
         return installed_snapshot(manifest).evaluate(value)
@@ -71,6 +73,8 @@ def buffer_size(value):
 
 def buffer_bytes(value):
     manifest = os.environ.get('HEPTA_HIA_AGENT_SNAPSHOT_MANIFEST')
+    if manifest == '':
+        raise ValueError('Agent snapshot selector must not be empty')
     if manifest:
         from .hia_agent_snapshot_native import installed_snapshot
         return installed_snapshot(manifest).evaluate(value, materialize=True)
@@ -78,7 +82,17 @@ def buffer_bytes(value):
 
 
 def validate_arguments(signature, arguments):
+    from .hia_agent_store import _native_agent_identity
+
+    policy = _native_agent_identity()
+    if policy is not None:
+        return policy.call_arguments(signature, arguments, snapshot_profile=PROFILE, snapshot_size=buffer_size)
+    return _reference_validate_arguments(signature, arguments)
+
+
+def _reference_validate_arguments(signature, arguments):
     from .hia_program import scalar_value_valid
+
     if type(arguments) not in (list, tuple) or len(arguments) != len(signature["params"]):
         reject("E_HIA_ARGUMENTS", "call does not match the frozen public ABI")
     total = 0
@@ -96,12 +110,28 @@ def validate_arguments(signature, arguments):
 
 
 def validate_cases(signatures, cases):
+    from .hia_agent_store import _native_agent_identity
+
+    policy = _native_agent_identity()
+    if policy is not None:
+        total = 0
+        for case in cases:
+            signature = signatures.get(case["function"])
+            observed = (None if signature is None
+                        else policy.call_arguments(signature, case["arguments"],
+                                                   snapshot_profile=PROFILE, snapshot_size=buffer_size))
+            total = policy.workload_case(total, observed)
+        return total
+    return _reference_validate_cases(signatures, cases)
+
+
+def _reference_validate_cases(signatures, cases):
     total = 0
     for case in cases:
         signature = signatures.get(case["function"])
         if signature is None:
             reject("E_HIA_ABI", "workload names an unavailable public entry")
-        total += validate_arguments(signature, case["arguments"])
+        total += _reference_validate_arguments(signature, case["arguments"])
         if total > MAX_WORKLOAD_BUFFER_BYTES:
             reject("E_HIA_BUFFER_BUDGET", "frozen workload exceeds 32 MiB of external byte snapshots")
     return total
@@ -162,7 +192,7 @@ def reference_observation(program, case, exports, *, steps, heap):
         return {"status": status, "buffers": buffers, "ledger": ledger}
 
     try:
-        values = machine.invoke(fn, arguments)
+        values = machine.execute(fn, arguments)
     except HIAProgramTrap as exc:
         return {**report("trapped", error=exc), "trap_code": exc.code}
     except HIAProgramBudgetExceeded as exc:
@@ -170,7 +200,7 @@ def reference_observation(program, case, exports, *, steps, heap):
     except RecursionError:
         limit = HIAProgramBudgetExceeded("calls", "host recursion limit reached")
         return {**report("budget_exceeded", error=limit), "budget_code": limit.code}
-    if (machine.owners or machine.chains or machine.loans_started != machine.loans_ended
+    if (machine.live_owners() or machine.live_chains() or machine.loans_started != machine.loans_ended
             or any(not root.active or not view.active for _, _, root, view in external)):
         raise HIAProgramRejected("successful borrowed entry leaked or consumed a resource",
                                  "E_HIA_RUNTIME_INVARIANT")

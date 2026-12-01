@@ -14,6 +14,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
 
+from tools.hia_retained_proof_method import NATIVE_SUPPLIED_MACHINE_METHODS
+
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
 DIALECT = 'https://json-schema.org/draft/2020-12/schema'
@@ -218,18 +220,25 @@ SCOPED_SUBJECT = {'oneOf': [
     for branch in VERIFY_SUBJECT['oneOf']
 ]}
 PROOF_ITEM = obj({'id': text(128), 'statement': text(2048)})
-PROOF_CHECKER = obj({
+PROOF_CHECKER_FIELDS = {
     'name': text(256),
     'method': enum('core_admission', 'canonical_core_identity', 'finite_domain',
                    'compositional_scalar_effect', 'context_budget_exhausted',
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation'),
     'installation': INSTALLATION,
-    'python': obj({'implementation': text(64), 'version': text(64)}),
+    'native_selection_sha256': SHA,
     'auxiliary_checker_sha256': nullable(SHA),
     'solver': nullable(obj({'name': text(64), 'version': text(64),
                             'binding_sha256': SHA, 'library_sha256': SHA})),
-})
+}
+PROOF_CHECKER = {'oneOf': [
+    obj({**PROOF_CHECKER_FIELDS,
+         'python': obj({'implementation': text(64), 'version': text(64)})}),
+    obj({**PROOF_CHECKER_FIELDS,
+         'method': enum(*PROOF_CHECKER_FIELDS['method']['enum'], *NATIVE_SUPPLIED_MACHINE_METHODS),
+         'native': obj({'profile': text(128), 'image_sha256': SHA})}),
+]}
 VERIFICATION = obj({
     'schema': {'const': 'hepta.hia.agent.proof-result.v1'},
     'claim': enum('core_admission', 'behavior_equivalence', 'lowering_refinement', 'encoding_check'),
@@ -516,6 +525,7 @@ scoped_check = {
     'checker': {'name': 'hepta.hia_program.verify_program', 'method': 'core_admission',
                 'installation': {'worker_sha256': 'a' * 64, 'backend_sha256': 'b' * 64,
                                  'catalog_sha256': 'c' * 64},
+                'native_selection_sha256': 'd' * 64,
                 'python': {'implementation': 'CPython', 'version': '3.11'},
                 'auxiliary_checker_sha256': None, 'solver': None},
     'unproved_obligations': [{'id': 'fixture_obligation', 'statement': 'Schema fixture only'}],
@@ -526,6 +536,25 @@ scoped_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id'
                    'status': 'completed', 'result': {'candidate': ref, 'subject': {'kind': 'core'},
                    'verification_receipt': ref, 'checks': [scoped_check], 'adopted': False}}
 validate_case('hia_verify', 'outputSchema', scoped_response, True, 'verify.complete_proof_scope')
+native_response = copy.deepcopy(scoped_response)
+native_checker = native_response['result']['checks'][0]['checker']
+python_identity = native_checker.pop('python')
+native_checker['native'] = {'profile': 'hepta.hia.agent.native-proof-checker.v1', 'image_sha256': 'e' * 64}
+validate_case('hia_verify', 'outputSchema', native_response, True, 'verify.native_checker_scope')
+for method in NATIVE_SUPPLIED_MACHINE_METHODS:
+    native = copy.deepcopy(native_response)
+    native['result']['checks'][0]['checker']['method'] = method
+    validate_case('hia_verify', 'outputSchema', native, True, 'verify.native_method.' + method)
+    hosted = copy.deepcopy(scoped_response)
+    hosted['result']['checks'][0]['checker']['method'] = method
+    validate_case('hia_verify', 'outputSchema', hosted, False, 'verify.reject_hosted_method.' + method)
+
+bad = copy.deepcopy(native_response)
+bad['result']['checks'][0]['checker']['python'] = python_identity
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.reject_mixed_checker_provenance')
+bad = copy.deepcopy(native_response)
+del bad['result']['checks'][0]['checker']['native']['image_sha256']
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.native_checker_requires_image_identity')
 for key in ('schema', 'subject', 'property', 'profile', 'assumptions', 'checker', 'unproved_obligations'):
     bad = copy.deepcopy(scoped_response)
     del bad['result']['checks'][0][key]

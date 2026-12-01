@@ -5,7 +5,7 @@ separate run. It does not manufacture a source-matched cold qualification.
 """
 from __future__ import annotations
 
-from contextlib import redirect_stderr
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
 import copy
 from hashlib import sha256
 import io
@@ -151,9 +151,8 @@ class SelfhostBuildNativeTests(unittest.TestCase):
                              "or explicit HEPTA_HIA_SELFHOST_BUILD_DEVELOPMENT_COMPILER")
         cls.cold_report = Path(cold) if cold else None
         if cold:
-            outer = json.loads(cls.cold_report.read_bytes())
-            inner = json.loads(Path(outer["nested_report"]).read_bytes())
-            cls.compiler = Path(inner["generations"][-1]["produced_image"])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            cls.compiler = compiler_from_cold_report(cls.cold_report)
             from tools.build_hia_core_json_cli import build
             cls.executable = build(cls.folder / "qualified", cls.compiler,
                                    cls.cold_report, output_profile="elf")
@@ -225,6 +224,388 @@ class SelfhostBuildNativeTests(unittest.TestCase):
         result = subprocess.run([str(executable)], capture_output=True, timeout=5)
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, b"", b""))
 
+    def _nominal_selection(self):
+        from tests.hia_nominal_program_fixture import build_fixture
+        cls = type(self)
+        if not hasattr(cls, "_complete_nominal_fixture"):
+            cls._complete_nominal_fixture = build_fixture(
+                cls.folder / "complete-nominal", cls.compiler, cls.cold_report)
+        cls._complete_nominal_fixture.check_custody()
+        return cls._complete_nominal_fixture
+
+    def _native_nominal_scope(self, fixture):
+        from hepta import hia_program_composite as composite
+        from tests.test_hia_composite_outer_integration import HOST, forbidden
+        stack = ExitStack()
+        stack.enter_context(patch.dict(os.environ, fixture.complete_environment))
+        stack.enter_context(patch.object(composite, "_Types", new=forbidden))
+        stack.enter_context(patch.object(composite, "elaborate_program", new=forbidden))
+        stack.enter_context(patch.object(composite, "elaborate_program_native", new=forbidden))
+        for name in (*HOST, "__init__", "lower"):
+            stack.enter_context(patch.object(composite._Elaborator, name, new=forbidden))
+        stack.enter_context(patch("hepta.hia_program_native._Emitter.render", side_effect=forbidden))
+        stack.enter_context(patch("hepta.hia_machine_elf.write_elf_object", side_effect=forbidden))
+        return stack
+
+    def _save_nominal_evidence(self, label):
+        destination = os.environ.get("HEPTA_HIA_SELFHOST_NOMINAL_EVIDENCE")
+        if destination:
+            shutil.copytree(self.root, Path(destination) / label)
+
+    def test_native_nominal_original_cases_build_and_execute_without_host_owners(self):
+        import ctypes
+        from hepta.hia_program import execute_program, verify_program
+        from tests import test_hia_composite_returned_loans as loans
+        selection = self._nominal_selection()
+        rows = []
+        cases = [("pair-read", loans.pair_program("read"), "probe",
+                  [(3, byte, choose) for choose in (False, True) for byte in (0, 37, 250, 255)]),
+                 ("pair-mut", loans.pair_program("mut"), "probe",
+                  [(3, byte, choose) for choose in (False, True) for byte in (0, 37, 250, 255)]),
+                 ("read-child", loans.direct_downgrade_program(), "entry_read_child",
+                  [(3, byte) for byte in (0, 37, 250, 255)]),
+                 ("six-result-task", loans.task_program(), "task_probe",
+                  [(size, mode) for size in (0, 1, 7) for mode in (0, 1, 2)])]
+        from tests import test_hia_program_composite as original
+        from tests import test_hia_partial_record as partial
+        legacy_cases = [
+            (original.stored_loan_program, "stored", [(False,), (True,)]),
+            (original.enum_owner_program, "choose", [(flag, size) for flag in (False, True) for size in (0, 1, 7)]),
+            (original.task_program, "task_case", [(mode,) for mode in (0, 1, 2)]),
+            (original.scalar_task_program, "scalar_task", [()]),
+            (original.owned_result_task_program, "owned_result", [(size,) for size in (0, 1, 7)]),
+        ]
+        for version in (1, 2):
+            for factory, entry, arguments in legacy_cases:
+                source = factory()
+                source["schema"] = "hepta.hia.composite.v" + str(version)
+                cases.append(("v" + str(version) + "-" + entry, source, entry, arguments))
+        cases.extend([
+            ("v3-roundtrip", partial.roundtrip_program(), "roundtrip",
+             [(size, cancelled) for size in (0, 1, 7) for cancelled in (False, True)]),
+            ("v3-task", partial.task_partial_program(), "partial_task",
+             [(size, mode) for size in (0, 1, 7) for mode in (0, 1, 2)]),
+            ("v3-chain", partial.chain_partial_program(), "chain_case", [()]),
+        ])
+        scalar_types = {"usize": ctypes.c_uint64, "u64": ctypes.c_uint64,
+                        "u32": ctypes.c_uint32, "u8": ctypes.c_uint8, "bool": ctypes.c_bool}
+        for label, source, function, arguments in cases:
+            with self.subTest(case=label), patch.dict(os.environ, selection.reference_environment):
+                expected = verify_program(source)
+                answers = [execute_program(expected, function, list(args)) for args in arguments]
+                self.assertTrue(all(row["status"] == "returned" for row in answers))
+            submitted = expected if label == "pair-mut" else (
+                json.dumps(source).encode() if label == "read-child" else source)
+            output = self.root / (label + ".o")
+            with self._native_nominal_scope(selection):
+                receipt = self.build(submitted, output=output)
+            self.assertEqual(receipt["input_sha256"], expected.input_sha256)
+            self.assertEqual(receipt["core_sha256"], expected.sha256)
+            self.assertEqual(receipt["exports"], sorted(expected.scalar_entrypoints))
+            self.assertEqual(receipt["nominal_lowering"], {
+                "input_schema": source["schema"], "core_schema": expected.as_dict()["schema"],
+                "semantic_owners": "selected-complete-HIA", "host_semantic_fallback": False,
+                "primitive_core_reverified": True, "nominal_public_abi_promoted": False})
+            library_path = self.root / (label + ".so")
+            subprocess.run(["cc", "-shared", str(output), "-Wl,-z,defs,-z,noexecstack", "-o", str(library_path)],
+                           check=True, capture_output=True, timeout=20)
+            library = ctypes.CDLL(str(library_path))
+            entry = getattr(library, function)
+            fn = next(row for row in expected.as_dict()["functions"] if row["name"] == function)
+            entry.argtypes = [scalar_types[row["type"]] for row in fn["params"]]
+            entry.restype = scalar_types[fn["returns"][0]]
+            actual = [entry(*args) for args in arguments]
+            self.assertEqual(actual, [row["values"][0] for row in answers])
+            rows.append({"case": label, "arguments": arguments, "expected": [row["values"][0] for row in answers],
+                         "actual": actual, "object_sha256": sha256(output.read_bytes()).hexdigest(),
+                         "linked_sha256": sha256(library_path.read_bytes()).hexdigest()})
+            (self.root / (label + ".nominal.json")).write_text(json.dumps(source, sort_keys=True) + "\n")
+            (self.root / (label + ".core.json")).write_bytes(expected.canonical_bytes)
+            _write_json(self.root / (label + ".receipt.json"), receipt)
+        selection.check_custody()
+        _write_json(self.root / "native-nominal-execution.json", rows)
+        self._save_nominal_evidence("native-nominal-execution")
+
+    def test_hosted_selfhost_cli_uses_native_nominal_preverification(self):
+        import ctypes
+        from hepta.cli import hia_main
+        from hepta.hia_program import execute_program, verify_program
+        from tests.test_hia_program_composite import scalar_task_program
+        from tests.test_hia_partial_record import chain_partial_program
+        selection = self._nominal_selection()
+        older = scalar_task_program()
+        older["schema"] = "hepta.hia.composite.v1"
+        cases = [("v1-cli", older, "scalar_task"),
+                 ("v3-cli", chain_partial_program(), "chain_case")]
+        rows = []
+        for label, source, function in cases:
+            with patch.dict(os.environ, selection.reference_environment):
+                expected = verify_program(source)
+                answer = execute_program(expected, function, [])
+            self.assertEqual(answer["status"], "returned")
+            source_path = self.root / (label + ".json")
+            _write_json(source_path, source)
+            output = self.root / (label + ".o")
+            captured = io.StringIO()
+            with self._native_nominal_scope(selection), redirect_stdout(captured):
+                status = hia_main(["build", str(source_path), "--backend", "selfhost",
+                    "--selfhost-manifest", str(self.manifest),
+                    "--selfhost-manifest-sha256", self.pin, "-o", str(output)])
+            self.assertEqual(status, 0, captured.getvalue())
+            receipt = json.loads(captured.getvalue())
+            self.assertEqual(receipt["input_sha256"], expected.input_sha256)
+            self.assertEqual(receipt["core_sha256"], expected.sha256)
+            self.assertEqual(receipt["nominal_lowering"]["input_schema"], source["schema"])
+            self.assertFalse(receipt["nominal_lowering"]["host_semantic_fallback"])
+            library_path = output.with_suffix(".so")
+            subprocess.run(["cc", "-shared", str(output), "-Wl,-z,defs,-z,noexecstack", "-o", str(library_path)],
+                           check=True, capture_output=True, timeout=20)
+            library = ctypes.CDLL(str(library_path))
+            entry = getattr(library, function)
+            entry.argtypes, entry.restype = [], ctypes.c_uint32
+            actual = entry()
+            self.assertEqual(actual, answer["values"][0])
+            _write_json(self.root / (label + ".receipt.json"), receipt)
+            rows.append({"case": label, "expected": answer["values"][0], "actual": actual,
+                         "object_sha256": sha256(output.read_bytes()).hexdigest()})
+        selection.check_custody()
+        _write_json(self.root / "native-nominal-cli.json", rows)
+        self._save_nominal_evidence("native-nominal-cli")
+
+    def test_native_nominal_missing_owners_forged_core_and_wide_results_refuse(self):
+        from hepta.hia_program import HIAProgramRejected, VerifiedProgram, verify_program
+        from tests import test_hia_composite_returned_loans as loans
+        selection = self._nominal_selection()
+        source = loans.pair_program()
+        with patch.dict(os.environ, selection.reference_environment):
+            expected = verify_program(source)
+            from hepta.hia_agent_assembly import assemble_program
+            from tools.hia_selfhost_multi_results import extended_refusals
+            seven = next(row for row in extended_refusals() if row["id"] == "seven-scalar-results")
+            wide = assemble_program(seven["source"].encode()).as_dict()
+            wide["functions"][0]["params"] = []
+            wide["functions"][0]["blocks"][0]["params"] = []
+            wide["exports"] = ["f0"]
+            wide = verify_program(wide)
+            unsupported = {**source, "schema": "hepta.hia.composite.v5"}
+        self.assertGreater(max(len(fn["returns"]) for fn in wide.as_dict()["functions"]), 6)
+        failures = []
+        # The authority is now one complete executable and its exact pin.
+        # Retain the original semantic inputs; missing either authority must
+        # refuse before any child. The previous five ctypes owner-group
+        # assertions are retained separately in the frozen qualification.
+        from hepta.hia_nominal_program_native import SELECTOR, PIN_SELECTOR
+        for index, changes in enumerate(({SELECTOR: ""}, {PIN_SELECTOR: ""},
+                                         {PIN_SELECTOR: "0" * 64})):
+            output = self.root / ("missing-" + str(index) + ".o")
+            with self.subTest(selection=changes), self._native_nominal_scope(selection), \
+                    patch.dict(os.environ, changes), \
+                    patch("subprocess.Popen", side_effect=AssertionError("refused selection executed child")):
+                with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                    self.build(source, output=output)
+            self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_NOMINAL")
+            self.assertFalse(output.exists())
+            failures.append({"case": changes, "error": str(caught.exception), "published": False})
+        forged = VerifiedProgram(expected.canonical_bytes + b" ", expected.structured_bytes)
+        run_native = native._run
+        def nominal_admission_only(*args, **kwargs):
+            if kwargs.get("argv0") not in {"hia-admit-agent-json", "hia-verify-core-json"}:
+                raise AssertionError("forged Core executed the object compiler")
+            return run_native(*args, **kwargs)
+        # Native admission must run to preserve the original nominal error
+        # order before comparing the retained Core. The object compiler and
+        # publication remain unreachable for both refusals.
+        with self._native_nominal_scope(selection), \
+                patch.object(native, "_run", side_effect=nominal_admission_only):
+            with self.assertRaisesRegex(HIAProgramRejected, "structured input and executable core differ"):
+                self.build(forged)
+            with self.assertRaises(HIAProgramRejected):
+                self.build(unsupported)
+        self.assertFalse((self.root / "result.o").exists())
+        with self._native_nominal_scope(selection):
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                self.build(wide)
+        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_COMPILE")
+        self.assertIsNotNone(caught.exception.capture)
+        self.assertFalse((self.root / "result.o").exists())
+        failures.append({"case": "seven-result-core", "error": str(caught.exception),
+                         "capture": caught.exception.capture, "published": False})
+        selection.check_custody()
+        _write_json(self.root / "native-nominal-refusals.json", failures)
+        self._save_nominal_evidence("native-nominal-refusals")
+
+    def test_complete_nominal_diagnostics_keep_original_owner_locations(self):
+        from hepta.hia_program import HIAProgramRejected, verify_program
+        from tests.test_hia_program_composite import enum_owner_program, task_program
+        from tests.test_hia_composite_returned_loans import pair_program
+        selection = self._nominal_selection()
+        cases = []
+        for factory in (enum_owner_program, task_program, pair_program):
+            original = factory()
+            for index, definition in enumerate(original["types"]):
+                for label, change in (
+                    ("name", lambda item: item.update(name="00")),
+                    ("reserved", lambda item: item.update(name="h2internal_bad")),
+                    ("fields", lambda item: item.update(unexpected=True)),
+                ):
+                    value = copy.deepcopy(original)
+                    change(value["types"][index])
+                    cases.append((factory.__name__ + "-" + str(index) + "-" + label, value))
+                if definition.get("fields"):
+                    value = copy.deepcopy(original)
+                    value["types"][index]["fields"][0]["unexpected"] = True
+                    cases.append((factory.__name__ + "-" + str(index) + "-field-shape", value))
+                if definition.get("variants"):
+                    value = copy.deepcopy(original)
+                    value["types"][index]["variants"][0]["unexpected"] = True
+                    cases.append((factory.__name__ + "-" + str(index) + "-variant-shape", value))
+            value = copy.deepcopy(original)
+            value["functions"][0]["blocks"] = []
+            cases.append((factory.__name__ + "-block-inventory", value))
+            value = copy.deepcopy(original)
+            value["functions"][0]["effects"] = ["unknown"]
+            cases.append((factory.__name__ + "-effects", value))
+        results = []
+        for label, value in cases:
+            with self.subTest(case=label):
+                with patch.dict(os.environ, selection.reference_environment):
+                    with self.assertRaises(HIAProgramRejected) as reference:
+                        verify_program(value)
+                with self._native_nominal_scope(selection):
+                    with self.assertRaises(HIAProgramRejected) as actual:
+                        native._verify_selfhost_input(value)
+                self.assertEqual(actual.exception.code, reference.exception.code)
+                self.assertEqual(str(actual.exception), str(reference.exception))
+                self.assertEqual(actual.exception.capture["admission"]["returncode"], 2)
+                self.assertEqual(actual.exception.capture["diagnostic"]["returncode"], 2)
+                self.assertTrue(actual.exception.capture["diagnostic"]["leader_reaped"])
+                results.append({"case": label, "expected": str(reference.exception),
+                                "actual": str(actual.exception), "capture": actual.exception.capture})
+        self.assertGreater(len(results), 20)
+        _write_json(self.root / "complete-nominal-refusals.json", results)
+        selection.check_custody()
+        self._save_nominal_evidence("complete-nominal-refusals")
+
+    def test_complete_nominal_changed_selection_cannot_return_verified_bytes(self):
+        from hepta.hia_nominal_program_native import SELECTOR, PIN_SELECTOR
+        from tests.test_hia_program_composite import enum_owner_program
+        selection = self._nominal_selection()
+        copied = self.root / "nominal-selection"
+        copied.mkdir()
+        value = json.loads(selection.manifest.read_bytes())
+        executable = copied / value["executable_path"]
+        executable.write_bytes((selection.manifest.parent / value["executable_path"]).read_bytes())
+        executable.chmod(0o500)
+        manifest = copied / "program-manifest.json"
+        manifest.write_bytes(selection.manifest.read_bytes())
+        pin = sha256(manifest.read_bytes()).hexdigest()
+        run_native, captures = native._run, []
+        def change_after_admission(*args, **kwargs):
+            output, capture = run_native(*args, **kwargs)
+            captures.append(capture)
+            manifest.write_bytes(manifest.read_bytes() + b" ")
+            return output, capture
+        with self._native_nominal_scope(selection), \
+                patch.dict(os.environ, {SELECTOR: str(manifest), PIN_SELECTOR: pin}), \
+                patch.object(native, "_run", side_effect=change_after_admission):
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                self.build(enum_owner_program())
+        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_NOMINAL")
+        self.assertEqual(len(captures), 1)
+        self.assertTrue(captures[0]["leader_reaped"])
+        self.assertFalse((self.root / "result.o").exists())
+        selection.check_custody()
+
+    def test_installed_complete_nominal_default_uses_pinned_native_program(self):
+        from hepta.hia_program import verify_program
+        from tests import test_hia_program_composite as original
+        from tests import test_hia_partial_record as partial
+        from tests import test_hia_composite_returned_loans as loans
+        from tests.hia_nominal_program_fixture import LEGACY_SELECTORS
+        from hepta.hia_nominal_program_native import SELECTOR, PIN_SELECTOR
+        from tests.hia_distribution_fixture import ordinary_wheel
+        cases = []
+        for version in (1, 2):
+            value = original.scalar_task_program()
+            value["schema"] = "hepta.hia.composite.v" + str(version)
+            cases.append(value)
+        cases.extend((partial.roundtrip_program(), loans.pair_program("read")))
+        with patch.dict(os.environ, dict.fromkeys((*LEGACY_SELECTORS, SELECTOR, PIN_SELECTOR), "")):
+            rows = [{"source": value, "core_sha256": verify_program(value).sha256,
+                     "input_sha256": verify_program(value).input_sha256} for value in cases]
+        inputs = self.root / "original-inputs.json"
+        _write_json(inputs, rows)
+        installed = self.root / "installed-complete"
+        result = subprocess.run([sys.executable, "-m", "pip", "install", "--no-index", "--no-deps",
+            "--target", str(installed), str(ordinary_wheel(ROOT, python=sys.executable))],
+            cwd=self.root, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+        child = r'''
+import importlib.abc,json,sys
+from contextlib import ExitStack
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,sys.argv[1])
+class RefuseCodegen(importlib.abc.MetaPathFinder):
+    def find_spec(self,name,path=None,target=None):
+        if name == 'tools' or name.startswith('tools.') or name == 'tests' or name.startswith('tests.') or name in {
+            'hepta.hia_program_native','hepta.hia_machine_x64','hepta.hia_machine_elf'}:
+            raise AssertionError('host codegen or authoring import: '+name)
+sys.meta_path.insert(0,RefuseCodegen())
+from hepta import hia_program_composite as composite
+from hepta import hia_program_selfhost as native
+from hepta.hia_nominal_program_native import _Selection
+rows=json.loads(Path(sys.argv[2]).read_text())
+def forbidden(*args,**kwargs):raise AssertionError('Python nominal semantic or continuation owner')
+with ExitStack() as stack:
+    for name in ('_Types','elaborate_program','elaborate_program_native'):
+        stack.enter_context(patch.object(composite,name,new=forbidden))
+    stack.enter_context(patch.object(composite._Elaborator,'__init__',new=forbidden))
+    if sys.argv[5] == 'changed':
+        with patch('subprocess.Popen',side_effect=AssertionError('changed program executed')):
+            try:_Selection.package()
+            except native.SelfhostBuildRejected as error:
+                assert 'wheel RECORD' in str(error),str(error)
+                print(json.dumps({'changed_executable_refused_before_child':True}))
+            else:raise AssertionError('changed installed program accepted')
+    else:
+        receipts=[]
+        for index,row in enumerate(rows):
+            report=native.build_program_selfhost(row['source'],Path(sys.argv[6]) / ('installed-'+str(index)+'.o'),
+                manifest=sys.argv[3],manifest_sha256=sys.argv[4])
+            assert report['core_sha256']==row['core_sha256'],report
+            assert report['input_sha256']==row['input_sha256'],report
+            capture=report['nominal_capture']
+            assert capture['selection_origin']=='matching-source-wheel-record',capture
+            assert capture['native_orchestration'] and not capture['host_semantic_fallback'],capture
+            assert capture['capture']['leader_reaped'] and capture['capture']['returncode']==0,capture
+            receipts.append(report)
+        print(json.dumps({'receipts':receipts},sort_keys=True))
+'''
+        environment = {key: value for key, value in os.environ.items()
+                       if not key.startswith("HEPTA_") and key != "PYTHONPATH"}
+        environment["PATH"] = ""
+        def invoke(mode):
+            return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", child,
+                str(installed), str(inputs), str(self.manifest), self.pin, mode, str(self.root)],
+                cwd=self.root, env=environment, capture_output=True, text=True, timeout=60)
+        observed = invoke("complete")
+        self.assertEqual(observed.returncode, 0, (observed.stdout, observed.stderr))
+        result = json.loads(observed.stdout)
+        self.assertEqual(len(result["receipts"]), 4)
+        executable = installed / "bin/hia-nominal-constructor"
+        raw = executable.read_bytes()
+        executable.chmod(0o700)
+        executable.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+        refused = invoke("changed")
+        self.assertEqual(refused.returncode, 0, (refused.stdout, refused.stderr))
+        result.update(json.loads(refused.stdout))
+        destination = os.environ.get("HEPTA_HIA_SELFHOST_NOMINAL_EVIDENCE")
+        if destination:
+            target = Path(destination) / "installed-complete-nominal.json"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            _write_json(target, {"inputs": rows, **result})
+
     def test_explicit_export_subset_and_new_path_publication(self):
         value = {**self.program, "exports": ["calculate"]}
         result = self.build(value)
@@ -279,6 +660,28 @@ class SelfhostBuildNativeTests(unittest.TestCase):
         value["functions"][0]["blocks"][0]["ops"].insert(0,
             {"op": "call", "args": ["x"], "out": [{"name": "recursive", "type": "u32"}],
              "attrs": {"function": "calculate"}})
+        # Preserve the original recursive input bytes: this profile now admits
+        # them and the actual scalar-export entry enforces its private budget.
+        recursive_output = self.root / "recursive-admitted.o"
+        with patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("fallback")):
+            admitted = self.build(value, output=recursive_output)
+        self.assertTrue(admitted["ok"])
+        recursive_library = self.root / "recursive-admitted.so"
+        subprocess.run(["cc", "-shared", str(recursive_output), "-Wl,-z,defs,-z,noexecstack", "-o", str(recursive_library)],
+                       check=True, capture_output=True, timeout=20)
+        child = "import ctypes,sys; f=ctypes.CDLL(sys.argv[1]).calculate; f.argtypes=[ctypes.c_uint32]; f.restype=ctypes.c_uint32; f(0)"
+        exhausted = subprocess.run([sys.executable, "-I", "-S", "-c", child, str(recursive_library)],
+                                   capture_output=True, timeout=5)
+        self.assertEqual(exhausted.returncode, -4)
+        _write_json(self.root / "recursive-admitted.receipt.json", admitted)
+        value = copy.deepcopy(self.program)
+        # Keep the seven-result helper private so the native compiler, not
+        # the scalar public ABI precheck, owns this unchanged result limit.
+        value["exports"] = [function["name"] for function in value["functions"]]
+        value["functions"].append({"name": "wide_returns", "params": [{"name": "x", "type": "u32"}],
+            "returns": ["u32"] * 7, "effects": [], "entry": "b0", "blocks": [{"id": "b0",
+                "params": [{"name": "x", "type": "u32"}], "ops": [],
+                "term": {"op": "ret", "values": ["x"] * 7}}]})
         with patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("fallback")):
             with self.assertRaises(native.SelfhostBuildRejected) as caught:
                 self.build(value)
@@ -287,12 +690,34 @@ class SelfhostBuildNativeTests(unittest.TestCase):
         self.assertFalse((self.root / "result.o").exists())
 
     def test_primitive_old_schema_does_not_claim_native_v8_support(self):
-        old = {**self.program, "schema": "hepta.hia.program.v7"}
-        with patch("subprocess.Popen", side_effect=AssertionError("unexpected child")):
-            with self.assertRaises(native.SelfhostBuildRejected) as caught:
-                self.build(old)
-        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PROFILE")
-        self.assertFalse((self.root / "result.o").exists())
+        # Keep the original test ID; v6/v7 now execute while v1-v5 still refuse.
+        import ctypes
+        from hepta.hia_program import verify_program
+        for version in (6, 7):
+            value = {**self.program, "schema": "hepta.hia.program.v" + str(version)}
+            expected = verify_program(value)
+            output = self.root / ("v" + str(version) + ".o")
+            receipt = self.build(value, output=output)
+            self.assertEqual(receipt["input_sha256"], expected.input_sha256)
+            self.assertEqual(receipt["core_sha256"], expected.sha256)
+            self.assertNotIn("nominal_lowering", receipt)
+            library_path = output.with_suffix(".so")
+            subprocess.run(["cc", "-shared", str(output), "-Wl,-z,defs,-z,noexecstack", "-o", str(library_path)],
+                           check=True, capture_output=True, timeout=20)
+            library = ctypes.CDLL(str(library_path))
+            for function in ("calculate", "caller"):
+                entry = getattr(library, function)
+                entry.argtypes, entry.restype = [ctypes.c_uint32], ctypes.c_uint32
+                for argument in (0, 1, 4294967295):
+                    self.assertEqual(entry(argument), self.expected[function, argument])
+        for version in (1, 2, 3, 4, 5):
+            old = {**self.program, "schema": "hepta.hia.program.v" + str(version)}
+            verify_program(old)
+            with self.subTest(version=version), patch("subprocess.Popen", side_effect=AssertionError("unexpected child")):
+                with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                    self.build(old)
+            self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PROFILE")
+            self.assertFalse((self.root / "result.o").exists())
 
     def test_selection_mutation_after_execution_prevents_publication(self):
         original = native._run
@@ -420,8 +845,9 @@ raise SystemExit(hia_main(json.loads(sys.argv[2])))
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
         wheels, installed = self.root / "wheels", self.root / "installed"
+        from tests.hia_distribution_fixture import ordinary_wheel
         steps = [
-            [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "--wheel-dir", str(wheels), str(package)],
+            [sys.executable, "-m", "pip", "wheel", '--no-index', "--no-deps", "--no-build-isolation", "--wheel-dir", str(wheels), str(ordinary_wheel(package, python=sys.executable))],
         ]
         for command in steps:
             result = subprocess.run(command, cwd=self.root, capture_output=True, text=True, timeout=60)

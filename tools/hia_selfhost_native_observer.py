@@ -2,7 +2,9 @@
 
 This is an explicit qualification transport, not a compiler, parser, production
 activation or security sandbox. Each call execs a new sealed immutable ELF and
-loads the supplied flat image RW-to-RX. Seed/shared-library loading retains the independent Python loader. Parent-owned
+loads the supplied flat image RW-to-RX. Seed loading retains the independent
+Python loader. The explicit linked format uses the separately built HIA policy
+and system dynamic-loader bridge. Parent-owned
 size-sealed shared output preserves real writes after native traps. No child is reused.
 """
 from __future__ import annotations
@@ -15,6 +17,7 @@ from pathlib import Path
 import struct
 import subprocess
 import time
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKER = ROOT/'examples/hia_bootstrap/native_observer_packer.hepta'
@@ -31,6 +34,7 @@ def independent_reference():
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import execute_program
     from tools.generate_hia_native_observer import reference_image
+    source = PACKER.read_bytes()
     image = reference_image()
     from tools.hia_selfhost_bulk import Body
     observations = []
@@ -55,13 +59,15 @@ def independent_reference():
         wrapper=('hia-asm.v1 hepta.hia.program.v8 observer_reference\n'
             +'fn reference_entry() -> ('+returns+') effects(alloc,read,write,trap) entry(b0)\n'
             +'block b0()\n'+body.text()+'  ret('+','.join(values)+')\nend\n'
-            +PACKER.read_text().split('\n',1)[1])
+            +source.decode().split('\n',1)[1])
         checked=assemble_program(wrapper.encode())
         observed=execute_program(checked,'reference_entry',[])
         if observed.get('status')!='returned' or observed['values']!=[len(image),*image[begin:end]]:
             raise AssertionError('independent VM did not reproduce exact observer ELF window')
         observations.append({'begin':begin,'end':end,'vm_core_sha256':checked.sha256,'result':observed})
-    return {'before_B0':True, 'packer_source_sha256':digest(PACKER.read_bytes()),
+    if PACKER.read_bytes() != source:
+        raise AssertionError('native observer reference source changed during VM observation')
+    return {'before_B0':True, 'packer_source_sha256':digest(source),
         'vm_windows':observations, 'expected_image_sha256':digest(image),
         'expected_image_bytes':len(image), 'every_output_byte_compared':True,
         'whole_stack_rewritten_in_hia':False, 'all_input_equivalence_proved':False}
@@ -70,18 +76,44 @@ def independent_reference():
 def build(directory, compiler, reference):
     from tools.qualify_hia_selfhost import compile_stage, invoke
     directory = Path(directory)
-    packer, compilation = compile_stage(directory, 'native-observer-packer', compiler, PACKER.read_bytes())
+    compiler = Path(compiler)
+    source, compiler_bytes = PACKER.read_bytes(), compiler.read_bytes()
+    source_sha, compiler_sha = digest(source), digest(compiler_bytes)
+    if reference.get('packer_source_sha256') != source_sha:
+        raise AssertionError('native observer reference source differs from compilation input')
+    packer, compilation = compile_stage(directory, 'native-observer-packer', compiler, source)
+    packer_bytes = packer.read_bytes()
+    packer_sha = digest(packer_bytes)
+    if (compilation.get('input_sha256') != source_sha
+            or compilation.get('image_sha256') != compiler_sha
+            or compilation.get('artifact_sha256') != compiler_sha
+            or compilation.get('produced_sha256') != packer_sha
+            or compilation.get('produced_bytes') != len(packer_bytes)):
+        raise AssertionError('native observer actual compilation input/output binding differs')
+    if PACKER.read_bytes() != source or compiler.read_bytes() != compiler_bytes:
+        raise AssertionError('native observer source or compiler changed during build')
     execution, output = invoke(directory, 'native-observer-emit', packer, b'')
     size = reference['expected_image_bytes']
     if (execution.get('status') != 'returned' or execution.get('abi_status') != 0
             or execution.get('core_u32') != size or not execution.get('source_unchanged')
+            or execution.get('artifact_sha256') != packer_sha
+            or execution.get('image_sha256') != packer_sha
+            or execution.get('input_sha256') != digest(b'')
             or digest(output[:size]) != reference['expected_image_sha256']):
         raise AssertionError('HIA packer output differs from independent VM')
+    if (PACKER.read_bytes() != source or compiler.read_bytes() != compiler_bytes
+            or packer.read_bytes() != packer_bytes):
+        raise AssertionError('native observer immutable build inputs changed before publication')
     executable = directory/'native-observer.elf'
     executable.write_bytes(output[:size])
     executable.chmod(0o700)
-    receipt = {'compiler_sha256':digest(Path(compiler).read_bytes()),
-        'source_sha256':digest(PACKER.read_bytes()), 'executable_sha256':digest(output[:size]),
+    if executable.read_bytes() != output[:size]:
+        raise AssertionError('native observer executable publication readback differs')
+    receipt = {'compiler_sha256':compiler_sha,
+        'source_sha256':source_sha, 'executable_sha256':digest(output[:size]),
+        'emitter_image_sha256':packer_sha,
+        'actual_compile_and_emit_inputs_match':True,
+        'immutable_source_compiler_and_emitter_read_back':True,
         'independent_reference_before_B0':reference['before_B0'],
         'native_compilation':compilation, 'native_emission':execution,
         'production_activated':False, 'whole_stack_rewritten_in_hia':False}
@@ -89,7 +121,7 @@ def build(directory, compiler, reference):
     return executable, receipt
 
 
-def frame(image, source, capacity, workspace_size, workspace_fill, output_fd=None):
+def _validate_frame(image, source, capacity, workspace_size, workspace_fill, output_fd=None):
     if (not isinstance(image, bytes) or not 0 < len(image) <= 4*LIMIT
             or not isinstance(source, bytes) or len(source) > LIMIT
             or type(capacity) is not int or not 0 <= capacity <= LIMIT
@@ -97,6 +129,10 @@ def frame(image, source, capacity, workspace_size, workspace_fill, output_fd=Non
             or type(workspace_fill) is not int or not 0 <= workspace_fill <= 255
             or (output_fd is not None and (type(output_fd) is not int or not 3 <= output_fd <= 2147483647))):
         raise ValueError('native observer frame exceeds the unchanged byte ABI limits')
+
+
+def frame(image, source, capacity, workspace_size, workspace_fill, output_fd=None):
+    _validate_frame(image, source, capacity, workspace_size, workspace_fill, output_fd)
     return b'HIAOBS02'+struct.pack('<6Q',len(image),len(source),capacity,workspace_size,workspace_fill,
         (1<<64)-1 if output_fd is None else output_fd)+image+source
 
@@ -151,12 +187,61 @@ def read_capture(descriptor,capacity):
     return bytes(data)
 
 
+def retain_process_streams(directory, label, stdout, stderr, *, request, returncode, timed_out):
+    """Retain only the actual completed/partial binary process observations.
+
+    Compression is lossless evidence storage. It does not change the response,
+    child deadline, original receipt or byte-ABI framing. The unchanged archive
+    member cap also bounds each decoded original stream; an oversized stream or
+    failed write leaves the qualification incomplete instead of dropping bytes.
+    """
+    limit = 16 * 1024 * 1024
+    if (type(stdout) is not bytes or type(stderr) is not bytes
+            or type(timed_out) is not bool
+            or (timed_out and returncode is not None)
+            or (not timed_out and type(returncode) is not int)
+            or len(stdout) > limit or len(stderr) > limit):
+        raise ValueError('original process streams exceed the unchanged evidence domain')
+    directory = Path(directory)
+    request_raw = (json.dumps(request, sort_keys=True) + '\n').encode()
+    if (directory / (label + '.request.json')).read_bytes() != request_raw:
+        raise ValueError('original process request changed before stream retention')
+    rows = {}
+    for name, raw in (('stdout', stdout), ('stderr', stderr)):
+        stored = zlib.compress(raw, level=1)
+        if len(stored) > limit:
+            raise ValueError('compressed process stream exceeds the unchanged archive member cap')
+        path = directory / (label + '.process.' + name + '.zlib')
+        path.write_bytes(stored)
+        if path.read_bytes() != stored:
+            raise ValueError('original compressed process stream changed while retaining it')
+        rows[name] = {'file': path.name, 'encoding': 'zlib', 'compression_level': 1,
+            'raw_bytes': len(raw), 'raw_sha256': digest(raw),
+            'stored_bytes': len(stored), 'stored_sha256': digest(stored)}
+    record = {'schema': 'hepta.hia.observer-original-process-streams.v1',
+        'request_sha256': digest(request_raw), 'returncode': returncode, 'timed_out': timed_out,
+        'decoded_stream_limit_bytes': limit, 'streams': rows}
+    (directory / (label + '.process-streams.json')).write_text(
+        json.dumps(record, sort_keys=True, separators=(',', ':'), allow_nan=False) + '\n')
+
+
 def invoke(directory, label, observer, image, source, *, capacity, workspace_size, workspace_fill,
-           output_initial=None, observe_trap_writes=False):
+           output_initial=None, observe_trap_writes=False, image_format='flat-x86-64'):
+    if image_format == 'linked-selfhost':
+        from tools.hia_selfhost_linked_observer import invoke as linked_invoke
+        return linked_invoke(directory,label,observer,image,source,capacity=capacity,
+            workspace_size=workspace_size,workspace_fill=workspace_fill,
+            output_initial=output_initial,observe_trap_writes=observe_trap_writes)
+    if image_format != 'flat-x86-64':
+        raise ValueError('unknown explicit native observer format')
     directory, image, observer = Path(directory), Path(image), Path(observer)
     image_bytes, executable = image.read_bytes(), observer.read_bytes()
     # Validate before creating a file descriptor or serializing large buffers.
-    frame(image_bytes,source,capacity,workspace_size,workspace_fill)
+    if type(image_bytes) is bytes and type(source) is bytes:
+        _validate_frame(image_bytes,source,capacity,workspace_size,workspace_fill)
+    else:
+        # Preserve accepted byte subclasses' concatenation hooks and errors.
+        frame(image_bytes,source,capacity,workspace_size,workspace_fill)
     initial = b'\xa5'*capacity if output_initial is None else output_initial
     if not isinstance(initial,bytes) or len(initial)!=capacity:
         raise ValueError('output preimage must match the capacity')
@@ -180,11 +265,15 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                 process = execute(executable,payload,cwd=directory,output_fd=capture_fd)
             except subprocess.TimeoutExpired as exc:
                 stderr = exc.stderr or b''
+                retain_process_streams(directory, label, exc.stdout or b'', stderr,
+                    request=request, returncode=None, timed_out=True)
                 if exc.stdout:
                     (directory/(label+'.failure-stdout.raw')).write_bytes(exc.stdout)
                 result = {'status':'timeout','wall_limit_seconds':20}
             else:
                 stderr = process.stderr
+                retain_process_streams(directory, label, process.stdout, stderr,
+                    request=request, returncode=process.returncode, timed_out=False)
                 if process.returncode:
                     if process.stdout:
                         (directory/(label+'.failure-stdout.raw')).write_bytes(process.stdout)
@@ -201,7 +290,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                         returned, elapsed = struct.unpack_from('<2Q',raw,8)
                         actual_source = raw[24:24+len(source)]
                         output = raw[24+len(source):24+len(source)+capacity]
-                        workspace = raw[24+len(source)+capacity:]
+                        workspace_offset = 24+len(source)+capacity
                         output_path.write_bytes(output)
                         if actual_source != source:
                             (directory/(label+'.modified-source.bin')).write_bytes(actual_source)
@@ -210,7 +299,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                             'source_sha256':digest(source),'image_sha256':digest(image_bytes),
                             'output_sha256':digest(output),'source_unchanged':actual_source==source,
                             'output_unchanged':output==initial,
-                            'workspace_header':{str(at):int.from_bytes(workspace[at:at+8],'little')
+                            'workspace_header':{str(at):struct.unpack_from('<Q',raw,workspace_offset+at)[0]
                                 for at in WORKSPACE_FIELDS if workspace_size>=at+8},
                             'native_elapsed_ns':elapsed,'forbidden_compiler_modules_loaded':[],
                             'loader_operations':'HIA-emitted static ELF; sealed exec; RW-to-RX image; fixed ABI call',
@@ -241,3 +330,11 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
         (directory/(label+'.stderr.log')).write_bytes(stderr)
         (directory/(label+'.receipt.json')).write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
         return result, output
+
+
+# Explicit native lifecycle candidate. The complete original execute body above
+# remains the default; selected entry has a declared, different source identity.
+if os.environ.get("HEPTA_HIA_COLD_NATIVE_TRANSPORT_MANIFEST") is not None:
+    from tools.hia_cold_native_transport_bridge import bind_execute as _bind_cold_execute
+    execute = _bind_cold_execute("flat", globals())
+    del _bind_cold_execute

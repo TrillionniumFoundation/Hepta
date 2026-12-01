@@ -35,9 +35,8 @@ def encoded(value):
 
 
 def selected_compiler(cold):
-    report = json.loads(Path(cold).read_bytes())
-    nested = json.loads(Path(report['nested_report']).read_bytes())
-    return Path(nested['generations'][-1]['produced_image'])
+    from tools.hia_cold_compiler import compiler_from_cold_report
+    return compiler_from_cold_report(Path(cold))
 
 
 class WorkerHelperSourceTests(unittest.TestCase):
@@ -49,6 +48,24 @@ class WorkerHelperSourceTests(unittest.TestCase):
         self.environment = patch.dict(os.environ, self.clean, clear=True)
         self.environment.start()
         self.addCleanup(self.environment.stop)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'native Agent address-space profile')
+    def test_small_helper_reads_inside_the_minimum_agent_address_space(self):
+        code = '''
+from pathlib import Path
+import resource
+import sys
+from hepta.hia_native_helpers import _read
+limit = 64 << 20
+resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+assert _read(Path(sys.argv[1]), limit).raw == b"pinned helper"
+'''
+        with tempfile.TemporaryDirectory() as temporary:
+            helper = Path(temporary) / 'smaller-than-limit'
+            helper.write_bytes(b'pinned helper')
+            result = subprocess.run([sys.executable, '-B', '-c', code, str(helper)],
+                                    cwd=ROOT, env=self.clean, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
 
     def test_empty_authority_selectors_refuse_before_ordinary_reference_or_effects(self):
         from hepta.hia_agent_store import AgentStore
@@ -93,7 +110,26 @@ class WorkerHelperSourceTests(unittest.TestCase):
         import importlib
         from hepta.hia_agent_contract import NATIVE_SOURCE_FILES
         from hepta.hia_json_preflight_native import NativeHiaJsonImage
-        self.assertEqual(len(HELPERS), 24)
+        from tools.hia_selfhost_contract import support_contract
+        declared = support_contract()['native_worker_helper_bundle']
+        self.assertEqual(declared['supported_single_image_selectors'], len(HELPERS))
+        self.assertEqual(HELPERS['HEPTA_HIA_BOUNDED_MEMORY_MANIFEST'],
+                         ('hia_bounded_memory_native', 'NativeBoundedMemory'))
+        self.assertEqual(HELPERS['HEPTA_HIA_ELF_VERIFIED_LINKER_MANIFEST'],
+                         ('hia_elf_verified_linker_native', 'NativeVerifiedLinker'))
+        self.assertEqual(HELPERS['HEPTA_HIA_AGENT_DESCRIBE_ANSWER_MANIFEST'],
+                         ('hia_agent_describe_answer_native', 'NativeAgentDescribeAnswer'))
+        self.assertEqual(HELPERS['HEPTA_HIA_AGENT_PAYLOAD_SCHEMA_MANIFEST'],
+                         ('hia_agent_payload_schema_native', 'NativeAgentSchema'))
+        self.assertEqual(HELPERS['HEPTA_HIA_AGENT_PLAN_SCHEMA_MANIFEST'],
+                         ('hia_agent_plan_schema_native', 'NativeAgentPlanSchema'))
+        self.assertEqual(HELPERS['HEPTA_HIA_SCALAR_SYMBOLIC_MANIFEST'],
+                         ('hia_scalar_symbolic_native', 'NativeScalarSymbolic'))
+        self.assertEqual(HELPERS['HEPTA_HIA_CNF_MANIFEST'], ('hia_cnf_native', 'NativeCnf'))
+        self.assertEqual(HELPERS['HEPTA_HIA_MACHINE_PLAN_MANIFEST'],
+                         ('hia_machine_plan_native', 'NativeMachinePlan'))
+        self.assertEqual(HELPERS['HEPTA_HIA_AGENT_READ_PAGE_MANIFEST'],
+                         ('hia_agent_read_page_native', 'NativeAgentReadPage'))
         for selector, (name, factory_name) in HELPERS.items():
             with self.subTest(selector=selector):
                 module = importlib.import_module('hepta.' + name)
@@ -629,8 +665,11 @@ class NativeWorkerJournalBundleTests(unittest.TestCase):
                 'image_path': image.name, 'image_sha256': sha256(image.read_bytes()).hexdigest(),
                 'compiler_sha256': sha256(compiler.read_bytes()).hexdigest()}))
         from hepta.hia_agent_journal_native import installed_agent_journal
-        cls.journal_image = bytes(installed_agent_journal(str(manifest))._mapping)
         cls.journal_record = json.loads(manifest.read_bytes())
+        journal = installed_agent_journal(str(manifest))
+        cls.journal_image = (manifest.parent / cls.journal_record['image_path']).read_bytes()
+        if sha256(cls.journal_image).hexdigest() != journal.image_sha256:
+            raise ValueError('journal fixture changed after admission')
 
     @classmethod
     def tearDownClass(cls):

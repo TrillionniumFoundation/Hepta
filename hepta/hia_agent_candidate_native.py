@@ -10,10 +10,12 @@ from __future__ import annotations
 import ctypes
 from pathlib import Path
 import struct
+import subprocess
 
 from .hia_core_patch_native import (ERROR_MESSAGES, MAX_COMPONENT, MAX_WIRE,
     NativeCorePatch, SCHEMA, SOURCE, envelope, scratch_sizes)
 from .hia_json_preflight_native import _installed_json_image
+from .hia_agent_store import decode_data
 
 
 RESULT_MAGIC = int.from_bytes(b'HIAPAR01', 'little')
@@ -92,3 +94,162 @@ def apply_candidate_patch(manifest, original, request, patch_schema):
         raise
     except (ValueError, OSError, UnicodeError, RuntimeError) as exc:
         raise HIAEditRejected('E_HIA_EDIT: selected native Agent patch refused: ' + str(exc)) from exc
+
+
+IMPORT_EXECUTABLES = {
+    'assembly_import_sha256': ('hia-import-assembly', 4 << 20),
+    'json_admission_sha256': ('hia-nominal-constructor', 8 << 20),
+}
+ADMISSION_FRAME = struct.Struct('<8s7Q')
+
+
+class NativeAgentCandidateImport:
+    """Use the dispatched native admission owners, never a hosted success."""
+
+    def __init__(self, assembly, nominal, diagnostics):
+        self._assembly = assembly.raw
+        self._nominal = nominal.raw
+        self._diagnostics = diagnostics
+
+    @staticmethod
+    def _invoke(code, command, data):
+        from .hia_agent_store_native import _sealed_image
+
+        with _sealed_image(code) as fd:
+            try:
+                result = subprocess.run(command, executable=f'/proc/self/fd/{fd}',
+                                        input=data, capture_output=True, env={'PATH': ''},
+                                        pass_fds=(fd,), timeout=20, check=False)
+            except subprocess.TimeoutExpired as exc:
+                raise OSError('native Agent candidate admission did not finish') from exc
+        if result.stderr:
+            raise ValueError('invalid native Agent candidate admission reply')
+        return result.returncode, result.stdout
+
+    def _run(self, code, command, data):
+        status, output = self._invoke(code, command, data)
+        if status in (2, 3) and not output:
+            return None
+        if status != 0 or not output:
+            raise ValueError('invalid native Agent candidate admission reply')
+        return output
+
+    @staticmethod
+    def _core_refusal(code, message):
+        from .hia_program import HIAProgramRejected
+
+        if (type(code) is not str or not code.startswith('E_HIA_') or type(message) is not str
+                or not message.startswith(code + ': ') or len(message) > 4096):
+            raise ValueError('invalid native Agent candidate refusal')
+        raise HIAProgramRejected(message[len(code) + 2:], code)
+
+    def _explain_json_refusal(self, data):
+        status, output = self._invoke(self._nominal, ('hia-verify-core-json',), data)
+        if status != 2 or not output:
+            return
+        reply = decode_data(output)
+        rows = reply.get('diagnostics') if type(reply) is dict else None
+        if (type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict
+                or rows[0].get('code') != 'E_DRIVER' or rows[0].get('phase') != 'driver'):
+            raise ValueError('invalid native Agent candidate diagnostic envelope')
+        message = rows[0].get('message')
+        if type(message) is not str:
+            raise ValueError('invalid native Agent candidate diagnostic message')
+        # The public verifier's combined ingress error does not preserve the
+        # prior candidate decoder's distinct syntax, Unicode and budget
+        # exceptions. Do not claim equivalence for this unsupported refusal.
+        if message == 'E_HIA_FORMAT: invalid/deep UTF-8 JSON':
+            return
+        self._core_refusal(message.partition(': ')[0], message)
+
+    def _explain_assembly_refusal(self, data):
+        from .hia_agent_assembly import HIAAssemblyRejected
+
+        status, output = self._invoke(self._assembly, ('hia-check-assembly-accepted',), data)
+        if status != 1 or not output:
+            return
+        reply = decode_data(output)
+        diagnostic = reply.get('diagnostic') if type(reply) is dict else None
+        if (type(diagnostic) is not dict or reply.get('schema') != 'hepta.hia.assembly-diagnostic.v1'
+                or reply.get('accepted') is not False):
+            raise ValueError('invalid native Agent assembly diagnostic envelope')
+        code, message = diagnostic.get('code'), diagnostic.get('message')
+        phase, line = diagnostic.get('phase'), diagnostic.get('line')
+        if phase == 'core_verification' and line is None:
+            self._core_refusal(code, message)
+        if (phase == 'syntax' and code in ('E_HIA_ASSEMBLY', 'E_HIA_ASSEMBLY_LIMIT')
+                and (line is None or type(line) is int and line > 0)):
+            prefix = code + ': ' + (f'line {line}: ' if line is not None else '')
+            if type(message) is str and message.startswith(prefix) and len(message) <= 4096:
+                raise HIAAssemblyRejected(message[len(prefix):], code, line=line)
+        raise ValueError('invalid native Agent assembly refusal')
+
+    def _admit_json(self, data, *, explain=False):
+        from .hia_program import MAX_BYTES
+
+        packet = self._run(self._nominal, ('hia-admit-agent-json',), data)
+        if packet is None:
+            if explain:
+                self._explain_json_refusal(data)
+            return None
+        if len(packet) < ADMISSION_FRAME.size:
+            raise ValueError('missing native Agent candidate admission header')
+        magic, action, error, profile, original_size, core_size, spare1, spare2 = ADMISSION_FRAME.unpack_from(packet)
+        if (magic != b'HIAVCF01' or action or error or spare1 or spare2 or profile > 4
+                or not 0 < original_size <= MAX_BYTES or not 0 < core_size <= MAX_BYTES
+                or len(packet) != ADMISSION_FRAME.size + original_size + core_size):
+            raise ValueError('invalid native Agent candidate admission extent')
+        end = ADMISSION_FRAME.size + original_size
+        original, core = packet[ADMISSION_FRAME.size:end], packet[end:]
+        if profile == 0 and original != core:
+            raise ValueError('native primitive Agent source and Core identities differ')
+        return core, original, profile
+
+    def retained_program(self, data):
+        from .hia_program import VerifiedProgram
+
+        admitted = self._admit_json(data)
+        if admitted is None:
+            return None
+        core, original, profile = admitted
+        return VerifiedProgram(core, original if profile else None)
+
+    def recheck_for_request(self):
+        """Bound memoization to verified immutable bytes and one tool request."""
+        accepted = {}
+        remaining = 1 << 20
+
+        def recheck(raw):
+            nonlocal remaining
+            verified = accepted.get(raw)
+            if verified is not None:
+                return verified
+            verified = self.retained_program(raw)
+            if verified is not None:
+                extent = len(raw) + len(verified.canonical_bytes) + len(verified.structured_bytes or b'')
+                if extent <= remaining:
+                    accepted[raw] = verified
+                    remaining -= extent
+            return verified
+
+        return recheck
+
+    def admit(self, data, source_format):
+        from .hia_agent_inspection_native import installed_agent_inspection
+        from .hia_program import MAX_BYTES
+
+        if source_format == 'hia-asm.v1':
+            core = self._run(self._assembly, ('hia-import-assembly', '--agent-compact'), data)
+            if core is None:
+                self._explain_assembly_refusal(data)
+                return None
+            if not 0 < len(core) <= MAX_BYTES:
+                raise ValueError('invalid native Agent assembly result extent')
+            original, profile = core, 0
+        else:
+            admitted = self._admit_json(data, explain=True)
+            if admitted is None:
+                return None
+            core, original, profile = admitted
+        diagnostics = installed_agent_inspection(self._diagnostics).import_diagnostics(core, original, profile)
+        return core, diagnostics

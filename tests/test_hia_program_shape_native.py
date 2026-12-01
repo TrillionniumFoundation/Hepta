@@ -35,7 +35,8 @@ class ProgramShapeSourceTests(unittest.TestCase):
         from hepta.hia_agent_assembly import render_assembly
         self.assertEqual(render_assembly(document()),SOURCE.read_text())
         self.assertEqual(interpreted(VALID),0)
-        self.assertEqual(interpreted(VALID.replace(b'program.v1',b'program.v9')),0xfffffff4)
+        self.assertEqual(interpreted(VALID.replace(b'program.v1',b'program.v9')),0)
+        self.assertEqual(interpreted(VALID.replace(b'program.v1',b'program.v10')),0xfffffff4)
         self.assertEqual(interpreted(VALID[:-1]+b',"exports":["missing"]}'),0xfffffff3)
 
     def test_complete_closed_catalog_and_version_feature_correspondence(self):
@@ -43,11 +44,12 @@ class ProgramShapeSourceTests(unittest.TestCase):
         from hepta.hia_opcodes import SCALARS
         from tools.generate_hia_function_shape import TYPES
         self.assertEqual(SCALARS,set(TYPES[:12]))
-        self.assertEqual(PRIMITIVE_SCHEMAS,{'hepta.hia.program.v'+str(v) for v in range(1,9)})
-        for version in range(1,9):
+        self.assertEqual(PRIMITIVE_SCHEMAS,{'hepta.hia.program.v'+str(v) for v in range(1,10)})
+        for version in range(1,10):
             schema='hepta.hia.program.v'+str(version)
             self.assertEqual(supports_feature(schema,'recursive_chain'),version>=7)
             self.assertEqual(supports_feature(schema,'parameter_loan_returns'),version>=8)
+            self.assertEqual(supports_feature(schema,'fixed_width_byte_memory'),version>=9)
 
 
 class ProgramShapeNativeTests(unittest.TestCase):
@@ -58,9 +60,9 @@ class ProgramShapeNativeTests(unittest.TestCase):
         from tools.qualify_hia_selfhost import build_seed,compile_stage
         cold=os.environ.get('HEPTA_HIA_PROGRAM_SHAPE_COLD_REPORT')
         if cold:
-            report=json.loads(Path(cold).read_bytes())
-            assert report['status']=='COLD_SELFHOST_REPLAY_PASS' and all(report['checks'].values())
-            nested=json.loads(Path(report['nested_report']).read_bytes())
+            from tools.hia_cold_compiler import read_cold_build_inputs; _cold_inputs = read_cold_build_inputs(Path(cold)); report = _cold_inputs.report
+            assert _cold_inputs.native or (report['status']=='COLD_SELFHOST_REPLAY_PASS' and all(report['checks'].values()))
+            nested = _cold_inputs.location
             compiler=Path(nested['generations'][-1]['produced_image'])
             assert report['generation_sha256']==[sha256(compiler.read_bytes()).hexdigest()]*3
         else:
@@ -96,7 +98,7 @@ class ProgramShapeNativeTests(unittest.TestCase):
 
     def test_all_versions_module_names_and_whole_declaration_faults(self):
         p=json.loads(VALID)
-        for version in range(1,10):
+        for version in range(1,11):
             p['schema']='hepta.hia.program.v'+str(version);self.compare(p)
         for name in ('','_','module','x'*128,'x'*129,'malloc','__hia_private','雪'):
             p=json.loads(VALID);p['module']=name;self.compare(p)
@@ -149,7 +151,7 @@ class ProgramShapeNativeTests(unittest.TestCase):
 
     def test_all_versions_loan_origins_permissions_and_chain_declarations(self):
         from tools.generate_hia_function_shape import TYPES
-        for version in range(1,9):
+        for version in range(1,10):
             for typ in TYPES:
                 p=json.loads(VALID);p['schema']='hepta.hia.program.v'+str(version)
                 fn=p['functions'][0];fn['params']=[{'name':'r','type':typ}];fn['returns']=[typ]

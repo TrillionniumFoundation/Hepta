@@ -1,4 +1,4 @@
-"""Standalone HIA v1-v8: closed, typed SSA blocks with checked resource flow.
+"""Standalone HIA v1-v9: closed, typed SSA blocks with checked resource flow.
 
 The authority is this program's operations, not a source file, producer hash,
 claim, or source-checker receipt.  Blocks are closed: all incoming values are
@@ -17,6 +17,8 @@ returns (including error-as-value returns), not promised after an abort.
 from __future__ import annotations
 
 from collections import deque
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -29,12 +31,12 @@ from .hia_sha256_native import payload_sha256
 from .hia_capability_flow import (Capability as _Capability,
                                   CapabilityFlowRejected, rename_capabilities)
 from .hia_schema import (
-    COMPOSITE_SCHEMA, COMPOSITE_SCHEMAS, PRIMITIVE_SCHEMAS, PROFILE, PROFILE_V2, PROFILE_V3,
-    PROFILE_V4, PROFILE_V5, PROFILE_V6, PROFILE_V7, PROFILE_V8, SCHEMA, SCHEMA_V2, SCHEMA_V3,
-    SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, profile_for_schema, supports_feature,
+    COMPOSITE_SCHEMA, COMPOSITE_SCHEMAS, PRIMITIVE_SCHEMAS, ALL_PRIMITIVE_PROFILES, PROFILE, PROFILE_V2, PROFILE_V3,
+    PROFILE_V4, PROFILE_V5, PROFILE_V6, PROFILE_V7, PROFILE_V8, PROFILE_V9, SCHEMA, SCHEMA_V2, SCHEMA_V3,
+    SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, profile_for_schema, supports_feature,
 )
 from .hia_opcodes import (
-    BYTE_RESOURCES, EFFECTS, OWNERS, RESOURCES, SCALARS, TRAP_CODES, TYPES, WIDTHS,
+    BYTE_RESOURCES, EFFECTS, KERNEL_EFFECTS, OWNERS, RESOURCES, SCALARS, TRAP_CODES, TYPES, WIDTHS,
     TERMINATORS, OpcodeRejected, check_instruction, opcode_spec,
     scalar_value_valid as _catalog_scalar_value_valid,
 )
@@ -520,6 +522,22 @@ def _function_shape(fn, *, recursive_chain=False, parameter_loan_returns=False):
                                      parameter_loan_returns=parameter_loan_returns)
 
 
+def _kernel_function_shape(fn, *, recursive_chain=False, parameter_loan_returns=False):
+    """Check explicit kernel effects separately from unchanged Core shape."""
+    if type(fn) is not dict or "effects" not in fn:
+        return _function_shape(fn, recursive_chain=recursive_chain,
+                               parameter_loan_returns=parameter_loan_returns)
+    effects = fn["effects"]
+    if (type(effects) is not list
+            or any(type(effect) is not str or effect not in KERNEL_EFFECTS for effect in effects)
+            or len(effects) != len(set(effects))):
+        _reject("unknown/duplicate function effect", "E_HIA_EFFECT")
+    shape = dict(fn)
+    shape["effects"] = [effect for effect in effects if effect in EFFECTS]
+    return _function_shape(shape, recursive_chain=recursive_chain,
+                           parameter_loan_returns=parameter_loan_returns)
+
+
 def _reference_function_shape(fn, *, recursive_chain=False, parameter_loan_returns=False):
     fields = {"name", "params", "returns", "effects", "entry", "blocks"}
     if parameter_loan_returns and type(fn) is dict and "return_loans" in fn:
@@ -850,15 +868,38 @@ def _reference_primitive_structure(data):
     if type(data) is dict and "exports" in data:
         fields.add("exports")
     _keys(data, fields, "program")
-    if type(data["schema"]) is not str or data["schema"] not in PRIMITIVE_SCHEMAS:
+    if type(data["schema"]) is not str or data["schema"] not in ALL_PRIMITIVE_PROFILES:
         _reject("unsupported program schema", "E_HIA_SCHEMA")
     _ident(data["module"], "module")
     if type(data["functions"]) is not list or not 1 <= len(data["functions"]) <= MAX_FUNCTIONS:
         _reject("invalid function inventory", "E_HIA_FORMAT")
     functions, block_maps = {}, {}
+    shape_check = (_kernel_function_shape if data["schema"] in {
+        "hepta.hia.program.kernel-fence.v1", "hepta.hia.program.kernel-tlb.v1"} else _function_shape)
     for fn in data["functions"]:
-        blocks = _function_shape(fn, recursive_chain=supports_feature(data["schema"], "recursive_chain"),
-                                 parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"))
+        try:
+            blocks = shape_check(fn, recursive_chain=supports_feature(data["schema"], "recursive_chain"),
+                                     parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"))
+        except HIAProgramRejected as error:
+            # Retain the original typed shape failure and its ordering.
+            # A valid effect list can additionally name the missing explicit
+            # profile permission; it still grants no ordinary Core effect.
+            effects = fn.get("effects") if type(fn) is dict else None
+            if (getattr(error, "code", None) == "E_HIA_EFFECT"
+                    and shape_check is _function_shape and type(effects) is list
+                    and all(type(effect) is str and effect in KERNEL_EFFECTS for effect in effects)
+                    and len(effects) == len(set(effects))):
+                if "privilege" in effects:
+                    _reject("privilege effect requires an explicit kernel-tlb schema", "E_HIA_EFFECT")
+                if "atomic" in effects:
+                    _reject("atomic effect requires an explicit kernel effect schema", "E_HIA_EFFECT")
+            raise
+        # Container/effect types are checked before these profile permissions.
+        if data["schema"] not in {"hepta.hia.program.kernel-fence.v1",
+                                  "hepta.hia.program.kernel-tlb.v1"} and "atomic" in fn["effects"]:
+            _reject("atomic effect requires an explicit kernel effect schema", "E_HIA_EFFECT")
+        if data["schema"] != "hepta.hia.program.kernel-tlb.v1" and "privilege" in fn["effects"]:
+            _reject("privilege effect requires the explicit kernel-tlb schema", "E_HIA_EFFECT")
         if fn["name"] in functions:
             _reject("duplicate function", "E_HIA_NAME")
         functions[fn["name"]], block_maps[fn["name"]] = fn, blocks
@@ -923,16 +964,48 @@ def _verify_function(schema, fn, blocks, interfaces):
         _reject("not all blocks were checked", "E_HIA_CFG")
 
 
+_VERIFIED_ADMISSION = ContextVar('hia_verified_program_admission', default=None)
+
+
+@contextmanager
+def native_verified_program_scope(admission):
+    """Use one source-bound admission owner during an ordinary Agent call."""
+    token = _VERIFIED_ADMISSION.set(admission)
+    try:
+        yield
+    finally:
+        _VERIFIED_ADMISSION.reset(token)
+
+
 def verify_program(program) -> VerifiedProgram:
     """Check standalone operations and every CFG edge; no source/hash authority.
 
     Even a manually constructed VerifiedProgram is parsed and fully rechecked.
     Caller-owned dictionaries and decoded dictionaries never back execution.
     """
+    admission = _VERIFIED_ADMISSION.get()
+    if admission is not None and isinstance(program, VerifiedProgram):
+        original = program.structured_bytes
+        raw = program.canonical_bytes if original is None else original
+        if type(raw) is bytes and len(raw) <= MAX_BYTES:
+            checked = admission(raw)
+            if checked is None:
+                # Translate the existing public diagnostic, never accept a
+                # program refused by the selected whole-program authority.
+                _verify_program_reference(program)
+                _reject("native whole-program checker refused Core", "E_HIA_CORE")
+            if original is not None and (checked.structured_bytes != original
+                                        or checked.canonical_bytes != program.canonical_bytes):
+                _reject("structured input and executable core differ", "E_HIA_CORE")
+            return checked
+    return _verify_program_reference(program)
+
+
+def _verify_program_reference(program):
     if isinstance(program, VerifiedProgram) and program.structured_bytes is not None:
         if type(program.structured_bytes) is not bytes:
             _reject("structured input must be immutable canonical bytes", "E_HIA_FORMAT")
-        checked = verify_program(program.structured_bytes)
+        checked = _verify_program_reference(program.structured_bytes)
         if (checked.structured_bytes != program.structured_bytes
                 or checked.canonical_bytes != program.canonical_bytes):
             _reject("structured input and executable core differ", "E_HIA_CORE")
@@ -943,7 +1016,7 @@ def verify_program(program) -> VerifiedProgram:
         from .hia_program_composite import elaborate_program
         # The entire input was bounded/strictly decoded above.  The whole
         # generated program is independently checked, with no receipt bypass.
-        core = verify_program(elaborate_program(data))
+        core = _verify_program_reference(elaborate_program(data))
         return VerifiedProgram(core.canonical_bytes, raw)
     if type(data) is dict and data.get("schema") == SCHEMA_V2 and "types" in data:
         _reject("historical nominal v2 requires import_legacy_composite_v2; "
@@ -968,3 +1041,7 @@ def execute_program(program, function, arguments, **kwargs):
 
 # Public language-level spelling: verification of a program, not source replay.
 verify_core = verify_program
+
+# Bind this executing module, including its top-level constants, to retained source.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

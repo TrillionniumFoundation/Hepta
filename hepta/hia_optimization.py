@@ -18,10 +18,16 @@ import tempfile
 import time
 
 from .hia_program import SCALARS, WIDTHS, HIAProgramRejected, verify_program
-
+from .hia_cnf_native import (
+    SAT, SPARSE_REQUEST, UNSAT,
+    bitblast_clauses, core_circuit, selected_cnf,
+)
+from .hia_opcodes import RESOURCES, TRAP_CODES
+from .hia_scalar_symbolic_native import SymbolicRecipeRejected, selected_scalar_symbolic
 
 SCHEMA = "hepta.hia.optimization-verification.v1"
 QUALIFIED_CORE_SCHEMAS = frozenset("hepta.hia.program.v" + str(version) for version in range(1, 8))
+NATIVE_CORE_SCHEMA = "hepta.hia.program.v8"
 POLICY_SCHEMA = "hepta.hia.optimization-policy.v1"
 TARGETS = frozenset({"x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
                      "riscv64-unknown-linux-gnu"})
@@ -54,7 +60,217 @@ def checker_identity():
                  "hia_program_composite.py", "hia_json_preflight.py",
                  "hia_program_runtime.py", "hia_bounded_memory.py"):
         digest.update(name.encode() + b"\0" + Path(__file__).with_name(name).read_bytes() + b"\0")
+    native = selected_scalar_symbolic()
+    if native is not None:
+        digest.update(Path(__file__).with_name("hia_scalar_symbolic_native.py").read_bytes())
+        digest.update(bytes.fromhex(native.image_sha256))
+    cnf = selected_cnf()
+    if cnf is not None:
+        digest.update(Path(__file__).with_name("hia_cnf_native.py").read_bytes())
+        digest.update(bytes.fromhex(cnf.image_sha256))
     return digest.hexdigest()
+
+
+def _native_circuit_decision(cnf, circuit, deadline, *, restart_search=False):
+    if circuit is None:
+        return None
+    remaining = (deadline - time.monotonic_ns()) // 1_000_000
+    if remaining <= 0:
+        return None
+    nodes, returns, traps = circuit
+    steps, learning, restarts = cnf.search_plan(nodes, remaining, guarded=traps is not None,
+                                                restart_requested=restart_search)
+    result = cnf.solve_circuit(nodes, returns, steps=steps, traps=traps,
+                               learning=learning, restarts=restarts)
+    return _native_circuit_result(cnf, result)
+
+
+def _native_circuit_result(cnf, result):
+    if result is None or result[0] not in (SAT, UNSAT):
+        return None
+    verdict, model, steps, variables, clauses, frame = result[:6]
+    # Solver choice and execution budget are not part of the formula identity.
+    formula = SPARSE_REQUEST.to_bytes(8, "little") + frame[8:24] + bytes(8) + frame[32:]
+    discharge = {"method": "native_hia_core_circuit", "image_sha256": cnf.image_sha256,
+                 "formula_sha256": sha256(formula).hexdigest(), "variables": variables,
+                 "clauses": clauses, "steps": steps}
+    if len(result) == 7:
+        discharge.update(result[6], method="native_hia_exhaustive_word_table")
+    return verdict, model, discharge, formula
+
+
+def _native_word_table_decision(cnf, circuit, deadline):
+    if circuit is None:
+        return None
+    remaining_ms = (deadline - time.monotonic_ns()) // 1_000_000
+    if remaining_ms <= 0:
+        return None
+    nodes, observed, traps = circuit
+    answer = cnf.search_word_table(nodes, observed, traps=traps, work=remaining_ms * 16_384)
+    if answer is None:
+        return None
+    verdict, model, assignments, query = answer
+    discharge = {"method": "native_hia_exhaustive_word_table", "image_sha256": cnf.image_sha256,
+                 "formula_sha256": sha256(query).hexdigest(), "assignments_checked": assignments}
+    return verdict, model, discharge, query
+
+
+def _native_solver_identity(cnf):
+    return {"name": "HIA", "version": "core-circuit-cnf.v2",
+            "binding_sha256": sha256(Path(__file__).with_name("hia_cnf_native.py").read_bytes()).hexdigest(),
+            "library_sha256": cnf.image_sha256}
+
+
+def _native_circuit_witness(before, after, function, model):
+    from .hia_program_runtime import HIAProgramTrap, execute_program
+    from .hia_scalar_reference_native import selected_scalar_reference
+
+    # HIABVC01 allocates variable 1 to true. The initial input nodes
+    # then allocate consecutive, little-endian variable numbers.
+    reference = selected_scalar_reference()
+    model >>= 1
+    arguments, model_values = [], {}
+    for parameter in function["params"]:
+        typ = parameter["type"]
+        width = 1 if typ == "bool" else WIDTHS[typ]
+        raw = model & ((1 << width) - 1)
+        model >>= width
+        if typ == "bool":
+            typed = bool(raw)
+            model_values[parameter["name"]] = str(typed)
+        else:
+            typed = raw - (1 << width) if typ.startswith("i") and raw >> (width - 1) else raw
+            model_values[parameter["name"]] = str(raw)
+        arguments.append(typed)
+    name = function["name"]
+
+    def observe(program):
+        try:
+            return execute_program(program, name, arguments, max_steps=512)["values"], None
+        except HIAProgramTrap as error:
+            if error.code not in TRAP_CODES:
+                raise
+            return None, error.code
+
+    previous, revised = observe(before), observe(after)
+    if previous == revised:
+        return None
+    if selected_scalar_reference() is not reference:
+        return None
+    return model_values, {"function": name, "arguments": arguments, "base_values": previous[0],
+                          "candidate_values": revised[0], "base_trap": previous[1], "candidate_trap": revised[1],
+                          "scalar_reference_image_sha256": None if reference is None else reference.image_sha256}
+
+
+def _native_block_circuits(before, after, limit):
+    sources = [list(_segments(block)) for block in (before, after)]
+    if len(sources[0]) > limit:
+        return None
+    exits = _term_names(before["term"])
+    remaining = set(exits)
+    live_after = []
+    for left, right in reversed(list(zip(*sources, strict=True))):
+        live_after.append(remaining.copy())
+        for operations, barrier in (left, right):
+            for operation in operations:
+                remaining.update(operation["args"])
+            if barrier is not None:
+                remaining.update(barrier["args"])
+    params = before["params"]
+    results = []
+    for (left, barrier), (right, _), live in zip(*sources, reversed(live_after), strict=True):
+        # Core admission and the identical ordered skeleton pair opaque
+        # resources by binding, including aliasing and ownership transitions.
+        # Only the scalar operands and values need a bit-vector obligation.
+        resources = {item["name"] for item in params if item["type"] in RESOURCES}
+        scalar_params = [item for item in params if item["name"] not in resources]
+        if barrier is None:
+            term = before["term"]
+            observed = [name for name in exits if name not in resources]
+        else:
+            known = []
+            for operations in (left, right):
+                declarations = {item["name"]: item for item in params}
+                for operation in operations:
+                    declarations.update((item["name"], item) for item in operation["out"])
+                known.append(declarations)
+            carried = [item for name, item in known[0].items() if name in live and name in known[1]]
+            if any(known[1][item["name"]] != item for item in carried):
+                return None
+            # Before an identical effect, prove equal operands and any
+            # scalar live values that the continuation will pair again.
+            observed = list(dict.fromkeys(name for name in (
+                *barrier["args"], *(item["name"] for item in carried)) if name not in resources))
+            term = {"op": "ret", "values": observed}
+        circuit = core_circuit({"params": scalar_params, "ops": left, "term": term},
+                               {"params": scalar_params, "ops": right, "term": term}, observed)
+        if circuit is None:
+            return None
+        results.append((observed, circuit))
+        if barrier is not None:
+            params = [*carried, *barrier["out"]]
+    return results
+
+
+def _native_core_obligations(cnf, before, after, left, right, deadline, limit):
+    pairs = [(fi, bi, lf, lb, rb)
+             for fi, (lf, rf) in enumerate(zip(left["functions"], right["functions"], strict=True))
+             for bi, (lb, rb) in enumerate(zip(lf["blocks"], rf["blocks"], strict=True))]
+    prepared = []
+    for fi, bi, function, lb, rb in pairs:
+        segments = _native_block_circuits(lb, rb, limit - len(prepared))
+        if segments is None:
+            return None
+        can_replay = (len(segments) == 1 and len(function["blocks"]) == 1
+                      and lb["term"]["op"] in {"ret", "trap"}
+                      and all(item["type"] not in RESOURCES for item in function["params"]))
+        prepared.extend((fi, bi, function, lb["id"], index, observed, circuit, can_replay)
+                        for index, (observed, circuit) in enumerate(segments))
+    obligations = []
+    for fi, bi, function, block, index, observed, circuit, can_replay in prepared:
+        outcome = _native_circuit_decision(cnf, circuit, deadline)
+        if outcome is None:
+            return None
+        verdict, model, evidence, formula = outcome
+        obligation = {"function": function["name"], "block": block, "segment": index,
+                      "observed": observed, "result": "unsat" if verdict == UNSAT else "sat",
+                      "cnf_encoding": "hepta.hia.cnf-sparse-le.v2",
+                      "cnf_frame_hex": formula.hex(), "discharge": evidence}
+        obligations.append(obligation)
+        if verdict == SAT:
+            # A model of an arbitrary block input is not proof that the
+            # input is reachable, or that the full function disagrees.
+            if not can_replay:
+                return None
+            witness = _native_circuit_witness(before, after, function, model)
+            if witness is None:
+                return None
+            fields, replay = witness
+            obligation["counterexample"] = {f"f{fi}.b{bi}.input:{name}": value for name, value in fields.items()}
+            obligation["counterexample_replay"] = replay
+            break
+    return obligations
+
+
+def _native_unsat(cnf, z3, mismatch, deadline):
+    if cnf is None:
+        return None
+    remaining = (deadline - time.monotonic_ns()) // 1_000_000
+    if remaining < 4:
+        return None
+    formula = bitblast_clauses(z3, mismatch, timeout_ms=min(100, remaining // 4))
+    if formula is None:
+        return None
+    remaining = (deadline - time.monotonic_ns()) // 1_000_000
+    if remaining <= 0:
+        return None
+    variables, clauses = formula
+    result, _, steps = cnf.solve_sparse(variables, clauses, steps=min(200_000, remaining * 100))
+    if result != UNSAT:
+        return None  # The legacy counterexample/model interface remains intact.
+    return {"method": "native_hia_cnf", "image_sha256": cnf.image_sha256,
+            "formula_sha256": _digest([variables, clauses]), "variables": variables,
+            "clauses": len(clauses), "steps": steps}
 
 
 def _solver_identity(z3):
@@ -163,6 +379,7 @@ class _Encoder:
         self.context = context if context is not None else (
             next(iter(inputs.values()))[0].ctx if inputs else z3.main_ctx())
         self.trap = z3.IntVal(0, ctx=self.context)
+        self.native_symbolic = selected_scalar_symbolic()
 
     def fail(self, condition, code):
         self.trap = self.z3.If(self.trap == 0, self.z3.If(condition, code, 0), self.trap)
@@ -177,6 +394,19 @@ class _Encoder:
         values = [pair[0] for pair in args]
         out = ins["out"][0]
         typ = out["type"]
+        if self.native_symbolic is not None:
+            source = args[0][1] if args else typ
+            try:
+                value, traps = self.native_symbolic.operation(z, self.context, op, attrs, typ, source, values)
+            except SymbolicRecipeRejected as error:
+                raise OptimizationRejected(str(error)) from error
+            for code, condition in traps:
+                self.fail(condition, 1 if code == 'overflow' else 2)
+        else:
+            value = self._reference_operation(z, op, attrs, typ, args, values)
+        self.env[out["name"]] = (value, typ)
+
+    def _reference_operation(self, z, op, attrs, typ, args, values):
         a = values[0] if values else None
         b = values[1] if len(values) > 1 else None
         if op == "const":
@@ -234,7 +464,7 @@ class _Encoder:
                 value = {"lt": z.ULT, "le": z.ULE, "gt": z.UGT, "ge": z.UGE}[kind](a, b)
         else:
             raise OptimizationRejected("E_HIA_OPT_UNSUPPORTED: scalar instruction " + op)
-        self.env[out["name"]] = (value, typ)
+        return value
 
 
 def _fresh(z3, name, typ, context=None):
@@ -270,6 +500,17 @@ def verify_optimization(base, candidate, policy=None):
         report["verification_sha256"] = _digest(report)
         return report
 
+    def verified():
+        if time.monotonic_ns() >= deadline:
+            return finish("timeout", "verification deadline exhausted before final admission")
+        report["claims"].update(core_scalar_effect_equivalence_checked=True,
+                                all_scalar_inputs_in_declared_widths=True,
+                                cfg_and_resource_protocol_preserved=True)
+        report["resource_delta"].update(allocation_failure_sequence_preserved_under_core_model=True,
+                                        resource_trace_equivalence_checked=True,
+                                        peak_live_bytes_change_under_core_model=0)
+        return finish("verified", "all compositional scalar/effect/trap obligations are UNSAT")
+
     try:
         original, revised = verify_program(base), verify_program(candidate)
     except (HIAProgramRejected, ValueError) as exc:
@@ -277,7 +518,9 @@ def verify_optimization(base, candidate, policy=None):
     report.update(base_sha256=original.sha256, candidate_sha256=revised.sha256,
                   base_input_sha256=original.input_sha256, candidate_input_sha256=revised.input_sha256)
     left, right = original.as_dict(), revised.as_dict()
-    if left["schema"] not in QUALIFIED_CORE_SCHEMAS or right["schema"] not in QUALIFIED_CORE_SCHEMAS:
+    legacy_schema = left["schema"] in QUALIFIED_CORE_SCHEMAS and right["schema"] in QUALIFIED_CORE_SCHEMAS
+    native_cnf = selected_cnf()
+    if not legacy_schema and not (native_cnf is not None and left["schema"] == right["schema"] == NATIVE_CORE_SCHEMA):
         return finish("unknown", "Core schema outside qualified primitive v1-v7 optimization profile")
     if _skeleton(left) != _skeleton(right):
         return finish("unknown", "CFG, interface, ordered effects or resource operations differ")
@@ -291,6 +534,22 @@ def verify_optimization(base, candidate, policy=None):
         return finish("unknown", "scalar verification operation budget exceeded")
     if policy["timeout_ms"] == 0:
         return finish("timeout", "verification deadline exhausted before solving")
+    deadline = started + policy["timeout_ms"] * 1_000_000
+    if native_cnf is not None:
+        obligations = _native_core_obligations(native_cnf, original, revised, left, right,
+                                               deadline, policy["max_obligations"])
+        if obligations is not None:
+            if checker_identity() != report["checker_sha256"]:
+                return finish("unknown", "checker source changed during verification")
+            report["solver"] = _native_solver_identity(native_cnf)
+            report["obligations"] = obligations
+            if obligations and obligations[-1]["result"] == "sat":
+                if time.monotonic_ns() >= deadline:
+                    return finish("timeout", "total verification deadline exhausted during witness replay")
+                return finish("rejected", "a scalar/effect/trap counterexample exists")
+            return verified()
+    if not legacy_schema:
+        return finish("unknown", "Core v8 obligations exceeded the installed native scalar circuit profile")
     try:
         import z3
     except ImportError:
@@ -305,7 +564,6 @@ def verify_optimization(base, candidate, policy=None):
     # owns all its ASTs and solver in a separate context, including constants
     # and empty disjunctions. No process-global solver lock is assumed.
     context = z3.Context()
-    deadline = started + policy["timeout_ms"] * 1_000_000
     for fi, (lf, rf) in enumerate(zip(left["functions"], right["functions"])):
         for bi, (lb, rb) in enumerate(zip(lf["blocks"], rf["blocks"])):
             # Separate namespaces prevent an adversarial parameter such as
@@ -345,11 +603,26 @@ def verify_optimization(base, candidate, policy=None):
                 remaining = (deadline - time.monotonic_ns()) // 1_000_000
                 if remaining <= 0:
                     return finish("timeout", "verification deadline exhausted while encoding")
-                solver.set(timeout=int(remaining))
-                outcome = solver.check()
+                cnf_evidence = None
+                if native_cnf is not None and si == 0 and barrier is None:
+                    outcome = _native_circuit_decision(native_cnf, core_circuit(lb, rb, observed), deadline)
+                    if outcome is not None and outcome[0] == UNSAT:
+                        cnf_evidence = outcome[2]
+                if cnf_evidence is None:
+                    cnf_evidence = _native_unsat(native_cnf, z3, mismatch, deadline)
+                remaining = (deadline - time.monotonic_ns()) // 1_000_000
+                if remaining <= 0:
+                    return finish("timeout", "verification deadline exhausted while solving")
+                if cnf_evidence is None:
+                    solver.set(timeout=int(remaining))
+                    outcome = solver.check()
+                else:
+                    outcome = z3.unsat
                 obligation = {"function": lf["name"], "block": lb["id"], "segment": si,
                               "observed": observed, "result": str(outcome),
                               "smt2_sha256": sha256(smt.encode()).hexdigest(), "smt2": smt}
+                if cnf_evidence is not None:
+                    obligation["discharge"] = cnf_evidence
                 report["obligations"].append(obligation)
                 if time.monotonic_ns() >= deadline:
                     return finish("timeout", "total verification deadline exhausted during solving")
@@ -377,15 +650,7 @@ def verify_optimization(base, candidate, policy=None):
             return finish("unknown", "SMT implementation changed during verification")
     except OptimizationRejected as exc:
         return finish("unknown", str(exc))
-    if time.monotonic_ns() >= deadline:
-        return finish("timeout", "verification deadline exhausted before final admission")
-    report["claims"].update(core_scalar_effect_equivalence_checked=True,
-                            all_scalar_inputs_in_declared_widths=True,
-                            cfg_and_resource_protocol_preserved=True)
-    report["resource_delta"].update(allocation_failure_sequence_preserved_under_core_model=True,
-                                    resource_trace_equivalence_checked=True,
-                                    peak_live_bytes_change_under_core_model=0)
-    return finish("verified", "all compositional scalar/effect/trap obligations are UNSAT")
+    return verified()
 
 
 def require_verified(base, candidate, policy=None):
@@ -440,11 +705,19 @@ def build_optimized_native(base, candidate, output, *, policy=None, clang="clang
     destination = Path(output).absolute()
     if destination.exists() or destination.is_symlink() or not destination.parent.is_dir():
         raise OptimizationRejected("E_HIA_OPT_OUTPUT: new path in an existing directory required")
-    import z3
+    if verified["solver"]["name"] == "HIA":
+        def solver_identity():
+            cnf = selected_cnf()
+            return None if cnf is None else _native_solver_identity(cnf)
+    else:
+        import z3
+
+        def solver_identity():
+            return _solver_identity(z3)
 
     def recheck():
         if (checker_identity() != verified["checker_sha256"]
-                or _solver_identity(z3) != verified["solver"]):
+                or solver_identity() != verified["solver"]):
             raise OptimizationRejected("E_HIA_OPT_STALE: checker or SMT implementation changed during build")
 
     with tempfile.TemporaryDirectory(prefix=".hia-optimized-", dir=destination.parent) as temporary:
@@ -470,3 +743,7 @@ def build_optimized_native(base, candidate, output, *, policy=None, clang="clang
                                         "compiler": native["toolchain"]["sha256"], "target": native["target"]}),
             "claims": {"unverified_candidate_published": False, "final_artifact_bound": True,
                        "performance_qualified": False, "backend_refinement_proved": False}}
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

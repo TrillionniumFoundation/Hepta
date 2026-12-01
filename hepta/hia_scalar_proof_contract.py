@@ -1,4 +1,4 @@
-"""Scope for the public scalar SMT validators, including non-proof outcomes.
+"""Scope for the public scalar validators, including non-proof outcomes.
 
 These fields describe the checker that ran and the property it attempted. They
 are not a proof of the Python implementation, an ISA theorem, or permission to
@@ -14,6 +14,10 @@ import platform
 import time
 
 SCHEMA = "hepta.hia.scalar-proof-scope.v1"
+STRUCTURAL_TOTALITY_CHECKER = "hia-structural-totality"
+CIRCUIT_TOTALITY_CHECKER = "hia-native-cnf-totality"
+CIRCUIT_TRANSLATION_CHECKER = "hia-native-cnf-translation"
+CIRCUIT_BOUND_CHECKER = "hia-native-cnf-feedback-bound"
 FIELDS = ("subject", "property", "profile", "assumptions", "checker", "unproved_obligations")
 PROVED_MEANING = (
     "The identified SMT checker established only the stated property for the "
@@ -68,7 +72,25 @@ def _source_identity(name):
     names = set(_DEPENDENCIES) | {_MODULES[name] + ".py"}
     if name == "validate_scalar_call_totality":
         names.add("hia_scalar_call_validation.py")
-    return {n: sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in sorted(names)}
+    from .hia_scalar_symbolic_native import selected_scalar_symbolic
+
+    native = selected_scalar_symbolic()
+    if native is not None:
+        names.add("hia_scalar_symbolic_native.py")
+    hashes = {n: sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in sorted(names)}
+    if native is not None:
+        hashes["scalar_symbolic.image.bin"] = native.image_sha256
+    from .hia_cnf_native import selected_cnf
+    from .hia_scalar_reference_native import selected_scalar_reference
+
+    for label, adapter, selected in (
+        ("cnf", "hia_cnf_native.py", selected_cnf()),
+        ("scalar_reference", "hia_scalar_reference_native.py", selected_scalar_reference()),
+    ):
+        if selected is not None:
+            hashes[adapter] = sha256(Path(__file__).with_name(adapter).read_bytes()).hexdigest()
+            hashes[label + ".image.bin"] = selected.image_sha256
+    return hashes
 
 
 def begin_scalar_proof(name):
@@ -156,12 +178,48 @@ def finish_scalar_proof(result, scope, *, started_ns=None, deadline_ms=None):
         obligations.append(_item("normal_return_totality", "Equivalence may preserve a trap; it does not establish that every input returns normally."))
     if result["status"] != "proved":
         obligations.append(_item("requested_property", "The requested property is not established by this result; inspect status, reason and any replayed counterexample."))
-    result.update(proof_scope_schema=SCHEMA, proved_meaning=PROVED_MEANING,
+    kind = "trusted_executable_smt_checker"
+    method = "SMT unsatisfiability; concrete canonical-interpreter replay for counterexamples"
+    meaning = PROVED_MEANING
+    checker_name = result.get("bound_solver", result.get("solver", {})).get("name")
+    if totality and checker_name == STRUCTURAL_TOTALITY_CHECKER:
+        kind = "trusted_executable_structural_checker"
+        method = "Typed scalar DAG, nontrapping operations and return-only sinks; no SMT"
+        if name == "validate_scalar_call_totality":
+            method = "Typed scalar DAGs and acyclic nontrapping direct-call closure; no SMT"
+        meaning = PROVED_MEANING.replace("SMT checker", "HIA structural checker")
+        assumptions[2] = _item("trusted_implementation", "The canonical verifier and selected HIA graph and nontrapping-instruction checks are trusted, not machine-proved.")
+        assumptions[4] = _item("termination_rule", "Every transition in the verified finite DAG leads to a successor or to a normal return; its admitted fixed-width scalar operations cannot trap.")
+        if name == "validate_scalar_call_totality":
+            assumptions[4] = _item("termination_rule", "Every admitted CFG and the direct-call graph are acyclic; each scalar operation or already resolved call returns without trapping.")
+        obligations[0] = _item("checker_soundness", "A machine-checked correctness theorem for the canonical verifier and HIA structural checker remains open.")
+    elif name == "validate_bounded_translation" and checker_name == CIRCUIT_BOUND_CHECKER:
+        kind = "trusted_executable_hia_circuit_checker"
+        method = "HIA projection and CNF search for truncation or missing outcomes; separate first-trap equivalence query"
+        meaning = PROVED_MEANING.replace("SMT checker", "bounded HIA checker")
+        assumptions[2] = _item("trusted_implementation", "The canonical verifier, finite unfolding, HIA marker projection, and independent Core replay are trusted, not machine-proved.")
+        assumptions[4] = _item("solver", "The identified HIA solver correctly decides the projected bound query; the nested equivalence has its own checker and assumptions.")
+        obligations[0] = _item("checker_soundness", "A machine-checked correctness theorem for finite unfolding, native marker encoding, search and replay remains open.")
+    elif (name, checker_name) in {("validate_scalar_totality", CIRCUIT_TOTALITY_CHECKER),
+                                 ("validate_scalar_call_totality", CIRCUIT_TOTALITY_CHECKER),
+                                 ("validate_translation", CIRCUIT_TRANSLATION_CHECKER),
+                                 ("validate_scalar_calls", CIRCUIT_TRANSLATION_CHECKER)}:
+        kind = "trusted_executable_hia_circuit_checker"
+        query = "any input without a normal return" if totality else "an observable difference or missing terminal outcome"
+        search = ("exhaustive finite word-table search"
+                  if result["solver"]["discharge"]["method"] == "native_hia_exhaustive_word_table"
+                  else "CNF search")
+        method = f"HIA word-circuit projection and {search} for {query}; independent Core replay for counterexamples"
+        meaning = PROVED_MEANING.replace("SMT checker", "HIA circuit checker")
+        assumptions[2] = _item("trusted_implementation", "The canonical verifier, typed circuit projection and independent Core replay are trusted, not machine-proved.")
+        assumptions[4] = _item("solver", "The selected HIA word-circuit evaluator or Boolean solver correctly answers the projected counterexample query.")
+        obligations[0] = _item("checker_soundness", "A machine-checked correctness theorem for the Core projection, native circuit encoding, solver and replay remains open.")
+    result.update(proof_scope_schema=SCHEMA, proved_meaning=meaning,
         subject=subject, property={"id": property_id, "statement": statement},
         assumptions=assumptions, unproved_obligations=obligations,
         checker={"name": "hepta." + _MODULES[name] + "." + name,
-                 "kind": "trusted_executable_smt_checker",
-                 "method": "SMT unsatisfiability; concrete canonical-interpreter replay for counterexamples",
+                 "kind": kind,
+                 "method": method,
                  "source_identity": deepcopy(identity),
                  "source_identity_sha256": sha256(json.dumps(identity, sort_keys=True,
                      separators=(",", ":")).encode()).hexdigest() if identity is not None else None,

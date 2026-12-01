@@ -32,7 +32,7 @@ from hepta.hia_worker_report_native import (
 
 ROOT = Path(__file__).resolve().parents[1]
 COLD = 'HEPTA_HIA_WORKER_REPORT_COLD_REPORT'
-DEVELOPMENT = 'HEPTA_HIA_WORKER_REPORT_DEVELOPMENT_MANIFEST'
+DEVELOPMENT = 'HEPTA_HIA_WORKER_REPORT_DEVELOPMENT_BUNDLE'
 FIXTURE_EVIDENCE = 'HEPTA_HIA_WORKER_REPORT_FIXTURE_EVIDENCE'
 IDENTITIES = {'worker_sha256': 'a' * 64, 'backend_sha256': 'b' * 64, 'catalog_sha256': 'c' * 64}
 
@@ -257,9 +257,8 @@ class WorkerReportNativeTests(unittest.TestCase):
             cls.addClassCleanup(cls.temporary.cleanup)
         if cold:
             from tools.build_hia_worker_report import build
-            report = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
-            cls.compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            cls.compiler = compiler_from_cold_report(Path(cold))
             cls.manifest = build(cls.folder / 'qualified', cls.compiler, Path(cold))
             cls.scope = 'MATCHING_SOURCE_COLD_BUILD'
         elif development:
@@ -290,6 +289,7 @@ class WorkerReportNativeTests(unittest.TestCase):
                 'image_path': image.name, 'image_sha256': sha256(image.read_bytes()).hexdigest(),
                 'compiler_sha256': sha256(cls.compiler.read_bytes()).hexdigest()}))
         request_manifest.chmod(0o600)
+        cls.request_manifest = request_manifest
         base = cls.folder / 'helpers-v1.json'
         base.write_text(json.dumps({'schema': authority.SCHEMA, 'target': authority.TARGET,
             'abi': authority.ABI, 'helpers': [{'selector': 'HEPTA_HIA_WORKER_REQUEST_MANIFEST',
@@ -310,6 +310,89 @@ class WorkerReportNativeTests(unittest.TestCase):
         expected, actual = old.run(), new.run(self.manifest)
         self.assertEqual(actual, expected)
         return actual, new
+
+    def test_canonical_startup_argv_parity(self):
+        options = worker.WORKER_OPTIONS
+        parser = argparse.ArgumentParser()
+        for name, action in options:
+            defaults = {'default': []} if action == 'append' else {}
+            parser.add_argument('--' + name, action=action, **defaults)
+        raw_path = os.fsdecode(b'/raw-\xff')
+        cases = [
+            [],
+            ['--state-root', '/unused', '--request-json-stdin', '--artifact-root',
+             raw_path, '--artifact-root=/a=b', '--state-root=--last', '--request-json-stdin'],
+            ['--installation-manifest', '--state-root=', '--expected-worker-sha256', '-'],
+            [f'--{name}' if action == 'store_true' else f'--{name}=value-{index}'
+             for index, (name, action) in enumerate(options)],
+        ]
+        for argv in cases:
+            with self.subTest(argv=argv):
+                self.assertEqual(self.owner.startup_arguments(argv, options), parser.parse_args(argv))
+        for argv in (['--state-roo=/abbreviated'], ['--request-json-stdin=true'],
+                     ['--state-root'], ['--state-root', '--request-json-stdin'],
+                     ['--help'], ['--'], ['--state-root', '\0'], ['--state-root', '\ud800']):
+            with self.subTest(argv=argv):
+                self.assertIsNone(self.owner.startup_arguments(argv, options))
+
+    def test_native_startup_argv_uses_only_pinned_report_and_refuses_disagreement(self):
+        from hepta import hia_native_helpers as authority
+        argv = ['--state-root=/a=b', '--request-json-stdin', '--artifact-root', '/first',
+                '--artifact-root=/second', '--native-helpers-manifest', str(self.worker_bundle),
+                '--expected-native-helpers-sha256', self.worker_pin]
+        calls = []
+        original = NativeWorkerReport.startup_arguments
+
+        def observe(owner, present, options):
+            self.assertEqual(authority.native_helpers_identity(), {'native_helpers_sha256': self.worker_pin})
+            calls.append(tuple(present))
+            return original(owner, present, options)
+
+        errors = io.StringIO()
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, 'stderr', errors):
+            with patch.object(NativeWorkerReport, 'startup_arguments', observe):
+                with patch.object(worker, '_run', return_value=0) as run:
+                    self.assertEqual(worker.main(argv), 0)
+                parsed = run.call_args.args[1]
+                self.assertEqual((parsed.state_root, parsed.artifact_root), ('/a=b', ['/first', '/second']))
+                self.assertEqual(calls, [tuple(argv)])
+                self.assertEqual(worker.main([*argv[:-1], '0' * 64]), 2)
+                self.assertEqual(calls, [tuple(argv)])
+            with (
+                patch.object(NativeWorkerReport, 'startup_arguments', return_value=argparse.Namespace()),
+                patch.object(worker, '_run', side_effect=AssertionError('effect after disagreement')),
+            ):
+                self.assertEqual(worker.main(argv), 2)
+        self.assertIn('native worker arguments differ', errors.getvalue())
+
+    def test_provider_startup_uses_hia_without_argparse(self):
+        from hepta import hia_native_helpers as authority
+        pins = ['--native-helpers-manifest', str(self.worker_bundle),
+                '--expected-native-helpers-sha256', self.worker_pin, '--request-json-stdin']
+        argv = ['--state-root=/root', '--artifact-root', '/first', '--artifact-root=/second', *pins]
+
+        def run(_parser, args):
+            self.assertEqual(authority.native_helpers_identity(), {'native_helpers_sha256': self.worker_pin})
+            self.assertEqual(args.state_root, '/root')
+            self.assertEqual(args.artifact_root, ['/first', '/second'])
+            self.assertTrue(args.request_json_stdin)
+            return 0
+
+        errors = io.StringIO()
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, 'stderr', errors):
+            with (
+                patch.object(worker, '_run', side_effect=run),
+                patch.object(argparse.ArgumentParser, 'parse_args', side_effect=AssertionError('argparse entered')),
+            ):
+                self.assertEqual(worker.main(argv), 0)
+            with patch.object(worker, '_run') as effects:
+                with self.assertRaises(SystemExit):
+                    worker.main(['--state-root', *pins])
+                invalid_pin = [*pins[:-2], '0' * 64, pins[-1]]
+                self.assertEqual(worker.main(['--state-root=/root', *invalid_pin]), 2)
+                effects.assert_not_called()
+        self.assertIn('expected one argument', errors.getvalue())
+        self.assertIn('native helper bundle identity mismatch', errors.getvalue())
 
     def test_ordinary_success_and_service_close_exception_order(self):
         success, _ = self.same()
@@ -354,6 +437,67 @@ class WorkerReportNativeTests(unittest.TestCase):
             value = envelope(); value['schema'] = 'wrong'; f.raw = wire(value)
         actual, _ = self.same(correlated)
         self.assertEqual(json.loads(actual[1])['response']['error']['code'], 'E_HIA_WORKER_SCHEMA')
+
+    def test_pinned_worker_admits_and_publishes_only_through_the_sealed_terminal(self):
+        from hepta import hia_worker_request_native as request_owner
+
+        executable_path = os.environ.get('HEPTA_HIA_WORKER_TERMINAL_EXECUTABLE')
+        if not executable_path:
+            self.skipTest('requires the installed standalone worker terminal')
+        executable = Path(executable_path).read_bytes()
+        request = request_owner.installed_worker_request(str(self.request_manifest))
+        self.assertTrue(request.matches_standalone(executable))
+
+        def configure(fixture):
+            fixture.response.update(contract_version=worker.VERSION, request_id='r-terminal')
+            fixture.identities['native_helpers_sha256'] = 'e' * 64
+            fixture.after = dict(fixture.identities)
+
+        def selected(fixture):
+            fixture.environment[request_owner.SELECTOR] = str(self.request_manifest)
+            fixture.extra_patches.extend((
+                patch('hepta.hia_native_helpers.pinned_worker_admission_executable', return_value=executable),
+                patch('hepta.hia_native_helpers.pinned_worker_terminal_executable', return_value=executable),
+                patch.object(request_owner.NativeWorkerRequest, 'admit',
+                             side_effect=AssertionError('in-process request path entered')),
+            ))
+            with patch.object(request_owner, '_run_sealed', wraps=request_owner._run_sealed) as sealed:
+                observed = fixture.run(self.manifest)
+            return observed, [call.args[1][:8] for call in sealed.call_args_list]
+
+        reference, native = Fixture(), Fixture()
+        configure(reference)
+        configure(native)
+        actual, frames = selected(native)
+        self.assertEqual(actual, reference.run())
+        self.assertEqual(frames, [b'HIAWRA02', b'HIATRP01'])
+
+        reference, native = Fixture(), Fixture()
+        for fixture in (reference, native):
+            configure(fixture)
+            fixture.after['catalog_sha256'] = 'f' * 64
+        actual, frames = selected(native)
+        self.assertEqual(actual, reference.run())
+        self.assertEqual(frames, [b'HIAWRA02', b'HIATRP01'])
+
+        invalid = Fixture()
+        configure(invalid)
+        invalid.response.pop('contract_version')
+        actual, frames = selected(invalid)
+        self.assertEqual(actual[:3], (('raise', 'ValueError',
+                                      'native worker terminal report was not admitted'), b'', ''))
+        self.assertIn(('close',), invalid.events)
+        self.assertEqual(frames, [b'HIAWRA02', b'HIATRP01'])
+
+        malformed = Fixture()
+        configure(malformed)
+        malformed.request['request_sha256'] = '0' * 64
+        malformed.raw = wire(malformed.request)
+        actual, frames = selected(malformed)
+        self.assertEqual(actual[0], ('return', 0))
+        self.assertEqual(json.loads(actual[1])['response']['error']['code'], 'E_HIA_WORKER_IDENTITY')
+        self.assertFalse(any(event[0] == 'construct' for event in malformed.events))
+        self.assertEqual(frames, [b'HIAWRA02'])
 
     def test_entire_manifest_equality_and_latest_identity_adoption(self):
         pairs = [({'extra': 1}, {}), ({'extra': [1, {'z': '雪', 'a': True}]}, {'extra': [1.0, {'a': 1, 'z': '雪'}]}),
@@ -835,12 +979,25 @@ class WorkerReportNativeTests(unittest.TestCase):
         self.assertEqual([row[3:5] for row in rows if row[0] == key], [('running', None)])
 
     def test_installed_wheel_ordinary_entry_and_both_source_resources(self):
-        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, PUBLICATION_BUILD_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
+        from hepta.hia_agent_contract import (
+            BACKEND_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, COMPILER_BUILD_FILES,
+            CONTINUATION_BUILD_FILES, DISCOVERY_FILES, EMITTER_BUILD_FILES,
+            EXECUTION_OBSERVATION_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES,
+            NATIVE_SOURCE_FILES, PUBLICATION_BUILD_FILES, SOURCE_BUILD_FILES,
+        )
+
         directory = self.folder / 'wheel-case'; directory.mkdir()
         source = directory / 'source'; source.mkdir()
         shutil.copytree(ROOT / 'hepta', source / 'hepta', ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        names = [*('docs/' + name for name in DISCOVERY_FILES), *NATIVE_SOURCE_FILES,
-                 *PUBLICATION_BUILD_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, 'setup.py', 'pyproject.toml', 'MANIFEST.in', 'README.md', *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES]
+        # Use the actual source distribution inputs, including wheel resources
+        # that are independent of the Agent discovery contract.
+        manifest = ROOT / 'MANIFEST.in'
+        names = {'setup.py', 'pyproject.toml', 'MANIFEST.in', *('docs/' + name for name in DISCOVERY_FILES),
+                 *NATIVE_SOURCE_FILES, *PUBLICATION_BUILD_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES,
+                 *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES,
+                 *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES}
+        names.update(line.removeprefix('include ') for line in manifest.read_text().splitlines()
+                     if line.startswith('include '))
         for name in names:
             target = source / name; target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
@@ -860,7 +1017,7 @@ class WorkerReportNativeTests(unittest.TestCase):
                                  (ROOT / 'examples/hia_bootstrap' / name).read_bytes())
             archive.extractall(installed)
         script = r'''
-import builtins,io,json,os,pathlib,sys
+import argparse,builtins,io,json,os,pathlib,sys
 from types import SimpleNamespace
 from unittest.mock import patch
 sys.path.insert(0,sys.argv[1])
@@ -878,9 +1035,9 @@ def no_tools(name,*args,**kwargs):
  if name=='tools' or name.startswith('tools.'):raise AssertionError('installed worker imported development tools')
  return real_import(name,*args,**kwargs)
 output=io.BytesIO();errors=io.StringIO()
-with patch('builtins.__import__',no_tools),patch.object(worker,'_reference_run',side_effect=AssertionError('retained worker owner')),patch.object(sys,'stdin',SimpleNamespace(buffer=io.BytesIO(raw))),patch.object(sys,'stdout',SimpleNamespace(buffer=output)),patch.object(sys,'stderr',errors):
- code=worker.main(['--state-root',sys.argv[3],'--request-json-stdin','--native-helpers-manifest',sys.argv[4],'--expected-native-helpers-sha256',sys.argv[5]])
-assert code==0 and errors.getvalue()==''
+with patch('builtins.__import__',no_tools),patch.object(worker,'_reference_run',side_effect=AssertionError('retained worker owner')),patch.object(sys,'stdin',SimpleNamespace(buffer=io.BytesIO(raw))),patch.object(sys,'stdout',SimpleNamespace(buffer=output)),patch.object(sys,'stderr',errors),patch.object(argparse.ArgumentParser,'parse_args',side_effect=AssertionError('hosted argv owner')):
+ code=worker.main(['--state-root',sys.argv[3],'--native-helpers-manifest',sys.argv[4],'--expected-native-helpers-sha256',sys.argv[5],'--request-json-stdin'])
+assert code==0 and errors.getvalue()=='',(code,errors.getvalue())
 report=json.loads(output.getvalue());assert report['native_helpers_sha256']==sys.argv[5];assert report['complete'] is True and report['response']['status']=='completed',report
 original=SOURCE.read_bytes();SOURCE.write_bytes(original+b'\n')
 try:installed_worker_report(sys.argv[2])
@@ -969,6 +1126,36 @@ print(json.dumps({'installed_entry':True,'retained_report_owner_entered':False,'
         finally:
             child.write_bytes(raw)
         self.assertEqual(dict(os.environ), before)
+
+    def test_standalone_json_equality_uses_only_graph_transport(self):
+        cases = (
+            ({'α': [True, -0.0, 123]}, {'α': [1.0, 0, 123.0]}),
+            ({'a': 2**53 + 1}, {'a': float(2**53 + 1)}),
+            ({'a': 2**100}, {'a': float(2**100)}),
+            ({'a': -(2**100)}, {'a': float(2**100)}),
+            ({'a': 1, 'b': 2}, {'b': 2, 'a': 1}),
+            ({'a': 1, 'b': 2}, {'a': 1, 'c': 2}),
+            ([{'key': None}, {'key': False}], [{'key': 0}, {'key': None}]),
+            (('☃' * 1025,), ('☃' * 1024 + '☺',)),
+            (['a'], ('a',)),
+        )
+        observe = WorkerSession._observe
+
+        def graph_only(session):
+            opcode, = struct.unpack_from('<Q', session.workspace, 8)
+            self.assertIn(opcode, {1, 2, 3, 4, 31, 34, 35, 36, 37})
+            return observe(session)
+
+        class Opaque:
+            def __eq__(self, other):
+                raise AssertionError('standalone JSON walker entered hosted rich equality')
+
+        with patch.object(WorkerSession, '_observe', graph_only):
+            for index, (left, right) in enumerate(cases):
+                with self.subTest(index=index):
+                    self.assertIs(self.owner.equal_json(left, right), left == right)
+            with self.assertRaisesRegex(RuntimeError, 'profile refused'):
+                self.owner.equal_json(Opaque(), Opaque())
 
     def test_continuation_sequence_packet_lengths_and_output_canary(self):
         args = SimpleNamespace(installation_manifest=False, request_json_stdin=True, state_root='/unused', artifact_root=[],

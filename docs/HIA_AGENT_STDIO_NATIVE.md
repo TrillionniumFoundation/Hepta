@@ -1,7 +1,7 @@
 # HIA-native Agent stdio entry
 
 This explicitly built Linux x86-64 entry implements `capabilities`, `verify`,
-`compile`, `render-assembly`, `assemble` and `check-assembly` without Python, a host JSON parser,
+`compile`, `render-assembly`, `assemble`, `check-assembly` and `catalog` without Python, a host JSON parser,
 Rust, LLVM, libc, a dynamic
 loader or a second executable at runtime. It is the first native replacement
 component of the Agent-only product, **not** its complete editing/persistence,
@@ -14,21 +14,28 @@ python -B -m tools.build_hia_agent_stdio \
   --compiler /qualified/B3.image.bin --cold-report /completed-cold.json \
   --output /new/private/agent --output-profile flat
 /new/private/agent/hia-native capabilities
-/new/private/agent/hia-native verify < program.core.json
-/new/private/agent/hia-native compile < program.core.json > program.image.bin
-/new/private/agent/hia-native render-assembly < program.core.json > program.hepta
+/new/private/agent/hia-native verify < program.core.hepta
+/new/private/agent/hia-native compile < program.core.hepta > program.image.bin
+/new/private/agent/hia-native render-assembly < program.core.hepta > program.hepta
 /new/private/agent/hia-native assemble < program.hepta > program.image.bin
 /new/private/agent/hia-native check-assembly < program.hepta
+/new/private/agent/hia-native catalog --schema hepta.hia.program.v8
 ```
 
 The build/custody driver is still Python. Actual HIA code compiles the command
 dispatcher and ELF packer with the admitted native compiler; the packer writes
-ELF headers, patches three-image relative calls and copies the exact HIA images.
+ELF headers, patches three-image relative calls and copies the exact HIA images
+and an immutable opcode catalog table.
 The platform adapter is literal-ISA-authored syscall/ABI glue emitted by that
 HIA packer. It neither parses a payload nor substitutes a foreign compiler.
 
 The command string is selected by a HIA function, with exact length/byte
 matching. `capabilities` returns versioned JSON without reading stdin.
+`catalog` also leaves stdin unread. It returns the same JSON bytes as the
+hosted catalog for each declared primitive profile (v1–v9), defaulting to the
+latest profile. The table is generated at build time from the shared opcode
+declarations; at runtime HIA validates the schema arguments, bounds the selected
+table entries and emits the reply without reading external files.
 `verify` accepts the complete existing native JSON-Core profile and invokes the
 real semantic/resource compiler; only after acceptance does HIA emit the JSON
 verification response. Compilation occurs in private memory but no generated
@@ -45,11 +52,38 @@ output-profile check, then returns the verification JSON reply instead of any
 generated machine-code bytes. It neither bypasses resource checking nor executes
 the compiled program. The exact diagnostics of the ordinary hosted
 `hia check-assembly` action are outside this bounded native command contract.
+Both assembly and the JSON frontend preserve explicit primitive v6/v7/v8/v9
+schemas. V6 cannot use chain types or operations; v8 and v9 can declare returned
+loans. V9 also admits fixed-width little- and big-endian word-memory operations.
+Older schemas retain their own semantics and are not relabeled.
 These are command-specific output contracts, not JSON-lines RPC.
 
-The output profile is chosen explicitly at build time: `flat`, `elf` (ET_REL
-objects) or `exec` (the existing syscall-only program entry). The capabilities
-record reports its numeric build profile, 0/1/2 respectively. Input module or
+Fixed-profile builds choose `flat`, `elf` (ET_REL objects) or `exec` (the
+existing syscall-only program entry). The capabilities record reports 0, 1 or 2
+respectively. The sealed release uses one `portable` build (profile 3), which
+defaults to flat and accepts one `--output-profile=flat|elf|exec` argument after
+a compile, verification or assembly command. For example:
+
+```sh
+hia-native assemble --output-profile=elf --input-file exported.hepta > exported.o
+```
+
+The portable build accepts `--input-file FILE` for verification, compilation,
+rendering and both assembly commands, after any output-profile option. It reads
+that ordinary file instead of stdin, with the same byte limits and parser. The
+file is opened without following a final symlink; directories, FIFOs and
+other special files are refused. Discovery and the fixed-profile builds keep
+their original argument contracts.
+
+The same sealed release provides `hia-elf-link`. For an object exporting a
+supported no-argument scalar entry, `hia-elf-link entry exported.o > program`
+links through HIA without invoking an external linker. Additional ordinary
+object files may be passed in link order. The linker still accepts its existing
+`HIALNK01` framed stdin input when invoked without arguments. File mode
+refuses symlinks, non-regular objects and an oversized aggregate before
+producing any bytes; the original bounded ELF profile still applies.
+
+Input module or
 export metadata cannot switch that operator-selected profile. For `assemble` and `check-assembly`,
 an ordinary module selects flat output, `selfhost_elf` or explicit scalar
 exports select ELF, and `selfhost_exec` selects the executable profile. The
@@ -74,8 +108,11 @@ has the same 88 MiB plus 8192 bytes transport budget as the JSON CLI; code is RX
 The private command mode occupies bytes beyond the input's oversize-read guard,
 outside all frontend/compiler output and workspace regions.
 
-Exactly one argument is required. The adapter scans at most 32 command bytes;
-the HIA dispatcher accepts only the six exact declared words. Exit codes:
+A command is required. The adapter scans at most 32 command bytes; the HIA
+dispatcher accepts only the seven exact declared words. `catalog` accepts
+bounded tokens for the optional `--schema` setting. The portable compiler
+checks the explicit options before opening a file or reading stdin.
+Exit codes:
 
 | Exit | Category |
 | --- | --- |
@@ -91,8 +128,8 @@ can prevent or truncate that diagnostic; the exit category remains authoritative
 when the process exits normally. Actual EINTR is retried for input and both
 output streams. A successful partial stdout write followed by I/O failure is
 not transactional publication. Kernel signals can terminate the process;
-SIGPIPE disposition is inherited. There is no arbitrary filesystem-open path,
-automatic retry of execution or deployment/persistence authority.
+SIGPIPE disposition is inherited. Only the explicitly named input file is
+opened. There is no automatic retry of execution or deployment/persistence authority.
 
 ## Evidence and remaining scope
 

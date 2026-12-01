@@ -6,6 +6,7 @@ request validator is an explicit retained foreign owner, not relabelled HIA.
 """
 from __future__ import annotations
 
+from argparse import Namespace
 import ctypes
 from hashlib import sha256
 import json
@@ -17,6 +18,10 @@ import sys
 from .hia_json_preflight_native import (
     NativeHiaJsonImage, _load_manifest, _source_resource_path, _unique_manifest_pairs,
 )
+from .hia_native_delivery import (
+    _current_request_observation, guard_request_output, note_request_failure,
+    release_healthy_request_failures,
+)
 from .hia_json_wire_native import (
     ForeignGraphObserver, NativeJsonWire, SOURCE as WIRE_SOURCE, SCHEMA as WIRE_SCHEMA,
 )
@@ -26,6 +31,9 @@ POLICY_SCHEMA = 'hepta.hia.worker-report-native.v1'
 SCHEMA = 'hepta.hia.worker-report-bundle.v1'
 SELECTOR = 'HEPTA_HIA_WORKER_REPORT_MANIFEST'
 MAGIC = int.from_bytes(b'HIAWKR02', 'little')
+STANDALONE_MAGIC = int.from_bytes(b'HIAWKR03', 'little')
+STREAM_MAGIC = int.from_bytes(b'HIAWKR04', 'little')
+ARGV_REQUEST, ARGV_REPLY = b'HIAWAV01', b'HIAWVO01'
 HIGH = 1 << 63
 NODE_BASE = 32768
 
@@ -209,16 +217,32 @@ def _pure_builtin_key_hash(key):
 
 
 class WorkerSession:
-    def __init__(self, owner, args, parser, identities, worker):
+    def __init__(self, owner, args=None, parser=None, identities=None, worker=None):
         self.owner, self.args, self.parser, self.worker = owner, args, parser, worker
         self.workspace = ctypes.create_string_buffer(262144)
         self.output = ctypes.create_string_buffer(8)
         self.observer = WorkerGraphObserver(self)
-        reg = self.observer.register
-        self.packet = struct.pack('<14Q', MAGIC, 0, 0, int(args.installation_manifest),
-            int(args.request_json_stdin), reg(args.state_root), reg(args.artifact_root),
-            reg(args.expected_worker_sha256), reg(args.expected_backend_sha256),
-            reg(args.expected_catalog_sha256), reg(identities), reg(worker.VERSION), reg(None), 0)
+        self.packet = None
+        if args is not None:
+            from .hia_native_helpers import (
+                pinned_worker_admission_executable, pinned_worker_terminal_executable,
+            )
+            from .hia_worker_request_native import STREAM_ADMISSION_MAGIC
+
+            admission = pinned_worker_admission_executable()
+            standalone = admission is not None and pinned_worker_terminal_executable() is not None
+            start_magic = STANDALONE_MAGIC if standalone else MAGIC
+            if (standalone and STREAM_ADMISSION_MAGIC in admission
+                    and getattr(worker, '__name__', None) == '__main__'
+                    and worker.sys.stdin is worker.sys.__stdin__ and worker.sys.stdin is not None):
+                # Only the actual process entry can hand off an unread fd.
+                # Embedded callers may already have Python-buffered bytes.
+                start_magic = STREAM_MAGIC
+            reg = self.observer.register
+            self.packet = struct.pack('<14Q', start_magic, 0, 0, int(args.installation_manifest),
+                int(args.request_json_stdin), reg(args.state_root), reg(args.artifact_root),
+                reg(args.expected_worker_sha256), reg(args.expected_backend_sha256),
+                reg(args.expected_catalog_sha256), reg(identities), reg(worker.VERSION), reg(None), 0)
         self.finished = False
         self._dict_next, self._dict_lookup, self._dict_stored_hash = _dict_primitives()
 
@@ -247,6 +271,10 @@ class WorkerSession:
         payload = b''
         recovered = 0
         error = 0
+        # These are the original HIA policy's actual call/finally regions.
+        # Capture before the provider; no service lookup or callable inference.
+        request_regions = (struct.unpack_from('<2Q', self.workspace, 120)
+                           if _current_request_observation() is not None else None)
         try:
             if opcode == 1:
                 x, y, z, t = self.observer.summary(a)
@@ -269,8 +297,7 @@ class WorkerSession:
             elif opcode == 9:
                 x = reg(value(a)(value(b), value(c)))
             elif opcode == 10:
-                from .hia_agent_service import HIAAgentService
-                x = reg(HIAAgentService(value(a), artifact_roots=value(b)))
+                x = reg(self.worker._open_service(self.args, value(a), value(b)))
             elif opcode == 11:
                 x = reg(self.worker.sys.stdin.buffer.read(a))
             elif opcode == 12:
@@ -317,13 +344,20 @@ class WorkerSession:
                     ensure_ascii=False, sort_keys=True, float_renderer=formatter)
                 x = reg(raw)
             elif opcode == 25:
-                x = reg(self.worker.sys.stdout.buffer.write(value(a) + value(b).encode('utf-8')))
+                x = reg(self.worker.sys.stdout.buffer.write(
+                    guard_request_output(value(a) + value(b).encode('utf-8'))))
             elif opcode == 26:
                 x = reg(self.worker.sys.stderr.write(value(a)))
             elif opcode == 30:
                 from .hia_worker_request_native import NativeRequestRejected
                 try:
-                    x = reg(value(a)(value(b), value(c)))
+                    source = self.worker.sys.stdin if d == 2 else value(b)
+                    admitted = value(a)(source, value(c))
+                    if d:
+                        request, terminal = admitted
+                        x, y = reg(request), reg(terminal)
+                    else:
+                        x = reg(admitted)
                 except NativeRequestRejected as exc:
                     recovered = reg(exc.request)
                     raise
@@ -358,9 +392,19 @@ class WorkerSession:
                 self.workspace = grown
             elif opcode == 37:
                 raise RecursionError('maximum recursion depth exceeded in comparison')
+            elif opcode == 38:
+                guard_request_output(None)
+                # The one-shot callback holds the same request snapshot,
+                # catalog and numeric admission limit used by the owner.
+                x = reg(value(b)(value(c), value(a)))
             else:
                 raise RuntimeError('unknown native worker foreign instruction')
         except BaseException as exc:
+            if request_regions is not None:
+                if request_regions[0] or opcode == 10:
+                    note_request_failure(exc)
+                elif request_regions[1]:
+                    note_request_failure(exc, cleanup=True)
             # Match exception classes from their real type, without invoking
             # an exception object's __class__/code/message/str properties.
             error = 1
@@ -371,20 +415,25 @@ class WorkerSession:
         return self.packet
 
     def run(self):
-        while True:
-            code = self.step()
-            if code == 1:
-                self.observe()
-            elif code == 2:
-                result, = struct.unpack_from('<Q', self.workspace, 192)
-                if result not in (0, 2):
-                    raise RuntimeError('invalid native worker exit code')
-                return result
-            elif code == 3:
-                handle, = struct.unpack_from('<Q', self.workspace, 32)
-                _reraise_foreign(self.observer.value(handle))
-            else:
-                raise RuntimeError('native worker continuation profile refused')
+        try:
+            while True:
+                code = self.step()
+                if code == 1:
+                    self.observe()
+                elif code == 2:
+                    result, = struct.unpack_from('<Q', self.workspace, 192)
+                    if result not in (0, 2):
+                        raise RuntimeError('invalid native worker exit code')
+                    return result
+                elif code == 3:
+                    handle, = struct.unpack_from('<Q', self.workspace, 32)
+                    _reraise_foreign(self.observer.value(handle))
+                else:
+                    raise RuntimeError('native worker continuation profile refused')
+        finally:
+            # The original graph still owns its foreign handles here. Drop
+            # only this observer's redundant healthy diagnostic references.
+            release_healthy_request_failures()
 
 
 class NativeWorkerReport:
@@ -393,6 +442,72 @@ class NativeWorkerReport:
 
     def run(self, args, parser, identities, worker):
         return WorkerSession(self, args, parser, identities, worker).run()
+
+    def startup_arguments(self, argv, options):
+        """Parse canonical worker arguments after the image is held in custody."""
+        if any(type(value) is not str or '\0' in value for value in argv):
+            return None
+        try:
+            arguments = [os.fsencode(value) + b'\0' for value in argv]
+        except UnicodeEncodeError:
+            return None
+        extent = len(ARGV_REQUEST) + sum(map(len, arguments))
+        if extent > 8 * 1024 * 1024:
+            return None
+        raw = ARGV_REQUEST + b''.join(arguments)
+        source = ctypes.create_string_buffer(raw, extent)
+        output = ctypes.create_string_buffer(16 + 24 * len(arguments))
+        scratch = ctypes.create_string_buffer(1)
+        size = self.policy._entry(source, extent, output, len(output), scratch, 0)
+        if size == 0:
+            return None
+        if not 16 <= size <= len(output) or output.raw[:8] != ARGV_REPLY:
+            raise ValueError('invalid native worker argv response')
+        count, = struct.unpack_from('<Q', output, 8)
+        if size != 16 + 24 * count:
+            raise ValueError('invalid native worker argv extent')
+        roles = [(name.replace('-', '_'), action) for name, action in options]
+        values = {name: [] if action == 'append' else False if action == 'store_true' else None
+                  for name, action in roles}
+        for role, start, length in struct.iter_unpack('<3Q', output.raw[16:size]):
+            if not 1 <= role <= len(roles):
+                raise ValueError('invalid native worker argv role')
+            name, action = roles[role - 1]
+            if action == 'store_true':
+                if start != 0 or length != 0:
+                    raise ValueError('invalid native worker argv flag')
+                values[name] = True
+                continue
+            end = start + length
+            if not len(ARGV_REQUEST) <= start <= end < extent or raw[end] != 0:
+                raise ValueError('invalid native worker argv span')
+            value = os.fsdecode(raw[start:end])
+            if action == 'append':
+                values[name].append(value)
+            else:
+                values[name] = value
+        return Namespace(**values)
+
+    def equal_json(self, left, right):
+        """Compare already admitted JSON graphs; no Python rich leaf equality."""
+        session = WorkerSession(self)
+        reg = session.observer.register
+        session.packet = struct.pack('<5Q', MAGIC, 1, 0, reg(left), reg(right))
+        return session.run() == 0
+
+
+def selected_json_equality():
+    from operator import eq
+
+    selected = os.environ.get(SELECTOR)
+    return eq if not selected else installed_worker_report(selected).equal_json
+
+
+def selected_json_inequality():
+    from operator import eq, ne
+
+    equal = selected_json_equality()
+    return ne if equal is eq else lambda left, right: not equal(left, right)
 
 
 def installed_worker_report(path):

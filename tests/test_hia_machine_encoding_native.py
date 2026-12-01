@@ -211,9 +211,8 @@ class MachineEncodingNativeTests(unittest.TestCase):
             cls.folder = Path(cls.temporary.name)
         if cold:
             from tools.build_hia_machine_encoding import build
-            report = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            compiler = compiler_from_cold_report(Path(cold))
             cls.manifest = build(cls.folder / 'qualified', compiler, Path(cold))
             cls.scope = 'MATCHING_SOURCE_COLD_BUILD'
         elif development:
@@ -328,8 +327,9 @@ class MachineEncodingNativeTests(unittest.TestCase):
             (case / 'processes.json').write_text(json.dumps(records, indent=2, sort_keys=True) + '\n')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             return result
+        from tests.hia_distribution_fixture import ordinary_wheel
         command([packaging_python, '-B', '-m', 'pip', 'wheel', '--no-cache-dir', '--no-deps',
-            '--no-index', '--no-build-isolation', '--wheel-dir', str(wheels), str(source)], 'wheel-build')
+            '--no-index', '--no-build-isolation', '--wheel-dir', str(wheels), str(ordinary_wheel(source, python=packaging_python))], 'wheel-build')
         wheel, = wheels.glob('*.whl')
         command([packaging_python, '-B', '-m', 'pip', 'install', '--no-cache-dir', '--no-deps',
             '--no-index', '--target', str(installed), str(wheel)], 'wheel-install')

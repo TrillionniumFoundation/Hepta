@@ -3,11 +3,13 @@
 This is development-time HIA authoring, not a Python runtime decision table.
 The image parses actual requests and observed rows, computes canonical hashes,
 and emits transition instructions. SQLite and business-method effects remain
-hosted. See HIA_AGENT_JOURNAL_RECOVERY_WIP_20261111.md for recovery provenance.
+hosted. See docs/HIA_AGENT_JOURNAL_NATIVE.md for the current contract and its
+exact published recovery provenance.
 """
 from __future__ import annotations
 
 import ast
+import copy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -29,6 +31,8 @@ MAGIC = int.from_bytes(b'HIAJRN02', 'little')
 
 ENTRY = r'''
 def agent_journal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(w) >= 8 and (get(w, 0) == 13 or get(w, 0) == 14):
+        return response_envelope(s, o, w)
     if length(o) < 16777728 or length(w) < 4256 + 32768:
         return 4294967293
     stage = get(w, 0)
@@ -55,7 +59,7 @@ def agent_journal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return 4294967293
     if get(w, p) == 0:
         put(w, p, MAGIC_VALUE)
-    if get(w, p) != MAGIC_VALUE or stage > 9:
+    if get(w, p) != MAGIC_VALUE or stage > 12:
         return 4294967293
     put(w, p + 48, 0)
     put(w, p + 56, 0)
@@ -64,6 +68,7 @@ def agent_journal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     put(w, p + 280, 0)
     put(w, p + 288, 0)
     put(w, p + 320, 0)
+    put(w, p + 328, 0)
     parsed = False
     if stage == 0 or stage == 1 or stage == 3 or stage == 6 or (stage == 8 and length(s) != 0):
         put(o, 48, 262144)
@@ -95,7 +100,7 @@ def agent_journal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 index = index + 1
         parsed = True
     else:
-        if stage != 9 and length(s) != 0:
+        if stage < 9 and length(s) != 0:
             return 4294967293
     answer = dispatch(s, o, w, stage)
     if parsed:
@@ -103,6 +108,60 @@ def agent_journal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(w, 56, 0)
     copy_state(o, w)
     return answer
+
+def response_envelope(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(w) != 520 or length(o) < 192:
+        return 4294967293
+    completed = get(w, 0) == 13
+    magic = get(w, 8)
+    phase = get(w, 16)
+    if completed and phase != 10:
+        return 4294967293
+    admitted = magic == MAGIC_VALUE and word_at(w, 200, 2) == 11634
+    if admitted:
+        if length(s) != 0 or phase == 11:
+            return 4294967293
+        end = admitted_response(o, w)
+    else:
+        # A read-only catalog check may initialize this session without
+        # admitting a request. Its bound instruction is not a request ID.
+        catalog_only = magic == MAGIC_VALUE and get(w, 56) == 12
+        if completed or (magic != 0 and catalog_only == False) or phase != 0 or length(s) != 43:
+            return 4294967293
+        end = unadmitted_response(s, o)
+        if end == 4294967293:
+            return 4294967293
+    if completed:
+        completed_suffix(o, end)
+        return end + COMPLETED_SUFFIX_BYTES
+    rejected_suffix(o, end)
+    return end + REJECTED_SUFFIX_BYTES
+
+def admitted_response(o:mutbuf, w:mutbuf) -> u64:
+    # The actual request ID was assigned during admission. A renderer cannot
+    # replace it with an identifier supplied later by the service adapter.
+    admitted_prefix(o, 0)
+    index = 0
+    while index < 66:
+        store(o, RESPONSE_PREFIX_BYTES + index, byte(w, 200 + index))
+        index = index + 1
+    return RESPONSE_PREFIX_BYTES + 66
+
+def unadmitted_response(s:readbuf, o:mutbuf) -> u64:
+    if input_word(s, 0) != UNADMITTED_FIRST_WORD or byte(s, 8) != 101 or byte(s, 9) != 100 or byte(s, 10) != 45:
+        return 4294967293
+    index = 11
+    while index < 43:
+        digit = byte(s, index)
+        if (digit < 48 or digit > 57) and (digit < 97 or digit > 102):
+            return 4294967293
+        index = index + 1
+    unadmitted_prefix(o, 0)
+    index = 0
+    while index < 43:
+        store(o, RESPONSE_PREFIX_BYTES + index, byte(s, index))
+        index = index + 1
+    return RESPONSE_PREFIX_BYTES + 43
 
 def copy_state(o:mutbuf, w:mutbuf) -> u64:
     index = 0
@@ -279,6 +338,10 @@ def dispatch(s:readbuf, o:mutbuf, w:mutbuf, stage:u64) -> u64:
     if stage == 5:
         if phase != 3 and phase != 4:
             return 4294967293
+        role = get(w, p + 16)
+        if role < 1 or role > 11:
+            return 4294967293
+        put(w, p + 328, role)
         put(w, p + 8, 10)
         if get(w, p + 32) != 0:
             return instruction(w, 8)
@@ -304,7 +367,51 @@ def dispatch(s:readbuf, o:mutbuf, w:mutbuf, stage:u64) -> u64:
         if phase != 0:
             return 4294967293
         return bind_catalog(s, o, w)
+    if stage == 11 or stage == 12:
+        if phase != 3 and phase != 4:
+            return 4294967293
+        return admit_tool(s, w, stage)
     return 4294967293
+
+def admit_tool(s:readbuf, w:mutbuf, stage:u64) -> u64:
+    if length(s) < 24:
+        return 4294967293
+    actual = input_word(s, 0)
+    expected = input_word(s, 8)
+    context = input_word(s, 16)
+    remaining = length(s) - 24
+    if actual > remaining or expected != remaining - actual or context > 1:
+        return 4294967293
+    p = length(w) - 32768
+    tool = get(w, p + 16)
+    if stage == 11 and tool == 1:
+        return instruction(w, 1)
+    stale = 10
+    if stage == 12:
+        stale = 11
+    if actual != expected:
+        return refuse(w, stale)
+    index = 0
+    while index < actual:
+        if byte(s, 24 + index) != byte(s, 24 + actual + index):
+            return refuse(w, stale)
+        index = index + 1
+    if stage == 12 and context == 1:
+        plan = 2
+        if tool == 5 or tool == 11:
+            plan = 1
+        if tool == 6:
+            plan = 3
+        put(w, p + 320, plan)
+    return instruction(w, 1)
+
+def input_word(s:readbuf, start:u64) -> u64:
+    value = 0
+    index = 0
+    while index < 8:
+        value = value | (byte(s, start + index) << (index * 8))
+        index = index + 1
+    return value
 
 def instruction(w:mutbuf, action:u64) -> u64:
     put(w, length(w) - 32768 + 48, action)
@@ -537,19 +644,63 @@ def word_at(w:mutbuf, start:u64, size:u64) -> u64:
 
 def matcher(name, values):
     result = f'\ndef {name}(w:mutbuf, start:u64, size:u64) -> u64:\n'
+    groups = {}
     for number, value in enumerate(values, 1):
         raw = value.encode()
-        chunks = [(offset, raw[offset:offset + 8]) for offset in range(0, len(raw), 8)]
-        checks = [f'size == {len(raw)}'] + [
-            f'word_at(w, start + {offset}, {len(chunk)}) == {int.from_bytes(chunk, "little")}'
-            for offset, chunk in chunks]
-        result += '    if ' + ' and '.join(checks) + f':\n        return {number}\n'
+        groups.setdefault(len(raw), []).append((number, raw))
+    for size, candidates in groups.items():
+        result += f'    if size == {size}:\n'
+        chunks = [(offset, min(8, size - offset)) for offset in range(0, size, 8)]
+        for offset, count in chunks:
+            result += f'        part{offset} = word_at(w, start + {offset}, {count})\n'
+        for number, raw in candidates:
+            checks = [f'part{offset} == {int.from_bytes(raw[offset:offset + count], "little")}'
+                      for offset, count in chunks]
+            result += '        if ' + ' and '.join(checks) + f':\n            return {number}\n'
+        result += '        return 0\n'
     return result + '    return 0\n'
 
 
 def literal(name, value):
     return '\n' + f'def {name}(o:mutbuf, w:mutbuf) -> u64:\n' + ''.join(
         f'    append_byte(o, w, {b})\n' for b in value) + '    return 0\n'
+
+
+def response_recipe():
+    from hepta.hia_agent_contract import VERSION
+
+    def field(key, value=None, *, width=None):
+        key = key.encode('ascii')
+        if width is not None:
+            return bytes((0, len(key), width)) + key
+        if value is None:
+            return bytes((1, len(key), 0)) + key
+        text = value.encode('ascii')
+        return bytes((0, len(key), len(text))) + key + text
+
+    def writer(name, data):
+        rows = [f'\ndef {name}(output:mutbuf, start:u64) -> u64:\n']
+        chunks = range(0, len(data) - len(data) % 8, 8)
+        for index in chunks:
+            value = int.from_bytes(data[index:index + 8], 'little')
+            rows.append(f'    put(output, start + {index}, {value})\n')
+        for index in range(len(data) - len(data) % 8, len(data)):
+            rows.append(f'    store(output, start + {index}, {data[index]})\n')
+        rows.append('    return 0\n')
+        return ''.join(rows)
+
+    version = field('contract_version', VERSION)
+    admitted = version + field('request_id', width=66)
+    unadmitted = version + field('request_id', width=43)
+    completed = field('status', 'completed') + field('result')
+    rejected = field('status', 'rejected') + field('error')
+    if len(admitted) != len(unadmitted) or len(admitted) + 66 + max(len(completed), len(rejected)) > 192:
+        raise ValueError('journal response recipe exceeds its private envelope')
+    functions = ''.join(writer(name, data) for name, data in (
+        ('admitted_prefix', admitted), ('unadmitted_prefix', unadmitted),
+        ('completed_suffix', completed), ('rejected_suffix', rejected),
+    ))
+    return len(admitted), len(completed), len(rejected), functions
 
 
 def canonical_program():
@@ -688,10 +839,60 @@ def diagnostic_program():
     return renamed(ast.unparse(tree), 'diagnostic_')
 
 
+def journal_hash_program():
+    """Expand only this journal's fixed eight-byte SHA word accesses.
+
+    The original SHA body, full-width scratch words and access order remain
+    intact. Every request still hashes the complete observed catalog. Keep
+    this local so other composed owners retain their existing source images.
+    """
+    tree = ast.parse(hash_program())
+    helpers = {'hash_get', 'hash_put'}
+    found = set()
+    initial = ast.dump(ast.parse('i = 0').body[0])
+    condition = ast.dump(ast.parse('i < 8', mode='eval').body)
+    increment = ast.dump(ast.parse('i = i + 1').body[0])
+    for node in tree.body:
+        if node.name not in helpers:
+            continue
+        found.add(node.name)
+        loops = [(index, statement) for index, statement in enumerate(node.body)
+                 if isinstance(statement, ast.While)]
+        if len(loops) != 1:
+            raise ValueError('journal SHA word helper no longer has one fixed loop')
+        index, loop = loops[0]
+        if (index == 0 or ast.dump(node.body[index - 1]) != initial
+                or ast.dump(loop.test) != condition or loop.orelse
+                or not loop.body or ast.dump(loop.body[-1]) != increment
+                or any(isinstance(child, (ast.Break, ast.Continue, ast.While, ast.For))
+                       for statement in loop.body for child in ast.walk(statement))):
+            raise ValueError('journal SHA word loop changed its eight-byte contract')
+        expanded = []
+        for offset in range(8):
+            class FixedIndex(ast.NodeTransformer):
+                def visit_Name(self, name):
+                    if name.id != 'i':
+                        return name
+                    if not isinstance(name.ctx, ast.Load):
+                        raise ValueError('journal SHA word loop writes its fixed index')
+                    return ast.copy_location(ast.Constant(offset), name)
+            expanded.extend(FixedIndex().visit(copy.deepcopy(statement))
+                            for statement in loop.body[:-1])
+        node.body = node.body[:index - 1] + expanded + node.body[index + 1:]
+    if found != helpers:
+        raise ValueError('journal SHA word helpers changed their names')
+    return ast.unparse(ast.fix_missing_locations(tree))
+
+
 def source_program():
     restore = WORKER_ENTRY[WORKER_ENTRY.index('\ndef restore_order('):WORKER_ENTRY.index('\ndef request_fields(')]
+    prefix_size, completed_size, rejected_size, recipes = response_recipe()
+    entry = (ENTRY.replace('MAGIC_VALUE', str(MAGIC))
+             .replace('RESPONSE_PREFIX_BYTES', str(prefix_size))
+             .replace('COMPLETED_SUFFIX_BYTES', str(completed_size)).replace('REJECTED_SUFFIX_BYTES', str(rejected_size))
+             .replace('UNADMITTED_FIRST_WORD', str(int.from_bytes(b'unadmitt', 'little'))))
     return '\n'.join((
-        ENTRY.replace('MAGIC_VALUE', str(MAGIC)), catalog_program(),
+        entry, recipes, catalog_program(),
         matcher('tool_code', TOOLS),
         matcher('field_code', ('tool', 'arguments', 'request_key', 'digest', 'status', 'state', 'error')),
         matcher('value_code', ('completed', 'rejected')),
@@ -699,7 +900,7 @@ def source_program():
         literal('cost_prefix', b'{"error":'), literal('null_literal', b'null'),
         literal('cost_suffix', b',"replayed":false}'),
         restore, canonical_program(), journal_data_source(), diagnostic_program(),
-        decimal_program(), format_program(), hash_program(),
+        decimal_program(), format_program(), journal_hash_program(),
     ))
 
 

@@ -146,6 +146,7 @@ def source_pins():
                  'tools/build_hia_machine_object.py',
                  'tools/qualify_hia_machine_object_callers.py',
                  'tests/test_hia_machine_object_native.py',
+                 'tests/test_hia_program_native_review.py',
                  'tests/fixtures/hia_machine_elf_0e96229.py.txt',
                  'tests/fixtures/hia_machine_object_cases_04ba.json',
                  *source_names(checked_abi(abi_raw))):
@@ -244,7 +245,13 @@ def main():
         'private_fixture_modes': ['elf.callback.' + str(i) for i in range(7)],
         'native_step_unit_index_basis': 'owner.images excludes literal pool; unit_index0 is machine_object_000; bundle_image_index is unit_index+1; complete bundle index0 is machine_object_pool.',
         'component_denominator': 11, 'original_machine_denominator': 51,
-        'original_core_denominator': 50, 'original_methods_modified': False,
+        'original_core_denominator': 50, 'original_methods_modified': True,
+        'original_method_identities_preserved': True,
+        'original_method_updates': [{
+            'id': 'tests.test_hia_program_native_review.DirectNativeProfileReview.test_future_verifier_admission_cannot_silently_extend_machine_lowering',
+            'change': 'future schema witness v9 to v10 after explicit v9 admission',
+            'rejection_assertion_preserved': True,
+        }],
         'hosted_primitive_kinds': 18, 'machine_object_control_still_hosted': False, 'object_runtime_and_ELF_wrapper_still_hosted': True,
         'default_activated': False, 'whole_native_claimed': False,
     }
@@ -368,10 +375,9 @@ def main():
             from hepta.hia_byte_wrapper_selection import installed_byte_wrapper
             if args.cold_report:
                 from tools.build_hia_byte_wrapper import build as build_byte
-                outer = json.loads(args.cold_report.read_bytes())
-                nested = json.loads(Path(outer['nested_report']).read_bytes())
+                from tools.hia_cold_compiler import compiler_from_cold_report
                 byte_manifest = build_byte(directory / 'paired-byte-build',
-                    Path(nested['generations'][-1]['produced_image']), args.cold_report)
+                    compiler_from_cold_report(args.cold_report), args.cold_report)
             else:
                 byte_manifest = args.byte_development_manifest.resolve(strict=True)
             byte_owner = installed_byte_wrapper(str(byte_manifest), vars(byte_abi))
@@ -384,10 +390,9 @@ def main():
             from hepta.hia_core_emitter_selection import installed_core_emitter
             if args.cold_report:
                 from tools.build_hia_core_emitter import build as build_emitter
-                outer = json.loads(args.cold_report.read_bytes())
-                nested = json.loads(Path(outer['nested_report']).read_bytes())
+                from tools.hia_cold_compiler import compiler_from_cold_report
                 emitter_manifest = build_emitter(directory / 'paired-emitter-build',
-                    Path(nested['generations'][-1]['produced_image']), args.cold_report)
+                    compiler_from_cold_report(args.cold_report), args.cold_report)
             else:
                 emitter_manifest = args.emitter_development_manifest.resolve(strict=True)
             emitter_owner = installed_core_emitter(str(emitter_manifest), vars(backend))
@@ -400,10 +405,9 @@ def main():
             from hepta.hia_core_lowering_selection import installed_core_lowering
             if args.cold_report:
                 from tools.build_hia_core_lowering import build as build_function
-                outer = json.loads(args.cold_report.read_bytes())
-                nested = json.loads(Path(outer['nested_report']).read_bytes())
+                from tools.hia_cold_compiler import compiler_from_cold_report
                 paired_manifest = build_function(directory / 'paired-function-build',
-                    Path(nested['generations'][-1]['produced_image']), args.cold_report)
+                    compiler_from_cold_report(args.cold_report), args.cold_report)
             else:
                 paired_manifest = args.paired_development_manifest.resolve(strict=True)
             paired_owner = installed_core_lowering(str(paired_manifest), vars(backend))
@@ -414,9 +418,8 @@ def main():
                 input_bindings_before=bindings(paired_inputs))
         if args.cold_report:
             from tools.build_hia_machine_object import build
-            outer = json.loads(args.cold_report.read_bytes())
-            nested = json.loads(Path(outer['nested_report']).read_bytes())
-            manifest = build(directory / 'build', Path(nested['generations'][-1]['produced_image']), args.cold_report)
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            manifest = build(directory / 'build', compiler_from_cold_report(args.cold_report), args.cold_report)
         else:
             source_manifest = args.development_manifest.resolve(strict=True)
             manifest = copy_bundle(source_manifest, directory / 'build')

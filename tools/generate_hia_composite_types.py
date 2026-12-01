@@ -105,9 +105,17 @@ ERRORS = {
     50: ('E_HIA_TYPE', 'task cancellation must consume one state and return no values'),
 }
 
+NAME_CONTEXTS = {1: 'nominal type', 2: 'type parameter', 3: 'variant', 4: 'task poll function', 5: 'task cancellation function', 6: 'field', 7: 'type reference', 8: 'initialized record field', 9: 'generic type name', 10: 'parameter', 11: 'returned-loan parameter', 12: 'returned-loan field', 13: 'function'}
+
+FORMAT_CONTEXTS = {1: 'nominal type: expected exactly fields, kind, name, params', 2: 'nominal type: expected exactly kind, name, params, variants', 3: 'nominal type: expected exactly cancel, kind, name, params, poll, result, state', 4: 'enum variant: expected exactly fields, name', 5: 'nominal field: expected exactly name, type', 6: 'partial record type: expected exactly initialized, partial', 7: 'generic type reference: expected exactly args, name', 8: 'nominal parameter: expected exactly name, type', 9: 'nominal returned-loan origin: expected exactly fields, param'}
+
 CONSTANTS = {
     'N': (1 << 64) - 1, 'MAGIC': MAGIC, 'ORIGINS_MAGIC': ORIGINS_MAGIC, 'STATE_MAGIC': STATE_MAGIC,
     'PARAMETERS_MAGIC': PARAMETERS_MAGIC,
+    'CTOR_CONTROL': WORKSPACE_BYTES - 64,
+    'CTOR_REQUEST': int.from_bytes(b'HIACTQ01', 'little'),
+    'CTOR_REPLY': int.from_bytes(b'HIACTP01', 'little'),
+    'CTOR_CUSTODY': int.from_bytes(b'HIACTY01', 'little'),
     'O_BYTES': OUTPUT_BYTES, 'W_BYTES': WORKSPACE_BYTES,
     'INPUT_BYTES': MAX_COMMAND_BYTES,
     'Q': 32 * 1024 * 1024, 'D': 64 * 1024 * 1024,
@@ -134,6 +142,9 @@ BODY = r'''
 def types_main(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(o) < O_BYTES or length(w) < W_BYTES or length(s) > INPUT_BYTES:
         return 4294967280
+    if get(w, CTOR_CONTROL) == CTOR_REQUEST:
+        if ctor_control_ok(w) == 0:
+            return 4294967281
     put(w, 48, 262144)
     put(w, 56, 128)
     decoded_size = widen(decode_json(s, o, w))
@@ -142,6 +153,8 @@ def types_main(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     copy_words(o, w, Q, decoded_size)
     root = Q + 64
     operation = field(w, root, K_op)
+    if get(w, CTOR_CONTROL) == CTOR_REQUEST and ctor_matches(w, operation) == 0:
+        return 4294967281
     result = 0
     if text_is(w, operation, L_init) == 1:
         if shape(w, root, K_op | K_definitions | K_recursive_chain | K_partial_records) == 0:
@@ -150,7 +163,7 @@ def types_main(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         partial = field(w, root, K_partial_records)
         if (kind(w, recursive) != 1 and kind(w, recursive) != 2) or (kind(w, partial) != 1 and kind(w, partial) != 2):
             return 4294967281
-        fill_range(w, S, 33554432, 0)
+        fill_range(w, S, CTOR_CONTROL - S, 0)
         put(w, S, STATE_MAGIC)
         put(w, S + 56, choose(kind(w, recursive) == 2, 1, 0))
         put(w, S + 64, choose(kind(w, partial) == 2, 1, 0))
@@ -166,6 +179,8 @@ def types_main(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if get(w, S) != STATE_MAGIC or get(w, S + 48) != 1:
             return 4294967282
         put(w, S + 8, 0)
+        put(w, S + 192, 0)
+        put(w, S + 200, 0)
         if text_is(w, operation, L_resolve) == 1:
             if shape(w, root, K_op | K_ref) == 0:
                 return 4294967281
@@ -186,6 +201,8 @@ def types_main(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 return 4294967281
             params = field(w, root, K_params)
             resolve_parameters(w, params)
+            if get(w, CTOR_CONTROL) == CTOR_REQUEST:
+                return ctor_parameters(o, w, params)
             return render_parameters(o, w, params)
         elif text_is(w, operation, L_task_protocol) == 1:
             result = task_protocol(s, w, root)
@@ -195,7 +212,78 @@ def types_main(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             return 4294967281
     if error(w) != 0:
         result = 0
+    if get(w, CTOR_CONTROL) == CTOR_REQUEST:
+        return ctor_result(o, w, result)
     return render_result(o, w, result)
+
+# Standalone clients opt in through a private, caller-owned word at the
+# end of the type-session workspace. Normal callers keep their JSON ABI.
+def ctor_control_ok(w:mutbuf) -> u64:
+    request = get(w, CTOR_CONTROL + 8)
+    service = get(w, CTOR_CONTROL + 16)
+    if request == 0 or service < 1 or service > 5:
+        return 0
+    variant = get(w, CTOR_CONTROL + 24)
+    if variant != 0 and (variant != 1 or service != 4):
+        return 0
+    offset = 32
+    while offset < 64:
+        if get(w, CTOR_CONTROL + offset) != 0:
+            return 0
+        offset = offset + 8
+    return 1
+
+def ctor_matches(w:mutbuf, operation:u64) -> u64:
+    service = get(w, CTOR_CONTROL + 16)
+    if service == 1:
+        return text_is(w, operation, L_init)
+    if service == 2:
+        return text_is(w, operation, L_parameters)
+    if service == 3:
+        return text_is(w, operation, L_resolve)
+    if service == 4:
+        if get(w, CTOR_CONTROL + 24) == 1:
+            return text_is(w, operation, L_partial)
+        return text_is(w, operation, L_origins)
+    return text_is(w, operation, L_task_protocol)
+
+def ctor_frame(o:mutbuf, w:mutbuf, count:u64, extent:u64) -> u32:
+    semantic = error(w)
+    if semantic != 0:
+        count = 0
+        extent = 64
+    put(o, 0, CTOR_REPLY)
+    put(o, 8, get(w, CTOR_CONTROL + 8))
+    put(o, 16, get(w, CTOR_CONTROL + 16))
+    put(o, 24, choose(semantic == 0, 0, 1))
+    put(o, 32, count)
+    put(o, 40, extent - 64)
+    put(o, 48, 0)
+    put(o, 56, 0)
+    # Keep the specific semantic refusal separate from the constructor's
+    # established generic delegate status. Counters are still type-owned.
+    put(w, CTOR_CONTROL, CTOR_CUSTODY)
+    put(w, CTOR_CONTROL + 24, semantic)
+    put(w, CTOR_CONTROL + 32, extent)
+    put(w, CTOR_CONTROL + 40, get(w, S + 24))
+    put(w, CTOR_CONTROL + 48, get(w, S + 16) - 16 - get(w, S + 24))
+    put(w, CTOR_CONTROL + 56, get(w, S + 32))
+    return extent
+
+def ctor_result(o:mutbuf, w:mutbuf, result:u64) -> u32:
+    if result != 0:
+        put(o, 64, result)
+        return ctor_frame(o, w, 1, 72)
+    return ctor_frame(o, w, 0, 64)
+
+def ctor_parameters(o:mutbuf, w:mutbuf, params:u64) -> u32:
+    emitted = 0
+    item = child(w, params)
+    while item != N and error(w) == 0:
+        put(o, 64 + emitted * 8, get(w, item + 8))
+        emitted = emitted + 1
+        item = next_node(w, item)
+    return ctor_frame(o, w, emitted, 64 + emitted * 8)
 
 def copy_words(o:mutbuf, w:mutbuf, target:u64, size:u64) -> u64:
     i = 0
@@ -317,15 +405,27 @@ def has_name(w:mutbuf, array:u64, name:u64) -> u64:
         item = next_node(w, item)
     return 0
 
-def name_ok(w:mutbuf, node:u64) -> u64:
+def reject_shape(w:mutbuf, context:u64) -> u64:
+    if error(w) == 0:
+        put(w, S + 200, context)
+    return reject(w, 1)
+
+def reject_name(w:mutbuf, code:u64, context:u64) -> u64:
+    # Retain the first failing source location without changing either
+    # established JSON or constructor type-result wire format.
+    if error(w) == 0:
+        put(w, S + 192, context)
+    return reject(w, code)
+
+def name_ok(w:mutbuf, node:u64, context:u64) -> u64:
     if kind(w, node) != 4 or count(w, node) < 1 or count(w, node) > 128:
-        return reject(w, 5)
+        return reject_name(w, 5, context)
     start = data(w, node)
     n = count(w, node)
     if n >= 6 and same(w, start, 6, L_reserved_core) == 1:
-        return reject(w, 5)
+        return reject_name(w, 5, context)
     if n >= 11 and same(w, start, 11, L_reserved_nominal) == 1:
-        return reject(w, 6)
+        return reject_name(w, 6, context)
     i = 0
     while i < n:
         ch = byte(w, start + i)
@@ -333,7 +433,7 @@ def name_ok(w:mutbuf, node:u64) -> u64:
         if i > 0:
             valid = valid or (ch >= 48 and ch <= 57)
         if valid == False:
-            return reject(w, 5)
+            return reject_name(w, 5, context)
         i = i + 1
     return 1
 
@@ -412,9 +512,9 @@ def register_definition(w:mutbuf, item:u64) -> u64:
     else:
         return reject(w, 4)
     if shape(w, item, fields) == 0:
-        return reject(w, 1)
+        return reject_shape(w, category)
     name = field(w, item, K_name)
-    if name_ok(w, name) == 0:
+    if name_ok(w, name, 1) == 0:
         return 0
     if primitive(w, name) != 0 or definition(w, name) != 0:
         return reject(w, 7)
@@ -423,7 +523,7 @@ def register_definition(w:mutbuf, item:u64) -> u64:
         return reject(w, 8)
     param = child(w, params)
     while param != N:
-        if name_ok(w, param) == 0:
+        if name_ok(w, param, 2) == 0:
             return 0
         if primitive(w, param) != 0 or equal_text(w, param, name) == 1:
             return reject(w, 9)
@@ -464,9 +564,9 @@ def validate_definition(w:mutbuf, identifier:u64) -> u64:
         variant = child(w, variants)
         while variant != N and error(w) == 0:
             if shape(w, variant, K_name | K_fields) == 0:
-                return reject(w, 1)
+                return reject_shape(w, 4)
             name = field(w, variant, K_name)
-            if name_ok(w, name) == 0:
+            if name_ok(w, name, 3) == 0:
                 return 0
             earlier = child(w, variants)
             while earlier != variant:
@@ -480,9 +580,9 @@ def validate_definition(w:mutbuf, identifier:u64) -> u64:
         if error(w) == 0:
             validate_ref(w, field(w, item, K_result), params)
         if error(w) == 0:
-            name_ok(w, field(w, item, K_poll))
+            name_ok(w, field(w, item, K_poll), 4)
         if error(w) == 0:
-            name_ok(w, field(w, item, K_cancel))
+            name_ok(w, field(w, item, K_cancel), 5)
     return 0
 
 def validate_fields(w:mutbuf, fields:u64, params:u64) -> u64:
@@ -491,9 +591,9 @@ def validate_fields(w:mutbuf, fields:u64, params:u64) -> u64:
     item = child(w, fields)
     while item != N and error(w) == 0:
         if shape(w, item, K_name | K_type) == 0:
-            return reject(w, 1)
+            return reject_shape(w, 5)
         name = field(w, item, K_name)
-        if name_ok(w, name) == 0:
+        if name_ok(w, name, 6) == 0:
             return 0
         earlier = child(w, fields)
         while earlier != item:
@@ -527,7 +627,7 @@ def validate_ref(w:mutbuf, root:u64, params:u64) -> u64:
                     target = definition(w, ref)
                     if text_is(w, ref, L_chain) == 1 and get(w, S + 56) == 0 and target == 0:
                         return reject(w, 17)
-                    if name_ok(w, ref) == 0:
+                    if name_ok(w, ref, 7) == 0:
                         return 0
                     if target == 0 or count(w, field(w, def_node(w, target), K_params)) != 0:
                         return reject(w, 18)
@@ -535,13 +635,13 @@ def validate_ref(w:mutbuf, root:u64, params:u64) -> u64:
                 depth = depth - 1
             elif field(w, ref, K_partial) != N:
                 if get(w, S + 64) == 0 or shape(w, ref, K_partial | K_initialized) == 0:
-                    return reject(w, 1)
+                    return reject_shape(w, choose(get(w, S + 64) == 0, 7, 6))
                 initialized = field(w, ref, K_initialized)
                 if kind(w, initialized) != 5 or count(w, initialized) > 64:
                     return reject(w, 19)
                 item = child(w, initialized)
                 while item != N:
-                    if name_ok(w, item) == 0:
+                    if name_ok(w, item, 8) == 0:
                         return 0
                     item = next_node(w, item)
                 if duplicates(w, initialized) == 1:
@@ -553,9 +653,9 @@ def validate_ref(w:mutbuf, root:u64, params:u64) -> u64:
                 depth = depth + 1
             else:
                 if shape(w, ref, K_name | K_args) == 0:
-                    return reject(w, 1)
+                    return reject_shape(w, 7)
                 name = field(w, ref, K_name)
-                if name_ok(w, name) == 0:
+                if name_ok(w, name, 9) == 0:
                     return 0
                 target = definition(w, name)
                 args = field(w, ref, K_args)
@@ -970,9 +1070,9 @@ def resolve_parameters(w:mutbuf, params:u64) -> u64:
     item = child(w, params)
     while item != N:
         if shape(w, item, K_name | K_type) == 0:
-            return reject(w, 1)
+            return reject_shape(w, 8)
         name = field(w, item, K_name)
-        if name_ok(w, name) == 0:
+        if name_ok(w, name, 10) == 0:
             return 0
         index = text_hash(w, name) & 131071
         while get(w, ORIGIN_HASH + index * 8) != 0:
@@ -1035,7 +1135,7 @@ def task_protocol(s:readbuf, w:mutbuf, root:u64) -> u64:
         if kind(w, item) != 5 or count(w, item) != 3:
             return N
         name = child(w, item)
-        if name_ok(w, name) == 0:
+        if name_ok(w, name, 13) == 0:
             return N
         index = text_hash(w, name) & 131071
         while get(w, ORIGIN_HASH + index * 8) != 0:
@@ -1110,7 +1210,7 @@ def admit_origins(s:readbuf, w:mutbuf, root:u64) -> u64:
         if kind(w, item) != 5 or count(w, item) != 2:
             return 0
         name = child(w, item)
-        if name_ok(w, name) == 0:
+        if name_ok(w, name, 10) == 0:
             return 0
         identifier = input_id(s, w, next_node(w, name))
         if identifier == 0 or identifier > get(w, S + 16) or get(w, type_at(identifier) + 37872) != 1:
@@ -1149,9 +1249,9 @@ def resolve_origin(s:readbuf, w:mutbuf, typ:u64, annotation:u64) -> u64:
             return reject(w, 38)
         return 1
     if shape(w, annotation, K_param | K_fields) == 0:
-        return reject(w, 1)
+        return reject_shape(w, 9)
     name = field(w, annotation, K_param)
-    if name_ok(w, name) == 0:
+    if name_ok(w, name, 11) == 0:
         return 0
     selected = origin_parameter(s, w, name)
     if selected == 0:
@@ -1165,7 +1265,7 @@ def resolve_origin(s:readbuf, w:mutbuf, typ:u64, annotation:u64) -> u64:
     offset = 0
     item = child(w, path)
     while item != N:
-        if name_ok(w, item) == 0:
+        if name_ok(w, item, 12) == 0:
             return 0
         record = type_at(selected)
         if get(w, record) != 1:
@@ -1196,27 +1296,36 @@ def render_origins(s:readbuf, o:mutbuf, w:mutbuf, root:u64) -> u32:
         reject(w, 37)
     put(w, S + 136, 64)
     put(w, S + 144, 0)
-    emit_text(o, w, '{"origins":[')
+    binary = get(w, CTOR_CONTROL) == CTOR_REQUEST
+    if binary == False:
+        emit_text(o, w, '{"origins":[')
     item = child(w, returns)
     annotation = child(w, annotations)
     emitted = 0
     while item != N and error(w) == 0:
         resolve_origin(s, w, input_id(s, w, item), annotation)
         if error(w) == 0:
-            if emitted != 0:
-                append_byte(o, w, 44)
             name = get(w, S + 176)
-            if name == N:
-                emit_text(o, w, 'null')
+            if binary:
+                ctor_origin(o, w, name)
             else:
-                append_byte(o, w, 91)
-                emit_name(o, w, name)
-                append_byte(o, w, 44)
-                emit_number(o, w, get(w, S + 184))
-                append_byte(o, w, 93)
+                if emitted != 0:
+                    append_byte(o, w, 44)
+                if name == N:
+                    emit_text(o, w, 'null')
+                else:
+                    append_byte(o, w, 91)
+                    emit_name(o, w, name)
+                    append_byte(o, w, 44)
+                    emit_number(o, w, get(w, S + 184))
+                    append_byte(o, w, 93)
             emitted = emitted + 1
         item = next_node(w, item)
         annotation = next_node(w, annotation)
+    if binary:
+        if get(w, S + 144) != 0:
+            return 4294967280
+        return ctor_frame(o, w, emitted, get(w, S + 136))
     if error(w) != 0:
         put(w, S + 136, 64)
         emitted = 0
@@ -1233,6 +1342,22 @@ def render_origins(s:readbuf, o:mutbuf, w:mutbuf, root:u64) -> u32:
     put(o, 48, get(w, S + 32))
     put(o, 56, 0)
     return get(w, S + 136)
+
+def ctor_origin(o:mutbuf, w:mutbuf, name:u64) -> u64:
+    at = get(w, S + 136)
+    size = count(w, name)
+    if O_BYTES - at < 24 or O_BYTES - at - 24 < size:
+        put(w, S + 144, 1)
+        return 0
+    put(o, at, choose(name == N, 0, 1))
+    put(o, at + 8, size)
+    put(o, at + 16, choose(name == N, 0, get(w, S + 184)))
+    i = 0
+    while i < size:
+        store(o, at + 24 + i, byte(w, data(w, name) + i))
+        i = i + 1
+    put(w, S + 136, at + 24 + size)
+    return 0
 
 def partial_step(w:mutbuf) -> u64:
     steps = get(w, S + 32) + 1

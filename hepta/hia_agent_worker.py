@@ -7,6 +7,7 @@ All executable/path/profile options below are administrator configuration.
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 from hashlib import sha256
 import json
 import os
@@ -15,33 +16,164 @@ import uuid
 
 from .hia_agent_contract import VERSION, installation_manifest
 from .hia_agent_store import AgentRejected, canonical_digest, decode_data, keys, wire
+from .hia_native_delivery import (
+    RequestDeliveryObservation, guard_request_output, note_request_failure,
+    release_healthy_request_failures,
+)
+
+WORKER_OPTIONS = (
+    ("installation-manifest", "store_true"),
+    ("state-root", "store"),
+    ("artifact-root", "append"),
+    ("request-json-stdin", "store_true"),
+    ("expected-worker-sha256", "store"),
+    ("expected-backend-sha256", "store"),
+    ("expected-catalog-sha256", "store"),
+    ("native-helpers-manifest", "store"),
+    ("expected-native-helpers-sha256", "store"),
+    ("native-store-release", "store"),
+    ("expected-native-store-sha256", "store"),
+    ("expected-native-artifact-sha256", "store"),
+    ("expected-native-capture-sha256", "store"),
+)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--installation-manifest", action="store_true")
-    parser.add_argument("--state-root")
-    parser.add_argument("--artifact-root", action="append", default=[])
-    parser.add_argument("--request-json-stdin", action="store_true")
-    parser.add_argument("--expected-worker-sha256")
-    parser.add_argument("--expected-backend-sha256")
-    parser.add_argument("--expected-catalog-sha256")
-    parser.add_argument("--native-helpers-manifest")
-    parser.add_argument("--expected-native-helpers-sha256")
-    args = parser.parse_args(argv)
+    for name, action in WORKER_OPTIONS:
+        defaults = {"default": []} if action == "append" else {}
+        parser.add_argument("--" + name, action=action, **defaults)
+    present = sys.argv[1:] if argv is None else list(argv)
     from .hia_native_helpers import native_helpers_scope
+    observation = None
     try:
-        with native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256):
-            return _run(parser, args)
+        observation = RequestDeliveryObservation()
+        with observation:
+            result = _startup(present, parser, native_helpers_scope)
+        if observation.origin is not None:
+            return _unknown_request_exit(observation, None)
+        return result
     except (ValueError, OSError, TypeError, OverflowError, RecursionError) as exc:
-        # No authenticated envelope, or terminal rendering could not complete.
-        # A partial report cannot become a correlated success.
+        if observation is not None and observation.origin is not None:
+            return _unknown_request_exit(observation, exc)
+        # Keep the original ordinary uncorrelated/terminal-rendering boundary.
         sys.stderr.write(str(exc)[:4096] + "\n")
         return 2
+    except BaseException as error:
+        if observation is not None and observation.origin is not None:
+            return _unknown_request_exit(observation, error)
+        raise
+
+
+
+def _startup(present, parser, scope):
+    native = _pinned_request_startup(present, parser, scope)
+    if native is not None:
+        return native
+    args = parser.parse_args(present)
+    _check_store_options(parser, args)
+    with scope(args.native_helpers_manifest, args.expected_native_helpers_sha256) as binding:
+        report = _selected_report(binding)
+        if report is not None:
+            # The host still admits the administrator's bundle pin and
+            # CLI errors for noncanonical invocation shapes.
+            startup = report.startup_arguments(present, WORKER_OPTIONS)
+            if startup is not None:
+                if vars(startup) != vars(args):
+                    raise ValueError('native worker arguments differ from pinned CLI admission')
+                args = startup
+        return _start(parser, args, binding)
+
+
+def _unknown_request_exit(observation, terminal_error):
+    """Diagnose real request loss without a normal report or cleanup retry."""
+    import traceback
+    # Primary and cleanup are independent actual objects. Rendering them does
+    # not change their cause, context, traceback, or any retained custody.
+    try:
+        sys.stderr.write("HIA_WORKER_DELIVERY_UNKNOWN\n")
+        primary = observation.primary_error
+        cleanup = observation.cleanup_error
+        if primary is not None:
+            sys.stderr.write("REQUEST_PRIMARY_EXCEPTION\n")
+            traceback.print_exception(primary, file=sys.stderr)
+        if cleanup is not None:
+            sys.stderr.write("REQUEST_CLEANUP_EXCEPTION\n")
+            traceback.print_exception(cleanup, file=sys.stderr)
+        if (terminal_error is not None and terminal_error is not primary
+                and terminal_error is not cleanup):
+            sys.stderr.write("REQUEST_TERMINAL_EXCEPTION\n")
+            traceback.print_exception(terminal_error, file=sys.stderr)
+        if primary is None and cleanup is None and terminal_error is None:
+            sys.stderr.write("REQUEST_RETAINED_LOSS\n")
+            traceback.print_exception(observation.origin.error, file=sys.stderr)
+    except BaseException:
+        # The unknown fact already exists. A broken diagnostic stream cannot
+        # turn it into success, cause another close, or retry the request.
+        try:
+            sys.stderr.write("HIA_WORKER_DELIVERY_UNKNOWN diagnostic unavailable\n")
+        except BaseException:
+            pass
+    return 2
+
+
+def _selected_report(binding):
+    if binding is not None:
+        path = binding.selections.get('HEPTA_HIA_WORKER_REPORT_MANIFEST')
+        if path is not None:
+            from .hia_worker_report_native import installed_worker_report
+            return installed_worker_report(path)
+    return None
+
+
+def _pinned_request_startup(argv, parser, scope):
+    """Admit the explicit capsule before interpreting the provider's argv."""
+    if len(argv) < 5 or any(type(value) is not str for value in argv):
+        return None
+    manifest_flag, manifest, digest_flag, digest, mode = argv[-5:]
+    if (manifest_flag, digest_flag, mode) != (
+        '--native-helpers-manifest', '--expected-native-helpers-sha256', '--request-json-stdin',
+    ) or not canonical_digest(digest):
+        return None
+    with ExitStack() as custody:
+        try:
+            binding = custody.enter_context(scope(manifest, digest))
+        except (ValueError, OSError, TypeError, OverflowError, RecursionError):
+            # Normal argparse diagnostics precede bundle errors for malformed
+            # invocations. No worker request or Store is entered on this path.
+            return None
+        report = _selected_report(binding)
+        if report is None:
+            return None
+        args = report.startup_arguments(argv, WORKER_OPTIONS)
+        if args is None:
+            return None
+        if (args.native_helpers_manifest, args.expected_native_helpers_sha256) != (manifest, digest):
+            raise ValueError('native worker arguments differ from admitted capsule')
+        _check_store_options(parser, args)
+        return _start(parser, args, binding)
+
+
+def _check_store_options(parser, args):
+    configured = (args.native_store_release, args.expected_native_store_sha256,
+                  args.expected_native_artifact_sha256, args.expected_native_capture_sha256)
+    if any(value is not None for value in configured) and any(value is None for value in configured):
+        parser.error("native Store requires the installed release directory and the three executable SHA-256 pins")
+
+
+def _start(parser, args, binding):
+    args.pinned_native_store = getattr(binding, 'native_store', None)
+    args.pinned_native_edit_query = getattr(binding, 'native_edit_query', None)
+    args.pinned_native_candidate_import = getattr(binding, 'native_candidate_import', None)
+    if args.pinned_native_store is not None and args.native_store_release is not None:
+        raise ValueError('native Store must be selected only once')
+    return _run(parser, args)
 
 
 def _run(parser, args):
     selected = os.environ.get('HEPTA_HIA_WORKER_REPORT_MANIFEST')
+    if selected == '':
+        raise ValueError('worker report selector must not be empty')
     if selected:
         identities = installation_manifest()
         from .hia_worker_report_native import installed_worker_report
@@ -54,11 +186,16 @@ def _reference_run(parser, args):
     if args.installation_manifest:
         if args.request_json_stdin:
             parser.error("manifest read and request execution are distinct modes")
-        sys.stdout.buffer.write(wire(identities) + b"\n")
+        for field in ("worker", "backend", "catalog"):
+            expected = getattr(args, "expected_" + field + "_sha256")
+            if expected is not None and expected != identities[field + "_sha256"]:
+                raise AgentRejected("E_HIA_WORKER_PIN", "administrator source pin differs before execution", retry_action="stop")
+        sys.stdout.buffer.write(guard_request_output(wire(identities) + b"\n"))
         return 0
     if not args.state_root or not args.request_json_stdin:
         parser.error("request execution requires --state-root and --request-json-stdin")
     request = None
+    terminal = None
     service_entered = False
     try:
         for field in ("worker", "backend", "catalog"):
@@ -70,7 +207,8 @@ def _reference_run(parser, args):
         if selected:
             from .hia_worker_request_native import installed_worker_request, NativeRequestRejected
             try:
-                request = installed_worker_request(selected).admit(raw, identities['catalog_sha256'])
+                request, terminal = installed_worker_request(selected).admit_for_terminal(
+                    raw, identities['catalog_sha256'])
             except NativeRequestRejected as exc:
                 request = exc.request
                 raise
@@ -89,18 +227,27 @@ def _reference_run(parser, args):
                 raise AgentRejected("E_HIA_CATALOG_STALE", "worker request catalog differs from installed bytes")
             if type(request["tool"]) is not str or len(request["tool"]) > 128:
                 raise AgentRejected("E_HIA_WORKER_TOOL", "invalid worker tool name")
-        from .hia_agent_service import HIAAgentService
-        service = HIAAgentService(args.state_root, artifact_roots=args.artifact_root)
+        service = _open_service(args, args.state_root, args.artifact_root)
         try:
             service_entered = True
             response = service.call(request["tool"], request["arguments"])
+        except BaseException as error:
+            note_request_failure(error)
+            raise
         finally:
-            service.close()
+            try:
+                service.close()
+            except BaseException as error:
+                note_request_failure(error, cleanup=True)
+                raise
+            finally:
+                release_healthy_request_failures()
         after = installation_manifest()
         if after != identities:
             identities = after
             raise AgentRejected("E_HIA_IMPLEMENTATION_STALE", "installed source changed during operation; observe original job", retry_action="observe_original")
     except (ValueError, OSError, TypeError, OverflowError, RecursionError) as exc:
+        guard_request_output(None)
         if type(request) is not dict or not all(key in request for key in ("tool", "request_sha256", "profile_sha256", "catalog_sha256")):
             # A malformed or pin-mismatched envelope cannot invent a valid
             # correlation report. No service/store/effect was entered.
@@ -113,14 +260,32 @@ def _reference_run(parser, args):
             "status": "rejected", "error": {"code": getattr(exc, "code", "E_HIA_WORKER"),
                 "phase": "admission", "message": str(exc)[:4096] or type(exc).__name__,
                 "retry_action": getattr(exc, "retry_action", "correct_input"), "details_artifact": None}}
+    if terminal is not None:
+        sys.stdout.buffer.write(guard_request_output(terminal(identities, wire(response)) + b"\n"))
+        return 0
     report = {"schema": "hia-agent-worker-report-v1", "tool": request["tool"],
         "request_sha256": request["request_sha256"], "profile_sha256": request["profile_sha256"],
         "catalog_sha256": request["catalog_sha256"], "backend_sha256": identities["backend_sha256"],
         "worker_sha256": identities["worker_sha256"], "complete": True, "response": response}
     if "native_helpers_sha256" in identities:
         report["native_helpers_sha256"] = identities["native_helpers_sha256"]
-    sys.stdout.buffer.write(wire(report) + b"\n")
+    sys.stdout.buffer.write(guard_request_output(wire(report) + b"\n"))
     return 0
+
+
+def _open_service(args, state_root, artifact_roots):
+    from .hia_agent_service import HIAAgentService
+    selected = getattr(args, 'pinned_native_store', None)
+    if selected is not None:
+        return HIAAgentService(state_root, artifact_roots=artifact_roots, native_store=selected,
+                               native_edit_query=getattr(args, "pinned_native_edit_query", None),
+                               native_candidate_import=getattr(args, "pinned_native_candidate_import", None))
+    release = getattr(args, "native_store_release", None)
+    if release is None:
+        return HIAAgentService(state_root, artifact_roots=artifact_roots)
+    selected = (release, args.expected_native_store_sha256, args.expected_native_artifact_sha256,
+                args.expected_native_capture_sha256)
+    return HIAAgentService(state_root, artifact_roots=artifact_roots, native_store=selected)
 
 
 def _reference_admission(raw, identities, assigned):

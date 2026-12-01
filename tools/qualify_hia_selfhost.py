@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
+from contextlib import contextmanager, nullcontext
+from contextvars import ContextVar
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -35,6 +37,8 @@ CAPACITY = 1 << 20
 INVALID, NO_SPACE = 0xffffffff, 0xfffffffe
 # Explicit per-phase transport; never enabled for seed or generation controls.
 NATIVE_OBSERVER = None
+NATIVE_LINKED_OBSERVER = None
+_RELEASE_FLAT_OBSERVER = ContextVar("hia_release_flat_observer", default=None)
 QUALIFICATION_WORKERS = 2
 QUALIFICATION_FAMILIES = ("capacity", "cfg", "elf", "chain", "owned", "bulk",
                           "loan", "resource", "tail", "select", "effects", "multi", "keyword", "signed", "scalar-casts", "explicit-traps", "cli", "names", "exports")
@@ -60,6 +64,18 @@ PHASE_REFERENCE_FILES = {
 
 def digest(data):
     return sha256(data).hexdigest()
+
+
+def with_selfhost_module(source, module):
+    """Change only the first-line module; keep the schema and body bytes intact."""
+    header, newline, body = source.partition(b"\n")
+    schema, space, previous = header.rpartition(b" ")
+    if (not newline or previous != b"selfhost"
+            or not schema.startswith(b"hia-asm.v1 hepta.hia.program.v")
+            or not module or module == previous
+            or any(byte in b" \t\r\n" for byte in module)):
+        raise ValueError("selfhost source module header was not replaced")
+    return schema + space + module + newline + body
 
 
 def source_manifest():
@@ -130,15 +146,86 @@ def build_seed(directory, source=None):
     return output, receipt
 
 
+@contextmanager
+def release_compiler_calls(cold_bytes):
+    """Use the matching cold HIA observer for ordinary flat calls in this release build."""
+    from tools.replay_hia_selfhost_cold import cold_compiler_observer
+
+    token = _RELEASE_FLAT_OBSERVER.set(cold_compiler_observer(cold_bytes))
+    try:
+        yield
+    finally:
+        _RELEASE_FLAT_OBSERVER.reset(token)
+
+
+def _capture_compiler_words(directory, label, result, source, output, workspace_size, offsets):
+    """Read requested words from the original HIA process response."""
+    from tools.read_hia_cold_native_transport import decode_original_process_streams
+
+    directory = Path(directory)
+    request_raw = (directory / (label + ".request.json")).read_bytes()
+    record_raw = (directory / (label + ".process-streams.json")).read_bytes()
+    stored = {name: (directory / (label + ".process." + name + ".zlib")).read_bytes()
+              for name in ("stdout", "stderr")}
+    record, streams = decode_original_process_streams(record_raw, request_raw, stored, label=label)
+    request = json.loads(request_raw)
+    original = streams["stdout"]
+    boundary = 24 + len(source) + len(output)
+    if (record["returncode"] != 0 or record["timed_out"] or streams["stderr"]
+            or request["observer_sha256"] != result["runner_sha256"]
+            or request["image_sha256"] != result["artifact_sha256"]
+            or request["source_sha256"] != digest(source)
+            or (request["capacity"], request["workspace_size"]) != (len(output), workspace_size)
+            or len(original) != boundary + workspace_size or original[:8] != b"HIAOBR02"
+            or struct.unpack_from("<2Q", original, 8) != (result["result_u64"], result["native_elapsed_ns"])
+            or original[24:24+len(source)] != source or original[24+len(source):boundary] != output):
+        raise ValueError("original HIA compiler workspace observation differs")
+    for offset in offsets:
+        result["workspace_header"][str(offset)] = struct.unpack_from("<Q", original, boundary + offset)[0]
+    (directory / (label + ".receipt.json")).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+
+
 def invoke(directory, label, image, source, *, image_format="flat-x86-64",
            capacity=CAPACITY, workspace_size=CAPACITY, workspace_fill=0,
-           output_initial=None, observe_trap_writes=False):
+           output_initial=None, observe_trap_writes=False, compiler_function_offsets=(),
+           worker_section_pack=False, flat_observer=None):
     """Copy private inputs and run one pinned artifact under fixed limits."""
-    if NATIVE_OBSERVER is not None and image_format == 'flat-x86-64':
+    if compiler_function_offsets:
+        if (image_format != "flat-x86-64" or
+                any(type(offset) is not int or offset % 8 or not 0 <= offset <= workspace_size - 8
+                    for offset in compiler_function_offsets)):
+            raise ValueError("invalid compiler function workspace offsets")
+    if flat_observer is not None and (type(flat_observer) is not bytes or image_format != 'flat-x86-64'
+                                      or worker_section_pack):
+        raise ValueError('explicit flat observer requires the ordinary flat byte ABI')
+    if NATIVE_LINKED_OBSERVER is not None and image_format == 'linked-selfhost' and not compiler_function_offsets:
+        from tools.hia_selfhost_linked_observer import invoke as observe_linked_native
+        return observe_linked_native(directory, label, NATIVE_LINKED_OBSERVER, image, source,
+            capacity=capacity, workspace_size=workspace_size, workspace_fill=workspace_fill,
+            output_initial=output_initial, observe_trap_writes=observe_trap_writes)
+    selected_observer = NATIVE_OBSERVER if flat_observer is None else flat_observer
+    scoped = _RELEASE_FLAT_OBSERVER.get()
+    if (selected_observer is None and scoped is not None and image_format == 'flat-x86-64'
+            and not worker_section_pack
+            and len(source) <= CAPACITY and capacity <= CAPACITY and workspace_size <= CAPACITY
+            and Path(image).stat().st_size <= 4 * CAPACITY):
+        selected_observer = scoped
+    if (selected_observer is not None and image_format == 'flat-x86-64'
+            and (not compiler_function_offsets or isinstance(selected_observer, bytes)) and not worker_section_pack):
         from tools.hia_selfhost_native_observer import invoke as observe_native
-        return observe_native(directory,label,NATIVE_OBSERVER,image,source,capacity=capacity,
-            workspace_size=workspace_size,workspace_fill=workspace_fill,
-            output_initial=output_initial,observe_trap_writes=observe_trap_writes)
+        if isinstance(selected_observer, bytes):
+            from hepta.hia_scalar_reference_native import sealed_reference_bytes
+            captured = sealed_reference_bytes(selected_observer)
+        else:
+            captured = nullcontext(None)
+        with captured as descriptor:
+            path = selected_observer if descriptor is None else Path('/proc/self/fd') / str(descriptor)
+            result, output = observe_native(directory, label, path, image, source, capacity=capacity,
+                workspace_size=workspace_size, workspace_fill=workspace_fill,
+                output_initial=output_initial, observe_trap_writes=observe_trap_writes)
+        if compiler_function_offsets and result.get("status") == "returned":
+            _capture_compiler_words(directory, label, result, source, output, workspace_size, compiler_function_offsets)
+        return result, output
     directory, image = Path(directory), Path(image)
     source_path, output_path = directory / (label + ".input.bin"), directory / (label + ".output.bin")
     request_path = directory / (label + ".request.json")
@@ -149,12 +236,16 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
                "source_sha256": digest(source), "capacity": capacity,
                "workspace_size": workspace_size, "workspace_fill": workspace_fill,
                "output": str(output_path.resolve())}
+    if worker_section_pack:
+        request["transport"] = "worker-section-pack-v1"
     if output_initial is not None:
         if not isinstance(output_initial, bytes) or len(output_initial) != capacity:
             raise ValueError("output preimage must match the capacity")
         request["output_initial_hex"] = output_initial.hex()
     if observe_trap_writes:
         request["observe_trap_writes"] = True
+    if compiler_function_offsets:
+        request["compiler_function_offsets"] = tuple(compiler_function_offsets)
     request_path.write_text(json.dumps(request, sort_keys=True) + "\n")
     started = time.monotonic_ns()
     try:
@@ -190,30 +281,65 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
     return result, output
 
 
-def compile_stage(directory, label, image, source, *, image_format="flat-x86-64", workspace_fill=0,
-                  output_extension=".image.bin"):
-    compiler_bytes = Path(image).read_bytes()
-    result, output = invoke(directory, label, image, source, image_format=image_format,
-                            workspace_fill=workspace_fill)
-    # These are publication conditions, including under Python -O.  In
-    # particular, bool/float zero is not a successful native integer status,
-    # and a missing/truthy custody observation is not an unchanged-source
-    # receipt.  Validate the captured invocation before creating an image.
-    if (type(result) is not dict or type(output) is not bytes
-            or result.get("status") != "returned"
+def _compile_observation_size(result, output, *, image_format, compiler_sha256,
+                              source_sha256, input_bytes, workspace_bytes=CAPACITY):
+    """Admit the existing child's byte ABI without importing a later builder.
+
+    Seed images retain their packed return convention; linked self-host and
+    flat images retain their zero-extended convention. A successful compile
+    has zero status and the exact same positive u32 length in both views.
+    This does not change the child, its limits, or the returned receipt schema.
+    """
+    encodings = {"seed-shared": "packed-ABI-status-and-u32",
+                 "flat-x86-64": "zero-extended-u32",
+                 "linked-selfhost": "zero-extended-u32"}
+    if (type(result) is not dict or type(output) is not bytes or image_format not in encodings
+            or type(workspace_bytes) is not int or workspace_bytes not in (CAPACITY, 2 * CAPACITY)):
+        return None
+    size = result.get("core_u32")
+    limits = result.get("limits")
+    if (result.get("status") != "returned"
             or type(result.get("abi_status")) is not int or result["abi_status"] != 0
-            or type(result.get("core_u32")) is not int
-            or not 0 < result["core_u32"] <= min(CAPACITY, len(output))
+            or type(size) is not int or not 0 < size <= CAPACITY
+            or type(result.get("result_u64")) is not int or result["result_u64"] != size
+            or result.get("format") != image_format
+            or result.get("return_encoding") != encodings[image_format]
             or result.get("source_unchanged") is not True
             or type(result.get("forbidden_compiler_modules_loaded")) is not list
             or result["forbidden_compiler_modules_loaded"] != []
-            or result.get("input_sha256") != digest(source)
-            or type(result.get("input_bytes")) is not int or result["input_bytes"] != len(source)
-            or result.get("artifact_sha256") != digest(compiler_bytes)
-            or result.get("format") != image_format
-            or Path(image).read_bytes() != compiler_bytes):
+            or result.get("image_sha256") != compiler_sha256
+            or result.get("artifact_sha256") != compiler_sha256
+            or result.get("source_sha256") != source_sha256
+            or result.get("input_sha256") != source_sha256
+            or type(result.get("input_bytes")) is not int or result["input_bytes"] != input_bytes
+            or len(output) != CAPACITY or result.get("output_sha256") != digest(output)
+            or type(limits) is not dict
+            or type(limits.get("output_capacity")) is not int or limits["output_capacity"] != CAPACITY
+            or type(limits.get("workspace_bytes")) is not int or limits["workspace_bytes"] != workspace_bytes):
+        return None
+    return size
+
+def compile_stage(directory, label, image, source, *, image_format="flat-x86-64", workspace_fill=0,
+                  output_extension=".image.bin", compiler_function_offsets=(), flat_observer=None,
+                  workspace_size=CAPACITY):
+    # The explicit kernel experiment has a separate 2 MiB scratch profile.
+    # Its source/output envelope and the ordinary 1 MiB default stay fixed.
+    if type(workspace_size) is not int or workspace_size not in (CAPACITY, 2 * CAPACITY):
+        raise ValueError("undeclared compiler workspace profile")
+    compiler_bytes = Path(image).read_bytes()
+    source_sha, input_bytes = digest(source), len(source)
+    observer_options = {} if flat_observer is None else {"flat_observer": flat_observer}
+    if workspace_size != CAPACITY:
+        observer_options["workspace_size"] = workspace_size
+    result, output = invoke(directory, label, image, source, image_format=image_format,
+                            workspace_fill=workspace_fill, compiler_function_offsets=compiler_function_offsets,
+                            **observer_options)
+    size = _compile_observation_size(result, output, image_format=image_format,
+        compiler_sha256=digest(compiler_bytes), source_sha256=source_sha, input_bytes=input_bytes,
+        workspace_bytes=workspace_size)
+    if (size is None or Path(image).read_bytes() != compiler_bytes
+            or digest(source) != source_sha or len(source) != input_bytes):
         raise AssertionError({"compile_failed": label, "receipt": result})
-    size = result["core_u32"]
     produced = output[:size]
     path = Path(directory) / (label + output_extension)
     path.write_bytes(produced)
@@ -321,8 +447,8 @@ def invalid_sources(sample):
 def independent_call_reference(sample):
     """Record the general Core's distinct acceptance and scalar-execution view.
 
-    Called before B0. The non-tail/mutual fixtures are legal general Core but
-    refused by this native profile; never label that as Core invalidity.
+    Called before B0. Original non-tail/mutual bytes remain valid general Core.
+    They now compile and execute under the separately recorded native frame budgets.
     """
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import HIAProgramRejected, execute_program
@@ -349,7 +475,7 @@ def independent_call_reference(sample):
         checked = assemble_program(source)
         refusals.append({"case": label, "source_sha256": digest(source),
                          "general_core": "accepted", "core_sha256": checked.sha256,
-                         "selfhost_profile_expected": "rejected: acyclic call graph required"})
+                         "selfhost_profile_expected": "compiled; actual execution is in the bounded recursion family"})
     return {"general_core_observations": observations, "admission_differences": refusals}
 
 
@@ -418,8 +544,7 @@ def observe_native_tool(directory, label, tool_name, arguments):
 def qualify_elf_outputs(directory, compilers, sample, checks):
     observations = []
     def object_source(source):
-        return source.replace(b"hepta.hia.program.v8 selfhost\n",
-                              b"hepta.hia.program.v8 selfhost_elf\n", 1)
+        return with_selfhost_module(source, b"selfhost_elf")
     for label, compiler, own_source in compilers:
         for subject, source, flat in (("compiler", own_source, compiler),
                                      ("bytesum", sample, directory / (label + "-bytesum.image.bin"))):
@@ -454,8 +579,18 @@ def qualify_elf_outputs(directory, compilers, sample, checks):
             checks[case + "_short_output_transactional"] = (result.get("status") == "returned"
                 and result.get("core_u32") == NO_SPACE and result.get("output_unchanged"))
             observations.append(result)
-        rejected = {"bad-call": call_graph_invalid_sources(sample)["backward-signature"],
-                    "recursive": recursion_refusals()["mutual-recursion"]}
+        recursive = object_source(recursion_refusals()["mutual-recursion"])
+        obj, compilation = compile_stage(directory, label + "-elf-recursive", compiler, recursive, output_extension=".o")
+        linked = directory / (label + "-elf-recursive.so")
+        tool = observe_native_tool(directory, label + "-elf-recursive-link", "ld", [
+            "-m", "elf_x86_64", "-shared", "-z", "defs", "-z", "noexecstack", obj, "-o", linked])
+        if tool["returncode"]:
+            raise AssertionError(tool)
+        result, _ = invoke(directory, label + "-elf-recursive-run", linked, b"",
+            image_format="linked-selfhost", capacity=0, workspace_size=0, observe_trap_writes=True)
+        checks[label + "_elf_recursive_budget_trap"] = result.get("status") == "child_failed" and result.get("returncode") == -4
+        observations.extend([compilation, tool, result])
+        rejected = {"bad-call": call_graph_invalid_sources(sample)["backward-signature"]}
         for name, bad in rejected.items():
             result, _ = invoke(directory, label + "-elf-reject-" + name, compiler, object_source(bad))
             checks[label + "_elf_reject_" + name] = (result.get("status") == "returned"
@@ -471,6 +606,7 @@ def _phase_manifest_digest(manifest):
 
 def _phase_inputs(directory, family, compiler, label):
     paths = {"native_observer": directory / "native-observer.elf",
+             "linked_observer": directory / "linked-observer.elf",
              "compiler": compiler, "source": SOURCE, "sample": SAMPLE,
              "modified_source": directory / "modified-selfhost.hepta"}
     if family in PHASE_REFERENCE_FILES:
@@ -491,7 +627,7 @@ def _read_phase_inputs(inputs):
     return result
 
 
-def qualification_phase(request_path):
+def qualification_phase(request_path, *, native_transport=False):
     """Run one closed family in a fresh host-oracle process, never a successor."""
     request = json.loads(Path(request_path).read_text())
     if (set(request) != {"schema", "family", "compiler_label", "directory", "inputs", "source_manifest_sha256"}
@@ -500,11 +636,15 @@ def qualification_phase(request_path):
             or request["compiler_label"] not in {"original", "modified"}):
         raise ValueError("unknown qualification phase request")
     family, label = request["family"], request["compiler_label"]
-    expected_inputs = {"native_observer", "compiler", "source", "sample", "modified_source"}
+    expected_inputs = {"native_observer", "linked_observer", "compiler", "source", "sample", "modified_source"}
     if family in PHASE_REFERENCE_FILES:
         expected_inputs.add("reference")
     if family == "elf":
         expected_inputs.add("sample_image")
+    if type(native_transport) is not bool:
+        raise ValueError("native transport selection must be explicit boolean")
+    if native_transport:
+        expected_inputs.update(("native_transport_manifest", "native_transport_policy", "native_transport_extension"))
     if set(request["inputs"]) != expected_inputs:
         raise ValueError("qualification phase input inventory differs")
     validate_contract()
@@ -512,14 +652,20 @@ def qualification_phase(request_path):
     if _phase_manifest_digest(before) != request["source_manifest_sha256"]:
         raise ValueError("qualification phase source identity differs")
     data = _read_phase_inputs(request["inputs"])
+    transport_profile = None
+    if native_transport:
+        from tools.hia_cold_native_transport_bridge import bind_phase_inputs
+        transport_profile = bind_phase_inputs(data, request["inputs"])
     directory = Path(request["directory"])
     compiler = Path(request["inputs"]["compiler"]["path"])
     # This is a content-bound, freshly HIA-emitted adapter, not a cached child.
     # The module imported by family helpers must share this explicit binding.
     import tools.qualify_hia_selfhost as runtime
     runtime.NATIVE_OBSERVER = Path(request['inputs']['native_observer']['path'])
-    global NATIVE_OBSERVER
+    runtime.NATIVE_LINKED_OBSERVER = Path(request['inputs']['linked_observer']['path'])
+    global NATIVE_OBSERVER, NATIVE_LINKED_OBSERVER
     NATIVE_OBSERVER = runtime.NATIVE_OBSERVER
+    NATIVE_LINKED_OBSERVER = runtime.NATIVE_LINKED_OBSERVER
     compilers = ((label, compiler),)
     reference = json.loads(data["reference"]) if "reference" in data else None
     checks = {}
@@ -607,7 +753,7 @@ def qualification_phase(request_path):
     _read_phase_inputs(request["inputs"])
     if source_manifest() != before:
         raise ValueError("qualification phase source changed")
-    return {"schema": "hepta.hia.selfhost-phase.v1", "family": family, "compiler_label": label,
+    report = {"schema": "hepta.hia.selfhost-phase.v1", "family": family, "compiler_label": label,
             "source_manifest_sha256": request["source_manifest_sha256"],
             "input_sha256": {key: value["sha256"] for key, value in request["inputs"].items()},
             "checks": checks, "observations": observations,
@@ -617,6 +763,12 @@ def qualification_phase(request_path):
             "python": {"isolated": bool(sys.flags.isolated), "no_site": bool(sys.flags.no_site),
                        "dont_write_bytecode": bool(sys.flags.dont_write_bytecode)},
             "fresh_host_oracle_process": True, "successor_process_reuse": False}
+    if transport_profile is not None:
+        report["native_transport"] = {
+            "manifest_sha256": request["inputs"]["native_transport_manifest"]["sha256"],
+            "statistics": transport_profile.statistics(), "whole_native": False,
+            "hosted_owner": "real canonical subprocess.Popen finalizer"}
+    return report
 
 
 @dataclass(frozen=True)
@@ -662,7 +814,7 @@ def _seal_qualification_phase(phase_directory, archive_token, receipt_path, repo
     return report, receipt
 
 
-def _run_qualification_phase(directory, family, label, compiler, manifest_digest, archives=None):
+def _run_qualification_phase(directory, family, label, compiler, manifest_digest, archives=None, native_transport=None):
     stem = "phase-" + family + "-" + label
     phase_directory = directory / "phase-runs" / (family + "-" + label)
     phase_directory.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -676,10 +828,14 @@ def _run_qualification_phase(directory, family, label, compiler, manifest_digest
                "compiler_label": label, "directory": str(phase_directory),
                "inputs": _phase_inputs(directory, family, compiler, label),
                "source_manifest_sha256": manifest_digest}
+    if native_transport is not None:
+        request["inputs"].update(native_transport)
     request_path, report_path = directory / (stem + ".request.json"), directory / (stem + ".json")
     request_path.write_text(json.dumps(request, indent=2, sort_keys=True) + "\n")
     command = [sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve()),
                "--phase-request", str(request_path), "--output", str(report_path)]
+    if native_transport is not None:
+        command.append("--native-transport")
     started = time.monotonic_ns()
     with (directory / (stem + ".stdout.log")).open("wb") as stdout, (directory / (stem + ".stderr.log")).open("wb") as stderr:
         # At most two host-oracle workers run concurrently. Their native calls
@@ -709,6 +865,20 @@ def _run_qualification_phase(directory, family, label, compiler, manifest_digest
             or report.get("fresh_host_oracle_process") is not True
             or report.get("successor_process_reuse") is not False):
         raise AssertionError("qualification phase receipt identity differs: " + stem)
+    if native_transport is not None:
+        transport = report.get("native_transport")
+        if (type(transport) is not dict or transport.get("whole_native") is not False
+                or transport.get("manifest_sha256") != native_transport["native_transport_manifest"]["sha256"]
+                or type(transport.get("statistics")) is not dict
+                or type(transport["statistics"].get("calls")) is not int
+                or transport["statistics"]["calls"] <= 0
+                or type(transport["statistics"].get("entries")) is not int
+                or transport["statistics"]["entries"] < transport["statistics"]["calls"]
+                or transport["statistics"].get("handed_off") != 0
+                or transport["statistics"].get("unknown") != 0):
+            raise AssertionError("native transport phase did not establish its actual selected entry receipts")
+    elif "native_transport" in report:
+        raise AssertionError("unselected phase unexpectedly reported native transport authority")
     arguments = (phase_directory, archive_token, directory / (stem + ".process.json"), report, receipt)
     if archives is not None:
         return archives.submit(_seal_qualification_phase, *arguments)
@@ -791,7 +961,9 @@ def _collect_qualification_phases(directory, scheduled):
     return [results[position] for position in range(len(scheduled))]
 
 
-def qualify(output):
+def qualify(output, *, native_transport=False):
+    if type(native_transport) is not bool:
+        raise ValueError("native transport selection must be explicit boolean")
     output = Path(output).resolve()
     if platform.system() != "Linux" or platform.machine().lower() not in {"x86_64", "amd64"} or not shutil.which("ld"):
         raise RuntimeError("the explicit B0 profile requires Linux x86-64 and GNU ld")
@@ -811,6 +983,10 @@ def qualify(output):
     native_observer_reference = observer_reference()
     (directory / 'independent-native-observer-reference.json').write_text(
         json.dumps(native_observer_reference,indent=2,sort_keys=True)+'\n')
+    from tools.hia_selfhost_linked_observer import independent_reference as linked_observer_reference, build as build_linked_observer
+    linked_observer_reference = linked_observer_reference(before_B0=True)
+    (directory / 'independent-linked-observer-reference.json').write_text(
+        json.dumps(linked_observer_reference,indent=2,sort_keys=True)+'\n')
     seed_started_monotonic_ns = time.monotonic_ns()
     seed, seed_receipt = build_seed(directory, source)
     stages = []
@@ -841,6 +1017,43 @@ def qualify(output):
     checks['native_observer_independent_VM_reference_before_B0'] = native_observer_reference['before_B0']
     checks['native_observer_exact_HIA_emission'] = (
         digest(native_observer.read_bytes()) == native_observer_reference['expected_image_sha256'])
+    linked_observer, linked_observer_build = build_linked_observer(
+        directory, original, linked_observer_reference)
+    checks['linked_observer_independent_VM_reference_before_B0'] = (
+        linked_observer_reference['before_B0'])
+    checks['linked_observer_exact_HIA_object_emission'] = (
+        linked_observer_build['object_sha256']
+        == linked_observer_build['actual_policy_vm_packing']['output_sha256'])
+    checks['linked_observer_real_dynamic_linker'] = (
+        digest(linked_observer.read_bytes()) == linked_observer_build['executable_sha256']
+        and all(row['returncode'] == 0 for row in linked_observer_build['native_tool_observations']))
+    native_transport_inputs = None
+    native_transport_build = None
+    if native_transport:
+        # No inherited native transport image is admitted. This source-only
+        # replay first finishes the original references/B0/B1..M3/observers,
+        # then builds this policy and its mechanical bridge from this very B3.
+        from tools.build_hia_cold_native_transport import (
+            build as build_cold_transport, current_python_library)
+        library = current_python_library()
+        manifest_path = build_cold_transport(directory / "native-transport-build",
+            original, digest(original.read_bytes()), library,
+            cc=shutil.which("cc") or "cc", development=True)
+        manifest_raw = manifest_path.read_bytes()
+        manifest = json.loads(manifest_raw)
+        paths = {"native_transport_manifest": manifest_path,
+                 "native_transport_policy": Path(manifest["policy"]["path"]),
+                 "native_transport_extension": Path(manifest["extension"]["path"])}
+        native_transport_inputs = {
+            name: {"path": str(path.resolve()), "sha256": digest(path.read_bytes())}
+            for name, path in paths.items()}
+        if (native_transport_inputs["native_transport_manifest"]["sha256"] != digest(manifest_raw)
+                or native_transport_inputs["native_transport_policy"]["sha256"] != manifest["policy"]["pin"]["sha256"]
+                or native_transport_inputs["native_transport_extension"]["sha256"] != manifest["extension"]["pin"]["sha256"]):
+            raise ValueError("fresh cold native transport artifacts changed before phase binding")
+        native_transport_build = {"manifest": str(manifest_path),
+            "manifest_sha256": digest(manifest_raw), "created_after_original_B3": True,
+            "inherited_native_images": False, "whole_native": False}
     observations = []
     for label, compiler in (("original", original), ("modified", previous)):
         executable, compilation = compile_stage(directory, label + "-bytesum", compiler, sample)
@@ -880,7 +1093,7 @@ def qualify(output):
         checks[label + "_128_function_backward_chain"] = (
             result.get("status") == "returned" and result.get("core_u32") == 127)
         call_observations.append(result)
-        for case, bad in {**call_graph_invalid_sources(sample), **recursion_refusals()}.items():
+        for case, bad in call_graph_invalid_sources(sample).items():
             result, _ = invoke(directory, label + "-reject-" + case, compiler, bad)
             checks[label + "_reject_" + case] = (result.get("status") == "returned"
                 and result.get("core_u32") == INVALID and result.get("output_unchanged")
@@ -902,7 +1115,7 @@ def qualify(output):
     phase_order = (*priority, *(family for family in QUALIFICATION_FAMILIES if family not in priority))
     with _PhaseArchivePool() as archives:
         with ThreadPoolExecutor(max_workers=QUALIFICATION_WORKERS) as pool:
-            scheduled = [(family, label, pool.submit(_run_qualification_phase, directory, family, label, compiler, manifest_digest, archives))
+            scheduled = [(family, label, pool.submit(_run_qualification_phase, directory, family, label, compiler, manifest_digest, archives, native_transport_inputs))
                          for family in phase_order
                          for label, compiler in (("original", original), ("modified", previous))]
             phase_results = _collect_qualification_phases(directory, scheduled)
@@ -934,7 +1147,10 @@ def qualify(output):
         "status": "SELF_HOSTED_FIXED_CORE_PASS" if all(checks.values()) else "FAIL",
         "profile": contract["profile"],
         "native_observer_build": native_observer_build,
-        "native_observer_reference": native_observer_reference, "target": contract["target"], "abi": contract["abi"],
+        "native_observer_reference": native_observer_reference,
+        "linked_observer_build": linked_observer_build,
+        "linked_observer_reference": linked_observer_reference,
+        "target": contract["target"], "abi": contract["abi"],
         "support_contract": {"path": CONTRACT_PATH, "sha256": before[CONTRACT_PATH]},
         "checkout": checkout_identity(),
         "source_manifest": before, "source_bytes": len(source), "source_sha256": digest(source),
@@ -980,7 +1196,8 @@ def qualify(output):
             "reference_processes": reference_receipts,
             "native_child_processes_reused": False,
             "phase_flat_ABI_transport": "fresh sealed HIA-emitted syscall-only ELF",
-            "shared_ELF_and_generation_controls": "retained independent stdlib loader",
+            "phase_linked_ABI_transport": "fresh sealed HIA-policy-directed dynamic ELF; complete sealed target dlopen/dlsym",
+            "shared_ELF_and_generation_controls": "seed/shared direct references and generation controls retain the independent stdlib loader",
             "phase_inventory": [family + "-" + label for family in QUALIFICATION_FAMILIES
                                 for label in ("original", "modified")],
             "phases": [receipt for report, receipt in phase_results],
@@ -996,19 +1213,27 @@ def qualify(output):
                    "host_native_fixture_compilation_after_B0": True,
                    "external_assembler_scope": "host allocator qualification witness C object only; no successor compilation",
                    "external_linker_after_B0": True, "external_linker_in_flat_bootstrap_chain": False,
-                   "external_linker_scope": "explicit successor ELF qualification, host allocator witness and independent host direct-backend references",
+                   "external_linker_scope": "HIA-emitted linked observer, explicit successor ELF qualification, host allocator witness and independent host direct-backend references",
                    "HIA_successor_ELF_writer_used": True, "Python_successor_ELF_writer_used": False,
                    "whole_HIA_language_self_hosted": False,
                    "compiler_correctness_formally_proved": False},
         "trusted_dependencies": ["B0 Python HIA assembler, Core verifier, direct x86 emitter and ELF writer",
             "B0 GNU ld, libc and dynamic loader", "fresh HIA-emitted static ELF observer and operating system for phase flat ABI calls",
-            "stdlib ctypes/mmap retained for generation controls and shared ELF",
+            "stdlib ctypes/mmap retained for generation controls and independent seed/shared direct references",
+            "fresh HIA-emitted dynamic ELF observer, libc startup/exit and complete sealed target dlopen/dlsym for phase linked HIA ABI calls",
             "owned ELF qualification uses GNU ld, the system dynamic loader and libc calloc/free",
             "host C compiler and assembler compile the separate allocator qualification witness only",
             "Linux x86-64 hardware, caller-owned exclusive buffers and resource limits"],
         "scope": "fixed canonical HIA v8 subset documented in docs/HIA_SELF_HOSTING_CORE.md",
     }
-    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    if native_transport_build is not None:
+        _read_phase_inputs(native_transport_inputs)
+        report["native_transport_build"] = native_transport_build
+        report["claims"]["external_assembler_scope"] += "; explicit source-built R3 parent lifecycle C dispatcher and canonical CPython bridge"
+        report["qualification_scheduling"]["parent_native_transport"] = "explicit HIA R3 policy with mechanical C effects; real Popen finalizer remains hosted"
+        report["trusted_dependencies"].append(
+            "explicit CPython 3.14 canonical Popen owner/finalizer, current headers and C compiler for the HIA lifecycle mechanical bridge")
+    output.write_text(json.dumps(report, separators=(",", ":"), sort_keys=True) + "\n")
     return report
 
 
@@ -1016,15 +1241,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--phase-request", type=Path)
+    parser.add_argument("--native-transport", action="store_true", help="explicit source-only R3 lifecycle candidate; no inherited native transport image")
     arguments = parser.parse_args()
     if arguments.phase_request is not None:
-        report = qualification_phase(arguments.phase_request)
-        arguments.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        report = qualification_phase(arguments.phase_request, native_transport=arguments.native_transport)
+        arguments.output.write_text(json.dumps(report, separators=(",", ":"), sort_keys=True) + "\n")
         print(json.dumps({"status": report["status"], "family": report["family"],
                           "compiler_label": report["compiler_label"],
                           "checks_passed": sum(report["checks"].values()), "checks_total": len(report["checks"])}))
         return
-    report = qualify(arguments.output)
+    report = qualify(arguments.output, native_transport=arguments.native_transport)
     print(json.dumps({"status": report["status"], "output": str(arguments.output),
                       "checks_passed": sum(report["checks"].values()), "checks_total": len(report["checks"]),
                       "generation_sha256": [x["produced_sha256"] for x in report["generations"]],

@@ -30,6 +30,8 @@ def rename_capabilities(capabilities, remap):
     """Run the explicitly selected native edge policy, with no selected fallback."""
     import os
     path = os.environ.get('HEPTA_HIA_CAPABILITY_RENAMING_MANIFEST')
+    if path == '':
+        raise ValueError('capability renaming selector must not be empty')
     if path:
         from .hia_capability_renaming_native import installed_capability_renaming
         return installed_capability_renaming(path).rename(capabilities, remap)
@@ -66,3 +68,7 @@ The inputs are verifier-owned dictionaries, not an untrusted wire interface.
                                    remap[cap.parent] if cap.parent is not None else None,
                                    cap.external, cap.origin)
     return result
+
+# Bind this executing module, including its top-level constants, to retained source.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

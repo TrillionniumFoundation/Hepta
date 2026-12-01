@@ -92,11 +92,8 @@ def _wire(value):
 
 
 def _implementation_hash():
-    digest = sha256()
-    root = Path(__file__).parent
-    for name in _IMPLEMENTATION_INPUTS:
-        digest.update(name.encode() + b"\0" + (root / name).read_bytes() + b"\0")
-    return digest.hexdigest()
+    from .hia_current_checker_identity import checker_identity
+    return checker_identity(_IMPLEMENTATION_INPUTS)
 
 
 def _program(operations, result):
@@ -231,9 +228,11 @@ def search_affine_candidates(offset=12, *, timeout_ms=2000):
     Every candidate, including the wrong ones, is checked. Any unknown denies
     the finite minimum certificate. A serialized certificate is evidence only.
     """
-    _require(type(timeout_ms) is int and 1 <= timeout_ms <= 60000, "invalid solver timeout")
-    before = verify_program(affine_program(offset))
-    return _search_program(before, timeout_ms, {"offset": offset})
+    from .hia_current_checker_identity import checker_scope
+    with checker_scope(_IMPLEMENTATION_INPUTS) as checker_capture:
+        _require(type(timeout_ms) is int and 1 <= timeout_ms <= 60000, "invalid solver timeout")
+        before = verify_program(affine_program(offset))
+        return _search_program(before, timeout_ms, {"offset": offset})
 
 
 def search_bounded_affine_candidates(multiplier, offset, *, timeout_ms=2000):
@@ -242,12 +241,14 @@ def search_bounded_affine_candidates(multiplier, offset, *, timeout_ms=2000):
     An unknown or an empty equivalent set yields no finite minimum. Native
     construction still requires the existing independent fresh proof/byte gate.
     """
-    _require(type(timeout_ms) is int and 1 <= timeout_ms <= 60000, "invalid solver timeout")
-    before = verify_program(bounded_affine_program(multiplier, offset))
-    result = _search_program(before, timeout_ms, {
-        "target_profile": BOUNDED_AFFINE_PROFILE, "multiplier": multiplier, "offset": offset})
-    result["schema"] = BOUNDED_AFFINE_SCHEMA
-    return result
+    from .hia_current_checker_identity import checker_scope
+    with checker_scope(_IMPLEMENTATION_INPUTS) as checker_capture:
+        _require(type(timeout_ms) is int and 1 <= timeout_ms <= 60000, "invalid solver timeout")
+        before = verify_program(bounded_affine_program(multiplier, offset))
+        result = _search_program(before, timeout_ms, {
+            "target_profile": BOUNDED_AFFINE_PROFILE, "multiplier": multiplier, "offset": offset})
+        result["schema"] = BOUNDED_AFFINE_SCHEMA
+        return result
 
 
 def _search_program(before, timeout_ms, target_fields):
@@ -262,11 +263,14 @@ def _search_program(before, timeout_ms, target_fields):
     accepted = [row["candidate"] for row in rows if row["proof"]["status"] == "proved"]
     selected = min(accepted, key=lambda c: (c["encoded_bytes"], c["id"])) if accepted else None
     unchanged = _implementation_hash() == implementation_hash
+    from .hia_current_checker_identity import current_capture
+    checker_inputs = current_capture(_IMPLEMENTATION_INPUTS).finish()
     minimum_proved = complete and selected is not None and unchanged
     return {"schema": SCHEMA, "profile": PROFILE, "grammar": json.loads(_wire(GRAMMAR)),
             "grammar_sha256": sha256(_wire(GRAMMAR)).hexdigest(), **target_fields,
             "baseline": before.as_dict(), "baseline_sha256": before.sha256,
             "implementation_sha256": implementation_hash, "source_inputs_unchanged": unchanged,
+            "checker_inputs": checker_inputs,
             "candidates": rows, "candidate_count": len(rows), "accepted_count": len(accepted),
             "decided_count": sum(row["proof"]["status"] != "unknown" for row in rows),
             "selected_candidate": selected,
@@ -489,53 +493,61 @@ def inspect_candidate_artifact(data, candidate):
 
 def build_candidate(baseline, candidate, output, *, clang="clang", timeout_ms=2000):
     """Freshly prove and locally assemble one closed recipe, then check its bytes."""
-    recipe, candidate = _checked_candidate(candidate)
-    baseline = verify_program(baseline)
-    proof = _proof(baseline, candidate["program"], timeout_ms)
-    _require(proof["status"] == "proved", "candidate is not freshly proved equivalent to the baseline")
-    _require(platform.system() == "Linux" and platform.machine() in {"x86_64", "amd64"},
-             "native search profile requires Linux x86-64")
-    found = shutil.which(clang)
-    _require(found is not None, "actual Clang 20+ required")
-    compiler = Path(found).resolve()
-    compiler_hash, implementation_hash = digest_executable(compiler), _implementation_hash()
-    version = run_bounded([str(compiler), "--version"], timeout=10, stdout_limit=65536, stderr_limit=65536)
-    target = run_bounded([str(compiler), "-dumpmachine"], timeout=10, stdout_limit=65536, stderr_limit=65536)
-    _require(not version.returncode and not target.returncode
-             and re.search(r"clang version (?:2[0-9]|[3-9][0-9])\.", version.stdout) is not None
-             and target.stdout.strip() in {TARGET, "x86_64-pc-linux-gnu"}, "unsupported assembler driver or target")
-    destination = Path(os.path.abspath(output))
-    _require(not destination.exists() and not destination.is_symlink() and destination.parent.is_dir(),
-             "output must be a new file in an existing directory")
-    assembly = assembly_source(candidate)
-    flags = ["--target=" + TARGET, "-x", "assembler", "-shared", "-nostdlib",
-             "-Wl,-z,noexecstack,-z,relro,-z,now"]
-    with tempfile.TemporaryDirectory(prefix=".hia-x86-", dir=destination.parent) as temporary:
-        source, artifact = Path(temporary) / "candidate.S", Path(temporary) / "candidate.so"
-        source.write_text(assembly, encoding="ascii")
-        run = run_bounded([str(compiler), *flags, str(source), "-o", str(artifact)],
-                          timeout=30, stdout_limit=65536, stderr_limit=1048576)
-        _require(run.returncode == 0, "assembler/linker rejected closed recipe: " + run.stderr[:3000])
-        data = _read_artifact(artifact)
-        inventory = inspect_candidate_artifact(data, candidate)
-        _require(digest_executable(compiler) == compiler_hash and _implementation_hash() == implementation_hash,
-                 "compiler or implementation changed during assembly")
-        publish_verified(artifact, destination, data)
-        try:
+    from .hia_current_checker_identity import checker_scope
+    with checker_scope(_IMPLEMENTATION_INPUTS) as checker_capture:
+        recipe, candidate = _checked_candidate(candidate)
+        baseline = verify_program(baseline)
+        proof = _proof(baseline, candidate["program"], timeout_ms)
+        _require(proof["status"] == "proved", "candidate is not freshly proved equivalent to the baseline")
+        _require(platform.system() == "Linux" and platform.machine() in {"x86_64", "amd64"},
+                 "native search profile requires Linux x86-64")
+        found = shutil.which(clang)
+        _require(found is not None, "actual Clang 20+ required")
+        compiler = Path(found).resolve()
+        compiler_hash, implementation_hash = digest_executable(compiler), _implementation_hash()
+        version = run_bounded([str(compiler), "--version"], timeout=10, stdout_limit=65536, stderr_limit=65536)
+        target = run_bounded([str(compiler), "-dumpmachine"], timeout=10, stdout_limit=65536, stderr_limit=65536)
+        _require(not version.returncode and not target.returncode
+                 and re.search(r"clang version (?:2[0-9]|[3-9][0-9])\.", version.stdout) is not None
+                 and target.stdout.strip() in {TARGET, "x86_64-pc-linux-gnu"}, "unsupported assembler driver or target")
+        destination = Path(os.path.abspath(output))
+        _require(not destination.exists() and not destination.is_symlink() and destination.parent.is_dir(),
+                 "output must be a new file in an existing directory")
+        assembly = assembly_source(candidate)
+        flags = ["--target=" + TARGET, "-x", "assembler", "-shared", "-nostdlib",
+                 "-Wl,-z,noexecstack,-z,relro,-z,now"]
+        with tempfile.TemporaryDirectory(prefix=".hia-x86-", dir=destination.parent) as temporary:
+            source, artifact = Path(temporary) / "candidate.S", Path(temporary) / "candidate.so"
+            source.write_text(assembly, encoding="ascii")
+            run = run_bounded([str(compiler), *flags, str(source), "-o", str(artifact)],
+                              timeout=30, stdout_limit=65536, stderr_limit=1048576)
+            _require(run.returncode == 0, "assembler/linker rejected closed recipe: " + run.stderr[:3000])
+            data = _read_artifact(artifact)
+            inventory = inspect_candidate_artifact(data, candidate)
             _require(digest_executable(compiler) == compiler_hash and _implementation_hash() == implementation_hash,
-                     "compiler or implementation changed during publication")
-            verify_published(artifact, destination, data)
-        except Exception:
-            withdraw_own_link(artifact, destination)
-            raise
-    return {"schema": "hepta.hia.x86-candidate-native.v1", "profile": PROFILE,
-            "status": "model_proved_and_native_bytes_checked_not_executed", "output": str(destination),
-            "candidate": candidate, "translation_receipt": proof, "artifact_sha256": inventory["artifact_sha256"],
-            "artifact_bytes": inventory["artifact_bytes"], "inspection": inventory,
-            "assembly_source": assembly, "assembly_sha256": sha256(assembly.encode()).hexdigest(),
-            "implementation_sha256": implementation_hash, "flags": flags,
-            "toolchain": {"path": str(compiler), "sha256": compiler_hash,
-                          "version": version.stdout.splitlines()[0], "default_target": target.stdout.strip()},
-            "claims": {"fresh_all_input_model_equivalence_proved": True, "exact_native_encoder_bytes_checked": True,
-                       "native_execution_qualified": False, "native_backend_refinement_proved": False,
-                       "whole_language_safety_proved": False, "global_optimality_established": False}}
+                     "compiler or implementation changed during assembly")
+            publish_verified(artifact, destination, data)
+            try:
+                _require(digest_executable(compiler) == compiler_hash and _implementation_hash() == implementation_hash,
+                         "compiler or implementation changed during publication")
+                verify_published(artifact, destination, data)
+                checker_inputs = checker_capture.finish()
+            except Exception:
+                withdraw_own_link(artifact, destination)
+                raise
+        return {"schema": "hepta.hia.x86-candidate-native.v1", "profile": PROFILE,
+                "status": "model_proved_and_native_bytes_checked_not_executed", "output": str(destination),
+                "candidate": candidate, "translation_receipt": proof, "artifact_sha256": inventory["artifact_sha256"],
+                "artifact_bytes": inventory["artifact_bytes"], "inspection": inventory,
+                "assembly_source": assembly, "assembly_sha256": sha256(assembly.encode()).hexdigest(),
+                "implementation_sha256": implementation_hash, "flags": flags,
+                "checker_inputs": checker_inputs,
+                "toolchain": {"path": str(compiler), "sha256": compiler_hash,
+                              "version": version.stdout.splitlines()[0], "default_target": target.stdout.strip()},
+                "claims": {"fresh_all_input_model_equivalence_proved": True, "exact_native_encoder_bytes_checked": True,
+                           "native_execution_qualified": False, "native_backend_refinement_proved": False,
+                           "whole_language_safety_proved": False, "global_optimality_established": False}}
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

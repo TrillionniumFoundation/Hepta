@@ -14,11 +14,11 @@ import re
 from .hia_json_preflight import preflight_hia_json
 from .hia_program import HIAProgramRejected, VerifiedProgram, verify_program
 from .hia_program_tools import HIAEditRejected, decode_json
-from .hia_schema import SCHEMA_V6, SCHEMA_V7, SCHEMA_V8
+from .hia_schema import SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, supports_feature
 
 ASSEMBLY_SCHEMA = "hepta.hia.agent-assembly.v1"
 WIRE_HEADER = "hia-asm.v1"
-CORE_SCHEMAS = frozenset({SCHEMA_V6, SCHEMA_V7, SCHEMA_V8})
+CORE_SCHEMAS = frozenset({SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9})
 MAX_SOURCE_BYTES = 1024 * 1024
 MAX_LINES = 16384
 MAX_LINE_BYTES = 16384
@@ -117,15 +117,20 @@ def _parameters(value, line):
     return result
 
 
+def _assembly_json(value, line, *, loans=False):
+    try:
+        preflight_hia_json(value, max_nodes=MAX_LIST_ITEMS + 1 if loans else MAX_ATTRIBUTE_NODES,
+                          max_depth=2 if loans else MAX_ATTRIBUTE_DEPTH)
+        return decode_json(value)
+    except (ValueError, OverflowError, HIAEditRejected) as exc:
+        message = "return_loans requires bounded strict JSON" if loans else "attributes require bounded strict JSON"
+        raise HIAAssemblyRejected(message, line=line) from exc
+
+
 def _attrs(value, line):
     if value is None:
         return {}
-    try:
-        preflight_hia_json(value, max_nodes=MAX_ATTRIBUTE_NODES,
-                          max_depth=MAX_ATTRIBUTE_DEPTH)
-        attrs = decode_json(value)
-    except (ValueError, OverflowError, HIAEditRejected) as exc:
-        raise HIAAssemblyRejected("attributes require bounded strict JSON", line=line) from exc
+    attrs = _assembly_json(value, line)
     if type(attrs) is not dict:
         _reject("attributes must be one JSON object", line=line)
     return attrs
@@ -150,7 +155,7 @@ def _parse_assembly_document(source: str | bytes) -> dict:
         if document is None:
             match = _HEADER.fullmatch(line)
             if match is None or match[1] not in CORE_SCHEMAS:
-                _reject("expected hia-asm.v1, explicit primitive v6/v7/v8 schema, and module", line=number)
+                _reject("expected hia-asm.v1, explicit primitive v6/v7/v8/v9 schema, and module", line=number)
             document = {"schema": match[1], "module": match[2], "functions": []}
             continue
         if function is None:
@@ -169,13 +174,9 @@ def _parse_assembly_document(source: str | bytes) -> dict:
                         "returns": _names(match[3], number), "effects": _names(match[4], number),
                         "entry": match[5], "blocks": []}
             if match[6] is not None:
-                if document["schema"] != SCHEMA_V8:
-                    _reject("return_loans requires explicit Core v8", line=number)
-                try:
-                    preflight_hia_json(match[6], max_nodes=MAX_LIST_ITEMS + 1, max_depth=2)
-                    origins = decode_json(match[6])
-                except (ValueError, OverflowError, HIAEditRejected) as exc:
-                    raise HIAAssemblyRejected("return_loans requires bounded strict JSON", line=number) from exc
+                if not supports_feature(document["schema"], "parameter_loan_returns"):
+                    _reject("return_loans requires explicit Core v8 or later", line=number)
+                origins = _assembly_json(match[6], number, loans=True)
                 if (type(origins) is not list or len(origins) > MAX_LIST_ITEMS
                         or any(x is not None and (type(x) is not str or re.fullmatch(_NAME, x) is None)
                                for x in origins)):
@@ -227,15 +228,93 @@ def _parse_assembly_document(source: str | bytes) -> dict:
     return document
 
 
+def _native_assembly_document(syntax, presenter, source):
+    import ctypes
+    import mmap
+    import struct
+
+    if type(source) not in (str, bytes):
+        _reject("source must be UTF-8 text or bytes")
+    if len(source) > MAX_SOURCE_BYTES:
+        _reject("source exceeds byte budget", limit=True)
+    try:
+        raw = source.encode('utf-8') if type(source) is str else source
+    except UnicodeError as error:
+        raise HIAAssemblyRejected("source is not valid UTF-8") from error
+
+    def present(state):
+        reply = ctypes.create_string_buffer(8192)
+        status = presenter._entry(raw, len(raw), reply, len(reply), state, len(state))
+        length, = struct.unpack_from('<Q', state, 80)
+        if status == 0 and length == 0:
+            return
+        if status != 1 or not 0 < length <= len(reply):
+            raise ValueError('invalid package assembly diagnostic response')
+        result = json.loads(reply.raw[:length])
+        if (result.get('schema') != 'hepta.hia.assembly-diagnostic.v1' or result.get('accepted') is not False
+                or any(result.get(name) is not False for name in
+                       ('deployment_authority', 'native_artifact_created', 'safety_certificate'))):
+            raise ValueError('invalid package assembly refusal')
+        diagnostic = result['diagnostic']
+        code, message, line = diagnostic['code'], diagnostic['message'], diagnostic['line']
+        if (diagnostic['phase'] != 'syntax' or code not in ('E_HIA_ASSEMBLY', 'E_HIA_ASSEMBLY_LIMIT')
+                or (line is not None and (type(line) is not int or not 1 <= line <= MAX_LINES))):
+            raise ValueError('invalid package assembly diagnostic fields')
+        prefix = code + ': ' + (f'line {line}: ' if line is not None else '')
+        if type(message) is not str or not message.startswith(prefix):
+            raise ValueError('invalid package assembly diagnostic message')
+        detail = message[len(prefix):]
+        # The Python API includes the underlying UTF-8 or JSON exception. HIA
+        # has already selected the exact source line and its diagnostic here.
+        if detail == "source is not valid UTF-8":
+            try:
+                raw.decode('utf-8')
+            except UnicodeError as error:
+                raise HIAAssemblyRejected(detail, code, line=line) from error
+        if line is not None and detail in ("attributes require bounded strict JSON",
+                                           "return_loans requires bounded strict JSON"):
+            text = raw.split(b'\n', line)[line - 1].decode('utf-8').removesuffix('\r').strip(' \t')
+            loans = detail.startswith('return_loans')
+            match = (_FUNCTION if loans else _INSTRUCTION).fullmatch(text)
+            if match is not None:
+                _assembly_json(match[6 if loans else 4], line, loans=loans)
+        raise HIAAssemblyRejected(detail, code, line=line)
+
+    state = ctypes.create_string_buffer(4096)
+    struct.pack_into('<Q', state, 88, 1274)  # Source preflight, before syntax.
+    present(state)
+    with mmap.mmap(-1, 16 << 20) as output:
+        arena = ctypes.create_string_buffer(131104)
+        struct.pack_into('<8s3Q', arena, 131072, b'HIASYN01', MAX_FUNCTIONS, MAX_BLOCKS, MAX_OPERATIONS)
+        extent = syntax._entry(raw, len(raw), ctypes.addressof(ctypes.c_char.from_buffer(output)), len(output),
+                               arena, len(arena))
+        if 0 < extent <= len(output):
+            return output[:extent]
+        reason, line = struct.unpack_from('<2Q', arena, 256)
+    state = ctypes.create_string_buffer(4096)
+    struct.pack_into('<Q', state, 104, extent)
+    struct.pack_into('<Q', state, 120, len(raw))
+    struct.pack_into('<2Q', state, 144, reason, line)
+    present(state)
+    raise ValueError('package assembly parser refusal lacks its diagnostic')
+
+
 def assemble_program(source: str | bytes) -> VerifiedProgram:
     """Translate explicit assembly to Core and reverify the entire program.
 
     v6/v7/v8 are the text targets. Historical schemas require their existing
     explicit adapters, and nominal layouts require their existing elaborator.
     """
-    document = _parse_assembly_document(source)
+    from .hia_default_native import default_assembly_document
     try:
+        document = default_assembly_document(source, verify=True)
+        if isinstance(document, VerifiedProgram):
+            return document
+        if document is None:
+            document = _parse_assembly_document(source)
         return verify_program(document)
+    except HIAAssemblyRejected:
+        raise
     except HIAProgramRejected as exc:
         # Core errors are kept as Core errors. An absent location is honest:
         # assigning a guessed syntax line would misidentify cross-block errors.
@@ -288,14 +367,38 @@ def _render_assembly_document(data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _native_assembly_text(image, canonical: bytes) -> str:
+    import ctypes
+    import mmap
+    import struct
+    from .hia_program import MAX_BYTES, MAX_NODES, MAX_DEPTH
+
+    # The wheel's standalone renderer lends the same six-argument image an
+    # 8 MiB output and a 32 MiB JSON arena. Anonymous maps commit touched pages.
+    with mmap.mmap(-1, MAX_BYTES) as output, mmap.mmap(-1, 32 << 20) as arena:
+        struct.pack_into('<2Q', arena, 48, MAX_NODES, MAX_DEPTH)
+        extent = image._entry(canonical, len(canonical),
+                              ctypes.addressof(ctypes.c_char.from_buffer(output)), len(output),
+                              ctypes.addressof(ctypes.c_char.from_buffer(arena)), len(arena))
+        if extent == 0xfffffffa:
+            _reject("source exceeds byte budget", limit=True)
+        if not 0 < extent <= MAX_SOURCE_BYTES:
+            raise HIAAssemblyRejected("native renderer refused checked Core", "E_HIA_ASSEMBLY_ROUNDTRIP",
+                                      phase="representation")
+        return output[:extent].decode('utf-8')
+
+
 def render_assembly(document) -> str:
     """Canonical compact text whose exact primitive Core round trip is checked."""
     checked = verify_program(document)
     data = checked.as_dict()
     if checked.structured_bytes is not None or data["schema"] not in CORE_SCHEMAS:
-        raise HIAAssemblyRejected("render requires explicit primitive v6/v7/v8 Core; use the existing adapter first",
+        raise HIAAssemblyRejected("render requires explicit primitive v6/v7/v8/v9 Core; use the existing adapter first",
                                   "E_HIA_ASSEMBLY_PROFILE", phase="representation")
-    rendered = _render_assembly_document(data)
+    from .hia_default_native import default_assembly_text
+    rendered = default_assembly_text(checked.canonical_bytes)
+    if rendered is None:
+        rendered = _render_assembly_document(data)
     if assemble_program(rendered).canonical_bytes != checked.canonical_bytes:
         raise HIAAssemblyRejected("renderer changed canonical Core", "E_HIA_ASSEMBLY_ROUNDTRIP",
                                   phase="representation")

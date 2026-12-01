@@ -117,9 +117,8 @@ class JournalNativeTests(unittest.TestCase):
         cls.folder = Path(cls.temp.name)
         if cold:
             from tools.build_hia_json_preflight import build
-            report = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            compiler = compiler_from_cold_report(Path(cold))
             cls.manifest = build(cls.folder / 'build', compiler, Path(cold), candidate='agent-journal')
             cls.scope = 'MATCHING_SOURCE_COLD_BUILD'
         elif development:
@@ -508,8 +507,8 @@ class JournalNativeTests(unittest.TestCase):
         from tools.qualify_hia_selfhost import compile_stage
         cold = os.environ.get(COLD)
         if cold:
-            report = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
+            from tools.hia_cold_compiler import read_cold_build_inputs; _cold_inputs = read_cold_build_inputs(Path(cold)); report = _cold_inputs.report
+            nested = _cold_inputs.location
             compiler = Path(nested['generations'][-1]['produced_image'])
         else:
             # Development composition uses the explicit build's retained raw
@@ -538,13 +537,18 @@ class JournalNativeTests(unittest.TestCase):
             else:
                 folder.mkdir()
                 label = 'agent-data-json' if name == 'data' else 'json-preflight'
-                image, _receipt = compile_stage(folder, label, compiler, module.SOURCE.read_bytes())
+                source_bytes, compiler_bytes = module.SOURCE.read_bytes(), compiler.read_bytes()
+                image, _receipt = compile_stage(folder, label, compiler, source_bytes)
+                if ((folder / (label + '.input.bin')).read_bytes() != source_bytes
+                        or module.SOURCE.read_bytes() != source_bytes
+                        or compiler.read_bytes() != compiler_bytes):
+                    raise AssertionError('development selector inputs changed during compilation')
                 original_manifest = folder / 'manifest.json'
                 original_manifest.write_text(json.dumps({
                     'schema': module.SCHEMA if name == 'data' else 'hepta.hia.json-preflight-native.v1',
-                    'source_sha256': sha256(module.SOURCE.read_bytes()).hexdigest(),
+                    'source_sha256': sha256(source_bytes).hexdigest(),
                     'image_path': image.name, 'image_sha256': sha256(image.read_bytes()).hexdigest(),
-                    'compiler_sha256': sha256(compiler.read_bytes()).hexdigest()}))
+                    'compiler_sha256': sha256(compiler_bytes).hexdigest()}))
             for fault in ('new-selector', 'selector-switch', 'manifest', 'source', 'warm-image', 'new-image'):
                 observations = []
                 for native in (False, True):
@@ -579,8 +583,9 @@ class JournalNativeTests(unittest.TestCase):
                     service.store.db = ObservedDB(service.store.db, change)
                     with ExitStack() as stack:
                         stack.enter_context(patch.object(module, 'SOURCE', source))
-                        stack.enter_context(patch.dict(os.environ,
-                            {selector: '' if fault == 'new-selector' else str(manifest)}))
+                        stack.enter_context(patch.dict(os.environ, {selector: str(manifest)}))
+                        if fault == 'new-selector':
+                            os.environ.pop(selector, None)
                         stack.enter_context(patch('hepta.hia_agent_service.time.monotonic_ns', side_effect=[1, 9]))
                         stack.enter_context(patch.object(service, '_hia_artifact',
                             side_effect=AssertionError('selected cached refusal reexecuted effect')))
@@ -741,13 +746,18 @@ print('REFUSED_WITH_INPUT_AND_OUTPUT_CANARIES_INTACT')
         source.mkdir()
         shutil.copytree(ROOT / 'hepta', source / 'hepta', ignore=shutil.ignore_patterns('__pycache__'))
         resources = (tuple('docs/' + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES + PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
+        from tests.hia_installed_journal_distribution import prepare_resources, verify_staged_resources
+        resources, preparation = prepare_resources(ROOT, resources)
         for name in (*resources, 'setup.py', 'pyproject.toml', 'MANIFEST.in'):
             destination = source / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, destination)
+        verify_staged_resources(ROOT, source, preparation,
+                                self.case / 'installed-resource-preparation-v2.json')
         wheels = self.case / 'wheels'
+        from tests.hia_distribution_fixture import ordinary_wheel
         build = subprocess.run([sys.executable, '-B', '-m', 'pip', 'wheel', '--no-deps', '--no-index',
-            '--no-build-isolation', '--wheel-dir', str(wheels), str(source)], cwd=source,
+            '--no-build-isolation', '--wheel-dir', str(wheels), str(ordinary_wheel(source, python=sys.executable))], cwd=source,
             capture_output=True, timeout=120, env={**os.environ, 'PIP_DISABLE_PIP_VERSION_CHECK': '1'})
         self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
         wheel, = wheels.glob('*.whl')

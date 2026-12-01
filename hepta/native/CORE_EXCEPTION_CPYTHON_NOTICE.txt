@@ -1,0 +1,21 @@
+The object primitive in core_exception_mechanical.c is adapted from the
+semantics of CPython v3.14.4 Objects/typeobject.c (supercheck,
+_super_lookup_descr, do_super_lookup) and Python/bytecodes.c
+(LOAD_SUPER_ATTR, FORMAT_SIMPLE, BUILD_STRING).
+
+Upstream: https://github.com/python/cpython/tree/v3.14.4
+Objects/typeobject.c SHA256:
+66f3268235f49a4f930a22805e0af700590b3a9b8c73d39671eab8f1efe416d2
+Python/bytecodes.c SHA256:
+35dd69e81973c10d8632cecb0613b7cf3bef95946e3d980dcb13d9fbeed83d52
+
+Changes: the mechanical carrier uses the full extension ABI and public type
+dictionary access instead of CPython's private stack-reference helpers. It
+retains separate instance arguments for the actual specialized method opcode,
+and uses the retained callable's globals, builtins and class cell without
+executing its body. Business effect ordering and literals belong to the HIA
+image. This is a component protocol qualification; frame materialization,
+callable binding, reference-count observations and GC scheduling are not
+claimed to be interchangeable with a complete Python interpreter frame.
+
+The accompanying CPYTHON_LICENSE.txt preserves the upstream license.

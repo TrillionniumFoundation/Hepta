@@ -2,16 +2,19 @@
 from __future__ import annotations
 import ctypes
 from hashlib import sha256
+import os
 from pathlib import Path
 import struct
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from hepta.hia_agent_assembly import assemble_program,render_assembly
 from hepta.hia_program import execute_program
 from hepta.hia_program_runtime import _Machine,_Owner,_View
 from tools.generate_hia_elf_linker import MAGIC,WORKSPACE_BYTES,document
-from tools.generate_hia_native_filter import MAGIC as FILTER_MAGIC,document as filter_document
+from tools.generate_hia_native_filter import (MAGIC as FILTER_MAGIC, LINK_FILTER_MAGIC,
+                                             direct_shared_linker_document, document as filter_document)
 from tools.qualify_hia_selfhost import build_seed,compile_stage,INVALID,NO_SPACE
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -34,7 +37,11 @@ def sections(obj):
 
 class ElfLinkerSourceTests(unittest.TestCase):
     def test_checked_in_linker_and_filter_are_exact_ordinary_Core(self):
-        for name,doc in (('elf_static_linker',document()),('native_filter_packer',filter_document())):
+        linker_filter = filter_document(magic=LINK_FILTER_MAGIC, module='elf_linker_filter_packer',
+                                        object_files=True)
+        for name,doc in (('elf_static_linker',document()),('native_filter_packer',filter_document()),
+                         ('elf_linker_filter_packer',linker_filter),
+                         ('direct_shared_linker_filter_packer', direct_shared_linker_document())):
             source=render_assembly(doc)
             self.assertEqual((ROOT/f'examples/hia_bootstrap/{name}.hepta').read_text(),source)
             assemble_program(source)
@@ -43,6 +50,258 @@ class ElfLinkerSourceTests(unittest.TestCase):
             for f in doc['functions']:
                 self.assertLessEqual(len(f['blocks']),256)
                 for b in f['blocks']:self.assertLessEqual(len(b['params']),16)
+
+    def test_embedded_object_exact_readonly_section_and_short_output_refusal(self):
+        from tools.generate_hia_elf_embed import EMBED_MAGIC, EMBED_SOURCE, render
+
+        source = (ROOT / EMBED_SOURCE).read_text()
+        self.assertEqual(source, render())
+        program = assemble_program(source)
+        name, data = b'image', bytes(range(20))
+        packet = struct.pack('<8s3Q', EMBED_MAGIC, len(name), len(data), 0) + name + data
+        count, output = reference(program, packet, capacity=1024, workspace=0)
+        obj = output[:count]
+        self.assertEqual(obj[:7], b'\x7fELF\x02\x01\x01')
+        headers = [fields for _, fields in sections(obj)]
+        self.assertEqual(headers[4], (44, 1, 2, 0, 64, len(data), 0, 0, 16, 0))
+        self.assertEqual(obj[64:64 + len(data)], data)
+        symbols, strings = headers[6][4], headers[7][4]
+        self.assertEqual(struct.unpack_from('<IBBHQQ', obj, symbols + 24), (1, 16, 0, 4, 0, 0))
+        self.assertEqual(struct.unpack_from('<IBBHQQ', obj, symbols + 48), (13, 16, 0, 4, len(data), 0))
+        self.assertEqual(obj[strings:strings + headers[7][5]], b'\0image_start\0image_end\0')
+        self.assertEqual(output[count:], b'\xa5' * (1024 - count))
+        self.assertEqual(reference(program, packet, capacity=count - 1, workspace=0),
+                         (0xfffffffe, b'\xa5' * (count - 1)))
+        for invalid in (packet[:32] + b'/' + packet[33:], packet[:-1], packet + b'x'):
+            self.assertEqual(reference(program, invalid, capacity=64, workspace=0),
+                             (0xffffffff, b'\xa5' * 64))
+
+    def test_shared_linker_reproduces_and_interprets_a_minimal_owned_object(self):
+        from hepta.elf_shared_abi import inspect_owned_shared_elf
+        from hepta.hia_machine_elf import write_elf_object
+        from tools.generate_hia_shared_linker import document as shared_document
+
+        source = (ROOT/'examples/hia_bootstrap/elf_shared_linker.hepta').read_text()
+        self.assertEqual(source, render_assembly(shared_document()))
+        program = assemble_program(source)
+        obj = write_elf_object(b'\xb8\x17\0\0\0\xc3',
+            [{'name': 'entry', 'offset': 0, 'size': 6, 'global': True}], [])
+        count, data = reference(program, obj, capacity=16384, workspace=1<<20)
+        self.assertEqual(inspect_owned_shared_elf(data[:count], ('entry',))['unresolved_imports'], [])
+        self.assertEqual(reference(program, obj[:4], capacity=16, workspace=1<<20),
+                         (INVALID, b'\xa5'*16))
+
+
+class SelectedDirectSharedLinkerTests(unittest.TestCase):
+    def test_publication_rejects_a_changed_selector_before_and_after_link_commit(self):
+        from hepta import hia_program_native as native
+        from hepta.hia_elf_shared_linker_native import SELECTOR, NativeSharedLinker
+        from hepta.hia_program import verify_program
+        from tests.test_hia_program_tools import scalar_program
+
+        configured = os.environ.get(SELECTOR)
+        if configured is None:
+            self.skipTest('an admitted direct HIA shared linker manifest is required')
+        manifest = Path(configured).resolve(strict=True)
+        program = verify_program(scalar_program())
+        emitted = native.emit_program_machine(program)
+        actual_link = NativeSharedLinker.link
+        actual_publish = native.publish_verified
+
+        with tempfile.TemporaryDirectory(prefix='hia-shared-linker-custody-') as directory:
+            folder = Path(directory)
+            result = native.compile_program_machine(emitted, program=program, output=folder / 'control.so')
+            self.assertEqual(result['toolchain']['mode'], 'hia')
+            self.assertFalse(result['claims']['external_linker_used'])
+
+            missing = str(folder / 'missing.json')
+
+            def changed_before_publish(linker, data):
+                artifact = actual_link(linker, data)
+                os.environ[SELECTOR] = missing
+                return artifact
+
+            def changed_after_publish(*args):
+                published = actual_publish(*args)
+                os.environ[SELECTOR] = missing
+                return published
+
+            for owner, method, inject in (
+                    (NativeSharedLinker, 'link', changed_before_publish),
+                    (native, 'publish_verified', changed_after_publish)):
+                target = folder / (method + '.so')
+                with (self.subTest(method=method), patch.dict(os.environ, {SELECTOR: str(manifest)}),
+                      patch.object(owner, method, inject)):
+                    with self.assertRaisesRegex(native.HIAProgramNativeRejected, 'E_HIA_PROGRAM_STALE'):
+                        native.compile_program_machine(emitted, program=program, output=target)
+                    self.assertFalse(target.exists())
+            self.assertEqual({path.name for path in folder.iterdir()}, {'control.so'})
+
+
+DIRECT_SHARED_LINKER = os.environ.get('HEPTA_HIA_DIRECT_SHARED_LINKER_EXECUTABLE')
+
+
+@unittest.skipUnless(DIRECT_SHARED_LINKER, 'an admitted standalone direct HIA shared linker is required')
+class StandaloneDirectSharedLinkerTests(unittest.TestCase):
+    def link(self, value, *arguments):
+        return subprocess.run([DIRECT_SHARED_LINKER, *arguments], input=value, capture_output=True,
+                              timeout=30, env={'PATH': ''}, check=False)
+
+    def test_links_and_loads_v9_resources_and_all_word_orders(self):
+        from hepta.elf_shared_abi import inspect_owned_shared_elf
+        from hepta.hia_program import verify_program
+        from hepta.hia_program_native import emit_program_machine
+        from tools.hia_word_memory_cases import expected, owned_program
+
+        program = owned_program()
+        verified = verify_program(program)
+        obj = emit_program_machine(verified).object_bytes
+        with tempfile.TemporaryDirectory(prefix='hia-direct-shared-') as directory:
+            folder = Path(directory)
+            compiler = os.environ.get('HEPTA_HIA_DIRECT_SHARED_CORE_CLI')
+            if compiler is not None:
+                source, target = folder / 'word.hepta', folder / 'word.o'
+                source.write_bytes(verified.canonical_bytes)
+                emitted = subprocess.run([compiler, 'build', source, '-o', target], capture_output=True,
+                                         env={'PATH': ''}, timeout=30, check=False)
+                self.assertEqual((emitted.returncode, emitted.stderr), (0, b''))
+                self.assertEqual(target.read_bytes(), obj)
+                obj = target.read_bytes()
+            linked = self.link(obj)
+            self.assertEqual((linked.returncode, linked.stderr), (0, b''))
+            inventory = inspect_owned_shared_elf(linked.stdout, tuple(sorted(program['exports'])))
+            self.assertEqual(inventory['dynamic_exports'], sorted(program['exports']))
+            self.assertEqual(set(inventory['unresolved_imports']), {'abort', 'calloc', 'free'})
+            library_path = folder / 'word.so'
+            library_path.write_bytes(linked.stdout)
+            library = ctypes.CDLL(str(library_path), mode=os.RTLD_LOCAL | os.RTLD_NOW)
+            args = (17, 1, 0xFEDCBA9876543210, 2)
+            for export in program['exports']:
+                mode, order = export.split('_')
+                function = getattr(library, export)
+                function.argtypes = (ctypes.c_size_t, ctypes.c_size_t, ctypes.c_uint64, ctypes.c_size_t)
+                function.restype = ctypes.c_uint64
+                self.assertEqual(function(*args), expected(mode, order, *args), export)
+
+    def test_preserves_full_direct_profile_and_publishes_no_refused_bytes(self):
+        from hepta.elf_shared_abi import inspect_owned_shared_elf
+        from hepta.hia_elf_shared_linker_native import MAX_ELF_BYTES
+        from hepta.hia_machine_elf import write_elf_object
+
+        text = b'\xc3' + b'\x90' * ((16 << 20) - 1)
+        source = write_elf_object(text, [{'name': 'entry', 'offset': 0, 'size': 1, 'global': True}], [])
+        linked = self.link(source)
+        self.assertEqual((linked.returncode, linked.stderr), (0, b''))
+        self.assertGreater(len(linked.stdout), len(text))
+        self.assertEqual(inspect_owned_shared_elf(linked.stdout, ('entry',))['dynamic_exports'], ['entry'])
+        for value, arguments, status in ((b'', (), 2), (source[:64], (), 2),
+                                         (source, ('--extra',), 64), (bytes(MAX_ELF_BYTES + 1), (), 3)):
+            refused = self.link(value, *arguments)
+            self.assertEqual((refused.returncode, refused.stdout, refused.stderr), (status, b'', b''))
+
+    def test_repeated_external_names_refuse_before_output(self):
+        from hepta.elf_shared_abi import inspect_owned_shared_elf
+        from hepta.hia_machine_elf import write_elf_object
+
+        symbols = [{'name': 'entry', 'offset': 0, 'size': 6, 'global': True},
+                   {'name': 'other', 'offset': 6, 'size': 1, 'global': True},
+                   {'name': 'other_suffix', 'offset': 7, 'size': 1, 'global': True}]
+        relocations = [{'offset': 1, 'symbol': 'abort', 'type': 4, 'addend': -4}]
+        original = write_elf_object(b'\xe8\0\0\0\0\xc3\xc3\xc3', symbols, relocations)
+        linked = self.link(original)
+        self.assertEqual((linked.returncode, linked.stderr), (0, b''))
+        inventory = inspect_owned_shared_elf(linked.stdout, ('entry', 'other', 'other_suffix'))
+        self.assertEqual(inventory['unresolved_imports'], ['abort'])
+
+        symtab, strtab = (sections(original)[index][1][4] for index in (3, 4))
+        first_name = struct.unpack_from('<I', original, symtab + 2 * 24)[0]
+        second_name = struct.unpack_from('<I', original, symtab + 3 * 24)[0]
+        same_offset = bytearray(original)
+        struct.pack_into('<I', same_offset, symtab + 3 * 24, first_name)
+        separate_offsets = bytearray(original)
+        separate_offsets[strtab + second_name:strtab + second_name + 5] = b'entry'
+        import_collision = bytearray(original)
+        import_collision[strtab + first_name:strtab + first_name + 5] = b'abort'
+        for name, malformed in (('same offset', same_offset), ('same bytes', separate_offsets),
+                                ('export and import', import_collision)):
+            with self.subTest(name=name):
+                refused = self.link(malformed)
+                self.assertEqual((refused.returncode, refused.stdout, refused.stderr), (2, b'', b''))
+
+
+class SharedElfLinkerNativeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from hepta.hia_elf_shared_linker_native import SCHEMA, SOURCE, NativeSharedLinker
+        import json
+
+        cls.temp = tempfile.TemporaryDirectory(prefix='hia-elf-shared-linker-tests-')
+        cls.folder = Path(cls.temp.name)
+        seed, _ = build_seed(cls.folder)
+        compiler_source = (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes()
+        first, _ = compile_stage(cls.folder, 'B1', seed, compiler_source, image_format='seed-shared')
+        compiler, _ = compile_stage(cls.folder, 'B2', first, compiler_source)
+        assert first.read_bytes() == compiler.read_bytes()
+        image, _ = compile_stage(cls.folder, 'shared-linker', compiler, SOURCE.read_bytes())
+        raw = image.read_bytes()
+        cls.native = NativeSharedLinker(raw, sha256(raw).hexdigest())
+        cls.manifest = cls.folder/'linker.json'
+        cls.manifest.write_text(json.dumps({'schema': SCHEMA,
+            'image_path': image.name, 'image_sha256': sha256(raw).hexdigest(),
+            'source_sha256': sha256(SOURCE.read_bytes()).hexdigest(),
+            'compiler_sha256': sha256(compiler.read_bytes()).hexdigest()}))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
+
+    def test_normal_build_uses_hia_not_host_linker_and_executes_libc_backed_core(self):
+        from hepta.hia_program import verify_program
+        from hepta.hia_program_native import build_program_machine
+        from hepta.hia_elf_shared_linker_native import SELECTOR
+        from tests.test_hia_program import resource_program
+        from tests.test_hia_program_native_review import _empty_memory_program
+        from tests.test_hia_program_tools import scalar_program
+
+        cases = ((scalar_program(), 'increment', [8], (ctypes.c_uint64,), ctypes.c_uint64),
+                 (resource_program(), 'owned', [4, 29], (ctypes.c_size_t, ctypes.c_uint8), ctypes.c_uint8),
+                 (_empty_memory_program(), 'empty_memory', [], (), ctypes.c_uint64))
+        for index, (document, name, arguments, argtypes, restype) in enumerate(cases):
+            with self.subTest(name=name):
+                output = self.folder/f'executed-{index}.so'
+                commands = []
+                with (patch.dict(os.environ, {SELECTOR: str(self.manifest)}),
+                      patch('hepta.hia_program_native._run_logged',
+                            side_effect=AssertionError('external linker executed'))):
+                    receipt = build_program_machine(document, output, linker='unavailable', command_log=commands)
+                self.assertEqual(receipt['toolchain']['mode'], 'hia')
+                self.assertFalse(receipt['claims']['external_linker_used'])
+                self.assertEqual(commands, [])
+                expected = execute_program(verify_program(document), name, arguments)
+                self.assertEqual(expected['status'], 'returned', expected)
+                library = ctypes.CDLL(str(output), mode=os.RTLD_LOCAL | os.RTLD_NOW)
+                function = getattr(library, name)
+                function.argtypes = argtypes
+                function.restype = restype
+                self.assertEqual(function(*arguments), expected['values'][0])
+
+    def test_refuses_invalid_relocations_without_writing_and_handles_exact_text_limit(self):
+        from hepta.elf_shared_abi import inspect_owned_shared_elf
+        from hepta.hia_machine_elf import write_elf_object
+
+        declarations = [{'name': 'entry', 'offset': 0, 'size': 1, 'global': True}]
+        wire = write_elf_object(b'\xc3' + b'\x90'*((16<<20)-1), declarations, [])
+        final = self.native.link(wire)
+        self.assertEqual(inspect_owned_shared_elf(final, ('entry',))['dynamic_exports'], ['entry'])
+        relocatable = write_elf_object(b'\xe8\0\0\0\0\xc3',
+            [{'name': 'entry', 'offset': 0, 'size': 6, 'global': True}],
+            [{'offset': 1, 'symbol': 'abort', 'type': 4, 'addend': -4}])
+        rela = sections(relocatable)[2][1][4]
+        bad_rela = bytearray(relocatable)
+        struct.pack_into('<I', bad_rela, rela + 8, 1)
+        for bad in (relocatable[:-1], bytes(bad_rela), relocatable.replace(b'abort\0', b'other\0')):
+            value, output = ElfLinkerNativeTests.invoke(self.native, bad, capacity=16384, workspace=1<<20)
+            self.assertEqual((value, output), (INVALID, b'\xa5'*16384))
 
 
 class ElfLinkerNativeTests(unittest.TestCase):
@@ -81,6 +340,17 @@ class ElfLinkerNativeTests(unittest.TestCase):
         actual,packed=cls.invoke(cls.pack_code,wire,capacity=1<<20,workspace=1)
         assert actual==expected and packed==output
         cls.executable=cls.folder/'hia-elf-link';cls.executable.write_bytes(output[:expected]);cls.executable.chmod(0o700)
+        direct_packer=(ROOT/'examples/hia_bootstrap/elf_linker_filter_packer.hepta').read_bytes()
+        packed,_=compile_stage(cls.folder,'direct-linker-packer',cls.compiler,direct_packer)
+        pack_image=packed.read_bytes()
+        packer=NativeHiaJsonImage(pack_image,sha256(pack_image).hexdigest())
+        wire=struct.pack('<2Q',LINK_FILTER_MAGIC,len(cls.image.read_bytes()))+cls.image.read_bytes()
+        expected,output=reference(assemble_program(direct_packer),wire,capacity=1<<20,workspace=1)
+        actual,packed_output=cls.invoke(packer,wire,capacity=1<<20,workspace=1)
+        assert actual==expected and packed_output==output
+        cls.direct=cls.folder/'hia-elf-link-direct'
+        cls.direct.write_bytes(packed_output[:actual])
+        cls.direct.chmod(0o500)
 
     @classmethod
     def tearDownClass(cls):cls.tmp.cleanup()
@@ -195,6 +465,32 @@ class ElfLinkerNativeTests(unittest.TestCase):
         for command,payload,status in (([str(self.executable),'extra'],b'',64),([str(self.executable)],b'bad',2),([str(self.executable)],b'x'*(8*1024*1024+1),3)):
             r=subprocess.run(command,input=payload,capture_output=True,timeout=5)
             self.assertEqual((r.returncode,r.stdout,r.stderr),(status,b'',b''))
+
+    def test_ordinary_object_paths_match_framed_linking_and_refuse_special_files(self):
+        def run(arguments, payload=b'', expected=0, output=b'', **options):
+            result=subprocess.run([self.direct,*arguments],input=payload,capture_output=True,
+                                  timeout=10,env={'PATH':''},**options)
+            self.assertEqual((result.returncode,result.stdout,result.stderr),(expected,output,b''))
+        linked=self.reference_output[:self.reference_value]
+        caller, answer = (self.folder/name for name in ('caller.o','answer.o'))
+        run([],self.basic_wire,output=linked)
+        run(['entry',caller,answer],b'irrelevant stdin',output=linked)
+        run(['entry',caller,answer],output=linked,preexec_fn=lambda: os.close(0))
+        self.run_elf(linked,37,'direct-link')
+        run(['other',caller,answer],expected=2)
+        run(['entry',caller,answer,answer],expected=2)
+        run(['entry'],expected=64)
+        run(['',caller],expected=64)
+        run(['e'*4097,caller],expected=64)
+        run(['entry',*([caller]*65)],expected=64)
+        symlink, fifo, huge = (self.folder/name for name in ('symlink.o','fifo.o','huge.o'))
+        symlink.symlink_to(caller)
+        os.mkfifo(fifo)
+        with huge.open('wb') as output:
+            output.truncate(8<<20)
+        for path in (symlink,fifo,self.folder,self.folder/'missing.o'):
+            run(['entry',path],expected=4)
+        run(['entry',huge],expected=3)
 
     def test_filter_packer_refuses_invalid_and_short_output_without_publication(self):
         wire=struct.pack('<2Q',FILTER_MAGIC,len(self.image.read_bytes()))+self.image.read_bytes()

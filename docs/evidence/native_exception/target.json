@@ -1,0 +1,163 @@
+{
+  "actual_object_pairs": 1124,
+  "actual_policy_calls": 234,
+  "all_inputs_unchanged": true,
+  "archive": {
+    "bytes": 160716,
+    "sha256": "fadd2b30057f004bf6a7afe4856948440632ce4103de4e63e5bcdfd1badba7f3"
+  },
+  "build/build.json": {
+    "bytes": 45143,
+    "sha256": "992a3718f927190bfca8c5c034135041b6f473c910c401d0b79f2e475758b82c"
+  },
+  "helper_head": "f39cb0646fcb10bc7a971c3eaec114bf7a996322",
+  "input_count": 30,
+  "objects/report.json": {
+    "bytes": 1034241,
+    "sha256": "f567df44bce3f2bc38008e1c9215b0760e613fb98f980740c0ba69d549c9c822"
+  },
+  "passed": true,
+  "policy/report.json": {
+    "bytes": 124594,
+    "sha256": "fd3b5652206a21c022559e6d2fa8a4d7d64402e2ee22930f70cebc43a7284919"
+  },
+  "preowners": [],
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "python_api_replacement": false,
+  "python_binary": {
+    "bytes": 7477160,
+    "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+  },
+  "qualification_harness": {
+    "archive_sha256": "e2f006df039510f0d913a9eda5fe554d6e607130dbc2b8072a56ef688fb0c4f0",
+    "files": 949,
+    "loaded_sources": {
+      "compiler_runner": "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/qualify_hia_selfhost.py",
+      "image_loader": "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/hia_json_preflight_native.py",
+      "loaded_sources": {
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/__init__.py": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/hia_json_preflight_native.py": "c54e1a4cf889b834863d0d274f828319c9e637b84dbcb69e5685165f86a1731f",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/hia_loaded_source.py": "f50c160e9d181b40b48902cbd5d15f078f20ea91096d3dd07599524f135e2f5a",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/hepta/hia_native_admission_io.py": "749db0a1c56d87b4ee5f89ad437412b3d87e0c5beef331d26d17be6bcd1d9403",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/hia_selfhost_cases.py": "abaef65d2d979ff8f8f67b0a233c6e63db995026ca6130178ded66e7f6d141be",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/hia_selfhost_contract.py": "5aa99656813a3098d2a28e99b5134ba8ba3b40a1f835d322fa9df011e93cf27a",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/hia_selfhost_limits.py": "d747df8aaf56ddcea8d51521022d3000762ffc1a6a23f82cd98f67de90bdeea5",
+        "/home/qian-qi/hia-native-final-run24-620a/candidate-workspace/tools/qualify_hia_selfhost.py": "d04356c6473aacf52bb56deaa857f40480e921e7a5f17ee912473b50a5c9e74c"
+      }
+    },
+    "manifest_sha256": "59bbd850cf9dbb1c9a2924f264073377b182a1ed162a57019b9aff1e8bbcc74f",
+    "root": "/home/qian-qi/hia-native-command-wheel-current-63dc-v3/retained"
+  },
+  "schema": "hepta.core-exception-target-qualification.v1",
+  "scope": "constructor-body component only; original public callable/traceback/GC admission remains open",
+  "steps": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-c",
+        "import json,hashlib,pathlib,sys; import tools.qualify_hia_selfhost as q; import hepta.hia_json_preflight_native as n; rows={str(pathlib.Path(m.__file__).resolve()):hashlib.sha256(pathlib.Path(m.__file__).read_bytes()).hexdigest() for m in tuple(sys.modules.values()) if getattr(m,'__file__',None) and str(m.__file__).startswith('/home/qian-qi/hia-native-final-run24-620a/candidate-workspace')}; print(json.dumps({'compiler_runner':q.__file__,'image_loader':n.__file__,'loaded_sources':rows},sort_keys=True))"
+      ],
+      "label": "qualification-harness-admission",
+      "pid": 876156,
+      "reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1546,
+        "sha256": "827e15ed00848a4466aea618bf1db377d88b129f5aeda550ddb0850a84e43710"
+      },
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "wall_ns": 111705229
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/inputs/source/tools/qualify_hia_core_exception_build.py",
+        "--root",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/inputs/source",
+        "--compiler",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/inputs/compiler/B3.flat",
+        "--compiler-sha",
+        "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
+        "--output",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/build"
+      ],
+      "label": "native-build",
+      "pid": 876157,
+      "reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 231,
+        "sha256": "e390400dc1056a1bcdda487fd6a5d3f3255f36e370123d97a0df56decf0d34af"
+      },
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "wall_ns": 394114868
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/inputs/source/tools/qualify_hia_core_exception_policy.py",
+        "--image",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/build/core_exception.image.bin",
+        "--output",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/policy"
+      ],
+      "label": "native-policy",
+      "pid": 876205,
+      "reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 38,
+        "sha256": "54f5e018ebcf2a92768d9e10545adbcbfdbcb2d46ee6885493796949f5e66221"
+      },
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "wall_ns": 43680326
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/inputs/source/tools/qualify_hia_core_exception_objects.py",
+        "--source",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/inputs/reference/hia_program.py",
+        "--extension",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/build/_hia_core_exception_mechanical.cpython-314-x86_64-linux-gnu.so",
+        "--output",
+        "/home/qian-qi/hia-core-exception-target-63dc-v5/objects"
+      ],
+      "label": "object-protocol",
+      "pid": 876206,
+      "reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 72,
+        "sha256": "e8aefef266b91be7577786a17e3e8f202ba014c555b3d374ffe3d558441c8dc3"
+      },
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "wall_ns": 647051862
+    }
+  ],
+  "total_wall_ns": 1282094641
+}

@@ -1,9 +1,9 @@
 # Compact HIA assembly for Core and Agent authoring
 
-`hepta.hia_agent_assembly` provides a deterministic spelling of primitive HIA
-Core. It changes representation, not arithmetic, ownership or execution rules.
-The complete translated document passes `verify_program`. No high-level source
-language or migration frontend is used or installed.
+Native HIA assembly provides a deterministic spelling of primitive HIA Core.
+It preserves arithmetic, ownership and execution rules. The complete translated
+document is admitted by the native Core verifier. No high-level source language
+or migration frontend is used or installed.
 
 ## Explicit syntax
 

@@ -4,12 +4,998 @@ from hashlib import sha256
 import json,os,shutil,subprocess,sys,tarfile,tempfile,unittest,zipfile
 from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, PUBLICATION_BUILD_FILES, installation_manifest, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
 from hepta.hia_agent_store import wire
+from tools.hia_selfhost_contract import (
+    ARTIFACT_CAPTURE_SDIST_FILES, CORE_EDIT_SDIST_FILES, CORE_NORMALIZE_SDIST_FILES,
+    EXECUTION_LEDGER_SDIST_FILES, MCP_WIRE_SDIST_FILES, NATIVE_LINKER_SDIST_FILES,
+    SCALAR_REFERENCE_SDIST_FILES, NATIVE_RELEASE_LIFECYCLE_FILES,
+    NATIVE_WORKER_MANIFEST_FILES, NATIVE_CONTROLLER_INSTALL_FILES,
+    NATIVE_WORKER_INSTALL_ENTRY_FILES, NATIVE_WORKER_INSTALL_OWNER_FILES,
+    NATIVE_JOB_LIFECYCLE_FILES,
+    SQLITE_SNAPSHOT_SDIST_FILES, WORKER_REQUEST_SDIST_FILES,
+)
 ROOT=Path(__file__).resolve().parents[1]
 RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_BUILD_FILES+COMPILER_BUILD_FILES+PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
-# Source-distribution test inputs are not installed Agent resources and must
-# never expand the worker's production source identity or _data payload.
-SDIST_SUPPORT_FILES=('tests/fixtures/hia_compiler_rename_reference.json.gz',)
+# Additional explicit sdist inputs stay separate from Agent RESOURCES.
+# The two declared native package files also belong in the actual wheel;
+# all other support paths remain absent from its package root.
+SDIST_SUPPORT_FILES=(
+    'tests/fixtures/hia_retained393_unified_sources_v1.json',
+    'tests/fixtures/hia_retained_caller_source_fixture_v1.json',
+    'tests/hia_caller_original_preparation.py',
+    'tests/hia_retained_caller_source_fixture.py',
+    'tests/test_hia_behavior_original_entry.py',
+    'tests/test_hia_caller_original_entry.py',
+    'tests/test_hia_retained_caller_source_fixture.py',
+    'tests/fixtures/hia_scoped_evaluation_cold_preparation_v2.json',
+    'hepta/hia_current_checker_identity.py',
+    'hepta/hia_current_checker_sources.py',
+    'hepta/hia_exception_delivery.py',
+    'hepta/hia_machine_transport.py',
+    'tests/fixtures/hia_http_capacity_original/diagnostic_author_v1.py.txt',
+    'tests/fixtures/hia_http_capacity_original/events_author_v1.py.txt',
+    'tests/fixtures/hia_http_capacity_original/historical-capacity-report.json',
+    'tests/fixtures/hia_http_capacity_original/original-source-build.elf.gz',
+    'tests/fixtures/hia_http_capacity_original/original-sources-21.stdin.gz',
+    'tests/fixtures/hia_http_capacity_original/qualifier_v1.py.txt',
+    'tests/fixtures/hia_journal_caller_source_history_v1.json',
+    'tests/fixtures/hia_original_qualifier_source_domain_v1.json',
+    'tests/fixtures/hia_retained393_store_sources_v1.json',
+    'tests/fixtures/hia_retained_control_sources_v1.json',
+    'tests/fixtures/hia_runtime_dispatch_observer_successor_v1.json',
+    'tests/hia_hosted_contract_source_fixture.py',
+    'tests/hia_runtime_dispatch_source_history.py',
+    'tests/hia_slot_observer_capture.py',
+    'tests/test_hia_agent_identity_image_custody.py',
+    'tests/test_hia_artifact_terminal_cold_custody.py',
+    'tests/test_hia_behavior_import_gate.py',
+    'tests/test_hia_behavior_verification_source_gate.py',
+    'tests/test_hia_caller_qualifier_source_gate.py',
+    'tests/test_hia_cli_cold_source_custody.py',
+    'tests/test_hia_cold_driver_frame.py',
+    'tests/test_hia_cold_driver_frame_current.py',
+    'tests/test_hia_cold_guarded_read.py',
+    'tests/test_hia_cold_guarded_write.py',
+    'tests/test_hia_component_reader_source.py',
+    'tests/test_hia_component_reader_successor_source.py',
+    'tests/test_hia_core_emitter_global_lookup.py',
+    'tests/test_hia_current_checker_consumers.py',
+    'tests/test_hia_current_checker_identity.py',
+    'tests/test_hia_executable_capture_cold_custody.py',
+    'tests/test_hia_hosted_contract_source_fixture.py',
+    'tests/test_hia_journal_caller_source_history.py',
+    'tests/test_hia_journal_evidence_custody.py',
+    'tests/test_hia_machine_code_composition.py',
+    'tests/test_hia_mcp_http_capacity_current.py',
+    'tests/test_hia_owned_reference_entry_guard.py',
+    'tests/test_hia_program_runtime_dispatch.py',
+    'tests/test_hia_release_owner_constants.py',
+    'tests/test_hia_retained393_store_sources.py',
+    'tests/test_hia_retained_control_source_history.py',
+    'tests/test_hia_selfhost_native_observer_transport.py',
+    'tests/test_hia_store_transaction_source_custody.py',
+    'tests/test_hia_vm_integer_prepared_boundary.py',
+    'tests/test_hia_worker_installed_workload_source.py',
+    'tools/generate_hia_cold_document.py',
+    'tools/generate_hia_cold_report_admit.py',
+    'tools/hia_cold_driver_frame.py',
+    'tools/hia_cold_guarded_read.py',
+    'tools/hia_cold_guarded_write.py',
+    'tools/hia_component_reader_source.py',
+    'tools/hia_exception_delivery.py',
+    'tools/hia_journal_caller_source_history.py',
+    'tools/hia_native_cold_admission.py',
+    'tools/hia_release_contract.py',
+    'tools/hia_retained_control_source_history.py',
+    'tools/hia_worker_installed_workload_source.py',
+    'tools/qualify_hia_behavior_imports.py',
+    'tools/qualify_hia_cold_driver_frame.py',
+    'tools/qualify_hia_mcp_http_capacity_current.py',
+    'native/bootstrap/linux-x86_64/bin/hia-cold-build',
+    'native/bootstrap/linux-x86_64/bin/hia-cold-process-owner',
+    'native/bootstrap/linux-x86_64/bin/hia-cold-qualification-driver',
+    'native/bootstrap/linux-x86_64/bin/hia-independent-subprocess',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-assembly',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-backend',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-filter-pack',
+    'native/bootstrap/linux-x86_64/bin/hia-seed-projector',
+    'native/bootstrap/linux-x86_64/evidence/construction-report.json',
+    'native/bootstrap/linux-x86_64/evidence/custody.json',
+    'native/bootstrap/linux-x86_64/evidence/entry-packet.hiaqbe',
+    'native/bootstrap/linux-x86_64/evidence/initial-tools-report.json',
+    'native/bootstrap/linux-x86_64/evidence/published-build-campaign.json',
+    'native/bootstrap/linux-x86_64/evidence/source-manifest.json',
+    'native/bootstrap/linux-x86_64/manifest.json',
+    'docs/HIA_INSTALLED_RESOURCE_CONTINUITY.md',
+    'tests/hia_installed_resource_history.py',
+    'tests/hia_native_resource_bindings.py',
+    'tests/test_hia_installed_resource_history.py',
+    'tests/fixtures/hia_installed_resource_successors.json',
+    'tests/fixtures/hia_installed_resource_successors_v2.json',
+    'tests/fixtures/hia_installed_resource_component_history_v1.json',
+    'docs/HIA_CORE_COMPANION_WORKER_MANIFEST_RECORDS.json',
+    'docs/HIA_CURRENT_SOURCE_GENERATION.md',
+    'docs/HIA_KERNEL_RFLAGS_EXPERIMENT.md',
+    'docs/HIA_NATIVE_COMMAND_WHEEL.md',
+    'docs/HIA_NATIVE_COMMAND_WHEEL_COLLECTION.md',
+    'docs/HIA_NATIVE_COMMAND_WHEEL_QUALIFICATION.json',
+    'docs/HIA_NATIVE_EXCEPTION_COMPONENT.md',
+    'docs/HIA_NATIVE_EXCEPTION_COMPONENT_QUALIFICATION.json',
+    'docs/HIA_NATIVE_MANAGED_WORKER_STATE.md',
+    'docs/HIA_NATIVE_METADATA_IDENTITY_COMPONENT.md',
+    'docs/HIA_NATIVE_NDU_RANK_BUILD.json',
+    'docs/HIA_NATIVE_PYTHON_DISTRIBUTION.md',
+    'docs/HIA_NATIVE_RECORD_COMPONENT.md',
+    'docs/HIA_NATIVE_RECORD_QUALIFICATION.json',
+    'docs/HIA_NATIVE_RELEASE_COLLECTION.md',
+    'docs/HIA_NDU_NATIVE_WHEEL.md',
+    'docs/HIA_NDU_RELEASE_MEMBERS.md',
+    'docs/HIA_SQLITE_CONNECTION.md',
+    'docs/HIA_SQLITE_CONNECTION_CATALOG.json',
+    'docs/HIA_SQLITE_CURRENT_REFERENCE.md',
+    'docs/HIA_SQLITE_DEFAULT_PACKAGE.md',
+    'docs/HIA_SQLITE_PLATFORM.md',
+    'docs/HIA_WORKER_COMPAT_NATIVE_RELEASE.md',
+    'docs/HIA_WORKER_MANIFEST_CURRENT_RECORDS.json',
+    'docs/evidence/native_command_wheel/archive_component.json',
+    'docs/evidence/native_command_wheel/archive_envelope.json',
+    'docs/evidence/native_command_wheel/archive_process.json',
+    'docs/evidence/native_command_wheel/current_installation.json',
+    'docs/evidence/native_command_wheel/preflight_count_failure.json',
+    'docs/evidence/native_command_wheel/replay_current_installation.py',
+    'docs/evidence/native_command_wheel/transition_boundaries.json',
+    'docs/evidence/native_command_wheel/transition_component.json',
+    'docs/evidence/native_command_wheel/transition_process.json',
+    'docs/evidence/native_exception/build.json',
+    'docs/evidence/native_exception/complete-manifest.json',
+    'docs/evidence/native_exception/local-readback.json',
+    'docs/evidence/native_exception/object-protocol.json.gz',
+    'docs/evidence/native_exception/policy-controls.json.gz',
+    'docs/evidence/native_exception/retention.json',
+    'docs/evidence/native_exception/target.json',
+    'docs/evidence/native_record/argument-lifetime-original-failure.json',
+    'docs/evidence/native_record/build-v2.json',
+    'docs/evidence/native_record/objects-v2.json.gz',
+    'docs/evidence/native_record/policy-v2.json',
+    'docs/evidence/native_record/private-original-failure.json',
+    'docs/evidence/native_record/private-v2.json',
+    'docs/evidence/native_record/readback-v1.json',
+    'docs/evidence/native_record/retention-v1.json',
+    'docs/evidence/native_record/target-v2.json',
+    'examples/hia_bootstrap/background_optimizer_freeze.hepta',
+    'examples/hia_bootstrap/background_optimizer_json_capture.hepta',
+    'examples/hia_bootstrap/background_optimizer_structure.hepta',
+    'examples/hia_bootstrap/bounded_unroll_interface.hepta',
+    'examples/hia_bootstrap/bounded_unroll_receipt.hepta',
+    'examples/hia_bootstrap/bounded_unroll_solver.hepta',
+    'examples/hia_bootstrap/bounded_unroll_transform.hepta',
+    'examples/hia_bootstrap/bounded_unroll_workflow.hepta',
+    'examples/hia_bootstrap/core_exception.hepta',
+    'examples/hia_bootstrap/core_json_bytes.hepta',
+    'examples/hia_bootstrap/elf_static_linker.hepta',
+    'examples/hia_bootstrap/general_call_cnf.hepta',
+    'examples/hia_bootstrap/general_cnf.hepta',
+    'examples/hia_bootstrap/mcp_request_audit_batch.hepta',
+    'examples/hia_bootstrap/mcp_request_audit_index.hepta',
+    'examples/hia_bootstrap/mcp_request_audit_index_tree.hepta',
+    'examples/hia_bootstrap/multiversion_background_payload.hepta',
+    'examples/hia_bootstrap/multiversion_prepare_process.hepta',
+    'examples/hia_bootstrap/multiversion_proof_graph.hepta',
+    'examples/hia_bootstrap/native_call_closure_graph.hepta',
+    'examples/hia_bootstrap/native_call_graph_linker.hepta',
+    'examples/hia_bootstrap/native_call_proof_packer.hepta',
+    'examples/hia_bootstrap/native_call_proof_policy.hepta',
+    'examples/hia_bootstrap/native_path_resolve.hepta',
+    'examples/hia_bootstrap/native_public_call_proof_receipt.hepta',
+    'examples/hia_bootstrap/native_public_proof_json.hepta',
+    'examples/hia_bootstrap/native_public_proof_receipt.hepta',
+    'examples/hia_bootstrap/native_scalar_proof_hash.hepta',
+    'examples/hia_bootstrap/native_scalar_proof_packer.hepta',
+    'examples/hia_bootstrap/native_scalar_proof_policy.hepta',
+    'examples/hia_bootstrap/native_wheel_archive.hepta',
+    'examples/hia_bootstrap/native_wheel_collection.hepta',
+    'examples/hia_bootstrap/native_wheel_collection_packer.hepta',
+    'examples/hia_bootstrap/native_wheel_packer.hepta',
+    'examples/hia_bootstrap/native_wheel_release.hepta',
+    'examples/hia_bootstrap/native_wheel_release_packer.hepta',
+    'examples/hia_bootstrap/native_wheel_request.hepta',
+    'examples/hia_bootstrap/ndu_rank_admission.hepta',
+    'examples/hia_bootstrap/ndu_rank_binding.hepta',
+    'examples/hia_bootstrap/ndu_rank_canonical.hepta',
+    'examples/hia_bootstrap/ndu_rank_clock_budget.hepta',
+    'examples/hia_bootstrap/ndu_rank_context_payload_packer.hepta',
+    'examples/hia_bootstrap/ndu_rank_context_records.hepta',
+    'examples/hia_bootstrap/ndu_rank_context_records_packer.hepta',
+    'examples/hia_bootstrap/ndu_rank_cost.hepta',
+    'examples/hia_bootstrap/ndu_rank_engine_packer.hepta',
+    'examples/hia_bootstrap/ndu_rank_json.hepta',
+    'examples/hia_bootstrap/ndu_rank_main.hepta',
+    'examples/hia_bootstrap/ndu_rank_native_owner.hepta',
+    'examples/hia_bootstrap/ndu_rank_native_owner_error.hepta',
+    'examples/hia_bootstrap/ndu_rank_native_owner_error_packer.hepta',
+    'examples/hia_bootstrap/ndu_rank_native_owner_identity.hepta',
+    'examples/hia_bootstrap/ndu_rank_native_owner_json.hepta',
+    'examples/hia_bootstrap/ndu_rank_native_owner_packer.hepta',
+    'examples/hia_bootstrap/ndu_rank_native_owner_pump.hepta',
+    'examples/hia_bootstrap/ndu_rank_process_current.hepta',
+    'examples/hia_bootstrap/ndu_rank_proof_facade.hepta',
+    'examples/hia_bootstrap/ndu_rank_proof_facade_packer.hepta',
+    'examples/hia_bootstrap/ndu_rank_report.hepta',
+    'examples/hia_bootstrap/ndu_rank_selection.hepta',
+    'examples/hia_bootstrap/ndu_rank_sha_stream_private.hepta',
+    'examples/hia_bootstrap/ndu_rank_snapshot.hepta',
+    'examples/hia_bootstrap/ndu_rank_source_kit_packer.hepta',
+    'examples/hia_bootstrap/ndu_rank_tasks_current.hepta',
+    'examples/hia_bootstrap/ndu_rank_threshold_00.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_01.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_02.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_03.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_04.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_05.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_06.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_07.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_08.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_09.hiadat',
+    'examples/hia_bootstrap/ndu_rank_threshold_10.hiadat',
+    'examples/hia_bootstrap/ndu_rank_unchanged.hepta',
+    'examples/hia_bootstrap/nominal_tokens.hepta',
+    'examples/hia_bootstrap/public_proof_typed.hepta',
+    'examples/hia_bootstrap/public_proof_values.hepta',
+    'examples/hia_bootstrap/release_collection_admit.hepta',
+    'examples/hia_bootstrap/release_collection_directory_packer.hepta',
+    'examples/hia_bootstrap/release_collection_directory_policy.hepta',
+    'examples/hia_bootstrap/release_collection_finalize.hepta',
+    'examples/hia_bootstrap/release_collection_install_packer.hepta',
+    'examples/hia_bootstrap/release_collection_install_policy.hepta',
+    'examples/hia_bootstrap/release_collection_make.hepta',
+    'examples/hia_bootstrap/release_collection_plan.hepta',
+    'examples/hia_bootstrap/release_stage_collection.hiastd',
+    'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta',
+    'examples/hia_bootstrap/source_ndu_rank_pack.hepta',
+    'examples/hia_bootstrap/source_ndu_rank_release_kit.hepta',
+    'examples/hia_bootstrap/source_release_kit.hepta',
+    'examples/hia_bootstrap/sqlite_agent_transaction.hepta',
+    'examples/hia_bootstrap/sqlite_connection.hepta',
+    'examples/hia_bootstrap/sqlite_rollback_policy.hepta',
+    'examples/hia_bootstrap/sqlite_store.hepta',
+    'examples/hia_bootstrap/subprocess_collection.hepta',
+    'examples/hia_bootstrap/verified_record.hepta',
+    'examples/hia_bootstrap/worker_install_v1_service_slot_lease.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_service_slot_lease.hiastd',
+    'hepta/hia_agent_json_wire_native.py',
+    'hepta/hia_agent_macro_discovery.py',
+    'hepta/hia_agent_native_metadata_native.py',
+    'hepta/hia_carrier_build_identity.py',
+    'hepta/hia_carrier_cell_abi.json',
+    'hepta/hia_carrier_default.py',
+    'hepta/hia_carrier_image_abi.json',
+    'hepta/hia_carrier_policy_release.py',
+    'hepta/hia_cell_frame.py',
+    'hepta/hia_core_lowering_native.py',
+    'hepta/hia_core_lowering_selection.py',
+    'hepta/hia_current_carrier_worker_bundle.py',
+    'hepta/hia_native_carrier_worker_bundle.py',
+    'hepta/hia_native_continuation_inprocess.py',
+    'hepta/hia_native_continuation_selection.py',
+    'hepta/hia_native_helpers.py',
+    'hepta/hia_native_image.py',
+    'hepta/hia_ndu_evaluator_native.py',
+    'hepta/hia_ndu_optimizer.py',
+    'hepta/hia_ndu_persistent_ranker.py',
+    'hepta/hia_ndu_prepared_ranker.py',
+    'hepta/hia_program_native.py',
+    'hepta/hia_service_artifact_bridge.py',
+    'hepta/hia_service_artifact_native.py',
+    'hepta/hia_service_verification_native.py',
+    'hepta/hia_sqlite_cold_admission.py',
+    'hepta/hia_sqlite_connection_native.py',
+    'hepta/hia_sqlite_connection_selection.py',
+    'hepta/hia_sqlite_default.py',
+    'hepta/hia_sqlite_store_native.py',
+    'hepta/hia_worker_scheduling_bundle.py',
+    'hepta/native/CORE_EXCEPTION_CPYTHON_NOTICE.txt',
+    'hepta/native/CPYTHON_LICENSE.txt',
+    'hepta/native/VERIFIED_RECORD_CPYTHON_NOTICE.txt',
+    'hepta/native/carrier_cell_abi.c',
+    'hepta/native/carrier_cell_dispatch.inc',
+    'hepta/native/carrier_image_abi.c',
+    'hepta/native/carrier_image_dispatch.inc',
+    'hepta/native/core_exception_mechanical.c',
+    'hepta/native/native_carrier_build.py',
+    'hepta/native/verified_record_mechanical.c',
+    'tests/fixtures/hia_agent_stdio_catalog_v8.json',
+    'tests/fixtures/hia_behavior_input_history_v7.json',
+    'tests/fixtures/hia_bootstrap_carrier_service_predecessor_v1.json',
+    'tests/fixtures/hia_bootstrap_case_terminal_original_source_v1.json',
+    'tests/fixtures/hia_bootstrap_current_service_composition_v1.json',
+    'tests/fixtures/hia_bootstrap_observer_metadata_successor_v1.json',
+    'tests/fixtures/hia_caller_view_source_history_v1.json',
+    'tests/fixtures/hia_caller_view_source_history_v2.json',
+    'tests/fixtures/hia_continuation_inprocess_v1_before_core39.py.txt',
+    'tests/fixtures/hia_controller_catalog_author_original_v1.json',
+    'tests/fixtures/hia_controller_catalog_merge_9cd_b7_v1.json',
+    'tests/fixtures/hia_core_control_v1_originals_v1.json.gz',
+    'tests/fixtures/hia_current_source_generation_v1.json',
+    'tests/fixtures/hia_default_worker_manifest_qualification_v1.json',
+    'tests/fixtures/hia_distribution_fixture_a13b.py.txt',
+    'tests/fixtures/hia_http_catalog_original/post_v1.hepta.txt',
+    'tests/fixtures/hia_index_word_original/index_state_author_v1.py',
+    'tests/fixtures/hia_mcp_sdk_wire_cases.json',
+    'tests/fixtures/hia_mcp_sdk_wire_profiles.json',
+    'tests/fixtures/hia_metadata_batch_original/source-project-v1.json.gz',
+    'tests/fixtures/hia_metadata_batch_original/tests-v1.receipt.json',
+    'tests/fixtures/hia_metadata_batch_original/tests-v1.stderr.gz',
+    'tests/fixtures/hia_metadata_batch_original/tests-v1.stdout.gz',
+    'tests/fixtures/hia_native_default_source_predecessors.json',
+    'tests/fixtures/hia_package_resource_inventory_cdc4.py.txt',
+    'tests/fixtures/hia_reference_profile_current_sources.json',
+    'tests/fixtures/hia_reference_profile_native_base_sources.json',
+    'tests/fixtures/hia_reference_profile_successors.json',
+    'tests/fixtures/hia_release_stage_current_9cd_sources.tsv.txt',
+    'tests/fixtures/hia_service_describe_0ae_originals_v1.json.gz',
+    'tests/fixtures/hia_sqlite_connection_source_successor_v1.json',
+    'tests/fixtures/hia_sqlite_original_preflight_831110.py.txt',
+    'tests/fixtures/hia_system_jobctl_diagnostic_json_pre_compaction.py',
+    'tests/fixtures/hia_worker_entry_protocol_original_v1.json',
+    'tests/fixtures/hia_worker_protocol_original_manifest_v1.json',
+    'tests/hia_agent_stdio_catalog_history.py',
+    'tests/hia_bootstrap_observer_recovery_history.py',
+    'tests/hia_carrier_policy_controls.py',
+    'tests/hia_current_carrier_controls.py',
+    'tests/hia_current_carrier_verification_controls.py',
+    'tests/hia_mcp_stream_cases.py',
+    'tests/hia_metadata_batch_native_support.py',
+    'tests/hia_native_default_source_history.py',
+    'tests/hia_native_observer_v64_reference.py',
+    'tests/hia_ndu_native_controls.py',
+    'tests/hia_reference_profile_history.py',
+    'tests/hia_reference_profile_migration.py',
+    'tests/hia_reference_profile_native_history.py',
+    'tests/hia_service_describe_current_replay.py',
+    'tests/hia_sqlite_connection_reference.py',
+    'tests/hia_sqlite_current_reference.py',
+    'tests/test_hia_agent_helper_catalog.py',
+    'tests/test_hia_agent_json_wire.py',
+    'tests/test_hia_agent_native_metadata.py',
+    'tests/test_hia_agent_native_metadata_integration.py',
+    'tests/test_hia_bootstrap_carrier_predecessor.py',
+    'tests/test_hia_bootstrap_case_terminal.py',
+    'tests/test_hia_bootstrap_current_service_history.py',
+    'tests/test_hia_bootstrap_generator_frame_lifetime.py',
+    'tests/test_hia_bootstrap_observer_exception_retention.py',
+    'tests/test_hia_bootstrap_observer_recovery_history.py',
+    'tests/test_hia_bootstrap_observer_source_custody.py',
+    'tests/test_hia_bounded_read_inspect_history.py',
+    'tests/test_hia_caller_view_source_history.py',
+    'tests/test_hia_carrier_default_install.py',
+    'tests/test_hia_cold_bulk_scalar_cache.py',
+    'tests/test_hia_cold_construction_front.py',
+    'tests/test_hia_cold_scalar_cache.py',
+    'tests/test_hia_compile_stage_receipt_identity.py',
+    'tests/test_hia_controller_catalog_preservation.py',
+    'tests/test_hia_core_companion_release_source.py',
+    'tests/test_hia_core_control_v2.py',
+    'tests/test_hia_core_host_custody.py',
+    'tests/test_hia_current_source_generation.py',
+    'tests/test_hia_distribution_pin_successor.py',
+    'tests/test_hia_machine_abort_observer.py',
+    'tests/test_hia_mcp_protocol_comparison.py',
+    'tests/test_hia_native_collection_readback.py',
+    'tests/test_hia_native_command_wheel.py',
+    'tests/test_hia_native_default_distribution.py',
+    'tests/test_hia_native_observer_custody_source_history.py',
+    'tests/test_hia_native_package_custody.py',
+    'tests/test_hia_native_package_imports.py',
+    'tests/test_hia_native_release_dependencies.py',
+    'tests/test_hia_native_wheel_collection.py',
+    'tests/test_hia_ndu_package_members.py',
+    'tests/test_hia_ndu_package_sources.py',
+    'tests/test_hia_ndu_release_members.py',
+    'tests/test_hia_package_resource_inventory.py',
+    'tests/test_hia_program_runtime_opcode_membership.py',
+    'tests/test_hia_reference_distribution.py',
+    'tests/test_hia_reference_profile_history.py',
+    'tests/test_hia_release_collection.py',
+    'tests/test_hia_release_collection_transport.py',
+    'tests/test_hia_seed_constant_access.py',
+    'tests/test_hia_seed_word_reads.py',
+    'tests/test_hia_selfhost_native_observer_custody.py',
+    'tests/test_hia_service_describe_current_replay.py',
+    'tests/test_hia_sqlite_agent_store_connection.py',
+    'tests/test_hia_sqlite_connection.py',
+    'tests/test_hia_sqlite_connection_reference.py',
+    'tests/test_hia_sqlite_current_reference.py',
+    'tests/test_hia_sqlite_default_cold_admission.py',
+    'tests/test_hia_sqlite_default_package.py',
+    'tests/test_hia_sqlite_store.py',
+    'tests/test_hia_sqlite_store_integration.py',
+    'tests/test_hia_store_registration_source_history.py',
+    'tests/test_hia_worker_collection_controller_binding.py',
+    'tests/test_hia_worker_entry_protocol_fixture.py',
+    'tests/test_hia_worker_protocol_domains.py',
+    'tools/build_hia_agent_json_wire.py',
+    'tools/build_hia_agent_native_metadata.py',
+    'tools/build_hia_core_companion_worker.py',
+    'tools/build_hia_core_json_bytes.py',
+    'tools/build_hia_core_lowering.py',
+    'tools/build_hia_native_command_wheel.py',
+    'tools/build_hia_native_continuation.py',
+    'tools/build_hia_native_distribution.py',
+    'tools/build_hia_ndu_evaluator.py',
+    'tools/build_hia_nominal_tokens.py',
+    'tools/build_hia_reference_release.py',
+    'tools/build_hia_sqlite_connection.py',
+    'tools/build_hia_sqlite_store.py',
+    'tools/capture_hia_current_carrier_bundle.py',
+    'tools/capture_hia_native_carrier_bundle.py',
+    'tools/generate_hia_agent_helper_recipe.py',
+    'tools/generate_hia_agent_json_wire.py',
+    'tools/generate_hia_agent_native_metadata.py',
+    'tools/generate_hia_carrier_cell_policy.py',
+    'tools/generate_hia_carrier_image_policy.py',
+    'tools/generate_hia_carrier_policy_release.py',
+    'tools/generate_hia_continuation_v2.py',
+    'tools/generate_hia_core_companion_manifest.py',
+    'tools/generate_hia_core_companion_recipe.py',
+    'tools/generate_hia_core_companion_stage.py',
+    'tools/generate_hia_core_companion_worker_manifest.py',
+    'tools/generate_hia_core_exception.py',
+    'tools/generate_hia_core_host_custody.py',
+    'tools/generate_hia_core_lowering_v2.py',
+    'tools/generate_hia_mcp_metadata_channel.py',
+    'tools/generate_hia_mcp_request_audit_batch.py',
+    'tools/generate_hia_mcp_request_audit_batch_common.py',
+    'tools/generate_hia_mcp_request_audit_index.py',
+    'tools/generate_hia_mcp_request_audit_index_state.py',
+    'tools/generate_hia_mcp_request_audit_index_tree.py',
+    'tools/generate_hia_mcp_request_audit_observation.py',
+    'tools/generate_hia_native_wheel_archive.py',
+    'tools/generate_hia_native_wheel_collection.py',
+    'tools/generate_hia_native_wheel_collection_packer.py',
+    'tools/generate_hia_native_wheel_packer.py',
+    'tools/generate_hia_native_wheel_release.py',
+    'tools/generate_hia_native_wheel_release_packer.py',
+    'tools/generate_hia_native_wheel_request.py',
+    'tools/generate_hia_ndu_evaluator_recipe.py',
+    'tools/generate_hia_ndu_evaluator_release.py',
+    'tools/generate_hia_ndu_package_members.py',
+    'tools/generate_hia_release_collection.py',
+    'tools/generate_hia_release_collection_directory.py',
+    'tools/generate_hia_release_collection_finalize.py',
+    'tools/generate_hia_release_collection_release.py',
+    'tools/generate_hia_release_collection_subprocess.py',
+    'tools/generate_hia_release_collection_transport.py',
+    'tools/generate_hia_seed_cold_endian_shift_backend.py',
+    'tools/generate_hia_source_agent_helper_manifest.py',
+    'tools/generate_hia_sqlite_connection.py',
+    'tools/generate_hia_sqlite_connection_platform.py',
+    'tools/generate_hia_sqlite_store.py',
+    'tools/generate_hia_store_path_transport.py',
+    'tools/generate_hia_system_jobctl_control.py',
+    'tools/generate_hia_system_jobctl_diagnostic_json.py',
+    'tools/generate_hia_system_jobctl_start.py',
+    'tools/generate_hia_system_jobctl_worker_profile.py',
+    'tools/generate_hia_verified_record.py',
+    'tools/generate_hia_worker_compat_release.py',
+    'tools/generate_hia_worker_install_service_slot_lease.py',
+    'tools/generate_hia_worker_protocol_manifest.py',
+    'tools/generate_hia_worker_protocol_sources.py',
+    'tools/hia_bootstrap_carrier_predecessor.py',
+    'tools/hia_caller_view_source_history.py',
+    'tools/hia_core_companion_release.py',
+    'tools/hia_core_companion_worker_recipe.py',
+    'tools/hia_core_host_custody.py',
+    'tools/hia_core_lowering_v2_ir.py',
+    'tools/hia_core_lowering_v2_policy.py',
+    'tools/hia_current_source_generation.py',
+    'tools/hia_machine_abort_observer.py',
+    'tools/hia_native_package_custody.py',
+    'tools/hia_native_package_entry.py',
+    'tools/hia_native_package_imports.py',
+    'tools/hia_native_sdist.py',
+    'tools/hia_native_wheel_collection_syscalls.S',
+    'tools/hia_native_wheel_release_syscalls.S',
+    'tools/hia_native_wheel_syscalls.S',
+    'tools/hia_native_worker_source_authority.py',
+    'tools/hia_ndu_evaluator_release.py',
+    'tools/hia_ndu_package.py',
+    'tools/hia_ndu_release_members.py',
+    'tools/hia_open_nofollow.S',
+    'tools/hia_release_collection_directory_syscalls.S',
+    'tools/hia_release_collection_install_syscalls.S',
+    'tools/hia_seed_constant_access.py',
+    'tools/hia_seed_constant_access_controls.py',
+    'tools/hia_seed_word_reads.py',
+    'tools/hia_sqlite_connection_platform.S',
+    'tools/hia_sqlite_connection_source.py.txt',
+    'tools/hia_sqlite_package.py',
+    'tools/hia_sqlite_platform.S',
+    'tools/hia_store_registration_source_history.py',
+    'tools/hia_system_jobctl_start_fixture.c',
+    'tools/hia_worker_entry_protocol_fixture.py',
+    'tools/hia_worker_protocol_model.py',
+    'tools/hia_worker_protocols.py',
+    'tools/install_hia_carrier_compat.py',
+    'tools/install_hia_ndu_release.py',
+    'tools/qualify_hia_cold_construction_front.py',
+    'tools/qualify_hia_core_exception_build.py',
+    'tools/qualify_hia_core_exception_objects.py',
+    'tools/qualify_hia_core_exception_policy.py',
+    'tools/qualify_hia_core_exception_target.py',
+    'tools/qualify_hia_current_source_generation.py',
+    'tools/qualify_hia_default_worker_manifest.py',
+    'tools/qualify_hia_machine_object_callers_abort_v2.py',
+    'tools/qualify_hia_mcp_http_catalog_frame.py',
+    'tools/qualify_hia_mcp_index_cow_continuations.py',
+    'tools/qualify_hia_mcp_index_incremental.py',
+    'tools/qualify_hia_mcp_index_original_policy.py',
+    'tools/qualify_hia_mcp_index_public.py',
+    'tools/qualify_hia_mcp_index_state.py',
+    'tools/qualify_hia_mcp_index_tree.py',
+    'tools/qualify_hia_mcp_index_tree_faults.py',
+    'tools/qualify_hia_mcp_index_tree_words.py',
+    'tools/qualify_hia_mcp_line_bom.py',
+    'tools/qualify_hia_mcp_metadata_batch.py',
+    'tools/qualify_hia_mcp_metadata_batch_continuations.py',
+    'tools/qualify_hia_mcp_metadata_batch_public.py',
+    'tools/qualify_hia_mcp_metadata_late_fd.py',
+    'tools/qualify_hia_mcp_metadata_projection.py',
+    'tools/qualify_hia_mcp_metadata_queue.py',
+    'tools/qualify_hia_mcp_record_observation.py',
+    'tools/qualify_hia_mcp_service_owner.py',
+    'tools/qualify_hia_mcp_service_protocol.py',
+    'tools/qualify_hia_mcp_typed_initialization.py',
+    'tools/qualify_hia_mcp_typed_projection.py',
+    'tools/qualify_hia_native_default_distribution.py',
+    'tools/qualify_hia_native_wheel_collection.py',
+    'tools/qualify_hia_ndu_native_package.py',
+    'tools/qualify_hia_ndu_native_wheel.py',
+    'tools/qualify_hia_release_collection.py',
+    'tools/qualify_hia_release_collection_finalize.py',
+    'tools/qualify_hia_release_collection_owner.py',
+    'tools/qualify_hia_release_collection_profiles.py',
+    'tools/qualify_hia_seed_constant_access.py',
+    'tools/qualify_hia_seed_word_reads.py',
+    'tools/qualify_hia_store_loader_custody.py',
+    'tools/qualify_hia_store_path_transport.py',
+    'tools/qualify_hia_system_jobctl_diagnostic_compaction.py',
+    'tools/qualify_hia_system_jobctl_real.py',
+    'tools/qualify_hia_system_jobctl_visibility.py',
+    'tools/qualify_hia_system_jobctl_worker_profile.py',
+    'tools/qualify_hia_verified_record_build.py',
+    'tools/qualify_hia_verified_record_objects.py',
+    'tools/qualify_hia_verified_record_policy.py',
+    'tools/qualify_hia_verified_record_private.py',
+    'tools/qualify_hia_verified_record_target.py',
+    'tools/qualify_hia_worker_compat_release.py',
+    'tools/qualify_hia_worker_protocol_entry.py',
+    'tools/qualify_hia_worker_release_custody.py',
+    'tools/qualify_native_wheel_archive.py',
+    'tools/qualify_native_wheel_build.py',
+    'tools/qualify_native_wheel_dispatch.py',
+    'tools/qualify_native_wheel_envelope.py',
+    'tools/qualify_native_wheel_process.py',
+    'tools/qualify_native_wheel_release.py',
+    'tools/qualify_native_wheel_release_boundaries.py',
+    'tools/qualify_native_wheel_release_build.py',
+    'tools/read_hia_mcp_service_protocol.py',
+    'tools/rebase_hia_agent_store_plan.py',
+    *NATIVE_JOB_LIFECYCLE_FILES,
+    *NATIVE_WORKER_INSTALL_OWNER_FILES,
+    *NATIVE_WORKER_INSTALL_ENTRY_FILES,
+    *NATIVE_CONTROLLER_INSTALL_FILES,
+    *NATIVE_WORKER_MANIFEST_FILES,
+    *NATIVE_RELEASE_LIFECYCLE_FILES,
+    'tests/test_hia_default_assembly_bridge.py',
+    'examples/hia_bootstrap/source_capture.hepta',
+    'examples/hia_bootstrap/source_capture_packer.hepta',
+    'tools/generate_hia_source_capture.py',
+    'tools/hia_source_capture_syscalls.S',
+    'tools/build_hia_source_capture.py',
+    'tests/test_hia_source_capture.py',
+    'examples/hia_bootstrap/continuation_guard_check.hepta',
+    'examples/hia_bootstrap/wheel_record_row.hepta',
+    'examples/hia_bootstrap/wheel_zip_directory.hepta',
+    'examples/hia_bootstrap/wheel_inflate.hepta',
+    'examples/hia_bootstrap/wheel_zip_local.hepta',
+    'examples/hia_bootstrap/continuation_guarded_packer.hepta',
+    'tools/hia_continuation_guard_syscalls.S',
+    'tools/build_hia_default_release.py', 'tools/hia_wheel_backend.py',
+    'examples/hia_bootstrap/source_filter_member.hepta',
+    'examples/hia_bootstrap/source_helper_manifest.hepta',
+    'examples/hia_bootstrap/source_compiler_manifest.hepta',
+    'examples/hia_bootstrap/source_agent_stdio.hepta',
+    'examples/hia_bootstrap/source_read_carrier.hepta',
+    'examples/hia_bootstrap/source_owned_reference.hepta',
+    'examples/hia_bootstrap/source_safe_proof.hepta',
+    'examples/hia_bootstrap/source_core_application.hepta',
+    'examples/hia_bootstrap/source_core_pin.hepta',
+    'examples/hia_bootstrap/source_core_codec.hepta',
+    'examples/hia_bootstrap/core_edit/source_codec_packer.hepta',
+    'examples/hia_bootstrap/source_core_edit_link.hepta',
+    'examples/hia_bootstrap/source_core_packed_assets.hepta',
+    'examples/hia_bootstrap/source_wheel_layout.hepta',
+    'examples/hia_bootstrap/owned_reference_entry_wrapper.hepta',
+    'examples/hia_bootstrap/owned_reference_entry_stub.hepta',
+    'examples/hia_bootstrap/source_sqlite_unit.hepta',
+    'examples/hia_bootstrap/source_agent_store.hepta',
+    'tests/test_hia_source_filter_member.py',
+    'examples/hia_bootstrap/job_terminal_receipt.hepta',
+    'tools/generate_hia_job_terminal_receipt.py',
+    'tests/test_hia_job_terminal_receipt.py',
+    'tests/test_hia_worker_stream.py',
+    'tests/fixtures/store_delivery_composition_successor.json',
+    'tests/fixtures/worker_report_stream_successor.json',
+    'tests/fixtures/store_legacy_provider_successor.json',
+    'tests/fixtures/store_worker_metadata_successor.json',
+    'tests/fixtures/store_worker_cost_successor.json',
+    'tests/fixtures/worker_journal_cost_successor.json',
+    'tests/fixtures/store_retained_read_successor.json',
+    'tests/fixtures/store_evaluate_delivery_successor.json',
+    'tests/fixtures/delivery_typed_sql_source.json',
+    'tests/fixtures/store_caller_worker_helpers_successor.json',
+    'tests/hia_historical_diagnostic_controls.py',
+    'tests/fixtures/caller_terminal_store_composition_v1.json',
+    'hepta/hia_agent_store_transport_native.py',
+    'tests/test_hia_agent_store_transport_native.py',
+    'tools/generate_hia_store_transport.py',
+    'tests/fixtures/hia_compiler_rename_reference.json.gz',
+    *ARTIFACT_CAPTURE_SDIST_FILES,
+    *CORE_NORMALIZE_SDIST_FILES,
+    *CORE_EDIT_SDIST_FILES,
+    *MCP_WIRE_SDIST_FILES,
+    *EXECUTION_LEDGER_SDIST_FILES,
+    *NATIVE_LINKER_SDIST_FILES,
+    *SCALAR_REFERENCE_SDIST_FILES,
+    *WORKER_REQUEST_SDIST_FILES,
+    *SQLITE_SNAPSHOT_SDIST_FILES,
+    'tools/build_hia_nominal_json.py',
+    'tools/hia_nominal_json_stdio.S',
+    'tools/build_hia_nominal_constructor.py',
+    'tools/hia_nominal_constructor.S',
+    'docs/HIA_SLOT_MECHANICAL_BOUNDARY.md',
+    'docs/HIA_SLOT_MECHANICAL_V5.md',
+    'hepta/native/slot_mechanical.c',
+    'hepta/native/slot_mechanical_build.py',
+    'tests/hia_slot_mechanical_admission_controls.py',
+    'tests/hia_slot_mechanical_capsule_observer.py',
+    'tests/hia_slot_mechanical_installed_probe.py',
+    'tests/hia_slot_mechanical_worker_probe.py',
+    'tests/test_hia_slot_mechanical_native.py',
+    'tests/test_hia_slot_mechanical_heap_ownership.py',
+    'tests/test_hia_slot_mechanical_file_observations.py',
+    'tools/build_hia_slot_mechanical.py',
+    'tools/build_hia_slot_mechanical_bundle.py',
+    'tools/qualify_hia_slot_mechanical_admission.py',
+    'tools/qualify_hia_slot_mechanical_installed.py',
+    'tools/qualify_hia_slot_mechanical_observations.py',
+    'tools/qualify_hia_slot_mechanical_public.py',
+    'tools/read_hia_slot_mechanical_admission.py',
+    'tools/read_hia_slot_mechanical_installed.py',
+    'tools/read_hia_slot_mechanical_observations.py',
+    'examples/hia_bootstrap/executable_capture.hepta',
+    'tools/hia_executable_capture_syscalls.S',
+    'tools/generate_hia_executable_capture.py',
+    'tools/build_hia_executable_capture.py',
+    'tools/qualify_hia_selfhost.py',
+    'tools/build_hia_source_build.py',
+    'tools/build_hia_json_preflight.py',
+    'tools/qualify_hia_store_file_capture_originals.py',
+    'tools/generate_hia_selfhost.py',
+    'tests/fixtures/executable_capture_r19_original.py.txt',
+    'tests/hia_executable_capture_originals.py',
+    'tests/fixtures/executable_capture_cases.json',
+    'tests/test_hia_executable_capture.py',
+    'docs/HIA_EXECUTABLE_CAPTURE.md',
+    'tests/hia_executable_capture_receipt_controls.py',
+    'tests/test_hia_executable_capture_receipt.py',
+    'tests/fixtures/executable_capture_receipt_controls_v2.json',
+    'examples/hia_bootstrap/vm_integer_divrem.hepta',
+    'tools/build_hia_vm_integer_divrem.py',
+    'tools/qualify_hia_vm_integer_divrem.py',
+    'tools/read_hia_vm_integer_divrem.py',
+    'tests/hia_vm_integer_divrem_cases.py',
+    'tests/hia_vm_integer_divrem_controls.py',
+    'tests/test_hia_vm_integer_divrem_native.py',
+    'tests/fixtures/vm_integer_divrem_inputs_v1.json',
+    'tests/fixtures/vm_integer_divrem_runtime_ce39.py.txt',
+    'docs/HIA_VM_INTEGER_DIVREM.md',
+    'examples/hia_bootstrap/vm_integer_arithmetic.hepta',
+    'tools/build_hia_vm_integer_arithmetic.py',
+    'tools/qualify_hia_vm_integer_arithmetic.py',
+    'tools/read_hia_vm_integer_arithmetic.py',
+    'tests/hia_vm_integer_arithmetic_cases.py',
+    'tests/hia_vm_integer_arithmetic_controls.py',
+    'tests/test_hia_vm_integer_arithmetic_native.py',
+    'tests/fixtures/vm_integer_arithmetic_inputs_v1.json',
+    'docs/HIA_VM_INTEGER_ARITHMETIC.md',
+    'examples/hia_bootstrap/vm_integer_scalar.hepta',
+    'tools/build_hia_vm_integer_scalar.py',
+    'tools/qualify_hia_vm_integer_scalar.py',
+    'tools/read_hia_vm_integer_scalar.py',
+    'tests/hia_vm_integer_scalar_cases.py',
+    'tests/hia_vm_integer_scalar_controls.py',
+    'tests/test_hia_vm_integer_scalar_native.py',
+    'tests/fixtures/vm_integer_scalar_inputs_v1.json',
+    'docs/HIA_VM_INTEGER_SCALAR.md',
+    'tests/fixtures/caller_qualifier_successor_provenance_v1.json',
+    'tests/fixtures/native_delivery_original_9c46166.json',
+    'tests/fixtures/store_native_delivery_original_c019.json',
+    'tests/hia_caller_terminal_admission.py',
+    'tests/fixtures/hia_native_build_admission_callers_aac7550.json',
+    'tests/fixtures/hia_emission_original_73f1634/original-freeze.json',
+    'tests/fixtures/hia_store_artifact_profile_callers_73f1634.json',
+    'tests/fixtures/native_transport_worker_terminal_v2_provenance.json',
+    'tests/fixtures/evaluation_worker_terminal_v2_provenance.json',
+    'tests/test_hia_native_delivery.py',
+    'tests/test_hia_native_transport_failures.py',
+    'tests/test_hia_evaluation_native.py',
+    'tools/qualify_hia_native_build_admission_callers.py',
+    'tools/qualify_hia_emission_callers.py',
+    'tools/qualify_hia_store_artifact_profile_callers.py',
+    'tests/hia_native_transport_worker_successor.py',
+    'tests/hia_native_delivery_sql.py',
+    'tests/test_hia_caller_qualifier_successor.py',
+    'tests/test_hia_evaluation_worker_successor.py',
+    'tests/test_hia_store_native_delivery.py',
+    'tests/__init__.py',
+    'examples/hia_bootstrap/exec_release_policy.hepta',
+    'examples/hia_bootstrap/exec_release_packer.hepta',
+    'tools/generate_hia_exec_release.py',
+    'tools/hia_exec_release_syscalls.S',
+    'tools/build_hia_exec_release.py',
+    'tools/hia_exec_release_child.py',
+    'tools/qualify_hia_exec_release.py',
+    'tools/read_hia_exec_release.py',
+    'tests/hia_exec_release_controls.py',
+    'tests/test_hia_exec_release.py',
+    'docs/HIA_EXEC_RELEASE_NATIVE.md',
+    "tools/hia_cold_native_transport.h",
+    "tools/hia_cold_native_transport.c",
+    "tools/hia_cold_native_transport_driver.c",
+    "tools/hia_cold_native_transport_python.c",
+    "tools/hia_cold_native_transport_handoff_controls.c",
+    "tools/hia_cold_native_transport_bridge.py",
+    "tools/generate_hia_cold_native_transport.py",
+    "tools/build_hia_cold_native_transport.py",
+    "tools/hia_cold_native_transport_evidence.py",
+    "tools/qualify_hia_cold_native_transport.py",
+    "tools/read_hia_cold_native_transport.py",
+    "tests/test_hia_cold_native_transport.py",
+    "tests/fixtures/cold_native_transport_original_gates_v3.json",
+    "tests/fixtures/cold_native_transport_controls_v3.json",
+    "docs/HIA_COLD_NATIVE_TRANSPORT.md",
+    "examples/hia_bootstrap/cold_native_transport.hepta",
+    "tools/hia_cold_native_transport_reference_controls.c",
+    "tools/qualify_hia_cold_native_transport_references.py",
+    "tools/hia_cold_native_transport_fd_controls.c",
+    "tools/qualify_hia_cold_native_transport_fds.py",
+    "tests/fixtures/cold_native_transport_fd_successor_v1.json",
+    "tests/fixtures/cold_native_transport_controls_v4.json",
+    "tools/hia_cold_native_transport_control_target.c",
+    "tools/hia_cold_native_transport_policy_controls.c",
+    "tests/hia_cold_native_transport_control_cases.py",
+    "tools/qualify_hia_cold_native_transport_controls.py",
+    "tools/read_hia_cold_native_transport_controls.py",
+    "tests/test_hia_cold_native_transport_controls.py",
+    # Current source successors and the exact inputs read by their new controls.
+    "tests/hia_caller_diagnostics_admission.py",
+    "tests/fixtures/caller_deadline_diagnostics_v1.json",
+    "tests/test_hia_caller_diagnostics_admission.py",
+    "tests/fixtures/caller_terminal_diagnostics_dependency_v1.json",
+    "tests/test_hia_evaluation_caller_admission.py",
+    "tests/fixtures/slot_worker_terminal_v2.json",
+    "tests/hia_slot_worker_terminal.py",
+    "tests/test_hia_slot_worker_terminal.py",
+    "tools/read_hia_slot_worker_terminal.py",
+    "tests/fixtures/hia_cli_discovery_verified_build.json",
+    "tests/fixtures/hia_cli_discovery_word_memory.json",
+    "tests/fixtures/hia_cli_discovery_default_successor.json",
+    "tests/fixtures/static_budget_word_memory_d998.py.txt",
+    "tests/test_hia_slot_word_memory.py",
+    "tests/fixtures/slot_operations_word_memory_v8.json",
+    "tests/fixtures/worker_unknown_original_r17b/hia_agent_worker.py.txt",
+    "tests/hia_slot_operations_qualification_support.py",
+    "tests/hia_slot_operations_installed_observer.py",
+    "tests/test_hia_slot_operations_native.py",
+    "tools/build_hia_slot_operations.py",
+    "tools/read_hia_slot_definition_lifetime.py",
+    "tests/fixtures/evaluation_callers_19065.json",
+    "tests/fixtures/evaluation_historical_controls_v1.json",
+    "tools/qualify_hia_evaluation_callers.py",
+    "tools/run_hia_unittest_gate.py",
+    "tools/generate_hia_slot_operations.py",
+    "tools/generate_hia_service_context.py",
+    "tools/generate_hia_store_lifecycle.py",
+    "tools/hia_service_context_arithmetic.py",
+    "tests/test_hia_agent_buffer_lifecycle.py",
+    "tests/test_hia_agent_external_roots.py",
+    "tests/test_hia_agent_native_campaign.py",
+    "tests/test_hia_agent_native_lease_snapshot.py",
+    "tests/test_hia_agent_native_machine_validation.py",
+    "tests/test_hia_agent_native_tools.py",
+    "tests/test_hia_candidate_budget_native.py",
+    "tests/test_hia_cost_ledger_native.py",
+    "tests/test_hia_execution_budget_native.py",
+    "tests/test_hia_first_use.py",
+    "tests/test_hia_slot_ledger_native_integration.py",
+    "tests/test_hia_worker_native_helpers.py",
+    # Exact existing Delivery guards and their consumed original source data.
+    "tests/fixtures/delivery_diagnostic_source_successors_v1.json",
+    "tests/fixtures/delivery_sqlite_boundary_source_v3.json",
+    "tests/test_hia_delivery_diagnostic_sources.py",
+    "tests/hia_store_delivery_successor.py",
+    "tests/fixtures/store_delivery_successor_provenance.json",
+    "docs/HIA_NATIVE_DELIVERY_CAUSALITY.md",
+    "tests/fixtures/AgentStore._ref.py.txt",
+    "tests/fixtures/AgentStore.check_profile.py.txt",
+    "tests/fixtures/AgentStore.get.py.txt",
+    "tests/fixtures/AgentStore.get_json.py.txt",
+    "tests/fixtures/AgentStore.json.py.txt",
+    "tests/fixtures/AgentStore.profile.py.txt",
+    "tests/fixtures/AgentStore.put.py.txt",
+    "tests/fixtures/AgentStore.resolve_uri.py.txt",
+    "tests/fixtures/cost_ledger_b569c210.py.txt",
+    "tests/fixtures/cost_ledger_callers_b569c210.json",
+    "tests/fixtures/hia_agent_store_73f1634.py.txt",
+    "tests/fixtures/hia_emission_original_73f1634/cases.json",
+    "tests/fixtures/hia_emission_original_73f1634/hia_emission_compile_73f1634.py.txt",
+    "tests/fixtures/hia_emission_original_73f1634/hia_emission_emit_73f1634.py.txt",
+    "tests/fixtures/hia_emission_original_73f1634/hia_emission_original_oracle.py",
+    "tests/fixtures/hia_evaluation_value_19065.py.txt",
+    "tests/fixtures/hia_native_build_dispatch_cases_aac7550.json",
+    "tests/fixtures/hia_native_build_inputs_aac7550.py.txt",
+    "tests/fixtures/hia_native_build_native_aac7550.py.txt",
+    "tests/fixtures/hia_native_build_receipt_aac7550.py.txt",
+    "tests/fixtures/hia_native_build_signatures_aac7550.py.txt",
+    "tests/fixtures/hia_store_artifact_profile_cases_73f1634.json",
+    "tests/fixtures/service_context_b569c21.py.txt",
+    "tests/fixtures/service_context_callers_b569c21.json",
+    "tests/fixtures/store_lifecycle_ad352ee.py.txt",
+    "tests/fixtures/store_lifecycle_callers_ad352ee.json",
+    "tests/hia_evaluation_oracle.py",
+    "tests/hia_evaluation_scenarios.py",
+    "tests/hia_native_build_admission_oracle.py",
+    "tests/hia_native_build_admission_scenarios.py",
+    "tests/hia_native_build_dispatch_oracle.py",
+    "tests/hia_native_delivery_cases.py",
+    "tests/hia_service_context_fixtures.py",
+    "tests/hia_store_artifact_profile_oracle.py",
+    "tests/hia_store_lifecycle_fixtures.py",
+    "tests/hia_store_limit_oracle.py",
+    "tests/hia_store_literal_call_oracle.py",
+    "tests/test_hia_agent_artifact_store_native.py",
+    "tests/test_hia_agent_journal_native.py",
+    "tests/test_hia_agent_native_machine_choices.py",
+    "tests/test_hia_agent_native_proof_contract.py",
+    "tests/test_hia_emission_native.py",
+    "tests/test_hia_execution_observation_native.py",
+    "tests/test_hia_native_build_admission_native.py",
+    "tests/test_hia_native_build_dispatch.py",
+    "tests/test_hia_service_context_native.py",
+    "tests/test_hia_store_artifact_profile_native.py",
+    "tests/test_hia_store_lifecycle_native.py",
+    "tools/build_hia_cost_ledger.py",
+    "tools/build_hia_emission.py",
+    "tools/build_hia_evaluation.py",
+    "tools/build_hia_native_build_admission.py",
+    "tools/build_hia_service_context.py",
+    "tools/build_hia_store_lifecycle.py",
+    "tools/generate_hia_store_artifact_profile.py",
+    "tools/qualify_hia_agent_journal_callers.py",
+    "tools/qualify_hia_cost_ledger_callers.py",
+    "tools/qualify_hia_native_delivery.py",
+    "tools/qualify_hia_service_context_callers.py",
+    "tools/qualify_hia_store_lifecycle_callers.py",
+    # Complete Bootstrap caller source admission; no native qualification claim.
+    "tests/test_hia_service_bootstrap_caller_admission.py",
+    "tools/qualify_hia_service_bootstrap_callers.py",
+    "tests/fixtures/hia_service_bootstrap_original_r12/caller-scopes.json",
+    # Independent Bootstrap caller readback and complete Source4 input closure.
+    "tools/read_hia_service_bootstrap.py",
+    "tests/hia_service_bootstrap_support.py",
+    "tests/test_hia_service_bootstrap_caller_readback.py",
+    # Versioned artifact preparation and the complete Source4 read closure.
+    'tests/hia_service_artifact_preparation.py',
+    'tests/test_hia_service_artifact_preparation.py',
+    'tests/fixtures/hia_service_artifact_preparation_v2.json',
+    'tests/fixtures/hia_service_artifact_original_5bf/oracle-preparation-v1.py.txt',
+    'tests/hia_service_artifact_oracle.py',
+    'tests/hia_service_artifact_observer.py',
+    'tests/fixtures/hia_service_artifact_original_5bf/artifact.5bf.py.txt',
+    'tests/fixtures/hia_service_artifact_original_5bf/profile.5bf.py.txt',
+    'tests/fixtures/hia_service_artifact_original_5bf/cases.json',
+    'tests/fixtures/hia_service_artifact_original_5bf/source-identity.json',
+    'tests/fixtures/hia_service_artifact_original_5bf/freeze.json',
+    # Complete original artifact Source3 and LocalRelease3.
+    'tests/test_hia_service_artifact_local_release.py',
+    'tests/hia_service_artifact_local_release_observer.py',
+    'tests/test_hia_service_artifact_native.py',
+    'tools/generate_hia_service_artifact.py',
+    # Actual transitive authoring imports required by the original generator.
+    'tools/hia_selfhost_chain_elf.py',
+    'tools/hia_selfhost_cli.py',
+    'tools/hia_selfhost_effects.py',
+    'tools/hia_selfhost_exports.py',
+    'tools/hia_selfhost_keywords.py',
+    'tools/hia_selfhost_limits.py',
+    'tools/hia_selfhost_multi_results.py',
+    'tools/hia_selfhost_names.py',
+    'tools/hia_selfhost_owned_elf.py',
+    'tools/hia_selfhost_returned_loans.py',
+    'tools/hia_selfhost_signed.py',
+    'tools/hia_selfhost_traps.py',
+    'tools/hia_selfhost_word_memory.py',
+    # Journal preparation Source controls and their fixed complete caller input closure.
+    'tests/fixtures/hia_service_discovery_original_r5/caller-scopes.json',
+    'tests/fixtures/hia_service_verification_original_r12/caller-scopes.json',
+    'tests/fixtures/hia_store_transaction_separate_5bf.json',
+    'tests/fixtures/journal_installed_preparation_v1.py.txt',
+    'tests/fixtures/journal_installed_preparation_v2.json',
+    'tests/hia_journal_installed_preparation.py',
+    'tests/test_hia_delivery_journal_preparation.py',
+    'tests/test_hia_journal_caller_preparation.py',
+    'tests/test_hia_journal_installed_preparation.py',
+    'tests/test_hia_service_bootstrap_journal_preparation.py',
+    'tests/test_hia_slot_ledger_native.py',
+    'tools/qualify_hia_service_discovery_callers.py',
+    'tools/qualify_hia_service_verification_callers.py',
+    'tools/qualify_hia_store_transaction.py',
+    'tests/hia_service_artifact_worker_terminal.py',
+    'tools/read_hia_service_artifact_worker_terminal.py',
+    'tests/test_hia_service_artifact_worker_terminal.py',
+    'tests/fixtures/service_artifact_worker_terminal_v2.json',
+    'tests/test_hia_service_context_caller_admission.py',
+    'tools/build_hia_service_artifact.py',
+    'tests/fixtures/cost_context_caller_source_successors_v1.json',
+    'tests/fixtures/hia_artifact_delivery_callers_5bf69586.json',
+    'tests/fixtures/hia_artifact_delivery_original_5da589f0.json',
+    'tests/test_artifact_publication.py',
+    'tests/test_hia_agent_assembly.py',
+    'tests/test_hia_artifact_publication_native.py',
+    'tests/test_hia_artifact_publication_route.py',
+    'tests/test_hia_cost_artifact_caller_admission.py',
+    'tests/test_hia_cost_context_caller_delivery_source.py',
+    'tests/test_hia_ndu_bridge.py',
+    'tools/qualify_hia_artifact_delivery_callers.py',
+    'tests/test_hia_linked_observer_build_custody.py',
+    'tests/test_hia_observer_stream_retention.py',
+    'tests/test_hia_selfhost_linked_observer.py',
+    'tests/test_hia_selfhost_native_observer.py',
+    'tools/hia_selfhost_linked_observer.py',
+    'tools/hia_selfhost_native_observer.py',
+)
+SDIST_SUPPORT_FILES=tuple(dict.fromkeys(SDIST_SUPPORT_FILES))
+WHEEL_PACKAGE_FILES=(
+    'hepta/hia_agent_store_transport_native.py',
+    'hepta/native/slot_mechanical.c',
+    'hepta/native/slot_mechanical_build.py',
+)
+# Independently selected executable-capture data; not Agent identity inputs.
+EXECUTABLE_CAPTURE_RESOURCES=(
+    'examples/hia_bootstrap/executable_capture.hepta',
+    'tools/hia_executable_capture_syscalls.S',
+    'tools/generate_hia_executable_capture.py',
+    'tools/build_hia_executable_capture.py',
+    'tools/qualify_hia_selfhost.py',
+    'tools/build_hia_source_build.py',
+    'tools/build_hia_json_preflight.py',
+    'tools/qualify_hia_store_file_capture_originals.py',
+    'tools/generate_hia_selfhost.py',
+    'tests/fixtures/executable_capture_r19_original.py.txt',
+    'tests/hia_executable_capture_originals.py',
+    'tests/fixtures/executable_capture_cases.json',
+    'tests/test_hia_executable_capture.py',
+    'tests/hia_executable_capture_receipt_controls.py',
+    'tests/test_hia_executable_capture_receipt.py',
+    'tests/fixtures/executable_capture_receipt_controls_v2.json',
+    'docs/HIA_EXECUTABLE_CAPTURE.md',
+)
+# Independent explicit div/rem data; no Agent helper/default selection.
+VM_INTEGER_DIVREM_RESOURCES = ('examples/hia_bootstrap/vm_integer_divrem.hepta',)
+VM_INTEGER_ARITHMETIC_RESOURCES = ('examples/hia_bootstrap/vm_integer_arithmetic.hepta',)
+VM_INTEGER_SCALAR_RESOURCES = ('examples/hia_bootstrap/vm_integer_scalar.hepta',)
 BUNDLED_SOURCE_BINDINGS={
+    'owned_reference':('hepta.hia_scalar_reference_native','owned'),
     'cli_control':('hepta.hia_cli_native','control'),
     'cli_format':('hepta.hia_cli_native','format'),
     'composite_function_admit':('hepta.hia_composite_functions_native','admit'),
@@ -38,7 +1024,7 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
         from hepta.hia_core_lowering_selection import ABI_SOURCE, checked_abi, source_names
         backend_abi=checked_abi((ROOT/ABI_SOURCE).read_bytes())
         self.assertEqual(BACKEND_BUILD_FILES,(ABI_SOURCE,*source_names(backend_abi)))
-        self.assertEqual(len(source_names(backend_abi)),32)
+        self.assertEqual(len(source_names(backend_abi)),33)
         self.assertTrue(set(BACKEND_BUILD_FILES).isdisjoint(
             (*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*COMPILER_BUILD_FILES,*PUBLICATION_BUILD_FILES)))
         self.assertLessEqual(set(BACKEND_BUILD_FILES),set(RESOURCES))
@@ -51,6 +1037,15 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
         namespace={'ast':ast,'Path':Path,'ROOT':ROOT}
         exec(compile(ast.Module(body=functions,type_ignores=[]),'setup.py','exec'),namespace)
         self.assertEqual(namespace['agent_resources'](),RESOURCES)
+        capture_functions=[n for n in source.body if isinstance(n,ast.FunctionDef) and n.name=='executable_capture_resources']
+        self.assertEqual(len(capture_functions),1)
+        exec(compile(ast.Module(body=capture_functions,type_ignores=[]),'setup.py','exec'),namespace)
+        self.assertEqual(namespace['executable_capture_resources'](RESOURCES),EXECUTABLE_CAPTURE_RESOURCES)
+        vm_resources=[node.value for node in source.body if isinstance(node,ast.Assign)
+                      and any(isinstance(target,ast.Name) and target.id=='VM_INTEGER_DIVREM_RESOURCES'
+                              for target in node.targets)]
+        self.assertEqual(len(vm_resources),1)
+        self.assertEqual(ast.literal_eval(vm_resources[0]),VM_INTEGER_DIVREM_RESOURCES)
 
     def test_sdist_manifest_explicitly_preserves_every_agent_resource(self):
         declared=[line.removeprefix('include ') for line in (ROOT/'MANIFEST.in').read_text().splitlines() if line.startswith('include ')]
@@ -67,19 +1062,14 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
             self.assertLessEqual(set(RESOURCES),set(paths))
 
     def test_complete_source_binding_map_matches_each_actual_runtime_bridge(self):
-        from importlib import import_module
-        observed={}
-        for resource in NATIVE_SOURCE_FILES:
-            name=Path(resource).stem
-            if name in BUNDLED_SOURCE_BINDINGS:
-                module,key=BUNDLED_SOURCE_BINDINGS[name]
-                source=import_module(module).SOURCES[key]
-            else:
-                source=import_module('hepta.hia_'+name+'_native').SOURCE
+        from tests.hia_native_resource_bindings import observe_native_source_bindings
+        observed=observe_native_source_bindings(ROOT,BUNDLED_SOURCE_BINDINGS)
+        self.assertEqual(set(observed),set(NATIVE_SOURCE_FILES))
+        for resource,source in observed.items():
             self.assertEqual(source,ROOT/resource)
-            observed[name]=source
         self.assertEqual(len(observed),len(NATIVE_SOURCE_FILES))
-        self.assertLessEqual(set(BUNDLED_SOURCE_BINDINGS),set(observed))
+        self.assertLessEqual(set(BUNDLED_SOURCE_BINDINGS),
+                             {Path(name).stem for name in observed})
 
 class AgentInstalledResourceTests(unittest.TestCase):
     @classmethod
@@ -105,13 +1095,16 @@ class AgentInstalledResourceTests(unittest.TestCase):
                     env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'},stdout=out,stderr=subprocess.STDOUT)
             if result.returncode:raise AssertionError(name+': '+(cls.folder/(name+'.log')).read_text())
         # Exercise both source-distribution and wheel packaging, outside ROOT.
+        from tests.hia_distribution_fixture import stage_cold_sources
+        stage_cold_sources(source)
         build('sdist',['setup.py','sdist','--dist-dir',cls.folder/'sdist'])
         archive,=(cls.folder/'sdist').glob('*.tar.gz')
         with tarfile.open(archive) as tar:
             paths=tar.getnames();prefix=paths[0].split('/')[0]+'/'
             for name in (*RESOURCES,*SDIST_SUPPORT_FILES):
                 assert tar.extractfile(prefix+name).read()==(ROOT/name).read_bytes()
-        build('wheel',['-m','pip','wheel','--no-deps','--no-build-isolation','--wheel-dir',cls.folder/'wheels',archive])
+        build('wheel',['-m','pip','wheel', '--no-index','--no-deps','--no-build-isolation',
+                       '--config-settings','hia.reference-wheel=true','--wheel-dir',cls.folder/'wheels',archive])
         wheel,=(cls.folder/'wheels').glob('*.whl');cls.wheel=wheel;cls.installed=cls.folder/'installed'
         build('install',['-m','pip','install','--no-deps','--no-index','--target',cls.installed,wheel])
         cls.native=cls.folder/'native';cls.native.mkdir()
@@ -176,8 +1169,8 @@ class AgentInstalledResourceTests(unittest.TestCase):
         from tools.hia_selfhost_contract import PROFILE
         cls.publication=cls.native/'publication';cold_path=os.environ.get('HEPTA_HIA_ARTIFACT_PUBLICATION_COLD_REPORT')
         if cold_path:
-            cold=json.loads(Path(cold_path).read_bytes());nested=json.loads(Path(cold['nested_report']).read_bytes())
-            qualified=Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            qualified=compiler_from_cold_report(Path(cold_path))
             assert qualified.read_bytes()==second.read_bytes()
             build(cls.publication,qualified,Path(cold_path))
         else:
@@ -204,9 +1197,8 @@ class AgentInstalledResourceTests(unittest.TestCase):
         nominal_cold=os.environ.get('HEPTA_HIA_NOMINAL_JSON_COLD_REPORT')
         if nominal_cold:
             from tools.build_hia_nominal_json import build as build_nominal
-            outer=json.loads(Path(nominal_cold).read_bytes())
-            nested=json.loads(Path(outer['nested_report']).read_bytes())
-            qualified=Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            qualified=compiler_from_cold_report(Path(nominal_cold))
             assert qualified.read_bytes()==second.read_bytes()
             cls.nominal_manifest=build_nominal(cls.native/'nominal-cold',qualified,Path(nominal_cold))
         else:
@@ -219,9 +1211,8 @@ class AgentInstalledResourceTests(unittest.TestCase):
         source_build_cold=os.environ.get('HEPTA_HIA_SOURCE_BUILD_COLD_REPORT')
         if source_build_cold:
             from tools.build_hia_source_build import build as build_sources
-            outer=json.loads(Path(source_build_cold).read_bytes())
-            nested=json.loads(Path(outer['nested_report']).read_bytes())
-            qualified=Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            qualified=compiler_from_cold_report(Path(source_build_cold))
             assert qualified.read_bytes()==second.read_bytes()
             cls.source_builder=build_sources(cls.source_build,qualified,Path(source_build_cold))
         else:
@@ -247,7 +1238,8 @@ class AgentInstalledResourceTests(unittest.TestCase):
             cls.source_builder=cls.source_build/'hia-source-build'
             cls.source_builder.write_bytes(code);cls.source_builder.chmod(0o500)
         prefix=CHILD.split('from hepta.cli import')[0]
-        cls.child='import sys\nsys.path.insert(0,sys.argv[1])\n'+prefix+'\nBUNDLED_SOURCE_BINDINGS='+repr(BUNDLED_SOURCE_BINDINGS)+'\n'+'''
+        from tests.hia_native_resource_bindings import observer_source
+        cls.child='import sys\nsys.path.insert(0,sys.argv[1])\n'+prefix+'\nBUNDLED_SOURCE_BINDINGS='+repr(BUNDLED_SOURCE_BINDINGS)+'\n'+observer_source()+'''
 from pathlib import Path
 from hepta import hia_agent_store as store
 from hepta.hia_agent_identity_native import SOURCE
@@ -356,19 +1348,13 @@ elif sys.argv[2] in ('source-build','nominal-json'):
         sys.stdout.buffer.write(packed.stdout)
     assert not any(n=='tools' or n.startswith('tools.') for n in sys.modules)
 elif sys.argv[2]=='source-bindings':
-    from importlib import import_module
-    from hepta.hia_agent_contract import NATIVE_SOURCE_FILES
-    names=[Path(name).stem for name in NATIVE_SOURCE_FILES]
+    bindings=observe_native_source_bindings(
+        Path(sys.argv[1])/'hepta/_data',BUNDLED_SOURCE_BINDINGS)
     observed={}
-    for name in names:
-        if name in BUNDLED_SOURCE_BINDINGS:
-            module,key=BUNDLED_SOURCE_BINDINGS[name]
-            source=import_module(module).SOURCES[key]
-        else:
-            source=import_module('hepta.hia_'+name+'_native').SOURCE
+    for resource,source in bindings.items():
         assert Path(sys.argv[1]) in source.parents,source
         assert source.is_file(),source
-        observed[name]=str(source.relative_to(Path(sys.argv[1])/'hepta/_data'))
+        observed[resource]=str(source.relative_to(Path(sys.argv[1])/'hepta/_data'))
     print(__import__('json').dumps(observed,sort_keys=True))
 elif sys.argv[2] in ('native-Core','native-Core-whole'):
     import os
@@ -613,17 +1599,154 @@ assert not blocked.intersection(sys.modules)
         finally:held.rename(source)
 
     def test_wheel_resources_are_exact_and_worker_identity_matches_source(self):
+        from hepta.hia_default_native import CORE_ELF_OWNERS, CORE_PROOF_OWNERS, CORE_WIRE_OWNER
+
+        full = 'native/default/full_cost/'
+        cli = 'native/default/cli/'
+        native = {full + name for name in ('bundle.json', 'proof-bundle.json', 'manifest.json',
+                                             'full-cost.image.bin', 'hia-safe-core-bind', 'provenance.json',
+                                             'cold-report.json', 'component-build.json')}
+        native.add(cli + 'manifest.json')
+        for _, role in (*CORE_ELF_OWNERS, *CORE_PROOF_OWNERS, CORE_WIRE_OWNER):
+            native.update((full + role + '/manifest.json', full + role + '/' + role + '.image.bin'))
+        for role, image in [('control', 'cli-control'), ('format', 'cli-format'), ('discovery', 'cli-discovery-json')]:
+            native.update((cli + role + '/manifest.json', cli + role + '/' + image + '.image.bin'))
         with zipfile.ZipFile(self.wheel) as z:
+            from tests.hia_distribution_fixture import derived_python_pin
+            derived_python_pin(z)
+            if 'hepta/_data/' + full + 'integer-bundle.json' in z.namelist():
+                native.update((full + 'integer-bundle.json', full + 'scalar-reference/manifest.json',
+                               full + 'scalar-reference/scalar-reference.image.bin'))
+            if 'hepta/_data/' + full + 'ledger-bundle.json' in z.namelist():
+                native.update((full + 'ledger-bundle.json', full + 'execution-ledger/manifest.json',
+                               full + 'execution-ledger/execution-ledger.image.bin'))
+            if 'hepta/_data/' + full + 'reference-graph-bundle.json' in z.namelist():
+                native.update((full + 'reference-graph-bundle.json', full + 'hia-owned-reference-wire',
+                               full + 'evaluate-reference-wire/manifest.json',
+                               full + 'evaluate-reference-wire/evaluate-reference-wire.image.bin'))
+            if 'hepta/_data/' + full + 'core-admission-bundle.json' in z.namelist():
+                native.update((full + 'core-admission-bundle.json', full + 'core-admission/manifest.json',
+                               full + 'core-admission/core-admission.image.bin'))
+            provenance = json.loads(z.read('hepta/_data/' + full + 'provenance.json'))
+            if 'derived_pin_resource' in provenance:
+                self.assertEqual(provenance['derived_pin_resource'], 'hepta/_data/' + full + 'pin.json')
+                native.add(full + 'pin.json')
             bundled={name.removeprefix('hepta/_data/') for name in z.namelist()
                      if name.startswith('hepta/_data/') and not name.endswith('/')}
-            self.assertEqual(bundled,set(RESOURCES))
-            for name in RESOURCES:
+            from tests.hia_installed_resource_history import reviewed_inventory, assembly_identity, ndu_identity
+            baseline=native|set(RESOURCES)|set(EXECUTABLE_CAPTURE_RESOURCES)|set(VM_INTEGER_DIVREM_RESOURCES)|set(VM_INTEGER_ARITHMETIC_RESOURCES)|set(VM_INTEGER_SCALAR_RESOURCES)
+            more_sources,more_images,expected=reviewed_inventory(ROOT,baseline)
+            self.assertEqual(len(baseline),407)
+            self.assertEqual(len(expected),494)
+            self.assertEqual(bundled,expected)
+            assembly_identity(z,ROOT)
+            ndu_identity(z,self.installed,ROOT)
+            native.update(more_images)
+            for name in (*RESOURCES,*EXECUTABLE_CAPTURE_RESOURCES,*VM_INTEGER_DIVREM_RESOURCES,*VM_INTEGER_ARITHMETIC_RESOURCES,*VM_INTEGER_SCALAR_RESOURCES,*more_sources):
                 self.assertEqual(z.read('hepta/_data/'+name),(ROOT/name).read_bytes())
                 self.assertEqual((self.installed/'hepta/_data'/name).read_bytes(),(ROOT/name).read_bytes())
+            for name in native:
+                raw = z.read('hepta/_data/' + name)
+                self.assertEqual((self.installed / 'hepta/_data' / name).read_bytes(), raw)
+                if name.endswith('/manifest.json'):
+                    recorded = json.loads(raw)
+                    if 'image_path' in recorded:
+                        member = str(Path(name).parent / recorded['image_path'])
+                        self.assertIn(member, native)
+                        self.assertEqual(sha256(z.read('hepta/_data/' + member)).hexdigest(),
+                                         recorded['image_sha256'])
             for name in SDIST_SUPPORT_FILES:
-                self.assertNotIn(name,z.namelist())
-                self.assertFalse((self.installed/name).exists())
+                if name in WHEEL_PACKAGE_FILES:
+                    self.assertEqual(z.read(name),(ROOT/name).read_bytes())
+                    self.assertEqual((self.installed/name).read_bytes(),(ROOT/name).read_bytes())
+                else:
+                    self.assertNotIn(name,z.namelist())
+                    self.assertFalse((self.installed/name).exists())
         self.assertEqual(self.identity,installation_manifest())
+
+    def test_installed_default_vm_executes_integer_instructions_and_refuses_missing_image(self):
+        from tests.hia_vm_integer_scalar_cases import operation_arguments, operation_program
+        from hepta.hia_program import execute_program
+        from hepta.hia_vm_integer_divrem_protocol import DEFAULT_INTEGER_OPERATIONS
+
+        rows = []
+        for operation in sorted(DEFAULT_INTEGER_OPERATIONS):
+            program = operation_program(operation, 'i32')
+            entry = program['functions'][0]['name']
+            arguments = operation_arguments(operation, 17, 2)
+            rows.append([operation, program, entry, arguments, execute_program(program, entry, arguments)])
+        from tests.test_hia_program import b, f, i, m, ret
+        from hepta.hia_scalar_reference_native import OPCODES
+
+        values = {'i64': -9, 'u8': 7, 'bool': True, 'unit': None}
+        def scalar(operation, types, result_type):
+            names = ('a', 'b', 'c')[:len(types)]
+            params = list(zip(names, types))
+            cast = operation.startswith('cast.')
+            instruction = i('int.cast' if cast else operation, names, [('result', result_type)],
+                            **({'mode': operation.split('.')[1]} if cast else {}))
+            program = m(f('calculate', params, [result_type], ['trap'],
+                          [b('entry', params, [instruction], ret('result'))]))
+            arguments = [values[typ] for typ in types]
+            rows.append([operation, program, 'calculate', arguments,
+                         execute_program(program, 'calculate', arguments)])
+
+        for relation in ('eq', 'ne', 'lt', 'le', 'gt', 'ge'):
+            scalar('compare.' + relation, ('i64', 'i64'), 'bool')
+        scalar('bool.not', ('bool',), 'bool')
+        for operator in ('and', 'or'):
+            scalar('bool.' + operator, ('bool', 'bool'), 'bool')
+        for mode in ('wrap', 'checked'):
+            scalar('cast.' + mode, ('u8',), 'i64')
+        for typ in ('bool', 'i64', 'unit'):
+            scalar('select', ('bool', typ, typ), typ)
+        self.assertEqual({row[0] for row in rows}, set(OPCODES))
+        from tests.hia_distribution_fixture import VM_EXECUTION_ROUTES
+        script = VM_EXECUTION_ROUTES + """import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from hepta.hia_program import execute_program
+from hepta.hia_scalar_reference_native import NativeScalarReference
+seen = []
+original = NativeScalarReference.operation
+def observed(image, operation, typ, values):
+    assert image._default_package_binding
+    seen.append(operation)
+    return original(image, operation, typ, values)
+NativeScalarReference.operation = observed
+inputs = json.load(sys.stdin)
+def collect(check_primitive):
+    reports = []
+    for operation, program, entry, arguments, expected in inputs:
+        report = execute_program(program, entry, arguments)
+        assert report == expected
+        assert seen == ([operation] if check_primitive else []), seen
+        seen.clear()
+        reports.append(report)
+    return reports
+compare_vm_routes(collect)
+"""
+        environment = {name: value for name, value in os.environ.items()
+                       if not name.startswith(('HEPTA_HIA_', 'PYTHON'))}
+        command = [sys.executable, '-I', '-B', '-c', script, str(self.installed)]
+        def probe():
+            return subprocess.run(command, input=json.dumps(rows).encode(), cwd=self.folder,
+                                  env=environment, capture_output=True, timeout=60)
+        good = probe()
+        self.assertEqual((good.returncode, good.stdout, good.stderr), (0, b'', b''))
+        directory = self.installed / 'hepta/_data/native/default/full_cost'
+        for member in ('integer-bundle.json', 'scalar-reference/manifest.json',
+                       'scalar-reference/scalar-reference.image.bin'):
+            path = directory / member
+            held = path.with_suffix('.held')
+            path.rename(held)
+            try:
+                with self.subTest(member=member):
+                    refused = probe()
+                    self.assertNotEqual(refused.returncode, 0)
+                    self.assertIn(b'FileNotFoundError', refused.stderr)
+            finally:
+                held.rename(path)
 
     def test_real_installed_native_worker_without_checkout_or_reference_predicates(self):
         state=self.folder/'valid';r=self.invoke(state,wire(self.request))

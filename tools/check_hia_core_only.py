@@ -103,10 +103,21 @@ def check(root=ROOT):
                         if not n.module:names+=['hepta.'+a.name for a in n.names]
                     else:names=[n.module or '']
                     if n.module=='hepta':names+=['hepta.'+a.name for a in n.names]
+                    # tools is a namespace package: imported members name
+                    # source modules, not attributes of an __init__ module.
+                    if not n.level and n.module=='tools':
+                        names+=['tools.'+a.name for a in n.names if a.name!='*']
                 for name in names:
                     parts=name.split('.')
                     if len(parts)>1 and parts[0]=='hepta' and parts[1] in FORBIDDEN_MODULES:
                         problems.append(f'{p.relative_to(root)}:{n.lineno}: deleted-language import {name}')
+                    if directory=='tools' and len(parts)>1 and parts[0]=='tools':
+                        # Resolve against the source tree being admitted. An
+                        # installed checkout or PYTHONPATH must not supply a
+                        # generator omitted from a clean release checkout.
+                        target=root.joinpath(*parts)
+                        if not target.with_suffix('.py').is_file() and not target.is_dir():
+                            problems.append(f'{p.relative_to(root)}:{n.lineno}: absent tool import {name}')
                 # Historical gate inventories used strings, not Python imports.
                 # Validate the authored selectors; never filter missing tests at run time.
                 if directory=='tools' and isinstance(n,ast.Constant) and type(n.value)is str:
@@ -121,8 +132,12 @@ def check(root=ROOT):
             # A genuine ./hepta or /path/hepta invocation remains forbidden.
             if re.search(r'(?<![\w.])hepta[ \t]+(?:hia|check|build|run|lower)\b',text):
                 problems.append('removed CLI instruction: '+str(p.relative_to(root)))
-            for reference in re.findall(r'\b(?:tools|tests)/[\w/.-]+\.py\b',text):
-                if not (root/reference).is_file():
+            # Capture the complete path before checking Python references;
+            # a .py or .py.txt prefix cannot stand in for .py.txt.gz or .py.old.
+            # Final periods are prose punctuation, as in the original match.
+            for token in re.findall(r'\b(?:tools|tests)/[\w/.-]+',text):
+                reference = token.rstrip('.')
+                if re.search(r'\.py\b', reference) and not (root/reference).is_file():
                     problems.append(f'{p.relative_to(root)}: absent documented script {reference}')
     for name in ['docs/HIA_SOURCE_SCALAR_EXPORTS_20261028.md',
                  'docs/HIA_SCALAR_ORACLE_V0.md','examples/hia_migration/README.md',
@@ -130,8 +145,8 @@ def check(root=ROOT):
         if (root/name).exists():problems.append('removed source-only asset: '+name)
     import tomllib
     metadata=tomllib.loads((root/'pyproject.toml').read_text())
-    if metadata['project']['scripts']!={'hia':'hepta.cli:hia_main'}:
-        problems.append('installed entries must be HIA only')
+    if metadata['project'].get('scripts') or metadata['build-system']['build-backend'] != 'tools.hia_wheel_backend':
+        problems.append('the public HIA entry must be installed as its native executable')
     if metadata['project']['name']!='hia-core':problems.append('obsolete language distribution')
     scope=json.loads((root/'docs/HIA_CORE_ONLY_SCOPE.json').read_text())
     if scope.get('high_level_source_language')!='removed':problems.append('scope mismatch')
@@ -140,7 +155,8 @@ def check(root=ROOT):
     return {'schema':'hepta.hia.core-only-source-check.v1','status':'PASS',
             'hia_source_suffix':'.hepta','hia_source_files':len(hia_sources),
             'hia_source_manifest_sha256':sha256(json.dumps(hia_sources,sort_keys=True).encode()).hexdigest(),
-            'python_source_files':len(files),'package_python_files':len(list((root/'hepta').glob('*.py'))),
+            'python_source_files':len(files),
+            'package_python_files':sum(name.startswith('hepta/') for name in files),
             'source_manifest_sha256':sha256(json.dumps(files,sort_keys=True).encode()).hexdigest(),
             'high_level_source_language':'removed','whole_native_delivery_qualified':False}
 

@@ -22,7 +22,10 @@ IMAGE_LIMIT = 1 << 20
 # This component does not extend the compiler's supported language or limits.
 COMPILER_WORK_BYTES = 1 << 20
 IMAGE_AT = 65536
-POLICY_WORK_BYTES = IMAGE_AT + IMAGE_LIMIT
+# Keep up to four admitted group objects beyond the live compiler output.
+# Source compilation always receives exactly IMAGE_LIMIT bytes.
+MIN_POLICY_WORK_BYTES = IMAGE_AT + IMAGE_LIMIT
+POLICY_WORK_BYTES = MIN_POLICY_WORK_BYTES + 4 * IMAGE_LIMIT
 ROLE_NAMES = ('source_build_policy.hepta', 'selfhost.hepta', 'source_build_packer.hepta')
 LAYOUT = {'ARGS': 0, 'WORK': 4096}
 LAYOUT['COMPWORK'] = LAYOUT['WORK'] + POLICY_WORK_BYTES
@@ -77,6 +80,12 @@ def arguments(s:readbuf, w:mutbuf) -> u32:
         op = 1
     if n == 4 and uint(s, 16, 4) == PACK_WORD:
         op = 2
+    if n == 7 and uint(s, 16, 7) == COMPILE_WORD:
+        op = 3
+    if n == 7 and uint(s, 16, 7) == SOURCES_WORD:
+        op = 4
+    if n == 9 and uint(s, 16, 8) == INVENTORY_WORD and byte(s, 24) == 121:
+        op = 5
     if op == 0:
         return bad(w, 16)
     put(w, 8, op)
@@ -84,28 +93,50 @@ def arguments(s:readbuf, w:mutbuf) -> u32:
     return 0
 
 def admit(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
-    if length(s) < 24 or length(s) > 67108864:
+    if get(w, 8) == 5:
+        return inventory(s, o, w)
+    if get(w, 8) == 3:
+        if length(s) == 0:
+            return bad(w, 16)
+        if length(s) > 1048576:
+            return bad(w, 17)
+        put(w, 24, 1)
+        put(w, 32, 0)
+        put(w, 40, length(s))
+        put(w, 4112, 0)
+        put(w, 4120, length(s))
+        put(w, 16, 2)
+        return 0
+    if length(s) < 16 or length(s) > 67108864:
         return bad(w, 16)
-    if uint(s, 0, 8) != BUNDLE_MAGIC or uint(s, 16, 8) != 0:
-        return bad(w, 16)
-    count = uint(s, 8, 8)
     op = get(w, 8)
+    header = 24
+    at = 24
+    if op == 4:
+        if uint(s, 0, 8) != NAMED_MAGIC:
+            return bad(w, 16)
+        header = 16
+        at = 16
+    else:
+        if length(s) < 24 or uint(s, 0, 8) != BUNDLE_MAGIC or uint(s, 16, 8) != 0:
+            return bad(w, 16)
+    count = uint(s, 8, 8)
     if count == 0 or count > 128:
         return bad(w, 16)
     if op == 2 and count != 3 and count != 6:
         return bad(w, 16)
-    at = 24
     i = 0
     bits = 0
     while i < count:
-        if at > length(s) or length(s) - at < 24:
+        if at > length(s) or length(s) - at < header:
             return bad(w, 16)
         n = uint(s, at, 8)
-        mode = uint(s, at + 8, 8)
-        size = uint(s, at + 16, 8)
-        if n == 0 or n > 127 or mode != 256 or size == 0 or size > 1048576:
+        size = uint(s, at + header - 8, 8)
+        if n == 0 or n > 127 or size == 0 or size > 1048576:
             return bad(w, 16)
-        at = at + 24
+        if op != 4 and uint(s, at + 8, 8) != 256:
+            return bad(w, 16)
+        at = at + header
         if n > length(s) - at:
             return bad(w, 16)
         j = 0
@@ -115,7 +146,7 @@ def admit(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 if j == 0 or v != 46 and v != 45 and v != 95:
                     return bad(w, 16)
             j = j + 1
-        if op == 1:
+        if op == 1 or op == 4:
             if n < 7 or n > 123 or uint(s, at + n - 6, 6) != SUFFIX_WORD:
                 return bad(w, 16)
         j = 0
@@ -151,6 +182,9 @@ def admit(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         i = i + 1
     if at != length(s):
         return bad(w, 16)
+    if op == 4:
+        order_sources(s, w, count)
+        put(w, 8, 1)
     if op == 2:
         if count == 3 and bits != 56 or count == 6 and bits != 63:
             return bad(w, 16)
@@ -168,10 +202,126 @@ def admit(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     put(w, 48, 24)
     return 0
 
+def inventory(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(s) < 24:
+        return bad(w, 16)
+    inventory_magic = uint(s, 0, 8)
+    if inventory_magic != INVENTORY_MAGIC and inventory_magic != COLLECTION_INVENTORY_MAGIC:
+        return bad(w, 16)
+    count = uint(s, 8, 8)
+    package_bytes = uint(s, 16, 8)
+    if inventory_magic == INVENTORY_MAGIC:
+        if count == 0 or count > MAX_RELEASE_MEMBERS or package_bytes < 24 or package_bytes > RELEASE_WIRE_LIMIT:
+            return bad(w, 16)
+    else:
+        if count == 0 or count > COLLECTION_MEMBER_LIMIT or package_bytes < 64 or package_bytes > COLLECTION_WIRE_LIMIT:
+            return bad(w, 16)
+    at = 24
+    used = 16
+    i = 0
+    while i < count:
+        if at > length(s) or length(s) - at < 16:
+            return bad(w, 16)
+        n = uint(s, at, 8)
+        if uint(s, at + 8, 8) != 64:
+            return bad(w, 16)
+        at = at + 16
+        if n == 0 or n > 127 or n + 64 > length(s) - at:
+            return bad(w, 16)
+        k = 0
+        while k < n:
+            value = byte(s, at + k)
+            if alnum(value) == 0:
+                if k == 0 or value != 46 and value != 45 and value != 95:
+                    return bad(w, 16)
+            k = k + 1
+        row = 4096 + i * 40
+        put(w, row, at)
+        put(w, row + 8, n)
+        at = at + n + 64
+        used = used + 33 + n
+        i = i + 1
+    if at != length(s):
+        return bad(w, 16)
+    if used > length(o):
+        return bad(w, 17)
+    order_sources(s, w, count)
+    i = 0
+    target = 0
+    while i < count:
+        row = 4096 + i * 40
+        name = get(w, row)
+        n = get(w, row + 8)
+        if i > 0:
+            if name_before(s, get(w, row - 40), get(w, row - 32), name, n) == 0:
+                return bad(w, 16)
+        store(o, target, n)
+        copy_bytes(s, o, name, target + 1, n)
+        target = target + 1 + n
+        k = 0
+        while k < 32:
+            high = hex_digit(byte(s, name + n + 2 * k))
+            low = hex_digit(byte(s, name + n + 2 * k + 1))
+            if high > 15 or low > 15:
+                return bad(w, 16)
+            store(o, target + k, high * 16 + low)
+            k = k + 1
+        target = target + 32
+        i = i + 1
+    write(o, target, package_bytes, 8)
+    write(o, target + 8, ATTEST_MAGIC, 8)
+    put(w, 24, count)
+    put(w, 32, count)
+    put(w, 40, length(s))
+    put(w, 48, used)
+    put(w, 16, 2)
+    return 0
+
+def hex_digit(value:u64) -> u64:
+    if value >= 48 and value <= 57:
+        return value - 48
+    if value >= 97 and value <= 102:
+        return value - 87
+    return 16
+
+def order_sources(s:readbuf, w:mutbuf, count:u64) -> u64:
+    i = 1
+    while i < count:
+        j = i
+        while j > 0:
+            right = 4096 + j * 40
+            left = right - 40
+            if name_before(s, get(w, right), get(w, right + 8), get(w, left), get(w, left + 8)) == 0:
+                j = 0
+            else:
+                offset = 0
+                while offset < 32:
+                    previous = get(w, left + offset)
+                    put(w, left + offset, get(w, right + offset))
+                    put(w, right + offset, previous)
+                    offset = offset + 8
+                j = j - 1
+        i = i + 1
+    return 0
+
+def name_before(s:readbuf, left:u64, left_size:u64, right:u64, right_size:u64) -> u64:
+    i = 0
+    while i < left_size and i < right_size:
+        a = byte(s, left + i)
+        b = byte(s, right + i)
+        if a < b:
+            return 1
+        if b < a:
+            return 0
+        i = i + 1
+    if left_size < right_size:
+        return 1
+    return 0
+
 def select(s:readbuf, w:mutbuf) -> u32:
     op = get(w, 8)
     index = get(w, 32)
-    if op == 1:
+    if op == 1 or op == 3 or op == 5:
         if get(w, 16) != 2 or index > get(w, 24):
             return bad(w, 16)
         if index == get(w, 24):
@@ -201,6 +351,19 @@ def consume(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if size == 0 or size > 1048576:
         return bad(w, 18)
     index = get(w, 32)
+    if get(w, 8) == 3:
+        if index != 0 or get(w, 24) != 1:
+            return bad(w, 16)
+        if size > length(o):
+            return bad(w, 17)
+        i = 0
+        while i < size:
+            store(o, i, byte(w, 65536 + i))
+            i = i + 1
+        put(w, 48, size)
+        put(w, 16, 2)
+        put(w, 32, 1)
+        return 0
     if get(w, 8) == 2:
         if index >= 3 or get(w, 264 + (index + 3) * 16) != size:
             return bad(w, 19)
@@ -349,8 +512,20 @@ def policy_source():
         roles += ['    if ' + ' and '.join(terms) + ':', f'        return {index}']
     roles += ['    return 0']
     source = POLICY.replace('ROLE_FUNCTION', '\n'.join(roles))
-    values = {'POLICY_WORK_BYTES': POLICY_WORK_BYTES, 'TEMPLATE_SIZE': len(template()[0]),
+    from tools.generate_hia_release_install import MAX_RELEASE_MEMBERS, WIRE_LIMIT as RELEASE_WIRE_LIMIT
+    from tools import generate_hia_release_collection as collection
+    values = {'INVENTORY_WORD': int.from_bytes(b'inventor', 'little'),
+              'INVENTORY_MAGIC': int.from_bytes(b'HIAINV01', 'little'),
+              'ATTEST_MAGIC': int.from_bytes(b'HIAATT01', 'little'),
+              'COLLECTION_INVENTORY_MAGIC': int.from_bytes(b'HIAINV02', 'little'),
+              'COLLECTION_MEMBER_LIMIT': collection.CONSTANTS['MEMBER_LIMIT'],
+              'COLLECTION_WIRE_LIMIT': collection.CONSTANTS['SET_LIMIT'],
+              'MAX_RELEASE_MEMBERS': MAX_RELEASE_MEMBERS, 'RELEASE_WIRE_LIMIT': RELEASE_WIRE_LIMIT,
+              'POLICY_WORK_BYTES': MIN_POLICY_WORK_BYTES, 'TEMPLATE_SIZE': len(template()[0]),
               'BUNDLE_MAGIC': BUNDLE_MAGIC, 'PACK_MAGIC': PACK_MAGIC,
+              'COMPILE_WORD': int.from_bytes(b'compile', 'little'),
+              'SOURCES_WORD': int.from_bytes(b'sources', 'little'),
+              'NAMED_MAGIC': int.from_bytes(b'HIANAM01', 'little'),
               'BUILD_WORD': int.from_bytes(b'build', 'little'), 'PACK_WORD': int.from_bytes(b'pack', 'little'),
               'SUFFIX_WORD': int.from_bytes(b'.hepta', 'little'),
               'IMAGE_SUFFIX_WORD': int.from_bytes(b'.bin', 'little')}

@@ -9,10 +9,13 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 import math
+import os
 from pathlib import Path
 import re
 
-from .hia_agent_store import AgentRejected, reject, wire, _agent_resource_path
+from .hia_agent_store import AgentRejected, decode_data, reject, wire, _agent_resource_path
+from .hia_agent_data_json_native import SELECTOR as NATIVE_DATA_JSON_SELECTOR
+from .hia_sha256_stream_native import selected_stream_hasher
 
 VERSION = "hepta.hia.agent-native.v1"
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,8 +30,155 @@ DISCOVERY_FILES = (
 
 
 NATIVE_SOURCE_FILES = (
+    'examples/hia_bootstrap/release_stage_worker_compat.hiastd',
+    'examples/hia_bootstrap/carrier_cell_policy.hepta',
+    'examples/hia_bootstrap/carrier_image_policy.hepta',
+    'examples/hia_bootstrap/release_stage_carrier_policies.hiastd',
+    'docs/HIA_NATIVE_NDU_EVALUATOR_BUILD.json',
+    'docs/HIA_NATIVE_NDU_EVALUATOR_QUALIFICATION.json',
+    'docs/HIA_NATIVE_NDU_EVALUATOR_RECIPE.json',
+    'examples/hia_bootstrap/native_filter_packer.hepta',
+    'examples/hia_bootstrap/ndu_evaluator.hepta',
+    'examples/hia_bootstrap/ndu_evaluator_debug.hepta',
+    'examples/hia_bootstrap/ndu_evaluator_number.hepta',
+    'examples/hia_bootstrap/ndu_evaluator_packer.hepta',
+    'examples/hia_bootstrap/ndu_evaluator_transport.hepta',
+    'examples/hia_bootstrap/ndu_evaluator_unicode.hiadat',
+    'examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd',
+    'examples/hia_bootstrap/source_ndu_evaluator.hepta',
+    'tools/hia_ndu_evaluator_join.S',
+    'tools/hia_ndu_evaluator_syscalls.S',
+    'docs/HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS.json',
+    'docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json',
+    'examples/hia_bootstrap/source_worker_continuation_pack_v2.hepta',
+    'examples/hia_bootstrap/source_worker_install_bind_v1.hepta',
+    'examples/hia_bootstrap/source_worker_manifest_compat_v1.hepta',
+    'examples/hia_bootstrap/source_worker_manifest_default.hepta',
+    'examples/hia_bootstrap/worker_install_v1_byte_wrapper.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_core_emitter.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_core_lowering.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_dag.hepta',
+    'examples/hia_bootstrap/worker_install_v1_entry.hepta',
+    'examples/hia_bootstrap/worker_install_v1_entry.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_entry_bind.hepta',
+    'examples/hia_bootstrap/worker_install_v1_entry_packer.hepta',
+    'examples/hia_bootstrap/worker_install_v1_evaluate_full.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_evaluate_intake.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_evaluate_replay.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_execution_observation.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_helpers.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_identity.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_machine_object.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_native.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_owner.hepta',
+    'examples/hia_bootstrap/worker_install_v1_owner_packer.hepta',
+    'examples/hia_bootstrap/worker_install_v1_profile.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_read.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_readonly.hiastd',
+    'examples/hia_bootstrap/worker_install_v1_report.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_byte_wrapper.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_core_emitter.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_core_lowering.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_dag.hepta',
+    'examples/hia_bootstrap/worker_install_v2_entry.hepta',
+    'examples/hia_bootstrap/worker_install_v2_entry.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_entry_bind.hepta',
+    'examples/hia_bootstrap/worker_install_v2_entry_packer.hepta',
+    'examples/hia_bootstrap/worker_install_v2_evaluate_full.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_evaluate_intake.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_evaluate_replay.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_execution_observation.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_helpers.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_identity.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_machine_object.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_native.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_owner.hepta',
+    'examples/hia_bootstrap/worker_install_v2_owner_packer.hepta',
+    'examples/hia_bootstrap/worker_install_v2_profile.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_read.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_readonly.hiastd',
+    'examples/hia_bootstrap/worker_install_v2_report.hiastd',
+    'examples/hia_bootstrap/worker_manifest_compat_v1_tables.hiastd',
+    'examples/hia_bootstrap/worker_manifest_default_tables.hiastd',
+    'examples/hia_bootstrap/continuation_inprocess_packer_v2.hepta',
+    'examples/hia_bootstrap/continuation_policy_v2.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_000.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_001.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_002.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_003.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_004.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_005.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_006.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_007.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_008.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_009.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_010.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_011.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_012.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_013.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_014.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_015.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_016.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_017.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_018.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_019.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_020.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_021.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_022.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_023.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_024.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_025.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_026.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_027.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_028.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_029.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_030.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_031.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_032.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_033.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_034.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_035.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_036.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_037.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_038.hepta',
+    'examples/hia_bootstrap/core_lowering_v2_pool.hepta',
+    'docs/HIA_CORE_CONTINUATION_ABI_V2.json',
+    'docs/HIA_CORE_LOWERING_ABI_V2.json',
+    'examples/hia_bootstrap/core_host_custody.hiadat',
+    'examples/hia_bootstrap/source_core_host_custody.hepta',
+    'examples/hia_bootstrap/core_companion_worker_manifest_tables.hiastd',
+    'examples/hia_bootstrap/release_stage_core_companions.hiastd',
+    'examples/hia_bootstrap/source_core_companion_manifest.hepta',
+    'examples/hia_bootstrap/source_core_companion_stage.hepta',
+    'examples/hia_bootstrap/source_core_companion_worker_manifest.hepta',
+    'examples/hia_bootstrap/core_compare.hepta',
+    'hepta/hia_core_compare_abi.json',
+    'examples/hia_bootstrap/core_integer.hepta',
+    'hepta/hia_core_integer_abi.json',
+    'examples/hia_bootstrap/core_unpack.hepta',
+    'hepta/hia_core_unpack_abi.json',
+    'examples/hia_bootstrap/agent_native_metadata.hepta',
+    'examples/hia_bootstrap/agent_json_wire.hepta',
+    'examples/hia_bootstrap/source_agent_helper_manifest.hepta',
+    'examples/hia_bootstrap/source_agent_helper_stage.hepta',
+    'examples/hia_bootstrap/release_stage_agent_helpers.hiastd',
+    'examples/hia_bootstrap/agent_query.hepta',
+    'examples/hia_bootstrap/cli_inspect.hepta',
+    'examples/hia_bootstrap/source_helper_extension_stage.hepta',
+    'examples/hia_bootstrap/release_stage_helper_extensions.hiastd',
+    'examples/hia_bootstrap/source_worker_manifest_current.hepta',
+    'examples/hia_bootstrap/worker_manifest_current_tables.hiastd',
+    'examples/hia_bootstrap/artifact_page.hepta',
+    'examples/hia_bootstrap/bounded_read.hepta',
+    'examples/hia_bootstrap/json_pretty.hepta',
+    'hepta/hia_bounded_read_abi.json',
+    'examples/hia_bootstrap/service_verification.hepta',
+    'examples/hia_bootstrap/service_artifact.hepta',
     'examples/hia_bootstrap/machine_plan.hepta',
     'examples/hia_bootstrap/machine_encoding.hepta',
+    'examples/hia_bootstrap/safe_core_x64_decode.hepta',
+    'examples/hia_bootstrap/core_proof_wire.hepta',
+    'examples/hia_bootstrap/safe_core_elf_inventory.hepta',
     'examples/hia_bootstrap/machine_state.hepta',
     'examples/hia_bootstrap/machine_instructions.hepta',
     'examples/hia_bootstrap/worker_report.hepta',
@@ -37,12 +187,34 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/cli_format.hepta',
     'examples/hia_bootstrap/candidate_budget.hepta',
     'examples/hia_bootstrap/slot_ledger.hepta',
+    'examples/hia_bootstrap/slot_operations.hepta',
     'examples/hia_bootstrap/nominal_json.hepta',
     'examples/hia_bootstrap/agent_journal.hepta',
     'examples/hia_bootstrap/execution_budget.hepta',
+    'examples/hia_bootstrap/execution_ledger.hepta',
     'examples/hia_bootstrap/worker_request.hepta',
     'examples/hia_bootstrap/agent_identity.hepta',
+    'examples/hia_bootstrap/elf_shared_linker.hepta',
+    'examples/hia_bootstrap/elf_verified_linker.hepta',
+    'examples/hia_bootstrap/evaluate_reference_wire.hepta',
+    'examples/hia_bootstrap/scalar_reference.hepta',
+    'examples/hia_bootstrap/owned_reference.hepta',
+    'examples/hia_bootstrap/scalar_symbolic.hepta',
+    'examples/hia_bootstrap/cnf.hepta',
     'examples/hia_bootstrap/agent_slice.hepta',
+    'examples/hia_bootstrap/agent_read_page.hepta',
+    'examples/hia_bootstrap/agent_read_request.hepta',
+    'examples/hia_bootstrap/agent_store_transport.hepta',
+    'examples/hia_bootstrap/agent_inspection.hepta',
+    'examples/hia_bootstrap/worker_inspection_request.hepta',
+    'examples/hia_bootstrap/agent_discovery.hepta',
+    'examples/hia_bootstrap/agent_describe_answer.hepta',
+    'examples/hia_bootstrap/agent_schema.hepta',
+    'examples/hia_bootstrap/agent_payload_schema.hepta',
+    'examples/hia_bootstrap/agent_plan_schema.hepta',
+    'examples/hia_bootstrap/agent_response_schema.hepta',
+    'examples/hia_bootstrap/agent_verify_response_schema.hepta',
+    'examples/hia_bootstrap/agent_artifact_capture.hepta',
     'examples/hia_bootstrap/agent_data_json.hepta',
     'examples/hia_bootstrap/agent_binary64.hepta',
     'examples/hia_bootstrap/agent_snapshot_json.hepta',
@@ -76,6 +248,34 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/composite_outer_owner.hepta',
     'examples/hia_bootstrap/composite_outer_render.hepta',
     'examples/hia_bootstrap/retirement_state.hepta',
+    'examples/hia_bootstrap/native_mapping.hepta',
+    'examples/hia_bootstrap/publication_measurement.hepta',
+    'examples/hia_bootstrap/scalar_profile.hepta',
+    'examples/hia_bootstrap/generation_retention.hepta',
+    'examples/hia_bootstrap/bounded_memory.hepta',
+    'examples/hia_bootstrap/full_cost.hepta',
+    'examples/hia_bootstrap/store_lifecycle.hepta',
+    'examples/hia_bootstrap/service_context.hepta',
+    'examples/hia_bootstrap/cost_ledger.hepta',
+    'examples/hia_bootstrap/evaluation.hepta',
+    'examples/hia_bootstrap/native_build_admission.hepta',
+    'examples/hia_bootstrap/emission.hepta',
+    'examples/hia_bootstrap/service_read.hepta',
+    'examples/hia_bootstrap/store_artifact_profile.hepta',
+    'examples/hia_bootstrap/store_transaction.hepta',
+    'examples/hia_bootstrap/patch_impact.hepta',
+    'examples/hia_bootstrap/static_budget.hepta',
+    'examples/hia_bootstrap/cli_discovery_json.hepta',
+    'examples/hia_bootstrap/service_slot.hepta',
+    'examples/hia_bootstrap/service_inspection.hepta',
+    'examples/hia_bootstrap/service_lease.hepta',
+    'examples/hia_bootstrap/store_file_capture.hepta',
+    'examples/hia_bootstrap/service_discovery.hepta',
+    'examples/hia_bootstrap/service_bootstrap.hepta',
+    'examples/hia_bootstrap/service_bootstrap_word.hepta',
+    'examples/hia_bootstrap/source_artifact_page_manifest.hepta',
+    'examples/hia_bootstrap/artifact_page_manifest_tables.hiastd',
+    'examples/hia_bootstrap/ndu_package_members.hepta',
 )
 
 
@@ -127,6 +327,7 @@ BACKEND_BUILD_FILES = (
     'examples/hia_bootstrap/core_lowering_028.hepta',
     'examples/hia_bootstrap/core_lowering_029.hepta',
     'examples/hia_bootstrap/core_lowering_030.hepta',
+    'examples/hia_bootstrap/core_lowering_031.hepta',
 )
 
 
@@ -193,28 +394,34 @@ PUBLICATION_BUILD_FILES = (
 
 def catalog():
     data = CATALOG_PATH.read_bytes()
-    value = json.loads(data)
+    value = decode_data(data) if os.environ.get(NATIVE_DATA_JSON_SELECTOR) else json.loads(data)
     for tool in value["tools"]:
         check_vocabulary(tool["inputSchema"])
         check_vocabulary(tool["outputSchema"])
-    return value, sha256(data).hexdigest()
+    native = selected_stream_hasher()
+    return value, sha256(data).hexdigest() if native is None else native.digest(data).hex()
 
 
 def installation_manifest():
     """Hash actual installed source bytes, never infer a clean Git commit."""
+    native = selected_stream_hasher()
+
+    def digest(data):
+        return sha256(data).hexdigest() if native is None else native.digest(data).hex()
+
     entries = {}
     for path in sorted((ROOT / "hepta").rglob("*.py")):
         if path.relative_to(ROOT / "hepta").parts[0] == "_data":
             continue  # Explicit build assets below are data, never Python modules.
-        entries[str(path.relative_to(ROOT))] = sha256(path.read_bytes()).hexdigest()
+        entries[str(path.relative_to(ROOT))] = digest(path.read_bytes())
     for filename in DISCOVERY_FILES:
         path = _agent_resource_path("docs/" + filename)
-        entries["docs/" + filename] = sha256(path.read_bytes()).hexdigest()
+        entries["docs/" + filename] = digest(path.read_bytes())
     for native_source in (*NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, *PUBLICATION_BUILD_FILES, *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES):
-        entries[native_source] = sha256(_agent_resource_path(native_source).read_bytes()).hexdigest()
+        entries[native_source] = digest(_agent_resource_path(native_source).read_bytes())
     from .hia_program_native import _implementation_hash
     from .hia_native_helpers import native_helpers_identity
-    return {"worker_sha256": sha256(wire(entries)).hexdigest(),
+    return {"worker_sha256": digest(wire(entries)),
             "backend_sha256": _implementation_hash(),
             "catalog_sha256": entries["docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"],
             **native_helpers_identity()}

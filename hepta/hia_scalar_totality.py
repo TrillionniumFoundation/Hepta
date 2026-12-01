@@ -1,10 +1,10 @@
 """Fresh all-input normal-return proofs for the finite scalar HIA encoder.
 
 This is distinct from equivalence: a program can be equivalent to itself and
-still trap. Only UNSAT of ``outcome_tag != 0`` proves normal return. The tag's
-negative missing-path sentinel is included, so incomplete execution cannot
-vacuously establish totality. Consumers must recompute; a receipt is evidence,
-not admission authority. Native runtimes may impose a narrower opcode profile.
+still trap. A selected HIA checker can prove normal return structurally for
+trap-free DAGs. Otherwise UNSAT of ``outcome_tag != 0`` is required; its negative
+missing-path sentinel prevents incomplete execution from vacuously establishing
+totality. Consumers must recompute; a receipt is not admission authority.
 """
 from __future__ import annotations
 
@@ -12,8 +12,11 @@ from hashlib import sha256
 from pathlib import Path
 import time
 
-from .hia_scalar_proof_contract import begin_scalar_proof, finish_scalar_proof
+from .hia_scalar_proof_contract import (
+    CIRCUIT_TOTALITY_CHECKER, STRUCTURAL_TOTALITY_CHECKER, begin_scalar_proof, finish_scalar_proof,
+)
 from .hia_program import HIAProgramRejected, verify_program
+from .hia_scalar_symbolic_native import selected_scalar_symbolic
 from . import hia_translation_validation as semantics
 
 SCHEMA = "hepta.hia.scalar-totality.v1"
@@ -47,12 +50,49 @@ def _implementation_digest():
     return sha256(Path(__file__).read_bytes()).hexdigest()
 
 
+def _native_circuit_totality(result, scope, program, fn, graph, deadline_ns):
+    from .hia_cnf_native import UNSAT, scalar_model_arguments, selected_cnf
+    from .hia_optimization import _native_circuit_decision, _native_solver_identity
+
+    cnf = selected_cnf()
+    if cnf is None:
+        return False
+    if (scope["source_identity"] or {}).get("cnf.image.bin") != cnf.image_sha256:
+        raise semantics._OutsideProfile("native_totality_identity_changed")
+    circuit = cnf.project_scalar_graphs((fn,), (graph,), totality=True)
+    decision = _native_circuit_decision(cnf, circuit, deadline_ns)
+    if decision is None:
+        return False
+    verdict, model, evidence, _formula = decision
+    result["solver"].update(name=CIRCUIT_TOTALITY_CHECKER, version="1",
+                            result="unsat" if verdict == UNSAT else "sat",
+                            identity=_native_solver_identity(cnf), discharge=evidence)
+    result["limits"][1] = (
+        "The canonical verifier, circuit projection, selected HIA solver and independent Core replay are trusted.")
+    if verdict == UNSAT:
+        result.update(status="proved", reason="native_trap_predicate_unsatisfiable")
+    else:
+        arguments = list(scalar_model_arguments(model, fn["params"]))
+        observed = semantics._execute_observation(program, fn["name"], arguments)
+        tag = semantics._TRAP_TAGS.get(observed.get("code"))
+        if observed["status"] != "trapped" or tag is None:
+            result["reason"] = "counterexample_replay_disagrees_with_encoder"
+        else:
+            result.update(status="disproved", reason="nonreturning_counterexample_replayed",
+                          counterexample={"arguments": arguments, "parameter_types": semantics._signature(fn)[0],
+                                          "observation": observed, "outcome_tag": tag})
+    return True
+
+
 def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
     """Prove one public scalar function returns normally on every typed input.
 
     Canonical validation and the existing acyclic scalar profile run first.
-    Every invocation constructs an independent context with the pinned Z3
-    binding/library identity. SAT becomes ``disproved`` only after the
+    With a selected HIA checker, a verified DAG consisting of nontrapping
+    operations and normal return sinks needs no symbolic expression.
+    Bounded cases can use the selected HIA word and Boolean circuit solver.
+    Remaining cases create an independent context with the pinned Z3 identity.
+    SAT becomes ``disproved`` only after the
     canonical VM replays the same first trap. The deadline includes source
     checking, encoding, solver work, replay and final identity checks.
 
@@ -115,6 +155,21 @@ def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
             raise semantics._OutsideProfile("not_a_public_scalar_entrypoint")
         fn = functions[function]
         graph = semantics._profile(fn)
+        native = selected_scalar_symbolic()
+        if native is not None:
+            established, predicate_sha256 = native.structural_totality(graph[0])
+            if established:
+                if (scope["source_identity"] or {}).get("scalar_symbolic.image.bin") != native.image_sha256:
+                    raise semantics._OutsideProfile("native_totality_identity_changed")
+                result.update(status="proved", reason="nontrapping_operations_and_return_only_dag")
+                result["solver"].update(name=STRUCTURAL_TOTALITY_CHECKER, version="1", result="established",
+                                        identity={"image_sha256": native.image_sha256},
+                                        predicate_sha256=predicate_sha256)
+                result["limits"][1] = (
+                    "The canonical verifier and selected HIA graph and totality checks are trusted implementations.")
+                return result
+        if _native_circuit_totality(result, scope, program, fn, graph, started + timeout_ms * 1_000_000):
+            return result
         z = semantics._z3_module()
         result["solver"]["version"] = z.get_version_string()
         if z.get_version_string() != PINNED_Z3_VERSION:
@@ -179,7 +234,7 @@ def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
                 if (result["validator_sha256"] != _implementation_digest()
                         or result["encoder_sha256"] != semantics._implementation_digest()
                         or result["implementation"] != _primitive_implementation_identity()
-                        or solver_identity != _solver_identity(z)):
+                        or (z is not None and solver_identity != _solver_identity(z))):
                     result.update(status="unknown", reason="implementation_changed_during_proof",
                                   counterexample=None)
             except Exception as exc:
@@ -188,6 +243,34 @@ def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
         finish_scalar_proof(result, scope, started_ns=started, deadline_ms=timeout_ms)
         result["claims"]["all_inputs_return_normally_proved"] = result["status"] == "proved"
     return result
+
+
+def _native_call_totality(result, scope, program, fn, closures, deadline_ns):
+    from .hia_cnf_native import UNSAT, scalar_model_arguments
+    from .hia_scalar_call_validation import _native_call_query, _observe
+
+    answer = _native_call_query(fn["name"], closures, scope, totality=True, deadline_ns=deadline_ns)
+    if answer is None:
+        return False
+    verdict, model, expansions, identity, discharge = answer
+    result["solver"].update(name=CIRCUIT_TOTALITY_CHECKER, version="1", identity=identity,
+                            result="unsat" if verdict == UNSAT else "sat", discharge=discharge)
+    result["call_expansions"], = expansions
+    result["trusted_components"] = ["canonical Core checker", "HIA call projection and Boolean solver",
+                                    "canonical VM counterexample replay"]
+    if verdict == UNSAT:
+        result.update(status="proved", reason="nonreturning_call_closure_unsatisfiable")
+    else:
+        arguments = list(scalar_model_arguments(model, fn["params"]))
+        observed = _observe(program, fn["name"], arguments)
+        tag = semantics._TRAP_TAGS.get(observed.get("code"))
+        if observed["status"] != "trapped" or tag is None:
+            result["reason"] = "counterexample_replay_disagrees_with_encoder"
+        else:
+            result.update(status="disproved", reason="nonreturning_counterexample_replayed",
+                          counterexample={"arguments": arguments, "parameter_types": semantics._signature(fn)[0],
+                                          "observation": observed, "outcome_tag": tag})
+    return True
 
 
 def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
@@ -246,6 +329,23 @@ def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
         functions, graphs = calls._closure(program.as_dict(), function)
         fn = functions[function]
         result["call_closure"] = sorted(graphs)
+        native = selected_scalar_symbolic()
+        if native is not None:
+            expansions, predicate = native.structural_call_totality(function, graphs)
+            if expansions:
+                if (scope["source_identity"] or {}).get("scalar_symbolic.image.bin") != native.image_sha256:
+                    raise semantics._OutsideProfile("native_totality_identity_changed")
+                result.update(status="proved", reason="nontrapping_operations_and_acyclic_direct_calls",
+                              call_expansions=expansions)
+                result["solver"].update(name=STRUCTURAL_TOTALITY_CHECKER, version="1",
+                    result="established", identity={"image_sha256": native.image_sha256},
+                    predicate_sha256=predicate)
+                result["trusted_components"] = ["canonical Core checker",
+                                                "HIA acyclic and nontrapping call-closure checker"]
+                return result
+        if _native_call_totality(result, scope, program, fn, ((functions, graphs),),
+                                 started + timeout_ms * 1_000_000):
+            return result
         z = semantics._z3_module()
         result["solver"]["version"] = z.get_version_string()
         if z.get_version_string() != PINNED_Z3_VERSION:
@@ -306,7 +406,7 @@ def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
         if result["status"] in {"proved", "disproved"}:
             try:
                 if (result["implementation"] != _call_implementation_identity()
-                        or solver_identity != _solver_identity(z)):
+                        or z is not None and solver_identity != _solver_identity(z)):
                     result.update(status="unknown", reason="implementation_changed_during_proof",
                                   counterexample=None)
             except Exception as exc:

@@ -15,12 +15,15 @@ import unittest
 from hepta.hia_agent_assembly import assemble_program, render_assembly
 from hepta.hia_program import execute_program
 from tools.generate_hia_artifact_publication import document
-from tools.generate_hia_release_install import BUNDLE_MAGIC, MAGIC, policy_source, packer_source, template
+from tools.generate_hia_release_install import BUNDLE_MAGIC, EXTENDED_BUNDLE_MAGIC, MAGIC, MAX_RELEASE_MEMBERS, V1_WIRE_LIMIT, WIRE_LIMIT, policy_source, packer_source, template
 from tools.hia_selfhost_bulk import Body
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT/'examples/hia_bootstrap/release_install_policy.hepta'
 PACKER = ROOT/'examples/hia_bootstrap/release_install_packer.hepta'
+DIRECTORY_PACKER = ROOT/'examples/hia_bootstrap/release_directory_packer.hepta'
+DIRECTORY_POLICY = ROOT/'examples/hia_bootstrap/release_directory_policy.hepta'
+DIRECTORY_ADAPTER = 'hia_release_directory_syscalls.S'
 
 
 def bundle(files):
@@ -36,10 +39,11 @@ def reference_unpack(raw):
     import io
     stream = io.BytesIO(raw)
     header = stream.read(24)
-    if len(raw) > 64 << 20 or len(header) != 24:
+    if len(raw) > WIRE_LIMIT or len(header) != 24:
         raise ValueError('size')
     magic, count, reserved = struct.unpack('<3Q', header)
-    if magic != BUNDLE_MAGIC or reserved or not 1 <= count <= 256:
+    expected = EXTENDED_BUNDLE_MAGIC if count > 256 or len(raw) > V1_WIRE_LIMIT else BUNDLE_MAGIC
+    if magic != expected or reserved or not 1 <= count <= MAX_RELEASE_MEMBERS:
         raise ValueError('header')
     files = {}
     for _ in range(count):
@@ -68,7 +72,10 @@ def fields(**values):
     return raw
 
 
-def observe(wire, workspace, *, output_bytes=b'', output_size=8192, offsets=(), workspace_offsets=()):
+def observe(wire, workspace, *, output_bytes=b'', output_size=8192, offsets=(),
+            workspace_offsets=(), policy=None):
+    if policy is None:
+        policy = POLICY
     b = Body(0)
     owners, views = [], []
     for data, size in ((wire, max(1, len(wire))), (output_bytes, output_size), (workspace, 65536)):
@@ -91,16 +98,16 @@ def observe(wire, workspace, *, output_bytes=b'', output_size=8192, offsets=(), 
         b.effect('owner.drop', [owner])
     source = ('hia-asm.v1 hepta.hia.program.v8 release_reference\nfn observe() -> ('+
               ','.join(['u32']+['u8']*len(values))+') effects(alloc,read,write,trap) entry(b0)\nblock b0()\n'+
-              b.text()+'  ret('+','.join([result, *values])+')\nend\n'+POLICY.read_text().split('\n', 1)[1])
+              b.text()+'  ret('+','.join([result, *values])+')\nend\n'+policy.read_text().split('\n', 1)[1])
     result = execute_program(assemble_program(source), 'observe', [], max_steps=4000000)
     assert result['status'] == 'returned', result
     return result['values'][0], bytes(result['values'][1:])
 
 
-def vm_pack():
+def vm_pack(packer=PACKER, adapter='hia_release_install_syscalls.S'):
     policy, sha = b'\xc3', b'\x90\xc3'
     frame = struct.pack('<3Q', MAGIC, len(policy), len(sha))+policy+sha
-    prefix, holes = template()
+    prefix, holes = template(adapter)
     expected = bytearray(prefix+policy+sha)
     struct.pack_into('<Q', expected, 96, len(expected))
     struct.pack_into('<Q', expected, 104, len(expected))
@@ -136,15 +143,21 @@ def vm_pack():
     reference = render_assembly(document(reference, 'comparison')).split('\n', 1)[1].replace('fn f0(', 'fn compare_all(')
     source = ('hia-asm.v1 hepta.hia.program.v8 packer_reference\n'
               'fn observe() -> (u32,u8) effects(alloc,read,write,trap) entry(b0)\nblock b0()\n'+
-              b.text()+'  ret('+size+','+mismatch+')\nend\n'+reference+PACKER.read_text().split('\n', 1)[1])
+              b.text()+'  ret('+size+','+mismatch+')\nend\n'+reference+packer.read_text().split('\n', 1)[1])
     actual = execute_program(assemble_program(source), 'observe', [], max_steps=4000000)
     assert actual['status'] == 'returned' and actual['values'] == [len(expected), 0], actual
 
 
 class ReleaseInstallerSourceTests(unittest.TestCase):
     def test_policy_and_packer_sources_are_exact(self):
+        from tools.generate_hia_release_deflate import render as render_deflate
+
         self.assertEqual(POLICY.read_text(), render_assembly(document(policy_source(), 'release_install_policy')))
         self.assertEqual(PACKER.read_text(), render_assembly(document(packer_source(), 'release_install_packer')))
+        self.assertEqual(DIRECTORY_PACKER.read_text(),
+                         render_assembly(document(packer_source(DIRECTORY_ADAPTER), 'release_directory_packer')))
+        deflate = ROOT / 'examples/hia_bootstrap/core_cli/release_deflate.hepta'
+        self.assertEqual(deflate.read_text(), render_deflate())
 
     def test_independent_vm_package_and_rejection(self):
         raw = bundle([('hia-native', 0o500, b'\x7fELF\x00'), ('source.hepta', 0o400, b'' )])
@@ -181,6 +194,15 @@ class ReleaseInstallerSourceTests(unittest.TestCase):
 
     def test_independent_vm_packer_bytes_and_elf_shape(self):
         vm_pack()
+        vm_pack(DIRECTORY_PACKER, DIRECTORY_ADAPTER)
+
+    def test_directory_builder_admits_private_staging_and_sealed_releases(self):
+        for mode, uid, expected in [(0o40700, 1000, 0), (0o40500, 1000, 0),
+                                    (0o40500, 1001, 10), (0o40755, 1000, 10),
+                                    (0o42500, 1000, 10), (0o100500, 1000, 10)]:
+            w = fields(p0=1, p64=1000, p440=mode)
+            struct.pack_into('<I', w, 444, uid)
+            self.assertEqual(observe(b'x', w, policy=DIRECTORY_POLICY)[0], expected)
 
     def test_independent_vm_only_private_owned_stage_accepts_inherited_sgid(self):
         for mode, uid, expected in [(0o40700,1000,0),(0o42700,1000,0),
@@ -200,6 +222,96 @@ class ReleaseInstallerSourceTests(unittest.TestCase):
             self.assertFalse((base/'must-stay-absent').exists())
 
 
+def packer_admission_witness(abi_status, suffix=b''):
+    """Literal native control, not a HIA compiler or cold-build witness.
+
+    The entry copies a canonical exit(0) ELF to the byte-ABI output
+    and returns that exact length with the requested high-u32 ABI status.
+    No assembler or generated HIA packer participates in this counterexample.
+    """
+    code = bytes.fromhex('b8 3c 00 00 00 31 ff 0f 05')
+    size = 176 + len(code) + len(suffix)
+    payload = (b'\x7fELF\x02\x01\x01' + bytes(9)
+               + struct.pack('<HHIQQQIHHHHHH', 2, 62, 1, 0x4000b0, 64, 0, 0, 64, 56, 2, 0, 0, 0)
+               + struct.pack('<IIQQQQQQ', 1, 5, 0, 0x400000, 0x400000, size, size, 4096)
+               + struct.pack('<IIQQQQQQ', 0x6474e551, 6, 0, 0, 0, 0, 0, 16) + code + suffix)
+    entry = (bytes.fromhex('48 89 d7 48 8d 35') + struct.pack('<i', 18)
+             + bytes.fromhex('b9') + struct.pack('<I', size)
+             + bytes.fromhex('f3 a4 48 b8')
+             + struct.pack('<Q', (abi_status << 32) | size) + bytes.fromhex('c3'))
+    return entry + payload, payload
+
+
+class NativePackerAdmissionRegressionTests(unittest.TestCase):
+    def test_actual_failed_return_refuses_publication_and_zero_status_control_publishes(self):
+        """Real invoke/ELF inspection; only compiler/cold setup is a fixture."""
+        from contextlib import ExitStack
+        import importlib
+        from unittest.mock import patch
+        from tools.qualify_hia_selfhost_cli import inspect_executable
+
+        for status in (1, 0):
+            for name, target, label in (
+                    ('release_install', 'hia-release', 'release-pack'),
+                    ('release_selection', 'hia-select', 'selection-pack'),
+                    ('agent_stdio', 'hia-native', 'agent-pack')):
+                with self.subTest(builder=name, abi_status=status), tempfile.TemporaryDirectory(
+                        prefix='hia-native-pack-admission-') as folder:
+                    base = Path(folder)
+                    compiler, cold, output = base / 'compiler.fixture', base / 'cold.fixture', base / 'build'
+                    compiler.write_bytes(b'not executed: isolated setup fixture')
+                    cold.write_text('isolated build setup; not cold qualification\n')
+                    module = importlib.import_module('tools.build_hia_' + name)
+                    suffix = module.catalog_table() if name == 'agent_stdio' else b''
+                    witness, payload = packer_admission_witness(status, suffix)
+                    inspect_executable(payload)
+                    names = getattr(module, 'SOURCES', None)
+                    if names is None:
+                        names = [p.relative_to(module.ROOT).as_posix() for p in (
+                            module.DISPATCH, module.PACKER,
+                            module.ROOT / 'examples/hia_bootstrap/core_json_frontend.hepta')]
+                    sources = {n: sha256((module.ROOT / n).read_bytes()).hexdigest() for n in names}
+
+                    def compile_setup(directory, stage, unused_image, unused_source):
+                        image = directory / (stage + '.isolated.bin')
+                        image.write_bytes(witness if stage in ('packer', 'agent-packer')
+                                          else b'not executed: isolated image fixture')
+                        return image, {'scope': 'NONEXECUTING_BUILD_SETUP_FIXTURE'}
+
+                    def frontend_setup(directory, *args, **kwargs):
+                        directory.mkdir()
+                        image = directory / 'image.fixture'
+                        image.write_bytes(b'not executed: isolated frontend fixture')
+                        manifest = directory / 'manifest.json'
+                        manifest.write_text(json.dumps(dict(
+                            image_path=image.name, image_sha256=sha256(image.read_bytes()).hexdigest())))
+                        return manifest
+
+                    with ExitStack() as context:
+                        context.enter_context(patch.object(module, 'admit_cold_build', return_value=sources))
+                        context.enter_context(patch.object(module, 'current_sources', return_value=sources))
+                        context.enter_context(patch.object(module, 'compile_stage', side_effect=compile_setup))
+                        if hasattr(module, 'build_frontend'):
+                            context.enter_context(patch.object(module, 'build_frontend', side_effect=frontend_setup))
+                        if status:
+                            with self.assertRaises(ValueError):
+                                module.build(output, compiler, cold)
+                            self.assertFalse((output / target).exists())
+                            self.assertFalse((output / 'build.json').exists())
+                        else:
+                            executable = module.build(output, compiler, cold)
+                            self.assertEqual(executable.read_bytes(), payload)
+                    receipt = json.loads((output / (label + '.receipt.json')).read_bytes())
+                    self.assertEqual(receipt['status'], 'returned')
+                    self.assertEqual(receipt['abi_status'], status)
+                    self.assertEqual(receipt['core_u32'], len(payload))
+                    self.assertEqual(receipt['result_u64'], (status << 32) | len(payload))
+                    self.assertEqual(receipt['artifact_sha256'], sha256(witness).hexdigest())
+                    captured = (output / (label + '.output.bin')).read_bytes()
+                    self.assertEqual(captured[:len(payload)], payload)
+                    self.assertEqual(receipt['output_sha256'], sha256(captured).hexdigest())
+
+
 class ReleaseInstallerKernelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -215,9 +327,8 @@ class ReleaseInstallerKernelTests(unittest.TestCase):
         cold_path = os.environ.get('HEPTA_HIA_RELEASE_INSTALL_COLD_REPORT')
         if cold_path:
             from tools.build_hia_release_install import build
-            outer = json.loads(Path(cold_path).read_bytes())
-            inner = json.loads(Path(outer['nested_report']).read_bytes())
-            cls.app = build(cls.folder/'build', Path(inner['generations'][-1]['produced_image']), Path(cold_path))
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            cls.app = build(cls.folder/'build', compiler_from_cold_report(Path(cold_path)), Path(cold_path))
         else:
             # Real independent VM execution precedes B0. This is development
             # evidence, never a replacement for a completed matching cold run.
@@ -399,11 +510,81 @@ class ReleaseInstallerKernelTests(unittest.TestCase):
         release.chmod(0o500)
         self.run_app('verify',code=10)
 
+    def test_source_attestation_reads_native_files_and_rejects_invalid_inventories(self):
+        from tools.build_hia_native_store_release import _source_inventory_packet
+
+        self.run_app()
+        digest = sha256(self.wire).hexdigest()
+        files = reference_unpack(self.wire)
+        members = {name.decode(): sha256(data).hexdigest() for name, (_, data) in files.items()}
+        frame = _source_inventory_packet(self.wire, members)
+        result = self.run_app('attest', wire=frame, digest=digest)
+        self.assertTrue(json.loads(result.stdout)['source_attested'])
+        for name in members:
+            changed = dict(members, **{name: '0' * 64})
+            self.run_app('attest', wire=_source_inventory_packet(self.wire, changed), digest=digest, code=11)
+        for invalid in (frame[:-1], frame[:-16] + b'x' + frame[-16:],
+                        frame[:-16] + struct.pack('<Q8s', len(frame) + 1, b'HIAATT01'),
+                        _source_inventory_packet(self.wire, {'app': members['app']}),
+                        _source_inventory_packet(self.wire, dict(members, z='0' * 64))):
+            self.run_app('attest', wire=invalid, digest=digest, code=16)
+        swapped = frame[:len(self.wire)] + frame[len(self.wire):].replace(b'app', b'alt', 1)
+        self.run_app('attest', wire=swapped, digest=digest, code=11)
+        self.run_app('attest', wire=frame, digest='0' * 64, code=11)
+        installed = self.root / digest
+        peer = self.case / 'extra-hard-link'
+        os.link(installed / 'app', peer)
+        self.run_app('attest', wire=frame, digest=digest, code=10)
+        peer.unlink()
+        app = installed / 'app'
+        app.chmod(0o400)
+        self.run_app('attest', wire=frame, digest=digest, code=10)
+        app.chmod(0o500)
+        installed.chmod(0o700)
+        app.unlink()
+        app.symlink_to(self.app)
+        installed.chmod(0o500)
+        self.run_app('attest', wire=frame, digest=digest, code=10)
+
+    def test_source_attestation_refuses_a_replaced_depot_after_open(self):
+        import time
+        from tools.build_hia_native_store_release import _source_inventory_packet
+
+        self.run_app()
+        digest = sha256(self.wire).hexdigest()
+        members = {name.decode(): sha256(data).hexdigest()
+                   for name, (_, data) in reference_unpack(self.wire).items()}
+        prefix, trace = self.trace('pread64:delay_enter=1s:when=1')
+        with tempfile.TemporaryFile() as packet:
+            packet.write(_source_inventory_packet(self.wire, members))
+            packet.seek(0)
+            with subprocess.Popen([*prefix, str(self.app), 'attest', str(self.root), digest],
+                                  stdin=packet, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  env={'PATH': ''}) as process:
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline and process.poll() is None:
+                    if trace.exists() and re.search(r'openat\(\d+, "app",', trace.read_text()):
+                        break
+                    time.sleep(.01)
+                else:
+                    self.fail('attester did not open the original member')
+                self.root.rename(self.case / 'original-depot')
+                self.root.mkdir(mode=0o700)
+                stdout, stderr = process.communicate(timeout=10)
+        self.assertEqual((process.returncode, stdout, stderr), (12, b'', b''))
+        self.assertEqual(list(self.root.iterdir()), [])
+
     def test_count_name_and_transport_limits(self):
         self.run_app(wire=bundle([(f'file-{i}',0o400,b'') for i in range(256)]))
         self.run_app(wire=bundle([(f'file-{i}',0o400,b'') for i in range(257)]),code=16)
+        data = bundle([(f'file-{i}',0o400,b'') for i in range(MAX_RELEASE_MEMBERS)])
+        self.run_app(wire=b'HIAREL02'+data[8:])
+        excessive = bundle([(f'file-{i}',0o400,b'') for i in range(MAX_RELEASE_MEMBERS+1)])
+        self.run_app(wire=b'HIAREL02'+excessive[8:],code=16)
+        self.run_app(wire=b'HIAREL02'+self.wire[8:],code=16)
         self.run_app(wire=bundle([('x'*127,0o400,b'')]))
-        self.run_app(wire=b'\x00'*((64<<20)+1),code=17)
+        self.run_app(wire=bundle([('native-bundle', 0o400, b'\x01' * (64 << 20))]))
+        self.run_app(wire=b'\x00'*(WIRE_LIMIT+1),code=17)
 
     def test_existing_destination_and_dangling_symlink_remain_unchanged(self):
         digest = sha256(self.wire).hexdigest()

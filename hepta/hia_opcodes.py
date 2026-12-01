@@ -11,16 +11,24 @@ from hashlib import sha256
 import json
 from types import MappingProxyType
 
-from .hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES
+from .hia_schema import (LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES, ALL_PRIMITIVE_PROFILES,
+                         KERNEL_FENCE_SCHEMA, KERNEL_TLB_SCHEMA)
 
 WIDTHS = MappingProxyType({**{f"{s}{n}": n for s in ("i", "u") for n in (8, 16, 32, 64)},
                           "isize": 64, "usize": 64})
+# Only the original exact 64-bit width object reuses literal bounds.
+# Other widths keep the original arithmetic in the selected signedness branch.
+_SCALAR_WIDTH_64 = 64
 SCALARS = frozenset(WIDTHS) | {"bool", "unit"}
 OWNERS = frozenset({"buffer", "chain"})
 BYTE_RESOURCES = frozenset({"buffer", "readbuf", "mutbuf"})
 RESOURCES = BYTE_RESOURCES | OWNERS
 TYPES = SCALARS | RESOURCES
 EFFECTS = frozenset({"alloc", "read", "write", "trap"})
+KERNEL_EFFECTS = EFFECTS | frozenset({"atomic", "privilege"})
+WORD_LOADS = MappingProxyType({"buffer.load.u64.le": "little", "buffer.load.u64.be": "big"})
+WORD_STORES = MappingProxyType({"buffer.store.u64.le": "little", "buffer.store.u64.be": "big"})
+WORD_MEMORY = frozenset(WORD_LOADS) | frozenset(WORD_STORES)
 TRAP_CODES = frozenset({"user", "overflow", "division_by_zero", "bounds", "allocation"})
 EXECUTION_RESOURCE_FIELDS = frozenset({
     "allocations", "frees", "allocation_attempts", "owners_created", "owners_dropped",
@@ -193,23 +201,51 @@ def _table():
         OpcodeSpec("buffer.fill_range", ("mutbuf", "usize", "usize", "u8"), (), effects=("write", "trap"), traps=("bounds",), since=6, guards=("write:0",), semantic_rule="check_complete_range_before_fill"),
         OpcodeSpec("call", None, None, ("function",), guards=("callee_interface",), resource_transition="call", semantic_rule="checked_callee_and_parameter_loan_contract"),
     ]
+    for name, order in WORD_LOADS.items():
+        rows.append(OpcodeSpec(name, ("view", "usize"), ("u64",),
+            effects=("read", "trap"), traps=("bounds",), since=9,
+            guards=("read:0",), semantic_rule=f"checked_unaligned_u64_{order}_load"))
+    for name, order in WORD_STORES.items():
+        rows.append(OpcodeSpec(name, ("mutbuf", "usize", "u64"), (),
+            effects=("write", "trap"), traps=("bounds",), since=9,
+            guards=("write:0",), semantic_rule=f"check_complete_range_before_u64_{order}_store"))
     assert len({row.name for row in rows}) == len(rows)
     return MappingProxyType({row.name: row for row in rows})
 
 
 OPCODES = _table()
+# Ordinary Core v9 keeps its word operations. These two older kernel profiles
+# retain exactly Core v8 plus their explicitly reviewed instruction set.
+KERNEL_OPCODES = MappingProxyType({
+    **{name: spec for name, spec in OPCODES.items() if spec.since <= 8},
+    "x86.fence.mfence": OpcodeSpec(
+        "x86.fence.mfence", (), (), effects=("atomic",), since=9,
+        semantic_rule="x86_local_load_store_fence_no_device_or_intercpu_ack"),
+    "x86.tlb.invlpg": OpcodeSpec(
+        "x86.tlb.invlpg", ("u64",), (), effects=("privilege",), since=10,
+        semantic_rule="x86_local_linear_address_tlb_invalidate_requires_cpl0"),
+})
+_KERNEL_VERSIONS = MappingProxyType({KERNEL_FENCE_SCHEMA: 9, KERNEL_TLB_SCHEMA: 10})
+
+
+def _opcode_domain(schema):
+    if schema in _KERNEL_VERSIONS:
+        return KERNEL_OPCODES, _KERNEL_VERSIONS[schema]
+    if schema in PRIMITIVE_PROFILES:
+        return OPCODES, list(PRIMITIVE_PROFILES).index(schema) + 1
+    raise OpcodeRejected("unknown primitive schema; legacy/composite input requires an explicit adapter")
+
 # Terminator structure is consumed by the same parser as instruction attributes.
 TERMINATORS = MappingProxyType({"ret": ("op", "values"), "jump": ("op", "target", "args"),
                                "branch": ("op", "cond", "then", "else"), "trap": ("op", "code")})
 
 
 def opcode_spec(name: str, schema: str = LATEST_CORE_SCHEMA) -> OpcodeSpec:
-    if schema not in PRIMITIVE_PROFILES:
-        raise OpcodeRejected("unknown primitive schema; legacy/composite input requires an explicit adapter")
-    spec = OPCODES.get(name)
+    selected, version = _opcode_domain(schema)
+    spec = selected.get(name)
     if spec is None:
         raise OpcodeRejected(f"unsupported opcode {name}")
-    if list(PRIMITIVE_PROFILES).index(schema) + 1 < spec.since:
+    if version < spec.since:
         raise OpcodeRejected(f"{name} requires HIA program v{spec.since}")
     return spec
 
@@ -217,7 +253,13 @@ def opcode_spec(name: str, schema: str = LATEST_CORE_SCHEMA) -> OpcodeSpec:
 def scalar_value_valid(value, typ):
     if typ in WIDTHS:
         bits = WIDTHS[typ]
-        low, high = (-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if typ.startswith("i") else (0, (1 << bits) - 1)
+        low, high = (
+            ((-9223372036854775808, 9223372036854775807) if bits is _SCALAR_WIDTH_64
+             else (-(1 << (bits - 1)), (1 << (bits - 1)) - 1))
+            if typ.startswith("i")
+            else ((0, 18446744073709551615) if bits is _SCALAR_WIDTH_64
+                  else (0, (1 << bits) - 1))
+        )
         return type(value) is int and low <= value <= high
     return type(value) is bool if typ == "bool" else value is None if typ == "unit" else False
 
@@ -254,13 +296,13 @@ def check_instruction(spec: OpcodeSpec, operands, results, attributes) -> frozen
 def opcode_catalog(schema: str | None = None) -> dict:
     """Detached complete catalog; hashes bind metadata, never grant admission."""
     schema = LATEST_CORE_SCHEMA if schema is None else schema
-    if schema not in PRIMITIVE_PROFILES:
+    if schema not in ALL_PRIMITIVE_PROFILES:
         raise OpcodeRejected("catalog requires an exact primitive schema")
-    version = list(PRIMITIVE_PROFILES).index(schema) + 1
-    rows = [asdict(spec) for spec in OPCODES.values() if spec.since <= version]
+    selected, version = _opcode_domain(schema)
+    rows = [asdict(spec) for spec in selected.values() if spec.since <= version]
     visible_types = TYPES - ({"chain"} if version < 7 else set())
     result = {"schema": "hepta.hia.opcode-catalog.v1", "core_schema": schema,
-        "profile": PRIMITIVE_PROFILES[schema], "word_bits": 64,
+        "profile": ALL_PRIMITIVE_PROFILES[schema], "word_bits": 64,
         "types": sorted(visible_types),
         "type_groups": {k: sorted(v & visible_types) for k, v in _GROUPS.items()},
         "signature_rules": {"=N": "same type as zero-based operand N", "declared:T": "explicit result type in group T",
@@ -287,6 +329,11 @@ def render_opcode_reference() -> str:
         fmt = lambda values: "callee interface" if values is None else ", ".join(values) or "—"
         rows.append(f"| `{spec.name}` | v{spec.since} | {fmt(spec.operands)} | {fmt(spec.results)} | {fmt(spec.attributes)} | {fmt(spec.effects)} | {fmt(spec.guards)} |")
     rows += ["", "`int.cast` additionally requires `trap` in checked mode. `call` propagates all callee effects. Traps abort; normal/error-as-value returns must balance ownership. VM fuel, call depth, native stack, payload and allocator overhead are separate budgets.", "",
-        "Core v8 adds explicit `return_loans` contracts; it does not invent new opcodes. Assembly v1 accepts explicit primitive v6/v7/v8 and preserves this field. Historical schemas are accepted only through their named adapters; no profile is guessed.", "",
-        "Query the complete version-specific JSON with `hia catalog --schema hepta.hia.program.v8`. The catalog includes terminators, conditional effects, resource transitions, trap descriptions and exact scope limitations.", ""]
+        "Core v8 adds explicit `return_loans` contracts. Core v9 adds four fixed-width `u64` buffer operations. Assembly v1 accepts explicit primitive v6/v7/v8/v9 and preserves return origins. Historical schemas retain their own opcode inventories; no profile is guessed.", "",
+        "The v9 word operations accept unaligned byte offsets and explicit little/big endian order. They check `offset <= length` and `8 <= length - offset` using the complete 64-bit unsigned offset before any byte access. A failing store writes no bytes. Borrow permissions and distinct mutable-root rules are unchanged; these operations do not create pointers, loans, or payload allocations.", "",
+        "Query the complete version-specific JSON with `hia catalog --schema hepta.hia.program.v9`. The catalog includes terminators, conditional effects, resource transitions, trap descriptions and exact scope limitations.", ""]
     return "\n".join(rows)
+
+# Bind this executing module, including its top-level constants, to retained source.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

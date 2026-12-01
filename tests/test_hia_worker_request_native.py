@@ -51,6 +51,24 @@ def interpreted(raw, catalog=None):
 
 
 class WorkerRequestSourceTests(unittest.TestCase):
+    def test_standalone_admission_packer_is_reproduced_and_runs_in_the_core_vm(self):
+        from hepta.hia_agent_assembly import render_assembly
+        from tools.generate_hia_native_filter import WORKER_FILTER_MAGIC, WORKER_WORKSPACE_BYTES, document, template
+        from tests.test_hia_core_workspace_facts_native import vm_run
+
+        path = SOURCE.with_name('worker_request_filter_packer.hepta')
+        options = {'worker_request': True, 'workspace_bytes': WORKER_WORKSPACE_BYTES}
+        authored = document(magic=WORKER_FILTER_MAGIC, module=path.stem, **options)
+        self.assertEqual(path.read_text(), render_assembly(authored))
+        prefix, (call,) = template(**options)
+        payload = b'\x31\xc0\xc3'
+        frame = struct.pack('<2Q', WORKER_FILTER_MAGIC, len(payload)) + payload
+        expected = bytearray(prefix + payload)
+        struct.pack_into('<QQ', expected, 96, len(expected), len(expected))
+        struct.pack_into('<i', expected, call, len(prefix) - call - 4)
+        self.assertEqual(vm_run(path, frame, len(expected), 1), (len(expected), bytes(expected)))
+        self.assertEqual(vm_run(path, frame, 16, 1), (0xfffffffe, b'\xa5' * 16))
+
     def test_generated_source_and_independent_VM(self):
         from hepta.hia_agent_assembly import render_assembly
         from tools.generate_hia_worker_request import document
@@ -90,9 +108,8 @@ class WorkerRequestNativeTests(unittest.TestCase):
             cls.manifest = Path(development)
         elif cold:
             from tools.build_hia_json_preflight import build
-            report = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            compiler = compiler_from_cold_report(Path(cold))
             cls.manifest = build(cls.folder / 'qualified', compiler, Path(cold), candidate='worker-request')
         else:
             from tools.qualify_hia_selfhost import build_seed, compile_stage
@@ -190,6 +207,26 @@ class WorkerRequestNativeTests(unittest.TestCase):
         self.assertEqual(unknown[1]['response']['error']['retry_action'], 'observe_original')
         self.assertEqual(db.execute('SELECT state,response FROM requests WHERE key=?', (key,)).fetchone(), ('running', None))
 
+    def test_ordinary_worker_renders_admitted_terminal_envelope_without_host_encoder(self):
+        from hepta import hia_agent_worker as worker
+        from hepta.hia_agent_contract import catalog
+
+        def terminal_body_only(value):
+            if value.get('schema') == 'hia-agent-worker-report-v1':
+                raise AssertionError('host worker terminal encoder selected')
+            return wire(value)
+
+        catalog_sha = catalog()[1]
+        with patch.object(worker, 'wire', terminal_body_only):
+            completed = self.call_worker(wire(request({'section': 'manifest'}, catalog=catalog_sha)),
+                                         self.case / 'state')
+            refused = self.call_worker(wire(request({}, catalog=catalog_sha)), self.case / 'state')
+        for call, expected in ((completed, 'completed'), (refused, 'rejected')):
+            self.assertEqual(call[0], 0, call)
+            self.assertEqual(call[1]['response']['status'], expected)
+            self.assertTrue(call[1]['complete'])
+            self.assertIn('native_helpers_sha256', call[1])
+
     def test_errors_keep_original_report_correlation_and_never_create_store(self):
         value = request({'z': 1, 'a': {'request_sha256': 'keep'}})
         value['request_sha256'] = '0' * 64
@@ -213,19 +250,26 @@ class WorkerRequestNativeTests(unittest.TestCase):
         self.assertFalse((self.case / 'state').exists())
 
     def test_installed_wheel_resource_and_request_without_authoring_modules(self):
-        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, PUBLICATION_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
+        from tests.test_hia_agent_installed_resources import (
+            RESOURCES, EXECUTABLE_CAPTURE_RESOURCES, VM_INTEGER_DIVREM_RESOURCES,
+            VM_INTEGER_ARITHMETIC_RESOURCES, VM_INTEGER_SCALAR_RESOURCES,
+        )
         source = self.case / 'wheel-source'
         source.mkdir()
         shutil.copytree(ROOT / 'hepta', source / 'hepta', ignore=shutil.ignore_patterns('__pycache__'))
-        resources = (tuple('docs/' + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES + PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
+        resources = (
+            *RESOURCES, *EXECUTABLE_CAPTURE_RESOURCES, *VM_INTEGER_DIVREM_RESOURCES,
+            *VM_INTEGER_ARITHMETIC_RESOURCES, *VM_INTEGER_SCALAR_RESOURCES,
+        )
         for name in (*resources, 'setup.py', 'pyproject.toml', 'MANIFEST.in'):
             destination = source / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, destination)
         packaging_python = os.environ.get('HEPTA_HIA_TEST_PACKAGING_PYTHON', sys.executable)
         wheels, installed = self.case / 'wheels', self.case / 'installed'
+        from tests.hia_distribution_fixture import ordinary_wheel
         for command in ([packaging_python, '-B', '-m', 'pip', 'wheel', '--no-deps', '--no-index',
-                         '--no-build-isolation', '--wheel-dir', str(wheels), str(source)],):
+                         '--no-build-isolation', '--wheel-dir', str(wheels), str(ordinary_wheel(source, python=packaging_python))],):
             result = subprocess.run(command, cwd=self.case, capture_output=True, timeout=120)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         wheel, = wheels.glob('*.whl')

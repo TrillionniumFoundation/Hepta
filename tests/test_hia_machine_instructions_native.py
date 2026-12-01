@@ -221,9 +221,8 @@ class MachineInstructionsNativeTests(unittest.TestCase):
             from tools.build_hia_machine_instructions import build
             from tools.build_hia_machine_state import build as build_state
             from tools.build_hia_machine_encoding import build as build_encoding
-            outer = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(outer['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            compiler = compiler_from_cold_report(Path(cold))
             cls.manifest = build(cls.folder / 'instructions', compiler, Path(cold))
             cls.state_manifest = build_state(cls.folder / 'state', compiler, Path(cold))
             cls.encoding_manifest = build_encoding(cls.folder / 'encoding', compiler, Path(cold))
@@ -368,7 +367,7 @@ class MachineInstructionsNativeTests(unittest.TestCase):
         self.assertEqual(repeated.implementation_sha256, current.implementation_sha256)
         with self.selected():
             state_tests.assert_primitive_bridge_identity_bound(self, backend, (
-                'hia_machine_state_native.py', 'hia_machine_instructions_native.py', 'hia_json_wire_native.py'))
+                'hia_machine_state_native.py', 'hia_machine_instructions_native.py', 'hia_json_wire_native.py', 'hia_machine_transport.py', 'hia_exception_delivery.py'))
             from hepta import hia_machine_encoding_native as encoding_bridge
             from hepta import hia_machine_state_native as state_bridge
             from hepta import hia_machine_instructions_native as instruction_bridge
@@ -446,8 +445,9 @@ class MachineInstructionsNativeTests(unittest.TestCase):
             (case / 'processes.json').write_text(json.dumps(records, sort_keys=True, indent=2) + '\n')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             return result
+        from tests.hia_distribution_fixture import ordinary_wheel
         command([packaging_python, '-B', '-m', 'pip', 'wheel', '--no-cache-dir', '--no-deps',
-                 '--no-index', '--no-build-isolation', '--wheel-dir', str(wheels), str(source)], 'wheel-build')
+                 '--no-index', '--no-build-isolation', '--wheel-dir', str(wheels), str(ordinary_wheel(source, python=packaging_python))], 'wheel-build')
         wheel, = wheels.glob('*.whl')
         command([packaging_python, '-B', '-m', 'pip', 'install', '--no-cache-dir', '--no-deps',
                  '--no-index', '--target', str(installed), str(wheel)], 'wheel-install')

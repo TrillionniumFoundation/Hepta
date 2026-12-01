@@ -3,7 +3,7 @@
 The emitter owns instruction selection, stack locations, control-flow fixups,
 the internal calling convention, C entry wrappers and relocatable ELF output.
 Only shared-library linkage invokes an external tool, on an already generated
-object. Core v1-v8 operations keep the existing verifier and abort semantics.
+object. Core v1-v9 operations keep the existing verifier and abort semantics.
 This finite backend is not self-hosted and makes no refinement/performance claim.
 """
 from __future__ import annotations
@@ -26,8 +26,9 @@ from .clang_capture import run_bounded
 from .elf_shared_abi import inspect_owned_shared_elf
 from .native_tool_identity import digest_executable
 from .object_symbols import inspect_object_symbols
-from .hia_machine_x64 import Code
+from .hia_machine_x64 import Code, KernelCode
 from .hia_machine_elf import write_elf_object
+from .hia_opcodes import WORD_LOADS, WORD_STORES, WORD_MEMORY
 
 
 TARGET = "x86_64-unknown-linux-gnu"
@@ -41,7 +42,8 @@ IMPORTS = frozenset({"abort", "calloc", "malloc", "free", "memset", "memcpy", "m
 # They may remain private Core function names, never external entrypoints.
 _LOADER_HOOKS = frozenset({"_init", "_fini", "__gmon_start__", "__cxa_finalize", "__dso_handle",
                           "_ITM_registerTMCloneTable", "_ITM_deregisterTMCloneTable"})
-CORE_SCHEMAS = frozenset(f"hepta.hia.program.v{v}" for v in range(1, 9))
+CORE_SCHEMAS = frozenset(f"hepta.hia.program.v{v}" for v in range(1, 10))
+KERNEL_SCHEMAS = frozenset({"hepta.hia.program.kernel-fence.v1", "hepta.hia.program.kernel-tlb.v1"})
 WIDTHS = {**{f"{s}{n}": n for s in ("i", "u") for n in (8, 16, 32, 64)},
           "isize": 64, "usize": 64}
 BYTE_RESOURCES = frozenset({"buffer", "readbuf", "mutbuf"})
@@ -58,7 +60,8 @@ SUPPORTED_OPCODES = frozenset({
     "buffer.fill", "buffer.copy", "buffer.move_within", "buffer.swap",
     "buffer.copy_range", "buffer.fill_range", "call",
     "chain.empty", "chain.try_push", "chain.pop", "chain.is_empty", "chain.head_read", "chain.head_mut",
-})
+}) | WORD_MEMORY
+KERNEL_SUPPORTED_OPCODES = (SUPPORTED_OPCODES - WORD_MEMORY) | {"x86.fence.mfence", "x86.tlb.invlpg"}
 _ARG_REGS = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
 
 
@@ -79,13 +82,17 @@ def _reference_reject(message, code="E_HIA_PROGRAM_NATIVE"):
 
 
 def _implementation_hash():
-    digest = sha256()
+    from .hia_sha256_stream_native import selected_stream_hasher
+
+    native = selected_stream_hasher()
+    digest = sha256() if native is None else native.new()
     root = Path(__file__).parent
     for name in (
         "hia_schema.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py",
         "hia_json_preflight.py", "hia_program_composite.py", "hia_program_native.py",
         "hia_machine_x64.py", "hia_machine_encoding_native.py",
         "hia_machine_state_native.py", "hia_machine_instructions_native.py", "hia_machine_plan_native.py",
+        "hia_machine_transport.py", "hia_exception_delivery.py",
         "hia_core_lowering_native.py", "hia_core_lowering_selection.py",
         "hia_core_emitter_native.py", "hia_core_emitter_selection.py",
         "hia_host_import.py", "hia_byte_wrapper_native.py", "hia_byte_wrapper_selection.py",
@@ -93,7 +100,7 @@ def _implementation_hash():
         "hia_json_wire_native.py", "hia_instruction_policy_native.py",
         "hia_json_preflight_native.py", "hia_machine_elf.py", "hia_machine_plan.py", "hia_native_byte_abi.py", "hia_agent_exec.py", "hia_static_budget.py",
         "hia_heap_bound.py", "artifact_publication.py",
-        "clang_capture.py", "elf_shared_abi.py", "object_symbols.py",
+        "clang_capture.py", "elf_shared_abi.py", "hia_elf_shared_linker_native.py", "object_symbols.py",
         "object_structure.py", "native_tool_identity.py",
     ):
         digest.update(name.encode() + b"\0" + (root / name).read_bytes() + b"\0")
@@ -200,9 +207,48 @@ class HIAProgramMachine:
     foreign_buffer_exports: tuple[tuple[str, int], ...] = ()
 
 
+def _function_constructor_arguments(self, parent, fn, index):
+    """CPython argument-binding boundary; no retained lowering body."""
+    return None
+
+
+def _emitter_constructor_arguments(self, document, allowed_exports,
+                                   block_order=None, foreign_buffer_exports=(),
+                                   machine_plan=None):
+    """CPython argument-binding boundary; no retained lowering body."""
+    return None
+
+
+# The runtime uses func.__qualname__ for its own argument diagnostics.
+_function_constructor_arguments.__qualname__ = '_Function.__init__'
+_emitter_constructor_arguments.__qualname__ = '_Emitter.__init__'
+
+
+def _check_constructor_arguments(arguments, keywords, names, required, binder):
+    # Normal class-call keyword names are exact builtin strings. Do not repeat
+    # rich comparison/hash hooks for foreign string-subclass keyword names;
+    # that extension retains the previous selector timing and remains unproved.
+    if any(type(name) is not str for name in keywords):
+        return
+    count = len(arguments)
+    invalid = count > len(names)
+    if not invalid:
+        invalid = any(name not in names or name in names[:count]
+                      for name in keywords)
+    if not invalid:
+        invalid = any(name not in keywords for name in names[count:required])
+    if invalid:
+        # Let the interpreter decide precedence, spelling and suggestions. The
+        # typed no-body binder raises before any selected manifest is observed.
+        binder(None, *arguments, **keywords)
+        raise RuntimeError('native constructor argument boundary did not reject')
+
+
 class _Function:
-    def __new__(cls, parent, fn, index):
+    def __new__(cls, /, *args, **kwargs):
         if cls is _Function:
+            _check_constructor_arguments(args, kwargs, ('parent', 'fn', 'index'),
+                                         3, _function_constructor_arguments)
             from .hia_core_lowering_selection import selected_core_lowering
             owner = selected_core_lowering(globals())
             if owner is not None:
@@ -444,6 +490,23 @@ class _Function:
                 done = self.label("drop_done")
                 self.load(args[0], "rdi"); c.test("rdi", "rdi"); c.jcc("e", done)
                 c.call("free"); c.label(done)
+        elif op in WORD_MEMORY:
+            # Subtract only after the full-width offset check. Both guards
+            # precede address formation and the single unaligned word access.
+            self.load(args[0], "rdx", 1); self.load(args[1], "rcx")
+            c.cmp("rcx", "rdx"); self.fail_if("a")
+            c.sub("rdx", "rcx"); self.compare_imm("rdx", 8); self.fail_if("b")
+            self.load(args[0]); c.add("rax", "rcx")
+            if op in WORD_LOADS:
+                c.load("rax", "rax")
+                if WORD_LOADS[op] == "big":
+                    c.emit(bytes((0x48, 0x0f, 0xc8)))  # bswap rax
+                self.store(out[0])
+            else:
+                self.load(args[2], "rcx")
+                if WORD_STORES[op] == "big":
+                    c.emit(bytes((0x48, 0x0f, 0xc9)))  # bswap rcx
+                c.store("rax", 0, "rcx")
         elif op in {"buffer.load", "buffer.store"}:
             self.load(args[0], "rdx", 1); self.load(args[1], "rcx")
             c.cmp("rcx", "rdx"); self.fail_if("ae")
@@ -629,9 +692,32 @@ class _Function:
         self.parent.frames.append((self.fn["name"], self.frame))
 
 
+class _KernelFunction(_Function):
+    """Experimental lowering only, keeping the historical Core function ABI intact."""
+
+    def operation(self, ins):
+        op = ins["op"]
+        if op == "x86.fence.mfence":
+            self.c.mfence()
+        elif op == "x86.tlb.invlpg":
+            self.load(ins["args"][0])
+            self.c.invlpg("rax")
+        else:
+            super().operation(ins)
+
+
 class _Emitter:
-    def __new__(cls, document, allowed_exports, block_order=None, foreign_buffer_exports=(), machine_plan=None):
+    def __new__(cls, /, *args, **kwargs):
         if cls is _Emitter:
+            _check_constructor_arguments(args, kwargs,
+                ('document', 'allowed_exports', 'block_order',
+                 'foreign_buffer_exports', 'machine_plan'),
+                2, _emitter_constructor_arguments)
+            from .hia_core_lowering_native import MAGIC_V2
+            from .hia_core_lowering_selection import selected_core_lowering
+            core = selected_core_lowering(globals())
+            if core is not None and core.protocol_magic == MAGIC_V2:
+                return object.__new__(core.emitter_class(cls))
             from .hia_core_emitter_selection import selected_core_emitter
             owner = selected_core_emitter(globals())
             if owner is not None:
@@ -741,6 +827,58 @@ class _Emitter:
                                text_alignment=max(16, self.function_alignment))
         return text, obj
 
+class _KernelEmitter(_Emitter):
+    """Experimental typed kernel emitter; never the qualified v1-v8 owner."""
+
+    def __init__(self, document, allowed_exports, block_order=None, foreign_buffer_exports=(), machine_plan=None):
+        from .hia_machine_plan import code_options
+        from .hia_core_emitter_selection import selected_core_emitter
+        from .hia_core_lowering_selection import active_core_lowering
+        if selected_core_emitter(globals()) is not None or active_core_lowering() is not None:
+            _reference_reject("experimental kernel lowering lacks a qualified Core owner", "E_HIA_PROGRAM_PROFILE")
+        super().__init__(document, allowed_exports, block_order, foreign_buffer_exports, machine_plan)
+        self.c = KernelCode(**code_options(machine_plan))
+
+    def render(self):
+        # Future Core additions require an explicit lowering review. A growing
+        # verifier registry cannot silently widen this backend through prefixes.
+        if self.document["schema"] not in KERNEL_SCHEMAS:
+            _reject("Core schema lacks a reviewed direct lowering", "E_HIA_PROGRAM_PROFILE")
+        for fn in self.document["functions"]:
+            types = [p["type"] for p in fn["params"]] + fn["returns"]
+            for block in fn["blocks"]:
+                types.extend(p["type"] for p in block["params"])
+                if block["term"]["op"] not in {"ret", "jump", "branch", "trap"}:
+                    _reject("terminator lacks a reviewed direct lowering", "E_HIA_PROGRAM_PROFILE")
+                for instruction in block["ops"]:
+                    if instruction["op"] not in KERNEL_SUPPORTED_OPCODES:
+                        _reject("opcode lacks a reviewed direct lowering", "E_HIA_PROGRAM_PROFILE")
+                    types.extend(p["type"] for p in instruction["out"])
+            if any(typ not in _TYPES for typ in types):
+                _reject("type lacks a reviewed direct lowering", "E_HIA_PROGRAM_PROFILE")
+        functions = self.document["functions"]
+        if self.machine_plan is not None and "function_order" in self.machine_plan:
+            by_name = {fn["name"]: fn for fn in functions}
+            functions = [by_name[name] for name in self.machine_plan["function_order"]]
+        for fn in functions:
+            self.c.align(self.function_alignment)
+            _KernelFunction(self, fn, self.indices[fn["name"]]).render()
+        for fn in functions:
+            self.c.align(self.function_alignment)
+            self.wrapper(fn)
+        missing = set(self.document.get("exports", [])) - set(self.exports)
+        if missing:
+            _reject("explicit exports have signatures outside the native C ABI: " + ", ".join(sorted(missing)), "E_HIA_PROGRAM_ABI")
+        if not 1 <= len(self.exports) <= 128:
+            _reject("native profile requires between 1 and 128 admitted entrypoints")
+        if len(self.c.data) > MAX_TEXT_BYTES:
+            _reject("direct code exceeds the text budget", "E_HIA_PROGRAM_LIMIT")
+        text, relocations = self.c.finalize()
+        obj = write_elf_object(text, self.symbols, relocations,
+                               text_alignment=max(16, self.function_alignment))
+        return text, obj
+
+
 
 def validate_block_layout_plan(program, machine_plan):
     """Compatibility entry for v1 layouts and explicit v2 machine choices.
@@ -788,8 +926,10 @@ def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=
     plan = None if machine_plan is None else validate_block_layout_plan(checked, machine_plan)
     plan_hash = None if plan is None else sha256(json.dumps(
         plan, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
-    emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints,
-                       None if plan is None else plan["block_order"], byte_exports, plan)
+    document = checked.as_dict()
+    emitter_cls = _KernelEmitter if document["schema"] in KERNEL_SCHEMAS else _Emitter
+    emitter = emitter_cls(document, checked.scalar_entrypoints,
+                          None if plan is None else plan["block_order"], byte_exports, plan)
     text, obj = emitter.render()
     if len(obj) > MAX_ARTIFACT_BYTES:
         _reject("object exceeds artifact byte budget", "E_HIA_PROGRAM_LIMIT")
@@ -878,7 +1018,8 @@ def _host():
 
 
 def compile_program_machine(image, *, program, output, kind="shared", linker="cc", command_log=None,
-                            machine_plan=None, parent_death_guard=False, timeout_seconds=None):
+                            machine_plan=None, parent_death_guard=False, timeout_seconds=None,
+                            verified_shared=False):
     """Publish a rederived object, or link and inspect a native shared library."""
     if command_log is not None and type(command_log) is not list:
         _reject("command log must be a plain list", "E_HIA_COMMAND_LOG")
@@ -909,8 +1050,23 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
     tool_digest = None
     toolchain = None
     linker_mode = None
+    native_linker = None
+    native_linker_identity = None
+    verified_linker = None
+    verified_linker_identity = None
     flags = []
-    if kind == "shared":
+    if kind == "shared" and (verified_shared or linker == "ld"):
+        from .hia_elf_verified_linker_native import selected_verified_linker, verified_linker_matches
+        verified_linker = selected_verified_linker(package_default=linker == "ld")
+        if verified_linker is not None:
+            verified_linker_identity = verified_linker.identity()
+    if kind == "shared" and not verified_shared:
+        from .hia_elf_shared_linker_native import selected_shared_linker, shared_linker_matches
+        native_linker = selected_shared_linker(package_default=linker == "cc")
+        if native_linker is not None:
+            native_linker_identity = native_linker.identity()
+
+    def hosted_linker():
         found = shutil.which(linker)
         if found is None:
             _reject("GNU ld or a native C linker driver is required for shared linkage")
@@ -929,33 +1085,74 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
                     {"x86_64-linux-gnu", "x86_64-pc-linux-gnu", "x86_64-unknown-linux-gnu"}):
                 _reject("linker driver must target x86_64 GNU/Linux")
             default_target = triple.stdout.strip()
-        toolchain = {"path": str(tool), "sha256": tool_digest,
-                     "version": version.stdout.splitlines()[0] if version.stdout else "",
-                     "default_target": default_target, "mode": linker_mode,
-                     "role": "link_generated_object_only"}
+        identity = {"path": str(tool), "sha256": tool_digest,
+                    "version": version.stdout.splitlines()[0] if version.stdout else "",
+                    "default_target": default_target, "mode": linker_mode,
+                    "role": "link_generated_object_only"}
+        return tool, tool_digest, linker_mode, identity
     with tempfile.TemporaryDirectory(prefix=".hia-direct-", dir=destination.parent) as directory:
         obj = Path(directory) / "program.o"
         obj.write_bytes(image.object_bytes)
         artifact = obj
+        used_verified_linker = False
         if kind == "shared":
             artifact = Path(directory) / "program.so"
-            # The reviewed Safe Core consumer checks both loader lookup tables.
-            # GNU ld's default hash style varies across distributions; freeze
-            # this part of the produced ELF contract and retain it in receipts.
-            flags = (["-m", "elf_x86_64", "-shared", "-z", "defs", "-z", "noexecstack", "-z", "relro", "-z", "now", "--build-id=none", "--hash-style=both"]
-                     if linker_mode == "gnu-ld" else
-                     ["-shared", "-Wl,-z,defs", "-Wl,-z,noexecstack", "-Wl,-z,relro", "-Wl,-z,now", "-Wl,--build-id=none", "-Wl,--hash-style=both"])
-            libraries = ["-lc"] if linker_mode == "gnu-ld" else []
-            result = _run_logged([str(tool), *flags, str(obj), *libraries, "-o", str(artifact)],
-                                 command_log=command_log, parent_death_guard=parent_death_guard,
-                                 timeout=remaining(60), stdout_limit=65536, stderr_limit=1048576)
-            if result.returncode:
-                _reject("linker rejected generated machine object: " + result.stderr[:3000])
+            if verified_linker is not None:
+                remaining(60)
+                try:
+                    if verified_shared:
+                        verified_linker.link(image.object_bytes, artifact)
+                        used_verified_linker = True
+                    elif len(image.exports) == 1:
+                        # A loan wrapper may import abort. The verified linker
+                        # can place that import without an anonymous zero-fill
+                        # load tail the independent Safe Core check rejects.
+                        used_verified_linker = verified_linker.try_link(image.object_bytes, artifact)
+                except ValueError as error:
+                    _reject(str(error))
+                remaining(60)
+            if used_verified_linker:
+                toolchain = verified_linker.toolchain(verified_linker_identity)
+            elif native_linker is not None:
+                toolchain = {"path": None, "sha256": native_linker.image_sha256, "version": "hia-elf-shared-linker.v1",
+                             "default_target": "elf_x86_64", "mode": "hia", "role": "link_generated_object_only"}
+                remaining(60)
+                try:
+                    artifact.write_bytes(native_linker.link(image.object_bytes))
+                except ValueError as error:
+                    _reject(str(error))
+                remaining(60)
+            else:
+                tool, tool_digest, linker_mode, toolchain = hosted_linker()
+                # Freeze both loader lookup tables on the compatibility route.
+                flags = (["-m", "elf_x86_64", "-shared", "-z", "defs", "-z", "noexecstack", "-z", "relro", "-z", "now", "--build-id=none", "--hash-style=both"]
+                         if linker_mode == "gnu-ld" else
+                         ["-shared", "-Wl,-z,defs", "-Wl,-z,noexecstack", "-Wl,-z,relro", "-Wl,-z,now", "-Wl,--build-id=none", "-Wl,--hash-style=both"])
+                libraries = ["-lc"] if linker_mode == "gnu-ld" else []
+                result = _run_logged([str(tool), *flags, str(obj), *libraries, "-o", str(artifact)],
+                                     command_log=command_log, parent_death_guard=parent_death_guard,
+                                     timeout=remaining(60), stdout_limit=65536, stderr_limit=1048576)
+                if result.returncode:
+                    _reject("linker rejected generated machine object: " + result.stderr[:3000])
         data = _read_artifact(artifact)
+        if used_verified_linker and not verified_shared:
+            # The optional linker only produces bytes. Independently check
+            # the claimed profile, without retrying an invalid candidate.
+            from .hia_safe_core_elf import bind_final_artifact
+            bind_final_artifact(image.object_bytes, data, image.exports[0])
         inventory = inspect_owned_shared_elf(data, image.exports) if kind == "shared" else _inspect_object(data, image.exports)
         def recheck():
             if _implementation_hash() != image.implementation_sha256 or (tool is not None and digest_executable(tool) != tool_digest):
                 _reject("implementation or linker driver changed during build", "E_HIA_PROGRAM_STALE")
+            if not used_verified_linker and native_linker is not None:
+                try:
+                    retained = shared_linker_matches(native_linker_identity)
+                except (OSError, ValueError):
+                    retained = False
+                if not retained:
+                    _reject("HIA shared linker changed during build", "E_HIA_PROGRAM_STALE")
+            if verified_linker is not None and not verified_linker_matches(verified_linker_identity):
+                _reject("verified HIA linker changed during build", "E_HIA_PROGRAM_STALE")
         recheck()
         published = publish_verified(artifact, destination, data)
         try:
@@ -977,7 +1174,7 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
             "machine_plan_sha256": image.machine_plan_sha256,
             "foreign_buffer_exports": [list(pair) for pair in image.foreign_buffer_exports],
             "implicit_profitability_optimizer_used": False,
-            "parent_death_guarded_linker": bool(parent_death_guard) if kind == "shared" else False,
+            "parent_death_guarded_linker": bool(parent_death_guard and tool is not None),
             "external_abi": ("SysV AMD64 scalar C functions plus explicit synchronous borrowed-byte pointer/length entrypoints"
                              if image.foreign_buffer_exports else
                              "SysV AMD64 scalar C functions; resources and multiple results are internal"),
@@ -993,7 +1190,7 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
                 "llvm_ir_used": False, "llvm_codegen_used": False, "assembler_used": False,
                 "source_ast_required": False, "rust_reference_required": False,
                 "rust_codegen_used": False, "c_codegen_used": False, "fallback_used": False,
-                "external_linker_used": kind == "shared", "native_execution_qualified": False,
+                "external_linker_used": tool is not None, "native_execution_qualified": False,
                 "backend_refinement_proved": False, "whole_language_soundness_proved": False,
                 "self_hosted": False, "foreign_buffer_entrypoints_exposed": bool(image.foreign_buffer_exports)}}
 
@@ -1012,3 +1209,7 @@ def build_program_machine(document, output, *, kind="shared", linker="cc", targe
     if budget is not None:
         result["bounded_resources"] = budget
     return result
+
+# Bind this executing module, including its top-level constants, to retained source.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)
