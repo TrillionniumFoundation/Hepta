@@ -566,7 +566,13 @@ def stage_source_snapshot(destination, root=ROOT):
     root, destination = Path(root).absolute(), Path(destination).absolute()
     _require(destination.is_dir() and not any(destination.iterdir()),
              "source snapshot needs a new empty destination")
-    names = sorted(set(SOURCE_FILES) | set(REQUIRED))
+    # The hosted source contract also captures the complete Python package.
+    # Its static tuple alone omits build-time helpers such as the Slot extension
+    # builder. Keep those development inputs under the same physical-file
+    # checks below; they do not enter the native source authority.
+    package_sources = {path.relative_to(root).as_posix()
+                       for path in (root / "hepta").rglob("*.py")}
+    names = sorted(set(SOURCE_FILES) | set(REQUIRED) | package_sources)
     files, captures = {}, {}
     for name in names:
         _safe(name)
