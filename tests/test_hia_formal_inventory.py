@@ -1,11 +1,12 @@
 """Fail-closed proof inventory, kernel dependency and archive-custody controls."""
 from pathlib import Path
+from hashlib import sha256
 import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools.qualify_hia_formal_inventory import ROOT, MODELS, assemble_models, dependencies
+from tools.qualify_hia_formal_inventory import ROOT, MODELS, MODEL_SOURCE_SHA256, assemble_models, dependencies
 from tools.install_hia_proof_checker import install
 
 
@@ -47,23 +48,32 @@ class FormalInventoryTests(unittest.TestCase):
                        "\ntheorem placeholder : False := by sorry\n",
                        "\nnamespace AuditGap\nprivate axiom unchecked : False\n"
                        "  theorem hidden : False := unchecked\nend AuditGap\n",
-                       "\nnamespace AuditGap\n@[implemented_by fake] theorem hidden : True := by trivial\nend AuditGap\n"):
+                       "\nnamespace AuditGap\n@[implemented_by fake] theorem hidden : True := by trivial\nend AuditGap\n",
+                       "\nnamespace AuditGap\ntheorem probe : True := by\n"
+                       "  run_tac do\n    Lean.logInfo (String.mk ['o','k'])\n  trivial\nend AuditGap\n"):
             with self.subTest(suffix=suffix):
                 path.write_text(original + suffix)
-                with self.assertRaises(ValueError):
-                    assemble_models(root)
+                # Exercise the lexical diagnostics too; the production path
+                # independently refuses a changed source profile first.
+                with patch.dict(MODEL_SOURCE_SHA256, {"HiaSelectedCore": sha256(path.read_bytes()).hexdigest()}):
+                    with self.assertRaises(ValueError):
+                        assemble_models(root)
 
     def test_indented_theorem_is_included_and_nested_comment_cannot_hide_code(self):
         root = self.copy_models()
         path = root / "formal/HiaSelectedCore.lean"
         original = path.read_text()
         path.write_text(original + "\nnamespace Extra\n  theorem included : True := by trivial\nend Extra\n")
-        _, names, _ = assemble_models(root)
+        with self.assertRaisesRegex(ValueError, "source profile changed"):
+            assemble_models(root)
+        with patch.dict(MODEL_SOURCE_SHA256, {"HiaSelectedCore": sha256(path.read_bytes()).hexdigest()}):
+            _, names, _ = assemble_models(root)
         self.assertIn("Extra.included", names)
         self.assertEqual(len(names), 115)
         path.write_text(original + "\n/- comment /- inner -/ still comment -/\nprivate axiom bad : False\n")
-        with self.assertRaises(ValueError):
-            assemble_models(root)
+        with patch.dict(MODEL_SOURCE_SHA256, {"HiaSelectedCore": sha256(path.read_bytes()).hexdigest()}):
+            with self.assertRaises(ValueError):
+                assemble_models(root)
 
     def test_incomplete_duplicate_and_custom_axiom_reports_reject(self):
         name = "HiaSelectedCore.run_append"

@@ -33,9 +33,23 @@ MODELS = (
     ("HiaInitializationPrefix", ("Lean.Elab.Tactic.Omega",)),
     ("HiaNduBudgetErasure", ("Lean.Elab.Tactic.Omega",)),
 )
+# Lean elaboration is executable metaprogramming. A lexical reject list is
+# useful diagnostics, not a sandbox for arbitrary Lean. Only this explicitly
+# reviewed source profile is admitted to the replay process. Model changes
+# require reviewing and updating this profile, followed by an actual replay.
+MODEL_SOURCE_SHA256 = {
+    "HiaCapabilityBorrow": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3",
+    "HiaCapabilityLifecycle": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020",
+    "HiaCapabilityRenaming": "8b427bae5f716c3a39945df652f63a75351aab12ee5f32a6b848fbec3997f4dc",
+    "HiaInitializationPrefix": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+    "HiaNduBudgetErasure": "6f3583caf3c3b952356485884d62d60fc99ca094c172feef153fcd60915d5107",
+    "HiaRegisterSafety": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+    "HiaSelectedCore": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+}
 ALLOWED_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
 CLAIMS = {
     "all_retained_lean_models_replayed": True,
+    "reviewed_model_source_profile_matched": True,
     "theorem_axiom_dependencies_checked": True,
     "changed_model_rejected_by_kernel": True,
     "python_checker_soundness_proved": False,
@@ -97,6 +111,7 @@ def assemble_models(root=ROOT):
     for name, imports in MODELS:
         path = root / "formal" / (name + ".lean")
         raw = path.read_bytes()
+        require(digest(raw) == MODEL_SOURCE_SHA256[name], "Lean model source profile changed; explicit review required: " + name)
         text = raw.decode("utf-8")
         code = model_code(text)
         # InitializationPrefix already prints its own axioms. Check the targets
@@ -106,7 +121,8 @@ def assemble_models(root=ROOT):
         require(found_imports == imports and len(re.findall(r"\bimport\b", code)) == len(imports),
                 "unreviewed imports in " + name)
         require(re.search(r"\b(axiom|constant|opaque|unsafe|initialize|builtin_initialize|"
-                          r"run_elab|run_cmd|elab|macro|macro_rules|syntax|set_option|"
+                          r"run_elab|run_cmd|run_tac|run_meta|elab|elab_rules|macro|macro_rules|"
+                          r"declare_syntax_cat|syntax|set_option|"
                           r"sorry|admit|native_decide|private|protected|partial|"
                           r"attribute|local|scoped|notation|infix|prefix|postfix)\b|#|@\[", clean) is None,
                 "unreviewed executable declaration or proof placeholder in " + name)

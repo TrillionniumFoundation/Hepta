@@ -25,6 +25,15 @@ are limited to `propext`, `Quot.sound`, and `Classical.choice`; custom axioms an
 `sorryAx` cannot qualify a positive theorem. A semantic change to capability
 kind renaming must be rejected at the intended preservation theorem.
 
+Lean elaboration can execute metaprograms. This command is therefore **not a
+sandbox for arbitrary Lean input**: the seven reviewed model source hashes
+are pinned in the runner before any model reaches the kernel process. Updating
+a model requires an explicit review and profile update, then a real replay;
+the hash check itself is not a theorem proof. Additional lexical diagnostics
+reject hidden axioms, omitted theorem declarations and unreviewed elaboration
+entries such as `run_tac`. The actual positive and semantic-mutation kernel
+runs remain mandatory after the source-profile check.
+
 The original selected-Core, register-rewrite and initialization-prefix
 qualification commands also run, including their original negative mutations.
 The selected-Core commands reverify actual Core inputs before exporting them
