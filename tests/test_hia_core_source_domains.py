@@ -13,9 +13,9 @@ class CoreSourceDomainTests(unittest.TestCase):
     def test_actual_workflow_preserves_every_original_method_once_across_domains(self):
         proof = gate.audit_core_source_partition(WORKFLOW)
         self.assertTrue(proof['complete_disjoint_partition'])
-        self.assertEqual(len(proof['original_method_ids']), 23)
+        self.assertEqual(len(proof['original_method_ids']), 32)
         self.assertEqual(len(proof['physical_method_ids']), 9)
-        self.assertEqual(len(proof['retained_method_ids']), 14)
+        self.assertEqual(len(proof['retained_method_ids']), 23)
         self.assertEqual(set(proof['original_method_ids']),
                          set(proof['physical_method_ids']) | set(proof['retained_method_ids']))
         self.assertFalse(set(proof['physical_method_ids']) & set(proof['retained_method_ids']))
@@ -36,6 +36,8 @@ class CoreSourceDomainTests(unittest.TestCase):
             raw.replace(line, line + restored, 1),
             raw.replace(line, line + "              'tests.test_hia_native_transport_failures',\n", 1),
             raw.replace('--domain core-caller-inventory ', '--domain original393 ', 1),
+            raw.replace('--domain core-delivery-source ', '--domain original393 ', 1),
+            raw.replace(line, line + "              'tests.test_hia_delivery_diagnostic_sources.DeliveryDiagnosticSourceTests',\n", 1),
         )
         with tempfile.TemporaryDirectory(prefix='hia-core-source-partition-') as temporary:
             path = Path(temporary) / 'workflow.yml'

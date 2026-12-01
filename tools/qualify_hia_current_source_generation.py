@@ -318,7 +318,147 @@ CORE_SOURCE_METHODS["core-artifact-inventory"] = {
         }
     }
 }
+CORE_SOURCE_METHODS["core-delivery-source"] = {
+    "tests.test_hia_delivery_diagnostic_sources.DeliveryDiagnosticSourceTests.test_01_actual_and_every_exact_old_current_map_reach_original_outer_guards": {
+        "path": "tests/test_hia_delivery_diagnostic_sources.py",
+        "physical_module": {
+            "bytes": 25162,
+            "sha256": "f8c993362dccdec1658f43f9ca81f7f7f661664810fbc238ab7b060fc063d489"
+        },
+        "retained_module": {
+            "bytes": 25162,
+            "sha256": "f8c993362dccdec1658f43f9ca81f7f7f661664810fbc238ab7b060fc063d489"
+        },
+        "method": {
+            "bytes": 1348,
+            "sha256": "2cfd6045585ba6189e4e85a62296c608d84fce46bf7229a9a0574fcf2a9707d6"
+        }
+    },
+    "tests.test_hia_delivery_diagnostic_sources.DeliveryDiagnosticSourceTests.test_02_fixed_sources_missing_authorities_rereads_and_no_cache_reject_drift": {
+        "path": "tests/test_hia_delivery_diagnostic_sources.py",
+        "physical_module": {
+            "bytes": 25162,
+            "sha256": "f8c993362dccdec1658f43f9ca81f7f7f661664810fbc238ab7b060fc063d489"
+        },
+        "retained_module": {
+            "bytes": 25162,
+            "sha256": "f8c993362dccdec1658f43f9ca81f7f7f661664810fbc238ab7b060fc063d489"
+        },
+        "method": {
+            "bytes": 3408,
+            "sha256": "44826b42729c6b32f98e915a53d7057cb8a2834423fb5ca016118ca2898ec2c2"
+        }
+    },
+    "tests.test_hia_delivery_diagnostic_sources.DeliveryDiagnosticSourceTests.test_03_original_outer_map_checks_and_typed_inverse_negative_controls": {
+        "path": "tests/test_hia_delivery_diagnostic_sources.py",
+        "physical_module": {
+            "bytes": 25162,
+            "sha256": "f8c993362dccdec1658f43f9ca81f7f7f661664810fbc238ab7b060fc063d489"
+        },
+        "retained_module": {
+            "bytes": 25162,
+            "sha256": "f8c993362dccdec1658f43f9ca81f7f7f661664810fbc238ab7b060fc063d489"
+        },
+        "method": {
+            "bytes": 4669,
+            "sha256": "bd9d93818470a874838a2cf270bf527bb7023fec8cf2a7d55c594436cb620ddf"
+        }
+    },
+    "tests.test_hia_cost_context_caller_delivery_source.CostContextCallerDeliverySourceTests.test_01_both_complete_inventories_keep_all_cost_context_and_journal_combinations": {
+        "path": "tests/test_hia_cost_context_caller_delivery_source.py",
+        "physical_module": {
+            "bytes": 18676,
+            "sha256": "6a8a52f6a4222ad67e360e85733b300436ddf3f5f9c004e03d5bb276874f5a26"
+        },
+        "retained_module": {
+            "bytes": 18676,
+            "sha256": "6a8a52f6a4222ad67e360e85733b300436ddf3f5f9c004e03d5bb276874f5a26"
+        },
+        "method": {
+            "bytes": 4141,
+            "sha256": "4900135751d9b64d470e2d5b8cda1068db0e7e43b9f81fb9519c869159dec3e6"
+        }
+    },
+    "tests.test_hia_cost_context_caller_delivery_source.CostContextCallerDeliverySourceTests.test_02_all_fixed_captures_refuse_missing_drift_cache_and_terminal_mutation": {
+        "path": "tests/test_hia_cost_context_caller_delivery_source.py",
+        "physical_module": {
+            "bytes": 18676,
+            "sha256": "6a8a52f6a4222ad67e360e85733b300436ddf3f5f9c004e03d5bb276874f5a26"
+        },
+        "retained_module": {
+            "bytes": 18676,
+            "sha256": "6a8a52f6a4222ad67e360e85733b300436ddf3f5f9c004e03d5bb276874f5a26"
+        },
+        "method": {
+            "bytes": 1603,
+            "sha256": "e724991dd0461a57fa3145569b8e2c12c9eadda86e9f0fdba17ddcb937e9413c"
+        }
+    },
+    "tests.test_hia_cost_context_caller_delivery_source.CostContextCallerDeliverySourceTests.test_03_actual_outer_maps_and_prior_valid_source_swaps_remain_bound": {
+        "path": "tests/test_hia_cost_context_caller_delivery_source.py",
+        "physical_module": {
+            "bytes": 18676,
+            "sha256": "6a8a52f6a4222ad67e360e85733b300436ddf3f5f9c004e03d5bb276874f5a26"
+        },
+        "retained_module": {
+            "bytes": 18676,
+            "sha256": "6a8a52f6a4222ad67e360e85733b300436ddf3f5f9c004e03d5bb276874f5a26"
+        },
+        "method": {
+            "bytes": 3446,
+            "sha256": "6ce92a075bb80ef47105b7f2755631f408c4e4f29d725748ab85944f28ea8180"
+        }
+    },
+    "tests.test_hia_cost_context_caller_delivery_source.CostContextCallerDeliverySourceTests.test_04_whole_inverse_and_forward_require_exact_paths_and_typed_splices": {
+        "path": "tests/test_hia_cost_context_caller_delivery_source.py",
+        "physical_module": {
+            "bytes": 18676,
+            "sha256": "6a8a52f6a4222ad67e360e85733b300436ddf3f5f9c004e03d5bb276874f5a26"
+        },
+        "retained_module": {
+            "bytes": 18676,
+            "sha256": "6a8a52f6a4222ad67e360e85733b300436ddf3f5f9c004e03d5bb276874f5a26"
+        },
+        "method": {
+            "bytes": 3179,
+            "sha256": "95bfc9e7e45ea39e668d0674d23eabd1f98959f7caadef507fbe41c4743f066c"
+        }
+    },
+    "tests.test_hia_delivery_journal_preparation.DeliveryJournalPreparationSourceTests.test_01_complete_original_guards_consume_exact_current_proof_and_keep_literal_authority": {
+        "path": "tests/test_hia_delivery_journal_preparation.py",
+        "physical_module": {
+            "bytes": 10783,
+            "sha256": "a4c223eed405174f2843e186525fbd33755b41bd5679bb8766d1b9b50c51ec99"
+        },
+        "retained_module": {
+            "bytes": 10783,
+            "sha256": "a4c223eed405174f2843e186525fbd33755b41bd5679bb8766d1b9b50c51ec99"
+        },
+        "method": {
+            "bytes": 2915,
+            "sha256": "5f5f0862e086b5d88e8012404386c9d69962238e4200175eaedb1ec9851479bb"
+        }
+    },
+    "tests.test_hia_delivery_journal_preparation.DeliveryJournalPreparationSourceTests.test_02_all_new_captures_prior_gap_and_actual_outer_map_fail_closed": {
+        "path": "tests/test_hia_delivery_journal_preparation.py",
+        "physical_module": {
+            "bytes": 10783,
+            "sha256": "a4c223eed405174f2843e186525fbd33755b41bd5679bb8766d1b9b50c51ec99"
+        },
+        "retained_module": {
+            "bytes": 10783,
+            "sha256": "a4c223eed405174f2843e186525fbd33755b41bd5679bb8766d1b9b50c51ec99"
+        },
+        "method": {
+            "bytes": 3725,
+            "sha256": "3f13d83045ab957d14717f3a1d3ab12cf1a723fe7b0dc346f4a3feb11a9b3ea8"
+        }
+    }
+}
 CORE_SOURCE_CLASS_SELECTORS = [
+    "tests.test_hia_delivery_diagnostic_sources.DeliveryDiagnosticSourceTests",
+    "tests.test_hia_cost_context_caller_delivery_source.CostContextCallerDeliverySourceTests",
+    "tests.test_hia_delivery_journal_preparation.DeliveryJournalPreparationSourceTests",
     "tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests",
     "tests.test_hia_evaluation_caller_admission",
     "tests.test_hia_evaluation_native.EvaluationSourceTests",
@@ -387,7 +527,7 @@ def audit_core_source_partition(workflow):
     _, original_ids = load_declared_suite(tuple(CORE_SOURCE_CLASS_SELECTORS))
     _, physical_ids = load_declared_suite(physical)
     retained_ids = tuple(identity for methods in CORE_SOURCE_METHODS.values() for identity in methods)
-    if (len(original_ids) != 23 or len(physical_ids) != 9 or len(retained_ids) != 14
+    if (len(original_ids) != 32 or len(physical_ids) != 9 or len(retained_ids) != 23
             or len(set(retained_ids)) != len(retained_ids)
             or set(physical_ids) & set(retained_ids)
             or set(physical_ids) | set(retained_ids) != set(original_ids)):
@@ -419,6 +559,9 @@ DOMAINS = {
     "core-caller-inventory": (tuple(CORE_SOURCE_METHODS["core-caller-inventory"]), 6, ORIGINAL_TIMEOUT,
         "hepta.hia.current-physical-core-caller-inventory-source6.v1",
         "EXPLICIT_RETAINED_CORE_CALLER_INVENTORY_SOURCE6_DOMAIN"),
+    "core-delivery-source": (tuple(CORE_SOURCE_METHODS["core-delivery-source"]), 9, ORIGINAL_TIMEOUT,
+        "hepta.hia.current-physical-original-delivery-source9.v1",
+        "EXPLICIT_ORIGINAL_DELIVERY_SOURCE9_ONLY"),
     "core-artifact-inventory": (tuple(CORE_SOURCE_METHODS["core-artifact-inventory"]), 1, ORIGINAL_TIMEOUT,
         "hepta.hia.current-physical-core-artifact-inventory-source1.v1",
         "EXPLICIT_RETAINED_CORE_ARTIFACT_INVENTORY_SOURCE1_DOMAIN"),
@@ -539,7 +682,10 @@ def main():
              'tests/test_hia_core_source_domains.py',
              'tests/test_hia_retained_control_reader_successor.py',
              'tools/hia_artifact_inventory_source_history.py',
-             'tests/test_hia_artifact_inventory_source_history.py')
+             'tests/test_hia_artifact_inventory_source_history.py',
+             'tools/hia_delivery_source9_history.py',
+             'tests/test_hia_delivery_source9_history.py',
+             'tests/fixtures/hia_delivery_source9_current_to_original_v1.json')
     paths = sorted(set(paths) | set(extra))
     modules = sorted(set('/'.join(name.split('.')[:2]) + '.py' for name in selectors))
     raw_modules = {n: (source / n).read_bytes() for n in modules}
@@ -573,11 +719,12 @@ def main():
             result['core_source_partition'] = audit_core_source_partition(source / '.github/workflows/hia-core.yml')
         with history.original_source_view(
                 source, output / 'source-view', paths,
-                project_registration=args.domain != 'core-artifact-inventory',
-                project_store_sources=args.domain != 'core-artifact-inventory',
+                project_registration=args.domain not in ('core-artifact-inventory', 'core-delivery-source'),
+                project_store_sources=args.domain not in ('core-artifact-inventory', 'core-delivery-source'),
                 project_qualifier_caller=args.domain in ('caller-qualifier', 'core-caller-inventory'),
-                project_caller_entries=args.domain != 'core-artifact-inventory',
-                project_artifact_inventory=args.domain == 'core-artifact-inventory') as (view, review, custody):
+                project_caller_entries=args.domain not in ('core-artifact-inventory', 'core-delivery-source'),
+                project_artifact_inventory=args.domain == 'core-artifact-inventory',
+                project_delivery_source9=args.domain == 'core-delivery-source') as (view, review, custody):
             result['source_preparation'] = review
             view_modules = {name: (view / name).read_bytes() for name in raw_modules}
             if core_domain:
@@ -614,6 +761,8 @@ def main():
             env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
             if args.domain == 'caller-qualifier':
                 env.setdefault('HEPTA_HIA_CALLER_QUALIFIER_SOURCE_EVIDENCE', str(output / 'observations'))
+            if args.domain == 'core-delivery-source':
+                env['HEPTA_HIA_DELIVERY_DIAGNOSTIC_SOURCE_EVIDENCE'] = str(output / 'observations')
             started = time.monotonic()
             with (output / 'tests.stdout').open('xb') as stdout, (output / 'tests.stderr').open('xb') as stderr:
                 child = subprocess.Popen(argv, cwd=view, env=env, stdout=stdout,
