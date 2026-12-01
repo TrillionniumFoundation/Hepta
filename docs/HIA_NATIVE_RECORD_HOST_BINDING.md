@@ -195,11 +195,43 @@ budgets. The new `HIA_RECORD_HOST_BINDING_V1` log stream publishes the exact
 complete gzip bytes with numbered base64 chunks, byte count, SHA256 and Git
 blob identity. The artifact preserves all wheel, installation and build bytes.
 
-Exact-source CI for this new profile must be recorded after its implementation
-commit is pushed. The older four-version record CI does not qualify the new
-builder, loader, installation or metadata path. Final integration must add the
-new source to the proper final source authority, run that generation's actual
-matching cold process, and exercise the strict constructor and installed
-qualification. Until then, strict cold construction and final whole delivery
-remain unqualified. The existing command wheel, unchanged reference and active
-final source tree are not removed by this component change.
+### Exact-source CI
+
+[PR run 46638568473](https://github.com/TrillionniumFoundation/Hepta/actions/runs/46638568473)
+checked out implementation commit `35df1fd5c98537a8d37f4a236a0a6101d75ea865`,
+tree `550ae76ac05a75f4118a35e2a403bb4337ed6a8e`. All four jobs completed all
+17 steps successfully, including the new actual wheel and pip installation
+qualification:
+
+| Actual CI runtime | Job | Complete installed-wheel evidence SHA256 |
+|---|---:|---|
+| CPython 3.11.18 | 142611439950 | `62da41e0fdd93349e699afd693c7fa79d8d2651e8571414a6d28adaa1cd2641e` |
+| CPython 3.12.16 | 142611439295 | `2a8040a8da044876325926566b312571cb310fb4b40eeb6851922985b19f304b` |
+| CPython 3.13.18 | 142611439888 | `2ce021f01af64daf39a63126eb09434b69ac02956cec9684e6a4eccaf830b272` |
+| CPython 3.14.10 | 142611439818 | `eea9bebd0f40937eb261da1a9be1a9c104115f400d0f61a7d897dee895156edf` |
+
+All 12 complete bootstrap, component and installed-wheel archives were
+recovered from the numbered raw-byte log streams. Each was independently
+checked for byte count, SHA256 and Git blob identity. They are retained as
+`docs/evidence/native_record/host-binding-35df1fd-cpython{311,312,313,314}-{bootstrap,components,installed}.json.gz`.
+The full job steps, archive identities, observed runtimes and gate metrics are
+in `host-binding-35df1fd-ci-results.json`.
+
+Each CI job retained all 14 component commands / 12 component gate reports,
+then completed 20 installed-wheel commands / 11 record reports and all
+19 refusal controls. The component and installed-wheel builds produced exactly
+the same extension bytes within each runtime and the same HIA image across
+all four runtimes. The 329 installed qualification inputs, 311 construction
+inputs, 29 component inputs, 297 retained public providers and 3,043 existing
+B0 bootstrap inputs were checked against Git objects at the exact implementation
+commit: 3,068 distinct source files in total. The B0 inventory is the existing
+component compiler boundary, not the final native cold domain.
+
+This CI qualifies the new builder, loader, metadata and installation path at
+that exact source. It does not grant qualification to later implementation
+changes. Final integration must add the new source to the proper final source
+authority, run that generation's actual matching cold process, and exercise
+the strict constructor and installed qualification. Until then, strict cold
+construction and final whole delivery remain unqualified. The existing command
+wheel, unchanged reference and active final source tree are not removed by this
+component change.
