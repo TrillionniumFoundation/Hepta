@@ -34,9 +34,13 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
-      HIA_RECORD_JOB_ROOT: ${{ runner.temp }}/hia-native-record-${{ matrix.python-version }}
+      HIA_RECORD_PYTHON_VERSION: ${{ matrix.python-version }}
       HIA_RECORD_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
+      - name: Locate the runner evidence directory
+        run: |
+          set -euo pipefail
+          printf 'HIA_RECORD_JOB_ROOT=%s/hia-native-record-%s\n' "$RUNNER_TEMP" "$HIA_RECORD_PYTHON_VERSION" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
