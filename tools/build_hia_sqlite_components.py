@@ -8,6 +8,7 @@ from pathlib import Path
 
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_sqlite_pager import (
     DRIVER, EMBED_SOURCE, ROOT, STATIC_LINKER, digest, embed, link, load_static_object, verify_executable, write_new,
 )
@@ -58,8 +59,8 @@ def build_executables(output, compiler, cold_report, units, adapters, drivers):
                for name in (STATIC_LINKER, EMBED_SOURCE, COMPONENT_TEMPLATES, DRIVER, COMPONENT_DRIVER,
                             *drivers, *adapters, *units.values())}
     source_hashes = {name: digest(data) for name, data in sources.items()}
-    if any(admitted.get(name) != value for name, value in source_hashes.items()):
-        raise ValueError('native component source differs from admitted cold source')
+    binding = capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
+                                     admitted, sources, root=ROOT)
     output.mkdir(mode=0o700)
     tools = compiled_images(output, compiler, {role: sources[name] for role, name in (
         ('linker', STATIC_LINKER), ('embedder', EMBED_SOURCE), ('adapter-templates', COMPONENT_TEMPLATES))})
@@ -88,6 +89,7 @@ def build_executables(output, compiler, cold_report, units, adapters, drivers):
             or any((ROOT / name).read_bytes() != data for name, data in sources.items())):
         raise ValueError('native component build inputs changed before publication')
 
+    binding.unchanged()
     manifest = {}
     for name, binary in products.items():
         executable = output / ('hia-' + name)
@@ -96,6 +98,7 @@ def build_executables(output, compiler, cold_report, units, adapters, drivers):
             os.fchmod(stream.fileno(), 0o500)
         manifest[name] = {'name': executable.name, 'sha256': digest(binary), 'bytes': len(binary)}
     return {
+        **binding.report_fields(),
         'source_sha256': source_hashes,
         'compiler_sha256': digest(compiler_bytes),
         'cold_report_sha256': digest(cold_bytes),

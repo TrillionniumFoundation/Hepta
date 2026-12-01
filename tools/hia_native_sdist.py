@@ -315,6 +315,7 @@ FRONTEND_MODULES = (
     "tools/hia_selfhost_signed.py",
     "tools/hia_selfhost_traps.py",
     "tools/hia_selfhost_word_memory.py",
+    "tools/hia_sqlite_build_inputs.py",
     "tools/hia_wheel_backend.py",
     "tools/qualify_hia_selfhost.py",
     "tools/qualify_hia_selfhost_cli.py",

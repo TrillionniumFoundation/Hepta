@@ -17,6 +17,7 @@ if __package__ in {None, ''}:
 
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.generate_hia_elf_embed import EMBED_MAGIC, EMBED_SOURCE
 from tools.qualify_hia_selfhost import compile_stage
 
@@ -162,8 +163,8 @@ def build(output, compiler, cold_report):
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
     sources = {name: (ROOT / name).read_bytes()
                for name in (PAGER, STREAM, STATIC_LINKER, TEMPLATES, EMBED_SOURCE, *ADAPTERS, DRIVER)}
-    if any(admitted.get(name) != digest(raw) for name, raw in sources.items()):
-        raise ValueError('Pager build source differs from admitted cold source')
+    binding = capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
+                                     admitted, sources, root=ROOT)
     output.mkdir(mode=0o700)
     compiled = {}
     for role, name in (('pager', PAGER), ('stream', STREAM), ('linker', STATIC_LINKER),
@@ -186,6 +187,7 @@ def build(output, compiler, cold_report):
             or any(path.read_bytes() != raw for path, raw in compiled.values())
             or any((ROOT / name).read_bytes() != raw for name, raw in sources.items())):
         raise ValueError('Pager build inputs changed before native publication')
+    binding.unchanged()
     executable = output / 'hia-sqlite-pager'
     with executable.open('xb') as stream:
         stream.write(binary)
@@ -197,6 +199,7 @@ def build(output, compiler, cold_report):
               'executable_sha256': digest(binary), 'executable_bytes': len(binary),
               'link_receipt': link_receipt, 'runtime_python_or_libc': False,
               'agent_store_replaced': False}
+    report.update(binding.report_fields())
     write_new(output / 'build.json', (json.dumps(report, indent=2) + '\n').encode())
     return executable
 

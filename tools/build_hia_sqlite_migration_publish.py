@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs, verify_dependency_inputs
 from tools.build_hia_sqlite_components import compiled_images, native_image
 from tools.build_hia_sqlite_pager import (
     EMBED_SOURCE, ROOT, STATIC_LINKER, digest, embed, link, load_static_object, verify_executable, write_new,
@@ -26,17 +27,17 @@ MIGRATE_ROLE = 1
 DRIVER = 'tools/build_hia_sqlite_migration_publish.py'
 
 
-def read_dependency(root, program, schema, compiler_pin, cold_pin, sources):
+def read_dependency(root, program, schema, compiler_pin, cold_pin, sources,
+                    *, compiler_bytes, cold_report):
     executable = root / program
     report = root / 'build.json'
     raw, receipt = executable.read_bytes(), report.read_bytes()
     build = json.loads(receipt)
     if (build['schema'] != schema or build['executable_path'] != program
             or build['compiler_sha256'] != compiler_pin or build['cold_report_sha256'] != cold_pin
-            or build['executable_sha256'] != digest(raw) or build['executable']['sha256'] != digest(raw)
-            or not build['source_sha256']
-            or any(sources.get(path) != sha for path, sha in build['source_sha256'].items())):
+            or build['executable_sha256'] != digest(raw) or build['executable']['sha256'] != digest(raw)):
         raise ValueError('invalid migration dependency: ' + program)
+    verify_dependency_inputs(build, compiler_bytes, cold_report, sources, root=ROOT)
     return raw, (executable, raw), (report, receipt)
 
 
@@ -44,8 +45,8 @@ def build(output, compiler, cold_report, artifact, writer):
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
     sources = {path: (ROOT / path).read_bytes() for path in (*UNITS.values(), MIGRATION_TEMPLATES, ADAPTER, DRIVER)}
-    if any(admitted.get(path) != digest(raw) for path, raw in sources.items()):
-        raise ValueError('publisher build source differs from admitted cold source')
+    binding = capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
+                                     admitted, sources, root=ROOT)
     dependencies = {}
     checks = [(compiler, compiler_bytes), (cold_report, cold_bytes)]
     for folder, program, schema in (
@@ -53,7 +54,9 @@ def build(output, compiler, cold_report, artifact, writer):
         (writer, 'hia-agent-batch-commit', 'hepta.hia.agent-batch-commit-build.v1'),
     ):
         raw, executable, receipt = read_dependency(folder, program, schema, digest(compiler_bytes),
-                                                     digest(cold_bytes), admitted)
+                                                     digest(cold_bytes), admitted,
+                                                     compiler_bytes=compiler_bytes,
+                                                     cold_report=cold_report)
         dependencies[program] = raw
         checks.extend((executable, receipt))
 
@@ -75,6 +78,7 @@ def build(output, compiler, cold_report, artifact, writer):
     if (current_sources() != admitted or any(path.read_bytes() != raw for path, raw in checks)
             or any((ROOT / path).read_bytes() != raw for path, raw in sources.items())):
         raise ValueError('publication build changed a bound source or dependency')
+    binding.unchanged()
     result = output / 'hia-sqlite-migration-publish'
     with result.open('xb') as stream:
         stream.write(binary)
@@ -84,6 +88,7 @@ def build(output, compiler, cold_report, artifact, writer):
                   cold_report_sha256=digest(cold_bytes), link_receipt=receipt,
                   dependency_sha256={name: digest(raw) for name, raw in dependencies.items()},
                   source_sha256={name: digest(raw) for name, raw in sources.items()})
+    report.update(binding.report_fields())
     write_new(output / 'build.json', (json.dumps(report, sort_keys=True, indent=2) + '\n').encode())
     return result
 
