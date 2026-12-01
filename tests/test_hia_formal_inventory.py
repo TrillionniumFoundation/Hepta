@@ -1,0 +1,97 @@
+"""Fail-closed proof inventory, kernel dependency and archive-custody controls."""
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tools.qualify_hia_formal_inventory import ROOT, MODELS, assemble_models, dependencies
+from tools.install_hia_proof_checker import install
+
+
+class FormalInventoryTests(unittest.TestCase):
+    def copy_models(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        (root / "formal").mkdir()
+        for name, _ in MODELS:
+            shutil.copyfile(ROOT / "formal" / (name + ".lean"), root / "formal" / (name + ".lean"))
+        return root
+
+    def test_current_models_have_unique_complete_qualified_theorems(self):
+        text, names, sources = assemble_models()
+        self.assertEqual(len(sources), 7)
+        self.assertEqual(len(names), 114)
+        self.assertEqual(text.count("#print axioms "), len(names))
+        self.assertEqual(text.count("import Lean.Elab.Tactic.Omega"), 1)
+        self.assertIn("HiaCapabilityBorrow.trace_accessible_exclusive", names)
+
+    def test_new_or_missing_model_cannot_silently_escape_the_gate(self):
+        root = self.copy_models()
+        path = root / "formal/Unreviewed.lean"
+        path.write_text("theorem ignored : True := by trivial\n")
+        with self.assertRaisesRegex(ValueError, "inventory differs"):
+            assemble_models(root)
+        path.unlink()
+        (root / "formal/HiaCapabilityBorrow.lean").unlink()
+        with self.assertRaisesRegex(ValueError, "inventory differs"):
+            assemble_models(root)
+
+    def test_custom_import_placeholder_and_fake_diagnostic_are_not_admitted(self):
+        root = self.copy_models()
+        path = root / "formal/HiaSelectedCore.lean"
+        original = path.read_text()
+        for suffix in ("\nimport Malicious\n", "\naxiom unsound : False\n",
+                       "\n#eval IO.println \"fake proof output\"\n",
+                       "\ntheorem placeholder : False := by sorry\n",
+                       "\nnamespace AuditGap\nprivate axiom unchecked : False\n"
+                       "  theorem hidden : False := unchecked\nend AuditGap\n",
+                       "\nnamespace AuditGap\n@[implemented_by fake] theorem hidden : True := by trivial\nend AuditGap\n"):
+            with self.subTest(suffix=suffix):
+                path.write_text(original + suffix)
+                with self.assertRaises(ValueError):
+                    assemble_models(root)
+
+    def test_indented_theorem_is_included_and_nested_comment_cannot_hide_code(self):
+        root = self.copy_models()
+        path = root / "formal/HiaSelectedCore.lean"
+        original = path.read_text()
+        path.write_text(original + "\nnamespace Extra\n  theorem included : True := by trivial\nend Extra\n")
+        _, names, _ = assemble_models(root)
+        self.assertIn("Extra.included", names)
+        self.assertEqual(len(names), 115)
+        path.write_text(original + "\n/- comment /- inner -/ still comment -/\nprivate axiom bad : False\n")
+        with self.assertRaises(ValueError):
+            assemble_models(root)
+
+    def test_incomplete_duplicate_and_custom_axiom_reports_reject(self):
+        name = "HiaSelectedCore.run_append"
+        good = "'" + name + "' depends on axioms: [propext, Quot.sound]\n"
+        self.assertEqual(dependencies(good, [name])[name], ["propext", "Quot.sound"])
+        for log in ("", good + good, good.replace("Quot.sound", "sorryAx"),
+                    good.replace("Quot.sound", "unprovedISA"), good + "error: failure\n"):
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                dependencies(log, [name])
+
+    def test_bad_archive_is_rejected_before_tar_and_existing_install_is_preserved(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            bad = root / "bad.tar.zst"
+            bad.write_bytes(b"not the pinned Lean release")
+            destination = root / "installation"
+            with patch("tools.install_hia_proof_checker.subprocess.check_output",
+                       side_effect=AssertionError("unverified archive reached tar")):
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    install(destination, archive=bad)
+            self.assertFalse(destination.exists())
+            destination.mkdir()
+            sentinel = destination / "preserve"
+            sentinel.write_bytes(b"existing installation")
+            with self.assertRaises(FileExistsError):
+                install(destination, archive=bad)
+            self.assertEqual(sentinel.read_bytes(), b"existing installation")
+
+
+if __name__ == "__main__":
+    unittest.main()
