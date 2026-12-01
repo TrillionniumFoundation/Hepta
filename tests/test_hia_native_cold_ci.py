@@ -9,10 +9,12 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
+from tools import build_hia_native_distribution as distribution
 from tools import hia_cold_native_transport_cold as binding
 from tools.hia_cold_compiler import compiler_from_cold_report
 from tools.hia_cold_native_transport_bridge import SOURCE_INPUTS, SCHEMA
@@ -196,7 +198,8 @@ class NativeTransportColdBindingTests(unittest.TestCase):
         def run(command, **kwargs):
             cold_path = output / "cold.json"
             if Path(command[4]).name == "replay_hia_native_cold.py":
-                self.assertEqual(kwargs["timeout_seconds"], 240)
+                self.assertEqual(kwargs["timeout_seconds"],
+                                 distribution.native_distribution_observer_timeout(cold_only=True))
                 cold_raw = json.dumps(native).encode()
                 cold_path.write_bytes(cold_raw)
                 index = {**self.index, "native_report": {"path": str(cold_path), **data_pin(cold_raw)}}
@@ -243,7 +246,8 @@ class NativeTransportCampaignTests(unittest.TestCase):
                 def run(command, **kwargs):
                     self.assertEqual(Path(command[4]).name, "replay_hia_native_cold.py")
                     self.assertNotIn("--native-transport", command)
-                    self.assertEqual(kwargs["timeout_seconds"], 240)
+                    self.assertEqual(kwargs["timeout_seconds"],
+                                     distribution.native_distribution_observer_timeout(cold_only=True))
                     if returned is not None:
                         (output / "cold.json").write_text(json.dumps(returned))
                     return success if returned is not None else {**success, "exit_code": 1}
@@ -256,6 +260,37 @@ class NativeTransportCampaignTests(unittest.TestCase):
                 self.assertFalse(result["whole_native"])
                 self.assertFalse(result["qualification_complete"])
                 self.assertFalse((output / "native-transport-build").exists())
+
+    def test_canonical_budget_reaches_real_child_timeout_and_retains_hold(self):
+        from tools import qualify_hia_cold_native_transport as driver
+        from tools.hia_cold_native_transport_evidence import run_owned
+        with tempfile.TemporaryDirectory(prefix="hia-native-ci-budget-") as temporary:
+            output = Path(temporary) / "campaign"
+            def run(command, **kwargs):
+                self.assertEqual(Path(command[4]).name, "replay_hia_native_cold.py")
+                # This real sleeping process isolates the outer lifecycle. It
+                # supplies no compiler, cold PASS, or transport authority.
+                return run_owned(
+                    [sys.executable, "-I", "-S", "-B", "-c",
+                     "import time; time.sleep(2)"], **kwargs)
+            with patch.object(distribution, "native_distribution_observer_timeout",
+                              return_value=1) as budget, \
+                    patch.object(driver, "run_owned", side_effect=run) as owned:
+                with self.assertRaisesRegex(ValueError, "native source cold replay did not qualify"):
+                    driver.qualify(output, scope="cold")
+            budget.assert_called_once_with(cold_only=True)
+            self.assertEqual(owned.call_count, 1)
+            report = json.loads((output / "report.json").read_text())
+            child = report["commands"][0]
+            self.assertEqual(child["command"]["timeout_seconds"], 1)
+            self.assertTrue(child["timed_out"])
+            self.assertNotEqual(child["exit_code"], 0)
+            self.assertTrue(child["owned_cleanup"]["reaped"])
+            self.assertEqual(child["owned_cleanup"]["after"], [])
+            self.assertEqual(report["status"], "HOLD")
+            self.assertFalse(report["whole_native"])
+            self.assertFalse(report["qualification_complete"])
+            self.assertFalse((output / "native-transport-build").exists())
 
 
 if __name__ == "__main__":

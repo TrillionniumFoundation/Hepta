@@ -930,7 +930,10 @@ jobs:
           sha256sum --check "$RUNNER_TEMP/hia-rust-caller-inputs.sha256"
           git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock
       - id: worker_unknown_cold_authority
-        run: python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+        run: |
+          set -euo pipefail
+          python -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'
+          python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-cold.json"
       - name: Build matching-native-cold decoder and CNF manifests
         run: |
           set -euo pipefail
@@ -3363,6 +3366,7 @@ jobs:
             ${{ runner.temp }}/hia-candidate-budget/
             ${{ runner.temp }}/hia-cli-native/
             ${{ runner.temp }}/hia-cold.native-cold/
+            ${{ runner.temp }}/hia-cold.native-cold.observer/
             ${{ runner.temp }}/hia-cold.generations.json
             ${{ runner.temp }}/core-verified-decoder/
             ${{ runner.temp }}/core-verified-cnf/
@@ -3472,6 +3476,7 @@ jobs:
               'machine-plan-callers.json',
           )
           common_patterns = ('*.json', '**/report.json', '**/component-custody.json', '**/*.log', '**/*.stdout', '**/*.stderr')
+          cold_patterns = (*common_patterns, '**/*.receipt', '**/*.exec.trace')
           artifact_delivery_patterns = ('*.json', '**/*.json', '**/*.log', '**/*.stdout', '**/*.stderr')
           transaction_patterns = ('**/*.json', '**/*.jsonl', '**/*.log', '**/*.stdout', '**/*.stderr', '**/*.txt')
           service_read_patterns = ('**/*.json', '**/*.jsonl', '**/*.log', '**/*.stdout', '**/*.stderr', '**/*.txt')
@@ -3495,7 +3500,8 @@ jobs:
               ('hia-cli-discovery-callers', common_patterns),
               ('hia-cli-discovery-json', common_patterns),
               ('hia-cli-native', common_patterns),
-              ('hia-cold.native-cold', common_patterns),
+              ('hia-cold.native-cold', cold_patterns),
+              ('hia-cold.native-cold.observer', cold_patterns),
               ('core-verified-decoder', common_patterns),
               ('core-verified-cnf', common_patterns),
               ('hia-cost-ledger', common_patterns),
@@ -3842,10 +3848,12 @@ jobs:
       - name: Complete fresh-source cold with explicit native parent lifecycle
         id: cold_transport_whole
         if: ${{ !cancelled() && steps.cold_transport_source.outcome == 'success' }}
-        timeout-minutes: 11
+        # Existing combined native observer (756s) + transport construction (900s).
+        timeout-minutes: 28
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/hia-cold-native-r3"
+          python -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'
           python -B tools/qualify_hia_cold_native_transport.py \
             --scope cold --output "$RUNNER_TEMP/hia-cold-native-r3/fresh"
       - name: Bind completed native cold to the explicit development transport component
