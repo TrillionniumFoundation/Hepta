@@ -11,6 +11,7 @@ from tools.generate_hia_verified_record_payload import source_program as payload
 from tools.hia_verified_record_state_source import source_program as state_source_program
 from tools.hia_verified_record_report_source import source_program as report_source_program
 from tools.hia_verified_record_replace_source import source_program as replace_source_program
+from tools.hia_verified_record_generator_source import source_program as generator_source_program
 
 LITERALS = (
     'canonical_bytes', 'structured_bytes', '__class__', '__qualname__',
@@ -96,6 +97,8 @@ def source_program():
     out=int.from_bytes(b'HIAVPE01','little');lit=int.from_bytes(b'HIAVPL01','little')
     src=f'''def record_policy(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     if length(s)==48:
+        if word_load(s,0)=={int.from_bytes(b'HIAVGQ01','little')}:
+            return host_generator_policy(s,o,w)
         if word_load(s,0)==3544422320816867656:
             return report_policy(s,o,w)
         if word_load(s,0)=={int.from_bytes(b'HIAVXQ01','little')}:
@@ -189,7 +192,7 @@ def zero(w:mutbuf,n:u64) -> u64:
                 packed=sum(v<<(8*j) for j,v in enumerate(row))
                 src+=f'    if node=={i}:\n        return {packed}\n'
             src+='    return 0\n'
-    return src + payload_property_source() + state_source_program() + report_source_program() + replace_source_program()
+    return src + payload_property_source() + state_source_program() + report_source_program() + replace_source_program() + generator_source_program()
 
 if __name__=='__main__':
     import argparse

@@ -1,7 +1,7 @@
 /* CPython object primitives for the HIA VerifiedProgram record owner.
  * Record storage and GC are the real CPython two-slot heap type. No old
  * dataclass function, Python evaluator, or closed-graph serialization runs.
- * Full ABI, GIL, Linux x86-64; 3.12 development and actual 3.14 qualification.
+ * Full ABI, GIL, Linux x86-64; actual CPython 3.11 through 3.14 profiles.
  */
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
@@ -10,14 +10,43 @@
 #include <stddef.h>
 #include <string.h>
 
-#if PY_MAJOR_VERSION != 3 || (PY_MINOR_VERSION != 12 && PY_MINOR_VERSION != 14)
-#error "This mechanical primitive profile requires CPython 3.12 or 3.14"
+#if PY_MAJOR_VERSION != 3 || PY_MINOR_VERSION < 11 || PY_MINOR_VERSION > 14
+#error "This mechanical primitive profile requires CPython 3.11 through 3.14"
 #endif
 #if defined(Py_GIL_DISABLED) || !defined(__linux__) || !defined(__x86_64__)
 #error "This is the qualified GIL Linux x86-64 primitive profile"
 #endif
 #if !defined(HIA_FROZEN_SLOT_OWNER_IS_FINAL) || (HIA_FROZEN_SLOT_OWNER_IS_FINAL != 0 && HIA_FROZEN_SLOT_OWNER_IS_FINAL != 1)
 #error "The build must capture the actual dataclasses frozen-slots owner profile"
+#endif
+#if !defined(HIA_RECORD_POLICY_PROFILE) || (HIA_RECORD_POLICY_PROFILE != 12 && HIA_RECORD_POLICY_PROFILE != 14)
+#error "The build must capture the actual dataclasses record policy profile"
+#endif
+#if !defined(HIA_RECORD_HAS_REPLACE) || !defined(HIA_DATACLASS_PARAMS_LEGACY) || !defined(HIA_GENERATOR_CLOSE_CREATED_RETAINS) || !defined(HIA_GENERATOR_THROW_WARN) || !defined(HIA_GENERATOR_POLICY_PROFILE)
+#error "The build must capture the actual host metadata and generator primitives"
+#endif
+
+#if PY_MINOR_VERSION < 12
+/* CPython 3.11 represents the raised exception as a type/value/traceback
+   triple. Retain the same normalized instance and traceback when crossing
+   the HIA effect boundary; no Python exception implementation is evaluated. */
+static PyObject *hia_get_raised_exception(void) {
+    PyObject *kind=NULL,*value=NULL,*tb=NULL;
+    PyErr_Fetch(&kind,&value,&tb);
+    if(!kind)return NULL;
+    PyErr_NormalizeException(&kind,&value,&tb);
+    Py_XDECREF(kind);
+    if(value && tb && PyException_SetTraceback(value,tb)<0)Py_CLEAR(value);
+    Py_XDECREF(tb);
+    return value;
+}
+static void hia_set_raised_exception(PyObject *value) {
+    if(!value) {PyErr_Clear();return;}
+    PyObject *tb=PyException_GetTraceback(value);
+    PyErr_Restore(Py_NewRef((PyObject *)Py_TYPE(value)),value,tb);
+}
+#define PyErr_GetRaisedException hia_get_raised_exception
+#define PyErr_SetRaisedException hia_set_raised_exception
 #endif
 extern uint32_t hia_verified_record_policy(const void *,uint64_t,void *,uint64_t,void *,uint64_t);
 extern const unsigned char hia_verified_record_policy_end[];
@@ -187,7 +216,8 @@ static PyObject *report_generator_factory(ReportFrame *,unsigned int);
 static PyObject *report_resume(ReportFrame *f) {
     ModuleState *m=state(f->module);
     unsigned char request[48]={0},reply[64]={0};
-    memcpy(request,f->wire?"HIAVXQ01":"HIAVRQ01",8);put(request,8,f->mode);put(request,32,PY_MINOR_VERSION);
+    memcpy(request,f->wire==1?"HIAVXQ01":f->wire==2?"HIAVGQ01":"HIAVRQ01",8);put(request,8,f->mode);
+    put(request,32,f->wire==2?HIA_GENERATOR_POLICY_PROFILE:HIA_RECORD_POLICY_PROFILE);
     for(;;) {
         put(request,16,f->feedback);put(request,24,f->scalar);
         uint32_t rc=hia_verified_record_policy(request,48,reply,64,f->work,48);
@@ -201,7 +231,7 @@ static PyObject *report_resume(ReportFrame *f) {
             if(!PyErr_Occurred())PyErr_SetString(PyExc_SystemError,"HIA report error lost its exception");
             break;
         }
-        if(rc!=1 || memcmp(reply,f->wire?"HIAVXE01":"HIAVRE01",8)) {
+        if(rc!=1 || memcmp(reply,f->wire==1?"HIAVXE01":f->wire==2?"HIAVGE01":"HIAVRE01",8)) {
             PyErr_SetString(PyExc_SystemError,"invalid HIA report continuation");break;
         }
         unsigned int op=(unsigned int)word(reply,8),a=(unsigned int)word(reply,16),
@@ -295,7 +325,7 @@ static PyObject *report_resume(ReportFrame *f) {
             if(!RR(a) || f->mode<4) {BAD_OPERANDS();break;}
             result=v[a];v[a]=NULL;f->feedback=1;f->scalar=0;return result;
         case R_GENERATOR:
-            if(a<4 || a>7 || b!=0 || f->wire) {BAD_OPERANDS();break;}
+            if(a<4 || a>7 || b!=0 || f->wire==1) {BAD_OPERANDS();break;}
             bad=report_install(f,c,report_generator_factory(f,a));break;
         case R_FINISH:
             if(f->mode<4) {BAD_OPERANDS();break;}
@@ -387,9 +417,9 @@ static PyObject *report_generator_close(PyObject *self,PyObject *unused) {
     (void)unused;ReportGenerator *g=(ReportGenerator *)self;
     if(g->frame.running) {PyErr_SetString(PyExc_ValueError,"generator already executing");return NULL;}
     if(g->frame.finished)Py_RETURN_NONE;
-#if PY_MINOR_VERSION == 12
-    /* CPython 3.12 closes a never-started frame without retiring its retained
-       iterator yet.  Those references leave with the generator itself. */
+#if HIA_GENERATOR_CLOSE_CREATED_RETAINS
+    /* The build observes this behavior on the actual host; maintenance
+       releases have changed it within the same minor version. */
     if(!g->frame.started) {g->frame.finished=1;Py_RETURN_NONE;}
 #endif
     report_frame_clear(&g->frame);Py_RETURN_NONE;
@@ -398,8 +428,10 @@ static PyObject *report_generator_throw(PyObject *self,PyObject *args) {
     ReportGenerator *g=(ReportGenerator *)self;
     PyObject *kind=NULL,*value=NULL,*tb=NULL;
     if(!PyArg_UnpackTuple(args,"throw",1,3,&kind,&value,&tb))return NULL;
+#if HIA_GENERATOR_THROW_WARN
     if(PyTuple_GET_SIZE(args)>1 &&
        PyErr_WarnEx(PyExc_DeprecationWarning,"the (type, exc, tb) signature of throw() is deprecated, use the single-arg signature instead.",1)<0)return NULL;
+#endif
     if(tb==Py_None)tb=NULL;
     if(tb && !PyTraceBack_Check(tb)) {
         PyErr_SetString(PyExc_TypeError,"throw() third argument must be a traceback object");return NULL;
@@ -475,6 +507,7 @@ static PyObject *report_generator_factory_call(PyObject *captures,PyObject *iter
     ReportFrame parent={0};
     parent.module=PyTuple_GET_ITEM(captures,0);parent.globals=PyTuple_GET_ITEM(captures,1);
     parent.builtins=PyTuple_GET_ITEM(captures,2);
+    parent.wire=2;
     parent.literals=state(parent.module)->report_literals;parent.literal_count=REPORT_LITERALS;
     unsigned int mode=(unsigned int)PyLong_AsUnsignedLong(PyTuple_GET_ITEM(captures,3));
     if(PyErr_Occurred())return NULL;
@@ -569,7 +602,7 @@ static PyObject *run(Method *method,PyObject *const *args) {
     PyObject *payload_globals=payload?Py_XNewRef(m->payload_globals):NULL;
     PyObject *payload_builtins=payload?Py_XNewRef(m->payload_builtins):NULL;
     memcpy(request,state_mode?"HIAVSQ01":payload?"HIAVHQ01":"HIAVPQ01",8);
-    put(request,8,state_mode?method->mode-8:payload?method->mode-10:method->mode);put(request,32,PY_MINOR_VERSION);
+    put(request,8,state_mode?method->mode-8:payload?method->mode-10:method->mode);put(request,32,HIA_RECORD_POLICY_PROFILE);
     /* State iterators have the original Python domain, including arbitrarily
        many fields and user iterators. The HIA table owns their termination. */
     for(unsigned int count=0;count<128 || state_mode;count++) {
@@ -856,7 +889,11 @@ static PyObject *make_type(PyObject *module) {
     if(add_field(dc,fields,s->literals[0],type0,0)<0 || add_field(dc,fields,s->literals[1],type1,1)<0 ||
        PyDict_SetItem(annotations,s->literals[0],type0)<0 || PyDict_SetItem(annotations,s->literals[1],type1)<0)goto done;
     PyObject *params_type=PyObject_GetAttrString(dc,"_DataclassParams");
+#if HIA_DATACLASS_PARAMS_LEGACY
+    PyObject *params=params_type?PyObject_CallFunctionObjArgs(params_type,Py_True,Py_True,Py_True,Py_False,Py_False,Py_True,NULL):NULL;
+#else
     PyObject *params=params_type?PyObject_CallFunctionObjArgs(params_type,Py_True,Py_True,Py_True,Py_False,Py_False,Py_True,Py_True,Py_False,Py_True,Py_False,NULL):NULL;
+#endif
     Py_XDECREF(params_type);if(!params)goto done;
     int err=PyDict_SetItemString(dict,"__dataclass_params__",params);Py_DECREF(params);if(err<0)goto done;
     if(PyDict_SetItemString(dict,"__dataclass_fields__",fields)<0 || PyDict_SetItemString(dict,"__annotations__",annotations)<0)goto done;
@@ -870,7 +907,7 @@ static PyObject *make_type(PyObject *module) {
         methods[i]=new_method(module,modes[i],names[i]);if(!methods[i]) {Py_DECREF(slots);goto done;}
         if(i==15) {
             if(PyModule_AddObjectRef(module,"_replace",methods[i])<0) {Py_DECREF(slots);goto done;}
-#if PY_MINOR_VERSION == 12
+#if !HIA_RECORD_HAS_REPLACE
             continue;
 #endif
         }
@@ -908,7 +945,16 @@ static PyObject *bind_payload_globals(PyObject *module,PyObject *args) {
     Py_XDECREF(old_globals);Py_XDECREF(old_builtins);
     Py_RETURN_NONE;
 }
-static PyMethodDef module_methods[]={{"policy_image",image_bytes,METH_NOARGS,NULL},{"bind_payload_globals",bind_payload_globals,METH_VARARGS,NULL},{NULL}};
+static PyObject *build_profile(PyObject *module,PyObject *unused) {
+    (void)module;(void)unused;
+    return Py_BuildValue("{s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i}",
+        "python_minor",PY_MINOR_VERSION,"policy_profile",HIA_RECORD_POLICY_PROFILE,
+        "frozen_owner_is_final",HIA_FROZEN_SLOT_OWNER_IS_FINAL,
+        "has_replace",HIA_RECORD_HAS_REPLACE,"dataclass_params_legacy",HIA_DATACLASS_PARAMS_LEGACY,
+        "generator_close_created_retains",HIA_GENERATOR_CLOSE_CREATED_RETAINS,
+        "generator_throw_warn",HIA_GENERATOR_THROW_WARN,"generator_policy_profile",HIA_GENERATOR_POLICY_PROFILE);
+}
+static PyMethodDef module_methods[]={{"policy_image",image_bytes,METH_NOARGS,NULL},{"bind_payload_globals",bind_payload_globals,METH_VARARGS,NULL},{"build_profile",build_profile,METH_NOARGS,NULL},{NULL}};
 static int module_traverse(PyObject *module,visitproc visit,void *arg) {ModuleState *s=state(module);Py_VISIT(s->method_type);Py_VISIT(s->record_type);Py_VISIT(s->frozen_error);Py_VISIT(s->field_names);Py_VISIT(s->dataclasses);Py_VISIT(s->original_fields);Py_VISIT(s->dataclass_builtins);for(int i=0;i<14;i++)Py_VISIT(s->literals[i]);for(int i=0;i<10;i++)Py_VISIT(s->state_literals[i]);Py_VISIT(s->payload_globals);Py_VISIT(s->payload_builtins);for(int i=0;i<2;i++)Py_VISIT(s->payload_literals[i]);for(int i=0;i<80;i++)Py_VISIT(s->report_literals[i]);for(int i=0;i<REPLACE_LITERALS;i++)Py_VISIT(s->replace_literals[i]);Py_VISIT(s->report_keywords);Py_VISIT(s->report_generator_type);return 0;}
 static int module_clear(PyObject *module) {ModuleState *s=state(module);Py_CLEAR(s->method_type);Py_CLEAR(s->record_type);Py_CLEAR(s->frozen_error);Py_CLEAR(s->field_names);Py_CLEAR(s->dataclasses);Py_CLEAR(s->original_fields);Py_CLEAR(s->dataclass_builtins);for(int i=0;i<14;i++)Py_CLEAR(s->literals[i]);for(int i=0;i<10;i++)Py_CLEAR(s->state_literals[i]);Py_CLEAR(s->payload_globals);Py_CLEAR(s->payload_builtins);for(int i=0;i<2;i++)Py_CLEAR(s->payload_literals[i]);for(int i=0;i<80;i++)Py_CLEAR(s->report_literals[i]);for(int i=0;i<REPLACE_LITERALS;i++)Py_CLEAR(s->replace_literals[i]);Py_CLEAR(s->report_keywords);Py_CLEAR(s->report_generator_type);return 0;}
 static int module_exec(PyObject *module) {

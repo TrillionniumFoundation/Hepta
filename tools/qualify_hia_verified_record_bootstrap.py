@@ -45,8 +45,8 @@ def save(path, value):
 def bootstrap(output):
     if not __debug__:
         raise ValueError("component bootstrap requires enabled assertions")
-    if sys.version_info[:2] not in ((3, 12), (3, 14)):
-        raise RuntimeError("component bootstrap requires CPython 3.12 or 3.14")
+    if sys.version_info[:2] not in ((3, 11), (3, 12), (3, 13), (3, 14)):
+        raise RuntimeError("component bootstrap requires CPython 3.11 through 3.14")
     if (platform.python_implementation() != "CPython" or platform.system() != "Linux"
             or platform.machine().lower() not in ("x86_64", "amd64") or shutil.which("ld") is None):
         raise RuntimeError("the existing B0 profile requires CPython, Linux x86-64, and GNU ld")

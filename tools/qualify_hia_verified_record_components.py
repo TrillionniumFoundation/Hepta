@@ -26,6 +26,7 @@ SOURCE_INPUTS = (
     "tools/hia_verified_record_state_source.py",
     "tools/hia_verified_record_report_source.py",
     "tools/hia_verified_record_replace_source.py",
+    "tools/hia_verified_record_generator_source.py",
     "tools/qualify_hia_verified_record_build.py",
     "tools/qualify_hia_verified_record_objects.py",
     "tools/qualify_hia_verified_record_policy.py",
@@ -35,6 +36,7 @@ SOURCE_INPUTS = (
     "tools/qualify_hia_verified_record_state_policy.py",
     "tools/qualify_hia_verified_record_reports.py",
     "tools/qualify_hia_verified_record_report_policy.py",
+    "tools/qualify_hia_verified_record_generator_policy.py",
     "tools/qualify_hia_verified_record_replace.py",
     "tools/qualify_hia_verified_record_replace_policy.py",
     "tools/qualify_hia_verified_record_public.py", "tests/test_hia_program.py",
@@ -155,6 +157,7 @@ def qualify(root, compiler, compiler_sha, output, cc):
         gate("report-objects", "tools.qualify_hia_verified_record_reports",
              ["--source", source, "--extension", extension])
         gate("report-abi", "tools.qualify_hia_verified_record_report_policy", ["--image", image])
+        gate("generator-abi", "tools.qualify_hia_verified_record_generator_policy", ["--image", image])
         gate("replace-objects", "tools.qualify_hia_verified_record_replace",
              ["--source", source, "--extension", extension])
         gate("replace-abi", "tools.qualify_hia_verified_record_replace_policy", ["--image", image])

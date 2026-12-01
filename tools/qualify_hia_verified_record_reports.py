@@ -431,6 +431,13 @@ def qualify(source, extension, output):
 
     def pair(method, case, fault=None, fault_kind='RuntimeError'):
         expected = observe(method, case, 'original', fault, fault_kind)
+        # An oracle generator can remain in an exception/namespace cycle.
+        # CPython 3.11 profiles its later GC finalization as a Python call.
+        # Retire that completed lane before measuring native body calls;
+        # the native-call prohibition and all differential assertions remain.
+        import gc
+        native.bind_payload_globals({}, {})
+        gc.collect()
         old = sys.getprofile()
         before = len(calls)
         sys.setprofile(profile)

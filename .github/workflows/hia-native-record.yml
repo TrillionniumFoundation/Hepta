@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.12', '3.14']
+        python-version: ['3.11', '3.12', '3.13', '3.14']
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
@@ -95,8 +95,8 @@ jobs:
               "checked_in_sha256": hashlib.sha256(original).hexdigest(),
               "matches_checked_in": raw == original,
               "expected_native_image": {
-                  "bytes": 316072,
-                  "sha256": "a6a1654cdb6d2a3a5f5ce10d8e0de884c9575312e7a0a9c81b6a6dd6a1bc1d09"
+                  "bytes": 350331,
+                  "sha256": "a515d58cd53ce956837b9706160d3c4b8951746dcef16290ad758731a1b54c02"
               }
           })
           (evidence / "generated-source.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
