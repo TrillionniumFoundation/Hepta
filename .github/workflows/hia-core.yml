@@ -207,6 +207,14 @@ jobs:
           python -B tools/qualify_hia_current_source_generation.py --source . \
             --domain core-caller-inventory --output "$RUNNER_TEMP/hia-core-caller-inventory" \
             2>&1 | tee "$RUNNER_TEMP/hia-core-caller-inventory.log"
+      - name: Retained Core Artifact caller inventory Source1
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_current_source_generation.py --source . \
+            --domain core-artifact-inventory --output "$RUNNER_TEMP/hia-core-artifact-inventory" \
+            2>&1 | tee "$RUNNER_TEMP/hia-core-artifact-inventory.log"
       - name: Preserve retained Core source inventory evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -224,6 +232,10 @@ jobs:
             ${{ runner.temp }}/hia-core-caller-inventory/result.json
             ${{ runner.temp }}/hia-core-caller-inventory/tests.stdout
             ${{ runner.temp }}/hia-core-caller-inventory/tests.stderr
+            ${{ runner.temp }}/hia-core-artifact-inventory.log
+            ${{ runner.temp }}/hia-core-artifact-inventory/result.json
+            ${{ runner.temp }}/hia-core-artifact-inventory/tests.stdout
+            ${{ runner.temp }}/hia-core-artifact-inventory/tests.stderr
       - name: Core source and independent reference controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         env:
@@ -235,6 +247,7 @@ jobs:
           names = (
               'tests.test_hia_core_only',
               'tests.test_hia_core_source_domains',
+              'tests.test_hia_artifact_inventory_source_history',
               'tests.test_hia_retained_control_reader_successor',
               'tests.test_hia_release_contract',
               'tests.test_hia_source_release_cold_admit_authority',
@@ -318,7 +331,8 @@ jobs:
               'tests.test_hia_native_build_dispatch.NativeBuildDispatchSourceTests',
               'tests.test_hia_emission_native.EmissionSourceTests',
               'tests.test_hia_store_artifact_profile_native.StoreArtifactProfileSourceTests',
-              'tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests',
+              'tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests.test_96_frozen_original_bridge_observations_and_reentrant_paths_match',
+              'tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests.test_private_capability_and_complete_ack_are_explicit_and_strict',
               'tests.test_hia_store_transaction_native.StoreTransactionSourceTests',
               'tests.test_hia_native_delivery.NativeDeliverySourceTests.test_shared_tracking_is_part_of_each_component_build_input',
               'tests.test_hia_native_delivery_lock',

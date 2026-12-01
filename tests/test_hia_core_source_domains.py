@@ -13,14 +13,16 @@ class CoreSourceDomainTests(unittest.TestCase):
     def test_actual_workflow_preserves_every_original_method_once_across_domains(self):
         proof = gate.audit_core_source_partition(WORKFLOW)
         self.assertTrue(proof['complete_disjoint_partition'])
-        self.assertEqual(len(proof['original_method_ids']), 20)
-        self.assertEqual(len(proof['physical_method_ids']), 7)
-        self.assertEqual(len(proof['retained_method_ids']), 13)
+        self.assertEqual(len(proof['original_method_ids']), 23)
+        self.assertEqual(len(proof['physical_method_ids']), 9)
+        self.assertEqual(len(proof['retained_method_ids']), 14)
         self.assertEqual(set(proof['original_method_ids']),
                          set(proof['physical_method_ids']) | set(proof['retained_method_ids']))
         self.assertFalse(set(proof['physical_method_ids']) & set(proof['retained_method_ids']))
         self.assertTrue(any('independent_VM' in name for name in proof['physical_method_ids']))
         self.assertTrue(any('unselected' in name for name in proof['physical_method_ids']))
+        self.assertIn('tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests.test_96_frozen_original_bridge_observations_and_reentrant_paths_match', proof['physical_method_ids'])
+        self.assertIn('tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests.test_original_complete_63_ids_bodies_and_public_policy_are_preserved', proof['retained_method_ids'])
 
     def test_real_workflow_omission_duplicate_overlap_and_absent_domain_are_rejected(self):
         proof = gate.audit_core_source_partition(WORKFLOW)

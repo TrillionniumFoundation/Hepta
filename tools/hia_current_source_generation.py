@@ -1233,7 +1233,8 @@ def _caller_class_sources(history, names):
 @contextmanager
 def original_source_view(root, destination, names, *, take=Path.read_bytes,
                          project_registration=False, project_store_sources=False,
-                         project_qualifier_caller=False, project_caller_entries=False):
+                         project_qualifier_caller=False, project_caller_entries=False,
+                         project_artifact_inventory=False):
     """Materialize an explicitly selected prior domain and retain actual inputs."""
     if type(project_registration) is not bool:
         raise ValueError('Store registration view must be explicitly boolean')
@@ -1243,6 +1244,16 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         raise ValueError('qualifier caller projection must be explicitly boolean')
     if type(project_caller_entries) is not bool:
         raise ValueError('original caller entry projection must be explicitly boolean')
+    if type(project_artifact_inventory) is not bool:
+        raise ValueError('Artifact inventory projection must be explicitly boolean')
+    if project_artifact_inventory:
+        if any((project_registration, project_store_sources,
+                project_qualifier_caller, project_caller_entries)):
+            raise ValueError('Artifact inventory cannot mix another source projection domain')
+        from tools import hia_artifact_inventory_source_history as artifact
+        with artifact.original_source_view(root, destination, names, take=take) as result:
+            yield result
+        return
     _, history = prepare(root, take=take, project_reader=True)
     registration_history = None
     if project_registration:
