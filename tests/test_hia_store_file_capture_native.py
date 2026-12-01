@@ -16,7 +16,7 @@ from hepta.hia_agent_assembly import render_assembly
 from tests import hia_store_file_capture_controls as controls
 from tests import hia_store_file_capture_owned_fd_v2_oracle as oracle
 from tools import generate_hia_store_file_capture as generator
-from tools import qualify_hia_store_file_capture_owned_fd_v2 as qualification
+from tools import qualify_hia_store_file_capture_observations_v3 as qualification
 ROOT=Path(__file__).resolve().parents[1]
 COLD='HEPTA_HIA_STORE_FILE_CAPTURE_COLD_REPORT'
 DEVELOPMENT='HEPTA_HIA_STORE_FILE_CAPTURE_DEVELOPMENT_COMPILER'
@@ -91,6 +91,11 @@ class StoreFileCaptureSourceTests(unittest.TestCase):
         finally:
             if saved is None:os.environ.pop(native.SELECTOR,None)
             else:os.environ[native.SELECTOR]=saved
+
+    def test_v3_public_observation_reader_negative_controls(self):
+        from tests.test_hia_store_file_capture_observations_v3 import exercise_controls
+        self.assertEqual(exercise_controls(self), 38)
+
 
 class StoreFileCaptureNativeTests(unittest.TestCase):
     @classmethod
