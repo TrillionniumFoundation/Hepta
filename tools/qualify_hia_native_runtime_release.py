@@ -6,7 +6,7 @@ ap=argparse.ArgumentParser();ap.add_argument('--compiler',type=Path,required=Tru
 F=Path(__file__).resolve().parents[1];D=args.output.resolve()
 D.mkdir(mode=0o700,parents=True,exist_ok=False);sys.path.insert(0,str(F))
 from tools.generate_hia_native_runtime_release import build_recipe,BOOT,FILTER_POLICY
-from tools.build_hia_source_build import _named_source_request
+from tools.build_hia_source_build import _compiled_sources, _named_source_request
 from tools.build_hia_native_store_release import _kit_with_objects
 compiler=args.compiler.resolve()
 recipe=json.loads((F/'docs/HIA_NATIVE_NDU_EVALUATOR_RECIPE.json').read_text())
@@ -20,8 +20,7 @@ def seal(name,raw):
  fd=os.memfd_create(name,os.MFD_ALLOW_SEALING);os.write(fd,raw);fcntl.fcntl(fd,fcntl.F_ADD_SEALS,15)
  assert fcntl.fcntl(fd,fcntl.F_GET_SEALS)==15;fds.append(fd);return fd
 root=compiler.read_bytes()
-assert sha256(root).hexdigest()==receipt['build_inputs']['compiler']['sha256']
-assert len(root)==receipt['build_inputs']['compiler']['bytes']
+report['historical_compiler_provenance']=dict(receipt['build_inputs']['compiler'])
 rootfd=seal('runtime-source-builder',root)
 def run(fd,args,data,refused=False):
  p=subprocess.run(['/proc/self/fd/'+str(fd),*args],pass_fds=(fd,),input=data,capture_output=True,timeout=120,env={'PATH':'','LANG':'C','LC_ALL':'C'})
@@ -52,6 +51,23 @@ try:
  roots=('source_release_kit.hepta','selfhost.hepta','source_build_packer.hepta')
  bundle=run(rootfd,['sources'],_named_source_request({a:sources[BOOT+b] for a,b in zip(aliases,roots,strict=True)}))
  composer_raw=run(rootfd,['pack'],bundle);composer=keep('actual-native-kit-composer',composer_raw)
+ current_names={alias:sources[BOOT+alias] for alias in aliases}
+ current_bundle=run(rootfd,['sources'],_named_source_request(current_names))
+ current_objects=_compiled_sources(current_bundle,current_names)
+ for alias in aliases:assert current_objects[alias]==images[BOOT+alias]
+ current_compiler=run(rootfd,['pack'],current_bundle)
+ assert sha256(current_compiler).hexdigest()==sha256(root).hexdigest()
+ assert len(current_compiler)==len(root)
+ assert current_compiler==root
+ current_path=D/'source-derived-hia-source-build'
+ current_path.write_bytes(current_compiler);current_path.chmod(0o500)
+ report['compiler_source_binding']={'method':'current-sources-native-pack',
+  'source_paths':[BOOT+alias for alias in aliases],
+  'objects_match_independent_compilations':True,
+  'executing_compiler':{'bytes':len(root),'sha256':sha256(root).hexdigest()},
+  'reconstructed_compiler':{'path':str(current_path),'bytes':len(current_compiler),'sha256':sha256(current_compiler).hexdigest()},
+  'sha256_equal':True,'size_equal':True,'complete_bytes_equal':True,
+  'historical_receipt_relabelled':False}
  names={a:sources[BOOT+b] for a,b in zip(aliases,(FILTER_POLICY,'selfhost.hepta','native_filter_packer.hepta'),strict=True)}
  framed=run(composer,['build'],_named_source_request(names,tag=b'HIAKOBJ1'))
  builder_raw,objects=_kit_with_objects(framed)
