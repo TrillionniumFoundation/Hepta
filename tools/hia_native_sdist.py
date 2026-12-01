@@ -550,7 +550,9 @@ def stage_frontend_sources(destination, root=ROOT):
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("xb") as stream:
                 stream.write(raw)
-            target.chmod(original.stat().st_mode & 0o777)
+        expected_mode = original.stat().st_mode & 0o777
+        if (target.stat().st_mode & 0o777) != expected_mode:
+            target.chmod(expected_mode)
         _require(_pin(target.read_bytes()) == captured[name],
                  "frontend snapshot bytes differ: " + name)
     for name, expected in captured.items():
