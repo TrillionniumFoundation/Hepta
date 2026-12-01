@@ -38,7 +38,9 @@ NEW_INPUTS = (
 
 def source_capture(capture):
     from tools.hia_selfhost_contract import SOURCE_FILES, CONTRACT_PATH
-    names = set(SOURCE_FILES) | {CONTRACT_PATH} | set(SOURCE_INPUTS) | set(NEW_INPUTS)
+    contract = capture.json(ROOT / CONTRACT_PATH)
+    names = (set(SOURCE_FILES) | set(contract["source_identity"]["files"])
+             | {CONTRACT_PATH} | set(SOURCE_INPUTS) | set(NEW_INPUTS))
     names.update(path.relative_to(ROOT).as_posix() for path in (ROOT / "hepta").rglob("*.py"))
     names.update(("tests/test_hia_selfhost_native_observer.py",
                   "tests/test_hia_selfhost_linked_observer.py",

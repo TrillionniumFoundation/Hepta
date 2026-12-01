@@ -8,6 +8,7 @@ full public Python/GC/TB equivalence or any of the 17-reference/38-phase cold ga
 """
 from __future__ import annotations
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -763,6 +764,82 @@ def read_policy(capture, item, fixture_row, owner, target, policy):
     return report
 
 
+HOSTED_SOURCE_CONTRACT = "tools/hia_selfhost_contract.py"
+
+
+def source_inventory(capture, contract, *, root=ROOT):
+    """Read the producer's literal source inventory as data, without importing it.
+
+    The native support contract describes native inputs. CT36 also executes
+    hosted original observers and must retain their complete source inventory.
+    Neither domain can substitute for the other.
+    """
+    root = Path(root)
+    tree = ast.parse(capture.raw(root / HOSTED_SOURCE_CONTRACT),
+                     filename=HOSTED_SOURCE_CONTRACT)
+    assignments = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    assignments.setdefault(target.id, []).append(node.value)
+
+    def one(name):
+        values = assignments.get(name, [])
+        require(len(values) == 1, "one literal source declaration required: " + name)
+        return values[0]
+
+    contract_node = one("CONTRACT_PATH")
+    require(isinstance(contract_node, ast.Constant)
+            and contract_node.value == "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+            "literal source contract path differs")
+
+    def names(node, active):
+        require(isinstance(node, ast.Tuple), "literal source tuple required")
+        result = []
+        for item in node.elts:
+            if isinstance(item, ast.Starred):
+                require(isinstance(item.value, ast.Name),
+                        "literal source tuple expansion required")
+                name = item.value.id
+                require(name not in active, "cyclic literal source inventory")
+                result.extend(names(one(name), active | {name}))
+            else:
+                require(isinstance(item, ast.Constant) and type(item.value) is str,
+                        "literal source path required")
+                safe_child(root, item.value)
+                result.append(item.value)
+        return result
+
+    hosted = set(names(one("SOURCE_FILES"), {"SOURCE_FILES"}))
+    require(HOSTED_SOURCE_CONTRACT in hosted, "source declaration must bind itself")
+    native = contract["source_identity"]["files"]
+    require(type(native) is dict and native, "complete native source contract")
+    for name in native:
+        require(type(name) is str, "native source path type")
+        safe_child(root, name)
+    current_python = {path.relative_to(root).as_posix()
+                      for path in (root / "hepta").rglob("*.py")}
+    return (hosted | set(native) | current_python
+            | {"docs/HIA_SELFHOST_CORE_SUPPORT.json"}
+            | set(SOURCE_INPUTS) | set(NEW_INPUTS))
+
+
+def read_sources(capture, report, *, root=ROOT):
+    contract = capture.json(Path(root) / "docs/HIA_SELFHOST_CORE_SUPPORT.json")
+    expected_sources = source_inventory(capture, contract, root=root)
+    require(set(report["source_before"]) == expected_sources
+            and report["source_before"] == report["source_after"]
+            and report["source_stable"] is True,
+            "complete current source contract and explicit inputs")
+    for name, expected in report["source_before"].items():
+        raw = capture.raw(Path(root) / name, expected)
+        if name in contract["source_identity"]["files"]:
+            require(hashlib.sha256(raw).hexdigest() == contract["source_identity"]["files"][name],
+                    "official current source identity")
+    return expected_sources, contract
+
+
 def read(output, destination, owner_directory=None):
     output = Path(output).resolve(strict=True)
     capture = Captures()
@@ -782,18 +859,7 @@ def read(output, destination, owner_directory=None):
             and fixture["budgets"]["cold_inner_seconds"] == 180
             and fixture["budgets"]["cold_outer_seconds"] == 240
             and fixture["budgets"]["owned_cleanup_seconds"] == 3, "original cold budgets")
-    contract_path = ROOT / "docs/HIA_SELFHOST_CORE_SUPPORT.json"
-    contract = capture.json(contract_path)
-    expected_sources = set(contract["source_identity"]["files"]) | {
-        "docs/HIA_SELFHOST_CORE_SUPPORT.json"} | set(SOURCE_INPUTS) | set(NEW_INPUTS)
-    require(set(report["source_before"]) == expected_sources
-            and report["source_before"] == report["source_after"] and report["source_stable"] is True,
-            "complete current source contract and explicit inputs")
-    for name, expected in report["source_before"].items():
-        raw = capture.raw(ROOT / name, expected)
-        if name in contract["source_identity"]["files"]:
-            require(hashlib.sha256(raw).hexdigest() == contract["source_identity"]["files"][name],
-                    "official current source identity")
+    expected_sources, contract = read_sources(capture, report)
     for name, expected in CORE_PINS.items():
         capture.raw(ROOT / name, expected)
     source_paths = path_set(ROOT / name for name in expected_sources)
@@ -973,6 +1039,8 @@ def read(output, destination, owner_directory=None):
                                              "original17references38phases", "cold180+3/outer240"],
               "consumed": capture.pins(), "source_stable": True}
     (destination / "READBACK.json").write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
+    require(source_inventory(capture, contract) == expected_sources,
+            "terminal complete source inventory changed")
     capture.unchanged()
     return result
 
