@@ -7,6 +7,7 @@ from pathlib import Path
 import json
 
 from tools.generate_hia_native_controller_release import ControllerRecipe, BOOT, FILTER_POLICY
+from tools.generate_hia_native_controller_release import current_source_compiler
 
 ROOT = Path(__file__).resolve().parents[1]
 RECIPE_PATH = BOOT + 'release_stage_runtime.hiastd'
@@ -36,8 +37,9 @@ def build_recipe():
     # The source compiler is this invocation's previously published and sealed
     # product, not a path supplied by a leaf request or a receipt.
     compiler = r.import_product('hia-source-build')
-    equal_digest(r, compiler, receipt['build_inputs']['compiler']['sha256'])
-    r.node(8, (r.length(compiler), r.q(receipt['build_inputs']['compiler']['bytes'])))
+    executing_compiler = current_source_compiler(receipt['build_inputs']['compiler'])
+    equal_digest(r, compiler, executing_compiler['sha256'])
+    r.node(8, (r.length(compiler), r.q(executing_compiler['bytes'])))
     for path, digest in sorted(receipt['source_files'].items()):
         equal_digest(r, r.source(path), digest)
     for row in modules:
