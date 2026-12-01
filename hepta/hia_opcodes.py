@@ -16,6 +16,9 @@ from .hia_schema import (LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES, ALL_PRIMITIVE_P
 
 WIDTHS = MappingProxyType({**{f"{s}{n}": n for s in ("i", "u") for n in (8, 16, 32, 64)},
                           "isize": 64, "usize": 64})
+# Only the original exact 64-bit width object reuses literal bounds.
+# Other widths keep the original arithmetic in the selected signedness branch.
+_SCALAR_WIDTH_64 = 64
 SCALARS = frozenset(WIDTHS) | {"bool", "unit"}
 OWNERS = frozenset({"buffer", "chain"})
 BYTE_RESOURCES = frozenset({"buffer", "readbuf", "mutbuf"})
@@ -250,7 +253,13 @@ def opcode_spec(name: str, schema: str = LATEST_CORE_SCHEMA) -> OpcodeSpec:
 def scalar_value_valid(value, typ):
     if typ in WIDTHS:
         bits = WIDTHS[typ]
-        low, high = (-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if typ.startswith("i") else (0, (1 << bits) - 1)
+        low, high = (
+            ((-9223372036854775808, 9223372036854775807) if bits is _SCALAR_WIDTH_64
+             else (-(1 << (bits - 1)), (1 << (bits - 1)) - 1))
+            if typ.startswith("i")
+            else ((0, 18446744073709551615) if bits is _SCALAR_WIDTH_64
+                  else (0, (1 << bits) - 1))
+        )
         return type(value) is int and low <= value <= high
     return type(value) is bool if typ == "bool" else value is None if typ == "unit" else False
 
