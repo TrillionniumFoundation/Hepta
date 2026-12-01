@@ -7,6 +7,7 @@ import gc
 import os
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -91,6 +92,74 @@ def late_source_control(test, root, baseline, inputs_raw, baseline_pin):
             'restored_original_evidence_accepted': True}
 
 
+def late_raw_control(test, root, baseline, inputs_raw, baseline_pin):
+    """A later iterator must not invalidate a previously consumed raw stream."""
+    candidate = root / 'late-raw-stream-after-other-iterator'
+    shutil.copytree(baseline, candidate)
+    target = candidate / 'raw-v2/observations.jsonl'
+    trigger = candidate / 'raw-v2/raw-tracebacks.jsonl'
+    before = target.read_bytes()
+    normal_verify = reader.verify_stream
+    changed = []
+
+    def verify_then_change_earlier_raw(path, pin):
+        normal_verify(path, pin)
+        if (Path(path) == trigger
+                and sys._getframe(1).f_code is reader.iter_rows.__code__
+                and not changed):
+            target.write_bytes(before + b'\n')
+            changed.append(str(target))
+
+    try:
+        with patch.object(reader, 'verify_stream', verify_then_change_earlier_raw):
+            with test.assertRaisesRegex(ValueError, 'stream bytes differ'):
+                reader.read_lane(candidate, inputs_raw, report_pin=baseline_pin, lane='original')
+        test.assertEqual(changed, [str(target)])
+    finally:
+        target.write_bytes(before)
+    restored = reader.read_lane(candidate, inputs_raw, report_pin=baseline_pin, lane='original')
+    test.assertEqual(target.read_bytes(), before)
+    test.assertEqual(restored['report_pin'], baseline_pin)
+    return {'id': 'late-raw-after-other-iterator-terminal-read', 'passed': True,
+            'actual_raw_changed': bool(changed), 'terminal_rejected': True,
+            'restored_original_evidence_accepted': True}
+
+
+def late_prior_lane_control(test, root, baseline, inputs_path, inputs_raw, baseline_pin):
+    """The outer reader must re-read every artifact from every consumed lane."""
+    first = reader.read_lane(baseline, inputs_raw, report_pin=baseline_pin, lane='original')
+    second_path = root / 'second-actual-original-for-outer-read'
+    test.assertEqual(observer.run('original', inputs_path, second_path), 0)
+    second_pin = reader.stream_pin(second_path / 'report.json')
+    target = baseline / 'collector-witness.json'
+    trigger = second_path / 'raw-v2/raw-tracebacks.jsonl'
+    before = target.read_bytes()
+    normal_verify = reader.verify_stream
+    changed = []
+
+    def verify_then_change_prior_lane(path, pin):
+        normal_verify(path, pin)
+        if (Path(path) == trigger and sys._getframe(1).f_code is reader.iter_rows.__code__
+                and not changed):
+            target.write_bytes(before + b'\n')
+            changed.append(str(target))
+
+    try:
+        with patch.object(reader, 'verify_stream', verify_then_change_prior_lane):
+            second = reader.read_lane(second_path, inputs_raw, report_pin=second_pin, lane='original')
+        test.assertEqual(changed, [str(target)])
+        closure = reader.merge_bindings(first['bindings'], second['bindings'])
+        with test.assertRaisesRegex(ValueError, 'stream bytes differ'):
+            reader.verify_bindings(closure)
+    finally:
+        target.write_bytes(before)
+    reader.verify_bindings(closure)
+    test.assertEqual(target.read_bytes(), before)
+    return {'id': 'late-prior-lane-witness-rejected-by-complete-outer-closure', 'passed': True,
+            'two_actual_original_lanes': True, 'terminal_rejected': True,
+            'restored_original_evidence_accepted': True}
+
+
 def exercise_controls(test):
     selected = os.environ.get(EVIDENCE)
     if selected == '':
@@ -116,6 +185,8 @@ def exercise_controls(test):
         test.assertEqual(len(reader.decode((baseline / 'collector-witness.json').read_bytes())['events']), 16)
         results.append({'id': 'actual-124-original-with-eight-builtin-collections', 'passed': True})
         results.append(late_source_control(test, root, baseline, inputs_raw, baseline_pin))
+        results.append(late_raw_control(test, root, baseline, inputs_raw, baseline_pin))
+        results.append(late_prior_lane_control(test, root, baseline, inputs_path, inputs_raw, baseline_pin))
 
         def rejected(label, mutate, *, rebind=False):
             candidate = root / label
@@ -351,7 +422,7 @@ def exercise_controls(test):
 
 class FileCaptureObservationV3ReaderTests(unittest.TestCase):
     def test_physical_evidence_and_actual_public_behavior_controls(self):
-        self.assertEqual(exercise_controls(self), 36)
+        self.assertEqual(exercise_controls(self), 38)
 
 
 if __name__ == '__main__':

@@ -118,6 +118,33 @@ def verify_stream(path, pin):
     reject(stream_pin(path) == pin, 'stream bytes differ: ' + str(path))
 
 
+def merge_bindings(*groups):
+    """Fold already confirmed files without replacing an earlier byte binding."""
+    result = {}
+    for group in groups:
+        for path, pin in group.items():
+            path = Path(path).absolute()
+            validate_pin(pin)
+            reject(path not in result or result[path] == pin,
+                   'one evidence path has conflicting bindings')
+            result[path] = pin
+    return result
+
+
+def bound_sha(path, digest):
+    pin = stream_pin(path)
+    reject(pin['sha256'] == digest, 'previously captured bytes changed: ' + str(path))
+    return pin
+
+
+def verify_bindings(bindings):
+    # Individual iterators can finish at different times. Re-read the complete
+    # consumed closure after the last iterator/child has completed, including
+    # files that a later read could have changed after their first check.
+    for path, pin in bindings.items():
+        verify_stream(path, pin)
+
+
 def report_file_pin(report, name):
     reject(type(report.get('files')) is dict and type(report.get('file_sizes')) is dict,
            'missing stream inventory')
@@ -514,6 +541,17 @@ def read_lane(directory, inputs_raw, *, report_pin, lane, original=None, manifes
            'candidate source/image/entry binding changed')
     if require_public_pass:
         reject(actual_public_differences == 0, 'public observation differences remain')
+    bindings = merge_bindings(
+        {directory / 'report.json': report_pin,
+         directory / 'raw-v2/report.json': raw_binding['report']},
+        {directory / 'raw-v2' / name: raw_binding['files'][name] for name in V2_FILES},
+        {directory / name: report_file_pin(report, name) for name in PUBLIC_FILES},
+        {} if original is None else original.get('authority_bindings', original['bindings']))
+    if original is not None:
+        bindings = merge_bindings(bindings, {
+            directory / 'raw-v2/original-authority.json':
+                pin_bytes(canonical(raw_authority_link) + b'\n')})
+    verify_bindings(bindings)
     reject(read_bound(directory / 'report.json', report_pin) == report_raw,
            'v3 report changed during complete readback')
     reject(read_bound(directory / 'raw-v2/report.json', raw_binding['report']) == raw_report_bytes,
@@ -522,10 +560,15 @@ def read_lane(directory, inputs_raw, *, report_pin, lane, original=None, manifes
     for name, digest in raw_report['candidate_source_manifest_image_pins'].items():
         reject(sha256(Path(name).read_bytes()).hexdigest() == digest,
                'actual candidate source/image changed during terminal readback')
+    bindings = merge_bindings(bindings,
+        {ROOT / name: bound_sha(ROOT / name, digest) for name, digest in source.items()},
+        {Path(name): bound_sha(name, digest) for name, digest in
+         raw_report['candidate_source_manifest_image_pins'].items()})
     return {'directory': directory, 'lane': lane, 'report': report,
             'report_raw': report_raw, 'report_pin': report_pin,
             'inputs': pin_bytes(inputs_raw), 'raw_report': raw_report,
-            'raw_files': raw_binding['files'], 'differences': actual_public_differences}
+            'raw_files': raw_binding['files'], 'differences': actual_public_differences,
+            'bindings': bindings}
 
 
 def _receipt(directory, label, binding, lane, inputs, authority=None, manifest=None):
@@ -693,6 +736,19 @@ def read_original_authority(path, *, expected_pin=None):
                       'ordered_ids': ids, 'basis_observations_sha256':
                       lanes['basis-first']['raw_files']['observations.jsonl']['sha256']},
            'original-only domain freeze differs')
+    bindings = merge_bindings(*(lane['bindings'] for lane in lanes.values()), {
+        path: pin_bytes(authority_raw), inputs_path: pin_bytes(inputs_raw),
+        basis_path: pin_bytes(basis_raw), Path(raw_binding['path']): raw_binding['pin'],
+        path.parent / 'commands.json': authority['commands'],
+        path.parent / 'derived-input-freeze.json': authority['derived_input_freeze'],
+        **{path.parent / (label + '.result.json'): children[label] for label in labels},
+    })
+    for label, receipt in zip(labels, receipts):
+        bindings = merge_bindings(bindings, {
+            path.parent / (label + '.' + stream + '.log'):
+                bound_sha(path.parent / (label + '.' + stream + '.log'), receipt[stream + '_sha256'])
+            for stream in ('stdout', 'stderr')})
+    verify_bindings(bindings)
     reject(read_bound(path, pin_bytes(authority_raw)) == authority_raw
            and read_bound(inputs_path, pin_bytes(inputs_raw)) == inputs_raw
            and read_bound(raw_binding['path'], raw_binding['pin']) == raw_authority_raw,
@@ -701,9 +757,10 @@ def read_original_authority(path, *, expected_pin=None):
         lanes[label]['authority_binding'] = {'path': str(path), 'pin': pin_bytes(authority_raw)}
         lanes[label]['raw_authority_path'] = Path(raw_binding['path'])
         lanes[label]['raw_authority_pin'] = raw_binding['pin']
+        lanes[label]['authority_bindings'] = bindings
     return {'authority': authority, 'authority_raw': authority_raw, 'authority_pin': pin_bytes(authority_raw),
             'inputs_raw': inputs_raw, 'raw_authority_path': Path(raw_binding['path']),
-            'raw_authority_pin': raw_binding['pin'], 'lanes': lanes}
+            'raw_authority_pin': raw_binding['pin'], 'lanes': lanes, 'bindings': bindings}
 
 
 def read_comparison(path):
@@ -728,5 +785,12 @@ def read_comparison(path):
            and report.get('raw_v2_returncode') == captured['report']['raw_v2']['returncode']
            and report.get('raw_v2_differences') == captured['report']['raw_v2']['differences'],
            'comparison does not match the fully read child')
+    bindings = merge_bindings(authority['bindings'], captured['bindings'], {
+        path: pin_bytes(raw), path.parent / 'candidate.result.json': report['candidate_receipt'],
+        **{path.parent / ('candidate.' + stream + '.log'):
+           bound_sha(path.parent / ('candidate.' + stream + '.log'), receipt[stream + '_sha256'])
+           for stream in ('stdout', 'stderr')},
+    })
+    verify_bindings(bindings)
     reject(read_bound(path, pin_bytes(raw)) == raw, 'comparison changed during readback')
     return report

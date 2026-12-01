@@ -94,7 +94,7 @@ class StoreFileCaptureSourceTests(unittest.TestCase):
 
     def test_v3_public_observation_reader_negative_controls(self):
         from tests.test_hia_store_file_capture_observations_v3 import exercise_controls
-        self.assertEqual(exercise_controls(self), 36)
+        self.assertEqual(exercise_controls(self), 38)
 
 
 class StoreFileCaptureNativeTests(unittest.TestCase):

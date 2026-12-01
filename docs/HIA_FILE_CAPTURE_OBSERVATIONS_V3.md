@@ -78,7 +78,11 @@ or changed count is refused.
 The independent reader consumes every original/candidate raw row,
 recomputes the raw version 2 differences, validates the witness, and
 rederives every public row and public difference. Every retained stream is
-bound by SHA-256 and byte length and is physically re-read. Actual child
+bound by SHA-256 and byte length and is physically re-read. After all
+iterators and all lanes finish, each outer reader re-reads the union of
+the complete consumed artifact bindings, including earlier raw streams,
+tracebacks, witnesses, reports, and the expected original. A later stream
+or lane cannot silently invalidate an earlier one. Actual child
 receipts bind the report used by the parent. The complete original
 authority requires both raw originals and both public originals to match,
 reconstructs the full input domain from the confirmed original basis, and
@@ -106,7 +110,11 @@ missing/extra/reordered rows, witness omission/reordering, skipped actual
 collection, and altered public fields. Real provider controls retain a
 token, emit an extra event, or raise a different exception; the public
 reader refuses each behavior change. These controls also verify that
-other callbacks and all GC configuration survive unchanged.
+other callbacks and all GC configuration survive unchanged. Physical
+late-write controls change an earlier raw stream while the last iterator
+finishes, and an earlier lane's witness while a later lane is read; the
+terminal closure rejects both and accepts the original evidence only
+after its exact bytes are restored.
 
 A version 3 component result does not establish the native whole-stack
 release, default installed distribution, or repository-finalization
