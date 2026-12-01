@@ -841,7 +841,7 @@ def transition_source():
 # step-budget interruption equivalence is not claimed.
 WORD_HELPERS = {
     'read_word': '''def read_word(s:readbuf, index:u64) -> u64:
-    value = byte(s, index)
+    value = byte(s, index + 0)
     if length(s) - index >= 8:
         return word_load(s, index)
     value = value | (byte(s, index + 1) << 8)
@@ -867,7 +867,7 @@ WORD_HELPERS = {
     return value''',
     'set': '''def set(w:mutbuf, index:u64, value:u64) -> u64:
     offset = index * 8
-    store(w, offset, value)
+    store(w, offset, value >> 0)
     if length(w) - offset >= 8:
         word_store(w, offset, value)
         return value

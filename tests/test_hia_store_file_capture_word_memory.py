@@ -226,6 +226,64 @@ class StoreFileCaptureWordMemorySourceTests(unittest.TestCase):
             entry(struct.pack('<10Q', *words), b'\xa5' * 96, saved_state)
         self.assertEqual(count, 182)
 
+    def test_04_all_41_internal_borrow_and_argument_shape_outcomes(self):
+        shapes = ('active-default', 'active-read', 'active-mut', 'expired-view',
+                  'expired-owner', 'expired-parent', 'cyclic-view', 'bare-owner',
+                  'invalid-buffer', 'missing-buffer', 'missing-index', 'bad-index',
+                  'extra-argument')
+
+        def invoke(program, name, shape):
+            owner = _Owner(-1, bytearray((19 + index * 37) % 256 for index in range(24)))
+            view = _View(owner, name != 'read_word')
+            views = [view]
+            if shape == 'active-read':
+                view.mutable = False
+            elif shape == 'active-mut':
+                view.mutable = True
+            elif shape == 'expired-view':
+                view.active = False
+            elif shape == 'expired-owner':
+                owner.active = False
+            elif shape == 'expired-parent':
+                parent = _View(owner, True, False)
+                view.parent = parent
+                views.append(parent)
+            elif shape == 'cyclic-view':
+                view.parent = view
+            buffer = owner if shape == 'bare-owner' else object() if shape == 'invalid-buffer' else view
+            index = 'invalid-index' if shape == 'bad-index' else 0
+            arguments = [buffer, index]
+            if name == 'set':
+                arguments.append('invalid-value' if shape == 'bad-value' else 9327626991827298072)
+            if shape == 'missing-buffer':
+                arguments = []
+            elif shape == 'missing-index':
+                arguments = [buffer]
+            elif shape == 'missing-value':
+                arguments = arguments[:2]
+            elif shape == 'extra-argument':
+                arguments.append(91)
+            machine = IndependentMachine(program, 2_000_000, 16 << 20, None, 128)
+            try:
+                result = machine.invoke(machine.functions[self.names[name]], arguments)
+                outcome = ('returned', tuple(result))
+            except Exception as error:
+                outcome = ('exception', type(error), getattr(error, 'code', None), str(error))
+            return (outcome, bytes(owner.data), owner.active,
+                    tuple(item.active for item in views), tuple(item.mutable for item in views),
+                    tuple('owner' if item.parent is owner else 'self' if item.parent is item
+                          else views.index(item.parent) for item in views), machine.resources())
+
+        count = 0
+        for name in ('read_word', 'get', 'set'):
+            for shape in shapes + (('missing-value', 'bad-value') if name == 'set' else ()):
+                with self.subTest(name=name, shape=shape):
+                    original = invoke(self.programs[0], name, shape)
+                    current = invoke(self.programs[1], name, shape)
+                    self.assertEqual(current, original)
+                count += 1
+        self.assertEqual(count, 41)
+
 
 if __name__ == '__main__':
     unittest.main()
