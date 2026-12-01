@@ -402,16 +402,23 @@ jobs:
       - name: Exact evaluation worker terminal source admission
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
-          python -B - <<'PYTEST'
-          import unittest
-          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_evaluation_worker_successor.EvaluationWorkerSuccessorSourceTests')
-          expected = suite.countTestCases()
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          complete = result.testsRun == expected and expected == 4
-          clean = not (result.errors or result.failures or result.skipped or
-                       result.expectedFailures or result.unexpectedSuccesses)
-          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
-          PYTEST
+          set -euo pipefail
+          python -B tools/qualify_hia_current_source_generation.py --source . \
+            --domain evaluation-worker --output "$RUNNER_TEMP/hia-retained-evaluation-worker-source" \
+            2>&1 | tee "$RUNNER_TEMP/hia-retained-evaluation-worker-source.log"
+      - name: Preserve original evaluation worker Source4 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-evaluation-worker-source-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-retained-evaluation-worker-source.log
+            ${{ runner.temp }}/hia-retained-evaluation-worker-source/result.json
+            ${{ runner.temp }}/hia-retained-evaluation-worker-source/tests.stdout
+            ${{ runner.temp }}/hia-retained-evaluation-worker-source/tests.stderr
       - name: Strict public publication ELF compatibility
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |

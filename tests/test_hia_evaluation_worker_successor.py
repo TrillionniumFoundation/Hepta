@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from tests import hia_native_transport_worker_successor as subject
-from tools.hia_frozen_component_sources import reviewed_source
+from tools.hia_current_store_source_history import reviewed_source
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL_HELPER = 'tests/fixtures/evaluation_worker_terminal_original_r21.py.txt'

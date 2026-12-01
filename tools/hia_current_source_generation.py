@@ -487,6 +487,39 @@ QUALIFIER_ORIGINAL_CONTROL = {'path': 'tests/test_hia_caller_qualifier_successor
     'bytes': 34209, 'sha256': '3d3ef94e841a7b3e29da749993b7d85e2aae7361d0602b0ca470353b529aeb2a'}
 
 
+# This explicit reader import is the only evaluation-worker Source4 change.
+# Its complete predecessor remains the immutable input of the Source2 domain.
+EVALUATION_WORKER_SOURCE = 'tests/test_hia_evaluation_worker_successor.py'
+EVALUATION_WORKER_PIN = {"bytes": 16193,
+                         "sha256": "1e31673030f43ea66df828bfa39e2bc757b2736521c9f248505d8ec8aa088920"}
+EVALUATION_WORKER_CURRENT_PIN = {"bytes": 16197,
+    "sha256": "76dcfadb01fa51160d70d1bf82c9abe8c44a3fa1f06dcdbbe2d8690a007fa737"}
+EVALUATION_WORKER_ORIGINAL_IMPORT = b"from tools.hia_frozen_component_sources import reviewed_source\n"
+EVALUATION_WORKER_CURRENT_IMPORT = b"from tools.hia_current_store_source_history import reviewed_source\n"
+
+
+def evaluation_worker_source_predecessor(raw):
+    def pin(value):
+        return {"bytes": len(value), "sha256": sha256(value).hexdigest()}
+    if type(raw) is not bytes or pin(raw) != EVALUATION_WORKER_CURRENT_PIN:
+        raise ValueError("current evaluation-worker complete source module changed")
+    if (raw.count(EVALUATION_WORKER_CURRENT_IMPORT) != 1
+            or EVALUATION_WORKER_ORIGINAL_IMPORT in raw):
+        raise ValueError("evaluation-worker reader import is not its exact single adaptation")
+    original = raw.replace(EVALUATION_WORKER_CURRENT_IMPORT,
+                           EVALUATION_WORKER_ORIGINAL_IMPORT, 1)
+    if pin(original) != EVALUATION_WORKER_PIN:
+        raise ValueError("evaluation-worker reader relation does not restore its complete original module")
+    if original.replace(EVALUATION_WORKER_ORIGINAL_IMPORT,
+                        EVALUATION_WORKER_CURRENT_IMPORT, 1) != raw:
+        raise ValueError("evaluation-worker reader relation does not replay the complete current module")
+    return original, {"original_module": dict(EVALUATION_WORKER_PIN),
+            "current_module": dict(EVALUATION_WORKER_CURRENT_PIN),
+            "only_change": "exact reviewed_source reader import",
+            "complete_inverse_and_forward_replay": True,
+            "original_test_methods_byte_identical": True}
+
+
 QUALIFIER_CALLER_SOURCES = (
     'tests/test_hia_native_build_admission_native.py',
     'tools/qualify_hia_native_build_admission_callers.py',
@@ -543,6 +576,8 @@ def _qualifier_caller_sources(history, names):
                             'physical_current': pin(physical[control]),
                             'complete_original': pin(actual[control]),
                             'inverse_and_forward_replay_verified': True}
+    actual[EVALUATION_WORKER_SOURCE], evaluation_worker_projection = (
+        evaluation_worker_source_predecessor(physical[EVALUATION_WORKER_SOURCE]))
     for name, raw in actual.items():
         row = value['files'][name]
         if (type(row) is not dict or set(row) != {
@@ -579,6 +614,7 @@ def _qualifier_caller_sources(history, names):
         'source_count': len(QUALIFIER_DOMAIN_INPUTS),
         'complete_physical_sources': {name: pin(raw) for name, raw in physical.items()},
         'original_class_entry_projection': entry_projection,
+        'original_evaluation_worker_reader_projection': evaluation_worker_projection,
         'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
         'captured_authorities': {name: pin(history.captures[name])
                                 for name in (SELF, QUALIFIER_DOMAIN_FIXTURE, ENGINE,
