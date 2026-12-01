@@ -832,28 +832,102 @@ def transition_source():
             lines += ['    return refuse(o, w)', '']
     return '\n'.join(lines)
 
-def source_program():
+# Preserve the retained v8 authoring bytes below. These three HIA helpers
+# first perform the original byte operation, so borrow, write permission,
+# wrapped offsets and a failing first byte retain their original behavior.
+# Only a complete remaining word uses the defined v9 word operation.
+# Short tails preserve every original byte read and partial-store prefix.
+# Word operations have their specified one-tick cost; arbitrary smaller
+# step-budget interruption equivalence is not claimed.
+WORD_HELPERS = {
+    'read_word': '''def read_word(s:readbuf, index:u64) -> u64:
+    value = byte(s, index)
+    if length(s) - index >= 8:
+        return word_load(s, index)
+    value = value | (byte(s, index + 1) << 8)
+    value = value | (byte(s, index + 2) << 16)
+    value = value | (byte(s, index + 3) << 24)
+    value = value | (byte(s, index + 4) << 32)
+    value = value | (byte(s, index + 5) << 40)
+    value = value | (byte(s, index + 6) << 48)
+    value = value | (byte(s, index + 7) << 56)
+    return value''',
+    'get': '''def get(w:mutbuf, index:u64) -> u64:
+    offset = index * 8
+    value = byte(w, offset)
+    if length(w) - offset >= 8:
+        return word_load(w, offset)
+    value = value | (byte(w, offset + 1) << 8)
+    value = value | (byte(w, offset + 2) << 16)
+    value = value | (byte(w, offset + 3) << 24)
+    value = value | (byte(w, offset + 4) << 32)
+    value = value | (byte(w, offset + 5) << 40)
+    value = value | (byte(w, offset + 6) << 48)
+    value = value | (byte(w, offset + 7) << 56)
+    return value''',
+    'set': '''def set(w:mutbuf, index:u64, value:u64) -> u64:
+    offset = index * 8
+    store(w, offset, value)
+    if length(w) - offset >= 8:
+        word_store(w, offset, value)
+        return value
+    store(w, offset + 1, value >> 8)
+    store(w, offset + 2, value >> 16)
+    store(w, offset + 3, value >> 24)
+    store(w, offset + 4, value >> 32)
+    store(w, offset + 5, value >> 40)
+    store(w, offset + 6, value >> 48)
+    store(w, offset + 7, value >> 56)
+    return value''',
+}
+
+
+def source_program(*, word_memory=True):
+    if type(word_memory) is not bool:
+        raise ValueError('file-capture word-memory authoring selection must be an exact bool')
     values = {**PORT, 'REQUEST_MAGIC': REQUEST_MAGIC, 'RESULT_MAGIC': RESULT_MAGIC,
               'STATE_MAGIC': STATE_MAGIC, 'MAX_PORT': len(PORTS),
               'STATE_VERSION': STATE_VERSION, 'FD_NONE': FD_NONE, 'FD_OWNED': FD_OWNED,
               'FD_CLOSE_CLAIMED': FD_CLOSE_CLAIMED}
     text = PROTOCOL + '\n' + transition_source() + '\n' + COMMON
+    if word_memory:
+        lines = text.splitlines(keepends=True)
+        nodes = ast.parse(text.replace('@', '')).body
+        selected = {node.name: node for node in nodes
+                    if isinstance(node, ast.FunctionDef) and node.name in WORD_HELPERS}
+        if set(selected) != set(WORD_HELPERS):
+            raise ValueError('file-capture original word helper inventory changed')
+        for node in sorted(selected.values(), key=lambda item: item.lineno, reverse=True):
+            lines[node.lineno - 1:node.end_lineno] = [WORD_HELPERS[node.name] + '\n']
+        text = ''.join(lines)
     return re.sub(r'@([A-Za-z_][A-Za-z_0-9]*)@', lambda m: str(values[m[1]]), text)
 
-def document():
-    nodes = ast.parse(source_program()).body
+class FileCaptureBuilder(ContextBuilder):
+    def expr(self, node):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == 'word_store'):
+            if len(node.args) != 3 or node.keywords:
+                raise ValueError('file-capture word store requires exactly three ordered operands')
+            args = [self.expr(value) for value in node.args]
+            return self.op('buffer.store.u64.le',
+                           [args[0], self.cast(args[1], 'usize'), self.cast(args[2], 'u64')])
+        return super().expr(node)
+
+
+def document(*, word_memory=True):
+    nodes = ast.parse(source_program(word_memory=word_memory)).body
     names = {node.name: 'f' + str(index) for index, node in enumerate(nodes)}
     signatures = {node.name: ([arg.annotation.id for arg in node.args.args], node.returns.id)
                   for node in nodes}
     total = total_scalar_functions(nodes)
     functions = []
     for node in nodes:
-        builder = ContextBuilder(node, names, signatures, total)
+        builder = FileCaptureBuilder(node, names, signatures, total)
         builder.statements(node.body)
         functions.append({'name': names[node.name], 'params': [builder.param(x) for x in builder.params],
                           'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
                           'entry': 'b0', 'blocks': builder.blocks})
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v8',
+    return compact_authoring_cfg({'schema': 'hepta.hia.program.v9' if word_memory else 'hepta.hia.program.v8',
                                   'module': 'store_file_capture', 'functions': functions})
 
 if __name__ == '__main__':
