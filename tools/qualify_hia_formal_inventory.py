@@ -11,7 +11,6 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +18,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 from tools.qualify_hia_selected_formal import _run_lean, _support_identity
+from tools.hia_core_source_identity import _source_state
 
 SCHEMA = "hepta.hia.formal-inventory.v1"
 # Local imports are expanded from these exact source bytes, in dependency order.
@@ -178,15 +178,24 @@ def _write(path, data):
     path.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", encoding="utf-8")
 
 
-def checkout_identity():
-    def git(*args):
-        return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=ROOT,
-                                       text=True).strip()
-    return {"head": git("rev-parse", "HEAD"), "tree": git("rev-parse", "HEAD^{tree}"),
-            "status": git("status", "--porcelain=v1", "--untracked-files=all")}
+def checked_checkout_identity(state, expected_head):
+    require(type(expected_head) is str and re.fullmatch(r"[0-9a-f]{40}", expected_head),
+            "expected source head must be a full commit identity")
+    require(state["head"] == expected_head, "source head differs from the expected event or frozen commit")
+    require(not state["status"], "formal source checkout must be clean")
+    return {"head": state["head"], "tree": state["tree"], "status": state["status"],
+            "tracked_files": len(state["files"]),
+            "file_inventory_sha256": digest(json.dumps(state["files"], sort_keys=True,
+                separators=(",", ":")).encode())}
 
 
-def qualify(lean, output_directory):
+def checkout_identity(expected_head):
+    # Raw tree/blob/mode reads cannot be suppressed by an index hint, and a
+    # same-tree synthetic merge is not the exact source commit requested.
+    return checked_checkout_identity(_source_state(), expected_head)
+
+
+def qualify(lean, output_directory, *, expected_head):
     executable = Path(lean).resolve(strict=True)
     lock_path = ROOT / "formal/toolchain-lock.json"
     lock = json.loads(lock_path.read_bytes())
@@ -194,16 +203,16 @@ def qualify(lean, output_directory):
     require(executable_hash == lock["lean_binary_sha256"], "Lean binary differs from the pinned kernel")
     text, names, sources = assemble_models()
     for name in ("tools/qualify_hia_formal_inventory.py", "tools/qualify_hia_selected_formal.py",
-                 "formal/toolchain-lock.json", "formal/proof-dependencies.txt"):
+                 "tools/hia_core_source_identity.py", "formal/toolchain-lock.json", "formal/proof-dependencies.txt"):
         sources[name] = digest((ROOT / name).read_bytes())
     support = _support_identity(executable)
-    checkout = checkout_identity()
+    checkout = checkout_identity(expected_head)
     output = Path(output_directory).absolute()
     output.mkdir(parents=True, exist_ok=False)
     _write(output / "lean-support-files.json", support)
     (output / "positive.lean").write_text(text, encoding="utf-8")
     report = {"schema": SCHEMA, "ok": False, "status": "running", "claims": {},
-              "source_identity": sources, "source_checkout": checkout,
+              "source_identity": sources, "source_checkout": checkout, "expected_head": expected_head,
               "lean_binary_sha256": executable_hash,
               "lean_support_manifest_sha256": digest((output / "lean-support-files.json").read_bytes()),
               "generated_lean_sha256": digest(text.encode()), "models": [name for name, _ in MODELS],
@@ -232,7 +241,7 @@ def qualify(lean, output_directory):
         require(sources == {name: digest((ROOT / name).read_bytes()) for name in sources}
                 and support == _support_identity(executable)
                 and executable_hash == digest(executable.read_bytes())
-                and checkout == checkout_identity(),
+                and checkout == checkout_identity(expected_head),
                 "formal sources or checker changed during qualification")
         report.update(ok=True, status="kernel_checked_abstract_models", claims=dict(CLAIMS))
     except Exception as error:
@@ -244,9 +253,11 @@ def qualify(lean, output_directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", required=True)
+    parser.add_argument("--expected-head", required=True,
+                        help="exact PR head or independently frozen commit; synthetic merges do not substitute")
     parser.add_argument("--output-directory", required=True)
     args = parser.parse_args()
-    report = qualify(args.lean, args.output_directory)
+    report = qualify(args.lean, args.output_directory, expected_head=args.expected_head)
     print(json.dumps({key: report[key] for key in ("schema", "ok", "status", "theorem_count")}))
     raise SystemExit(0 if report["ok"] else 1)
 

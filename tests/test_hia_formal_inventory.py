@@ -6,11 +6,25 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools.qualify_hia_formal_inventory import ROOT, MODELS, MODEL_SOURCE_SHA256, assemble_models, dependencies
+from tools.qualify_hia_formal_inventory import (ROOT, MODELS, MODEL_SOURCE_SHA256, assemble_models,
+                                              dependencies, checked_checkout_identity)
 from tools.install_hia_proof_checker import install
 
 
 class FormalInventoryTests(unittest.TestCase):
+    def test_dirty_wrong_and_same_tree_merge_sources_cannot_claim_expected_head(self):
+        head, merge, tree = "1" * 40, "2" * 40, "3" * 40
+        state = {"head": head, "tree": tree, "status": "", "files": {"model": "4" * 64}}
+        result = checked_checkout_identity(state, head)
+        self.assertEqual(result["head"], head)
+        self.assertEqual(result["tracked_files"], 1)
+        for bad in (dict(state, head=merge), dict(state, status=" M model\n")):
+            with self.subTest(state=bad), self.assertRaises(ValueError):
+                checked_checkout_identity(bad, head)
+        for bad in ("main", head[:7], None):
+            with self.subTest(expected=bad), self.assertRaises(ValueError):
+                checked_checkout_identity(state, bad)
+
     def copy_models(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

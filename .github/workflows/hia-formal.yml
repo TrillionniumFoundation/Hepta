@@ -8,6 +8,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
@@ -19,8 +21,11 @@ jobs:
           python -m pip install z3-solver==4.15.4.0
           python -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-proof-checker"
       - name: Replay every retained abstract model and its axiom dependencies
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python -B tools/qualify_hia_formal_inventory.py \
+            --expected-head "$HIA_EXPECTED_HEAD" \
             --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
             --output-directory "$RUNNER_TEMP/hia-formal-inventory"
       - name: Replay original actual-Core and initialization mutation gates
@@ -44,7 +49,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hia-formal-${{ github.sha }}-${{ github.run_attempt }}
+          name: hia-formal-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
           if-no-files-found: error
           retention-days: 7
           path: |

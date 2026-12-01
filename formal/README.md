@@ -50,6 +50,7 @@ directories or shell configuration. `tar` and `zstd` must be available.
 ```sh
 python -B tools/install_hia_proof_checker.py --destination /tmp/hia-proof-checker
 python -B tools/qualify_hia_formal_inventory.py \
+  --expected-head FULL_40_CHARACTER_FROZEN_COMMIT \
   --lean /tmp/hia-proof-checker/lean-4.19.0-linux/bin/lean \
   --output-directory /tmp/hia-formal-inventory
 ```
@@ -59,6 +60,12 @@ to reuse a downloaded archive; its full SHA-256 is still mandatory. The proof
 receipt binds model bytes, the runner, the actual kernel, its support manifest,
 the complete theorem inventory, and positive/negative diagnostics. These are
 verification dependencies, not HIA program runtime dependencies.
+
+Use the independently frozen commit for `--expected-head`. CI checks out the
+pull request event's head directly, passes that exact identity to the checker,
+and names evidence with it. A same-tree synthetic merge, wrong head, dirty tree,
+or modified bytes hidden by Git index hints cannot satisfy this check. Both
+before/after inventories are read from the raw Git tree and actual file bytes.
 
 When supplying `--lean` directly, use the private installation produced by the
 pinned-archive installer (or independently authenticate the same release).
