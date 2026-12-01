@@ -6,8 +6,7 @@ author records the native construction, source custody and publication checks.
 from pathlib import Path
 import json
 
-from tools.generate_hia_native_controller_release import ControllerRecipe, BOOT, FILTER_POLICY
-from tools.generate_hia_native_controller_release import current_source_compiler
+from tools.generate_hia_native_controller_release import ControllerRecipe, BOOT, FILTER_POLICY, _admit_controller_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 RECIPE_PATH = BOOT + 'release_stage_runtime.hiastd'
@@ -32,14 +31,30 @@ def build_recipe():
     r = ControllerRecipe()
     modules = description['compile']['roles']
     paths = sorted({BOOT + FILTER_POLICY, BOOT + 'native_filter_packer.hepta',
+                    BOOT + 'source_build_policy.hepta', BOOT + 'selfhost.hepta',
+                    BOOT + 'source_build_packer.hepta',
                     *(row['source_path'] for row in modules)})
     r.compile_exact(paths)
-    # The source compiler is this invocation's previously published and sealed
-    # product, not a path supplied by a leaf request or a receipt.
+    # Reconstruct the executing compiler from this invocation's captured sources.
+    # The NDU receipt below retains the compiler identity of its original build.
     compiler = r.import_product('hia-source-build')
-    executing_compiler = current_source_compiler(receipt['build_inputs']['compiler'])
-    equal_digest(r, compiler, executing_compiler['sha256'])
-    r.node(8, (r.length(compiler), r.q(executing_compiler['bytes'])))
+    compiler_aliases = ('source_build_policy.hepta', 'selfhost.hepta',
+                        'source_build_packer.hepta')
+    compiler_capture = r.capture({alias: BOOT + alias for alias in compiler_aliases})
+    compiler_bundle = r.node(2, (compiler_capture,))
+    compiler_images = {}
+    for ordinal, alias in enumerate(compiler_aliases):
+        source = r.pick(compiler_capture, ordinal)
+        flat = r.pick(compiler_bundle, ordinal, True)
+        r.node(8, (source, r.source_views[BOOT + alias]))
+        r.node(8, (flat, r.compiled[BOOT + alias]))
+        compiler_images[alias] = flat
+    r.node(8, (compiler_images['selfhost.hepta'], r.import_product('selfhost.image.bin')))
+    # The original sources -> pack protocol yields an ELF without the kit footer.
+    rebuilt_compiler = r.run(compiler, compiler_bundle, operation=2)
+    r.node(8, (r.digest(compiler), r.digest(rebuilt_compiler)))
+    r.node(8, (r.length(compiler), r.length(rebuilt_compiler)))
+    r.node(8, (compiler, rebuilt_compiler))
     for path, digest in sorted(receipt['source_files'].items()):
         equal_digest(r, r.source(path), digest)
     for row in modules:
@@ -73,14 +88,11 @@ def build_recipe():
     return r, paths, resources
 
 
-def register_stage(paths, resources, published):
-    table = ROOT / BOOT / 'release_stage_sources.tsv'
-    lines = table.read_text('ascii').splitlines()
-    header = lines[0].split('\t')
-    assert header[0] == 'stage' and 11 <= int(header[1]) <= 512, header
-    records = [line for line in lines[1:] if line.split('\t')[1] != '12']
-    before = [line for line in records if int(line.split('\t')[1]) < 12]
-    after = [line for line in records if int(line.split('\t')[1]) > 12]
+def register_stage(paths, resources, published, source_table):
+    """Prepare only stage 12 at its original position; do not write either file."""
+    from tools.hia_native_release_dependencies import read_source_table
+    checked = read_source_table(source_table)
+    lines = source_table.decode('ascii').splitlines()
     rows = ['stage\t12\tnative-public-runtime',
             'need\t12\t0\thia-source-build',
             'need\t12\t0\tselfhost.image.bin']
@@ -91,21 +103,45 @@ def register_stage(paths, resources, published):
     rows.extend('resource\t12\t' + path for path in resources)
     rows.extend('output\t12\t' + name for name in published)
     rows.append('framing\t12\t0\tHIANDP01\tqualified-source-module-wrapper-output-binding')
-    stage_count = max(int(header[1]), 12)
-    output_count = sum(line.startswith('output\t') for line in records) + len(published)
-    final = ['stage\t' + str(stage_count) + '\t' + str(output_count)] + before + rows + after
-    encoded = ('\n'.join(final) + '\n').encode('ascii')
-    assert len(encoded) <= 262144 and output_count <= 128
-    assert sum(line.startswith('compile\t') for line in final) <= 1024
-    table.write_bytes(encoded)
+    positions = [i for i, row in enumerate(lines[1:], 1) if row.split('\t')[1] == '12']
+    if positions:
+        if positions != list(range(positions[0], positions[-1] + 1)):
+            raise ValueError('runtime stage is not one complete contiguous group')
+        records = lines[1:positions[0]] + rows + lines[positions[-1] + 1:]
+    elif checked['stages'] == 11:
+        records = lines[1:] + rows
+    else:
+        raise ValueError('native runtime catalog is missing stage 12')
+    prior_other = [row for row in lines[1:] if row.split('\t')[1] != '12']
+    actual_other = [row for row in records if row.split('\t')[1] != '12']
+    if actual_other != prior_other:
+        raise ValueError('a non-runtime catalog group changed')
+    output_count = sum(row.startswith('output\t') for row in records)
+    encoded = ('\n'.join(
+        [f"stage\t{max(12, checked['stages'])}\t{output_count}", *records]
+    ) + '\n').encode('ascii')
+    read_source_table(encoded)
+    assert len(encoded) <= 262144
+    assert sum(row.startswith('compile\t') for row in records) <= 1024
+    return encoded
 
 
 def main():
+    table = ROOT / BOOT / 'release_stage_sources.tsv'
+    before_table = table.read_bytes()
+    admitted_catalog = _admit_controller_catalog(before_table, ROOT)
     r, paths, resources = build_recipe()
-    (ROOT / RECIPE_PATH).write_bytes(r.binary())
-    register_stage(paths, resources, r.published)
+    recipe_bytes = r.binary()
+    after_table = register_stage(paths, resources, r.published, before_table)
+    if table.read_bytes() != before_table:
+        raise ValueError('native runtime catalog changed during authoring')
+    if any((ROOT / name).read_bytes() != raw
+           for name, raw in admitted_catalog['captured_inputs'].items()):
+        raise ValueError('native runtime catalog inputs changed during authoring')
+    (ROOT / RECIPE_PATH).write_bytes(recipe_bytes)
+    table.write_bytes(after_table)
     print(json.dumps({'recipe': RECIPE_PATH, 'nodes': len(r.nodes),
-                      'handles': r.next_handle - 1, 'bytes': len(r.binary()),
+                      'handles': r.next_handle - 1, 'bytes': len(recipe_bytes),
                       'compile_sources': paths, 'resources': resources,
                       'published': r.published}, indent=2))
 
