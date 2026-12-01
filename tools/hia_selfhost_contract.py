@@ -1201,6 +1201,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta',
     'tests/test_hia_cold_bulk_scalar_cache.py',
     'tests/test_hia_cold_construction_front.py',
+    'tests/test_hia_cold_qualification_helpers.py',
     'tests/test_hia_cold_scalar_cache.py',
     'tests/test_hia_seed_constant_access.py',
     'tests/test_hia_seed_word_reads.py',

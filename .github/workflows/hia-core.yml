@@ -22,6 +22,12 @@ jobs:
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
         id: source_prerequisites
+      - name: Original cold construction and added qualification helper controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_cold_construction_front
+          tests.test_hia_cold_qualification_helpers
       - name: v9 fixed-width memory independent source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
