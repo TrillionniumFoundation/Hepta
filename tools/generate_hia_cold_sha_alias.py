@@ -183,7 +183,9 @@ def nonalias_source():
     hoist_round(loops[2], 4)
     fused = copy.deepcopy(loops[2])
     loops[2].test = ast.parse('i < 16',mode='eval').body
-    fuse_schedule_round(fused,4)
+    # The final 48 rounds admit groups of three; the independent cold seed
+    # backend emits a smaller hot loop while every schedule word is retained.
+    fuse_schedule_round(fused,3)
     compression.body.insert(compression.body.index(loops[2])+1,fused)
     return ast.unparse(ast.fix_missing_locations(module))+'\n'
 
