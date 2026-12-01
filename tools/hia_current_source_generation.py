@@ -1163,6 +1163,49 @@ def _store_test_entry_source(history, names):
     return {STORE_TEST_ENTRY: original}, held, reader_review
 
 
+COLD_COMPILER_SOURCE = 'tools/hia_cold_compiler.py'
+COLD_COMPILER_ORIGINAL = {'bytes': 10691, 'sha256': '849366a2dba026adac77aa6f5105698982362d84c31d3f434e8cd4bdce802f0c'}
+COLD_COMPILER_CURRENT = {'bytes': 10874, 'sha256': 'd5b1a0c3a7bf212afafae976705d1abf60679437d0febcefe93ad1dcb86aa38a'}
+
+
+def cold_compiler_source_predecessor(raw):
+    """Retain the exact old support source; current admission stays physical."""
+    if pin(raw) != COLD_COMPILER_CURRENT:
+        raise ValueError('retained cold compiler complete current source differs')
+    current = b"def compiler_from_cold_report(cold_report, *, generation_index=None):\n    \"\"\"Return physical B3 only after complete admission and input readback.\"\"\"\n    try:\n        return read_cold_build_inputs(cold_report, generation_index=generation_index).compiler\n    except ValueError as error:\n        raise ValueError('a completed matching native cold qualification is required: '\n                         + str(error)) from error\n"
+    original = b"def compiler_from_cold_report(cold_report, *, generation_index=None):\n    \"\"\"Return physical B3 only after complete admission and input readback.\"\"\"\n    return read_cold_build_inputs(cold_report, generation_index=generation_index).compiler\n"
+    if raw.count(current) != 1:
+        raise ValueError('retained cold compiler complete definition differs')
+    restored = raw.replace(current, original, 1)
+    if (pin(restored) != COLD_COMPILER_ORIGINAL
+            or restored.count(original) != 1
+            or restored.replace(original, current, 1) != raw):
+        raise ValueError('retained cold compiler full inverse or forward replay differs')
+    return restored
+
+
+def _retained_cold_compiler_source(history, names):
+    if COLD_COMPILER_SOURCE not in names:
+        return {}, None
+    actual = history.capture(history.root / COLD_COMPILER_SOURCE)
+    if pin(actual) == COLD_COMPILER_ORIGINAL:
+        return {}, None
+    original = cold_compiler_source_predecessor(actual)
+    return {COLD_COMPILER_SOURCE: original}, {
+        'scope': 'EXPLICIT_RETAINED_COLD_COMPILER_SOURCE_DATA_ONLY',
+        'source_path': COLD_COMPILER_SOURCE,
+        'source_commits': {
+            'original': 'b19e42128d7c485e1be613533c83b023c09f31f2',
+            'current': '791509c6945046bec611ff0574832ffa24949551'},
+        'complete_physical_current': pin(actual),
+        'complete_retained_original': pin(original),
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+        'whole_native_stack_qualified': False,
+    }
+
+
 def _caller_class_sources(history, names):
     from tests import hia_caller_original_preparation as entry
     entry.verify_executed_source(history.root)
@@ -1228,6 +1271,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     scoped_sources, scoped_review = ({}, None)
     scoped_reader_sources, scoped_reader_review = ({}, None)
     bootstrap_sources, bootstrap_review = ({}, None)
+    cold_support_sources, cold_support_review = ({}, None)
     if project_store_sources:
         store_sources, store_review = _retained_store_sources(history, names)
         store_test_sources, store_test_history, store_test_reader_review = _store_test_entry_source(history, names)
@@ -1237,9 +1281,11 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         scoped_reader_sources, scoped_reader_review = _scoped_reader_predecessor(
             history, names, scoped_sources, scoped_review)
         bootstrap_sources, bootstrap_review = _bootstrap_source_predecessor(history, names)
+        cold_support_sources, cold_support_review = _retained_cold_compiler_source(history, names)
     scoped_review_before = json.dumps(scoped_review, sort_keys=True)
     scoped_reader_review_before = json.dumps(scoped_reader_review, sort_keys=True)
     bootstrap_review_before = json.dumps(bootstrap_review, sort_keys=True)
+    cold_support_review_before = json.dumps(cold_support_review, sort_keys=True)
     unified_review_before = json.dumps(unified_review, sort_keys=True)
     component_review = component_history[2] if component_history is not None else None
     component_review_before = json.dumps(component_review, sort_keys=True)
@@ -1292,6 +1338,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raw = scoped_reader_sources[name]
         if name in bootstrap_sources:
             raw = bootstrap_sources[name]
+        if name in cold_support_sources:
+            if name in qualifier_sources and raw != cold_support_sources[name]:
+                raise ValueError('retained cold support and qualifier source views differ')
+            raw = cold_support_sources[name]
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -1312,6 +1362,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['retained_scoped_source_history'] = scoped_review
     record['retained_scoped_reader_source_history'] = scoped_reader_review
     record['retained_bootstrap_source_history'] = bootstrap_review
+    record['retained_cold_compiler_source_history'] = cold_support_review
     record['retained_original_component_reader_history'] = component_review
     record['caller_qualifier_source_history'] = qualifier_review
     record['original_caller_class_source_history'] = class_review
@@ -1353,7 +1404,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
                     or (tuple(sorted(held.captured.items())), tuple(sorted(held.loaded.items()))) != guard[3]):
                 raise ValueError('unified original393 component custody changed after callbacks')
         if (store_test_history is not None or unified_review is not None or component_history is not None
-                or scoped_review is not None or bootstrap_review is not None):
+                or scoped_review is not None or bootstrap_review is not None
+                or cold_support_review is not None):
             _terminal_physical(history)
         if json.dumps(record.get('retained_original_component_reader_history'), sort_keys=True) != component_review_before:
             raise ValueError('unified original393 component reader review changed')
@@ -1363,6 +1415,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raise ValueError('original393 scoped source review changed')
         if json.dumps(record.get('retained_bootstrap_source_history'), sort_keys=True) != bootstrap_review_before:
             raise ValueError('original393 bootstrap source review changed')
+        if json.dumps(record.get('retained_cold_compiler_source_history'), sort_keys=True) != cold_support_review_before:
+            raise ValueError('retained cold compiler source review changed')
         if json.dumps(record.get('retained_unified393_source_history'), sort_keys=True) != unified_review_before:
             raise ValueError('unified original393 source review changed')
         if json.dumps(record.get('retained_store_test_entry_source_history'), sort_keys=True) != store_test_review_before:
