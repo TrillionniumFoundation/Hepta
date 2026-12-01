@@ -1,6 +1,7 @@
 """Exact data-only source views for two retained, unchanged control domains.
 
-The three complete Git source pairs restore comparison inputs. They never
+The three original Git source pairs and the exact scalar-catalog successor
+restore comparison inputs. They never
 replace physical captures or execute a restored implementation. Each caller
 continues to enforce its original fixture, assertions and time budgets.
 """
@@ -33,6 +34,32 @@ CURRENT = {
     'hepta/hia_opcodes.py': {'bytes': 23195, 'sha256': 'd7e99106354a1f69c925fc066f55be91102a40a64bce76f2005db49443d291e9'},
     'hepta/hia_schema.py': {'bytes': 6731, 'sha256': 'ffdc1cdaf89b9e14c7a4f82450f761e59b61b66cd0506f3d21f605b98a5e5d4f'},
 }
+# The scalar-bound fast path is a complete, separately bound successor of the
+# original catalog relation. Keep the original v1 fixture and word-memory
+# authority unchanged; reverse this exact physical step before that relation.
+SCALAR_CATALOG = 'hepta/hia_opcodes.py'
+SCALAR_CATALOG_SOURCE_COMMITS = {
+    'prior': 'b10764add7b2de8e827eb365cd0ca973a3a418c9',
+    'current': 'b19e42128d7c485e1be613533c83b023c09f31f2',
+}
+SCALAR_CATALOG_RELATION = {'old_bytes': 23195,
+ 'old_sha256': 'd7e99106354a1f69c925fc066f55be91102a40a64bce76f2005db49443d291e9',
+ 'new_bytes': 23584,
+ 'new_sha256': 'b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb',
+ 'hunks': [{'old_offset': 771,
+            'new_offset': 771,
+            'old_hex': '',
+            'new_hex': '23204f6e6c7920746865206f726967696e616c2065786163742036342d626974207769647468206f626a65637420726575736573206c69746572616c20626f756e64732e0a23204f7468657220776964746873206b65657020746865206f726967696e616c2061726974686d6574696320696e207468652073656c6563746564207369676e65646e657373206272616e63682e0a5f5343414c41525f57494454485f3634203d2036340a'},
+           {'old_offset': 16652,
+            'new_offset': 16822,
+            'old_hex': '20202020202020206c6f772c2068696768203d20282d2831203c3c202862697473202d203129292c202831203c3c202862697473202d20312929202d203129206966207479702e73746172747377697468282269222920656c73652028302c202831203c3c206269747329202d2031290a',
+            'new_hex': '20202020202020206c6f772c2068696768203d20280a20202020202020202020202028282d393232333337323033363835343737353830382c2039323233333732303336383534373735383037292069662062697473206973205f5343414c41525f57494454485f36340a20202020202020202020202020656c736520282d2831203c3c202862697473202d203129292c202831203c3c202862697473202d20312929202d203129290a2020202020202020202020206966207479702e7374617274737769746828226922290a202020202020202020202020656c7365202828302c203138343436373434303733373039353531363135292069662062697473206973205f5343414c41525f57494454485f36340a202020202020202020202020202020202020656c73652028302c202831203c3c206269747329202d203129290a2020202020202020290a'}]}
+RETAINED_CURRENT = {name: dict(identity) for name, identity in CURRENT.items()}
+CURRENT = {**CURRENT, SCALAR_CATALOG: {
+    'bytes': SCALAR_CATALOG_RELATION['new_bytes'],
+    'sha256': SCALAR_CATALOG_RELATION['new_sha256'],
+}}
+
 SOURCE_COMMITS = {
     'hepta/hia_service_artifact_native.py': {
         'prior': '725877c1d135256805d8e99105c576f548feaea2',
@@ -202,7 +229,12 @@ def prepare(root, group, supplied, *, take=Path.read_bytes):
         if (group == 'artifact-terminal' and original['current_dependencies'][name] != PRIOR[name]
                 or group == 'cli-word-catalog' and original['current_source_sha256'][name] != PRIOR[name]['sha256']):
             raise ValueError('retained control relation changed an original expected source')
-        state.views[name] = engine.history_inverse(actual, value['files'][name], PRIOR[name])
+        retained_current = actual
+        if name == SCALAR_CATALOG:
+            retained_current = engine.history_inverse(
+                actual, SCALAR_CATALOG_RELATION, RETAINED_CURRENT[name])
+        state.views[name] = engine.history_inverse(
+            retained_current, value['files'][name], PRIOR[name])
     state._views = dict(state.views)
     state.review = {
         'schema': SCHEMA, 'scope': SCOPE, 'selected_group': group,
@@ -211,6 +243,12 @@ def prepare(root, group, supplied, *, take=Path.read_bytes):
         'complete_current': {name: dict(CURRENT[name]) for name in GROUPS[group]},
         'complete_predecessors': {name: dict(PRIOR[name]) for name in GROUPS[group]},
         'source_commits': {name: dict(SOURCE_COMMITS[name]) for name in GROUPS[group]},
+        'physical_source_successors': ({SCALAR_CATALOG: {
+            'source_commits': dict(SCALAR_CATALOG_SOURCE_COMMITS),
+            'physical_current': dict(CURRENT[SCALAR_CATALOG]),
+            'retained_current': dict(RETAINED_CURRENT[SCALAR_CATALOG]),
+            'complete_inverse_and_forward_replay_verified': True,
+        }} if SCALAR_CATALOG in GROUPS[group] else {}),
         'captured_files': {name: pin(data) for name, data in state.captures.items()},
         'complete_inverse_and_forward_replay_verified': True,
         'physical_capture_rewritten': False, 'restored_sources_executed': False,

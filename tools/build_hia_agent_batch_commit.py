@@ -15,6 +15,7 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_sqlite_pager import assemble
 from tools.generate_hia_native_filter import read_adapter_binding, verify_adapter
 from tools.qualify_hia_selfhost import compile_stage
@@ -107,8 +108,8 @@ def build(output, compiler, cold_report, *, kind='batch'):
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
     paths = (*source_units.values(), packer, adapter, DRIVER, 'tools/generate_hia_native_filter.py')
     sources = {name: (ROOT / name).read_bytes() for name in paths}
-    if any(admitted.get(name) != digest(raw) for name, raw in sources.items()):
-        raise ValueError('transaction commit build source differs from admitted cold source')
+    binding_inputs = capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
+                                            admitted, sources, root=ROOT)
     binding = read_adapter_binding(sources[packer], sources[adapter], calls=len(call_symbols))
     output.mkdir(mode=0o700)
     compiled = {}
@@ -134,6 +135,7 @@ def build(output, compiler, cold_report, *, kind='batch'):
             or (ROOT / adapter).read_bytes() != sources[adapter]
             or native_path.read_bytes() != binary):
         raise ValueError('transaction commit build input changed before publication')
+    binding_inputs.unchanged()
     executable = output / executable_name
     with executable.open('xb') as stream:
         stream.write(binary)
@@ -156,6 +158,7 @@ def build(output, compiler, cold_report, *, kind='batch'):
         'pack_receipt': pack_receipt,
         'agent_store_replaced': False,
     }
+    report.update(binding_inputs.report_fields())
     with (output / 'build.json').open('x') as stream:
         json.dump(report, stream, indent=2, sort_keys=True)
         stream.write('\n')

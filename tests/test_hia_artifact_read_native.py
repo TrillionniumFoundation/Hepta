@@ -360,14 +360,12 @@ class ArtifactReadNativeTests(unittest.TestCase):
         build = folder / 'build-source'
         build.mkdir()
         shutil.copytree(ROOT / 'hepta', build / 'hepta', ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, PUBLICATION_BUILD_FILES
-        packaging_inputs = ('setup.py', 'pyproject.toml', 'MANIFEST.in') + tuple('docs/' + n for n in DISCOVERY_FILES) + NATIVE_SOURCE_FILES + PUBLICATION_BUILD_FILES
         from tests.hia_component_install_fixture import _resource_paths
         resource_authority = ('setup.py', 'hepta/hia_agent_contract.py',
                               'hepta/hia_executable_capture.py', 'hepta/hia_nominal_program_native.py')
         declared_resources, declared_package_data = _resource_paths(
             {name: (ROOT / name).read_bytes() for name in resource_authority})
-        packaging_inputs += declared_resources + declared_package_data
+        packaging_inputs = ('setup.py', 'pyproject.toml', 'MANIFEST.in') + declared_resources + declared_package_data
         for name in packaging_inputs:
             target = build / name; target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)

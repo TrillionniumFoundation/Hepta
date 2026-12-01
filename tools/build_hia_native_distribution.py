@@ -324,6 +324,13 @@ NATIVE_STAGES = (
 )
 
 
+def native_distribution_observer_timeout(*, cold_only=False, reuse_cold=False):
+    """Bound the existing native stages without changing their internal deadlines."""
+    stages = NATIVE_STAGES[:2] if cold_only else NATIVE_STAGES
+    return sum(seconds + 3 for name, seconds in stages
+               if name != "cold" or not reuse_cold) + 30
+
+
 def _absolute_path(value):
     _require(isinstance(value, (str, Path)), "native path is not a string or Path")
     text = str(value)
@@ -587,8 +594,8 @@ def _invoke_distribution(output, *, cold_directory=None, cold_only=False):
     expected_stages = NATIVE_STAGES[:2] if cold_only else NATIVE_STAGES
     # Each original deadline remains inside HIA. This observer only bounds the
     # sum of those stages and their existing cleanup allowances, plus transport.
-    timeout = sum(seconds + 3 for name, seconds in expected_stages
-                  if name != "cold" or cold_directory is None) + 30
+    timeout = native_distribution_observer_timeout(
+        cold_only=cold_only, reuse_cold=cold_directory is not None)
     try:
         stdout = _native_call(control, "native-owner", command, timeout, observer)
         _require(0 < len(stdout) <= 262144 and stdout.endswith(b"\n"),

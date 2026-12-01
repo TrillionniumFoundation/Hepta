@@ -487,6 +487,39 @@ QUALIFIER_ORIGINAL_CONTROL = {'path': 'tests/test_hia_caller_qualifier_successor
     'bytes': 34209, 'sha256': '3d3ef94e841a7b3e29da749993b7d85e2aae7361d0602b0ca470353b529aeb2a'}
 
 
+# This explicit reader import is the only evaluation-worker Source4 change.
+# Its complete predecessor remains the immutable input of the Source2 domain.
+EVALUATION_WORKER_SOURCE = 'tests/test_hia_evaluation_worker_successor.py'
+EVALUATION_WORKER_PIN = {"bytes": 16193,
+                         "sha256": "1e31673030f43ea66df828bfa39e2bc757b2736521c9f248505d8ec8aa088920"}
+EVALUATION_WORKER_CURRENT_PIN = {"bytes": 16197,
+    "sha256": "76dcfadb01fa51160d70d1bf82c9abe8c44a3fa1f06dcdbbe2d8690a007fa737"}
+EVALUATION_WORKER_ORIGINAL_IMPORT = b"from tools.hia_frozen_component_sources import reviewed_source\n"
+EVALUATION_WORKER_CURRENT_IMPORT = b"from tools.hia_current_store_source_history import reviewed_source\n"
+
+
+def evaluation_worker_source_predecessor(raw):
+    def pin(value):
+        return {"bytes": len(value), "sha256": sha256(value).hexdigest()}
+    if type(raw) is not bytes or pin(raw) != EVALUATION_WORKER_CURRENT_PIN:
+        raise ValueError("current evaluation-worker complete source module changed")
+    if (raw.count(EVALUATION_WORKER_CURRENT_IMPORT) != 1
+            or EVALUATION_WORKER_ORIGINAL_IMPORT in raw):
+        raise ValueError("evaluation-worker reader import is not its exact single adaptation")
+    original = raw.replace(EVALUATION_WORKER_CURRENT_IMPORT,
+                           EVALUATION_WORKER_ORIGINAL_IMPORT, 1)
+    if pin(original) != EVALUATION_WORKER_PIN:
+        raise ValueError("evaluation-worker reader relation does not restore its complete original module")
+    if original.replace(EVALUATION_WORKER_ORIGINAL_IMPORT,
+                        EVALUATION_WORKER_CURRENT_IMPORT, 1) != raw:
+        raise ValueError("evaluation-worker reader relation does not replay the complete current module")
+    return original, {"original_module": dict(EVALUATION_WORKER_PIN),
+            "current_module": dict(EVALUATION_WORKER_CURRENT_PIN),
+            "only_change": "exact reviewed_source reader import",
+            "complete_inverse_and_forward_replay": True,
+            "original_test_methods_byte_identical": True}
+
+
 QUALIFIER_CALLER_SOURCES = (
     'tests/test_hia_native_build_admission_native.py',
     'tools/qualify_hia_native_build_admission_callers.py',
@@ -543,6 +576,8 @@ def _qualifier_caller_sources(history, names):
                             'physical_current': pin(physical[control]),
                             'complete_original': pin(actual[control]),
                             'inverse_and_forward_replay_verified': True}
+    actual[EVALUATION_WORKER_SOURCE], evaluation_worker_projection = (
+        evaluation_worker_source_predecessor(physical[EVALUATION_WORKER_SOURCE]))
     for name, raw in actual.items():
         row = value['files'][name]
         if (type(row) is not dict or set(row) != {
@@ -579,6 +614,7 @@ def _qualifier_caller_sources(history, names):
         'source_count': len(QUALIFIER_DOMAIN_INPUTS),
         'complete_physical_sources': {name: pin(raw) for name, raw in physical.items()},
         'original_class_entry_projection': entry_projection,
+        'original_evaluation_worker_reader_projection': evaluation_worker_projection,
         'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
         'captured_authorities': {name: pin(history.captures[name])
                                 for name in (SELF, QUALIFIER_DOMAIN_FIXTURE, ENGINE,
@@ -1092,6 +1128,137 @@ def _store_test_entry_source(history, names):
     return {STORE_TEST_ENTRY: original}, held
 
 
+# Only the explicitly selected retained original393 view uses this relation.
+# Physical current tests and the current transport driver remain unchanged.
+NATIVE_COLD_CI_SOURCE = 'tests/test_hia_native_cold_ci.py'
+NATIVE_COLD_CI_PREDECESSORS = {'tests/test_hia_native_cold_ci.py': {'current': {'bytes': 16296,
+                                                  'sha256': '5861cf4272985e830bad2bf946aedc506eb082860f000b47386d01bfc215071a'},
+                                      'original': {'bytes': 16027,
+                                                   'sha256': '8e714013a25b171f762af7740566f0d77ace3617c6987aa84f57ca942be6449a'},
+                                      'splices': [{'current': 'import sys\n',
+                                                   'current_offset': 399,
+                                                   'original': '',
+                                                   'original_offset': 399},
+                                                  {'current': 'from tools import '
+                                                              'build_hia_native_distribution as '
+                                                              'distribution\n',
+                                                   'current_offset': 475,
+                                                   'original': '',
+                                                   'original_offset': 464},
+                                                  {'current': '                '
+                                                              'self.assertEqual(kwargs["timeout_seconds"],\n'
+                                                              '                                 '
+                                                              'distribution.native_distribution_observer_timeout(cold_only=True))\n',
+                                                   'current_offset': 11889,
+                                                   'original': '                '
+                                                               'self.assertEqual(kwargs["timeout_seconds"], '
+                                                               '240)\n',
+                                                   'original_offset': 11814},
+                                                  {'current': '                    '
+                                                              'self.assertEqual(kwargs["timeout_seconds"],\n'
+                                                              '                                     '
+                                                              'distribution.native_distribution_observer_timeout(cold_only=True))\n',
+                                                   'current_offset': 15223,
+                                                   'original': '                    '
+                                                               'self.assertEqual(kwargs["timeout_seconds"], '
+                                                               '240)\n',
+                                                   'original_offset': 15053}]},
+ 'tools/qualify_hia_cold_native_transport.py': {'current': {'bytes': 17370,
+                                                            'sha256': '80c649c91c05fff7b5d0990c385b47d36ab1d60a2cd97b3a4bd6f39d77effb42'},
+                                                'original': {'bytes': 17175,
+                                                             'sha256': '11294862bb036a924be011ccce0c64c9a2f2d77f9ad3e087e4003c266776104d'},
+                                                'splices': [{'current': '            from '
+                                                                        'tools.build_hia_native_distribution '
+                                                                        'import '
+                                                                        'native_distribution_observer_timeout\n'
+                                                                        '            # The current '
+                                                                        'replay constructs the native '
+                                                                        'bootstrap before cold.\n'
+                                                                        '            # Share its '
+                                                                        'existing combined observer '
+                                                                        'budget; the HIA cold owner\n'
+                                                                        '            # still enforces '
+                                                                        'all 60 phases and the original '
+                                                                        '180+3 deadline.\n',
+                                                             'current_offset': 12047,
+                                                             'original': '            # Preserve the '
+                                                                         'original complete cold-owned '
+                                                                         '240-second cap,\n'
+                                                                         '            # including '
+                                                                         'source construction/export. '
+                                                                         'The HIA qualification\n'
+                                                                         '            # owner '
+                                                                         'independently enforces all 60 '
+                                                                         'phases and 180+3.\n',
+                                                             'original_offset': 12047},
+                                                            {'current': '                               '
+                                                                        'timeout_seconds=native_distribution_observer_timeout(cold_only=True),\n'
+                                                                        '                               '
+                                                                        'environment=environment)\n',
+                                                             'current_offset': 12634,
+                                                             'original': '                               '
+                                                                         'timeout_seconds=240, '
+                                                                         'environment=environment)\n',
+                                                             'original_offset': 12519}]}}
+
+
+def original_native_cold_ci_source(name, raw):
+    """Restore one complete fixed predecessor, checking inverse and replay."""
+    if name not in NATIVE_COLD_CI_PREDECESSORS or type(raw) is not bytes:
+        raise ValueError('original393 native-CI predecessor has another source domain')
+    declaration = NATIVE_COLD_CI_PREDECESSORS[name]
+    if pin(raw) != declaration['current']:
+        raise ValueError('original393 native-CI complete current source changed: ' + name)
+    parts, cursor = [], 0
+    for row in declaration['splices']:
+        offset = row['current_offset']
+        current, original = row['current'].encode(), row['original'].encode()
+        if offset < cursor or raw[offset:offset + len(current)] != current:
+            raise ValueError('original393 native-CI inverse bytes differ: ' + name)
+        parts.extend((raw[cursor:offset], original))
+        cursor = offset + len(current)
+    restored = b''.join((*parts, raw[cursor:]))
+    if pin(restored) != declaration['original']:
+        raise ValueError('original393 native-CI complete original source differs: ' + name)
+    parts, cursor = [], 0
+    for row in declaration['splices']:
+        offset = row['original_offset']
+        original, current = row['original'].encode(), row['current'].encode()
+        if offset < cursor or restored[offset:offset + len(original)] != original:
+            raise ValueError('original393 native-CI replay bytes differ: ' + name)
+        parts.extend((restored[cursor:offset], current))
+        cursor = offset + len(original)
+    if b''.join((*parts, restored[cursor:])) != raw:
+        raise ValueError('original393 native-CI replay is not the complete current source: ' + name)
+    return restored
+
+
+def _native_cold_ci_predecessor_sources(history, names):
+    """Keep the original tests and their mocked 240-second driver together."""
+    if not set(NATIVE_COLD_CI_PREDECESSORS) <= set(names):
+        raise ValueError('original393 native-CI view omitted a complete declared input')
+    if (history.capture(history.root / SELF) != _EXECUTED_SOURCE
+            or _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE):
+        raise ValueError('original393 native-CI view imported another current reader')
+    physical = {name: history.capture(history.root / name)
+                for name in NATIVE_COLD_CI_PREDECESSORS}
+    restored = {name: original_native_cold_ci_source(name, raw)
+                for name, raw in physical.items()}
+    return restored, {
+        'schema': 'hepta.hia.original393-native-cold-ci-predecessor.v1',
+        'scope': 'EXPLICIT_RETAINED_393_SOURCE_CONTROL_DOMAIN',
+        'reader': {'path': SELF, **pin(_EXECUTED_SOURCE)},
+        'complete_physical_sources': {name: pin(raw) for name, raw in physical.items()},
+        'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
+        'complete_inverse_and_forward_replay_verified': True,
+        'original_test_methods_changed': False,
+        'original_mocked_cold_observer_seconds': 240,
+        'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+        'whole_native_stack_qualified': False,
+    }
+
+
 def _caller_class_sources(history, names):
     from tests import hia_caller_original_preparation as entry
     entry.verify_executed_source(history.root)
@@ -1119,7 +1286,8 @@ def _caller_class_sources(history, names):
 @contextmanager
 def original_source_view(root, destination, names, *, take=Path.read_bytes,
                          project_registration=False, project_store_sources=False,
-                         project_qualifier_caller=False, project_caller_entries=False):
+                         project_qualifier_caller=False, project_caller_entries=False,
+                         project_native_cold_ci=False):
     """Materialize an explicitly selected prior domain and retain actual inputs."""
     if type(project_registration) is not bool:
         raise ValueError('Store registration view must be explicitly boolean')
@@ -1129,6 +1297,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         raise ValueError('qualifier caller projection must be explicitly boolean')
     if type(project_caller_entries) is not bool:
         raise ValueError('original caller entry projection must be explicitly boolean')
+    if type(project_native_cold_ci) is not bool:
+        raise ValueError('original393 native-CI projection must be explicitly boolean')
     _, history = prepare(root, take=take, project_reader=True)
     registration_history = None
     if project_registration:
@@ -1184,6 +1354,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     if project_caller_entries:
         class_sources, class_review = _caller_class_sources(history, names)
     class_review_before = json.dumps(class_review, sort_keys=True)
+    native_ci_sources, native_ci_review = ({}, None)
+    if project_native_cold_ci:
+        native_ci_sources, native_ci_review = _native_cold_ci_predecessor_sources(history, names)
+    native_ci_review_before = json.dumps(native_ci_review, sort_keys=True)
     destination = Path(destination).absolute()
     destination.mkdir(mode=0o700, exist_ok=False)
     expected = {}
@@ -1220,6 +1394,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raw = scoped_reader_sources[name]
         if name in bootstrap_sources:
             raw = bootstrap_sources[name]
+        if name in native_ci_sources:
+            if raw not in (actual, native_ci_sources[name]):
+                raise ValueError('original393 native-CI and another source projection differ')
+            raw = native_ci_sources[name]
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -1242,6 +1420,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['retained_original_component_reader_history'] = component_review
     record['caller_qualifier_source_history'] = qualifier_review
     record['original_caller_class_source_history'] = class_review
+    record['original_native_cold_ci_source_history'] = native_ci_review
     record['historical_view'] = str(destination)
     record['store_registration_source_history'] = (
         registration_history['review'] if registration_history is not None else None)
@@ -1300,6 +1479,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             for name, expected_source in history._initial.items():
                 if entry._physical(history.root, name) != expected_source:
                     raise ValueError('original caller class physical source changed at terminal: ' + name)
+        if json.dumps(record.get('original_native_cold_ci_source_history'), sort_keys=True) != native_ci_review_before:
+            raise ValueError('original393 native-CI source relation changed during its fixed controls')
         if json.dumps(record.get('caller_qualifier_source_history'), sort_keys=True) != qualifier_review_before:
             raise ValueError('qualifier caller source review changed during its fixed controls')
         if json.dumps(record.get('retained_store_source_history'), sort_keys=True) != store_review_before:

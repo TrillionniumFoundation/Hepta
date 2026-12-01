@@ -7,6 +7,11 @@ calling old dataclass bodies, or granting program-verification authority.
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_system_jobctl_request import document
+from tools.generate_hia_verified_record_payload import source_program as payload_property_source
+from tools.hia_verified_record_state_source import source_program as state_source_program
+from tools.hia_verified_record_report_source import source_program as report_source_program
+from tools.hia_verified_record_replace_source import source_program as replace_source_program
+from tools.hia_verified_record_generator_source import source_program as generator_source_program
 
 LITERALS = (
     'canonical_bytes', 'structured_bytes', '__class__', '__qualname__',
@@ -91,6 +96,17 @@ def source_program():
     req=int.from_bytes(b'HIAVPQ01','little');state=int.from_bytes(b'HIAVPW01','little')
     out=int.from_bytes(b'HIAVPE01','little');lit=int.from_bytes(b'HIAVPL01','little')
     src=f'''def record_policy(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
+    if length(s)==48:
+        if word_load(s,0)=={int.from_bytes(b'HIAVGQ01','little')}:
+            return host_generator_policy(s,o,w)
+        if word_load(s,0)==3544422320816867656:
+            return report_policy(s,o,w)
+        if word_load(s,0)=={int.from_bytes(b'HIAVXQ01','little')}:
+            return replace_policy(s,o,w)
+        if word_load(s,0)=={int.from_bytes(b'HIAVSQ01','little')}:
+            return state_policy(s,o,w)
+        if word_load(s,0)=={int.from_bytes(b'HIAVHQ01','little')}:
+            return payload_property_policy(s,o,w)
     if length(s)!=48 or length(o)<64 or word_load(s,0)!={req}:
         return 4294967295
     mode=word_load(s,8)
@@ -176,7 +192,7 @@ def zero(w:mutbuf,n:u64) -> u64:
                 packed=sum(v<<(8*j) for j,v in enumerate(row))
                 src+=f'    if node=={i}:\n        return {packed}\n'
             src+='    return 0\n'
-    return src
+    return src + payload_property_source() + state_source_program() + report_source_program() + replace_source_program() + generator_source_program()
 
 if __name__=='__main__':
     import argparse

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs, verify_dependency_inputs
 from tools.build_hia_sqlite_components import compiled_images, native_image
 from tools.build_hia_sqlite_migration_publish import MIGRATE_ROLE, MIGRATION_TEMPLATES
 from tools.build_hia_sqlite_pager import (
@@ -25,7 +26,8 @@ COMPONENTS = (
 )
 
 
-def read_component(folder, label, name, schema, compiler_pin, cold_pin, admitted):
+def read_component(folder, label, name, schema, compiler_pin, cold_pin, admitted,
+                   *, compiler_bytes, cold_report):
     executable, receipt = folder / name, folder / 'build.json'
     raw, metadata = executable.read_bytes(), receipt.read_bytes()
     build = json.loads(metadata)
@@ -36,12 +38,14 @@ def read_component(folder, label, name, schema, compiler_pin, cold_pin, admitted
         if selected['name'] != name:
             raise ValueError('unexpected staged migration executable')
         sources = selected['source_sha256']
+        if not sources or any(admitted.get(path) != pin for path, pin in sources.items()):
+            raise ValueError('invalid staged migration source binding')
     else:
         executable_pin = build['executable_sha256']
     if (build['schema'] != schema or executable_pin != digest(raw)
-            or build['compiler_sha256'] != compiler_pin or build['cold_report_sha256'] != cold_pin
-            or not sources or any(admitted.get(path) != pin for path, pin in sources.items())):
+            or build['compiler_sha256'] != compiler_pin or build['cold_report_sha256'] != cold_pin):
         raise ValueError('invalid migration component: ' + name)
+    verify_dependency_inputs(build, compiler_bytes, cold_report, admitted, root=ROOT)
     return raw, ((executable, raw), (receipt, metadata))
 
 
@@ -52,14 +56,15 @@ def build(output, compiler, cold, folders):
              'templates': MIGRATION_TEMPLATES}
     sources = {name: (ROOT / name).read_bytes() for name in
                (*units.values(), ADAPTER, DRIVER)}
-    if any(admitted.get(name) != digest(raw) for name, raw in sources.items()):
-        raise ValueError('migration coordinator source differs from admitted cold source')
+    binding = capture_builder_inputs(compiler, cold, compiler_body, cold_body,
+                                     admitted, sources, root=ROOT)
 
     inputs = [(compiler, compiler_body), (cold, cold_body)]
     bodies = {}
     for label, name, schema in COMPONENTS:
         raw, paths = read_component(folders[label], label, name, schema, digest(compiler_body),
-                                    digest(cold_body), admitted)
+                                    digest(cold_body), admitted, compiler_bytes=compiler_body,
+                                    cold_report=cold)
         bodies[label] = raw
         inputs.extend(paths)
 
@@ -80,6 +85,7 @@ def build(output, compiler, cold, folders):
     if (current_sources() != admitted or any(path.read_bytes() != raw for path, raw in inputs)
             or any((ROOT / path).read_bytes() != raw for path, raw in sources.items())):
         raise ValueError('migration link changed a source or sealed executable')
+    binding.unchanged()
     executable = output / 'hia-sqlite-migrate'
     with executable.open('xb') as stream:
         stream.write(binary)
@@ -88,6 +94,7 @@ def build(output, compiler, cold, folders):
                   compiler_sha256=digest(compiler_body), cold_report_sha256=digest(cold_body),
                   source_sha256={name: digest(raw) for name, raw in sources.items()},
                   component_sha256={label: digest(raw) for label, raw in bodies.items()}, link_receipt=receipt)
+    report.update(binding.report_fields())
     write_new(output / 'build.json', (json.dumps(report, indent=2, sort_keys=True) + '\n').encode())
     return executable
 

@@ -223,6 +223,7 @@ jobs:
               'tests.test_hia_capability_renaming_native.CapabilityRenamingSourceTests',
               'tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests',
               'tests.test_hia_source_head_identity',
+              'tests.test_hia_qualification_status',
               'tests.test_hia_integrated_workflow',
               'tests.test_hia_core_workspace_json_native.CoreWorkspaceJsonSourceTests',
               'tests.test_hia_core_workspace_json_cli.CoreWorkspaceJsonCliSourceTests',
@@ -348,6 +349,9 @@ jobs:
               'tests.test_hia_native_builder_source_binding',
               'tests.test_hia_standalone_builder_source_binding',
               'tests.test_hia_compile_stage_custody',
+              'tests.test_hia_sqlite_build_inputs',
+              'tests.test_hia_native_cold_ci_regressions',
+              'tests.test_hia_native_sdist_modes',
               'tests.test_hia_unittest_gate',
               'tests.test_hia_verified_increment_gate',
               'tests.test_hia_increment_source_admission',
@@ -400,16 +404,23 @@ jobs:
       - name: Exact evaluation worker terminal source admission
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
-          python -B - <<'PYTEST'
-          import unittest
-          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_evaluation_worker_successor.EvaluationWorkerSuccessorSourceTests')
-          expected = suite.countTestCases()
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          complete = result.testsRun == expected and expected == 4
-          clean = not (result.errors or result.failures or result.skipped or
-                       result.expectedFailures or result.unexpectedSuccesses)
-          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
-          PYTEST
+          set -euo pipefail
+          python -B tools/qualify_hia_current_source_generation.py --source . \
+            --domain evaluation-worker --output "$RUNNER_TEMP/hia-retained-evaluation-worker-source" \
+            2>&1 | tee "$RUNNER_TEMP/hia-retained-evaluation-worker-source.log"
+      - name: Preserve original evaluation worker Source4 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-evaluation-worker-source-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-retained-evaluation-worker-source.log
+            ${{ runner.temp }}/hia-retained-evaluation-worker-source/result.json
+            ${{ runner.temp }}/hia-retained-evaluation-worker-source/tests.stdout
+            ${{ runner.temp }}/hia-retained-evaluation-worker-source/tests.stderr
       - name: Strict public publication ELF compatibility
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
@@ -930,7 +941,10 @@ jobs:
           sha256sum --check "$RUNNER_TEMP/hia-rust-caller-inputs.sha256"
           git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock
       - id: worker_unknown_cold_authority
-        run: python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+        run: |
+          set -euo pipefail
+          python -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'
+          python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-cold.json"
       - name: Build matching-native-cold decoder and CNF manifests
         run: |
           set -euo pipefail
@@ -3363,6 +3377,7 @@ jobs:
             ${{ runner.temp }}/hia-candidate-budget/
             ${{ runner.temp }}/hia-cli-native/
             ${{ runner.temp }}/hia-cold.native-cold/
+            ${{ runner.temp }}/hia-cold.native-cold.observer/
             ${{ runner.temp }}/hia-cold.generations.json
             ${{ runner.temp }}/core-verified-decoder/
             ${{ runner.temp }}/core-verified-cnf/
@@ -3472,6 +3487,7 @@ jobs:
               'machine-plan-callers.json',
           )
           common_patterns = ('*.json', '**/report.json', '**/component-custody.json', '**/*.log', '**/*.stdout', '**/*.stderr')
+          cold_patterns = (*common_patterns, '**/*.receipt', '**/*.exec.trace')
           artifact_delivery_patterns = ('*.json', '**/*.json', '**/*.log', '**/*.stdout', '**/*.stderr')
           transaction_patterns = ('**/*.json', '**/*.jsonl', '**/*.log', '**/*.stdout', '**/*.stderr', '**/*.txt')
           service_read_patterns = ('**/*.json', '**/*.jsonl', '**/*.log', '**/*.stdout', '**/*.stderr', '**/*.txt')
@@ -3495,7 +3511,8 @@ jobs:
               ('hia-cli-discovery-callers', common_patterns),
               ('hia-cli-discovery-json', common_patterns),
               ('hia-cli-native', common_patterns),
-              ('hia-cold.native-cold', common_patterns),
+              ('hia-cold.native-cold', cold_patterns),
+              ('hia-cold.native-cold.observer', cold_patterns),
               ('core-verified-decoder', common_patterns),
               ('core-verified-cnf', common_patterns),
               ('hia-cost-ledger', common_patterns),
@@ -3838,14 +3855,17 @@ jobs:
           python -B tools/run_hia_unittest_gate.py tests.test_hia_cold_native_transport.ColdNativeTransportSourceTests
           python -B tools/run_hia_unittest_gate.py tests.test_hia_cold_native_transport.ColdNativeTransportLibraryPathTests
           python -B tools/run_hia_unittest_gate.py tests.test_hia_cold_native_transport_controls.ColdNativeTransportControlsSourceTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_cold_native_transport_control_sources
           python -B tools/run_hia_unittest_gate.py tests.test_hia_native_cold_ci tests.test_hia_cold_compiler tests.test_hia_native_cold_custody_readers
       - name: Complete fresh-source cold with explicit native parent lifecycle
         id: cold_transport_whole
         if: ${{ !cancelled() && steps.cold_transport_source.outcome == 'success' }}
-        timeout-minutes: 11
+        # Existing combined native observer (756s) + transport construction (900s).
+        timeout-minutes: 28
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/hia-cold-native-r3"
+          python -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'
           python -B tools/qualify_hia_cold_native_transport.py \
             --scope cold --output "$RUNNER_TEMP/hia-cold-native-r3/fresh"
       - name: Bind completed native cold to the explicit development transport component

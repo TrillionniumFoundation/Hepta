@@ -47,7 +47,17 @@ def _reference_distribution(config_settings):
     return value == 'true'
 
 
+def _host_binding_distribution(config_settings):
+    """Select the explicit record profile without changing default imports."""
+    if config_settings is None or 'hia.host-binding' not in config_settings:
+        return False
+    from tools.build_hia_native_host_binding import selected
+    return selected(config_settings)
+
+
 def get_requires_for_build_wheel(config_settings=None):
+    if _host_binding_distribution(config_settings):
+        return []
     if _reference_distribution(config_settings):
         from tools.hia_native_sdist import is_portable_source, run_portable_hook
         if is_portable_source():
@@ -57,6 +67,7 @@ def get_requires_for_build_wheel(config_settings=None):
 
 
 def get_requires_for_build_sdist(config_settings=None):
+    _host_binding_distribution(config_settings)
     if _reference_distribution(config_settings):
         from tools.hia_native_sdist import is_portable_source, run_portable_hook
         if is_portable_source():
@@ -66,17 +77,23 @@ def get_requires_for_build_sdist(config_settings=None):
 
 
 def get_requires_for_build_editable(config_settings=None):
+    if _host_binding_distribution(config_settings):
+        raise ValueError('the explicit host-binding profile requires an immutable wheel')
     if _reference_distribution(config_settings):
         raise ValueError('the explicit reference profile requires a wheel build')
     return []
 
 
 def prepare_metadata_for_build_wheel(metadata_directory, config_settings=None):
+    host_binding = _host_binding_distribution(config_settings)
     reference = _reference_distribution(config_settings)
     from tools.hia_native_sdist import is_portable_source, run_portable_hook
     if is_portable_source():
         return run_portable_hook('prepare_metadata_for_build_wheel',
                                  [str(Path(metadata_directory).absolute()), config_settings], {})
+    if host_binding:
+        from tools.build_hia_native_host_binding import prepare_metadata
+        return prepare_metadata(metadata_directory)
     if reference:
         return prepare_python_metadata_for_build_wheel(metadata_directory, config_settings)
     from tools.build_hia_native_distribution import prepare_metadata
@@ -84,18 +101,24 @@ def prepare_metadata_for_build_wheel(metadata_directory, config_settings=None):
 
 
 def prepare_metadata_for_build_editable(metadata_directory, config_settings=None):
+    if _host_binding_distribution(config_settings):
+        raise ValueError('the explicit host-binding profile requires an immutable wheel')
     if _reference_distribution(config_settings):
         raise ValueError('the explicit reference profile requires a wheel build')
     return prepare_metadata_for_build_wheel(metadata_directory, config_settings)
 
 
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
+    host_binding = _host_binding_distribution(config_settings)
     reference = _reference_distribution(config_settings)
     from tools.hia_native_sdist import is_portable_source, run_portable_hook
     if is_portable_source():
         return run_portable_hook('build_wheel',
             [str(Path(wheel_directory).absolute()), config_settings,
              None if metadata_directory is None else str(Path(metadata_directory).absolute())], {})
+    if host_binding:
+        from tools.build_hia_native_host_binding import build_wheel as build_host_binding
+        return build_host_binding(wheel_directory, config_settings, metadata_directory)
     if reference:
         from tools.build_hia_reference_release import build
     else:
@@ -118,12 +141,15 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
 
 def build_editable(wheel_directory, config_settings=None, metadata_directory=None):
     """Install the compiled native programs; HIA source changes require rebuilding."""
+    if _host_binding_distribution(config_settings):
+        raise ValueError('the explicit host-binding profile requires an immutable wheel')
     if _reference_distribution(config_settings):
         raise ValueError('the explicit reference profile requires a wheel build')
     return build_wheel(wheel_directory, config_settings, metadata_directory)
 
 
 def build_sdist(sdist_directory, config_settings=None):
+    _host_binding_distribution(config_settings)
     _reference_distribution(config_settings)
     from tools.hia_native_sdist import is_portable_source, run_portable_hook, stamp_source_distribution
     if is_portable_source():

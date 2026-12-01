@@ -9,10 +9,12 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
+from tools import build_hia_native_distribution as distribution
 from tools import hia_cold_native_transport_cold as binding
 from tools.hia_cold_compiler import compiler_from_cold_report
 from tools.hia_cold_native_transport_bridge import SOURCE_INPUTS, SCHEMA
@@ -196,7 +198,8 @@ class NativeTransportColdBindingTests(unittest.TestCase):
         def run(command, **kwargs):
             cold_path = output / "cold.json"
             if Path(command[4]).name == "replay_hia_native_cold.py":
-                self.assertEqual(kwargs["timeout_seconds"], 240)
+                self.assertEqual(kwargs["timeout_seconds"],
+                                 distribution.native_distribution_observer_timeout(cold_only=True))
                 cold_raw = json.dumps(native).encode()
                 cold_path.write_bytes(cold_raw)
                 index = {**self.index, "native_report": {"path": str(cold_path), **data_pin(cold_raw)}}
@@ -243,7 +246,8 @@ class NativeTransportCampaignTests(unittest.TestCase):
                 def run(command, **kwargs):
                     self.assertEqual(Path(command[4]).name, "replay_hia_native_cold.py")
                     self.assertNotIn("--native-transport", command)
-                    self.assertEqual(kwargs["timeout_seconds"], 240)
+                    self.assertEqual(kwargs["timeout_seconds"],
+                                     distribution.native_distribution_observer_timeout(cold_only=True))
                     if returned is not None:
                         (output / "cold.json").write_text(json.dumps(returned))
                     return success if returned is not None else {**success, "exit_code": 1}
