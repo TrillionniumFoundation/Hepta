@@ -7,12 +7,14 @@ on:
       - 'hepta/**'
       - 'tools/*hia*'
       - 'examples/hia_bootstrap/**'
+      - 'pyproject.toml'
   pull_request:
     paths:
       - '.github/workflows/hia-native-record.yml'
       - 'hepta/**'
       - 'tools/*hia*'
       - 'examples/hia_bootstrap/**'
+      - 'pyproject.toml'
   workflow_dispatch:
 
 permissions:
@@ -128,6 +130,12 @@ jobs:
               raise SystemExit(f"native image differs from the independent local build: {actual}")
           print(json.dumps({"native_image_matches_independent_build": True, **actual}), flush=True)
           PY
+      - name: Qualify the explicit host-binding wheel and actual pip installation
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_native_host_binding \
+            --compiler "$HIA_RECORD_JOB_ROOT/bootstrap/B3.image.bin" \
+            --output "$HIA_RECORD_JOB_ROOT/host-binding" --development --cc cc
       - name: Publish complete evidence bytes and gate summaries
         if: always()
         run: |
@@ -145,7 +153,7 @@ jobs:
               raise SystemExit("The qualified generated source is not committed; recover the logged source and commit it.")
           print("Qualified generated source matches the checked commit.", flush=True)
           PY
-      - name: Preserve complete bootstrap and component evidence
+      - name: Preserve complete bootstrap component and installed-wheel evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:

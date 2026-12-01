@@ -114,7 +114,8 @@ def bootstrap(output):
 
 def publish_file(path, prefix, extra=None):
     """Publish exact raw bytes as bounded ASCII base64; never recompress input."""
-    if prefix not in ("HIA_RECORD_SOURCE_V1", "HIA_RECORD_EVIDENCE_V1", "HIA_RECORD_BOOTSTRAP_V1"):
+    if prefix not in ("HIA_RECORD_SOURCE_V1", "HIA_RECORD_EVIDENCE_V1", "HIA_RECORD_BOOTSTRAP_V1",
+                      "HIA_RECORD_HOST_BINDING_V1"):
         raise ValueError("unknown record CI byte-stream prefix")
     path = Path(path)
     raw = path.read_bytes()
@@ -158,7 +159,8 @@ def _archive(directory, report):
 def publish_evidence(directory):
     directory = Path(directory)
     for label, prefix in (("bootstrap", "HIA_RECORD_BOOTSTRAP_V1"),
-                          ("components", "HIA_RECORD_EVIDENCE_V1")):
+                          ("components", "HIA_RECORD_EVIDENCE_V1"),
+                          ("host-binding", "HIA_RECORD_HOST_BINDING_V1")):
         root = directory / label
         path = root / "report.json"
         if not path.is_file():
@@ -185,6 +187,19 @@ def publish_evidence(directory):
                          for row in report.get("commands", [])],
             "gate_metrics": metrics,
         }
+        if label == "host-binding":
+            summary.update({
+                "development_candidate": report.get("development_candidate"),
+                "wheel": report.get("build", {}).get("wheel"),
+                "installed_record_rows": report.get("installed_record", {}).get("rows"),
+                "installed_public_observation_pairs": report.get("installed_public_observation_pairs"),
+                "original_public_tests_per_lane": report.get("original_public_tests_per_lane"),
+                "native_old_record_body_calls": report.get("native_old_record_body_calls"),
+                "refusal_controls": len(report.get("controls", [])),
+                "strict_matching_cold_construction_qualified": report.get("strict_matching_cold_construction_qualified"),
+                "default_command_distribution_qualified": report.get("default_command_distribution_qualified"),
+                "whole_native_delivery_qualified": report.get("whole_native_delivery_qualified"),
+            })
         artifact = _archive(root, report)
         metadata = publish_file(artifact, prefix, summary)
         save(directory / (label + "-published.json"), metadata)
