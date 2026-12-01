@@ -214,6 +214,14 @@ jobs:
           python -B tools/qualify_hia_current_source_generation.py --source . \
             --domain core-artifact-inventory --output "$RUNNER_TEMP/hia-core-artifact-inventory" \
             2>&1 | tee "$RUNNER_TEMP/hia-core-artifact-inventory.log"
+      - name: Retained complete Delivery diagnostic and caller Source9
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_current_source_generation.py --source . \
+            --domain core-delivery-source --output "$RUNNER_TEMP/hia-core-delivery-source" \
+            2>&1 | tee "$RUNNER_TEMP/hia-core-delivery-source.log"
       - name: Preserve retained Core source inventory evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -235,6 +243,11 @@ jobs:
             ${{ runner.temp }}/hia-core-artifact-inventory/result.json
             ${{ runner.temp }}/hia-core-artifact-inventory/tests.stdout
             ${{ runner.temp }}/hia-core-artifact-inventory/tests.stderr
+            ${{ runner.temp }}/hia-core-delivery-source.log
+            ${{ runner.temp }}/hia-core-delivery-source/result.json
+            ${{ runner.temp }}/hia-core-delivery-source/tests.stdout
+            ${{ runner.temp }}/hia-core-delivery-source/tests.stderr
+            ${{ runner.temp }}/hia-core-delivery-source/observations/
       - name: Core source and independent reference controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         env:
@@ -247,6 +260,7 @@ jobs:
               'tests.test_hia_core_only',
               'tests.test_hia_core_source_domains',
               'tests.test_hia_artifact_inventory_source_history',
+              'tests.test_hia_delivery_source9_history',
               'tests.test_hia_retained_control_reader_successor',
               'tests.test_hia_release_contract',
               'tests.test_hia_source_release_cold_admit_authority',
@@ -349,7 +363,6 @@ jobs:
               'tests.test_hia_caller_diagnostics_admission',
               'tests.test_hia_evaluation_caller_admission.EvaluationCallerAdmissionSourceTests.test_changed_source_missing_dependency_and_refreshed_authority_are_refused',
               'tests.test_hia_evaluation_caller_admission.EvaluationCallerAdmissionSourceTests.test_every_captured_input_is_reread_and_no_previous_admission_is_cached',
-              'tests.test_hia_delivery_diagnostic_sources.DeliveryDiagnosticSourceTests',
               'tests.test_hia_service_bootstrap_caller_admission.ServiceBootstrapCallerAdmissionTests',
               'tests.test_hia_service_bootstrap_caller_readback.ServiceBootstrapCallerReadbackTests',
               'tests.test_hia_journal_installed_preparation.JournalInstalledPreparationSourceTests',
@@ -357,8 +370,6 @@ jobs:
               'tests.test_hia_service_context_caller_admission.ServiceContextCallerAdmissionSourceTests',
               'tests.test_hia_service_artifact_worker_terminal',
               'tests.test_hia_cost_artifact_caller_admission.CostArtifactCallerAdmissionSourceTests',
-              'tests.test_hia_cost_context_caller_delivery_source.CostContextCallerDeliverySourceTests',
-              'tests.test_hia_delivery_journal_preparation.DeliveryJournalPreparationSourceTests',
               'tests.test_hia_slot_worker_terminal.SlotWorkerTerminalSourceTests',
               'tests.test_hia_selfhost_reference_program',
               'tests.test_hia_selfhost_returned_loans',

@@ -1234,7 +1234,7 @@ def _caller_class_sources(history, names):
 def original_source_view(root, destination, names, *, take=Path.read_bytes,
                          project_registration=False, project_store_sources=False,
                          project_qualifier_caller=False, project_caller_entries=False,
-                         project_artifact_inventory=False):
+                         project_artifact_inventory=False, project_delivery_source9=False):
     """Materialize an explicitly selected prior domain and retain actual inputs."""
     if type(project_registration) is not bool:
         raise ValueError('Store registration view must be explicitly boolean')
@@ -1246,6 +1246,16 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         raise ValueError('original caller entry projection must be explicitly boolean')
     if type(project_artifact_inventory) is not bool:
         raise ValueError('Artifact inventory projection must be explicitly boolean')
+    if type(project_delivery_source9) is not bool:
+        raise ValueError('Delivery Source9 projection must be explicitly boolean')
+    if project_delivery_source9:
+        if any((project_registration, project_store_sources, project_qualifier_caller,
+                project_caller_entries, project_artifact_inventory)):
+            raise ValueError('Delivery Source9 cannot mix another source projection domain')
+        from tools import hia_delivery_source9_history as delivery
+        with delivery.original_source_view(root, destination, names, take=take) as result:
+            yield result
+        return
     if project_artifact_inventory:
         if any((project_registration, project_store_sources,
                 project_qualifier_caller, project_caller_entries)):
