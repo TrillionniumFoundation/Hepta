@@ -32,7 +32,7 @@ typedef struct {
     PyObject *method_type, *record_type, *frozen_error, *field_names, *literals[14];
     PyObject *dataclasses, *original_fields, *dataclass_builtins, *state_literals[10];
     PyObject *payload_globals, *payload_builtins, *payload_literals[2];
-    PyObject *report_literals[80], *report_keywords, *report_generator_type;
+    PyObject *report_literals[80], *replace_literals[21], *report_keywords, *report_generator_type;
 } ModuleState;
 typedef struct {
     PyObject_HEAD
@@ -113,14 +113,17 @@ enum {R_GLOBAL=128, R_GET, R_ITEM, R_LITERAL, R_CONST, R_CALL0, R_CALL1,
       R_CALL2, R_DECODE, R_TRUTH, R_IS, R_ISNONE, R_CONTAINS, R_ITER,
       R_NEXT, R_COPY, R_MOVE, R_DROP, R_DICT, R_PUT, R_RET, R_YIELD,
       R_GENERATOR, R_FINISH, R_LOCAL, R_ERRMATCH, R_RAISECAUSE, R_RERAISE};
+enum {X_PUT=160, X_CALLKW, X_FORMAT, X_REPR, X_JOIN, X_RAISE};
 #define REPORT_REGISTERS 64
 #define REPORT_LITERALS 80
+#define REPLACE_LITERALS 21
 typedef struct {
     PyObject *module, *globals, *builtins, *locals, *code;
+    PyObject **literals;
     PyObject *values[REPORT_REGISTERS], *pending_error, *answer;
     unsigned char work[48];
     uint64_t feedback, scalar;
-    unsigned int mode, finished, running, started;
+    unsigned int mode, finished, running, started, wire, literal_count;
 } ReportFrame;
 typedef struct {
     PyObject_HEAD
@@ -162,11 +165,10 @@ static int report_attach_frame(ReportFrame *f) {
     int rc=PyTraceBack_Here(frame);Py_DECREF(frame);return rc;
 }
 static PyObject *report_global(ReportFrame *f,unsigned int literal) {
-    ModuleState *m=state(f->module);
-    if(literal>=REPORT_LITERALS || !f->globals || !f->builtins) {
+    if(literal>=f->literal_count || !f->globals || !f->builtins) {
         PyErr_SetString(PyExc_RuntimeError,"native report globals are not bound");return NULL;
     }
-    PyObject *name=m->report_literals[literal];
+    PyObject *name=f->literals[literal];
     PyObject *value=payload_lookup_item(f->globals,name);
     if(value || PyErr_Occurred())return value;
     value=payload_lookup_item(f->builtins,name);
@@ -181,10 +183,11 @@ static PyObject *report_global(ReportFrame *f,unsigned int literal) {
     return NULL;
 }
 static PyObject *report_generator_new(ReportFrame *,unsigned int,PyObject *);
+static PyObject *report_generator_factory(ReportFrame *,unsigned int);
 static PyObject *report_resume(ReportFrame *f) {
     ModuleState *m=state(f->module);
     unsigned char request[48]={0},reply[64]={0};
-    memcpy(request,"HIAVRQ01",8);put(request,8,f->mode);put(request,32,PY_MINOR_VERSION);
+    memcpy(request,f->wire?"HIAVXQ01":"HIAVRQ01",8);put(request,8,f->mode);put(request,32,PY_MINOR_VERSION);
     for(;;) {
         put(request,16,f->feedback);put(request,24,f->scalar);
         uint32_t rc=hia_verified_record_policy(request,48,reply,64,f->work,48);
@@ -198,7 +201,7 @@ static PyObject *report_resume(ReportFrame *f) {
             if(!PyErr_Occurred())PyErr_SetString(PyExc_SystemError,"HIA report error lost its exception");
             break;
         }
-        if(rc!=1 || memcmp(reply,"HIAVRE01",8)) {
+        if(rc!=1 || memcmp(reply,f->wire?"HIAVXE01":"HIAVRE01",8)) {
             PyErr_SetString(PyExc_SystemError,"invalid HIA report continuation");break;
         }
         unsigned int op=(unsigned int)word(reply,8),a=(unsigned int)word(reply,16),
@@ -219,19 +222,19 @@ static PyObject *report_resume(ReportFrame *f) {
             continue;
         }
 #define RR(x) ((x)<REPORT_REGISTERS && v[(x)]!=NULL)
-#define RL(x) ((x)<REPORT_LITERALS)
+#define RL(x) ((x)<f->literal_count)
 #define BAD_OPERANDS() do {PyErr_SetString(PyExc_SystemError,"invalid HIA report operands");bad=-1;} while(0)
         switch(op) {
         case R_GLOBAL: bad=report_install(f,c,report_global(f,a));break;
         case R_GET:
             if(!RR(a) || !RL(b)) {BAD_OPERANDS();break;}
-            bad=report_install(f,c,PyObject_GetAttr(v[a],m->report_literals[b]));break;
+            bad=report_install(f,c,PyObject_GetAttr(v[a],f->literals[b]));break;
         case R_ITEM:
             if(!RR(a) || !RL(b)) {BAD_OPERANDS();break;}
-            bad=report_install(f,c,PyObject_GetItem(v[a],m->report_literals[b]));break;
+            bad=report_install(f,c,PyObject_GetItem(v[a],f->literals[b]));break;
         case R_LITERAL:
             if(!RL(a)) {BAD_OPERANDS();break;}
-            bad=report_install(f,c,Py_NewRef(m->report_literals[a]));break;
+            bad=report_install(f,c,Py_NewRef(f->literals[a]));break;
         case R_CONST:
             if(a>2) {BAD_OPERANDS();break;}
             bad=report_install(f,c,Py_NewRef(a==0?Py_None:a==1?Py_True:Py_False));break;
@@ -284,7 +287,7 @@ static PyObject *report_resume(ReportFrame *f) {
         case R_DICT: bad=report_install(f,c,PyDict_New());break;
         case R_PUT:
             if(!RR(a) || !PyDict_CheckExact(v[a]) || !RL(b) || !RR(c)) {BAD_OPERANDS();break;}
-            bad=PyDict_SetItem(v[a],m->report_literals[b],v[c]);break;
+            bad=PyDict_SetItem(v[a],f->literals[b],v[c]);break;
         case R_RET:
             if(!RR(a) || f->answer) {BAD_OPERANDS();break;}
             f->answer=v[a];v[a]=NULL;break;
@@ -292,20 +295,20 @@ static PyObject *report_resume(ReportFrame *f) {
             if(!RR(a) || f->mode<4) {BAD_OPERANDS();break;}
             result=v[a];v[a]=NULL;f->feedback=1;f->scalar=0;return result;
         case R_GENERATOR:
-            if(a<4 || a>7 || !RR(b)) {BAD_OPERANDS();break;}
-            bad=report_install(f,c,report_generator_new(f,a,v[b]));break;
+            if(a<4 || a>7 || b!=0 || f->wire) {BAD_OPERANDS();break;}
+            bad=report_install(f,c,report_generator_factory(f,a));break;
         case R_FINISH:
             if(f->mode<4) {BAD_OPERANDS();break;}
             break;
         case R_LOCAL:
             if(!RR(a) || !RL(b)) {BAD_OPERANDS();break;}
-            bad=PyDict_SetItem(f->locals,m->report_literals[b],v[a]);break;
+            bad=PyDict_SetItem(f->locals,f->literals[b],v[a]);break;
         case R_ERRMATCH:
             if(!f->pending_error) {BAD_OPERANDS();break;}
             f->scalar=PyErr_GivenExceptionMatches(f->pending_error,PyExc_StopIteration);break;
         case R_RAISECAUSE:
             if(!RL(a) || !f->pending_error) {BAD_OPERANDS();break;}
-            result=PyObject_CallOneArg(PyExc_RuntimeError,m->report_literals[a]);
+            result=PyObject_CallOneArg(PyExc_RuntimeError,f->literals[a]);
             if(result) {
                 PyException_SetContext(result,Py_NewRef(f->pending_error));
                 PyException_SetCause(result,f->pending_error);f->pending_error=NULL;
@@ -315,6 +318,35 @@ static PyObject *report_resume(ReportFrame *f) {
         case R_RERAISE:
             if(!f->pending_error) {BAD_OPERANDS();break;}
             PyErr_SetRaisedException(f->pending_error);f->pending_error=NULL;bad=-1;break;
+        case X_PUT:
+            if(!RR(a) || !PyDict_CheckExact(v[a]) || !RR(b) || !RR(c)) {BAD_OPERANDS();break;}
+            bad=PyDict_SetItem(v[a],v[b],v[c]);break;
+        case X_CALLKW: {
+            if(!RR(a) || !RR(b) || !PyDict_CheckExact(v[b])) {BAD_OPERANDS();break;}
+            PyObject *empty=PyTuple_New(0);
+            result=empty?PyObject_Call(v[a],empty,v[b]):NULL;Py_XDECREF(empty);
+            bad=report_install(f,c,result);break;
+        }
+        case X_FORMAT:
+            if(!RR(a)) {BAD_OPERANDS();break;}
+            bad=report_install(f,c,PyObject_Format(v[a],NULL));break;
+        case X_REPR:
+            if(!RR(a)) {BAD_OPERANDS();break;}
+            bad=report_install(f,c,PyObject_Repr(v[a]));break;
+        case X_JOIN: {
+            if(a>=REPORT_REGISTERS || b>REPORT_REGISTERS-a) {BAD_OPERANDS();break;}
+            for(unsigned int i=0;i<b;i++)if(!RR(a+i)) {BAD_OPERANDS();break;}
+            if(bad)break;
+            PyObject *empty=PyUnicode_New(0,0);
+            result=empty?_PyUnicode_JoinArray(empty,v+a,(Py_ssize_t)b):NULL;Py_XDECREF(empty);
+            bad=report_install(f,c,result);break;
+        }
+        case X_RAISE:
+            if(!RR(a)) {BAD_OPERANDS();break;}
+            if(PyExceptionInstance_Check(v[a]))PyErr_SetRaisedException(Py_NewRef(v[a]));
+            else if(PyExceptionClass_Check(v[a]))PyErr_SetNone(v[a]);
+            else PyErr_SetString(PyExc_TypeError,"exceptions must derive from BaseException");
+            bad=-1;break;
         default: PyErr_SetString(PyExc_SystemError,"unknown HIA report primitive");bad=-1;
         }
 #undef RR
@@ -433,15 +465,63 @@ static PyObject *report_generator_new(ReportFrame *parent,unsigned int mode,PyOb
     if(!g)return NULL;
     ReportFrame *f=&g->frame;
     f->module=Py_NewRef(parent->module);f->globals=Py_XNewRef(parent->globals);f->builtins=Py_XNewRef(parent->builtins);
+    f->literals=parent->literals;f->literal_count=parent->literal_count;f->wire=parent->wire;
     f->code=(PyObject *)PyCode_NewEmpty("<native HIA report generator>","<genexpr>",1);
     f->locals=PyDict_New();f->values[0]=Py_NewRef(iterator);f->mode=mode;
     if(!f->code || !f->locals) {Py_DECREF(g);return NULL;}
     return (PyObject *)g;
 }
+static PyObject *report_generator_factory_call(PyObject *captures,PyObject *iterator) {
+    ReportFrame parent={0};
+    parent.module=PyTuple_GET_ITEM(captures,0);parent.globals=PyTuple_GET_ITEM(captures,1);
+    parent.builtins=PyTuple_GET_ITEM(captures,2);
+    parent.literals=state(parent.module)->report_literals;parent.literal_count=REPORT_LITERALS;
+    unsigned int mode=(unsigned int)PyLong_AsUnsignedLong(PyTuple_GET_ITEM(captures,3));
+    if(PyErr_Occurred())return NULL;
+    return report_generator_new(&parent,mode,iterator);
+}
+static PyMethodDef report_factory_definition={"<genexpr>",report_generator_factory_call,METH_O,NULL};
+static PyObject *report_generator_factory(ReportFrame *parent,unsigned int mode) {
+    /* This mechanical MAKE_FUNCTION primitive runs where HIA requests it,
+       before the iterable expression. Nested functions capture the current
+       globals __builtins__, while their enclosing function keeps its capture. */
+    PyObject *name=PyUnicode_InternFromString("__builtins__");if(!name)return NULL;
+    PyObject *builtins=PyDict_GetItemWithError(parent->globals,name);Py_DECREF(name);
+    if(!builtins) {if(PyErr_Occurred())return NULL;builtins=parent->builtins;}
+    if(PyModule_Check(builtins))builtins=PyModule_GetDict(builtins);
+    Py_INCREF(builtins);
+    PyObject *number=PyLong_FromUnsignedLong(mode);
+    PyObject *captures=number?PyTuple_Pack(4,parent->module,parent->globals,builtins,number):NULL;
+    Py_XDECREF(number);Py_DECREF(builtins);
+    PyObject *function=captures?PyCFunction_NewEx(&report_factory_definition,captures,NULL):NULL;
+    Py_XDECREF(captures);return function;
+}
 static PyObject *report_run(Method *method,PyObject *const *args) {
     ModuleState *m=state(method->module);ReportFrame f={0};
     f.module=Py_NewRef(method->module);f.globals=Py_XNewRef(m->payload_globals);f.builtins=Py_XNewRef(m->payload_builtins);
+    f.literals=m->report_literals;f.literal_count=REPORT_LITERALS;
     f.locals=PyDict_New();f.code=Py_NewRef(method->boundary_code);f.values[0]=Py_NewRef(args[0]);f.mode=method->mode-12;
+    PyObject *answer=f.locals?report_resume(&f):NULL;
+    report_frame_clear(&f);return answer;
+}
+static PyObject *replace_call(Method *method,PyObject *const *args,Py_ssize_t count,PyObject *names) {
+    PyObject *changes=PyDict_New();if(!changes)return NULL;
+    Py_ssize_t keywords=names?PyTuple_GET_SIZE(names):0;
+    for(Py_ssize_t i=0;i<keywords;i++) {
+        PyObject *name=PyTuple_GET_ITEM(names,i);
+        if(!PyUnicode_Check(name)) {Py_DECREF(changes);PyErr_SetString(PyExc_TypeError,"keywords must be strings");return NULL;}
+        if(PyDict_SetItem(changes,name,args[count+i])<0) {Py_DECREF(changes);return NULL;}
+    }
+    if(count!=1) {
+        Py_DECREF(changes);
+        if(count==0)PyErr_SetString(PyExc_TypeError,"_replace() missing 1 required positional argument: 'self'");
+        else PyErr_Format(PyExc_TypeError,"_replace() takes 1 positional argument but %zd were given",count);
+        return NULL;
+    }
+    ModuleState *m=state(method->module);ReportFrame f={0};
+    f.module=Py_NewRef(method->module);f.globals=Py_NewRef(PyModule_GetDict(m->dataclasses));
+    f.builtins=Py_NewRef(m->dataclass_builtins);f.literals=m->replace_literals;f.literal_count=REPLACE_LITERALS;f.wire=1;
+    f.locals=PyDict_New();f.code=Py_NewRef(method->boundary_code);f.values[0]=Py_NewRef(args[0]);f.values[1]=changes;
     PyObject *answer=f.locals?report_resume(&f):NULL;
     report_frame_clear(&f);return answer;
 }
@@ -457,6 +537,17 @@ static int report_module_init(PyObject *module) {
         m->report_literals[i]=PyUnicode_DecodeUTF8((const char *)reply+16,(Py_ssize_t)word(reply,8),"strict");
         if(!m->report_literals[i])return -1;
         PyUnicode_InternInPlace(&m->report_literals[i]);
+    }
+    for(unsigned int i=0;i<REPLACE_LITERALS;i++) {
+        unsigned char request[48]={0},reply[64]={0},work[48]={0};
+        memcpy(request,"HIAVXQ01",8);put(request,8,1);put(request,40,i);
+        uint32_t rc=hia_verified_record_policy(request,48,reply,64,work,48);
+        if(rc!=3 || memcmp(reply,"HIAVXL01",8) || word(reply,8)>48) {
+            PyErr_SetString(PyExc_ImportError,"HIA replacement literals refused");return -1;
+        }
+        m->replace_literals[i]=PyUnicode_DecodeUTF8((const char *)reply+16,(Py_ssize_t)word(reply,8),"strict");
+        if(!m->replace_literals[i])return -1;
+        PyUnicode_InternInPlace(&m->replace_literals[i]);
     }
     m->report_keywords=PyTuple_Pack(2,m->report_literals[5],m->report_literals[6]);
     if(!m->report_keywords)return -1;
@@ -685,6 +776,7 @@ static PyObject *method_call(PyObject *self,PyObject *const *args,size_t nargsf,
     Method *method=(Method *)self;
     if(!method_ready(method))return NULL;
     Py_ssize_t n=PyVectorcall_NARGS(nargsf);
+    if(method->mode==16)return replace_call(method,args,n,kwnames);
     int max=method->mode==0 || method->mode==3?3:method->mode==2 || method->mode==4 || method->mode==9?2:1;
     int min=method->mode==0?2:max;
     PyObject *values[3]={NULL,NULL,Py_None};unsigned char seen[3]={0};
@@ -734,8 +826,8 @@ static PyObject *new_method(PyObject *module,unsigned int mode,const char *name)
     ModuleState *s=state(module);Method *m=(Method *)((PyTypeObject *)s->method_type)->tp_alloc((PyTypeObject *)s->method_type,0);
     if(!m)return NULL;
     m->module=Py_NewRef(module);m->mode=mode;m->vectorcall=method_call;
-    if(mode==8 || mode==9) {
-        const char *original=mode==8?"_dataclass_getstate":"_dataclass_setstate";
+    if(mode==8 || mode==9 || mode==16) {
+        const char *original=mode==8?"_dataclass_getstate":mode==9?"_dataclass_setstate":"_replace";
         m->name=PyUnicode_FromString(original);m->qualname=PyUnicode_FromString(original);
     } else {
         m->name=PyUnicode_FromString(name);m->qualname=PyUnicode_FromFormat("VerifiedProgram.%s",name);
@@ -758,7 +850,7 @@ static PyObject *make_type(PyObject *module) {
     ModuleState *s=state(module);PyObject *dc=PyImport_ImportModule("dataclasses"),*dict=PyDict_New(),*fields=PyDict_New(),*annotations=PyDict_New();
     PyObject *name=PyUnicode_FromString("VerifiedProgram"),*base=PyTuple_Pack(1,(PyObject *)&PyBaseObject_Type),*old=NULL,*result=NULL;
     PyObject *type0=PyUnicode_FromString("bytes"),*type1=PyUnicode_FromString("bytes | None");
-    PyObject *methods[15]={0};
+    PyObject *methods[16]={0};
     if(!dc || !dict || !fields || !annotations || !name || !base || !type0 || !type1)goto done;
     s->frozen_error=PyObject_GetAttrString(dc,"FrozenInstanceError");if(!s->frozen_error)goto done;
     if(add_field(dc,fields,s->literals[0],type0,0)<0 || add_field(dc,fields,s->literals[1],type1,1)<0 ||
@@ -772,10 +864,16 @@ static PyObject *make_type(PyObject *module) {
     if(!mod || !doc || !slots) {Py_XDECREF(mod);Py_XDECREF(doc);Py_XDECREF(slots);goto done;}
     err=PyDict_SetItemString(dict,"__module__",mod) || PyDict_SetItemString(dict,"__doc__",doc) || PyDict_SetItemString(dict,"__match_args__",slots);
     Py_DECREF(mod);Py_DECREF(doc);if(err) {Py_DECREF(slots);goto done;}
-    const char *names[]={"__init__","__hash__","__eq__","__setattr__","__delattr__","__repr__","canonical_json","__getstate__","__setstate__","sha256","input_sha256","as_dict","scalar_entrypoints","normalization_report","report"};
-    const unsigned int modes[]={0,1,2,3,4,5,6,8,9,10,11,12,13,14,15};
-    for(unsigned int i=0;i<15;i++) {
+    const char *names[]={"__init__","__hash__","__eq__","__setattr__","__delattr__","__repr__","canonical_json","__getstate__","__setstate__","sha256","input_sha256","as_dict","scalar_entrypoints","normalization_report","report","__replace__"};
+    const unsigned int modes[]={0,1,2,3,4,5,6,8,9,10,11,12,13,14,15,16};
+    for(unsigned int i=0;i<16;i++) {
         methods[i]=new_method(module,modes[i],names[i]);if(!methods[i]) {Py_DECREF(slots);goto done;}
+        if(i==15) {
+            if(PyModule_AddObjectRef(module,"_replace",methods[i])<0) {Py_DECREF(slots);goto done;}
+#if PY_MINOR_VERSION == 12
+            continue;
+#endif
+        }
         PyObject *value=i==6 || i==9 || i==10 || i==12 || i==13?PyObject_CallFunctionObjArgs((PyObject *)&PyProperty_Type,methods[i],NULL):Py_NewRef(methods[i]);
         if(!value) {Py_DECREF(slots);goto done;}
         err=PyDict_SetItemString(dict,names[i],value);Py_DECREF(value);if(err<0) {Py_DECREF(slots);goto done;}
@@ -796,7 +894,7 @@ static PyObject *make_type(PyObject *module) {
     }
 #endif
 done:
-    for(int i=0;i<15;i++)Py_XDECREF(methods[i]);
+    for(int i=0;i<16;i++)Py_XDECREF(methods[i]);
     Py_XDECREF(dc);Py_XDECREF(dict);Py_XDECREF(fields);Py_XDECREF(annotations);Py_XDECREF(name);Py_XDECREF(base);Py_XDECREF(old);Py_XDECREF(type0);Py_XDECREF(type1);return result;
 }
 static PyObject *image_bytes(PyObject *module,PyObject *unused) {(void)module;(void)unused;return PyBytes_FromStringAndSize((const char *)hia_verified_record_policy,hia_verified_record_policy_end-(const unsigned char *)hia_verified_record_policy);}
@@ -811,8 +909,8 @@ static PyObject *bind_payload_globals(PyObject *module,PyObject *args) {
     Py_RETURN_NONE;
 }
 static PyMethodDef module_methods[]={{"policy_image",image_bytes,METH_NOARGS,NULL},{"bind_payload_globals",bind_payload_globals,METH_VARARGS,NULL},{NULL}};
-static int module_traverse(PyObject *module,visitproc visit,void *arg) {ModuleState *s=state(module);Py_VISIT(s->method_type);Py_VISIT(s->record_type);Py_VISIT(s->frozen_error);Py_VISIT(s->field_names);Py_VISIT(s->dataclasses);Py_VISIT(s->original_fields);Py_VISIT(s->dataclass_builtins);for(int i=0;i<14;i++)Py_VISIT(s->literals[i]);for(int i=0;i<10;i++)Py_VISIT(s->state_literals[i]);Py_VISIT(s->payload_globals);Py_VISIT(s->payload_builtins);for(int i=0;i<2;i++)Py_VISIT(s->payload_literals[i]);for(int i=0;i<80;i++)Py_VISIT(s->report_literals[i]);Py_VISIT(s->report_keywords);Py_VISIT(s->report_generator_type);return 0;}
-static int module_clear(PyObject *module) {ModuleState *s=state(module);Py_CLEAR(s->method_type);Py_CLEAR(s->record_type);Py_CLEAR(s->frozen_error);Py_CLEAR(s->field_names);Py_CLEAR(s->dataclasses);Py_CLEAR(s->original_fields);Py_CLEAR(s->dataclass_builtins);for(int i=0;i<14;i++)Py_CLEAR(s->literals[i]);for(int i=0;i<10;i++)Py_CLEAR(s->state_literals[i]);Py_CLEAR(s->payload_globals);Py_CLEAR(s->payload_builtins);for(int i=0;i<2;i++)Py_CLEAR(s->payload_literals[i]);for(int i=0;i<80;i++)Py_CLEAR(s->report_literals[i]);Py_CLEAR(s->report_keywords);Py_CLEAR(s->report_generator_type);return 0;}
+static int module_traverse(PyObject *module,visitproc visit,void *arg) {ModuleState *s=state(module);Py_VISIT(s->method_type);Py_VISIT(s->record_type);Py_VISIT(s->frozen_error);Py_VISIT(s->field_names);Py_VISIT(s->dataclasses);Py_VISIT(s->original_fields);Py_VISIT(s->dataclass_builtins);for(int i=0;i<14;i++)Py_VISIT(s->literals[i]);for(int i=0;i<10;i++)Py_VISIT(s->state_literals[i]);Py_VISIT(s->payload_globals);Py_VISIT(s->payload_builtins);for(int i=0;i<2;i++)Py_VISIT(s->payload_literals[i]);for(int i=0;i<80;i++)Py_VISIT(s->report_literals[i]);for(int i=0;i<REPLACE_LITERALS;i++)Py_VISIT(s->replace_literals[i]);Py_VISIT(s->report_keywords);Py_VISIT(s->report_generator_type);return 0;}
+static int module_clear(PyObject *module) {ModuleState *s=state(module);Py_CLEAR(s->method_type);Py_CLEAR(s->record_type);Py_CLEAR(s->frozen_error);Py_CLEAR(s->field_names);Py_CLEAR(s->dataclasses);Py_CLEAR(s->original_fields);Py_CLEAR(s->dataclass_builtins);for(int i=0;i<14;i++)Py_CLEAR(s->literals[i]);for(int i=0;i<10;i++)Py_CLEAR(s->state_literals[i]);Py_CLEAR(s->payload_globals);Py_CLEAR(s->payload_builtins);for(int i=0;i<2;i++)Py_CLEAR(s->payload_literals[i]);for(int i=0;i<80;i++)Py_CLEAR(s->report_literals[i]);for(int i=0;i<REPLACE_LITERALS;i++)Py_CLEAR(s->replace_literals[i]);Py_CLEAR(s->report_keywords);Py_CLEAR(s->report_generator_type);return 0;}
 static int module_exec(PyObject *module) {
     ModuleState *s=state(module);
     s->dataclasses=PyImport_ImportModule("dataclasses");if(!s->dataclasses)return -1;

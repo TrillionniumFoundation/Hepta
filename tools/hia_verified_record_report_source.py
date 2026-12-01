@@ -112,11 +112,13 @@ def program(mode):
         inferred = len(nodes) + 1
         drops(6)
         global_('frozenset', 4)
+        # MAKE_FUNCTION captures builtins before evaluating the outer iterable.
+        node(GENERATOR, 4, 0, 10)
         item(5, 'functions', 6)
         node(ITER, 6, 0, 7)
         drops(6)
-        node(GENERATOR, 4, 7, 8)
-        drops(7)
+        node(CALL1, 10, 7, 8)
+        drops(7, 10)
         node(CALL1, 4, 8, 9)
         drops(8, 4)
         node(RET, 9, yes=0, no=0)
@@ -190,11 +192,12 @@ def program(mode):
         node(CALL1, 4, 7, 23)
         drops(7, 4)
         global_('sum', 4)
+        node(GENERATOR, 7, 0, 11)
         item(6, 'functions', 7)
         node(ITER, 7, 0, 9)
         drops(7)
-        node(GENERATOR, 7, 9, 10)
-        drops(9)
+        node(CALL1, 11, 9, 10)
+        drops(9, 11)
         node(CALL1, 4, 10, 24)
         drops(10, 4)
         constant(False, 25)
@@ -239,11 +242,12 @@ def program(mode):
         branches = []
         for field, generator_mode in (('params', 5), ('returns', 6)):
             global_('all', 5)
+            node(GENERATOR, generator_mode, 0, 10)
             item(4, field, 6)
             node(ITER, 6, 0, 7)
             drops(6)
-            node(GENERATOR, generator_mode, 7, 8)
-            drops(7)
+            node(CALL1, 10, 7, 8)
+            drops(7, 10)
             node(CALL1, 5, 8, 9)
             drops(8, 5)
             selected = node(TRUTH, 9)
@@ -340,12 +344,13 @@ def program(mode):
     return nodes
 
 
-def source_program():
-    req = int.from_bytes(b'HIAVRQ01', 'little')
-    workspace = int.from_bytes(b'HIAVRW01', 'little')
-    effect = int.from_bytes(b'HIAVRE01', 'little')
-    literal = int.from_bytes(b'HIAVRL01', 'little')
-    src = f'''def report_policy(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
+def protocol_source(family, code, programs, literals, literal_mode, transform_row=''):
+    """Render independent object-effect wires with the same bounded encoding."""
+    req = int.from_bytes(f'HIAV{code}Q01'.encode(), 'little')
+    workspace = int.from_bytes(f'HIAV{code}W01'.encode(), 'little')
+    effect = int.from_bytes(f'HIAV{code}E01'.encode(), 'little')
+    literal = int.from_bytes(f'HIAV{code}L01'.encode(), 'little')
+    src = f'''def {family}_policy(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     if length(s)!=48 or length(o)<64 or word_load(s,0)!={req}:
         return 4294967295
     mode=word_load(s,8)
@@ -353,14 +358,14 @@ def source_program():
     value=word_load(s,24)
     version=word_load(s,32)
     query=word_load(s,40)
-    if mode==8:
-        if feedback!=0 or value!=0 or version!=0 or query>={len(LITERALS)}:
+    if mode=={literal_mode}:
+        if feedback!=0 or value!=0 or version!=0 or query>={len(literals)}:
             return 4294967295
         zero(o,64)
         word_store(o,0,{literal})
 '''
-    src += '        return report_literal(query,o)\n'
-    src += f'''    if mode>9 or feedback>2 or value>1 or (version!=12 and version!=14) or query!=0 or length(w)!=48:
+    src += f'        return {family}_literal(query,o)\n'
+    src += f'''    if mode>{max(*programs, literal_mode)} or feedback>2 or value>1 or (version!=12 and version!=14) or query!=0 or length(w)!=48:
         return 4294967295
     previous=word_load(w,8)
     node=1
@@ -370,7 +375,7 @@ def source_program():
     else:
         if word_load(w,0)!={workspace} or word_load(w,16)!=mode or word_load(w,24)!=version or word_load(w,32)!=1 or word_load(w,40)!=0 or feedback==0:
             return 4294967295
-        row=report_lookup(mode,previous)
+        row={family}_lookup(mode,previous)
         if row==0:
             return 4294967295
         node=(row>>40)&255
@@ -384,10 +389,10 @@ def source_program():
     if node==0:
         word_store(w,32,2)
         return 0
-    row=report_lookup(mode,node)
+    row={family}_lookup(mode,node)
     if row==0:
         return 4294967295
-    zero(o,64)
+{transform_row}    zero(o,64)
     word_store(o,0,{effect})
     word_store(o,8,row&255)
     word_store(o,16,(row>>8)&255)
@@ -401,25 +406,24 @@ def source_program():
     word_store(w,24,version)
     word_store(w,32,1)
     return 1
-def report_lookup(mode:u64,node:u64) -> u64:
+def {family}_lookup(mode:u64,node:u64) -> u64:
 '''
-    for mode in (*range(8), 9):
-        src += f'    if mode=={mode}:\n        return report_table_{mode}(node)\n'
+    for mode in programs:
+        src += f'    if mode=={mode}:\n        return {family}_table_{mode}(node)\n'
     src += '    return 0\n'
-    for mode in (*range(8), 9):
-        rows = program(mode)
-        src += f'def report_table_{mode}(node:u64) -> u64:\n'
+    for mode, rows in programs.items():
+        src += f'def {family}_table_{mode}(node:u64) -> u64:\n'
         src += f'    if node==0 or node>{len(rows)}:\n        return 0\n'
         if len(rows) > 64:
             for start in range(0, len(rows), 64):
-                src += f'    if node<={start+64}:\n        return report_rows_{mode}_{start}(node)\n'
+                src += f'    if node<={start+64}:\n        return {family}_rows_{mode}_{start}(node)\n'
             src += '    return 0\n'
             chunks = [(start, rows[start:start+64]) for start in range(0, len(rows), 64)]
         else:
             chunks = [(0, rows)]
         for start, chunk in chunks:
             if len(rows) > 64:
-                src += f'def report_rows_{mode}_{start}(node:u64) -> u64:\n'
+                src += f'def {family}_rows_{mode}_{start}(node:u64) -> u64:\n'
             src += '    shift=((node-1)&7)*8\n'
             for at in range(0, len(chunk), 8):
                 group = chunk[at:at+8]
@@ -437,17 +441,21 @@ def report_lookup(mode:u64,node:u64) -> u64:
             src += '    return 0\n'
     # The fixed B3 limits live SSA names in one function.  Dispatching bounded
     # literal batches keeps the policy within that original compiler profile.
-    src += 'def report_literal(query:u64,o:mutbuf) -> u32:\n'
-    for start in range(0, len(LITERALS), 10):
-        src += f'    if query<{start+10}:\n        return report_literal_{start}(query,o)\n'
+    src += f'def {family}_literal(query:u64,o:mutbuf) -> u32:\n'
+    for start in range(0, len(literals), 10):
+        src += f'    if query<{start+10}:\n        return {family}_literal_{start}(query,o)\n'
     src += '    return 4294967295\n'
-    for start in range(0, len(LITERALS), 10):
-        src += f'def report_literal_{start}(query:u64,o:mutbuf) -> u32:\n'
-        for index in range(start, min(start+10, len(LITERALS))):
-            raw = LITERALS[index].encode()
+    for start in range(0, len(literals), 10):
+        src += f'def {family}_literal_{start}(query:u64,o:mutbuf) -> u32:\n'
+        for index in range(start, min(start+10, len(literals))):
+            raw = literals[index].encode()
             assert len(raw) <= 48
             src += f'    if query=={index}:\n        word_store(o,8,{len(raw)})\n'
             for offset in range(0, len(raw), 8):
                 src += f'        word_store(o,{16+offset},{int.from_bytes(raw[offset:offset+8], "little")})\n'
         src += '    return 3\n'
     return src
+
+
+def source_program():
+    return protocol_source('report', 'R', {mode: program(mode) for mode in (*range(8), 9)}, LITERALS, 8)

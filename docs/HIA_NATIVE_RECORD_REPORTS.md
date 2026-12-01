@@ -1,5 +1,11 @@
 # Native HIA VerifiedProgram reports and component qualification
 
+The execution results and exact artifacts below describe the original report
+component generation. The [replacement and staged public integration continuation](HIA_NATIVE_RECORD_REPLACEMENT.md)
+records the later owner-profile CI, nested-builtins correction, current source
+identities, and their separate qualification. Earlier evidence is not transferred
+to that successor source.
+
 ## Scope
 
 This change adds compiled HIA control for `VerifiedProgram.as_dict`, `scalar_entrypoints`, `normalization_report`, and `report` to the record component on commit `1362c49315e136537e8153f181b473964f95d6bd`. It includes the generated HIA source, the mechanical CPython carrier, independent object and ABI qualification, and reproducible component CI.

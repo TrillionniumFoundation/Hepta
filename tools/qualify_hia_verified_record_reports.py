@@ -114,6 +114,9 @@ def qualify(source, extension, output):
                 event('iter', self.role)
                 if case == 'iter-rebinds-type':
                     namespace['type'] = lambda value: str
+                if ((case == 'builtins-iter-rebind' and self.role == 'functions')
+                        or (case == 'builtins-nested-iter-rebind' and self.role == 'params')):
+                    namespace['__builtins__'] = {}
                 return Iterator(self.role, self.values)
 
         class Iterator:
@@ -152,6 +155,9 @@ def qualify(source, extension, output):
             def __getitem__(self, key):
                 number = bump((self.role, key))
                 event('item', self.role, key, number)
+                if ((case == 'builtins-item-rebind' and key == 'functions')
+                        or (case == 'builtins-nested-item-rebind' and key == 'params')):
+                    namespace['__builtins__'] = {}
                 if case == 'schema-changes' and key == 'schema':
                     return self.role+'-schema-'+str(number)
                 if case == 'param-type-changes' and key == 'type':
@@ -240,6 +246,8 @@ def qualify(source, extension, output):
             return False
         def collect(values):
             event('frozenset-call')
+            if case == 'builtins-consumer-rebind':
+                namespace['__builtins__'] = {}
             if case == 'consumer-before-error':
                 raise marker
             if case == 'lazy-return':
@@ -379,6 +387,9 @@ def qualify(source, extension, output):
                          MAX_NODES=Value('nodes'), MAX_DEPTH=Value('depth'),
                          SCALARS={'u64', 'bool'}, WORD_BITS=64, frozenset=collect,
                          all=every, sum=total, type=typename, str=str, len=length, sorted=ordered)
+        if case.startswith('builtins-'):
+            for name in ('all', 'type', 'str', 'len'):
+                namespace['__builtins__'][name] = namespace.pop(name)
         if case.startswith('missing-global:'):
             namespace.pop(case.split(':', 1)[1], None)
         if case.startswith('noncallable:'):
@@ -398,6 +409,10 @@ def qualify(source, extension, output):
             box['wire'] = memoryview(b'core')
         original_fn = types.FunctionType(templates[method].__code__, namespace, templates[method].__name__)
         native.bind_payload_globals(namespace, original_fn.__builtins__)
+        if case == 'builtins-rebound-before-call': namespace['__builtins__'] = {}
+        if case == 'builtins-module': namespace['__builtins__'] = builtins
+        if case == 'builtins-missing': del namespace['__builtins__']
+        if case == 'builtins-invalid': namespace['__builtins__'] = None
         target = original_fn if lane == 'original' else getattr(native.VerifiedProgram, method)
         if isinstance(target, property):
             target = target.fget
@@ -473,6 +488,12 @@ def qualify(source, extension, output):
         for method in methods:
             for case in common + extra[method]:
                 pair(method, case)
+            if method in ('scalar_entrypoints', 'report'):
+                for case in ('builtins-rebound-before-call', 'builtins-module', 'builtins-missing',
+                             'builtins-invalid', 'builtins-item-rebind', 'builtins-iter-rebind',
+                             'builtins-nested-item-rebind', 'builtins-nested-iter-rebind',
+                             'builtins-consumer-rebind'):
+                    pair(method, case)
             count = pair(method, 'ordinary')
             for fault in range(count):
                 pair(method, 'ordinary', fault)

@@ -95,8 +95,8 @@ jobs:
               "checked_in_sha256": hashlib.sha256(original).hexdigest(),
               "matches_checked_in": raw == original,
               "expected_native_image": {
-                  "bytes": 261039,
-                  "sha256": "821467ae91e2eee8f5155bb606fa494da71c81db851340e0a6e612177730f4d1"
+                  "bytes": 316072,
+                  "sha256": "a6a1654cdb6d2a3a5f5ce10d8e0de884c9575312e7a0a9c81b6a6dd6a1bc1d09"
               }
           })
           (evidence / "generated-source.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
@@ -114,7 +114,7 @@ jobs:
             --compiler "$HIA_RECORD_JOB_ROOT/bootstrap/B3.image.bin" \
             --compiler-sha acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9 \
             --output "$HIA_RECORD_JOB_ROOT/components" --cc cc
-      - name: Check the independent ROG HIA image identity
+      - name: Check the independent local HIA image identity
         run: |
           set -euo pipefail
           python -B - <<'PY'
@@ -125,8 +125,8 @@ jobs:
           raw = (root / "components/build/verified_record.image.bin").read_bytes()
           actual = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
           if actual != source["expected_native_image"]:
-              raise SystemExit(f"native image differs from the independent ROG build: {actual}")
-          print(json.dumps({"native_image_matches_ROG": True, **actual}), flush=True)
+              raise SystemExit(f"native image differs from the independent local build: {actual}")
+          print(json.dumps({"native_image_matches_independent_build": True, **actual}), flush=True)
           PY
       - name: Publish complete evidence bytes and gate summaries
         if: always()
