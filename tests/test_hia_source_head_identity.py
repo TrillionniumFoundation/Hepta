@@ -16,6 +16,39 @@ from tools import hia_core_source_identity as integrated
 
 
 class SourceHeadIdentityTests(unittest.TestCase):
+    def test_growing_source_read_is_bounded_without_waiting_for_eof(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "growing.py"
+            path.write_bytes(b"abc")
+            original_fdopen = os.fdopen
+            calls = []
+
+            class GrowingStream:
+                def __init__(self, stream):
+                    self.stream = stream
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    self.stream.close()
+
+                def fileno(self):
+                    return self.stream.fileno()
+
+                def read(self, limit):
+                    calls.append(limit)
+                    if len(calls) > 4:
+                        raise AssertionError("source identity waited for an endlessly growing EOF")
+                    with path.open("ab") as writer:
+                        writer.write(b"x")
+                    return self.stream.read(limit)
+
+            with patch.object(integrated.os, "fdopen", side_effect=lambda *a, **k: GrowingStream(original_fdopen(*a, **k))):
+                with self.assertRaisesRegex(ValueError, "file changed during identity read"):
+                    integrated._digest_file(path)
+            self.assertEqual(calls, [4])
+
     def git(self, root, *arguments, payload=None):
         return subprocess.run(["git", "--no-replace-objects", "-C", str(root), *arguments],
                               input=payload, capture_output=True, check=True, timeout=10).stdout

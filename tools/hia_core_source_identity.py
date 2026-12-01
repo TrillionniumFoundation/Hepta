@@ -43,7 +43,12 @@ def _digest_file(path, *, expected_blob=None, expected_mode=None):
         digest = sha256()
         blob_digest = (sha1(b"blob " + str(opened.st_size).encode("ascii") + b"\0")
                        if expected_blob is not None else None)
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        total, limit = 0, opened.st_size + 1
+        while total < limit:
+            chunk = stream.read(min(1024 * 1024, limit - total))
+            if not chunk:
+                break
+            total += len(chunk)
             digest.update(chunk)
             if blob_digest is not None:
                 blob_digest.update(chunk)
@@ -51,21 +56,24 @@ def _digest_file(path, *, expected_blob=None, expected_mode=None):
     after = path.lstat()
     signatures = {(v.st_dev, v.st_ino, v.st_mode, v.st_size, v.st_mtime_ns, v.st_ctime_ns)
                   for v in (before, opened, after_fd, after)}
-    _require(len(signatures) == 1, "file changed during identity read: " + str(path))
+    _require(len(signatures) == 1 and total == opened.st_size,
+             "file changed during identity read: " + str(path))
     if blob_digest is not None:
         _require(blob_digest.hexdigest() == expected_blob,
                  "source bytes differ from raw HEAD blob: " + str(path))
     return digest.hexdigest()
 
 
-def _inventory(tree):
+def _inventory(tree, *, root=None):
     # The index is not a source of truth: assume-unchanged/skip-worktree can
     # hide modified or missing working bytes even from a clean `git status`.
     # One raw tree listing plus a bounded dual-hash read per file avoids loading
     # all tracked evidence blobs or forking cat-file once per source file.
     # Include directory entries: -r alone hides empty subtrees, including any
     # unsafe paths present in a deliberately constructed raw tree object.
-    listing = _git("ls-tree", "-r", "-t", "--full-tree", "-z", tree)
+    git = _git if root is None else lambda *args: _git(*args, root=root)
+    directory = ROOT if root is None else Path(root)
+    listing = git("ls-tree", "-r", "-t", "--full-tree", "-z", tree)
     _require(not listing or listing.endswith(b"\0"), "incomplete raw HEAD tree inventory")
     entries = {}
     for record in listing.split(b"\0")[:-1]:
@@ -81,17 +89,18 @@ def _inventory(tree):
         _require(name and all(part not in {"", ".", "..", ".git"} for part in name.split("/"))
                  and name not in entries, "unsafe or duplicate raw HEAD tree path")
         entries[name] = (mode.decode("ascii"), blob.decode("ascii"))
-    return {name: _digest_file(ROOT / name, expected_mode=mode, expected_blob=blob)
+    return {name: _digest_file(directory / name, expected_mode=mode, expected_blob=blob)
             for name, (mode, blob) in sorted(entries.items()) if mode != "040000"}
 
 
-def _source_state():
-    head = _git("rev-parse", "HEAD").decode().strip()
+def _source_state(*, root=None):
+    git = _git if root is None else lambda *args: _git(*args, root=root)
+    head = git("rev-parse", "HEAD").decode().strip()
     _require(re.fullmatch(r"[0-9a-f]{40}", head), "source HEAD must use full SHA-1 identity")
-    tree = _git("rev-parse", head + "^{tree}").decode().strip()
+    tree = git("rev-parse", head + "^{tree}").decode().strip()
     _require(re.fullmatch(r"[0-9a-f]{40}", tree), "source tree must use full SHA-1 identity")
-    files = _inventory(tree)
-    status = _git("status", "--porcelain", "--untracked-files=all").decode()
-    _require(_git("rev-parse", "HEAD").decode().strip() == head,
+    files = _inventory(tree, root=root)
+    status = git("status", "--porcelain", "--untracked-files=all").decode()
+    _require(git("rev-parse", "HEAD").decode().strip() == head,
              "source HEAD changed during identity read")
     return {"head": head, "tree": tree, "status": status, "files": files}
