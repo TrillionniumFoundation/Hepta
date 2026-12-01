@@ -22,8 +22,10 @@ PyAPI_FUNC(PyObject *) _PyUnicode_JoinArray(PyObject *, PyObject *const *, Py_ss
 
 enum {GET=1, SET, IS, EQ, TRUTH, TUPLE, HASH, REPR, FORMAT, DROP, RET, CONST,
       CONTAINS, TYPEIS, SUPER, CALL, PREFIX, RAISE, ENTER, JOIN, ADD, DECODE};
+enum {PAYLOAD_GLOBAL=33, PAYLOAD_ISNONE, PAYLOAD_CALLONE, PAYLOAD_HEX};
 typedef struct {
     PyObject *method_type, *record_type, *frozen_error, *field_names, *literals[14];
+    PyObject *payload_globals, *payload_builtins, *payload_literals[2];
 } ModuleState;
 typedef struct {
     PyObject_HEAD
@@ -63,6 +65,33 @@ static int install(PyObject **v,unsigned char *owned,int i,PyObject *obj) {
     if(i<4 || i>=15 || v[i]) {Py_DECREF(obj);PyErr_SetString(PyExc_SystemError,"invalid HIA object destination");return -1;}
     v[i]=obj;owned[i]=1;return 0;
 }
+static PyObject *payload_lookup_item(PyObject *mapping,PyObject *name) {
+    if(PyDict_CheckExact(mapping)) {
+        PyObject *value=PyDict_GetItemWithError(mapping,name);
+        return value?Py_NewRef(value):NULL;
+    }
+    PyObject *value=PyObject_GetItem(mapping,name);
+    if(!value && PyErr_ExceptionMatches(PyExc_KeyError))PyErr_Clear();
+    return value;
+}
+static PyObject *payload_global(ModuleState *m,PyObject *globals,PyObject *builtins,unsigned int literal) {
+    if(literal>=2 || !globals || !builtins) {
+        PyErr_SetString(PyExc_RuntimeError,"native payload property globals are not bound");return NULL;
+    }
+    PyObject *name=m->payload_literals[literal];
+    PyObject *value=payload_lookup_item(globals,name);
+    if(value || PyErr_Occurred())return value;
+    value=payload_lookup_item(builtins,name);
+    if(value || PyErr_Occurred())return value;
+    PyObject *message=PyUnicode_FromFormat("name '%U' is not defined",name);
+    PyObject *error=message?PyObject_CallOneArg(PyExc_NameError,message):NULL;
+    Py_XDECREF(message);
+    if(error) {
+        if(PyObject_SetAttrString(error,"name",name)==0)PyErr_SetObject(PyExc_NameError,error);
+        Py_DECREF(error);
+    }
+    return NULL;
+}
 static PyObject *run(Method *method,PyObject *const *args) {
     ModuleState *m=state(method->module);
     PyObject *v[16]={args[0],args[1],args[2],method->owner};
@@ -70,13 +99,17 @@ static PyObject *run(Method *method,PyObject *const *args) {
     unsigned char request[48]={0},reply[64]={0},work[48]={0};
     PyObject *answer=NULL;
     uint64_t feedback=0,scalar=0;
-    memcpy(request,"HIAVPQ01",8);put(request,8,method->mode);put(request,32,PY_MINOR_VERSION);
+    int payload=method->mode==10 || method->mode==11;
+    PyObject *payload_globals=payload?Py_XNewRef(m->payload_globals):NULL;
+    PyObject *payload_builtins=payload?Py_XNewRef(m->payload_builtins):NULL;
+    memcpy(request,payload?"HIAVHQ01":"HIAVPQ01",8);
+    put(request,8,payload?method->mode-10:method->mode);put(request,32,PY_MINOR_VERSION);
     for(unsigned int count=0;count<128;count++) {
         put(request,16,feedback);put(request,24,scalar);
         uint32_t rc=hia_verified_record_policy(request,sizeof(request),reply,sizeof(reply),work,sizeof(work));
         if(rc==0) {if(!answer)PyErr_SetString(PyExc_SystemError,"HIA record completed without a return");break;}
         if(rc==2) {if(!PyErr_Occurred())PyErr_SetString(PyExc_SystemError,"HIA record error lost its exception");break;}
-        if(rc!=1 || memcmp(reply,"HIAVPE01",8)) {PyErr_SetString(PyExc_SystemError,"invalid HIA record continuation");break;}
+        if(rc!=1 || memcmp(reply,payload?"HIAVHE01":"HIAVPE01",8)) {PyErr_SetString(PyExc_SystemError,"invalid HIA record continuation");break;}
         uint64_t op=word(reply,8),a=word(reply,16),b=word(reply,24),c=word(reply,32),d=word(reply,40);
         if(a>15 || b>15 || c>15 || d>15) {PyErr_SetString(PyExc_SystemError,"HIA operand outside mechanical registers");break;}
         int bad=0;scalar=0;PyObject *result=NULL;
@@ -137,6 +170,16 @@ static PyObject *run(Method *method,PyObject *const *args) {
             PyObject *params[2]={v[a],m->literals[13]};
             result=PyObject_VectorcallMethod(m->literals[12],params,2,NULL);bad=install(v,owned,(int)c,result);break;
         }
+        case PAYLOAD_GLOBAL:
+            result=payload_global(m,payload_globals,payload_builtins,(unsigned int)a);bad=install(v,owned,(int)c,result);break;
+        case PAYLOAD_ISNONE: scalar=v[a]==Py_None;break;
+        case PAYLOAD_CALLONE:
+            result=PyObject_CallOneArg(v[a],v[b]);bad=install(v,owned,(int)c,result);break;
+        case PAYLOAD_HEX: {
+            PyObject *params[1]={v[a]};
+            result=PyObject_VectorcallMethod(m->payload_literals[1],params,1,NULL);
+            bad=install(v,owned,(int)c,result);break;
+        }
         default: PyErr_SetString(PyExc_SystemError,"unknown HIA mechanical primitive");bad=-1;
         }
         feedback=bad?2:1;
@@ -151,6 +194,7 @@ static PyObject *run(Method *method,PyObject *const *args) {
         if(PySet_Discard(method->running,v[15])<0 && !exc_type)PyErr_Fetch(&exc_type,&exc_value,&exc_tb);
         retire(v,owned,15);
     }
+    Py_XDECREF(payload_globals);Py_XDECREF(payload_builtins);
     if(exc_type) {Py_XDECREF(answer);answer=NULL;PyErr_Restore(exc_type,exc_value,exc_tb);}
     return answer;
 }
@@ -260,7 +304,7 @@ static PyObject *make_type(PyObject *module) {
     ModuleState *s=state(module);PyObject *dc=PyImport_ImportModule("dataclasses"),*dict=PyDict_New(),*fields=PyDict_New(),*annotations=PyDict_New();
     PyObject *name=PyUnicode_FromString("VerifiedProgram"),*base=PyTuple_Pack(1,(PyObject *)&PyBaseObject_Type),*old=NULL,*result=NULL;
     PyObject *type0=PyUnicode_FromString("bytes"),*type1=PyUnicode_FromString("bytes | None");
-    PyObject *methods[7]={0};
+    PyObject *methods[9]={0};
     if(!dc || !dict || !fields || !annotations || !name || !base || !type0 || !type1)goto done;
     s->frozen_error=PyObject_GetAttrString(dc,"FrozenInstanceError");if(!s->frozen_error)goto done;
     if(add_field(dc,fields,s->literals[0],type0,0)<0 || add_field(dc,fields,s->literals[1],type1,1)<0 ||
@@ -274,10 +318,11 @@ static PyObject *make_type(PyObject *module) {
     if(!mod || !doc || !slots) {Py_XDECREF(mod);Py_XDECREF(doc);Py_XDECREF(slots);goto done;}
     err=PyDict_SetItemString(dict,"__module__",mod) || PyDict_SetItemString(dict,"__doc__",doc) || PyDict_SetItemString(dict,"__match_args__",slots);
     Py_DECREF(mod);Py_DECREF(doc);if(err) {Py_DECREF(slots);goto done;}
-    const char *names[]={"__init__","__hash__","__eq__","__setattr__","__delattr__","__repr__","canonical_json"};
-    for(unsigned int i=0;i<7;i++) {
-        methods[i]=new_method(module,i,names[i]);if(!methods[i]) {Py_DECREF(slots);goto done;}
-        PyObject *value=i==6?PyObject_CallFunctionObjArgs((PyObject *)&PyProperty_Type,methods[i],NULL):Py_NewRef(methods[i]);
+    const char *names[]={"__init__","__hash__","__eq__","__setattr__","__delattr__","__repr__","canonical_json","sha256","input_sha256"};
+    const unsigned int modes[]={0,1,2,3,4,5,6,10,11};
+    for(unsigned int i=0;i<9;i++) {
+        methods[i]=new_method(module,modes[i],names[i]);if(!methods[i]) {Py_DECREF(slots);goto done;}
+        PyObject *value=i>=6?PyObject_CallFunctionObjArgs((PyObject *)&PyProperty_Type,methods[i],NULL):Py_NewRef(methods[i]);
         if(!value) {Py_DECREF(slots);goto done;}
         err=PyDict_SetItemString(dict,names[i],value);Py_DECREF(value);if(err<0) {Py_DECREF(slots);goto done;}
     }
@@ -291,13 +336,23 @@ static PyObject *make_type(PyObject *module) {
     Py_DECREF(slots);
     result=PyObject_CallFunctionObjArgs((PyObject *)&PyType_Type,name,base,dict,NULL);
 done:
-    for(int i=0;i<7;i++)Py_XDECREF(methods[i]);
+    for(int i=0;i<9;i++)Py_XDECREF(methods[i]);
     Py_XDECREF(dc);Py_XDECREF(dict);Py_XDECREF(fields);Py_XDECREF(annotations);Py_XDECREF(name);Py_XDECREF(base);Py_XDECREF(old);Py_XDECREF(type0);Py_XDECREF(type1);return result;
 }
 static PyObject *image_bytes(PyObject *module,PyObject *unused) {(void)module;(void)unused;return PyBytes_FromStringAndSize((const char *)hia_verified_record_policy,hia_verified_record_policy_end-(const unsigned char *)hia_verified_record_policy);}
-static PyMethodDef module_methods[]={{"policy_image",image_bytes,METH_NOARGS,NULL},{NULL}};
-static int module_traverse(PyObject *module,visitproc visit,void *arg) {ModuleState *s=state(module);Py_VISIT(s->method_type);Py_VISIT(s->record_type);Py_VISIT(s->frozen_error);Py_VISIT(s->field_names);for(int i=0;i<14;i++)Py_VISIT(s->literals[i]);return 0;}
-static int module_clear(PyObject *module) {ModuleState *s=state(module);Py_CLEAR(s->method_type);Py_CLEAR(s->record_type);Py_CLEAR(s->frozen_error);Py_CLEAR(s->field_names);for(int i=0;i<14;i++)Py_CLEAR(s->literals[i]);return 0;}
+static PyObject *bind_payload_globals(PyObject *module,PyObject *args) {
+    PyObject *globals,*builtins;
+    if(!PyArg_ParseTuple(args,"OO:bind_payload_globals",&globals,&builtins))return NULL;
+    if(!PyDict_Check(globals)) {PyErr_SetString(PyExc_TypeError,"payload globals must be a dict");return NULL;}
+    ModuleState *s=state(module);
+    PyObject *old_globals=s->payload_globals,*old_builtins=s->payload_builtins;
+    s->payload_globals=Py_NewRef(globals);s->payload_builtins=Py_NewRef(builtins);
+    Py_XDECREF(old_globals);Py_XDECREF(old_builtins);
+    Py_RETURN_NONE;
+}
+static PyMethodDef module_methods[]={{"policy_image",image_bytes,METH_NOARGS,NULL},{"bind_payload_globals",bind_payload_globals,METH_VARARGS,NULL},{NULL}};
+static int module_traverse(PyObject *module,visitproc visit,void *arg) {ModuleState *s=state(module);Py_VISIT(s->method_type);Py_VISIT(s->record_type);Py_VISIT(s->frozen_error);Py_VISIT(s->field_names);for(int i=0;i<14;i++)Py_VISIT(s->literals[i]);Py_VISIT(s->payload_globals);Py_VISIT(s->payload_builtins);for(int i=0;i<2;i++)Py_VISIT(s->payload_literals[i]);return 0;}
+static int module_clear(PyObject *module) {ModuleState *s=state(module);Py_CLEAR(s->method_type);Py_CLEAR(s->record_type);Py_CLEAR(s->frozen_error);Py_CLEAR(s->field_names);for(int i=0;i<14;i++)Py_CLEAR(s->literals[i]);Py_CLEAR(s->payload_globals);Py_CLEAR(s->payload_builtins);for(int i=0;i<2;i++)Py_CLEAR(s->payload_literals[i]);return 0;}
 static int module_exec(PyObject *module) {
     ModuleState *s=state(module);
     for(unsigned int i=0;i<14;i++) {
@@ -305,6 +360,15 @@ static int module_exec(PyObject *module) {
         uint32_t rc=hia_verified_record_policy(request,48,reply,64,work,48);
         if(rc!=3 || memcmp(reply,"HIAVPL01",8) || word(reply,8)>48) {PyErr_SetString(PyExc_ImportError,"HIA record literals refused");return -1;}
         s->literals[i]=PyUnicode_DecodeUTF8((const char *)reply+16,(Py_ssize_t)word(reply,8),"strict");if(!s->literals[i])return -1;PyUnicode_InternInPlace(&s->literals[i]);
+    }
+    for(unsigned int i=0;i<2;i++) {
+        unsigned char request[48]={0},reply[64]={0},work[48]={0};
+        memcpy(request,"HIAVHQ01",8);put(request,8,2);put(request,40,i);
+        uint32_t rc=hia_verified_record_policy(request,48,reply,64,work,48);
+        if(rc!=3 || memcmp(reply,"HIAVHL01",8) || word(reply,8)>48) {PyErr_SetString(PyExc_ImportError,"HIA payload property literals refused");return -1;}
+        s->payload_literals[i]=PyUnicode_DecodeUTF8((const char *)reply+16,(Py_ssize_t)word(reply,8),"strict");
+        if(!s->payload_literals[i])return -1;
+        PyUnicode_InternInPlace(&s->payload_literals[i]);
     }
     PyObject *names=PyTuple_Pack(2,s->literals[0],s->literals[1]);s->field_names=names?PyFrozenSet_New(names):NULL;Py_XDECREF(names);if(!s->field_names)return -1;
     s->method_type=PyType_FromModuleAndSpec(module,&method_spec,NULL);if(!s->method_type)return -1;
