@@ -695,6 +695,9 @@ def main():
     for name, raw in raw_modules.items():
         if name in entry.ENTRIES:
             raw_modules[name] = entry.original_control_source(name, raw)
+    if args.domain == 'original393':
+        raw_modules[history.NATIVE_COLD_CI_SOURCE] = history.original_native_cold_ci_source(
+            history.NATIVE_COLD_CI_SOURCE, raw_modules[history.NATIVE_COLD_CI_SOURCE])
     if args.domain == 'caller-qualifier' and history.pin(raw_modules[QUALIFIER_SOURCE]) != QUALIFIER_PIN:
         raise ValueError('original qualifier source module is not its complete fixed bytes')
     evaluation_worker_relation = None
@@ -724,7 +727,8 @@ def main():
                 project_qualifier_caller=args.domain in ('caller-qualifier', 'core-caller-inventory'),
                 project_caller_entries=args.domain not in ('core-artifact-inventory', 'core-delivery-source'),
                 project_artifact_inventory=args.domain == 'core-artifact-inventory',
-                project_delivery_source9=args.domain == 'core-delivery-source') as (view, review, custody):
+                project_delivery_source9=args.domain == 'core-delivery-source',
+                project_native_cold_ci=args.domain == 'original393') as (view, review, custody):
             result['source_preparation'] = review
             view_modules = {name: (view / name).read_bytes() for name in raw_modules}
             if core_domain:
