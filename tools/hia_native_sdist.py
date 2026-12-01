@@ -530,17 +530,23 @@ def run_portable_hook(hook, args, kwargs, root=ROOT):
 
 
 def stage_frontend_sources(destination, root=ROOT):
-    """Stage the declared frontend inputs separately from the native authority."""
+    """Stage exact frontend bytes and modes, including pre-existing copies."""
+    from tools.build_hia_native_distribution import _identity, fingerprint
+
     root, destination = Path(root).absolute(), Path(destination).absolute()
     _require(destination.is_dir(), "frontend snapshot destination is missing")
-    captured = {}
+    captured, original_records, staged_records = {}, {}, {}
     for name in REQUIRED:
         _safe(name)
         original = root / name
         _require(original.is_file() and not any(p.is_symlink() for p in
                  (original, *original.parents)), "frontend source is redirected: " + name)
+        original_records[name] = fingerprint(original)
         raw = original.read_bytes()
         captured[name] = _pin(raw)
+        _require(captured[name] == {key: original_records[name][key]
+                                  for key in ("bytes", "sha256")},
+                 "frontend source changed during staging: " + name)
         target = destination / name
         _require(not any(p.is_symlink() for p in (target, *target.parents)),
                  "frontend snapshot target is redirected: " + name)
@@ -551,12 +557,33 @@ def stage_frontend_sources(destination, root=ROOT):
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("xb") as stream:
                 stream.write(raw)
-            target.chmod(original.stat().st_mode & 0o777)
-        _require(_pin(target.read_bytes()) == captured[name],
+        actual = fingerprint(target)
+        _require({key: actual[key] for key in ("bytes", "sha256")} == captured[name],
                  "frontend snapshot bytes differ: " + name)
-    for name, expected in captured.items():
-        _require(_pin((root / name).read_bytes()) == expected,
+        expected_mode = original_records[name]["mode"] & 0o777
+        if actual["mode"] != expected_mode:
+            # Earlier fixture copies preserve bytes but not executable bits.
+            # Change only this single-link staged inode after complete readback.
+            _require(actual["identity"][4] == 1,
+                     "frontend snapshot mode repair would affect a hard link: " + name)
+            descriptor = os.open(target, os.O_RDONLY | os.O_CLOEXEC
+                                  | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                _require(_identity(os.fstat(descriptor)) == actual["identity"],
+                         "frontend snapshot changed before mode restoration: " + name)
+                os.fchmod(descriptor, expected_mode)
+            finally:
+                os.close(descriptor)
+        actual = fingerprint(target)
+        _require({key: actual[key] for key in ("bytes", "sha256")} == captured[name]
+                 and actual["mode"] == expected_mode,
+                 "frontend snapshot bytes or mode differ: " + name)
+        staged_records[name] = actual
+    for name, expected in original_records.items():
+        _require(fingerprint(root / name) == expected,
                  "frontend source changed during staging: " + name)
+        _require(fingerprint(destination / name) == staged_records[name],
+                 "frontend snapshot changed at staging readback: " + name)
     return captured
 
 
