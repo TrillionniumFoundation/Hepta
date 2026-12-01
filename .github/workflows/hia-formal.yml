@@ -45,6 +45,14 @@ jobs:
           tests.test_hia_safe_core_loader_contract
           tests.test_hia_safe_core_unsigned_casts
           tests.test_hia_safe_core_cmovne
+          tests.test_hia_safe_core_loaded
+      - name: Bind fresh model checks to actual loaded executable bytes
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: >-
+          python -B tools/qualify_hia_safe_core_loaded.py
+          --expected-head "$HIA_EXPECTED_HEAD"
+          --output "$RUNNER_TEMP/hia-safe-core-loaded"
       - name: Retain exact-head positive and negative proof evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -58,3 +66,4 @@ jobs:
             ${{ runner.temp }}/hia-register_safety/
             ${{ runner.temp }}/hia-initialization_prefix/
             ${{ runner.temp }}/hia-proof-checker/installation.json
+            ${{ runner.temp }}/hia-safe-core-loaded/
