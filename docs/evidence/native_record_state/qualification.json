@@ -1,0 +1,112 @@
+{
+  "schema": "hepta.hia.verified-program-state-qualification.v1",
+  "source_base_commit": "e0b9ad1ee295d3230f56be0a6f8ec7a90eec82af",
+  "reference": {
+    "path": "hepta/hia_program.py",
+    "sha256": "9ecd0fbdec86f5245d0dd7afeee94bfc1e7c55c2596f3bb7bea1077a2f5ba82d"
+  },
+  "compiler": {
+    "name": "B3.flat",
+    "bytes": 641344,
+    "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+  },
+  "image": {
+    "bytes": 111683,
+    "sha256": "6007cfa80cb5c4725b53f6ba30c21094dd02d3ef771f5ccfbcf227c8bd77b658"
+  },
+  "source_files": [
+    {
+      "path": "tools/generate_hia_verified_record.py",
+      "bytes": 7759,
+      "sha256": "b6a99dd2de8a05d72d26032321ca5d53c7bdac7b07455a4fbf9d2f7d019530a6"
+    },
+    {
+      "path": "tools/hia_verified_record_state_source.py",
+      "bytes": 6910,
+      "sha256": "8e50db2715cb1d4d234c294cbb74aebd7336d49d7361713cd6aad406b188ebac"
+    },
+    {
+      "path": "examples/hia_bootstrap/verified_record.hepta",
+      "bytes": 108337,
+      "sha256": "6a6cbab02b24be6b0b497e30dd6e701c952f12102ea70c2b662bcf85bf3664ee"
+    },
+    {
+      "path": "hepta/native/verified_record_mechanical.c",
+      "bytes": 28496,
+      "sha256": "04e1a1e21ae5519aa3498b64988d56baa5aee02e6e8337b8bceed3fcb72b4945"
+    },
+    {
+      "path": "tools/qualify_hia_verified_record_state.py",
+      "bytes": 16137,
+      "sha256": "2bc304ee836d810ca32a30ef2624dc8f6fe5f345fbe41cec06cf4aac9f127047"
+    },
+    {
+      "path": "tools/qualify_hia_verified_record_state_policy.py",
+      "bytes": 7850,
+      "sha256": "42567433f5fb617023c217c5b16d76a56252d5a3c560e79df88bdace44a8db71"
+    }
+  ],
+  "target": {
+    "host": "rog",
+    "python": "3.14.4",
+    "source": "/home/qian-qi/hia-state-root8bc-20261201/source",
+    "extension": {
+      "bytes": 156400,
+      "sha256": "00ad5c1f8bf006c49c9c7d46b71578b672f3670ff50daf80fbdce24c5787a25c"
+    },
+    "job_id": "1a230a785ff-4d5a-647",
+    "exit_code": 0,
+    "output_complete": true,
+    "output_durable": true,
+    "source_files_unchanged": 6,
+    "image_equal_to_local": true
+  },
+  "local": {
+    "python": "3.12.14",
+    "extension": {
+      "bytes": 156360,
+      "sha256": "5e2663f773b014248f84c0a6b0395aed748213760ee5c33d42ef9a11f95f5c44"
+    }
+  },
+  "qualification": {
+    "state_objects": {
+      "passed": true,
+      "original_native_pairs": 199,
+      "old_body_calls": 0
+    },
+    "state_abi": {
+      "passed": true,
+      "calls": 1763,
+      "paths": 24,
+      "fault_position_controls": 436,
+      "refusals": 43,
+      "literal_queries": 10
+    },
+    "original_objects": {
+      "passed": true,
+      "original_native_pairs": 1268,
+      "old_body_calls": 0
+    },
+    "original_abi": {
+      "passed": true,
+      "calls": 512,
+      "paths": 28,
+      "refusals": 39,
+      "literal_queries": 14
+    },
+    "original_private_construction": {
+      "passed": true,
+      "isolated_processes": 10
+    }
+  },
+  "archive": {
+    "path": "docs/evidence/native_record_state/rog-qualification-v1.tar.gz",
+    "bytes": 52121,
+    "sha256": "ff56a8fcac426b46d79fcbd9aef30c3249d4175e7bb11934e550191389107ff8"
+  },
+  "limits": [
+    "Component qualification only; default import/provider and complete public API retirement are separate gates.",
+    "Arbitrary replacement of dataclasses tuple/zip/object/getattr globals, function/generator reflection, allocation failure scheduling, exact traceback and garbage-collection scheduling are not fully qualified.",
+    "The unchanged original ABI retains its 28-path/39-refusal budget, including refusal of mode 8 on the original wire."
+  ]
+}
