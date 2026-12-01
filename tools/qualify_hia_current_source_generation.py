@@ -301,7 +301,25 @@ CORE_SOURCE_METHODS = {
         }
     }
 }
+CORE_SOURCE_METHODS["core-artifact-inventory"] = {
+    "tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests.test_original_complete_63_ids_bodies_and_public_policy_are_preserved": {
+        "path": "tests/test_hia_artifact_delivery.py",
+        "physical_module": {
+            "bytes": 13064,
+            "sha256": "11865a8a64addd4a4bbc71674572945f7150ea6d9274209489f30f5fc65d4cba"
+        },
+        "retained_module": {
+            "bytes": 13064,
+            "sha256": "11865a8a64addd4a4bbc71674572945f7150ea6d9274209489f30f5fc65d4cba"
+        },
+        "method": {
+            "bytes": 2122,
+            "sha256": "6cfacd8d31b07cbde0a5736b0ef942c66ff0a6e7b3a84895b65f78a2d6bfbb6a"
+        }
+    }
+}
 CORE_SOURCE_CLASS_SELECTORS = [
+    "tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests",
     "tests.test_hia_evaluation_caller_admission",
     "tests.test_hia_evaluation_native.EvaluationSourceTests",
     "tests.test_hia_native_build_admission_native.NativeBuildAdmissionSourceTests",
@@ -369,7 +387,7 @@ def audit_core_source_partition(workflow):
     _, original_ids = load_declared_suite(tuple(CORE_SOURCE_CLASS_SELECTORS))
     _, physical_ids = load_declared_suite(physical)
     retained_ids = tuple(identity for methods in CORE_SOURCE_METHODS.values() for identity in methods)
-    if (len(original_ids) != 20 or len(physical_ids) != 7 or len(retained_ids) != 13
+    if (len(original_ids) != 23 or len(physical_ids) != 9 or len(retained_ids) != 14
             or len(set(retained_ids)) != len(retained_ids)
             or set(physical_ids) & set(retained_ids)
             or set(physical_ids) | set(retained_ids) != set(original_ids)):
@@ -401,6 +419,9 @@ DOMAINS = {
     "core-caller-inventory": (tuple(CORE_SOURCE_METHODS["core-caller-inventory"]), 6, ORIGINAL_TIMEOUT,
         "hepta.hia.current-physical-core-caller-inventory-source6.v1",
         "EXPLICIT_RETAINED_CORE_CALLER_INVENTORY_SOURCE6_DOMAIN"),
+    "core-artifact-inventory": (tuple(CORE_SOURCE_METHODS["core-artifact-inventory"]), 1, ORIGINAL_TIMEOUT,
+        "hepta.hia.current-physical-core-artifact-inventory-source1.v1",
+        "EXPLICIT_RETAINED_CORE_ARTIFACT_INVENTORY_SOURCE1_DOMAIN"),
 }
 
 
@@ -514,7 +535,11 @@ def main():
     # The new source files may be under review before a normal commit. They
     # are named actual inputs, and are captured like every tracked input.
     extra = (history.SELF, history.FIXTURE, 'tools/qualify_hia_current_source_generation.py',
-             'tests/test_hia_current_source_generation.py')
+             'tests/test_hia_current_source_generation.py',
+             'tests/test_hia_core_source_domains.py',
+             'tests/test_hia_retained_control_reader_successor.py',
+             'tools/hia_artifact_inventory_source_history.py',
+             'tests/test_hia_artifact_inventory_source_history.py')
     paths = sorted(set(paths) | set(extra))
     modules = sorted(set('/'.join(name.split('.')[:2]) + '.py' for name in selectors))
     raw_modules = {n: (source / n).read_bytes() for n in modules}
@@ -548,9 +573,11 @@ def main():
             result['core_source_partition'] = audit_core_source_partition(source / '.github/workflows/hia-core.yml')
         with history.original_source_view(
                 source, output / 'source-view', paths,
-                project_registration=True, project_store_sources=True,
+                project_registration=args.domain != 'core-artifact-inventory',
+                project_store_sources=args.domain != 'core-artifact-inventory',
                 project_qualifier_caller=args.domain in ('caller-qualifier', 'core-caller-inventory'),
-                project_caller_entries=True) as (view, review, custody):
+                project_caller_entries=args.domain != 'core-artifact-inventory',
+                project_artifact_inventory=args.domain == 'core-artifact-inventory') as (view, review, custody):
             result['source_preparation'] = review
             view_modules = {name: (view / name).read_bytes() for name in raw_modules}
             if core_domain:
