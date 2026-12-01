@@ -130,11 +130,43 @@ Exact current artifacts:
 - [Complete current component evidence](evidence/native_record/replace-public-components-cpython312-20261201.json.gz): 147,870 bytes; SHA256 `c2e4b210356d9c085570857071f2a63ee9a1272a6537247f79407b9ea8b437c8`.
 - [Retained earlier failing observations](evidence/native_record/replace-public-before-fix-controls.json.gz): 82,323 bytes; SHA256 `b36dc63fd828e7ea746be9a1335ee6688c6a227f048a821248803c39249e9cd6`. These retain the 3.12 exception-type mismatch and nested-builtins mismatch with their build/source identities; they do not qualify the successor source.
 
-The committed CI workflow repeats the complete current driver on Python 3.12 and
-3.14, rebuilds the pinned B1/B2/B3 through the existing B0 boundary, checks generated
-source equality, and compares the image with the independent local build. Those
-successor CI executions are pending at this commit; earlier passing CI is not
-inherited by this new source.
+The exact implementation commit
+`e611aaaf83a065bc7d79c1bdb084b3f122984b88`, tree
+`36d2102a726943dd45bae82de5bceee306b6b2d4`, subsequently passed both jobs in
+[PR run 46627016135](https://github.com/TrillionniumFoundation/Hepta/actions/runs/46627016135).
+Every step succeeded, including generation of the checked-in HIA, actual B1/B2/B3
+reconstruction through the retained B0 boundary, all 13 commands and 11 reports,
+independent image comparison, and artifact retention. Both CI jobs produced the
+same 316,072-byte HIA image listed above.
+
+| Exact-source CI result | CPython 3.12.16 | CPython 3.14.10 |
+| --- | --- | --- |
+| Job | 142571312452 | 142571312029 |
+| Replacement object pairs | 182, no public `__replace__` | 198, actual `__replace__` and `copy.replace` |
+| Staged public observation pairs | 15 | 17 |
+| Unchanged public tests | 21 per lane, no skips | 21 per lane, no skips |
+| Native old-record body calls | 0 | 0 |
+| Actual frozen-setter owner profile | pre-slots `cls` | final `__class__` |
+| All other component gates | PASS | PASS |
+
+The [complete CI binding record](evidence/native_record/replace-public-e611aaa-ci.json)
+retains the actual job steps, commands, complete source-input pins, generated
+source identity, all gate metrics, and the four full archive identities:
+
+| CI artifact | Bytes | SHA256 |
+| --- | ---: | --- |
+| [3.12 complete components](evidence/native_record/replace-public-e611aaa-cpython312-components.json.gz) | 147,808 | `15aca68f4a6f0016a2230c7e24f1ed71582e86bc2ded9a97dad9357e80cebb28` |
+| [3.12 complete bootstrap](evidence/native_record/replace-public-e611aaa-cpython312-bootstrap.json.gz) | 305,637 | `7546739b5069261e7288c41a8e26a4728d6fa1a6b74b082e91b4b22cbd077e15` |
+| [3.14 complete components](evidence/native_record/replace-public-e611aaa-cpython314-components.json.gz) | 151,206 | `38ba660af3c94b9a2de2924416dbac1a08f06329ef0bab80bcfca19441c726ce` |
+| [3.14 complete bootstrap](evidence/native_record/replace-public-e611aaa-cpython314-bootstrap.json.gz) | 305,636 | `ad0e3170eef68b9de719d92020bd4b2b1effebe6682fecc87af324e7b5f08030` |
+
+Each numbered CI base64 stream was recovered completely and checked by byte
+count, SHA256, and Git blob identity. The decoded component archives match all
+27 component source pins and all 296 retained provider files in the qualified
+implementation tree. Each decoded bootstrap archive records three actual native
+successors matching the fixed compiler and unchanged captured inputs. These are
+component bootstrap results; their full-cold claim remains false. This evidence
+update changes documentation and retained observations only.
 
 ## Retained owner-profile CI history
 
