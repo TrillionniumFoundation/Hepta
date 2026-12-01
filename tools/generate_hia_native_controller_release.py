@@ -31,6 +31,28 @@ DELIVERY_WIRE = b'HIANCD01'
 DELIVERY_OK = b'HIAOKD01'
 
 
+def current_source_compiler(historical):
+    """Bind the executing source builder without rewriting a frozen receipt.
+
+    The retained release receipts describe the earlier construction tool. The
+    current cold chain reconstructs the same B3 compiler inside the current
+    source-builder capsule. Release DAGs still check every original source,
+    compiled module, wrapper and published product against the frozen receipt.
+    This separate identity binds their executing tool to that current capsule.
+    Unknown historical construction identities require a new qualification.
+    """
+    previous = {
+        'bytes': 813129,
+        'sha256': '494833999e25ac74ea6ad1de41235c01bfa036951f212604026cb8be686c78af',
+    }
+    if {key: historical.get(key) for key in previous} != previous:
+        raise ValueError('unqualified source-compiler construction identity')
+    return {
+        'bytes': 814475,
+        'sha256': 'd3f6ad17b19c179fa799e80d0220e2c20cfe17af2a007b40dd04c16219818073',
+    }
+
+
 def specifications():
     rows = []
     for mode, name, magic, roles, parts, packer, adapter, template, cap in (
