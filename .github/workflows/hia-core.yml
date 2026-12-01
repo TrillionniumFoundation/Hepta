@@ -39,7 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
-            tests.test_hia_slot_observer_capture.SnapshotCaptureTests
+            tests.test_hia_slot_observer_capture.SnapshotCaptureTests \
+            tests.test_hia_slot_public_observations_v4
       - name: Slot fixed-word original and complete packet Source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30
