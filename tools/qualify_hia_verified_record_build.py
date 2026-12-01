@@ -1,25 +1,49 @@
 """Retain and compile the actual HIA record owner with a fixed native B3."""
 from pathlib import Path
-import argparse,ctypes,hashlib,importlib.util,json,shlex,shutil,subprocess,sys,sysconfig,time
+import argparse,ctypes,dataclasses,hashlib,importlib.util,json,shlex,shutil,subprocess,sys,sysconfig,time
 from tools.qualify_hia_selfhost import compile_stage
 
 def pin(p):
     raw=Path(p).read_bytes();return dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
 
+def frozen_owner_profile():
+    """Observe generated metadata without executing any generated method body."""
+    before=type('RecordBuildProfile',(object,),{
+        '__annotations__':{'canonical_bytes':bytes,'structured_bytes':bytes|None},
+        'structured_bytes':None})
+    after=dataclasses.dataclass(before,frozen=True,slots=True)
+    if before is after:raise AssertionError('dataclasses slots did not create a new type')
+    closures={}
+    for name in ('__setattr__','__delattr__'):
+        function=vars(after)[name]
+        cells=dict(zip(function.__code__.co_freevars,function.__closure__ or ()))
+        owners=[(key,'final' if cell.cell_contents is after else 'pre_slots')
+                for key,cell in cells.items() if cell.cell_contents is before or cell.cell_contents is after]
+        if len(owners)!=1:raise AssertionError('unsupported dataclasses frozen closure owner')
+        closures[name]={'owner_cell':owners[0][0],'owner':owners[0][1],
+                        'freevars':list(function.__code__.co_freevars)}
+    if closures['__setattr__']['owner']!=closures['__delattr__']['owner']:
+        raise AssertionError('dataclasses frozen setters use different owners')
+    return {'owner':closures['__setattr__']['owner'],'closures':closures,
+            'generated_method_bodies_executed':False}
+
 def build(root,compiler,compiler_sha,output,cc=None):
     source=root/'examples/hia_bootstrap/verified_record.hepta'
     carrier=root/'hepta/native/verified_record_mechanical.c'
-    inputs={str(p):pin(p) for p in (compiler,source,carrier)}
+    dataclass_source=Path(dataclasses.__file__).resolve()
+    inputs={str(p):pin(p) for p in (compiler,source,carrier,dataclass_source)}
+    profile=frozen_owner_profile()
     if inputs[str(compiler)]['sha256']!=compiler_sha:raise AssertionError('native compiler identity')
     if not hasattr(ctypes.pythonapi,'_PyUnicode_JoinArray'):raise AssertionError('required original full ABI')
     include=Path(sysconfig.get_path('include'))
     headers={str(p.relative_to(include)):pin(p) for p in sorted(include.rglob('*.h')) if p.is_file()}
     output.mkdir(mode=0o700,exist_ok=False);(output/'inputs').mkdir()
-    for p in (compiler,source,carrier):(output/'inputs'/p.name).write_bytes(p.read_bytes())
+    for p in (compiler,source,carrier,dataclass_source):(output/'inputs'/p.name).write_bytes(p.read_bytes())
     begin=time.monotonic_ns()
     report=dict(schema='hepta.verified-record-native-build.v1',passed=False,
                 inputs=inputs,python=sys.version,python_binary=pin(Path(sys.executable).resolve()),
-                executable=sys.executable,python_headers=headers,include_root=str(include))
+                executable=sys.executable,python_headers=headers,include_root=str(include),
+                dataclasses_frozen_owner_profile=profile)
     def save():(output/'build.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
     save()
     image,receipt=compile_stage(output,'verified_record',compiler,source.read_bytes())
@@ -31,6 +55,7 @@ def build(root,compiler,compiler_sha,output,cc=None):
         '.size hia_verified_record_policy,.-hia_verified_record_policy\n.section .note.GNU-stack,"",@progbits\n')
     ext=output/('_hia_verified_record_mechanical'+sysconfig.get_config_var('EXT_SUFFIX'))
     command=shlex.split(cc or sysconfig.get_config_var('CC'))+['-shared','-fPIC','-O2','-Wall','-Wextra','-Werror',
+        '-DHIA_FROZEN_SLOT_OWNER_IS_FINAL='+str(int(profile['owner']=='final')),
         '-I'+str(include),str(carrier),str(assembly),'-Wl,-z,noexecstack,-z,relro,-z,now','-o',str(ext)]
     compiler_path=shutil.which(command[0])
     if compiler_path is None:raise FileNotFoundError(command[0])

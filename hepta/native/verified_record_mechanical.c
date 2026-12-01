@@ -16,6 +16,9 @@
 #if defined(Py_GIL_DISABLED) || !defined(__linux__) || !defined(__x86_64__)
 #error "This is the qualified GIL Linux x86-64 primitive profile"
 #endif
+#if !defined(HIA_FROZEN_SLOT_OWNER_IS_FINAL) || (HIA_FROZEN_SLOT_OWNER_IS_FINAL != 0 && HIA_FROZEN_SLOT_OWNER_IS_FINAL != 1)
+#error "The build must capture the actual dataclasses frozen-slots owner profile"
+#endif
 extern uint32_t hia_verified_record_policy(const void *,uint64_t,void *,uint64_t,void *,uint64_t);
 extern const unsigned char hia_verified_record_policy_end[];
 PyAPI_FUNC(PyObject *) _PyUnicode_JoinArray(PyObject *, PyObject *const *, Py_ssize_t);
@@ -777,8 +780,8 @@ static PyObject *make_type(PyObject *module) {
         if(!value) {Py_DECREF(slots);goto done;}
         err=PyDict_SetItemString(dict,names[i],value);Py_DECREF(value);if(err<0) {Py_DECREF(slots);goto done;}
     }
-    /* The original frozen slots decorator retains its pre-slots class in
-       the frozen-setter closure. Preserve that real super() behavior. */
+    /* Bind the actual dataclasses closure owner observed by this build.
+       The HIA type/field branches consume this real type reference. */
     if(PyDict_SetItemString(dict,"structured_bytes",Py_None)<0) {Py_DECREF(slots);goto done;}
     old=PyObject_CallFunctionObjArgs((PyObject *)&PyType_Type,name,base,dict,NULL);
     if(!old) {Py_DECREF(slots);goto done;}
@@ -786,6 +789,12 @@ static PyObject *make_type(PyObject *module) {
     if(PyDict_DelItemString(dict,"structured_bytes")<0 || PyDict_SetItemString(dict,"__slots__",slots)<0) {Py_DECREF(slots);goto done;}
     Py_DECREF(slots);
     result=PyObject_CallFunctionObjArgs((PyObject *)&PyType_Type,name,base,dict,NULL);
+#if HIA_FROZEN_SLOT_OWNER_IS_FINAL
+    if(result) {
+        Py_SETREF(((Method *)methods[3])->owner,Py_NewRef(result));
+        Py_SETREF(((Method *)methods[4])->owner,Py_NewRef(result));
+    }
+#endif
 done:
     for(int i=0;i<15;i++)Py_XDECREF(methods[i]);
     Py_XDECREF(dc);Py_XDECREF(dict);Py_XDECREF(fields);Py_XDECREF(annotations);Py_XDECREF(name);Py_XDECREF(base);Py_XDECREF(old);Py_XDECREF(type0);Py_XDECREF(type1);return result;
