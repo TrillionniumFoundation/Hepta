@@ -700,17 +700,29 @@ def text_bytes(output, label, data):
     return raw.read_bytes()
 
 
-def instruction_occurrences(output, label, machine, oracle):
-    """Count complete independently decoded instructions, never operand bytes."""
+def instruction_occurrences(output, label, machine, oracle, *, instruction_sizes=None):
+    """Count exact adjacent decoded instructions without matching operand bytes."""
+    import os
     import re
     if (type(machine) is not bytes or not machine or type(oracle) is not bytes
             or not 1 <= len(oracle) <= 15):
         raise ValueError("instruction oracle requires exact nonempty machine bytes")
+    if instruction_sizes is None:
+        instruction_sizes = (len(oracle),)
+    if (type(instruction_sizes) is not tuple or not instruction_sizes
+            or any(type(size) is not int or not 1 <= size <= 15 for size in instruction_sizes)
+            or sum(instruction_sizes) != len(oracle)):
+        raise ValueError("instruction oracle boundaries differ from its complete bytes")
+    expected, offset = [], 0
+    for size in instruction_sizes:
+        expected.append(oracle[offset:offset + size].hex())
+        offset += size
     raw_path = output / (label + ".instruction-oracle.bin")
     raw_path.write_bytes(machine)
     command = ["objdump", "-D", "-b", "binary", "-m", "i386:x86-64",
                "--insn-width=15", str(raw_path)]
-    result = subprocess.run(command, capture_output=True, timeout=30, check=True)
+    result = subprocess.run(command, capture_output=True, timeout=30, check=True,
+                            env=dict(os.environ, LC_ALL="C"))
     (output / (label + ".instruction-oracle.stdout")).write_bytes(result.stdout)
     (output / (label + ".instruction-oracle.stderr")).write_bytes(result.stderr)
     if result.stderr:
@@ -733,11 +745,15 @@ def instruction_occurrences(output, label, machine, oracle):
         cursor += len(raw)
     if cursor != len(machine) or raw_path.read_bytes() != machine:
         raise AssertionError("independent decoder did not consume the exact full text")
-    positions = [row["offset"] for row in rows if bytes.fromhex(row["bytes_hex"]) == oracle]
+    # Complete coverage above fixes every instruction boundary and adjacency.
+    # A multi-instruction operation must match each full decoded instruction.
+    positions = [row["offset"] for index, row in enumerate(rows)
+                 if [part["bytes_hex"] for part in rows[index:index + len(expected)]] == expected]
     (output / (label + ".instruction-oracle.json")).write_text(json.dumps({
         "schema": "hepta.hia.kernel-independent-instruction-oracle.v1",
         "machine_bytes": len(machine), "machine_sha256": digest(machine),
-        "oracle_hex": oracle.hex(), "instruction_offsets": positions,
+        "oracle_hex": oracle.hex(), "oracle_instruction_sizes": list(instruction_sizes),
+        "instruction_offsets": positions, "decoder_locale": "C",
         "complete_text_coverage": True, "instructions": rows,
     }, sort_keys=True) + "\n")
     return positions
@@ -1451,7 +1467,8 @@ def run(output):
         oracle_object = output / (label + "-oracle.o")
         subprocess.run(["as", "--64", "-o", str(oracle_object), str(asm)], check=True)
         irq_oracle = text_bytes(output, label + "-oracle-copy", oracle_object.read_bytes())
-        locations = instruction_occurrences(output, label, obj_text, irq_oracle)
+        locations = instruction_occurrences(output, label, obj_text, irq_oracle,
+            instruction_sizes=(1, 1) if action == "enable_halt" else None)
         if irq_oracle != bytes.fromhex(hexcode) or len(locations) != 1:
             raise AssertionError(label + " GNU as instruction oracle mismatch")
         bad = {
