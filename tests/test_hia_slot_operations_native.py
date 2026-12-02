@@ -59,7 +59,7 @@ def source_directory(label):
 
 
 def complete_matrix(directory, backend, freeze, digest, manifest=None):
-    from tools.qualify_hia_slot_operations_observations import main
+    from tools.qualify_hia_slot_public_observations_v4 import main
     arguments = ['--root', str(ROOT), '--oracle-root', str(ROOT / ORACLE_PREFIX),
         '--derived-inputs', str(ROOT / DERIVED_FILE), '--product-freeze', str(freeze),
         '--product-freeze-sha256', digest, '--python', sys.executable,

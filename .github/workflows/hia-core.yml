@@ -22,6 +22,12 @@ jobs:
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
         id: source_prerequisites
+      - name: Original cold construction and added qualification helper controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_cold_construction_front
+          tests.test_hia_cold_qualification_helpers
       - name: v9 fixed-width memory independent source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
@@ -31,13 +37,16 @@ jobs:
             tests.test_hia_word_memory.WordMemoryTests \
             tests.test_hia_selfhost_immediates.ImmediateSourceTests \
             tests.test_hia_static_budget_word_memory.StaticBudgetWordMemorySourceTests \
-            tests.test_hia_slot_word_memory.SlotWordMemorySourceTests
+            tests.test_hia_slot_word_memory.SlotWordMemorySourceTests \
+            tests.test_hia_slot_straight_words.SlotStraightWordSourceTests \
+            tests.test_hia_store_file_capture_word_memory.StoreFileCaptureWordMemorySourceTests
       - name: Versioned Slot snapshot capture and source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
-            tests.test_hia_slot_observer_capture.SnapshotCaptureTests
+            tests.test_hia_slot_observer_capture.SnapshotCaptureTests \
+            tests.test_hia_slot_public_observations_v4
       - name: Slot fixed-word original and complete packet Source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30
@@ -190,6 +199,64 @@ jobs:
           include-hidden-files: true
           retention-days: 7
           path: ${{ runner.temp }}/hia-vm-integer-scalar-source.log
+      - name: Retained Core original inventory Source7
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_current_source_generation.py --source . \
+            --domain core-original-inventory --output "$RUNNER_TEMP/hia-core-original-inventory" \
+            2>&1 | tee "$RUNNER_TEMP/hia-core-original-inventory.log"
+      - name: Retained Core caller inventory Source6
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_current_source_generation.py --source . \
+            --domain core-caller-inventory --output "$RUNNER_TEMP/hia-core-caller-inventory" \
+            2>&1 | tee "$RUNNER_TEMP/hia-core-caller-inventory.log"
+      - name: Retained Core Artifact caller inventory Source1
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_current_source_generation.py --source . \
+            --domain core-artifact-inventory --output "$RUNNER_TEMP/hia-core-artifact-inventory" \
+            2>&1 | tee "$RUNNER_TEMP/hia-core-artifact-inventory.log"
+      - name: Retained complete Delivery diagnostic and caller Source9
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_current_source_generation.py --source . \
+            --domain core-delivery-source --output "$RUNNER_TEMP/hia-core-delivery-source" \
+            2>&1 | tee "$RUNNER_TEMP/hia-core-delivery-source.log"
+      - name: Preserve retained Core source inventory evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-core-retained-inventory-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-core-original-inventory.log
+            ${{ runner.temp }}/hia-core-original-inventory/result.json
+            ${{ runner.temp }}/hia-core-original-inventory/tests.stdout
+            ${{ runner.temp }}/hia-core-original-inventory/tests.stderr
+            ${{ runner.temp }}/hia-core-caller-inventory.log
+            ${{ runner.temp }}/hia-core-caller-inventory/result.json
+            ${{ runner.temp }}/hia-core-caller-inventory/tests.stdout
+            ${{ runner.temp }}/hia-core-caller-inventory/tests.stderr
+            ${{ runner.temp }}/hia-core-artifact-inventory.log
+            ${{ runner.temp }}/hia-core-artifact-inventory/result.json
+            ${{ runner.temp }}/hia-core-artifact-inventory/tests.stdout
+            ${{ runner.temp }}/hia-core-artifact-inventory/tests.stderr
+            ${{ runner.temp }}/hia-core-delivery-source.log
+            ${{ runner.temp }}/hia-core-delivery-source/result.json
+            ${{ runner.temp }}/hia-core-delivery-source/tests.stdout
+            ${{ runner.temp }}/hia-core-delivery-source/tests.stderr
+            ${{ runner.temp }}/hia-core-delivery-source/observations/
       - name: Core source and independent reference controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         env:
@@ -200,6 +267,10 @@ jobs:
           import unittest
           names = (
               'tests.test_hia_core_only',
+              'tests.test_hia_core_source_domains',
+              'tests.test_hia_artifact_inventory_source_history',
+              'tests.test_hia_delivery_source9_history',
+              'tests.test_hia_retained_control_reader_successor',
               'tests.test_hia_release_contract',
               'tests.test_hia_source_release_cold_admit_authority',
               'tests.test_hia_native_release_dependencies',
@@ -275,17 +346,18 @@ jobs:
               'tests.test_hia_store_lifecycle_native.StoreLifecycleSourceTests',
               'tests.test_hia_service_context_native.ServiceContextSourceTests',
               'tests.test_hia_cost_ledger_native.CostLedgerSourceTests',
-              'tests.test_hia_evaluation_native.EvaluationSourceTests',
+              'tests.test_hia_evaluation_native.EvaluationSourceTests.test_independent_VM_precedes_native_mapping_and_matches_original_effects',
+              'tests.test_hia_evaluation_native.EvaluationSourceTests.test_unselected_route_is_lazy_and_unqualified_build_refuses',
               'tests.test_hia_evaluation_capture.CaptureSourceTests',
-              'tests.test_hia_native_build_admission_native.NativeBuildAdmissionSourceTests',
+              'tests.test_hia_native_build_admission_native.NativeBuildAdmissionSourceTests.test_independent_VM_precedes_mapping_and_matches_original_effects',
+              'tests.test_hia_native_build_admission_native.NativeBuildAdmissionSourceTests.test_unselected_four_routes_are_lazy_and_unqualified_build_refuses',
               'tests.test_hia_native_build_dispatch.NativeBuildDispatchSourceTests',
               'tests.test_hia_emission_native.EmissionSourceTests',
               'tests.test_hia_store_artifact_profile_native.StoreArtifactProfileSourceTests',
-              'tests.test_hia_store_native_delivery.StoreNativeDeliverySourceTests',
-              'tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests',
+              'tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests.test_96_frozen_original_bridge_observations_and_reentrant_paths_match',
+              'tests.test_hia_artifact_delivery.ArtifactDeliverySourceTests.test_private_capability_and_complete_ack_are_explicit_and_strict',
               'tests.test_hia_store_transaction_native.StoreTransactionSourceTests',
-              'tests.test_hia_native_transport_failures.NativeTransportSourceTests',
-              'tests.test_hia_native_delivery.NativeDeliverySourceTests',
+              'tests.test_hia_native_delivery.NativeDeliverySourceTests.test_shared_tracking_is_part_of_each_component_build_input',
               'tests.test_hia_native_delivery_lock',
               'tests.test_hia_delivery_integration',
               'tests.test_hia_static_budget_native.StaticBudgetSourceTests',
@@ -299,8 +371,8 @@ jobs:
               'tests.test_hia_reference_fixture_efficiency',
               'tests.test_hia_observer_stream_retention.ObserverStreamRetentionSourceTests',
               'tests.test_hia_caller_diagnostics_admission',
-              'tests.test_hia_evaluation_caller_admission',
-              'tests.test_hia_delivery_diagnostic_sources.DeliveryDiagnosticSourceTests',
+              'tests.test_hia_evaluation_caller_admission.EvaluationCallerAdmissionSourceTests.test_changed_source_missing_dependency_and_refreshed_authority_are_refused',
+              'tests.test_hia_evaluation_caller_admission.EvaluationCallerAdmissionSourceTests.test_every_captured_input_is_reread_and_no_previous_admission_is_cached',
               'tests.test_hia_service_bootstrap_caller_admission.ServiceBootstrapCallerAdmissionTests',
               'tests.test_hia_service_bootstrap_caller_readback.ServiceBootstrapCallerReadbackTests',
               'tests.test_hia_journal_installed_preparation.JournalInstalledPreparationSourceTests',
@@ -308,9 +380,6 @@ jobs:
               'tests.test_hia_service_context_caller_admission.ServiceContextCallerAdmissionSourceTests',
               'tests.test_hia_service_artifact_worker_terminal',
               'tests.test_hia_cost_artifact_caller_admission.CostArtifactCallerAdmissionSourceTests',
-              'tests.test_hia_cost_context_caller_delivery_source.CostContextCallerDeliverySourceTests',
-              'tests.test_hia_delivery_journal_preparation.DeliveryJournalPreparationSourceTests',
-              'tests.test_hia_service_bootstrap_journal_preparation.ServiceBootstrapJournalPreparationTests',
               'tests.test_hia_slot_worker_terminal.SlotWorkerTerminalSourceTests',
               'tests.test_hia_selfhost_reference_program',
               'tests.test_hia_selfhost_returned_loans',

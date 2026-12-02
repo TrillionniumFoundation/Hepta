@@ -78,7 +78,24 @@ def _restore_helpers(source):
 BYTE_AUTHORING_TAIL = "def source_program():\n    values = {**PORT, 'REQUEST_MAGIC': REQUEST_MAGIC, 'RESULT_MAGIC': RESULT_MAGIC,\n              'STATE_MAGIC': STATE_MAGIC, 'MAX_PORT': len(PORTS)}\n    return re.sub(r'@([A-Za-z_][A-Za-z_0-9]*)@', lambda match: str(values[match[1]]), PROTOCOL)\n\n\ndef document():\n    nodes = ast.parse(source_program()).body\n    names = {node.name: 'f' + str(index) for index, node in enumerate(nodes)}\n    signatures = {node.name: ([arg.annotation.id for arg in node.args.args], node.returns.id)\n                  for node in nodes}\n    total = total_scalar_functions(nodes)\n    functions = []\n    for node in nodes:\n        builder = ContextBuilder(node, names, signatures, total)\n        builder.statements(node.body)\n        functions.append({'name': names[node.name],\n                          'params': [builder.param(value) for value in builder.params],\n                          'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],\n                          'entry': 'b0', 'blocks': builder.blocks})\n    return compact_authoring_cfg({'schema': 'hepta.hia.program.v8',\n                                  'module': 'slot_operations', 'functions': functions})\n"
 
 
+def _retained_word_generator(raw):
+    """Restore the complete reviewed v9 author before its existing v8 inverse."""
+    if type(raw) is not bytes:
+        raise AssertionError('complete Slot authoring input must be immutable bytes')
+    if len(raw) == 30910 and sha256(raw).hexdigest() == CURRENT_GENERATOR_SHA256:
+        return raw
+    if len(raw) != 34503 or sha256(raw).hexdigest() != '7c03f943e85748e2d7d4f9adc99eda9962a99ea0cc974649dfb8eebc6e31450c':
+        raise AssertionError('complete straight Slot authoring identity differs')
+    original = raw[:27905] + b"index + 0 <= length(s):\n            if length(s) - (index + 0) >= 8:\n                return word_load(s, index + 0)\n''',\n    '        value = value | (byte(w, index * 8 + 0) << (0 * 8))\\n': '''        if index * 8 + 0 <= length(w):\n            if length(w) - (index * 8 + 0) >= 8:\n                return word_load(w, index * 8 + 0)\n''',\n    '        store(w, index * 8 + 0, value >> (0 * 8))\\n': '''        if index * 8 + 0 <= length(w):\n            if length(w) - (index * 8 + 0) >= 8:\n                word_store(w, index * 8 + 0, value >> 0)\n                return value\n''',\n}\n\n\ndef source_program(*, word_memory=True):\n    if type(word_memory) is not bool:\n        raise ValueError('Slot word-memory authoring selection must be an exact bool')\n    text = PROTOCOL\n    if word_memory:\n        for first_byte, fast_path in WORD_FAST_PATHS.items():\n            if text.count(first_byte) != 1:\n                raise ValueError('Slot original first-byte operation changed')\n            text = text.replace(first_byte, first_byte + fast_path)\n    values = {**PORT, 'REQUEST_MAGIC': REQUEST_MAGIC, 'RESULT_MAGIC': RESULT_MAGIC,\n              'STATE_MAGIC': STATE_MAGIC, 'MAX_PORT': len(PORTS)}\n    return re.sub(r'@([A-Za-z_][A-Za-z_0-9]*)@', lambda match: str(values[match[1]]), text)\n\n\nclass SlotBuilder(ContextBuilder):\n    def expr(self, node):\n        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)\n                and node.func.id == 'word_store'):\n            if len(node.args) != 3 or node.keywords:\n                raise ValueError('Slot word store requires exactly three ordered operands')\n            args = [self.expr(value) for value in node.args]\n            return self.op('buffer.store.u64.le',\n                           [args[0], self.cast(args[1], 'usize'), self.cast(args[2], 'u64')])\n        return super().expr(node)\n\n\ndef document(*, word_memory=True):\n    nodes = ast.parse(source_program(word_memory=word_memory)).body\n    names = {node.name: 'f' + str(index) for index, node in enumerate(nodes)}\n    signatures = {node.name: ([arg.annotation.id for arg in node.args.args], node.returns.id)\n                  for node in nodes}\n    total = total_scalar_functions(nodes)\n    functions = []\n    for node in nodes:\n        builder = SlotBuilder(node, names, signatures, total)\n        builder.statements(node.body)\n        functions.append({'name': names[node.name],\n                          'params': [builder.param(value) for value in builder.params],\n                          'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],\n                          'entry': 'b0', 'blocks': builder.blocks})\n    return compact_authoring_cfg({'schema': 'hepta.hia.program.v9' if word_memory else 'hepta.hia.program.v8',\n                                  'module': 'slot_operations', 'functions': functions})" + raw[34352:]
+    if len(original) != 30910 or sha256(original).hexdigest() != CURRENT_GENERATOR_SHA256:
+        raise AssertionError('straight Slot authoring does not restore complete v9 predecessor')
+    if original[:27905] + raw[27905:34352] + original[30759:] != raw:
+        raise AssertionError('straight Slot authoring complete forward replay differs')
+    return original
+
+
 def _restore_word_generator(raw):
+    raw = _retained_word_generator(raw)
     if (type(raw) is not bytes or len(raw) != 30910
             or sha256(raw).hexdigest() != CURRENT_GENERATOR_SHA256):
         raise AssertionError('complete current Slot word generator identity differs')
@@ -147,7 +164,8 @@ class SlotFixedWordSourceTests(unittest.TestCase):
             'hepta/hia_slot_operations_protocol.py'})
         self.sources = {name: (ROOT / name).read_bytes() for name in names}
         self.report['source_before'] = {name: _pin(raw) for name, raw in self.sources.items()}
-        self.assertEqual(sha256(self.sources[GENERATOR]).hexdigest(), CURRENT_GENERATOR_SHA256)
+        self.assertEqual(sha256(_retained_word_generator(self.sources[GENERATOR])).hexdigest(),
+                         CURRENT_GENERATOR_SHA256)
         byte_generator = _restore_word_generator(self.sources[GENERATOR])
         self.assertEqual(sha256(_restore_helpers(byte_generator.decode()).encode()).hexdigest(),
                          ORIGINAL_GENERATOR_SHA256)

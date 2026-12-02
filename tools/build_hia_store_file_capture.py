@@ -55,6 +55,11 @@ INPUTS = ('tools/hia_component_input_custody.py',
     'tests/fixtures/hia_store_file_capture_owned_fd_v2/capture_path.py.txt',
     'tests/fixtures/hia_store_file_capture_owned_fd_v2/source-identity.json',
     'tests/fixtures/hia_store_file_capture_owned_fd_v2/local-slots.json',
+    'tests/hia_store_file_capture_observer_v3.py',
+    'tools/read_hia_store_file_capture_observations_v3.py',
+    'tools/qualify_hia_store_file_capture_observations_v3.py',
+    'tests/test_hia_store_file_capture_observations_v3.py',
+    'docs/HIA_FILE_CAPTURE_OBSERVATIONS_V3.md',
 )
 
 def build(output, compiler, cold_report=None, *, development=False):

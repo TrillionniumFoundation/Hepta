@@ -48,16 +48,21 @@ def _reference_distribution(config_settings):
 
 
 def _host_binding_distribution(config_settings):
-    """Select the explicit record profile without changing default imports."""
+    """Select the explicit record profile without importing host tools by default."""
     if config_settings is None or 'hia.host-binding' not in config_settings:
         return False
-    from tools.build_hia_native_host_binding import selected
-    return selected(config_settings)
+    value = config_settings['hia.host-binding']
+    if type(value) is list and len(value) == 1:
+        value = value[0]
+    if type(value) is not str or value not in ('true', 'false'):
+        raise ValueError('hia.host-binding must be exactly true or false')
+    if value == 'true' and _reference_distribution(config_settings):
+        raise ValueError('host-binding and reference wheel profiles are mutually exclusive')
+    return value == 'true'
 
 
 def get_requires_for_build_wheel(config_settings=None):
-    if _host_binding_distribution(config_settings):
-        return []
+    _host_binding_distribution(config_settings)
     if _reference_distribution(config_settings):
         from tools.hia_native_sdist import is_portable_source, run_portable_hook
         if is_portable_source():
@@ -85,8 +90,8 @@ def get_requires_for_build_editable(config_settings=None):
 
 
 def prepare_metadata_for_build_wheel(metadata_directory, config_settings=None):
-    host_binding = _host_binding_distribution(config_settings)
     reference = _reference_distribution(config_settings)
+    host_binding = _host_binding_distribution(config_settings)
     from tools.hia_native_sdist import is_portable_source, run_portable_hook
     if is_portable_source():
         return run_portable_hook('prepare_metadata_for_build_wheel',
@@ -109,8 +114,8 @@ def prepare_metadata_for_build_editable(metadata_directory, config_settings=None
 
 
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
-    host_binding = _host_binding_distribution(config_settings)
     reference = _reference_distribution(config_settings)
+    host_binding = _host_binding_distribution(config_settings)
     from tools.hia_native_sdist import is_portable_source, run_portable_hook
     if is_portable_source():
         return run_portable_hook('build_wheel',
