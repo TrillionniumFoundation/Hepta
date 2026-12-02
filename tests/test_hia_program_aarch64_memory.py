@@ -207,6 +207,24 @@ def owner_call_program():
     return doc
 
 
+def sha_owned_mapping_trace(text):
+    """Read successful SHA allocation custody, including strace column padding."""
+    allocations = re.findall(r"^mmap\(NULL, (\d+), PROT_READ\|PROT_WRITE, MAP_PRIVATE\|MAP_ANONYMOUS, -1, 0\)[ \t]+= (0x[0-9a-f]+)$", text, re.M)
+    frees = re.findall(r"^munmap\((0x[0-9a-f]+), (\d+)\)[ \t]+= 0$", text, re.M)
+    # Every observed mapping operation must have the reviewed successful form.
+    # An unparsed failure/extra mapping must not disappear from the receipt.
+    if (len(allocations) != len(re.findall(r"^mmap\(", text, re.M))
+            or len(frees) != len(re.findall(r"^munmap\(", text, re.M))):
+        raise ValueError("unrecognized or unsuccessful owned mapping operation")
+    allocated = sorted((address, int(size)) for size, address in allocations)
+    released = sorted((address, int(size)) for address, size in frees)
+    if allocated != released:
+        raise ValueError("actual owned mappings and releases differ")
+    if sorted(size for _, size in allocated) != [3, 32, 1088] or len({address for address, _ in allocated}) != 3:
+        raise ValueError("shipping SHA mapping inventory differs")
+    return allocated, released
+
+
 def assert_resources(test, result):
     for name in ("live_owners", "live_bytes", "live_local_loans"):
         test.assertEqual(result["resources"][name], 0, (name, result))
@@ -347,6 +365,30 @@ print(image.sha256)
                                  max_heap_bytes=1 << 30, allocation_fail_at=1)
         self.assertEqual(result["result"], 0)
         assert_resources(self, result)
+        # Actual run 46930564867, artifact 15634002288, sha-v8.strace.
+        # The original failure was formatting: strace aligns short munmap calls.
+        trace = (
+            "mmap(NULL, 3, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0xffd966dd6000\n"
+            "mmap(NULL, 32, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0xffd966dd5000\n"
+            "mmap(NULL, 1088, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0xffd966dd4000\n"
+            "munmap(0xffd966dd6000, 3)               = 0\n"
+            "munmap(0xffd966dd5000, 32)              = 0\n"
+            "munmap(0xffd966dd4000, 1088)            = 0\n"
+        )
+        allocated, released = sha_owned_mapping_trace(trace)
+        self.assertEqual(allocated, released)
+        self.assertEqual(sorted(size for _, size in allocated), [3, 32, 1088])
+        for broken in (
+            trace.replace("munmap(0xffd966dd6000, 3)               = 0\n", ""),
+            trace.replace("munmap(0xffd966dd6000,", "munmap(0xffd966dd7000,"),
+            trace.replace("MAP_PRIVATE", "MAP_SHARED", 1),
+            trace.replace("munmap(0xffd966dd6000, 3)               = 0",
+                          "munmap(0xffd966dd6000, 3)               = -1 EINVAL (Invalid argument)"),
+            trace + "munmap(0xffd966dd6000, 3) = 0\n",
+            trace + "mmap(NULL, 1, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = -1 ENOMEM (Cannot allocate memory)\n",
+        ):
+            with self.subTest(trace=broken), self.assertRaises(ValueError):
+                sha_owned_mapping_trace(broken)
 
 
 # This installed replay process uses only the stdlib and the platform's cache
@@ -555,11 +597,7 @@ class DirectAArch64MemoryLinuxTests(unittest.TestCase):
             text = log.read_text()
             self.assertEqual(len(re.findall(r"^execve\(", text, re.M)), 1)
             self.assertNotRegex(text, r"\b(openat|clone|clone3|fork|vfork|execveat)\(")
-            allocations = re.findall(r"^mmap\(NULL, (\d+), PROT_READ\|PROT_WRITE, MAP_PRIVATE\|MAP_ANONYMOUS, -1, 0\) = (0x[0-9a-f]+)$", text, re.M)
-            frees = re.findall(r"^munmap\((0x[0-9a-f]+), (\d+)\) = 0$", text, re.M)
-            self.assertEqual(sorted((address, int(size)) for size, address in allocations),
-                             sorted((address, int(size)) for address, size in frees))
-            self.assertEqual(sorted(int(size) for size, _ in allocations), [3, 32, 1088])
+            allocations, frees = sha_owned_mapping_trace(text)
             RECORDS.append({"kind": "actual-owned-map-custody", "version": version,
                             "core_sha256": core.sha256, "elf_sha256": image.sha256,
                             "allocations": len(allocations), "frees": len(frees),
