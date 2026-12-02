@@ -1,0 +1,37 @@
+name: Read fixed original native cold evidence
+on:
+  push:
+    branches:
+      - codex/hia-cold-artifact-diagnostic-20261202-3e6458
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-artifact-readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Read every original byte and decode existing native receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python -I -B .github/scripts/read_hia_native_cold_artifacts.py
+          .github/qualification/native-cold-original-artifacts.json
+          "$RUNNER_TEMP/original-cold-readback"
+      - name: Retain readback observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-native-cold-readback
+          path: ${{ runner.temp }}/original-cold-readback/
+          if-no-files-found: error
+          compression-level: 1
