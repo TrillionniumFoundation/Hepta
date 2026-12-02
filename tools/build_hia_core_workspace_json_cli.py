@@ -23,7 +23,11 @@ def build(output, compiler, cold_report):
     inputs = {p: p.read_bytes() for p in [compiler, cold_report, PACKER_SOURCE,
         ROOT / 'examples/hia_bootstrap/core_workspace_json.hepta']}
     qualification = json.loads(inputs[cold_report])
-    if type(qualification) is not dict or qualification.get('status') != 'COLD_SELFHOST_REPLAY_PASS':
+    from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA
+    expected_status = ('NATIVE_COLD_SELFHOST_REPLAY_PASS'
+                       if type(qualification) is dict and qualification.get('schema') == NATIVE_COLD_SCHEMA
+                       else 'COLD_SELFHOST_REPLAY_PASS')
+    if type(qualification) is not dict or qualification.get('status') != expected_status:
         raise ValueError('a completed matching native cold qualification is required')
     contract = validate_contract()
     expected_sources = {**contract['source_identity']['files'],
