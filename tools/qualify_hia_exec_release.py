@@ -26,7 +26,8 @@ from tests.hia_exec_release_controls import (GROUPS, VALID_CASES, REFUSAL_CASES,
     KERNEL_CASES, PROGRAM_INPUTS, exact_bundle, request_cases)
 from tools.hia_selfhost_process_owner import run_owned
 from tools.build_hia_json_preflight import current_sources
-from tools.build_hia_exec_release import build, SOURCES
+from tools.build_hia_exec_release import (build, SOURCES, capture_native_inputs,
+                                          unchanged_native_inputs)
 from tools.build_hia_source_build import _check_compile_receipt, _check_pack_output
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
@@ -228,7 +229,20 @@ def qualify(directory, compiler, cold_report, *, development=False, expected_com
     frozen = None
     app = release = None
     results = {}
+    cold_inputs = custody = native_binding = None
+    source_raw, development_inputs = {}, {}
     try:
+        if not development and cold_report is not None:
+            source_raw = {name: run.capture(ROOT / name) for name in
+                          (*SOURCES, 'tools/hia_selfhost_process_owner.py')}
+            cold_inputs, custody, development_inputs, native_binding = capture_native_inputs(
+                compiler, cold_report, sources_before, source_raw,
+                compiler_raw=run.capture(compiler), cold_raw=run.capture(cold_report))
+            if cold_inputs is not None:
+                for path, raw in cold_inputs.files:
+                    require(run.capture(path) == raw, 'original cold input changed during capture')
+                for name, raw in development_inputs.items():
+                    require(run.capture(ROOT / name) == raw, 'host custody input changed during capture')
         # Neither candidate graph nor new executable has run in this qualifier
         # until these full fresh-child records are identical and frozen.
         first = run.original('original-first')
@@ -253,14 +267,23 @@ def qualify(directory, compiler, cold_report, *, development=False, expected_com
             'inputs': inputs, 'source_manifest': sources_before,
             'planned': planned, 'frozen_ns': time.monotonic_ns(),
             'candidate_started': False, 'whole_native_delivery_qualified': False}
+        if custody is not None:
+            frozen['native_cold_inputs'] = native_binding
+            frozen['component_input_custody'] = custody
         run.remember(run.directory / 'expectations.json', wire(frozen))
         app = build(run.directory / 'builder', compiler, cold_report,
             development=development, expected_compiler_sha256=expected_compiler_sha256)
         build_raw = run.capture(app.parent / 'build.json')
         metadata = json.loads(build_raw)
         require(metadata['source_manifest'] == sources_before, 'builder source map changed')
-        release = installer(run, app.parent / 'captured-compiler.image.bin',
-            None if development else app.parent / 'captured-cold.json', development)
+        if cold_inputs is not None:
+            require(metadata.get('native_cold_inputs') == native_binding,
+                    'builder did not retain the same original native cold locations')
+            unchanged_native_inputs(cold_inputs, custody, source_raw, development_inputs)
+            release = installer(run, cold_inputs.compiler, cold_inputs.report_path, development)
+        else:
+            release = installer(run, app.parent / 'captured-compiler.image.bin',
+                None if development else app.parent / 'captured-cold.json', development)
         package_root = run.directory / 'releases'
         package_root.mkdir(mode=0o700)
 
@@ -418,6 +441,7 @@ def qualify(directory, compiler, cold_report, *, development=False, expected_com
         try:
             run.stable()
             require(current_sources() == sources_before, 'current complete source map changed')
+            unchanged_native_inputs(cold_inputs, custody, source_raw, development_inputs)
         except Exception:
             run.errors.append(traceback.format_exc())
         actual_ids = [row['id'] for row in run.commands]
@@ -441,6 +465,11 @@ def qualify(directory, compiler, cold_report, *, development=False, expected_com
             'all_input_equivalence_proved': False, 'ordinary_cli_default_changed': False,
             'public_vm_replaced': False, 'whole_native_delivery_qualified': False,
             'cold_or_gc_or_existing_resource_holds_resolved': False}
+        if custody is not None:
+            report['native_cold_inputs'] = native_binding
+            report['component_input_custody'] = custody
+            report['development_inputs'] = {name: sha256(raw).hexdigest()
+                                            for name, raw in development_inputs.items()}
         ledger = [{'path': str(path), **pin(raw)} for path, raw in sorted(run.captured.items(), key=lambda item: str(item[0]))]
         ledger_raw = wire(ledger)
         put(run.directory / 'consumed-files.json', ledger_raw)
