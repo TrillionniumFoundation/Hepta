@@ -209,6 +209,11 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
     def setUpClass(cls):
         CoreWorkspacePipelineSourceTests().test_independent_VM_complete_packer_bytes_before_new_native_seed()
         CoreWorkspacePipelineSourceTests().test_real_SHA_modules_have_an_independent_VM_before_native_compilation()
+        from tests.test_hia_selfhost_shared_linker import SelfhostSharedLinkerSourceTests
+        SelfhostSharedLinkerSourceTests.setUpClass()
+        source_control=SelfhostSharedLinkerSourceTests()
+        for name in unittest.defaultTestLoader.getTestCaseNames(SelfhostSharedLinkerSourceTests):
+            getattr(source_control,name)()
         from tests.test_hia_core_workspace_json_native import CoreWorkspaceJsonSourceTests
         CoreWorkspaceJsonSourceTests().test_complete_independent_vm_before_any_native_image()
         from tests.test_hia_core_admission_native import VALID,borrowed_owner,interpreted,wire
@@ -233,7 +238,8 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
             raw=path.read_bytes();return NativeHiaJsonImage(raw,sha256(raw).hexdigest())
         cls.compiler=load(compiler);images={}
         for name,path in [('workspace','core_workspace_json'),('admission','core_admission'),('frontend','core_json_frontend'),
-                          ('packer','core_workspace_pipeline_packer'),('linker','elf_static_linker')]:
+                          ('packer','core_workspace_pipeline_packer'),('linker','elf_static_linker'),
+                          ('shared-linker','elf_shared_linker'),('shared-packer','direct_shared_linker_filter_packer')]:
             image,_=compile_stage(cls.folder,name,compiler,(ROOT/'examples/hia_bootstrap'/ (path+'.hepta')).read_bytes())
             images[name]=image.read_bytes()
         cls.packer=NativeHiaJsonImage(images['packer'],sha256(images['packer']).hexdigest())
@@ -245,9 +251,18 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
         size,packed=cls.call(cls.packer,frame(*parts),BUNDLE_LIMIT,0)
         assert size==len(wanted) and packed==wanted
         cls.executable=cls.folder/'hia-workspace-compile';cls.executable.write_bytes(packed);cls.executable.chmod(0o700)
+        from tools.generate_hia_native_filter import DIRECT_LINK_FILTER_MAGIC
+        shared_packer=NativeHiaJsonImage(images['shared-packer'],sha256(images['shared-packer']).hexdigest())
+        shared_frame=struct.pack('<2Q',DIRECT_LINK_FILTER_MAGIC,len(images['shared-linker']))+images['shared-linker']
+        size,shared_executable=cls.call(shared_packer,shared_frame,1<<20,0)
+        assert 64<size<=1<<20 and shared_executable[:4]==b'\x7fELF'
+        cls.shared_executable=cls.folder/'hia-workspace-link-shared'
+        cls.shared_executable.write_bytes(shared_executable);cls.shared_executable.chmod(0o700)
         cls.source_pins={name:sha256((ROOT/'examples/hia_bootstrap'/ (path+'.hepta')).read_bytes()).hexdigest()
             for name,path in [('workspace','core_workspace_json'),('admission','core_admission'),('frontend','core_json_frontend'),
-                              ('packer','core_workspace_pipeline_packer'),('compiler','selfhost')]}
+                              ('packer','core_workspace_pipeline_packer'),('compiler','selfhost'),
+                              ('linker','elf_static_linker'),('shared-linker','elf_shared_linker'),
+                              ('shared-packer','direct_shared_linker_filter_packer')]}
         (cls.folder/'development-build.json').write_text(json.dumps({'status':'DEVELOPMENT_NOT_COLD_QUALIFICATION',
             'source_sha256':cls.source_pins,'image_sha256':{n:sha256(v).hexdigest() for n,v in images.items()},
             'compiler_image_sha256':cls.compiler.image_sha256,'executable_sha256':sha256(packed).hexdigest(),
@@ -380,8 +395,8 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
         import hepta.hia_program_native
         folder=self.folder/'sha256-multimodule';folder.mkdir();installed=folder/'installed';installed.mkdir()
         target=folder/'compile';shutil.copyfile(self.executable,target);target.chmod(0o700)
-        tracer=shutil.which('strace');linker=shutil.which('ld')
-        self.assertIsNotNone(tracer);self.assertIsNotNone(linker)
+        linker_target=folder/'link-shared';shutil.copyfile(self.shared_executable,linker_target);linker_target.chmod(0o700)
+        tracer=shutil.which('strace');self.assertIsNotNone(tracer)
         requests=[{'id':'hash-'+str(index),'byte':value,'size':size} for index,(value,size) in enumerate(
             [(0,0),(97,3),(255,55),(37,56),(91,64),(8,119),(9,120),(63,127),(64,128),(65,129),(5,1024)])]
         request_bytes=json.dumps(requests,sort_keys=True).encode();(installed/'requests.json').write_bytes(request_bytes)
@@ -407,9 +422,14 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
                 name='sha256-v'+str(version);obj=folder/(name+'.o');obj.write_bytes(result.stdout)
                 (folder/(name+'.workspace.json')).write_bytes(wire)
                 library=installed/(name+'.so')
-                linked=subprocess.run([linker,'-shared','-z','noexecstack','--build-id=none','-o',str(library),str(obj)],
-                    capture_output=True,timeout=10)
-                self.assertEqual((linked.returncode,linked.stdout,linked.stderr),(0,b'',b''))
+                link_trace=folder/('v'+str(version)+'-link.trace')
+                linked=subprocess.run([tracer,'-f','-e','trace=execve,openat,clone,fork,vfork','-o',str(link_trace),str(linker_target)],
+                    input=result.stdout,capture_output=True,env={'PATH':''},cwd=folder,timeout=20,preexec_fn=self.native_limits)
+                self.assertEqual((linked.returncode,linked.stderr),(0,b''));self.assertEqual(linked.stdout[:4],b'\x7fELF')
+                self.assertEqual(struct.unpack_from('<H',linked.stdout,16),(3,))
+                link_text=link_trace.read_text();self.assertEqual(link_text.count('execve('),1)
+                for forbidden in ('openat(','clone(','fork(','vfork('):self.assertNotIn(forbidden,link_text)
+                library.write_bytes(linked.stdout)
                 builds.append({'version':version,'library':library.name,'sha256':sha256(library.read_bytes()).hexdigest(),
                     'workspace_sha256':sha256(wire).hexdigest(),'object_sha256':sha256(result.stdout).hexdigest()})
         self.assertNotEqual(builds[0]['sha256'],builds[1]['sha256'])
@@ -436,8 +456,17 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
             'saved_request_sha256':sha256(request_bytes).hexdigest(),'mismatched_image_refused':True,
             'native_pipeline_empty_PATH_one_exec_no_open_or_child':True,
             'host_payload_decoder_materializer_renderer_checker_codegen_disabled':True,
-            'host_linker_loader_and_filesystem_request_custody_remain':True,
+            'native_shared_linker_empty_PATH_one_exec_no_open_or_child':True,
+            'external_linker_used':False,'host_loader_and_filesystem_request_custody_remain':True,
             'whole_native_delivery_qualified':False},indent=2,sort_keys=True)+'\n')
+
+    def test_selfhost_shared_linker_all_metadata_refusals_publish_no_bytes(self):
+        from tests.test_hia_selfhost_shared_linker import selfhost_refusals
+        for name,wire in selfhost_refusals():
+            with self.subTest(name=name):
+                result=subprocess.run([str(self.shared_executable)],input=wire,capture_output=True,
+                    env={'PATH':''},cwd=self.folder,timeout=20,preexec_fn=self.native_limits)
+                self.assertEqual((result.returncode,result.stdout,result.stderr),(2,b'',b''))
 
     def test_semantic_policy_and_feature_refusals_keep_empty_stdout(self):
         cases=[b'',b'null',b'{}',b'\xff',b'{"entry":1,"entry":2}']
