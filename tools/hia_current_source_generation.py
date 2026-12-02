@@ -1041,6 +1041,44 @@ def _bootstrap_source_predecessor(history, names):
     }
 
 
+
+SDIST_RESOURCE_CURRENT = {
+    'bytes': 104894,
+    'sha256': '674b558d152ef0171c5014481f45a59ccc86d85bc444dfd77aa7b038f65c6563',
+}
+SDIST_RESOURCE_OFFSET = 1652
+SDIST_RESOURCE_INSERT = b"\n    'tests/fixtures/hia_verified_record_original_02230712.py.txt',\n    'tools/hia_verified_record_reference.py',\n    'tests/test_hia_verified_record_reference.py',\n    'tests/fixtures/hia_slot_terminal_source_fixture_v1.json',\n    'tests/test_hia_slot_terminal_source_fixture.py',\n    'tests/hia_slot_terminal_source_fixture.py',"
+SDIST_RESOURCE_INPUTS = {'MANIFEST.in': {'bytes': 125159,
+                 'sha256': '0e587076844ffc3355e0f43948828ba2b84c7d0a45be5ea313097f7985237cf3'},
+ 'tests/fixtures/hia_verified_record_original_02230712.py.txt': {'bytes': 46928,
+                                                                 'sha256': '9ecd0fbdec86f5245d0dd7afeee94bfc1e7c55c2596f3bb7bea1077a2f5ba82d'},
+ 'tools/hia_verified_record_reference.py': {'bytes': 2345,
+                                            'sha256': '3294a9afefc13747fdc751a3df867d48818bcfa0863ca5ae0762dc08b13bb345'},
+ 'tests/test_hia_verified_record_reference.py': {'bytes': 5033,
+                                                 'sha256': 'e5cea8a505a188ef70b36b03f09b750cfc77df83b0839ff98b520d532a728c98'},
+ 'tests/fixtures/hia_slot_terminal_source_fixture_v1.json': {'bytes': 15986,
+                                                             'sha256': '528f6169f2652f13d46831e2a70aecf78315c956518df19cc42718ddfe2711ae'},
+ 'tests/test_hia_slot_terminal_source_fixture.py': {'bytes': 3561,
+                                                    'sha256': '399dc5f572226d2bef01187723f54182c76fece1e8eeb2579c6bfcf0bdf178cb'},
+ 'tests/hia_slot_terminal_source_fixture.py': {'bytes': 8997,
+                                               'sha256': 'a356d933f72898d11021ceae6b6e2f66673e63d8bd116f92a40d5898a6a43660'}}
+
+
+def _sdist_resource_predecessor(raw):
+    """Undo only the complete six-path sdist support extension."""
+    if pin(raw) != SDIST_RESOURCE_CURRENT:
+        raise ValueError('original393 sdist caller is not its complete reviewed source')
+    offset = SDIST_RESOURCE_OFFSET
+    inserted = SDIST_RESOURCE_INSERT
+    if raw[offset:offset + len(inserted)] != inserted:
+        raise ValueError('original393 sdist support insertion differs')
+    original = raw[:offset] + raw[offset + len(inserted):]
+    if (pin(original) != UNIFIED393_CURRENT[RESOURCE_CALLER]
+            or original[:offset] + inserted + original[offset:] != raw):
+        raise ValueError('original393 sdist caller complete inverse or forward replay differs')
+    return original
+
+
 def _unified393_sources(history, names):
     """Restore five complete files for the unchanged original 131-source reader."""
     selected = set(UNIFIED393_CURRENT).intersection(names)
@@ -1052,8 +1090,31 @@ def _unified393_sources(history, names):
     actual = {name: pin(raw) for name, raw in physical.items()}
     if actual == UNIFIED393_PRIOR:
         return {}, None
-    profile = 'current' if actual == UNIFIED393_CURRENT else 'retained'
-    if actual not in (UNIFIED393_CURRENT, UNIFIED393_LEGACY_CURRENT):
+    comparison = dict(physical)
+    extension = None
+    extended_group = {**UNIFIED393_CURRENT, RESOURCE_CALLER: SDIST_RESOURCE_CURRENT}
+    if actual == extended_group:
+        comparison[RESOURCE_CALLER] = _sdist_resource_predecessor(physical[RESOURCE_CALLER])
+        for name, expected in SDIST_RESOURCE_INPUTS.items():
+            if pin(history.capture(history.root / name)) != expected:
+                raise ValueError('original393 sdist support input differs: ' + name)
+        extension = {
+            'scope': 'EXPLICIT_ORIGINAL393_SDIST_SUPPORT_PREDECESSOR_DATA_ONLY',
+            'complete_physical_caller': actual[RESOURCE_CALLER],
+            'complete_retained_caller': pin(comparison[RESOURCE_CALLER]),
+            'complete_support_inputs': dict(SDIST_RESOURCE_INPUTS),
+            'insertion_offset': SDIST_RESOURCE_OFFSET,
+            'insertion': pin(SDIST_RESOURCE_INSERT),
+            'complete_inverse_and_forward_replay_verified': True,
+            'physical_capture_rewritten': False,
+            'original_test_methods_changed': False,
+            'original_fixed_authorities_changed': False,
+            'current_product_execution_qualified': False,
+            'whole_native_stack_qualified': False,
+        }
+    comparison_pins = {name: pin(raw) for name, raw in comparison.items()}
+    profile = 'current' if comparison_pins == UNIFIED393_CURRENT else 'retained'
+    if comparison_pins not in (UNIFIED393_CURRENT, UNIFIED393_LEGACY_CURRENT):
         raise ValueError('unified original393 physical source group is mixed or unreviewed')
     frozen = history.capture(history.root / UNIFIED393_FIXTURE)
     if pin(frozen) != UNIFIED393_FIXTURE_PIN:
@@ -1089,14 +1150,25 @@ def _unified393_sources(history, names):
             or {name: cold.KNOWN_CURRENT[name] for name in UNIFIED393_PRIOR} != UNIFIED393_PRIOR):
         raise ValueError('unified original393 lost the complete original 131-source endpoints')
     resources = _current_resource_sources(history) if profile == 'current' else None
+    def resource_predecessor_take(path):
+        actual_raw = history.capture(path)
+        _, selected_name = _name(history.root, path)
+        if extension is not None and selected_name == RESOURCE_CALLER:
+            restored = _sdist_resource_predecessor(actual_raw)
+            if restored != comparison[RESOURCE_CALLER]:
+                raise ValueError('original393 sdist caller predecessor changed')
+            return restored
+        return actual_raw
+
     projected = {}
-    for name, raw in physical.items():
+    for name, raw in comparison.items():
         row = value['files'][name]
         if ({'bytes': row['new_bytes'], 'sha256': row['new_sha256']} != UNIFIED393_LEGACY_CURRENT[name]
                 or {'bytes': row['old_bytes'], 'sha256': row['old_sha256']} != UNIFIED393_PRIOR[name]):
             raise ValueError('unified original393 whole-file endpoints differ: ' + name)
         if resources is not None and name == RESOURCE_CALLER:
-            original = resources.current_predecessor(name, raw, root=history.root, take=history.capture)
+            original = resources.current_predecessor(
+                name, raw, root=history.root, take=resource_predecessor_take)
             if pin(original) != UNIFIED393_PRIOR[name]:
                 raise ValueError('unified original393 current resource predecessor differs')
             retained = _forward_source_relation(original, row, engine)
@@ -1111,6 +1183,7 @@ def _unified393_sources(history, names):
         'schema': 'hepta.hia.retained393-unified-source-review.v1',
         'scope': 'EXPLICIT_ORIGINAL393_SOURCE_DATA_ONLY',
         'physical_profile': profile,
+        'sdist_support_extension': extension,
         'source_commits': dict(UNIFIED393_COMMITS),
         'complete_current_sources': actual,
         'complete_original_sources': {name: pin(raw) for name, raw in projected.items()},
