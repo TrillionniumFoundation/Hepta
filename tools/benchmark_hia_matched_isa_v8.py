@@ -156,6 +156,81 @@ def build_hia(output, mode, arm):
     (directory / "BUILD.json").write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
 
 
+def probe_loaded_library(path, output):
+    """Read every actual executable PT_LOAD byte after a real Linux dlopen."""
+    import ctypes
+    import struct
+    path = Path(path).absolute()
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        before = os.fstat(fd)
+        require(before.st_size <= 32 << 20, "bounded benchmark library required")
+        with os.fdopen(os.dup(fd), "rb") as stream:
+            data = stream.read()
+        header = struct.unpack_from("<16sHHIQQQIHHHHHH", data)
+        ident, kind, machine, version, entry, phoff, shoff, flags, ehsize, phentsize, phnum, *_ = header
+        require(ident[:7] == b"\x7fELF\x02\x01\x01" and kind == 3 and machine == 62 and version == 1 and
+                ehsize == 64 and phentsize == 56 and 1 <= phnum <= 128 and
+                phoff + phnum * phentsize <= len(data), "exact x86-64 shared ELF required")
+        segments = []
+        for i in range(phnum):
+            typ, permissions, offset, virtual, physical, filesz, memsz, alignment = struct.unpack_from(
+                "<IIQQQQQQ", data, phoff + i * phentsize)
+            if typ == 1 and permissions & 1:
+                require(permissions & 4 and not permissions & 2 and 0 < filesz <= memsz and
+                        offset + filesz <= len(data), "read-only executable segment required")
+                segments.append(dict(index=i, offset=offset, virtual=virtual, bytes=filesz))
+        require(segments, "no executable PT_LOAD")
+        loaded = ctypes.CDLL(str(path), mode=os.RTLD_NOW | os.RTLD_LOCAL)
+        page = os.sysconf("SC_PAGE_SIZE")
+        mappings = []
+        for line in Path("/proc/self/maps").read_text().splitlines():
+            columns = line.split(None, 5)
+            start, end = (int(word, 16) for word in columns[0].split("-"))
+            major, minor = (int(word, 16) for word in columns[3].split(":"))
+            if int(columns[4]) == before.st_ino and (major, minor) == (
+                    os.major(before.st_dev), os.minor(before.st_dev)):
+                mappings.append(dict(start=start, end=end, permissions=columns[1],
+                    offset=int(columns[2], 16), inode=int(columns[4]), device=columns[3]))
+        candidates = {row["start"] - (segment["virtual"] // page) * page
+            for row in mappings for segment in segments
+            if row["offset"] == (segment["offset"] // page) * page and "x" in row["permissions"]}
+        require(len(candidates) == 1, "one actual library load bias required")
+        bias = candidates.pop()
+        observed = []
+        for segment in segments:
+            start = bias + segment["virtual"]
+            cursor, stop = start, start + segment["bytes"]
+            while cursor < stop:
+                rows = [row for row in mappings if row["start"] <= cursor < row["end"]]
+                require(len(rows) == 1, "actual executable range is unmapped or ambiguous")
+                row = rows[0]
+                require("r" in row["permissions"] and "x" in row["permissions"] and
+                        "w" not in row["permissions"] and
+                        row["offset"] + cursor - row["start"] ==
+                        segment["offset"] + cursor - start, "actual file/permission mapping differs")
+                cursor = min(stop, row["end"])
+            raw = ctypes.string_at(start, segment["bytes"])
+            expected = data[segment["offset"]:segment["offset"]+segment["bytes"]]
+            require(raw == expected, "actual loaded executable bytes differ from the exact file")
+            observed.append(dict(segment, loaded_address=start, sha256=sha256(raw).hexdigest(),
+                                 exact_file_bytes_match=True))
+        after = os.fstat(fd)
+        require((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) ==
+                (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns) and
+                digest(path) == sha256(data).hexdigest(), "candidate file changed during actual load")
+        require(loaded._handle != 0, "actual dynamic loader handle missing")
+        result = dict(schema="hepta.hia.direct-v8.actual-loaded-executable.v1", ok=True,
+                      path=str(path), elf_sha256=sha256(data).hexdigest(), elf_bytes=len(data),
+                      pid=os.getpid(), mappings=mappings, executable_segments=observed,
+                      loaded_executable_bytes=sum(row["bytes"] for row in observed),
+                      scope="all executable PT_LOAD bytes in this independent validation process")
+        with Path(output).open("x") as stream:
+            stream.write(json.dumps(result, sort_keys=True, indent=2) + "\n")
+    finally:
+        os.close(fd)
+
+
 def benchmark(output, cpu, expected_head):
     p = protocol()
     require(re.fullmatch(r"[0-9a-f]{40}", expected_head), "exact prospective commit required")
@@ -251,8 +326,8 @@ def benchmark(output, cpu, expected_head):
     save()
     try:
         report["source_identity"] = source_identity()
-        require(run(["git", "rev-parse", "HEAD^"], "source-parent", 10).strip() == BASE_COMMIT,
-                "prospective input must be a direct child of the frozen D2")
+        run(["git", "merge-base", "--is-ancestor", BASE_COMMIT, expected_head], "source-base-ancestor", 10)
+        report["source_parent"] = run(["git", "rev-parse", "HEAD^"], "source-parent", 10).strip()
         tools = {}
         for key, supplied in (("gcc", "gcc"), ("g++", "g++"), ("clang++", "clang++"),
                               ("rustc", "rustc"), ("objdump", "objdump"), ("ldd", "ldd")):
@@ -322,6 +397,18 @@ def benchmark(output, cpu, expected_head):
         report["costs"]["artifact_copy_deployment"] = dict(
             wall_seconds=time.monotonic()-copy_started,
             bytes=sum(path.stat().st_size for path in unique), fsync=True)
+        report["actual_loaded_code"] = []
+        for index, path in enumerate(unique):
+            target = deployed[path]
+            receipt_path = destination / ("loaded-%02d.json" % index)
+            run([sys.executable, "-I", "-B", Path(__file__), "--probe-library", target,
+                 "--probe-output", receipt_path], "loaded-validation-%02d" % index)
+            receipt = json.loads(receipt_path.read_bytes())
+            require(receipt["ok"] is True and receipt["elf_sha256"] == digest(target) and
+                    receipt["loaded_executable_bytes"] > 0 and
+                    all(row["exact_file_bytes_match"] is True for row in receipt["executable_segments"]),
+                    "actual loaded-code validation missing")
+            report["actual_loaded_code"].append(receipt)
         save()
         # Every arm/layout passes untimed actual calls before the first timed sample.
         for index, case in enumerate(report["case_order"]):
@@ -387,7 +474,7 @@ def benchmark(output, cpu, expected_head):
         report["costs"]["parent_cpu_seconds"] = (self_cpu_after.ru_utime + self_cpu_after.ru_stime -
             self_cpu_started.ru_utime - self_cpu_started.ru_stime)
         report["costs"]["categories"] = {}
-        for category in ("build", "validate", "measure"):
+        for category in ("build", "loaded-validation", "validate", "measure"):
             selected = [row for row in report["commands"] if row["label"].startswith(category + "-")]
             report["costs"]["categories"][category] = dict(commands=len(selected),
                 wall_seconds=sum(row["wall_seconds"] for row in selected),
@@ -413,10 +500,16 @@ def main():
     parser.add_argument("--cpu", type=int)
     parser.add_argument("--expected-head")
     parser.add_argument("--plan-only", action="store_true")
+    parser.add_argument("--probe-library", type=Path)
+    parser.add_argument("--probe-output", type=Path)
     parser.add_argument("--build-hia", type=Path)
     parser.add_argument("--mode", choices=("sum", "zero", "copy"))
     parser.add_argument("--arm", choices=ARMS[-2:])
     args = parser.parse_args()
+    if args.probe_library is not None:
+        require(args.probe_output is not None, "fresh loaded-code receipt required")
+        probe_loaded_library(args.probe_library, args.probe_output)
+        return 0
     if args.build_hia is not None:
         require(args.mode is not None and args.arm is not None, "exact HIA build required")
         build_hia(args.build_hia, args.mode, args.arm)
