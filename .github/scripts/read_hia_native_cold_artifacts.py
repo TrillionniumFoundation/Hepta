@@ -386,9 +386,15 @@ def inspect_archive(archive_path, expected, output, temporary):
             row["partial_journal"] = journal_progress(info["path"])
         result["phases"].append(row)
     if result.get("master", {}).get("complete"):
-        by_plan = {row["plan_sha256"]: identity for identity, row in catalog.items()}
+        require(len(entries) == result["master"]["phase_count"], "master catalog extent differs")
         for row in result["master"]["phases"]:
-            row["id"] = by_plan.get(row["plan_sha256"])
+            entry = entries[row["index"]]
+            require(entry["plan_sha256"] == row["plan_sha256"]
+                    and entry["node_count"] == row["nodes"]
+                    and {"": 0, "original": 1, "modified": 2}[entry["label"]] == row["label"]
+                    and {"reference": 1, "base": 2, "qualification": 3}[entry["kind"]] == row["kind"],
+                    "master catalog identity differs")
+            row["id"] = entry["id"]
     cold_candidates = [(name, raw) for name, raw in selected.items()
                        if name == "verified-native-cold.json" or name.endswith("/final-cold.json")]
     if cold_candidates:
