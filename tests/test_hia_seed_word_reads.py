@@ -23,7 +23,7 @@ class GuardedWordReadSourceTests(unittest.TestCase):
             with self.subTest(profile=profile):
                 parent = author.constant_program()
                 self.assertEqual(sha256(parent.encode()).hexdigest(), PARENTS[profile])
-                old = ast.parse(parent); current = ast.parse(author.program())
+                old = ast.parse(parent); current = ast.parse(author.word_read_program())
                 before = {node.name: node for node in old.body}
                 after = {node.name: node for node in current.body}
                 self.assertEqual(set(before), set(after))

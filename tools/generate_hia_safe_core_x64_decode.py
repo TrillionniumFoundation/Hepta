@@ -2831,6 +2831,62 @@ def query_source():
 ARTIFACT_SOURCE_PATH = 'examples/hia_bootstrap/safe_core_artifact_wire.hepta'
 
 
+
+def share_decoder_constant_returns(document):
+    """Share identical constant-return blocks in this private decoder author.
+
+    Each selected block executes one constant and returns only that constant.
+    Its incoming values remain in their original positions and none is read.
+    The entry, every decision and all other operations remain unchanged.
+    This leaves the native compiler and its original admission limits intact.
+    """
+    from copy import deepcopy
+    import json
+    from hepta.hia_program import verify_program
+    verify_program(document)
+    result = deepcopy(document)
+    for function in result['functions']:
+        representatives = {}
+        replacements = {}
+        for block in function['blocks']:
+            if block['id'] == function['entry'] or len(block['ops']) != 1:
+                continue
+            operation = block['ops'][0]
+            term = block['term']
+            if (operation['op'] != 'const' or operation['args']
+                    or len(operation['out']) != 1 or term['op'] != 'ret'
+                    or term['values'] != [operation['out'][0]['name']]):
+                continue
+            # Keep every type, attribute and other field in the comparison;
+            # normalize only the block label and its local SSA identifiers.
+            shape = deepcopy(block)
+            del shape['id']
+            for index, parameter in enumerate(shape['params']):
+                parameter['name'] = 'parameter_' + str(index)
+            shape['ops'][0]['out'][0]['name'] = 'returned_constant'
+            shape['term']['values'] = ['returned_constant']
+            key = json.dumps(shape, sort_keys=True, separators=(',', ':'))
+            if key in representatives:
+                replacements[block['id']] = representatives[key]
+            else:
+                representatives[key] = block['id']
+        for block in function['blocks']:
+            term = block['term']
+            if term['op'] == 'jump':
+                edges = [term]
+            elif term['op'] == 'branch':
+                edges = [term['then'], term['else']]
+            elif term['op'] == 'ret':
+                edges = []
+            else:
+                raise ValueError('private decoder terminator outside the author domain')
+            for edge in edges:
+                edge['target'] = replacements.get(edge['target'], edge['target'])
+        function['blocks'] = [block for block in function['blocks']
+                              if block['id'] not in replacements]
+    verify_program(result)
+    return result
+
 def document(*, artifact_wire=False):
     class Constants(ast.NodeTransformer):
         def visit_Name(self, node):
@@ -2863,8 +2919,9 @@ def artifact_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         functions.append({'name': names[node.name], 'params': [builder.param(value) for value in builder.params],
                           'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
                           'entry': 'b0', 'blocks': builder.blocks})
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v8', 'module': ('safe_core_artifact_wire' if artifact_wire else 'safe_core_x64_decode'),
-                                  'functions': functions})
+    result = compact_authoring_cfg({'schema': 'hepta.hia.program.v8', 'module': ('safe_core_artifact_wire' if artifact_wire else 'safe_core_x64_decode'),
+                                    'functions': functions})
+    return result if artifact_wire else share_decoder_constant_returns(result)
 
 
 if __name__ == '__main__':
