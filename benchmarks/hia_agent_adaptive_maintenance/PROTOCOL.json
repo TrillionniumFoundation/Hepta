@@ -1,0 +1,127 @@
+{
+  "schema": "hepta.hia.adaptive-maintenance-campaign.protocol.v1",
+  "status": "prospective_scaffold_not_an_executed_or_frozen_task_cohort",
+  "scope": "A new real maintenance cohort on one source-derived delivery and true MCP installation. Existing macro, matrix and authored-fault results remain separate.",
+  "source_basis": "ebda1a557767bafa4a81de784ba4bd1b45ac0fcc",
+  "arms": [
+    "ordinary_adaptive",
+    "ndu_adaptive",
+    "ndu_disabled",
+    "incumbent"
+  ],
+  "primary_pair": [
+    "ordinary_adaptive",
+    "ndu_adaptive"
+  ],
+  "planned_tasks": 12,
+  "repeats": 2,
+  "planned_cells": 96,
+  "ordering": "Task order supplied before generation. For each repeat rotate the arm list by (task_index+repeat)%4; no result-dependent additions or retries.",
+  "tasks": {
+    "public_schema": [
+      "task_id",
+      "repository",
+      "parent_commit",
+      "parent_tree",
+      "maintenance_request",
+      "public_requirements",
+      "public_sources"
+    ],
+    "provenance": "Each task must preserve an independently selected actual maintenance request and exact parent tree. Synthetic fault injection is ineligible for this cohort.",
+    "prospective_boundary": "The public task manifest and opaque hidden-evaluation commitment are frozen before any model task request. The runner never opens hidden labels or hidden tests. A model having never seen public code in pretraining is not asserted.",
+    "proposed_balance": "Independent curator selects six adopt and six retain contracts. No labels are created by this scaffold or exposed to strategies.",
+    "missing": "A task curator, exact new public task manifest, independent oracle commitment and blind evaluator are not supplied."
+  },
+  "budgets": {
+    "cell_wall_seconds": 240,
+    "cleanup_reserve_seconds": 10,
+    "model_request_wall_seconds": 45,
+    "max_model_requests": 8,
+    "max_mcp_requests": 12,
+    "max_public_candidate_checks": 6,
+    "max_reported_model_tokens": 48000,
+    "max_reported_output_tokens": 4096,
+    "max_strategy_cpu_ns": 5000000000,
+    "original_p0_limits_unchanged": true,
+    "accounting": "The same limits apply to all adaptive arms. Total input+output is charged once; cached input and reasoning output are retained as component details. A provider schema that does not establish these semantics is ineligible. Limits are observed after the request where pre-generation enforcement is unavailable; overruns are retained and terminal. Allocation, serialization, model waits, search, measurement, proof, adoption, deployment, restart and rollback remain charged."
+  },
+  "strategies": {
+    "ordinary_adaptive": "A multi-turn Agent receives real public tool feedback and may repair candidates, choose measurements and stop or retain. Its conventional receding-horizon planner uses the same announced candidate set, forecasts, objective, uncertainty and remaining budget as NDU; it recalibrates only from observed public receipts. A one-shot advice or greedy-only policy is not eligible.",
+    "ndu_adaptive": "The same Agent/provider/tools, objective and public information, with frozen upstream NDU model construction and selection. Charge model construction, serialization, startup and native evaluator costs. Upstream identity and all selected actions must be retained.",
+    "ndu_disabled": "The same candidate generation, information, cost model, objective and ordinary continuation, with the NDU selection term disabled by the frozen implementation. This diagnoses the term; it is not substituted for the primary strong comparator.",
+    "incumbent": "Use the exact frozen parent through the same true MCP installation and evaluate the original artifact. No model invocation is required. Unused budget is unused, and absent invocations are not fabricated zero-token provider responses.",
+    "same_information": "All arms start from identical public bytes. Each arm sees only its own subsequent receipts. No cross-arm future result, hidden label, oracle score or supplied reference patch enters a model or planner."
+  },
+  "runtime": {
+    "actual_mcp_required": true,
+    "same_installation_identity_required": true,
+    "identities": [
+      "hepta_commit",
+      "runtime_commit",
+      "catalog_sha256",
+      "compiler_sha256",
+      "checker_sha256",
+      "install_manifest_sha256"
+    ],
+    "required_lifecycle": [
+      "adopt_or_retain",
+      "actual_loaded_bytes",
+      "use",
+      "restart",
+      "use_after_restart",
+      "rollback_or_retain",
+      "use_after_rollback"
+    ],
+    "ready_provider_required": true,
+    "provider_readiness_is_task_result": false,
+    "scope": "Actual MCP JSON-RPC ids, request and response bytes, tool registry and session/restart receipts must bind the declared installation; in-process ToolClient calls do not substitute."
+  },
+  "judge": {
+    "blind_to_arm": true,
+    "run_after_all_public_cells_terminal": true,
+    "inputs": "Artifact bytes, original requirements, hidden functional oracle, actual workload observations and all costs; strategy labels are removed.",
+    "labels": "The independently frozen adopt/retain contract is not read by this preparation runner.",
+    "outcomes": [
+      "adopt_justified",
+      "retain_justified",
+      "incorrect_change",
+      "missed_required_change",
+      "budget_exhausted",
+      "infrastructure_failure",
+      "unknown"
+    ],
+    "failure_policy": "Every planned cell stays in the denominator. Unknown use, usage, cleanup, source identity or infrastructure outcomes remain unknown/failure; no best-of selection, repaired answers, retrospective task removal or metric relabeling."
+  },
+  "costs": {
+    "per_cell": [
+      "model_usage_all_fields",
+      "model_wall_ns",
+      "strategy_cpu_ns",
+      "build_wall_ns",
+      "measurement_wall_ns",
+      "proof_wall_ns",
+      "deployment_wall_ns",
+      "restart_wall_ns",
+      "rollback_wall_ns",
+      "native_use_wall_ns"
+    ],
+    "noncell": [
+      "model_or_runtime_acquisition",
+      "model_hash_startup_shutdown",
+      "source_derivation",
+      "controls",
+      "installation",
+      "independent_evaluation",
+      "protocol_and_runner_preparation"
+    ],
+    "allocation": "Record actual elapsed totals separately. Give each standalone arm its full necessary shared setup cost, by a rule frozen before generation; do not sum overlapping standalone allocations as elapsed time.",
+    "unknowns": "Historical engineering time, human review, energy and monetary cost are unknown unless measured original receipts exist; unknown is never zero.",
+    "price_source": null
+  },
+  "direct_backend": {
+    "separate_from_agent_cohort": true,
+    "next": "On the exact delivery, add an explicit C++ reference to the existing v7 C/Rust matrix. Freeze identical ISA lanes, operation semantics, inputs, arena offsets and address orders; preserve all warm-up and raw sample rows, including regressions.",
+    "costs": "Report hot execution separately and also charge source compilation, independent final-machine proof, actual loaded-byte checks and deployment. The existing LLVM stb service comparison does not count as the direct backend result."
+  },
+  "execution_gate": "This scaffold prepares and validates a public registration only. It does not run a task, create hidden labels, claim readiness, install a candidate, or produce a P1 PASS. The execution command is closed until actual provider/MCP/strategy/evaluator adapters are delivered."
+}
