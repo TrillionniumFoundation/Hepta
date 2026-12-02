@@ -1,0 +1,46 @@
+{
+  "schema": "hepta.hia.source-derived-cold-observer-prelaunch-failure.v1",
+  "job": "1a237ea9327-e37d-fb5",
+  "source_head": "e606ffaf8d46599650770ad7acd4bf50bbe79865",
+  "native_execution_started": false,
+  "error": "AssertionError at observer line 32: front_doc['native_sources'] == sources; frontend's declared local closure is a subset of the 1882-source authority.",
+  "correction": "The frontend manifest is bound to its actual source table, all five required production sources, and exact corresponding rows in the complete native authority. No native source, image or budget changed.",
+  "terminal": {
+    "at_unix_ms": 1796234451509,
+    "audit_recorded": true,
+    "automatic_retry": false,
+    "cancelled": false,
+    "exit_code": 1,
+    "job_id": "1a237ea9327-e37d-fb5",
+    "launch_nonce": "f1ca2452069762243bef1bf159afe6cd",
+    "log_bytes": {
+      "stderr": {
+        "seen": 89,
+        "stored": 89
+      },
+      "stdout": {
+        "seen": 0,
+        "stored": 0
+      }
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    },
+    "log_synced": {
+      "stderr": true,
+      "stdout": true
+    },
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "output_complete": true,
+    "output_durable": true,
+    "state": "failed",
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "timed_out": false
+  },
+  "original_script": "from pathlib import Path\nfrom hashlib import sha256\nimport json,os,sys,subprocess,time,struct,traceback\nsource=Path('/home/qian-qi/hia-common-3e6458ec0f3a/f2-unified-source-v2')\nderivation=Path('/home/qian-qi/hia-common-3e6458ec0f3a/f2-exact-source-derivation-v1')\nroot=Path('/home/qian-qi/hia-common-3e6458ec0f3a/f2-source-derived-full-cold-v1')\nroot.mkdir(mode=0o700,exist_ok=False)\ncontrol=root/'observer';control.mkdir(mode=0o700)\noutput=root/'native-cold'\nhead='e606ffaf8d46599650770ad7acd4bf50bbe79865';tree='afadb0c5085db6cd15e3ce1cc2263fea120bbf20'\ndef pin(path):\n raw=Path(path).read_bytes();return {'bytes':len(raw),'sha256':sha256(raw).hexdigest()}\ndef git(*args):\n return subprocess.check_output(['/usr/bin/git','--no-replace-objects',*args],cwd=source).decode().strip()\nassert git('rev-parse','HEAD')==head and git('rev-parse','HEAD^{tree}')==tree and git('status','--porcelain=v1')==''\nassert pin(derivation/'local-observer.json')['sha256']=='779fe1cd90a9fac21880e16121559a4ef27b3453497ab51e91bdd418feca2f5a'\nderived=json.loads((derivation/'local-observer.json').read_bytes())\nassert derived['passed'] and derived['source_before']==derived['source_after']=={'head':head,'tree':tree,'tracked_status':''}\nassert derived['whole_cold_qualified'] is False and len(derived['files'])==13\nfor name,row in derived['reports'].items():assert pin(derivation/name)==row and json.loads((derivation/name).read_bytes())['passed']\nsys.path.insert(0,str(source))\nfrom tools import build_hia_native_distribution as bridge\nfrom tools.hia_native_cold_chain import manifest\ncaptured={}\nfor name,row in derived['files'].items():\n bridge._read_bound_file({'path':str(derivation/'delivery'/name),'bytes':row['bytes'],'sha256':row['sha256'],'mode':row['mode']},captured)\nsources=bridge._capture_native_sources(source,captured)\nassert len(sources)==1882\nbootstrap=derivation/'delivery/native/bootstrap/linux-x86_64/bin'\nfrontend=derivation/'delivery/native/frontend/linux-x86_64/bin'\nfront_doc=json.loads((frontend.parent/'manifest.json').read_bytes())\nassert front_doc['native_sources']==sources\nentry=frontend/'hia-native-distribution'\nargv=[entry,'--source',source,'--bootstrap',bootstrap,'--frontend',frontend,'--output',output,'--cold-only']\ntimeout=bridge.native_distribution_observer_timeout(cold_only=True)\nassert timeout==756 and bridge.NATIVE_STAGES[:2]==(('bootstrap',360),('cold',360))\nreport={'schema':'hepta.hia.source-derived-native-cold-observation.v1','passed':False,'native_owner_passed':False,'whole_cold_readback_complete':False,'public_committed_delivery_qualified':False,'whole_native_distribution_qualified':False,'source_head':head,'source_tree':tree,'scope':'fresh explicit source-derived F2 entry and all original cold phases; committed D2 public package is separate','derivation':{'path':str(derivation/'local-observer.json'),**pin(derivation/'local-observer.json')},'calls':[],'original_internal_work_seconds':180,'original_internal_cleanup_seconds':3,'original_observer_seconds':timeout,'source_count':len(sources),'historical_qualification_reused':False}\nhardware={'cpuinfo':Path('/proc/cpuinfo').read_text(),'memory':Path('/proc/meminfo').read_text(),'affinity':sorted(os.sched_getaffinity(0)),'load_average':os.getloadavg(),'clock_ticks':os.sysconf('SC_CLK_TCK'),'python':sys.version}\n(root/'host-before.json').write_text(json.dumps(hardware,indent=2)+'\\n')\nbridge._save(control/'build.json',report)\nprint('START_F2_ORIGINAL_FULL_COLD',str(entry),timeout,flush=True)\nstarted=time.monotonic_ns()\ntry:\n raw=bridge._native_call(control,'native-owner',argv,timeout,report)\n assert 0<len(raw)<=262144 and raw.endswith(b'\\n')\n receipt_raw=bridge._read_bound_file({'path':str(output/'distribution.json'),**bridge._pin(raw)},captured,maximum=262144,within=output)\n assert receipt_raw==raw\n receipt=bridge._json(raw)\n assert receipt['schema']=='hepta.hia.native-distribution-cold.v1' and receipt['passed'] is True and receipt['scope']=='cold_only'\n assert receipt['cold_fresh'] is True and receipt['native_distribution_qualified'] is False and receipt['source_and_inputs_unchanged'] is True\n assert receipt['whole_worker_or_public_qualification_claimed'] is False\n assert (receipt['source'],receipt['bootstrap'],receipt['frontend'],receipt['output'])==tuple(map(str,(source,bootstrap,frontend,output)))\n cold_dir=output/'cold'\n assert Path(receipt['cold_directory'])==cold_dir and Path(receipt['cold']['path'])==cold_dir/'final-cold.json'\n cold_raw=bridge._read_bound_file(receipt['cold'],captured,within=output)\n cold=bridge._json(cold_raw)\n source_raw=bridge._read_bound_file(receipt['source_manifest'],captured,maximum=1048576,within=output)\n assert sha256(source_raw).hexdigest()=='988606e4750ced7e01deeb0060da0d944224b7b4250da85cd52b986f6fb642bd'\n assert manifest(source_raw)==sources and receipt['source_count']==1882\n bridge._read_bound_file(receipt['toolchain_manifest'],captured,maximum=1048576,within=output)\n assert len(receipt['stages'])==2\n for stage,(name,seconds)in zip(receipt['stages'],bridge.NATIVE_STAGES[:2]):\n  assert stage['name']==name and stage['executed'] is True and stage['wall_limit_seconds']==seconds and stage['cleanup_wall_limit_seconds']==3\n  for stream in ('stdout','stderr','receipt'):bridge._read_bound_file(stage[stream],captured,within=output)\n  assert stage['stderr']['bytes']==0\n assert len(receipt['generations'])==3\n generations={}\n for number,row in enumerate(receipt['generations'],1):\n  assert row['name']=='B'+str(number)\n  path=cold_dir/'qualification/base'/('B'+str(number)+'.flat')\n  assert Path(row['artifact']['path'])==path\n  data=bridge._read_bound_file(row['artifact'],captured,maximum=1048576,within=output)\n  generations[row['name']]=bridge._pin(data)\n assert len({(v['bytes'],v['sha256'])for v in generations.values()})==1\n owner_path=cold_dir/'process-owner.receipt';owner=owner_path.read_bytes()\n words=struct.unpack_from('<32Q',owner)\n assert owner[:8]==b'HIACOR01' and len(owner)==256+words[16]*40+words[18]*48\n assert words[6:8]==(180,3000000000) and words[1]==0 and words[9]==0 and words[11:14]==(1,1,1)\n assert words[10]==words[14]==words[15]==words[17]==0 and words[21]==0 and words[22]==1 and words[24]==0\n assert words[16]<=16384 and words[18]<=4096 and words[25:32]==(4096,16384,65536,1,0,0,0)\n assert words[5]==words[4]+180000000000 and words[4]<=words[19]<=words[5]\n assert words[20]==words[19]+3000000000 and words[19]<=words[23]<=words[20]\n phase_rows=cold.get('phases')\n assert isinstance(phase_rows,list) and len(phase_rows)==60\n bridge._unchanged(captured)\n bridge._committed_source(source,head)\n assert git('status','--porcelain=v1')==''\n report.update(native_owner_passed=True,cold_native_owner={'path':str(owner_path),**pin(owner_path),'work_ns':words[19]-words[4],'cleanup_ns':words[23]-words[19],'raw_header_words':words},native_receipt={'path':str(output/'distribution.json'),**pin(output/'distribution.json')},cold_report={'path':str(cold_dir/'final-cold.json'),**pin(cold_dir/'final-cold.json')},generation_images=generations,phase_count=len(phase_rows),cold_keys=list(cold),phase_first=phase_rows[0],phase_last=phase_rows[-1],source_and_inputs_unchanged=True,source_manifest={'path':str(receipt['source_manifest']['path']),**pin(receipt['source_manifest']['path'])})\nexcept BaseException:\n report['error']=traceback.format_exc();raise\nfinally:\n report['whole_elapsed_ns']=time.monotonic_ns()-started\n bridge._save(control/'build.json',report)\n print(json.dumps({key:report.get(key)for key in('passed','native_owner_passed','whole_cold_readback_complete','phase_count','generation_images','cold_native_owner','cold_report','cold_keys','phase_first','phase_last','whole_elapsed_ns','error')}),flush=True)\n"
+}
