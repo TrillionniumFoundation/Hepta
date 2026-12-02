@@ -52,7 +52,7 @@ REQUEST_MEMBERS = (
 )
 RELEASE_MEMBERS = (
     'hia-directory-package-build', 'hia-artifact', 'hia-release', 'hia-core-json',
-    'hia-workspace-compile', 'hia-select', 'hia-patch-result', 'hia-core',
+    'hia-workspace-json', 'hia-workspace-compile', 'hia-select', 'hia-patch-result', 'hia-core',
     'hia-totality-core', 'hia-core-proof-wire',
 )
 TRANSACTION_MEMBERS = (
