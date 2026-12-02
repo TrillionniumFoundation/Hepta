@@ -8,11 +8,14 @@ on:
       - 'hepta/hia_safe_core_x64_decode_native.py'
       - 'hepta/hia_cnf_native.py'
       - 'tools/generate_hia_safe_core_call_projector.py'
+      - 'tools/generate_hia_safe_core_call_binder.py'
       - 'tools/qualify_hia_safe_core_calls_native.py'
       - 'examples/hia_bootstrap/safe_core_call_projector.hepta'
+      - 'examples/hia_bootstrap/safe_core_call_binder.hepta'
       - 'examples/hia_bootstrap/safe_core_x64_decode.hepta'
       - 'examples/hia_bootstrap/cnf.hepta'
       - 'tests/test_hia_safe_core_calls_native.py'
+      - 'tests/test_hia_safe_core_call_binder_native.py'
       - '.github/workflows/hia-native-call-proof.yml'
   pull_request:
     paths:
@@ -20,11 +23,14 @@ on:
       - 'hepta/hia_safe_core_x64_decode_native.py'
       - 'hepta/hia_cnf_native.py'
       - 'tools/generate_hia_safe_core_call_projector.py'
+      - 'tools/generate_hia_safe_core_call_binder.py'
       - 'tools/qualify_hia_safe_core_calls_native.py'
       - 'examples/hia_bootstrap/safe_core_call_projector.hepta'
+      - 'examples/hia_bootstrap/safe_core_call_binder.hepta'
       - 'examples/hia_bootstrap/safe_core_x64_decode.hepta'
       - 'examples/hia_bootstrap/cnf.hepta'
       - 'tests/test_hia_safe_core_calls_native.py'
+      - 'tests/test_hia_safe_core_call_binder_native.py'
       - '.github/workflows/hia-native-call-proof.yml'
   workflow_dispatch:
 
@@ -37,7 +43,7 @@ env:
 
 jobs:
   native-call-components:
-    name: Native call/frame/Core/CNF proof and actual Linux loaded bytes
+    name: Native ELF/call/frame/Core/CNF proof and actual Linux loaded bytes
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

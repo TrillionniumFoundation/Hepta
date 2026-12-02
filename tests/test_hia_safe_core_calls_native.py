@@ -3,7 +3,7 @@
 Fixture construction stays explicit: reference emitter plus the actual retained
 HIA linker in its VM. After construction, a profile guard makes entry into the
 replaced hosted machine/Core interpreter a hard failure. Run this suite with
-system Python -I -S and the three source-bound native manifests; no skips.
+system Python -I -S and the four source-bound native manifests; no skips.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import unittest
 
 from hepta.hia_agent_assembly import render_assembly
 from hepta.hia_cnf_native import selected_cnf
+from hepta.hia_safe_core_call_binder_native import selected_call_binder
 from hepta.hia_safe_core_calls import _profile, CallProofRejected
 from hepta.hia_safe_core_calls_elf import CallELF, bind_call_artifact
 from hepta.hia_safe_core_call_projector_native import (
@@ -29,7 +30,7 @@ from hepta.hia_safe_core_call_projector_native import (
 from hepta.hia_safe_core_calls_native import validate_native_call_artifact
 from hepta.hia_safe_core_calls_loaded import validate_loaded_call_artifact
 from hepta.hia_safe_core_x64 import _reference_decode
-from hepta.hia_safe_core_x64_decode_native import selected_safe_core_x64_decode
+from hepta.hia_safe_core_x64_decode_native import selected_safe_core_x64_decode, OPERATION_IDS
 from tests.test_hia_safe_core_calls import call_program, build, patch_text
 from tools.generate_hia_safe_core_call_projector import document
 
@@ -49,6 +50,7 @@ def disabled_hosted_semantics():
         module, name = frame.f_globals.get("__name__", ""), frame.f_code.co_qualname
         forbidden = (
             module.startswith("z3")
+            or module == "hepta.hia_safe_core_calls_elf"
             or module == "hepta.hia_safe_core_x64"
                 and name in ("_reference_decode", "Executor.run", "Executor._instruction_step")
             or module == "hepta.hia_safe_core_calls"
@@ -113,10 +115,10 @@ def branch_program():
 class NativeCallProofTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.decoder, cls.projector, cls.cnf = (
-            selected_safe_core_x64_decode(), selected_call_projector(), selected_cnf())
-        if any(value is None for value in (cls.decoder, cls.projector, cls.cnf)):
-            raise RuntimeError("all three source-bound native components are mandatory; tests do not skip")
+        cls.decoder, cls.projector, cls.cnf, cls.binder = (
+            selected_safe_core_x64_decode(), selected_call_projector(), selected_cnf(), selected_call_binder())
+        if any(value is None for value in (cls.decoder, cls.projector, cls.cnf, cls.binder)):
+            raise RuntimeError("all four source-bound native components are mandatory; tests do not skip")
         cls.program = call_program()
         cls.obj, cls.final = build(cls.program)
         cls.binding = bind_call_artifact(cls.obj, cls.final, ("transform", "calculate"), "transform")
@@ -130,7 +132,7 @@ class NativeCallProofTests(unittest.TestCase):
                 report = validate_native_call_artifact(
                     self.program if program is None else program,
                     self.obj if obj is None else obj, self.final if final is None else final,
-                    export="transform", decoder=self.decoder, projector=self.projector, cnf=self.cnf,
+                    export="transform", decoder=self.decoder, projector=self.projector, cnf=self.cnf, binder=self.binder,
                     query_directory=output_path(label or self._testMethodName))
             except CallProofRejected as error:
                 if error.validation is not None:
@@ -141,7 +143,8 @@ class NativeCallProofTests(unittest.TestCase):
         self.assertEqual(guard["trips"], [])
         self.assertGreater(guard["native_adapter_entries"][0], 0)
         self.assertTrue(report["ok"] and report["complete"])
-        self.assertFalse(report["hosted_solver_used"] or report["hosted_machine_executor_used"])
+        self.assertFalse(report["hosted_solver_used"] or report["hosted_machine_executor_used"]
+                         or report["hosted_ELF_parser_used"])
         self.assertFalse(report["finite_input_enumeration_used"])
         self.assertFalse(report["claims"]["installed_native_service_qualified"])
         self.assertTrue(all(row["expected"] == row["result"]
@@ -269,6 +272,29 @@ class NativeCallProofTests(unittest.TestCase):
                 self.assertIsNone(self.projector.project(bytes(changed)))
         save("source-recursion-machine-cycle-and-frame-refusals", {"native_bad_frames": 6,
             "source_recursion_refused_by_hosted_Core_admission": True, "mutated_product_code_executed": False})
+
+    def test_native_executed_operand_register_bounds_refuse(self):
+        _, functions, edges, _ = _profile(self.program, "transform")
+        with disabled_hosted_semantics():
+            binding = self.binder.bind(self.obj, self.final, tuple(functions), "transform")
+            frame, count = machine_call_frame(self.decoder, binding, functions, edges, "transform")
+        rows = [struct.unpack_from("<6Q", frame, 32 + index * 48) for index in range(count)]
+        mutations = [("imm-destination", "imm", 3, 16),
+                     ("store-base", "store", 3, 16), ("store-value", "store", 5, 16),
+                     ("load-destination", "load", 3, 16), ("load-base", "load", 4, 16),
+                     ("lea-base", "lea", 4, 16), ("mov-source", "mov", 4, 16),
+                     ("immediate-alu-destination", "immediate_alu", 4, 16),
+                     ("push-register", "push", 3, 16),
+                     ("unknown-instruction", "imm", 1, 65535)]
+        for label, operation, field, value in mutations:
+            index = next(index for index, row in enumerate(rows) if row[1] == OPERATION_IDS[operation])
+            changed = bytearray(frame)
+            struct.pack_into("<Q", changed, 32 + index * 48 + field * 8, value)
+            with self.subTest(case=label), disabled_hosted_semantics() as guard:
+                self.assertIsNone(self.projector.project(bytes(changed)))
+            save("native-operand-refusal-" + label, {"request_sha256": sha256(changed).hexdigest(),
+                 "native_operand_range_refused": True, "disabled_hosted_entries": guard["trips"],
+                 "arbitrary_third_party_frame_authority_granted": False})
 
     def test_fresh_native_proof_actual_all_callees_and_COW_tamper_refusal(self):
         self.prove(label="before-native-load")

@@ -23,6 +23,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "hepta.hia.native-call-component-qualification.v1"
 COMPONENTS = (
+    ("binder", "safe_core_call_binder", "safe-core-call-binder",
+     "HEPTA_HIA_SAFE_CORE_CALL_BINDER_MANIFEST"),
     ("projector", "safe_core_call_projector", "safe-core-call-projector",
      "HEPTA_HIA_SAFE_CORE_CALL_PROJECTOR_MANIFEST"),
     ("decoder", "safe_core_x64_decode", "safe-core-x64-decode",
@@ -30,6 +32,10 @@ COMPONENTS = (
     ("cnf", "cnf", "cnf", "HEPTA_HIA_CNF_MANIFEST"),
 )
 SOURCE_FILES = (
+    "tools/generate_hia_safe_core_call_binder.py",
+    "examples/hia_bootstrap/safe_core_call_binder.hepta",
+    "hepta/hia_safe_core_call_binder_native.py",
+    "tests/test_hia_safe_core_call_binder_native.py",
     "tools/qualify_hia_safe_core_calls_native.py",
     "tools/generate_hia_safe_core_call_projector.py",
     "examples/hia_bootstrap/safe_core_call_projector.hepta",
@@ -176,7 +182,8 @@ def qualify(args):
         controls = output / "controls"
         os.environ["HEPTA_NATIVE_CALL_TEST_OUTPUT"] = str(controls)
         with (output / "tests.log").open("x") as log:
-            suite = unittest.defaultTestLoader.loadTestsFromName("tests.test_hia_safe_core_calls_native")
+            suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName(name) for name in (
+                "tests.test_hia_safe_core_call_binder_native", "tests.test_hia_safe_core_calls_native"))
             result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
         record["controls"] = {"tests": result.testsRun, "failures": len(result.failures),
                               "errors": len(result.errors), "skips": len(result.skipped),
@@ -184,7 +191,7 @@ def qualify(args):
                               "z3_modules_loaded": [name for name in sys.modules
                                   if name == "z3" or name.startswith("z3.")]}
         save()
-        require(result.wasSuccessful() and result.testsRun == 9 and not result.skipped
+        require(result.wasSuccessful() and result.testsRun == 19 and not result.skipped
                 and not record["controls"]["z3_modules_loaded"],
                 "complete native controls did not pass without hosted solver imports")
         observed_raw = (controls / "observations.json").read_bytes()

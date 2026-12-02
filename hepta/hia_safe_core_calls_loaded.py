@@ -85,8 +85,15 @@ def validate_loaded_call_artifact(document, object_bytes, final_bytes, fd, entry
     else:
         validation = validate_call_artifact(checked, object_bytes, final_bytes, export=export,
             timeout_ms=timeout_ms, query_directory=query_directory)
-    binding = bind_call_artifact(object_bytes, final_bytes,
-                                tuple(fn["name"] for fn in checked.as_dict()["functions"]), export)
+    names = tuple(fn["name"] for fn in checked.as_dict()["functions"])
+    if native:
+        from .hia_safe_core_call_binder_native import NativeCallELFBinder, selected_call_binder
+        binder = selected_call_binder()
+        require(type(binder) is NativeCallELFBinder, "source-bound native ELF binder is required")
+        binding = binder.bind(object_bytes, final_bytes, names, export)
+        require(binding is not None, "fresh native ELF binding refused")
+    else:
+        binding = bind_call_artifact(object_bytes, final_bytes, names, export)
     require(validation["image_binding"] == binding["binding"], "proof and loaded-object binding differ")
     owned = memory = None
     try:

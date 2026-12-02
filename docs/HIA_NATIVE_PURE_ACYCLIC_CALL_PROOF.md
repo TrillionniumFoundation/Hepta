@@ -1,8 +1,10 @@
 # HIA-owned proof for a bounded pure call closure
 
 The separately selected native verifier proves every supplied internal function
-and its public wrapper for all admitted inputs. It removes the hosted machine
-executor, Core formula builder, bit blasting and solver from this proof path.
+and its public wrapper for all admitted inputs. It removes the hosted ELF parser, machine executor, Core formula builder,
+bit blasting and solver from this proof path. The separately selected canonical
+native ELF binder and its stricter admitted layout are documented in
+[HIA_NATIVE_CALL_ELF_BINDER.md](HIA_NATIVE_CALL_ELF_BINDER.md).
 It does not yet qualify the installed native MCP service or authorize adoption.
 
 This is a component successor to
@@ -20,12 +22,12 @@ The original single-function profile and its refusal policy are unchanged.
 | Construct cross-model obligations, bit blast, solve SAT/UNSAT, check SAT word witness | Original HIA CNF component |
 | Format retained exact SMT queries | Original HIA decoder formatter |
 | Parse/admit Core and marshal its closure | Python, still hosted |
-| Bind ELF sections, relocations, dynamic exports and actual symbol extents | Python independent ELF binder, still hosted |
+| Bind complete ELF sections, relocations, dynamic exports and actual symbol extents | New HIA canonical multi-function ELF binder |
 | Select and bind native images, orchestrate each obligation and retain files | Python, still hosted |
 | Load the sealed image and observe actual mappings/GOT/RX bytes | OS dynamic loader and Python observer, still hosted |
 | Package recipe, service proof wire, native worker replay and adoption | Existing native service; this new profile is not connected yet |
 
-The wrapper reports every remaining hosted role. It requires all three
+The wrapper reports every remaining hosted role. It requires all four
 source-bound native component types and refuses absent or unsupported images.
 It accepts only native circuit SAT/UNSAT discharge; finite word-table
 enumeration is rejected. A serialized report never becomes proof authority.
@@ -89,7 +91,7 @@ acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9.
 That compiler source is explicitly separate from the new checker development
 source; this receipt is not a new qualification of the common release.
 
-The nine component controls passed with system Python -I -S -B, no Z3
+The original nine component controls passed with system Python -I -S -B, no Z3
 module loaded and guarded hosted semantic entries disabled. The original
 15 hosted controls also passed after the explicit native loaded-observer
 selection was added.
@@ -114,15 +116,15 @@ The qualifier tools/qualify_hia_safe_core_calls_native.py requires a clean exact
 checker commit and a separate clean exact compiler-source checkout with a
 complete original native cold report and location index. It admits the compiler
 through read_cold_build_inputs, captures its native/host source custody,
-compiles all three HIA components with the original 20-second component deadline
-and one-MiB compiler workspace, then runs the nine guarded controls. Both source
+compiles all four HIA components with the original 20-second component deadline
+and one-MiB compiler workspace, then runs the 19 guarded ELF, operand and semantic controls. Both source
 checkouts and the complete compiler/cold custody are read back at termination.
 
 The independent workflow selects compiler source
 458e7b1d74dc3b8d31c19e853b1b0956298516ba, runs its complete original 180+3
 cold gate and retains failures. If that original gate exceeds its unchanged
 budget on a cloud runner, native component execution remains blocked; neither
-a prior physical pass nor the nine development controls substitutes for it.
+a prior physical pass nor the development controls substitutes for it.
 
 ## Remaining path to the installed multi-module milestone
 
@@ -132,7 +134,8 @@ and worker_machine_replay.hepta, and their authoring generators. The new
 projector is not an installed release member, and the native worker cannot
 consume this development JSON as a lowering certificate.
 
-The next integration must move the complete function/relocation binding and
+The complete function/relocation binding now runs in HIA for the canonical
+profile. The next integration must move Core admission/closure transport and
 per-function proof request/response inventory into the HIA-owned wire, bind the
 new source and installed image into the same newly derived release, preserve
 all refusal controls, then run the same-package workspace consumer through real
