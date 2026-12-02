@@ -54,11 +54,15 @@ def build(output, compiler, cold_report, *, normalize=False, inspect=False, suit
     sources = (SOURCE, packer_source, *component_sources)
     pins = {p: p.read_bytes() for p in (compiler, cold_report, *sources)}
     report = json.loads(pins[cold_report])
+    from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA
+    expected_status = ('NATIVE_COLD_SELFHOST_REPLAY_PASS'
+                       if type(report) is dict and report.get('schema') == NATIVE_COLD_SCHEMA
+                       else 'COLD_SELFHOST_REPLAY_PASS')
     contract = validate_contract()
     expected = {**contract['source_identity']['files'],
                 CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
     if (type(report) is not dict or report.get('profile') != PROFILE
-            or report.get('source_manifest') != expected or report.get('status') != 'COLD_SELFHOST_REPLAY_PASS'
+            or report.get('source_manifest') != expected or report.get('status') != expected_status
             or any(p.relative_to(ROOT).as_posix() not in expected for p in sources)):
         raise ValueError('completed matching-source cold qualification required for complete Core CLI')
     admitted_sources = admit_cold_build(pins[compiler], pins[cold_report])

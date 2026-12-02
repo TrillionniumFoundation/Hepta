@@ -10,6 +10,11 @@ on:
       - 'tests/test_hia_source_snapshot_authority.py'
       - 'tests/test_hia_release_native_inputs.py'
       - 'tests/test_hia_release_install.py'
+      - 'tools/build_hia_core_admission_cli.py'
+      - 'tools/build_hia_core_patch_result_cli.py'
+      - 'tools/build_hia_source_build.py'
+      - 'tests/test_hia_core_release_cold_domains.py'
+      - 'tests/test_hia_native_cold_ci_regressions.py'
   pull_request:
     paths:
       - '.github/workflows/hia-release-input-custody.yml'
@@ -19,6 +24,11 @@ on:
       - 'tests/test_hia_source_snapshot_authority.py'
       - 'tests/test_hia_release_native_inputs.py'
       - 'tests/test_hia_release_install.py'
+      - 'tools/build_hia_core_admission_cli.py'
+      - 'tools/build_hia_core_patch_result_cli.py'
+      - 'tools/build_hia_source_build.py'
+      - 'tests/test_hia_core_release_cold_domains.py'
+      - 'tests/test_hia_native_cold_ci_regressions.py'
   workflow_dispatch:
 
 permissions:
@@ -51,6 +61,12 @@ jobs:
             tests.test_hia_native_sdist_modes \
             tests.test_hia_component_input_custody \
             tests.test_hia_reference_distribution \
+            tests.test_hia_core_release_cold_domains \
+            tests.test_hia_native_cold_ci_regressions \
+            tests.test_hia_native_cold_component \
+            tests.test_hia_core_patch_result_cli.CorePatchResultCliSourceTests.test_boolean_cold_returncode_refuses_before_source_or_output \
+            tests.test_hia_source_build.SourceBuilderSourceTests.test_cold_admission_precedes_output_and_never_falls_back_to_development \
+            tests.test_hia_source_build.SourceBuilderSourceTests.test_strict_receipt_identity_and_integer_size_fields \
             2>&1 | tee "$RUNNER_TEMP/hia-release-input-controls.log"
           git diff --exit-code
       - name: Materialize the complete real declared source snapshot
