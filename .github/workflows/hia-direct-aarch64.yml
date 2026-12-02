@@ -1,0 +1,63 @@
+name: HIA direct AArch64 scalar backend
+
+on:
+  push:
+    branches:
+      - 'codex/hia-direct-aarch64-*'
+  pull_request:
+    paths:
+      - '.github/workflows/hia-direct-aarch64.yml'
+      - 'hepta/hia_machine_aarch64.py'
+      - 'hepta/hia_machine_aarch64_elf.py'
+      - 'hepta/hia_program_aarch64_native.py'
+      - 'hepta/hia_aarch64_elf.py'
+      - 'hepta/hia_program.py'
+      - 'hepta/hia_opcodes.py'
+      - 'hepta/hia_schema.py'
+      - 'tests/test_hia_program_aarch64_native.py'
+      - 'tools/qualify_hia_direct_aarch64.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-direct-aarch64-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-aarch64-linux:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install the existing Core dependency
+        run: python -m pip install jsonschema==4.26.0
+      - name: Record actual executor and independent assembler
+        run: |
+          set -euo pipefail
+          uname -a
+          lscpu
+          python -c 'import platform,struct; print(platform.machine(),struct.calcsize("P")*8)'
+          clang --version
+      - name: Direct ELF, ABI, Core VM and kernel loaded-byte controls
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_direct_aarch64.py \
+            --executor native \
+            --output "$RUNNER_TEMP/hia-direct-aarch64-${{ github.run_id }}-${{ github.run_attempt }}"
+      - name: Preserve exact generated images and complete observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-direct-aarch64-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/hia-direct-aarch64-${{ github.run_id }}-${{ github.run_attempt }}
