@@ -104,16 +104,16 @@ def replace_once(source, old, new):
 
 def candidate_source():
     words = dict(gen.W)
-    for word in (PROFILE, "privilege", "atomic", "x86.tlb.invlpg", "x86.cr0.write", "x86.cr3.write", "x86.cr4.write", "x86.cr0.read", "x86.cr2.read", "x86.cr3.read", "x86.cr4.read", "x86.rflags.read", "x86.irq.disable", "x86.irq.enable", "x86.io.in8", "x86.io.out8", "x86.io.in16", "x86.io.out16", "x86.io.in32", "x86.io.out32", "x86.fence.mfence", "x86.atomic.cmpxchg64", "x86.mmio.read32", "x86.mmio.write32", *msr.WORDS, *idtr.WORDS, iretq.WORD, *tr.WORDS, kernel_frame.WORD, kernel_irq.WORD, irq_stack.WORD, irq_stack.GENERATION_WORD, irq_stack.BOUND_WORD, irq_stack.SLAB_WORD, irq_stack.FRAME_SLAB_WORD):
+    for word in (PROFILE, "privilege", "atomic", "x86.tlb.invlpg", "x86.cr0.write", "x86.cr3.write", "x86.cr4.write", "x86.cr0.read", "x86.cr2.read", "x86.cr3.read", "x86.cr4.read", "x86.rflags.read", "x86.irq.disable", "x86.irq.enable", "x86.irq.enable_halt", "x86.io.in8", "x86.io.out8", "x86.io.in16", "x86.io.out16", "x86.io.in32", "x86.io.out32", "x86.fence.mfence", "x86.atomic.cmpxchg64", "x86.mmio.read32", "x86.mmio.write32", *msr.WORDS, *idtr.WORDS, iretq.WORD, *tr.WORDS, kernel_frame.WORD, kernel_irq.WORD, irq_stack.WORD, irq_stack.GENERATION_WORD, irq_stack.BOUND_WORD, irq_stack.SLAB_WORD, irq_stack.FRAME_SLAB_WORD):
         if word in words:
             raise ValueError("candidate keyword already present")
         words[word] = max(words.values()) + 1
     if [words[x] - words[irq_stack.WORD] for x in (irq_stack.WORD, irq_stack.GENERATION_WORD, irq_stack.BOUND_WORD, irq_stack.SLAB_WORD, irq_stack.FRAME_SLAB_WORD)] != list(range(5)):
         raise ValueError("raw stack token interval changed")
-    # The seventeen experimental opcodes occupy a contiguous token interval.
+    # The eighteen experimental opcodes occupy a contiguous token interval.
     # Keep the native compiler within its audited candidate capacity.
     if [words[name] - words["x86.tlb.invlpg"] for name in
-            ("x86.tlb.invlpg", "x86.cr0.write", "x86.cr3.write", "x86.cr4.write", "x86.cr0.read", "x86.cr2.read", "x86.cr3.read", "x86.cr4.read", "x86.rflags.read", "x86.irq.disable", "x86.irq.enable", "x86.io.in8", "x86.io.out8", "x86.io.in16", "x86.io.out16", "x86.io.in32", "x86.io.out32")] != list(range(17)):
+            ("x86.tlb.invlpg", "x86.cr0.write", "x86.cr3.write", "x86.cr4.write", "x86.cr0.read", "x86.cr2.read", "x86.cr3.read", "x86.cr4.read", "x86.rflags.read", "x86.irq.disable", "x86.irq.enable", "x86.irq.enable_halt", "x86.io.in8", "x86.io.out8", "x86.io.in16", "x86.io.out16", "x86.io.in32", "x86.io.out32")] != list(range(18)):
         raise ValueError("kernel token interval changed")
     source = gen.SOURCE
     layout, names, _, _ = candidate_layout()
@@ -309,12 +309,10 @@ def candidate_source():
         emit(o, w, opcode)
         if direction == 0:
             if width < 2:
-                emit(o, w, 15)
-                emit(o, w, 182 + width)
-                emit(o, w, 192)
+                emit_bytes(o, w, 12629519 + 256 * width, 3)
             store_var(o, w, v, 0)
         return 0
-    if op >= @x86.irq.disable@ and op <= @x86.irq.enable@:
+    if op - @x86.irq.disable@ <= 2:
         if get(w, 200) != 1:
             fail(w, 65)
         if (n | t | get(w, 288)) != 0:
@@ -322,8 +320,11 @@ def candidate_source():
         expect(s, w, 10)
         if get(w, 40) != 0:
             return 0
-        # CLI/STI, explicit privilege effect, not an authority proof.
-        emit(o, w, 250 + op - @x86.irq.disable@)
+        # CLI/STI or indivisible source-level adjacent STI;HLT.
+        # The caller supplies IF=0, checked idle condition and live IRQ routing.
+        # Checked three-token interval selects FA, FB or FB F4.
+        delta = op - @x86.irq.disable@
+        emit_bytes(o, w, 4110154746 >> (8 * delta), 1 + (delta >> 1))
         return 0
     if op >= @x86.cr0.read@ and op <= @x86.rflags.read@:
         if get(w, 200) != 1 or n != 0 or t != 1 or get(w, 288) != 1 or get(w, 256) != 0:
@@ -351,9 +352,7 @@ def candidate_source():
         load_var(o, w, 0, a, 0)
         # MOV CR0/CR3/CR4, RAX. Valid state and CPL0 are caller obligations.
         # Packed CR numbers 0x430; no CR2 write is admitted.
-        emit(o, w, 15)
-        emit(o, w, 34)
-        emit(o, w, 192 + 8 * ((1072 >> (4 * (op - @x86.cr0.write@))) & 15))
+        emit_bytes(o, w, 12591631 + (524288 * ((1072 >> (4 * (op - @x86.cr0.write@))) & 15)), 3)
         return 0
     if op == @x86.tlb.invlpg@:
         if get(w, 200) != 1 or n != 1 or at != 1 or t != 0 or get(w, 288) != 0:
@@ -364,9 +363,7 @@ def candidate_source():
         load_var(o, w, 0, a, 0)
         # Typed one-operand x86 INVLPG, ModRM /7, base RAX.
         # This is the compiler's own instruction lowering, not source bytes.
-        emit(o, w, 15)
-        emit(o, w, 1)
-        emit(o, w, 56)
+        emit_bytes(o, w, 3670287, 3)
         return 0
     if op >= @buffer.new@ and op <= @chain.head_mut@:
         owned_instruction(o, w, op, n, a, at)""")
@@ -1217,7 +1214,7 @@ def run(output):
                 output, "cr2-write-unavailable", expected=2)
 
     irq = {}
-    for action, mnemonic, hexcode in (("disable", "cli", "fa"), ("enable", "sti", "fb")):
+    for action, mnemonic, hexcode in (("disable", "cli", "fa"), ("enable", "sti", "fb"), ("enable_halt", "sti\n hlt", "fbf4")):
         label = "irq-" + action
         instruction = "x86.irq." + action
         operation = "  _ = " + instruction + "()\n"
