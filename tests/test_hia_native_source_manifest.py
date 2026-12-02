@@ -129,5 +129,34 @@ class NativeSourceManifestTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), raw)
 
 
+class FrontendPreseedIdentityTests(unittest.TestCase):
+    def test_frontend_loads_the_complete_current_preseed_source(self):
+        from tools import construct_hia_native_distribution_frontend as frontend
+        root = Path(__file__).resolve().parents[1]
+        capture = frontend.Capture()
+        module = frontend.load_actual_preseed(root, capture)
+        self.assertEqual(tuple(module.ROOT_NAMES), frontend.ROOT_NAMES)
+        self.assertTrue(callable(module.Builder))
+        path = root / 'tools/hia_native_cold_preseed.py'
+        self.assertEqual({key: capture.rows[str(path)][key] for key in ('bytes', 'sha256')},
+                         frontend.pin(path.read_bytes()))
+        capture.verify()
+
+    def test_changed_preseed_bytes_are_refused_before_python_execution(self):
+        from tools import construct_hia_native_distribution_frontend as frontend
+        original = (Path(__file__).resolve().parents[1] /
+                    'tools/hia_native_cold_preseed.py').read_bytes()
+        for raw in (b'X' + original[1:], original + b'\n# changed preseed input\n'):
+            with self.subTest(bytes=len(raw)), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                (root / 'tools').mkdir()
+                (root / 'tools/hia_native_cold_preseed.py').write_bytes(raw)
+                with mock.patch.object(frontend, 'compile', create=True,
+                                       side_effect=AssertionError('changed input executed')) as compile_source:
+                    with self.assertRaisesRegex(ValueError, 'input pin differs'):
+                        frontend.load_actual_preseed(root, frontend.Capture())
+                    compile_source.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()
