@@ -10,6 +10,8 @@ import tempfile
 import textwrap
 import unittest
 
+from tests.hia_verified_isolated_package import copy_verified_native_resources
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SOLVER = Path(importlib.util.find_spec("z3").origin).resolve().parent
@@ -20,6 +22,10 @@ from unittest.mock import patch
 root = Path(sys.argv[1])
 sys.path.insert(0, str(root))
 sys.path.insert(1, sys.argv[2])
+# These controls alter Z3's loaded sources and library, so the proof must
+# actually use Z3. Preserve the selected native decoder and exercise the
+# general proof route instead of asking an unused solver to reject input.
+os.environ.pop('HEPTA_HIA_CNF_MANIFEST', None)
 '''
 CONTROLLED = r'''
 from hepta.hia_safe_core import _solver_identity
@@ -49,6 +55,7 @@ class VerifiedSolverIdentityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="hia-solver-identity-") as directory:
             root = Path(directory)
             shutil.copytree(ROOT / "hepta", root / "hepta", ignore=shutil.ignore_patterns("__pycache__"))
+            copy_verified_native_resources(ROOT, root)
             shutil.copytree(SOLVER, root / "z3", ignore=shutil.ignore_patterns("__pycache__"))
             result = subprocess.run([sys.executable, "-I", "-B", "-c",
                                      PRELUDE + textwrap.dedent(source), str(root), str(ROOT)],
