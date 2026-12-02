@@ -7743,7 +7743,7 @@ block release28(rel_src28:readbuf,rel_name28:u64,rel_n28:u64,rel_pos28:u64,rel_z
   rel_name28v6:u64 = const() {"value":0}
   rel_name28v7:u64 = const() {"value":0}
   rel_name_match28:bool = call(rel_src28,rel_name28,rel_n28,rel_name28v0,rel_name28v1,rel_name28v2,rel_name28v3,rel_name28v4,rel_name28v5,rel_name28v6,rel_name28v7) {"function":"is_name"}
-  branch rel_name_match28 rel_match28(rel_src28,rel_pos28,rel_z28) unknown(rel_src28)
+  branch rel_name_match28 rel_match28(rel_src28,rel_pos28,rel_z28) workspace_json(rel_src28,rel_name28,rel_n28,rel_pos28,rel_z28)
 block rel_match28(relbody28:readbuf,reloff28:u64,relext28:u64)
   rel_module28v0:u64 = const() {"value":27}
   rel_module28v1:u64 = const() {"value":8386654023577793121}
@@ -7758,6 +7758,31 @@ block rel_match28(relbody28:readbuf,reloff28:u64,relext28:u64)
   no_value28:u64 = const() {"value":0}
   rel_out28:u64 = select(rel_module28,role_value28,no_value28)
   ret(rel_out28)
+block workspace_json(workspace_input:readbuf,workspace_name:u64,workspace_name_size:u64,workspace_source:u64,workspace_source_size:u64)
+  workspace_name0:u64 = const() {"value":24}
+  workspace_name1:u64 = const() {"value":7742373267056453992}
+  workspace_name2:u64 = const() {"value":8316509575375319155}
+  workspace_name3:u64 = const() {"value":7022361299819327087}
+  workspace_name4:u64 = const() {"value":0}
+  workspace_name5:u64 = const() {"value":0}
+  workspace_name6:u64 = const() {"value":0}
+  workspace_name7:u64 = const() {"value":0}
+  workspace_named:bool = call(workspace_input,workspace_name,workspace_name_size,workspace_name0,workspace_name1,workspace_name2,workspace_name3,workspace_name4,workspace_name5,workspace_name6,workspace_name7) {"function":"is_name"}
+  branch workspace_named workspace_json_module(workspace_input,workspace_source,workspace_source_size) unknown(workspace_input)
+block workspace_json_module(workspace_body:readbuf,workspace_at:u64,workspace_size:u64)
+  workspace_module0:u64 = const() {"value":19}
+  workspace_module1:u64 = const() {"value":8245940694346264419}
+  workspace_module2:u64 = const() {"value":7664956568318800747}
+  workspace_module3:u64 = const() {"value":7237491}
+  workspace_module4:u64 = const() {"value":0}
+  workspace_module5:u64 = const() {"value":0}
+  workspace_module6:u64 = const() {"value":0}
+  workspace_module7:u64 = const() {"value":0}
+  workspace_declared:bool = call(workspace_body,workspace_at,workspace_size,workspace_module0,workspace_module1,workspace_module2,workspace_module3,workspace_module4,workspace_module5,workspace_module6,workspace_module7) {"function":"is_module"}
+  workspace_magic:u64 = const() {"value":3544424485497162056}
+  workspace_missing:u64 = const() {"value":0}
+  workspace_role:u64 = select(workspace_declared,workspace_magic,workspace_missing)
+  ret(workspace_role)
 block unknown(unknown_input:readbuf)
   missing:u64 = const() {"value":0}
   ret(missing)

@@ -11,10 +11,30 @@ from pathlib import Path
 import json
 
 from tools.generate_hia_native_controller_release import (
-    BOOT, FILTER_POLICY, WIDE_FILTER, ControllerRecipe,
+    BOOT, FILTER_POLICY, WIDE_FILTER, ControllerRecipe, current_source_compiler,
 )
 
+from tools.generate_hia_proof_cold_sha256_nonalias import SOURCE_PATH as PROOF_SHA_PATH, SOURCE_PIN as PROOF_SHA_PIN
+
 ROOT = Path(__file__).resolve().parents[1]
+COLD_SHA_PATH = BOOT + "cold_sha256_nonalias.hepta"
+
+
+def proof_source_path(path):
+    """Resolve this proof domain without selecting the cold seed source."""
+    return PROOF_SHA_PATH if path == COLD_SHA_PATH else path
+
+
+def capture_proof_sha(record):
+    rows = [row for row in record["modules"] if row["path"] == COLD_SHA_PATH]
+    if (len(rows) != 1 or rows[0]["source"] != PROOF_SHA_PIN
+            or record["source_files"].get(COLD_SHA_PATH) != PROOF_SHA_PIN):
+        raise ValueError("proof component authority no longer binds the exact ordinary SHA source")
+    raw = (ROOT / PROOF_SHA_PATH).read_bytes()
+    if {"bytes": len(raw), "sha256": sha256(raw).hexdigest()} != PROOF_SHA_PIN:
+        raise ValueError("ordinary proof SHA source differs from its fixed source domain")
+    return raw
+
 RECIPE = BOOT + "release_stage_proof.hiastd"
 RECEIPT = "docs/HIA_BACKGROUND_NATIVE_PROOF_QUALIFICATION.json"
 NORMALIZER = "hia-nominal-constructor"
@@ -71,6 +91,31 @@ def pin(recipe, view, record):
     recipe.node(8, (recipe.digest(view), recipe.literal(digest)))
 
 
+def pin_current_kit(recipe, view, record):
+    """Retain the existing DAG's complete kit and immutable prefix checks.
+
+    The native owner already verifies HIAKIMG1 and all three embedded image
+    extents before accepting a kit.  The current kit adds that 64-byte trailer;
+    the frozen component record identifies its unchanged executable prefix.
+    """
+    recipe.node(8, (recipe.length(view), recipe.q(record["bytes"] + 64)))
+    prefix = recipe.node(15, (view, 0, record["bytes"]))
+    pin(recipe, prefix, record)
+
+
+def bind_proof_source_table(raw):
+    """Change exactly the stage-18 source-domain row, preserving all others."""
+    from tools.hia_native_release_dependencies import read_source_table
+    read_source_table(raw)
+    original = b"compile\t18\tproof-0\tcold_sha256_nonalias.hepta\tcold_sha256_nonalias.hepta\n"
+    current = b"compile\t18\tproof-0\tproof_cold_sha256_nonalias.hepta\tproof_cold_sha256_nonalias.hepta\n"
+    if raw.count(original) == 1 and raw.count(current) == 0:
+        return raw.replace(original, current)
+    if raw.count(original) == 0 and raw.count(current) == 1:
+        return raw
+    raise ValueError("proof source table does not contain one exact admitted domain row")
+
+
 def declaration():
     raw = (ROOT / RECEIPT).read_bytes()
     record = json.loads(raw)
@@ -104,8 +149,10 @@ def declaration():
 def build_recipe():
     raw, record = declaration()
     modules = record["modules"]
-    paths = sorted(row["path"] for row in modules)
-    assert len(paths) == len(set(paths))
+    logical_paths = sorted(row["path"] for row in modules)
+    assert len(logical_paths) == len(set(logical_paths))
+    proof_sha = capture_proof_sha(record)
+    paths = sorted(proof_source_path(path) for path in logical_paths)
     required = {
         BOOT + FILTER_POLICY, BOOT + WIDE_FILTER,
         BOOT + "native_filter_packer.hepta", BOOT + "selfhost.hepta",
@@ -121,22 +168,22 @@ def build_recipe():
     required.update(BOOT + name + ".hepta" for name in (
         "cold_sha256_stream", "cold_sha256_nonalias", "bounded_unroll_receipt",
     ))
-    assert required <= set(paths)
+    assert required <= set(logical_paths)
 
     r = ControllerRecipe()
     r.compile_exact(paths)
-    pin(r, r.import_product("hia-source-build"), record["compiler"])
+    pin(r, r.import_product("hia-source-build"), current_source_compiler(record["compiler"]))
     for row in modules:
         assert row["two_compile_identical"] is True
-        pin(r, r.source_views[row["path"]], row["source"])
-        pin(r, r.compiled[row["path"]], row["flat"])
+        pin(r, r.source_views[proof_source_path(row["path"])], row["source"])
+        pin(r, r.compiled[proof_source_path(row["path"])], row["flat"])
     for path, source_pin in sorted(record["source_files"].items()):
-        pin(r, r.source(path), source_pin)
+        pin(r, r.source(proof_source_path(path)), source_pin)
 
     r.small_builder = r.checked_kit("native_filter_packer.hepta")
     r.wide_builder = r.checked_kit(WIDE_FILTER)
-    pin(r, r.small_builder, record["kits"]["small"])
-    pin(r, r.wide_builder, record["kits"]["wide"])
+    pin_current_kit(r, r.small_builder, record["kits"]["small"])
+    pin_current_kit(r, r.wide_builder, record["kits"]["wide"])
     wrappers = {}
     for name, wide in (
         ("cold_sha256_alias_packer", False),
@@ -149,7 +196,7 @@ def build_recipe():
         wrappers[name] = view
 
     def flat(name):
-        return r.compiled[BOOT + name + ".hepta"]
+        return r.compiled[proof_source_path(BOOT + name + ".hepta")]
 
     def packed(name, magic, parts):
         packet = r.concat(r.literal(magic),
@@ -179,10 +226,12 @@ def build_recipe():
     frozen = r.source(RECEIPT)
     pin(r, frozen, {"bytes": len(raw), "sha256": sha256(raw).hexdigest()})
     r.publish(PUBLISHED[3], frozen, sha256(raw).hexdigest())
-    resources = sorted((set(record["source_files"]) - set(paths)) | {RECEIPT})
+    resources = sorted(({proof_source_path(path) for path in record["source_files"]} - set(paths)) | {RECEIPT})
     assert tuple(r.published) == PUBLISHED
     assert len(r.nodes) <= 8192 and r.next_handle <= 2049
     assert len(r.binary()) <= 1048576
+    if capture_proof_sha(record) != proof_sha:
+        raise ValueError("ordinary proof SHA changed during recipe authoring")
     return r, paths, resources
 
 
@@ -215,7 +264,10 @@ def registration(stage, paths, resources, *, normalizer_stage=2):
 def main():
     recipe, paths, resources = build_recipe()
     target = ROOT / RECIPE
+    table = ROOT / BOOT / "release_stage_sources.tsv"
+    table_raw = bind_proof_source_table(table.read_bytes())
     target.write_bytes(recipe.binary())
+    table.write_bytes(table_raw)
     print(json.dumps({
         "recipe": RECIPE, "bytes": len(recipe.binary()),
         "sha256": sha256(recipe.binary()).hexdigest(),
