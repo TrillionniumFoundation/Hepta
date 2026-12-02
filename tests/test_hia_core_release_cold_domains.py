@@ -21,7 +21,7 @@ from tools import build_hia_core_patch_result_cli as patch_result
 from tools import build_hia_source_build as source_builder
 from tools import build_hia_json_preflight as admission
 from tools.hia_selfhost_contract import CONTRACT_PATH
-from tools.hia_release_contract import validate_release_contract
+from tools.hia_release_contract import source_domain, validate_release_contract
 from tools.hia_native_worker_source_authority import SOURCE_SUFFIXES
 from tests import test_hia_native_cold_component as native_controls
 from tests import test_hia_release_native_inputs as release_controls
@@ -69,7 +69,9 @@ class CoreReleaseColdDomainTests(unittest.TestCase):
         self.cold.write_text(json.dumps(report))
         contract = deepcopy(self.contract)
         if domain == "hosted":
-            contract["roles"] = {"seed_entry": "tools/qualify_hia_selfhost.py:build_seed"}
+            contract["source_identity"]["roles"] = {
+                "seed_entry": "tools/qualify_hia_selfhost.py:build_seed"}
+        self.assertEqual(source_domain(contract), domain)
         target = "build_kernel" if module is core else "compile_stage"
         options = ({} if variant == "verify" else {variant.replace("-", "_"): True}
                    ) if module is core else {}
