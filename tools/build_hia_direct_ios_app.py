@@ -211,7 +211,7 @@ def build(bundle, expected, output):
             obj = output / metadata["name"]; obj.write_bytes(files[metadata["name"]])
             executable = app / "HiaDirectSHA"
             command("link-v" + str(version), clang + [str(output / "caller.o"), str(output / "app.o"),
-                str(obj), "-framework", "UIKit", "-framework", "Foundation",
+                str(obj), "-framework", "UIKit", "-framework", "Foundation", "-framework", "CoreGraphics",
                 "-Wl,-no_adhoc_codesign", "-o", str(executable)])
             raw = executable.read_bytes()
             cursor, signatures, platforms = 32, 0, []
