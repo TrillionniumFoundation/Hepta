@@ -434,7 +434,15 @@ def inspect_archive(archive_path, expected, output, temporary):
         tests = re.findall(r"^test\S* \(([^)]+)\) \.\.\. (.*)$", log, re.M)
         require(len(tests) == 565 and len({row[0] for row in tests}) == 565
                 and all(row[1] == "ok" for row in tests)
-                and re.search(r"Ran 565 tests in [0-9.]+s\s+OK\s*$", log), "full original ELF log not clean/complete")
+                and len(re.findall(r"^Ran 565 tests in [0-9.]+s$", log, re.M)) == 1
+                and re.findall(r"^OK$", log, re.M) == ["OK"], "full original ELF log not clean/complete")
+        footer = log.split("\nOK\n", 1)[1].strip().splitlines()
+        require(footer == [
+            "Wide ISA native coverage: 6 executed-capable images; 0 unsupported images refused before publication",
+            "Endpoint native coverage: 2 proved/admitted images; 0 unsupported images refused",
+            "Refined native coverage: 6 proved/admitted images; 0 unsupported images refused",
+            "Single-byte native coverage: 4 proved/admitted images; 0 unsupported images refused"],
+            "native coverage footer differs from the original completed log")
         result["final_elf_tests"] = {"count": 565, "unique": 565, "all_ok": True, "skipped": 0,
                                      "log": pin(selected["verified-kernel-tests.log"]),
                                      "test_ids": [row[0] for row in tests]}
