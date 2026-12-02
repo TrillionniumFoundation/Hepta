@@ -1,0 +1,42 @@
+name: Read original HIA source derivation artifacts
+on:
+  push:
+    branches:
+      - 'codex/hia-derivation-artifact-readback-20261202-3e6458'
+    paths:
+      - '.github/scripts/read_hia_source_derivation_artifacts.py'
+      - '.github/qualification/source-derivation-9a-readback.json'
+      - '.github/workflows/hia-derivation-artifact-readback.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  complete-original-byte-readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Independently read all original archive and delivery bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -B .github/scripts/read_hia_source_derivation_artifacts.py \
+            .github/qualification/source-derivation-9a-readback.json \
+            "$RUNNER_TEMP/source-derivation-complete-readback"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-source-derivation-complete-readback
+          path: |
+            ${{ runner.temp }}/source-derivation-complete-readback/complete-readback.json
+            ${{ runner.temp }}/source-derivation-complete-readback/delivery-manifest.json
+            ${{ runner.temp }}/source-derivation-complete-readback/reports/
+          if-no-files-found: warn
