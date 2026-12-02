@@ -236,7 +236,8 @@ def own(command, output, seconds=SECONDS):
               "work_budget_seconds": seconds, "cleanup_budget_seconds": CLEANUP_SECONDS,
               "work_seconds": work_seconds, "cleanup_seconds": cleanup_seconds,
               "timed_out": timed_out, "child_exit": code, "owner_error": owner_error,
-              "complete": owner_error is None and not timed_out and code == 0 and cleanup_seconds <= CLEANUP_SECONDS}
+              "complete": owner_error is None and not timed_out and code == 0
+                          and work_seconds <= seconds and cleanup_seconds <= CLEANUP_SECONDS}
     write_json(output / "archive-owner.json", record)
     return record
 

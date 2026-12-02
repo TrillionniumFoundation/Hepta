@@ -12,6 +12,7 @@ import tarfile
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 spec = importlib.util.spec_from_file_location("transport", Path(__file__).with_name("pack_hia_verified_evidence.py"))
 transport = importlib.util.module_from_spec(spec)
@@ -23,6 +24,7 @@ class TransportControls(unittest.TestCase):
             base=Path(temporary); source=base/"source"; source.mkdir()
             tree=source/"evidence"; tree.mkdir(mode=0o750)
             (tree/"empty").mkdir(mode=0o710)
+            (tree/"empty").chmod(0o710)
             (tree/".hidden").write_bytes(bytes(range(256))*400)
             (tree/"program").write_bytes(b"\x7fELF\0\xff"+os.urandom(10000))
             (tree/"program").chmod(0o500)
@@ -74,6 +76,21 @@ class TransportControls(unittest.TestCase):
             failed=root/"failed"; failed.mkdir()
             result=transport.own([sys.executable,"-c","raise SystemExit(7)"],failed)
             self.assertEqual(result["child_exit"],7)
+            self.assertFalse(result["complete"])
+
+
+    def test_successful_child_observed_after_deadline_cannot_pass(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            original_waitid=os.waitid
+            def delayed_observation(*args):
+                time.sleep(0.08)
+                return original_waitid(*args)
+            with mock.patch.object(transport.os,"waitid",side_effect=delayed_observation):
+                result=transport.own([sys.executable,"-c","pass"],root,seconds=0.03)
+            self.assertEqual(result["child_exit"],0)
+            self.assertFalse(result["timed_out"])
+            self.assertGreater(result["work_seconds"],result["work_budget_seconds"])
             self.assertFalse(result["complete"])
 
 if __name__=="__main__":

@@ -95,5 +95,57 @@
     "zip_crc_complete": true
   },
   "change": "Keep every original evidence path, byte and mode in one zstd tar; independently decode and compare all members, then upload without repeated ZIP compression.",
-  "qualification_granted": false
+  "qualification_granted": false,
+  "strict_owner_control": {
+    "schema": "hepta.hia.verified-transport-owner-deadline-control.v1",
+    "host": "desktop",
+    "job_id": "1a237a8dd6c-e37d-b6f",
+    "control_only": true,
+    "qualification_granted": false,
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "test_seconds": 0.228,
+    "source": {
+      "pack_hia_verified_evidence_py": {
+        "bytes": 13184,
+        "sha256": "4b35a5c3c7e72f6868c1556d423cacfbe92ad11846f9f9c23232995757b35719"
+      },
+      "test_hia_verified_evidence_transport_py": {
+        "bytes": 4876,
+        "sha256": "8ee2734cee51466230e60b3dae23906d4515d9f3a43386c38438607c58b5dfa5"
+      }
+    },
+    "scope": "A real child exiting successfully but observed after the work deadline must fail admission. The existing physical host umask control is explicit in the fixture.",
+    "previous_control_attempt": {
+      "job_id": "1a237a8502e-e37d-b61",
+      "result": "4 passed, 1 failed",
+      "reason": "Fixture mkdir mode was reduced by host umask; explicit chmod fixes the intended mode, leaving transport implementation unchanged."
+    }
+  },
+  "first_complete_final_machine_run": {
+    "source_head": "c8c46de57a1fc601bd02083feb2557495ab88721",
+    "run_id": 46923936502,
+    "job_id": 143613125506,
+    "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/46923936502/job/143613125506",
+    "original_job_budget_minutes": 10,
+    "all_steps_including_cleanup": "success",
+    "tests": 565,
+    "test_seconds": 305.073,
+    "full_transport": {
+      "entries": 2293,
+      "files": 2185,
+      "logical_bytes": 1672601303,
+      "tar_zstd_bytes": 84927894,
+      "tar_zstd_sha256": "657e1b14bbc271a7b2391676d9bcc4ae4729685d9df0dd0db437eaeed24130ad",
+      "pack_and_readback_seconds": 5.56863321600008,
+      "owner_work_seconds": 5.607106913000052,
+      "owner_cleanup_seconds": 0.00007509400006711076,
+      "artifact_id": 15629138839,
+      "artifact_bytes": 85698456,
+      "artifact_sha256": "47bb9f767c1228f69ab73d3c3e15a8dad1882360a421bef32663678f91f9396a"
+    },
+    "limits": "This exact run passed. Other runners' original 180-second cold failures remain failures. The stricter owner patch requires its own current-source execution."
+  }
 }
