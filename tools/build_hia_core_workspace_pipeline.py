@@ -19,7 +19,7 @@ from tools.build_hia_json_preflight import (admit_cold_build, current_sources,
 import struct
 from tools.generate_hia_core_workspace_pipeline import MAGIC,BUNDLE_LIMIT
 from tools.hia_selfhost_contract import PROFILE
-from tools.qualify_hia_selfhost import compile_stage
+from tools.qualify_hia_selfhost import compile_stage, release_compiler_calls
 from tools.qualify_hia_selfhost_cli import inspect_executable
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 
@@ -43,7 +43,8 @@ def build(output,compiler,cold_report):
         raise ValueError('completed matching-source cold qualification required for native workspace pipeline: '
                          + str(error)) from error
     if any(sources.get(name)!=sha256(pins[ROOT/name]).hexdigest() for name in SOURCES):
-        raise ValueError('native workspace pipeline source differs from admitted cold source')
+        raise ValueError('completed matching-source cold qualification required for native workspace pipeline: '
+                         'native workspace pipeline source differs from admitted cold source')
     output.mkdir(mode=0o700)
     images={};manifest_inputs={}
     for name,candidate in [('workspace','core-workspace-json'),('admission','core-admission'),('frontend','core-frontend')]:
@@ -53,7 +54,8 @@ def build(output,compiler,cold_report):
         if sha256(raw).hexdigest()!=metadata['image_sha256']:
             raise ValueError('native workspace pipeline component image changed')
         images[name]=(path,raw)
-    packer,compile_receipt=compile_stage(output,'pipeline-packer',compiler,pins[ROOT/SOURCES[3]])
+    with release_compiler_calls(pins[cold_report]):
+        packer,compile_receipt=compile_stage(output,'pipeline-packer',compiler,pins[ROOT/SOURCES[3]])
     images['packer']=(packer,packer.read_bytes());images['compiler']=(compiler,pins[compiler])
     parts=[images[name][1] for name in ('workspace','admission','frontend','compiler')]
     if any(not 0<len(raw)<=1<<20 for raw in parts):raise ValueError('component exceeds unchanged 1-MiB image profile')

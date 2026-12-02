@@ -33,7 +33,10 @@ The sealed native release supplies both `hia-workspace-compile` and
 
 Build from a clean checkout with a completed matching-source original/modified
 cold replay. A completed older-source receipt is not sufficient. Refusal precedes
-output creation:
+output creation. The builder uses the same complete cold-admission gate as the
+native frontend builders, including the current native-v2 domain and its original
+checks. Native compiler calls retain that report's execution observer; a native
+report is never relabelled as a hosted-v1 receipt:
 
 ```sh
 python -B -m tools.build_hia_core_workspace_pipeline \
@@ -67,7 +70,11 @@ and private graph tables, and is explicitly cleared to the next image's fresh
 initialization ABI before reuse. Full Core admission uses disjoint 64-MiB state
 and 32-MiB JSON arena regions; these regions are reused only after it returns.
 No scratch aliases cross image calls. The unchanged 256-MiB child address limit
-still bounds the complete copied filter.
+still bounds the complete copied filter. The hosted sealed-descriptor route also
+sets that 256-MiB address limit, the original 10-second CPU limit and zero core
+limit before execution, retaining any stricter inherited soft or hard limit. Its
+20-second wall timeout is unchanged. Standalone callers must supply their own
+process limits, as qualification does.
 
 The existing compiler's 128-function, 256-block-per-function and 1,536-total-block
 limits still apply even when workspace representation succeeds. The trusted HIA
