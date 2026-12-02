@@ -17,7 +17,10 @@ import sys
 import time
 import traceback
 
+from tools.hia_verified_record_reference import REFERENCE, resolve_reference, require_current_record
+
 SOURCE_INPUTS = (
+    REFERENCE, "tools/hia_verified_record_reference.py",
     "hepta/hia_program.py", "hepta/native/verified_record_mechanical.c",
     "examples/hia_bootstrap/verified_record.hepta",
     "examples/hia_bootstrap/sha256.hepta",
@@ -57,10 +60,13 @@ def save(path, value):
     temporary.replace(path)
 
 
-def qualify(root, compiler, compiler_sha, output, cc):
+def qualify(root, compiler, compiler_sha, output, cc, *, reference_source=None):
     if not __debug__:
         raise ValueError("qualification requires enabled assertions")
     root = root.resolve(strict=True)
+    reference_source = resolve_reference(root, reference_source)
+    reference_before = pin(reference_source)
+    require_current_record((root / 'hepta/hia_program.py').read_bytes(), reference_source.read_bytes())
     compiler = compiler.resolve(strict=True)
     output = output.absolute()
     if output == root or output.is_relative_to(root):
@@ -80,12 +86,15 @@ def qualify(root, compiler, compiler_sha, output, cc):
         "compiler": {"path": str(compiler), **compiler_before},
         "python": sys.version, "python_binary": pin(sys.executable),
         "commands": [], "gate_reports": {},
+        "reference_source": {"path": str(reference_source), **reference_before},
         "whole_program_verification_qualified": False,
         "default_public_import_activation_qualified": False,
     }
     report_path = output / "report.json"
 
     def unchanged():
+        if pin(reference_source) != reference_before:
+            raise AssertionError("original reference changed during qualification")
         if pin(compiler) != compiler_before:
             raise AssertionError("compiler changed during qualification")
         for name, expected in inputs.items():
@@ -137,7 +146,7 @@ def qualify(root, compiler, compiler_sha, output, cc):
             raise AssertionError("build did not emit exactly one extension")
         extension = extensions[0]
         image = output / "build/verified_record.image.bin"
-        source = root / "hepta/hia_program.py"
+        source = reference_source
         gate("objects", "tools.qualify_hia_verified_record_objects",
              ["--source", source, "--extension", extension])
         gate("abi", "tools.qualify_hia_verified_record_policy", ["--image", image])
@@ -162,7 +171,8 @@ def qualify(root, compiler, compiler_sha, output, cc):
              ["--source", source, "--extension", extension])
         gate("replace-abi", "tools.qualify_hia_verified_record_replace_policy", ["--image", image])
         gate("public-import", "tools.qualify_hia_verified_record_public",
-             ["--root", root, "--extension", extension, "--image", image])
+             ["--root", root, "--extension", extension, "--image", image,
+              "--reference-source", reference_source])
         unchanged()
         report.update(passed=True, source_and_compiler_unchanged=True,
                       image=pin(image), extension=pin(extension))
@@ -189,10 +199,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "compiler", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--reference-source", type=Path)
     parser.add_argument("--compiler-sha", required=True)
     parser.add_argument("--cc", default="cc")
     args = parser.parse_args()
-    qualify(args.root, args.compiler, args.compiler_sha, args.output, args.cc)
+    qualify(args.root, args.compiler, args.compiler_sha, args.output, args.cc,
+            reference_source=args.reference_source)
 
 
 if __name__ == "__main__":

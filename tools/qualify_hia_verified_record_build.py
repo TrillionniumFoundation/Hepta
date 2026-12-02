@@ -68,6 +68,13 @@ def runtime_semantics_profile():
     generator.close();retains=reference() is not None
     del generator
     if reference() is not None:raise AssertionError('generator lifetime probe retained its token')
+    # A suspended genexpr has a separate host close fast path. Some maintenance
+    # releases retain its frame after close even though next/send are finished.
+    value=Token();reference=weakref.ref(value)
+    generator=(item for item in (value,));del value
+    next(generator);generator.close();started_retains=reference() is not None
+    del generator
+    if reference() is not None:raise AssertionError('started generator lifetime probe retained its token')
     generator=(item for item in ())
     with warnings.catch_warnings(record=True) as observed:
         warnings.simplefilter('always')
@@ -100,7 +107,8 @@ def runtime_semantics_profile():
     if generator_profile is None:raise AssertionError('unsupported generator effect profile')
     return {'policy_profile':policy,'has_replace':int(replace is not None),
             'dataclass_params_legacy':int(params==short),
-            'generator_close_created_retains':int(retains),'generator_throw_warn':int(bool(observed)),
+            'generator_close_created_retains':int(retains),
+            'generator_close_started_retains':int(started_retains),'generator_throw_warn':int(bool(observed)),
             'generator_policy_profile':generator_profile,
             'generator_reiterates_argument':reiterates,'generator_converts_unstarted_stop':converts,
             'equality_instructions':[[row.opname,row.argrepr] for row in eq],
@@ -119,6 +127,7 @@ def build(root,compiler,compiler_sha,output,cc=None):
              'HIA_RECORD_HAS_REPLACE':semantics['has_replace'],
              'HIA_DATACLASS_PARAMS_LEGACY':semantics['dataclass_params_legacy'],
              'HIA_GENERATOR_CLOSE_CREATED_RETAINS':semantics['generator_close_created_retains'],
+             'HIA_GENERATOR_CLOSE_STARTED_RETAINS':semantics['generator_close_started_retains'],
              'HIA_GENERATOR_THROW_WARN':semantics['generator_throw_warn'],
              'HIA_GENERATOR_POLICY_PROFILE':semantics['generator_policy_profile']}
     if inputs[str(compiler)]['sha256']!=compiler_sha:raise AssertionError('native compiler identity')
@@ -158,7 +167,8 @@ def build(root,compiler,compiler_sha,output,cc=None):
     if module.policy_image()!=image.read_bytes():raise AssertionError('embedded HIA bytes differ')
     expected_profile={'python_minor':sys.version_info.minor,'frozen_owner_is_final':int(profile['owner']=='final'),
                       **{name:semantics[name] for name in ('policy_profile','has_replace','dataclass_params_legacy',
-                         'generator_close_created_retains','generator_throw_warn','generator_policy_profile')}}
+                         'generator_close_created_retains','generator_close_started_retains',
+                         'generator_throw_warn','generator_policy_profile')}}
     if module.build_profile()!=expected_profile:raise AssertionError('compiled host profile differs')
     report['compiled_host_profile']=module.build_profile()
     segments=subprocess.check_output(['readelf','-lW',str(ext)],text=True);(output/'segments.txt').write_text(segments)

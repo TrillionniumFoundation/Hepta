@@ -287,8 +287,11 @@ def build(output, compiler, cold_report=None, *, development=False, cc=None):
     compiler_bytes = compiler.read_bytes()
     cold_bytes = None if development else Path(cold_report).resolve(strict=True).read_bytes()
     source_generation = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
-    shared_runtime = Path(sys.base_prefix) / 'lib' / sysconfig.get_config_var('LDLIBRARY')
-    shared_runtime_bytes = shared_runtime.resolve(strict=True).read_bytes()
+    shared_name, shared_directory = (sysconfig.get_config_var(name) for name in ('LDLIBRARY', 'LIBDIR'))
+    if not shared_name or not shared_directory:
+        raise ValueError('host runtime shared-library configuration is absent')
+    shared_runtime = (Path(shared_directory) / shared_name).resolve(strict=True)
+    shared_runtime_bytes = shared_runtime.read_bytes()
     cold_sources = None
     if not development:
         from tools.build_hia_json_preflight import admit_cold_build
@@ -322,6 +325,7 @@ def build(output, compiler, cold_report=None, *, development=False, cc=None):
         'runtime': {'version': sys.version, 'soabi': sysconfig.get_config_var('SOABI'),
                     'executable': pin(Path(sys.executable).resolve().read_bytes()),
                     'shared_library': pin(shared_runtime_bytes),
+                    'shared_library_path': str(shared_runtime),
                     'dataclasses': pin(Path(dataclasses.__file__).resolve().read_bytes()),
                     'compiled_profile': receipt['compiled_host_profile']},
         'mechanical_build': receipt,

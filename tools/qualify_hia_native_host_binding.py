@@ -27,6 +27,7 @@ import zipfile
 from tools import build_hia_native_host_binding as builder
 from tools.qualify_hia_verified_record_components import SOURCE_INPUTS as COMPONENT_INPUTS
 from tools.qualify_hia_verified_record_public import stage_package
+from tools.hia_verified_record_reference import resolve_reference, require_current_record
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL_SHA = '9ecd0fbdec86f5245d0dd7afeee94bfc1e7c55c2596f3bb7bea1077a2f5ba82d'
@@ -91,7 +92,8 @@ def qualify(output, compiler, cold_report=None, *, development=False, reference_
     if not __debug__:
         raise ValueError('host-binding qualification requires enabled assertions')
     compiler = Path(compiler).resolve(strict=True)
-    reference_source = (ROOT / builder.MODULE if reference_source is None else Path(reference_source)).resolve(strict=True)
+    reference_source = resolve_reference(ROOT, reference_source)
+    require_current_record((ROOT / builder.MODULE).read_bytes(), reference_source.read_bytes())
     if pin(reference_source)['sha256'] != ORIGINAL_SHA:
         raise ValueError('the independent, unchanged original record oracle is required')
     output = Path(output).absolute()
@@ -194,7 +196,7 @@ def qualify(output, compiler, cold_report=None, *, development=False, reference_
             stage = site
             if lane == 'reference':
                 stage = output / 'reference-site-packages'
-                stage_package(ROOT, stage)
+                stage_package(ROOT, stage, reference_source=reference_source)
             destination = output / ('public-' + lane + '.json')
             run('public-' + lane, [ROOT / 'tools/qualify_hia_verified_record_public.py', '--child', stage,
                 '--lane', lane, '--test-source', ROOT / 'tests/test_hia_program.py',

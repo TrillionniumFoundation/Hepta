@@ -57,8 +57,8 @@ def bind_record(namespace, builtins):
                 or profile.get('original_reference_distribution_modified') is not False):
             raise ValueError('unsupported host-binding profile')
         runtime = profile['runtime']
-        shared_name = sysconfig.get_config_var('LDLIBRARY')
-        shared = Path(sys.base_prefix) / 'lib' / shared_name if shared_name else None
+        shared_name, shared_directory = (sysconfig.get_config_var(name) for name in ('LDLIBRARY', 'LIBDIR'))
+        shared = Path(shared_directory) / shared_name if shared_name and shared_directory else None
         if (sys.implementation.name != 'cpython' or sys.version != runtime['version']
                 or sysconfig.get_config_var('SOABI') != runtime['soabi']
                 or _pin(Path(sys.executable).resolve().read_bytes()) != runtime['executable']
