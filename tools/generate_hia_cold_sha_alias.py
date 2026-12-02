@@ -60,6 +60,39 @@ class Builder(WordBuilder):
             return self.op('buffer.load.u64.be',[args[0],self.cast(args[1],'usize')],'u64')
         return super().expr(node)
 
+class ColdShaLiteralBuilder(Builder):
+    """Expose the existing seed's adjacent literal shift/index patterns.
+
+    General authoring shares immutable constants within a block. The native
+    cold-endian-shift seed recognizes an immediate shift only when its equal
+    constant is adjacent, and a fixed access only after constant/usize cast.
+    Repeat those pure bindings here without changing any scalar expression,
+    effect, checked operation or control edge. Other users retain Builder.
+    """
+    def expr(self,node):
+        if (isinstance(node,ast.BinOp)
+                and isinstance(node.op,(ast.LShift,ast.RShift))
+                and isinstance(node.right,ast.Constant)
+                and type(node.right.value) is int and 0 <= node.right.value < 64):
+            left=self.expr(node.left)
+            assert left[1]=='u64'
+            right=self.op('const',[],'u64',value=node.right.value)
+            operation='int.shl.checked' if isinstance(node.op,ast.LShift) else 'int.shr.checked'
+            return self.op(operation,[left,right],left[1])
+        if (isinstance(node,ast.Call) and isinstance(node.func,ast.Name)
+                and node.func.id in ('word_load','word_load_be','word_store')
+                and len(node.args) >= 2 and isinstance(node.args[1],ast.Constant)
+                and type(node.args[1].value) is int and 0 <= node.args[1].value <= 2147483639):
+            view=self.expr(node.args[0])
+            value=self.expr(node.args[2]) if node.func.id=='word_store' else None
+            index=self.op('const',[],'u64',value=node.args[1].value)
+            index=self.cast(index,'usize')
+            if value is not None:
+                return self.op('buffer.store.u64.le',[view,index,self.cast(value,'u64')])
+            return self.op('buffer.load.u64.be' if node.func.id=='word_load_be' else 'buffer.load.u64.le',
+                           [view,index],'u64')
+        return super().expr(node)
+
 class BooleanAlgebra(ast.NodeTransformer):
     def visit_Assign(self,node):
         node=self.generic_visit(node)
@@ -315,6 +348,44 @@ def nonalias_source():
     module = static_schedule_blocks(module)
     return ast.unparse(ast.fix_missing_locations(module))+'\n'
 
+def scheduled_nonalias_source():
+    """Keep the original ordered reads and group each round's total additions.
+
+    The t1 expression reads one or two words among otherwise total u64 sums.
+    Move those reads ahead of the sums in their existing order. No read crosses
+    another memory effect, checked operation or control edge. This avoids
+    discarding the seed's cached accumulator between successive additions.
+    The shared nonalias_source and Builder remain unchanged for CNF consumers.
+    """
+    module=ast.parse(nonalias_source())
+    assert not any(isinstance(n,ast.Name) and n.id.startswith('cold_t1_load_') for n in ast.walk(module))
+
+    class Schedule(ast.NodeTransformer):
+        loads=0
+        rounds=0
+        def visit_Assign(self,node):
+            if not (len(node.targets)==1 and isinstance(node.targets[0],ast.Name)
+                    and node.targets[0].id=='t1'):
+                return self.generic_visit(node)
+            assert all(isinstance(n.op,ast.Add) for n in ast.walk(node.value) if isinstance(n,ast.BinOp))
+            prelude=[]
+            class Reads(ast.NodeTransformer):
+                def visit_Call(self,call):
+                    assert isinstance(call.func,ast.Name) and call.func.id=='word_load'
+                    assert len(call.args)==2 and ast.unparse(call.args[0])=='w'
+                    name='cold_t1_load_'+str(len(prelude))
+                    prelude.append(ast.Assign(targets=[ast.Name(id=name,ctx=ast.Store())],value=copy.deepcopy(call)))
+                    return ast.copy_location(ast.Name(id=name,ctx=ast.Load()),call)
+            node.value=Reads().visit(node.value)
+            assert len(prelude) in (1,2)
+            self.loads+=len(prelude)
+            self.rounds+=1
+            return prelude+[node]
+    schedule=Schedule()
+    schedule.visit(module)
+    assert (schedule.loads,schedule.rounds)==(64,56)
+    return ast.unparse(ast.fix_missing_locations(module))+'\n'
+
 def packer_source():
     prefix,old_hole,fast_hole=template()
     s=f'''def pack(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
@@ -351,17 +422,19 @@ def put(o:mutbuf,at:u64,value:u64) -> u64:
     s+=''.join(f'    store(o, at + {i}, (value >> {8*i}) & 255)\n' for i in range(4))+'    return 0\n'
     return s
 
-def document(source,module):
+def document(source,module,*,literal_operands=False):
+    assert not literal_operands or module=='cold_sha256_nonalias'
+    builder_class=ColdShaLiteralBuilder if literal_operands else Builder
     nodes=ast.parse(source).body;names={n.name:'f'+str(i)for i,n in enumerate(nodes)}
     signatures={n.name:([a.annotation.id for a in n.args.args],n.returns.id)for n in nodes}
     total=total_scalar_functions(nodes);functions=[]
     for node in nodes:
-        b=Builder(node,names,signatures,total);b.statements(node.body)
+        b=builder_class(node,names,signatures,total);b.statements(node.body)
         functions.append({'name':names[node.name],'params':[b.param(v)for v in b.params],'returns':[b.returns],'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
     return compact_authoring_cfg({'schema':'hepta.hia.program.v9','module':module,'functions':functions})
 
 def main():
-    for name,source in [('cold_sha256_nonalias',nonalias_source()),('cold_sha256_alias_packer',packer_source())]:
-        doc=document(source,name);raw=render_assembly(doc).encode();(ROOT/'examples/hia_bootstrap'/(name+'.hepta')).write_bytes(raw)
+    for name,source,literal_operands in [('cold_sha256_nonalias',scheduled_nonalias_source(),True),('cold_sha256_alias_packer',packer_source(),False)]:
+        doc=document(source,name,literal_operands=literal_operands);raw=render_assembly(doc).encode();(ROOT/'examples/hia_bootstrap'/(name+'.hepta')).write_bytes(raw)
         print(name,len(raw),len(doc['functions']),sum(len(f['blocks'])for f in doc['functions']),sum(len(b['ops'])for f in doc['functions']for b in f['blocks']))
 if __name__=='__main__':main()
