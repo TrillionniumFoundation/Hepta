@@ -96,6 +96,10 @@ def main():
     def git(*args):
         return subprocess.check_output(["git", "--no-replace-objects", *args])
     require(git("rev-parse", source["head"] + "^{tree}").decode().strip() == source["tree"], "producer source tree differs")
+    reader_source = {"head": git("rev-parse", "HEAD").decode().strip(),
+                     "tree": git("rev-parse", "HEAD^{tree}").decode().strip(),
+                     "tracked_status": git("status", "--porcelain=v1", "--untracked-files=no").decode()}
+    require(reader_source["tracked_status"] == "", "independent reader source is dirty")
     run = request_api(repository, "actions/runs/" + str(config["run_id"]))
     require(run["head_sha"] == source["head"] and run["status"] == "completed"
             and run["conclusion"] == "success" and run["run_attempt"] == 1,
@@ -179,6 +183,12 @@ def main():
             require(object_sha(prior) == delivery["files"][name]["git_blob"], "unchanged source Git blob differs")
     require(set(changed) == set(["native/bootstrap/linux-x86_64/bin/hia-cold-build","native/bootstrap/linux-x86_64/bin/hia-cold-qualification-driver","native/bootstrap/linux-x86_64/manifest.json","native/frontend/linux-x86_64/bin/hia-native-distribution","native/frontend/linux-x86_64/manifest.json"]),
             "unexpected executable or source change in fixed delivery")
+    terminal_reader_source = {"head": git("rev-parse", "HEAD").decode().strip(),
+                              "tree": git("rev-parse", "HEAD^{tree}").decode().strip(),
+                              "tracked_status": git("status", "--porcelain=v1", "--untracked-files=no").decode()}
+    require(terminal_reader_source == reader_source, "independent reader source changed during complete readback")
+    result["reader_source_before"] = reader_source
+    result["reader_source_after"] = terminal_reader_source
     result.update(passed=True, thirteen_delivery_files=delivery["files"],
                   unchanged_existing_payloads=8, changed_paths=sorted(changed),
                   reports=delivery["reports"], source_manifest=bootstrap["source_manifest"])
