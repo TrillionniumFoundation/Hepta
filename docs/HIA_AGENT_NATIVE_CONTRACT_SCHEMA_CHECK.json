@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "5ad3e44808397b4f9994c54d44a988d376bb2a6b2aef3a83f3e36f3774268319",
+  "catalog_sha256": "6ec74dddbffeef5270c5eebb0638c87a8f7a540f8f38b8703ef8e471af582393",
   "document_sha256": "7ebe962763d36ff0a24880d40c89cff94e7afb5c3b473ee210a3d8abc8532fe8",
-  "generator_sha256": "0ae079411b8f652d0c5cd2004054797ccaf82d1e2e7fd3ba25beb1bb3d8707ce",
+  "generator_sha256": "12539b36c80bb8a722bcf919319727faec7535050b165efa1c335e70b5a21ee5",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 79,
+  "check_count": 84,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -318,6 +318,31 @@
       "case": "verify.complete_proof_scope",
       "passed": true,
       "expected": "accept"
+    },
+    {
+      "case": "verify.native_selection_required",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.invalid_native_selection.0",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.invalid_native_selection.12",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.invalid_native_selection.63",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.invalid_native_selection.65",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "verify.scope_requires_schema",
