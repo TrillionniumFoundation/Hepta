@@ -6,8 +6,10 @@ on:
       - 'tools/hia_source_locations.py'
       - 'tools/hia_c_header.py'
       - 'tests/test_hia_source_locations.py'
+      - 'tests/test_hia_compact_locations.py'
       - 'tests/fixtures/hia_source_locations/**'
       - 'tests/test_hia_c_header.py'
+      - 'experiments/hia_author_tools/**'
       - 'hepta/**'
   push:
     paths:
@@ -15,8 +17,10 @@ on:
       - 'tools/hia_source_locations.py'
       - 'tools/hia_c_header.py'
       - 'tests/test_hia_source_locations.py'
+      - 'tests/test_hia_compact_locations.py'
       - 'tests/fixtures/hia_source_locations/**'
       - 'tests/test_hia_c_header.py'
+      - 'experiments/hia_author_tools/**'
       - 'hepta/**'
   workflow_dispatch:
 permissions:
@@ -34,4 +38,8 @@ jobs:
           gcc --version
           clang --version
           ld --version
-          python -B -m unittest -v tests.test_hia_source_locations tests.test_hia_c_header
+          python -B -m unittest -v tests.test_hia_source_locations tests.test_hia_compact_locations tests.test_hia_c_header
+      - name: Replay the frozen repairs and the original Core, object and C header identities
+        run: |
+          python -B experiments/hia_author_tools/repair/replay.py
+          python -B experiments/hia_author_tools/replay_compatibility.py --cc gcc --cc clang

@@ -109,7 +109,13 @@ class CHeaderTests(unittest.TestCase):
         description = describe_abi(program, foreign_buffer_exports=BORROWED)
         self.assertEqual(description["core_sha256"], program.sha256)
         self.assertEqual(description["object_sha256"], sha256(expected.object_bytes).hexdigest())
-        self.assertEqual({entry["name"] for entry in description["exports"]}, set(expected.exports))
+        exports = {entry["name"]: entry for entry in description["exports"]}
+        self.assertEqual(set(exports), set(expected.exports))
+        self.assertEqual({name: entry["max_extent"] for name, entry in exports.items()
+                          if entry["abi"] == "borrowed-bytes"}, dict(BORROWED))
+        self.assertEqual([param["type"] for param in exports["read_at"]["parameters"]],
+                         ["const uint8_t *", "uint64_t", "uint64_t"])
+        self.assertEqual(description["borrowed_result"]["status_shift"], 32)
         header = generate_header(program, foreign_buffer_exports=BORROWED)
         self.assertEqual(header, generate_header(program, foreign_buffer_exports=BORROWED))
         after = emit_program_machine(program, foreign_buffer_exports=BORROWED)
@@ -125,10 +131,29 @@ class CHeaderTests(unittest.TestCase):
             generate_header(program, target="aarch64-unknown-linux-gnu", foreign_buffer_exports=(("mixed", 8),))
         document = caller_program()
         scalar = next(fn for fn in document["functions"] if fn["name"] == "signed_identity")
-        for reserved in ("switch", "uint32_t"):
+        for reserved in ("switch", "uint32_t", "main"):
             scalar["name"] = reserved
             with self.subTest(name=reserved), self.assertRaises(ValueError):
                 generate_header(verify_program(document), foreign_buffer_exports=BORROWED)
+
+    def test_standard_library_symbols_and_math_variants(self):
+        params = [("value", "i8")]
+        fn = f("hia_sqrtf", params, ["i8"], [], [b("entry", params, [], ret("value"))])
+        document = {"schema": "hepta.hia.program.v8", "module": "caller_names", "functions": [fn]}
+        # These valid HIA names would conflict with declarations available to
+        # hosted C callers, even when the HIA-only function types differ.
+        reserved = ("log", "sqrt", "abs", "printf", "strlen", "logf", "logl",
+                    "sqrtf", "sqrtl", "fmodf", "fmodl", "powl", "atan2f")
+        for name in reserved:
+            with self.subTest(name=name):
+                fn["name"] = name
+                verified = verify_program(document)
+                with self.assertRaisesRegex(ValueError, name):
+                    generate_header(verified)
+        for name in ("hia_sqrtf", "log_score"):
+            with self.subTest(name=name):
+                fn["name"] = name
+                self.assertIn(f"int8_t {name}(", generate_header(verify_program(document)))
 
     def test_cli_file_matches_library_api(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -143,6 +168,10 @@ class CHeaderTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(output.read_text(), generate_header(verify_program(source.read_bytes()),
                                                                   foreign_buffer_exports=BORROWED))
+            output.write_text("prior caller artifact\n", encoding="utf-8")
+            existing = subprocess.run(args, cwd=directory, capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(existing.returncode, 0)
+            self.assertEqual(output.read_text(), "prior caller artifact\n")
 
 
 @unittest.skipUnless(platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"}

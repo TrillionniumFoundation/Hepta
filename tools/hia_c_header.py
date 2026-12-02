@@ -34,11 +34,62 @@ _C_KEYWORDS = frozenset("""
     short signed sizeof static static_assert struct switch thread_local true typedef typeof
     typeof_unqual union unsigned void volatile while
 """.split())
-# Names introduced by <stdint.h>, including width and limit macros in C23.
-_STDINT_NAME = re.compile(
-    r"u?int(?:(?:_least|_fast)?(?:8|16|32|64)|max|ptr)_t|"
-    r"(?:U?INT(?:(?:_LEAST|_FAST)?(?:8|16|32|64)|MAX|PTR)|PTRDIFF|SIZE|"
-    r"SIG_ATOMIC|WCHAR|WINT)_(?:C|MAX|MIN|WIDTH)"
+# The public header is consumed as hosted C11/C17. N1570 7.1.3 reserves
+# standard external identifiers even before the caller includes their headers.
+# Keep these names independent of the compiling host's particular libc.
+_C_LIBRARY_NAMES = frozenset("""
+    assert errno setlocale localeconv signal raise setjmp longjmp
+    offsetof va_arg va_copy va_end va_start NULL
+    imaxabs imaxdiv wcstoimax wcstoumax
+    feclearexcept fegetexceptflag feraiseexcept fesetexceptflag fetestexcept
+    fegetround fesetround fegetenv feholdexcept fesetenv feupdateenv
+    atof atoi atol atoll rand srand aligned_alloc calloc free malloc realloc
+    abort atexit at_quick_exit exit quick_exit getenv system bsearch qsort
+    abs labs llabs div ldiv lldiv mblen mbtowc wctomb mbstowcs wcstombs
+    remove rename tmpfile tmpnam fclose fflush fopen freopen setbuf setvbuf
+    fprintf fscanf printf scanf snprintf sprintf sscanf vfprintf vfscanf
+    vprintf vscanf vsnprintf vsprintf vsscanf fgetc fgets fputc fputs getc
+    getchar putc putchar puts ungetc fread fwrite fgetpos fseek fsetpos ftell
+    rewind clearerr feof ferror perror
+    clock difftime mktime time timespec_get asctime ctime gmtime localtime
+    call_once c16rtomb c32rtomb mbrtoc16 mbrtoc32 fwprintf fwscanf swprintf
+    swscanf vfwprintf vfwscanf vswprintf vswscanf vwprintf vwscanf wprintf
+    wscanf fgetwc fgetws fputwc fputws fwide getwc getwchar putwc putwchar
+    ungetwc wmemchr wmemcmp wmemcpy wmemmove wmemset btowc wctob mbsinit
+    mbrlen mbrtowc wcrtomb mbsrtowcs wctrans wctype
+    fpclassify signbit math_errhandling complex imaginary I
+    set_constraint_handler_s abort_handler_s ignore_handler_s
+    tmpfile_s tmpnam_s fopen_s freopen_s gets_s fprintf_s fscanf_s printf_s
+    scanf_s snprintf_s sprintf_s sscanf_s vfprintf_s vfscanf_s vprintf_s
+    vscanf_s vsnprintf_s vsprintf_s vsscanf_s fwprintf_s fwscanf_s swprintf_s
+    swscanf_s vfwprintf_s vfwscanf_s vswprintf_s vswscanf_s vwprintf_s
+    vwscanf_s wprintf_s wscanf_s snwprintf_s vsnwprintf_s getenv_s bsearch_s
+    qsort_s wctomb_s mbstowcs_s wcrtomb_s mbsrtowcs_s asctime_s ctime_s
+    gmtime_s localtime_s
+    FILE stdin stdout stderr fpos_t sig_atomic_t jmp_buf fenv_t fexcept_t
+    div_t ldiv_t lldiv_t imaxdiv_t clock_t time_t size_t ptrdiff_t va_list
+    wchar_t wint_t wctrans_t wctype_t mbstate_t char16_t char32_t max_align_t
+    float_t double_t once_flag rsize_t errno_t constraint_handler_t
+""".split())
+# <math.h> and <complex.h> each declare double, float (f) and long double
+# (l) versions. New complex families here also cover 7.31.1.
+_MATH_STEMS = """
+    acos asin atan atan2 cos sin tan acosh asinh atanh cosh sinh tanh exp
+    exp2 expm1 frexp ilogb ldexp log log10 log1p log2 logb modf scalbn
+    scalbln cbrt fabs hypot pow sqrt erf erfc lgamma tgamma ceil floor
+    nearbyint rint lrint llrint round lround llround trunc fmod remainder
+    remquo copysign nan nextafter nexttoward fdim fmax fmin fma
+    cacos casin catan ccos csin ctan cacosh casinh catanh ccosh csinh ctanh
+    cexp clog cabs cpow csqrt carg cimag conj cproj creal
+    cerf cerfc cexp2 cexpm1 clog10 clog1p clog2 clgamma ctgamma
+""".split()
+_C_MATH_NAMES = frozenset(stem + suffix for stem in _MATH_STEMS for suffix in ("", "f", "l"))
+# C11 7.31 reserves entire families, e.g. "str" followed by a lowercase
+# letter. "str_score" and "log_score" remain ordinary external identifiers.
+_C_LIBRARY_PATTERN = re.compile(
+    r"(?:is|to|str|mem|wcs|atomic_|memory_|cnd_|mtx_|thrd_|tss_)[a-z].*|"
+    r"(?:E[A-Z0-9]|(?:FE_|LC_|SIG_?|ATOMIC_|TIME_)[A-Z]|(?:PRI|SCN)[a-zX]).*|"
+    r"u?int\w*_t|U?INT\w*_(?:C|MAX|MIN|WIDTH)|(?:PTRDIFF|SIZE|WCHAR|WINT)_(?:MAX|MIN|WIDTH)"
 )
 _STATUS_CODES = {"ok": ABI_OK, "extent": ABI_EXTENT, "null": ABI_NULL,
                  "address": ABI_ADDRESS, "alias": ABI_ALIAS}
@@ -61,8 +112,11 @@ def describe_abi(program: VerifiedProgram, *, foreign_buffer_exports=(), target=
     bounds = dict(machine.foreign_buffer_exports)
     exports = []
     for name in machine.exports:
-        if name.startswith("_") or name in _C_KEYWORDS or _STDINT_NAME.fullmatch(name):
-            raise ValueError(f"export {name!r} is reserved in C or conflicts with <stdint.h>")
+        if name == "main":
+            raise ValueError("export 'main' conflicts with the hosted C program entry point")
+        if (name.startswith("_") or name in _C_KEYWORDS or name in _C_LIBRARY_NAMES
+                or name in _C_MATH_NAMES or _C_LIBRARY_PATTERN.fullmatch(name)):
+            raise ValueError(f"export {name!r} conflicts with the hosted C language or standard library namespace")
         fn = functions[name]
         parameters = []
         for i, param in enumerate(fn["params"]):

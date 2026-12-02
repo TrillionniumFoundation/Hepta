@@ -16,6 +16,8 @@ For an accepted program the status is `accepted`. For a rejected program the JSO
 
 Lines and UTF-8 byte columns are one-based. Absolute byte offsets are zero-based and half-open. CRLF contributes two bytes to the offset of the next line. Keep the original bytes when applying ranges.
 
+When the caller already has the original v1 diagnostic, add `--format compact` for its location supplement. The first line contains the status and full source SHA-256. Each subsequent line gives the role, line, column and byte range of one location. The default JSON output includes the original diagnostic.
+
 ## Call a HIA object from C
 
 Build the header and object from the same source, target and export settings. This example uses the scalar export `increment` and the repository's `hia` command (install with `python -m pip install .`).
@@ -44,4 +46,4 @@ python -m tools.hia_c_header --source examples/hia_safe_core/guarded_update.core
 
 The JSON includes the actual export names, parameter order and C types, the Core and object hashes, and each declared bound. Each borrowed parameter expands to a pointer and a 64-bit byte length. A read-only borrow uses a pointer to const bytes. For these exports the high 32 bits of the returned word carry ABI status and the low 32 bits carry the Core result on success. The scalar profile uses ordinary scalar returns. Give the same explicit borrowed exports to the direct backend when building the object or shared library. The generator can write to stdout or publish a new file.
 
-Run the independent executable controls with `python -m unittest -v tests.test_hia_source_locations tests.test_hia_c_header` on Linux x86-64 with GNU ld, GCC and Clang.
+Run the independent executable controls with `python -m unittest -v tests.test_hia_source_locations tests.test_hia_compact_locations tests.test_hia_c_header` on Linux x86-64 with GNU ld, GCC and Clang.

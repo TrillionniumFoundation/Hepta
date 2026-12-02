@@ -202,17 +202,37 @@ def locate_assembly(source: bytes, *, expected_sha256: str) -> dict:
                 diagnostic=diagnostic, primary=primary, related=related)
 
 
+def format_compact(result: dict) -> str:
+    """Return the SHA-bound location supplement, including its final LF."""
+    lines = [f"{result['status']} {result['source_sha256']}"]
+
+    def append_span(role, span):
+        lines.append(f"{role} L{span['line']}:{span['column']} "
+                     f"[{span['start_byte']},{span['end_byte']})")
+
+    if result["primary"] is not None:
+        append_span("primary", result["primary"])
+    for span in result["related"]:
+        append_span("related", span)
+    return "\n".join(lines) + "\n"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--expected-sha256", required=True)
+    parser.add_argument("--format", choices=("json", "compact"), default="json",
+                        help="compact returns just the status, source SHA-256 and byte spans")
     args = parser.parse_args(argv)
     try:
         source = read_bounded(args.source, limit=assembly.MAX_SOURCE_BYTES)
         report = locate_assembly(source, expected_sha256=args.expected_sha256)
     except (ValueError, OSError) as error:
         parser.exit(2, f"{parser.prog}: {error}\n")
-    print(json.dumps(report, sort_keys=True))
+    if args.format == "compact":
+        sys.stdout.write(format_compact(report))
+    else:
+        print(json.dumps(report, sort_keys=True))
     return 2 if report["status"] == "stale" else 0
 
 
