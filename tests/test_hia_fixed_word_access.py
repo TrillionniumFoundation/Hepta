@@ -55,7 +55,7 @@ class FixedWordAccessTests(unittest.TestCase):
         from tools.generate_hia_execution_budget import source_program as budget_source
         self.assertEqual(sha256(FIXTURE.read_bytes()).hexdigest(),
                          '6d8cedbd84295b8011b7a2453be68057797a45d3a20d57b1bbc2427c1cc1557a')
-        capture = {node.name: node for node in ast.parse(capture_source()).body}
+        capture = {node.name: node for node in ast.parse(capture_source(word_memory=False)).body}
         budget = {node.name: node for node in ast.parse(budget_source()).body}
         for name in ('read_word', 'get', 'set'):
             self.assertEqual(ast.dump(capture[name]), ast.dump(budget[name]))

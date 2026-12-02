@@ -17,6 +17,7 @@ if __package__ in {None, ''}:
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 from tools.build_hia_agent_batch_commit import digest, verify_placement
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.generate_hia_native_filter import read_adapter_binding
 from tools.qualify_hia_selfhost import compile_stage
 from tools.qualify_hia_selfhost_cli import inspect_executable
@@ -105,8 +106,8 @@ def build(output, compiler, cold_report):
     sources = {name: (ROOT / name).read_bytes() for name in
                (*unit_files.values(), *filters.values(), ADAPTER, DRIVER,
                 ADAPTER_READER, ADAPTER_BINDING_READER)}
-    if any(admitted.get(name) != digest(raw) for name, raw in sources.items()):
-        raise ValueError('native Agent Store source differs from admitted cold source')
+    binding_inputs = capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
+                                            admitted, {PLAN: plan_bytes, **sources}, root=ROOT)
     binding = read_adapter_binding(sources[unit_files['packer']], sources[ADAPTER],
                                    calls=len(ROOT_INSTRUCTIONS))
     output.mkdir(mode=0o700)
@@ -148,6 +149,7 @@ def build(output, compiler, cold_report):
             or any(digest((output / 'module-root' / f"module-{group['role']}.bin").read_bytes()) != group['sha256']
                    for group in plan['modules'])):
         raise ValueError('Agent Store build inputs changed before publication')
+    binding_inputs.unchanged()
     executable = output / 'hia-agent-store'
     write_new(executable, binary, 0o500)
     report = {
@@ -169,6 +171,7 @@ def build(output, compiler, cold_report):
         'pack_receipt': pack_receipt,
         'default_agent_store_replaced': False,
     }
+    report.update(binding_inputs.report_fields())
     write_new(output / 'build.json', (json.dumps(report, indent=2, sort_keys=True) + '\n').encode())
     return executable
 

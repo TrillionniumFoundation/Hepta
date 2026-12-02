@@ -1,0 +1,164 @@
+name: HIA native record components
+
+on:
+  push:
+    paths:
+      - '.github/workflows/hia-native-record.yml'
+      - 'hepta/**'
+      - 'tools/*hia*'
+      - 'examples/hia_bootstrap/**'
+      - 'pyproject.toml'
+  pull_request:
+    paths:
+      - '.github/workflows/hia-native-record.yml'
+      - 'hepta/**'
+      - 'tools/*hia*'
+      - 'examples/hia_bootstrap/**'
+      - 'pyproject.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-native-record-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  components:
+    name: CPython ${{ matrix.python-version }} native record components
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HIA_RECORD_PYTHON_VERSION: ${{ matrix.python-version }}
+      HIA_RECORD_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Locate the runner evidence directory
+        run: |
+          set -euo pipefail
+          printf 'HIA_RECORD_JOB_ROOT=%s/hia-native-record-%s\n' "$RUNNER_TEMP" "$HIA_RECORD_PYTHON_VERSION" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Prepare isolated evidence directory
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import json, os, platform, subprocess, sys
+          from pathlib import Path
+          root = Path(os.environ["HIA_RECORD_JOB_ROOT"])
+          root.mkdir(mode=0o700, parents=True, exist_ok=False)
+          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          if head != os.environ["HIA_RECORD_SOURCE_COMMIT"]:
+              raise SystemExit("checkout differs from the requested exact source commit")
+          (root / "environment.json").write_text(json.dumps({
+              "source_commit": head, "python": sys.version,
+              "platform": platform.platform(), "machine": platform.machine(),
+              "scope": "native record components; full cold and default activation remain separate"
+          }, indent=2, sort_keys=True) + "\n")
+          PY
+      - name: Install the existing frozen bootstrap dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+          python -m pip freeze > "$HIA_RECORD_JOB_ROOT/pip-freeze.txt"
+      - name: Regenerate and publish recoverable HIA source
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import hashlib, json, os, subprocess, sys
+          from pathlib import Path
+          from tools.qualify_hia_verified_record_bootstrap import publish_file
+          evidence = Path(os.environ["HIA_RECORD_JOB_ROOT"])
+          target = Path("examples/hia_bootstrap/verified_record.hepta")
+          original = target.read_bytes()
+          (evidence / "checked-in-verified_record.hepta").write_bytes(original)
+          subprocess.run([sys.executable, "-B", "-m", "tools.generate_hia_verified_record",
+                          "--output", str(target)], check=True)
+          raw = target.read_bytes()
+          if not raw.isascii():
+              raise SystemExit("generated record HIA source is not ASCII")
+          copy = evidence / "verified_record.hepta"
+          copy.write_bytes(raw)
+          metadata = publish_file(copy, "HIA_RECORD_SOURCE_V1", {
+              "schema": "hepta.verified-record-generated-source.v1",
+              "source_commit": os.environ["HIA_RECORD_SOURCE_COMMIT"],
+              "python": sys.version, "repository_path": target.as_posix(),
+              "checked_in_sha256": hashlib.sha256(original).hexdigest(),
+              "matches_checked_in": raw == original,
+              "expected_native_image": {
+                  "bytes": 350331,
+                  "sha256": "a515d58cd53ce956837b9706160d3c4b8951746dcef16290ad758731a1b54c02"
+              }
+          })
+          (evidence / "generated-source.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
+          PY
+      - name: Rebuild and pin B1 B2 B3 through the existing B0 boundary
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_verified_record_bootstrap \
+            --output "$HIA_RECORD_JOB_ROOT/bootstrap"
+      - name: Qualify all record components on one native image
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_verified_record_components \
+            --root "$GITHUB_WORKSPACE" \
+            --compiler "$HIA_RECORD_JOB_ROOT/bootstrap/B3.image.bin" \
+            --compiler-sha acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9 \
+            --output "$HIA_RECORD_JOB_ROOT/components" --cc cc
+      - name: Check the independent local HIA image identity
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path(os.environ["HIA_RECORD_JOB_ROOT"])
+          source = json.loads((root / "generated-source.json").read_text())
+          raw = (root / "components/build/verified_record.image.bin").read_bytes()
+          actual = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+          if actual != source["expected_native_image"]:
+              raise SystemExit(f"native image differs from the independent local build: {actual}")
+          print(json.dumps({"native_image_matches_independent_build": True, **actual}), flush=True)
+          PY
+      - name: Qualify the explicit host-binding wheel and actual pip installation
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_native_host_binding \
+            --compiler "$HIA_RECORD_JOB_ROOT/bootstrap/B3.image.bin" \
+            --output "$HIA_RECORD_JOB_ROOT/host-binding" --development --cc cc
+      - name: Publish complete evidence bytes and gate summaries
+        if: always()
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_verified_record_bootstrap \
+            --publish-evidence "$HIA_RECORD_JOB_ROOT"
+      - name: Require the qualified generated HIA in the checked commit
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          metadata = json.loads((Path(os.environ["HIA_RECORD_JOB_ROOT"]) / "generated-source.json").read_text())
+          if metadata["matches_checked_in"] is not True:
+              raise SystemExit("The qualified generated source is not committed; recover the logged source and commit it.")
+          print("Qualified generated source matches the checked commit.", flush=True)
+          PY
+      - name: Preserve complete bootstrap component and installed-wheel evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-native-record-${{ matrix.python-version }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.HIA_RECORD_JOB_ROOT }}/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

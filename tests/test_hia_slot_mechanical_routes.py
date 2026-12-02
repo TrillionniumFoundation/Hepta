@@ -46,7 +46,7 @@ class SlotMechanicalDualRouteSourceTests(unittest.TestCase):
                 self.assertEqual(dump(definition(selected, "_bridge_" + str(mode))),
                                  dump(ast.parse(frozen["templates"][str(mode)]).body[0]))
         self.assertNotIn("_preload_mechanical", frame)
-        from tools.hia_frozen_component_sources import reviewed_source
+        from tools.hia_current_store_source_history import reviewed_source
         name = "hepta/hia_native_helpers.py"
         current = (ROOT / name).read_bytes()
         tree = ast.parse(reviewed_source(ROOT, name, current))

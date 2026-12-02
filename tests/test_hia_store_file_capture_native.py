@@ -16,7 +16,7 @@ from hepta.hia_agent_assembly import render_assembly
 from tests import hia_store_file_capture_controls as controls
 from tests import hia_store_file_capture_owned_fd_v2_oracle as oracle
 from tools import generate_hia_store_file_capture as generator
-from tools import qualify_hia_store_file_capture_owned_fd_v2 as qualification
+from tools import qualify_hia_store_file_capture_observations_v3 as qualification
 ROOT=Path(__file__).resolve().parents[1]
 COLD='HEPTA_HIA_STORE_FILE_CAPTURE_COLD_REPORT'
 DEVELOPMENT='HEPTA_HIA_STORE_FILE_CAPTURE_DEVELOPMENT_COMPILER'
@@ -39,6 +39,19 @@ class StoreFileCaptureSourceTests(unittest.TestCase):
             definitions=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name==name]
             self.assertEqual(len(definitions),2)
             original=b''.join(lines[definitions[0].lineno-1:definitions[0].end_lineno])
+            if name == 'capture_path':
+                # The artifact-capture route retains the complete original
+                # under one explicit private name. Bind its whole current
+                # dispatch body before undoing only that definition-name edit.
+                self.assertEqual(sha256(original).hexdigest(),
+                    '41797a0b2e55a24cbdcb42dd8f8f07b55d4f79ee8900946f8bc0ddbce6d8e458')
+                retained=[n for n in tree.body if isinstance(n,ast.FunctionDef)
+                          and n.name == '_reference_capture_path']
+                self.assertEqual(len(retained),1)
+                original=b''.join(lines[retained[0].lineno-1:retained[0].end_lineno])
+                prefix=b'def _reference_capture_path('
+                self.assertTrue(original.startswith(prefix))
+                original=b'def capture_path('+original[len(prefix):]
             self.assertEqual(sha256(original).hexdigest(),oracle.PINNED[name])
         self.assertEqual(native.SOURCE.read_bytes(),render_assembly(generator.document()).encode())
         self.assertEqual(len(native.PORTS),73)
@@ -78,6 +91,11 @@ class StoreFileCaptureSourceTests(unittest.TestCase):
         finally:
             if saved is None:os.environ.pop(native.SELECTOR,None)
             else:os.environ[native.SELECTOR]=saved
+
+    def test_v3_public_observation_reader_negative_controls(self):
+        from tests.test_hia_store_file_capture_observations_v3 import exercise_controls
+        self.assertEqual(exercise_controls(self), 38)
+
 
 class StoreFileCaptureNativeTests(unittest.TestCase):
     @classmethod

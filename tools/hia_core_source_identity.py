@@ -67,7 +67,12 @@ def _digest_file(path, *, expected_blob=None, expected_mode=None):
         digest = sha256()
         blob_digest = (sha1(b"blob " + str(opened.st_size).encode("ascii") + b"\0")
                        if expected_blob is not None else None)
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        total, limit = 0, opened.st_size + 1
+        while total < limit:
+            chunk = stream.read(min(1024 * 1024, limit - total))
+            if not chunk:
+                break
+            total += len(chunk)
             digest.update(chunk)
             if blob_digest is not None:
                 blob_digest.update(chunk)
@@ -75,7 +80,8 @@ def _digest_file(path, *, expected_blob=None, expected_mode=None):
     after = path.lstat()
     signatures = {(v.st_dev, v.st_ino, v.st_mode, v.st_size, v.st_mtime_ns, v.st_ctime_ns)
                   for v in (before, opened, after_fd, after)}
-    _require(len(signatures) == 1, "file changed during identity read: " + str(path))
+    _require(len(signatures) == 1 and total == opened.st_size,
+             "file changed during identity read: " + str(path))
     if blob_digest is not None:
         _require(blob_digest.hexdigest() == expected_blob,
                  "source bytes differ from raw HEAD blob: " + str(path))

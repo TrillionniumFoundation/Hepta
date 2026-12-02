@@ -65,7 +65,7 @@ The complete current cold DATA reader must independently consume all original re
 
 The original R3 fixture retains its exact bytes and SHA. It describes its original source, not the current 47-method scope. The source gate proves four exact observer allocation/copy edits and two exact test-file additions by reconstructing the complete original files and replaying the complete current files. Both original `execute` bodies and the exact opt-in tails are also checked. The independent reader keeps its own segment reconstruction and current-source pins. A historical 44-method report cannot satisfy the current 47-method status, source profile, complete ordered IDs or full reports. This source relation is not execution evidence or a whole-native qualification.
 
-`--scope cold` runs the explicit fresh-source command above with the original 240-second outer limit, including source export, and the unchanged internal 180+3 owner. A producer success still requires the full independent cold reader.
+`--scope cold` invokes `tools/replay_hia_native_cold.py` with the native distribution observer's existing combined stage budget (currently 756 seconds). This current route constructs the native bootstrap before cold, so its outer supervisor shares `native_distribution_observer_timeout(cold_only=True)` instead of interrupting both stages after the former 240-second limit. The HIA cold owner's internal 180+3 limit is unchanged. A producer success still requires the full independent cold reader.
 
 `tools/read_hia_cold_native_transport.py` independently binds all regression reports, command/result/stream bytes, current source pins, complete old IDs, original-before-selected order and the real eight-control output. It imports no product or producer helper.
 

@@ -240,11 +240,12 @@ class CoreWorkflowContractTests(unittest.TestCase):
         source = WORKFLOW.read_text()
         self.assertNotIn('continue-on-error', source)
         self.assertIn('--output "$RUNNER_TEMP/hia-cold.json"', source)
-        for path in ['hia-cold.json', 'hia-cold.cold/', 'hia-language.json', 'hia-language.assertions.json',
+        for path in ['hia-cold.json', 'hia-cold.native-cold/', 'hia-cold.native-cold.observer/',
+                     'hia-cold.generations.json', 'hia-language.json', 'hia-language.assertions.json',
                      'hia-language.evidence/', 'hia-nominal-fixture/',
                      'hia-module-projects/', 'hia-journal-callers.json']:
             self.assertIn('            ${{ runner.temp }}/' + path, lines)
-        self.assertLess(source.index('tools/replay_hia_selfhost_cold.py'),
+        self.assertLess(source.index('tools/replay_hia_native_cold.py'),
                         source.index('      - name: Preserve actual cold failure and stage evidence'))
 
     def test_candidate_budget_ci_requires_complete_bundle_composition_and_zero_anomalies(self):

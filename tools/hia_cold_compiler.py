@@ -215,7 +215,11 @@ def read_cold_build_inputs(cold_report, *, generation_index=None):
 
 def compiler_from_cold_report(cold_report, *, generation_index=None):
     """Return physical B3 only after complete admission and input readback."""
-    return read_cold_build_inputs(cold_report, generation_index=generation_index).compiler
+    try:
+        return read_cold_build_inputs(cold_report, generation_index=generation_index).compiler
+    except ValueError as error:
+        raise ValueError('a completed matching native cold qualification is required: '
+                         + str(error)) from error
 
 
 def main():

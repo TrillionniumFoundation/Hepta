@@ -315,6 +315,7 @@ FRONTEND_MODULES = (
     "tools/hia_selfhost_signed.py",
     "tools/hia_selfhost_traps.py",
     "tools/hia_selfhost_word_memory.py",
+    "tools/hia_sqlite_build_inputs.py",
     "tools/hia_wheel_backend.py",
     "tools/qualify_hia_selfhost.py",
     "tools/qualify_hia_selfhost_cli.py",
@@ -323,10 +324,29 @@ FRONTEND_MODULES = (
     "tools/replay_hia_native_cold.py",
     "tools/replay_hia_selfhost_cold.py",
 )
+# Explicit hosted record-profile inputs are development build resources.
+# They remain separate from the HIA native source authority.
+HOST_BINDING_RESOURCES = (
+    'hepta/hia_record_host_binding.py',
+    'hepta/native/verified_record_mechanical.c',
+    'examples/hia_bootstrap/verified_record.hepta',
+    'tools/build_hia_native_host_binding.py',
+    'tools/generate_hia_verified_record.py',
+    'tools/generate_hia_verified_record_payload.py',
+    'tools/hia_selfhost_child.py',
+    'tests/fixtures/hia_verified_record_original_02230712.py.txt',
+    'tools/hia_verified_record_generator_source.py',
+    'tools/hia_verified_record_reference.py',
+    'tools/hia_verified_record_replace_source.py',
+    'tools/hia_verified_record_report_source.py',
+    'tools/hia_verified_record_state_source.py',
+    'tools/qualify_hia_verified_record_build.py',
+)
 REQUIRED = (
     "pyproject.toml", "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
     "docs/HIA_SELFHOST_CORE_SUPPORT.json",
     *FRONTEND_MODULES, *BOOTSTRAP_RESOURCES, *DERIVED_FRONTEND_RESOURCES,
+    *HOST_BINDING_RESOURCES,
 )
 
 
@@ -529,17 +549,23 @@ def run_portable_hook(hook, args, kwargs, root=ROOT):
 
 
 def stage_frontend_sources(destination, root=ROOT):
-    """Stage the declared frontend inputs separately from the native authority."""
+    """Stage exact frontend bytes and modes, including pre-existing copies."""
+    from tools.build_hia_native_distribution import _identity, fingerprint
+
     root, destination = Path(root).absolute(), Path(destination).absolute()
     _require(destination.is_dir(), "frontend snapshot destination is missing")
-    captured = {}
+    captured, original_records, staged_records = {}, {}, {}
     for name in REQUIRED:
         _safe(name)
         original = root / name
         _require(original.is_file() and not any(p.is_symlink() for p in
                  (original, *original.parents)), "frontend source is redirected: " + name)
+        original_records[name] = fingerprint(original)
         raw = original.read_bytes()
         captured[name] = _pin(raw)
+        _require(captured[name] == {key: original_records[name][key]
+                                  for key in ("bytes", "sha256")},
+                 "frontend source changed during staging: " + name)
         target = destination / name
         _require(not any(p.is_symlink() for p in (target, *target.parents)),
                  "frontend snapshot target is redirected: " + name)
@@ -550,12 +576,33 @@ def stage_frontend_sources(destination, root=ROOT):
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("xb") as stream:
                 stream.write(raw)
-            target.chmod(original.stat().st_mode & 0o777)
-        _require(_pin(target.read_bytes()) == captured[name],
+        actual = fingerprint(target)
+        _require({key: actual[key] for key in ("bytes", "sha256")} == captured[name],
                  "frontend snapshot bytes differ: " + name)
-    for name, expected in captured.items():
-        _require(_pin((root / name).read_bytes()) == expected,
+        expected_mode = original_records[name]["mode"] & 0o777
+        if actual["mode"] != expected_mode:
+            # Earlier fixture copies preserve bytes but not executable bits.
+            # Change only this single-link staged inode after complete readback.
+            _require(actual["identity"][4] == 1,
+                     "frontend snapshot mode repair would affect a hard link: " + name)
+            descriptor = os.open(target, os.O_RDONLY | os.O_CLOEXEC
+                                  | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                _require(_identity(os.fstat(descriptor)) == actual["identity"],
+                         "frontend snapshot changed before mode restoration: " + name)
+                os.fchmod(descriptor, expected_mode)
+            finally:
+                os.close(descriptor)
+        actual = fingerprint(target)
+        _require({key: actual[key] for key in ("bytes", "sha256")} == captured[name]
+                 and actual["mode"] == expected_mode,
+                 "frontend snapshot bytes or mode differ: " + name)
+        staged_records[name] = actual
+    for name, expected in original_records.items():
+        _require(fingerprint(root / name) == expected,
                  "frontend source changed during staging: " + name)
+        _require(fingerprint(destination / name) == staged_records[name],
+                 "frontend snapshot changed at staging readback: " + name)
     return captured
 
 
@@ -566,7 +613,13 @@ def stage_source_snapshot(destination, root=ROOT):
     root, destination = Path(root).absolute(), Path(destination).absolute()
     _require(destination.is_dir() and not any(destination.iterdir()),
              "source snapshot needs a new empty destination")
-    names = sorted(set(SOURCE_FILES) | set(REQUIRED))
+    # The hosted source contract also captures the complete Python package.
+    # Its static tuple alone omits build-time helpers such as the Slot extension
+    # builder. Keep those development inputs under the same physical-file
+    # checks below; they do not enter the native source authority.
+    package_sources = {path.relative_to(root).as_posix()
+                       for path in (root / "hepta").rglob("*.py")}
+    names = sorted(set(SOURCE_FILES) | set(REQUIRED) | package_sources)
     files, captures = {}, {}
     for name in names:
         _safe(name)

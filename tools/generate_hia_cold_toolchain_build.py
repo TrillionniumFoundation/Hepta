@@ -81,6 +81,91 @@ def artifact(index, name):
 def root_path(index, name):
     return TOP_ROOTS.get(index, "roots/" + artifact(index, name))
 
+# This predecessor pins the complete original 53-role, sixty-phase topology.
+# The extension below appends derived tools; none of its original root records,
+# phase plans, observations, resource limits or unrelated bindings are replaced.
+ORIGINAL_QUALIFICATION_RECIPE_BYTES = 304864
+ORIGINAL_QUALIFICATION_RECIPE_SHA256 = "cb3ff5a00c0a282aa29d08b255e4f4c9f51d58d87dc7f7d97c880144d43ac7e0"
+QUALIFICATION_HELPERS = (
+    (53, "qualification_assembly", "assembly", 4),
+    (54, "qualification_projector", "projector", 5),
+)
+PROJECTOR_FRONT = "seed_front_bulk/evaluate_reference_wire"
+
+
+def qualification_helper_row(index, name):
+    alias = artifact(index, name).encode("ascii")
+    path = root_path(index, name).encode("ascii")
+    if len(alias) >= 128 or len(path) >= 192:
+        raise ValueError("qualification helper record extent")
+    return (q(0, len(alias), len(path), 0) + bytes(32)
+            + alias.ljust(128, b"\0") + path.ljust(192, b"\0"))
+
+
+def original_qualification_recipe(raw):
+    """Recover and verify every original topology byte from the explicit extension."""
+    if len(raw) < 256 or raw[:8] != b"HIAQBT01":
+        raise ValueError("qualification recipe header")
+    roots, phases, bindings = struct.unpack_from("<3Q", raw, 16)
+    if (roots not in (53, 55) or phases != 60 or bindings != 907
+            or len(raw) != 256 + (roots + phases) * 384 + bindings * 288
+            or struct.unpack_from("<2Q", raw, 96) != (len(raw), len(raw))):
+        raise ValueError("original complete qualification topology differs")
+    if roots == 53:
+        original = bytes(raw)
+    else:
+        root_end = 256 + 53 * 384
+        for index, name, _, _ in QUALIFICATION_HELPERS:
+            actual = raw[256 + index * 384:256 + (index + 1) * 384]
+            if actual != qualification_helper_row(index, name):
+                raise ValueError("derived qualification helper identity differs")
+        original = bytearray(raw[:root_end] + raw[root_end + 2 * 384:])
+        struct.pack_into("<Q", original, 16, 53)
+        struct.pack_into("<2Q", original, 96, len(original), len(original))
+        start = 256 + (53 + phases) * 384
+        for i in range(bindings):
+            at = start + i * 288
+            kind, role = struct.unpack_from("<2Q", original, at)
+            size = struct.unpack_from("<Q", original, at + 24)[0]
+            alias = bytes(original[at + 160:at + 160 + size])
+            for added, _, expected_alias, predecessor in QUALIFICATION_HELPERS:
+                if kind == 0 and role == added and alias == expected_alias.encode("ascii"):
+                    struct.pack_into("<Q", original, at + 8, predecessor)
+        original = bytes(original)
+    if (len(original) != ORIGINAL_QUALIFICATION_RECIPE_BYTES
+            or sha256(original).hexdigest() != ORIGINAL_QUALIFICATION_RECIPE_SHA256):
+        raise ValueError("original qualification roots, plans or bindings changed")
+    return original
+
+
+def qualification_helper_recipe(raw):
+    """Append separately derived compiler roles without changing any original plan."""
+    original = original_qualification_recipe(raw)
+    root_end = 256 + 53 * 384
+    extra = b"".join(qualification_helper_row(index, name)
+                     for index, name, _, _ in QUALIFICATION_HELPERS)
+    extended = bytearray(original[:root_end] + extra + original[root_end:])
+    struct.pack_into("<Q", extended, 16, 55)
+    struct.pack_into("<2Q", extended, 96, len(extended), len(extended))
+    start = 256 + (55 + 60) * 384
+    replaced = {alias: 0 for _, _, alias, _ in QUALIFICATION_HELPERS}
+    for i in range(907):
+        at = start + i * 288
+        kind, role = struct.unpack_from("<2Q", extended, at)
+        size = struct.unpack_from("<Q", extended, at + 24)[0]
+        alias = bytes(extended[at + 160:at + 160 + size])
+        for added, _, expected_alias, predecessor in QUALIFICATION_HELPERS:
+            if kind == 0 and role == predecessor and alias == expected_alias.encode("ascii"):
+                struct.pack_into("<Q", extended, at + 8, added)
+                replaced[expected_alias] += 1
+    if not all(replaced.values()):
+        raise ValueError("missing complete qualification compiler bindings")
+    result = bytes(extended)
+    if original_qualification_recipe(result) != original:
+        raise AssertionError("qualification helper extension lost original topology")
+    return result
+
+
 
 def normalize_bundle_recipe(path):
     raw = bytearray(path.read_bytes())
@@ -102,9 +187,10 @@ def normalize_bundle_recipe(path):
             seen.add(index)
     if seen != set(TOP_ROOTS):
         raise ValueError("missing bootstrap root from bundle recipe")
-    if bytes(raw) != path.read_bytes():
+    raw = qualification_helper_recipe(bytes(raw))
+    if raw != path.read_bytes():
         path.write_bytes(raw)
-    return bytes(raw)
+    return raw
 
 
 def phase_sources(raw):
@@ -293,7 +379,7 @@ class Stage:
         extra emission is a separate native call through the freshly rebuilt
         cold backend, with its own process receipt and complete journal.
         """
-        if role not in FRONT or role in self.flats:
+        if role not in (*FRONT, PROJECTOR_FRONT) or role in self.flats:
             raise ValueError("dual frontend emission requires one fresh frontend source")
         core = self.core(role)
         projected = self.projected(core)
@@ -397,15 +483,16 @@ def stage_semantic(build):
                          b"HIASBA01", sections, "self-rebuild-assembly")
     p.compare(assembler, s.boot(0), label="bootstrap-assembly-entire-image-equality")
     s.publish(assembler, BOOTSTRAP[0], BOOTSTRAP[0])
-    projector = s.framed(s.tool("evaluate_reference_wire_filter_packer", "v1"),
-                         b"HIAEPF01", [s.flat("seed_front_bulk/evaluate_reference_wire", "word")],
+    projector_front, qualification_projector_front = s.frontend_pair(PROJECTOR_FRONT, "word")
+    projector_packer = s.tool("evaluate_reference_wire_filter_packer", "v1")
+    projector = s.framed(projector_packer, b"HIAEPF01", [projector_front],
                          "self-rebuild-projector")
     p.compare(projector, s.boot(1), label="bootstrap-projector-entire-image-equality")
     s.publish(projector, BOOTSTRAP[1], BOOTSTRAP[1])
     p.drop(*offset_words, inner)
-    # The four original rebuilt images and their equality checks above remain
-    # the trust roots. This extra, source-derived image is only a construction
-    # helper for later stages; it is not installed as a bootstrap root.
+    # All original root publications and byte equality checks remain above.
+    # The separately named derived tools are construction/qualification helpers;
+    # neither is installed under an original bootstrap root identity.
     cached_offsets = []
     for i in range(6):
         prefix = p.concat(*cached_front[3:3+i]) if i else p.literal(b"")
@@ -417,7 +504,12 @@ def stage_semantic(build):
                       b"HIASBA01", [*cached_front[:3], cached_inner],
                       "derive-cached-construction-assembly")
     s.publish(cached, COLD_ASSEMBLY)
-    p.drop(*cached_offsets, cached_inner, *cached_front)
+    s.publish_root(cached, 53, "qualification_assembly")
+    qualification_projector = s.framed(
+        projector_packer, b"HIAEPF01", [qualification_projector_front],
+        "derive-qualification-projector")
+    s.publish_root(qualification_projector, 54, "qualification_projector")
+    p.drop(*cached_offsets, cached_inner, *cached_front, qualification_projector_front)
 
 
 def cold_sha(s):

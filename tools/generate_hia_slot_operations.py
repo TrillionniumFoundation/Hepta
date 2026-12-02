@@ -793,20 +793,81 @@ def set(w:mutbuf, index:u64, value:u64) -> u64:
 # Word operations cost their defined single VM tick. This implementation does
 # not claim identical interruptions under arbitrary smaller step budgets.
 WORD_FAST_PATHS = {
-    '        value = value | (byte(s, index + 0) << (0 * 8))\n': '''        if index + 0 <= length(s):
-            if length(s) - (index + 0) >= 8:
-                return word_load(s, index + 0)
+    '        value = value | (byte(s, index + 0) << (0 * 8))\n': '''        if length(s) - index >= 8:
+            return word_load(s, index)
 ''',
-    '        value = value | (byte(w, index * 8 + 0) << (0 * 8))\n': '''        if index * 8 + 0 <= length(w):
-            if length(w) - (index * 8 + 0) >= 8:
-                return word_load(w, index * 8 + 0)
+    '        value = value | (byte(w, index * 8 + 0) << (0 * 8))\n': '''        offset = index * 8
+        if length(w) - offset >= 8:
+            return word_load(w, offset)
 ''',
-    '        store(w, index * 8 + 0, value >> (0 * 8))\n': '''        if index * 8 + 0 <= length(w):
-            if length(w) - (index * 8 + 0) >= 8:
-                word_store(w, index * 8 + 0, value >> 0)
-                return value
+    '        store(w, index * 8 + 0, value >> (0 * 8))\n': '''        offset = index * 8
+        if length(w) - offset >= 8:
+            word_store(w, offset, value)
+            return value
 ''',
 }
+
+
+def _straight_word_helpers(text):
+    for name in ('read_word', 'get', 'set'):
+        start = text.index('def ' + name + '(')
+        end = text.find('\ndef ', start + 1)
+        if end < 0:
+            end = len(text)
+        block = text[start:end]
+        head, body = block.split('\n', 1)
+        first = '    i = 0\n    while i < 1:\n' if name == 'set' else '    value = 0\n    i = 0\n    while i < 1:\n'
+        if not body.startswith(first):
+            raise ValueError('Slot single-pass helper shape differs: ' + name)
+        body = body[len(first):]
+        if not '        i = i + 1\n    return value' in body:
+            raise ValueError('Slot single-pass helper shape differs: ' + name)
+        body = body.replace('        i = i + 1\n    return value', '    return value', 1)
+        lines = body.splitlines(keepends=True)
+        body = ''.join((line[4:] if line.startswith('        ') else line for line in lines))
+        if name == 'read_word':
+            body = body.replace('value = value | (byte(s, index + 0) << (0 * 8))', 'value = byte(s, index + 0)', 1)
+        if name == 'get':
+            body = body.replace('value = value | (byte(w, index * 8 + 0) << (0 * 8))', 'value = byte(w, index * 8 + 0)', 1)
+        if name == 'set':
+            body = body.replace('store(w, index * 8 + 0, value >> (0 * 8))', 'store(w, index * 8 + 0, value >> 0)', 1)
+        text = text[:start] + head + '\n' + body + text[end:]
+    return text
+
+
+def _bind_initial_word_arguments(fn):
+    original_entry = fn['entry']
+    names = {p['name'] for p in fn['params']}
+    for block in fn['blocks']:
+        names.update((p['name'] for p in block['params']))
+        names.update((p['name'] for op in block['ops'] for p in op['out']))
+    index = max((int(name[1:]) for name in names if name.startswith('v') and name[1:].isdigit())) + 1
+    replacements = {p['name']: 'v' + str(index + i) for i, p in enumerate(fn['params'])}
+    new_id = 'b' + str(1 + max((int(b['id'][1:]) for b in fn['blocks'])))
+
+    def renamed(value):
+        if isinstance(value, str):
+            return replacements.get(value, value)
+        if isinstance(value, list):
+            return [renamed(item) for item in value]
+        if isinstance(value, dict):
+            return {key: renamed(item) for key, item in value.items()}
+        return value
+    blocks = renamed(fn['blocks'])
+    for block in blocks:
+        if block['id'] == original_entry:
+            if block['params'] != [dict(p, name=replacements[p['name']]) for p in fn['params']]:
+                raise ValueError('Slot entry parameter binding differs')
+            block['id'] = new_id
+            block['params'] = [dict(p, name=replacements[p['name']]) for p in fn['params']]
+        term = block['term']
+        edges = [term] if term['op'] == 'jump' else [term['then'], term['else']] if term['op'] == 'branch' else []
+        for edge in edges:
+            if edge['target'] == original_entry:
+                edge['target'] = new_id
+    entry = {'id': original_entry, 'params': [dict(parameter) for parameter in fn['params']], 'ops': [], 'term': {'op': 'jump', 'target': new_id, 'args': [p['name'] for p in fn['params']]}}
+    fn['blocks'] = [entry, *blocks]
+    return fn
 
 
 def source_program(*, word_memory=True):
@@ -820,7 +881,8 @@ def source_program(*, word_memory=True):
             text = text.replace(first_byte, first_byte + fast_path)
     values = {**PORT, 'REQUEST_MAGIC': REQUEST_MAGIC, 'RESULT_MAGIC': RESULT_MAGIC,
               'STATE_MAGIC': STATE_MAGIC, 'MAX_PORT': len(PORTS)}
-    return re.sub(r'@([A-Za-z_][A-Za-z_0-9]*)@', lambda match: str(values[match[1]]), text)
+    source = re.sub(r'@([A-Za-z_][A-Za-z_0-9]*)@', lambda match: str(values[match[1]]), text)
+    return _straight_word_helpers(source) if word_memory else source
 
 
 class SlotBuilder(ContextBuilder):
@@ -849,8 +911,16 @@ def document(*, word_memory=True):
                           'params': [builder.param(value) for value in builder.params],
                           'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
                           'entry': 'b0', 'blocks': builder.blocks})
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v9' if word_memory else 'hepta.hia.program.v8',
+    document = compact_authoring_cfg({'schema': 'hepta.hia.program.v9' if word_memory else 'hepta.hia.program.v8',
                                   'module': 'slot_operations', 'functions': functions})
+    if word_memory:
+        # The old loop's first edge bound every argument before scalar work.
+        # Keep that boundary explicitly while removing the loop itself.
+        word_functions = {names[name] for name in ('read_word', 'get', 'set')}
+        for function in document['functions']:
+            if function['name'] in word_functions:
+                _bind_initial_word_arguments(function)
+    return document
 
 
 if __name__ == '__main__':
