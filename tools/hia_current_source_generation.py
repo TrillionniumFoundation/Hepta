@@ -1292,7 +1292,90 @@ NATIVE_COLD_CI_PREDECESSORS = {'tests/test_hia_native_cold_ci.py': {'current': {
               'current_offset': 10315,
               'original': '    return read_cold_build_inputs(cold_report, '
                           'generation_index=generation_index).compiler\n',
-              'original_offset': 10315}]}}
+              'original_offset': 10315}]},
+ 'tests/test_hia_store_file_capture_native.py': {'current': {'bytes': 15495,
+                                                             'sha256': 'da0fdcb04d8efd1541f914e18465531e5d0559185c3a6d43ccda26e56126559e'},
+                                                 'original': {'bytes': 14394,
+                                                              'sha256': '43f3e5655b1a0e4f4e844f5fe28a38b6091263d5b41d86e1819c5f73c6a4685b'},
+                                                 'splices': [{'current_offset': 638,
+                                                              'original_offset': 638,
+                                                              'current': 'from tools import '
+                                                                         'qualify_hia_store_file_capture_observations_v3 '
+                                                                         'as qualification\n',
+                                                              'original': 'from tools import '
+                                                                          'qualify_hia_store_file_capture_owned_fd_v2 '
+                                                                          'as qualification\n'},
+                                                             {'current_offset': 1890,
+                                                              'original_offset': 1886,
+                                                              'current': '            if name == '
+                                                                         "'capture_path':\n"
+                                                                         '                # The '
+                                                                         'artifact-capture route '
+                                                                         'retains the complete '
+                                                                         'original\n'
+                                                                         '                # under '
+                                                                         'one explicit private '
+                                                                         'name. Bind its whole '
+                                                                         'current\n'
+                                                                         '                # '
+                                                                         'dispatch body before '
+                                                                         'undoing only that '
+                                                                         'definition-name edit.\n'
+                                                                         '                '
+                                                                         'self.assertEqual(sha256(original).hexdigest(),\n'
+                                                                         '                    '
+                                                                         "'41797a0b2e55a24cbdcb42dd8f8f07b55d4f79ee8900946f8bc0ddbce6d8e458')\n"
+                                                                         '                '
+                                                                         'retained=[n for n in '
+                                                                         'tree.body if '
+                                                                         'isinstance(n,ast.FunctionDef)\n'
+                                                                         '                          '
+                                                                         'and n.name == '
+                                                                         "'_reference_capture_path']\n"
+                                                                         '                '
+                                                                         'self.assertEqual(len(retained),1)\n'
+                                                                         '                '
+                                                                         "original=b''.join(lines[retained[0].lineno-1:retained[0].end_lineno])\n"
+                                                                         '                '
+                                                                         "prefix=b'def "
+                                                                         "_reference_capture_path('\n"
+                                                                         '                '
+                                                                         'self.assertTrue(original.startswith(prefix))\n'
+                                                                         '                '
+                                                                         "original=b'def "
+                                                                         "capture_path('+original[len(prefix):]\n",
+                                                              'original': ''},
+                                                             {'current_offset': 5219,
+                                                              'original_offset': 4329,
+                                                              'current': '\n'
+                                                                         '    def '
+                                                                         'test_v3_public_observation_reader_negative_controls(self):\n'
+                                                                         '        from '
+                                                                         'tests.test_hia_store_file_capture_observations_v3 '
+                                                                         'import '
+                                                                         'exercise_controls\n'
+                                                                         '        '
+                                                                         'self.assertEqual(exercise_controls(self), '
+                                                                         '38)\n'
+                                                                         '\n',
+                                                              'original': ''}]},
+ 'tools/build_hia_store_file_capture.py': {'current': {'bytes': 9425,
+                                                       'sha256': '8054bdf0a808edef712b1171120854166975306908ef9030877851fd2e767842'},
+                                           'original': {'bytes': 9143,
+                                                        'sha256': 'f297be7d25d692944610306b37c4839feb9f0da64e8505071e56c80270a104b7'},
+                                           'splices': [{'current_offset': 3526,
+                                                        'original_offset': 3526,
+                                                        'current': '    '
+                                                                   "'tests/hia_store_file_capture_observer_v3.py',\n"
+                                                                   '    '
+                                                                   "'tools/read_hia_store_file_capture_observations_v3.py',\n"
+                                                                   '    '
+                                                                   "'tools/qualify_hia_store_file_capture_observations_v3.py',\n"
+                                                                   '    '
+                                                                   "'tests/test_hia_store_file_capture_observations_v3.py',\n"
+                                                                   '    '
+                                                                   "'docs/HIA_FILE_CAPTURE_OBSERVATIONS_V3.md',\n",
+                                                        'original': ''}]}}
 
 
 def original_native_cold_ci_source(name, raw):
@@ -1327,7 +1410,7 @@ def original_native_cold_ci_source(name, raw):
 
 
 def _native_cold_ci_predecessor_sources(history, names):
-    """Keep the original tests and their mocked 240-second driver together."""
+    """Restore the complete original393 cold-driver and FileCapture source inputs."""
     if not set(NATIVE_COLD_CI_PREDECESSORS) <= set(names):
         raise ValueError('original393 native-CI view omitted a complete declared input')
     if (history.capture(history.root / SELF) != _EXECUTED_SOURCE
