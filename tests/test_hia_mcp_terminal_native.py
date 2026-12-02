@@ -1,6 +1,7 @@
 """The native report gate binds the prepared request without rewriting result bytes."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -15,6 +16,14 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULT_SCRATCH = 1 << 15
 
 
+def selection_digest(helpers):
+    selection = {"schema": "hepta.hia.agent.proof-native-selection.v1",
+                 "native_helpers_sha256": helpers}
+    wire = json.dumps(selection, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(wire).hexdigest()
+
+
 def frame(*, outcome=b'{"status":"completed","result":{}}', helpers="bound", exit_code=0,
           tool="hia_artifact", arguments=None):
     expected = {name: str(index) * 64 for index, name in enumerate(IDENTITIES)}
@@ -22,6 +31,7 @@ def frame(*, outcome=b'{"status":"completed","result":{}}', helpers="bound", exi
     expected["native_helpers_sha256"] = helpers
     report = dict(expected, schema="hia-agent-worker-report-v1", complete=True)
     expected["arguments"] = {} if arguments is None else arguments
+    expected["native_selection_sha256"] = selection_digest(helpers)
     raw = json.dumps(report).encode()[:-1] + b',"response":' + outcome + b'}'
     return expected, raw, exit_code
 
@@ -116,7 +126,9 @@ class TerminalCases:
         scope = dict(subject, candidate=candidate, context=validation, base_core_sha256=None)
         checks = [{"claim": claim, "subject": scope, "property": {"id": claim},
                    "profile": validation, "validator": validation,
-                   "checker": {"installation": installation}} for claim in reversed(args["claims"])]
+                   "checker": {"installation": installation,
+                               "native_selection_sha256": expected["native_selection_sha256"]}}
+                  for claim in reversed(args["claims"])]
         outcome = {"status": "completed", "result": {"candidate": candidate, "subject": subject,
                                                        "checks": checks}}
         wire = json.dumps(outcome, sort_keys=True).encode()
@@ -128,12 +140,73 @@ class TerminalCases:
             ("claim", "core_admission"), ("claim", "encoding_check"), ("subject", subject),
             ("subject", dict(scope, base_core_sha256="e" * 64)), ("profile", {"id": "wrong"}),
             ("validator", {"id": "wrong"}), ("property", {"id": "encoding_check"}),
-            ("checker", {"installation": dict(installation, native_helpers_sha256=None)}),
+            ("checker", {"installation": dict(installation, native_helpers_sha256=None),
+                         "native_selection_sha256": expected["native_selection_sha256"]}),
         ):
             with self.subTest(field=field, value=value):
                 report = json.loads(raw)
                 report["response"]["result"]["checks"][0][field] = value
                 self.check_refused(expected, json.dumps(report).encode(), code)
+
+
+    def test_nine_expected_fields_preserve_original_report_identity(self):
+        for helpers in ("bound", None):
+            with self.subTest(helpers=helpers):
+                expected, raw, code = frame(helpers=helpers)
+                self.assertEqual(len(expected), 9)
+                self.assertEqual(list(expected)[-1], "native_selection_sha256")
+                self.assertNotIn("native_selection_sha256", IDENTITIES)
+                self.assertNotIn("native_selection_sha256", json.loads(raw))
+                self.assertEqual(expected["native_selection_sha256"], selection_digest(helpers))
+                count, output = self.run_terminal(envelope(expected, raw, code))
+                self.assertEqual(json.loads(output[:count]), json.loads(raw)["response"])
+                legacy = dict(expected)
+                del legacy["native_selection_sha256"]
+                self.check_refused(legacy, raw, code)
+
+    def test_proof_native_selection_matches_the_requested_installation(self):
+        validation = {"id": "profile", "sha256": "d" * 64}
+        candidate = {"id": "c", "sha256": "b" * 64, "uri": "hia://artifacts/c"}
+        subject = {"kind": "canonical_lowering", "backend_profile": validation,
+                   "lowering_profile": validation}
+        args = {"subject": subject, "candidate": candidate, "base_program": None,
+                "context": validation, "validation_profile": validation,
+                "claims": ["core_admission"]}
+        scope = dict(subject, candidate=candidate, context=validation, base_core_sha256=None)
+        for helpers in ("bound", None):
+            with self.subTest(helpers=helpers):
+                expected, _, code = frame(tool="hia_verify", arguments=args, helpers=helpers)
+                installation = {name: expected[name] for name in
+                                ("worker_sha256", "backend_sha256", "catalog_sha256")}
+                if helpers is not None:
+                    installation["native_helpers_sha256"] = helpers
+                checker = {"installation": installation,
+                           "native_selection_sha256": expected["native_selection_sha256"]}
+                check = {"claim": "core_admission", "subject": scope,
+                         "property": {"id": "core_admission"}, "profile": validation,
+                         "validator": validation, "checker": checker}
+                outcome = {"status": "completed", "result": {
+                    "candidate": candidate, "subject": subject, "checks": [check]}}
+                wire = json.dumps(outcome, sort_keys=True).encode()
+                _, raw, _ = frame(tool="hia_verify", arguments=args, helpers=helpers, outcome=wire)
+                count, output = self.run_terminal(envelope(expected, raw, code))
+                self.assertEqual((count, output[:count]), (len(wire), wire))
+                invalid_selections = (
+                    selection_digest("another-installation"),
+                    selection_digest(None if helpers is not None else "bound"),
+                    None, "", "wrong", 0,
+                )
+                for bad in invalid_selections:
+                    with self.subTest(selection=bad):
+                        report = json.loads(raw)
+                        report["response"]["result"]["checks"][0]["checker"]["native_selection_sha256"] = bad
+                        self.check_refused(expected, json.dumps(report).encode(), code)
+                report = json.loads(raw)
+                del report["response"]["result"]["checks"][0]["checker"]["native_selection_sha256"]
+                self.check_refused(expected, json.dumps(report).encode(), code)
+                wrong_expected = dict(expected, native_selection_sha256=selection_digest("different"))
+                self.check_refused(wrong_expected, raw, code)
+
 
 
 class McpTerminalSourceTests(TerminalCases, unittest.TestCase):
