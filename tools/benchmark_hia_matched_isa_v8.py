@@ -30,6 +30,8 @@ BASE_COMMIT = "458e7b1d74dc3b8d31c19e853b1b0956298516ba"
 DRIVER_SHA256 = "f93e8d411b38bae2093d5a6e93c834adb2c7d97dc70dd1106f6affe7117af146"
 LEGACY_LAYOUT_SHA256 = "54cce49b15be996a117bca542966c70f675363e6c1a826d1580e4b6e4af809fe"
 OWNER_SHA256 = "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+ABI_RESOURCES = ("docs/HIA_CORE_LOWERING_ABI.json", "docs/HIA_CORE_EMITTER_ABI.json",
+                 "docs/HIA_BYTE_WRAPPER_ABI.json", "docs/HIA_MACHINE_OBJECT_ABI.json")
 
 
 def require(value, message):
@@ -72,6 +74,8 @@ def inventory(protocol):
 
 
 def protocol():
+    require(all((ROOT / path).is_file() for path in ABI_RESOURCES),
+            "complete tracked HIA ABI resources are required in a sparse checkout")
     value = json.loads((ROOT / PROTOCOL).read_bytes())
     require(value["schema"] == "hepta.hia.direct-backend-matched-isa.v8" and
             value["arms"] == list(ARMS) and value["cases"] == 828 and value["samples"] == 17388 and
@@ -316,6 +320,7 @@ def benchmark(output, cpu, expected_head):
         require(not run(["git", "status", "--porcelain=v1", "--untracked-files=all"],
                         "source-clean-" + str(len(report["commands"])), 15), "source worktree is not clean")
         names = [*sorted(path for path in (ROOT / "hepta").rglob("*") if path.is_file()),
+                 *(ROOT / path for path in ABI_RESOURCES),
                  ROOT / PROTOCOL, Path(__file__), ROOT / "tools/hia_selfhost_process_owner.py",
                  ROOT / "tools/benchmark_hia_verified_kernels_layout.py",
                  *(ROOT / "benchmarks/hia_verified_kernels" / name for name in

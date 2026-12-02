@@ -1,0 +1,5 @@
+# Complete sparse source inputs
+
+A complete v8 source checkout includes all four tracked ABI documents used by the direct producer: `HIA_CORE_LOWERING_ABI.json`, `HIA_CORE_EMITTER_ABI.json`, `HIA_BYTE_WRAPPER_ABI.json`, and `HIA_MACHINE_OBJECT_ABI.json` under `docs/`. The runner now admits these files before execution and hashes them in both source inventories. No producer, checker, protocol denominator, command budget, iteration count, arm order, or driver changed.
+
+The first physical campaign on `ec1abbdaf08e1c3e9fdc05e29a2b8e20af7afa75` failed when the first direct HIA build attempted to read the missing lowering ABI from an incomplete sparse checkout. That execution produced zero timed cases and zero performance samples. Its complete `RESULT.json`, command owner receipts, stdout and stderr remain in `direct-v8-complete-campaign-v1`. A subsequent campaign must use a new output, execute all builds and validations again, and retain this failure; it must not resume a subset of timed cases.
