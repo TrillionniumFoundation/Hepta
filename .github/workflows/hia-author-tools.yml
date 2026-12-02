@@ -1,0 +1,37 @@
+name: HIA author tools
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/hia-author-tools.yml'
+      - 'tools/hia_source_locations.py'
+      - 'tools/hia_c_header.py'
+      - 'tests/test_hia_source_locations.py'
+      - 'tests/fixtures/hia_source_locations/**'
+      - 'tests/test_hia_c_header.py'
+      - 'hepta/**'
+  push:
+    paths:
+      - '.github/workflows/hia-author-tools.yml'
+      - 'tools/hia_source_locations.py'
+      - 'tools/hia_c_header.py'
+      - 'tests/test_hia_source_locations.py'
+      - 'tests/fixtures/hia_source_locations/**'
+      - 'tests/test_hia_c_header.py'
+      - 'hepta/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  author-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Check the two native C callers and run the source-location controls
+        run: |
+          gcc --version
+          clang --version
+          ld --version
+          python -B -m unittest -v tests.test_hia_source_locations tests.test_hia_c_header
