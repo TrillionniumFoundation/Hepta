@@ -398,6 +398,7 @@ SDIST_SUPPORT_FILES=(
     'tests/test_hia_release_collection_transport.py',
     'tests/test_hia_seed_constant_access.py',
     'tests/test_hia_seed_word_reads.py',
+    'tests/test_hia_seed_scalar_liveness.py',
     'tests/test_hia_selfhost_native_observer_custody.py',
     'tests/test_hia_service_describe_current_replay.py',
     'tests/test_hia_sqlite_agent_store_connection.py',
@@ -505,6 +506,8 @@ SDIST_SUPPORT_FILES=(
     'tools/hia_seed_constant_access.py',
     'tools/hia_seed_constant_access_controls.py',
     'tools/hia_seed_word_reads.py',
+    'tools/hia_seed_scalar_liveness.py',
+    'tools/hia_seed_scalar_liveness_controls.py',
     'tools/hia_sqlite_connection_platform.S',
     'tools/hia_sqlite_connection_source.py.txt',
     'tools/hia_sqlite_package.py',
@@ -555,6 +558,7 @@ SDIST_SUPPORT_FILES=(
     'tools/qualify_hia_release_collection_profiles.py',
     'tools/qualify_hia_seed_constant_access.py',
     'tools/qualify_hia_seed_word_reads.py',
+    'tools/qualify_hia_seed_scalar_liveness.py',
     'tools/qualify_hia_store_loader_custody.py',
     'tools/qualify_hia_store_path_transport.py',
     'tools/qualify_hia_system_jobctl_diagnostic_compaction.py',
@@ -963,6 +967,14 @@ SDIST_SUPPORT_FILES=(
     'tests/test_hia_selfhost_native_observer.py',
     'tools/hia_selfhost_linked_observer.py',
     'tools/hia_selfhost_native_observer.py',
+    # Original Record oracle and Slot source-control fixtures are explicit
+    # source-release inputs, matching the existing MANIFEST.in declarations.
+    'tests/fixtures/hia_verified_record_original_02230712.py.txt',
+    'tools/hia_verified_record_reference.py',
+    'tests/test_hia_verified_record_reference.py',
+    'tests/fixtures/hia_slot_terminal_source_fixture_v1.json',
+    'tests/hia_slot_terminal_source_fixture.py',
+    'tests/test_hia_slot_terminal_source_fixture.py',
 )
 SDIST_SUPPORT_FILES=tuple(dict.fromkeys(SDIST_SUPPORT_FILES))
 WHEEL_PACKAGE_FILES=(

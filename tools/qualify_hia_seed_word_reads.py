@@ -111,12 +111,17 @@ def qualify(bootstrap, output):
         tools = {}
         for profile, author, module in PROFILES:
             tools[profile] = {}
-            for name, text in (("original", author.constant_program()), ("current", author.program())):
+            word_phase = endian.word_program() if profile == "endian-shift" else author.program()
+            for name, text in (("original", author.constant_program()), ("current", word_phase)):
                 if name == "original":
                     assert sha256(text.encode()).hexdigest() == PARENTS[profile]
                 wire = render_assembly(document(text, module)).encode()
                 if name == "current":
-                    assert wire == source("examples/hia_bootstrap/" + module + ".hepta")
+                    # Keep this component's pure-read comparison separate from
+                    # the later scalar-spill phase, while binding the complete
+                    # checked-in production author independently.
+                    production = render_assembly(document(author.program(), module)).encode()
+                    assert production == source("examples/hia_bootstrap/" + module + ".hepta")
                 publish(profile + "-" + name + ".hepta", wire)
                 flat = seeds.compile(wire, "v1")
                 publish(profile + "-" + name + ".flat", flat)
@@ -159,7 +164,7 @@ def qualify(bootstrap, output):
         rng = random.Random(0x574F524452454144)
         for helper, view in (("word", "s"), ("get", "w")):
             images = {}
-            for name, text in (("original", endian.constant_program()), ("current", endian.program())):
+            for name, text in (("original", endian.constant_program()), ("current", endian.word_program())):
                 fn = next(n for n in ast.parse(text).body if n.name == helper)
                 probe = f"""def probe(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     index = word_load(s,0)

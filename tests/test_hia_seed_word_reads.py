@@ -23,7 +23,10 @@ class GuardedWordReadSourceTests(unittest.TestCase):
             with self.subTest(profile=profile):
                 parent = author.constant_program()
                 self.assertEqual(sha256(parent.encode()).hexdigest(), PARENTS[profile])
-                old = ast.parse(parent); current = ast.parse(author.program())
+                # This retained test isolates the pure word-read phase. The
+                # complete production author is separately checked below.
+                word_phase = endian.word_program() if profile == "endian-shift" else author.program()
+                old = ast.parse(parent); current = ast.parse(word_phase)
                 before = {node.name: node for node in old.body}
                 after = {node.name: node for node in current.body}
                 self.assertEqual(set(before), set(after))
