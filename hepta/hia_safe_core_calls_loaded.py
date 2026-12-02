@@ -63,20 +63,28 @@ def _range(rows, info, begin, size, offset, permissions):
 
 
 def validate_loaded_call_artifact(document, object_bytes, final_bytes, fd, entry, *,
-                                  export, timeout_ms=15000, query_directory=None):
+                                  export, timeout_ms=15000, query_directory=None, native=False):
     """Freshly prove exact supplied bytes and read all actual executable bytes.
 
     Validate before dlopen as well: this API receives a handle already owned by
     the caller. Its fresh proof refuses loader hooks before any entry invocation.
-    No serialized proof report is accepted as an input.
+    No serialized proof report is accepted as an input. With native=True,
+    selected HIA components freshly perform every machine/Core/CNF obligation;
+    a native refusal does not fall back to the hosted semantic checker.
     """
     require(sys.platform == "linux" and os.uname().machine == "x86_64"
             and type(fd) is int and fd >= 0 and isinstance(entry, ctypes._CFuncPtr),
             "actual Linux x86-64 sealed descriptor and resolved native entry required")
+    require(type(native) is bool, "native proof selector must be a Boolean")
     identity = loaded_source_identity(__name__, ("hia_safe_core_calls_loaded.py",))
     checked = verify_program(document)
-    validation = validate_call_artifact(checked, object_bytes, final_bytes, export=export,
-        timeout_ms=timeout_ms, query_directory=query_directory)
+    if native:
+        from .hia_safe_core_calls_native import validate_native_call_artifact
+        validation = validate_native_call_artifact(checked, object_bytes, final_bytes, export=export,
+            timeout_ms=timeout_ms, query_directory=query_directory)
+    else:
+        validation = validate_call_artifact(checked, object_bytes, final_bytes, export=export,
+            timeout_ms=timeout_ms, query_directory=query_directory)
     binding = bind_call_artifact(object_bytes, final_bytes,
                                 tuple(fn["name"] for fn in checked.as_dict()["functions"]), export)
     require(validation["image_binding"] == binding["binding"], "proof and loaded-object binding differ")
@@ -129,7 +137,7 @@ def validate_loaded_call_artifact(document, object_bytes, final_bytes, fd, entry
                 and identity == loaded_source_identity(__name__, ("hia_safe_core_calls_loaded.py",)),
                 "sealed image or executing observer changed")
         validation["claims"]["loaded_bytes_observed"] = True
-        return {"schema": "hepta.hia.safe-core-call-loaded-validation.v1", "status": "smt_validated_loaded",
+        return {"schema": "hepta.hia.safe-core-call-loaded-validation.v1", "status": "native_smt_validated_loaded" if native else "smt_validated_loaded",
                 "ok": True, "complete": True, "validation": validation, "source_identity": identity,
                 "loaded_binding": {"device_major": os.major(info.st_dev), "device_minor": os.minor(info.st_dev),
                     "inode": info.st_ino, "file_bytes": info.st_size, "seals": SEALS,
