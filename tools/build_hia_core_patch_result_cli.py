@@ -19,7 +19,8 @@ if __package__ in {None, ''}:
 
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 from tools.generate_hia_core_patch_result_cli import MAGIC, BUNDLE_LIMIT
-from tools.hia_selfhost_contract import CONTRACT_PATH, PROFILE, validate_contract
+from tools.hia_selfhost_contract import PROFILE
+from tools.build_hia_json_preflight import admit_cold_build, current_sources
 from tools.qualify_hia_selfhost import compile_stage
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
@@ -27,35 +28,25 @@ SOURCE = ROOT / 'examples/hia_bootstrap/core_patch.hepta'
 ADMISSION = ROOT / 'examples/hia_bootstrap/core_admission.hepta'
 PACKER = ROOT / 'examples/hia_bootstrap/core_patch_result_cli_packer.hepta'
 SCHEMA = 'hepta.hia.core-patch-result-cli-build.v1'
+# Historical malformed-report fixtures retain their exact original field set.
+# Runtime admission is exclusively the source-domain-aware common gate.
 REQUIRED_CHECKS = {'export_manifest_matches_qualification', 'isolated_python_without_site',
     'nested_full_qualification_pass', 'nested_process_exit_zero', 'no_ancestor_git_identity',
     'no_bytecode_cache_created', 'no_inherited_home_or_python_cache', 'no_inherited_seed_or_successor_images',
     'origin_hashes_preserved', 'owned_process_tree_cleanup_confirmed', 'source_export_hashes_preserved'}
 
 
-def current_sources():
-    contract = validate_contract()
-    return {**contract['source_identity']['files'],
-            CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
-
-
 def build(output, compiler, cold_report):
     paths = (compiler, cold_report, SOURCE, ADMISSION, PACKER)
     pins = {path: path.read_bytes() for path in paths}
-    cold = json.loads(pins[cold_report])
-    if (type(cold) is not dict or cold.get('schema') != 'hepta.hia.selfhost-cold-replay.v1'
-            or cold.get('profile') != PROFILE or cold.get('status') != 'COLD_SELFHOST_REPLAY_PASS'
-            or type(cold.get('returncode')) is not int or cold['returncode'] != 0
-            or type(cold.get('checks')) is not dict
-            or set(cold['checks']) != REQUIRED_CHECKS
-            or any(value is not True for value in cold['checks'].values())
-            or cold.get('generation_sha256') != [sha256(pins[compiler]).hexdigest()] * 3):
-        raise ValueError('completed matching-source native cold qualification required for Core patch-result CLI')
-    sources = current_sources()
-    if (cold.get('source_manifest') != sources
-            or any(sources.get(path.relative_to(ROOT).as_posix()) != sha256(pins[path]).hexdigest()
-                   for path in (SOURCE, ADMISSION, PACKER))):
-        raise ValueError('completed matching-source native cold qualification required for Core patch-result CLI')
+    try:
+        sources = admit_cold_build(pins[compiler], pins[cold_report])
+    except ValueError as error:
+        raise ValueError('completed matching-source native cold qualification required for Core patch-result CLI: '
+                         + str(error)) from error
+    if any(sources.get(path.relative_to(ROOT).as_posix()) != sha256(pins[path]).hexdigest()
+           for path in (SOURCE, ADMISSION, PACKER)):
+        raise ValueError('Core patch-result CLI source differs from admitted cold source')
     output.mkdir(mode=0o700)
     images = {}; receipts = {}
     for name, source in (('patch', SOURCE), ('admission', ADMISSION), ('packer', PACKER)):

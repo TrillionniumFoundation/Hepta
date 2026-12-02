@@ -14,7 +14,6 @@ from tools.build_hia_source_build import _check_pack_output
 from tools.generate_hia_core_workspace_facts_cli import MAGIC
 from tools.qualify_hia_selfhost import compile_stage,invoke
 from tools.qualify_hia_selfhost_cli import inspect_executable
-from tools.hia_selfhost_contract import CONTRACT_PATH,PROFILE,validate_contract
 import struct
 SOURCE=ROOT/'examples/hia_bootstrap/core_workspace_facts.hepta'
 PACKER=ROOT/'examples/hia_bootstrap/core_workspace_facts_packer.hepta'
@@ -22,12 +21,6 @@ PACKER=ROOT/'examples/hia_bootstrap/core_workspace_facts_packer.hepta'
 
 def build(output,compiler,cold_report):
     inputs={p:p.read_bytes() for p in (compiler,cold_report,SOURCE,PACKER)}
-    qualification=json.loads(inputs[cold_report]);contract=validate_contract()
-    expected={**contract['source_identity']['files'],CONTRACT_PATH:sha256((ROOT/CONTRACT_PATH).read_bytes()).hexdigest()}
-    if (type(qualification) is not dict or qualification.get('status')!='COLD_SELFHOST_REPLAY_PASS'
-            or qualification.get('profile')!=PROFILE or qualification.get('source_manifest')!=expected
-            or str(SOURCE.relative_to(ROOT)) not in expected or str(PACKER.relative_to(ROOT)) not in expected):
-        raise ValueError('completed matching-source cold qualification required for workspace JSON')
     admitted_sources=admit_cold_build(inputs[compiler],inputs[cold_report])
     if any(admitted_sources.get(p.relative_to(ROOT).as_posix())!=sha256(inputs[p]).hexdigest()
            for p in (SOURCE,PACKER)):
