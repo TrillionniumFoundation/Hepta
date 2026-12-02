@@ -1,0 +1,184 @@
+{
+  "schema": "hepta.hia.direct-backend-matched-isa.v8",
+  "scope": "Prospective same-host x86-64-v3 controlled-layout kernel comparison; separate experiment preserving every original v6/v7 file and result.",
+  "samples_per_case": 21,
+  "warmup_batches": 3,
+  "lengths": [
+    0,
+    1,
+    7,
+    15,
+    16,
+    17,
+    31,
+    32,
+    33,
+    63,
+    64,
+    65,
+    127,
+    128,
+    129,
+    255,
+    256,
+    257,
+    4095,
+    4096,
+    4097,
+    65535,
+    65536
+  ],
+  "span_iterations": {
+    "0": 100000,
+    "1": 100000,
+    "7": 100000,
+    "15": 100000,
+    "16": 100000,
+    "17": 100000,
+    "31": 100000,
+    "32": 100000,
+    "33": 100000,
+    "63": 100000,
+    "64": 100000,
+    "65": 100000,
+    "127": 100000,
+    "128": 100000,
+    "129": 100000,
+    "255": 100000,
+    "256": 100000,
+    "257": 100000,
+    "4095": 10000,
+    "4096": 10000,
+    "4097": 10000,
+    "65535": 1000,
+    "65536": 1000
+  },
+  "layout": {
+    "profile": "hia.kernel-layout.phase0.v1",
+    "arena_bytes": 262144,
+    "page_bytes": 4096,
+    "lower_offset": 4096,
+    "lower_base_phase": 0,
+    "copy_gaps": [
+      131072,
+      131136
+    ],
+    "copy_orders": [
+      "src-low",
+      "src-high"
+    ],
+    "reduction_gap": 131072,
+    "reduction_order": "src-low",
+    "relative_offsets": [
+      1,
+      16
+    ],
+    "offset_expression": "1 + (iteration & 15)",
+    "allocation": "single posix_memalign arena before dlopen; initialized and prefaulted before timing",
+    "coverage": "only lower-base phase 0 mod 4096 and its prescribed gap/order-derived upper phase; not every alignment or physical placement",
+    "addresses": "record full observed addresses and their mod64/mod4096 phases; do not require equal virtual addresses between processes or disable ASLR"
+  },
+  "controlled_driver": {
+    "path": "benchmarks/hia_verified_kernels/driver_layout.c",
+    "sha256": "f93e8d411b38bae2093d5a6e93c834adb2c7d97dc70dd1106f6affe7117af146",
+    "compiler_flags": [
+      "-O3",
+      "-std=c11"
+    ],
+    "link_flags": [
+      "-ldl"
+    ]
+  },
+  "arms": [
+    "c-gcc",
+    "cpp-gcc",
+    "cpp-clang",
+    "rust",
+    "hia-direct-packed-u32",
+    "hia-verified-avx2"
+  ],
+  "cases": 828,
+  "samples": 17388,
+  "isa": {
+    "profile": "x86-64-v3",
+    "host_avx512_allowed": false,
+    "higher_isa_flags_forbidden": true,
+    "runtime_library_binding": "Capture actual glibc binary hash and selected memcpy IFUNC under the same affinity and environment; host must have AVX2 and lack AVX512."
+  },
+  "compiler_flags": {
+    "c": [
+      "-O3",
+      "-march=x86-64-v3",
+      "-mtune=generic",
+      "-fPIC",
+      "-shared",
+      "-std=c11"
+    ],
+    "cpp": [
+      "-O3",
+      "-march=x86-64-v3",
+      "-mtune=generic",
+      "-fPIC",
+      "-shared",
+      "-std=c++20"
+    ],
+    "rust": [
+      "--crate-type",
+      "cdylib",
+      "--edition=2021",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=x86-64-v3",
+      "-C",
+      "panic=abort"
+    ]
+  },
+  "order": {
+    "seed": 20261202,
+    "unit": "mode/length/gap/address-order cell",
+    "method": "Shuffle complete 138 layout cells, then cycle all six arms by a seed-frozen permutation and cell-index rotation.",
+    "repeats": 1,
+    "selection": "No selected-cell reruns, no discarded samples, no arm selected using observed performance."
+  },
+  "hia": {
+    "direct": "Existing exact packed-u32 ABI, only valid-input results compared; all counts and sums fit u32.",
+    "verified": {
+      "isa": "avx2",
+      "vector_bytes": 32,
+      "superloop_bytes": 128,
+      "copy_tail": "endpoints-fast",
+      "reduction_tail": "bounded-one"
+    },
+    "proof_timeout_ms": 60000
+  },
+  "budgets": {
+    "single_command_seconds": 120,
+    "cleanup_seconds": 3,
+    "whole_campaign_seconds": 7200
+  },
+  "costs": {
+    "record": [
+      "wall and child CPU for build commands",
+      "HIA build and verification wall/child CPU",
+      "all validation-only command wall/child CPU",
+      "all 21 timed samples per case",
+      "complete measurement command wall/child CPU including startup, loading, validation and warmups",
+      "artifact-copy deployment wall/bytes",
+      "complete campaign wall"
+    ],
+    "model_usage": "No model invocation inside this deterministic benchmark; assistant authoring and preceding research costs are unavailable and must not be reported as zero.",
+    "unknowns": "Subcategories not directly instrumented remain combined observed cost or explicitly unknown; no dollar total without actual billing."
+  },
+  "correctness": "Reuse exact original layout driver and independent checksum validator; validate every candidate/layout before timing, retain all failures; full native build proofs and complete emitted/library identities.",
+  "machine_sharing": "CPU affinity is not exclusive ownership; record load and host identity.",
+  "excluded_claims": [
+    "whole-language performance",
+    "all input semantics for C/C++/Rust",
+    "same physical addresses across processes",
+    "all alignments",
+    "all-in end-to-end Agent cost",
+    "native self-hosted compiler qualification from Python-authoring results",
+    "historical v7 replay"
+  ]
+}
