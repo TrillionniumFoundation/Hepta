@@ -28,6 +28,7 @@ jobs:
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_cold_construction_front
           tests.test_hia_cold_qualification_helpers
+          tests.test_hia_cold_sha_chain_lifetime
       - name: v9 fixed-width memory independent source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |

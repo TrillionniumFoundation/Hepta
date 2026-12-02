@@ -178,6 +178,32 @@ def static_schedule_blocks(module):
     assert ast.unparse(loops[-2].body[-1]) == 'i = i + 4'
     loop = loops[-1]
     position = compression.body.index(loop)
+    prefix = compression.body[:position]
+    # Delay the eight chaining reads until the first sixteen rounds finish.
+    # This keeps those values out of the loop's SSA parameters (18 would
+    # exceed the original Selfhost-Core limit of 16). Prove the moved reads
+    # cannot cross a write to the chaining slots: the only prefix stores are
+    # the fixed 16 schedule words at bytes 512..639, disjoint from 1024..1087.
+    schedule = loops[0]
+    schedule_index = prefix.index(schedule)
+    assert schedule_index > 0
+    assert ast.unparse(prefix[schedule_index - 1]) == 'i = 0'
+    assert ast.unparse(schedule.test) == 'i < 16'
+    expected_schedule = copy.deepcopy(schedule)
+    replace_be(expected_schedule)
+    assert ast.dump(schedule) == ast.dump(expected_schedule)
+    prefix_nodes = [node for statement in prefix for node in ast.walk(statement)]
+    calls_before = [node for node in prefix_nodes if isinstance(node, ast.Call)]
+    assert all(isinstance(node.func, ast.Name)
+               and node.func.id in ('word_load', 'word_load_be', 'word_store')
+               for node in calls_before)
+    stores_before = [node for node in calls_before if node.func.id == 'word_store']
+    schedule_nodes = list(ast.walk(schedule))
+    assert len(stores_before) == 4
+    assert all(any(node is expected for expected in schedule_nodes)
+               for node in stores_before)
+    assert not any(isinstance(node, ast.Name) and node.id.startswith('cold_chain_')
+                   for node in prefix_nodes)
     chain_names = 'abcdefgh'
 
     class OriginalChain(ast.NodeTransformer):
@@ -271,7 +297,7 @@ def static_schedule_blocks(module):
     saved_chain = ast.parse('\n'.join(
         f'cold_chain_{name} = word_load(w, {1024 + index * 8})'
         for index, name in enumerate(chain_names))).body
-    compression.body = saved_chain + compression.body[:position] + calls + tail
+    compression.body = prefix + saved_chain + calls + tail
     module.body += helpers
     inverse = copy.deepcopy(module)
     inverse.body = inverse.body[:-len(helpers)]
