@@ -368,7 +368,10 @@ class SafeCoreTests(unittest.TestCase):
                 raise ImportError("unavailable")
             return original(name, *args, **kwargs)
         output = self.newpath("unproved.so")
-        with patch.object(module.importlib, "import_module", unavailable):
+        # Force the reference route whose dependency is deliberately absent;
+        # an available native proof must not depend on importing Z3.
+        with (patch.object(module, "_selected_machine_proof", return_value=(None, None)),
+              patch.object(module.importlib, "import_module", unavailable)):
             with self.assertRaisesRegex(SafeCoreRejected, "unavailable"):
                 build_safe_core(arithmetic("int.add.wrap", "u32"), output)
         self.assertFalse(output.exists())

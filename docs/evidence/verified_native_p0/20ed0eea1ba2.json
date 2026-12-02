@@ -1,0 +1,156 @@
+{
+  "base_commit": "ce9b4f6ce75949e4d9c7b3a9ca02e76ecdd4dc70",
+  "baseline": {
+    "causes": [
+      {
+        "cause": "Isolated Python package copies omitted selected package-owned native proof source files.",
+        "failures": 31
+      },
+      {
+        "cause": "Constant arithmetic guards retained unreachable abort paths in native stack projection.",
+        "failures": 12
+      },
+      {
+        "cause": "A reference-solver dependency control accidentally selected native proof.",
+        "failures": 1
+      },
+      {
+        "cause": "An adversarial mutation fixture assigned an intentionally read-only public source identity property.",
+        "errors": 1
+      }
+    ],
+    "errors": 1,
+    "failures": 44,
+    "job_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/46885280548/job/143474679631",
+    "tests": 557
+  },
+  "changes": {
+    "examples/hia_bootstrap/safe_core_x64_decode.hepta": {
+      "git_blob_sha1": "1675dec55ef6f7e0547568618f94bed85c9962ba",
+      "sha256": "86f2b1bbc38568a261b1eee6b771fda5c827ca8622f418fb2ab040c07d241df8"
+    },
+    "tests/hia_verification_package.py": {
+      "git_blob_sha1": "e59841fa533ec21fa793d9d881004a6be9cdcf67",
+      "sha256": "6fe165ac98d4d990faca71381899aa55a6825bfeccf99aef8ff1ef64a0497ac6"
+    },
+    "tests/test_hia_safe_core.py": {
+      "git_blob_sha1": "965f196420e4584e4fddf176327fed1ace2df5bf",
+      "sha256": "3fdd23f5f13a832f2603053ce7698c16c1f8d86b4113283d3f055faf670d83cb"
+    },
+    "tests/test_hia_safe_core_x64_decode_native.py": {
+      "git_blob_sha1": "c50066bc5e00a75d0ad711c2be5ca75d87fb475c",
+      "sha256": "afabb9d31d67b0061e2d64a33f813137f688aeddfcdea40588d00ff32659dbd3"
+    },
+    "tests/test_hia_verified_input_identity.py": {
+      "git_blob_sha1": "6e3e5a7b4d1b95d87b1f33159fe7ad13e6af0c91",
+      "sha256": "1816462301c8ee1a9b00c20d740798058cbd0f33b07426064f216609a4df73a6"
+    },
+    "tests/test_hia_verified_input_native.py": {
+      "git_blob_sha1": "c0ecbd11bcbdc0dfa866ac7cc48b7134844003ad",
+      "sha256": "2ff94e88ff2d9fcc984b91dd3efa71b4f388514388c0021e217a55c3bf8b8715"
+    },
+    "tests/test_hia_verified_solver_identity.py": {
+      "git_blob_sha1": "8d6a7e581d13e4acd7bf2d8a81078e29e70d252b",
+      "sha256": "172661ede46cb5acda655ea201daa4bca3365631f8f5aa7bf5c6bf544a2096a8"
+    },
+    "tests/test_hia_verified_source.py": {
+      "git_blob_sha1": "bb7d01ec939dc01ea0e0b837f921dba05b2a33b1",
+      "sha256": "dea2c9089fadd5e6c4fac93d6e4ca5e9c150fa11ad00d5bcc3d1066468b6771c"
+    },
+    "tools/generate_hia_safe_core_x64_decode.py": {
+      "git_blob_sha1": "4c4a1a90a3b85ddba529f2770a829207670f34af",
+      "sha256": "fcc8557850b196ac0f60810cbf293ec2ba80282c9fea6ea9ccda9c56b57f0a02"
+    }
+  },
+  "clean_install_qualified": false,
+  "logs_bundle": {
+    "bytes": 87361,
+    "path": "docs/evidence/verified_native_p0/20ed0eea1ba2-logs.json.gz",
+    "sha256": "b1b3c289267ca9d2991d964375e8945b7e5130130fda9f8215454e2f9f1a0f6d"
+  },
+  "native_compile": {
+    "blocks": 1536,
+    "compiler_origin": "Unmodified B3.flat read from original run 46885280548 artifact 15607965685 for development component tests.",
+    "compiler_sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
+    "forbidden_compiler_modules_loaded": [],
+    "functions": 124,
+    "image_bytes": 586533,
+    "image_sha256": "49f5131b476961a6c87e5dcec1cbed06989c5271f0bd8fdfdc43c3e91f7f1475",
+    "initial_over_limit_attempt": {
+      "input_sha256": "356057ca15ca83a829ddb5e37f26b6f3a0e4f78ee808c420dfa943d418154719",
+      "log": "dev_build.log",
+      "observed_source_blocks": 1564,
+      "result": "Rejected by the unchanged 1536-block native compiler; replaced with a compact equivalent implementation."
+    },
+    "limits": {
+      "address_bytes": 268435456,
+      "core_dumpable": false,
+      "cpu_seconds": 10,
+      "output_capacity": 1048576,
+      "stack_bytes": 8388608,
+      "workspace_bytes": 1048576
+    },
+    "operations": 6833,
+    "original_block_limit": 1536,
+    "source_sha256": "86f2b1bbc38568a261b1eee6b771fda5c827ca8622f418fb2ab040c07d241df8"
+  },
+  "remaining_joint_qualification": [
+    "Regenerate the native source support contract with its original native producer for the combined source candidate.",
+    "Repeat all seven source derivation roots, original cold budgets, distribution construction and artifact readback on that combined candidate.",
+    "Perform clean installation, actual MCP calls, adoption, rollback and cold recovery against the same installation image."
+  ],
+  "schema": "hepta.hia.verified-native-component-regression.v1",
+  "scope": "Development component execution and the original final-machine test selectors",
+  "verification": {
+    "constant_branch_cases": {
+      "constant_operand_pairs_per_operation": 39,
+      "mixed_symbolic_replay_paths": 4,
+      "operations": [
+        "multiply",
+        "divide"
+      ],
+      "symbolic_paths_per_operation": 2,
+      "unknown_abort_stack_bound_bytes": 16
+    },
+    "original_final_machine_gate": {
+      "log": "elf-original-final-gate-v3.log",
+      "log_sha256": "d492aa8c6aa8078a3909121c414af549e23bd319e3c3caf27048ec0ae78da396",
+      "seconds": 358.083,
+      "skips": 0,
+      "status": "OK",
+      "tests": 558
+    },
+    "pinned_branch_regression": {
+      "log": "elf-pinned-branch-regression-v2.log",
+      "log_sha256": "52ffeee3cf2f798b069ee783cdaefa6eb40ff3c7f0226ab7edc695ef145b699c",
+      "seconds": 0.019,
+      "skips": 0,
+      "status": "OK",
+      "tests": 1
+    },
+    "prior_environment_mismatch": {
+      "classification": {
+        "CLI formatter": 1,
+        "CLI presentation subtests": 167
+      },
+      "failures": 168,
+      "log": "elf-original-final-gate-v2.log",
+      "python": "3.12.16",
+      "resolution": "Run the original CI-pinned CPython 3.12.14. Runtime profile allowlists are unchanged.",
+      "tests": 558
+    },
+    "python_version": "Python 3.12.14 (main, Sep 29 2026, 15:01:18) [Clang 22.1.3 ]",
+    "targeted_native": {
+      "branch_test_module_blob_at_run": "615106863f9cb35e770fc29e3d5f676c57a569f9",
+      "log": "elf-targeted-native.log",
+      "log_sha256": "52dd7c1c4aa59b17a6fcd5826b158429901bdf5229411af3e8e9338a3baa3bc5",
+      "seconds": 93.747,
+      "skips": 0,
+      "status": "OK",
+      "subsequent_test_only_change": "The constant-branch method gained a mixed symbolic replay case; its complete final body was then rerun in the pinned environment.",
+      "tests": 104
+    },
+    "z3_version": "4.15.4.0"
+  },
+  "whole_cold_qualified": false
+}

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,6 +10,8 @@ import sys
 import tempfile
 import textwrap
 import unittest
+
+from tests.hia_verification_package import copy_verification_package
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,11 +51,18 @@ class VerifiedSolverIdentityTests(unittest.TestCase):
     def child(self, source):
         with tempfile.TemporaryDirectory(prefix="hia-solver-identity-") as directory:
             root = Path(directory)
-            shutil.copytree(ROOT / "hepta", root / "hepta", ignore=shutil.ignore_patterns("__pycache__"))
+            copy_verification_package(root)
             shutil.copytree(SOLVER, root / "z3", ignore=shutil.ignore_patterns("__pycache__"))
+            # These controls exercise the actual independent Z3 binding.
+            # A complete native proof has no Z3 execution to bind.
+            environment = dict(os.environ)
+            for selector in ("HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST",
+                             "HEPTA_HIA_CNF_MANIFEST",
+                             "HEPTA_HIA_CORE_PROOF_WIRE_MANIFEST"):
+                environment.pop(selector, None)
             result = subprocess.run([sys.executable, "-I", "-B", "-c",
                                      PRELUDE + textwrap.dedent(source), str(root), str(ROOT)],
-                                    capture_output=True, text=True, timeout=60)
+                                    capture_output=True, text=True, timeout=60, env=environment)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_fresh_actual_proof_binds_all_executed_sources_and_native_mapping(self):

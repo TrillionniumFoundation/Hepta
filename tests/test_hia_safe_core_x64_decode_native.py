@@ -199,6 +199,83 @@ class SafeCoreX64DecodeNativeTests(unittest.TestCase):
                 self.assertEqual(mask[:3],(3,64,1))
                 self.assertEqual(nodes[mask[3]],(2,64,0,0,63))
 
+    def test_constant_branches_exclude_unreachable_abort_stack_and_keep_symbolic_paths(self):
+        from hepta.hia_machine_x64 import Code
+
+        def project(operation, left, right):
+            code = Code()
+            code.mov_imm('rax', left)
+            if right is None:
+                code.mov_rr('rcx', 'rdi')
+            else:
+                code.mov_imm('rcx', right)
+            if operation == 'multiply':
+                code.mul('rcx')
+                code.jcc('b', 'abort')
+            else:
+                code.test('rcx', 'rcx')
+                code.jcc('e', 'abort')
+                code.xor('rdx', 'rdx')
+                code.div('rcx')
+            code.ret()
+            code.label('abort')
+            code.alu_imm('sub', 'rsp', 8)
+            code.call('abort')
+            code.ud2()
+            text, relocations = code.finalize()
+            calls = {row['offset'] - 1: row['symbol'] for row in relocations}
+            return self.native.project_scalar_values(
+                {'text': text, 'entry': 0, 'calls': calls}, int(right is None),
+                allow_unsigned_multiply=True, allow_unsigned_divide=True)
+
+        maximum = (1 << 64) - 1
+        pairs = [(0, 0), (0, maximum), (7, 7), (maximum, 1),
+                 (maximum, 2), (1 << 32, 1 << 32), (maximum, maximum)]
+        rng = random.Random(671733)
+        pairs += [(rng.getrandbits(64), rng.getrandbits(width))
+                  for width in (1, 16, 32, 64) for _ in range(8)]
+        for operation in ('multiply', 'divide'):
+            for left, right in pairs:
+                with self.subTest(operation=operation, left=left, right=right):
+                    result = project(operation, left, right)
+                    self.assertIsNotNone(result)
+                    nodes, _, abort, counts = result
+                    stopped = left * right > maximum if operation == 'multiply' else right == 0
+                    self.assertEqual(nodes[abort], (2, 1, 0, 0, int(stopped)))
+                    self.assertEqual(counts['machine_terminal_paths'], 1)
+                    self.assertEqual(counts['maximum_observed_stack_bytes'], 16 if stopped else 0)
+            result = project(operation, 7, None)
+            self.assertIsNotNone(result)
+            self.assertEqual(result[3]['machine_terminal_paths'], 2)
+            self.assertEqual(result[3]['maximum_observed_stack_bytes'], 16)
+
+        # Replay both symbolic levels across constant branches in each arm.
+        # The constant guards make the abort block unreachable on every path.
+        code = Code()
+        code.mov_imm('rax', 7)
+        code.test('rdi', 'rdi')
+        code.jcc('e', 'zero')
+        for label, literal, condition in (('nonzero', 1, 'e'), ('zero', 0, 'ne')):
+            code.label(label)
+            code.mov_imm('rcx', literal)
+            code.test('rcx', 'rcx')
+            code.jcc(condition, 'abort')
+            code.test('rsi', 'rsi')
+            code.jcc('e', label + '_return')
+            code.alu_imm('add', 'rax', literal + 1)
+            code.label(label + '_return')
+            code.ret()
+        code.label('abort')
+        code.alu_imm('sub', 'rsp', 8)
+        code.call('abort')
+        code.ud2()
+        text, relocations = code.finalize()
+        calls = {row['offset'] - 1: row['symbol'] for row in relocations}
+        result = self.native.project_scalar_values({'text': text, 'entry': 0, 'calls': calls}, 2)
+        self.assertIsNotNone(result)
+        self.assertEqual(result[3]['machine_terminal_paths'], 4)
+        self.assertEqual(result[3]['maximum_observed_stack_bytes'], 0)
+
     def test_unsigned_profiles_preserve_exact_decoding_and_state_effects(self):
         import z3
 

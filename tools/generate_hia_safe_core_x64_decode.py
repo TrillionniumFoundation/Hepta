@@ -1806,7 +1806,9 @@ def mv_fold_path(o:mutbuf, w:mutbuf, terminal:u64) -> u64:
 def mv_join_abort(o:mutbuf, w:mutbuf, condition:u64, yes:u64, no:u64) -> u64:
     first = MV_HEADER + yes * 40
     second = MV_HEADER + no * 40
-    if get(o, first) == 2 and get(o, second) == 2:
+    first_op = get(o, first)
+    second_op = get(o, second)
+    if first_op == 2 and second_op == 2:
         left = get(o, first + 32)
         right = get(o, second + 32)
         if left == right:
@@ -2285,10 +2287,14 @@ def mv_variable_shift(o:mutbuf, w:mutbuf, op:u64, register:u64) -> u64:
     return 1
 
 def mv_known_literal(o:mutbuf, w:mutbuf, node:u64, value:u64) -> bool:
-    if node == 0 or node > get(w, MV_NODES):
+    nodes = get(w, MV_NODES)
+    if node == 0 or node > nodes:
         return False
     row = MV_HEADER + (node - 1) * 40
-    return get(o, row) == 2 and get(o, row + 8) == 64 and get(o, row + 32) == value
+    operation = get(o, row)
+    width = get(o, row + 8)
+    literal = get(o, row + 32)
+    return operation == 2 and width == 64 and literal == value
 
 def mv_division_guard(o:mutbuf, w:mutbuf, cond:u64, taken:u64) -> u64:
     # A real unsigned bound lower than or equal to 64 makes x86's CL mask redundant on this path.
@@ -2393,6 +2399,23 @@ def mv_unsigned_multiply(o:mutbuf, w:mutbuf, source:u64) -> u64:
     return 1
 
 def mv_unsigned_product_flag(o:mutbuf, w:mutbuf, left:u64, right:u64) -> u64:
+    first = MV_HEADER + left * 40
+    second = MV_HEADER + right * 40
+    first_op = get(o, first)
+    first_width = get(o, first + 8)
+    second_op = get(o, second)
+    second_width = get(o, second + 8)
+    if first_op == 2 and first_width == 64 and second_op == 2 and second_width == 64:
+        # Four 32-bit limbs give the exact high word without overflowing an
+        # intermediate. The normal symbolic product predicate remains intact.
+        a = get(o, first + 32)
+        b = get(o, second + 32)
+        low = (a & 4294967295) * (b & 4294967295)
+        middle = (a >> 32) * (b & 4294967295) + (low >> 32)
+        high = (a >> 32) * (b >> 32) + (middle >> 32)
+        carry = (a & 4294967295) * (b >> 32) + (middle & 4294967295)
+        high = high + (carry >> 32)
+        return mv_word(o, w, 2, 1, 0, 0, choose(high != 0, 1, 0))
     limit = mv_node(o, w, 2, 0, 0, 18446744073709551615)
     if limit == 0:
         return 0
@@ -2514,6 +2537,12 @@ def mv_result_condition(o:mutbuf, w:mutbuf, operation:u64, condition:u64, left:u
         return 0
     family = condition & 14
     if family == 4:
+        row = MV_HEADER + result * 40
+        operation = get(o, row)
+        width = get(o, row + 8)
+        if operation == 2 and width == 64:
+            equal = get(o, row + 32) == 0
+            return mv_word(o, w, 2, 1, 0, 0, choose(equal == (condition == 4), 1, 0))
         return mv_word(o, w, choose(condition == 4, 7, 8), 1, result, zero - 1, 0)
     bit = mv_flag_family(o, w, operation, family, left, right, result, zero - 1)
     if bit == 0 or (condition & 1) == 0:
@@ -2603,15 +2632,14 @@ def mv_cmovne(o:mutbuf, w:mutbuf, register:u64, source:u64) -> u64:
 
 def mv_branch(o:mutbuf, w:mutbuf, pc:u64, condition:u64, target:u64) -> u64:
     depth = get(w, MV_BRANCH_SEEN)
-    if depth >= mv_max_branch_depth(w) or target >= MAX_TEXT:
+    if target >= MAX_TEXT:
         return 0
     frame = mv_branch_frame(depth)
-    put(w, MV_BRANCH_SEEN, depth + 1)
-    if depth < get(w, MV_PREFIX):
-        # Nothing from an alternative prefix is reused. Replay starts from
-        # the fixed ABI state, chasing precisely the prior branch decisions.
-        if pc != get(w, frame):
-            return 0
+    replaying = depth < get(w, MV_PREFIX)
+    if replaying and pc == get(w, frame):
+        # Only symbolic branches occupy replay frames. Exact constant
+        # branches are executed again from the same fixed ABI state.
+        put(w, MV_BRANCH_SEEN, depth + 1)
         taken = get(w, frame + 16)
         if taken != 0:
             put(w, MV_PC, target)
@@ -2619,6 +2647,19 @@ def mv_branch(o:mutbuf, w:mutbuf, pc:u64, condition:u64, target:u64) -> u64:
     predicate = mv_condition(o, w, condition)
     if predicate == 0:
         return 0
+    row = MV_HEADER + (predicate - 1) * 40
+    operation = get(o, row)
+    width = get(o, row + 8)
+    if operation == 2 and width == 1:
+        taken = get(o, row + 32)
+        if taken > 1:
+            return 0
+        if taken != 0:
+            put(w, MV_PC, target)
+        return mv_division_guard(o, w, condition, taken)
+    if replaying or depth >= mv_max_branch_depth(w):
+        return 0
+    put(w, MV_BRANCH_SEEN, depth + 1)
     put(w, frame, pc)
     put(w, frame + 8, predicate)
     put(w, frame + 16, 0)

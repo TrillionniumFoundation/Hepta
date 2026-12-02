@@ -10,6 +10,8 @@ import tempfile
 import textwrap
 import unittest
 
+from tests.hia_verification_package import copy_verification_package
+
 ROOT = Path(__file__).resolve().parents[1]
 SOLVER_ROOT = Path(importlib.util.find_spec("z3").origin).resolve().parent.parent
 PROBE = '''from .hia_loaded_source import loaded_source_identity, register_loaded_module
@@ -67,8 +69,7 @@ class VerifiedSourceBindingTests(unittest.TestCase):
         cls.temporary = tempfile.TemporaryDirectory(prefix='hia-loaded-source-')
         cls.addClassCleanup(cls.temporary.cleanup)
         cls.root = Path(cls.temporary.name)
-        shutil.copytree(ROOT / 'hepta', cls.root / 'hepta',
-                        ignore=shutil.ignore_patterns('__pycache__'))
+        copy_verification_package(cls.root)
         shutil.copyfile(ROOT / 'examples/hia_verified_kernels/multiply_add.hepta',
                         cls.root / 'multiply_add.hepta')
 

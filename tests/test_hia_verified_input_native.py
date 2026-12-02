@@ -119,7 +119,7 @@ class NativeInputIdentityTests(unittest.TestCase):
         self.select()
         for field, replacement, pattern in (
             ("_image_address", 0, "does not address"),
-            ("admitted_source_sha256", "0" * 64, "source binding"),
+            ("_admitted_source_sha256", "0" * 64, "source binding"),
             ("image_sha256", "0" * 64, "differs from its admitted image"),
         ):
             with input_execution_scope() as scope:
@@ -132,6 +132,15 @@ class NativeInputIdentityTests(unittest.TestCase):
                         scope.finish()
                 finally:
                     setattr(selected, field, original)
+
+    def test_admitted_source_cannot_be_rebound_through_the_public_property(self):
+        self.select()
+        selected = installed_hasher(str(self.manifest))
+        original = selected.admitted_source_sha256
+        with self.assertRaisesRegex(AttributeError, "read-only"):
+            selected.admitted_source_sha256 = "0" * 64
+        self.assertEqual(selected.admitted_source_sha256, original)
+        self.assertEqual(payload_sha256(PAYLOAD), DIGEST)
 
     def test_operator_pinned_bundle_records_the_actual_legacy_helper_mapping(self):
         bundle = self.root / "bundle.json"
