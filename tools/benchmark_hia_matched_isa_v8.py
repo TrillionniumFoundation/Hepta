@@ -74,8 +74,9 @@ def inventory(protocol):
 
 
 def protocol():
-    require(all((ROOT / path).is_file() for path in ABI_RESOURCES),
-            "complete tracked HIA ABI resources are required in a sparse checkout")
+    require((ROOT / "pyproject.toml").is_file() and
+            all((ROOT / path).is_file() for path in ABI_RESOURCES),
+            "tracked pyproject.toml and complete HIA ABI resources are required in a source checkout")
     value = json.loads((ROOT / PROTOCOL).read_bytes())
     require(value["schema"] == "hepta.hia.direct-backend-matched-isa.v8" and
             value["arms"] == list(ARMS) and value["cases"] == 828 and value["samples"] == 17388 and
@@ -320,7 +321,7 @@ def benchmark(output, cpu, expected_head):
         require(not run(["git", "status", "--porcelain=v1", "--untracked-files=all"],
                         "source-clean-" + str(len(report["commands"])), 15), "source worktree is not clean")
         names = [*sorted(path for path in (ROOT / "hepta").rglob("*") if path.is_file()),
-                 *(ROOT / path for path in ABI_RESOURCES),
+                 ROOT / "pyproject.toml", *(ROOT / path for path in ABI_RESOURCES),
                  ROOT / PROTOCOL, Path(__file__), ROOT / "tools/hia_selfhost_process_owner.py",
                  ROOT / "tools/benchmark_hia_verified_kernels_layout.py",
                  *(ROOT / "benchmarks/hia_verified_kernels" / name for name in
