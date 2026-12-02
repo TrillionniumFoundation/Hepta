@@ -53,8 +53,8 @@ def trapped(native):
   native._entry(ctypes.byref(buf,64),64,ctypes.byref(buf,512),64,ctypes.byref(buf,1024),64);os._exit(111)
  _,status=os.waitpid(child,0);assert os.WIFSIGNALED(status) and os.WTERMSIG(status)==signal.SIGILL,status
  assert shared[:]==initial;del buf;shared.close()
-def main():
- out=BASE/'native-qualification-v5';out.mkdir(mode=0o700,exist_ok=False)
+def qualify(bootstrap, output):
+ out=Path(output).resolve();out.mkdir(mode=0o700,exist_ok=False)
  report=dict(schema='hepta.hia.private-literal-native-qualification.v1',passed=False,whole_cold_qualified=False,exhaustive_graphs=0,controls=[],mutants={},rejections=0)
  records=(out/'observations.jsonl').open('x',buffering=1);seeds=None
  def save():
