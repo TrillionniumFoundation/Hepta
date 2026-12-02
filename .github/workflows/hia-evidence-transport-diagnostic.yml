@@ -1,0 +1,39 @@
+name: Complete original evidence transport diagnostic
+on:
+  push:
+    branches: ['codex/hia-evidence-transport-diagnostic-20261202-3e6458']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-complete-byte-transport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Read original evidence and compare complete lossless packaging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -x /usr/bin/zstd
+          python -B .github/scripts/transport_diagnostic.py \
+            .github/qualification/transport-original.json \
+            "$RUNNER_TEMP/hia-evidence-transport-diagnostic"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-evidence-transport-diagnostic
+          path: |
+            ${{ runner.temp }}/hia-evidence-transport-diagnostic/diagnostic.json
+            ${{ runner.temp }}/hia-evidence-transport-diagnostic/files.json
+            ${{ runner.temp }}/hia-evidence-transport-diagnostic/*.stdout
+            ${{ runner.temp }}/hia-evidence-transport-diagnostic/*.stderr
+          if-no-files-found: warn
