@@ -1,0 +1,68 @@
+name: HIA direct AArch64 owned memory
+
+on:
+  push:
+    branches:
+      - 'codex/hia-direct-aarch64-owned-*'
+  pull_request:
+    paths:
+      - '.github/workflows/hia-direct-aarch64-memory.yml'
+      - 'hepta/hia_machine_aarch64_memory.py'
+      - 'hepta/hia_program_aarch64_memory.py'
+      - 'tests/test_hia_program_aarch64_memory.py'
+      - 'tools/qualify_hia_direct_aarch64_memory.py'
+      - 'tests/test_hia_core_workspace_pipeline.py'
+      - 'tools/hia_word_memory_cases.py'
+      - 'examples/hia_bootstrap/sha256.hepta'
+      - 'tools/generate_hia_sha256.py'
+      - 'tools/generate_hia_cli_discovery_json.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-direct-aarch64-owned-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-aarch64-owned-memory:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install the existing Core dependency and syscall observer
+        run: |
+          set -euo pipefail
+          python -m pip install jsonschema==4.26.0
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y strace
+      - name: Record the actual native ISA executor
+        run: |
+          set -euo pipefail
+          uname -a
+          lscpu
+          python -c 'import platform,struct; print(platform.machine(),struct.calcsize("P")*8)'
+          clang --version
+          strace --version
+      - name: Shipping SHA, owned mappings, loaded bytes and installed replay
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_direct_aarch64_memory.py \
+            --executor native \
+            --output "$RUNNER_TEMP/hia-direct-aarch64-owned-${{ github.run_id }}-${{ github.run_attempt }}"
+      - name: Preserve all actual images, Core inputs and failed observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-direct-aarch64-owned-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/hia-direct-aarch64-owned-${{ github.run_id }}-${{ github.run_attempt }}
