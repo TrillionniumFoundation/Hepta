@@ -1,6 +1,5 @@
 """Development author fragments for the independent resumable 32-bit CNF role."""
-import ast, copy
-from tools.generate_hia_cold_sha_alias import nonalias_source
+from tools.hia_general_cnf_sha_sources import sha_source
 
 MIB=1<<20
 CONSTANTS={
@@ -271,26 +270,6 @@ HASH=r'''def hash_step(w:mutbuf) -> u64:
     put(w,192,0)
     return 0
 '''
-
-def sha_source():
-    raw=nonalias_source();tree=ast.parse(raw)
-    stream=next(n for n in tree.body if n.name=='stream')
-    initialize=next(n for n in stream.body if isinstance(n,ast.If) and ast.unparse(n.test)=='op == 0')
-    initbody=copy.deepcopy(initialize.body)
-    assert isinstance(initbody[0],ast.If)
-    initbody=initbody[1:]
-    init=ast.parse('def sha_initialize(w:mutbuf) -> u64:\n    return 0').body[0];init.body=initbody
-    compress=copy.deepcopy(next(n for n in tree.body if n.name=='compress'));compress.name='sha_compress'
-    class Relocate(ast.NodeTransformer):
-        def visit_Call(self,n):
-            n=self.generic_visit(n)
-            if isinstance(n.func,ast.Name) and n.func.id in ('put','get','word_load','word_store','word_load_be','byte','store'):
-                assert isinstance(n.args[0],ast.Name) and n.args[0].id=='w'
-                n.args[1]=ast.BinOp(ast.Name('SHA_BASE',ast.Load()),ast.Add(),n.args[1])
-                if n.func.id=='put':n.func.id='word_store'
-                if n.func.id=='get':n.func.id='word_load'
-            return n
-    return '\n\n'.join(ast.unparse(ast.fix_missing_locations(Relocate().visit(n))) for n in (init,compress))+'\n'
 
 FORMULA_HASH=r'''def formula_begin(w:mutbuf) -> u64:
     put(w,1024,0)

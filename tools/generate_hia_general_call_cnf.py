@@ -311,7 +311,7 @@ def policy_source():
         if get(w,CALL_GRAPH_FLAG)==0:
             return 0
         return p_call(w,row,typ,remaining)''')
-    source='\n\n'.join((entry,HASH,FORMULA_HASH,sha_source(),NODES,projection,projection_source(),call_source(),SUMMARY,LOGIC,lifted_bitblast(),BITBLAST,call_solver_source(),WITNESS,base.evaluator_source()))
+    source='\n\n'.join((entry,HASH,FORMULA_HASH,sha_source('call'),NODES,projection,projection_source(),call_source(),SUMMARY,LOGIC,lifted_bitblast(),BITBLAST,call_solver_source(),WITNESS,base.evaluator_source()))
     tree=ast.parse(source)
     names={n.name for n in tree.body}
     if 'word_arguments' not in names:
