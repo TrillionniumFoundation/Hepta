@@ -608,23 +608,33 @@ def stage_frontend_sources(destination, root=ROOT):
 
 def stage_source_snapshot(destination, root=ROOT):
     """Stage the complete declared development inputs for an explicit QA build."""
-    from tools.hia_selfhost_contract import SOURCE_FILES
+    from tools.hia_selfhost_contract import CONTRACT_PATH, SOURCE_FILES
+    from tools.hia_release_contract import validate_release_contract
     from tools.build_hia_native_distribution import fingerprint
     root, destination = Path(root).absolute(), Path(destination).absolute()
     _require(destination.is_dir() and not any(destination.iterdir()),
              "source snapshot needs a new empty destination")
+    contract = validate_release_contract(root)
+    admitted = {**contract["source_identity"]["files"],
+                CONTRACT_PATH: sha256((root / CONTRACT_PATH).read_bytes()).hexdigest()}
     # The hosted source contract also captures the complete Python package.
     # Its static tuple alone omits build-time helpers such as the Slot extension
     # builder. Keep those development inputs under the same physical-file
     # checks below; they do not enter the native source authority.
     package_sources = {path.relative_to(root).as_posix()
                        for path in (root / "hepta").rglob("*.py")}
-    names = sorted(set(SOURCE_FILES) | set(REQUIRED) | package_sources)
+    # Reference packaging changes the wheel profile, not the current cold
+    # source domain. Preserve every admitted native or hosted input, including
+    # files absent from the historical hosted frontend's static inventory.
+    names = sorted(set(SOURCE_FILES) | set(REQUIRED) | package_sources | set(admitted))
     files, captures = {}, {}
     for name in names:
         _safe(name)
         original = root / name
         before = fingerprint(original)
+        if name in admitted:
+            _require(before["sha256"] == admitted[name],
+                     "source input differs from the admitted contract: " + name)
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
         with original.open("rb") as inp, target.open("xb") as out:

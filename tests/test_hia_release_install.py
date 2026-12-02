@@ -260,7 +260,7 @@ class NativePackerAdmissionRegressionTests(unittest.TestCase):
                     base = Path(folder)
                     compiler, cold, output = base / 'compiler.fixture', base / 'cold.fixture', base / 'build'
                     compiler.write_bytes(b'not executed: isolated setup fixture')
-                    cold.write_text('isolated build setup; not cold qualification\n')
+                    cold.write_text('{"scope":"isolated build setup; not cold qualification"}\n')
                     module = importlib.import_module('tools.build_hia_' + name)
                     suffix = module.catalog_table() if name == 'agent_stdio' else b''
                     witness, payload = packer_admission_witness(status, suffix)
