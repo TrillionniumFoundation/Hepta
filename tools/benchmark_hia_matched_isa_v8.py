@@ -130,6 +130,7 @@ def build_hia(output, mode, arm):
     directory = Path(output)
     directory.mkdir(mode=0o700)
     core = verify_program(simd_kernel_program(kind))
+    symbol = core.as_dict()["functions"][0]["name"]
     library = directory / "candidate.so"
     if arm == "hia-direct-packed-u32":
         document = core.as_dict()
@@ -141,7 +142,7 @@ def build_hia(output, mode, arm):
         done["term"]["values"] = ["packed_result"]
         function["returns"] = ["u32"]
         core = verify_program(document)
-        image = emit_program_machine(core, foreign_buffer_exports=((kind, 65536),))
+        image = emit_program_machine(core, foreign_buffer_exports=((symbol, 65536),))
         (directory / "candidate.o").write_bytes(image.object_bytes)
         built = compile_program_machine(image, program=core, output=library)
     else:
@@ -155,7 +156,7 @@ def build_hia(output, mode, arm):
         require(built["ok"] is True and built["validation"]["complete"] is True,
                 "independent final-byte proof did not complete")
     (directory / "source.core.hepta").write_bytes(core.canonical_bytes)
-    record = dict(arm=arm, mode=mode, symbol=kind, library=str(library), build=built,
+    record = dict(arm=arm, mode=mode, symbol=symbol, library=str(library), build=built,
                   core_sha256=digest(directory / "source.core.hepta"),
                   library_sha256=digest(library), library_bytes=library.stat().st_size)
     (directory / "BUILD.json").write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
