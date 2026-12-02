@@ -225,6 +225,7 @@ PROOF_CHECKER = obj({
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation'),
     'installation': INSTALLATION,
+    'native_selection_sha256': SHA,
     'python': obj({'implementation': text(64), 'version': text(64)}),
     'auxiliary_checker_sha256': nullable(SHA),
     'solver': nullable(obj({'name': text(64), 'version': text(64),
@@ -517,6 +518,7 @@ scoped_check = {
                 'installation': {'worker_sha256': 'a' * 64, 'backend_sha256': 'b' * 64,
                                  'catalog_sha256': 'c' * 64},
                 'python': {'implementation': 'CPython', 'version': '3.11'},
+                'native_selection_sha256': 'd' * 64,
                 'auxiliary_checker_sha256': None, 'solver': None},
     'unproved_obligations': [{'id': 'fixture_obligation', 'statement': 'Schema fixture only'}],
     'global_safety_proved': False, 'execution_authority_granted': False,
@@ -526,6 +528,13 @@ scoped_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id'
                    'status': 'completed', 'result': {'candidate': ref, 'subject': {'kind': 'core'},
                    'verification_receipt': ref, 'checks': [scoped_check], 'adopted': False}}
 validate_case('hia_verify', 'outputSchema', scoped_response, True, 'verify.complete_proof_scope')
+bad = copy.deepcopy(scoped_response)
+del bad['result']['checks'][0]['checker']['native_selection_sha256']
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.native_selection_required')
+for selection in ('', 'not-a-digest', 'f' * 63, 'f' * 65):
+    bad = copy.deepcopy(scoped_response)
+    bad['result']['checks'][0]['checker']['native_selection_sha256'] = selection
+    validate_case('hia_verify', 'outputSchema', bad, False, 'verify.invalid_native_selection.' + str(len(selection)))
 for key in ('schema', 'subject', 'property', 'profile', 'assumptions', 'checker', 'unproved_obligations'):
     bad = copy.deepcopy(scoped_response)
     del bad['result']['checks'][0][key]

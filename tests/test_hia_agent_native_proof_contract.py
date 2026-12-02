@@ -12,7 +12,7 @@ import platform
 import unittest
 from unittest.mock import patch
 
-from hepta.hia_agent_store import AgentRejected, wire
+from hepta.hia_agent_store import AgentRejected, digest, wire
 from tests.test_hia_agent_native_tools import AgentToolCase
 from tools.hia_agent_native_qualification import add_program, branch_program
 
@@ -42,6 +42,10 @@ class ProofContractTests(AgentToolCase):
         self.assertEqual(check["profile"], self.session.profiles["validation"])
         self.assertEqual(check["validator"], check["profile"])
         self.assertEqual(check["checker"]["installation"], self.service.identities)
+        self.assertEqual(check["checker"]["native_selection_sha256"], digest({
+            "schema": "hepta.hia.agent.proof-native-selection.v1",
+            "native_helpers_sha256": self.service.identities.get("native_helpers_sha256"),
+        }))
         self.assertEqual(check["checker"]["python"]["version"], platform.python_version())
         self.assertTrue(check["assumptions"])
         self.assertTrue({"whole_language_soundness", "core_to_machine_refinement",
@@ -364,6 +368,26 @@ class ProofContractTests(AgentToolCase):
         recorded = self.last_verification_call()
         changed = deepcopy(recorded["response"])
         del changed["result"]["checks"][0]["checker"]
+        self.replace_cached_response(changed)
+        result = self.reject("hia_verify", recorded["arguments"])
+        self.assertEqual(result["error"]["code"], "E_HIA_PROOF_SCOPE")
+
+    def test_cached_checker_selection_cannot_be_substituted(self):
+        candidate = self.prepare()
+        self.session.verify(candidate)
+        recorded = self.last_verification_call()
+        changed = deepcopy(recorded["response"])
+        changed["result"]["checks"][0]["checker"]["native_selection_sha256"] = "0" * 64
+        self.replace_cached_response(changed)
+        result = self.reject("hia_verify", recorded["arguments"])
+        self.assertEqual(result["error"]["code"], "E_HIA_PROOF_SCOPE")
+
+    def test_cached_checker_requires_its_original_native_selection(self):
+        candidate = self.prepare()
+        self.session.verify(candidate)
+        recorded = self.last_verification_call()
+        changed = deepcopy(recorded["response"])
+        del changed["result"]["checks"][0]["checker"]["native_selection_sha256"]
         self.replace_cached_response(changed)
         result = self.reject("hia_verify", recorded["arguments"])
         self.assertEqual(result["error"]["code"], "E_HIA_PROOF_SCOPE")
