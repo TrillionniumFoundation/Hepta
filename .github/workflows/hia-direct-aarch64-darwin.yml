@@ -1,0 +1,61 @@
+name: HIA direct AArch64 Darwin source and prepared objects
+
+on:
+  push:
+    branches:
+      - 'codex/hia-direct-aarch64-darwin-*'
+  pull_request:
+    paths:
+      - '.github/workflows/hia-direct-aarch64-darwin.yml'
+      - 'hepta/hia_machine_aarch64_macho.py'
+      - 'hepta/hia_program_aarch64_darwin.py'
+      - 'tests/test_hia_program_aarch64_darwin.py'
+      - 'tools/qualify_hia_direct_aarch64_darwin.py'
+      - 'tools/build_hia_direct_ios_app.py'
+      - 'tools/hia_direct_apple_harness.c'
+      - 'evidence/hia-direct-aarch64-darwin-20261202/physical-mac-reader.json'
+      - 'hepta/hia_program_aarch64_memory.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-direct-aarch64-darwin-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source-and-prepared-objects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install existing Core dependency
+        run: python -m pip install jsonschema==4.26.0
+      - name: Source, independent object oracle, complete-byte reader and refusal controls
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          clang --version
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_program_aarch64_darwin
+      - name: Freeze exact shipping Core and direct device objects without a host assembler
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_direct_aarch64_darwin.py prepare \
+            --output "$RUNNER_TEMP/hia-direct-apple-prepared-${{ github.run_id }}-${{ github.run_attempt }}"
+      - name: Preserve complete bundle for the named physical Mac and unsigned device packaging
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-direct-apple-prepared-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/hia-direct-apple-prepared-${{ github.run_id }}-${{ github.run_attempt }}
