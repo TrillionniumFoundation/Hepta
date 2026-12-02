@@ -231,7 +231,7 @@ def qualify(bootstrap, output, corpus_root=None, corpus_manifest=None):
         packer = seeds.compile(source("examples/hia_bootstrap/cold_sha256_alias_packer.hepta"), "word")
         packer = seeds.invoke(seeds.profiles["seed-packer"], b"HIAFLT01" + struct.pack("<Q", len(packer)) + packer)
         packer_path = publish("sha-original-alias-packer", packer, executable=True)
-        sha_source = source("examples/hia_bootstrap/cold_sha256_nonalias.hepta")
+        sha_source = source("examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta")
         images = {}; prefixes = {}
         for name in ("original", "current"):
             fast = seeds.compile(sha_source, "endian-shift-" + name)

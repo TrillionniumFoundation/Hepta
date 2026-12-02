@@ -1739,7 +1739,8 @@ def mv_tree(s:readbuf, o:mutbuf, w:mutbuf, words:u64, count:u64) -> u64:
             return 0
         steps = steps + get(w, MV_STEPS)
         path_depth = MV_STACK_TOP - get(w, MV_LOW)
-        depth = choose(path_depth > depth, path_depth, depth)
+        if mv_path_may_reach(o, w):
+            depth = choose(path_depth > depth, path_depth, depth)
         paths = paths + 1
         value = mv_fold_path(o, w, value)
         if value == 0:
@@ -2624,6 +2625,83 @@ def mv_branch(o:mutbuf, w:mutbuf, pc:u64, condition:u64, target:u64) -> u64:
     put(w, frame + 16, 0)
     return mv_division_guard(o, w, condition, 0)
 
+
+def mv_literal_word(o:mutbuf,w:mutbuf,node:u64,before:u64) -> bool:
+    if node >= before or node >= get(w,MV_NODES):
+        return False
+    row=MV_HEADER+node*40
+    return get(o,row)==2 and get(o,row+8)==64
+
+def mv_literal_product_exceeds(a:u64,b:u64,limit:u64) -> bool:
+    # The low limbs and each cross limb fit a u64. At most one cross
+    # product is nonzero after the high/high overflow case is excluded.
+    if (a>>32)!=0 and (b>>32)!=0:
+        return True
+    low=(a&4294967295)*(b&4294967295)
+    cross=(a>>32)*(b&4294967295)+(a&4294967295)*(b>>32)
+    if (cross>>32)!=0:
+        return True
+    upper=(low>>32)+cross
+    if (upper>>32)!=0:
+        return True
+    product=(upper<<32)|(low&4294967295)
+    return product>limit
+
+def mv_literal_predicate(o:mutbuf,w:mutbuf,node:u64) -> u64:
+    # 0 is unknown, 1 is proved false, 2 is proved true. Only actual
+    # literal records and descending one-bit NOT edges are interpreted.
+    inverted=0
+    while node!=0 and node<=get(w,MV_NODES):
+        index=node-1
+        row=MV_HEADER+index*40
+        op=get(o,row)
+        if get(o,row+8)!=1:
+            return 0
+        if op==6:
+            child=get(o,row+16)
+            if child>=index:
+                return 0
+            node=child+1
+            inverted=inverted^1
+        else:
+            value=0
+            if op==2:
+                value=get(o,row+32)
+                if value>1:
+                    return 0
+            elif op==7 or op==8 or op==MV_PRODUCT_LIMIT:
+                left=get(o,row+16)
+                right=get(o,row+24)
+                if mv_literal_word(o,w,left,index)==False or mv_literal_word(o,w,right,index)==False:
+                    return 0
+                a=get(o,MV_HEADER+left*40+32)
+                b=get(o,MV_HEADER+right*40+32)
+                if op==MV_PRODUCT_LIMIT:
+                    third=get(o,row+32)
+                    if mv_literal_word(o,w,third,index)==False:
+                        return 0
+                    limit=get(o,MV_HEADER+third*40+32)
+                    value=choose(mv_literal_product_exceeds(a,b,limit),1,0)
+                else:
+                    value=choose(choose(op==7,a==b,a!=b),1,0)
+            else:
+                return 0
+            return 1+(value^inverted)
+    return 0
+
+def mv_path_may_reach(o:mutbuf,w:mutbuf) -> bool:
+    count=get(w,MV_BRANCH_SEEN)
+    if count>mv_max_branch_depth(w):
+        return True
+    depth=0
+    while depth<count:
+        frame=mv_branch_frame(depth)
+        known=mv_literal_predicate(o,w,get(w,frame+8))
+        taken=get(w,frame+16)!=0
+        if (known==1 and taken) or (known==2 and taken==False):
+            return False
+        depth=depth+1
+    return True
 '''
 
 QUERY_SOURCE = r'''

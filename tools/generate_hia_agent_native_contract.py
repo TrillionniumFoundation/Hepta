@@ -360,7 +360,7 @@ catalog = {
         'retained_reference_is_authority': False,
     },
     'transport': {
-        'protocol': 'MCP, negotiated by existing hepta-runtime rmcp transport',
+        'protocol': 'MCP, negotiated by the native HIA JSON-RPC session owner',
         'schemas': 'Application arguments/results only; not a replacement JSON-RPC envelope',
         'long_operations': 'Register HIA kinds on existing native/jobs owner; reuse process status/read/wait/cancel',
         'unknown_completion': 'Observe original host/job/request identity; never infer termination from timeout',
@@ -536,6 +536,13 @@ scoped_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id'
                    'status': 'completed', 'result': {'candidate': ref, 'subject': {'kind': 'core'},
                    'verification_receipt': ref, 'checks': [scoped_check], 'adopted': False}}
 validate_case('hia_verify', 'outputSchema', scoped_response, True, 'verify.complete_proof_scope')
+bad = copy.deepcopy(scoped_response)
+del bad['result']['checks'][0]['checker']['native_selection_sha256']
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.native_selection_required')
+for selection in ('', 'not-a-digest', 'f' * 63, 'f' * 65):
+    bad = copy.deepcopy(scoped_response)
+    bad['result']['checks'][0]['checker']['native_selection_sha256'] = selection
+    validate_case('hia_verify', 'outputSchema', bad, False, 'verify.invalid_native_selection.' + str(len(selection)))
 native_response = copy.deepcopy(scoped_response)
 native_checker = native_response['result']['checks'][0]['checker']
 python_identity = native_checker.pop('python')

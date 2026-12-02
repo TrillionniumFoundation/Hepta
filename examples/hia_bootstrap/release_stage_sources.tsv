@@ -1,4 +1,4 @@
-stage	34	147
+stage	35	152
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -1617,3 +1617,89 @@ output	34	hia-wheel-owner
 output	34	hia-subprocess-wheel
 output	34	hia-wheel-build
 framing	34	0	HIASTD01	source-bound-native-release-dag
+stage	35	native-release-dag-job_control_v1
+need	35	0	selfhost.image.bin
+need	35	11	hia-mcp-job-bridge
+need	35	11	hia-mcp-request-audit
+need	35	11	hia-mcp-service
+resource	35	docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json
+resource	35	docs/HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json
+resource	35	examples/hia_bootstrap/agent_response_schema.hepta
+resource	35	examples/hia_bootstrap/job_terminal_receipt.hepta
+resource	35	examples/hia_bootstrap/mcp_canonical.hepta
+resource	35	examples/hia_bootstrap/mcp_catalog_wire.hepta
+resource	35	examples/hia_bootstrap/mcp_input_diagnostic.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_audit.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_compat.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_fence.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_files.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_json.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_packer.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_pages.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_provider.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_replay.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_status.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_transactions.hepta
+resource	35	examples/hia_bootstrap/mcp_job_bridge_transport.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_audit_archive_query.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_audit_records.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_audit_session.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_bridge_bootstrap.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_bridge_registry.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_sdk_request.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_service_dispatch.hepta
+resource	35	examples/hia_bootstrap/mcp_jobs_v1_service_response.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_archive.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_batch.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_files.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_history.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_index.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_index_tree.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_intent.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_json.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_layout.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_leases.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_metadata.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_open.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_packer.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_recovery.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_response.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_retention.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_root.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_scan.hepta
+resource	35	examples/hia_bootstrap/mcp_request_audit_write.hepta
+resource	35	examples/hia_bootstrap/mcp_service_admission.hepta
+resource	35	examples/hia_bootstrap/mcp_service_audit_transport.hepta
+resource	35	examples/hia_bootstrap/mcp_service_bootstrap.hepta
+resource	35	examples/hia_bootstrap/mcp_service_config.hepta
+resource	35	examples/hia_bootstrap/mcp_service_files.hepta
+resource	35	examples/hia_bootstrap/mcp_service_json.hepta
+resource	35	examples/hia_bootstrap/mcp_service_packer.hepta
+resource	35	examples/hia_bootstrap/mcp_service_reply.hepta
+resource	35	examples/hia_bootstrap/mcp_service_scheduler.hepta
+resource	35	examples/hia_bootstrap/mcp_service_session.hepta
+resource	35	examples/hia_bootstrap/mcp_service_setup.hepta
+resource	35	examples/hia_bootstrap/mcp_service_state.hepta
+resource	35	examples/hia_bootstrap/mcp_service_stream.hepta
+resource	35	examples/hia_bootstrap/mcp_service_transport.hepta
+resource	35	examples/hia_bootstrap/native_controller_delivery.hepta
+resource	35	examples/hia_bootstrap/native_controller_filter_packer.hepta
+resource	35	examples/hia_bootstrap/native_filter_packer.hepta
+resource	35	examples/hia_bootstrap/release_stage_job_control_v1.hiastd
+resource	35	examples/hia_bootstrap/selfhost.hepta
+resource	35	examples/hia_bootstrap/sha256_stream.hepta
+resource	35	examples/hia_bootstrap/source_build_packer.hepta
+resource	35	examples/hia_bootstrap/source_native_filter_pack.hepta
+resource	35	examples/hia_bootstrap/source_worker_install_identity.hepta
+resource	35	examples/hia_bootstrap/worker_config_json.hepta
+resource	35	tools/hia_mcp_job_bridge_syscalls.S
+resource	35	tools/hia_mcp_request_audit_syscalls.S
+resource	35	tools/hia_mcp_service_syscalls.S
+output	35	hia-mcp-job-bridge-v1
+output	35	hia-mcp-request-audit-v1
+output	35	hia-mcp-service-jobs-v1
+output	35	HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json
+output	35	hia-mcp-job-control-v1.json
+framing	35	0	HIASTD01	source-bound-native-release-dag

@@ -184,7 +184,7 @@ class Builder:
         contract = self.tool("source_contract_generate")
         self.publish("hia-source-contract", contract.read_bytes())
         fallback = self.flat("cold_sha256_stream", "word")
-        fast = self.flat("cold_sha256_nonalias", "cold-endian-shift")
+        fast = self.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")
         sha = self.framed(self.tool("cold_sha256_alias_packer", "word"),
                           "cold-sha-dispatch", b"HIASHA01", [fallback, fast])
         self.publish("tmp-cold-sha256-flat", sha, executable=False)

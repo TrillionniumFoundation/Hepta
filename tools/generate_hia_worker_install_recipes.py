@@ -212,6 +212,9 @@ def entry(r,m):
     bridge=r.import_product('hia-mcp-job-bridge')
     r.publish('controller/hia-mcp-job-bridge',bridge,0o500,r.digest(bridge))
     r.publish('hia-agent-worker',elf,0o500)
+    if r.protocol.number == '03':
+        from tools.generate_hia_worker_install_mcp_profile import publish_default_mcp
+        publish_default_mcp(r)
 
 def recipes(native_source_authority=None, *, protocol='03'):
     m=worker_model(ROOT,native_source_authority,protocol=protocol);result={}

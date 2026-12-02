@@ -241,7 +241,7 @@ def native_iteration(module, source, overlay, directory, receipt, capture, used,
     builder.record['target_or_successor_compiler_used_for_compilation'] = False
     builder.save()
     fallback = builder.flat('cold_sha256_stream', 'word')
-    fast = builder.flat('cold_sha256_nonalias', 'cold-endian-shift')
+    fast = builder.flat('cold_sha256_nonalias_rolling', 'cold-endian-shift')
     sha = builder.framed(builder.tool('cold_sha256_alias_packer', 'word'),
                         'frontend-sha', b'HIASHA01', [fallback, fast])
     sha_pin = pin(sha)
