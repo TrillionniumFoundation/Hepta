@@ -1,0 +1,56 @@
+{
+  "schema": "hepta.hia.native-source-contract-repair.v1",
+  "source_head": "f25485bf136c1ffe91f9a77a217115ca164a13a9",
+  "original_failure": {
+    "workflow_run": 46909470122,
+    "job": 143560633449,
+    "artifact_id": 15622105074,
+    "archive_bytes": 24928939,
+    "archive_sha256": "22d58d04a1d87ab0047682beb8eec84bd5c51d903dfa78e01580480adde3e173",
+    "phase": "seven-stage native toolchain construction",
+    "stage": 6,
+    "failed_operation_index": 36,
+    "cause": "frozen source contract contains predecessor native decoder digest",
+    "work_elapsed_ns": 106780999456,
+    "work_limit_seconds": 180,
+    "timed_out": false
+  },
+  "source_changes": [
+    {
+      "path": "/source_identity/files/examples/hia_bootstrap/safe_core_x64_decode.hepta",
+      "before": "c7dbc3250fc5ffa670614c9ca58d5c554956488ce95093c50873da918f7df5bf",
+      "after": "e45ad880b6325ca28d185069d1d07de208d0d9cc74c1a68642f618f9011d9821"
+    }
+  ],
+  "canonical_generation": {
+    "entry": "tools/hia_native_cold_prepare.py",
+    "native_producer": {
+      "bytes": 64068,
+      "sha256": "a157c6c9633f74c60e42a682fffff1624bd58a4c61cbb33f9e68419cb95b81e1"
+    },
+    "source_count": 1881,
+    "phase_count": 60,
+    "qualification_nodes": 479882,
+    "plan_regeneration_twice_exact": true,
+    "changed_sources": [
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+    ],
+    "changed_development_artifacts": [
+      "examples/hia_bootstrap/cold_build_plans/build-plan.json",
+      "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json"
+    ],
+    "native_contract": {
+      "bytes": 369426,
+      "sha256": "9fd08ac1d1723052ca27ee813d93479909584dbbf976fd19bedc2c4b4f6eccd7"
+    },
+    "source_manifest": {
+      "bytes": 188196,
+      "sha256": "371138379ccc613ff240cc61c9c492a5326037740534931f47e1b23161979e28"
+    },
+    "all_original_preparation_checks_passed": true,
+    "same_bytes_as_original_failure_native_producer": true
+  },
+  "whole_cold_qualified": false,
+  "original_work_cleanup_and_outer_budgets_changed": false,
+  "failure_preserved": true
+}

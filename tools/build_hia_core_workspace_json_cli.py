@@ -14,7 +14,6 @@ from tools.build_hia_json_preflight import (admit_cold_build, current_sources,
 from tools.build_hia_source_build import _check_pack_output
 from tools.qualify_hia_selfhost import compile_stage, invoke
 from tools.qualify_hia_selfhost_cli import inspect_executable
-from tools.hia_selfhost_contract import CONTRACT_PATH, PROFILE, validate_contract
 
 PACKER_SOURCE = ROOT / 'examples/hia_bootstrap/core_workspace_json_packer.hepta'
 
@@ -22,14 +21,6 @@ PACKER_SOURCE = ROOT / 'examples/hia_bootstrap/core_workspace_json_packer.hepta'
 def build(output, compiler, cold_report):
     inputs = {p: p.read_bytes() for p in [compiler, cold_report, PACKER_SOURCE,
         ROOT / 'examples/hia_bootstrap/core_workspace_json.hepta']}
-    qualification = json.loads(inputs[cold_report])
-    if type(qualification) is not dict or qualification.get('status') != 'COLD_SELFHOST_REPLAY_PASS':
-        raise ValueError('a completed matching native cold qualification is required')
-    contract = validate_contract()
-    expected_sources = {**contract['source_identity']['files'],
-                        CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
-    if qualification.get('profile') != PROFILE or qualification.get('source_manifest') != expected_sources:
-        raise ValueError('cold qualification source identity does not match current source')
     admitted_sources = admit_cold_build(inputs[compiler], inputs[cold_report])
     if any(admitted_sources.get(p.relative_to(ROOT).as_posix()) != sha256(raw).hexdigest()
            for p, raw in inputs.items() if p not in (compiler, cold_report)):
