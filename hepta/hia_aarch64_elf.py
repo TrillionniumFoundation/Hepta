@@ -25,7 +25,7 @@ def _u32(data: bytes, off: int) -> int:
 def _u64(data: bytes, off: int) -> int:
     return int.from_bytes(data[off:off + 8], "little")
 
-def inspect_synthetic_aarch64_elf(data: bytes, exports: tuple[str, ...]) -> dict:
+def _inspect_aarch64_elf(data: bytes, exports: tuple[str, ...], required_stubs: frozenset[str]) -> dict:
     """Finite ELF64 ET_EXEC loader/symbol check; NOT executable validation."""
     if (type(data) is not bytes or not 512 <= len(data) <= _MAX_LINK_BYTES
             or type(exports) is not tuple or not exports
@@ -113,9 +113,19 @@ def inspect_synthetic_aarch64_elf(data: bytes, exports: tuple[str, ...]) -> dict
                     or length > section_size or value - section_start > section_size - length):
                 _reject("global function does not lie within allocated executable section")
             observed[name] = {"address": value, "bytes": length}
-    if tables != 1 or set(observed) != set(exports) | _STUBS:
+    if tables != 1 or set(observed) != set(exports) | required_stubs:
         _reject("linked image has missing or additional external functions")
     if observed["_start"]["address"] != entry:
         _reject("entrypoint does not match synthetic _start")
     return {"format": "ELF64", "machine": 183, "entrypoint": entry,
             "external_functions": sorted(observed), "no_unresolved_symbols": True}
+
+
+def inspect_synthetic_aarch64_elf(data: bytes, exports: tuple[str, ...]) -> dict:
+    """Preserve the original finite LLVM-runtime symbol inventory."""
+    return _inspect_aarch64_elf(data, exports, _STUBS)
+
+
+def inspect_direct_aarch64_elf(data: bytes, exports: tuple[str, ...]) -> dict:
+    """Inspect the direct scalar ELF profile, which has no libc imports."""
+    return _inspect_aarch64_elf(data, exports, frozenset({"_start"}))
