@@ -151,8 +151,7 @@ jobs:
           assert pin(manifest) == prep['source_manifest']
           before = json.loads(subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + contract_name], cwd=source))
           after = json.loads(native)
-          changed = ('examples/hia_bootstrap/safe_core_x64_decode.hepta',
-                     'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta')
+          changed = ('examples/hia_bootstrap/elf_shared_linker.hepta',)
           expected = json.loads(json.dumps(before))
           assert set(before['source_identity']['files']) == set(after['source_identity']['files'])
           for name in changed:
