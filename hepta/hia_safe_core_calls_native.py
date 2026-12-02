@@ -1,8 +1,8 @@
 """Fresh per-function native word proofs for a bounded supplied call closure.
 
-HIA owns machine/frame projection, Core arithmetic/call summaries, bit blasting
-and SAT search. Python still admits and marshals Core, binds ELF bytes, selects
-images, orchestrates obligations and retains evidence. This module neither
+HIA owns complete object/final ELF binding, machine/frame projection, Core
+arithmetic/call summaries, bit blasting and SAT search. Python still admits and
+marshals Core, selects images, orchestrates obligations and retains evidence. This module neither
 qualifies the installed MCP service nor grants execution/adoption authority.
 There is no hosted solver, machine executor or finite-table fallback.
 """
@@ -18,17 +18,17 @@ from .hia_cnf_native import NativeCnf, SAT, selected_cnf
 from .hia_loaded_source import loaded_checker_identity
 from .hia_optimization import _native_circuit_decision, _native_solver_identity
 from .hia_safe_core_calls import _profile, CallProofRejected, LIMITS, ASSUMPTIONS
-from .hia_safe_core_calls_elf import bind_call_artifact
+from .hia_safe_core_call_binder_native import NativeCallELFBinder, selected_call_binder
 from .hia_safe_core_call_projector_native import NativeCallProjector, machine_call_frame, selected_call_projector
 from .hia_safe_core_x64_decode_native import NativeSafeCoreX64Decode, selected_safe_core_x64_decode
 
 
 PROFILE = "hia.safe-core.pure-acyclic-calls.native-word-circuit.x86_64.v1"
 NATIVE_ASSUMPTIONS = [*ASSUMPTIONS[:3],
-    "The identified Core/ELF admission, HIA instruction/frame/Core circuit models, HIA CNF/SAT images and host are trusted; complete ISA and host soundness are not kernel-proved.",
+    "The identified Core admission, HIA ELF binding/instruction/frame/Core circuit models, HIA CNF/SAT images and host are trusted; complete ISA and host soundness are not kernel-proved.",
     *ASSUMPTIONS[4:]]
 SOURCE_FILES = ("hia_safe_core_calls_native.py", "hia_safe_core_calls.py",
-                "hia_safe_core_calls_elf.py", "hia_optimization.py", *core.CHECKER_SOURCE_FILES)
+                "hia_optimization.py", *core.CHECKER_SOURCE_FILES)
 
 
 def require(value, message, *, validation=None):
@@ -36,8 +36,9 @@ def require(value, message, *, validation=None):
         raise CallProofRejected("native closure: " + message, validation=validation)
 
 
-def _identity(decoder, projector, cnf):
+def _identity(decoder, projector, cnf, binder):
     return loaded_checker_identity(__name__, SOURCE_FILES, (
+        ("call_elf_binder", "hia_safe_core_call_binder_native.py", binder),
         ("call_projector", "hia_safe_core_call_projector_native.py", projector),
         ("x64_decoder", "hia_safe_core_x64_decode_native.py", decoder),
         ("cnf", "hia_cnf_native.py", cnf),
@@ -70,7 +71,7 @@ def _graphs(decoder, functions):
 
 def validate_native_call_artifact(document, object_bytes, final_bytes, *, export,
                                   timeout_ms=15000, query_directory=None,
-                                  decoder=None, projector=None, cnf=None):
+                                  decoder=None, projector=None, cnf=None, binder=None):
     """Fresh exact supplied-byte proof with every semantic circuit solved in HIA.
 
     Selecting an absent/refusing component is a refusal. A saved Python or HIA
@@ -81,13 +82,16 @@ def validate_native_call_artifact(document, object_bytes, final_bytes, *, export
     started = time.monotonic_ns()
     deadline = started + timeout_ms * 1_000_000
     checked, functions, edges, order = _profile(document, export)
-    binding = bind_call_artifact(object_bytes, final_bytes, tuple(functions), export)
+    binder = selected_call_binder() if binder is None else binder
+    require(type(binder) is NativeCallELFBinder, "source-bound native ELF binder is required")
+    binding = binder.bind(object_bytes, final_bytes, tuple(functions), export)
+    require(binding is not None, "native complete object/final ELF binding refused")
     decoder = selected_safe_core_x64_decode() if decoder is None else decoder
     projector = selected_call_projector() if projector is None else projector
     cnf = selected_cnf() if cnf is None else cnf
     require(type(decoder) is NativeSafeCoreX64Decode and type(projector) is NativeCallProjector
-            and type(cnf) is NativeCnf, "all three explicitly admitted native component types are required")
-    identity = _identity(decoder, projector, cnf)
+            and type(cnf) is NativeCnf, "all native semantic component types are required")
+    identity = _identity(decoder, projector, cnf, binder)
     solver_identity = _native_solver_identity(cnf)
     retained = None
     if query_directory is not None:
@@ -108,13 +112,14 @@ def validate_native_call_artifact(document, object_bytes, final_bytes, *, export
                          "internal_vector_ABI_and_call_return_stack_checked": False,
                          "whole_language_soundness_proved": False, "execution_authority_granted": False,
                          "installed_native_service_qualified": False, "loaded_bytes_observed": False},
-              "native_owned_roles": ["instruction_decode", "machine_call_frame_projection",
+              "native_owned_roles": ["complete_object_final_ELF_binding", "instruction_decode", "machine_call_frame_projection",
                                      "Core_scalar_and_call_formula_projection", "bit_blast", "SAT_search",
                                      "SAT_word_witness_check", "SMT_query_format"],
-              "remaining_hosted_roles": ["Core_admission_and_closure_transport", "ELF_binding",
+              "remaining_hosted_roles": ["Core_admission_and_closure_transport",
                                         "native_image_selection", "obligation_orchestration",
                                         "evidence_retention", "dynamic_loading_and_mapping_observer"],
               "hosted_solver_used": False, "hosted_machine_executor_used": False,
+              "hosted_ELF_parser_used": False,
               "producer_reemission_used": False, "producer_summary_consumed": False,
               "finite_input_enumeration_used": False}
 
@@ -189,7 +194,7 @@ def validate_native_call_artifact(document, object_bytes, final_bytes, *, export
                 if result != expected_result:
                     raise CallProofRejected("native " + obligation + ": " + result,
                                             validation=report, counterexample=counterexample)
-        require(identity == _identity(decoder, projector, cnf) and solver_identity == _native_solver_identity(cnf),
+        require(identity == _identity(decoder, projector, cnf, binder) and solver_identity == _native_solver_identity(cnf),
                 "native source or image identity changed", validation=report)
         require(len(report["obligations"]) == len(roots) * len(core.ARTIFACT_OBLIGATIONS),
                 "complete native per-function proof inventory differs", validation=report)
