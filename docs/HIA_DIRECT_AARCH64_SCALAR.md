@@ -64,8 +64,8 @@ The tests compare actual AArch64 ABI calls against the existing independent
 Core interpreter across all integer widths, boundary values and traps. They
 also execute complete ELF files through the kernel with an empty PATH, check
 sixteen-argument/dirty-high-bit ABI behavior, exercise tuples, recursive calls
-and parallel backedges, and compile the same HIA assembly source under Core
-v1/v6/v9. Child execution limits are two CPU seconds, 256 MiB address space and
+and parallel backedges, and compile the same scalar program as primitive Core
+v1 and as HIA assembly v6/v7/v8/v9. Child execution limits are two CPU seconds, 256 MiB address space and
 three wall-clock seconds.
 
 A separate ptrace control stops a newly exec'd ELF before its first instruction.

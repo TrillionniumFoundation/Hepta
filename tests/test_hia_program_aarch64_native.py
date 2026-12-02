@@ -45,7 +45,7 @@ def simple():
 def scalar_program(op, typ, *, destination=None):
     params = [("a", typ)]
     if op not in {"int.neg.checked", "bit.not", "int.cast", "bool.not"}:
-        params.append(("z", "usize" if op in {"int.shl.checked", "int.shr.checked"} else typ))
+        params.append(("z", typ))
     output = destination or ("bool" if op.startswith("compare.") else typ)
     attrs = {"mode": "checked"} if op == "int.cast" else {}
     effects = ["trap"] if op.endswith(".checked") or op == "int.cast" else []
@@ -116,7 +116,7 @@ print(image.sha256)
         with self.assertRaisesRegex(DirectAArch64Rejected, "unreviewed opcode"):
             emit_aarch64_executable(verify_program(resource_program()), entrypoint="owned", arguments=(8, 1))
         doc = simple()
-        doc["functions"].append(f("private_owner", [("owned", "buffer")], [], [], [
+        doc["functions"].append(f("private_owner", [("owned", "buffer")], [], ["alloc"], [
             b("entry", [("owned", "buffer")], [i("owner.drop", ["owned"])], ret())]))
         doc["exports"] = ["answer"]
         with self.assertRaises(DirectAArch64Rejected):
@@ -332,8 +332,11 @@ class DirectAArch64LinuxTests(unittest.TestCase):
                     self.compare_cases(scalar_program(op, typ), [(a,) for a in values])
             for op in ("int.shl.checked", "int.shr.checked"):
                 with self.subTest(type=typ, op=op):
+                    counts = [0, 1, WIDTHS[typ] - 1, WIDTHS[typ], 64, max(values)]
+                    if typ.startswith("i"):
+                        counts += [-1, min(values)]
                     self.compare_cases(scalar_program(op, typ),
-                                       [(a, z) for a in values for z in (0, 1, WIDTHS[typ] - 1, WIDTHS[typ], 64, MASK)])
+                                       [(a, z) for a in values for z in counts])
             for destination in ("i8", "u8", "i64", "u64"):
                 with self.subTest(type=typ, cast=destination):
                     self.compare_cases(scalar_program("int.cast", typ, destination=destination),
@@ -383,7 +386,10 @@ class DirectAArch64LinuxTests(unittest.TestCase):
 
     def test_same_hia_assembly_and_bounded_recursive_calls(self):
         from hepta.hia_agent_assembly import assemble_program, render_assembly
-        for version in (1, 6, 9):
+        legacy_core = verify_program(simple())
+        self.run_elf(legacy_core, "answer", (35,), 42)
+        self.run_elf(legacy_core, "answer", (MASK,), 6)
+        for version in (6, 7, 8, 9):
             doc = simple(); doc["schema"] = "hepta.hia.program.v" + str(version)
             source = render_assembly(doc)
             core = assemble_program(source)
