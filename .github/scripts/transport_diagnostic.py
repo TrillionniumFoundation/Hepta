@@ -55,63 +55,49 @@ def main():
                   original_read_and_copy_seconds=time.monotonic()-started,
                   distinct_payloads=len({row["sha256"] for row in files.values()}))
     print("ORIGINAL_READBACK "+json.dumps(record,sort_keys=True),flush=True)
-    archive_path=root/"complete.tar.zst"
-    record["zstd_pack"]=owned_run(["/usr/bin/tar","--sort=name","--format=posix","-I","/usr/bin/zstd -T2 --fast=1 -q",
-                                  "-cf",str(archive_path),"-C",str(source),"."],root/"zstd-pack")
-    started=time.monotonic(); received={}
-    with (root/"zstd-readback.stderr").open("xb") as stderr:
-        process=subprocess.Popen(["/usr/bin/zstd","-d","-q","-c",str(archive_path)],stdout=subprocess.PIPE,stderr=stderr,start_new_session=True)
-        try:
-            with tarfile.open(fileobj=process.stdout,mode="r|") as archive:
-                for member in archive:
-                    if member.isdir():continue
-                    require(member.isfile(),"non-regular packaged input")
-                    name=member.name.removeprefix("./")
-                    require(name in files and name not in received,"extra or duplicate packaged file")
-                    digest=hashlib.sha256(); count=0
-                    stream=archive.extractfile(member)
-                    while block:=stream.read(1024*1024):
-                        count+=len(block); digest.update(block)
-                    row={"bytes":count,"sha256":digest.hexdigest()}
-                    require(row==files[name],"packaged bytes differ")
-                    received[name]=row
-            while process.stdout.read(1024*1024):pass
-            require(process.wait(timeout=3)==0,"zstd decoder failed")
-        except BaseException:
-            try: os.killpg(process.pid,signal.SIGKILL)
-            except ProcessLookupError: pass
-            process.wait(timeout=3)
-            raise
-        finally: process.stdout.close()
-    require(received==files,"complete packaged path domain differs")
-    record["zstd_readback_seconds"]=time.monotonic()-started
-    record["zstd_archive"]=pin(archive_path.read_bytes())
-    print("ZSTD_READBACK "+json.dumps({key:value for key,value in record.items() if key!="original"},sort_keys=True),flush=True)
-    started=time.monotonic(); written={}
-    object_path=root/"objects.zip"
-    with zipfile.ZipFile(object_path,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=1) as archive:
-        for name,row in files.items():
-            key=row["sha256"]
-            if key in written:
-                require(written[key]==row,"inconsistent distinct payload")
-                continue
-            data=(source/name).read_bytes()
-            require(pin(data)==row,"original bytes changed before object packaging")
-            entry=zipfile.ZipInfo("objects/"+key,date_time=(1980,1,1,0,0,0))
-            entry.compress_type=zipfile.ZIP_DEFLATED
-            entry.external_attr=(stat.S_IFREG|0o600)<<16
-            entry._compresslevel=1
-            archive.writestr(entry,data)
-            written[key]=row
-    record["objects_pack_seconds"]=time.monotonic()-started
-    started=time.monotonic()
-    with zipfile.ZipFile(object_path) as archive:
-        require(len(archive.infolist())==len(written) and set(archive.namelist())=={"objects/"+key for key in written},
-                "object archive member set differs")
-        for key,row in written.items():
-            require(pin(archive.read("objects/"+key))==row,"complete object readback differs")
-    record["objects_readback_seconds"]=time.monotonic()-started
-    record["objects_archive"]=pin(object_path.read_bytes())
+    record["hardware"]={"cpu_count":os.cpu_count(),"affinity":sorted(os.sched_getaffinity(0)),
+                        "load_average":os.getloadavg(),"uname":list(os.uname()),
+                        "cpu_model":next((line.split(":",1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines() if line.startswith("model name")),None),
+                        "zstd_version":subprocess.check_output(["/usr/bin/zstd","--version"],text=True).strip()}
+    record["variants"]={}
+    for label,compressor in (("fast1","/usr/bin/zstd -T2 --fast=1 -q"),
+                             ("level3","/usr/bin/zstd -T2 -3 -q"),
+                             ("level3-long27","/usr/bin/zstd -T2 -3 --long=27 -q")):
+        archive_path=root/(label+".tar.zst")
+        result={"compressor":compressor}
+        result["pack"]=owned_run(["/usr/bin/tar","--sort=name","--format=posix","-I",compressor,
+                                  "-cf",str(archive_path),"-C",str(source),"."],root/(label+"-pack"))
+        started=time.monotonic(); received={}
+        with (root/(label+"-readback.stderr")).open("xb") as stderr:
+            process=subprocess.Popen(["/usr/bin/zstd","-d","-q","-c",str(archive_path)],stdout=subprocess.PIPE,stderr=stderr,start_new_session=True)
+            try:
+                with tarfile.open(fileobj=process.stdout,mode="r|") as archive:
+                    for member in archive:
+                        if member.isdir():continue
+                        require(member.isfile(),"non-regular packaged input")
+                        name=member.name.removeprefix("./")
+                        require(name in files and name not in received,"extra or duplicate packaged file")
+                        digest=hashlib.sha256(); count=0
+                        stream=archive.extractfile(member)
+                        while block:=stream.read(1024*1024):
+                            count+=len(block); digest.update(block)
+                        row={"bytes":count,"sha256":digest.hexdigest()}
+                        require(row==files[name],"packaged bytes differ")
+                        received[name]=row
+                while process.stdout.read(1024*1024):pass
+                require(process.wait(timeout=3)==0,"zstd decoder failed")
+            except BaseException:
+                try: os.killpg(process.pid,signal.SIGKILL)
+                except ProcessLookupError: pass
+                process.wait(timeout=3)
+                raise
+            finally: process.stdout.close()
+        require(received==files,"complete packaged path domain differs")
+        result["readback_seconds"]=time.monotonic()-started
+        result["archive"]=pin(archive_path.read_bytes())
+        result["all_original_files_equal"]=True
+        record["variants"][label]=result
+        print("COMPRESSION_VARIANT "+json.dumps({"label":label,**result},sort_keys=True),flush=True)
     record["passed"]=True
     (root/"files.json").write_text(json.dumps(files,sort_keys=True)+"\n")
     (root/"diagnostic.json").write_text(json.dumps(record,indent=2,sort_keys=True)+"\n")
