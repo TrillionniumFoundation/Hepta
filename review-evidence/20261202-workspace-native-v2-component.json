@@ -1,0 +1,122 @@
+{
+  "schema": "hepta.hia.workspace-pipeline-component-acceptance.v1",
+  "status": "COMPONENT_ACCEPTANCE_PASS",
+  "source_base_commit": "ce9b4f6ce75949e4d9c7b3a9ca02e76ecdd4dc70",
+  "source_base_tree": "d3fe4342d67b6f26ae6dae12549a1c2143c8fc67",
+  "changes": [
+    {
+      "path": "tools/compile_hia_core_workspace.py",
+      "size": 9830,
+      "sha256": "1c9bc9ee2e66c9c7c01a2bdc6b9960c13f87097c39b6a09930cb0d4231e0b86d"
+    },
+    {
+      "path": "tools/build_hia_core_workspace_pipeline.py",
+      "size": 5995,
+      "sha256": "0d81b7995fbf9ed7b0b34c334cf4e2b0c5c375790e8357356a4b59168288bafc"
+    },
+    {
+      "path": "tests/test_hia_core_workspace_pipeline.py",
+      "size": 27733,
+      "sha256": "79feb4d91097b75bd89460a461efb7a6ba883ef6d65463559f1bb5778efd8148"
+    }
+  ],
+  "host": "rog",
+  "platform": "Linux x86_64",
+  "cold_evidence": {
+    "schema": "hepta.hia.selfhost-cold-replay.v2",
+    "status": "NATIVE_COLD_SELFHOST_REPLAY_PASS",
+    "generation_sha256": [
+      "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
+      "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
+      "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    ],
+    "source_count": 1881,
+    "checks": 14,
+    "phases": 60,
+    "execution_nodes": 479882,
+    "work_elapsed_ns": 125651913411,
+    "work_budget_ns": 180000000000,
+    "source_head": "ce9b4f6ce75949e4d9c7b3a9ca02e76ecdd4dc70",
+    "report_sha256": "4f3740df6677cadef69cd78e9ccb1c85ee3f28c774f025f4c54b950081f3c005",
+    "report_bytes": 259536
+  },
+  "native_build": {
+    "executable": "hia-workspace-compile",
+    "size": 1835668,
+    "sha256": "19e4c81c614115fccfacd88e0fd1737b16fbc68f1f1ebff81232dd2b138528f5",
+    "before": "Matching current-source native-v2 cold report refused before output creation",
+    "after": "Built through the existing strict cold admission and native compiler observer"
+  },
+  "jobs": [
+    {
+      "kind": "actual public transport kernel limits red/green",
+      "job_id": "1a23726a2f9-e37d-4f2",
+      "stdout": "BEFORE_EXIT 1\n\ntest_actual_public_exec_observes_original_envelope_and_memory_refusal (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineBudgetTests.test_actual_public_exec_observes_original_envelope_and_memory_refusal) ... FAIL\ntest_stricter_inherited_soft_and_hard_limits_are_not_relaxed (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineBudgetTests.test_stricter_inherited_soft_and_hard_limits_are_not_relaxed) ... ok\n\n======================================================================\nFAIL: test_actual_public_exec_observes_original_envelope_and_memory_refusal (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineBudgetTests.test_actual_public_exec_observes_original_envelope_and_memory_refusal)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/qian-qi/hepta-p0-20ed0eea1ba2/selfhost-backend/tests/test_hia_core_workspace_pipeline.py\", line 419, in test_actual_public_exec_observes_original_envelope_and_memory_refusal\n    self.assertEqual(observed, (*expected, 1))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (0, 18446744073709551615, 1844674407370955161[66 chars]5, 0) != (0, 0, 10, 10, 268435456, 268435456, 1)\n\nFirst differing element 1:\n18446744073709551615\n0\n\n+ (0, 0, 10, 10, 268435456, 268435456, 1)\n- (0,\n-  18446744073709551615,\n-  18446744073709551615,\n-  18446744073709551615,\n-  18446744073709551615,\n-  18446744073709551615,\n-  0)\n\n----------------------------------------------------------------------\nRan 2 tests in 0.254s\n\nFAILED (failures=1)\n\nAFTER_EXIT 0\n\ntest_actual_public_exec_observes_original_envelope_and_memory_refusal (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineBudgetTests.test_actual_public_exec_observes_original_envelope_and_memory_refusal) ... ok\ntest_stricter_inherited_soft_and_hard_limits_are_not_relaxed (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineBudgetTests.test_stricter_inherited_soft_and_hard_limits_are_not_relaxed) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.257s\n\nOK\n\n"
+    },
+    {
+      "kind": "native-v2 builder red/green and source controls",
+      "job_id": "1a2372927db-e37d-522",
+      "stdout": "ADMITTED_COLD {\"native\": true, \"source_head\": \"ce9b4f6ce75949e4d9c7b3a9ca02e76ecdd4dc70\", \"compiler\": \"/home/qian-qi/hia-compiler-sha-20261202-a0c846c577cc/runtime-consumer-ce9-rog-cold-v1/verified-native-cold.native-cold/cold/qualification/base/B3.flat\", \"compiler_sha256\": \"acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9\", \"source_count\": 1881, \"checks\": 14, \"phases\": 60, \"nodes\": 479882, \"wall_ns\": 125651913411}\nBEFORE_REFUSAL ValueError('completed matching-source cold qualification required for native workspace pipeline') OUTPUT_EXISTS False\nAFTER_BUILD /home/qian-qi/hepta-p0-20ed0eea1ba2/pipeline-native-v2/hia-workspace-compile 19e4c81c614115fccfacd88e0fd1737b16fbc68f1f1ebff81232dd2b138528f5 1835668\nSOURCE_BUDGET_TESTS 0  test_actual_kernel_code_seals_without_named_fcntl_constants (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_actual_kernel_code_seals_without_named_fcntl_constants) ... ok\ntest_incomplete_builder_refuses_before_output_creation_and_no_mixed_selection (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_incomplete_builder_refuses_before_output_creation_and_no_mixed_selection) ... ok\ntest_incomplete_or_untyped_kernel_seal_readback_refuses (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_incomplete_or_untyped_kernel_seal_readback_refuses) ... ok\ntest_independent_VM_complete_packer_bytes_before_new_native_seed (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_independent_VM_complete_packer_bytes_before_new_native_seed) ... ok\ntest_actual_public_exec_observes_original_envelope_and_memory_refusal (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineBudgetTests.test_actual_public_exec_observes_original_envelope_and_memory_refusal) ... ok\ntest_stricter_inherited_soft_and_hard_limits_are_not_relaxed (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineBudgetTests.test_stricter_inherited_soft_and_hard_limits_are_not_relaxed) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.684s\n\nOK\n\n"
+    },
+    {
+      "kind": "full native workspace suite",
+      "job_id": "1a2372994fb-e37d-52f",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_hia_core_workspace_pipeline"
+      ],
+      "environment": {
+        "HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT": "verified-native-cold.json (exact ce9 source; read_cold_build_inputs admitted)",
+        "HEPTA_HIA_WORKSPACE_PIPELINE_EVIDENCE": "workspace-pipeline-native-acceptance"
+      },
+      "terminal_status": {
+        "at_unix_ms": 1796221819536,
+        "audit_recorded": true,
+        "automatic_retry": false,
+        "cancelled": false,
+        "exit_code": 0,
+        "job_id": "1a2372994fb-e37d-52f",
+        "launch_nonce": "ff20c87cfc3d908d334527222eb839fd",
+        "log_bytes": {
+          "stderr": {
+            "seen": 3082,
+            "stored": 3082
+          },
+          "stdout": {
+            "seen": 0,
+            "stored": 0
+          }
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "output_complete": true,
+        "output_durable": true,
+        "state": "succeeded",
+        "terminal_publication_confirmed": true,
+        "terminal_publication_protocol": 1,
+        "timed_out": false
+      },
+      "stderr": "test_actual_public_exec_observes_original_envelope_and_memory_refusal (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineBudgetTests.test_actual_public_exec_observes_original_envelope_and_memory_refusal) ... ok\ntest_stricter_inherited_soft_and_hard_limits_are_not_relaxed (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineBudgetTests.test_stricter_inherited_soft_and_hard_limits_are_not_relaxed) ... ok\ntest_actual_128_function_partial_output_and_129_semantic_refusal (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineNativeTests.test_actual_128_function_partial_output_and_129_semantic_refusal) ... ok\ntest_actual_descriptor_memory_and_EINTR_controls (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineNativeTests.test_actual_descriptor_memory_and_EINTR_controls) ... ok\ntest_complete_Core_gate_is_mandatory_before_frontend_compiler_and_has_no_fallback (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineNativeTests.test_complete_Core_gate_is_mandatory_before_frontend_compiler_and_has_no_fallback) ... ok\ntest_copied_native_pipeline_and_actual_original_modified_projects (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineNativeTests.test_copied_native_pipeline_and_actual_original_modified_projects) ... ok\ntest_native_packer_full_four_image_capacity_and_transactional_refusal (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineNativeTests.test_native_packer_full_four_image_capacity_and_transactional_refusal) ... ok\ntest_public_pipeline_refuses_incomplete_seals_before_exec_and_closes_fd (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineNativeTests.test_public_pipeline_refuses_incomplete_seals_before_exec_and_closes_fd) ... ok\ntest_public_pipeline_seals_actual_native_code_without_named_constants (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineNativeTests.test_public_pipeline_seals_actual_native_code_without_named_constants) ... ok\ntest_semantic_policy_and_feature_refusals_keep_empty_stdout (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineNativeTests.test_semantic_policy_and_feature_refusals_keep_empty_stdout) ... ok\ntest_actual_kernel_code_seals_without_named_fcntl_constants (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_actual_kernel_code_seals_without_named_fcntl_constants) ... ok\ntest_incomplete_builder_refuses_before_output_creation_and_no_mixed_selection (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_incomplete_builder_refuses_before_output_creation_and_no_mixed_selection) ... ok\ntest_incomplete_or_untyped_kernel_seal_readback_refuses (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_incomplete_or_untyped_kernel_seal_readback_refuses) ... ok\ntest_independent_VM_complete_packer_bytes_before_new_native_seed (tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_independent_VM_complete_packer_bytes_before_new_native_seed) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 16.777s\n\nOK\n"
+    }
+  ],
+  "scope": [
+    "The new budget control uses an independently compiled C probe through the actual public memfd/seal/exec/result path; it does not claim HIA admission.",
+    "All 14 existing and new source/native/transport tests ran without skips. The actual HIA controls disable replaced hosted materializer, renderer and checker paths.",
+    "This component acceptance reuses the recorded exact-source cold replay. It does not qualify a new combined native source candidate, clean-machine installation, Agent restart or whole release.",
+    "The existing higher-level cold consumer report remains failed; its component native-v2 pass is not substituted for that report."
+  ]
+}

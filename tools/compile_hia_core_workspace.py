@@ -16,6 +16,22 @@ from hepta.hia_core_module_graph_native import installed_module_graph, link_work
 from tools.compile_hia_core_json import compile_core
 
 
+def _native_pipeline_limits():
+    """Retain the actual workspace qualification child's kernel envelope.
+
+    A caller may already have a smaller limit. Do not loosen either its soft
+    or hard bound when entering the admitted native executable.
+    """
+    import resource
+    for kind, bound in ((resource.RLIMIT_CORE, 0),
+                        (resource.RLIMIT_CPU, 10),
+                        (resource.RLIMIT_AS, 256 << 20)):
+        inherited = resource.getrlimit(kind)
+        limited = tuple(bound if value == resource.RLIM_INFINITY else min(value, bound)
+                        for value in inherited)
+        resource.setrlimit(kind, limited)
+
+
 def _seal_code_descriptor(descriptor):
     """Require actual Linux kernel seals before executing captured code bytes."""
     import fcntl
@@ -59,7 +75,7 @@ def compile_workspace(wire, graph_manifest, frontend_manifest, compiler, output,
 
 def compile_pipeline(wire,manifest_path,output):
     """Host byte/file custody only; payload checking is mandatory native HIA."""
-    import os,platform,struct,subprocess
+    import os,platform,resource,struct,subprocess
     from tools.build_hia_core_workspace_pipeline import ROOT,SCHEMA,SOURCES,current_sources,PROFILE,BUNDLE_LIMIT
     from hepta.hia_core_module_graph_native import CoreModuleRejected
     from hepta.hia_json_preflight_native import _unique_manifest_pairs
@@ -90,7 +106,7 @@ def compile_pipeline(wire,manifest_path,output):
         while remaining:remaining=remaining[os.write(descriptor,remaining):]
         _seal_code_descriptor(descriptor)
         result=subprocess.run(['/proc/self/fd/'+str(descriptor)],input=wire,capture_output=True,
-            pass_fds=(descriptor,),env={'PATH':''},timeout=20)
+            pass_fds=(descriptor,),env={'PATH':''},timeout=20,preexec_fn=_native_pipeline_limits)
     finally:os.close(descriptor)
     if result.returncode==2:raise CoreModuleRejected('mandatory native workspace policy/representation/semantic refusal')
     if result.returncode==3:raise OverflowError('native workspace pipeline byte or arena capacity')

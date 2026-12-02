@@ -344,4 +344,98 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
             self.assertEqual(self.call(self.packer,bad,capacity,0),(status,b'\xa5'*capacity))
 
 
+class CoreWorkspacePipelineBudgetTests(unittest.TestCase):
+    """Independent native transport controls; no HIA admission is claimed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.temporary = tempfile.TemporaryDirectory(prefix='hia-workspace-budget-')
+        cls.folder = Path(cls.temporary.name)
+        cls.control = cls.folder / 'control'
+        source = cls.folder / 'control.c'
+        source.write_text(r"""
+#include <stdint.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/resource.h>
+#include <unistd.h>
+int main(void) {
+    unsigned char output[120] = {0};
+    const unsigned char magic[7] = {127, 'E', 'L', 'F', 2, 1, 1};
+    memcpy(output, magic, sizeof magic);
+    output[16] = 1; output[18] = 62;
+    uint64_t observed[7];
+    const int kinds[3] = {RLIMIT_CORE, RLIMIT_CPU, RLIMIT_AS};
+    for (int i = 0; i < 3; ++i) {
+        struct rlimit value;
+        if (getrlimit(kinds[i], &value)) return 71;
+        observed[i * 2] = value.rlim_cur;
+        observed[i * 2 + 1] = value.rlim_max;
+    }
+    void *allocation = mmap(0, 512UL << 20, PROT_NONE,
+                            MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    observed[6] = allocation == MAP_FAILED;
+    if (allocation != MAP_FAILED) munmap(allocation, 512UL << 20);
+    memcpy(output + 64, observed, sizeof observed);
+    return write(1, output, sizeof output) == sizeof output ? 0 : 72;
+}
+""", encoding='ascii')
+        subprocess.run(['gcc', '-std=c11', '-D_GNU_SOURCE', '-O0', '-no-pie',
+                        str(source), '-o', str(cls.control)], check=True, timeout=30)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temporary.cleanup()
+
+    def observe(self, folder):
+        from tools import compile_hia_core_workspace as bridge
+        from tools import build_hia_core_workspace_pipeline as builder
+        folder.mkdir()
+        raw = self.control.read_bytes()
+        (folder / 'hia-workspace-compile').write_bytes(raw)
+        sources = {name: '01' * 32 for name in builder.SOURCES}
+        metadata = {
+            'schema': builder.SCHEMA, 'status': 'NATIVE_WORKSPACE_PIPELINE_BUILT',
+            'profile': builder.PROFILE, 'mandatory_complete_primitive_Core_admission': True,
+            'source_manifest': sources, 'source_sha256': sources,
+            'executable_path': 'hia-workspace-compile',
+            'executable_sha256': sha256(raw).hexdigest(),
+        }
+        manifest = folder / 'build.json'
+        manifest.write_text(json.dumps(metadata))
+        # Only source admission is replaced for this independent C control.
+        # The actual public memfd, seals, exec, wait and result custody run.
+        with patch.object(builder, 'current_sources', return_value=sources):
+            result = bridge.compile_pipeline(b'{}', manifest, folder / 'result')
+        return struct.unpack_from('<7Q', result.read_bytes(), 64)
+
+    def test_actual_public_exec_observes_original_envelope_and_memory_refusal(self):
+        observed = self.observe(self.folder / 'ordinary')
+        expected = []
+        for kind, bound in ((resource.RLIMIT_CORE, 0), (resource.RLIMIT_CPU, 10),
+                            (resource.RLIMIT_AS, 256 << 20)):
+            expected.extend(bound if value == resource.RLIM_INFINITY else min(value, bound)
+                            for value in resource.getrlimit(kind))
+        self.assertEqual(observed, (*expected, 1))
+
+    def test_stricter_inherited_soft_and_hard_limits_are_not_relaxed(self):
+        script = """
+import json, resource, sys
+from pathlib import Path
+from tests.test_hia_core_workspace_pipeline import CoreWorkspacePipelineBudgetTests
+case = CoreWorkspacePipelineBudgetTests()
+case.control = Path(sys.argv[1])
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+resource.setrlimit(resource.RLIMIT_CPU, (4, 5))
+resource.setrlimit(resource.RLIMIT_AS, (192 << 20, 224 << 20))
+print(json.dumps(case.observe(Path(sys.argv[2]))))
+"""
+        import sys
+        result = subprocess.run([sys.executable, '-B', '-c', script, str(self.control),
+                                 str(self.folder / 'inherited')], cwd=ROOT,
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual((result.returncode, result.stderr), (0, ''))
+        self.assertEqual(json.loads(result.stdout), [0, 0, 4, 5, 192 << 20, 224 << 20, 1])
+
+
 if __name__=='__main__':unittest.main()
