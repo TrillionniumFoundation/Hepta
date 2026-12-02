@@ -1,0 +1,165 @@
+name: HIA release input custody
+
+on:
+  push:
+    paths:
+      - '.github/workflows/hia-release-input-custody.yml'
+      - 'tools/hia_native_sdist.py'
+      - 'tools/build_hia_release_install.py'
+      - 'tools/build_hia_release_selection.py'
+      - 'tests/test_hia_source_snapshot_authority.py'
+      - 'tests/test_hia_release_native_inputs.py'
+      - 'tests/test_hia_release_install.py'
+      - 'tools/build_hia_core_admission_cli.py'
+      - 'tools/build_hia_core_patch_result_cli.py'
+      - 'tools/build_hia_agent_snapshot_json.py'
+      - 'tools/build_hia_core_workspace_cli.py'
+      - 'tools/build_hia_core_workspace_facts.py'
+      - 'tools/build_hia_core_workspace_json_cli.py'
+      - 'tools/build_hia_core_patch_cli.py'
+      - 'tests/test_hia_public_builder_cold_domains.py'
+      - 'tools/build_hia_exec_release.py'
+      - 'tools/qualify_hia_exec_release.py'
+      - 'tools/read_hia_exec_release.py'
+      - 'tests/test_hia_exec_release_cold_inputs.py'
+      - 'tests/test_hia_native_builder_source_binding.py'
+      - 'tools/build_hia_source_build.py'
+      - 'tests/test_hia_core_release_cold_domains.py'
+      - 'tests/test_hia_native_cold_ci_regressions.py'
+  pull_request:
+    paths:
+      - '.github/workflows/hia-release-input-custody.yml'
+      - 'tools/hia_native_sdist.py'
+      - 'tools/build_hia_release_install.py'
+      - 'tools/build_hia_release_selection.py'
+      - 'tests/test_hia_source_snapshot_authority.py'
+      - 'tests/test_hia_release_native_inputs.py'
+      - 'tests/test_hia_release_install.py'
+      - 'tools/build_hia_core_admission_cli.py'
+      - 'tools/build_hia_core_patch_result_cli.py'
+      - 'tools/build_hia_agent_snapshot_json.py'
+      - 'tools/build_hia_core_workspace_cli.py'
+      - 'tools/build_hia_core_workspace_facts.py'
+      - 'tools/build_hia_core_workspace_json_cli.py'
+      - 'tools/build_hia_core_patch_cli.py'
+      - 'tests/test_hia_public_builder_cold_domains.py'
+      - 'tools/build_hia_exec_release.py'
+      - 'tools/qualify_hia_exec_release.py'
+      - 'tools/read_hia_exec_release.py'
+      - 'tests/test_hia_exec_release_cold_inputs.py'
+      - 'tests/test_hia_native_builder_source_binding.py'
+      - 'tools/build_hia_source_build.py'
+      - 'tests/test_hia_core_release_cold_domains.py'
+      - 'tests/test_hia_native_cold_ci_regressions.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-and-custody-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Install the existing pinned development prerequisites
+        run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Check source snapshot and release custody refusal controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_source_snapshot_authority \
+            tests.test_hia_release_native_inputs \
+            tests.test_hia_release_install.NativePackerAdmissionRegressionTests \
+            tests.test_hia_native_sdist_modes \
+            tests.test_hia_component_input_custody \
+            tests.test_hia_reference_distribution \
+            tests.test_hia_core_release_cold_domains \
+            tests.test_hia_public_builder_cold_domains \
+            tests.test_hia_exec_release_cold_inputs \
+            tests.test_hia_exec_release.ExecReleaseSourceTests \
+            tests.test_hia_native_builder_source_binding \
+            tests.test_hia_standalone_builder_source_binding \
+            tests.test_hia_core_patch_cli.CorePatchCliSourceTests.test_boolean_cold_returncode_is_refused_before_source_or_output \
+            tests.test_hia_native_cold_ci_regressions \
+            tests.test_hia_native_cold_component \
+            tests.test_hia_core_patch_result_cli.CorePatchResultCliSourceTests.test_boolean_cold_returncode_refuses_before_source_or_output \
+            tests.test_hia_source_build.SourceBuilderSourceTests.test_cold_admission_precedes_output_and_never_falls_back_to_development \
+            tests.test_hia_source_build.SourceBuilderSourceTests.test_strict_receipt_identity_and_integer_size_fields \
+            2>&1 | tee "$RUNNER_TEMP/hia-release-input-controls.log"
+          git diff --exit-code
+      - name: Materialize the complete real declared source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          from hashlib import sha256
+          import json, os, subprocess
+          from pathlib import Path
+          from tools.hia_native_sdist import stage_source_snapshot, materialized_source
+          from tools.hia_release_contract import validate_release_contract, source_domain
+          from tools.build_hia_json_preflight import current_sources
+          root = Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          expected = os.environ['HIA_EXPECTED_HEAD']
+          def git(path, *args):
+              return subprocess.check_output(['/usr/bin/git', *args], cwd=path, text=True).strip()
+          assert git(root, 'rev-parse', 'HEAD') == expected
+          assert not git(root, 'status', '--porcelain=v1', '--untracked-files=no')
+          contract = validate_release_contract(root)
+          sources = current_sources()
+          assert source_domain(contract) == 'native' and len(sources) == 1881
+          stage = Path(os.environ['RUNNER_TEMP']) / 'hia-complete-reference-source'
+          stage.mkdir(mode=0o700)
+          record = stage_source_snapshot(stage, root=root)
+          assert record['origin_head'] == expected
+          assert set(sources) <= set(record['files'])
+          assert 'Makefile' in record['files']
+          for name, digest in sources.items():
+              assert record['files'][name]['sha256'] == digest
+              assert sha256((stage / name).read_bytes()).hexdigest() == digest
+          assert validate_release_contract(stage) == contract
+          with materialized_source(stage) as (source, identity):
+              assert validate_release_contract(source) == contract
+              assert identity['origin_head'] == expected
+              assert identity['new_build_source_head'] != expected
+              assert not identity['historical_commit_recovered']
+              assert git(source, 'rev-parse', 'HEAD') == identity['new_build_source_head']
+              assert not git(source, 'status', '--porcelain=v1', '--untracked-files=no')
+              for name, digest in sources.items():
+                  assert sha256((source / name).read_bytes()).hexdigest() == digest
+              rebuilt = identity
+          assert current_sources() == sources
+          assert git(root, 'rev-parse', 'HEAD') == expected
+          assert not git(root, 'status', '--porcelain=v1', '--untracked-files=no')
+          report = {
+              'schema': 'hepta.hia.release-input-controls.v1',
+              'source_head': expected, 'source_domain': 'native',
+              'native_source_count': len(sources), 'staged_file_count': len(record['files']),
+              'native_source_manifest': sources, 'materialized_source': rebuilt,
+              'complete_source_snapshot_verified': True,
+              'original_native_cold_budget_changed': False,
+              'cold_qualification_granted': False,
+              'whole_native_delivery_qualified': False,
+          }
+          output = Path(os.environ['RUNNER_TEMP']) / 'hia-release-input-controls.json'
+          output.write_text(json.dumps(report, sort_keys=True, indent=2) + '\n')
+          print(json.dumps({k: v for k, v in report.items() if k != 'native_source_manifest'},
+                           sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-release-input-custody-evidence
+          path: |
+            ${{ runner.temp }}/hia-release-input-controls.log
+            ${{ runner.temp }}/hia-release-input-controls.json
+          if-no-files-found: error

@@ -65,6 +65,16 @@ class NativeBuilderSourceBindingTests(unittest.TestCase):
                                   for name in self.SOURCE_STEMS)
         for name in self.source_names:
             (self.root / name).write_bytes((name + ': custody fixture, never compiled as HIA\n').encode())
+        # This fixture is the hosted/legacy domain: every consumed authoring
+        # input belongs in its full source map. Retain actual current authoring
+        # bytes for any application inputs added beyond the native stubs above.
+        for module, _ in self.applications:
+            for name in getattr(module, 'INPUTS', ()):
+                if name not in self.source_names:
+                    target = self.root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes((module.ROOT / name).read_bytes())
+                    self.source_names += (name,)
         self.related = self.root / 'related-source.py'
         self.related.write_bytes(b'original source bytes\n')
         self.contract_path = self.root / CONTRACT_PATH
@@ -227,7 +237,16 @@ class NativeBuilderSourceBindingTests(unittest.TestCase):
                     module.build(output, self.compiler, self.cold_path)
                 self.assertEqual(stage.call_count, 1)
                 self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o700)
-                self.assertEqual(list(output.iterdir()), [])
+                if module.__name__ == 'tools.build_hia_core_workspace_pipeline':
+                    # Workspace compilation now reads its frozen compiler copy.
+                    # This is the only file permitted before the first stage.
+                    captured = output / 'captured-compiler.image.bin'
+                    self.assertEqual(list(output.iterdir()), [captured])
+                    self.assertEqual(captured.read_bytes(), self.compiler.read_bytes())
+                    self.assertEqual(stat.S_IMODE(captured.stat().st_mode), 0o400)
+                    self.assertEqual(stage.call_args.args[1], captured)
+                else:
+                    self.assertEqual(list(output.iterdir()), [])
         # This observes real application admission and filesystem boundaries,
         # not compilation, an executable image, or a native qualification pass.
         self.assertEqual(self.calls, [])

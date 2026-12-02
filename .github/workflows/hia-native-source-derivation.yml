@@ -8,6 +8,26 @@ on:
       - 'tools/export_hia_native_cold_bootstrap.py'
       - 'tools/hia_native_cold_preseed.py'
       - 'tools/hia_native_cold_prepare.py'
+      - 'tools/hia_native_sdist.py'
+      - 'tests/test_hia_native_builder_source_binding.py'
+      - 'tools/build_hia_core_admission_cli.py'
+      - 'tools/build_hia_core_patch_result_cli.py'
+      - 'tools/build_hia_source_build.py'
+      - 'tools/build_hia_agent_snapshot_json.py'
+      - 'tools/build_hia_core_patch_cli.py'
+      - 'tools/build_hia_core_workspace_cli.py'
+      - 'tools/build_hia_core_workspace_facts.py'
+      - 'tools/build_hia_core_workspace_json_cli.py'
+      - 'tools/build_hia_core_workspace_pipeline.py'
+      - 'tools/build_hia_exec_release.py'
+      - 'tools/qualify_hia_exec_release.py'
+      - 'tools/read_hia_exec_release.py'
+      - 'tools/generate_hia_shared_linker.py'
+      - 'examples/hia_bootstrap/elf_shared_linker.hepta'
+      - 'examples/hia_bootstrap/safe_core_x64_decode.hepta'
+      - 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta'
+      - 'tools/build_hia_release_install.py'
+      - 'tools/build_hia_release_selection.py'
       - 'tools/hia_native_cold_construct.py'
       - 'tools/construct_hia_native_distribution_frontend.py'
       - 'tools/generate_hia_cold_sha_alias.py'
@@ -148,7 +168,7 @@ jobs:
           assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
           assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1881
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
-          assert sha256((root / 'preparation/source-manifest.hiasxm').read_bytes()).hexdigest() == 'afee271e82b5d227861f841d7ec4113a10ac0b7c5545e7e4cdf394b87e3c98c8'
+          assert sha256((root / 'preparation/source-manifest.hiasxm').read_bytes()).hexdigest() == 'c8c363b3984f42810b430a86eaab29489512c4fce8cd9b4d7e6bf4691b855600'
           assert not subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'])
           PY
       - name: Observe normal source authoring of all five frontend inputs
