@@ -18,6 +18,10 @@ on:
       - 'tools/build_hia_core_workspace_json_cli.py'
       - 'tools/build_hia_core_patch_cli.py'
       - 'tests/test_hia_public_builder_cold_domains.py'
+      - 'tools/build_hia_exec_release.py'
+      - 'tools/qualify_hia_exec_release.py'
+      - 'tools/read_hia_exec_release.py'
+      - 'tests/test_hia_exec_release_cold_inputs.py'
       - 'tools/build_hia_source_build.py'
       - 'tests/test_hia_core_release_cold_domains.py'
       - 'tests/test_hia_native_cold_ci_regressions.py'
@@ -38,6 +42,10 @@ on:
       - 'tools/build_hia_core_workspace_json_cli.py'
       - 'tools/build_hia_core_patch_cli.py'
       - 'tests/test_hia_public_builder_cold_domains.py'
+      - 'tools/build_hia_exec_release.py'
+      - 'tools/qualify_hia_exec_release.py'
+      - 'tools/read_hia_exec_release.py'
+      - 'tests/test_hia_exec_release_cold_inputs.py'
       - 'tools/build_hia_source_build.py'
       - 'tests/test_hia_core_release_cold_domains.py'
       - 'tests/test_hia_native_cold_ci_regressions.py'
@@ -75,6 +83,8 @@ jobs:
             tests.test_hia_reference_distribution \
             tests.test_hia_core_release_cold_domains \
             tests.test_hia_public_builder_cold_domains \
+            tests.test_hia_exec_release_cold_inputs \
+            tests.test_hia_exec_release.ExecReleaseSourceTests \
             tests.test_hia_native_builder_source_binding \
             tests.test_hia_standalone_builder_source_binding \
             tests.test_hia_core_patch_cli.CorePatchCliSourceTests.test_boolean_cold_returncode_is_refused_before_source_or_output \
