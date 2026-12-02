@@ -102,6 +102,19 @@ class SourceSnapshotAuthorityTests(unittest.TestCase):
             staging.stage_source_snapshot(destination, root=self.root)
         self.assertFalse((destination / staging.MARKER).exists())
 
+    def test_contract_itself_changed_after_validation_cannot_enter_snapshot(self):
+        destination = self.destination()
+        def admit_then_replace_contract(root):
+            changed = deepcopy(self.contract)
+            changed["unvalidated_control"] = True
+            (root / CONTRACT_PATH).write_text(json.dumps(changed))
+            return deepcopy(self.contract)
+        self.validation.side_effect = admit_then_replace_contract
+        with self.assertRaisesRegex(ValueError, "source contract changed during admission"):
+            staging.stage_source_snapshot(destination, root=self.root)
+        self.assertEqual(list(destination.iterdir()), [])
+        self.assertFalse((destination / staging.MARKER).exists())
+
     def test_missing_or_redirected_declared_member_cannot_disappear_from_snapshot(self):
         original = self.root / "Makefile"
         for redirected in (False, True):

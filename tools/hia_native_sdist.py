@@ -614,9 +614,12 @@ def stage_source_snapshot(destination, root=ROOT):
     root, destination = Path(root).absolute(), Path(destination).absolute()
     _require(destination.is_dir() and not any(destination.iterdir()),
              "source snapshot needs a new empty destination")
+    contract_before = fingerprint(root / CONTRACT_PATH)
     contract = validate_release_contract(root)
+    _require(fingerprint(root / CONTRACT_PATH) == contract_before,
+             "source contract changed during admission")
     admitted = {**contract["source_identity"]["files"],
-                CONTRACT_PATH: sha256((root / CONTRACT_PATH).read_bytes()).hexdigest()}
+                CONTRACT_PATH: contract_before["sha256"]}
     # The hosted source contract also captures the complete Python package.
     # Its static tuple alone omits build-time helpers such as the Slot extension
     # builder. Keep those development inputs under the same physical-file
