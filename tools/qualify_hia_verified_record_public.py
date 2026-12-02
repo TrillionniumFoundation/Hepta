@@ -51,8 +51,13 @@ def package_snapshot(root):
             for p in sorted((root / 'hepta').rglob('*')) if p.is_file()}
 
 
-def stage_package(root, output, extension=None):
-    """Write one create-only package, retaining every original Python provider."""
+def stage_package(root, output, extension=None, *, reference_source=None):
+    """Stage the fixed original oracle or the current providers with native record."""
+    from tools.hia_verified_record_reference import resolve_reference, require_current_record
+    reference_source = resolve_reference(root, reference_source)
+    reference_raw = reference_source.read_bytes()
+    current_raw = (root / MODULE).read_bytes()
+    require_current_record(current_raw, reference_raw)
     output.mkdir(mode=0o700)
     files = sorted((root / 'hepta').rglob('*.py'))
     for source in files:
@@ -63,9 +68,7 @@ def stage_package(root, output, extension=None):
         with destination.open('xb') as stream:
             stream.write(source.read_bytes())
     if extension is not None:
-        source = (root / MODULE).read_bytes()
-        if hashlib.sha256(source).hexdigest() != REFERENCE_SHA:
-            raise AssertionError('unchanged public source reference required')
+        source = current_raw
         tree = ast.parse(source)
         candidates = [node for node in tree.body
                       if isinstance(node, ast.ClassDef) and node.name == 'VerifiedProgram']
@@ -94,6 +97,10 @@ def stage_package(root, output, extension=None):
         (output / MODULE).write_text(text)
         with (output / 'hepta' / extension.name).open('xb') as stream:
             stream.write(extension.read_bytes())
+    else:
+        (output / MODULE).write_bytes(reference_raw)
+    if reference_source.read_bytes() != reference_raw or (root / MODULE).read_bytes() != current_raw:
+        raise AssertionError('record staging inputs changed')
     return package_snapshot(output)
 
 
@@ -305,22 +312,26 @@ def child(stage, lane, test_source, expected_image, destination):
         raise
 
 
-def qualify(root, extension, image, output):
+def qualify(root, extension, image, output, *, reference_source=None):
     root, extension, image = [path.resolve(strict=True) for path in (root, extension, image)]
     output = output.absolute()
     if output == root or output.is_relative_to(root):
         raise ValueError('public qualification output must be outside the source tree')
-    if pin(root / MODULE)['sha256'] != REFERENCE_SHA:
-        raise AssertionError('public source reference changed')
+    from tools.hia_verified_record_reference import resolve_reference, require_current_record
+    reference_source = resolve_reference(root, reference_source)
+    reference_pin = pin(reference_source)
+    require_current_record((root / MODULE).read_bytes(), reference_source.read_bytes())
     output.mkdir(mode=0o700, exist_ok=False)
     sources = {p.relative_to(root).as_posix(): pin(p)
                for p in sorted((root / 'hepta').rglob('*.py'))}
     source_inputs = {name: pin(root / name) for name in
-                     (TESTS, 'tools/qualify_hia_verified_record_public.py')}
+                     (TESTS, 'tools/qualify_hia_verified_record_public.py',
+                      'tools/hia_verified_record_reference.py')}
     artifact_inputs = {'extension': pin(extension), 'image': pin(image)}
     report = {'schema': 'hepta.verified-record-staged-public.v1', 'passed': False,
               'scope': 'STAGED_PUBLIC_RECORD_IMPORT_WITH_RETAINED_PROVIDERS',
               'source_package': sources, 'source_inputs': source_inputs,
+              'reference_source': {'path': str(reference_source), **reference_pin},
               'artifact_inputs': artifact_inputs, 'stages': {}, 'children': {},
               'default_distribution_activated': False, 'native_command_wheel_modified': False,
               'original_source_modified': False, 'whole_program_native_qualified': False,
@@ -334,7 +345,8 @@ def qualify(root, extension, image, output):
     try:
         for lane in ('reference', 'native'):
             stage = output / (lane + '-site-packages')
-            snapshot = stage_package(root, stage, extension if lane == 'native' else None)
+            snapshot = stage_package(root, stage, extension if lane == 'native' else None,
+                                     reference_source=reference_source)
             report['stages'][lane] = {'path': str(stage), 'files': snapshot}
             destination = output / (lane + '.json')
             command = [sys.executable, '-I', '-B', str(Path(__file__).resolve()),
@@ -385,6 +397,8 @@ def qualify(root, extension, image, output):
             raise AssertionError('source package changed during qualification')
         if source_inputs != {name: pin(root / name) for name in source_inputs}:
             raise AssertionError('public qualification source changed')
+        if pin(reference_source) != reference_pin:
+            raise AssertionError('unchanged original record oracle changed')
         if artifact_inputs != {'extension': pin(extension), 'image': pin(image)}:
             raise AssertionError('native record artifact changed')
         report.update(passed=True, public_observation_pairs=len(native['observations']),
@@ -405,6 +419,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('root', 'extension', 'image', 'output', 'child', 'test-source', 'child-output'):
         parser.add_argument('--' + name, type=Path)
+    parser.add_argument('--reference-source', type=Path)
     parser.add_argument('--lane', choices=('reference', 'native'))
     parser.add_argument('--image-sha')
     args = parser.parse_args()
@@ -415,7 +430,8 @@ def main():
     else:
         if any(value is None for value in (args.root, args.extension, args.image, args.output)):
             parser.error('qualification requires root, extension, image and output')
-        qualify(args.root, args.extension, args.image, args.output)
+        qualify(args.root, args.extension, args.image, args.output,
+                reference_source=args.reference_source)
 
 
 if __name__ == '__main__':

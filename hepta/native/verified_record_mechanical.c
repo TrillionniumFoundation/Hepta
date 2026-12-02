@@ -22,7 +22,7 @@
 #if !defined(HIA_RECORD_POLICY_PROFILE) || (HIA_RECORD_POLICY_PROFILE != 12 && HIA_RECORD_POLICY_PROFILE != 14)
 #error "The build must capture the actual dataclasses record policy profile"
 #endif
-#if !defined(HIA_RECORD_HAS_REPLACE) || !defined(HIA_DATACLASS_PARAMS_LEGACY) || !defined(HIA_GENERATOR_CLOSE_CREATED_RETAINS) || !defined(HIA_GENERATOR_THROW_WARN) || !defined(HIA_GENERATOR_POLICY_PROFILE)
+#if !defined(HIA_RECORD_HAS_REPLACE) || !defined(HIA_DATACLASS_PARAMS_LEGACY) || !defined(HIA_GENERATOR_CLOSE_CREATED_RETAINS) || !defined(HIA_GENERATOR_CLOSE_STARTED_RETAINS) || !defined(HIA_GENERATOR_THROW_WARN) || !defined(HIA_GENERATOR_POLICY_PROFILE)
 #error "The build must capture the actual host metadata and generator primitives"
 #endif
 
@@ -421,6 +421,11 @@ static PyObject *report_generator_close(PyObject *self,PyObject *unused) {
     /* The build observes this behavior on the actual host; maintenance
        releases have changed it within the same minor version. */
     if(!g->frame.started) {g->frame.finished=1;Py_RETURN_NONE;}
+#endif
+#if HIA_GENERATOR_CLOSE_STARTED_RETAINS
+    /* The host's suspended genexpr close fast path retains the frame until
+       finalization. It is finished for reentry, but its objects stay alive. */
+    if(g->frame.started) {g->frame.finished=1;Py_RETURN_NONE;}
 #endif
     report_frame_clear(&g->frame);Py_RETURN_NONE;
 }
@@ -947,11 +952,12 @@ static PyObject *bind_payload_globals(PyObject *module,PyObject *args) {
 }
 static PyObject *build_profile(PyObject *module,PyObject *unused) {
     (void)module;(void)unused;
-    return Py_BuildValue("{s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i}",
+    return Py_BuildValue("{s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i}",
         "python_minor",PY_MINOR_VERSION,"policy_profile",HIA_RECORD_POLICY_PROFILE,
         "frozen_owner_is_final",HIA_FROZEN_SLOT_OWNER_IS_FINAL,
         "has_replace",HIA_RECORD_HAS_REPLACE,"dataclass_params_legacy",HIA_DATACLASS_PARAMS_LEGACY,
         "generator_close_created_retains",HIA_GENERATOR_CLOSE_CREATED_RETAINS,
+        "generator_close_started_retains",HIA_GENERATOR_CLOSE_STARTED_RETAINS,
         "generator_throw_warn",HIA_GENERATOR_THROW_WARN,"generator_policy_profile",HIA_GENERATOR_POLICY_PROFILE);
 }
 static PyMethodDef module_methods[]={{"policy_image",image_bytes,METH_NOARGS,NULL},{"bind_payload_globals",bind_payload_globals,METH_VARARGS,NULL},{"build_profile",build_profile,METH_NOARGS,NULL},{NULL}};
