@@ -243,7 +243,7 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
         from hepta.hia_program import execute_program
         from tools.generate_hia_elf_linker import MAGIC as LINK_MAGIC,WORKSPACE_BYTES as LINK_SCRATCH
         cases=[]
-        for version, inc in ((6, 1), (7, 7), (8, 1), (8, 7)):
+        for version, inc in ((6, 1), (7, 7), (8, 1), (8, 7), (9, 1), (9, 7)):
             wire=json.dumps(executable_project(inc, version)).encode()
             checked,_=link_workspace(wire,native=self.workspace);assembly=render_assembly(checked).encode()
             self.assertEqual(checked.as_dict()['schema'], f'hepta.hia.program.v{version}')
