@@ -242,5 +242,9 @@ class SlotWorkerTerminalSourceTests(unittest.TestCase):
         self.assertEqual(resources, {})
 
 
+# Preserve the original Source methods in their explicit retained data domain.
+from tests.hia_slot_terminal_source_fixture import bind as _bind_retained_slot_source
+_bind_retained_slot_source(SlotWorkerTerminalSourceTests)
+
 if __name__ == '__main__':
     unittest.main()

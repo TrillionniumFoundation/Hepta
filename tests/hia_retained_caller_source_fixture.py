@@ -540,8 +540,11 @@ def _current_source_predecessors(state, selected, physical, engine):
     }
 
 class Fixture:
-    def __init__(self, root, domain, *, take=Path.read_bytes):
+    def __init__(self, root, domain, *, take=Path.read_bytes, execute_retained_reader=False):
         _executed()
+        if (type(execute_retained_reader) is not bool
+                or execute_retained_reader and domain != 'artifact-terminal'):
+            raise ValueError('current retained reader requires its explicit execution domain')
         if type(domain) is not str or domain not in CLASSES:
             raise ValueError('unknown retained source class domain')
         self.root = Path(root).absolute()
@@ -587,10 +590,13 @@ class Fixture:
             if successor_review is not None:
                 # Execute the actual admitted readers. Their old complete bytes
                 # remain comparison data, never a false physical module origin.
-                for name in ('tests/hia_component_authoring_history.py',
+                executing = ('tests/hia_component_authoring_history.py',
                              'tests/hia_installed_resource_history.py',
                              'tests/fixtures/hia_installed_resource_component_history_v1.json',
-                             'tools/hia_component_reader_source.py'):
+                             'tools/hia_component_reader_source.py')
+                if execute_retained_reader:
+                    executing += (RETAINED_CONTROL_READER,)
+                for name in executing:
                     if name in stage_sources:
                         stage_sources[name] = self.captured[name]
                         current_reader_sources[name] = _pin(self.captured[name][0])
@@ -617,7 +623,9 @@ class Fixture:
                 'physical_current': {name: {**_pin(raw), 'mode': mode}
                                      for name, (raw, mode) in self.sealed[0]},
                 'historical_data': {name: {**_pin(raw), 'mode': mode}
-                                    for name, (raw, mode) in self.stage_sealed},
+                    for name, (raw, mode) in sorted(retained_stage_sources.items())},
+                'current_execution_stage': {name: {**_pin(raw), 'mode': mode}
+                                           for name, (raw, mode) in self.stage_sealed},
                 'executed_relation_readers': {
                     name: {'path': str(path), **_pin(raw), 'mode': mode}
                     for name, (_, path, (raw, mode)) in self.sealed[1]},
@@ -809,7 +817,8 @@ def _class_scope(module, domain, bound):
     path = CLASSES[domain][0].replace('.', '/') + '.py'
     if bound[0] != root / path:
         raise ValueError('retained source class root differs from its actual module')
-    fixture = Fixture(root, domain)
+    fixture = (Fixture(root, domain, execute_retained_reader=True)
+               if domain == 'artifact-terminal' else Fixture(root, domain))
     owners, owner_sources = [], []
     try:
         from tests import hia_installed_distribution_history as installed

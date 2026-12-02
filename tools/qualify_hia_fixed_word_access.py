@@ -6,6 +6,12 @@ explicit: these comparisons never supply matching-source cold qualification.
 """
 from __future__ import annotations
 
+import sys
+
+# Refuse assertion-disabled qualification before imports, reads, or side effects.
+if sys.flags.optimize:
+    raise SystemExit('fixed-word differential controls require enabled assertions')
+
 import argparse
 import ast
 import copy
@@ -16,7 +22,6 @@ import json
 from pathlib import Path
 import statistics
 import struct
-import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]

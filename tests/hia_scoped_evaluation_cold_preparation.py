@@ -8,6 +8,9 @@ from contextlib import contextmanager, ExitStack
 from hashlib import sha256
 import ast
 import json
+import importlib
+import importlib.util
+import sys
 from pathlib import Path, PurePosixPath
 import tempfile
 
@@ -32,6 +35,9 @@ CALLER_VIEW = 'tools/hia_caller_view_source_history.py'
 CALLER_VIEW_PIN = {'bytes': 12966, 'sha256': 'b3d3046167f13d7a5a61e07c64b7159f2c670beabf4ef5141e1997f087da59e5'}
 EXECUTION_BUDGET = 'tests/test_hia_execution_budget_native.py'
 JOURNAL = 'tests/test_hia_agent_journal_native.py'
+COLD_COMPILER = 'tools/hia_cold_compiler.py'
+COLD_COMPILER_CURRENT = {'bytes': 10874, 'sha256': 'd5b1a0c3a7bf212afafae976705d1abf60679437d0febcefe93ad1dcb86aa38a'}
+COLD_COMPILER_READER = 'tools/hia_current_source_generation.py'
 EXECUTION_BUDGET_CURRENT = {'bytes': 59209, 'sha256': '0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78'}
 TESTS = {
     'scoped': 'tests/test_hia_scoped_caller_source_history.py',
@@ -64,6 +70,45 @@ def _test_methods(raw):
             for node in ast.walk(tree)
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
             and node.name.startswith('test_')}
+
+
+@contextmanager
+def _historical_budget_metadata(root, stage, physical, comparison):
+    """Expose the exact retained declaration, without executing any test method."""
+    name = 'tests.test_hia_execution_budget_native'
+    current = importlib.import_module(name)
+    path = Path(current.__file__).resolve(strict=True)
+    if path != root / EXECUTION_BUDGET or path.read_bytes() != physical:
+        raise ValueError('evaluation metadata module differs from its actual captured source')
+    parent = sys.modules['tests']
+    child = 'test_hia_execution_budget_native'
+    existed, previous = child in vars(parent), vars(parent).get(child)
+    old_bytecode = sys.dont_write_bytecode
+    selected = stage / EXECUTION_BUDGET
+    if selected.read_bytes() != comparison:
+        raise ValueError('evaluation retained metadata source differs')
+    spec = importlib.util.spec_from_file_location(name, selected)
+    historical = importlib.util.module_from_spec(spec)
+    try:
+        sys.dont_write_bytecode = True
+        sys.modules[name] = historical
+        setattr(parent, child, historical)
+        spec.loader.exec_module(historical)
+        sys.dont_write_bytecode = old_bytecode
+        yield
+        if (sys.modules.get(name) is not historical or getattr(parent, child, None) is not historical
+                or Path(historical.__file__).resolve(strict=True) != selected
+                or selected.read_bytes() != comparison):
+            raise ValueError('evaluation retained metadata binding changed')
+    finally:
+        sys.dont_write_bytecode = old_bytecode
+        sys.modules[name] = current
+        if existed:
+            setattr(parent, child, previous)
+        else:
+            vars(parent).pop(child, None)
+        if Path(current.__file__).resolve(strict=True) != path or path.read_bytes() != physical:
+            raise ValueError('evaluation current metadata source changed at terminal')
 
 
 @contextmanager
@@ -178,6 +223,26 @@ def historical_view(root, domain, *, take=Path.read_bytes):
             raise ValueError('installed resource source-history imported another reader')
         values[COMPONENT_AUTHORING] = resource_history.component_authoring_predecessor(
             COMPONENT_AUTHORING, values[COMPONENT_AUTHORING], root=root, take=capture)
+    compiler_reader, compiler_reader_bytes, compiler_review = None, None, None
+    if (COLD_COMPILER in values and pin(values[COLD_COMPILER]) != row['inputs'][COLD_COMPILER]):
+        physical_compiler = values[COLD_COMPILER]
+        if pin(physical_compiler) != COLD_COMPILER_CURRENT:
+            raise ValueError('source fixture complete cold compiler successor is unreviewed')
+        compiler_reader_bytes = capture(root / COLD_COMPILER_READER)
+        from tools import hia_current_source_generation as compiler_reader
+        if Path(compiler_reader.__file__).read_bytes() != compiler_reader_bytes:
+            raise ValueError('source fixture imported another cold compiler history reader')
+        restored = compiler_reader.cold_compiler_source_predecessor(physical_compiler)
+        if pin(restored) != row['inputs'][COLD_COMPILER]:
+            raise ValueError('source fixture cold compiler predecessor differs from its fixed authority')
+        values[COLD_COMPILER] = restored
+        compiler_review = {
+            'scope': 'EXPLICIT_RETAINED_COLD_COMPILER_SOURCE_DATA_ONLY',
+            'physical_source': pin(physical_compiler), 'comparison_source': pin(restored),
+            'executed_reader_source': pin(compiler_reader_bytes),
+            'complete_inverse_and_forward_replay_verified': True,
+            'physical_capture_rewritten': False, 'native_qualification_transferred': False,
+        }
     if {name: pin(data) for name, data in values.items()} != row['inputs']:
         raise ValueError('source fixture complete support input changed')
     from tools import hia_native_cold_caller_history as cold
@@ -219,6 +284,10 @@ def historical_view(root, domain, *, take=Path.read_bytes):
         'native_cold_reviews': [h['review'] for h in cold_histories],
         'composition_reviews': [h['review'] for h in composition_histories],
         'caller_view_review': caller_history['review'] if caller_history is not None else None,
+        'cold_compiler_source_review': compiler_review,
+        'retained_budget_metadata_only': domain == 'evaluation',
+        'historical_test_methods_executed': False,
+        'current_budget_suite_qualification_transferred': False,
         'physical_capture_rewritten': False,
         'historical_view_is_current_repository': False,
         'native_product_execution_claimed': False,
@@ -235,7 +304,11 @@ def historical_view(root, domain, *, take=Path.read_bytes):
             for name in ('tools/__init__.py', 'tests/__init__.py'):
                 if not (stage / name).exists():
                     (stage / name).write_bytes(b'')
-            yield stage, review
+            with ExitStack() as metadata:
+                if domain == 'evaluation':
+                    metadata.enter_context(_historical_budget_metadata(
+                        root, stage, captured[EXECUTION_BUDGET], view[EXECUTION_BUDGET]))
+                yield stage, review
             for name, raw in view.items():
                 if (stage / name).read_bytes() != raw:
                     raise ValueError('declared historical source view changed: ' + name)
@@ -254,6 +327,9 @@ def historical_view(root, domain, *, take=Path.read_bytes):
             raise ValueError('installed resource source-history reader changed at terminal')
         if caller_history is not None and domain == 'scoped':
             caller_view.verify_unchanged(caller_history)
+        if (compiler_reader is not None
+                and Path(compiler_reader.__file__).read_bytes() != compiler_reader_bytes):
+            raise ValueError('cold compiler source-history reader changed at terminal')
         if _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE:
             raise ValueError('source fixture executing reader changed at terminal')
         review['terminal_reread_identical'] = True
