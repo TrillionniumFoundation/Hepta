@@ -423,6 +423,60 @@ print('PASS_ISOLATED_DATA_READER_NONEXECUTING_CONTROL')
         with self.assertRaises(ValueError):
             observed()
 
+    def test_actual_installer_and_independent_reader_share_original_native_campaign(self):
+        from tools import build_hia_release_install as installer
+        output = self.base / "installer"
+        with self.patched_builder(), patch.object(installer, "ROOT", self.root), \
+                patch.object(installer, "compile_stage", side_effect=self.compile_setup), \
+                patch.object(installer, "invoke", side_effect=self.pack_setup):
+            executable = installer.build(output, self.compiler, self.cold)
+        path = output / "build.json"
+        good = json.loads(path.read_bytes())
+        def observe(record):
+            path.write_text(json.dumps(record))
+            capture, context = self.context()
+            pin = {"path": str(path), **reader.pin(path.read_bytes())}
+            actual = reader.installer_evidence(capture, pin, self.root, False,
+                                               self.compiler_raw, native_context=context)
+            capture.stable()
+            return actual
+        self.assertEqual(observe(good), executable.read_bytes())
+        mutations = (
+            lambda row: row.update(cold_report_sha256="0" * 64),
+            lambda row: row["source_sha256"].pop("tools/build_hia_release_install.py"),
+            lambda row: row["development_inputs"].pop("tools/hia_cold_compiler.py"),
+            lambda row: row["component_input_custody"]["host_authoring_inputs"][
+                "tools/build_hia_release_install.py"].update(git_blob="0" * 40),
+        )
+        for mutation in mutations:
+            record = deepcopy(good)
+            mutation(record)
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                observe(record)
+
+    def test_independent_git_reader_recomputes_raw_commit_tree_and_blob_identities(self):
+        custody = self.custody()
+        real = reader.git_read
+        for kind in ("commit", "tree", "--batch"):
+            capture, context = self.context()
+            seen = []
+            def altered(repo, *args, data=None):
+                raw = real(repo, *args, data=data)
+                if len(args) == 3 and args[:2] == ("cat-file", kind):
+                    seen.append(kind)
+                    return raw + b"\n"
+                if kind == "--batch" and args == ("cat-file", "--batch"):
+                    seen.append(kind)
+                    # Keep the advertised object name/length; alter actual bytes.
+                    end = raw.index(b"\n") + 1
+                    return raw[:end] + bytes([raw[end] ^ 1]) + raw[end + 1:]
+                return raw
+            with self.subTest(kind=kind), patch.object(reader, "git_read", side_effect=altered), \
+                    self.assertRaises(ValueError):
+                reader.native_custody(capture, self.root, custody, context,
+                                      (*reader.EXEC_SOURCES, *reader.DEVELOPMENT_INPUTS))
+            self.assertTrue(seen)
+
     def test_real_qualifier_handoff_preserves_original_native_inputs_after_original_first_freeze(self):
         def original(run, identity):
             folder = run.directory / identity
