@@ -1,0 +1,127 @@
+{
+  "schema": "hepta.hia.common-native-source-freeze.v2",
+  "development_authoring": true,
+  "base_commit": "ebda1a557767bafa4a81de784ba4bd1b45ac0fcc",
+  "base_tree": "6079fb98fb75c90d098d7b3eb9252eae0accc4ff",
+  "component_commits": {
+    "journal_implementation": "74b70936b36d0a52e6a72e36803b00d982b68cf1",
+    "journal_evidence": "cfe08bf3f77d5f2f573845fa3fcf10487fe28b6e",
+    "workspace_release_member": "090b9291fc79bb8791afe3df35cce249a7794b2a",
+    "complete_evidence_transport": "7a872cd190f4cd7a86b6b2bc9d1994e8de80daec",
+    "proof_source_domain": "746ea6da472bd5acdd4b136f52161f8bb7420176"
+  },
+  "source_authority": {
+    "bytes": 113059,
+    "sha256": "06a75099cc1e4da9394696304474b41220c7943987e894bd682b78caabc32228"
+  },
+  "source_count": 1882,
+  "source_manifest": {
+    "bytes": 188299,
+    "sha256": "988606e4750ced7e01deeb0060da0d944224b7b4250da85cd52b986f6fb642bd"
+  },
+  "native_contract": {
+    "bytes": 369551,
+    "sha256": "451167d9312095b5c85e82c34119dbd901b208ee582a3c0cd0ef9912cb8e1c0d"
+  },
+  "phase_count": 60,
+  "qualification_nodes": 479882,
+  "original_budgets": {
+    "cold_work_seconds": 180,
+    "cold_cleanup_seconds": 3,
+    "source_derivation_outer_job_minutes": 20,
+    "original_seven_stage_gate_outer_seconds": 360,
+    "verified_kernel_job_minutes": 10
+  },
+  "preseed": {
+    "report": "preseed.json",
+    "report_sha256": "be7aea8b20280a6cb2149c3e72a02b6e24e385e704608223da08e033f10fb9ae",
+    "source_count": 14,
+    "native_invocations": 53,
+    "target_or_successor_compiler_used": false,
+    "original_root_receipt": {
+      "bytes": 2108,
+      "path": "/home/qian-qi/hia-common-3e6458ec0f3a/original-seven-roots-readback-v1/root-receipt.json",
+      "sha256": "b0913a2bb0208a7f5917fd69809353c97da3cbf92ddfc3e3094d9c969d55f3bd"
+    },
+    "job": "1a237d56017-e37d-e6a",
+    "passed": true
+  },
+  "preparation": {
+    "report": "preparation.json",
+    "report_sha256": "9f7dde3f1983e0079f803a899c2d0d6af26fc629db7457c6aab82218933733b6",
+    "job": "1a237d63726-e37d-e78",
+    "passed": true,
+    "plan_regeneration_twice_exact": true,
+    "original_checks": [
+      {
+        "label": "release-source-dependencies",
+        "returncode": 0
+      },
+      {
+        "label": "release-stage-recipes",
+        "returncode": 0
+      },
+      {
+        "label": "worker-native-authority",
+        "returncode": 0
+      },
+      {
+        "label": "native-contract-producer",
+        "returncode": 0
+      },
+      {
+        "label": "worker-native-authority-check",
+        "returncode": 0
+      },
+      {
+        "label": "source_release_cold_admit-check",
+        "returncode": 0
+      },
+      {
+        "label": "cold_report_admit-check",
+        "returncode": 0
+      },
+      {
+        "label": "release-stage-recipes-check",
+        "returncode": 0
+      },
+      {
+        "label": "release-contract-check",
+        "returncode": 0
+      }
+    ]
+  },
+  "physical_input_capture": {
+    "manifest": "changed-files.json",
+    "files": 48,
+    "all_modes": "0644",
+    "every_file_complete_git_blob_readback": true
+  },
+  "retained_failures": [
+    {
+      "job": "1a237bd43dd-e37d-ccc",
+      "scope": "first development source preparation",
+      "result": "failed",
+      "reason": "isolated checkout inherited umask 0077; exact existing 0644 host custody gate correctly refused",
+      "correction": "Restore canonical 100644/100755 modes only in the owned checkout, then use process-local umask 022. No content identity or admission rule was weakened."
+    },
+    {
+      "job": "1a237aa8087-e37d-b90",
+      "scope": "prior exact D plus runtime 5bd physical native release",
+      "result": "failed",
+      "reason": "ordinary proof DAG sources batch used optimized cold SHA source, current B3 returned 18 and owner returned 74",
+      "correction": "Separate the genuine ordinary proof SHA source; current B3 actually compiles all 37 modules twice. Full new release remains required."
+    }
+  ],
+  "qualification": {
+    "fresh_development_preseed_and_source_preparation_passed": true,
+    "clean_frozen_source_derivation_passed": false,
+    "whole_cold_qualified": false,
+    "whole_native_release_qualified": false,
+    "installed_mcp_qualified": false,
+    "final_loaded_machine_qualified": false,
+    "production_activated": false,
+    "historical_qualification_reused": false
+  },
+  "next": "Run the unchanged seven-stage derivation on this exact clean frozen commit, read back all thirteen delivery objects, create its sole-child distribution, and use that one distribution in the original current native installation/MCP/final-machine consumers."
+}

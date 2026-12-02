@@ -11,6 +11,14 @@ and exact comparison with the current raw bytes. Execution results are never
 reused. Index misses run the original encoder and all its checks. The index
 occupies 3932160..4194304, after the 65536-byte physical-read buffer, inside the
 original 4 MiB workspace. The wire profiles and bounded journal stay unchanged.
+
+Each node keeps its complete logical journal record. Its header and arguments
+share one existing chunk when they fit; a small non-process result is read
+from its actual immutable fd into that same chunk. Process observations keep
+the original result partition and every independent execution. The private
+staging range 3162112..3178496 follows the admitted argument/payload range
+ending at 3146752 and precedes the codec dictionary at 3276800. No operation,
+result byte, integrity check, workspace limit or deadline is removed.
 """
 from pathlib import Path
 import ast
@@ -774,7 +782,20 @@ def journal(s:readbuf, o:mutbuf, w:mutbuf, p:u64, r:u64) -> u32:
         put(w, 62040, get(w, 1500040))
         put(w, 62048, get(w, 152))
         put(w, 62056, get(w, 1500080))
+        n = get(w, 1500032) * 8 + get(w, 1500040)
+        size = get(w, 1500208)
+        if n <= 16320:
+            copyw(w, 3162112, 62000, 64)
+            copyw(w, 3162176, 2097152, n)
+            if get(w, 1500016) != 5 and size <= 16320 - n:
+                if size == 0:
+                    return archive_memory(s, o, w, 3162112, 64 + n, 1004)
+                return reading(o, w, get(w, 1500200), 3162176 + n, size, 0, 1060)
+            return archive_memory(s, o, w, 3162112, 64 + n, 1002)
         return archive_memory(s, o, w, 62000, 64, 1001)
+    if p == 1060:
+        n = get(w, 1500032) * 8 + get(w, 1500040)
+        return archive_memory(s, o, w, 3162112, 64 + n + get(w, 1500208), 1004)
     if p == 1001:
         return archive_memory(s, o, w, 2097152, get(w, 1500032) * 8 + get(w, 1500040), 1002)
     if p == 1002:
