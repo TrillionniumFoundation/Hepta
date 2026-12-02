@@ -2667,7 +2667,7 @@ def dag_source():
 # reactivated: they bind historical compiler bytes and duplicate the value
 # publication. Independent helper, NDU, carrier and worker products follow
 # their imported products in this explicit dependency order.
-RELEASE_DAGS = ('safe', 'constructor', 'core', 'additional', 'helper_extensions', 'agent_helpers', 'core_companions', 'controller', 'runtime', 'value', 'value_extension', 'llvm_engine', 'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank', 'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root', 'service_slot_lease', 'service_slot_lease_entry', 'ndu_evaluator', 'carrier_policies', 'worker_compat', 'collection', 'native_wheel')
+RELEASE_DAGS = ('safe', 'constructor', 'core', 'additional', 'helper_extensions', 'agent_helpers', 'core_companions', 'controller', 'runtime', 'value', 'value_extension', 'llvm_engine', 'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank', 'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root', 'service_slot_lease', 'service_slot_lease_entry', 'ndu_evaluator', 'carrier_policies', 'worker_compat', 'collection', 'native_wheel', 'job_control_v1')
 
 
 _CONSTANT_ZERO_WORDS = '''def constant_zero_words(w:mutbuf, at:u64, end:u64) -> u64:

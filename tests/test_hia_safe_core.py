@@ -362,13 +362,19 @@ class SafeCoreTests(unittest.TestCase):
 
     def test_missing_solver_never_publishes_a_candidate(self):
         import hepta.hia_safe_core as module
+        from hepta.hia_cnf_native import NativeCnf, UNKNOWN
         original = module.importlib.import_module
         def unavailable(name, *args, **kwargs):
             if name == "z3":
                 raise ImportError("unavailable")
             return original(name, *args, **kwargs)
         output = self.newpath("unproved.so")
-        with patch.object(module.importlib, "import_module", unavailable):
+        # No proof provider may discharge this negative control. The selected
+        # HIA lane can validate this scalar even when Z3 cannot be imported.
+        with (patch.object(module.importlib, "import_module", unavailable),
+              patch.object(NativeCnf, "solve_circuit", return_value=None),
+              patch.object(NativeCnf, "solve_artifact_wire", return_value=None),
+              patch.object(NativeCnf, "solve_sparse", return_value=(UNKNOWN, 0, 0))):
             with self.assertRaisesRegex(SafeCoreRejected, "unavailable"):
                 build_safe_core(arithmetic("int.add.wrap", "u32"), output)
         self.assertFalse(output.exists())

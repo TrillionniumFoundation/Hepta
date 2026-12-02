@@ -119,7 +119,7 @@ class NativeInputIdentityTests(unittest.TestCase):
         self.select()
         for field, replacement, pattern in (
             ("_image_address", 0, "does not address"),
-            ("admitted_source_sha256", "0" * 64, "source binding"),
+            ("_admitted_source_sha256", "0" * 64, "source binding"),
             ("image_sha256", "0" * 64, "differs from its admitted image"),
         ):
             with input_execution_scope() as scope:
@@ -132,6 +132,19 @@ class NativeInputIdentityTests(unittest.TestCase):
                         scope.finish()
                 finally:
                     setattr(selected, field, original)
+
+    def test_public_source_admission_rejects_rebinding_before_scope_completion(self):
+        self.select()
+        with input_execution_scope() as scope:
+            self.assertEqual(payload_sha256(PAYLOAD), DIGEST)
+            selected = installed_hasher(str(self.manifest))
+            original = selected.admitted_source_sha256
+            with self.assertRaisesRegex(AttributeError, "read-only"):
+                selected.admitted_source_sha256 = "0" * 64
+            self.assertEqual(selected.admitted_source_sha256, original)
+            selected.admitted_source_sha256 = original
+            report = scope.finish()
+        self.assertEqual(report["native_helpers"][0]["source_sha256"], original)
 
     def test_operator_pinned_bundle_records_the_actual_legacy_helper_mapping(self):
         bundle = self.root / "bundle.json"

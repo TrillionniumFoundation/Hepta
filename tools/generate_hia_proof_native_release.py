@@ -11,7 +11,8 @@ from pathlib import Path
 import json
 
 from tools.generate_hia_native_controller_release import (
-    BOOT, FILTER_POLICY, WIDE_FILTER, ControllerRecipe,
+    BOOT, FILTER_POLICY, WIDE_FILTER, ControllerRecipe, current_source_compiler,
+    bind_checked_kit_body,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -125,7 +126,7 @@ def build_recipe():
 
     r = ControllerRecipe()
     r.compile_exact(paths)
-    pin(r, r.import_product("hia-source-build"), record["compiler"])
+    pin(r, r.import_product("hia-source-build"), current_source_compiler(record["compiler"]))
     for row in modules:
         assert row["two_compile_identical"] is True
         pin(r, r.source_views[row["path"]], row["source"])
@@ -180,6 +181,8 @@ def build_recipe():
     pin(r, frozen, {"bytes": len(raw), "sha256": sha256(raw).hexdigest()})
     r.publish(PUBLISHED[3], frozen, sha256(raw).hexdigest())
     resources = sorted((set(record["source_files"]) - set(paths)) | {RECEIPT})
+    bind_checked_kit_body(r, r.small_builder, record["kits"]["small"])
+    bind_checked_kit_body(r, r.wide_builder, record["kits"]["wide"])
     assert tuple(r.published) == PUBLISHED
     assert len(r.nodes) <= 8192 and r.next_handle <= 2049
     assert len(r.binary()) <= 1048576

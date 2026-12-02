@@ -67,7 +67,7 @@ class ColdConstructionFrontTests(unittest.TestCase):
         calls = {row["label"]: row for row in stage.p.describe() if row["operation"] == 5}
         original = calls["seed_cold_endian_shift_backend:independent-v1-machine-emission"]
         self.assertEqual(original["args"][0], stage.bound[(0, 2)])
-        fast = calls["cold_sha256_nonalias:independent-cold-endian-shift-machine-emission"]
+        fast = calls["cold_sha256_nonalias_rolling:independent-cold-endian-shift-machine-emission"]
         self.assertEqual(fast["args"][0], stage.seeds["cold-endian-shift"])
         self.assertEqual(stage.A, stage.bound[(0, 0)])
 

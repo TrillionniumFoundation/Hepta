@@ -53,6 +53,44 @@ def current_source_compiler(historical):
     }
 
 
+def bind_checked_kit_body(recipe, kit, record):
+    """Keep stable DAG handles while binding the checked ELF body and footer.
+
+    checked_kit authenticates the 64-byte HIAKIMG1 construction footer. The
+    historical proof receipt records the ELF body alone. Allocate the framing
+    checks after the existing graph, then place them before its original body
+    checks; this preserves the published recipe's handles and execution order.
+    The original body length and digest assertions both remain in the graph.
+    """
+    body_length = recipe.lengths[kit]
+    body_digest = recipe.digests[kit]
+    length_node = (17, body_length, (kit,), b'')
+    digest_node = (13, body_digest, (kit,), b'')
+    assert recipe.nodes.count(length_node) == recipe.nodes.count(digest_node) == 1
+    length_at = recipe.nodes.index(length_node)
+    digest_at = recipe.nodes.index(digest_node)
+    first_at = min(length_at, digest_at)
+    size = record["bytes"]
+    assert type(size) is int and size > 0
+    size_pin = recipe.constants[struct.pack("<Q", size)]
+    digest_pin = recipe.constants[bytes.fromhex(record["sha256"])]
+    assert (8, 0, (body_length, size_pin), b'') in recipe.nodes
+    assert (8, 0, (body_digest, digest_pin), b'') in recipe.nodes
+    appended_at = len(recipe.nodes)
+    kit_length = recipe.node(17, (kit,))
+    recipe.node(8, (kit_length, recipe.q(record['bytes'] + 64)))
+    body = recipe.node(15, (kit, 0, record['bytes']))
+    framing = recipe.nodes[appended_at:]
+    del recipe.nodes[appended_at:]
+    recipe.nodes[length_at] = (17, body_length, (body,), b'')
+    recipe.nodes[digest_at] = (13, body_digest, (body,), b'')
+    recipe.nodes[first_at:first_at] = framing
+    recipe.lengths[kit] = kit_length
+    recipe.lengths[body] = body_length
+    del recipe.digests[kit]
+    recipe.digests[body] = body_digest
+
+
 def specifications():
     rows = []
     for mode, name, magic, roles, parts, packer, adapter, template, cap in (

@@ -6,7 +6,8 @@ linking, identity checks and publication without Python in the runtime catalog.
 """
 from pathlib import Path
 import hashlib,json
-from tools.generate_hia_native_controller_release import ControllerRecipe,BOOT,FILTER_POLICY
+from tools.generate_hia_native_controller_release import (ControllerRecipe,BOOT,FILTER_POLICY,
+    current_source_compiler,bind_checked_kit_body)
 
 ROOT=Path(__file__).resolve().parents[1]
 RECIPE=BOOT+'release_stage_llvm_budget.hiastd'
@@ -32,7 +33,7 @@ def build_recipe():
  assert all(p.endswith('.hepta')for p in paths)
  assert {BOOT+FILTER_POLICY,BOOT+'native_filter_packer.hepta',BOOT+'selfhost.hepta'}<=set(paths)
  r=ControllerRecipe();r.compile_exact(paths)
- pin(r,r.import_product('hia-source-build'),receipt['compiler'])
+ pin(r,r.import_product('hia-source-build'),current_source_compiler(receipt['compiler']))
  for row in receipt['modules']:
   assert row['two_builds_identical']
   pin(r,r.source_views[row['path']],row['source'])
@@ -62,6 +63,7 @@ def build_recipe():
  r.publish(PUBLISHED[0],image,receipt['products'][PUBLISHED[0]]['sha256'])
  pin(r,r.source(RECEIPT),dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest()))
  resources=sorted((set(receipt['source_files'])-set(paths))|{RECEIPT})
+ bind_checked_kit_body(r,r.small_builder,receipt['kits']['small'])
  assert tuple(r.published)==PUBLISHED
  assert len(r.nodes)<=8192 and r.next_handle<=2049 and len(r.binary())<=1048576
  return r,paths,resources

@@ -59,6 +59,10 @@ NATIVE_WHEEL_DAGS = (
     'native_wheel',
 )
 
+# This successor adds a separately named service; the complete earlier release
+# order and stage-11 fourteen-route product identities remain their own domain.
+JOB_CONTROL_V1_DAGS = (*NATIVE_WHEEL_DAGS, 'job_control_v1')
+
 
 def catalog_layout(names):
     """Choose one complete base domain; retired recipes cannot mix with it."""
@@ -69,11 +73,16 @@ def catalog_layout(names):
         base, extensions, profile = (
             HISTORICAL_BASE_GROUPS, HISTORICAL_EXTENSION_STAGES, 'historical-fourteen')
     elif 'native_wheel' in names:
-        if tuple(names) != NATIVE_WHEEL_DAGS:
+        if tuple(names) not in (NATIVE_WHEEL_DAGS, JOB_CONTROL_V1_DAGS):
             raise ValueError('native wheel requires the complete registered release DAG order')
-        base, extensions, profile = (
-            BASE_GROUPS, {**EXTENSION_STAGES, 'native_wheel': 34},
-            'current-native-wheel-thirty-four')
+        if tuple(names) == JOB_CONTROL_V1_DAGS:
+            base, extensions, profile = (
+                BASE_GROUPS, {**EXTENSION_STAGES, 'native_wheel': 34, 'job_control_v1': 35},
+                'current-native-job-control-thirty-five')
+        else:
+            base, extensions, profile = (
+                BASE_GROUPS, {**EXTENSION_STAGES, 'native_wheel': 34},
+                'current-native-wheel-thirty-four')
     else:
         base, extensions, profile = BASE_GROUPS, EXTENSION_STAGES, 'current-twenty-six'
     if tuple(name for name in names if name in base) != tuple(base):

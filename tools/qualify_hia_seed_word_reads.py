@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILES = (("endian-shift", endian, "seed_cold_endian_shift_backend"),
             ("bulk-word", bulk, "seed_cold_bulk_word_backend"))
 INPUTS = (("source_contract_generate", "bulk-word"),
-          ("cold_sha256_nonalias", "endian-shift"),
+          ("cold_sha256_nonalias_rolling", "endian-shift"),
           ("cold_qualification_driver", "bulk-word"),
           ("cold_build_entry", "bulk-word"),
           ("cold_source_bootstrap_entry", "bulk-word"))

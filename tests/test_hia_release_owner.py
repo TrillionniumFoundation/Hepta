@@ -92,6 +92,21 @@ class NativeReleaseOwnerSourceTests(unittest.TestCase):
         from tools.generate_hia_release_core_recipe import CoreRecipe
         self.assertEqual(CoreRecipe().build().binary(), (BOOT / 'release_stage_core.hiastd').read_bytes())
 
+    def test_authored_component_recipes_are_the_checked_resources(self):
+        from importlib import import_module
+        # Source authors must reproduce the actual retained graph, including
+        # compiler identity, kit footers, receipt versions and product pins.
+        for name in ('proof', 'value', 'program_llvm_engine',
+                     'program_llvm_budget', 'program_llvm_public'):
+            with self.subTest(component=name):
+                author = import_module('tools.generate_hia_' + name + '_native_release')
+                recipe, _, _ = author.build_recipe()
+                self.assertEqual(recipe.binary(), (ROOT / author.RECIPE).read_bytes())
+        from tools.generate_hia_native_controller_release import build_recipe, specifications
+        controller, _ = build_recipe(specifications())
+        self.assertEqual(controller.binary(),
+                         (BOOT / 'release_stage_controller.hiastd').read_bytes())
+
     def test_inventory_keeps_every_independent_source_pin_in_byte_order(self):
         pins = {'z.hepta': sha256(b'z').hexdigest(), 'a/empty': sha256(b'').hexdigest()}
         raw = inventory(pins)

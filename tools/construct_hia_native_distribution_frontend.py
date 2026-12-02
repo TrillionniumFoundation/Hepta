@@ -59,7 +59,7 @@ ORIGINAL_ROOT_PINS = {
 }
 BOOTSTRAP_NAMES = (*ROOT_NAMES, 'hia-cold-build')
 PRODUCT_NAMES = ('hia-native-distribution', 'hia-subprocess-wheel')
-PRESEED_PIN = (13447, '68bb4b58fc4eb48b5897eaaa97f922a1a3388a21b3d4b373516f02562d7382dc')
+PRESEED_PIN = (13455, '542021d6abccaf5cdaaec7bbadaf765ec016dc8f1b0ebadd53dc24f8af84015c')
 SOURCE_PREFIX = 'examples/hia_bootstrap/'
 DIRECT_ROLES = (
     'native_distribution_entry', 'native_distribution_entry_packer',
@@ -241,7 +241,7 @@ def native_iteration(module, source, overlay, directory, receipt, capture, used,
     builder.record['target_or_successor_compiler_used_for_compilation'] = False
     builder.save()
     fallback = builder.flat('cold_sha256_stream', 'word')
-    fast = builder.flat('cold_sha256_nonalias', 'cold-endian-shift')
+    fast = builder.flat('cold_sha256_nonalias_rolling', 'cold-endian-shift')
     sha = builder.framed(builder.tool('cold_sha256_alias_packer', 'word'),
                         'frontend-sha', b'HIASHA01', [fallback, fast])
     sha_pin = pin(sha)

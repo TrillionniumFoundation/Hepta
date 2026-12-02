@@ -1,5 +1,11 @@
 """Source and refusal controls for the native Store release builder."""
+from contextlib import ExitStack
 from hashlib import sha256
+import json
+import os
+import stat
+import struct
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -7,6 +13,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools import build_hia_native_store_release as release
+from tools import build_hia_source_capture as capture_module
+from tools import build_hia_source_build as source_build
+
+CASE_RECORDS = []
 
 
 def recorded_recipes():
@@ -207,3 +217,416 @@ class StoreReleaseBuildTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'changed during export'):
                     release.write_source_archive(root / 'incomplete')
                 self.assertFalse((root / 'incomplete').exists())
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def read_named(raw, tags=(b'HIANAM01', b'HIASRC01', b'HIAMUL01', b'HIAKIT01')):
+    if len(raw) < 16 or raw[:8] not in tags:
+        raise AssertionError('unexpected fixture named-source request')
+    count, = struct.unpack_from('<Q', raw, 8)
+    at, answer = 16, {}
+    for _ in range(count):
+        if len(raw) - at < 16:
+            raise AssertionError('truncated fixture source request')
+        name_size, size = struct.unpack_from('<2Q', raw, at)
+        at += 16
+        stop = at + name_size + size
+        if not name_size or not size or stop > len(raw):
+            raise AssertionError('invalid fixture source extent')
+        name = raw[at:at + name_size].decode('ascii')
+        if name in answer:
+            raise AssertionError('duplicate fixture source alias')
+        answer[name] = raw[at + name_size:stop]
+        at = stop
+    if at != len(raw):
+        raise AssertionError('trailing fixture source bytes')
+    return answer
+
+
+def named_wire(named, tag=b'HIANAM01'):
+    raw = bytearray(struct.pack('<8sQ', tag, len(named)))
+    for name, data in named.items():
+        encoded = name.encode('ascii')
+        raw += struct.pack('<2Q', len(encoded), len(data)) + encoded + data
+    return bytes(raw)
+
+
+def compiled_wire(named):
+    raw = bytearray(struct.pack('<3Q', source_build.BUNDLE_MAGIC, 2 * len(named), 0))
+    for name, source in named.items():
+        for member, data in ((name, source), (name + '.bin', b'flat:' + sha256(source).digest())):
+            encoded = member.encode('ascii')
+            raw += struct.pack('<3Q', len(encoded), 0o400, len(data)) + encoded + data
+    return bytes(raw)
+
+
+def plan_wire(recipes):
+    raw = bytearray(struct.pack('<8sQ', b'HIARLST1', len(recipes)))
+    for name, packer, sources in recipes:
+        fields = [name, packer]
+        for alias, relative in sources.items():
+            fields.extend((alias, relative))
+        raw.append(len(fields))
+        for field in fields:
+            data = field.encode('ascii')
+            if not 0 < len(data) <= 255:
+                raise AssertionError('fixture plan field extent')
+            raw.append(len(data))
+            raw += data
+    return bytes(raw)
+
+
+class PostPlanReached(Exception):
+    """Raised only after production has finished and verified the whole plan."""
+
+
+class NativeBoundaryFixture:
+    def __init__(self, test, *, origin='captured', changed_product=False,
+                 duplicate=None, existing_ordinary=False, staged_digest_wrong=False):
+        self.test = test
+        self.origin = origin
+        self.temporary = tempfile.TemporaryDirectory(prefix='store-bootstrap-control-')
+        self.root = Path(self.temporary.name)
+        self.stage = self.root / 'stage'
+        self.work = self.root / 'work'
+        self.stage.mkdir()
+        self.work.mkdir()
+        self.native_calls = []
+        self.member_builds = []
+        self.packet_actions = []
+        self.installed = {}
+        self.builder_packers = {}
+        self.publications = []
+        self.members = {}
+        self.seed = b'\x7fELFfixture:seed'
+        self.capture = b'\x7fELFfixture:hia-source-capture'
+        self.named_packer = b'\x7fELFfixture:named-packer'
+        self.composer = b'\x7fELFfixture:kit-composer'
+        self.planner = b'\x7fELFfixture:planner'
+        self.directory = b'\x7fELFfixture:hia-directory-package-build'
+        self.installer = b'\x7fELFfixture:hia-release'
+        self.ordinary = b'\x7fELFfixture:hia-unit-control'
+        self.products = {
+            'hia-source-build': self.seed,
+            'hia-elf-link': b'\x7fELFfixture:linker',
+        }
+        if origin == 'captured':
+            self.products['hia-source-capture'] = self.capture
+        elif origin == 'staged':
+            self.add_staged('hia-source-capture', self.capture)
+        else:
+            raise AssertionError('unknown fixture origin')
+        if staged_digest_wrong:
+            if origin != 'staged':
+                raise AssertionError('wrong staged digest needs staged fixture')
+            self.members['hia-source-capture'] = digest(self.capture + b'changed')
+        if existing_ordinary:
+            if origin == 'captured':
+                self.products['hia-unit-control'] = self.ordinary
+            else:
+                self.add_staged('hia-unit-control', self.ordinary)
+
+        directory = release._source_directory_recipe()
+        capture = ('hia-source-capture', 'fixture_capture_packer.hepta',
+                   {'hia-source-capture.hepta': 'fixture_capture.hepta'})
+        install = ('hia-release', 'fixture_install_packer.hepta',
+                   {'hia-release.hepta': 'fixture_install.hepta'})
+        ordinary = ('hia-unit-control', 'fixture_ordinary_packer.hepta',
+                    {'hia-unit-control.hepta': 'fixture_ordinary.hepta'})
+        self.recipes = [directory, capture, install, ordinary]
+        if duplicate == 'capture':
+            self.recipes.insert(2, capture)
+        elif duplicate == 'ordinary':
+            self.recipes.append(ordinary)
+        elif duplicate is not None:
+            raise AssertionError('unknown duplicate fixture')
+        self.product_for_packer = {
+            directory[1]: ('hia-directory-package-build', self.directory),
+            capture[1]: ('hia-source-capture',
+                         self.capture[:-1] + b'X' if changed_product else self.capture),
+            install[1]: ('hia-release', self.installer),
+            ordinary[1]: ('hia-unit-control', self.ordinary),
+        }
+
+        relatives = {
+            'selfhost.hepta', 'source_build_packer.hepta', 'source_named_packet.hepta',
+            'source_release_kit.hepta', 'source_release_member_plan.hepta',
+            'source_filter_member.hepta',
+        }
+        for _, packer, sources in self.recipes:
+            relatives.add(packer)
+            relatives.update(sources.values())
+        self.sources = {name: ('fixture source ' + name + '\n').encode('ascii')
+                        for name in sorted(relatives)}
+        self.admitted = {}
+        for name, data in self.sources.items():
+            relative = 'examples/hia_bootstrap/' + name
+            path = self.root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            self.admitted[relative] = digest(data)
+        self.table = ('members\t' + str(len(self.recipes)) + '\n' + ''.join(
+            '\t'.join([name, packer] + [a + '=' + r for a, r in sources.items()]) + '\n'
+            for name, packer, sources in self.recipes)).encode('ascii')
+        table_path = self.root / 'examples/hia_bootstrap/release_member_sources.tsv'
+        table_path.write_bytes(self.table)
+        self.admitted['examples/hia_bootstrap/release_member_sources.tsv'] = digest(self.table)
+        self.plan = plan_wire(self.recipes)
+        first_use = {}
+        owners = []
+        for index, (_, packer, _) in enumerate(self.recipes):
+            owners.append(first_use.setdefault(packer, index))
+        self.schedule = struct.pack('<8sQ', b'HIARUSE1', len(owners))
+        self.schedule += struct.pack('<' + 'Q' * len(owners), *owners)
+        self.original_products = self.products.copy()
+        self.original_members = self.members.copy()
+        self.stage_before = {p.name: p.read_bytes() for p in self.stage.iterdir()}
+
+    def add_staged(self, name, data):
+        path = self.stage / name
+        path.write_bytes(data)
+        path.chmod(0o500)
+        self.members[name] = digest(data)
+
+    def __enter__(self):
+        self.patches = ExitStack()
+        self.patches.enter_context(patch.object(release, 'ROOT', self.root))
+        self.patches.enter_context(patch.object(release, '_run_captured', side_effect=self.run_native))
+        self.patches.enter_context(patch.object(capture_module, '_run_captured', side_effect=self.run_capture))
+        self.stage_reader = self.patches.enter_context(
+            patch.object(release, '_capture_release_tool', wraps=release._capture_release_tool))
+        self.after_plan = self.patches.enter_context(
+            patch.object(release, '_sqlite_build_tools', side_effect=PostPlanReached))
+        return self
+
+    def __exit__(self, kind, value, traceback):
+        self.patches.close()
+        unchanged = (
+            self.members == self.original_members
+            and {p.name: p.read_bytes() for p in self.stage.iterdir()} == self.stage_before
+            and all(self.products[name] is raw for name, raw in self.original_products.items())
+        )
+        CASE_RECORDS.append({
+            'test': self.test.id(), 'origin': self.origin,
+            'plan_names': [row[0] for row in self.recipes],
+            'member_builds': self.member_builds,
+            'native_process_fixture_calls': self.native_calls,
+            'bootstrap_packet_actions': self.packet_actions,
+            'post_plan_calls': self.after_plan.call_count,
+            'staged_reader_roles': [c.args[1] for c in self.stage_reader.call_args_list],
+            'retained_inputs_unchanged': unchanged,
+            'published_paths': [str(p) for p in self.publications],
+            'fixture_native_execution': False,
+            'exception': None if kind is None else kind.__name__,
+        })
+        self.temporary.cleanup()
+        self.test.assertTrue(unchanged, 'bootstrap captures or original staged members changed')
+        self.test.assertEqual(self.publications, [], 'component fixture published an unrelated product')
+        return False
+
+    def invoke(self):
+        return release._stage_source_members(
+            self.work, self.stage, self.admitted, self.members, self.publications.append,
+            compiler_bytes=b'fixture-cold-compiler', report_bytes=b'{}',
+            core_inputs=(None, None), captured_members=self.products)
+
+    def run_capture(self, program, operation, wire, work, **options):
+        self.test.assertEqual(program, self.capture)
+        self.test.assertEqual(operation, ())
+        self.test.assertEqual(Path(work), self.work)
+        self.test.assertGreaterEqual(len(wire), 32)
+        magic, directory, tag, count = struct.unpack_from('<8sQ8sQ', wire)
+        self.test.assertEqual((magic, tag), (b'HIACAP02', b'HIANAM01'))
+        self.test.assertEqual(options, {'pass_fds': (directory,)})
+        self.test.assertTrue(stat.S_ISDIR(os.fstat(directory).st_mode))
+        at, named = 32, {}
+        for _ in range(count):
+            self.test.assertLessEqual(at + 56, len(wire))
+            path_size, name_size, reserved = struct.unpack_from('<3Q', wire, at)
+            self.test.assertEqual(reserved, 0)
+            pin = wire[at + 24:at + 56]
+            at += 56
+            relative = wire[at:at + path_size].decode('ascii')
+            at += path_size
+            alias = wire[at:at + name_size].decode('ascii')
+            at += name_size
+            self.test.assertNotIn(alias, named)
+            self.test.assertEqual(pin.hex(), self.admitted[relative])
+            fd = os.open(relative, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+            with os.fdopen(fd, 'rb') as stream:
+                self.test.assertTrue(stat.S_ISREG(os.fstat(fd).st_mode))
+                data = stream.read()
+            self.test.assertEqual(sha256(data).digest(), pin)
+            named[alias] = data
+        self.test.assertEqual(at, len(wire))
+        self.native_calls.append({'kind': 'capture', 'aliases': list(named), 'wire_sha256': digest(wire)})
+        return subprocess.CompletedProcess(operation, 0, named_wire(named), b'')
+
+    def run_native(self, program, operation, wire, work, **options):
+        self.test.assertEqual(Path(work), self.work)
+        self.test.assertEqual(options, {})
+        self.native_calls.append({
+            'kind': 'native-boundary', 'program_sha256': digest(program),
+            'operation': str(operation), 'wire_sha256': digest(wire), 'wire_bytes': len(wire),
+        })
+        output, stderr = None, b''
+        if program == self.seed:
+            if operation in ('sources', 'build'):
+                output = compiled_wire(read_named(wire))
+            elif operation == 'pack':
+                # The real compiled-group reader has already checked the source/image pairs.
+                policy_bundle = compiled_wire({
+                    'selfhost.hepta': self.sources['selfhost.hepta'],
+                    'source_build_packer.hepta': self.sources['source_build_packer.hepta'],
+                    'source_build_policy.hepta': self.sources['source_named_packet.hepta'],
+                })
+                kit_bundle = compiled_wire({
+                    'source_build_policy.hepta': self.sources['source_release_kit.hepta'],
+                    'selfhost.hepta': self.sources['selfhost.hepta'],
+                    'source_build_packer.hepta': self.sources['source_build_packer.hepta'],
+                })
+                if wire == policy_bundle:
+                    output = self.named_packer
+                elif wire == kit_bundle:
+                    output = self.composer
+        elif program == self.named_packer:
+            if operation == 'build':
+                read_named(wire)
+                output = wire
+            elif operation == 'pack':
+                output = sha256(wire).digest()
+        elif program == self.composer and operation == 'build':
+            parts = read_named(wire, (b'HIAKIT01',))
+            self.test.assertEqual(set(parts), {
+                'source_build_policy.hepta', 'selfhost.hepta', 'source_build_packer.hepta'})
+            self.test.assertEqual(parts['selfhost.hepta'], self.sources['selfhost.hepta'])
+            policy = parts['source_build_policy.hepta']
+            if policy == self.sources['source_release_member_plan.hepta']:
+                self.test.assertEqual(parts['source_build_packer.hepta'],
+                                      self.sources['source_build_packer.hepta'])
+                output = self.planner
+            else:
+                self.test.assertEqual(policy, self.sources['source_filter_member.hepta'])
+                packer, = (name for name in self.product_for_packer
+                           if self.sources[name] == parts['source_build_packer.hepta'])
+                output = b'\x7fELFfixture:member-builder:' + packer.encode('ascii')
+                self.builder_packers[output] = packer
+        elif program == self.planner and operation == 'build':
+            if wire == self.table:
+                output = self.plan
+            elif wire == self.plan:
+                output = self.schedule
+        elif program in self.builder_packers and operation == 'build':
+            named = read_named(wire)
+            packer = self.builder_packers[program]
+            role, output = self.product_for_packer[packer]
+            expected_sources, = {tuple(row[2].items()) for row in self.recipes if row[1] == packer}
+            self.test.assertEqual(named, {alias: self.sources[path] for alias, path in expected_sources})
+            self.member_builds.append(role)
+            if len(named) > 1:
+                images = [b'flat:' + sha256(raw).digest() for raw in named.values()]
+                output += b''.join(images) + struct.pack(
+                    '<Q' + 'Q' * len(images) + 'Q8s',
+                    len(output), *map(len, images), len(images), b'HIAOBJS1')
+        elif program == self.installer and isinstance(operation, tuple) and len(operation) == 3:
+            action, depot, pin = operation
+            self.test.assertIn(action, ('install', 'verify'))
+            self.test.assertEqual(pin, digest(wire))
+            named = read_named(wire)
+            key = str(Path(depot) / pin)
+            if action == 'install':
+                self.test.assertNotIn(key, self.installed)
+                self.installed[key] = wire
+            else:
+                self.test.assertEqual(self.installed[key], wire)
+            self.packet_actions.append({'action': action, 'sha256': pin, 'files': len(named)})
+            output = json.dumps({'sha256': pin, 'files': len(named), 'bytes': len(wire)}).encode('ascii')
+        elif program == self.directory and isinstance(operation, Path):
+            self.test.assertEqual(wire, b'')
+            output = self.installed[str(operation)]
+            stderr = (digest(output) + '\n').encode('ascii')
+        if output is None:
+            raise AssertionError('unexpected native fixture call: ' + repr((program, operation)))
+        return subprocess.CompletedProcess(operation, 0, output, stderr)
+
+
+class StoreBootstrapReuseControls(unittest.TestCase):
+    def reached_plan_end(self, fixture):
+        with self.assertRaises(PostPlanReached):
+            fixture.invoke()
+        fixture.after_plan.assert_called_once()
+        self.assertEqual(fixture.member_builds, [row[0] for row in fixture.recipes])
+        self.assertGreater(len(fixture.packet_actions), 0)
+        self.assertEqual([row['action'] for row in fixture.packet_actions],
+                         ['install', 'verify'] * (len(fixture.packet_actions) // 2))
+        self.assertEqual(fixture.products['hia-unit-control'], fixture.ordinary)
+
+    def test_first_equal_capture_is_reused_without_overwriting_the_captured_object(self):
+        with NativeBoundaryFixture(self, origin='captured') as fixture:
+            self.reached_plan_end(fixture)
+            self.assertIs(fixture.products['hia-source-capture'], fixture.capture)
+            self.assertEqual(fixture.stage_reader.call_count, 0)
+
+    def test_first_equal_staged_capture_reuses_the_admitted_fd_bytes(self):
+        with NativeBoundaryFixture(self, origin='staged') as fixture:
+            self.reached_plan_end(fixture)
+            self.assertNotIn('hia-source-capture', fixture.products)
+            self.assertEqual([call.args[1] for call in fixture.stage_reader.call_args_list],
+                             ['hia-source-capture', 'hia-source-capture'])
+
+    def test_changed_capture_product_is_rejected_after_its_first_build(self):
+        with NativeBoundaryFixture(self, origin='captured', changed_product=True) as fixture:
+            with self.assertRaisesRegex(ValueError, 'duplicate compiled Store member: hia-source-capture'):
+                fixture.invoke()
+            self.assertEqual(fixture.member_builds, ['hia-directory-package-build', 'hia-source-capture'])
+            fixture.after_plan.assert_not_called()
+            self.assertIs(fixture.products['hia-source-capture'], fixture.capture)
+
+    def test_staged_mismatch_and_false_staged_digest_are_both_rejected(self):
+        for bad_digest in (False, True):
+            with self.subTest(staged_digest_wrong=bad_digest):
+                with NativeBoundaryFixture(self, origin='staged', changed_product=not bad_digest,
+                                           staged_digest_wrong=bad_digest) as fixture:
+                    error = ('tool differs from its staged identity' if bad_digest
+                             else 'duplicate compiled Store member: hia-source-capture')
+                    with self.assertRaisesRegex(ValueError, error):
+                        fixture.invoke()
+                    fixture.after_plan.assert_not_called()
+                    if bad_digest:
+                        self.assertEqual(fixture.native_calls, [])
+                        self.assertEqual(fixture.member_builds, [])
+                    else:
+                        self.assertEqual(fixture.member_builds,
+                                         ['hia-directory-package-build', 'hia-source-capture'])
+                    self.assertNotIn('hia-source-capture', fixture.products)
+
+    def test_other_equal_captured_and_staged_products_are_never_reused(self):
+        for origin in ('captured', 'staged'):
+            with self.subTest(origin=origin):
+                with NativeBoundaryFixture(self, origin=origin, existing_ordinary=True) as fixture:
+                    with self.assertRaisesRegex(ValueError, 'duplicate compiled Store member: hia-unit-control'):
+                        fixture.invoke()
+                    self.assertEqual(fixture.member_builds.count('hia-unit-control'), 1)
+                    fixture.after_plan.assert_not_called()
+
+    def test_second_planned_capture_is_rejected_before_a_second_native_build(self):
+        # A staged first capture reaches the former permissive special case.
+        with NativeBoundaryFixture(self, origin='staged', duplicate='capture') as fixture:
+            with self.assertRaisesRegex(ValueError, 'duplicate compiled Store member: hia-source-capture'):
+                fixture.invoke()
+            self.assertEqual(fixture.member_builds, ['hia-directory-package-build', 'hia-source-capture'])
+            fixture.after_plan.assert_not_called()
+            self.assertEqual(len(fixture.builder_packers), 2)
+
+    def test_second_planned_ordinary_member_is_rejected_before_a_second_native_build(self):
+        with NativeBoundaryFixture(self, origin='staged', duplicate='ordinary') as fixture:
+            with self.assertRaisesRegex(ValueError, 'duplicate compiled Store member: hia-unit-control'):
+                fixture.invoke()
+            self.assertEqual(fixture.member_builds,
+                             ['hia-directory-package-build', 'hia-source-capture', 'hia-release',
+                              'hia-unit-control'])
+            self.assertEqual(fixture.member_builds.count('hia-unit-control'), 1)
+            fixture.after_plan.assert_not_called()

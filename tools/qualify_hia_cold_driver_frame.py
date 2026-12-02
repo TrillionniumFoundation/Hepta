@@ -465,7 +465,7 @@ class CurrentFrameSeeds(NativeSeeds):
                            "frame SHA pack lengths differ")
             dependencies = [
                 self._find_output(raw[24:24 + first], "backend", "cold_sha256_stream.hepta"),
-                self._find_output(raw[24 + first:], "backend", "cold_sha256_nonalias.hepta")]
+                self._find_output(raw[24 + first:], "backend", "cold_sha256_nonalias_rolling.hepta")]
             return "sha-pack", dependencies, None
         if name == "driver-packer":
             _frame_require(len(raw) >= 24 and raw[:8] == b"HIAQDP01", "frame driver pack framing differs")
@@ -672,7 +672,7 @@ class CurrentFrameSeeds(NativeSeeds):
                 ("old-benchmark.hepta", "cold-bulk-word"), ("new-benchmark.hepta", "cold-bulk-word"),
                 ("cold_qualification_driver_packer.hepta", "v1"), ("seed_word_backend.hepta", "v1"),
                 ("cold_sha256_stream.hepta", "word"), ("seed_cold_endian_shift_backend.hepta", "v1"),
-                ("cold_sha256_nonalias.hepta", "cold-endian-shift"), ("cold_sha256_alias_packer.hepta", "word"),
+                ("cold_sha256_nonalias_rolling.hepta", "cold-endian-shift"), ("cold_sha256_alias_packer.hepta", "word"),
                 ("old-driver.hepta", "cold-bulk-word"), ("new-driver.hepta", "cold-bulk-word")]
             _frame_require([(Path(row["source_path"]).name, row["profile"]) for row in self._compiles] == expected
                            and len(self._proofs) == 51, "frame original 14-compile/51-invocation domain changed")
@@ -967,7 +967,7 @@ def qualify(bootstrap, output, *, mode="original"):
              "examples/hia_bootstrap/cold_qualification_driver.hepta",
              "examples/hia_bootstrap/cold_qualification_driver_packer.hepta",
              *("examples/hia_bootstrap/" + name + ".hepta" for name in
-               ("cold_sha256_stream", "cold_sha256_nonalias", "cold_sha256_alias_packer",
+               ("cold_sha256_stream", "cold_sha256_nonalias_rolling", "cold_sha256_alias_packer",
                 "seed_word_backend", "seed_cold_endian_shift_backend", "seed_cold_bulk_word_backend",
                 "seed_backend_filter_packer")))
     captured = {name: (ROOT / name).read_bytes() for name in paths}
@@ -1017,7 +1017,7 @@ def qualify(bootstrap, output, *, mode="original"):
                               b"HIAFLT01" + struct.pack("<Q", len(packer)) + packer)
         packer = publish("driver-packer", packer, executable=True)
         fallback = seeds.compile(captured["examples/hia_bootstrap/cold_sha256_stream.hepta"], "word")
-        fast = seeds.compile(captured["examples/hia_bootstrap/cold_sha256_nonalias.hepta"], "cold-endian-shift")
+        fast = seeds.compile(captured["examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta"], "cold-endian-shift")
         sha_packer = seeds.compile(captured["examples/hia_bootstrap/cold_sha256_alias_packer.hepta"], "word")
         sha_packer = seeds.invoke(output / "construction/hia-seed-filter-pack",
                                   b"HIAFLT01" + struct.pack("<Q", len(sha_packer)) + sha_packer)
