@@ -13,13 +13,40 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
       - name: Install pinned independent solver
         run: python -m pip install z3-solver==4.15.4.0
       - name: Check source identity
-        run: python -B tools/generate_hia_selfhost_contract.py --check
+        env:
+          HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          expected = os.environ["HIA_EXPECTED_HEAD"]
+          if re.fullmatch(r"[0-9a-f]{40}", expected) is None:
+              raise SystemExit("the expected source head must be a complete commit SHA")
+          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
+          status = subprocess.check_output(
+              ["git", "status", "--porcelain", "--untracked-files=no"], text=True)
+          identity = {
+              "schema": "hepta.hia.verified-kernel-source.v1",
+              "expected_head": expected, "source_head": head, "source_tree": tree,
+              "tracked_worktree_clean": status == "", "head_matches_event": head == expected,
+          }
+          (Path(os.environ["RUNNER_TEMP"]) / "verified-source-identity.json").write_text(
+              json.dumps(identity, indent=2, sort_keys=True) + "\n")
+          if head != expected or status:
+              raise SystemExit("verified-kernel checkout differs from the clean exact event head")
+          print(json.dumps(identity, sort_keys=True))
+          PY
+          python -B tools/generate_hia_selfhost_contract.py --check
       - name: Check native cold and component custody refusal controls
         run: >-
           python -B tools/run_hia_unittest_gate.py
@@ -114,6 +141,7 @@ jobs:
         with:
           name: verified-native-cold-evidence
           path: |
+            ${{ runner.temp }}/verified-source-identity.json
             ${{ runner.temp }}/verified-native-cold.json
             ${{ runner.temp }}/verified-native-cold.generations.json
             ${{ runner.temp }}/verified-native-cold.native-cold/
@@ -129,3 +157,4 @@ jobs:
             ${{ runner.temp }}/verified-decoder/
             ${{ runner.temp }}/verified-cnf/
           if-no-files-found: warn
+
