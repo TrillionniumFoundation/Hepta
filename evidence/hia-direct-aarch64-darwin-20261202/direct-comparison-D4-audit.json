@@ -1,0 +1,96 @@
+{
+  "schema": "hepta.hia.direct-comparison-source-audit.v1",
+  "source_commit": "93f1ad5bf6562147d1731af0567cad47cd9a2484",
+  "source_tree": "44300190045d3ba35f7864e825951018c00e063e",
+  "scope": "Read current direct backend comparison code and execute only the declared layout inventory; no new native/proof/timing campaign.",
+  "inventory_witness": {
+    "job_id": "1a237f10a46-e37d-103c",
+    "state": "succeeded",
+    "exit_code": 0,
+    "output_complete": true,
+    "output_durable": true,
+    "captured_files_sha256": {
+      "benchmarks/hia_verified_kernels/PROTOCOL.json": "08e0cfb3c5790120ad24dc22fe93e9426fe22a6432b4637bf1673da043b6be1f",
+      "benchmarks/hia_verified_kernels/PROTOCOL_LAYOUT_V7.json": "f867238fe16e488b0b05797a913583130163dfaacf2ac6190446b176e0f118d2",
+      "benchmarks/hia_verified_kernels/driver.c": "d3a19775fe32845e3cd2eeaee52a8346415835d4adb796b06ac8fe99006a6626",
+      "benchmarks/hia_verified_kernels/driver_layout.c": "f93e8d411b38bae2093d5a6e93c834adb2c7d97dc70dd1106f6affe7117af146",
+      "tools/benchmark_hia_verified_kernels.py": "261fc80917b1fe109b1b424150806705b9e27c7f54eb1d1be19e331dfbd244b7",
+      "tools/benchmark_hia_verified_kernels_layout.py": "54cce49b15be996a117bca542966c70f675363e6c1a826d1580e4b6e4af809fe"
+    },
+    "returncode": 0,
+    "scope": "Pinned D4 protocol-inventory read only; no native, proof or timing execution",
+    "source_commit": "93f1ad5bf6562147d1731af0567cad47cd9a2484",
+    "stderr": "",
+    "stdout": "{\"cases\": 2281, \"controlled_cases\": 1518, \"ok\": true, \"original_cases\": 763, \"protocol_sha256\": \"f867238fe16e488b0b05797a913583130163dfaacf2ac6190446b176e0f118d2\", \"samples\": 47901, \"scope\": \"inventory only; no native or proof execution\"}\n"
+  },
+  "entrypoints": [
+    {
+      "path": "tools/benchmark_hia_verified_kernels_layout.py",
+      "command": "python -B tools/benchmark_hia_verified_kernels_layout.py --output NEW --cpu N --cc gcc --rustc rustc",
+      "full_cases": 2281,
+      "full_samples": 47901,
+      "original_cases": 763,
+      "controlled_cases": 1518,
+      "languages": [
+        "hia",
+        "c",
+        "rust"
+      ],
+      "direct_codegen": true,
+      "layout_controls": [
+        "single arena before dlopen",
+        "4KiB base phase",
+        "two copy gaps",
+        "both copy address orders",
+        "same inputs and driver",
+        "all 21 samples"
+      ],
+      "status": "inventory confirmed; no new measured result"
+    },
+    {
+      "path": "tools/benchmark_hia_verified_signed.py",
+      "semantic_cells": 33,
+      "arms": 66,
+      "languages": [
+        "hia",
+        "rust"
+      ],
+      "direct_final_elf_proof": true,
+      "sealed_final_image": true,
+      "status": "source audited; not executed in this audit"
+    },
+    {
+      "path": "tools/qualify_hia_native_lifecycle_convergence.py",
+      "languages": [
+        "hia-through-LLVM",
+        "c",
+        "rust"
+      ],
+      "role": "finite lifecycle and measured retain-original control",
+      "direct_codegen": false,
+      "status": "source audited; excluded from direct backend performance qualification"
+    },
+    {
+      "path": "tools/qualify_hia_agent_tool_references.py",
+      "model_requests": 0,
+      "agent_successes": 0,
+      "role": "actual unchanged native references",
+      "status": "not a real Agent/model/performance qualification"
+    }
+  ],
+  "remaining_gaps": [
+    "C++ is absent from the audited registered performance arms; reference.c is C.",
+    "C/Rust use native CPU flags while HIA variants declare SSE2/AVX2/AVX512 profiles; a new explicitly common ISA profile would need its own frozen comparison.",
+    "Hot-cache ns/call excludes cold startup, installation, restart and rollback. Command/build/whole-campaign times exist, but there is no integrated per-arm model/measurement/verification/deployment cost decision in these benchmark entrypoints.",
+    "No model generation runs in these kernel campaigns; they do not establish the requested real Agent comparison.",
+    "The declared checked-in results directory inspected at this commit has older campaigns, including 671-case v5; no v6/v7 full raw result was found there. This does not assert that no external historical campaign exists.",
+    "All source edits require applicable current-source execution; historical ratios and this inventory cannot qualify D4 timing."
+  ],
+  "preserve": [
+    "the original v6 script/protocol/driver identities",
+    "complete v7 matrix and every sample",
+    "separate native execution, functional controls and performance claims",
+    "separate Agent/NDU maintenance owner work"
+  ],
+  "recommendation": "Use a separately frozen additive comparison protocol for C++ and an explicit common ISA, plus per-phase measured costs and actual deployment/recovery; keep all original matrices and report every slower/retain-original row."
+}
