@@ -6,7 +6,7 @@
 #include <fcntl.h>
 #include <inttypes.h>
 #include <mach/mach.h>
-#include <mach/mach_vm.h>
+#include <mach/vm_map.h>
 #include <mach-o/dyld.h>
 #include <mach-o/loader.h>
 #include <stdint.h>
@@ -68,13 +68,15 @@ int main(int argc, char **argv) {
         cursor += lc->cmdsize;
     }
     require(found && cursor == commands_end, "complete payload segment not found");
-    mach_vm_address_t region = begin; mach_vm_size_t region_bytes = 0;
+    _Static_assert(sizeof(vm_address_t) == sizeof(uintptr_t) && sizeof(vm_size_t) == 8,
+                   "the public vm_region_64 observer requires the arm64 address ABI");
+    vm_address_t region = begin; vm_size_t region_bytes = 0;
     vm_region_basic_info_data_64_t info;
     mach_msg_type_number_t info_count = VM_REGION_BASIC_INFO_COUNT_64;
     mach_port_t object = MACH_PORT_NULL;
-    kern_return_t status = mach_vm_region(mach_task_self(), &region, &region_bytes,
+    kern_return_t status = vm_region_64(mach_task_self(), &region, &region_bytes,
         VM_REGION_BASIC_INFO_64, (vm_region_info_t)&info, &info_count, &object);
-    require(status == KERN_SUCCESS && region <= begin && begin - region <= region_bytes &&
+    require(status == KERN_SUCCESS && info_count == VM_REGION_BASIC_INFO_COUNT_64 && region <= begin && begin - region <= region_bytes &&
             length <= region_bytes - (begin - region), "actual payload VM region");
     require(info.protection == (VM_PROT_READ | VM_PROT_EXECUTE), "actual payload is not RX");
     if (object != MACH_PORT_NULL) mach_port_deallocate(mach_task_self(), object);
