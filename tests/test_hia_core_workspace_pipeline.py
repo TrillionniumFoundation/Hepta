@@ -9,6 +9,7 @@ import resource
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -31,6 +32,85 @@ def executable_project(increment, version=8):
     ]))
     app['exports'] = ['start']
     return document
+
+
+
+def sha256_project(*, word_memory=False):
+    """Split the complete shipping hash into an app, engine and helper module.
+
+    The scalar app owns all buffers and hashes caller-selected repeated bytes.
+    Its four digest-word requests expose every output bit without adding a
+    borrowed-buffer public ABI. The v9 maintenance edit replaces only the
+    hash's bytewise workspace helpers with the existing checked-word authoring.
+    """
+    from tools.hia_selfhost_bulk import Body
+    core=assemble_program((ROOT/'examples/hia_bootstrap/sha256.hepta').read_bytes()).as_dict()
+    if word_memory:
+        from tools.generate_hia_cli_discovery_json import document as word_document
+        from tools.generate_hia_sha256 import source_program
+        core=word_document(source_program(word_memory=True),module='sha256',word_memory=True)
+    body=Body(3);owners=[];loans=[]
+    for size in ['v1',body.const('usize',32),body.const('usize',1088)]:
+        owner=body.value('buffer','buffer.new',[size]);loan=body.value('mutbuf','borrow.mut',[owner])
+        owners.append(owner);loans.append(loan)
+    body.effect('buffer.fill',[loans[0],'v0'])
+    body.effect('loan.end',[loans[0]]);loans[0]=body.value('readbuf','borrow.read',[owners[0]])
+    body.value('u32','call',loans,{'function':'sha256'})
+    base=body.value('usize','int.mul.wrap',['v2',body.const('usize',8)])
+    answer=body.const('u64',0)
+    for index in range(8):
+        at=body.value('usize','int.add.wrap',[base,body.const('usize',index)])
+        byte=body.value('u8','buffer.load',[loans[1],at])
+        word=body.value('u64','int.cast',[byte],{'mode':'wrap'})
+        shifted=body.value('u64','int.shl.checked',[word,body.const('u64',8*index)])
+        answer=body.value('u64','bit.or',[answer,shifted])
+    for loan in loans:body.effect('loan.end',[loan])
+    for owner in owners:body.effect('owner.drop',[owner])
+    wrapper=('hia-asm.v1 '+core['schema']+' app\n'
+        'fn digest(v0:u8,v1:usize,v2:usize) -> (u64) effects(alloc,read,write,trap) entry(b0)\n'
+        'block b0(v0:u8,v1:usize,v2:usize)\n'+body.text()+'  ret('+answer+')\nend\n')
+    # Author/check the complete original body before introducing import names.
+    checked=assemble_program(wrapper+render_assembly(core).split('\n',1)[1].replace('fn f0(','fn sha256(',1))
+    functions=core['functions']
+    def module(name,body,exports,imports):
+        return {'core':{'schema':core['schema'],'module':name,'functions':body},'exports':exports,'imports':imports}
+    return {'schema':'hepta.hia.core-workspace.v1','entry':'app','modules':[
+        module('app',[checked.as_dict()['functions'][0]],['digest'],
+               [{'alias':'sha256','module':'sha_core','symbol':'f0'}]),
+        module('sha_core',[functions[0]],['f0'],
+               [{'alias':fn['name'],'module':'sha_helpers','symbol':fn['name']} for fn in functions[1:]]),
+        module('sha_helpers',functions[1:],[fn['name'] for fn in functions[1:]],[])]},checked
+
+
+# Each invocation is a fresh isolated Python process. The remaining host code
+# owns files, sealed loading and request framing; it implements no SHA payload,
+# Core decoding, semantic checking, module materialization or code generation.
+SHA_REPLAY_CHILD=r'''
+import ctypes,fcntl,hashlib,json,os,pathlib,sys
+def imports(event,args):
+    if event=='import' and args[0].split('.')[0] in ('hepta','tools'):
+        raise AssertionError('installed replay imported a checkout implementation')
+sys.addaudithook(imports)
+root=pathlib.Path(sys.argv[1]);selection=json.loads((root/'active.json').read_bytes())
+raw=(root/selection['library']).read_bytes()
+if hashlib.sha256(raw).hexdigest()!=selection['sha256']:
+    raise ValueError('installed library identity differs')
+descriptor=os.memfd_create('hia-workspace-installed',os.MFD_ALLOW_SEALING)
+try:
+    remaining=memoryview(raw)
+    while remaining:remaining=remaining[os.write(descriptor,remaining):]
+    fcntl.fcntl(descriptor,1033,15)
+    if fcntl.fcntl(descriptor,1034)&15!=15:raise ValueError('incomplete installed library seals')
+    library=ctypes.CDLL('/proc/self/fd/'+str(descriptor));entry=library.digest
+    entry.argtypes=[ctypes.c_uint8,ctypes.c_size_t,ctypes.c_size_t];entry.restype=ctypes.c_uint64
+    requests=json.loads((root/'requests.json').read_bytes());results=[]
+    for request in requests:
+        actual=b''.join(entry(request['byte'],request['size'],index).to_bytes(8,'little') for index in range(4))
+        results.append({'id':request['id'],'sha256':actual.hex()})
+    print(json.dumps({'version':selection['version'],'library_sha256':selection['sha256'],
+                     'sealed_loaded_image':True,'results':results},sort_keys=True))
+finally:os.close(descriptor)
+'''
 
 
 def frame(workspace,admission,frontend,compiler,profile=1):
@@ -57,6 +137,16 @@ def vm_pack(wire,capacity):
 
 
 class CoreWorkspacePipelineSourceTests(unittest.TestCase):
+    def test_real_SHA_modules_have_an_independent_VM_before_native_compilation(self):
+        from hepta.hia_program import execute_program
+        for word_memory in (False,True):
+            workspace,checked=sha256_project(word_memory=word_memory)
+            self.assertEqual([len(module['core']['functions']) for module in workspace['modules']],[1,1,4])
+            result=execute_program(checked,'digest',[97,3,0],max_steps=3000000)
+            self.assertEqual(result['result'],int.from_bytes(sha256(b'aaa').digest()[:8],'little'))
+            self.assertEqual(result['resources']['live_owners'],0)
+            self.assertEqual(result['resources']['live_local_loans'],0)
+
     def test_actual_kernel_code_seals_without_named_fcntl_constants(self):
         import fcntl
         from tools.compile_hia_core_workspace import _seal_code_descriptor
@@ -118,6 +208,7 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         CoreWorkspacePipelineSourceTests().test_independent_VM_complete_packer_bytes_before_new_native_seed()
+        CoreWorkspacePipelineSourceTests().test_real_SHA_modules_have_an_independent_VM_before_native_compilation()
         from tests.test_hia_core_workspace_json_native import CoreWorkspaceJsonSourceTests
         CoreWorkspaceJsonSourceTests().test_complete_independent_vm_before_any_native_image()
         from tests.test_hia_core_admission_native import VALID,borrowed_owner,interpreted,wire
@@ -128,9 +219,16 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
         cls.temporary=None
         if root:cls.folder=Path(root);cls.folder.mkdir(mode=0o700)
         else:cls.temporary=tempfile.TemporaryDirectory(prefix='hia-workspace-pipeline-');cls.folder=Path(cls.temporary.name)
-        seed,_=build_seed(cls.folder);source=(ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes()
-        first,_=compile_stage(cls.folder,'B1',seed,source,image_format='seed-shared')
-        compiler,_=compile_stage(cls.folder,'B2',first,source);assert first.read_bytes()==compiler.read_bytes()
+        selected=os.environ.get('HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT')
+        cls.cold_inputs=None
+        if selected:
+            from tools.hia_cold_compiler import read_cold_build_inputs
+            cls.cold_inputs=read_cold_build_inputs(Path(selected))
+            compiler=cls.cold_inputs.compiler
+        else:
+            seed,_=build_seed(cls.folder);source=(ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes()
+            first,_=compile_stage(cls.folder,'B1',seed,source,image_format='seed-shared')
+            compiler,_=compile_stage(cls.folder,'B2',first,source);assert first.read_bytes()==compiler.read_bytes()
         def load(path):
             raw=path.read_bytes();return NativeHiaJsonImage(raw,sha256(raw).hexdigest())
         cls.compiler=load(compiler);images={}
@@ -154,6 +252,7 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
             'source_sha256':cls.source_pins,'image_sha256':{n:sha256(v).hexdigest() for n,v in images.items()},
             'compiler_image_sha256':cls.compiler.image_sha256,'executable_sha256':sha256(packed).hexdigest(),
             'bundle_limit':BUNDLE_LIMIT,'compiler_caps_unchanged':True,'whole_native_delivery_qualified':False},indent=2)+'\n')
+        if cls.cold_inputs is not None:cls.cold_inputs.unchanged()
         cls.qualified_manifest=None
 
     def qualified_public_bridge(self):
@@ -276,6 +375,69 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
                 rows.append({'schema_version':version,'increment':inc,'actual_kernel_exit':actual.returncode,'independent_Core_VM_result':oracle,
                     'empty_PATH_one_exec_no_open_or_child':True,'sha256':{n:sha256(v).hexdigest() for n,v in payloads.items()}})
         (self.folder/'actual-projects.json').write_text(json.dumps(rows,indent=2)+'\n')
+
+    def test_real_SHA_multimodule_install_restart_saved_requests_and_rollback_without_host_compilation(self):
+        import hepta.hia_program_native
+        folder=self.folder/'sha256-multimodule';folder.mkdir();installed=folder/'installed';installed.mkdir()
+        target=folder/'compile';shutil.copyfile(self.executable,target);target.chmod(0o700)
+        tracer=shutil.which('strace');linker=shutil.which('ld')
+        self.assertIsNotNone(tracer);self.assertIsNotNone(linker)
+        requests=[{'id':'hash-'+str(index),'byte':value,'size':size} for index,(value,size) in enumerate(
+            [(0,0),(97,3),(255,55),(37,56),(91,64),(8,119),(9,120),(63,127),(64,128),(65,129),(5,1024)])]
+        request_bytes=json.dumps(requests,sort_keys=True).encode();(installed/'requests.json').write_bytes(request_bytes)
+        expected=[{'id':row['id'],'sha256':sha256(bytes([row['byte']])*row['size']).hexdigest()} for row in requests]
+        sources=[]
+        for word_memory in (False,True):
+            workspace,_=sha256_project(word_memory=word_memory)
+            sources.append(json.dumps(workspace,separators=(',',':')).encode())
+        builds=[]
+        with patch('json.loads',side_effect=AssertionError('host payload decoder')), \
+             patch('hepta.hia_core_workspace_json_native.link_workspace',side_effect=AssertionError('host Core verification bridge')), \
+             patch('hepta.hia_core_module_graph_native.link_workspace',side_effect=AssertionError('host materializer')), \
+             patch('hepta.hia_agent_assembly.render_assembly',side_effect=AssertionError('host renderer')), \
+             patch('hepta.hia_program.verify_program',side_effect=AssertionError('host semantic checker')), \
+             patch('hepta.hia_program_native.emit_program_machine',side_effect=AssertionError('host code generator')):
+            for version,wire in zip((8,9),sources):
+                trace=folder/('v'+str(version)+'.trace')
+                result=subprocess.run([tracer,'-f','-e','trace=execve,openat,clone,fork,vfork','-o',str(trace),str(target)],
+                    input=wire,capture_output=True,env={'PATH':''},cwd=folder,timeout=20,preexec_fn=self.native_limits)
+                self.assertEqual((result.returncode,result.stderr),(0,b''));self.assertEqual(result.stdout[:4],b'\x7fELF')
+                text=trace.read_text();self.assertEqual(text.count('execve('),1)
+                for forbidden in ('openat(','clone(','fork(','vfork('):self.assertNotIn(forbidden,text)
+                name='sha256-v'+str(version);obj=folder/(name+'.o');obj.write_bytes(result.stdout)
+                (folder/(name+'.workspace.json')).write_bytes(wire)
+                library=installed/(name+'.so')
+                linked=subprocess.run([linker,'-shared','-z','noexecstack','--build-id=none','-o',str(library),str(obj)],
+                    capture_output=True,timeout=10)
+                self.assertEqual((linked.returncode,linked.stdout,linked.stderr),(0,b'',b''))
+                builds.append({'version':version,'library':library.name,'sha256':sha256(library.read_bytes()).hexdigest(),
+                    'workspace_sha256':sha256(wire).hexdigest(),'object_sha256':sha256(result.stdout).hexdigest()})
+        self.assertNotEqual(builds[0]['sha256'],builds[1]['sha256'])
+        self.assertNotEqual(builds[0]['object_sha256'],builds[1]['object_sha256'])
+        replays=[]
+        # Normal install, process restart, maintenance adoption, process restart,
+        # then exact old-image rollback. All five processes read the same saved
+        # request bytes and run all 256 digest bits through the loaded machine.
+        for build in (builds[0],builds[0],builds[1],builds[1],builds[0]):
+            (installed/'active.json').write_text(json.dumps(build,sort_keys=True))
+            child=subprocess.run([sys.executable,'-I','-S','-c',SHA_REPLAY_CHILD,str(installed)],
+                cwd=installed,env={'PATH':''},capture_output=True,timeout=20,preexec_fn=self.native_limits)
+            self.assertEqual((child.returncode,child.stderr),(0,b''))
+            replay=json.loads(child.stdout);self.assertEqual(replay['results'],expected)
+            self.assertEqual(replay['library_sha256'],build['sha256']);self.assertIs(replay['sealed_loaded_image'],True)
+            self.assertEqual((installed/'requests.json').read_bytes(),request_bytes);replays.append(replay)
+        bad={**builds[0],'sha256':'0'*64};(installed/'active.json').write_text(json.dumps(bad))
+        refused=subprocess.run([sys.executable,'-I','-S','-c',SHA_REPLAY_CHILD,str(installed)],
+            cwd=installed,env={'PATH':''},capture_output=True,timeout=20,preexec_fn=self.native_limits)
+        self.assertNotEqual(refused.returncode,0);self.assertEqual(refused.stdout,b'')
+        self.assertIn(b'installed library identity differs',refused.stderr)
+        (installed/'active.json').write_text(json.dumps(builds[0],sort_keys=True))
+        (folder/'actual-replay.json').write_text(json.dumps({'builds':builds,'replays':replays,
+            'saved_request_sha256':sha256(request_bytes).hexdigest(),'mismatched_image_refused':True,
+            'native_pipeline_empty_PATH_one_exec_no_open_or_child':True,
+            'host_payload_decoder_materializer_renderer_checker_codegen_disabled':True,
+            'host_linker_loader_and_filesystem_request_custody_remain':True,
+            'whole_native_delivery_qualified':False},indent=2,sort_keys=True)+'\n')
 
     def test_semantic_policy_and_feature_refusals_keep_empty_stdout(self):
         cases=[b'',b'null',b'{}',b'\xff',b'{"entry":1,"entry":2}']

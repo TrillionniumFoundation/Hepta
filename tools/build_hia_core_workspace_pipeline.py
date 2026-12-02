@@ -14,11 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
-from tools.build_hia_json_preflight import build as build_candidate
+from tools.build_hia_json_preflight import (
+    admit_cold_build, build as build_candidate, current_sources,
+)
+from tools.hia_component_input_custody import capture_component_custody, verify_component_custody
 import struct
 from tools.generate_hia_core_workspace_pipeline import MAGIC,BUNDLE_LIMIT
-from tools.hia_selfhost_contract import CONTRACT_PATH,PROFILE,validate_contract
-from tools.qualify_hia_selfhost import compile_stage
+from tools.hia_selfhost_contract import PROFILE
+from tools.qualify_hia_selfhost import compile_stage, release_compiler_calls
 from tools.qualify_hia_selfhost_cli import inspect_executable
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 
@@ -29,40 +32,35 @@ SOURCES=('examples/hia_bootstrap/core_workspace_json.hepta',
          'examples/hia_bootstrap/core_workspace_pipeline_packer.hepta',
          'examples/hia_bootstrap/selfhost.hepta')
 
-
-def current_sources():
-    contract=validate_contract()
-    return {**contract['source_identity']['files'],
-            CONTRACT_PATH:sha256((ROOT/CONTRACT_PATH).read_bytes()).hexdigest()}
+INPUTS=(*SOURCES, 'tools/build_hia_core_workspace_pipeline.py',
+        'tools/compile_hia_core_workspace.py', 'tools/hia_component_input_custody.py')
 
 
 def build(output,compiler,cold_report):
-    paths=[compiler,cold_report,*(ROOT/name for name in SOURCES)]
-    pins={p:p.read_bytes() for p in paths};cold=json.loads(pins[cold_report]);sources=current_sources()
-    required={'export_manifest_matches_qualification','isolated_python_without_site',
-        'nested_full_qualification_pass','nested_process_exit_zero','no_ancestor_git_identity',
-        'no_bytecode_cache_created','no_inherited_home_or_python_cache','no_inherited_seed_or_successor_images',
-        'origin_hashes_preserved','owned_process_tree_cleanup_confirmed','source_export_hashes_preserved'}
-    if (type(cold) is not dict or cold.get('schema')!='hepta.hia.selfhost-cold-replay.v1'
-            or cold.get('status')!='COLD_SELFHOST_REPLAY_PASS'
-            or type(cold.get('returncode')) is not int or cold['returncode']!=0
-            or cold.get('profile')!=PROFILE or cold.get('source_manifest')!=sources
-            or type(cold.get('checks')) is not dict or set(cold['checks'])!=required
-            or any(value is not True for value in cold['checks'].values())
-            or cold.get('generation_sha256')!=[sha256(pins[compiler]).hexdigest()]*3
-            or any(sources.get(name)!=sha256(pins[ROOT/name]).hexdigest() for name in SOURCES)):
-        raise ValueError('completed matching-source cold qualification required for native workspace pipeline')
+    paths=[compiler,cold_report,*(ROOT/name for name in INPUTS)]
+    pins={p:p.read_bytes() for p in paths}
+    try:
+        sources=admit_cold_build(pins[compiler],pins[cold_report])
+    except ValueError as exc:
+        raise ValueError('completed matching-source cold qualification required for native workspace pipeline') from exc
+    captured={name:pins[ROOT/name] for name in INPUTS}
+    custody=capture_component_custody(pins[compiler],pins[cold_report],sources,captured,root=ROOT)
     output.mkdir(mode=0o700)
+    # All native calls consume this frozen compiler, so temporary replacement
+    # of the selected original cannot change the bytes that those calls load.
+    pinned_compiler=output/'captured-compiler.image.bin'
+    pinned_compiler.write_bytes(pins[compiler]);pinned_compiler.chmod(0o400)
     images={};manifest_inputs={}
     for name,candidate in [('workspace','core-workspace-json'),('admission','core-admission'),('frontend','core-frontend')]:
-        manifest=build_candidate(output/name,compiler,cold_report,candidate=candidate)
+        manifest=build_candidate(output/name,pinned_compiler,cold_report,candidate=candidate)
         manifest_inputs[manifest]=manifest.read_bytes()
         metadata=json.loads(manifest_inputs[manifest]);path=manifest.parent/metadata['image_path'];raw=path.read_bytes()
         if sha256(raw).hexdigest()!=metadata['image_sha256']:
             raise ValueError('native workspace pipeline component image changed')
         images[name]=(path,raw)
-    packer,compile_receipt=compile_stage(output,'pipeline-packer',compiler,pins[ROOT/SOURCES[3]])
-    images['packer']=(packer,packer.read_bytes());images['compiler']=(compiler,pins[compiler])
+    with release_compiler_calls(pins[cold_report]):
+        packer,compile_receipt=compile_stage(output,'pipeline-packer',pinned_compiler,pins[ROOT/SOURCES[3]])
+    images['packer']=(packer,packer.read_bytes());images['compiler']=(pinned_compiler,pins[compiler])
     parts=[images[name][1] for name in ('workspace','admission','frontend','compiler')]
     if any(not 0<len(raw)<=1<<20 for raw in parts):raise ValueError('component exceeds unchanged 1-MiB image profile')
     frame=struct.pack('<6Q',MAGIC,*(len(raw) for raw in parts),1)+b''.join(parts)
@@ -76,11 +74,14 @@ def build(output,compiler,cold_report):
             or any(path.read_bytes()!=before for path,before in manifest_inputs.items())
             or any(path.read_bytes()!=before for path,before in images.values())):
         raise ValueError('native workspace pipeline build custody changed')
+    verify_component_custody(custody,pins[compiler],pins[cold_report],sources,captured,root=ROOT)
     executable=output/'hia-workspace-compile'
     with executable.open('xb') as stream:stream.write(raw)
     executable.chmod(0o700)
     record={'schema':SCHEMA,'status':'NATIVE_WORKSPACE_PIPELINE_BUILT','profile':PROFILE,
         'source_manifest':sources,'source_sha256':{name:sha256(pins[ROOT/name]).hexdigest() for name in SOURCES},
+        'component_inputs':{name:sha256(raw).hexdigest() for name,raw in captured.items()},
+        'component_input_custody':custody,'compiler_sha256':sha256(pins[compiler]).hexdigest(),
         'executable_path':executable.name,'executable_sha256':sha256(raw).hexdigest(),'executable':inspection,
         'cold_report_sha256':sha256(pins[cold_report]).hexdigest(),
         'image_sha256':{name:sha256(data).hexdigest() for name,(_,data) in images.items()},
@@ -88,7 +89,7 @@ def build(output,compiler,cold_report):
         'bundle_profile_bytes':BUNDLE_LIMIT,'compiler_and_qualification_child_caps_unchanged':True,
         'runtime_host_payload_decoder_materializer_renderer_or_semantic_checker_required':False,
         'host_authoring_build_filesystem_custody_and_installation':True,
-        'Core_profile':'primitive v6-v8; one explicit version per workspace; unchanged compiler limits; ELF object only',
+        'Core_profile':'primitive v6-v9; one explicit version per workspace; unchanged compiler limits; ELF object only',
         'mandatory_complete_primitive_Core_admission':True,
         'whole_native_delivery_qualified':False,'production_activated':False}
     with (output/'build.json').open('x') as stream:json.dump(record,stream,indent=2,sort_keys=True);stream.write('\n')
