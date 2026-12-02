@@ -204,6 +204,159 @@ class CoreWorkspacePipelineSourceTests(unittest.TestCase):
             self.assertEqual(vm_pack(bad,capacity),(status,b'\xa5'*capacity))
 
 
+
+class CoreWorkspacePipelineCustodyTests(unittest.TestCase):
+    """Real Git/filesystem boundaries; substituted cold/compile/pack are not qualification."""
+
+    def setUp(self):
+        from tools import build_hia_core_workspace_pipeline as builder
+        from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS
+        from tools.hia_native_worker_source_authority import SOURCE_SUFFIXES
+        self.builder=builder
+        temporary=tempfile.TemporaryDirectory(prefix='hia-workspace-campaign-control-')
+        self.addCleanup(temporary.cleanup);self.base=Path(temporary.name).resolve()
+        self.authoring=self.base/'authoring';self.authoring.mkdir()
+        self.captured={name:(ROOT/name).read_bytes() for name in set(builder.INPUTS)|set(NATIVE_CUSTODY_INPUTS)}
+        for name,raw in self.captured.items():
+            path=self.authoring/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+        self.git('init','-q');self.git('add','--all');self.commit()
+        self.head=self.git('rev-parse','HEAD').strip()
+        self.sources={name:sha256(raw).hexdigest() for name,raw in self.captured.items()
+                      if Path(name).suffix in SOURCE_SUFFIXES}
+        self.compiler_bytes=b'nonexecuting workspace custody compiler fixture'
+        self.compiler=self.base/'B3.flat';rows=[]
+        for number in range(1,4):
+            path=self.base/('B'+str(number)+'.flat');path.write_bytes(self.compiler_bytes)
+            rows.append({'name':'B'+str(number),'produced_image':str(path),
+                'produced_bytes':len(self.compiler_bytes),'produced_sha256':sha256(self.compiler_bytes).hexdigest()})
+        self.cold=self.base/'cold.json'
+        self.index={'schema':'hepta.hia.native-cold-generation-index.v1',
+            'source_head':self.head,'generations':rows,'location_index_only':True,'hosted_qualification_claimed':False}
+        self.counter=0;self.mutation=None;self.write_cold()
+
+    def git(self,*args):
+        return subprocess.check_output(['git',*args],cwd=self.authoring,text=True,stderr=subprocess.PIPE)
+
+    def commit(self):
+        self.git('-c','user.name=Workspace custody control','-c','user.email=control@example.invalid',
+                 'commit','--allow-empty','-qm','Nonexecuting cold/compile custody control')
+
+    def write_cold(self):
+        from tools.hia_native_cold_admission import SCHEMA
+        self.cold.write_text(json.dumps({'schema':SCHEMA,'source_manifest':self.sources,
+            'generation_sha256':[sha256(self.compiler_bytes).hexdigest()]*3}))
+        raw=self.cold.read_bytes()
+        self.index['native_report']={'path':str(self.cold),'bytes':len(raw),'sha256':sha256(raw).hexdigest()}
+        self.cold.with_suffix('.generations.json').write_text(json.dumps(self.index))
+
+    def build_control(self,*,legacy=False,compiler=None):
+        from contextlib import ExitStack,nullcontext
+        self.counter+=1;self.output=self.base/('output-'+str(self.counter));self.compiles=0;self.packed=False
+        selected=self.sources;cold=self.cold
+        if legacy:
+            selected={name:sha256(raw).hexdigest() for name,raw in self.captured.items()}
+            cold=self.base/'legacy-control.json'
+            cold.write_text(json.dumps({'schema':'hepta.hia.selfhost-cold-replay.v1',
+                'source_manifest':selected,'scope':'isolated nonexecuting custody control'}))
+        def component(directory,chosen,cold_path,*,candidate):
+            self.compiles+=1
+            self.assertEqual(chosen.name,'captured-compiler.image.bin')
+            self.assertEqual(chosen.read_bytes(),self.compiler_bytes)
+            self.assertEqual(chosen.stat().st_mode&0o222,0)
+            directory.mkdir();image=directory/'component.bin'
+            image.write_bytes(('nonexecuting component fixture '+candidate).encode())
+            manifest=directory/'manifest.json'
+            manifest.write_text(json.dumps({'image_path':image.name,'image_sha256':sha256(image.read_bytes()).hexdigest()}))
+            return manifest
+        def compile_setup(directory,label,chosen,source):
+            self.compiles+=1
+            self.assertEqual(chosen.read_bytes(),self.compiler_bytes)
+            path=directory/'packer-control.bin';path.write_bytes(b'nonexecuting packer fixture')
+            if self.mutation is not None:
+                mutation,self.mutation=self.mutation,None;mutation()
+            return path,{'scope':'SUBSTITUTED_BUILD_SETUP_NOT_COLD_OR_NATIVE_QUALIFICATION'}
+        owner=self
+        class NonexecutingPacker:
+            def __init__(self,*unused):pass
+            def _entry(self,source,size,output,capacity,*unused):
+                wire=ctypes.string_at(source,size);words=struct.unpack_from('<6Q',wire)
+                owner.assertEqual((words[0],words[5]),(MAGIC,1))
+                at=48;parts=[]
+                for length in words[1:5]:parts.append(wire[at:at+length]);at+=length
+                owner.assertEqual(at,len(wire))
+                packed=expected_image(*parts);owner.assertLessEqual(len(packed),capacity)
+                ctypes.memmove(output,packed,len(packed));owner.packed=True
+                return len(packed)
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(self.builder,'ROOT',self.authoring))
+            stack.enter_context(patch.object(self.builder,'admit_cold_build',return_value=selected))
+            stack.enter_context(patch('tools.build_hia_json_preflight.admit_cold_build',return_value=selected))
+            stack.enter_context(patch.object(self.builder,'current_sources',return_value=selected))
+            stack.enter_context(patch.object(self.builder,'build_candidate',side_effect=component))
+            stack.enter_context(patch.object(self.builder,'compile_stage',side_effect=compile_setup))
+            stack.enter_context(patch.object(self.builder,'release_compiler_calls',side_effect=lambda raw:nullcontext()))
+            stack.enter_context(patch.object(self.builder,'NativeHiaJsonImage',NonexecutingPacker))
+            path=self.builder.build(self.output,compiler or self.compiler,cold)
+        return path,json.loads((self.output/'build.json').read_bytes())
+
+    def assert_unpublished(self):
+        for name in ('hia-workspace-compile','build.json'):
+            self.assertFalse((self.output/name).exists(),name)
+
+    def test_control_binds_native_campaign_and_separates_host_authoring(self):
+        from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS
+        path,report=self.build_control()
+        self.assertEqual(self.compiles,4);self.assertTrue(self.packed)
+        self.assertEqual(report['cold_source_head'],self.head)
+        self.assertEqual(report['component_input_custody']['source_head'],self.head)
+        self.assertEqual(report['cold_generation_index_sha256'],
+                         sha256(self.cold.with_suffix('.generations.json').read_bytes()).hexdigest())
+        self.assertEqual(set(report['development_inputs']),set(NATIVE_CUSTODY_INPUTS))
+        self.assertFalse(report['component_input_custody']['host_authoring_is_native_qualified'])
+        self.assertFalse(report['whole_native_delivery_qualified'])
+        self.assertEqual(path.read_bytes()[:4],b'\x7fELF')
+
+    def test_missing_original_index_or_generation_refuses_before_compilation(self):
+        for name in ('cold.generations.json','B1.flat','B2.flat'):
+            path=self.base/name;raw=path.read_bytes();path.unlink()
+            try:
+                with self.subTest(missing=name),self.assertRaises(ValueError):self.build_control()
+                self.assertEqual(self.compiles,0);self.assertFalse(self.output.exists())
+            finally:path.write_bytes(raw)
+
+    def test_foreign_campaign_and_other_compiler_refuse_before_compilation(self):
+        self.index['source_head']='0'*40;self.write_cold()
+        with self.assertRaisesRegex(ValueError,'commit differs'):self.build_control()
+        self.assertEqual(self.compiles,0);self.assertFalse(self.output.exists())
+        self.index['source_head']=self.head;self.write_cold()
+        other=self.base/'other.flat';other.write_bytes(b'foreign nonexecuting compiler')
+        with self.assertRaisesRegex(ValueError,'compiler or report differs'):self.build_control(compiler=other)
+        self.assertEqual(self.compiles,0);self.assertFalse(self.output.exists())
+
+    def test_compile_time_generation_and_index_changes_cannot_publish(self):
+        for name in ('B1.flat','B2.flat','B3.flat','cold.generations.json','cold.json'):
+            path=self.base/name;raw=path.read_bytes()
+            self.mutation=lambda path=path,raw=raw:path.write_bytes(raw+b' changed')
+            try:
+                with self.subTest(changed=name),self.assertRaisesRegex(ValueError,'inputs changed|custody changed'):
+                    self.build_control()
+                self.assertTrue(self.packed);self.assert_unpublished()
+            finally:path.write_bytes(raw)
+
+    def test_authoring_commit_drift_during_compile_cannot_publish(self):
+        self.mutation=self.commit
+        with self.assertRaisesRegex(ValueError,'custody changed'):self.build_control()
+        self.assertTrue(self.packed);self.assert_unpublished()
+
+    def test_legacy_retains_original_input_domain_without_native_index(self):
+        self.cold.with_suffix('.generations.json').unlink()
+        path,report=self.build_control(legacy=True)
+        self.assertEqual(self.compiles,4);self.assertTrue(self.packed)
+        self.assertNotIn('cold_source_head',report);self.assertNotIn('development_inputs',report)
+        self.assertIsNone(report['component_input_custody'])
+        self.assertEqual(path.read_bytes()[:4],b'\x7fELF')
+
+
 class CoreWorkspacePipelineNativeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

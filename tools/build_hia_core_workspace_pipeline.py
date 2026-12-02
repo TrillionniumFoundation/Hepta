@@ -18,6 +18,8 @@ from tools.build_hia_json_preflight import (
     admit_cold_build, build as build_candidate, current_sources,
 )
 from tools.hia_component_input_custody import capture_component_custody, verify_component_custody
+from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS, read_cold_build_inputs
+from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA, read_json
 import struct
 from tools.generate_hia_core_workspace_pipeline import MAGIC,BUNDLE_LIMIT
 from tools.hia_selfhost_contract import PROFILE
@@ -39,12 +41,28 @@ INPUTS=(*SOURCES, 'tools/build_hia_core_workspace_pipeline.py',
 def build(output,compiler,cold_report):
     paths=[compiler,cold_report,*(ROOT/name for name in INPUTS)]
     pins={p:p.read_bytes() for p in paths}
+    native_inputs=None
     try:
-        sources=admit_cold_build(pins[compiler],pins[cold_report])
+        report=read_json(pins[cold_report])
+        if type(report) is dict and report.get('schema')==NATIVE_COLD_SCHEMA:
+            native_inputs=read_cold_build_inputs(cold_report)
+            if (native_inputs.report_bytes!=pins[cold_report]
+                    or native_inputs.compiler_bytes!=pins[compiler]):
+                raise ValueError('selected compiler or report differs from the original native cold campaign')
+            sources=native_inputs.sources
+        else:
+            sources=admit_cold_build(pins[compiler],pins[cold_report])
     except ValueError as exc:
-        raise ValueError('completed matching-source cold qualification required for native workspace pipeline') from exc
+        raise ValueError('completed matching-source cold qualification required for native workspace pipeline: '+str(exc)) from exc
     captured={name:pins[ROOT/name] for name in INPUTS}
-    custody=capture_component_custody(pins[compiler],pins[cold_report],sources,captured,root=ROOT)
+    development={}
+    if native_inputs is not None:
+        development={name:pins[ROOT/name] if ROOT/name in pins else (ROOT/name).read_bytes()
+                     for name in NATIVE_CUSTODY_INPUTS}
+        pins.update({ROOT/name:raw for name,raw in development.items()})
+        custody=native_inputs.capture_custody({**captured,**development},root=ROOT)
+    else:
+        custody=capture_component_custody(pins[compiler],pins[cold_report],sources,captured,root=ROOT)
     output.mkdir(mode=0o700)
     # All native calls consume this frozen compiler, so temporary replacement
     # of the selected original cannot change the bytes that those calls load.
@@ -74,7 +92,8 @@ def build(output,compiler,cold_report):
             or any(path.read_bytes()!=before for path,before in manifest_inputs.items())
             or any(path.read_bytes()!=before for path,before in images.values())):
         raise ValueError('native workspace pipeline build custody changed')
-    verify_component_custody(custody,pins[compiler],pins[cold_report],sources,captured,root=ROOT)
+    verify_component_custody(custody,pins[compiler],pins[cold_report],sources,{**captured,**development},root=ROOT)
+    if native_inputs is not None:native_inputs.unchanged()
     executable=output/'hia-workspace-compile'
     with executable.open('xb') as stream:stream.write(raw)
     executable.chmod(0o700)
@@ -92,6 +111,10 @@ def build(output,compiler,cold_report):
         'Core_profile':'primitive v6-v9; one explicit version per workspace; unchanged compiler limits; ELF object only',
         'mandatory_complete_primitive_Core_admission':True,
         'whole_native_delivery_qualified':False,'production_activated':False}
+    if native_inputs is not None:
+        record.update(development_inputs={name:sha256(raw).hexdigest() for name,raw in development.items()},
+            cold_generation_index_sha256=sha256(native_inputs.location_bytes).hexdigest(),
+            cold_source_head=native_inputs.source_head)
     with (output/'build.json').open('x') as stream:json.dump(record,stream,indent=2,sort_keys=True);stream.write('\n')
     return executable
 
