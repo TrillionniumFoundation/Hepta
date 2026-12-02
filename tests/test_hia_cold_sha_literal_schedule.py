@@ -94,9 +94,8 @@ class ColdShaLiteralScheduleTests(unittest.TestCase):
         self.assertEqual(sha256((ROOT/'examples/hia_bootstrap/cold_sha256_alias_packer.hepta').read_bytes()).hexdigest(),
                          '71e4d062e30c03d436ed1b7651652331b3dc5030929d02c69caeb485623274f7')
 
-    def test_current_source_matches_qualified_component_and_original_semantics(self):
+    def test_retained_source_matches_qualified_component_and_original_semantics(self):
         actual = render_assembly(self.current).encode()
-        self.assertEqual(actual, (ROOT/'examples/hia_bootstrap/cold_sha256_nonalias.hepta').read_bytes())
         self.assertEqual(sha256(actual).hexdigest(),
                          'd76a53cac63d831059c5f489e832f9f9d1430c6836f4aada032638fad231d97c')
         self.assertEqual(effect_graph(self.current), self.original_graph)

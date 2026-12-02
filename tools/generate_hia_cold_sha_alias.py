@@ -386,6 +386,11 @@ def scheduled_nonalias_source():
     assert (schedule.loads,schedule.rounds)==(64,56)
     return ast.unparse(ast.fix_missing_locations(module))+'\n'
 
+def rolling_nonalias_source():
+    from tools.hia_cold_sha_rolling_schedule import source_program
+    return source_program(scheduled_nonalias_source())
+
+
 def packer_source():
     prefix,old_hole,fast_hole=template()
     s=f'''def pack(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
@@ -434,7 +439,7 @@ def document(source,module,*,literal_operands=False):
     return compact_authoring_cfg({'schema':'hepta.hia.program.v9','module':module,'functions':functions})
 
 def main():
-    for name,source,literal_operands in [('cold_sha256_nonalias',scheduled_nonalias_source(),True),('cold_sha256_alias_packer',packer_source(),False)]:
+    for name,source,literal_operands in [('cold_sha256_nonalias',rolling_nonalias_source(),True),('cold_sha256_alias_packer',packer_source(),False)]:
         doc=document(source,name,literal_operands=literal_operands);raw=render_assembly(doc).encode();(ROOT/'examples/hia_bootstrap'/(name+'.hepta')).write_bytes(raw)
         print(name,len(raw),len(doc['functions']),sum(len(f['blocks'])for f in doc['functions']),sum(len(b['ops'])for f in doc['functions']for b in f['blocks']))
 if __name__=='__main__':main()
