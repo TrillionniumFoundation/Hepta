@@ -1,0 +1,99 @@
+{
+  "schema": "hepta.hia.evidence-transport-change.v1",
+  "source": "ebda1a557767bafa4a81de784ba4bd1b45ac0fcc",
+  "original_job_budget_minutes": 10,
+  "cold_work_seconds": 180,
+  "cold_cleanup_seconds": 3,
+  "original_artifact": {
+    "id": 15623824473,
+    "sha256": "18d8c3e96850e7f6b89b5bc4f0245e5f1d53105081e63ffb8dcb43fdf25bb3e7"
+  },
+  "diagnostic_run": 46921555184,
+  "diagnostic_head": "338ce10ff8f5d20ed893fd4fe40362104e9a619d",
+  "measured": {
+    "distinct_payloads": 2116,
+    "download_seconds": 71.72622239799999,
+    "files": 2185,
+    "hardware": {
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cpu_count": 4,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "load_average": [
+        0.6259765625,
+        0.21142578125,
+        0.07568359375
+      ],
+      "uname": [
+        "Linux",
+        "runnervm0j63q",
+        "7.0.0-1020-azure",
+        "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+        "x86_64"
+      ],
+      "zstd_version": "*** Zstandard CLI (64-bit) v1.5.5, by Yann Collet ***"
+    },
+    "logical_bytes": 1672900062,
+    "original": {
+      "artifact_id": 15623824473,
+      "bytes": 410299742,
+      "head": "9a6f72e9eae278e6f04793a0cb772c1c375ee8e1",
+      "repository": "TrillionniumFoundation/Hepta",
+      "run_id": 46915219193,
+      "sha256": "18d8c3e96850e7f6b89b5bc4f0245e5f1d53105081e63ffb8dcb43fdf25bb3e7"
+    },
+    "original_read_and_copy_seconds": 7.800443430000001,
+    "passed": true,
+    "production_authority_changed": false,
+    "qualification_granted": false,
+    "schema": "hepta.hia.evidence-transport-diagnostic.v1",
+    "variants": {
+      "fast1": {
+        "all_original_files_equal": true,
+        "archive": {
+          "bytes": 402949246,
+          "sha256": "296a13871c17e0605e2d0cbf6806ff1887bfcb51f85b95ba1039b62c199e1001"
+        },
+        "compressor": "/usr/bin/zstd -T2 --fast=1 -q",
+        "pack": {
+          "returncode": 0,
+          "seconds": 2.174310281000004
+        },
+        "readback_seconds": 2.8039146269999975
+      },
+      "level3": {
+        "all_original_files_equal": true,
+        "archive": {
+          "bytes": 205024232,
+          "sha256": "dc19b2acb1dc4166047adb2ae75de2b23e6d33c4f8fc5dd8799c0e7d0e8238ea"
+        },
+        "compressor": "/usr/bin/zstd -T2 -3 -q",
+        "pack": {
+          "returncode": 0,
+          "seconds": 2.573653551999996
+        },
+        "readback_seconds": 2.7909322410000073
+      },
+      "level3-long27": {
+        "all_original_files_equal": true,
+        "archive": {
+          "bytes": 84810206,
+          "sha256": "3d668deae9a32f08f11aad9540088582c1b37aeee97006aa80603e61cd353114"
+        },
+        "compressor": "/usr/bin/zstd -T2 -3 --long=27 -q",
+        "pack": {
+          "returncode": 0,
+          "seconds": 2.6723085170000047
+        },
+        "readback_seconds": 2.797195903000002
+      }
+    },
+    "zip_crc_complete": true
+  },
+  "change": "Keep every original evidence path, byte and mode in one zstd tar; independently decode and compare all members, then upload without repeated ZIP compression.",
+  "qualification_granted": false
+}
