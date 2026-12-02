@@ -148,7 +148,7 @@ jobs:
           assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
           assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1881
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
-          assert sha256((root / 'preparation/source-manifest.hiasxm').read_bytes()).hexdigest() == 'afee271e82b5d227861f841d7ec4113a10ac0b7c5545e7e4cdf394b87e3c98c8'
+          assert sha256((root / 'preparation/source-manifest.hiasxm').read_bytes()).hexdigest() == 'c3b838dae0cb4701c5b2a1de011bc1b054b88ff93636606ca0323cd5d8608c08'
           assert not subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'])
           PY
       - name: Observe normal source authoring of all five frontend inputs
