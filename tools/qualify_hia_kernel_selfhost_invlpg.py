@@ -205,16 +205,19 @@ def compact_literal_emission(source):
         end = i + 1
         while end < len(original):
             following = item(original[end])
-            if (following is None or following[0] != indent
-                    or len(data) + len(following[1]) > 8):
+            if following is None or following[0] != indent:
                 break
             data += following[1]
             end += 1
-        if end == i + 1:
-            result.append(original[i])
-        else:
-            result.append(f"{indent}emit_bytes(o, w, {int.from_bytes(data, 'little')}, {len(data)})")
-            joined += end - i - 1
+        # Repack the complete adjacent literal run, including a word split
+        # across earlier calls. Each chunk still emits the same ordered bytes;
+        # no branch, nonliteral expression, or output boundary is crossed.
+        chunks = [data[offset:offset + 8] for offset in range(0, len(data), 8)]
+        for chunk in chunks:
+            value = int.from_bytes(chunk, "little")
+            result.append(f"{indent}emit(o, w, {value})" if len(chunk) == 1 else
+                          f"{indent}emit_bytes(o, w, {value}, {len(chunk)})")
+        joined += end - i - len(chunks)
         i = end
     # Use the already present exact two-write helper for adjacent full
     # words. The source body remains two ordered emit_bytes calls.
