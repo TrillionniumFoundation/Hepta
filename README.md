@@ -1,1 +1,1 @@
-Independent complete original combined-source artifact readback. Fresh actual Git tree, all six domains, original controls and complete portable QA snapshot are checked without rerunning any product gate.
+Only immutable original artifacts and source bytes are read. All six source domains, every retained original38 test and all127 generator prerequisites have separate complete evidence. Original Core and native/install gates are not executed or reclassified by this observer. Each independent reader retains its own300-second deadline; original product budgets are unchanged.
