@@ -18,6 +18,12 @@ INSTALLED_SELECTION = "native-mcp-profile.json"
 INSTALLED_SCHEMA = "hepta.hia.installed-native-mcp-selection.v1"
 INSTALLED_ARGUMENTS = ["runtime_config", "runtime_config_sha256",
                        "controller_manifest", "controller_manifest_sha256"]
+RELEASE_ALIASES = (
+    (PRODUCTS["hia-mcp-service"], DEFAULT_ENTRY, 0o500),
+    ("hia-mcp-service", COMPATIBILITY_ENTRY, 0o500),
+    (PROFILE, PROFILE, 0o400),
+    (EXTENSION, EXTENSION, 0o400),
+)
 
 
 def selection_fields():
@@ -55,17 +61,10 @@ def publish_default_mcp(recipe):
         raise ValueError("versioned default MCP publication belongs only to Worker protocol 03")
     # The compatibility service has its own installed name. The new default
     # cannot overwrite or relabel the release's original fourteen-tool member.
-    sources = {
-        DEFAULT_ENTRY: PRODUCTS["hia-mcp-service"],
-        COMPATIBILITY_ENTRY: "hia-mcp-service",
-        PROFILE: PROFILE,
-        EXTENSION: EXTENSION,
-    }
     products = {}
-    for name, source in sources.items():
+    for source, name, mode in RELEASE_ALIASES:
         value = recipe.import_product(source)
-        mode = 0o500 if name in (DEFAULT_ENTRY, COMPATIBILITY_ENTRY) else 0o400
-        recipe.publish(name, value, mode, recipe.digest(value))
+        recipe.publish_release_alias(source, name, value, mode, recipe.digest(value))
         products[name] = value
     descriptor = selection_document(recipe, products)
     recipe.publish(INSTALLED_SELECTION, descriptor, 0o400, recipe.digest(descriptor))
