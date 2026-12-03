@@ -1,0 +1,49 @@
+name: Exact D93 host checker callable ABI identity
+on:
+  push:
+    branches:
+      - 'codex/evidence-host-checker-abi-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+jobs:
+  actual-original-and-candidate-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the isolated exact observer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out complete unchanged D93
+        uses: actions/checkout@v4
+        with:
+          ref: 93dc38752bc4300664d57aee58086a7c6d92fda8
+          path: frozen-source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install the original pinned solver dependency
+        run: /usr/bin/python3 -m pip install --target "$RUNNER_TEMP/host-checker-z3-v1" z3-solver==4.15.4.0
+      - name: Run original20, baseline ABI counterexamples, and complete candidate25
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          timeout --signal=TERM --kill-after=3s 183s /usr/bin/python3 -I -B \
+            observer/.github/scripts/checker_abi_identity_observer.py \
+            --source "$GITHUB_WORKSPACE/frozen-source" \
+            --observer "$GITHUB_WORKSPACE/observer" \
+            --dependency "$RUNNER_TEMP/host-checker-z3-v1" \
+            --output "$RUNNER_TEMP/host-checker-abi-v1" \
+            --pins-sha256 883d1582a5fa582b9863fb08d5df524f072f545309da2b3bd4636e01fe63cfc5
+      - name: Preserve complete source reads, original streams, and all outcomes
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-checker-abi-identity-complete-v1
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 3
+          path: ${{ runner.temp }}/host-checker-abi-v1/

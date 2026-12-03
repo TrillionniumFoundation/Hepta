@@ -1,0 +1,108 @@
+{
+  "base": "93dc38752bc4300664d57aee58086a7c6d92fda8",
+  "files": [
+    {
+      "after": {
+        "bytes": 11832,
+        "sha256": "a02e1525ed2e442898d8d8536f4a405268ebab857c331be9c3177488f7e0a112"
+      },
+      "before": {
+        "bytes": 11409,
+        "sha256": "13cf1a8ad79edfbf3fb0146eb93cb9376db15ad2f2f691fe072761ff642500b2"
+      },
+      "candidate_git_blob": "2afebd6ac199cf1732cdfe6a7596d69aed26272f",
+      "exact_transition": {
+        "after": "    argument_types = entry.argtypes\n    _require(type(argument_types) is tuple and len(argument_types) == 6\n             and all(actual is expected for actual, expected in\n                     zip(argument_types, (ctypes.c_void_p, ctypes.c_uint64) * 3))\n             and entry.restype is ctypes.c_uint64 and entry.errcheck is None,\n             \"selected native callable ABI differs from the fixed three-buffer interface\")\n",
+        "before": "",
+        "starting_line": 82
+      },
+      "original_git_blob": "2592e911efa7a03fbb837df815b118ef7d81c333",
+      "path": "hepta/hia_current_checker_identity.py"
+    },
+    {
+      "after": {
+        "bytes": 9126,
+        "sha256": "cc9878bc66561d7273a0bfbbbdf6bed91dc8437e8f44705d1faba2aa044c4b34"
+      },
+      "before": {
+        "bytes": 8592,
+        "sha256": "2392ce66eb731d6e028c36d805a6cae4e16a5ec7f822fe5b4a7bb7a474fb7734"
+      },
+      "candidate_git_blob": "703b013ef47c78cf6d7805c73d94793899818c94",
+      "exact_transition": {
+        "after": "    entry = selected._entry\n    _require(isinstance(entry, ctypes._CFuncPtr), \"selected entry is not a native function\")\n    argument_types = entry.argtypes\n    _require(type(argument_types) is tuple and len(argument_types) == 6\n             and all(actual is expected for actual, expected in\n                     zip(argument_types, (ctypes.c_void_p, ctypes.c_uint64) * 3))\n             and entry.restype is ctypes.c_uint64 and entry.errcheck is None,\n             \"selected native callable ABI differs from the fixed three-buffer interface\")\n    size = len(mapping)\n    address = ctypes.cast(entry, ctypes.c_void_p).value\n",
+        "before": "    size = len(mapping)\n    address = ctypes.cast(selected._entry, ctypes.c_void_p).value\n",
+        "starting_line": 77
+      },
+      "original_git_blob": "a9ab84f207079eb67437468d7675bbcd2452543d",
+      "path": "hepta/hia_verified_input_identity.py"
+    },
+    {
+      "after": {
+        "bytes": 20361,
+        "sha256": "8db04fdf56fa314a1637b63f9df09ee72ea3e8f4eb3e08bc98c1446eafb7a971"
+      },
+      "before": {
+        "bytes": 15966,
+        "sha256": "69ab8ec526a07a9f33ec3ee1506fb819dcb0580c7277ebe97294851aa57a2ee8"
+      },
+      "candidate_git_blob": "204f10c071c26de336765071576c892f46a1ced9",
+      "exact_transition": {
+        "after": "    @contextmanager\n    def changed_entry_abi(self, entry, field, value):\n        prior = getattr(entry, field)\n        try:\n            setattr(entry, field, value)\n            yield\n        finally:\n            if field == \"errcheck\" and prior is None:\n                del entry.errcheck\n            else:\n                setattr(entry, field, prior)\n\n    @staticmethod\n    def entry_abi_mutations():\n        class ComparablePointer:\n            def from_param(self, value):\n                raise AssertionError(\"a changed ABI must never be invoked\")\n            def __eq__(self, other):\n                return other is ctypes.c_void_p\n        disguised = (ComparablePointer(), ctypes.c_uint64) * 3\n        assert disguised == (ctypes.c_void_p, ctypes.c_uint64) * 3\n        return ((\"restype\", ctypes.c_uint32), (\"argtypes\", ()),\n                (\"argtypes\", disguised),\n                (\"errcheck\", lambda result, function, arguments: result))\n\n    def test_in_place_callable_abi_changes_are_refused_before_first_observation(self):\n        manifest = self.manifest()\n        selected = native.NativeJsonPreflight(RETURN_ZERO, sha256(RETURN_ZERO).hexdigest())\n        selected._bind_manifest_source(sha256(native.SOURCE.read_bytes()).hexdigest())\n        for field, value in self.entry_abi_mutations():\n            with self.subTest(field=field), self.changed_entry_abi(selected._entry, field, value):\n                with identity.checker_scope(_CHECKER_INPUTS) as scope:\n                    with self.assertRaisesRegex(identity.CurrentCheckerIdentityRejected, \"callable ABI\"):\n                        scope.observe(str(manifest), native.SOURCE, native.SCHEMA,\n                                      native.NativeJsonPreflight, selected, \"installed\")\n            # A restored declaration remains legal; no changed-ABI call is executed.\n            with identity.checker_scope(_CHECKER_INPUTS) as scope:\n                scope.observe(str(manifest), native.SOURCE, native.SCHEMA,\n                              native.NativeJsonPreflight, selected, \"installed\")\n                self.assertEqual(selected._entry(None, 0, None, 0, None, 0), 0)\n                self.assertEqual(len(scope.finish()[\"observed_native_images\"]), 1)\n\n    def test_in_place_callable_abi_changes_are_refused_at_terminal_with_same_rx_owner(self):\n        manifest = self.manifest()\n        with identity.checker_scope(_CHECKER_INPUTS) as scope:\n            selected = native.installed_preflight(str(manifest))\n            original_entry = selected._entry\n            original_address = ctypes.cast(original_entry, ctypes.c_void_p).value\n            original_image = selected._mapping[:]\n            for field, value in self.entry_abi_mutations():\n                with self.subTest(field=field), self.changed_entry_abi(original_entry, field, value):\n                    self.assertIs(selected._entry, original_entry)\n                    self.assertEqual(ctypes.cast(selected._entry, ctypes.c_void_p).value, original_address)\n                    self.assertEqual(selected._mapping[:], original_image)\n                    with self.assertRaisesRegex(identity.CurrentCheckerIdentityRejected, \"callable ABI\"):\n                        scope.finish()\n                self.assertEqual(len(scope.finish()[\"observed_native_images\"]), 1)\n\n    def test_late_package_callback_cannot_hide_an_in_place_callable_abi_change(self):\n        default, captured = self.package()\n        with identity.checker_scope(_CHECKER_INPUTS) as scope, \\\n             patch.object(default, \"_capture_package\", return_value=captured):\n            first, second = default.default_core_admission(), default.default_core_admission()\n            entry = first._entry\n            binding = second._default_package_binding\n            original_check, original_restype = binding.check_files, entry.restype\n\n            def late_abi_change():\n                original_check()\n                entry.restype = ctypes.c_uint32\n\n            try:\n                with patch.object(binding, \"check_files\", late_abi_change):\n                    with self.assertRaisesRegex(identity.CurrentCheckerIdentityRejected, \"callable ABI\"):\n                        scope.finish()\n                self.assertIs(first._entry, entry)\n            finally:\n                entry.restype = original_restype\n            self.assertEqual(len(scope.finish()[\"observed_native_images\"]), 2)\n\n\n\n",
+        "before": "",
+        "starting_line": 314
+      },
+      "original_git_blob": "bd570f059f971f267669fc591319528da1810693",
+      "path": "tests/test_hia_current_checker_identity.py"
+    },
+    {
+      "after": {
+        "bytes": 11579,
+        "sha256": "5e808c1f42d55a5a34af86856975e4ae2d7d568cb281ad020d14b698f075dd76"
+      },
+      "before": {
+        "bytes": 8545,
+        "sha256": "8d1f56060da9558cbf8ce35bb0ca7614347f6aae413ac22d418f42c3f0e2d00f"
+      },
+      "candidate_git_blob": "2039bb58c635fc40a817f10b182821a12f998b4a",
+      "exact_transition": {
+        "after": "    @staticmethod\n    def entry_abi_mutations():\n        class ComparablePointer:\n            def from_param(self, value):\n                raise AssertionError(\"a changed ABI must never be invoked\")\n            def __eq__(self, other):\n                return other is ctypes.c_void_p\n        disguised = (ComparablePointer(), ctypes.c_uint64) * 3\n        assert disguised == (ctypes.c_void_p, ctypes.c_uint64) * 3\n        return ((\"restype\", ctypes.c_uint32), (\"argtypes\", ()),\n                (\"argtypes\", disguised),\n                (\"errcheck\", lambda result, function, arguments: result))\n\n    def test_same_cached_callable_abi_changes_are_refused_before_selection(self):\n        self.select()\n        selected = installed_hasher(str(self.manifest))\n        entry = selected._entry\n        mutations = self.entry_abi_mutations()\n        for field, value in mutations:\n            prior = getattr(entry, field)\n            try:\n                setattr(entry, field, value)\n                with self.subTest(field=field), input_execution_scope():\n                    with self.assertRaisesRegex(VerifiedInputRejected, \"callable ABI\"):\n                        installed_hasher(str(self.manifest))\n            finally:\n                if field == \"errcheck\" and prior is None:\n                    del entry.errcheck\n                else:\n                    setattr(entry, field, prior)\n            with input_execution_scope() as scope:\n                self.assertIs(installed_hasher(str(self.manifest)), selected)\n                self.assertEqual(payload_sha256(PAYLOAD), DIGEST)\n                self.assertEqual(len(scope.finish()[\"native_helpers\"]), 1)\n\n    def test_same_rx_callable_abi_changes_are_refused_at_scope_completion(self):\n        self.select()\n        with input_execution_scope() as scope:\n            self.assertEqual(payload_sha256(PAYLOAD), DIGEST)\n            selected = installed_hasher(str(self.manifest))\n            entry = selected._entry\n            address, image = ctypes.cast(entry, ctypes.c_void_p).value, selected._mapping[:]\n            mutations = self.entry_abi_mutations()\n            for field, value in mutations:\n                prior = getattr(entry, field)\n                try:\n                    setattr(entry, field, value)\n                    with self.subTest(field=field):\n                        self.assertIs(selected._entry, entry)\n                        self.assertEqual(ctypes.cast(entry, ctypes.c_void_p).value, address)\n                        self.assertEqual(selected._mapping[:], image)\n                        with self.assertRaisesRegex(VerifiedInputRejected, \"callable ABI\"):\n                            scope.finish()\n                finally:\n                    if field == \"errcheck\" and prior is None:\n                        del entry.errcheck\n                    else:\n                        setattr(entry, field, prior)\n                self.assertEqual(payload_sha256(PAYLOAD), DIGEST)\n                self.assertEqual(len(scope.finish()[\"native_helpers\"]), 1)\n\n\n\n",
+        "before": "",
+        "starting_line": 167
+      },
+      "original_git_blob": "2fa901dc88cc74efc0f8984905fccdde80d90c51",
+      "path": "tests/test_hia_verified_input_native.py"
+    }
+  ],
+  "new_methods": [
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_in_place_callable_abi_changes_are_refused_at_terminal_with_same_rx_owner",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_in_place_callable_abi_changes_are_refused_before_first_observation",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_late_package_callback_cannot_hide_an_in_place_callable_abi_change",
+    "tests.test_hia_verified_input_native.NativeInputIdentityTests.test_same_cached_callable_abi_changes_are_refused_before_selection",
+    "tests.test_hia_verified_input_native.NativeInputIdentityTests.test_same_rx_callable_abi_changes_are_refused_at_scope_completion"
+  ],
+  "original_methods": [
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_absent_and_explicit_empty_selector_remain_distinct",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_actual_cached_selection_cannot_switch_to_a_second_rx_owner",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_actual_pinned_bundle_index_replacement_is_refused_at_terminal",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_actual_rx_entry_mapping_size_digest_and_manifest_late_changes_are_refused",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_capture_and_legal_first_verify_do_not_import_unselected_optional_owners",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_current_inventory_keeps_original_inputs_and_all_ten_real_build_roles",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_first_and_repeated_package_default_selections_keep_actual_distinct_owners",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_last_package_callback_cannot_hide_an_earlier_source_or_mapping_change",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_mode_parent_alias_and_wrong_source_root_are_refused",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_physical_python_and_every_declared_native_source_kind_drift_are_refused",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_real_installed_rx_and_exceptional_nested_tokens_keep_exact_prior_context",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_role_authority_changes_even_without_a_changed_selected_image_are_refused",
+    "tests.test_hia_current_checker_identity.CurrentCheckerIdentityTests.test_unknown_factory_and_same_bytes_from_another_source_root_are_refused",
+    "tests.test_hia_verified_input_native.NativeInputIdentityTests.test_actual_executed_mapping_is_recorded_instead_of_changed_disk_bytes",
+    "tests.test_hia_verified_input_native.NativeInputIdentityTests.test_end_of_scope_rechecks_actual_callable_and_admitted_source",
+    "tests.test_hia_verified_input_native.NativeInputIdentityTests.test_operator_pinned_bundle_records_the_actual_legacy_helper_mapping",
+    "tests.test_hia_verified_input_native.NativeInputIdentityTests.test_proof_keeps_one_mapping_after_shared_loader_eviction",
+    "tests.test_hia_verified_input_native.NativeInputIdentityTests.test_public_source_admission_rejects_rebinding_before_scope_completion",
+    "tests.test_hia_verified_input_native.NativeInputIdentityTests.test_same_selected_manifest_cannot_change_its_loaded_instance_mid_proof",
+    "tests.test_hia_verified_input_native.NativeInputIdentityTests.test_selection_changes_are_rejected_before_new_native_invocation"
+  ],
+  "schema": "hepta.host-checker-abi-source-transition.v1",
+  "scope": "host checker fixed native three-buffer callable declaration; actual mapping fixtures; no whole native proof qualification"
+}
