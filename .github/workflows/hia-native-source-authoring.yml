@@ -155,17 +155,15 @@ jobs:
           after = json.loads(native)
           old_files = before['source_identity']['files']
           new_files = after['source_identity']['files']
-          # F6 carries only the separately exercised explicit native Page domain.
+          # F8 combines the exercised Worker result and operator initial-cwd contracts.
           # The authority retains all 1882 paths and the original acceptance.
           native_patch = {
-              'examples/hia_bootstrap/source_artifact_page_manifest.hepta':
-                  {'bytes': 114755, 'sha256': 'd23cd9515e21a1b3e6b3da99723d938353ada82c9ad39f83d7839b841c17138a'},
-              'examples/hia_bootstrap/artifact_page_manifest_tables.hiastd':
-                  {'bytes': 2833, 'sha256': '0ff81886a52da7128e1edbc6e2bcf6cf419dd916a306aaf408e5c3257d670c79'},
-              'examples/hia_bootstrap/worker_install_profile.hiastd':
-                  {'bytes': 11248, 'sha256': '0811e34723acd6a0a80137e541fc3dbafdb5722b890cb34bc490b8d1993d920c'},
-              'examples/hia_bootstrap/worker_install_v2_profile.hiastd':
-                  {'bytes': 11248, 'sha256': 'f31cd75c829e0092743f66ad5df1f5208feff35f7605cae9dbaad1143366dfe3'},
+              'examples/hia_bootstrap/source_worker_install_bind.hepta':
+                  {'bytes': 335111, 'sha256': '72f7386373d22045018ccea644735849acadfae71b1a4e558f15c3cf13a3967c'},
+              'examples/hia_bootstrap/source_worker_install_bind_v1.hepta':
+                  {'bytes': 335066, 'sha256': '3da768ba7a068fab4e34e0ea6aa34a5f0393ddd8c6e9850cff1c84eced252159'},
+              'examples/hia_bootstrap/mcp_service_config.hepta':
+                  {'bytes': 260826, 'sha256': '8c2844764607d6c2bc90e0e83dc228822f84c91030b896b14f4b2169901c9eca'},
           }
           assert len(new_files) == len(old_files) == 1881 and set(new_files) == set(old_files)
           expected = json.loads(json.dumps(before))
@@ -253,7 +251,7 @@ jobs:
                   ['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)}
           modified = expected_native_changes | actual_companion_outputs
           original_list = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + source_list], cwd=source)
-          assert original_list == (source / source_list).read_bytes(), 'F6 may not change the native source path set'
+          assert original_list == (source / source_list).read_bytes(), 'F8 may not change the native source path set'
           assert contract_name in modified and 1 <= len(modified) <= 64
           status = subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'],
                                            cwd=source, text=True)
