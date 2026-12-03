@@ -136,18 +136,30 @@ class Evidence:
 class CellJournal:
     """Every interval begins at the previous endpoint; overhead cannot vanish."""
 
-    def __init__(self, evidence, *, cell_id, arm, task_id, budget, clock=time.monotonic_ns):
+    def __init__(self, evidence, *, cell_id, arm, task_id, budget,
+                 origin_ns, deadline_ns, boot_id, clock=time.monotonic_ns):
         require(type(cell_id) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", cell_id),
                 "stable original cell identity")
         require(arm in {"fixed", "greedy", "ordinary", "ndu"}, "registered arm")
-        require(type(budget) is dict and budget == {"wall_ns": 180_000_000_000, "model_tokens": 32768},
+        require(type(task_id) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", task_id),
+                "stable original task identity")
+        require(type(budget) is dict and set(budget) == {"wall_ns", "model_tokens"}
+                and all(type(value) is int for value in budget.values())
+                and budget == {"wall_ns": 180_000_000_000, "model_tokens": 32768},
                 "original wall and token allowance")
+        now = clock()
+        require(type(origin_ns) is type(deadline_ns) is type(now) is int
+                and 0 <= origin_ns <= now < deadline_ns
+                and deadline_ns - origin_ns == budget["wall_ns"],
+                "the original supervisor interval is mandatory; child startup cannot renew it")
+        actual_boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+        require(type(boot_id) is str and boot_id == actual_boot, "original supervisor boot differs")
         self.evidence, self.clock = evidence, clock
         self.cell_id, self.arm, self.task_id = cell_id, arm, task_id
         self.budget = deepcopy(budget)
-        self.origin_ns = self.cursor_ns = clock()
-        self.deadline_ns = self.origin_ns + budget["wall_ns"]
-        self.boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+        self.origin_ns = self.cursor_ns = origin_ns
+        self.deadline_ns = deadline_ns
+        self.boot_id = boot_id
         self.entries, self.pending, self.closed = [], None, False
         self.unknown_usage = False
         evidence.named("CELL-ORIGIN.json", {
@@ -156,16 +168,23 @@ class CellJournal:
             "deadline_ns": self.deadline_ns, "boot_id": self.boot_id, "budget": budget})
 
     def costs(self):
+        now = self.clock()
+        require(type(now) is int and now >= self.cursor_ns, "monotonic cost clock regressed")
         known = sum(row["model_tokens"] or 0 for row in self.entries)
-        return {"original": deepcopy(self.budget), "observed_wall_ns": self.clock() - self.origin_ns,
+        return {"original": deepcopy(self.budget), "observed_wall_ns": now - self.origin_ns,
                 "observed_known_model_tokens": known, "model_usage_complete": not self.unknown_usage,
-                "remaining_wall_ns": max(0, self.deadline_ns - self.clock()),
+                "remaining_wall_ns": max(0, self.deadline_ns - now),
                 "remaining_tokens": None if self.unknown_usage else max(0, self.budget["model_tokens"] - known)}
 
     def run(self, phase, label, operation, *, cleanup=False, model=False):
         require(not self.closed and self.pending is None and phase in PHASES and callable(operation),
                 "one original complete phase at a time")
         before = self.clock()
+        require(type(before) is int and before >= self.cursor_ns, "monotonic phase clock regressed")
+        require(type(cleanup) is bool and type(model) is bool
+                and (not cleanup or phase == "cleanup") and (not model or phase == "model"),
+                "phase flags cannot bypass the original deadline or model accounting")
+        require(type(label) is str and 1 <= len(label.encode()) <= 512, "bounded phase label")
         require(cleanup or before < self.deadline_ns, "original cell deadline expired")
         require(not model or (not self.unknown_usage and self.costs()["remaining_tokens"] > 0),
                 "original model usage is unknown or exhausted")
@@ -194,6 +213,7 @@ class CellJournal:
             if model:
                 tokens = None
         endpoint = self.clock()
+        require(type(endpoint) is int and endpoint >= before, "monotonic phase endpoint regressed")
         event = {**intent, "schema": "hepta.hia.maintenance-phase-result.v3",
                  "intent_sha256": self.pending, "status": status,
                  "end_offset_ns": endpoint - self.origin_ns, "wall_ns": endpoint - self.cursor_ns,

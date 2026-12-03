@@ -39,12 +39,21 @@ def encoded(value):
                       ensure_ascii=False, allow_nan=False).encode()
 
 
-def checked_pool(pool, remaining_wall_ns):
+def checked_pool(pool, remaining_wall_ns, *, registered_ids=None):
     require(type(pool) is list and 1 <= len(pool) <= 4, "one incumbent and at most three proposals")
     require(type(remaining_wall_ns) is int and 0 <= remaining_wall_ns <= MAX_NS,
             "bounded exact remaining allowance")
-    expected_ids = [RETAIN] + ["candidate." + str(i) for i in range(1, len(pool))]
-    require([row.get("id") if type(row) is dict else None for row in pool] == expected_ids,
+    observed_ids = [row.get("id") if type(row) is dict else None for row in pool]
+    if registered_ids is None:
+        expected_ids = [RETAIN] + ["candidate." + str(i) for i in range(1, len(pool))]
+    else:
+        require(type(registered_ids) in {tuple, list}
+                and tuple(registered_ids) == (RETAIN, "candidate.1", "candidate.2", "candidate.3"),
+                "complete registered finite-domain identities")
+        expected_ids = [identifier for identifier in registered_ids if identifier in observed_ids]
+        require(observed_ids and observed_ids[0] == RETAIN,
+                "registered incumbent must be present")
+    require(observed_ids == expected_ids,
             "incumbent first and stable proposal identities required")
     rows = []
     for item in pool:
@@ -72,7 +81,7 @@ def checked_pool(pool, remaining_wall_ns):
 
 
 def select(arm, pool, *, remaining_wall_ns, objective_sha256, generation,
-           bridge=None, observer=None):
+           bridge=None, observer=None, registered_ids=None, remaining_native_ns=None):
     """Enumerate all feasible rows for ordinary; send exactly them to native NDU.
 
     Retain is the actual original baseline, never a relabeled new proposal.
@@ -82,7 +91,9 @@ def select(arm, pool, *, remaining_wall_ns, objective_sha256, generation,
     require(arm in ARMS, "unknown registered arm")
     require(type(objective_sha256) is str and HEX.fullmatch(objective_sha256), "objective digest")
     require(type(generation) is int and 1 <= generation < (1 << 64), "positive exact generation")
-    rows = checked_pool(pool, remaining_wall_ns)
+    require(remaining_native_ns is None or type(remaining_native_ns) is int
+            and remaining_native_ns > 0, "positive remaining original native allowance")
+    rows = checked_pool(pool, remaining_wall_ns, registered_ids=registered_ids)
     request = None if remaining_wall_ns == 0 else {
         "schema": "hepta.hia.ndu-request.v1",
         "objective_sha256": objective_sha256,
@@ -123,7 +134,8 @@ def select(arm, pool, *, remaining_wall_ns, objective_sha256, generation,
         require(bridge is not None, "NDU requires the actual admitted native bridge")
         options = {} if observer is None else {"observer": observer}
         response, identity = _native_rank(
-            bridge, request, timeout_s=min(1_000_000_000, remaining_wall_ns) / 1e9, **options)
+            bridge, request, timeout_s=min(1_000_000_000, remaining_wall_ns,
+                remaining_wall_ns if remaining_native_ns is None else remaining_native_ns) / 1e9, **options)
         resolution = resolve_scalar_selection(request, response)
         selected = resolution["selected_id"]
         result.update(native_request=request, native_response=response, native_identity=identity,
