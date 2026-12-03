@@ -1,1 +1,1 @@
-Private source candidate controls and unchanged original source-only qualification gates. Product native qualification remains separate.
+Read-only complete original bootstrap proof-source candidate outcomes. No product reruns.
