@@ -155,13 +155,15 @@ jobs:
           after = json.loads(native)
           old_files = before['source_identity']['files']
           new_files = after['source_identity']['files']
-          # F8 restores only the separately exercised Worker result contract.
+          # F8 combines the exercised Worker result and operator initial-cwd contracts.
           # The authority retains all 1882 paths and the original acceptance.
           native_patch = {
               'examples/hia_bootstrap/source_worker_install_bind.hepta':
                   {'bytes': 335111, 'sha256': '72f7386373d22045018ccea644735849acadfae71b1a4e558f15c3cf13a3967c'},
               'examples/hia_bootstrap/source_worker_install_bind_v1.hepta':
                   {'bytes': 335066, 'sha256': '3da768ba7a068fab4e34e0ea6aa34a5f0393ddd8c6e9850cff1c84eced252159'},
+              'examples/hia_bootstrap/mcp_service_config.hepta':
+                  {'bytes': 260826, 'sha256': '8c2844764607d6c2bc90e0e83dc228822f84c91030b896b14f4b2169901c9eca'},
           }
           assert len(new_files) == len(old_files) == 1881 and set(new_files) == set(old_files)
           expected = json.loads(json.dumps(before))

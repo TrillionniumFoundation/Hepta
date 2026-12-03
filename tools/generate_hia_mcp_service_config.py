@@ -136,7 +136,9 @@ def host_policy(s:readbuf, w:mutbuf, host:u64) -> bool:
     if operator:
         if flag(w, host, K_ALLOW_JOB_NETWORK) != 1:
             return False
-        if count(w, lookup(w, host, K_ALLOWED_CWD_PREFIXES)) != 0 or count(w, lookup(w, host, K_PROTECTED_PATH_PREFIXES)) != 0:
+        # The initial-cwd allowlist is checked below against the profile and
+        # again by the actual native launcher. It is not a filesystem sandbox.
+        if count(w, lookup(w, host, K_PROTECTED_PATH_PREFIXES)) != 0:
             return False
         field = K_PROTECTED_ARGUMENT_SUBSTRINGS
         while field <= K_ALLOWED_DANGEROUS_EXECUTABLES:
