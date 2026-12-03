@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import struct
+import stat
 
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
@@ -19,6 +20,7 @@ from tools.generate_hia_mcp_stdio_packer import template
 from tools.generate_hia_mcp_stdio_packer import SOURCE as STDIO_PACKER
 from tools.qualify_hia_selfhost import compile_stage
 from tools.qualify_hia_selfhost_cli import inspect_executable
+from tools.hia_component_input_custody import verify_component_custody
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVER = 'tools/build_hia_agent_read_page.py'
@@ -198,7 +200,25 @@ def build(output, compiler, cold_report, manifest, *, kind='read-page'):
     sources = {name: (ROOT / name).read_bytes() for name in (source, DRIVER, *pack_inputs)}
     source_digests = {name: sha256(raw).hexdigest() for name, raw in sources.items()}
     admitted = admit_cold_build(pins[compiler], pins[cold_report])
-    if any(admitted.get(name) != digest for name, digest in source_digests.items()):
+    cold_inputs, custody, development_inputs, native_modes = None, None, {}, {}
+    from tools.hia_native_cold_admission import SCHEMA, read_json
+    if read_json(pins[cold_report]).get('schema') == SCHEMA:
+        from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS, read_cold_build_inputs
+        cold_inputs = read_cold_build_inputs(cold_report)
+        if (compiler.absolute() != cold_inputs.compiler
+                or cold_inputs.compiler_bytes != pins[compiler]
+                or cold_inputs.report_bytes != pins[cold_report]
+                or cold_inputs.sources != admitted):
+            raise ValueError(label + ' inputs differ from the physical native cold campaign')
+        development_inputs = {name: (ROOT / name).read_bytes()
+                              for name in NATIVE_CUSTODY_INPUTS}
+        custody = cold_inputs.capture_custody(
+            {**sources, **development_inputs}, root=ROOT)
+        mode_paths = {*(ROOT / name for name in (*sources, *development_inputs)),
+                      *(path for path, _ in cold_inputs.files)}
+        native_modes = {path: stat.S_IMODE(path.stat(follow_symlinks=False).st_mode)
+                        for path in mode_paths}
+    elif any(admitted.get(name) != digest for name, digest in source_digests.items()):
         raise ValueError(label + ' build needs matching cold sources')
     record = json.loads(pins[manifest])
     if (record.get('schema') != schema
@@ -230,15 +250,50 @@ def build(output, compiler, cold_report, manifest, *, kind='read-page'):
     if (current_sources() != admitted or any(path.read_bytes() != raw for path, raw in pins.items())
             or any((ROOT / name).read_bytes() != raw for name, raw in sources.items())):
         raise ValueError(label + ' inputs changed before publishing')
+    if cold_inputs is not None:
+        verify_component_custody(custody, pins[compiler], pins[cold_report], admitted,
+                                 {**sources, **development_inputs}, root=ROOT)
+        cold_inputs.unchanged()
+        if (any((ROOT / name).read_bytes() != raw
+                for name, raw in {**sources, **development_inputs}.items())
+                or any(stat.S_IMODE(path.stat(follow_symlinks=False).st_mode) != mode
+                       for path, mode in native_modes.items())
+                or any(path.read_bytes() != raw for path, raw in pins.items())):
+            raise ValueError(label + ' physical native build inputs changed')
     target = output / ('hia-' + label)
     with target.open('xb') as stream:
         stream.write(executable)
     target.chmod(0o500)
-    with (output / 'build.json').open('x') as stream:
-        json.dump({'schema': 'hepta.hia.' + label + '-stdio-build.v1',
-                   'source_sha256': source_digests, 'binding': record,
-                   'executable_sha256': sha256(executable).hexdigest(), **build_receipt}, stream, indent=2)
-        stream.write('\n')
+    report = {'schema': 'hepta.hia.' + label + '-stdio-build.v1',
+              'source_sha256': source_digests, 'binding': record,
+              'executable_sha256': sha256(executable).hexdigest(), **build_receipt}
+    if custody is not None:
+        report.update({
+            'component_input_custody': custody,
+            'development_inputs': {name: sha256(raw).hexdigest()
+                                   for name, raw in development_inputs.items()},
+            'source_manifest': admitted,
+            'cold_report_sha256': sha256(pins[cold_report]).hexdigest(),
+            'physical_input_modes': {str(path): mode for path, mode in native_modes.items()},
+            'host_authoring_is_native_qualified': False,
+            'whole_native_delivery_qualified': False,
+        })
+    report_raw = (json.dumps(report, indent=2) + '\n').encode()
+    with (output / 'build.json').open('xb') as stream:
+        stream.write(report_raw)
+    if cold_inputs is not None:
+        verify_component_custody(custody, pins[compiler], pins[cold_report], admitted,
+                                 {**sources, **development_inputs}, root=ROOT)
+        cold_inputs.unchanged()
+        if (current_sources() != admitted
+                or any((ROOT / name).read_bytes() != raw
+                       for name, raw in {**sources, **development_inputs}.items())
+                or any(stat.S_IMODE(path.stat(follow_symlinks=False).st_mode) != mode
+                       for path, mode in native_modes.items())
+                or any(path.read_bytes() != raw for path, raw in pins.items())
+                or target.read_bytes() != executable
+                or (output / 'build.json').read_bytes() != report_raw):
+            raise ValueError(label + ' native publication changed at terminal readback')
     return target
 
 
