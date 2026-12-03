@@ -81,6 +81,13 @@ on:
       - 'tests/test_hia_artifact_page_native_source_profile.py'
       - 'tools/generate_hia_artifact_page_manifest.py'
       - 'tools/generate_hia_worker_install_recipes.py'
+      - 'tools/generate_hia_worker_install_owner.py'
+      - 'tools/generate_hia_worker_install_mcp_profile.py'
+      - 'tools/qualify_hia_worker_release_alias.py'
+      - 'tests/hia_worker_release_alias_controls.py'
+      - 'tests/test_hia_worker_release_alias.py'
+      - 'examples/hia_bootstrap/worker_install_dag.hepta'
+      - 'examples/hia_bootstrap/worker_install_entry.hiastd'
       - 'tools/hia_agent_proof_source_history.py'
       - 'tools/hia_artifact_page_worker_recipe.py'
       - 'tools/hia_current_source_generation.py'
@@ -289,6 +296,12 @@ jobs:
             tests.test_hia_artifact_page_native_source_profile \
             tests.test_hia_native_page_composition \
             tests.test_hia_page_profile_composition
+      - name: Preserve Worker release aliases and original publication refusals
+        run: |
+          timeout --signal=TERM --kill-after=3s 120s \
+            python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_worker_release_alias tests.test_hia_worker_install_owner_generation \
+            tests.test_hia_release_owner_constants tests.test_hia_job_control_v1_release
       - name: Observe normal source authoring of all five frontend inputs
         id: authoring
         shell: bash

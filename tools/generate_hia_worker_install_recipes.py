@@ -15,7 +15,9 @@ class WorkerRecipe(CoreRecipe):
         super().__init__()
         self.protocol=selected_protocol(protocol)
     def node(self,operation,args=(),payload=b''):
-        if operation in (20,21,22):
+        if operation==23 and self.protocol.number!='03':
+            raise ValueError('release alias publication belongs only to Worker protocol 03')
+        if operation in (20,21,22,23):
             self.nodes.append((operation,0,tuple(args),bytes(payload)));return 0
         return super().node(operation,args,payload)
     def release_dead_views(self):
@@ -27,7 +29,7 @@ class WorkerRecipe(CoreRecipe):
             if op==7:return args[:2]
             if op==10:return args[2:]
             if op in (16,19,22):return args
-            if op==20:return (args[0],args[2])
+            if op in (20,23):return (args[0],args[2])
             return ()
         last={identity:i for i,(_,identity,_,_) in enumerate(self.nodes) if identity}
         aliases={identity:args[:1] for op,identity,args,_ in self.nodes if op in (2,3,4,15)}
@@ -46,6 +48,12 @@ class WorkerRecipe(CoreRecipe):
         self.nodes=nodes
     def publish(self,name,value,mode=0o400,expected=0):
         self.node(20,(value,mode,expected),name.encode());self.published.append(name)
+    def publish_release_alias(self,source,name,value,mode,expected):
+        from tools.generate_hia_worker_install_mcp_profile import RELEASE_ALIASES
+        if self.protocol.number!='03' or (source,name,mode) not in RELEASE_ALIASES or not expected:
+            raise ValueError('unregistered native MCP release alias')
+        self.node(23,(value,mode,expected),source.encode('ascii')+b'\0'+name.encode('ascii'))
+        self.published.append(name)
     def retain(self,name,value):
         self.node(21,(value,),name.encode());self.published.append('@'+name)
     def leaf(self,name):return self.policy(name,'source_build_packer.hepta')

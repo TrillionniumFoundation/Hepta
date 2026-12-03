@@ -83,7 +83,91 @@ WORKER_RUNNER_CHILD = '''def runner_child(s:readbuf, o:mutbuf, w:mutbuf, phase:u
     return call(o, w, 153, 322, get(w, 232), C_EMPTY, 4000, 4056, 4096, 0, 252)
 '''
 
-def raw_policies():
+def release_alias_source():
+    """Only the four fixed MCP destinations may alias a whole retained product.
+
+    The shared registry keeps its original release names. Physical output uses
+    the fixed destination; the added registry row uses a reserved logical name
+    that ordinary publication cannot create. Existing no-replace publication
+    and its complete digest check remain the only file-writing path.
+    """
+    from tools.generate_hia_worker_install_mcp_profile import RELEASE_ALIASES
+    choices=[]
+    for source,name,mode in RELEASE_ALIASES:
+        payload=(source+'\0'+name).encode('ascii')
+        checks=[]
+        for at in range(0,len(payload),8):
+            part=payload[at:at+8]
+            checks.append('(getn(w, name + %d, %d) ^ %d)' % (at,len(part),int.from_bytes(part,'little')))
+        # OR of every XOR is zero exactly when every complete payload word
+        # matches. The length check precedes every read; no hash substitutes
+        # for bytes and no chain of short-circuit blocks consumes the compiler
+        # allowance that the complete unchanged Store policy also needs.
+        choices.append('    if size == %d:\n        difference = ' % len(payload)+ ' | '.join(checks)+'\n'
+                       '        source_size = choose(difference == 0, %d, source_size)\n'
+                       '        destination_size = choose(difference == 0, %d, destination_size)\n'
+                       '        required_mode = choose(difference == 0, %d, required_mode)\n' %
+                       (len(source),len(name),mode))
+    prefix=b'@mcp-file/'
+    first=int.from_bytes(prefix[:8],'little');last=int.from_bytes(prefix[8:],'little')
+    return '''def worker_release_alias(w:mutbuf) -> u64:
+    name = get(w, 1500072)
+    size = get(w, 1500080)
+    operation = get(w, 1500048)
+    arguments = get(w, 1500064)
+    count = get(w, 1599904)
+    if operation != 23 or arguments != 3 or count >= 768:
+        return 0
+    source_size = 0
+    destination_size = 0
+    required_mode = 0
+'''+''.join(choices)+'''
+    mode = dag_arg(w, 1)
+    if source_size == 0 or mode != required_mode:
+        return 0
+    selected = dag_handle(w, dag_arg(w, 0))
+    expected = dag_handle(w, dag_arg(w, 2))
+    selected_offset = get(w, selected + 8)
+    selected_size = get(w, selected + 16)
+    expected_size = get(w, expected + 16)
+    if selected == 0 or expected == 0 or selected_offset != 0 or selected_size == 0 or expected_size != 32:
+        return 0
+    destination = name + source_size + 1
+    source = 0
+    source_count = 0
+    duplicate = 0
+    i = 0
+    while i < count:
+        row = 1600000 + i * 160
+        row_size = get(w, row + 16)
+        source_matches = same(w, row + 32, name, source_size)
+        first = getn(w, row + 32, 8)
+        last = getn(w, row + 40, 2)
+        destination_matches = same(w, row + 42, destination, destination_size)
+        selected_source = row_size == source_size and source_matches == 1
+        source_count = source_count + choose(selected_source, 1, 0)
+        source = choose(selected_source, row, source)
+        duplicate = duplicate | choose(row_size == destination_size + 10 and first == PREFIX_FIRST and last == PREFIX_LAST and destination_matches == 1, 1, 0)
+        i = i + 1
+    source_fd = get(w, source)
+    selected_fd = get(w, selected)
+    source_bytes = get(w, source + 8)
+    if source_count != 1 or duplicate != 0 or source_fd != selected_fd or source_bytes != selected_size:
+        return 0
+    copyw(w, 1820400, destination, destination_size)
+    store(w, 1820400 + destination_size, 0)
+    put(w, 1820032, 0)
+    put(w, 1820040, destination_size)
+    put(w, 1821000, PREFIX_FIRST)
+    put(w, 1821008, PREFIX_LAST)
+    copyw(w, 1821010, destination, destination_size)
+    put(w, 1500072, 1821000)
+    put(w, 1500080, destination_size + 10)
+    return 1
+'''.replace('PREFIX_FIRST',str(first)).replace('PREFIX_LAST',str(last))
+
+
+def raw_policies(protocol='03'):
     policy=base.POLICY
     begin=base.POLICY.index('def runner_child(')
     end=base.POLICY.index('\ndef ',begin+1)
@@ -116,6 +200,16 @@ def raw_policies():
     dag=dag[:begin]+node+dag[end:]
     dag=replace_once(dag,'    if op == 1:\n','    if op == 22:\n        return worker_drop(s, o, w, 5870, 0)\n    if op == 21:\n        return worker_retain(s, o, w, 5890, 0)\n    if op == 20:\n        return worker_publish(s, o, w, 5900, 0)\n    if op == 1:\n')
     dag+='\n'+WORKER_DAG
+    if protocol=='03':
+        dag=replace_once(dag,'op > 22','op > 23')
+        dag=replace_once(dag,'or op == 21 or op == 22:\n','or op == 21 or op == 22 or op == 23:\n')
+        dag=replace_once(dag,'    if op == 22:\n','    if op == 23:\n        return worker_publish(s, o, w, 5900, 0)\n    if op == 22:\n')
+        dag=replace_once(dag,
+            '        if get(w, 1500064) != 3 or row == 0 or (mode != 256 and mode != 320) or worker_path(w) == 0:\n            return finish(o, w, 65)\n',
+            '        if get(w, 1500064) != 3 or row == 0 or (mode != 256 and mode != 320):\n            return finish(o, w, 65)\n'
+            '        if get(w, 1500048) == 23:\n            if worker_release_alias(w) == 0:\n                return finish(o, w, 65)\n'
+            '        elif worker_path(w) == 0:\n            return finish(o, w, 65)\n')
+        dag+='\n'+release_alias_source()
     return policy,dag
 
 def constant_source(protocol="03"):
@@ -207,13 +301,58 @@ def compact_owner_constants(source):
     return source + '\n\ndef worker_constant_pair(w:mutbuf, at:u64, first:u64, second:u64) -> u64:\n    put(w, at, first)\n    put(w, at + 8, second)\n    return 0\n'
 
 
+def compact_artifact_header(source):
+    """Name fixed, total workspace reads inside eight unchanged header guards.
+
+    The stage ABI already requires a complete 4 MiB workspace. This exact
+    function reads only fixed offsets 49176..49503 and never writes. Reading
+    each guard's words before its pure comparison preserves every result;
+    later guards are still reached only after the preceding guard succeeds.
+    The normal author's existing scalar-boolean lowering then fits the original
+    1536-block compiler bound. No supplied program or compiler is transformed.
+    """
+    functions={node.name:node for node in ast.parse(source).body}
+    function=functions['artifact_header']
+    original=ast.get_source_segment(source,function)
+    if sha256(original.encode()).hexdigest()!='2007c40558a935df0ea89ccc850549ecee2beff497fb5e9fead9b8d28c13ac9b':
+        raise ValueError('fixed Worker artifact header source differs')
+    rewritten=copy.deepcopy(function);body=[];reads=0
+    for statement in rewritten.body[:-1]:
+        if not isinstance(statement,ast.If) or statement.orelse or not isinstance(statement.test,ast.BoolOp):
+            raise ValueError('fixed Worker artifact header guard differs')
+        assignments=[]
+        class Fields(ast.NodeTransformer):
+            def visit_Call(self,node):
+                nonlocal reads
+                if (not isinstance(node.func,ast.Name) or node.func.id not in ('get','getn') or node.keywords
+                        or len(node.args)!=(2 if node.func.id=='get' else 3)
+                        or not isinstance(node.args[0],ast.Name) or node.args[0].id!='w'
+                        or any(not isinstance(arg,ast.Constant) or type(arg.value)is not int for arg in node.args[1:])):
+                    raise ValueError('artifact header read is not a fixed workspace field')
+                at=node.args[1].value;width=8 if node.func.id=='get' else node.args[2].value
+                if width not in (4,8) or not 49176<=at<=49504-width:
+                    raise ValueError('artifact header read exceeds its original fixed field span')
+                name='artifact_field_'+str(reads);reads+=1
+                assignments.append(ast.Assign(targets=[ast.Name(id=name,ctx=ast.Store())],value=copy.deepcopy(node)))
+                return ast.Name(id=name,ctx=ast.Load())
+        statement.test=Fields().visit(statement.test)
+        body.extend(assignments);body.append(statement)
+    if len(rewritten.body)!=9 or reads!=25:
+        raise ValueError('fixed Worker artifact header inventory differs')
+    rewritten.body=body+[rewritten.body[-1]]
+    replacement=ast.unparse(ast.fix_missing_locations(rewritten))
+    return replace_once(source,original,replacement)
+
+
 def policy_source(*,stage=False,protocol="03"):
-    policy,dag=raw_policies();words,constants=constant_source(protocol);old=(base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER'])
+    policy,dag=raw_policies(protocol);words,constants=constant_source(protocol);old=(base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER'])
     base.POLICY=policy+constants;base.DAG_POLICY=dag;base.MAGICS['OWNER']=b'HIAWIN01'
     try:source=base.policy_source(stage=stage)
     finally:base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER']=old
     for name,value in words.items():source=re.sub(r'\b'+name+r'\b',str(value),source)
     if re.search(r'\bW_[A-Z_]+\b',source):raise ValueError('unresolved Worker constants')
+    if stage and protocol=='03':
+        source=compact_artifact_header(source)
     if not stage:
         source=compact_owner_constants(source)
         nodes=ast.parse(source).body;functions={n.name:n for n in nodes};needed={'advance'};pending=['advance']
