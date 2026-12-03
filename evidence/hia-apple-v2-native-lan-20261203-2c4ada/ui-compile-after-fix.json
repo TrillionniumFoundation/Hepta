@@ -1,0 +1,295 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "iphoneos",
+        "--show-sdk-path"
+      ],
+      "duration_ns": 5233250,
+      "label": "sdk",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ba21e64a44e4da96da88f68ddd28a37166428a273bdab7908de4d782a6b51a4e"
+    },
+    {
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "iphoneos",
+        "clang",
+        "-target",
+        "arm64-apple-ios16.0",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk",
+        "-O2",
+        "-D_DARWIN_C_SOURCE",
+        "-std=c11",
+        "-Dmain=hia_apple_cli_main",
+        "-c",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/caller.c",
+        "-o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/caller.o"
+      ],
+      "duration_ns": 70439250,
+      "label": "caller",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "iphoneos",
+        "clang",
+        "-target",
+        "arm64-apple-ios16.0",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk",
+        "-O2",
+        "-D_DARWIN_C_SOURCE",
+        "-fobjc-arc",
+        "-c",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/app.m",
+        "-o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/app.o"
+      ],
+      "duration_ns": 501541875,
+      "label": "app",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "iphoneos",
+        "clang",
+        "-target",
+        "arm64-apple-ios16.0",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk",
+        "-O2",
+        "-D_DARWIN_C_SOURCE",
+        "-fobjc-arc",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-c",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/hia_apple_lan_transport.m",
+        "-o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/transport.o"
+      ],
+      "duration_ns": 167784375,
+      "label": "transport",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "iphoneos",
+        "clang",
+        "-target",
+        "arm64-apple-ios16.0",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk",
+        "-O2",
+        "-D_DARWIN_C_SOURCE",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/caller.o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/app.o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/transport.o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/sha-v8-ios.o",
+        "-framework",
+        "UIKit",
+        "-framework",
+        "Foundation",
+        "-framework",
+        "CoreGraphics",
+        "-Wl,-no_adhoc_codesign",
+        "-o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/ios-v8"
+      ],
+      "duration_ns": 188499167,
+      "label": "link-v8",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "iphoneos",
+        "clang",
+        "-target",
+        "arm64-apple-ios16.0",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk",
+        "-O2",
+        "-D_DARWIN_C_SOURCE",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/caller.o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/app.o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/transport.o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/sha-v9-ios.o",
+        "-framework",
+        "UIKit",
+        "-framework",
+        "Foundation",
+        "-framework",
+        "CoreGraphics",
+        "-Wl,-no_adhoc_codesign",
+        "-o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v2/ios-v9"
+      ],
+      "duration_ns": 71743833,
+      "label": "link-v9",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "final_files": [
+    {
+      "bytes": 173888,
+      "file_check": {
+        "complete_loaded_bytes_equal_final_file": false,
+        "loaded_payload_sha256": "278370472a454b4ee47c5ce610d3d9d90a02872701d237c5d5a3174d7ebb380d",
+        "non_relocation_bytes_unchanged": true,
+        "original_text_sha256": "4dd224a37b939f5cb9f027c27ebd075712df94aec22f2965e5db0830e5c91b3f",
+        "payload_bytes": 22700,
+        "payload_file_offset": 62888,
+        "payload_vmaddr": 4295030184,
+        "resolved_imports": [
+          {
+            "import": "mmap",
+            "offset": 148,
+            "stub_vmaddr": 4295054664
+          },
+          {
+            "import": "mmap",
+            "offset": 312,
+            "stub_vmaddr": 4295054664
+          },
+          {
+            "import": "mmap",
+            "offset": 476,
+            "stub_vmaddr": 4295054664
+          },
+          {
+            "import": "munmap",
+            "offset": 1772,
+            "stub_vmaddr": 4295054676
+          },
+          {
+            "import": "munmap",
+            "offset": 1808,
+            "stub_vmaddr": 4295054676
+          },
+          {
+            "import": "munmap",
+            "offset": 1844,
+            "stub_vmaddr": 4295054676
+          },
+          {
+            "import": "abort",
+            "offset": 22692,
+            "stub_vmaddr": 4295054220
+          }
+        ]
+      },
+      "platform": 2,
+      "sha256": "5004c9a4f38fa7c5953ec0e6b27bd1e5205a18b06549111cd1472e37f641af40",
+      "unsigned": true,
+      "version": 8
+    },
+    {
+      "bytes": 173888,
+      "file_check": {
+        "complete_loaded_bytes_equal_final_file": false,
+        "loaded_payload_sha256": "3e70d25ad7db822b9842d1f4c76278888cafb21067d2bc05e33f44f63dc32957",
+        "non_relocation_bytes_unchanged": true,
+        "original_text_sha256": "c7f3d069cabfddcc3a055c18dc2f0004fd9d548eb37e61b8f14dd2d4fcdec4fa",
+        "payload_bytes": 22044,
+        "payload_file_offset": 62888,
+        "payload_vmaddr": 4295030184,
+        "resolved_imports": [
+          {
+            "import": "mmap",
+            "offset": 148,
+            "stub_vmaddr": 4295054008
+          },
+          {
+            "import": "mmap",
+            "offset": 312,
+            "stub_vmaddr": 4295054008
+          },
+          {
+            "import": "mmap",
+            "offset": 476,
+            "stub_vmaddr": 4295054008
+          },
+          {
+            "import": "munmap",
+            "offset": 1772,
+            "stub_vmaddr": 4295054020
+          },
+          {
+            "import": "munmap",
+            "offset": 1808,
+            "stub_vmaddr": 4295054020
+          },
+          {
+            "import": "munmap",
+            "offset": 1844,
+            "stub_vmaddr": 4295054020
+          },
+          {
+            "import": "abort",
+            "offset": 22036,
+            "stub_vmaddr": 4295053564
+          }
+        ]
+      },
+      "platform": 2,
+      "sha256": "8cd414b0e09b9edef1c48e57d4e96ac8b5ced27a7bdcbbb62d77e173cb5a80fc",
+      "unsigned": true,
+      "version": 9
+    }
+  ],
+  "ios_execution_qualified": false,
+  "source_pins": {
+    "tools/build_hia_direct_ios_app.py": {
+      "bytes": 52389,
+      "sha256": "685ed1b024b3c1b5076b71cac66e64fcaadc964ea9db83a140f523225e2ba18c"
+    },
+    "tools/hia_apple_lan_transport.h": {
+      "bytes": 1448,
+      "sha256": "b4ac3e0e8f4f5a8c50040c329f7dc4ff014bca70a05aca95b42559387cde38e2"
+    },
+    "tools/hia_apple_lan_transport.m": {
+      "bytes": 25380,
+      "sha256": "20f84316840c1f7300337dfbb96a52779d3ba6601bdaac6bd6530d715c73c88c"
+    },
+    "tools/hia_direct_apple_harness.c": {
+      "bytes": 9594,
+      "sha256": "6e3ed7684128dc333c6702fe7f90715cd6362121878fa80fa89a51412f546381"
+    },
+    "tools/qualify_hia_direct_aarch64_darwin.py": {
+      "bytes": 26615,
+      "sha256": "a65ddb37d6a06e93e00663ca8600357a126028808303cbac3df0c3f3e80cd455"
+    },
+    "tools/qualify_hia_direct_ios_caller.py": {
+      "bytes": 14868,
+      "sha256": "9a870ecfed2699d71a46da273e82274b3020ef5a1f62df6c1cc4456b22066bfc"
+    }
+  },
+  "status": "PASS_UNSIGNED_UI_AND_TRANSPORT_LINK_COMPONENT",
+  "wall_ns": 1017404208,
+  "whole_delivery_qualified": false
+}

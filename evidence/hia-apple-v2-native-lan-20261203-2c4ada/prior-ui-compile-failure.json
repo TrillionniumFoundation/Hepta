@@ -1,0 +1,98 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "iphoneos",
+        "--show-sdk-path"
+      ],
+      "duration_ns": 11043834,
+      "label": "sdk",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ba21e64a44e4da96da88f68ddd28a37166428a273bdab7908de4d782a6b51a4e"
+    },
+    {
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "iphoneos",
+        "clang",
+        "-target",
+        "arm64-apple-ios16.0",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk",
+        "-O2",
+        "-D_DARWIN_C_SOURCE",
+        "-std=c11",
+        "-Dmain=hia_apple_cli_main",
+        "-c",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v1/caller.c",
+        "-o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v1/caller.o"
+      ],
+      "duration_ns": 283308000,
+      "label": "caller",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/xcrun",
+        "--sdk",
+        "iphoneos",
+        "clang",
+        "-target",
+        "arm64-apple-ios16.0",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk",
+        "-O2",
+        "-D_DARWIN_C_SOURCE",
+        "-fobjc-arc",
+        "-c",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v1/app.m",
+        "-o",
+        "/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v1/app.o"
+      ],
+      "duration_ns": 387129542,
+      "label": "app",
+      "returncode": 1,
+      "stderr_sha256": "80e9c5e395a25840b2e855b60e22a11d039dc96057e27cb6453af09c9dcdbfd1",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "error": "RuntimeError: app: /Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v1/app.m:575:40: error: property follows Cocoa naming convention for returning 'owned' objects\n  575 | @property(strong, nonatomic) UIButton *newSessionButton;\n      |                                        ^\n/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v1/app.m:575:40: note: explicitly declare getter '-newSessionButton' with '__attribute__((objc_method_family(none)))' to return an 'unowned' object\n1 error generated.\n",
+  "ios_execution_qualified": false,
+  "source_pins": {
+    "tools/build_hia_direct_ios_app.py": {
+      "bytes": 52356,
+      "sha256": "6c5db59271c9480f522dd23070624d513612657470bfff75b4e0bdde4eab5468"
+    },
+    "tools/hia_apple_lan_transport.h": {
+      "bytes": 1448,
+      "sha256": "b4ac3e0e8f4f5a8c50040c329f7dc4ff014bca70a05aca95b42559387cde38e2"
+    },
+    "tools/hia_apple_lan_transport.m": {
+      "bytes": 25380,
+      "sha256": "20f84316840c1f7300337dfbb96a52779d3ba6601bdaac6bd6530d715c73c88c"
+    },
+    "tools/hia_direct_apple_harness.c": {
+      "bytes": 9594,
+      "sha256": "6e3ed7684128dc333c6702fe7f90715cd6362121878fa80fa89a51412f546381"
+    },
+    "tools/qualify_hia_direct_aarch64_darwin.py": {
+      "bytes": 26615,
+      "sha256": "a65ddb37d6a06e93e00663ca8600357a126028808303cbac3df0c3f3e80cd455"
+    },
+    "tools/qualify_hia_direct_ios_caller.py": {
+      "bytes": 14868,
+      "sha256": "9a870ecfed2699d71a46da273e82274b3020ef5a1f62df6c1cc4456b22066bfc"
+    }
+  },
+  "status": "HOLD",
+  "traceback": "Traceback (most recent call last):\n  File \"<string>\", line 28, in <module>\n    cmd(\"app\",clang+[\"-fobjc-arc\",\"-c\",str(base/\"app.m\"),\"-o\",str(base/\"app.o\")])\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 13, in cmd\n    if r.returncode:raise RuntimeError(label+\": \"+r.stderr.decode(errors=\"replace\")[:3000])\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: app: /Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v1/app.m:575:40: error: property follows Cocoa naming convention for returning 'owned' objects\n  575 | @property(strong, nonatomic) UIButton *newSessionButton;\n      |                                        ^\n/Users/qianqi/HeptaRuntimeTasks/hia-ios-lan-v2-integration-compile-20261203-2c4ada-v1/app.m:575:40: note: explicitly declare getter '-newSessionButton' with '__attribute__((objc_method_family(none)))' to return an 'unowned' object\n1 error generated.\n\n",
+  "wall_ns": 695937041,
+  "whole_delivery_qualified": false
+}
