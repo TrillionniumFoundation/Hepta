@@ -184,13 +184,15 @@ class RuntimeDispatchAdmissionTests(unittest.TestCase):
     def test_explicit_observer_view_requires_complete_current_source_and_fixture(self):
         from tempfile import TemporaryDirectory
         from tests import hia_runtime_dispatch_source_history as history
+        from tests import hia_bootstrap_observer_recovery_history as recovery
         root = Path(__file__).resolve().parents[1]
-        with history.observer_source_view(root) as prior:
+        with recovery.observer_source_view(root) as prior:
             self.assertEqual(history.pin((prior / history.OBSERVER).read_bytes()),
                              history.PRIOR_PIN)
         with TemporaryDirectory() as directory:
             stage = Path(directory).resolve()
-            for name in (history.SELF, history.OBSERVER, history.FIXTURE):
+            for name in (history.SELF, history.OBSERVER, history.FIXTURE,
+                         recovery.SELF, recovery.FIXTURE):
                 path = stage / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes((root / name).read_bytes())
@@ -198,11 +200,11 @@ class RuntimeDispatchAdmissionTests(unittest.TestCase):
             captured = fixture.read_bytes()
             fixture.unlink()
             with self.assertRaises(FileNotFoundError):
-                with history.observer_source_view(stage):
+                with recovery.observer_source_view(stage):
                     self.fail("missing fixed history admitted")
             fixture.write_bytes(captured)
             with self.assertRaises(ValueError):
-                with history.observer_source_view(stage):
+                with recovery.observer_source_view(stage):
                     path = stage / history.OBSERVER
                     path.write_bytes(path.read_bytes() + b"\n")
 
