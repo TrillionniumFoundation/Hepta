@@ -1,0 +1,115 @@
+{
+  "schema": "hepta.source8-dispatch-fixture-independent-review.v1",
+  "decision": "SOURCE_GO",
+  "reviewer": "hepta_compiler_gates",
+  "scope": "Exact three-file history compatibility; no product execution or original test qualification claimed by this review.",
+  "pins": {
+    "binding": {
+      "old": {
+        "bytes": 15108,
+        "sha256": "28356140232e96337b8172ad2465210b8c6467a59f61d2b9175f81cc95b5bbf1"
+      },
+      "new": {
+        "bytes": 17986,
+        "sha256": "05ae792931ef8ce76bdc4e6233871e79333e49046ea219f7f21bf2288e5d801f"
+      }
+    },
+    "generation": {
+      "old": {
+        "bytes": 182491,
+        "sha256": "3d784647545819f88b1182e094064ab009a5d6b9bd762c1cc637069a3d116f93"
+      },
+      "new": {
+        "bytes": 182491,
+        "sha256": "a39fb119b56094bb5cdd3006d9b12c262b242438b1e769f67c7421ec53868640"
+      }
+    },
+    "tests": {
+      "old": {
+        "bytes": 9215,
+        "sha256": "7e20ebeb2969bc434646bcab8e0084a041a732c61fc9ad2dedc72975b69965ad"
+      },
+      "new": {
+        "bytes": 15460,
+        "sha256": "5cad1ea7e5f09bc94769fe907e3b1d666e79da27e5000d18aa8fb83aec805743"
+      }
+    },
+    "fixture": {
+      "old": {
+        "bytes": 23751,
+        "sha256": "870af530d2188d10ed6887a8ccf428b5dd0d3961986caeeeb7bdad5aa2358db3"
+      },
+      "new": {
+        "bytes": 23890,
+        "sha256": "be4fed7c5f6f7d956e5509184f7dce9a1143f1d3c04923f8ee39eae371f76367"
+      }
+    }
+  },
+  "whole_file_checks": {
+    "binding_seven_only_hunks": true,
+    "generation_only_complete_binding_pin_replacement": true,
+    "original_test_module_preserved_byte_for_byte_after_removing_single_6245_byte_class": true,
+    "fixture_three_edits_counts": [
+      1,
+      3,
+      1
+    ],
+    "fixture_complete_inverse_and_forward_equal": true
+  },
+  "findings": [
+    "restore_dispatch_test_fixture accepts only complete immutable bytes with either the fixed predecessor or fixed current full pin. Current bytes require all three exact inverse counts, the complete predecessor pin, all forward counts and complete replay.",
+    "prepare verifies the unchanged retained reader declares the exact predecessor fixture pin before constructing the separately owned historical projection. The actual physical fixture is fully captured and remains current; it is not overwritten or relabelled.",
+    "The full original retained reader, immutable engine, prior dispatch/runtime transformation, physical reads, callback equality and terminal verification remain. The structural checks recompute and bind the retained fixture after capture.",
+    "Generation changes only the complete binding-reader pin. Removing the new independent nine-method class restores the entire original 9215-byte test module, including its main.",
+    "The two fixture files themselves are linked by exact three-group source replacements only. All original assertions are retained; the replacement points select the explicit recovery source view and include its two required inputs.",
+    "Review fields explicitly separate physical current fixture and retained fixture and leave current test/product execution unqualified."
+  ],
+  "limitations": [
+    "Independent review did not rerun the nine new controls or six original domains.",
+    "No new cold, native, installed or performance qualification is granted."
+  ],
+  "binding_hunks": [
+    {
+      "oldLine": 20,
+      "newLine": 20,
+      "before_lines": 0,
+      "after_lines": 8
+    },
+    {
+      "oldLine": 140,
+      "newLine": 148,
+      "before_lines": 0,
+      "after_lines": 24
+    },
+    {
+      "oldLine": 154,
+      "newLine": 186,
+      "before_lines": 0,
+      "after_lines": 1
+    },
+    {
+      "oldLine": 192,
+      "newLine": 225,
+      "before_lines": 0,
+      "after_lines": 4
+    },
+    {
+      "oldLine": 216,
+      "newLine": 253,
+      "before_lines": 1,
+      "after_lines": 2
+    },
+    {
+      "oldLine": 228,
+      "newLine": 266,
+      "before_lines": 1,
+      "after_lines": 4
+    },
+    {
+      "oldLine": 270,
+      "newLine": 311,
+      "before_lines": 2,
+      "after_lines": 5
+    }
+  ]
+}
