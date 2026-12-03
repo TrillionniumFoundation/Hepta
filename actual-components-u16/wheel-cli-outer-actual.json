@@ -1,0 +1,1352 @@
+{
+  "argv": [
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-python314-environment-v1/venv/bin/python3",
+    "-I",
+    "-B",
+    "-c",
+    "import importlib.machinery, importlib.util, runpy, sys\nfrom pathlib import Path\nroot, module, cache = sys.argv[1:4]\nsys.pycache_prefix = cache\nsys.path.insert(0, root)\nspec = importlib.machinery.PathFinder.find_spec('tools', [root])\nassert spec is not None\nassert list(spec.submodule_search_locations or []) == [str(Path(root) / 'tools')]\nsys.modules['tools'] = importlib.util.module_from_spec(spec)\nif spec.loader is not None:\n    spec.loader.exec_module(sys.modules['tools'])\nsys.argv = [module, *sys.argv[4:]]\nrunpy.run_module(module, run_name='__main__', alter_sys=True)\n",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source",
+    "tools.qualify_hia_native_default_distribution",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/empty-import-cache",
+    "--source",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source",
+    "--output",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/artifact-gate",
+    "--wheel",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/wheels/hia_core-0.3.0-py3-none-linux_x86_64.whl",
+    "--native-wheel-report",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/wheel/build.json",
+    "--compiler",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat",
+    "--cold-report",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.json",
+    "--ordinary-cli",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/depot/c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c/hia"
+  ],
+  "component_seconds": 900,
+  "elapsed_seconds": 11.423159321013372,
+  "explicit_false_build_executed": false,
+  "input_after": {
+    "cold": {
+      "bytes": 261558,
+      "git_blob": "a1982293c37bfcb8fc128ba1a0f98033e0510f31",
+      "identity": [
+        "66306",
+        "33960275",
+        "33024",
+        "1000",
+        "1",
+        "261558",
+        "1796320725156022985",
+        "1796320725156022985"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.json",
+      "sha256": "38e6cd3b06644a7e99f9c059e2cffe0129ceca00cf14f83c7e5eb0c245b9a093"
+    },
+    "compiler": {
+      "bytes": 641344,
+      "git_blob": "a652a44503fbc81e17e64b5f35b6968f5e62f3f7",
+      "identity": [
+        "66306",
+        "34101166",
+        "33024",
+        "1000",
+        "1",
+        "641344",
+        "1796320580418213579",
+        "1796320594132176582"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat",
+      "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    },
+    "install60": {
+      "bytes": 25477,
+      "git_blob": "e0420cfece874940ea59ce78475910ffc1fc277f",
+      "identity": [
+        "66306",
+        "33298314",
+        "33152",
+        "1000",
+        "1",
+        "25477",
+        "1796331606112890766",
+        "1796331606112890766"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/report.json",
+      "sha256": "8f40fb94be89a9e237d54b56fa452faa2d08677f6964eb908db209f6060f19fd"
+    },
+    "observer": {
+      "bytes": 22034,
+      "git_blob": "6ad1a6d1f4a5138db41189a8ab70dd725f481e73",
+      "identity": [
+        "66306",
+        "33182130",
+        "33152",
+        "1000",
+        "1",
+        "22034",
+        "1796333972550019624",
+        "1796333972550667740"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_original_wheel_cli_continuation_v2.py",
+      "sha256": "24bb5ba75fdbaca0e821d37188f77da94127d5f406377ec26784b674f6d257ef"
+    },
+    "ordinary_cli": {
+      "bytes": 1581800,
+      "git_blob": "72c8715558169b5c63519217ff6f61ae793e3746",
+      "identity": [
+        "66306",
+        "33297014",
+        "33088",
+        "1000",
+        "1",
+        "1581800",
+        "1796331597453909564",
+        "1796331597454909562"
+      ],
+      "mode": 320,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/depot/c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c/hia",
+      "sha256": "8b080d5016a7c066a770941f9eac7d19a4d1bab4c5d44552f7d0ca5ea4236157"
+    },
+    "original_command_helper": {
+      "bytes": 50365,
+      "git_blob": "6fece010820fc154475daaa3a760520269675646",
+      "identity": [
+        "66306",
+        "33725017",
+        "33188",
+        "1000",
+        "1",
+        "50365",
+        "1796316702563058701",
+        "1796316702563058701"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-R24dd-native-current-v1/tests/hia_current_native_acceptance.py",
+      "sha256": "f31dcca37e4285b07c13e9cf7c240d5f98e34264ec37d7ceb6f6604076270c32"
+    },
+    "original_parent": {
+      "bytes": 12363,
+      "git_blob": "62d66d3acc9c6009f4b50d5dd918200788bd4dd5",
+      "identity": [
+        "66306",
+        "33960100",
+        "33152",
+        "1000",
+        "1",
+        "12363",
+        "1796324477434122931",
+        "1796324477434122931"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/report.json",
+      "sha256": "b8368d150b613080eaa0d950354a3e5abf436a04e49c83752eb812ec53b314b4"
+    },
+    "owner": {
+      "bytes": 67738,
+      "git_blob": "7f625fcdb8921d5660d0ede3f477f81f3ad4b55d",
+      "identity": [
+        "66306",
+        "33686069",
+        "33188",
+        "1000",
+        "1",
+        "67738",
+        "1796316699475580542",
+        "1796316699475580542"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-R24dd-native-current-v1/.github/scripts/hia_native_prepare.py",
+      "sha256": "98c03b763e8032f104ed3c4fda49daf76934558ee47663bbedc841d6fd6358ad"
+    },
+    "prior_failed_attempt": {
+      "bytes": 33007,
+      "git_blob": "aee227e562a171184acab5d33baf189806813e9c",
+      "identity": [
+        "66306",
+        "33298393",
+        "33152",
+        "1000",
+        "1",
+        "33007",
+        "1796332680403278998",
+        "1796332680403278998"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v1/report.json",
+      "sha256": "dcd8200079e3f7af2780a5ecbcb23154ca6c6556990564a5fe6e895f72b53344"
+    },
+    "producer": {
+      "bytes": 327072,
+      "git_blob": "80eb81051f8eba3e3989039855116abf70499ca8",
+      "identity": [
+        "66306",
+        "34101322",
+        "33024",
+        "1000",
+        "1",
+        "327072",
+        "1796324414025220806",
+        "1796324414027220805"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/wheel/build.json",
+      "sha256": "b4eac84764ff6c1ffc0216b2b0fe84e957095abc6cbc8888f11d92cdff4f1432"
+    },
+    "qualifier": {
+      "bytes": 21674,
+      "git_blob": "5a2ec9a6de1bb75e3a7e8774742f555904c7918a",
+      "identity": [
+        "66306",
+        "33596493",
+        "33188",
+        "1000",
+        "1",
+        "21674",
+        "1796315842739349500",
+        "1796315842739349500"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source/tools/qualify_hia_native_default_distribution.py",
+      "sha256": "1c860e072c6ba03a0fce000cd2d082ae96ddd486e5469e08c296bccefbe44486"
+    },
+    "wheel": {
+      "bytes": 314424321,
+      "git_blob": "dff540087090901f52da34be9840e7bda19ded77",
+      "identity": [
+        "66306",
+        "33960276",
+        "33152",
+        "1000",
+        "1",
+        "314424321",
+        "1796324414275220709",
+        "1796324414275220709"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/wheels/hia_core-0.3.0-py3-none-linux_x86_64.whl",
+      "sha256": "ca3c636e8919c87bad521a3a28b3d03797eb0dc5f6ac5440607fd68136fb30ff"
+    }
+  },
+  "input_before": {
+    "cold": {
+      "bytes": 261558,
+      "git_blob": "a1982293c37bfcb8fc128ba1a0f98033e0510f31",
+      "identity": [
+        "66306",
+        "33960275",
+        "33024",
+        "1000",
+        "1",
+        "261558",
+        "1796320725156022985",
+        "1796320725156022985"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.json",
+      "sha256": "38e6cd3b06644a7e99f9c059e2cffe0129ceca00cf14f83c7e5eb0c245b9a093"
+    },
+    "compiler": {
+      "bytes": 641344,
+      "git_blob": "a652a44503fbc81e17e64b5f35b6968f5e62f3f7",
+      "identity": [
+        "66306",
+        "34101166",
+        "33024",
+        "1000",
+        "1",
+        "641344",
+        "1796320580418213579",
+        "1796320594132176582"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat",
+      "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    },
+    "install60": {
+      "bytes": 25477,
+      "git_blob": "e0420cfece874940ea59ce78475910ffc1fc277f",
+      "identity": [
+        "66306",
+        "33298314",
+        "33152",
+        "1000",
+        "1",
+        "25477",
+        "1796331606112890766",
+        "1796331606112890766"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/report.json",
+      "sha256": "8f40fb94be89a9e237d54b56fa452faa2d08677f6964eb908db209f6060f19fd"
+    },
+    "observer": {
+      "bytes": 22034,
+      "git_blob": "6ad1a6d1f4a5138db41189a8ab70dd725f481e73",
+      "identity": [
+        "66306",
+        "33182130",
+        "33152",
+        "1000",
+        "1",
+        "22034",
+        "1796333972550019624",
+        "1796333972550667740"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_original_wheel_cli_continuation_v2.py",
+      "sha256": "24bb5ba75fdbaca0e821d37188f77da94127d5f406377ec26784b674f6d257ef"
+    },
+    "ordinary_cli": {
+      "bytes": 1581800,
+      "git_blob": "72c8715558169b5c63519217ff6f61ae793e3746",
+      "identity": [
+        "66306",
+        "33297014",
+        "33088",
+        "1000",
+        "1",
+        "1581800",
+        "1796331597453909564",
+        "1796331597454909562"
+      ],
+      "mode": 320,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/depot/c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c/hia",
+      "sha256": "8b080d5016a7c066a770941f9eac7d19a4d1bab4c5d44552f7d0ca5ea4236157"
+    },
+    "original_command_helper": {
+      "bytes": 50365,
+      "git_blob": "6fece010820fc154475daaa3a760520269675646",
+      "identity": [
+        "66306",
+        "33725017",
+        "33188",
+        "1000",
+        "1",
+        "50365",
+        "1796316702563058701",
+        "1796316702563058701"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-R24dd-native-current-v1/tests/hia_current_native_acceptance.py",
+      "sha256": "f31dcca37e4285b07c13e9cf7c240d5f98e34264ec37d7ceb6f6604076270c32"
+    },
+    "original_parent": {
+      "bytes": 12363,
+      "git_blob": "62d66d3acc9c6009f4b50d5dd918200788bd4dd5",
+      "identity": [
+        "66306",
+        "33960100",
+        "33152",
+        "1000",
+        "1",
+        "12363",
+        "1796324477434122931",
+        "1796324477434122931"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/report.json",
+      "sha256": "b8368d150b613080eaa0d950354a3e5abf436a04e49c83752eb812ec53b314b4"
+    },
+    "owner": {
+      "bytes": 67738,
+      "git_blob": "7f625fcdb8921d5660d0ede3f477f81f3ad4b55d",
+      "identity": [
+        "66306",
+        "33686069",
+        "33188",
+        "1000",
+        "1",
+        "67738",
+        "1796316699475580542",
+        "1796316699475580542"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-R24dd-native-current-v1/.github/scripts/hia_native_prepare.py",
+      "sha256": "98c03b763e8032f104ed3c4fda49daf76934558ee47663bbedc841d6fd6358ad"
+    },
+    "prior_failed_attempt": {
+      "bytes": 33007,
+      "git_blob": "aee227e562a171184acab5d33baf189806813e9c",
+      "identity": [
+        "66306",
+        "33298393",
+        "33152",
+        "1000",
+        "1",
+        "33007",
+        "1796332680403278998",
+        "1796332680403278998"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v1/report.json",
+      "sha256": "dcd8200079e3f7af2780a5ecbcb23154ca6c6556990564a5fe6e895f72b53344"
+    },
+    "producer": {
+      "bytes": 327072,
+      "git_blob": "80eb81051f8eba3e3989039855116abf70499ca8",
+      "identity": [
+        "66306",
+        "34101322",
+        "33024",
+        "1000",
+        "1",
+        "327072",
+        "1796324414025220806",
+        "1796324414027220805"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/wheel/build.json",
+      "sha256": "b4eac84764ff6c1ffc0216b2b0fe84e957095abc6cbc8888f11d92cdff4f1432"
+    },
+    "qualifier": {
+      "bytes": 21674,
+      "git_blob": "5a2ec9a6de1bb75e3a7e8774742f555904c7918a",
+      "identity": [
+        "66306",
+        "33596493",
+        "33188",
+        "1000",
+        "1",
+        "21674",
+        "1796315842739349500",
+        "1796315842739349500"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source/tools/qualify_hia_native_default_distribution.py",
+      "sha256": "1c860e072c6ba03a0fce000cd2d082ae96ddd486e5469e08c296bccefbe44486"
+    },
+    "wheel": {
+      "bytes": 314424321,
+      "git_blob": "dff540087090901f52da34be9840e7bda19ded77",
+      "identity": [
+        "66306",
+        "33960276",
+        "33152",
+        "1000",
+        "1",
+        "314424321",
+        "1796324414275220709",
+        "1796324414275220709"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/wheels/hia_core-0.3.0-py3-none-linux_x86_64.whl",
+      "sha256": "ca3c636e8919c87bad521a3a28b3d03797eb0dc5f6ac5440607fd68136fb30ff"
+    }
+  },
+  "installed16_qualified": false,
+  "launch_budget_seconds": 897.1092643510201,
+  "original_commands": {
+    "installed_cli": 7,
+    "ordinary_cli": 7,
+    "pip_install": 1
+  },
+  "original_omitted_build_repeated": false,
+  "original_parent_resumed": false,
+  "original_parent_status": "HOLD",
+  "outputs": {
+    "artifact": {
+      "bytes": 214671,
+      "git_blob": "fbb73ad20ab87b5bcd5a5e002bcb5dacd3c8da18",
+      "identity": [
+        "66306",
+        "33299039",
+        "33152",
+        "1000",
+        "1",
+        "214671",
+        "1796333989431168347",
+        "1796333989431168347"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/artifact-gate/result.json",
+      "sha256": "807981177a1537c83365b7b7d36a1c868651fb920445e164cca686283900daaf"
+    },
+    "owner": {
+      "bytes": 3266,
+      "git_blob": "7846d1eef2603071e05c1f7a315d6b3b89152b77",
+      "identity": [
+        "66306",
+        "33299048",
+        "33152",
+        "1000",
+        "1",
+        "3266",
+        "1796333989464605026",
+        "1796333989464605026"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/qualifier.owner.json",
+      "sha256": "ae9e2e863fe09b4629023557b9672b8ba5f20d772861e2c281cf6720b1e683e3"
+    },
+    "stderr": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "identity": [
+        "66306",
+        "33298466",
+        "33152",
+        "1000",
+        "1",
+        "0",
+        "1796333982585630521",
+        "1796333982585630521"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/qualifier.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 244,
+      "git_blob": "0de2ecf6b0b31923b03124261bbc0c8eb5ca0d82",
+      "identity": [
+        "66306",
+        "33298465",
+        "33152",
+        "1000",
+        "1",
+        "244",
+        "1796333989431168347",
+        "1796333989431168347"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/qualifier.stdout",
+      "sha256": "c746271da333d63222b9da61bd5e14d76e0825f837de5e114c3367b6fdf53ff6"
+    }
+  },
+  "owner": {
+    "child_pid": 1562405,
+    "cleanup": {
+      "cleanup_seconds": 3,
+      "complete": true,
+      "elapsed_seconds": 0.009628925006836653,
+      "errors": [],
+      "observed_echild": true,
+      "remaining_children": []
+    },
+    "elapsed_seconds": 6.8674408760271035,
+    "events": [
+      {
+        "at_ns": 373726796810022,
+        "command": [
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-python314-environment-v1/venv/bin/python3",
+          "-I",
+          "-B",
+          "-c",
+          "import importlib.machinery, importlib.util, runpy, sys\nfrom pathlib import Path\nroot, module, cache = sys.argv[1:4]\nsys.pycache_prefix = cache\nsys.path.insert(0, root)\nspec = importlib.machinery.PathFinder.find_spec('tools', [root])\nassert spec is not None\nassert list(spec.submodule_search_locations or []) == [str(Path(root) / 'tools')]\nsys.modules['tools'] = importlib.util.module_from_spec(spec)\nif spec.loader is not None:\n    spec.loader.exec_module(sys.modules['tools'])\nsys.argv = [module, *sys.argv[4:]]\nrunpy.run_module(module, run_name='__main__', alter_sys=True)\n",
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source",
+          "tools.qualify_hia_native_default_distribution",
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/empty-import-cache",
+          "--source",
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source",
+          "--output",
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/artifact-gate",
+          "--wheel",
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/wheels/hia_core-0.3.0-py3-none-linux_x86_64.whl",
+          "--native-wheel-report",
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/wheel/build.json",
+          "--compiler",
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat",
+          "--cold-report",
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.json",
+          "--ordinary-cli",
+          "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/depot/c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c/hia"
+        ],
+        "kind": "started",
+        "name": "qualifier",
+        "pid": 1562405
+      },
+      {
+        "at_ns": 373733664222255,
+        "kind": "reaped",
+        "pid": 1562405,
+        "returncode": 0
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "interrupted": null,
+    "owner_source": {
+      "bytes": 67738,
+      "git_blob": "7f625fcdb8921d5660d0ede3f477f81f3ad4b55d",
+      "identity": [
+        "66306",
+        "33686069",
+        "33188",
+        "1000",
+        "1",
+        "67738",
+        "1796316699475580542",
+        "1796316699475580542"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-R24dd-native-current-v1/.github/scripts/hia_native_prepare.py",
+      "sha256": "98c03b763e8032f104ed3c4fda49daf76934558ee47663bbedc841d6fd6358ad"
+    },
+    "returncode": 0
+  },
+  "owner_cleanup_seconds": 3,
+  "owner_events": [
+    {
+      "at_ns": 373726796810022,
+      "command": [
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-python314-environment-v1/venv/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import importlib.machinery, importlib.util, runpy, sys\nfrom pathlib import Path\nroot, module, cache = sys.argv[1:4]\nsys.pycache_prefix = cache\nsys.path.insert(0, root)\nspec = importlib.machinery.PathFinder.find_spec('tools', [root])\nassert spec is not None\nassert list(spec.submodule_search_locations or []) == [str(Path(root) / 'tools')]\nsys.modules['tools'] = importlib.util.module_from_spec(spec)\nif spec.loader is not None:\n    spec.loader.exec_module(sys.modules['tools'])\nsys.argv = [module, *sys.argv[4:]]\nrunpy.run_module(module, run_name='__main__', alter_sys=True)\n",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source",
+        "tools.qualify_hia_native_default_distribution",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/empty-import-cache",
+        "--source",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source",
+        "--output",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/artifact-gate",
+        "--wheel",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/wheels/hia_core-0.3.0-py3-none-linux_x86_64.whl",
+        "--native-wheel-report",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/wheel/build.json",
+        "--compiler",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat",
+        "--cold-report",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.json",
+        "--ordinary-cli",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/depot/c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c/hia"
+      ],
+      "kind": "started",
+      "name": "qualifier",
+      "pid": 1562405
+    },
+    {
+      "at_ns": 373733664222255,
+      "kind": "reaped",
+      "pid": 1562405,
+      "returncode": 0
+    }
+  ],
+  "per_original_command_seconds": 60,
+  "schema": "hepta.r5-d93.original-wheel-cli-continuation.v2",
+  "scope": "unchanged original artifact qualifier component",
+  "source_after": {
+    "bytes": 562972600,
+    "complete_identity_inventory": {
+      "bytes": 3802883,
+      "sha256": "2a51bc44e8b5a9ca29a5f10b02953431d534d38f98d092f1f10efc42c0b8502c"
+    },
+    "files": 8591,
+    "git_tree_inventory": {
+      "bytes": 886452,
+      "sha256": "9ffa8fcd5b2cc62f96e5f01b4c5008763151e0f5934110c3a302ad00e4d3a587"
+    },
+    "pages": [
+      {
+        "bytes": 75107,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-0.json",
+        "sha256": "f985e71fa59966d276cd990ff7da18cb6dda5d1947ae643c72d71d3b66f6dff6"
+      },
+      {
+        "bytes": 73515,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-1.json",
+        "sha256": "e21c1da81a8ed9e5788b622cf54cd812001ac90cd3ef10165f26102784710cad"
+      },
+      {
+        "bytes": 71811,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-2.json",
+        "sha256": "dccdd2de33b373fa1f93324904b7eeab54a5a89fbc1e8a4ffc09bb1ba596eafe"
+      },
+      {
+        "bytes": 71301,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-3.json",
+        "sha256": "e995c416097299dac3b9164cd22daff0bf95ac38f316c72adac4af0a2d97dea3"
+      },
+      {
+        "bytes": 73757,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-4.json",
+        "sha256": "9907e42a4c3da228405322862b11532e3be3cdac9a82b88da48553635d66ff80"
+      },
+      {
+        "bytes": 72733,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-5.json",
+        "sha256": "a0683539f517a56d29c3163d7e9144bd930a1c6600beae59ac7f162c6a9ae726"
+      },
+      {
+        "bytes": 72217,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-6.json",
+        "sha256": "7e63270dca53e75858e6b171232bcff828f7a7bfd1443b546c2a59b256ff0740"
+      },
+      {
+        "bytes": 71241,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-7.json",
+        "sha256": "c5a8026f7f1c01127d3714892598e95df8058ae620fe7fde56113c51c8821216"
+      },
+      {
+        "bytes": 76154,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-8.json",
+        "sha256": "15b6bbd48629c09c67fec30055d907a1670f35b52507d14096525ec69ae2e0d2"
+      },
+      {
+        "bytes": 83160,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-9.json",
+        "sha256": "9de8d21f1df7c3d57d9e65543db16af09aac9bd71f2902913a650352caef6fd2"
+      },
+      {
+        "bytes": 84630,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-10.json",
+        "sha256": "adab9a8ce143e435b5b54a1f80c4f7a32921e5d27361e3392c9ebd027d7718cc"
+      },
+      {
+        "bytes": 78096,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-11.json",
+        "sha256": "9dfc3d20ef956f45516ec8af30301b238568253c1948ca5e348a689964991ea8"
+      },
+      {
+        "bytes": 77764,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-12.json",
+        "sha256": "b963b11e0a3b8fbd6f5b30af7e2928d3827edb9f3b6aa89a4438d234d3930b82"
+      },
+      {
+        "bytes": 75238,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-13.json",
+        "sha256": "bcc230fb698590e6ff4c105aae36151d25117ad6c43273c8d4d9a4448382a926"
+      },
+      {
+        "bytes": 76224,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-14.json",
+        "sha256": "e28bc1377163ecc323cd1738603b6124906a653a89529c654ddf9aad146ee66d"
+      },
+      {
+        "bytes": 74956,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-15.json",
+        "sha256": "13711531937d33ef69ee04a8963bc1d7320fec9aac59003f2c8efa790dda1a48"
+      },
+      {
+        "bytes": 75298,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-16.json",
+        "sha256": "2232ce2139632aeefb3585819c8f927e921fe340f7bb0c2460ebf7b03521e66d"
+      },
+      {
+        "bytes": 79414,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-17.json",
+        "sha256": "8d204a601eedddf1c3271e8249e54270aac1b1facb5bee5fd57e258ef3707b9c"
+      },
+      {
+        "bytes": 75292,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-18.json",
+        "sha256": "1364fffef61d90078f08a63075a4734d4ab2b762b5def1407cd7a9f4f20e9145"
+      },
+      {
+        "bytes": 76268,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-19.json",
+        "sha256": "7f3ef4f2e89c6a598ee7e0e121e7d41e7481a21c4b1194089119dad2e0dce02a"
+      },
+      {
+        "bytes": 75402,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-20.json",
+        "sha256": "28337d8eedb51f6b0b8f070417715c7ce0354e99b759829549c672620cad7837"
+      },
+      {
+        "bytes": 76156,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-21.json",
+        "sha256": "e3da52e66841c7bc9abd0b75a2e64fcb715fec28b4bb85544887e783daea3cad"
+      },
+      {
+        "bytes": 75950,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-22.json",
+        "sha256": "14387c63dfed5238216ba6a50326174e7351ddf3f88ed885ed548f1839eaa12d"
+      },
+      {
+        "bytes": 75528,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-23.json",
+        "sha256": "7597407d89f539dbf6309e2ad1d774b82a63c880b084c8dfd0a75d5317d67662"
+      },
+      {
+        "bytes": 76050,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-24.json",
+        "sha256": "44d0ed9de66fb7343a67b0eac2244842fd0da1b5f0bca190687e8845cc1d2b0c"
+      },
+      {
+        "bytes": 75118,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-25.json",
+        "sha256": "cb2cf168baef48258c38c0044a4bfd570f7654e6b65759fcbe0521a540cb2f63"
+      },
+      {
+        "bytes": 76710,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-26.json",
+        "sha256": "487555bc48ea0d1163c66b78477c7d1c1c8b5c42202aa2f10b2fda30e738e4d6"
+      },
+      {
+        "bytes": 80280,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-27.json",
+        "sha256": "d6dd4dca29f9bf1ffea4b0988d4913369e4e02cd902c2a6dc3eca26542a0a401"
+      },
+      {
+        "bytes": 75790,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-28.json",
+        "sha256": "0818b305d7f379ba4519cdc6bbf5ea8611d14a598b35b57ef68b8609a7c7d176"
+      },
+      {
+        "bytes": 69854,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-29.json",
+        "sha256": "ade71576f32471f48fbc7f68b3eb71bb84073353f4894ac0895c0491414ac154"
+      },
+      {
+        "bytes": 69728,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-30.json",
+        "sha256": "bc75e4bdfceaf89333b4c0fbfe024a48a92a93804dbde55d95df52f85d6cdce7"
+      },
+      {
+        "bytes": 72038,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-31.json",
+        "sha256": "55664700c7af585f5f5a32b50889e37a3c62656bfef547d6bf13fb2f40fe4431"
+      },
+      {
+        "bytes": 75384,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-32.json",
+        "sha256": "e53405cea9b15ca24bcaedc70ccf19a9a1cb2fec96af9ee9d7a305f8ae7989f5"
+      },
+      {
+        "bytes": 77638,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-33.json",
+        "sha256": "d6ac9061c8dd4a3f01e2d5f45bcfbbcb2cbf5f37431929aab38c294f529193f2"
+      },
+      {
+        "bytes": 78146,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-34.json",
+        "sha256": "37f7fd59269c379dada50eb4677c1a375a645803b5c5c9e8faad831eb3dc0ad6"
+      },
+      {
+        "bytes": 80098,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-35.json",
+        "sha256": "e7834c191856a5cedcdfdbe29220d7f03fadf66c13c2e98f2a91527a7b7be77a"
+      },
+      {
+        "bytes": 75746,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-36.json",
+        "sha256": "3fdfe1791f6f2c78c90ff7239908f7d708ce0a506e8191e19fd117aa151fba7a"
+      },
+      {
+        "bytes": 71992,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-37.json",
+        "sha256": "272c3cdfb61f857dab5d25ca0a50626ead71a090c3455d7e424b517c3e9a97c1"
+      },
+      {
+        "bytes": 71954,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-38.json",
+        "sha256": "13f053fc8200b8b338faa5a146f2ddc71a6973e1843840351eb398e3758888c5"
+      },
+      {
+        "bytes": 72090,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-39.json",
+        "sha256": "205b5f85736779f84ddb11a80baf94b8b15fa51f8e5f5586a8149ee2e7ddb981"
+      },
+      {
+        "bytes": 71802,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-40.json",
+        "sha256": "3c5996f7119413448c7f850f58a9928482b3bce53334e48a2ae8afc3dca12ede"
+      },
+      {
+        "bytes": 72098,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-41.json",
+        "sha256": "e520f50ef273f30c3f7fb9075d5e41038029409eb7e75c11bb9cd240ade8905f"
+      },
+      {
+        "bytes": 71240,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-42.json",
+        "sha256": "11c1e49713670402d908882ad0240252862339d9458276d704b231786f372f6b"
+      },
+      {
+        "bytes": 71524,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-43.json",
+        "sha256": "d84c38dcd2d48d2fecbe3560337a3cc3935121de83ee9dd8e007601aaba218b8"
+      },
+      {
+        "bytes": 72344,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-44.json",
+        "sha256": "b28a68cd8c43e9f5751b7d277cbfab33ec647ebcd7da35bc7840debed69f64d5"
+      },
+      {
+        "bytes": 71618,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-45.json",
+        "sha256": "ac4535decd4728859d3c524c86eaa4f4e3e7d847b44f947120da41007b7e31fb"
+      },
+      {
+        "bytes": 70582,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-46.json",
+        "sha256": "cf2156333d6db24ef5255b64021aee272492117b4117003a3225cc6f8740d22d"
+      },
+      {
+        "bytes": 74902,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-47.json",
+        "sha256": "2805bcbe661d202ee48f8c1bc13541ed7c242656c4295cca5f08a81bebd3296a"
+      },
+      {
+        "bytes": 74734,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-48.json",
+        "sha256": "97190580e3f1a529b536c97202390a966937380f5ecd58ea6b88ed2f603eb0e3"
+      },
+      {
+        "bytes": 72282,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-49.json",
+        "sha256": "dc5fd3770d9217c88487aed8b781f4a2a674770e0156d6b98c8f388a56513240"
+      },
+      {
+        "bytes": 75450,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-50.json",
+        "sha256": "1845bbf0c3a4d0d8323892332bfaaf94aaa76afc21d4da8a2a9b43a01da4898b"
+      },
+      {
+        "bytes": 73878,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-51.json",
+        "sha256": "3f75d88f4222e4f74ca186f3b92fbb702432beb9fe4732245d79265d6bc1c0cf"
+      },
+      {
+        "bytes": 74092,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-52.json",
+        "sha256": "16ebc4ee4326bc21d78939e4834f4f8a5640dc978bc37eee37be2acce972e254"
+      },
+      {
+        "bytes": 73176,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-53.json",
+        "sha256": "3d84bc0deb6576d6cb618d5b4d4cb3fc53133f09732feeb10c14d60a44e7dcda"
+      },
+      {
+        "bytes": 73184,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-54.json",
+        "sha256": "a563c75481dd239627edf48d33011a719240d8af743c4c5d3b397cc4df25bbf0"
+      },
+      {
+        "bytes": 72836,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-55.json",
+        "sha256": "571b254c01db71c5ed5d4c4a8afc465a5dd700933fd3842bb3721d6422c5d2f5"
+      },
+      {
+        "bytes": 73444,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-56.json",
+        "sha256": "bddbbd56b91fad2e2f0d935909e500a32a7f2123820d65a9510c1b570a1d3d7d"
+      },
+      {
+        "bytes": 72190,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-57.json",
+        "sha256": "c9c26a9882a8dd503ccdb337ad682bacbf0bc7d31dc9083a9e4c0d1402949cf3"
+      },
+      {
+        "bytes": 72624,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-58.json",
+        "sha256": "4e7c28812723af94605234e09036ce29258a1afdf97560a41dd6dc31abed4647"
+      },
+      {
+        "bytes": 71786,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-59.json",
+        "sha256": "fc0076edb20c93b9dfee9f66fe756899f7c3f3e4105d78510edb130fb94df8e1"
+      },
+      {
+        "bytes": 70878,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-60.json",
+        "sha256": "7f5aec840b1dcf1fc8810376ed9f8dc340e0c10d3f9a7f582ee459d04fca69a5"
+      },
+      {
+        "bytes": 73388,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-61.json",
+        "sha256": "d9c8f34be122ae6d8ef49ca80c4bd8ba1b7296c615b50dcdb7de56c980ce5950"
+      },
+      {
+        "bytes": 72990,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-62.json",
+        "sha256": "16d17ab0c4b8602e0d3b1fc86f4bcc1244dbbb54c6e1656a750d38362de5a4d1"
+      },
+      {
+        "bytes": 73586,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-63.json",
+        "sha256": "c030047140167e0d081427622bb7afaa1e765b1dd66c8672b0e9de6f8bb8757d"
+      },
+      {
+        "bytes": 74402,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-64.json",
+        "sha256": "9c3d6836845274ee60c5f459710048ee28747fabcef041a04a505ff21685f5f1"
+      },
+      {
+        "bytes": 72818,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-65.json",
+        "sha256": "0d43bb4315b22200e63cc686f56a379292575934994b1c2be82147c1a5b20c4e"
+      },
+      {
+        "bytes": 72754,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-66.json",
+        "sha256": "2e27bfc3fe9463444e94fb43c1a908a8958b316dcb6d8bf8c166353ed7691aaf"
+      },
+      {
+        "bytes": 8447,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-after-67.json",
+        "sha256": "9b6a4e23e51b25ff320169c51f7fde95f14710437632e6f807e946010b92486c"
+      }
+    ]
+  },
+  "source_before": {
+    "bytes": 562972600,
+    "complete_identity_inventory": {
+      "bytes": 3802883,
+      "sha256": "2a51bc44e8b5a9ca29a5f10b02953431d534d38f98d092f1f10efc42c0b8502c"
+    },
+    "files": 8591,
+    "git_tree_inventory": {
+      "bytes": 886452,
+      "sha256": "9ffa8fcd5b2cc62f96e5f01b4c5008763151e0f5934110c3a302ad00e4d3a587"
+    },
+    "pages": [
+      {
+        "bytes": 75107,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-0.json",
+        "sha256": "f985e71fa59966d276cd990ff7da18cb6dda5d1947ae643c72d71d3b66f6dff6"
+      },
+      {
+        "bytes": 73515,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-1.json",
+        "sha256": "e21c1da81a8ed9e5788b622cf54cd812001ac90cd3ef10165f26102784710cad"
+      },
+      {
+        "bytes": 71811,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-2.json",
+        "sha256": "dccdd2de33b373fa1f93324904b7eeab54a5a89fbc1e8a4ffc09bb1ba596eafe"
+      },
+      {
+        "bytes": 71301,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-3.json",
+        "sha256": "e995c416097299dac3b9164cd22daff0bf95ac38f316c72adac4af0a2d97dea3"
+      },
+      {
+        "bytes": 73757,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-4.json",
+        "sha256": "9907e42a4c3da228405322862b11532e3be3cdac9a82b88da48553635d66ff80"
+      },
+      {
+        "bytes": 72733,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-5.json",
+        "sha256": "a0683539f517a56d29c3163d7e9144bd930a1c6600beae59ac7f162c6a9ae726"
+      },
+      {
+        "bytes": 72217,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-6.json",
+        "sha256": "7e63270dca53e75858e6b171232bcff828f7a7bfd1443b546c2a59b256ff0740"
+      },
+      {
+        "bytes": 71241,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-7.json",
+        "sha256": "c5a8026f7f1c01127d3714892598e95df8058ae620fe7fde56113c51c8821216"
+      },
+      {
+        "bytes": 76154,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-8.json",
+        "sha256": "15b6bbd48629c09c67fec30055d907a1670f35b52507d14096525ec69ae2e0d2"
+      },
+      {
+        "bytes": 83160,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-9.json",
+        "sha256": "9de8d21f1df7c3d57d9e65543db16af09aac9bd71f2902913a650352caef6fd2"
+      },
+      {
+        "bytes": 84630,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-10.json",
+        "sha256": "adab9a8ce143e435b5b54a1f80c4f7a32921e5d27361e3392c9ebd027d7718cc"
+      },
+      {
+        "bytes": 78096,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-11.json",
+        "sha256": "9dfc3d20ef956f45516ec8af30301b238568253c1948ca5e348a689964991ea8"
+      },
+      {
+        "bytes": 77764,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-12.json",
+        "sha256": "b963b11e0a3b8fbd6f5b30af7e2928d3827edb9f3b6aa89a4438d234d3930b82"
+      },
+      {
+        "bytes": 75238,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-13.json",
+        "sha256": "bcc230fb698590e6ff4c105aae36151d25117ad6c43273c8d4d9a4448382a926"
+      },
+      {
+        "bytes": 76224,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-14.json",
+        "sha256": "e28bc1377163ecc323cd1738603b6124906a653a89529c654ddf9aad146ee66d"
+      },
+      {
+        "bytes": 74956,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-15.json",
+        "sha256": "13711531937d33ef69ee04a8963bc1d7320fec9aac59003f2c8efa790dda1a48"
+      },
+      {
+        "bytes": 75298,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-16.json",
+        "sha256": "2232ce2139632aeefb3585819c8f927e921fe340f7bb0c2460ebf7b03521e66d"
+      },
+      {
+        "bytes": 79414,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-17.json",
+        "sha256": "8d204a601eedddf1c3271e8249e54270aac1b1facb5bee5fd57e258ef3707b9c"
+      },
+      {
+        "bytes": 75292,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-18.json",
+        "sha256": "1364fffef61d90078f08a63075a4734d4ab2b762b5def1407cd7a9f4f20e9145"
+      },
+      {
+        "bytes": 76268,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-19.json",
+        "sha256": "7f3ef4f2e89c6a598ee7e0e121e7d41e7481a21c4b1194089119dad2e0dce02a"
+      },
+      {
+        "bytes": 75402,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-20.json",
+        "sha256": "28337d8eedb51f6b0b8f070417715c7ce0354e99b759829549c672620cad7837"
+      },
+      {
+        "bytes": 76156,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-21.json",
+        "sha256": "e3da52e66841c7bc9abd0b75a2e64fcb715fec28b4bb85544887e783daea3cad"
+      },
+      {
+        "bytes": 75950,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-22.json",
+        "sha256": "14387c63dfed5238216ba6a50326174e7351ddf3f88ed885ed548f1839eaa12d"
+      },
+      {
+        "bytes": 75528,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-23.json",
+        "sha256": "7597407d89f539dbf6309e2ad1d774b82a63c880b084c8dfd0a75d5317d67662"
+      },
+      {
+        "bytes": 76050,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-24.json",
+        "sha256": "44d0ed9de66fb7343a67b0eac2244842fd0da1b5f0bca190687e8845cc1d2b0c"
+      },
+      {
+        "bytes": 75118,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-25.json",
+        "sha256": "cb2cf168baef48258c38c0044a4bfd570f7654e6b65759fcbe0521a540cb2f63"
+      },
+      {
+        "bytes": 76710,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-26.json",
+        "sha256": "487555bc48ea0d1163c66b78477c7d1c1c8b5c42202aa2f10b2fda30e738e4d6"
+      },
+      {
+        "bytes": 80280,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-27.json",
+        "sha256": "d6dd4dca29f9bf1ffea4b0988d4913369e4e02cd902c2a6dc3eca26542a0a401"
+      },
+      {
+        "bytes": 75790,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-28.json",
+        "sha256": "0818b305d7f379ba4519cdc6bbf5ea8611d14a598b35b57ef68b8609a7c7d176"
+      },
+      {
+        "bytes": 69854,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-29.json",
+        "sha256": "ade71576f32471f48fbc7f68b3eb71bb84073353f4894ac0895c0491414ac154"
+      },
+      {
+        "bytes": 69728,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-30.json",
+        "sha256": "bc75e4bdfceaf89333b4c0fbfe024a48a92a93804dbde55d95df52f85d6cdce7"
+      },
+      {
+        "bytes": 72038,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-31.json",
+        "sha256": "55664700c7af585f5f5a32b50889e37a3c62656bfef547d6bf13fb2f40fe4431"
+      },
+      {
+        "bytes": 75384,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-32.json",
+        "sha256": "e53405cea9b15ca24bcaedc70ccf19a9a1cb2fec96af9ee9d7a305f8ae7989f5"
+      },
+      {
+        "bytes": 77638,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-33.json",
+        "sha256": "d6ac9061c8dd4a3f01e2d5f45bcfbbcb2cbf5f37431929aab38c294f529193f2"
+      },
+      {
+        "bytes": 78146,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-34.json",
+        "sha256": "37f7fd59269c379dada50eb4677c1a375a645803b5c5c9e8faad831eb3dc0ad6"
+      },
+      {
+        "bytes": 80098,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-35.json",
+        "sha256": "e7834c191856a5cedcdfdbe29220d7f03fadf66c13c2e98f2a91527a7b7be77a"
+      },
+      {
+        "bytes": 75746,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-36.json",
+        "sha256": "3fdfe1791f6f2c78c90ff7239908f7d708ce0a506e8191e19fd117aa151fba7a"
+      },
+      {
+        "bytes": 71992,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-37.json",
+        "sha256": "272c3cdfb61f857dab5d25ca0a50626ead71a090c3455d7e424b517c3e9a97c1"
+      },
+      {
+        "bytes": 71954,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-38.json",
+        "sha256": "13f053fc8200b8b338faa5a146f2ddc71a6973e1843840351eb398e3758888c5"
+      },
+      {
+        "bytes": 72090,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-39.json",
+        "sha256": "205b5f85736779f84ddb11a80baf94b8b15fa51f8e5f5586a8149ee2e7ddb981"
+      },
+      {
+        "bytes": 71802,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-40.json",
+        "sha256": "3c5996f7119413448c7f850f58a9928482b3bce53334e48a2ae8afc3dca12ede"
+      },
+      {
+        "bytes": 72098,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-41.json",
+        "sha256": "e520f50ef273f30c3f7fb9075d5e41038029409eb7e75c11bb9cd240ade8905f"
+      },
+      {
+        "bytes": 71240,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-42.json",
+        "sha256": "11c1e49713670402d908882ad0240252862339d9458276d704b231786f372f6b"
+      },
+      {
+        "bytes": 71524,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-43.json",
+        "sha256": "d84c38dcd2d48d2fecbe3560337a3cc3935121de83ee9dd8e007601aaba218b8"
+      },
+      {
+        "bytes": 72344,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-44.json",
+        "sha256": "b28a68cd8c43e9f5751b7d277cbfab33ec647ebcd7da35bc7840debed69f64d5"
+      },
+      {
+        "bytes": 71618,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-45.json",
+        "sha256": "ac4535decd4728859d3c524c86eaa4f4e3e7d847b44f947120da41007b7e31fb"
+      },
+      {
+        "bytes": 70582,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-46.json",
+        "sha256": "cf2156333d6db24ef5255b64021aee272492117b4117003a3225cc6f8740d22d"
+      },
+      {
+        "bytes": 74902,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-47.json",
+        "sha256": "2805bcbe661d202ee48f8c1bc13541ed7c242656c4295cca5f08a81bebd3296a"
+      },
+      {
+        "bytes": 74734,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-48.json",
+        "sha256": "97190580e3f1a529b536c97202390a966937380f5ecd58ea6b88ed2f603eb0e3"
+      },
+      {
+        "bytes": 72282,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-49.json",
+        "sha256": "dc5fd3770d9217c88487aed8b781f4a2a674770e0156d6b98c8f388a56513240"
+      },
+      {
+        "bytes": 75450,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-50.json",
+        "sha256": "1845bbf0c3a4d0d8323892332bfaaf94aaa76afc21d4da8a2a9b43a01da4898b"
+      },
+      {
+        "bytes": 73878,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-51.json",
+        "sha256": "3f75d88f4222e4f74ca186f3b92fbb702432beb9fe4732245d79265d6bc1c0cf"
+      },
+      {
+        "bytes": 74092,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-52.json",
+        "sha256": "16ebc4ee4326bc21d78939e4834f4f8a5640dc978bc37eee37be2acce972e254"
+      },
+      {
+        "bytes": 73176,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-53.json",
+        "sha256": "3d84bc0deb6576d6cb618d5b4d4cb3fc53133f09732feeb10c14d60a44e7dcda"
+      },
+      {
+        "bytes": 73184,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-54.json",
+        "sha256": "a563c75481dd239627edf48d33011a719240d8af743c4c5d3b397cc4df25bbf0"
+      },
+      {
+        "bytes": 72836,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-55.json",
+        "sha256": "571b254c01db71c5ed5d4c4a8afc465a5dd700933fd3842bb3721d6422c5d2f5"
+      },
+      {
+        "bytes": 73444,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-56.json",
+        "sha256": "bddbbd56b91fad2e2f0d935909e500a32a7f2123820d65a9510c1b570a1d3d7d"
+      },
+      {
+        "bytes": 72190,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-57.json",
+        "sha256": "c9c26a9882a8dd503ccdb337ad682bacbf0bc7d31dc9083a9e4c0d1402949cf3"
+      },
+      {
+        "bytes": 72624,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-58.json",
+        "sha256": "4e7c28812723af94605234e09036ce29258a1afdf97560a41dd6dc31abed4647"
+      },
+      {
+        "bytes": 71786,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-59.json",
+        "sha256": "fc0076edb20c93b9dfee9f66fe756899f7c3f3e4105d78510edb130fb94df8e1"
+      },
+      {
+        "bytes": 70878,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-60.json",
+        "sha256": "7f5aec840b1dcf1fc8810376ed9f8dc340e0c10d3f9a7f582ee459d04fca69a5"
+      },
+      {
+        "bytes": 73388,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-61.json",
+        "sha256": "d9c8f34be122ae6d8ef49ca80c4bd8ba1b7296c615b50dcdb7de56c980ce5950"
+      },
+      {
+        "bytes": 72990,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-62.json",
+        "sha256": "16d17ab0c4b8602e0d3b1fc86f4bcc1244dbbb54c6e1656a750d38362de5a4d1"
+      },
+      {
+        "bytes": 73586,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-63.json",
+        "sha256": "c030047140167e0d081427622bb7afaa1e765b1dd66c8672b0e9de6f8bb8757d"
+      },
+      {
+        "bytes": 74402,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-64.json",
+        "sha256": "9c3d6836845274ee60c5f459710048ee28747fabcef041a04a505ff21685f5f1"
+      },
+      {
+        "bytes": 72818,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-65.json",
+        "sha256": "0d43bb4315b22200e63cc686f56a379292575934994b1c2be82147c1a5b20c4e"
+      },
+      {
+        "bytes": 72754,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-66.json",
+        "sha256": "2e27bfc3fe9463444e94fb43c1a908a8958b316dcb6d8bf8c166353ed7691aaf"
+      },
+      {
+        "bytes": 8447,
+        "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2/source-before-67.json",
+        "sha256": "9b6a4e23e51b25ff320169c51f7fde95f14710437632e6f807e946010b92486c"
+      }
+    ]
+  },
+  "status": "ORIGINAL_ARTIFACT_COMPONENT_PASS",
+  "temporary_directory_profile": {
+    "TMPDIR": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-original-wheel-cli-continuation-v2",
+    "name": "explicit-owned-var-tmp-v1",
+    "prior_attempt_status": "HOLD",
+    "prior_files_deleted": false,
+    "prior_pip_errno": 122,
+    "quota_modified": false,
+    "space_diagnostic_git_blob": "bc55650dc5bcd24f51d83765ace751753446b729"
+  },
+  "whole_parent_qualified": false
+}

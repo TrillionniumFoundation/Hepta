@@ -1,0 +1,812 @@
+{
+  "argv": [
+    "/usr/bin/strace",
+    "-f",
+    "-qq",
+    "-ttt",
+    "-T",
+    "-s",
+    "0",
+    "-e",
+    "trace=execve,execveat,read,pread64,write,pwrite64,openat,close,fstat,newfstatat,mmap,mprotect,munmap,fsync,fdatasync,fchmod,mkdirat,renameat2,lseek,getdents64,getrandom,geteuid,exit,exit_group",
+    "-o",
+    "/proc/self/fd/107",
+    "--",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-transport-sha-component-v1/installer-new.elf",
+    "install",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/depot",
+    "c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c"
+  ],
+  "boot_id": "dd08e59f-12c1-4844-83cb-0387fb415de1",
+  "cleanup": {
+    "cleanup_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.009424987016245723,
+    "errors": [],
+    "observed_echild": true,
+    "remaining_children": []
+  },
+  "command_after_cleanup": {
+    "elapsed_seconds": 31.152080553001724,
+    "exit_code": 0,
+    "observed_echild": true
+  },
+  "command_before_cleanup": {
+    "deadline_reached": false,
+    "elapsed_seconds": 31.1426452260348,
+    "exit_code": 0,
+    "interrupted": null,
+    "observed_echild": true
+  },
+  "command_seconds": 60,
+  "component_admission": {
+    "installation_qualified": false,
+    "owner": {
+      "bytes": 1483,
+      "sha256": "4aa8d05c619e7719c343ae65830832176bc09644cdfa4b778b31e0a9e4244ae4"
+    },
+    "report": {
+      "bytes": 2433884,
+      "sha256": "fe089cc4102cf98b97d9f932d8600f49e64924d77fad3cb6c7c41f3ba4287325"
+    },
+    "same_original_policy": true,
+    "seconds": 6.430885382986162,
+    "sole_change": "collection installer uses cold_sha256_stream",
+    "whole_parent_qualified": false
+  },
+  "elapsed_seconds": 32.41332831099862,
+  "environment": {
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PATH": ""
+  },
+  "input_after": {
+    "candidate_author": {
+      "bytes": 15130,
+      "git_blob": "f41732344be107a9b6426a1e1b804b46cbd1c5fa",
+      "identity": [
+        "66306",
+        "33177750",
+        "33152",
+        "1000",
+        "1",
+        "15130",
+        "1796330679039426099",
+        "1796330679039903294"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_source_bootstrap_cold_sha_candidate_v1.py",
+      "sha256": "1f0cf89dd52d7940b4ec1b591ba88c8af63c23de33faf155ceb67f72b2acb1bf"
+    },
+    "component_observer": {
+      "bytes": 33941,
+      "git_blob": "01ba16d40e4bd4758ef72cfa9751d5549c6a2df5",
+      "identity": [
+        "66306",
+        "33177748",
+        "33152",
+        "1000",
+        "1",
+        "33941",
+        "1796330676644151812",
+        "1796330676644908493"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_transport_sha_component_v1.py",
+      "sha256": "cee803ed2dca4ba59863c4bc7677b4033386c7dab897ab22ba481a2beddd3c75"
+    },
+    "component_owner": {
+      "bytes": 1483,
+      "git_blob": "867cb47fad2b9955f687bb8aa58792cdaf9277c1",
+      "identity": [
+        "66306",
+        "33182098",
+        "33152",
+        "1000",
+        "1",
+        "1483",
+        "1796331054193210566",
+        "1796331054193210566"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-transport-sha-component-v1.owner.json",
+      "sha256": "4aa8d05c619e7719c343ae65830832176bc09644cdfa4b778b31e0a9e4244ae4"
+    },
+    "component_report": {
+      "bytes": 2433884,
+      "git_blob": "7fc9b97be3f45be1a9f1ad839f39aa23e09983c7",
+      "identity": [
+        "66306",
+        "33182097",
+        "33152",
+        "1000",
+        "1",
+        "2433884",
+        "1796331054125089105",
+        "1796331054135089083"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-transport-sha-component-v1/report.json",
+      "sha256": "fe089cc4102cf98b97d9f932d8600f49e64924d77fad3cb6c7c41f3ba4287325"
+    },
+    "installer": {
+      "bytes": 294640,
+      "git_blob": "0703b57d40883181f4f65dfdcb52c1312cb06413",
+      "identity": [
+        "66306",
+        "33177976",
+        "33088",
+        "1000",
+        "1",
+        "294640",
+        "1796331048900100447",
+        "1796331048900100447"
+      ],
+      "mode": 320,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-transport-sha-component-v1/installer-new.elf",
+      "sha256": "0ab0d39b5eec17f5adc4fec687dd107d08efbb28c10b15be862fe46cd077b747"
+    },
+    "native_distribution": {
+      "bytes": 76798,
+      "git_blob": "b2ef2ce0c1b4be9b68798fcb3f51e1749a42adaf",
+      "identity": [
+        "66306",
+        "34104893",
+        "33024",
+        "1000",
+        "1",
+        "76798",
+        "1796324410445222193",
+        "1796324410447222192"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/distribution.json",
+      "sha256": "465e0b0bf9eb3a4119964325314461077d9238ba735486c04fb30270e7f7e5bb"
+    },
+    "observer": {
+      "bytes": 29655,
+      "git_blob": "93e752c35e961d2bfe5258662df1ef9cde84780c",
+      "identity": [
+        "66306",
+        "33182100",
+        "33152",
+        "1000",
+        "1",
+        "29655",
+        "1796331536542884052",
+        "1796331536543041804"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_ordinary_install_transport_sha_v1.py",
+      "sha256": "bd245fd6196f4ba5aea7e9625794ac3bfbc089b2f0220b29dac1960d23515ddf"
+    },
+    "original_failure": {
+      "bytes": 515,
+      "git_blob": "a92dcd9b1d81ae9cfbf3a1455d75cc5d7a43b488",
+      "identity": [
+        "66306",
+        "33960666",
+        "33152",
+        "1000",
+        "1",
+        "515",
+        "1796324474736120799",
+        "1796324474736120799"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/ordinary-native-install.json",
+      "sha256": "4ac6a5880e07b68b7b53262e200bb624235876012418a7b3c65da1d89f263cc0"
+    },
+    "original_installer": {
+      "bytes": 270112,
+      "git_blob": "4bb345ca3d569d2e0708164e4e77cd6ba86a3d18",
+      "identity": [
+        "66306",
+        "34101421",
+        "33088",
+        "1000",
+        "1",
+        "270112",
+        "1796320846167546819",
+        "1796320846173546805"
+      ],
+      "mode": 320,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/source-bootstrap/hia-release-set",
+      "sha256": "8cdc2c219a5b007cb238301adb508da517da952ee8969aa20e8155499f9941ba"
+    },
+    "original_parent": {
+      "bytes": 12363,
+      "git_blob": "62d66d3acc9c6009f4b50d5dd918200788bd4dd5",
+      "identity": [
+        "66306",
+        "33960100",
+        "33152",
+        "1000",
+        "1",
+        "12363",
+        "1796324477434122931",
+        "1796324477434122931"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/report.json",
+      "sha256": "b8368d150b613080eaa0d950354a3e5abf436a04e49c83752eb812ec53b314b4"
+    },
+    "original_qualifier": {
+      "bytes": 21674,
+      "git_blob": "5a2ec9a6de1bb75e3a7e8774742f555904c7918a",
+      "identity": [
+        "66306",
+        "33596493",
+        "33188",
+        "1000",
+        "1",
+        "21674",
+        "1796315842739349500",
+        "1796315842739349500"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source/tools/qualify_hia_native_default_distribution.py",
+      "sha256": "1c860e072c6ba03a0fce000cd2d082ae96ddd486e5469e08c296bccefbe44486"
+    },
+    "owner": {
+      "bytes": 67738,
+      "git_blob": "7f625fcdb8921d5660d0ede3f477f81f3ad4b55d",
+      "identity": [
+        "66306",
+        "33686069",
+        "33188",
+        "1000",
+        "1",
+        "67738",
+        "1796316699475580542",
+        "1796316699475580542"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-R24dd-native-current-v1/.github/scripts/hia_native_prepare.py",
+      "sha256": "98c03b763e8032f104ed3c4fda49daf76934558ee47663bbedc841d6fd6358ad"
+    },
+    "package": {
+      "bytes": 314367937,
+      "git_blob": "2e07eb44b948461b0dc159458c16ff88f6a6840e",
+      "identity": [
+        "66306",
+        "34101803",
+        "33024",
+        "1000",
+        "3",
+        "314367937",
+        "1796322150953872735",
+        "1796322262916829580"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/release/store.hiapack",
+      "sha256": "c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c"
+    },
+    "strace": {
+      "bytes": 2370264,
+      "git_blob": "0bd0a2589674c6136f040227c8b990ae06300726",
+      "identity": [
+        "66306",
+        "17172198",
+        "33261",
+        "0",
+        "1",
+        "2370264",
+        "1776264782000000000",
+        "1791091573452566649"
+      ],
+      "mode": 493,
+      "path": "/usr/bin/strace",
+      "sha256": "f47342683309e807bca57d6d89b82f94a9b39aa614e9c28c2b67cefbc35eee58"
+    }
+  },
+  "input_before": {
+    "candidate_author": {
+      "bytes": 15130,
+      "git_blob": "f41732344be107a9b6426a1e1b804b46cbd1c5fa",
+      "identity": [
+        "66306",
+        "33177750",
+        "33152",
+        "1000",
+        "1",
+        "15130",
+        "1796330679039426099",
+        "1796330679039903294"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_source_bootstrap_cold_sha_candidate_v1.py",
+      "sha256": "1f0cf89dd52d7940b4ec1b591ba88c8af63c23de33faf155ceb67f72b2acb1bf"
+    },
+    "component_observer": {
+      "bytes": 33941,
+      "git_blob": "01ba16d40e4bd4758ef72cfa9751d5549c6a2df5",
+      "identity": [
+        "66306",
+        "33177748",
+        "33152",
+        "1000",
+        "1",
+        "33941",
+        "1796330676644151812",
+        "1796330676644908493"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_transport_sha_component_v1.py",
+      "sha256": "cee803ed2dca4ba59863c4bc7677b4033386c7dab897ab22ba481a2beddd3c75"
+    },
+    "component_owner": {
+      "bytes": 1483,
+      "git_blob": "867cb47fad2b9955f687bb8aa58792cdaf9277c1",
+      "identity": [
+        "66306",
+        "33182098",
+        "33152",
+        "1000",
+        "1",
+        "1483",
+        "1796331054193210566",
+        "1796331054193210566"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-transport-sha-component-v1.owner.json",
+      "sha256": "4aa8d05c619e7719c343ae65830832176bc09644cdfa4b778b31e0a9e4244ae4"
+    },
+    "component_report": {
+      "bytes": 2433884,
+      "git_blob": "7fc9b97be3f45be1a9f1ad839f39aa23e09983c7",
+      "identity": [
+        "66306",
+        "33182097",
+        "33152",
+        "1000",
+        "1",
+        "2433884",
+        "1796331054125089105",
+        "1796331054135089083"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-transport-sha-component-v1/report.json",
+      "sha256": "fe089cc4102cf98b97d9f932d8600f49e64924d77fad3cb6c7c41f3ba4287325"
+    },
+    "installer": {
+      "bytes": 294640,
+      "git_blob": "0703b57d40883181f4f65dfdcb52c1312cb06413",
+      "identity": [
+        "66306",
+        "33177976",
+        "33088",
+        "1000",
+        "1",
+        "294640",
+        "1796331048900100447",
+        "1796331048900100447"
+      ],
+      "mode": 320,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-transport-sha-component-v1/installer-new.elf",
+      "sha256": "0ab0d39b5eec17f5adc4fec687dd107d08efbb28c10b15be862fe46cd077b747"
+    },
+    "native_distribution": {
+      "bytes": 76798,
+      "git_blob": "b2ef2ce0c1b4be9b68798fcb3f51e1749a42adaf",
+      "identity": [
+        "66306",
+        "34104893",
+        "33024",
+        "1000",
+        "1",
+        "76798",
+        "1796324410445222193",
+        "1796324410447222192"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/distribution.json",
+      "sha256": "465e0b0bf9eb3a4119964325314461077d9238ba735486c04fb30270e7f7e5bb"
+    },
+    "observer": {
+      "bytes": 29655,
+      "git_blob": "93e752c35e961d2bfe5258662df1ef9cde84780c",
+      "identity": [
+        "66306",
+        "33182100",
+        "33152",
+        "1000",
+        "1",
+        "29655",
+        "1796331536542884052",
+        "1796331536543041804"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_ordinary_install_transport_sha_v1.py",
+      "sha256": "bd245fd6196f4ba5aea7e9625794ac3bfbc089b2f0220b29dac1960d23515ddf"
+    },
+    "original_failure": {
+      "bytes": 515,
+      "git_blob": "a92dcd9b1d81ae9cfbf3a1455d75cc5d7a43b488",
+      "identity": [
+        "66306",
+        "33960666",
+        "33152",
+        "1000",
+        "1",
+        "515",
+        "1796324474736120799",
+        "1796324474736120799"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/ordinary-native-install.json",
+      "sha256": "4ac6a5880e07b68b7b53262e200bb624235876012418a7b3c65da1d89f263cc0"
+    },
+    "original_installer": {
+      "bytes": 270112,
+      "git_blob": "4bb345ca3d569d2e0708164e4e77cd6ba86a3d18",
+      "identity": [
+        "66306",
+        "34101421",
+        "33088",
+        "1000",
+        "1",
+        "270112",
+        "1796320846167546819",
+        "1796320846173546805"
+      ],
+      "mode": 320,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/source-bootstrap/hia-release-set",
+      "sha256": "8cdc2c219a5b007cb238301adb508da517da952ee8969aa20e8155499f9941ba"
+    },
+    "original_parent": {
+      "bytes": 12363,
+      "git_blob": "62d66d3acc9c6009f4b50d5dd918200788bd4dd5",
+      "identity": [
+        "66306",
+        "33960100",
+        "33152",
+        "1000",
+        "1",
+        "12363",
+        "1796324477434122931",
+        "1796324477434122931"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/report.json",
+      "sha256": "b8368d150b613080eaa0d950354a3e5abf436a04e49c83752eb812ec53b314b4"
+    },
+    "original_qualifier": {
+      "bytes": 21674,
+      "git_blob": "5a2ec9a6de1bb75e3a7e8774742f555904c7918a",
+      "identity": [
+        "66306",
+        "33596493",
+        "33188",
+        "1000",
+        "1",
+        "21674",
+        "1796315842739349500",
+        "1796315842739349500"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source/tools/qualify_hia_native_default_distribution.py",
+      "sha256": "1c860e072c6ba03a0fce000cd2d082ae96ddd486e5469e08c296bccefbe44486"
+    },
+    "owner": {
+      "bytes": 67738,
+      "git_blob": "7f625fcdb8921d5660d0ede3f477f81f3ad4b55d",
+      "identity": [
+        "66306",
+        "33686069",
+        "33188",
+        "1000",
+        "1",
+        "67738",
+        "1796316699475580542",
+        "1796316699475580542"
+      ],
+      "mode": 420,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/source-R24dd-native-current-v1/.github/scripts/hia_native_prepare.py",
+      "sha256": "98c03b763e8032f104ed3c4fda49daf76934558ee47663bbedc841d6fd6358ad"
+    },
+    "package": {
+      "bytes": 314367937,
+      "git_blob": "2e07eb44b948461b0dc159458c16ff88f6a6840e",
+      "identity": [
+        "66306",
+        "34101803",
+        "33024",
+        "1000",
+        "3",
+        "314367937",
+        "1796322150953872735",
+        "1796322262916829580"
+      ],
+      "mode": 256,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/release/store.hiapack",
+      "sha256": "c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c"
+    },
+    "strace": {
+      "bytes": 2370264,
+      "git_blob": "0bd0a2589674c6136f040227c8b990ae06300726",
+      "identity": [
+        "66306",
+        "17172198",
+        "33261",
+        "0",
+        "1",
+        "2370264",
+        "1776264782000000000",
+        "1791091573452566649"
+      ],
+      "mode": 493,
+      "path": "/usr/bin/strace",
+      "sha256": "f47342683309e807bca57d6d89b82f94a9b39aa614e9c28c2b67cefbc35eee58"
+    }
+  },
+  "input_package_fd": 81,
+  "instrumented_command_completed_within_original_budget": true,
+  "instrumented_invocation": true,
+  "native_command_trace": {
+    "execve": 1,
+    "execveat": 0,
+    "original_qualifier_entry_and_hosted_runtime_predicates": true
+  },
+  "native_qualification_granted": false,
+  "new_installed16_started": false,
+  "observation_seconds": 300,
+  "original_argv": [
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/release/source-bootstrap/hia-release-set",
+    "install",
+    "/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/ordinary-depot",
+    "c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c"
+  ],
+  "original_install_command_predicate": {
+    "returncode_zero": true,
+    "stderr_empty": true,
+    "within_original60": true
+  },
+  "original_key_reused": false,
+  "original_parent_status": "HOLD",
+  "output": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1",
+  "owned_cleanup_seconds": 3,
+  "owned_descendant_usage": {
+    "input_blocks": 88648,
+    "major_faults": 4,
+    "minor_faults": 77149,
+    "output_blocks": 617976,
+    "scope": "RUSAGE_CHILDREN after minus before for this only new owned process family; includes strace",
+    "system_seconds": 0.505419,
+    "user_seconds": 29.726375
+  },
+  "owned_trace_fd": 107,
+  "owner_events": [
+    {
+      "at_ns": 371318538180307,
+      "command": [
+        "/usr/bin/strace",
+        "-f",
+        "-qq",
+        "-ttt",
+        "-T",
+        "-s",
+        "0",
+        "-e",
+        "trace=execve,execveat,read,pread64,write,pwrite64,openat,close,fstat,newfstatat,mmap,mprotect,munmap,fsync,fdatasync,fchmod,mkdirat,renameat2,lseek,getdents64,getrandom,geteuid,exit,exit_group",
+        "-o",
+        "/proc/self/fd/107",
+        "--",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-transport-sha-component-v1/installer-new.elf",
+        "install",
+        "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/depot",
+        "c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c"
+      ],
+      "kind": "started",
+      "name": "instrumented-install",
+      "pid": 1516100
+    },
+    {
+      "at_ns": 371349678249047,
+      "kind": "reaped",
+      "pid": 1516100,
+      "returncode": 0
+    }
+  ],
+  "pid": 1516100,
+  "schema": "hepta.r5-d93.ordinary-install-transport-sha.v1",
+  "status": "CANDIDATE_ORIGINAL60_PASS_WHOLE_PARENT_UNQUALIFIED",
+  "streams": {
+    "install.stderr": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "identity": [
+        "66306",
+        "33293006",
+        "33152",
+        "1000",
+        "1",
+        "0",
+        "1796331574327987042",
+        "1796331574327987042"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/install.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "install.stdout": {
+      "bytes": 181,
+      "git_blob": "a37db4262c662326f398d2bdbd4bf69126f8da2c",
+      "identity": [
+        "66306",
+        "33293005",
+        "33152",
+        "1000",
+        "1",
+        "181",
+        "1796331605437892231",
+        "1796331605437892231"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/install.stdout",
+      "sha256": "56ca9b8eaaa79114691a5c459e08c1a8aa5c3419ca45a247ee51f25321d7aa67"
+    },
+    "install.trace": {
+      "bytes": 1274684,
+      "git_blob": "7058a896bc13e6474f401b7079aa50a8f07c4293",
+      "identity": [
+        "66306",
+        "33293002",
+        "33152",
+        "1000",
+        "1",
+        "1274684",
+        "1796331605437892231",
+        "1796331605437892231"
+      ],
+      "mode": 384,
+      "path": "/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-ordinary-install-transport-sha-v1/install.trace",
+      "sha256": "c39be183a19d8a8c07c234b0dbc0b6209d29145412f093b31ccd4002cdc42fae"
+    }
+  },
+  "syscalls": {
+    "complete_original_trace_retained": true,
+    "counts": {
+      "close": 1113,
+      "execve": 1,
+      "exit": 1,
+      "fchmod": 371,
+      "fstat": 1853,
+      "fsync": 371,
+      "getdents64": 4,
+      "geteuid": 1,
+      "getrandom": 1,
+      "lseek": 2,
+      "mkdirat": 1,
+      "mmap": 2,
+      "mprotect": 1,
+      "newfstatat": 2,
+      "openat": 1115,
+      "pread64": 10720,
+      "read": 2,
+      "renameat2": 1,
+      "write": 370
+    },
+    "markers": [
+      {
+        "line": 1,
+        "marker": "image_exec",
+        "pid": "1516102",
+        "realtime_seconds": "1796331574.332405",
+        "syscall_seconds": "0.000162",
+        "text": "1516102 1796331574.332405 execve(\"/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-transport-sha-component-v1/installer-new.elf\", [...], 0x7fff0f0b6c00 /* 3 vars */) = 0 <0.000162>"
+      },
+      {
+        "line": 5,
+        "marker": "captured_stdin_eof",
+        "pid": "1516102",
+        "realtime_seconds": "1796331574.398003",
+        "syscall_seconds": "0.000008",
+        "text": "1516102 1796331574.398003 read(0, \"\", 759504960) = 0 <0.000008>"
+      },
+      {
+        "line": 6,
+        "marker": "captured_package_readonly",
+        "pid": "1516102",
+        "realtime_seconds": "1796331597.386534",
+        "syscall_seconds": "0.007048",
+        "text": "1516102 1796331597.386534 mprotect(0x7830dcbf5000, 1073876992, PROT_READ) = 0 <0.007048>"
+      },
+      {
+        "line": 23,
+        "marker": "mkdirat",
+        "pid": "1516102",
+        "realtime_seconds": "1796331597.393946",
+        "syscall_seconds": "0.000083",
+        "text": "1516102 1796331597.393946 mkdirat(3, \".hia-stage-f3f996183eb7114c4e276999b8c9f9fd\", 0700) = 0 <0.000083>"
+      },
+      {
+        "line": 9081,
+        "marker": "getdents64",
+        "pid": "1516102",
+        "realtime_seconds": "1796331601.897246",
+        "syscall_seconds": "0.000104",
+        "text": "1516102 1796331601.897246 getdents64(4, 0x78311cc3a000 /* 371 entries */, 65536) = 18256 <0.000104>"
+      },
+      {
+        "line": 9082,
+        "marker": "getdents64",
+        "pid": "1516102",
+        "realtime_seconds": "1796331601.913450",
+        "syscall_seconds": "0.000006",
+        "text": "1516102 1796331601.913450 getdents64(4, 0x78311cc3a000 /* 0 entries */, 65536) = 0 <0.000006>"
+      },
+      {
+        "line": 9086,
+        "marker": "renameat2",
+        "pid": "1516102",
+        "realtime_seconds": "1796331601.913523",
+        "syscall_seconds": "0.000023",
+        "text": "1516102 1796331601.913523 renameat2(3, \".hia-stage-f3f996183eb7114c4e276999b8c9f9fd\", 3, \"c70aacf050a88149b961dfeec800a99915eb6d34ef7388ec12cf51d1e8f3fe8c\", RENAME_NOREPLACE) = 0 <0.000023>"
+      },
+      {
+        "line": 15926,
+        "marker": "getdents64",
+        "pid": "1516102",
+        "realtime_seconds": "1796331605.422363",
+        "syscall_seconds": "0.000103",
+        "text": "1516102 1796331605.422363 getdents64(4, 0x78311cc3a000 /* 371 entries */, 65536) = 18256 <0.000103>"
+      },
+      {
+        "line": 15927,
+        "marker": "getdents64",
+        "pid": "1516102",
+        "realtime_seconds": "1796331605.438696",
+        "syscall_seconds": "0.000005",
+        "text": "1516102 1796331605.438696 getdents64(4, 0x78311cc3a000 /* 0 entries */, 65536) = 0 <0.000005>"
+      }
+    ],
+    "per_pid_timestamps_nondecreasing": true,
+    "positive_returned_bytes": {
+      "pread64": "628626562",
+      "read": "314367937",
+      "write": "314313462"
+    },
+    "pure_hash_cpu_seconds_known": false,
+    "scope": "instrumented complete syscall trace; not an original gate pass",
+    "syscall_reported_seconds": {
+      "close": "0.005181",
+      "execve": "0.000162",
+      "fchmod": "0.001505",
+      "fstat": "0.009431",
+      "fsync": "0.737530",
+      "getdents64": "0.000218",
+      "geteuid": "0.000003",
+      "getrandom": "0.000004",
+      "lseek": "0.000005",
+      "mkdirat": "0.000083",
+      "mmap": "0.000013",
+      "mprotect": "0.007048",
+      "newfstatat": "0.000031",
+      "openat": "0.014075",
+      "pread64": "0.226375",
+      "read": "0.065220",
+      "renameat2": "0.000023",
+      "write": "0.175418"
+    },
+    "timestamp_clock": "strace -ttt realtime; no monotonic or CPU equivalence claimed",
+    "unparsed_original_lines": []
+  },
+  "trace_fd_before": [
+    "66306",
+    "33293002",
+    "33152",
+    "1000",
+    "1",
+    "0",
+    "1796331574325959776",
+    "1796331574325959776"
+  ],
+  "uname": [
+    "Linux",
+    "qian-qi-ROG-Flow-Z13-GZ302EA-GZ302EA",
+    "7.0.0-44-generic",
+    "#44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026",
+    "x86_64"
+  ]
+}
