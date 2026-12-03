@@ -321,12 +321,13 @@ def main():
             check();ordinal=case["ordinal"];cost=by_ordinal[ordinal]
             stdin=case_members[case["prefix"]+".stdin"];stdout=case_members[case["prefix"]+".stdout"]
             need(pin(stdin)==cost["stdin"] and pin(stdout)==cost["stdout"] and cost["expected_exit"]==case["exit_code"]
-                 and cost["original_record"]==case["record"] and case["argv_hex"]==["6368696c64","2d2d6167656e742d636f6d70616374"],"full cost and actual raw case binding")
+                 and cost["original_record"]==case["record"] and case["argv_hex"]==cost["argv_hex"],"full cost and actual raw case binding")
             row={"ordinal":ordinal,"original_record":case["record"],"stdin":pin(stdin),"stdout":pin(stdout),
                  "exit_code":case["exit_code"],"baseline_cpu_seconds_mean":cost["baseline_measured_cpu_seconds_mean"],
                  "candidate_cpu_seconds_mean":cost["candidate_measured_cpu_seconds_mean"],"baseline_cpu_share":cost["baseline_cpu_share"]}
             if case["exit_code"]==0:
-                need(stdin.startswith(b"hia-asm.v1 hepta.hia.program.v8 loan_reference\n"),"actual complete positive source kind")
+                need(case["argv_hex"]==["6368696c64","2d2d6167656e742d636f6d70616374"]\
+                     and stdin.startswith(b"hia-asm.v1 hepta.hia.program.v8 loan_reference\n"),"actual complete positive compact source kind")
                 doc=exact_json(stdout);facts=statistics(doc);row["program"]=facts;all_ops.update(facts["opcodes"]);positive+=1
             else:row["program"]=None
             rows.append(row)
