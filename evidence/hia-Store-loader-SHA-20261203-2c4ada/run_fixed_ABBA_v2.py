@@ -68,13 +68,13 @@ try:
    lines=text.splitlines();previous=-1;observed=[]
    number=r"(?:0x[0-9a-f]+|[0-9]+)"
    for module,expected in prepared["modules"].items():
-    opens=[i for i,line in enumerate(lines)if 'openat2(20, "'+module+'", 'in line and re.search(r"\\) = [0-9]+ <",line)]
+    opens=[i for i,line in enumerate(lines)if 'openat2(20, "'+module+'", 'in line and re.search(r"\) = [0-9]+ <",line)]
     assert len(opens)==1 and opens[0]>previous,(name,module,opens)
     begin=opens[0];maps=[i for i in range(begin+1,len(lines))if "mmap(NULL, "+str(expected["bytes"])+", PROT_READ|PROT_EXEC, MAP_PRIVATE, 17, 0) = 0x"in lines[i]]
     assert len(maps)==1,(name,module,maps)
     end=maps[0];segment=lines[begin:end+1];read_bytes=written_bytes=0
     for line in segment:
-     match=re.search(r"(pread64|pwrite64)\\(("+number+r"), "+number+r", ("+number+r"), ("+number+r")\\) = ("+number+r") <",line)
+     match=re.search(r"(pread64|pwrite64)\(("+number+r"), "+number+r", ("+number+r"), ("+number+r")\) = ("+number+r") <",line)
      if not match:continue
      op,descriptor,count,offset,result=match.groups();descriptor,count,offset,result=(int(v,0)for v in(descriptor,count,offset,result))
      if op=="pread64":
