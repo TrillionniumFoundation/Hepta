@@ -65,6 +65,42 @@ def decoder_words(function):
     return ast.parse(text).body[0]
 
 
+def decoder_disjoint_copies(function, *, word_store_enabled=False):
+    """Use the already checked private LZ ranges for nonoverlapping copies.
+
+    unpack_chunk has checked 0 < distance <= out and amount <= size - out,
+    with size <= 65504.  Its destination is 940000 + out in the fixed 4 MiB
+    workspace.  amount <= distance makes both admitted ranges disjoint.
+    The overlapping path retains the original forward-copy implementation.
+
+    When the caller already uses word_store, a 1..7-byte literal can use a
+    masked word write.  Both wider reads stay inside the admitted workspace;
+    the mask preserves every destination byte outside the original literal.
+    The original non-word-store profile keeps its existing literal copy.
+    """
+    text = ast.unparse(function)
+    before = '            copy_forward(w, 940000 + out, 940000 + out - distance, amount, distance)'
+    after = '''            if amount <= distance:
+                move_within(w, 940000 + out, 940000 + out - distance, amount)
+            else:
+                copy_forward(w, 940000 + out, 940000 + out - distance, amount, distance)'''
+    if text.count(before) != 1:
+        raise ValueError('private checked LZ copy shape differs')
+    text = text.replace(before, after)
+    if not word_store_enabled:
+        return ast.parse(text).body[0]
+    literal = '            copyw(w, 940000 + out, pos, amount)'
+    short_literal = '''            if amount < 8:
+                mask = (1 << (amount * 8)) - 1
+                preserved = word_load(w, 940000 + out) & (mask ^ 18446744073709551615)
+                word_store(w, 940000 + out, preserved | (word_load(w, pos) & mask))
+            else:
+                copyw(w, 940000 + out, pos, amount)'''
+    if text.count(literal) != 1:
+        raise ValueError('private checked LZ literal shape differs')
+    return ast.parse(text.replace(literal, short_literal)).body[0]
+
+
 def repeat_groups(function):
     """Group only long RLE runs; the first mismatch and old tail stay exact."""
     text = ast.unparse(function)
@@ -108,6 +144,11 @@ def specialize(source, *, packing=False):
             or ast.dump(ast.Module(body=entry.body[0].body, type_ignores=[]))
             != ast.dump(ast.parse('return 0'))):
         raise ValueError('private cold codec requires the original 4 MiB entry guard')
+    put = next((node for node in tree.body
+                if isinstance(node, ast.FunctionDef) and node.name == 'put'), None)
+    word_store_enabled = put is not None and any(
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        and node.func.id == 'word_store' for node in ast.walk(put))
     changed = set()
     for index, function in enumerate(tree.body):
         if not isinstance(function, ast.FunctionDef):
@@ -120,7 +161,8 @@ def specialize(source, *, packing=False):
                 raise ValueError('original private codec function changed: ' + name)
         if name == 'unpack_chunk':
             # RLE decoding remains unchanged. LZ literal ranges are disjoint.
-            function = decoder_words(function)
+            function = decoder_disjoint_copies(
+                decoder_words(function), word_store_enabled=word_store_enabled)
             DisjointCopies().visit(function)
             changed.add(name)
         elif name == 'copy_forward':

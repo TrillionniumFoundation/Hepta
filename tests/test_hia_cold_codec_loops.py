@@ -5,12 +5,13 @@ import unittest
 from unittest.mock import patch
 
 from hepta.hia_agent_assembly import render_assembly
-from tools.generate_hia_cold_document import bulk_document
+from tools.generate_hia_cold_document import bulk_word_document
 from tools import generate_hia_cold_master_archive as archive
 from tools import generate_hia_cold_qualification_driver as driver
 from tools import generate_hia_seed_bulk_backend as seed
 from tools.generate_hia_worker_config_json import document as seed_document
 from tools.hia_cold_codec_loops import specialize
+from tests.test_hia_cold_checked_copies import without_checked_copies
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,7 +27,7 @@ def functions(source):
 
 class ColdCodecLoopScopeTests(unittest.TestCase):
     def test_all_four_native_sources_are_reproducible(self):
-        for name, source, document in [('cold_master_archive', archive.source(), bulk_document),
+        for name, source, document in [('cold_master_archive', archive.source(), bulk_word_document),
                                        ('cold_qualification_driver', driver.policy_source(), driver.document)]:
             self.assertEqual(render_assembly(document(source, name)).encode(),
                              (ROOT / 'examples/hia_bootstrap' / (name + '.hepta')).read_bytes())
@@ -67,7 +68,9 @@ class ColdCodecLoopScopeTests(unittest.TestCase):
                 self.assertEqual(ast.dump(before[name]), ast.dump(after[name]), name)
             for name in ('unpack_chunk', 'copy_forward'):
                 old_tests = [ast.dump(node.test) for node in ast.walk(before[name]) if isinstance(node, ast.If)]
-                new_tests = [ast.dump(node.test) for node in ast.walk(after[name]) if isinstance(node, ast.If)]
+                restored = (without_checked_copies(after[name])
+                            if name == 'unpack_chunk' else after[name])
+                new_tests = [ast.dump(node.test) for node in ast.walk(restored) if isinstance(node, ast.If)]
                 self.assertEqual(old_tests, new_tests, name)
             self.assertEqual([ast.dump(node) for node in before['copy_forward'].body[1:]],
                              [ast.dump(node) for node in after['copy_forward'].body[1:]])

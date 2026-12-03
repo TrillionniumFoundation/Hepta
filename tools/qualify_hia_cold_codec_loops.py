@@ -85,7 +85,9 @@ try:
         body = struct.pack('<BH', 0, len(prefix)) + prefix + struct.pack('<BHH', 1, amount, distance)
         valid.append(chunk(body, distance + amount))
     valid += [chunk(struct.pack('<BH', 0, 1) + b'x' + struct.pack('<BHH', 1, 65503, 1), 65504)]
-    cases = list(valid)
+    from tools.hia_cold_checked_copy_cases import short_literal_boundaries
+    boundary_cases = short_literal_boundaries()
+    cases = list(valid) + [raw for _, raw, _ in boundary_cases]
     rng = random.Random(0x230411)
     for _ in range(2000):
         raw = bytearray(rng.choice(valid))
@@ -114,7 +116,11 @@ try:
             results.append(native._entry(source, 8, output, 8, buffer, 4194304))
             assert output.raw == b'preserve'
         assert results[0] == results[1] and compare(work[0], work[1], 4194304) == 0, index
+        if len(valid) <= index < len(valid) + len(boundary_cases):
+            label, _, expected = boundary_cases[index - len(valid)]
+            assert results == [expected, expected], (label, results, expected)
     report['malformed_and_overlap_full_workspace_controls'] = len(cases)
+    report['short_literal_tail_full_workspace_controls'] = len(boundary_cases)
     report['passed'] = True
     print(json.dumps(report), flush=True)
 finally:
