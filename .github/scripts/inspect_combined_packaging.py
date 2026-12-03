@@ -40,7 +40,7 @@ for name in closure:
 if (stage/CONTRACT_PATH).read_bytes()!=(root/CONTRACT_PATH).read_bytes():
     raise ValueError("native source authority was rewritten")
 actual_head=subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],timeout=30).decode().strip()
-if actual_head!="a4eb9d0bc65216a7c8639d6092fb718048b499c0" or record["origin_head"]!=actual_head:
+if actual_head!="951a1f8f10463a194e7121ff7fea082eb69cccc1" or record["origin_head"]!=actual_head:
     raise ValueError("actual source snapshot head differs")
 raw=(stage/MARKER).read_bytes()
 report={"schema":"hepta.combined.actual-portable-source-QA-closure.v1",

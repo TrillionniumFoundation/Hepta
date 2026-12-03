@@ -1,2 +1,1 @@
-Private original gates for actual combined Hepta commit a4eb9d0bc65216a7c8639d6092fb718048b499c0.
-No source overlays, native qualification, default activation, or main update is implied.
+The exact twelve-path combined source candidate runs all six retained source domains, original packaging controls, all38 dispatch/recovery controls and all127 original source generators. Complete independent Git execution copies retain original intentional mutation effects. Original Core197/968 and inspect3 remain pinned to a4; this observer does not claim they reran on this successor. Native authority1897 and cold authority1896 remain distinct and byte-identical; full native/cold/install qualification remains pending.
