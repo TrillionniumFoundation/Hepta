@@ -106,10 +106,16 @@ class SelfhostSourceTests(unittest.TestCase):
         self.assertLess(len(WORDS)+300,1<<32)
         allowed={0,8,24,40,56,80,88,96,104,112,120,136,224,240,248};reads=0;writes=0
         for node in ast.walk(ast.Module(body=list(nodes.values()),type_ignores=[])):
-            if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id in {'state_get32','state_put32'}:
-                self.assertIsInstance(node.args[1],ast.Constant)
-                self.assertIn(node.args[1].value,allowed)
-                reads+=node.func.id=='state_get32';writes+=node.func.id=='state_put32'
+            if not isinstance(node,ast.Call) or not isinstance(node.func,ast.Name):
+                continue
+            # The fixed private words use the existing checked get/put ABI.
+            # The generic four-byte helpers remain available but no compiler
+            # caller may silently reintroduce their narrower state view.
+            self.assertNotIn(node.func.id, {'state_get32','state_put32'})
+            if (node.func.id in {'get','put'}
+                    and isinstance(node.args[1],ast.Constant)
+                    and node.args[1].value in allowed):
+                reads+=node.func.id=='get';writes+=node.func.id=='put'
         self.assertGreater(reads,40);self.assertGreater(writes,10)
         # Numeric tokens retain the ordinary full-width word at offset16.
         self.assertIn('put(w, 16, value)',source_program())

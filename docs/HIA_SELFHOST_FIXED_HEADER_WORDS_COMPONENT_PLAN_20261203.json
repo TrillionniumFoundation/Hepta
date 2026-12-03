@@ -1,0 +1,114 @@
+{
+  "authoring_cost": "unknown; not zero",
+  "baseline_source_commit": "acec5a247b5e0cf67fe1a7cdc62b0ee357eacdbc",
+  "baseline_source_tree": "4ec85af8c0c72f28c604140fcf8b055d5d5a0855",
+  "blocks": 8,
+  "candidate_source_files": {
+    "examples/hia_bootstrap/selfhost.hepta": {
+      "bytes": 475265,
+      "sha256": "711b86762cded7f69c4f7001fc04ce3809ae1f0a0a0f11739e39d568c75165c1"
+    },
+    "tests/test_hia_selfhost.py": {
+      "bytes": 71382,
+      "sha256": "1b7eda17f579ffe79551f7f4b7343632221439774f3ee92e6ec06a28b9b4f0ed"
+    },
+    "tests/test_hia_selfhost_emitter_words.py": {
+      "bytes": 9050,
+      "sha256": "ff9a0e798861b3c34c21df9fd7df8f2705fa99096abf70ca7b63eddd357bc2d5"
+    },
+    "tests/test_hia_selfhost_word_io.py": {
+      "bytes": 8725,
+      "sha256": "c01c912af6435f658340bb4d8ebafdec057695c1008eea94f14ddc4a46ed80b9"
+    },
+    "tools/generate_hia_selfhost.py": {
+      "bytes": 91657,
+      "sha256": "82db98f8647b7b4dcfda7313085b3e9d28fa55b5d78424ae27183e77592670b0"
+    }
+  },
+  "correctness": "Every emitted image must equal its fixed whole-file bytes/SHA; both fresh B0-to-B1-to-B2 chains and twelve nonzero-workspace controls precede the unchanged 64-row ABBA.",
+  "deployment": "not-executed",
+  "driver": {
+    "bytes": 10347,
+    "sha256": "cf7a3ba65c6223313684fdfa486e626e8f5832243fcf5ab75b0ef82f6ab91ae3"
+  },
+  "host_policy": "Same Linux x86-64 host, Python, input bytes, flat ABI and output/workspace capacities. Collect actual CPU model/affinity/cgroup and load; do not infer physical host identity from container uname.",
+  "input_order": [
+    "baseline-source",
+    "candidate-source"
+  ],
+  "inputs": {
+    "baseline-source": {
+      "expected_image": {
+        "bytes": 642294,
+        "sha256": "07d5a3523746aaf33f8a427a61eb092f893a5c416b7f5304447e41dd5f0ba9bf"
+      },
+      "source": {
+        "bytes": 475265,
+        "sha256": "3cd8a65c5a56de29c1f5fe9a329e45486f94eff1606a9c0cdc3dccb8381d67a3"
+      }
+    },
+    "candidate-source": {
+      "expected_image": {
+        "bytes": 642294,
+        "sha256": "c4ebd2e998f3ae76ed205b079d37ea842d9a3f1497735a4635535f482a1dd956"
+      },
+      "source": {
+        "bytes": 475265,
+        "sha256": "711b86762cded7f69c4f7001fc04ce3809ae1f0a0a0f11739e39d568c75165c1"
+      }
+    }
+  },
+  "integration_decision": "Component results alone do not qualify a release or close the hosted original 180+3 full cold gate. Normal source authoring, derivation and matching cold remain required.",
+  "measurement": "Original native_elapsed_ns surrounds the actual native ABI entry. Child wall, complete call wall, preparation and total wall recorded separately. No rows removed or retried.",
+  "model": "not-executed",
+  "new_component_outer_cleanup_seconds": 3,
+  "new_component_outer_observation_seconds": 240,
+  "order": [
+    "baseline",
+    "candidate",
+    "candidate",
+    "baseline"
+  ],
+  "original_child_limits": {
+    "address_bytes": 268435456,
+    "core_dumpable": false,
+    "cpu_seconds": 10,
+    "output_capacity": 1048576,
+    "stack_bytes": 8388608,
+    "workspace_bytes": 1048576
+  },
+  "original_parent_per_call_seconds": 20,
+  "samples": 64,
+  "samples_per_arm_per_input": 16,
+  "schema": "hia.selfhost.fixed-header-words.component-plan.v1",
+  "scope": "Isolated fixed private-header component on the guarded-put parent. The two strict release-contract source checks remain HOLD pending ordinary native authoring; no source manifest or cold qualification is inherited.",
+  "source_files": [
+    "tools/generate_hia_selfhost.py",
+    "examples/hia_bootstrap/selfhost.hepta",
+    "tests/test_hia_selfhost.py",
+    "tests/test_hia_selfhost_emitter_words.py",
+    "tests/test_hia_selfhost_word_io.py",
+    "tools/qualify_hia_selfhost.py",
+    "tools/hia_selfhost_child.py",
+    "benchmarks/hia_selfhost_fixed_header_words/component.py"
+  ],
+  "unchanged_observers": {
+    "tools/hia_selfhost_child.py": {
+      "bytes": 7375,
+      "sha256": "da86d7cb653761cc308feee8581e9e9536db8beb990bab32ecf3e51ce92f3b10"
+    },
+    "tools/qualify_hia_selfhost.py": {
+      "bytes": 78866,
+      "sha256": "8c9e40d2e7b4471a6e5aa621a3fdc00ff8d4d3a6936b5e300f23d8d12b3d6efb"
+    }
+  },
+  "workspace_preflight": {
+    "calls": 12,
+    "fills": [
+      90,
+      165,
+      255
+    ],
+    "performance_rows": false
+  }
+}

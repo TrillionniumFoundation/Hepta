@@ -1845,17 +1845,15 @@ def source_program():
     for at in (32, 48, 64, 72, 232):
         text = text.replace(f'get(w, {at})', f'byte(w, {at})')
         text = text.replace(f'put(w, {at},', f'store(w, {at},')
-    # Private cursors/kinds/errors, output offsets and bounded Core counters.
-    # Source positions are bounded by the <=1MiB input; token kinds/errors are
-    # a closed inventory, blocks/SSA/arguments/relocations/nodes have the above
-    # fixed admission limits. Output positions count only fixed templates for
-    # <=8192 instructions/1536 blocks/128 functions, never user-sized emission.
-    # Full header clearing leaves these words' high four bytes zero every pass.
-    # Do not narrow numeric token payloads (word16), arbitrary SSA constants,
-    # table entries, public values or the generic get/put helper semantics.
-    for at in (0, 8, 24, 40, 56, 80, 88, 96, 104, 112, 120, 136, 224, 240, 248):
-        text = text.replace(f'get(w, {at})', f'state_get32(w, {at})')
-        text = text.replace(f'put(w, {at},', f'state_put32(w, {at},')
+    # Fixed private header words 0,8,24,40,56,80,88,96,104,112,120,136,
+    # 224,240,248 keep the ordinary checked full-width get/put calls. Every
+    # pass clears all 256 header bytes first. These cursors/kinds/errors and
+    # bounded Core/output counters stay <=2**32-1 under the unchanged source,
+    # instruction, block and function limits; their high four bytes stay zero.
+    # get uses one checked word load and put uses its guarded word store.
+    # Replacing those calls with four byte accesses would add work without
+    # changing the private state. Numeric word16, public values, all tables,
+    # and the generic state_get32/state_put32 helpers remain unchanged.
     # Additional PRIVATE reads only; retain each original full-word write.
     # 264/360/432 are boolean flags. No additional state_get32 offsets,
     # public arguments or generic word helpers are narrowed.

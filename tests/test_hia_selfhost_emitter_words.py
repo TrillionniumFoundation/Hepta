@@ -42,7 +42,9 @@ def programs():
     all_nodes={n.name:n for n in ast.parse(source_program()).body}
     result={}
     for variant in ('previous','candidate'):
-        nodes=[ast.parse(ENTRY).body[0]]+[all_nodes[n] for n in ('emit','emit_bytes','state_get32','state_put32')]
+        # Include the live emitter's checked word dependencies; all original
+        # byte/counter/trap expectations below remain independent and unchanged.
+        nodes=[ast.parse(ENTRY).body[0]]+[all_nodes[n] for n in ('emit','emit_bytes','state_get32','state_put32','get','put')]
         if variant=='previous':nodes[2]=ast.parse(PREVIOUS).body[0]
         names={n.name:'f'+str(i) for i,n in enumerate(nodes)}
         signatures={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
@@ -51,7 +53,7 @@ def programs():
             b=Builder(n,names,signatures);b.statements(n.body)
             functions.append(dict(name=names[n.name],params=[b.param(v) for v in b.params],
                 returns=[b.returns],effects=['read','write','trap'],entry='b0',blocks=b.blocks))
-        doc=dict(schema='hepta.hia.program.v8',module='emitter_words',functions=functions)
+        doc=dict(schema='hepta.hia.program.v9',module='emitter_words',functions=functions)
         source=render_assembly(doc).encode();assemble_program(source);result[variant]=source
     return result
 
@@ -90,7 +92,7 @@ def vm_source(source,row):
     values=[result]+[b.value('u8','buffer.load',[views[1],b.const('usize',i)]) for i in range(row['capacity'])]
     for view in views:b.effect('loan.end',[view])
     for owner in owners:b.effect('owner.drop',[owner])
-    return ('hia-asm.v1 hepta.hia.program.v8 emitter_reference\nfn reference_entry() -> ('
+    return ('hia-asm.v1 hepta.hia.program.v9 emitter_reference\nfn reference_entry() -> ('
         +','.join(['u32']+['u8']*row['capacity'])+') effects(alloc,read,write,trap) entry(b0)\nblock b0()\n'
         +b.text()+'  ret('+','.join(values)+')\nend\n'+source.decode().split('\n',1)[1]).encode()
 
