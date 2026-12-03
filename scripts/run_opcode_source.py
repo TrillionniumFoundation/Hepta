@@ -170,6 +170,17 @@ def main():
         print("SOURCE_CANDIDATE_ZIP_BASE64 "+base64.b64encode(rawzip).decode(),flush=True)
         check()
     except BaseException as error:
+        failure_members=getattr(error,"source_failure_artifacts",{})
+        if failure_members:
+            archive=io.BytesIO()
+            with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+                for name,raw in sorted(failure_members.items()):
+                    save(out,name,raw);z.writestr(name,raw)
+            rawzip=archive.getvalue();save(out,"source-failure-complete.zip",rawzip)
+            with zipfile.ZipFile(io.BytesIO(rawzip)) as z:
+                need(z.namelist()==sorted(failure_members),"failure archive inventory")
+                for name,raw in failure_members.items():need(z.read(name)==raw,"failure archive full readback")
+            print("SOURCE_FAILURE_ZIP_BASE64 "+base64.b64encode(rawzip).decode(),flush=True)
         result.update(passed=False,error={"type":type(error).__name__,"message":str(error),"traceback":traceback.format_exc()},elapsed_seconds=time.monotonic()-START)
         try:
             raw=encoded(result)

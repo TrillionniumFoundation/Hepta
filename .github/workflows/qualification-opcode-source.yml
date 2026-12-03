@@ -37,7 +37,7 @@ jobs:
           timeout --signal=TERM --kill-after=3s 180s \
             python3 -I -B observer/scripts/run_opcode_source.py \
             --source "$GITHUB_WORKSPACE/frozen-source" --output "$CUSTODY" \
-            --self-sha256 deff6a8723ea48f3ae9f7a3820dae4f87bd98c3dc9cf6a3b8766906c95cd44de
+            --self-sha256 c2d66eac2308d68a80bf42d769047e39d581363231a67016bd69288f567d2fd4
           result=$?
           set -e
           python3 -I -B - "$CUSTODY" "$started" "$result" <<'PY'

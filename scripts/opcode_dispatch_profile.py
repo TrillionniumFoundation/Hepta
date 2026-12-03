@@ -123,7 +123,27 @@ def build():
     need(len(before["functions"])==len(after["functions"]) and all(a==b for i,(a,b) in enumerate(zip(before["functions"],after["functions"])) if i!=index),"exactly one final Core function changed")
     root=author.Path(author.__file__).resolve().parents[1]
     need(render_assembly(baseline).encode()==(root/"examples/hia_bootstrap/core_admission.hepta").read_bytes(),"whole original unprofiled authored source")
-    need(raw_before==(root/"examples/hia_bootstrap/seed_front_bulk/core_admission.hepta").read_bytes(),"whole original selected source")
+    selected=(root/"examples/hia_bootstrap/seed_front_bulk/core_admission.hepta").read_bytes()
+    if raw_before!=selected:
+        expected=json.loads(assemble_program(selected).canonical_bytes)
+        actual=json.loads(assemble_program(raw_before).canonical_bytes)
+        differences=[]
+        def diff(a,b,path):
+            if type(a) is not type(b):
+                differences.append({"path":path,"expected_type":type(a).__name__,"actual_type":type(b).__name__});return
+            if isinstance(a,dict):
+                for key in sorted(set(a)|set(b)):
+                    if key not in a or key not in b:differences.append({"path":path+"/"+str(key),"expected_present":key in a,"actual_present":key in b})
+                    elif a[key]!=b[key]:diff(a[key],b[key],path+"/"+str(key))
+            elif isinstance(a,list):
+                if len(a)!=len(b):differences.append({"path":path,"expected_count":len(a),"actual_count":len(b)})
+                for i,(x,y) in enumerate(zip(a,b)):
+                    if x!=y:diff(x,y,path+"/"+str(i))
+            elif a!=b and len(differences)<32:differences.append({"path":path,"expected":a,"actual":b})
+        diff(expected,actual,"")
+        error=ValueError("whole original selected source: "+json.dumps({"expected":pin(selected),"actual":pin(raw_before),"canonical_equal":expected==actual,"differences":differences[:32],"changed_functions":[i for i,(x,y) in enumerate(zip(expected["functions"],actual["functions"])) if x!=y],"existing_profile_changes":changes_before},sort_keys=True))
+        error.source_failure_artifacts={"baseline-selected-actual.hepta":selected,"baseline-regenerated.hepta":raw_before,"candidate-generated.hepta":raw_after}
+        raise error
     def counts(doc):
         return {"functions":len(doc["functions"]),"blocks":sum(len(f["blocks"]) for f in doc["functions"]),"operations":sum(len(b["ops"]) for f in doc["functions"] for b in f["blocks"]),"max_block_parameters":max(len(b["params"]) for f in doc["functions"] for b in f["blocks"])}
     facts={"schema":"hepta.qualification-assembly.opcode-length-source-profile.v1","passed":True,"native_executed":False,"default_source_modified":False,"whole_cold_qualified":False,"instruction_function":names["instruction"],"instruction_index":index,"baseline":pin(raw_before),"candidate":pin(raw_after),"baseline_counts":counts(before),"candidate_counts":counts(after),"complete_branch_inverse":witness,"other_final_functions_byte_structure_equal":True,"original_header_and_unknown_diagnostic_equal":True}
