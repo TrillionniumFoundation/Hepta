@@ -8,7 +8,8 @@ from hashlib import sha256
 import argparse, json, subprocess, sys
 ROOT = Path(__file__).resolve().parents[1]
 AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
-AUTHORITY_MODULES = ('tools.generate_hia_worker_install_identity',
+AUTHORITY_MODULES = ('tools.generate_hia_artifact_page_manifest',
+                     'tools.generate_hia_worker_install_identity',
                      'tools.generate_hia_worker_protocol_sources')
 MODULES = ('tools.generate_hia_core_host_custody',
            'tools.generate_hia_core_companion_manifest',
