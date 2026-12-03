@@ -10,9 +10,10 @@ jobs:
   original-artifact-readback:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    env:
-      CUSTODY: ${{ runner.temp }}/fn089a-independent-source-delivery-v1
     steps:
+      - name: Select the private observation directory
+        shell: bash
+        run: echo "CUSTODY=${RUNNER_TEMP}/fn089a-independent-source-delivery-v1" >> "$GITHUB_ENV"
       - name: Check out the isolated observer
         uses: actions/checkout@v4
         with:
