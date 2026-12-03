@@ -1719,7 +1719,7 @@ ORIGINAL393_TEST_PREDECESSORS = {
         'current': {'bytes': 46933, 'sha256': '7bfcc0c892e6bba2aea81cc8436c8f7a2591de17f5f28acb9b103c0e2130acb8'},
         'original': {'bytes': 23407, 'sha256': '056cc080e82bc10949e119a4922b92748871313df1ed803f9377a855e51c9ab2'}},
     'tests/test_hia_release_install.py': {
-        'current': {'bytes': 35523, 'sha256': '0d8ad9bd439a8adf157bdce32a2458de968b818acdbf137adedbc0983cd3a798'},
+        'current': {'bytes': 35712, 'sha256': 'd0b8ab7ad1b63837a9fa26956a0a9848f06422c45ebed66c89af19e0e56159cc'},
         'original': {'bytes': 35511, 'sha256': 'e9066cee6b34ebdf59e68f12a1493c45c57a611860b09c7d18a507b78811a240'}},
 }
 
@@ -1761,16 +1761,32 @@ def _original393_current_test_predecessors(history, names):
     for name, expected in ORIGINAL393_TEST_PREDECESSORS.items():
         if pin(physical[name]) != expected['current']:
             raise ValueError('original393 current-test physical source is unreviewed: ' + name)
+    # The common source carries the independently reviewed release-fixture
+    # successor. Both complete paths must converge on the same original bytes;
+    # the intermediate relation endpoint is never called physical current.
+    relation_current = dict(physical)
+    release_prior, release_review = _retained_release_install_source(history, names)
+    if (set(release_prior) != {RELEASE_INSTALL_SOURCE}
+            or release_review is None
+            or pin(release_prior[RELEASE_INSTALL_SOURCE])
+               != ORIGINAL393_TEST_PREDECESSORS[RELEASE_INSTALL_SOURCE]['original']):
+        raise ValueError('original393 common release source composition differs')
+    relation_current[RELEASE_INSTALL_SOURCE] = _forward_source_relation(
+        release_prior[RELEASE_INSTALL_SOURCE], value['files'][RELEASE_INSTALL_SOURCE], engine)
     restored = {}
     from hashlib import sha1
     def blob(source):
         return sha1(b'blob ' + str(len(source)).encode() + b'\0' + source).hexdigest()
     for name, expected in ORIGINAL393_TEST_PREDECESSORS.items():
-        restored[name] = engine.history_inverse(physical[name], value['files'][name],
+        restored[name] = engine.history_inverse(relation_current[name], value['files'][name],
                                                 expected['original'])
         if value['git_blobs'][name] != {
-                'current': blob(physical[name]), 'original': blob(restored[name])}:
+                'current': blob(relation_current[name]), 'original': blob(restored[name])}:
             raise ValueError('original393 current-test complete Git blob identities differ')
+        if _forward_source_relation(restored[name], value['files'][name], engine) != relation_current[name]:
+            raise ValueError('original393 current-test complete forward replay differs')
+    if restored[RELEASE_INSTALL_SOURCE] != release_prior[RELEASE_INSTALL_SOURCE]:
+        raise ValueError('original393 common release predecessor routes disagree')
     return restored, {
         'schema': 'hepta.hia.original393-current-test-predecessors-review.v1',
         'scope': 'EXPLICIT_RETAINED_393_SOURCE_CONTROL_DOMAIN',
@@ -1780,6 +1796,10 @@ def _original393_current_test_predecessors(history, names):
         'historical_source_commit': value['historical_source_commit'],
         'current_source_commit': value['current_source_commit'],
         'complete_physical_sources': {name: pin(source) for name, source in physical.items()},
+        'complete_relation_current_sources': {
+            name: pin(source) for name, source in relation_current.items()},
+        'common_release_source_composition': release_review,
+        'physical_current_git_blobs': {name: blob(source) for name, source in physical.items()},
         'complete_original_sources': {name: pin(source) for name, source in restored.items()},
         'git_blobs': value['git_blobs'],
         'complete_inverse_and_forward_replay_verified': True,
