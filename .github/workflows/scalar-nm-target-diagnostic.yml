@@ -1,0 +1,37 @@
+name: Scalar nm explicit ELF target diagnosis
+on:
+  push:
+    branches:
+      - 'codex/diagnostic-scalar-nm-target-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: Complete GNU calls ${{ matrix.order }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        order: ['original-first', 'target-first']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Compare complete calls under unchanged per-command budgets
+        run: python -I -B diagnostic/sequence.py ${{ matrix.order }}
+      - name: Preserve every complete diagnostic input and output
+        if: always()
+        run: python -I -B diagnostic/emit.py
+      - name: Retain full original and explicit target observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scalar-nm-target-${{ matrix.order }}
+          path: diagnostic
+          if-no-files-found: error
+          retention-days: 30

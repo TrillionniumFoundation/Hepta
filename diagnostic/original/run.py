@@ -46,7 +46,7 @@ def save(path,value):
     return pin(raw)
 def sample(pid):
     values={}
-    for name in ("stat","status","io","wchan","syscall","limits"):
+    for name in ("stat","status","io","wchan","syscall","limits","maps"):
         try:
             p=Path("/proc")/str(pid)/name
             with p.open("rb") as f:raw=f.read(65537)
@@ -155,7 +155,8 @@ def worker():
             exec(compile(ast.Module(body=matches,type_ignores=[]),filename,"exec"),namespace)
     define("build_hia_sqlite_pager.py",("write_new","assemble"))
     define("build_hia_agent_batch_commit.py",("digest","assemble_adapter","adapter_layout"))
-    report={"schema":"hepta.original-adapter-nm-isolated-diagnostic.v2",
+    report={"schema":"hepta.original-adapter-nm-isolated-diagnostic.v3",
+        "variant":"original-autodetect",
         "source_head":"5cd0aac79eb88481930ff777cbcce5a566b5ab9a",
         "original_ci_run":47063566790,"original_ci_job":144104759314,
         "additional_original_failure":{"run":47057505391,"job":144084473362},
