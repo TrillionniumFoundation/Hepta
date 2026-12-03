@@ -121,6 +121,18 @@ jobs:
             > "$HIA_DERIVATION/bootstrap-source-tests.stdout" \
             2> "$HIA_DERIVATION/bootstrap-source-tests.stderr"
           cat "$HIA_DERIVATION/bootstrap-source-tests.stderr"
+      - name: Check the guarded Store author and all original full-state cases
+        id: store-source-controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m tools.generate_hia_agent_store_loader_sha_inline --check \
+            > "$HIA_DERIVATION/store-author-check.stdout" \
+            2> "$HIA_DERIVATION/store-author-check.stderr"
+          python -B -m unittest -v tests.test_hia_agent_store_loader_sha_inline \
+            > "$HIA_DERIVATION/store-source-tests.stdout" \
+            2> "$HIA_DERIVATION/store-source-tests.stderr"
+          cat "$HIA_DERIVATION/store-source-tests.stderr"
       - name: Execute all original native preseed calls
         id: preseed
         shell: bash
@@ -164,13 +176,16 @@ jobs:
           after = json.loads(native)
           old_files = before['source_identity']['files']
           new_files = after['source_identity']['files']
-          # Startup source authoring: exactly the two exercised bootstrap inputs.
-          # The authority retains all 1882 paths and the original acceptance.
+          # Store source authoring: exactly the three native inputs already exercised
+          # by normal rebase/current-plan and all four complete module controls.
+          # The path set, compiler, catalog, roles, and original budgets stay fixed.
           native_patch = {
-              'examples/hia_bootstrap/worker_bootstrap_flow.hepta':
-                  {'bytes': 103522, 'sha256': 'd288f6409b588a9ddad10264bfe210ce98ac1e3905b908bdf0b0257f40a9b3ca'},
-              'examples/hia_bootstrap/worker_bootstrap_flow_packer.hepta':
-                  {'bytes': 125067, 'sha256': '6fdf05686a50c807e799546e9cf6883511dea6263ff0beecdbf38bec81079d6c'},
+              'examples/hia_bootstrap/agent_store/loader.hepta':
+                  {'bytes': 141628, 'sha256': 'f4e17b34f0b04756e05eb3d1a5030f8c26e92b6350ec5d71ffdd14387de1660c'},
+              'examples/hia_bootstrap/agent_store/build-plan.json':
+                  {'bytes': 27864, 'sha256': '31948dd9619691ff958d1fd090bace07146bca9ec6bccf798e273ba0c0dcf12f'},
+              'examples/hia_bootstrap/agent_store/word_filter.hepta':
+                  {'bytes': 99826, 'sha256': '8152a72b09e9318e31d019956606b6f2957d520d781f3f1d9619f028f1774712'},
           }
           assert len(new_files) == len(old_files) == 1881 and set(new_files) == set(old_files)
           expected = json.loads(json.dumps(before))
@@ -213,8 +228,27 @@ jobs:
               'examples/hia_bootstrap/worker_manifest_current_tables.hiastd',
               'examples/hia_bootstrap/worker_manifest_default_tables.hiastd',
           }
+          additional_name = 'examples/hia_bootstrap/release_stage_additional.hiastd'
+          allowed_native_changes.add(additional_name)
           expected_native_changes = set(prep['changed_sources'])
-          assert contract_name in expected_native_changes and expected_native_changes <= allowed_native_changes
+          assert {contract_name, additional_name} <= expected_native_changes <= allowed_native_changes
+          # The normal release recipe must retain every capture/check/module pin.
+          # Its only changed literal is the actual newly derived Store root SHA.
+          old_additional = subprocess.check_output(
+              ['/usr/bin/git', 'show', 'HEAD:' + additional_name], cwd=source)
+          assert pin(old_additional) == {
+              'bytes': 52878, 'sha256': 'bc51cd8b185305927e27abb28ac5f3102b8c5efe62937aea7fdda9146bf28770'}
+          old_store_root = bytes.fromhex('d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c')
+          new_store_root = bytes.fromhex('746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811')
+          plan = json.loads((source / 'examples/hia_bootstrap/agent_store/build-plan.json').read_bytes())
+          assert plan['expected_root_sha256'] == new_store_root.hex()
+          assert old_additional.count(old_store_root) == 1
+          assert old_additional[18718:18750] == old_store_root
+          additional = (source / additional_name).read_bytes()
+          assert additional == old_additional[:18718] + new_store_root + old_additional[18750:]
+          assert pin(additional) == {
+              'bytes': 52878, 'sha256': 'abb935b64c3648c917e1fda72d3f346c0e8eb188166786ee25f51091114f123e'}
+          assert new_files[additional_name] == pin(additional)['sha256']
           # Bind every actual regenerated input; unrelated source changes refuse.
           changed_contract_inputs = {name for name in new_files if new_files[name] != old_files[name]}
           assert changed_contract_inputs == set(native_patch) | (expected_native_changes - {contract_name})
@@ -258,7 +292,7 @@ jobs:
                   ['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)}
           modified = expected_native_changes | actual_companion_outputs
           original_list = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + source_list], cwd=source)
-          assert original_list == (source / source_list).read_bytes(), 'F8 may not change the native source path set'
+          assert original_list == (source / source_list).read_bytes(), 'Store SHA authoring may not change the native source path set'
           assert contract_name in modified and 1 <= len(modified) <= 64
           status = subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'],
                                            cwd=source, text=True)
