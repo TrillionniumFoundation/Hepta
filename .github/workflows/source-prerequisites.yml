@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 360
     defaults:
       run:
-        working-directory: ${{ runner.temp }}/source-prerequisite-execution
+        working-directory: source-prerequisite-execution
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -34,9 +34,9 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           python -I -B observer/.github/scripts/capture_source.py before "$GITHUB_WORKSPACE/product"
-          git clone --no-hardlinks --no-checkout "$GITHUB_WORKSPACE/product" "$RUNNER_TEMP/source-prerequisite-execution"
-          git -C "$RUNNER_TEMP/source-prerequisite-execution" checkout --detach a4eb9d0bc65216a7c8639d6092fb718048b499c0
-          python -I -B observer/.github/scripts/capture_source.py before "$RUNNER_TEMP/source-prerequisite-execution" execution
+          git clone --no-hardlinks --no-checkout "$GITHUB_WORKSPACE/product" "$GITHUB_WORKSPACE/source-prerequisite-execution"
+          git -C "$GITHUB_WORKSPACE/source-prerequisite-execution" checkout --detach a4eb9d0bc65216a7c8639d6092fb718048b499c0
+          python -I -B observer/.github/scripts/capture_source.py before "$GITHUB_WORKSPACE/source-prerequisite-execution" execution
       - name: Regenerate actual HIA sources
         run: |
           set -eu
@@ -52,7 +52,7 @@ jobs:
       - name: Complete original execution result and exact generator effects
         if: ${{ always() }}
         working-directory: ${{ github.workspace }}
-        run: python -I -B observer/.github/scripts/capture_source.py after "$RUNNER_TEMP/source-prerequisite-execution" execution
+        run: python -I -B observer/.github/scripts/capture_source.py after "$GITHUB_WORKSPACE/source-prerequisite-execution" execution
       - name: Complete actual product source custody after
         if: ${{ always() }}
         working-directory: ${{ github.workspace }}
