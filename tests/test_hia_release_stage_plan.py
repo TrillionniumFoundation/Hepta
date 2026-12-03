@@ -161,7 +161,7 @@ class ReleaseStageNativeTests(unittest.TestCase):
 
     def test_complete_native_plan_matches_every_declared_record(self):
         stages, outputs, records = decode_plan(self.invoke(TABLE.read_bytes()))
-        self.assertEqual((stages, outputs), (10, 66))
+        self.assertEqual((stages, outputs), (14, 84))
         expected = [(KINDS[r[0]], int(r[1]), r[2:]) for r in rows()]
         self.assertEqual(records, expected)
 
@@ -171,7 +171,7 @@ class ReleaseStageNativeTests(unittest.TestCase):
         duplicate = next(line for line in lines if line.startswith(b'compile\t2\t'))
         invalid = (
             valid[:-1], valid + b'\0', valid.replace(b'HIASTG01\t', b'HIASTG01x\t', 1),
-            valid.replace(b'\t10\t66\n', b'\t10\t65\n', 1),
+            valid.replace(b'\t14\t84\n', b'\t14\t83\n', 1),
             valid.replace(b'stage\t2\t', b'stage\t3\t', 1),
             valid.replace(b'need\t3\t1\thia-safe-core-prove', b'need\t3\t4\thia-safe-core-prove', 1),
             valid.replace(b'need\t3\t1\thia-safe-core-prove', b'need\t3\t1\thia-missing', 1),

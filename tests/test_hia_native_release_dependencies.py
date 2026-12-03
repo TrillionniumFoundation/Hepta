@@ -36,7 +36,7 @@ class NativeReleaseDependencyTests(unittest.TestCase):
             table = root / TABLE
             table.parent.mkdir(parents=True)
             # This is the original broken aggregate: stage 14 rows with a stage 13 header.
-            table.write_bytes(b'stage\t13\t81\n' + original.split(b'\n', 1)[1])
+            table.write_bytes(b'HIASTG01\t13\t81\n' + original.split(b'\n', 1)[1])
             with self.assertRaisesRegex(ValueError, 'stage out of range'):
                 read_source_table(table.read_bytes())
             register_stage(paths, resources, recipe.published, root=root)

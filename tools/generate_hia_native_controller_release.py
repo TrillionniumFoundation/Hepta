@@ -374,7 +374,7 @@ def main():
     lines = table.read_text().splitlines()
     assert lines, 'empty native stage inventory'
     header = lines[0].split('\t')
-    assert len(header) == 3 and header[0] == 'stage' and 10 <= int(header[1]) <= 16, header
+    assert len(header) == 3 and header[0] == 'HIASTG01' and 10 <= int(header[1]) <= 16, header
     # The first line is the aggregate count, not stage 11's data. Preserve
     # it and the first stage's source-builder requirement on every replay.
     later = [line for line in lines[1:] if int(line.split('\t')[1]) > 11]

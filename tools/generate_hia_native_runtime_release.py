@@ -75,7 +75,7 @@ def register_stage(paths, resources, published):
     table = ROOT / BOOT / 'release_stage_sources.tsv'
     lines = table.read_text('ascii').splitlines()
     header = lines[0].split('\t')
-    assert header[0] == 'stage' and 11 <= int(header[1]) <= 16, header
+    assert header[0] == 'HIASTG01' and 11 <= int(header[1]) <= 16, header
     records = [line for line in lines[1:] if line.split('\t')[1] != '12']
     before = [line for line in records if int(line.split('\t')[1]) < 12]
     after = [line for line in records if int(line.split('\t')[1]) > 12]
@@ -91,7 +91,7 @@ def register_stage(paths, resources, published):
     rows.append('framing\t12\t0\tHIANDP01\tqualified-source-module-wrapper-output-binding')
     stage_count = max(int(header[1]), 12)
     output_count = sum(line.startswith('output\t') for line in records) + len(published)
-    final = ['stage\t' + str(stage_count) + '\t' + str(output_count)] + before + rows + after
+    final = ['HIASTG01\t' + str(stage_count) + '\t' + str(output_count)] + before + rows + after
     encoded = ('\n'.join(final) + '\n').encode('ascii')
     assert len(encoded) <= 262144 and output_count <= 128
     assert sum(line.startswith('compile\t') for line in final) <= 1024

@@ -136,7 +136,7 @@ def read_recipe(raw):
 def read_source_table(raw):
     try:
         rows = [line.split('\t') for line in raw.decode('ascii').splitlines()]
-        if not rows or len(rows[0]) != 3 or rows[0][0] != 'stage':
+        if not rows or len(rows[0]) != 3 or rows[0][0] != 'HIASTG01':
             raise ValueError('missing native release source table header')
         stages, output_count = int(rows[0][1]), int(rows[0][2])
         if not 1 <= stages <= 512 or not 1 <= output_count <= 512:
@@ -150,7 +150,12 @@ def read_source_table(raw):
             stage = int(row[1])
             if not 1 <= stage <= stages:
                 raise ValueError('native release source table stage out of range')
-            seen_stages.add(stage)
+            if row[0] == 'stage':
+                if stage in seen_stages:
+                    raise ValueError('duplicate native release stage declaration')
+                seen_stages.add(stage)
+            elif stage not in seen_stages:
+                raise ValueError('native release source table omits a stage declaration')
             if row[0] == 'compile':
                 sources.add(source_path(PROGRAMS + row[4]))
             elif row[0] == 'kit':
