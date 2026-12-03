@@ -1,0 +1,55 @@
+name: Independent opcode native raw result readback
+on:
+  push:
+    branches:
+      - 'codex/evidence-qualification-opcode-native-readback-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-original-result:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out only the read-only observer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select an independent private output
+        shell: bash
+        run: echo "READBACK=$RUNNER_TEMP/opcode-native-readback-v1" >> "$GITHUB_ENV"
+      - name: Parse observer without running product code
+        shell: bash
+        run: python3 -I -B -c 'import ast,pathlib; ast.parse(pathlib.Path("scripts/read_opcode_native_result.py").read_bytes())'
+      - name: Read the entire fixed official result and every original native exchange
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          timeout --signal=TERM --kill-after=3s 300s python3 -I -B scripts/read_opcode_native_result.py \
+            "$READBACK" 4a2937190e2fd2b9672c3b827ffd4f3fad0423ad1ac47565b53a6ec13aad3bbd \
+            > "$READBACK.stdout" 2> "$READBACK.stderr"
+          code=$?
+          set -e
+          cat "$READBACK.stdout"
+          cat "$READBACK.stderr"
+          exit "$code"
+      - name: Preserve full raw readback and any HOLD
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: opcode-native-complete-readback-and-lossless-original-members
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
+          path: |
+            ${{ env.READBACK }}/*.json
+            ${{ env.READBACK }}/complete-reports.json.gz
+            ${{ env.READBACK }}/all-original-members.tar.xz
+            ${{ env.READBACK }}.stdout
+            ${{ env.READBACK }}.stderr
