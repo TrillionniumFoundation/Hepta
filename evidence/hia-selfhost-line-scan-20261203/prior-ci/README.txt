@@ -1,0 +1,1 @@
+These are the original CI outcomes at the five-file component source commit 3534e7285bf30e8c66f9776052dd71c2cb7bf60f before normal source authoring and delivery regeneration. All failure and skipped successors remain failures/skipped. The native-record B1 mismatch is a fixed compiler pin, not a native compiler crash; no selector or historical pin has been changed.
