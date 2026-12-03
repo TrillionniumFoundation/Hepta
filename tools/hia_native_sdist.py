@@ -624,6 +624,7 @@ def stage_frontend_sources(destination, root=ROOT):
 def stage_source_snapshot(destination, root=ROOT):
     """Stage the complete declared development inputs for an explicit QA build."""
     from tools.hia_selfhost_contract import CONTRACT_PATH, SOURCE_FILES
+    from tools.hia_release_contract import validate_release_contract
     from tools.build_hia_native_distribution import fingerprint
     root, destination = Path(root).absolute(), Path(destination).absolute()
     _require(destination.is_dir() and not any(destination.iterdir()),
@@ -642,7 +643,11 @@ def stage_source_snapshot(destination, root=ROOT):
     contract_raw = contract_path.read_bytes()
     _require(_pin(contract_raw) == {key: contract_before[key] for key in ("bytes", "sha256")},
              "source contract changed before staging")
-    declared = _json(contract_raw)["source_identity"]["files"]
+    admitted = validate_release_contract(root)
+    _require(fingerprint(contract_path) == contract_before
+             and _json(contract_raw) == admitted,
+             "source contract changed during admission")
+    declared = admitted["source_identity"]["files"]
     _require(type(declared) is dict, "source contract input map differs")
     names = sorted(set(SOURCE_FILES) | set(REQUIRED) | package_sources | set(declared))
     files, captures = {}, {}
@@ -653,7 +658,8 @@ def stage_source_snapshot(destination, root=ROOT):
         if name == CONTRACT_PATH:
             _require(before == contract_before, "source contract changed during staging")
         if name in declared:
-            _require(before["sha256"] == declared[name], "declared cold source differs: " + name)
+            _require(before["sha256"] == declared[name],
+                     "source differs from the admitted contract: " + name)
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
         with original.open("rb") as inp, target.open("xb") as out:
@@ -671,7 +677,7 @@ def stage_source_snapshot(destination, root=ROOT):
               "reference_profile_requires_explicit_selection": True,
               "source_archive_contains_development_inputs": True, "origin_head": origin,
               "origin_head_is_not_a_reconstructed_build_identity": True, "files": files}
-    (destination / MARKER).write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
     for name, before in captures.items():
         _require(fingerprint(root / name) == before, "source input changed at staging readback")
+    (destination / MARKER).write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
     return record

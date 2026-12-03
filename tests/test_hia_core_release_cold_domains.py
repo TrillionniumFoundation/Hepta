@@ -20,7 +20,7 @@ from tools import build_hia_core_admission_cli as core
 from tools import build_hia_core_patch_result_cli as patch_result
 from tools import build_hia_source_build as source_builder
 from tools import build_hia_json_preflight as admission
-from tools.hia_selfhost_contract import CONTRACT_PATH
+from tools.hia_selfhost_contract import CONTRACT_PATH, PROFILE
 from tools.hia_release_contract import source_domain, validate_release_contract
 from tools.hia_native_worker_source_authority import SOURCE_SUFFIXES
 from tests import test_hia_native_cold_component as native_controls
@@ -57,7 +57,7 @@ class CoreReleaseColdDomainTests(unittest.TestCase):
 
     def hosted(self):
         return {"schema": "hepta.hia.selfhost-cold-replay.v1",
-                "profile": core.PROFILE, "status": "COLD_SELFHOST_REPLAY_PASS",
+                "profile": PROFILE, "status": "COLD_SELFHOST_REPLAY_PASS",
                 "returncode": 0,
                 "checks": {name: True for name in patch_result.REQUIRED_CHECKS},
                 "source_manifest": self.sources,
@@ -276,7 +276,8 @@ class SourceBuilderColdCustodyTests(unittest.TestCase):
         path, report = self.build(legacy=True, sources=complete)
         self.assertEqual(path.read_bytes(), self.payload)
         self.assertNotIn("component_input_custody", report)
-        with self.assertRaisesRegex(ValueError, "source missing from matching cold contract"):
+        with self.assertRaisesRegex(
+                ValueError, "legacy component inputs are not bound by the complete cold source"):
             self.build(legacy=True)
         self.assertFalse(self.output.exists())
 

@@ -149,6 +149,8 @@ INSTALLER_SOURCES = (
     'tools/hia_release_install_syscalls.S',
     'tools/build_hia_release_install.py',
 )
+INSTALLER_CUSTODY_INPUTS = (*INSTALLER_SOURCES, *DEVELOPMENT_INPUTS,
+                            'tools/hia_sqlite_build_inputs.py')
 NEGATIVE_ZERO = object()
 
 
@@ -730,7 +732,7 @@ def installer_evidence(capture, report, repo, development, compiler, *, native_c
         require(exact(build['source_sha256'], expected_sources), 'installer source inventory/pins differ')
         native_development_inputs(capture, repo, build.get('development_inputs'))
         native_custody(capture, repo, build.get('component_input_custody'), native_context,
-                       (*INSTALLER_SOURCES, *DEVELOPMENT_INPUTS))
+                       INSTALLER_CUSTODY_INPUTS)
     images = []
     for label, source_name in labels:
         image = capture.take(folder / (label + '.image.bin'))

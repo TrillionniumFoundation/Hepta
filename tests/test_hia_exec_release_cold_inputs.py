@@ -35,7 +35,7 @@ class ExecReleaseColdInputTests(unittest.TestCase):
         self.base = Path(temporary.name).resolve()
         self.root = self.base / "authoring"
         self.root.mkdir()
-        names = set(reader.EXEC_SOURCES) | set(reader.INSTALLER_SOURCES) | set(reader.DEVELOPMENT_INPUTS)
+        names = set(reader.EXEC_SOURCES) | set(reader.INSTALLER_CUSTODY_INPUTS) | set(reader.DEVELOPMENT_INPUTS)
         names.add("tools/hia_selfhost_process_owner.py")
         for name in names:
             path = self.root / name
@@ -447,6 +447,10 @@ print('PASS_ISOLATED_DATA_READER_NONEXECUTING_CONTROL')
             lambda row: row["development_inputs"].pop("tools/hia_cold_compiler.py"),
             lambda row: row["component_input_custody"]["host_authoring_inputs"][
                 "tools/build_hia_release_install.py"].update(git_blob="0" * 40),
+            lambda row: row["component_input_custody"]["host_authoring_inputs"].pop(
+                "tools/hia_sqlite_build_inputs.py"),
+            lambda row: row["component_input_custody"]["host_authoring_inputs"][
+                "tools/hia_sqlite_build_inputs.py"].update(sha256="0" * 64),
         )
         for mutation in mutations:
             record = deepcopy(good)
