@@ -1,0 +1,111 @@
+{
+  "schema": "hia.bootstrap-store-session.full-worker-abba-continuation-plan.v3",
+  "source_commit": "11c9ddb3cb57cc339a2252a766077cb2efcd8618",
+  "source_tree": "c9cbf502cec10483409ce6d8a6c27c5b7919a879",
+  "source_base": "f514e5c4853e053d7de3ff363dff80f39d0a05b8",
+  "scope": "Four original full Worker existing-state calls; component evidence, not source-derived/common-install qualification.",
+  "host": "rog",
+  "order": [
+    "A",
+    "B",
+    "B",
+    "A"
+  ],
+  "samples_per_arm": 2,
+  "automatic_retry": false,
+  "warmups": 0,
+  "metric": "Original owned observer work_seconds including full native startup and call; aggregate preparation/validation costs separately retained.",
+  "baseline": {
+    "entry_sha256": "fb92e449688348aef1382e5cc7a368c1186e422a6df4b55affd3d121ed4fcbf0",
+    "entry_bytes": 726500,
+    "role_count": 168,
+    "role_bytes": 79056748
+  },
+  "candidate": {
+    "entry_sha256": "e1af9bd6672e74461a4ea40cd93f8fe930b79f9defdefca53a7c9964ac6ebd84",
+    "entry_bytes": 726500,
+    "role_count": 168,
+    "role_bytes": 79159794
+  },
+  "authority_delta": [
+    "hia-agent-discovery-carrier",
+    "hia-agent-discovery-bootstrap-carrier"
+  ],
+  "work_limit_seconds": 120,
+  "cleanup_limit_seconds": 3,
+  "aggregate_observation_limit_seconds": 600,
+  "input_sha256": "95c3383952588c748a7d1efda2136fdb0128c257a43feb228b286774f1aa4dec",
+  "input_bytes": 350,
+  "state_template": "full-entry-native-session-v2/private-state",
+  "state_template_regular_files": 69,
+  "output_sha256": "26650fe006a7500b1aacc60b0605ff4b8a7767e3744d3c5d181ddb1889cf70c3",
+  "output_bytes": 1616,
+  "native_roles_reauthenticated_every_call": true,
+  "every_native_begin_revalidates_namespace_wal_anchor": true,
+  "state_clones": "Four independent full byte/mode copies of the same completed namespace; no original state is written.",
+  "validator_git_blob": "b55fb35ec0124a89d81ed447dfd9b2de413eb3b9",
+  "owned_observer_sha256": "51166edccbec513783dbcbf3611761634edd2c4f2d72e4e70779810f5f635c1b",
+  "stop_rule": "No retries, replacement samples or reordered calls. Any authority, result, cleanup or input-custody violation leaves HOLD and stops the remaining timed sequence.",
+  "qualification": {
+    "normal_author": false,
+    "seven_stage": false,
+    "common_campaign": false,
+    "mcp_context_600000ms": false,
+    "cold_180_plus_3": false
+  },
+  "previous_plan": {
+    "commit": "99726300226b5c00a14ba615f19906f2c8bd40d8",
+    "native_calls": 0,
+    "performance_samples": 0,
+    "status": "HOLD",
+    "job_id": "1a23d46e312-e37d-64cd",
+    "reason": "Observer compared the path+hex-digest entry section to full capsule bytes. Original entry ABI retains capsule filename and SHA256; source and product bytes are unchanged."
+  },
+  "entry_capsule_binding": "Use original strict h.words reader for the existing two NUL-terminated fields: exact capsule basename and full actual capsule SHA256.",
+  "continuation": {
+    "native_slots": [
+      3,
+      4
+    ],
+    "native_order": [
+      "B",
+      "A"
+    ],
+    "reuse_slots": [
+      1,
+      2
+    ],
+    "new_total_native_calls": 2,
+    "prior_observer_commit": "181e8f3b6dc6a30d671fd7204d235232c068344f",
+    "prior_job_id": "1a23d49629a-e37d-64e9",
+    "prior_job_created_unix_ms": 1796324549274,
+    "prior_report": {
+      "bytes": 651820,
+      "sha256": "dc908050291898761627aea6a6cae75beaf73539b8f0d724500ce2999e78a653",
+      "status": "HOLD",
+      "reason": "Observer exclusive-create REPORT.partial.json repeated after successful slot2."
+    },
+    "prior_processes": [
+      {
+        "slot": 1,
+        "arm": "A",
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-bootstrap-store-session-20261203-2c4ada-v1/full-worker-abba-v2/calls/01-A/process.json",
+        "bytes": 2892,
+        "sha256": "3739f42f40415d4e9d8607a50c2f59928eb09bece07fb4ac6a3b37a0875c34c8",
+        "work_seconds": 27.779580716975033,
+        "cleanup_seconds": 0.0016394840204156935
+      },
+      {
+        "slot": 2,
+        "arm": "B",
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-bootstrap-store-session-20261203-2c4ada-v1/full-worker-abba-v2/calls/02-B/process.json",
+        "bytes": 2867,
+        "sha256": "9afa8ae67704f65593d1b47fad0b0da428243aa25cfe673a286321a77a0f8956",
+        "work_seconds": 19.22084070596611,
+        "cleanup_seconds": 0.0017425870173610747
+      }
+    ],
+    "preserve_original_tree": true,
+    "interruption_scope": "Original HOLD and first two samples are immutable. Only unexecuted slots resume in new private copies. Record wall pause and all observation cost; this is not an uninterrupted ABBA or a successful original aggregate owner."
+  }
+}
