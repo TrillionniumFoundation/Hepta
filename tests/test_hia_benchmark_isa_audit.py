@@ -169,6 +169,23 @@ class LoadedIsaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not a declared ELF relocation"):
             audit_loaded_symbols(path, ["kernel"])
 
+    def test_nested_abort_frames_do_not_imply_conditional_callees_are_terminal(self):
+        path = self.assembly("nested-abort", ".global kernel\n.type kernel,@function\nkernel:\n"
+            "call QWORD PTR [rip+slot]\n.size kernel,.-kernel\n"
+            "vmovdqu64 zmm0,ZMMWORD PTR [rdi]\n"
+            "wrapper:\npush rbp\nmov rbp,rsp\ncall inner\n"
+            "jmp rax\ninner:\npush rbp\nmov rbp,rsp\ncall abort@PLT\n"
+            '.section .data.rel.ro,"aw",@progbits\nslot:\n.quad wrapper', extra=("-lc",))
+        report = audit_loaded_symbols(path, ["kernel"])
+        self.assertTrue(report["ok"])
+        self.assertEqual([row["name"] for row in report["explicit_terminal_boundaries"]], ["abort"])
+        path = self.assembly("conditional-abort", ".global kernel\n.type kernel,@function\nkernel:\n"
+            "call wrapper\nvmovdqu64 zmm0,ZMMWORD PTR [rdi]\nret\n.size kernel,.-kernel\n"
+            "wrapper:\ntest edi,edi\nje returning\ncall abort@PLT\nreturning:\nret",
+            extra=("-lc",))
+        with self.assertRaisesRegex(ValueError, "EVEX"):
+            audit_loaded_symbols(path, ["kernel"])
+
     def test_actual_loaded_byte_change_is_refused(self):
         path = self.assembly("changed", ".global kernel\n.type kernel,@function\nkernel:\n"
                              "xor eax,eax\nret\n.size kernel,.-kernel")

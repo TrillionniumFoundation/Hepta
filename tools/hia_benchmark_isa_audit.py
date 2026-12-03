@@ -295,18 +295,20 @@ def audit_loaded_symbols(path, symbols, *, observer=None, assembler=None):
             images[key] = LoadedImage(file, info.base, observer)
         return key, address - info.base
 
-    def nonreturning_import_thunk(key, offset):
-        """Recognize only a straight PLT forwarding chain to the abort boundary.
+    def nonreturning_abort_chain(key, offset):
+        """Recognize a bounded straight forwarding chain to the abort boundary.
 
         A direct CALL to abort@PLT has no return edge. Walking its lexical
         successor can otherwise cross a cold function's end into unrelated
         startup code. No unknown indirect transfer or ordinary callee is
-        assumed non-returning; every forwarding byte and the actual GOT target
-        are checked again by the normal closure walk.
+        assumed non-returning. Only NOPs, exact frame setup, and declared direct
+        or same-image relative transfers are followed. A return, branch, cycle,
+        unknown instruction, or nonterminal import gives no such conclusion.
+        Every byte and actual pointer is checked by the normal closure walk.
         """
         seen = set()
         image = images[key]
-        for _ in range(16):
+        for _ in range(64):
             if offset in seen:
                 return False
             seen.add(offset)
@@ -314,10 +316,11 @@ def audit_loaded_symbols(path, symbols, *, observer=None, assembler=None):
             mnemonic, operand = operation(row["assembly"])
             following = offset + len(row["raw"])
             if mnemonic == "nop" or (row["raw"] == bytes.fromhex("f30f1efa")
-                                      and row["assembly"] == "endbr64"):
+                                      and row["assembly"] == "endbr64") or row["raw"] in (
+                                          bytes.fromhex("55"), bytes.fromhex("4889e5")):
                 offset = following
                 continue
-            if mnemonic != "jmp":
+            if mnemonic not in ("jmp", "call"):
                 return False
             direct = DIRECT.fullmatch(operand)
             if direct:
@@ -329,7 +332,17 @@ def audit_loaded_symbols(path, symbols, *, observer=None, assembler=None):
             disp = int(indirect["disp"], 16) * (-1 if indirect["sign"] == "-" else 1)
             slot = following + disp
             imported = image.relocations.get(slot)
-            if imported is None or imported["name"] not in TERMINAL_IMPORTS:
+            if imported is None:
+                return False
+            if imported["kind"] == 8:
+                address, = struct.unpack("<Q", image.bytes_at(slot, 8, False))
+                require(address == image.base + imported["addend"],
+                        "actual local relative pointer differs from ELF addend")
+                require(locate(address) == (key, imported["addend"]),
+                        "relative control transfer escapes its declared image")
+                offset = imported["addend"]
+                continue
+            if imported["name"] not in TERMINAL_IMPORTS:
                 return False
             require(imported["addend"] == 0, "imported call has an unregistered addend")
             address, = struct.unpack("<Q", image.bytes_at(slot, 8, False))
@@ -364,7 +377,7 @@ def audit_loaded_symbols(path, symbols, *, observer=None, assembler=None):
                 if direct:
                     target = (key, int(direct[1], 16))
                     if mnemonic == "call":
-                        terminal = nonreturning_import_thunk(*target)
+                        terminal = nonreturning_abort_chain(*target)
                 else:
                     indirect = INDIRECT_RIP.fullmatch(operand)
                     require(indirect is not None and mnemonic in ("call", "jmp"),
@@ -384,7 +397,7 @@ def audit_loaded_symbols(path, symbols, *, observer=None, assembler=None):
                             target_offset=imported["addend"], actual_pointer=address,
                             observation="actual pointer equals loaded base plus ELF RELATIVE addend"))
                         if mnemonic == "call":
-                            terminal = nonreturning_import_thunk(*target)
+                            terminal = nonreturning_abort_chain(*target)
                     else:
                         require(imported["addend"] == 0, "imported call has an unregistered addend")
                         name = imported["name"]

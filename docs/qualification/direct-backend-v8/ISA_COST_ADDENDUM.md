@@ -27,12 +27,14 @@ outside the observation. The untouched timing driver runs in separate fresh
 processes with the registered affinity, environment, and pinned dependencies;
 the result does not claim to trace all timed processes.
 
-A direct call to the abort boundary is recognized only through a bounded,
-straight PLT forwarding chain and its actual loaded GOT binding. Its lexical
-successor is unreachable. Ordinary callees retain their return edge, and an
+A call to the abort boundary is recognized only through a bounded, straight
+forwarding chain and its actual loaded GOT binding. Only NOPs, exact frame setup,
+and declared direct or same-image relative transfers are allowed in that chain.
+Its lexical successor is unreachable. Ordinary callees retain their return edge, and an
 unknown register jump is still refused. Native controls distinguish an abort
 call followed by unreachable EVEX bytes from a returning call followed by
-reachable EVEX bytes.
+reachable EVEX bytes, and distinguish Rust's nested abort frames from a
+conditional callee that can return.
 
 Statically declared `R_X86_64_RELATIVE` pointers used by Rust are also followed,
 only when the actual pointer equals the loaded image base plus the exact ELF
