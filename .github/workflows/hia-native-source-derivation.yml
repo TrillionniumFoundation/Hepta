@@ -4,6 +4,14 @@ on:
   push:
     paths:
       - '.github/workflows/hia-native-source-derivation.yml'
+      - 'tools/generate_hia_worker_install_bind.py'
+      - 'examples/hia_bootstrap/source_worker_install_bind.hepta'
+      - 'examples/hia_bootstrap/source_worker_install_bind_v1.hepta'
+      - 'tests/test_hia_worker_install_result.py'
+      - 'tools/generate_hia_mcp_service_config.py'
+      - 'examples/hia_bootstrap/mcp_service_config.hepta'
+      - 'tools/qualify_hia_mcp_service_config.py'
+      - 'tools/qualify_hia_job_launch.py'
       - 'tools/author_hia_native_distribution_frontend.py'
       - 'tools/export_hia_native_cold_bootstrap.py'
       - 'tools/hia_native_cold_preseed.py'
@@ -168,7 +176,7 @@ jobs:
           assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
           assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1882
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
-          assert sha256((root / 'preparation/source-manifest.hiasxm').read_bytes()).hexdigest() == 'ec118e5581d998f31943585dfd6ec42b53a2922bf7b5e06b29ed8fb5e3ff03e2'
+          assert sha256((root / 'preparation/source-manifest.hiasxm').read_bytes()).hexdigest() == '617a3455f893c2f4e1e564364bdc7d1299c4e406828bf7b79042a7c7c4c7eb23'
           assert not subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'])
           PY
       - name: Observe normal source authoring of all five frontend inputs
