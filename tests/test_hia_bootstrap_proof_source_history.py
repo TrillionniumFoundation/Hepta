@@ -213,5 +213,99 @@ class BootstrapProofSourceHistoryTests(unittest.TestCase):
                         path.chmod(0o644)
 
 
+class RetainedProofCallerSourceTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(prefix="hia-retained-proof-caller-")
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve(strict=True)
+        self.name = generation.PROOF_CALLER_SOURCE
+        self.current = {name: (ROOT / name).read_bytes() for name in (self.name, H)}
+        for name, raw in self.current.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+            path.chmod(0o644)
+        self.prior, _ = proof.predecessor(self.current[self.name])
+
+    def invoke(self):
+        history = generation.PhysicalHistory(self.root, Path.read_bytes)
+        sources, report = generation._retained_proof_caller_source(history, (self.name,))
+        return sources, report, history
+
+    def test_complete_current_proof_tests_remain_physical_while_prior_bytes_are_separate(self):
+        before = {name: ((self.root / name).read_bytes(), (self.root / name).stat().st_ctime_ns)
+                  for name in self.current}
+        sources, report, history = self.invoke()
+        self.assertEqual(sources, {self.name: self.prior})
+        self.assertEqual(generation.pin(self.prior), {
+            "bytes": 24953, "sha256": "cb958dfdac9ae83b421a55c34109247dbda64af85171525969da55ad3a6d1f03"})
+        self.assertEqual(report["physical_current"], {
+            "bytes": 25975, "sha256": "b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb"})
+        self.assertEqual(history.captures, self.current)
+        self.assertEqual(history.prior_sources, {})
+        self.assertTrue(report["complete_inverse_and_forward_replay_verified"])
+        for key in ("physical_capture_rewritten", "prior_projection_is_physical_source",
+                    "current_product_execution_qualified", "whole_native_stack_qualified"):
+            self.assertIs(report[key], False)
+        self.assertEqual({name: ((self.root / name).read_bytes(), (self.root / name).stat().st_ctime_ns)
+                          for name in self.current}, before)
+
+    def test_the_already_retained_proof_source_borrows_no_new_helper(self):
+        (self.root / self.name).write_bytes(self.prior)
+        (self.root / H).unlink()
+        sources, report, history = self.invoke()
+        self.assertEqual((sources, report), ({}, None))
+        self.assertEqual(history.captures, {self.name: self.prior})
+
+    def test_missing_or_unknown_proof_source_is_refused(self):
+        path = self.root / self.name
+        for raw in (None, self.current[self.name] + b"\n", self.prior + b"\n"):
+            with self.subTest(missing=raw is None):
+                if raw is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(raw)
+                try:
+                    with self.assertRaises((OSError, ValueError)):
+                        self.invoke()
+                finally:
+                    path.write_bytes(self.current[self.name])
+                    path.chmod(0o644)
+
+    def test_current_proof_source_requires_complete_physical_helper(self):
+        path = self.root / H
+        for missing in (False, True):
+            with self.subTest(missing=missing):
+                if missing:
+                    path.unlink()
+                else:
+                    path.write_bytes(self.current[H] + b"\n")
+                try:
+                    with self.assertRaises((OSError, ValueError)):
+                        self.invoke()
+                finally:
+                    path.write_bytes(self.current[H])
+                    path.chmod(0o644)
+
+    def test_unselected_proof_source_cannot_acquire_an_authority(self):
+        def forbidden(path):
+            self.fail("an unrelated source domain captured proof data: " + str(path))
+        history = generation.PhysicalHistory(self.root, forbidden)
+        self.assertEqual(generation._retained_proof_caller_source(history, (Q, R)), ({}, None))
+        self.assertEqual(history.captures, {})
+
+    def test_late_current_proof_or_helper_changes_are_refused(self):
+        for name in self.current:
+            with self.subTest(name=name):
+                _, _, history = self.invoke()
+                path = self.root / name
+                path.write_bytes(self.current[name] + b"\n")
+                try:
+                    with self.assertRaisesRegex(ValueError, "physical input changed"):
+                        history.capture(path)
+                finally:
+                    path.write_bytes(self.current[name])
+
+
 if __name__ == "__main__":
     unittest.main()

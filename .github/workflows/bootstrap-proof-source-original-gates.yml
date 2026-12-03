@@ -91,6 +91,9 @@ jobs:
       - name: Verify the complete physical checkout again
         if: ${{ always() }}
         run: python -I -B observer/.github/scripts/capture_bootstrap_proof_source.py after "$GITHUB_WORKSPACE/product"
+      - name: Publish each original outcome and complete retained failure streams
+        if: ${{ always() }}
+        run: python -I -B observer/.github/scripts/report_bootstrap_source_outcomes.py
       - name: Retain original outcomes and complete streams
         if: ${{ always() }}
         uses: actions/upload-artifact@v4

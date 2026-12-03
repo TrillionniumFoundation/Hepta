@@ -536,6 +536,24 @@ def proof_caller_source_predecessor(history, raw):
     return prior, {"reader": {"path": PROOF_CALLER_HISTORY, **pin(helper)}, **review}
 
 
+PROOF_CALLER_SOURCE_PRIOR = {"bytes": 24953,
+    "sha256": "cb958dfdac9ae83b421a55c34109247dbda64af85171525969da55ad3a6d1f03"}
+
+
+def _retained_proof_caller_source(history, names):
+    """Keep the complete physical proof tests before selecting older source data."""
+    if PROOF_CALLER_SOURCE not in names:
+        return {}, None
+    physical = history.capture(history.root / PROOF_CALLER_SOURCE)
+    if pin(physical) == PROOF_CALLER_SOURCE_PRIOR:
+        return {}, None
+    predecessor, review = proof_caller_source_predecessor(history, physical)
+    if pin(predecessor) != PROOF_CALLER_SOURCE_PRIOR:
+        raise ValueError("retained proof caller complete predecessor differs")
+    return {PROOF_CALLER_SOURCE: predecessor}, {
+        "scope": "EXPLICIT_RETAINED_PROOF_CALLER_SOURCE_DATA_ONLY", **review}
+
+
 QUALIFIER_CALLER_SOURCES = (
     'tests/test_hia_native_build_admission_native.py',
     'tools/qualify_hia_native_build_admission_callers.py',
@@ -1738,6 +1756,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     scoped_sources, scoped_review = ({}, None)
     scoped_reader_sources, scoped_reader_review = ({}, None)
     bootstrap_sources, bootstrap_review = ({}, None)
+    proof_sources, proof_review = ({}, None)
     cold_support_sources, cold_support_review = ({}, None)
     if project_store_sources:
         store_sources, store_review = _retained_store_sources(history, names)
@@ -1748,10 +1767,12 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         scoped_reader_sources, scoped_reader_review = _scoped_reader_predecessor(
             history, names, scoped_sources, scoped_review)
         bootstrap_sources, bootstrap_review = _bootstrap_source_predecessor(history, names)
+        proof_sources, proof_review = _retained_proof_caller_source(history, names)
         cold_support_sources, cold_support_review = _retained_cold_compiler_source(history, names)
     scoped_review_before = json.dumps(scoped_review, sort_keys=True)
     scoped_reader_review_before = json.dumps(scoped_reader_review, sort_keys=True)
     bootstrap_review_before = json.dumps(bootstrap_review, sort_keys=True)
+    proof_review_before = json.dumps(proof_review, sort_keys=True)
     cold_support_review_before = json.dumps(cold_support_review, sort_keys=True)
     unified_review_before = json.dumps(unified_review, sort_keys=True)
     component_review = component_history[2] if component_history is not None else None
@@ -1780,7 +1801,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         if type(name) is not str:
             raise ValueError('original source view has a non-string source name')
         actual = history.capture(history.root / name)
-        raw = qualifier_sources.get(name, store_sources.get(name, history.prior_sources.get(name, actual)))
+        raw = qualifier_sources.get(name, store_sources.get(name,
+            history.prior_sources.get(name, proof_sources.get(name, actual))))
         if registration_history is not None and name == registration.SOURCE:
             raw = registration_history['prior']
         if caller_history is not None and name in caller_views.CURRENT:
@@ -1837,6 +1859,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['retained_scoped_source_history'] = scoped_review
     record['retained_scoped_reader_source_history'] = scoped_reader_review
     record['retained_bootstrap_source_history'] = bootstrap_review
+    record['retained_proof_caller_source_history'] = proof_review
     record['retained_cold_compiler_source_history'] = cold_support_review
     record['retained_original_component_reader_history'] = component_review
     record['caller_qualifier_source_history'] = qualifier_review
@@ -1859,6 +1882,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             from tools import hia_native_cold_caller_history as cold
             cold.verify_unchanged(qualifier_history)
         verify_unchanged(history)
+        if (json.dumps(proof_review, sort_keys=True) != proof_review_before
+                or json.dumps(record.get('retained_proof_caller_source_history'),
+                              sort_keys=True) != proof_review_before):
+            raise ValueError('retained proof caller source history review changed')
         if (json.dumps(store_test_reader_review, sort_keys=True) != store_test_reader_review_before
                 or json.dumps(record.get('retained_store_test_entry_reader_source_history'),
                               sort_keys=True) != store_test_reader_review_before):
