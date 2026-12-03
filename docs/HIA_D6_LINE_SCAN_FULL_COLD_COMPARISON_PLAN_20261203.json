@@ -1,0 +1,117 @@
+{
+  "schema": "hepta.hia.D6-line-scan-full-cold-comparison-plan.v1",
+  "status": "REGISTERED_NOT_EXECUTED",
+  "baseline": {
+    "source_head": "c981ee2e9a51406803735c230177321c5cdf59b4",
+    "source_tree": "77e7e208f67ed5cfd6369548164e316feaf8cc17",
+    "scope": "D6 complete original source; new original cold for each comparison slot"
+  },
+  "component": {
+    "source_head": "3534e7285bf30e8c66f9776052dd71c2cb7bf60f",
+    "source_tree": "8e65e3fbecb5c16e53ce0001748266f6180eb143",
+    "native_patch": {
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "bytes": 474369,
+      "sha256": "0b0ddafaa053e93023f7aafb91150c55ce3d242044c1a3add8e80f7559223315"
+    },
+    "original_caps": {
+      "functions": 128,
+      "instructions": 8192,
+      "blocks": 1536
+    },
+    "actual_source_structure": {
+      "functions": 128,
+      "instructions": 8189,
+      "blocks": 1503
+    },
+    "correctness": {
+      "methods": 9,
+      "native_calls": 844,
+      "independent_VM_calls": 844,
+      "B0_B1_B2_actual": true,
+      "scope": "finite component controls; no full-cold qualification inherited"
+    },
+    "component_ABBA": {
+      "samples": 64,
+      "source_commit": "3534e7285bf30e8c66f9776052dd71c2cb7bf60f",
+      "original_job": "1a23bb83a0e-e37d-48a6",
+      "all_complete_outputs_pass": true,
+      "baseline_source_candidate_mean_ratio": 0.9337221088926395,
+      "candidate_source_candidate_mean_ratio": 0.9392546626583496,
+      "scope": "component measurements only, never whole-cold elapsed"
+    }
+  },
+  "candidate_admission": {
+    "candidate_source_and_delivery_heads": "Must be frozen and independently read back after this authoring source; this registration is not a cold-admitted candidate",
+    "normal_native_preseed": {
+      "sources": 14,
+      "invocations": 53
+    },
+    "native_authority_paths": 1882,
+    "source_derivation": "Original seven stages and two full frontend rebuilds; 13 delivery paths; no authority, phase, node or resource bound changed",
+    "directly_changed_native_paths": 1,
+    "generated_native_outputs": "Only the normal reviewed authoring outputs admitted by the unchanged explicit allowlist; all other native input bytes must remain unchanged"
+  },
+  "measurements": {
+    "order": [
+      "baseline",
+      "candidate",
+      "candidate",
+      "baseline"
+    ],
+    "complete_fresh_cold_invocations": 4,
+    "slot_reuse": false,
+    "inner_work_seconds": 180,
+    "inner_cleanup_seconds": 3,
+    "original_cli_observer_seconds": 756,
+    "outer_host_observer_seconds": 850,
+    "phase_count": 60,
+    "qualification_nodes": 479882,
+    "native_authority_paths": 1882,
+    "required_compiler_generations": 3,
+    "expected_B1_B2_B3_by_arm": {
+      "baseline": {
+        "bytes": 641344,
+        "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+      },
+      "candidate": {
+        "bytes": 639666,
+        "sha256": "d6e24541d0c922f2de424ed400e8540971d2d76c187410b6dfcbcf6a9896c60c"
+      }
+    }
+  },
+  "environment": {
+    "same_actual_host_and_interpreter_for_all_slots": true,
+    "host_profile": "ai395 unless an exact new frozen profile is separately recorded before any slot; results on this host do not establish EPYC7763 or all-host qualification",
+    "record_actual_CPU_ISA_affinity_kernel_limits_and_source_protections": true,
+    "task_local_headless_environment": true,
+    "global_crash_or_scheduler_policy_unchanged": true,
+    "competing_task_window": "Coordinate exclusive measurement window with original P0 Worker entry and shared product campaigns; no performance slots begin while another owned native workload uses the host."
+  },
+  "required_evidence": [
+    "Every original command argv, stdout, stderr and terminal state",
+    "All original source, manifest, preseed, authoring and delivery identities",
+    "All actual matching cold reports and generation indices, B1/B2/B3",
+    "Raw toolchain and cold HIACOR01 owner receipts and complete cleanup",
+    "All original 60 phase archives and 60 journals; exact original correctness checks",
+    "Every slot result, including failures or timeouts; no discarded run",
+    "Separate toolchain work, cold work, setup, cleanup and outer CLI elapsed values; no subtraction labeled as CPU",
+    "Preparation, source construction, validation, evidence and deployment costs; unknown or unexecuted fields are explicit, never zero by default"
+  ],
+  "adoption": {
+    "whole_cold_improvement_claim_requires_all_four_original_slots_pass": true,
+    "report_all_wall_and_actual_CPU_measures_separately": true,
+    "single_component_timing_is_not_whole_cold_speedup": true,
+    "hosted_EPYC7763_failure_not_closed_without_actual_same_class_evidence": true,
+    "current_D6_and_campaign_E_remain_immutable": true,
+    "no_automatic_main_merge_or_service_adoption": true
+  },
+  "related_original_regression": {
+    "workflow": ".github/workflows/hia-verified-kernels.yml",
+    "selector_count": 45,
+    "tests": 565,
+    "original_job_wall_seconds": 600,
+    "all_original_precontrols_and_native_caps_retained": true,
+    "new_line_scan_controls": "Nine already executed finite component methods remain separately reported; they do not replace or reduce original regression selectors."
+  }
+}
