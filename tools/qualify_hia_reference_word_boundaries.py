@@ -1,6 +1,6 @@
 """Execute every finite word-access case through original and current native code.
 
-The entire shared page is compared after returns and SIGILL traps, including
+The entire shared page is compared after returns and SIGABRT traps, including
 every partial write and all surrounding bytes. Six independently constructed
 harness images remain RX and are authenticated in each child before execution.
 This is component semantic evidence, never a complete cold or speed claim.
@@ -43,6 +43,7 @@ HARNESSES = {
     "current-get": {"bytes": 9649, "sha256": "2e4d2e7f86b2ec445ae660852cf7a0524cf2e2fef60a2c76465b10ab5eed8595"},
     "current-write": {"bytes": 9705, "sha256": "b959cc9590b9859bd35b5c99337ed9659aecff3394b5a2a9d6063730cb9885b8"},
 }
+TRAP_PRIMITIVE = {"bytes":1099,"sha256":"cf2ae9a5c424acc1ec69ac58f493889627cd59895ead401fef996aa1ea13288f"}
 METHOD_SECONDS = 240
 CPU_SECONDS = 10
 ADDRESS_BYTES = 256 << 20
@@ -173,8 +174,10 @@ def qualify(construction, output, expected_head):
             "tools/qualify_hia_reference_word_boundaries.py",
             "tools/hia_reference_word_controls.py",
             "hepta/hia_json_preflight_native.py",
+            "tools/hia_cold_reference_primitives.S",
         ):
             captured[path] = (ROOT / path).read_bytes()
+        assert pin(captured["tools/hia_cold_reference_primitives.S"]) == TRAP_PRIMITIVE
         products = construction / "products"
         for variant, expected in (("original", EXPECTED), ("current", CURRENT)):
             for profile, expected_pin in expected.items():
@@ -209,10 +212,11 @@ def qualify(construction, output, expected_head):
             "component_seconds": METHOD_SECONDS, "cleanup_seconds": 3,
             "per_child": {"cpu_seconds": CPU_SECONDS, "address_bytes": ADDRESS_BYTES,
                           "stack_bytes": STACK_BYTES, "core_bytes": 0, "alarm_seconds": 5},
-            "comparison": "complete 4096-byte shared page after return or expected SIGILL",
+            "comparison": "complete 4096-byte shared page after return or expected SIGABRT",
             "journal": {"magic": "HIAVMW01", "record_u64": ["case", "variant", "data_bytes", "wait_status", "oracle_kind", "oracle_value"],
                         "following_bytes": ["4096-byte-before-page", "4096-byte-actual-after-page"]},
             "performance_claimed": False, "whole_cold_qualified": False,
+            "exact_trap_signal": int(signal.SIGABRT), "fixed_trap_primitive": TRAP_PRIMITIVE,
         }
         save(output / "FROZEN-PLAN.json", plan)
         report.update(source=source, plan=pin((output / "FROZEN-PLAN.json").read_bytes()))
@@ -247,7 +251,7 @@ def qualify(construction, output, expected_head):
                 if expected[0] == "return":
                     assert os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0, row
                 else:
-                    assert os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGILL, row
+                    assert os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGABRT, row
                 assert actual == expected_bytes, row
                 report["counts"][variant][expected[0]] += 1
             report["case_count"] += 1
