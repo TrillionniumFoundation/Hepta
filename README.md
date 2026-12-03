@@ -1,1 +1,1 @@
-Isolated observer for four reviewed source-compatibility candidates on the exact D93 checkout. All six original source domains retain their selectors, assertions and internal budgets. This branch does not qualify a native product or installation.
+Read-only complete original six-domain artifact validation on the exact four-file D93 source candidate. No product code is executed and no native qualification is claimed.
