@@ -1,0 +1,60 @@
+name: Delivery9 exact proof caller bridge controls
+on:
+  push:
+    branches:
+      - 'evidence/hia-delivery9-proof-bridge-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+jobs:
+  original-source-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: observer
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 93dc38752bc4300664d57aee58086a7c6d92fda8
+          path: source
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Original source prerequisites
+        run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+      - name: New bridge controls and unchanged original Delivery9
+        timeout-minutes: 35
+        run: |
+          python -I -B observer/.github/scripts/check_delivery9_proof_bridge.py \
+            --source "$GITHUB_WORKSPACE/source" \
+            --overlay-root "$GITHUB_WORKSPACE/observer" \
+            --output "$RUNNER_TEMP/delivery9-proof-bridge-controls-v1"
+      - name: Preserve complete original source controls and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: delivery9-proof-bridge-source-controls-v1
+          if-no-files-found: error
+          compression-level: 9
+          retention-days: 90
+          path: |
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/report.json
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/source-before.json
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/source-after.json
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/*.stdout
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/*.stderr
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/*.command.json
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/original-delivery-nine/result.json
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/original-delivery-nine/tests.stdout
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/original-delivery-nine/tests.stderr
+            ${{ runner.temp }}/delivery9-proof-bridge-controls-v1/original-delivery-nine/observations/
+            observer/tools/hia_delivery_source9_history.py
+            observer/tests/test_hia_delivery_source9_proof_caller.py
+            observer/.github/scripts/check_delivery9_proof_bridge.py
+            observer/.github/workflows/delivery9-proof-bridge-controls.yml
