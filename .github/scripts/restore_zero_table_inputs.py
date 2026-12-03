@@ -1,5 +1,5 @@
 """Restore only pinned original inputs from the complete existing lossless Git carrier."""
-import argparse,base64,gzip,hashlib,io,json,lzma,os,signal,stat,struct,sys,tarfile,time,unittest
+import argparse,base64,gzip,hashlib,io,json,lzma,os,signal,stat,struct,sys,tarfile,time,unittest,zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).absolute().parent))
 import run_opcode_source as c
