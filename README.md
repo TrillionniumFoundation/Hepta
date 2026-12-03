@@ -1,7 +1,3 @@
-# Independent Fn089a source and delivery readback
+# Original Fn0a967 evidence readback
 
-This branch contains only a read-only observer. It is not a production source candidate and is not intended to merge into main. It leaves all production refs and original qualification workflows unchanged.
-
-The job checks out actual Df477 separately, reads the original successful Fn089a producer's two fixed official artifacts, and runs the unchanged transport and V5b semantic readers. The original 300-second observer limits remain. It invokes no compiler, producer, native workload, or installed runtime. The prior ROG failure from a missing historical Git alternate remains a separate retained failure.
-
-A successful observer can establish complete artifact/source/owner custody. It grants no whole-cold, formal, verified, core, installation, or runtime consumer qualification. A future D still must be the sole child of Fn089a and contain only the exact thirteen delivered inputs.
+This isolated observer reads the official artifacts from original producer run 47057505440 and the complete clean source commit 0a967306381807f0f8fe6c5b40f4a1d4dc9cdbf1. It executes no compiler or product. Both complete readback stages retain the original 300 second observation limit and 3 second outer cleanup. All native and installation qualifications remain false. Signed download URLs and credentials are never published. Original local and CI failures remain separate evidence.

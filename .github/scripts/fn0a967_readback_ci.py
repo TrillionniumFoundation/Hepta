@@ -1,30 +1,30 @@
-"""Independent CI custody for the fixed Fn089a artifacts; never a producer."""
+"""Independent CI custody for the fixed Fn0a967 artifacts; never a producer."""
 from __future__ import annotations
 import argparse, hashlib, json, os, stat, subprocess, sys, time
 import urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 REPO = "TrillionniumFoundation/Hepta"
-HEAD = "089a3314a829263ac050eb16c469acab14b0ee05"
-TREE = "ebae2a366c097aaea5ad406a84c35cb9d0ee9a83"
-BASE = "f4777644ece3bda58a7d19cfe106170708470f18"
-BASE_TREE = "92eb563f628839d206c4cb1f8ae36da7ad32b0bd"
-RUN = 47029965200
+HEAD = "0a967306381807f0f8fe6c5b40f4a1d4dc9cdbf1"
+TREE = "bf80adabbafa196bdc037ec42bd2889417390030"
+BASE = HEAD
+BASE_TREE = TREE
+RUN = 47057505440
 ARTIFACTS = (
- ("delivery", 15682778826, "hia-native-source-derivation-delivery", 510274,
-  "2067477f982f65a11f3ee6312f546ed7aacb353cb99487160d67e3ac2bae714d"),
- ("evidence", 15682289428, "hia-native-source-derivation-evidence", 54288252,
-  "30840287ffce23d5e1c55b4604ff14e81869ca03ea294a13cd8f5380d24baeb1"),
+ ("delivery", 15696310519, "hia-native-source-derivation-delivery", 510263,
+  "38c722bc0525a714e29fe2e5edca449e4576e1583e21893292bf101be47d7501"),
+ ("evidence", 15696805078, "hia-native-source-derivation-evidence", 54299454,
+  "b344fef918348a53ca444dc7e75ce7fa7181832d176de29b3cf101869fc9721c"),
 )
 SCRIPTS = {
- "read_fn089a_transport.py": (9762, "5d6556b0285c139cb9d1ba1fcbc36213998823ac4f1ac4ca9ce97546dd8fd49b"),
- "read_fn089a_semantics.py": (29595, "24b927ca909862f4d8b23d13911d23e55a10593f94e31622c2600a148212089b"),
+ "read_fn0a967_transport.py": (9907, "a2683fbdea1e1cdc279e22038bbf0779b399f6ed368f86b956d07f0c2b30e0fe"),
+ "read_fn0a967_semantics.py": (36028, "98418a36dfd40fe9e1236799f13d7cbeaa5cfd85fa788acdde706cf0c02f1baa"),
 }
 EXPECTED_PATHS = {
- ".github/scripts/read_fn089a_transport.py",
- ".github/scripts/read_fn089a_semantics.py",
- ".github/scripts/fn089a_readback_ci.py",
- ".github/workflows/hia-fn089a-delivery-readback.yml",
+ ".github/scripts/read_fn0a967_transport.py",
+ ".github/scripts/read_fn0a967_semantics.py",
+ ".github/scripts/fn0a967_readback_ci.py",
+ ".github/workflows/hia-fn0a967-delivery-readback.yml",
  "README.md",
 }
 
@@ -187,17 +187,14 @@ def prepare(root, observer, base):
         request["artifacts"].append({"kind": kind, "official": meta, "download_url": url})
         public.append({"kind": kind, "official": meta})
     dump(root / "input-private.json", request)
-    # The unchanged V5b reader names this metadata input relative to its
-    # artifact directory. It needs official metadata, not signed URLs.
-    semantic_directory = root / "Fn089a-delivery-readback-input-v1"
-    semantic_directory.mkdir(mode=0o700, parents=False, exist_ok=False)
-    semantic_path = semantic_directory / "input.private.json"
+    # The clean-source reader consumes only public official metadata.
+    semantic_path = root / "input-public.json"
     semantic_metadata = {"head": HEAD, "run": RUN, "artifacts": public}
     dump(semantic_path, semantic_metadata)
     semantic_raw, _ = read(semantic_path)
     assert parse(semantic_raw) == semantic_metadata
     dump(root / "prepare.json", {
-        "schema": "hepta.Fn089a.independent-ci-source-readback-prepare.v1",
+        "schema": "hepta.Fn0a967.independent-ci-source-readback-prepare.v1",
         "observer": source, "base": base_before, "original_run": run,
         "artifacts": public, "private_download_urls_exported": False,
         "semantic_metadata": pin(semantic_raw),
@@ -209,8 +206,8 @@ def prepare(root, observer, base):
 
 def finish(root, observer, base, stage, returncode, start_ns):
     out = root / "original-artifacts"
-    report_path = out / ("report.json" if stage == "transport" else "semantic-readback-v1/report.json")
-    result = {"schema": "hepta.Fn089a.independent-ci-stage-admission.v1",
+    report_path = out / ("report.json" if stage == "transport" else "semantic-readback-v2/report.json")
+    result = {"schema": "hepta.Fn0a967.independent-ci-stage-admission.v1",
               "stage": stage, "passed": False, "returncode": returncode,
               "original_fn": HEAD, "original_tree": TREE, "original_run": RUN,
               "work_budget_seconds": 300, "outer_timeout_cleanup_seconds": 3,
@@ -219,27 +216,36 @@ def finish(root, observer, base, stage, returncode, start_ns):
     try:
         assert returncode == 0, ("actual reader exit", returncode)
         preparation = parse(read(root / "prepare.json")[0])
-        semantic_path = root / "Fn089a-delivery-readback-input-v1" / "input.private.json"
+        semantic_path = root / "input-public.json"
         assert pin(read(semantic_path)[0]) == preparation["semantic_metadata"]
         assert observer_identity(observer) == preparation["observer"]
         assert identity(base, BASE, BASE_TREE) == preparation["base"]
         assert not (out / "failure.json").exists()
-        assert not (out / "semantic-readback-v1/failure.json").exists()
+        assert not (out / "semantic-readback-v2/failure.json").exists()
         assert not any("late" in p.name.lower() for p in out.iterdir())
         if stage == "semantics":
-            assert not any("late" in p.name.lower() for p in (out / "semantic-readback-v1").iterdir())
+            assert not any("late" in p.name.lower() for p in (out / "semantic-readback-v2").iterdir())
         raw, _ = read(report_path)
         report = parse(raw)
         assert report["passed"] is True and report.get("late_outcome", False) is False
         assert report["whole_cold_qualified"] is False and report["whole_native_delivery_qualified"] is False
         if stage == "semantics":
             assert report["source"] == {"head": HEAD, "tree": TREE, "tracked_status": ""}
-            assert (report["source_count"], report["source_bytes"]) == (1894, 342858058)
+            assert (report["source_count"], report["source_bytes"]) == (1897, 342980715)
             assert report["seven_stage_passed"] is True and len(report["delivery_members"]) == 13
             assert report["all_actual_Git_tree_objects_reconstructed"] is True
             assert report["source_fd_and_Git_whole_bytes_verified"] is True
             assert report["all_zip_members_crc_sha256_verified"] is True
             assert report["native_frame"]["cases"] == 2814
+            assert report["complete_Fn_checkout_qualified"] is True and report["source_overlays_used"] is False
+            assert report["actual_Fn_tree_entries"] == report["source_fd_files"] == 8590
+            assert report["complete_tracked_source_bytes"] == 562965519
+            assert report["preseed_complete_calls"] == 53
+            assert report["frontend_complete_calls_each"] == 55 and report["frontend_products_each"] == 25
+            assert len(report["complete_git_batch_receipts"]) == 2
+            assert all(r["count"] == 8590 and r["bytes"] == 562965519 and r["returncode"] == 0
+                       and r["broken_pipe"] is False and r["stderr"]["bytes"] == 0
+                       for r in report["complete_git_batch_receipts"])
         logs = {}
         for name in ("stdout", "stderr"):
             data, info = read(root / (stage + "." + name), 16 << 20)

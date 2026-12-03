@@ -1,4 +1,4 @@
-"""Complete transport readback of the two original Fn089a producer artifacts.
+"""Complete transport readback of the two original Fn0a967 producer artifacts.
 This observer does not execute a compiler or grant source/cold/install qualification.
 """
 import argparse, hashlib, io, json, os, signal, stat, time, traceback, urllib.request, zipfile, tarfile
@@ -42,13 +42,13 @@ def main():
     request_path=check_path(Path(args.input))
     request_raw=request_path.read_bytes();request=js(request_raw)
     root=check_path(Path(request["output"]));root.mkdir(mode=0o700,parents=False,exist_ok=False)
-    report={"schema":"hepta.Fn089a.original-artifact-transport.v1","passed":False,
+    report={"schema":"hepta.Fn0a967.original-artifact-transport.v1","passed":False,
         "head":request["head"],"run":request["run"],"input_pin":pin(request_raw),
         "source_native_manifest_qualified":False,"whole_cold_qualified":False,
         "whole_native_delivery_qualified":False,"compiler_executed":False}
     handles=[];zips={}
     try:
-        assert request["head"]=="089a3314a829263ac050eb16c469acab14b0ee05" and request["run"]==47029965200
+        assert request["head"]=="0a967306381807f0f8fe6c5b40f4a1d4dc9cdbf1" and request["run"]==47057505440
         artifacts=request["artifacts"];assert len(artifacts)==2
         inv={};archives={}
         for row in artifacts:
@@ -84,7 +84,7 @@ def main():
         assert delivery_raw==read("evidence","delivery-manifest.json")
         delivery=js(delivery_raw)
         assert delivery["passed"] is True and delivery["source_derivation_only"] is True
-        assert delivery["source"]=={"head":request["head"],"tree":"ebae2a366c097aaea5ad406a84c35cb9d0ee9a83","tracked_status":""}
+        assert delivery["source"]=={"head":request["head"],"tree":"bf80adabbafa196bdc037ec42bd2889417390030","tracked_status":""}
         assert int(delivery["github_run_id"])==request["run"]
         assert all(delivery[k] is False for k in ("whole_cold_qualified","whole_native_delivery_qualified","historical_qualification_reused","production_authority_changed"))
         bootstrap=("hia-seed-assembly","hia-seed-projector","hia-seed-backend","hia-seed-filter-pack","hia-cold-qualification-driver","hia-independent-subprocess","hia-cold-process-owner","hia-cold-build")
@@ -129,9 +129,10 @@ def main():
           "delivery_files":delivery["files"],"selected_report_count":len(selected),
           "qualification_scope":"complete original artifact transport and 13-byte delivery; source-map and owner semantics remain unqualified"})
         dump(root/"member-pins.json",inv);dump(root/"report.json",report)
-        print(json.dumps({k:v for k,v in report.items() if k not in ("delivery_files","archives")},sort_keys=True))
+        print(json.dumps({k:v for k,v in report.items() if k not in ("delivery_files","archives")},sort_keys=True),flush=True)
+        if time.monotonic()-started>300:raise TimeoutError("original transport durable output exceeded 300 seconds")
     except BaseException as error:
-        report.update({"error_type":type(error).__name__,"error":str(error),"elapsed_seconds":time.monotonic()-started,"traceback":traceback.format_exc()})
+        report.update({"passed":False,"error_type":type(error).__name__,"error":str(error),"elapsed_seconds":time.monotonic()-started,"traceback":traceback.format_exc()})
         dump(root/"failure.json",report);print(json.dumps({"passed":False,"error_type":type(error).__name__,"report":str(root/"failure.json")}))
         raise
     finally:

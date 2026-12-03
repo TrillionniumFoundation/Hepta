@@ -1,8 +1,8 @@
-name: Fn089a complete source and delivery readback
+name: Fn0a967 complete source and delivery readback
 on:
   push:
     branches:
-      - 'codex/evidence-fn089a-source-readback-20261203-a0c846c577cc-v1'
+      - 'codex/evidence-fn0a967-source-readback-20261203-a0c846c577cc-v1'
 permissions:
   contents: read
   actions: read
@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Select the private observation directory
         shell: bash
-        run: echo "CUSTODY=${RUNNER_TEMP}/fn089a-independent-source-delivery-v1" >> "$GITHUB_ENV"
+        run: echo "CUSTODY=${RUNNER_TEMP}/fn0a967-independent-source-delivery-v1" >> "$GITHUB_ENV"
       - name: Check out the isolated observer
         uses: actions/checkout@v4
         with:
@@ -21,13 +21,13 @@ jobs:
           path: observer
           persist-credentials: false
           fetch-depth: 1
-      - name: Check out the exact complete original D base
+      - name: Check out the exact complete original Fn source
         uses: actions/checkout@v4
         with:
-          ref: f4777644ece3bda58a7d19cfe106170708470f18
+          ref: 0a967306381807f0f8fe6c5b40f4a1d4dc9cdbf1
           path: base-source
           persist-credentials: false
-          fetch-depth: 1
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          python -I -B observer/.github/scripts/fn089a_readback_ci.py prepare \
+          python -I -B observer/.github/scripts/fn0a967_readback_ci.py prepare \
             --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
             --base "$GITHUB_WORKSPACE/base-source"
       - name: Read both complete original ZIPs under the original transport budget
@@ -50,16 +50,16 @@ jobs:
           started=$(python -I -B -c 'import time; print(time.monotonic_ns())')
           set +e
           timeout --signal=TERM --kill-after=3s 300s \
-            python -I -B observer/.github/scripts/read_fn089a_transport.py \
+            python -I -B observer/.github/scripts/read_fn0a967_transport.py \
             --input "$CUSTODY/input-private.json" \
             > "$CUSTODY/transport.stdout" 2> "$CUSTODY/transport.stderr"
           result=$?
           set -e
-          python -I -B observer/.github/scripts/fn089a_readback_ci.py finish \
+          python -I -B observer/.github/scripts/fn0a967_readback_ci.py finish \
             --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
             --base "$GITHUB_WORKSPACE/base-source" --stage transport \
             --returncode "$result" --start-ns "$started"
-      - name: Bind all 1894 sources, original owners and complete delivery
+      - name: Bind all 1897 sources, original owners and complete delivery
         id: semantics
         shell: bash
         run: |
@@ -68,14 +68,14 @@ jobs:
           started=$(python -I -B -c 'import time; print(time.monotonic_ns())')
           set +e
           timeout --signal=TERM --kill-after=3s 300s \
-            python -I -B observer/.github/scripts/read_fn089a_semantics.py \
+            python -I -B observer/.github/scripts/read_fn0a967_semantics.py \
             --directory "$CUSTODY/original-artifacts" \
             --base-source "$GITHUB_WORKSPACE/base-source" \
-            --expected-reader-sha256 24b927ca909862f4d8b23d13911d23e55a10593f94e31622c2600a148212089b \
+            --expected-reader-sha256 98418a36dfd40fe9e1236799f13d7cbeaa5cfd85fa788acdde706cf0c02f1baa \
             > "$CUSTODY/semantics.stdout" 2> "$CUSTODY/semantics.stderr"
           result=$?
           set -e
-          python -I -B observer/.github/scripts/fn089a_readback_ci.py finish \
+          python -I -B observer/.github/scripts/fn0a967_readback_ci.py finish \
             --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
             --base "$GITHUB_WORKSPACE/base-source" --stage semantics \
             --returncode "$result" --start-ns "$started"
@@ -83,7 +83,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: fn089a-independent-complete-readback
+          name: fn0a967-independent-complete-readback
           if-no-files-found: warn
           compression-level: 9
           path: |
@@ -97,4 +97,4 @@ jobs:
             ${{ env.CUSTODY }}/original-artifacts/member-pins.json
             ${{ env.CUSTODY }}/original-artifacts/selected
             ${{ env.CUSTODY }}/original-artifacts/delivery-files
-            ${{ env.CUSTODY }}/original-artifacts/semantic-readback-v1
+            ${{ env.CUSTODY }}/original-artifacts/semantic-readback-v2

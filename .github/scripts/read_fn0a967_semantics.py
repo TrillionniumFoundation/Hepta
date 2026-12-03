@@ -1,25 +1,18 @@
-"""Bind the retained Fn089a original artifacts to complete current source bytes.
-Read-only verification of actual Git and held-FD inputs; no compiler invocation.
-The source view is an explicit clean-Df477 plus immutable-Fn overlay map, never
-a claim that a complete Fn checkout or a cold/installed gate has run.
+"""Bind original Fn0a967 producer artifacts to a real, clean exact Git checkout.
+Read-only verification of every tracked Git/held-FD source and native input;
+no compiler invocation and no inherited cold or installed qualification.
 """
 import argparse, hashlib, io, json, os, signal, stat, struct, subprocess, sys, time, traceback, urllib.request, zipfile, tarfile
 from pathlib import Path, PurePosixPath
 
-HEAD="089a3314a829263ac050eb16c469acab14b0ee05"
-TREE="ebae2a366c097aaea5ad406a84c35cb9d0ee9a83"
-PARENT="e3b81147aa45aa1d8ea5a793bddf4f46a571e214"
-BASE="f4777644ece3bda58a7d19cfe106170708470f18"
-BASE_TREE="92eb563f628839d206c4cb1f8ae36da7ad32b0bd"
-RUN=47029965200
-SOURCE_DELTA={
- ".github/workflows/hia-native-source-derivation.yml",".github/workflows/hia-verified-kernels.yml",
- "docs/HIA_SELFHOST_CORE_SUPPORT.json","examples/hia_bootstrap/cold_qualification_driver.hepta",
- "tests/test_hia_cold_bulk_word.py","tests/test_hia_cold_chunk_digest_memo.py",
- "tests/test_hia_cold_driver_frame.py","tests/test_hia_cold_driver_frame_current.py",
- "tools/generate_hia_cold_qualification_driver.py","tools/hia_cold_chunk_digest_memo.py",
- "tools/hia_selfhost_contract.py","tools/qualify_hia_cold_driver_frame.py"}
-NATIVE_DELTA={"docs/HIA_SELFHOST_CORE_SUPPORT.json","examples/hia_bootstrap/cold_qualification_driver.hepta"}
+HEAD="0a967306381807f0f8fe6c5b40f4a1d4dc9cdbf1"
+TREE="bf80adabbafa196bdc037ec42bd2889417390030"
+PARENT="9dced38eee480f073d9692d9c09424292e5a52c1"
+BASE=HEAD
+BASE_TREE=TREE
+RUN=47057505440
+SOURCE_DELTA=set(['.github/workflows/hia-native-source-derivation.yml', 'docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json', 'docs/HIA_COLD_NATIVE_SOURCE_FILES.json', 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json', 'docs/HIA_SELFHOST_CORE_SUPPORT.json', 'docs/HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS.json', 'docs/HIA_WORKER_MANIFEST_CURRENT_RECORDS.json', 'docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json', 'examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd', 'examples/hia_bootstrap/cold_build_recipe.hiadat', 'examples/hia_bootstrap/cold_build_sources.hiadat', 'examples/hia_bootstrap/cold_report_admit.hepta', 'examples/hia_bootstrap/cold_source_bootstrap_recipe.hiadat', 'examples/hia_bootstrap/source_artifact_page_manifest_current.hepta', 'examples/hia_bootstrap/source_release_cold_admit.hepta', 'examples/hia_bootstrap/source_worker_install_identity.hepta', 'examples/hia_bootstrap/source_worker_manifest_compat_v1.hepta', 'examples/hia_bootstrap/source_worker_manifest_current.hepta', 'examples/hia_bootstrap/source_worker_manifest_default.hepta', 'examples/hia_bootstrap/worker_install_identity_paths.hiastd', 'examples/hia_bootstrap/worker_install_profile.hiastd', 'examples/hia_bootstrap/worker_install_v2_profile.hiastd', 'examples/hia_bootstrap/worker_manifest_compat_v1_tables.hiastd', 'examples/hia_bootstrap/worker_manifest_current_tables.hiastd', 'examples/hia_bootstrap/worker_manifest_default_tables.hiastd', 'tests/test_hia_agent_proof_source_history.py', 'tests/test_hia_artifact_page_native_source_profile.py', 'tools/capture_hia_native_source_manifest.py', 'tools/generate_hia_artifact_page_manifest.py', 'tools/generate_hia_worker_install_recipes.py', 'tools/hia_agent_proof_source_history.py', 'tools/hia_artifact_page_worker_recipe.py', 'tools/hia_current_source_generation.py', 'tools/hia_selfhost_contract.py', 'tools/qualify_hia_service_bootstrap_callers.py', 'tools/read_hia_service_bootstrap.py'])
+NATIVE_DELTA=set(['docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json', 'docs/HIA_COLD_NATIVE_SOURCE_FILES.json', 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json', 'docs/HIA_SELFHOST_CORE_SUPPORT.json', 'docs/HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS.json', 'docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json', 'examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd', 'examples/hia_bootstrap/cold_build_recipe.hiadat', 'examples/hia_bootstrap/cold_build_sources.hiadat', 'examples/hia_bootstrap/cold_source_bootstrap_recipe.hiadat', 'examples/hia_bootstrap/source_artifact_page_manifest_current.hepta', 'examples/hia_bootstrap/source_release_cold_admit.hepta', 'examples/hia_bootstrap/source_worker_install_identity.hepta', 'examples/hia_bootstrap/source_worker_manifest_compat_v1.hepta', 'examples/hia_bootstrap/source_worker_manifest_current.hepta', 'examples/hia_bootstrap/source_worker_manifest_default.hepta', 'examples/hia_bootstrap/worker_install_identity_paths.hiastd', 'examples/hia_bootstrap/worker_install_profile.hiastd', 'examples/hia_bootstrap/worker_install_v2_profile.hiastd', 'examples/hia_bootstrap/worker_manifest_compat_v1_tables.hiastd', 'examples/hia_bootstrap/worker_manifest_current_tables.hiastd', 'examples/hia_bootstrap/worker_manifest_default_tables.hiastd'])
 BOOT=("hia-seed-assembly","hia-seed-projector","hia-seed-backend","hia-seed-filter-pack","hia-cold-qualification-driver","hia-independent-subprocess","hia-cold-process-owner","hia-cold-build")
 DELIVERY={"native/bootstrap/linux-x86_64/bin/"+n for n in BOOT}|{
  "native/bootstrap/linux-x86_64/manifest.json","native/frontend/linux-x86_64/manifest.json",
@@ -82,12 +75,12 @@ def main():
     reader_path=Path(__file__).absolute();reader_raw,reader_info=read_fd(reader_path,1<<20)
     reader_before={"path":str(reader_path),**pin(reader_raw),"fd_identity":list(ident(reader_info))}
     assert reader_before["sha256"]==args.expected_reader_sha256
-    root=args.directory;source=args.base_source;out=root/"semantic-readback-v1"
+    root=args.directory;source=args.base_source;out=root/"semantic-readback-v2"
     out.mkdir(mode=0o700,parents=False,exist_ok=False)
     started=time.monotonic();signal.signal(signal.SIGALRM,timeout);signal.alarm(300)
-    result={"schema":"hepta.Fn089a.complete-source-derivation-explicit-map.v5","passed":False,
+    result={"schema":"hepta.Fn0a967.complete-source-derivation-clean-git.v2","passed":False,
             "source":{"head":HEAD,"tree":TREE,"tracked_status":""},"run":RUN,
-            "source_materialization":"actual clean Df477 plus explicitly named immutable Fn overlays",
+            "source_materialization":"actual independent normal Git clone and complete clean Fn checkout; no source overlays",
             "complete_Fn_checkout_qualified":False,"whole_cold_qualified":False,"whole_native_delivery_qualified":False,
             "observer_reader_before":reader_before,"admission_requires":"actual terminal exit 0 and output_complete; no failure.json or late marker"}
     zips={};handles={};zip_versions={};zip_pins={}
@@ -101,18 +94,24 @@ def main():
             return value
         base_before=base_identity()
         base_rows={}
-        for row in git("ls-tree","-r","-z",BASE).split(b"\0"):
+        for row in git("ls-tree","-r","-z",PARENT).split(b"\0"):
             if row:
                 metadata,name=row.split(b"\t",1);mode,kind,sha=metadata.decode().split()
                 assert kind=="blob" and mode in ("100644","100755")
                 base_rows[name.decode()]=(mode,sha)
-        assert len(base_rows)==8582
-        api="https://api.github.com/repos/TrillionniumFoundation/Hepta/"
-        commit_raw=network(api+"git/commits/"+HEAD);commit=js(commit_raw)
-        assert commit["sha"]==HEAD and commit["tree"]["sha"]==TREE
-        assert [p["sha"] for p in commit["parents"]]==[PARENT]
-        tree_raw=network(api+"git/trees/"+TREE+"?recursive=1");tree=js(tree_raw)
-        assert tree["sha"]==TREE and tree["truncated"] is False
+        assert len(base_rows)==8584
+        commit_bytes=git("cat-file","commit",HEAD)
+        assert oid(commit_bytes,"commit")==HEAD
+        commit_headers=commit_bytes.split(b"\n\n",1)[0].splitlines()
+        assert [v[5:].decode() for v in commit_headers if v.startswith(b"tree ")]==[TREE]
+        assert [v[7:].decode() for v in commit_headers if v.startswith(b"parent ")]==[PARENT]
+        commit={"sha":HEAD,"tree":{"sha":TREE},"parents":[{"sha":PARENT}],
+                "actual_commit_object":pin(commit_bytes),"origin":"normal Git clone; complete actual cat-file object"}
+        tree={"sha":TREE,"truncated":False,"origin":"actual Git ls-tree -r -t -z HEAD","tree":[]}
+        for record in git("ls-tree","-r","-t","-z",HEAD).split(b"\0"):
+            if not record:continue
+            metadata,name=record.split(b"\t",1);mode,kind,sha=metadata.decode().split()
+            tree["tree"].append({"path":name.decode(),"mode":mode,"type":kind,"sha":sha})
         rows={};dirs={"":TREE}
         for row in tree["tree"]:
             path=row["path"];p=PurePosixPath(path)
@@ -122,8 +121,8 @@ def main():
             else:
                 assert row["type"]=="blob" and row["mode"] in ("100644","100755") and path not in rows
                 rows[path]=(row["mode"],row["sha"])
-        assert len(rows)==8584
-        # Reconstruct every actual Git tree object from the complete API tree.
+        assert len(rows)==8590
+        # Reconstruct and read every complete actual Git tree object from the clean clone.
         children={p:[] for p in dirs}
         for path,(mode,sha) in rows.items():
             parent,name=path.rsplit("/",1) if "/" in path else ("",path)
@@ -136,52 +135,67 @@ def main():
             items.sort(key=lambda x:x[0].encode()+ (b"/" if x[3] else b""))
             data=b"".join(mode.encode()+b" "+name.encode()+b"\0"+bytes.fromhex(sha) for name,mode,sha,_ in items)
             assert oid(data,"tree")==dirs[path],("actual Git tree",path)
+            assert git("cat-file","tree",dirs[path])==data,("actual Git tree bytes",path)
         changed={p for p in set(rows)|set(base_rows) if rows.get(p)!=base_rows.get(p)}
-        assert changed-DELIVERY==SOURCE_DELTA and not (set(base_rows)-set(rows))
+        assert changed==SOURCE_DELTA and not (changed&DELIVERY) and not (set(base_rows)-set(rows))
         dump(out/"actual-git-commit.json",commit);dump(out/"actual-complete-git-tree.json",tree)
         # All repository reader code is first admitted by held FD and actual Git bytes.
         for name in ("tools/capture_hia_native_source_manifest.py","tools/export_hia_native_cold_bootstrap.py"):
             raw,_=read_fd(source/name)
-            assert rows[name]==base_rows[name] and oid(raw)==rows[name][1]
+            assert oid(raw)==rows[name][1]
             assert git("cat-file","blob",rows[name][1])==raw
         cache=out/"empty-pycache";cache.mkdir(mode=0o700)
         sys.pycache_prefix=str(cache);sys.path.insert(0,str(source))
-        from tools.export_hia_native_cold_bootstrap import owned_receipt,manifest as parse_manifest
-        overlays={};fd_rows={}
+        fd_rows={}
+        git_batch_receipts=[]
         class GitBlobs:
             def __enter__(self):
-                self.p=subprocess.Popen(["git","--no-replace-objects","-C",str(source),"cat-file","--batch"],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+                self.p=subprocess.Popen(["git","--no-replace-objects","-C",str(source),"cat-file","--batch"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+                self.closed=False;self.count=0;self.bytes=0;self.started=time.monotonic_ns()
                 return self
             def read(self,sha):
+                assert not self.closed
                 self.p.stdin.write((sha+"\n").encode());self.p.stdin.flush()
                 actual,kind,n=self.p.stdout.readline().decode().split()
                 assert actual==sha and kind=="blob"
                 data=self.p.stdout.read(int(n));assert len(data)==int(n) and self.p.stdout.read(1)==b"\n"
-                assert oid(data)==sha;return data
-            def __exit__(self,*unused):
-                self.p.stdin.close()
-                try:assert self.p.wait(timeout=10)==0
-                finally:
-                    if self.p.poll() is None:self.p.kill();self.p.wait()
+                assert oid(data)==sha;self.count+=1;self.bytes+=len(data);return data
+            def close(self):
+                if self.closed:return
+                self.closed=True;end=time.monotonic()+3
+                broken=False
+                try:self.p.stdin.close()
+                except BrokenPipeError:broken=True
+                try:code=self.p.wait(timeout=max(0,end-time.monotonic()))
+                except subprocess.TimeoutExpired:
+                    self.p.kill();self.p.wait(timeout=max(0,end-time.monotonic()));raise
+                stderr=self.p.stderr.read();self.p.stdout.close();self.p.stderr.close()
+                receipt={"returncode":code,"broken_pipe":broken,"count":self.count,"bytes":self.bytes,
+                         "elapsed_ns":str(time.monotonic_ns()-self.started),"stderr":pin(stderr),"stderr_hex":stderr.hex()}
+                git_batch_receipts.append(receipt)
+                assert code==0 and not broken and not stderr,receipt
+            def __exit__(self,*unused):self.close()
         with GitBlobs() as objects:
             def source_read(name):
-                assert name in rows and name not in DELIVERY
+                assert name in rows
                 mode,sha=rows[name]
-                if rows[name]==base_rows.get(name):
-                    raw,info=read_fd(source/name);actual=objects.read(sha);location=source/name
-                else:
-                    assert name in SOURCE_DELTA
-                    if name not in overlays:
-                        actual=network("https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/"+HEAD+"/"+name,2<<20)
-                        assert oid(actual)==sha
-                        location=out/"source-overlays"/name;write(location,actual,0o755 if mode=="100755" else 0o644)
-                        overlays[name]={"bytes":len(actual),"sha256":hashlib.sha256(actual).hexdigest(),"git_blob":sha,"actual_git_bytes":actual}
-                    location=out/"source-overlays"/name;raw,info=read_fd(location);actual=overlays[name]["actual_git_bytes"]
-                assert raw==actual and oid(raw)==sha
+                location=source/name
+                raw,info=read_fd(location)
+                if not objects.closed:assert raw==objects.read(sha)
+                else:assert name in fd_rows
+                assert oid(raw)==sha
                 assert ("100755" if info.st_mode&0o111 else "100644")==mode
-                fd_rows[name]={**pin(raw),"git_blob":sha,"git_mode":mode,"physical_path":str(location),"fd_identity":list(ident(info))}
+                record={**pin(raw),"git_blob":sha,"git_mode":mode,"physical_path":str(location),"fd_identity":list(ident(info))}
+                if name in fd_rows:assert fd_rows[name]==record
+                else:fd_rows[name]=record
                 return raw
-            request=js(read_fd(root.parent/"Fn089a-delivery-readback-input-v1"/"input.private.json")[0])
+            # Admit the entire clean checkout before the first repository import.
+            # Embedded prior delivery files are source bytes only, never this run's delivery.
+            for name in sorted(rows):source_read(name)
+            assert len(fd_rows)==8590 and sum(r["bytes"] for r in fd_rows.values())==562965519
+            objects.close()
+            from tools.export_hia_native_cold_bootstrap import owned_receipt,manifest as parse_manifest
+            request=js(read_fd(root.parent/"input-public.json")[0])
             meta={r["kind"]:r["official"] for r in request["artifacts"]}
             inventories={}
             for kind,row in meta.items():
@@ -230,24 +244,42 @@ def main():
                 v=js(data);assert v["passed"] is True;reports[name]=v
             prep=reports["preparation/report.json"];preseed=reports["preseed/report.json"]
             assert prep["base_commit"]==HEAD and not prep["changed_sources"]
-            assert prep["source_count"]==1894 and prep["phase_count"]==60 and prep["qualification_nodes"]==479882
+            assert prep["source_count"]==1897 and prep["phase_count"]==60 and prep["qualification_nodes"]==479882
             assert prep["plan_regeneration_twice_exact"] and len(prep["calls"])==9 and all(c["returncode"]==0 for c in prep["calls"])
             assert len(preseed["sources"])==14 and len(preseed["invocations"])==53
+            def complete_native_calls(section,record,expected_count):
+                assert record["passed"] is True and len(record["invocations"])==expected_count
+                for name,expected in record["sources"].items():assert same(source_read(name),expected)
+                def artifact_path(path):
+                    marker="/"+section+"/";assert path.count(marker)==1
+                    name=section+"/"+path.split(marker,1)[1]
+                    assert name in inventories["evidence"];return name
+                for index,call in enumerate(record["invocations"]):
+                    assert call["returncode"]==0 and 0<=call["wall_elapsed_ns"]<=30000000000
+                    call_prefix=section+"/calls/"+str(index).zfill(3)+"-"+call["label"]
+                    for key,suffix in (("input","stdin"),("stdout","stdout"),("stderr","stderr")):
+                        assert same(er(call_prefix+"."+suffix+".bin"),call[key])
+                    assert same(er(artifact_path(call["executable"])),call["executable_pin"])
+                actual_products={}
+                for name,expected in record["products"].items():
+                    data=er(artifact_path(expected["path"]));assert same(data,expected);actual_products[name]=data
+                return actual_products
+            preseed_products=complete_native_calls("preseed",preseed,53)
             sm=er("preparation/source-manifest.hiasxm");assert pin(sm)==prep["source_manifest"];files=parse_manifest(sm)
-            assert len(files)==1894
+            assert len(files)==1897
             capture=js(er("source-input/report.json"))
             assert capture["source_before"]==capture["source_after"]==identity and capture["all_git_blob_and_descriptor_bytes_verified"] is True
             assert er("source-input/source-manifest.hiasxm")==sm and capture["manifest"]==pin(sm)
             captured={r["path"]:r for r in capture["files"]}
-            assert len(capture["files"])==len(captured)==1894 and set(captured)==set(files)
+            assert len(capture["files"])==len(captured)==1897 and set(captured)==set(files)
             authority=js(source_read("docs/HIA_NATIVE_SOURCE_AUTHORITY.json"))
-            assert len(authority["paths"])==1894 and set(authority["paths"])==set(files)
+            assert len(authority["paths"])==1897 and set(authority["paths"])==set(files)
             assert set(files)&changed==NATIVE_DELTA
             total=0
             for name,expected in files.items():
                 data=source_read(name);bound=captured[name];assert pin(data)==expected and same(data,bound)
                 assert bound["git_blob"]==rows[name][1] and bound["git_mode"]==rows[name][0];total+=len(data)
-            assert total==prep["source_bytes"]==342858058
+            assert total==prep["source_bytes"]==342980715
             edges=js(er("direct-edge-native/qualification.json"))
             assert edges["passed"] is True and edges["source_unchanged"] is True and edges["whole_cold_qualified"] is False
             assert set(edges["profiles"])=={"endian-shift","bulk-word","bulk-word-cached"}
@@ -257,7 +289,7 @@ def main():
             assert author["source_before"]==author["source_after"]==identity and author["normal_source_imports"] is True and author["native_executed"] is False
             build=reports["build/qualification.json"];owner_raw=er("build/toolchain/process-owner.receipt")
             assert pin(owner_raw)==build["owner_receipt"];owner=owned_receipt(owner_raw)
-            assert build["source_head"]==HEAD and build["source_count"]==1894 and build["returncode"]==0
+            assert build["source_head"]==HEAD and build["source_count"]==1897 and build["returncode"]==0
             assert build["native_qualification_limit_seconds"]==180 and build["native_cleanup_limit_seconds"]==3 and build["wall_elapsed_ns"]<=360000000000
             assert all(build[k]==owner[k] for k in ("native_nested_ns","native_cleanup_ns"))
             assert build["no_python_or_host_compiler_descendant"] and len(build["stages"])==7 and er("build/toolchain/source.manifest.hiasxm")==sm
@@ -274,7 +306,7 @@ def main():
             export=reports["bootstrap.export.json"]
             assert export["source_before"]==export["source_after"]==identity and export["owner"]==owner
             assert export["all_seven_current_roots_source_rebuilt_equal"] and export["eighth_entry_source_rebuilt_equal"]
-            assert export["original_preseed_invocations"]==53 and export["original_stage_count"]==7 and export["source_count"]==1894 and export["additional_trust_roots"]==0
+            assert export["original_preseed_invocations"]==53 and export["original_stage_count"]==7 and export["source_count"]==1897 and export["additional_trust_roots"]==0
             boot=js(products["native/bootstrap/linux-x86_64/manifest.json"])
             assert boot["source"]["commit"]==HEAD and boot["source"]["tree"]==TREE
             assert products["native/bootstrap/linux-x86_64/manifest.json"]==er("bootstrap/manifest.json")
@@ -282,6 +314,19 @@ def main():
             front=reports["frontend/qualification.json"]
             assert front["source_before"]==front["source_after"]==identity and front["independent_rebuilds"]==2 and front["complete_product_bytes_equal"]
             assert front["native_component_construction_passed"] and front["additional_trust_roots"]==0
+            assert len(front["iterations"])==2
+            frontend_products=[]
+            for index,expected in enumerate(front["iterations"],1):
+                section="frontend/construction-"+str(index)
+                raw=er(section+"/report.json");assert same(raw,expected)
+                record=js(raw)
+                assert expected["invocations"]==55 and len(record["products"])==25
+                current_products=complete_native_calls(section,record,55)
+                for name,bound in expected["products"].items():
+                    assert same(current_products[name],bound)
+                    assert current_products[name]==products["native/frontend/linux-x86_64/bin/"+name]
+                frontend_products.append(current_products)
+            assert frontend_products[0]==frontend_products[1]
             for name in ("bin/hia-native-distribution","bin/hia-subprocess-wheel","manifest.json","sources.hiasxm"):
                 assert products["native/frontend/linux-x86_64/"+name]==er("frontend/frontend/"+name)
             qraw=er("digest-memo-native-frame/qualification.json");q=js(qraw)
@@ -312,12 +357,12 @@ def main():
                     assert er(prefix+"stderr.bin")==b"" and len(receipt)==64 and receipt[:8]==b"HIAQOK01"
                     assert receipt[32:]==hashlib.sha256(journal).digest() and struct.unpack_from("<3Q",receipt,8)==(record["nodes"],len(plan),len(journal))
             source_test_raw=er("digest-memo-source-tests.log")
-            assert pin(source_test_raw)=={"bytes":9391,"sha256":"f665c156a8ab48b32a7a4933312c1710f8f82d6b0a8051a477ace27834f9478e"}
+            assert pin(source_test_raw)=={"bytes":9391,"sha256":"95065c58c2385d87390c8a0d994b541e3cded506db27592448f73e42dde36471"}
             source_tests=source_test_raw.decode()
             assert "\nRan 47 tests in " in source_tests and source_tests.endswith("\nOK\n") and "... skipped" not in source_tests
             source_cases=[line for line in source_tests.splitlines() if line.startswith("test_")]
             assert len(source_cases)==len(set(source_cases))==47 and all(line.endswith(" ... ok") for line in source_cases)
-            # Bind the current frame source claims to this exact Fn map as well.
+            # Bind the current frame source claims to this exact clean Fn checkout as well.
             producer=js(er("digest-memo-native-frame/construction/current-source-producer.json"))
             compiler=js(er("digest-memo-native-frame/construction/construction.json"))
             for name,expected in cc["construction_receipts"].items():assert same(er("digest-memo-native-frame/construction/"+name),expected)
@@ -342,9 +387,12 @@ def main():
                     raw=er(name);assert len(raw)==call[label+"_bytes"]
                     if label=="stderr":assert raw==bytes.fromhex(call["stderr_hex"])
                     else:assert hashlib.sha256(raw).hexdigest()==call[label+"_sha256"]
-            for name,record in fd_rows.items():
-                data,info=read_fd(Path(record["physical_path"]))
-                assert pin(data)=={k:record[k] for k in ("bytes","sha256")} and list(ident(info))==record["fd_identity"]
+            with GitBlobs() as final_objects:
+                for name,record in fd_rows.items():
+                    data,info=read_fd(Path(record["physical_path"]))
+                    assert data==final_objects.read(record["git_blob"])
+                    assert pin(data)=={k:record[k] for k in ("bytes","sha256")} and list(ident(info))==record["fd_identity"]
+            assert len(git_batch_receipts)==2 and all(r["count"]==8590 and r["bytes"]==562965519 for r in git_batch_receipts)
         for kind,stream in handles.items():
             assert ident(os.fstat(stream.fileno()))==zip_versions[kind]
             stream.seek(0);assert hashlib.file_digest(stream,"sha256").hexdigest()==zip_pins[kind]["sha256"]
@@ -356,12 +404,15 @@ def main():
         result["observer_reader_after"]={"path":str(reader_path),**pin(reader_after_raw),"fd_identity":list(ident(reader_after_info))}
         result.update({"passed":True,"elapsed_seconds":elapsed,"base_identity":base_before,"base_source":str(source),
           "actual_Fn_git_tree":TREE,"actual_Fn_tree_entries":len(rows),"all_actual_Git_tree_objects_reconstructed":True,
-          "source_count":1894,"source_bytes":total,"source_manifest":pin(sm),"native_overlay_paths":sorted(NATIVE_DELTA),
-          "read_overlay_paths":sorted(overlays),"source_fd_files":len(fd_rows),"source_fd_and_Git_whole_bytes_verified":True,
+          "source_count":1897,"source_bytes":total,"source_manifest":pin(sm),"native_changed_paths":sorted(NATIVE_DELTA),
+          "source_changed_paths":sorted(changed),"source_overlays_used":False,
+          "complete_Fn_checkout_qualified":True,"complete_tracked_source_bytes":562965519,
+          "complete_git_batch_receipts":git_batch_receipts,"source_fd_files":len(fd_rows),"source_fd_and_Git_whole_bytes_verified":True,
           "archives":zip_pins,"all_zip_members_crc_sha256_verified":True,"zip_member_counts":{k:len(v) for k,v in inventories.items()},
           "decoded_bytes":sum(v["bytes"] for rows in inventories.values() for v in rows.values()),
           "delivery_members":delivery["files"],"producer_reports_verified":delivery["reports"],"owner":owner,
-          "seven_stage_passed":True,"frontend_independent_rebuilds":2,"frontend_complete_product_bytes_equal":True,
+          "seven_stage_passed":True,"preseed_complete_calls":53,"frontend_independent_rebuilds":2,
+          "frontend_complete_product_bytes_equal":True,"frontend_products_each":25,"frontend_complete_calls_each":55,
           "native_frame":{"qualification":pin(qraw),"cases":2814,"invocations":51,"products":17,"source_files":355,"benchmarks":3,"paired_plan_groups":4,"source_tests":47,"elapsed_ns":q["elapsed_ns"]}})
         dump(out/"member-pins.json",inventories);dump(out/"source-fd-pins.json",fd_rows);dump(out/"report.json",result)
         print(json.dumps({k:v for k,v in result.items() if k not in ("delivery_members","producer_reports_verified")},sort_keys=True),flush=True)
