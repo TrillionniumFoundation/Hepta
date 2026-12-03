@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - '.github/workflows/hia-release-input-custody.yml'
+      - 'tools/capture_hia_native_source_manifest.py'
+      - 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
       - 'tools/hia_native_sdist.py'
       - 'tools/build_hia_release_install.py'
       - 'tools/build_hia_release_selection.py'
@@ -29,6 +31,8 @@ on:
   pull_request:
     paths:
       - '.github/workflows/hia-release-input-custody.yml'
+      - 'tools/capture_hia_native_source_manifest.py'
+      - 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
       - 'tools/hia_native_sdist.py'
       - 'tools/build_hia_release_install.py'
       - 'tools/build_hia_release_selection.py'
@@ -63,6 +67,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      HIA_SOURCE_AUTHORITY_PROFILE: 'common-1898'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -108,6 +113,8 @@ jobs:
           from tools.hia_native_sdist import stage_source_snapshot, materialized_source
           from tools.hia_release_contract import validate_release_contract, source_domain
           from tools.build_hia_json_preflight import current_sources
+          from tools.capture_hia_native_source_manifest import (
+              COMMON_AUTHORITY_PROFILE, selected_authority_paths)
           root = Path(os.environ['GITHUB_WORKSPACE']).resolve()
           expected = os.environ['HIA_EXPECTED_HEAD']
           def git(path, *args):
@@ -116,7 +123,15 @@ jobs:
           assert not git(root, 'status', '--porcelain=v1', '--untracked-files=no')
           contract = validate_release_contract(root)
           sources = current_sources()
-          assert source_domain(contract) == 'native' and len(sources) == 1881
+          authority_profile = os.environ['HIA_SOURCE_AUTHORITY_PROFILE']
+          authority_path = root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
+          authority_raw = authority_path.read_bytes()
+          if authority_profile == 'retained-1881':
+              assert source_domain(contract) == 'native' and len(sources) == 1881
+          else:
+              assert authority_profile == COMMON_AUTHORITY_PROFILE
+              authority_paths = selected_authority_paths(authority_raw, authority_profile)
+              assert source_domain(contract) == 'native' and set(sources) == set(authority_paths)
           stage = Path(os.environ['RUNNER_TEMP']) / 'hia-complete-reference-source'
           stage.mkdir(mode=0o700)
           record = stage_source_snapshot(stage, root=root)
@@ -138,11 +153,15 @@ jobs:
                   assert sha256((source / name).read_bytes()).hexdigest() == digest
               rebuilt = identity
           assert current_sources() == sources
+          assert authority_path.read_bytes() == authority_raw
           assert git(root, 'rev-parse', 'HEAD') == expected
           assert not git(root, 'status', '--porcelain=v1', '--untracked-files=no')
           report = {
               'schema': 'hepta.hia.release-input-controls.v1',
               'source_head': expected, 'source_domain': 'native',
+              'source_authority_profile': authority_profile,
+              'source_authority': {'bytes': len(authority_raw),
+                                   'sha256': sha256(authority_raw).hexdigest()},
               'native_source_count': len(sources), 'staged_file_count': len(record['files']),
               'native_source_manifest': sources, 'materialized_source': rebuilt,
               'complete_source_snapshot_verified': True,

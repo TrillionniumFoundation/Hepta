@@ -32,6 +32,7 @@ SOURCES = (
     'tools/generate_hia_release_selection.py',
     'tools/hia_release_selection_syscalls.S',
     'tools/build_hia_release_selection.py',
+    'tools/hia_sqlite_build_inputs.py',
 )
 
 
