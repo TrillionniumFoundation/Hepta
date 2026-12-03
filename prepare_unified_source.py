@@ -4,7 +4,7 @@ import argparse,hashlib,io,json,os,re,stat,subprocess,sys,tarfile,time,traceback
 
 BASE='e6891d9f071e4b2aec7e4c258032ab3b7885d47b'
 BASE_TREE='486001e9da0d0d381c2d123c3a80f386e3618a7c'
-OVERLAY_TREE='4a8ca2019afd804cbdf965d80a173e6b5746a1b6'
+OVERLAY_TREE='f631443f0f1aa38969afca412cc0073febd0f603'
 ROOT_COMMIT='10d5d035788cf61cad9db5cb83063d4d0e777fa7'
 ROOT_PARENT='5622dafbcfa10ad0c6f99214994ee7dcf71523e0'
 ROOT_PARENT_TREE='3987d656b5baf0138abe2ad8500f798a72bd45f5'
@@ -115,7 +115,11 @@ def main():
   overlay=inventory(tracked);report['overlay_inventory']=write(out/'overlay-source-inventory.json',wire(overlay))
   require({n for n in tracked if before[n]['git_blob']!=overlay[n]['git_blob']}==set(overlay_paths),'only five source overlays')
   run('normal-seed-front-author',[sys.executable,'-B','-m','tools.generate_hia_seed_front_bulk'])
-  require(same_bytes(overlay,inventory(tracked)),'normal generator did not reproduce exact tested two images and map')
+  regenerated=inventory(tracked)
+  report['normal_generator_inventory']=write(out/'normal-generator-source-inventory.json',wire(regenerated))
+  report['normal_generator_mismatches']=[{'path':n,'expected':overlay[n],'actual':regenerated[n]} for n in sorted(tracked) if overlay[n]['git_blob']!=regenerated[n]['git_blob'] or overlay[n]['git_mode']!=regenerated[n]['git_mode']]
+  save()
+  require(same_bytes(overlay,regenerated),'normal generator did not reproduce exact tested two images and map')
   workflow=(source/'.github/workflows/hia-core.yml').read_bytes();require(pin(workflow)['git_blob']=='1f87493e01f73856efe7cc89de99f8f5554f287a','original Core workflow')
   match=re.search(r'      - name: Regenerate actual HIA sources\n        run: \|\n((?:          [^\n]*\n)+)',workflow.decode())
   require(match is not None,'one original generation loop')
@@ -170,7 +174,21 @@ def main():
                 original_generators=components,source_authority_membership_unchanged=True,source_fixed_point=True,
                 actual_native_preseed_and_contract_executed=True,passed=True)
  except BaseException as exc:
-  report.update(error_type=type(exc).__name__,error=str(exc),traceback=traceback.format_exc());raise
+  report.update(error_type=type(exc).__name__,error=str(exc),traceback=traceback.format_exc())
+  try:
+   if 'tracked' in locals() and 'before' in locals():
+    failed=inventory(tracked);report['failure_inventory']=write(out/'failure-source-inventory.json',wire(failed))
+    report['failure_changed_files']=[{'path':n,'before':before[n],'after':failed[n]} for n in sorted(tracked) if before[n]['git_blob']!=failed[n]['git_blob'] or before[n]['git_mode']!=failed[n]['git_mode']]
+    report['failure_diff']=write(out/'failure-complete-source.diff',git('diff','--binary',BASE,'--'))
+    with tarfile.open(out/'failure-changed-source.tar.gz','w:gz',compresslevel=6) as tar:
+     for row in report['failure_changed_files']:
+      name=row['path'];raw,st=read(source/name);require(pin(raw)['git_blob']==failed[name]['git_blob'],'failed export source identity')
+      info=tarfile.TarInfo(name);info.size=len(raw);info.mode=0o755 if failed[name]['git_mode']=='100755' else 0o644;info.mtime=0;info.uid=0;info.gid=0
+      tar.addfile(info,io.BytesIO(raw))
+    report['failure_changed_archive']=pin((out/'failure-changed-source.tar.gz').read_bytes())
+  except BaseException as preservation_error:
+   report['failure_preservation_error']={'type':type(preservation_error).__name__,'message':str(preservation_error)}
+  raise
  finally:
   report['elapsed_seconds']=time.monotonic()-start;save()
   print('UNIFIED_SOURCE_AUTHORING_RESULT',json.dumps({'passed':report['passed'],'seconds':report['elapsed_seconds'],'candidate_tree':report.get('candidate_tree'),'changed_count':len(report.get('changed_files',[]))}),flush=True)

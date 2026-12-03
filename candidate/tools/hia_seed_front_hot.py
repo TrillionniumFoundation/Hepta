@@ -77,6 +77,85 @@ def hash_source():
  s+='    padded = (size + 72) & 18446744073709551552\n    block = 0\n    while block < padded:\n        i = 0\n        while i < 16:\n            value = 0\n            j = 0\n            while j < 4:\n                value = (value << 8) | padded_byte(s,block + i * 4 + j,padded,size,start)\n                j = j + 1\n            word_store(w,base + 512 + i * 8,value)\n            i = i + 1\n        compress(w,base)\n        block = block + 64\n    i = 0\n    while i < 8:\n        value = word_load(w,base + 1024 + i * 8)\n        j = 0\n        while j < 4:\n            store(w,base + 1088 + i * 4 + j,(value >> ((3-j) * 8)) & 255)\n            j = j + 1\n        i = i + 1\n    return 32\n\n'
  return s+COMPRESSION_SOURCE+'\ndef old_hash(s:readbuf,w:mutbuf,size:u64,start:u64) -> u64:\n    return 0\n\ndef padded_byte(s:readbuf,index:u64,total:u64,size:u64,start:u64) -> u64:\n    return 0\n'
 
+def selected_transfer_history(doc,rel):
+ """Reproduce the already selected Core transfer body from its current author.
+
+ The retained selected image uses the existing ``arg`` cursor in each complete
+ edge pass.  The generic author still counts those passes while also advancing
+ ``edge_argument``.  This exact historical relation restores the selected body;
+ it is not a general loop optimization or a new acceptance of changed policy.
+ """
+ if rel!='core_admission.hepta':return []
+ from tools import generate_hia_core_admission as core
+ from tools.generate_hia_selfhost import Builder as TransferBuilder
+ nodes=ast.parse(core.source_program()).body
+ targets=[i for i,node in enumerate(nodes) if node.name=='transfer']
+ if targets!=[70]:raise ValueError('original complete transfer author required')
+ index=targets[0];before_node=nodes[index];changed=copy.deepcopy(nodes)
+ key=lambda node:ast.dump(node,include_attributes=False)
+ expression=lambda text:ast.parse(text,mode='eval').body
+ statements=lambda text:ast.parse(text).body
+ counter=statements('i = 0')[0]
+ condition=expression('i < count(w, args)')
+ advance=statements('i = i + 1')[0]
+ starts=(statements('edge_argument = child(w, args)')[0],
+         statements('edge_parameter = child(w, params)')[0])
+ steps=(statements('edge_argument = next_node(w, edge_argument)')[0],
+        statements('edge_parameter = next_node(w, edge_parameter)')[0])
+ class Cursor(ast.NodeTransformer):
+  def visit_Name(self,node):
+   if node.id=='edge_argument':return ast.copy_location(ast.Name(id='arg',ctx=node.ctx),node)
+   return node
+ body=before_node.body;out=[];inverse_groups=[];at=0
+ while at<len(body):
+  stop=at+1
+  if key(body[at])==key(counter):
+   while stop<len(body) and stop-at<=3 and isinstance(body[stop],ast.Assign):stop+=1
+  if (key(body[at])==key(counter) and stop<len(body)
+      and isinstance(body[stop],ast.While) and key(body[stop].test)==key(condition)):
+   prefix=body[at+1:stop];loop=body[stop]
+   if len(prefix) not in (1,2) or [key(n) for n in prefix]!=[key(n) for n in starts[:len(prefix)]]:
+    raise ValueError('exact transfer cursor initialization required')
+   tail=1+len(prefix)
+   if [key(n) for n in loop.body[-tail:]]!=[key(advance),*[key(n) for n in steps[:len(prefix)]]]:
+    raise ValueError('exact transfer counter and cursor advance required')
+   replacement=copy.deepcopy(prefix+[loop])
+   replacement[-1].test=expression('arg != 18446744073709551615')
+   del replacement[-1].body[-tail]
+   replacement=[Cursor().visit(n) for n in replacement]
+   if any(isinstance(n,ast.Name) and n.id=='i' for item in replacement for n in ast.walk(item)):
+    raise ValueError('counter has another transfer use')
+   inverse_groups.append((len(out),len(replacement),copy.deepcopy(body[at:stop+1])))
+   out.extend(replacement);at=stop+1
+  else:
+   out.append(copy.deepcopy(body[at]));at+=1
+ if len(inverse_groups)!=4:raise ValueError('exact four historical transfer passes required')
+ changed[index].body=out
+ inverse=copy.deepcopy(changed)
+ for at,length,original in reversed(inverse_groups):inverse[index].body[at:at+length]=original
+ if key(ast.Module(body=inverse,type_ignores=[]))!=key(ast.Module(body=nodes,type_ignores=[])):
+  raise ValueError('complete transfer author inverse changed')
+ names={node.name:'f'+str(i) for i,node in enumerate(nodes)}
+ if len(names)!=len(nodes):raise ValueError('unique original transfer author names required')
+ signatures={node.name:([a.annotation.id for a in node.args.args],node.returns.id) for node in nodes}
+ def authored(items):
+  node=items[index]
+  builder=TransferBuilder(node,names,signatures,total_scalar_functions(items));builder.statements(node.body)
+  fn={'name':names[node.name],'params':[builder.param(v) for v in builder.params],
+      'returns':[builder.returns],'effects':['read','write','trap'],'entry':'b0','blocks':builder.blocks}
+  private=copy.deepcopy(doc);private['functions'][index]=fn
+  private=compact_authoring_cfg(private)
+  return json.loads(assemble_program(render_assembly(private)).canonical_bytes)['functions'][index]
+ before=authored(nodes);after=authored(changed)
+ old_pin='5e8f5f4a9562fa293a447f030abcabbc0f7d7acceeba5a24d4c37bd3bc2fc340'
+ new_pin='c89810675291496ef98cd85b0b762ea7186a5dfc1f14cc1fd8d00da328f3aa8f'
+ if doc['functions'][index]!=before or pin(before)!=old_pin or pin(after)!=new_pin:
+  raise ValueError('complete transfer differs from current author or retained selected body')
+ doc['functions'][index]=copy.deepcopy(after)
+ return [{'function':after['name'],'transformation':'retained_selected_transfer_cursor_walks',
+          'original_sha256':old_pin,'replacement_sha256':new_pin}]
+
+
 def preflight_zero_table(doc,rel):
  """Use the already-admitted complete table range in the two selected frontends."""
  if rel not in ('core_admission.hepta','json_canonical.hepta'):return []
@@ -140,5 +219,6 @@ def rewrite(doc,rel):
   new=mapped(functions[0],names);old['name']=names['f3'];doc['functions'][8]=new
   doc['functions'] += [mapped(functions[1],names),mapped(functions[2],names),old]
   changes.append({'function':'f8','transformation':'guarded_sha_schedule_rounds_same_message_order_and_workspace','original_sha256':SHA_PINS[8],'replacement_sha256':pin(new),'fallback_function':old['name'],'added_function_sha256':[pin(f) for f in doc['functions'][-3:]],'compression_origin_sha256':COMPRESSION_ORIGIN_SHA256})
+ changes.extend(selected_transfer_history(doc,rel))
  changes.extend(preflight_zero_table(doc,rel))
  return changes
