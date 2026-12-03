@@ -298,6 +298,10 @@ def discovery_policy():
         if valid_fd(context) == False or input_word(s, 56) != 121:
             return BAD
         put(w, 192, context)
+    elif input_word(s, 328) == SESSION_ENTRY_MAGIC:
+        if get(w, 152) != 1 and get(w, 152) != 2:
+            return BAD
+        return admit_session(s, o, w)
     elif context != 0:
         return BAD
 ''' + policy[end:]
@@ -349,21 +353,143 @@ def discovery_policy():
         put(w, 184, view)
     return store_input(o, w, choose(profile, 19, 20), durable)''')
     policy = policy.replace('bytes < 48 or bytes > 512:', 'bytes < 48 or bytes > 1024:')
+    policy = policy.replace('    if state <= EFFECT_STARTED:',
+                            '    if state == SESSION_CONTROL or state == SESSION_CHECKED or state == SESSION_CLOSED:\n'
+                            '        return session_input(s, o, w, state)\n'
+                            '    if state <= EFFECT_STARTED:')
+    policy = policy.replace('    if state == EFFECT_FINISHED:\n',
+                            '    if state == EFFECT_FINISHED and get(w, 240) == 1:\n'
+                            '        return session_check(o, w, SESSION_CLOSED)\n'
+                            '    if state == EFFECT_FINISHED:\n')
     start = policy.index('    status = get(w, 136)\n')
     end = policy.index('    return BAD', start)
     return policy[:start] + '''    if state == STORE_FINISHED:
-        view = get(w, 184)
-        put(o, HEADER, RESULT)
-        put(o, HEADER + 8, 176)
-        put(o, HEADER + 16, view)
-        fragment(o, 0, get(w, 128), 48, 176)
-        if view != 0:
-            fragment(o, 1, get(w, 168), get(w, 176), view)
-        return action(o, w, RESULT_PUBLISHED, PUBLISH, 0, 0, choose(view == 0, 1, 2), 24)
+        return publish_discovery_result(o, w)
     if state == RESULT_PUBLISHED:
         put(o, 144, 0)
         return action(o, w, RESULT_PUBLISHED, FINISHED, 0, 0, 0, 0)
-''' + policy[end:]
+''' + policy[end:] + SESSION_INPUT_POLICY
+
+
+SESSION_IDENTITY_POLICY = r'''
+# A session record describes held capabilities; it does not authorize a path
+# supplied by an untrusted business request. Only the owning bootstrap creates
+# it after starting the original Store and validating its readiness.
+def session_identity(s:readbuf, at:u64) -> bool:
+    uid = input_word(s, at + 176)
+    mode = input_word(s, at + 24)
+    if input_word(s, at) == 0 or input_word(s, at + 8) == 0 or input_word(s, at + 184) == 0:
+        return False
+    if input_word(s, at + 16) != uid or (mode & 61440) != 16384 or (mode & 18) != 0:
+        return False
+    i = 0
+    while i < 32:
+        if input_word(s, at + i) != input_word(s, at + 32 + i):
+            return False
+        i = i + 8
+    if input_word(s, at + 64) == 0 or input_word(s, at + 72) == 0:
+        return False
+    if input_word(s, at + 120) == 0 or input_word(s, at + 128) == 0:
+        return False
+    if input_word(s, at + 64) == input_word(s, at + 120) and input_word(s, at + 72) == input_word(s, at + 128):
+        return False
+    if input_word(s, at + 80) != uid or input_word(s, at + 136) != uid:
+        return False
+    if (input_word(s, at + 88) & 61440) != 4096 or (input_word(s, at + 144) & 61440) != 4096:
+        return False
+    if (input_word(s, at + 96) & 3) != 0 or (input_word(s, at + 152) & 3) != 1:
+        return False
+    return (input_word(s, at + 104) == 0 and input_word(s, at + 160) == 0
+            and input_word(s, at + 112) == 0 and input_word(s, at + 168) == 4)
+
+def session_same(s:readbuf, at:u64, w:mutbuf, saved:u64) -> bool:
+    i = 0
+    while i < 192:
+        if input_word(s, at + i) != get(w, saved + i):
+            return False
+        i = i + 8
+    return True
+'''
+
+SESSION_INPUT_POLICY = r'''
+def admit_session(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+    control = input_word(s, 48)
+    reply = input_word(s, 304)
+    command = input_word(s, 312)
+    root = input_word(s, 320)
+    if (input_word(s, 56) != 256 or control < 3 or valid_fd(control) == False
+            or reply < 3 or command < 3 or root < 3
+            or valid_fd(reply) == False or valid_fd(command) == False or valid_fd(root) == False):
+        return BAD
+    if control == reply or control == command or control == root or reply == command or reply == root or command == root:
+        return BAD
+    i = 0
+    while i < ROLE_COUNT:
+        role = input_word(s, ENTRY_HEAD + i * DESCRIPTOR_BYTES)
+        if role == control or role == reply or role == command or role == root:
+            return BAD
+        i = i + 1
+    put(w, 208, control)
+    put(w, 216, reply)
+    put(w, 224, command)
+    put(w, 232, root)
+    return read_span(o, w, SESSION_CONTROL, control, 0, 256)
+
+def session_check(o:mutbuf, w:mutbuf, next:u64) -> u64:
+    put(o, 144, get(w, 32))
+    put(o, 160, get(w, 40))
+    put(o, 168, get(w, 232))
+    return action(o, w, next, SESSION_CHECK, 0, 0, 0, 0)
+
+def session_input(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
+    if state == SESSION_CONTROL:
+        if length(s) != 320 or input_word(s, 40) != 256 or input_word(s, 64) != SESSION_MAGIC or input_word(s, 72) != 1:
+            return BAD
+        request = input_word(s, 80)
+        generation = input_word(s, 88)
+        mode = input_word(s, 96)
+        if mode != 1 and mode != 2:
+            return BAD
+        if (mode == 2 and request != 0) or (mode == 1 and request == 0) or request > 18446744073709551579:
+            return BAD
+        if input_word(s, 104) != get(w, 216) or input_word(s, 112) != get(w, 224) or input_word(s, 120) != get(w, 232):
+            return BAD
+        if session_identity(s, 128) == False:
+            return BAD
+        copy_span(s, w, 128, 256, 192)
+        put(w, 32, get(w, 216))
+        put(w, 40, get(w, 224))
+        put(w, 48, generation)
+        put(w, 56, request)
+        put(w, 64, mode)
+        put(w, 240, 1)
+        return session_check(o, w, SESSION_CHECKED)
+    if (length(s) != 256 or input_word(s, 32) != get(w, 232) or input_word(s, 40) != 192
+            or session_identity(s, 64) == False or session_same(s, 64, w, 256) == False):
+        return BAD
+    if state == SESSION_CHECKED:
+        return start_effect(o, w)
+    if state == SESSION_CLOSED:
+        return publish_discovery_result(o, w)
+    return BAD
+
+def publish_discovery_result(o:mutbuf, w:mutbuf) -> u64:
+    view = get(w, 184)
+    header = HEADER
+    if get(w, 240) == 1:
+        put(o, HEADER, SESSION_RESULT)
+        put(o, HEADER + 8, get(w, 56))
+        put(o, HEADER + 16, get(w, 48))
+        put(o, HEADER + 24, 200 + view)
+        header = HEADER + 32
+    put(o, header, RESULT)
+    put(o, header + 8, 176)
+    put(o, header + 16, view)
+    fragment(o, 0, get(w, 128), 48, 176)
+    if view != 0:
+        fragment(o, 1, get(w, 168), get(w, 176), view)
+    return action(o, w, RESULT_PUBLISHED, PUBLISH, 0, 0, choose(view == 0, 1, 2), header - HEADER + 24)
+'''
 
 
 def program(*, discovery=False):
@@ -397,6 +523,11 @@ def program(*, discovery=False):
                 function(RELEASE_WRITER, 'get'))
     if discovery:
         constants['TYPED_PROFILE'] = int.from_bytes(b'HIADPS01', 'little')
+        constants.update(SESSION_CONTROL=18, SESSION_CHECKED=19, SESSION_CLOSED=20,
+                         SESSION_CHECK=29, SESSION_MAGIC=int.from_bytes(b'HIAWSS01', 'little'),
+                         SESSION_ENTRY_MAGIC=int.from_bytes(b'HIAWSE01', 'little'),
+                         SESSION_RESULT=int.from_bytes(b'HIASDO01', 'little'))
+        controls = (*controls, SESSION_IDENTITY_POLICY)
     return flow_source(discovery_policy() if discovery else POLICY, controls, constants)
 
 
