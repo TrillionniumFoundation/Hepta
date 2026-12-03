@@ -1,0 +1,60 @@
+{
+  "schema": "hepta.preflight-zero-table-full170.root-source-review.v1",
+  "conclusion": "SOURCE_GO_FOR_ORIGINAL170_COMPONENT_OBSERVATION",
+  "handoff": {
+    "git_blob": "57c2cccffc899ab1a437873f6cb79a4f33f498e2",
+    "bytes": 73805,
+    "sha256": "01fc614311ae0963ada90259260216409f51a1dce47bc6196332eb30f3deeabb"
+  },
+  "exact_tree": "555b1ad086c209df5c9b8557b91e0e27cbab2ed9",
+  "actual_previous_run": 47179983017,
+  "actual_previous_job": 144516251128,
+  "root_full_previous_three_reports_and329294_byte_job_log_read": true,
+  "all_six_new_files_and_six_preimages_fresh_full_read": true,
+  "whole_inverse_counts": {
+    "support": 1,
+    "restoration": 1,
+    "native": 7,
+    "workflow": 6
+  },
+  "manifest_changes_exactly_three_script_pins": true,
+  "counts": {
+    "all_original_cases": 170,
+    "positive": 152,
+    "negative": 18,
+    "arms": 6,
+    "measured_calls": 1020,
+    "negative_comparison_calls": 108,
+    "native_ABI_vectors": 36,
+    "native_ABI_calls": 144,
+    "construction_owned_calls": 35,
+    "compiler_tool_invocations": 34
+  },
+  "phase_work_seconds": {
+    "restore": 300,
+    "construct": 180,
+    "compare": 180
+  },
+  "native_owner_work_seconds": 20,
+  "native_owner_cleanup_seconds": 3,
+  "job_minutes": 20,
+  "native_candidate": {
+    "bytes": 1172587,
+    "sha256": "453e70caf4686d33a30d253635ab0267e9d06489100b8b404d6da93ba58ed147"
+  },
+  "reviewed": [
+    "All170 original cases retain their original argv, environment, stdout, stderr and exit expectations:152positive and18refusals.",
+    "The same six arm ordering requires1020 complete actual comparisons, including108 original refusal calls.",
+    "Actual baseline is reconstructed to the same original1172649-byte ELF before use; candidate generation and144 native ABI functions are unchanged.",
+    "The existing source helper, process owner, eight owner controls, argv control and outer owner are byte-identical.",
+    "The work still enforces original300/180/180 phase deadlines, each20-second child budget and3-second cleanup; no tracee permission changes.",
+    "Full before/after source and input pin guards remain; source-before is no longer overwritten by ABI buffer locals."
+  ],
+  "limitations": [
+    "This review permits the actual full-domain run; it does not claim that1020calls already completed.",
+    "Two measured A/B pairs cannot establish statistical stability or whole-cold/Slot/bootstrap/installation benefit.",
+    "Default profile and production deployment remain unchanged."
+  ],
+  "original_failures_retained": true,
+  "whole_cold_qualified": false
+}

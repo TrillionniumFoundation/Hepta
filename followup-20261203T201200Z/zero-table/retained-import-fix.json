@@ -1,0 +1,197 @@
+{
+  "schema": "hepta.zero-table-restorer-import-repair.v1",
+  "old_run": 47178091689,
+  "old_job": 144509427326,
+  "old_head": "8f819d28feb3a4ff8e5e9355f8f8a75d90a46a76",
+  "old_status": "FAILURE_BEFORE_NATIVE",
+  "old_log": {
+    "blob": "b36385f0e92e19ddec6c515b8e89dbb53cf0a035",
+    "bytes": 43764,
+    "sha256": "f18486d065dc1d14137f1ef814e6077052f2b187698f02b8795c189e7664a3cd"
+  },
+  "changes": [
+    {
+      "path": ".github/scripts/restore_zero_table_inputs.py",
+      "blob": "5eb16c7b5978ede90edf6412820e221acf343e11",
+      "bytes": 15662,
+      "sha256": "a6f82dfe1d0ceb1e69d64b35997a9e39b97a0edce7df095243a90586b99f68d0"
+    },
+    {
+      "path": "observer-pins.json",
+      "blob": "d23a2e444d98e021b5690b4772692dead708d2e1",
+      "bytes": 1563,
+      "sha256": "8b42f5cdf1a70000409827860334fea195ad4085854a36ae098e2071da7c7ad6"
+    },
+    {
+      "path": ".github/workflows/hia-preflight-zero-table-native.yml",
+      "blob": "f42f53f8a9bbfbdba67791aaaeff1f37d66529b7",
+      "bytes": 5044,
+      "sha256": "dc519b9633445eeaa636c734524ae51bf58bef3d86afe67f4e9f9bb00969060c"
+    }
+  ],
+  "source_edit": {
+    "before": "import argparse,base64,gzip,hashlib,io,json,lzma,os,signal,stat,struct,sys,tarfile,time,unittest\n",
+    "after": "import argparse,base64,gzip,hashlib,io,json,lzma,os,signal,stat,struct,sys,tarfile,time,unittest,zipfile\n"
+  },
+  "restorer_whole_inverse": true,
+  "manifest_whole_inverse": true,
+  "workflow_whole_inverse": true,
+  "all_other_files_unchanged": true,
+  "original_budgets_unchanged": true,
+  "scope": "only observer import fix; native construction/ABI/comparison not yet run",
+  "old_jobs": {
+    "jobs": [
+      {
+        "id": 144509427326,
+        "name": "explicit-two-stage-native-profile",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 47178091689,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Check out only the isolated observer",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Check out exact unchanged D93",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check out the exact original signed case custody",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Select this private output",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run all eight original owner controls and the explicit argv control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Restore all 170 original inputs and the completed exact source proof within 300 seconds",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 7
+          },
+          {
+            "name": "Rebuild both stages and complete all 144 native ABI calls within 180 seconds",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8
+          },
+          {
+            "name": "Run exactly six original cases in A-A and A-B-B-A order within 180 seconds",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 9
+          },
+          {
+            "name": "Preserve all raw evidence and failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Check out the exact original signed case custody",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Post Check out exact unchanged D93",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Check out only the isolated observer",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      }
+    ]
+  },
+  "old_artifacts": {
+    "artifacts": [
+      {
+        "id": 15759974025,
+        "name": "preflight-zero-table-native-six-case-complete",
+        "size_in_bytes": 3195054,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/15759974025",
+        "archive_download_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/15759974025/zip",
+        "expired": false,
+        "created_at": "2026-12-03T18:49:49Z",
+        "expires_at": "2027-01-02T18:49:47Z",
+        "updated_at": "2026-12-03T18:49:49Z",
+        "digest": "sha256:c7a8f9eefd533b5c9852b177960ab0ff4ae99a1b9f69be85ab207144ca7f534c",
+        "workflow_run": {
+          "id": 47178091689,
+          "repository_id": 1432132756,
+          "head_repository_id": 1432132756,
+          "head_branch": "codex/evidence-preflight-zero-table-native-20261203-a0c846c577cc-v1",
+          "head_sha": "8f819d28feb3a4ff8e5e9355f8f8a75d90a46a76"
+        }
+      }
+    ]
+  },
+  "change_contents": [
+    {
+      "path": ".github/scripts/restore_zero_table_inputs.py",
+      "blob": "5eb16c7b5978ede90edf6412820e221acf343e11",
+      "bytes": 15662,
+      "sha256": "a6f82dfe1d0ceb1e69d64b35997a9e39b97a0edce7df095243a90586b99f68d0",
+      "content": "\"\"\"Restore only pinned original inputs from the complete existing lossless Git carrier.\"\"\"\nimport argparse,base64,gzip,hashlib,io,json,lzma,os,signal,stat,struct,sys,tarfile,time,unittest,zipfile\nfrom pathlib import Path\nsys.path.insert(0,str(Path(__file__).absolute().parent))\nimport run_opcode_source as c\nimport zero_table_support as w\nSTART_NS=time.monotonic_ns()\nSOURCE_PROOF={\"bytes\":459716,\"sha256\":\"54edc08873818d24c8c34eebadbdad3e2237fd728d84453def3947016309b55e\"}\nBASELINES={\"core\":{\"bytes\":464026,\"sha256\":\"68ea794f201e19ca118536085fe4261323fce1fd79783bd3a71a4eed39b1018c\"},\"canonical\":{\"bytes\":113768,\"sha256\":\"531e090f776f9b39a722fe64269e947672f334c0a20efeff217ae3b4fa83439d\"}}\nCANDIDATES={\"core\":{\"bytes\":463452,\"sha256\":\"79cc9309040f3d48e840b313bfed75673f4b082fd23cd95c3bb9c399ba4eb4e2\"},\"canonical\":{\"bytes\":113194,\"sha256\":\"5911f2842c10822306f30c27b1b279d28510d736b3a382f0c2b27473dad7f82e\"}}\nDATA_COMMIT=\"44a78068e1ab9e81ec955a5853a8d0c4fb619983\"\nDATA_TREE=\"fd02db9f6198429e14bbba346695d218ec6ea6e5\"\nINDEX={\"bytes\":11866,\"sha256\":\"64095a7ae773743e735e95870b0baad5f2355062cece4e222ac68ad5f7bb943c\"}\nINDEX_BLOB=\"fffe6c08efb676cf5b92aa8faf9574201eb1fb57\"\nITEMS={\"all-original-members.tar.xz\":{\"bytes\":10432616,\"sha256\":\"8c93229d808bece08d87979aca05f323ca14a7229881638db19ea7cfb84cc58b\"},\n       \"complete-reports.json.gz\":{\"bytes\":908671,\"sha256\":\"f6d2c31cd1cc0a3963fe63b4268049ae596be97b6c8a404429d4f2efa2069dbd\"}}\n\ndef timeout(signum,frame):raise TimeoutError(\"same fixed input-restoration300 deadline\")\n\ndef main():\n    ap=argparse.ArgumentParser()\n    for name in (\"source\",\"data\",\"output\",\"proof\"):ap.add_argument(\"--\"+name,type=Path,required=True)\n    ap.add_argument(\"--self-sha256\",required=True);ap.add_argument(\"--deadline-ns\",required=True)\n    a=ap.parse_args()\n    c.need(sys.flags.isolated and sys.dont_write_bytecode and not sys.flags.optimize,\"original Python-I-B\")\n    c.DEADLINE=int(a.deadline_ns)/1e9\n    c.need(0<int(a.deadline_ns)-START_NS<=300_000_000_000,\"shared original restoration300\")\n    signal.signal(signal.SIGTERM,timeout);signal.signal(signal.SIGALRM,timeout)\n    signal.setitimer(signal.ITIMER_REAL,max(.001,c.DEADLINE-time.monotonic()))\n    source=a.source.absolute();data=a.data.absolute();out=a.output.absolute();out.mkdir(mode=0o700)\n    physical={};report={\"schema\":\"hepta.preflight-zero-table-input-restoration.v1\",\"passed\":False,\n        \"work_budget_seconds\":300,\"native_executed\":False,\"original_native_qualification_inherited\":False,\n        \"default_changed\":False,\"old_failures_retained\":True}\n    take=lambda path,expected=None,maximum=64<<20:w.held_take(path,physical,expected,maximum)\n    try:\n        own=take(Path(__file__).absolute())\n        c.need(c.pin(own)[\"sha256\"]==a.self_sha256,\"whole restoration source\")\n        take(Path(c.__file__).absolute(),{\"bytes\":12517,\"sha256\":\"c2d66eac2308d68a80bf42d769047e39d581363231a67016bd69288f567d2fd4\"})\n        take(Path(w.__file__).absolute())\n        rows,identity=c.authority(source);before=c.snapshot(source,rows)\n        c.save(out,\"source-before.json.gz\",gzip.compress(c.encoded(before),mtime=0))\n        c.need(c.git(data,\"rev-parse\",\"HEAD\").strip().decode()==DATA_COMMIT,\"fixed real original custody commit\")\n        raw_commit=c.git(data,\"cat-file\",\"commit\",DATA_COMMIT)\n        c.need(c.object_sha(\"commit\",raw_commit)==DATA_COMMIT and raw_commit.split(b\"\\n\",1)[0]==(\"tree \"+DATA_TREE).encode(),\n               \"real original custody commit and tree\")\n        c.need(not c.git(data,\"status\",\"--porcelain=v1\",\"--untracked-files=all\"),\"fixed data checkout clean\")\n        index_raw=take(data/\"index.json\",INDEX)\n        c.need(c.object_sha(\"blob\",index_raw)==INDEX_BLOB,\"fixed whole carrier index Git object\")\n        index=w.strict(index_raw)\n        c.need(index[\"all_chunk_bytes_read_back_from_Git\"] is True and index[\"items\"]==ITEMS\n               and len(index[\"chunks\"])==22 and index[\"original_native_run\"]==47125282381\n               and index[\"original_native_job\"]==144319867095,\"actual original complete data identity\")\n        expected={\"index.json\":INDEX_BLOB}\n        values={name:bytearray() for name in ITEMS}\n        for ordinal,row in enumerate(index[\"chunks\"]):\n            c.check();name=row[\"path\"]\n            c.need(row[\"ordinal\"]==ordinal and row[\"item\"] in values and row[\"offset\"]==len(values[row[\"item\"]])\n                   and name not in expected and not name.startswith(\"/\") and \"..\" not in Path(name).parts,\n                   \"complete ordered original carrier chunks\")\n            carrier=take(data/name,row[\"carrier\"],1<<20)\n            c.need(c.object_sha(\"blob\",carrier)==row[\"git_blob\"],\"carrier full Git SHA\")\n            raw=base64.b64decode(carrier,validate=True)\n            c.need(c.pin(raw)==row[\"pin\"],\"complete raw original carrier part\")\n            values[row[\"item\"]].extend(raw);expected[name]=row[\"git_blob\"]\n        actual={}\n        for record in c.git(data,\"ls-tree\",\"-rz\",\"HEAD\").split(b\"\\0\"):\n            if not record:continue\n            meta,name=record.split(b\"\\t\",1);mode,kind,oid=meta.decode().split()\n            c.need(kind==\"blob\" and mode==\"100644\",\"original data tree ordinary mode\")\n            actual[name.decode()]=oid\n        c.need(actual==expected,\"exact23 data files and full hashes\")\n        values={name:bytes(raw) for name,raw in values.items()}\n        for name,raw in values.items():c.need(c.pin(raw)==ITEMS[name],\"entire fixed raw data item\")\n        transport=w.strict(gzip.decompress(values[\"complete-reports.json.gz\"]))\n        meta=transport[\"files\"][\"original-member-index.json\"]\n        original_index_raw=base64.b64decode(meta[\"base64\"],validate=True)\n        c.need(c.pin(original_index_raw)==meta[\"pin\"],\"complete original80 inventory\")\n        original_index=w.strict(original_index_raw)\n        expected_members={row[\"path\"]:row for row in original_index}\n        c.need(len(original_index)==len(expected_members)==80,\"all80 original member identity\")\n        compressed=values[\"all-original-members.tar.xz\"]\n        decoder=lzma.LZMADecompressor(format=lzma.FORMAT_XZ)\n        tar_raw=decoder.decompress(compressed,max_length=128<<20)\n        c.need(decoder.eof and not decoder.unused_data and len(tar_raw)<128<<20,\"complete bounded XZ CRC and no trailing stream\")\n        retained={};observed=[];wanted={\n          w.PREFIX+\"construct/baseline.elf\":\"target.elf\",\n          w.PREFIX+\"inputs/original-cases.zip\":\"original-cases.zip\",\n          w.PREFIX+\"inputs/report.json\":\"original-input-report.json\",\n          w.PREFIX+\"construct/report.json\":\"original-construction-report.json\"}\n        wanted.update({w.PREFIX+\"inputs/\"+name+\".elf\":name+\".elf\"\n                       for name in (\"assembly\",\"projector\",\"seed\",\"generic\")})\n        with tarfile.open(fileobj=io.BytesIO(tar_raw),mode=\"r:\") as tar:\n            infos=tar.getmembers()\n            c.need(len(infos)==80 and len({i.name for i in infos})==80\n                   and {i.name for i in infos}==set(expected_members),\"exact80 original archive members\")\n            last_end=0\n            for info in infos:\n                c.check();row=expected_members[info.name]\n                c.need(info.isreg() and not info.name.startswith(\"/\") and \"..\" not in Path(info.name).parts\n                       and info.size==row[\"bytes\"] and info.mode==(row[\"mode\"]&0o777)\n                       and not row[\"directory\"],\"original regular member mode and complete length\")\n                with tar.extractfile(info) as f:body=f.read(row[\"bytes\"]+1)\n                c.need(c.pin(body)=={k:row[k] for k in (\"bytes\",\"sha256\")},\"entire original member\")\n                observed.append({\"path\":info.name,\"mode\":info.mode,**c.pin(body)})\n                last_end=max(last_end,info.offset_data+((info.size+511)//512)*512)\n                if info.name in wanted:retained[wanted[info.name]]=body\n            c.need(len(tar_raw)-last_end>=1024 and not any(tar_raw[last_end:]),\"complete zero tar terminator\")\n        c.need(set(retained)==set(wanted.values()),\"every required original input present\")\n        old=w.strict(retained[\"original-input-report.json\"]);built=w.strict(retained[\"original-construction-report.json\"])\n        c.need(old[\"passed\"] and old[\"case_count\"]==170 and old[\"positive_cases\"]==152 and old[\"negative_cases\"]==18\n               and old[\"source_identity\"]==identity and old[\"case_archive\"]==w.CASES,\"original input report identity\")\n        c.need(built[\"passed\"] and built[\"whole_original_baseline_exact\"] and built[\"source_identity\"]==identity\n               and built[\"products\"][\"baseline\"]==w.TARGET,\"actual prior original baseline reproduction\")\n        c.need(c.pin(retained[\"target.elf\"])==w.TARGET,\"original whole ELF\")\n        for name,wanted_pin in old[\"roots\"].items():\n            c.need(name in (\"assembly\",\"projector\",\"seed\",\"generic\") and\n                   c.pin(retained[name+\".elf\"])==wanted_pin,\"original constructor full ELF \"+name)\n        c.need(set(old[\"roots\"])=={\"assembly\",\"projector\",\"seed\",\"generic\"},\"exact four constructor roots\")\n        cases,case_inventory=w.zip_cases(retained[\"original-cases.zip\"],old[\"case_index\"])\n        selected=[row[0] for row in cases if row[0][\"ordinal\"] in w.SELECTED]\n        c.need([r[\"ordinal\"] for r in selected]==list(w.SELECTED),\"fixed six actual cases\")\n        for name,raw in retained.items():w.publish(out,name,raw,0o500 if name.endswith(\".elf\") else 0o600)\n        c.save(out,\"all-original-member-pins.json\",observed)\n        c.save(out,\"all-case-member-pins.json\",case_inventory)\n        c.save(out,\"selected-original-cases.json\",selected)\n        c.save(out,\"original-custody-index.json\",index_raw)\n        c.save(out,\"original-custody-commit.bin\",raw_commit)\n        # Pin the completed source/VM observation, including its exact raw ZIP.\n        proof_raw=take(a.proof.absolute(),SOURCE_PROOF);proof=w.strict(proof_raw)\n        source_report_raw=base64.b64decode(proof[\"report_base64\"],validate=True)\n        source_report=w.strict(source_report_raw);terminal=proof[\"actual_outer_terminal\"]\n        c.need(c.pin(source_report_raw)==proof[\"report_pin\"] and source_report[\"passed\"]\n               and source_report[\"status\"]==\"ZERO_TABLE_SOURCE_AND_VM_PASS_NOT_NATIVE_QUALIFIED\"\n               and source_report[\"source_identity\"]==identity and source_report[\"source_before_after_equal\"]\n               and source_report[\"source_files\"]==8591 and source_report[\"source_bytes\"]==562972600,\n               \"actual full same-D93 source observation\")\n        controls=source_report[\"controls\"]\n        c.need(controls[\"run\"]==15 and len(set(controls[\"ids\"]))==15 and\n               not controls[\"failures\"] and not controls[\"errors\"] and not controls[\"skipped\"],\n               \"actual all15 no-skip full-byte source controls\")\n        c.need(terminal[\"passed\"] and terminal[\"report\"]==c.pin(source_report_raw)\n               and len(terminal[\"child_rows\"])==1,\"actual source outer complete terminal\")\n        owner=terminal[\"child_rows\"][0]\n        c.need(owner[\"returncode\"]==0 and owner[\"leader_reaped\"] and owner[\"group_absent\"]\n               and not owner[\"timed_out\"] and owner[\"error\"] is None and owner[\"cleanup_error\"] is None\n               and owner[\"cleanup_seconds\"]<=3 and terminal[\"elapsed_seconds\"]<=300,\n               \"actual original source owner scope\")\n        source_zip=base64.b64decode(proof[\"archive_base64\"],validate=True)\n        c.need(c.pin(source_zip)==proof[\"archive_pin\"]==\n               {k:source_report[\"archive\"][k] for k in (\"bytes\",\"sha256\")},\n               \"complete actual source archive\")\n        with zipfile.ZipFile(io.BytesIO(source_zip)) as zipped:\n            names=zipped.namelist();source_members={}\n            c.need(len(names)==len(set(names))==source_report[\"archive\"][\"members\"]==11,\n                   \"all11 source archive members\")\n            member_index=w.strict(zipped.read(\"member-index.json\"))\n            c.need(set(names)==set(member_index)|{\"member-index.json\"},\"exact entire source member inventory\")\n            for name in names:\n                c.check();info=zipped.getinfo(name)\n                c.need(name and not name.startswith(\"/\") and \"..\" not in Path(name).parts\n                       and not info.is_dir() and stat.S_IFMT(info.external_attr>>16)==stat.S_IFREG\n                       and stat.S_IMODE(info.external_attr>>16)==0o600,\"ordinary source member\")\n                raw=zipped.read(info);source_members[name]=raw\n                c.need(len(raw)==info.file_size,\"complete source member CRC\")\n                if name!=\"member-index.json\":\n                    c.need(member_index[name]=={\"mode\":0o600,**c.pin(raw)},\"full source member pin\")\n        source_paths={\"core\":\"examples/hia_bootstrap/seed_front_bulk/core_admission.hepta\",\n                      \"canonical\":\"examples/hia_bootstrap/seed_front_bulk/json_canonical.hepta\"}\n        c.need(set(source_report[\"modules\"])==set(source_paths)==set(BASELINES)==set(CANDIDATES),\n               \"exact two selected source modules\")\n        for name,path in source_paths.items():\n            baseline=take(source/path,BASELINES[name]);candidate=source_members[name+\"-candidate.hepta\"]\n            module=source_report[\"modules\"][name]\n            c.need(source_members[name+\"-baseline.hepta\"]==baseline and c.pin(candidate)==CANDIDATES[name]\n                   and module[\"baseline\"]==BASELINES[name] and module[\"candidate\"]==CANDIDATES[name]\n                   and module[\"whole_actual_document_inverse\"] and module[\"whole_author_AST_inverse\"]\n                   and module[\"only_one_selected_function_changed\"],\"complete actual source delta \"+name)\n            c.save(out,name+\"-baseline.hepta\",baseline);c.save(out,name+\"-candidate.hepta\",candidate)\n        c.save(out,\"original-source-proof.json\",proof_raw)\n        report[\"source_controls\"]={\"actual_prior_controls\":controls,\"reexecuted_here\":False,\n                                   \"source_proof\":SOURCE_PROOF,\"source_archive\":c.pin(source_zip)}\n        rows_after,identity_after=c.authority(source);after=c.snapshot(source,rows_after)\n        c.need(rows_after==rows and identity_after==identity and after==before,\"full8591 actual source unchanged\")\n        c.save(out,\"source-after.json.gz\",gzip.compress(c.encoded(after),mtime=0))\n        w.reread(physical)\n        c.need(not c.git(data,\"status\",\"--porcelain=v1\",\"--untracked-files=all\"),\"data remains clean\")\n        report.update(passed=True,status=\"DIAGNOSTIC_INPUTS_RESTORED_NOT_NATIVE_QUALIFIED\",source_identity=identity,\n          source_before_after_equal=True,data_commit=DATA_COMMIT,data_items=ITEMS,full_original_members=80,\n          case_count=170,positive_cases=152,negative_cases=18,case_members=1191,case_archive=w.CASES,\n          case_index=old[\"case_index\"],actual_baseline=w.TARGET,selected_cases=list(w.SELECTED),\n          roots=old[\"roots\"],baseline_sources=BASELINES,candidate_sources=CANDIDATES,\n          preflight_functions={k:v[\"preflight_function\"] for k,v in source_report[\"modules\"].items()},\n          physical_inputs={name:c.pin(value[0]) for name,value in physical.items()},elapsed_seconds=(time.monotonic_ns()-START_NS)/1e9)\n        c.check();rp=c.save(out,\"report.json\",report);c.check()\n        print(\"ZERO_TABLE_RESTORATION_PASS \"+json.dumps({\"passed\":True,\"report\":rp,\"prior_source_controls\":15,\n              \"members\":80,\"cases\":170,\"selected\":list(w.SELECTED),\"seconds\":(time.monotonic_ns()-START_NS)/1e9}),flush=True)\n        c.check()\n    except BaseException as error:\n        signal.setitimer(signal.ITIMER_REAL,0);w.hold(out,report,error);raise\n    finally:signal.setitimer(signal.ITIMER_REAL,0)\n\nif __name__==\"__main__\":main()\n"
+    },
+    {
+      "path": "observer-pins.json",
+      "blob": "d23a2e444d98e021b5690b4772692dead708d2e1",
+      "bytes": 1563,
+      "sha256": "8b42f5cdf1a70000409827860334fea195ad4085854a36ae098e2071da7c7ad6",
+      "content": "{\n  \".github/scripts/run_opcode_source.py\": {\n    \"bytes\": 12517,\n    \"sha256\": \"c2d66eac2308d68a80bf42d769047e39d581363231a67016bd69288f567d2fd4\"\n  },\n  \".github/scripts/opcode_process_owner.py\": {\n    \"bytes\": 24104,\n    \"sha256\": \"7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130\"\n  },\n  \".github/scripts/four_get_owner_controls_v2.py\": {\n    \"bytes\": 7767,\n    \"sha256\": \"8b989ba1ddeb9343d46411e0a5f53dc7ff97497def2c8c3e70a8b0cd3bb6c2a6\"\n  },\n  \".github/scripts/explicit_argv_owner_controls.py\": {\n    \"bytes\": 2342,\n    \"sha256\": \"a00d66ece68d9655268ef5748002e2c1e32410326296b714d069e777a7dac050\"\n  },\n  \".github/scripts/zero_table_support.py\": {\n    \"bytes\": 4735,\n    \"sha256\": \"1c087a502e37c7d08b922e4fb3903f7152bfe5be9ec46e7b65bfd135e59c1013\"\n  },\n  \".github/scripts/restore_zero_table_inputs.py\": {\n    \"bytes\": 15662,\n    \"sha256\": \"a6f82dfe1d0ceb1e69d64b35997a9e39b97a0edce7df095243a90586b99f68d0\"\n  },\n  \".github/scripts/run_zero_table_native.py\": {\n    \"bytes\": 26246,\n    \"sha256\": \"3ac5f7a66970f568f46c4476765681cf853b45ae916862b8cd8ea1e2b3a91cb7\"\n  },\n  \".github/scripts/native_preflight_alias.py\": {\n    \"bytes\": 7604,\n    \"sha256\": \"3f44eec4516ea5d38d523b232d2935ffe45879dca52ec5935afc5798273a9b65\"\n  },\n  \".github/scripts/zero_table_experiment.py\": {\n    \"bytes\": 7792,\n    \"sha256\": \"1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb\"\n  },\n  \".github/evidence/preflight-zero-table-source-proof.json\": {\n    \"bytes\": 459716,\n    \"sha256\": \"54edc08873818d24c8c34eebadbdad3e2237fd728d84453def3947016309b55e\"\n  }\n}\n"
+    },
+    {
+      "path": ".github/workflows/hia-preflight-zero-table-native.yml",
+      "blob": "f42f53f8a9bbfbdba67791aaaeff1f37d66529b7",
+      "bytes": 5044,
+      "sha256": "dc519b9633445eeaa636c734524ae51bf58bef3d86afe67f4e9f9bb00969060c",
+      "content": "name: Exact D93 zero-table native ABI and six-case comparison\non:\n  push:\n    branches:\n      - 'codex/evidence-preflight-zero-table-native-20261203-a0c846c577cc-v1'\npermissions:\n  contents: read\njobs:\n  explicit-two-stage-native-profile:\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    steps:\n      - name: Check out only the isolated observer\n        uses: actions/checkout@v4\n        with:\n          ref: ${{ github.sha }}\n          path: observer\n          fetch-depth: 1\n          persist-credentials: false\n      - name: Check out exact unchanged D93\n        uses: actions/checkout@v4\n        with:\n          ref: 93dc38752bc4300664d57aee58086a7c6d92fda8\n          path: frozen-source\n          fetch-depth: 2\n          persist-credentials: false\n      - name: Check out the exact original signed case custody\n        uses: actions/checkout@v4\n        with:\n          ref: 44a78068e1ab9e81ec955a5853a8d0c4fb619983\n          path: original-data\n          fetch-depth: 1\n          persist-credentials: false\n      - name: Select this private output\n        shell: bash\n        run: |\n          set -euo pipefail\n          echo \"CUSTODY=$RUNNER_TEMP/preflight-zero-table-native-v1\" >> \"$GITHUB_ENV\"\n      - name: Run all eight original owner controls and the explicit argv control\n        shell: bash\n        run: |\n          set -euo pipefail\n          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/four_get_owner_controls_v2.py \\\n            --component \"$GITHUB_WORKSPACE/observer/.github/scripts/opcode_process_owner.py\" --component-sha256 7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130 \\\n            --output \"$CUSTODY-owner-controls\"\n          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/explicit_argv_owner_controls.py \\\n            --component \"$GITHUB_WORKSPACE/observer/.github/scripts/opcode_process_owner.py\" --sha256 7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130 \\\n            --controls \"$CUSTODY-owner-controls\" --output \"$CUSTODY-argv-controls\"\n      - name: Restore all 170 original inputs and the completed exact source proof within 300 seconds\n        shell: bash\n        run: |\n          set -euo pipefail\n          umask 077\n          set +e\n          python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode restore \\\n            --root \"$CUSTODY\" --source \"$GITHUB_WORKSPACE/frozen-source\" --data \"$GITHUB_WORKSPACE/original-data\" \\\n            --observer \"$GITHUB_WORKSPACE/observer\" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 8b42f5cdf1a70000409827860334fea195ad4085854a36ae098e2071da7c7ad6\n          code=$?\n          set -e\n          if [ -f \"$CUSTODY/restore.stdout\" ]; then cat \"$CUSTODY/restore.stdout\"; fi\n          if [ -f \"$CUSTODY/restore.stderr\" ]; then cat \"$CUSTODY/restore.stderr\"; fi\n          exit \"$code\"\n      - name: Rebuild both stages and complete all 144 native ABI calls within 180 seconds\n        shell: bash\n        run: |\n          set -euo pipefail\n          umask 077\n          set +e\n          python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode construct \\\n            --root \"$CUSTODY\" --source \"$GITHUB_WORKSPACE/frozen-source\" --data \"$GITHUB_WORKSPACE/original-data\" \\\n            --observer \"$GITHUB_WORKSPACE/observer\" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 8b42f5cdf1a70000409827860334fea195ad4085854a36ae098e2071da7c7ad6\n          code=$?\n          set -e\n          if [ -f \"$CUSTODY/construct.stdout\" ]; then cat \"$CUSTODY/construct.stdout\"; fi\n          if [ -f \"$CUSTODY/construct.stderr\" ]; then cat \"$CUSTODY/construct.stderr\"; fi\n          exit \"$code\"\n      - name: Run exactly six original cases in A-A and A-B-B-A order within 180 seconds\n        shell: bash\n        run: |\n          set -euo pipefail\n          umask 077\n          set +e\n          python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode compare \\\n            --root \"$CUSTODY\" --source \"$GITHUB_WORKSPACE/frozen-source\" --data \"$GITHUB_WORKSPACE/original-data\" \\\n            --observer \"$GITHUB_WORKSPACE/observer\" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 8b42f5cdf1a70000409827860334fea195ad4085854a36ae098e2071da7c7ad6\n          code=$?\n          set -e\n          if [ -f \"$CUSTODY/compare.stdout\" ]; then cat \"$CUSTODY/compare.stdout\"; fi\n          if [ -f \"$CUSTODY/compare.stderr\" ]; then cat \"$CUSTODY/compare.stderr\"; fi\n          exit \"$code\"\n      - name: Preserve all raw evidence and failures\n        if: ${{ always() }}\n        uses: actions/upload-artifact@v4\n        with:\n          name: preflight-zero-table-native-six-case-complete\n          if-no-files-found: warn\n          retention-days: 30\n          compression-level: 3\n          path: |\n            ${{ env.CUSTODY }}\n            ${{ env.CUSTODY }}-owner-controls\n            ${{ env.CUSTODY }}-argv-controls\n"
+    }
+  ],
+  "original_native_sources_unchanged": true,
+  "zip_members_crosschecked_with_actual_source_proof": {
+    "members": 11,
+    "bytes": 333384,
+    "sha256": "0913eb1c6c9337d7c6914ebbd632608f8b16d2b7c6f038944b94dbd03a391ace",
+    "member_index_schema": "mapping of exact filename to mode/bytes/sha256",
+    "source_report_modules": [
+      "canonical",
+      "core"
+    ]
+  }
+}
