@@ -1,0 +1,38 @@
+name: D93 original Slot and bootstrap timeout artifact readback
+on:
+  push:
+    branches:
+      - evidence/hia-d93-slot-bootstrap-timeout-readback-20261203-a0c846c577cc-v1
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-artifacts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Physical complete-ZIP refusal and same-FD controls
+        timeout-minutes: 2
+        run: python -I -B tests/test_read_d93_original_timeout_artifacts_v1.py -v
+      - name: Read the two fixed original artifacts completely
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I -B tools/read_d93_original_timeout_artifacts_v1.py --output "$RUNNER_TEMP/d93-original-timeout-readback"
+      - name: Preserve complete member inventories and full report gzip bytes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: d93-slot-bootstrap-original-readback-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/d93-original-timeout-readback/report*.json
+            ${{ runner.temp }}/d93-original-timeout-readback/slot/
+            ${{ runner.temp }}/d93-original-timeout-readback/bootstrap/
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 0
