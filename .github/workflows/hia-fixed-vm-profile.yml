@@ -29,12 +29,12 @@ jobs:
           mkdir -p controls
           python -I -B observer/diagnostic/test_profile.py -v >controls/stdout.log 2>controls/stderr.log
           cat controls/stderr.log
-      - name: Original dispatch suite and independent-machine refusal controls
-        timeout-minutes: 3
-        run: python -I -B observer/diagnostic/candidate_controls.py --root source --output candidate-controls
+      - name: Preserve matching original source-history HOLD and check all remaining controls
+        timeout-minutes: 6
+        run: python -I -B observer/diagnostic/control_owner.py --root source --output candidate-controls
       - name: Original VM fixed case diagnostics with complete source custody
         timeout-minutes: 11
-        run: python -I -B observer/diagnostic/profile_owner.py --root source --output diagnostic-output
+        run: python -I -B observer/diagnostic/profile_owner.py --root source --output diagnostic-output --control-receipt candidate-controls/report.json
       - name: Preserve complete actual reports even when held
         if: always()
         run: |

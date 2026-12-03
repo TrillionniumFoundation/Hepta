@@ -20,6 +20,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--execution-arm", choices=("baseline", "candidate"), required=True)
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     output = args.output.resolve()
@@ -27,8 +28,8 @@ def main():
     sys.path.insert(0, str(root))
     from profile_worker import closure
     before = closure(root)
-    prepared = selected.prepare(root, output / "execution", "candidate")
-    actual = selected.install(output / "execution", "candidate")
+    prepared = selected.prepare(root, output / "execution", args.execution_arm)
+    actual = selected.install(output / "execution", args.execution_arm)
     from hepta import hia_program_runtime as runtime
     from hepta import hia_program_runtime_dispatch as dispatch
     from hepta import hia_program_runtime_prepared as metadata
@@ -222,18 +223,20 @@ def main():
     suite = unittest.TestSuite()
     loader = unittest.TestLoader()
     suite.addTests(loader.loadTestsFromModule(original_dispatch))
-    suite.addTests(loader.loadTestsFromTestCase(IndependentOriginalBodies))
-    suite.addTests(loader.loadTestsFromTestCase(IndependentFactoryControls))
+    if args.execution_arm == "candidate":
+        suite.addTests(loader.loadTestsFromTestCase(IndependentOriginalBodies))
+        suite.addTests(loader.loadTestsFromTestCase(IndependentFactoryControls))
     expected = suite.countTestCases()
     start = time.monotonic()
     with (output / "stderr.log").open("w") as stream:
         result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
     after = closure(root)
-    private_after = selected.verify(output / "execution", "candidate")
+    private_after = selected.verify(output / "execution", args.execution_arm)
     report = {"schema": "hepta.vm.independent-dispatch-source-controls.v1",
               "status": "PASS" if result.wasSuccessful() and not result.skipped
                          and result.testsRun == expected and before == after
                          and private_after == prepared else "HOLD",
+              "execution_arm": args.execution_arm,
               "test_count": result.testsRun, "expected_count": expected,
               "failures": [(str(t), text) for t,text in result.failures],
               "errors": [(str(t), text) for t,text in result.errors],

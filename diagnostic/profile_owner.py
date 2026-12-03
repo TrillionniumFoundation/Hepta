@@ -77,6 +77,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--control-receipt", type=Path, required=True)
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     output = args.output.resolve()
@@ -103,6 +104,18 @@ def main():
             raise ValueError("diagnostic did not check out exact original D93")
         if git("status", "--porcelain", "--untracked-files=all"):
             raise ValueError("diagnostic source starts dirty")
+        control_raw = read(args.control_receipt)
+        boundary = json.loads(control_raw)
+        if (boundary.get("status") != "DIAGNOSTIC_READY_WITH_ORIGINAL_SOURCE_HISTORY_HOLD"
+                or boundary.get("original_source_history") != "HOLD"
+                or boundary.get("other_actual_controls") != {"baseline":25,"candidate":41}
+                or boundary.get("original_42_all_pass") is not False
+                or boundary.get("whole_qualification") is not False):
+            raise ValueError("exact original source-history failure boundary was not preserved")
+        report["controls_receipt"] = pin(control_raw)
+        report["original_source_history"] = "HOLD"
+        report["all_source_controls_passed"] = False
+        report["other_actual_controls"] = boundary["other_actual_controls"]
         report["python"] = {"version": sys.version, "executable": sys.executable}
         if tuple(sys.version_info[:3]) != (3, 14, 10):
             raise ValueError("fixed profiling must use actual original Python 3.14.10")
