@@ -2,7 +2,7 @@ name: Original Core reference artifact readback
 on:
   push:
     branches:
-      - 'evidence/hia-core-reference-artifact-readback-20261203-a0c846c577cc-v1'
+      - 'evidence/hia-core-reference-artifact-readback-20261203-a0c846c577cc-v2'
 permissions:
   contents: read
   actions: read
@@ -24,14 +24,14 @@ jobs:
           umask 077
           timeout --signal=TERM --kill-after=3s 300s python3 -I -B .github/scripts/read_core_reference_artifacts.py \
             --plan "$GITHUB_WORKSPACE/.github/scripts/core-reference-readback-plan.json" \
-            --output "$RUNNER_TEMP/hia-core-reference-artifact-readback-v1" \
-            --self-sha256 7b77431c8728468cc024f6765388ceddda5c29ec87aac4ca0c492d6f6348db05
+            --output "$RUNNER_TEMP/hia-core-reference-artifact-readback-v2" \
+            --self-sha256 d75f21659f695cfb71c79e1f37c239c673d52962a43017cd73737b0ead5ca1d0
       - name: Preserve original ZIPs and complete readback receipts
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: original-core-reference-v1-v2-artifacts
-          path: ${{ runner.temp }}/hia-core-reference-artifact-readback-v1
+          path: ${{ runner.temp }}/hia-core-reference-artifact-readback-v2
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 90

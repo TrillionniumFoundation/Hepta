@@ -196,9 +196,12 @@ def valid_manifest(rows, *, physical):
              and len(row["sha256"])==64 and all(c in "0123456789abcdef" for c in row["sha256"]),
              "complete source bytes/mode/SHA")
         identity=row["identity"]
-        need(type(identity) is list and len(identity)==8 and all(type(x) is int for x in identity)
-             and stat.S_ISREG(identity[2]) and identity[4]==1 and identity[5]==row["bytes"]
-             and stat.S_IMODE(identity[2])==(0o755 if row["mode"]=="100755" else 0o644),
+        fields={"st_dev","st_ino","st_mode","st_uid","st_nlink","st_size","st_mtime_ns","st_ctime_ns"}
+        need(type(identity) is dict and set(identity)==fields
+             and all(type(x) is int for x in identity.values())
+             and stat.S_ISREG(identity["st_mode"]) and identity["st_nlink"]==1
+             and identity["st_size"]==row["bytes"]
+             and stat.S_IMODE(identity["st_mode"])==(0o755 if row["mode"]=="100755" else 0o644),
              "complete original FD eight-field identity")
         if physical:
             need(len(row["git_blob"])==40 and all(c in "0123456789abcdef" for c in row["git_blob"]),
@@ -281,7 +284,9 @@ def inspect_case(case, output, plan):
     changed=[]
     for name,record in physical.items():
         now=reviewed[name]
-        need(record["mode"]==now["mode"] and record["identity"][:2]!=now["identity"][:2],
+        need(record["mode"]==now["mode"]
+             and tuple(record["identity"][key] for key in ("st_dev","st_ino"))
+                 != tuple(now["identity"][key] for key in ("st_dev","st_ino")),
              "private copy ordinary mode and disjoint file identity")
         if {k:record[k] for k in ("bytes","sha256")}!={k:now[k] for k in ("bytes","sha256")}:
             changed.append(name)
