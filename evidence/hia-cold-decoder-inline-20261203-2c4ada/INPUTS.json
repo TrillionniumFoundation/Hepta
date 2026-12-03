@@ -1,0 +1,1081 @@
+{
+  "benchmark": {
+    "calls_per_slot": 4096,
+    "input_order": "manifest ordinal ascending for every round",
+    "measures": [
+      "per-call monotonic_ns",
+      "per-call process_time_ns",
+      "complete slot wall including all validation",
+      "complete observer wall including preparation"
+    ],
+    "rounds_per_slot": 64,
+    "sample_scope": "two samples per arm, no repetition or arm selection after timings; preparation and interruption separately recorded",
+    "slot_order": [
+      "archive-old",
+      "archive-new",
+      "archive-new",
+      "archive-old"
+    ],
+    "validation": "each call original input bytes; exact decoded full output and return value; source/output/workspace canaries and outside-window bytes; no cached decoded result replaces execution",
+    "warmup_calls": 0,
+    "workspace_bytes": 4194304
+  },
+  "inputs": [
+    {
+      "encoded_bytes": 7430,
+      "encoded_path": "inputs/00.encoded",
+      "encoded_sha256": "9c9bd308b8e019d131a6aa8f40228748d05ff8eeb69d32e6b65a1d04f23813e1",
+      "expected_path": "inputs/00.raw",
+      "expected_sha256": "6d3bddb02f0106e7c0ac2af3daa4fb9d2cd8c514767ea1430ec576ce0b5bf89e",
+      "lz_match_bytes": 16080,
+      "lz_match_tokens": 1252,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-chain/evidence.hiaqj",
+      "offset": 11891475,
+      "ordinal": 0,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 7417,
+      "encoded_path": "inputs/01.encoded",
+      "encoded_sha256": "af1f80517ed019333420da5cdaceb79c1f27408fb04d9cb104beca2e41818411",
+      "expected_path": "inputs/01.raw",
+      "expected_sha256": "a784293d4bc632083d92bd6425b95aec8d9d5e84e4365aa7a95208aa1b2220bf",
+      "lz_match_bytes": 16088,
+      "lz_match_tokens": 1251,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-chain/evidence.hiaqj",
+      "offset": 12518049,
+      "ordinal": 1,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 7430,
+      "encoded_path": "inputs/02.encoded",
+      "encoded_sha256": "a0aa56185c64fbff7a60abb7a78cd034af272795a34b4eb7fcc19f96fe28c48d",
+      "expected_path": "inputs/02.raw",
+      "expected_sha256": "c37dd946dd0c0cfdee8c62daff7b868323b85805eae9b3ed0b5819bdb2b720e3",
+      "lz_match_bytes": 16071,
+      "lz_match_tokens": 1249,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-chain/evidence.hiaqj",
+      "offset": 12181415,
+      "ordinal": 2,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 7411,
+      "encoded_path": "inputs/03.encoded",
+      "encoded_sha256": "4f52844f22f7035704815d52672c4fd65a69cfadfa96b3ba5b2841d14edfd72d",
+      "expected_path": "inputs/03.raw",
+      "expected_sha256": "769db6e4a50e2727e78848dfc5addfa0c583641aaf457faf172847556214732e",
+      "lz_match_bytes": 16085,
+      "lz_match_tokens": 1248,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-chain/evidence.hiaqj",
+      "offset": 12763356,
+      "ordinal": 3,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 8142,
+      "encoded_path": "inputs/04.encoded",
+      "encoded_sha256": "79ecd8c6a7a7bee10b1b4c8eeb0cbaa48be171e3f41c4517ad9829d8acc8394b",
+      "expected_path": "inputs/04.raw",
+      "expected_sha256": "17d428e67c991493ecf58e00aa5112d346543f30adaf96d94b29d8e14bf294d7",
+      "lz_match_bytes": 15811,
+      "lz_match_tokens": 1202,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-chain/evidence.hiaqj",
+      "offset": 12043289,
+      "ordinal": 4,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 8125,
+      "encoded_path": "inputs/05.encoded",
+      "encoded_sha256": "3ad682797b75ff816468f5090fab06db1761ce198f7b40911b0ea5f4d0532138",
+      "expected_path": "inputs/05.raw",
+      "expected_sha256": "07419b4fc3e49b0b292121d4e06df5e0e3c4cad8062dc17094c68cb21a4ec91f",
+      "lz_match_bytes": 15810,
+      "lz_match_tokens": 1199,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-chain/evidence.hiaqj",
+      "offset": 11753357,
+      "ordinal": 5,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9973,
+      "encoded_path": "inputs/06.encoded",
+      "encoded_sha256": "79f6db420aec9dcc77cc0b317b1b5cda8b222236b8431bad432fcadb172270f3",
+      "expected_path": "inputs/06.raw",
+      "expected_sha256": "0ef18be1806bd933d8a502a632ca9d427137676d6021aec801e8ad33e78c9f59",
+      "lz_match_bytes": 15149,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14265811,
+      "ordinal": 6,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9975,
+      "encoded_path": "inputs/07.encoded",
+      "encoded_sha256": "69f229fb56f3f47f6a3f4fddd644be7a4ee63c3a45518453b6cca53b6393668d",
+      "expected_path": "inputs/07.raw",
+      "expected_sha256": "4a09f14d489123088e7f3dc4b4d9f15189666a71f22cd56c4ef625db0a966277",
+      "lz_match_bytes": 15147,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 12989518,
+      "ordinal": 7,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10075,
+      "encoded_path": "inputs/08.encoded",
+      "encoded_sha256": "b81f968d6c28e90350f60a71e8b34c64731fa9c3521a26b973b23e3fdb14f146",
+      "expected_path": "inputs/08.raw",
+      "expected_sha256": "3487f3ae1279b5ae8e4eda750bad55ce2cc55da8b227cc2a9bb5e90d0db20560",
+      "lz_match_bytes": 15146,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 7344058,
+      "ordinal": 8,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10077,
+      "encoded_path": "inputs/09.encoded",
+      "encoded_sha256": "54e22a7b4b0c1cbf5f29a02eb4ecdec84fccd583cfc4caedf70c1e8f716aa758",
+      "expected_path": "inputs/09.raw",
+      "expected_sha256": "4069995f9142a2300d5bca0afc208b1daff0e19dad2ea44569c6ec546f08bbff",
+      "lz_match_bytes": 15144,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 9472199,
+      "ordinal": 9,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10077,
+      "encoded_path": "inputs/10.encoded",
+      "encoded_sha256": "3296b3c564f0a56d79065b5a1b60ea3d4f37d5c4f300d1eaea487567835e2ba3",
+      "expected_path": "inputs/10.raw",
+      "expected_sha256": "0aa543ac1f2408476fba28d7a5b20b8a0131a0003083c16f1833aebe720fa7f5",
+      "lz_match_bytes": 15144,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 8303301,
+      "ordinal": 10,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9979,
+      "encoded_path": "inputs/11.encoded",
+      "encoded_sha256": "e401b0ec66dbdcc01094b7d5063ea640cadb63fb6bd60726da58ec6dcf0e8406",
+      "expected_path": "inputs/11.raw",
+      "expected_sha256": "d2de805cebffaf5016eae6f4fec4ca6c7a876f4004e36a48d79ad6fdfe4e3255",
+      "lz_match_bytes": 15143,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14087086,
+      "ordinal": 11,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9976,
+      "encoded_path": "inputs/12.encoded",
+      "encoded_sha256": "9477da9b72eab3c388578b394be4dd54bd632f82940990cc31bf42faf617b2c5",
+      "expected_path": "inputs/12.raw",
+      "expected_sha256": "1f55647948b2a5148194c54a3d88b6be4c14a4588ed1c6e18290a0890383817a",
+      "lz_match_bytes": 15143,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 12314993,
+      "ordinal": 12,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10082,
+      "encoded_path": "inputs/13.encoded",
+      "encoded_sha256": "e6f42f1e6a3a934ac4a182c14b56607960c5f708d6dc7e4a81f523da8706d6de",
+      "expected_path": "inputs/13.raw",
+      "expected_sha256": "50601b31fa9aef49d92216f683bb28e8e57d2f82164386073c3eaebdc9e09c21",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 6431589,
+      "ordinal": 13,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10079,
+      "encoded_path": "inputs/14.encoded",
+      "encoded_sha256": "8a039d5072c1647049b4d31781d3fbf7d39b9c72315eba9a9aa06765adec5659",
+      "expected_path": "inputs/14.raw",
+      "expected_sha256": "3e0f97bb00b65481da03dd44b8201f34253b7a624b06f2aa5c28c61d4d6b007d",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 8323575,
+      "ordinal": 14,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10079,
+      "encoded_path": "inputs/15.encoded",
+      "encoded_sha256": "6258ceacdb13057b73d1dd234ac681931c2d2b217c6d47191bb1c97cf3e0ecfd",
+      "expected_path": "inputs/15.raw",
+      "expected_sha256": "6057c02a13d011662e157e5657396d5334c033c4d1de07fbefd113ca20ed3c74",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 8948038,
+      "ordinal": 15,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9983,
+      "encoded_path": "inputs/16.encoded",
+      "encoded_sha256": "5de5c0d806c35b86469f66e3c8b9d2f80cff7b4b009ec4e9cacdefdc693b9ad1",
+      "expected_path": "inputs/16.raw",
+      "expected_sha256": "5d865ac95a018cab8c741f1e89ea471ddce4f4255eddb3f41618dc2f327719ec",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 13767294,
+      "ordinal": 16,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10080,
+      "encoded_path": "inputs/17.encoded",
+      "encoded_sha256": "f1facf54945ecc4c9e090cd066e49ab05629e29819bdd25620a7d16ebd72f5c9",
+      "expected_path": "inputs/17.raw",
+      "expected_sha256": "a44a5f4580e79ffc196564a846e06ba87050a952dea82fc0ca533ba221c33476",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 9323742,
+      "ordinal": 17,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10080,
+      "encoded_path": "inputs/18.encoded",
+      "encoded_sha256": "efb94d3e1bbbb8ee5c45cdfd8c03e916dd286e7893628b35fd43a3a2b4349d9c",
+      "expected_path": "inputs/18.raw",
+      "expected_sha256": "7aae31daa82dd4b8e97332edbe330070ada5d5f5713e97ba7dbdba2995a301b4",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 9451925,
+      "ordinal": 18,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9978,
+      "encoded_path": "inputs/19.encoded",
+      "encoded_sha256": "9c37eee848d03baa3fb6583ba1d62da56170495abd59adc41c4ec27fbbca7241",
+      "expected_path": "inputs/19.raw",
+      "expected_sha256": "1908aaf3791d491ef04533bec9bbc8a44163f2128b26695da30158235999cd4d",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14453242,
+      "ordinal": 19,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10083,
+      "encoded_path": "inputs/20.encoded",
+      "encoded_sha256": "74dec04229ae7caec22161fa0d73822301afaf58a6dbf642afc67e783a7fc73d",
+      "expected_path": "inputs/20.raw",
+      "expected_sha256": "439c08fbe55c9c003a94330b3534e09d99d65cbf1c38a388a0939290873d31c3",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 8684620,
+      "ordinal": 20,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10080,
+      "encoded_path": "inputs/21.encoded",
+      "encoded_sha256": "71873697dda1cc0100032f2826aa303ac4cb7c718950dd528b76993cf60c24bd",
+      "expected_path": "inputs/21.raw",
+      "expected_sha256": "2f0cc9a58e1deb5af91d038fd84d610a80898525335a28c589296e080b1b8570",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 9431652,
+      "ordinal": 21,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10083,
+      "encoded_path": "inputs/22.encoded",
+      "encoded_sha256": "5077707b6f8d3531e20c6e5d65445a3f4b44ff36256785ff45772caa7d0ade33",
+      "expected_path": "inputs/22.raw",
+      "expected_sha256": "2730edc25f40cee08f28555d1c9ac2e8fe2ab0fdd963d7bea9f9876b6201e20b",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 8704892,
+      "ordinal": 22,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10083,
+      "encoded_path": "inputs/23.encoded",
+      "encoded_sha256": "268607a88ec1814da530e76bd2cf8901a794c65c5a971265bf907557cf212e84",
+      "expected_path": "inputs/23.raw",
+      "expected_sha256": "9a43c06c7f50bd56dddcd218852f31f9d9756756ad4d57fd702767e47c55639d",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 8725166,
+      "ordinal": 23,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10080,
+      "encoded_path": "inputs/24.encoded",
+      "encoded_sha256": "0fd357a9273ab874760c35c59283e9961ca7e46ed294ad8c6edf95263d55974c",
+      "expected_path": "inputs/24.raw",
+      "expected_sha256": "594bd9fbe908c01272d1ec361c816c9af7e773d186ecc51080173df8d4104e86",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 8968318,
+      "ordinal": 24,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9978,
+      "encoded_path": "inputs/25.encoded",
+      "encoded_sha256": "086ccbfbb8d80e3e0fec4894791b21d2bf8653c5aa26fb50008335593264cc85",
+      "expected_path": "inputs/25.raw",
+      "expected_sha256": "cd2e859c9752f7dec5c857bd293a206fc0279cbaec5e65df14dedf28045861c8",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 12682948,
+      "ordinal": 25,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9979,
+      "encoded_path": "inputs/26.encoded",
+      "encoded_sha256": "ff6fde0fddc975f3d50320a212802c2ec44a7bce7fcf077692aef4bc34b65567",
+      "expected_path": "inputs/26.raw",
+      "expected_sha256": "4ae8d75f435a41b16f76036889e584bc2ec79a06572216806d41260183f41aa0",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1113,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 13676797,
+      "ordinal": 26,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9972,
+      "encoded_path": "inputs/27.encoded",
+      "encoded_sha256": "4ee887812fcb4c8fc7f96583b513e0308347813af7255c32645db6d19589e266",
+      "expected_path": "inputs/27.raw",
+      "expected_sha256": "3142f167948d64bf100e6a8f34158ebd2f3695c593f2089436997bbb652cf371",
+      "lz_match_bytes": 15145,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 12385386,
+      "ordinal": 27,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10066,
+      "encoded_path": "inputs/28.encoded",
+      "encoded_sha256": "f3bff99140073c2a08daa0d396644b50635e1136c1960fbe5bf459c6aade86e7",
+      "expected_path": "inputs/28.raw",
+      "expected_sha256": "12097073288fd23191a5d7adff0620a9d18cea607f91465d8aea47249546a636",
+      "lz_match_bytes": 15144,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 9123282,
+      "ordinal": 28,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10072,
+      "encoded_path": "inputs/29.encoded",
+      "encoded_sha256": "60cbb114678b13b4a7f86b91b55589ae02eed410d801d67b8697b74f69e8907d",
+      "expected_path": "inputs/29.raw",
+      "expected_sha256": "741be20055e968f8039e53b161cea80e238d5bc6bda21a5f9d5e36807db0b8f5",
+      "lz_match_bytes": 15144,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 7987809,
+      "ordinal": 29,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9973,
+      "encoded_path": "inputs/30.encoded",
+      "encoded_sha256": "4a95c8951a666359968b3320fb3b5e0c383301bce7ecc540179835c463038a8b",
+      "expected_path": "inputs/30.raw",
+      "expected_sha256": "1c0888a52a934fd7274305862d8d67430e7110f444ae2a3b39d033e5b67aa620",
+      "lz_match_bytes": 15144,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 13933467,
+      "ordinal": 30,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10070,
+      "encoded_path": "inputs/31.encoded",
+      "encoded_sha256": "675e790392e228f1736a7bd59f977d628de894e88dc9c1aadfad4bb784c4f8bc",
+      "expected_path": "inputs/31.raw",
+      "expected_sha256": "0761be62e0eeb46d7450e1c4e15e805167e1d6a51b420e6ed987f97c55b691f1",
+      "lz_match_bytes": 15143,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 9008874,
+      "ordinal": 31,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9971,
+      "encoded_path": "inputs/32.encoded",
+      "encoded_sha256": "264ca2953b63b4c7c37d33d78dac829fa6b45fe831b096425c291a0ca64d15ef",
+      "expected_path": "inputs/32.raw",
+      "expected_sha256": "62b648eb4adc42ae616cc0f44a5cd1069886f7f75efaec55606cccb8c52df5de",
+      "lz_match_bytes": 15143,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 12405475,
+      "ordinal": 32,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9978,
+      "encoded_path": "inputs/33.encoded",
+      "encoded_sha256": "d4aef129d095cb4cc4c2cd847d4b3b07401a49d67eefc84774e61692442424c3",
+      "expected_path": "inputs/33.raw",
+      "expected_sha256": "13a5511941034ffee30bb1b8c3540c5fe66c9ff31c9c8117c89ef42d6cf582ff",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 10693604,
+      "ordinal": 33,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10074,
+      "encoded_path": "inputs/34.encoded",
+      "encoded_sha256": "beb83e893ee1d1a11be76e08f7311881bb92e7c9f919323bb19d67743535e9e9",
+      "expected_path": "inputs/34.raw",
+      "expected_sha256": "ea0d097458184b55eb6ae9b9275a1605e1c15cfa6f124071f64708071b258e09",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 7364330,
+      "ordinal": 34,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10074,
+      "encoded_path": "inputs/35.encoded",
+      "encoded_sha256": "a604eea3514ba138d25b29890b5291374560bf13d1780572281fb35ec6ede3ab",
+      "expected_path": "inputs/35.raw",
+      "expected_sha256": "e4fb90063a2bee9f00554a195b7e9ccb7106182ce1eeb98839d3aac036857ce7",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 7384596,
+      "ordinal": 35,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9975,
+      "encoded_path": "inputs/36.encoded",
+      "encoded_sha256": "7c00732014a50a218af272db5877d802b6538ba1da3c493fa93764865392dce9",
+      "expected_path": "inputs/36.raw",
+      "expected_sha256": "afbde6db991a2defb1dff19e6a9451604ab6bd669006143d1e611aa5d825bb34",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 6800700,
+      "ordinal": 36,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9975,
+      "encoded_path": "inputs/37.encoded",
+      "encoded_sha256": "4c3a52bccbcffcca274052c7baa1935b626cd8396332d80d7486bb8f54ecf004",
+      "expected_path": "inputs/37.raw",
+      "expected_sha256": "7546ed7e8da5d9b30396eb32721408fcaa060dbdaa05bbb5afc971d2ce4c7778",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14285901,
+      "ordinal": 37,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9975,
+      "encoded_path": "inputs/38.encoded",
+      "encoded_sha256": "4221b008dc6ea470729abcabda258460ea3a6f5791ab8d7a2970db3fc4a70e43",
+      "expected_path": "inputs/38.raw",
+      "expected_sha256": "1fbc972bafc22417c3e57b48abf8de372b3a90e597ca09a7c2ed779f41054178",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14046897,
+      "ordinal": 38,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9972,
+      "encoded_path": "inputs/39.encoded",
+      "encoded_sha256": "0137ad025132b80996499b19661c13cdfff36827f6d13eb6a58bf0ad3717643a",
+      "expected_path": "inputs/39.raw",
+      "expected_sha256": "75f2ce7559032dc40ea5535b5613128e8490d65c29a6bac33727bf6a6f5868fc",
+      "lz_match_bytes": 15142,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14066993,
+      "ordinal": 39,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10078,
+      "encoded_path": "inputs/40.encoded",
+      "encoded_sha256": "e04bfd51725cfaa5c740e2c64708b366f7fa713f38546fbfa1f83fa1bf22a293",
+      "expected_path": "inputs/40.raw",
+      "expected_sha256": "fb1b6ef42bf0486d879ea343c604fd1c7598f0a6055afaf063d0ddb109f1c2d4",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 7735021,
+      "ordinal": 40,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9973,
+      "encoded_path": "inputs/41.encoded",
+      "encoded_sha256": "aa0361979f5c50be1bcb0978668e5d222e28b298f8e8699f332c51e232e77a26",
+      "expected_path": "inputs/41.raw",
+      "expected_sha256": "62b8b7fc1ad2af34ba6c82d46205dc68ecc400ba8d786dda98a9a619692cbb5d",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14107180,
+      "ordinal": 41,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10075,
+      "encoded_path": "inputs/42.encoded",
+      "encoded_sha256": "a743c9a678b0e200b00c3f3b2684af70beed24c261a90649c4a9211c014e9c05",
+      "expected_path": "inputs/42.raw",
+      "expected_sha256": "badd5208eb3466b867e096aa185e0d66d271cfbf0670203e4bc1a58f39be5d2e",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 7926997,
+      "ordinal": 42,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9973,
+      "encoded_path": "inputs/43.encoded",
+      "encoded_sha256": "9e4d99db07902d026644a2b6d256569414eaf0643051a852242886367fe1da17",
+      "expected_path": "inputs/43.raw",
+      "expected_sha256": "dacc4857d9aaef0176e87122ee545bb3f5a5c837ea05d6b55509ea0ca6612651",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 12969430,
+      "ordinal": 43,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10075,
+      "encoded_path": "inputs/44.encoded",
+      "encoded_sha256": "9aa5dd3c881581f0ab1bb7fb27eeca8e631f9356d89c97cb96ab481990340b41",
+      "expected_path": "inputs/44.raw",
+      "expected_sha256": "a28d1af9e50428a3b504ff1ee29c9960ccf19f16a196890992604131f51ef66e",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 7947269,
+      "ordinal": 44,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9970,
+      "encoded_path": "inputs/45.encoded",
+      "encoded_sha256": "7b2253b2d08f3c521a90449f603c4f2977d378653d8f73577104e422b01aaca2",
+      "expected_path": "inputs/45.raw",
+      "expected_sha256": "085a3f84657951fde8eb5d7bbc99c584aa3977c0c53bf75ac86482489f123ea8",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 10786453,
+      "ordinal": 45,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9973,
+      "encoded_path": "inputs/46.encoded",
+      "encoded_sha256": "6315bfac604d5ebe3134b48f0c61bb986983e83ea6b34b88d1db4eaa09c92a28",
+      "expected_path": "inputs/46.raw",
+      "expected_sha256": "1282a09e16e406eccd5f2e16fc8f230d0b61bec4014899c918bf153badd4c969",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 13378891,
+      "ordinal": 46,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10075,
+      "encoded_path": "inputs/47.encoded",
+      "encoded_sha256": "541243d53ac2e2fc165992d0ce8ed89333d099bb3f1025a3a2cc28ec785b8387",
+      "expected_path": "inputs/47.raw",
+      "expected_sha256": "ee5dd1b9c786eb18732d115f516d6a7683ab7985ef83b5629a019e306a2f9012",
+      "lz_match_bytes": 15141,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 8354037,
+      "ordinal": 47,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9971,
+      "encoded_path": "inputs/48.encoded",
+      "encoded_sha256": "fd17edb7871fcca3d0fe7576f252d3ee40f39bad10cd9e4a434fec30cf588219",
+      "expected_path": "inputs/48.raw",
+      "expected_sha256": "e5f945eb6465ed019e57976c4c1df3da50d92442c72906e66420a74de7776a96",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 10547329,
+      "ordinal": 48,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10076,
+      "encoded_path": "inputs/49.encoded",
+      "encoded_sha256": "e92a55b0ef55e9a41fb6751433c9e0b5d749b4e321d632d562a8298cd14be789",
+      "expected_path": "inputs/49.raw",
+      "expected_sha256": "85f8bfca87a5dd42801862417401c4e423ffa3b21635a3cf9855eec34732f2bc",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 8374304,
+      "ordinal": 49,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10070,
+      "encoded_path": "inputs/50.encoded",
+      "encoded_sha256": "8cb9e1b0a390b3a180caf6a780fe0600b3dc09adabcef9ecf7f3951adcc14312",
+      "expected_path": "inputs/50.raw",
+      "expected_sha256": "4b3d38304d758d5585643cb104009e142b47852a395ee7ffa49c367b1a470d2b",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 11124643,
+      "ordinal": 50,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9980,
+      "encoded_path": "inputs/51.encoded",
+      "encoded_sha256": "77f9cf25c90b7952144a7798216ac4c7ee64f5558c9becbca36a2d7475ca8a9b",
+      "expected_path": "inputs/51.raw",
+      "expected_sha256": "2e60cd41ee7f53d5a54a4690b8e2a75e6c0cb9caa7850a16781a6ad32984ed6b",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 12949333,
+      "ordinal": 51,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9977,
+      "encoded_path": "inputs/52.encoded",
+      "encoded_sha256": "75213a5c0addad4ecadb3d1802e0badcbeabbedfca92f3f204a2a7e6bab99936",
+      "expected_path": "inputs/52.raw",
+      "expected_sha256": "fc1538eb8d2c3dca014964b513577e67b30b988a17a2212a5ac11ca4347d20ee",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14326096,
+      "ordinal": 52,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9977,
+      "encoded_path": "inputs/53.encoded",
+      "encoded_sha256": "69291b65dc9f57462861912bd37f04d4c3bedb0395af05218cdcfb44b5bfe9b6",
+      "expected_path": "inputs/53.raw",
+      "expected_sha256": "45dddb629a93c7382ea14f128ffe061834616df5fdce32fbe57d5b8db4c79c54",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 12929239,
+      "ordinal": 53,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9974,
+      "encoded_path": "inputs/54.encoded",
+      "encoded_sha256": "45ee731e073c53a96ebb4dd27b83650ac7f247e3d7174bda70c5d9f4c703f7ec",
+      "expected_path": "inputs/54.raw",
+      "expected_sha256": "689c6db29056ec50650f289ac62e481af0d1ce9b619255050ed1905cc2ae47a2",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 13398984,
+      "ordinal": 54,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9974,
+      "encoded_path": "inputs/55.encoded",
+      "encoded_sha256": "2cc2f45bff213ded35ab6414151476f63f657b0c54fc4535eeff9be4b0265592",
+      "expected_path": "inputs/55.raw",
+      "expected_sha256": "b87e4b365bd879916b0a6edcf68fcee51f584008d1ec26d5489112f49f7a293b",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 13973654,
+      "ordinal": 55,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10076,
+      "encoded_path": "inputs/56.encoded",
+      "encoded_sha256": "24bef3585d3753c8103ebd88de39e10902f6cad884447675a6d416acd84788cf",
+      "expected_path": "inputs/56.raw",
+      "expected_sha256": "7d7131fdc42c2592568ed2cdcd89cfe815b4bd08125b006eec10d5d974370df6",
+      "lz_match_bytes": 15140,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 9246218,
+      "ordinal": 56,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9984,
+      "encoded_path": "inputs/57.encoded",
+      "encoded_sha256": "fba9fe2ea5e14f32b908f6921f23ce88f02d97dfb0ef62e62928bf4057b3c1b3",
+      "expected_path": "inputs/57.raw",
+      "expected_sha256": "ebb61e4f22dff41cb447e9598bf9298a23d6f6f5d0aa59869fd0975e08b245be",
+      "lz_match_bytes": 15139,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 12733234,
+      "ordinal": 57,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 10080,
+      "encoded_path": "inputs/58.encoded",
+      "encoded_sha256": "f7e8b0ae179520d9820a9e1655823735bfd3ad69575ad0abe8f582fa7ff807d2",
+      "expected_path": "inputs/58.raw",
+      "expected_sha256": "e8f9d0480e628726a00ca55978e77d73a3961d9a6eda93990f02939098224461",
+      "lz_match_bytes": 15139,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 11532829,
+      "ordinal": 58,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9975,
+      "encoded_path": "inputs/59.encoded",
+      "encoded_sha256": "d7004a153ebba6680616ebab37a00ec33442b8336ae7d7be3d5bcba9ce226154",
+      "expected_path": "inputs/59.raw",
+      "expected_sha256": "4b24d1a780d1664e970fcb1433bc3c7ba672a7e62ef3c1e70842c8b20c596429",
+      "lz_match_bytes": 15139,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14392954,
+      "ordinal": 59,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9984,
+      "encoded_path": "inputs/60.encoded",
+      "encoded_sha256": "ced18074aca3585e979ea95c12b34c5f3d68751105c568f00b5f379eee7bf9ce",
+      "expected_path": "inputs/60.raw",
+      "expected_sha256": "f5095ad9a174490ae83598cf94a236174b7c542ccccae2eee769ffae22a99bae",
+      "lz_match_bytes": 15139,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 13727101,
+      "ordinal": 60,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9981,
+      "encoded_path": "inputs/61.encoded",
+      "encoded_sha256": "b879403a46b5e967f32c4ada914389349ad2e64d49d4515eca98417550a0dbe2",
+      "expected_path": "inputs/61.raw",
+      "expected_sha256": "622001a1c2fdcd8ab3f2a98a21eb6e3296b1adc46c54d56ba766085ca2983a55",
+      "lz_match_bytes": 15139,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 13747199,
+      "ordinal": 61,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9975,
+      "encoded_path": "inputs/62.encoded",
+      "encoded_sha256": "abbf9d6298f6fbd5ff108750e1d20a343adf79b011cc4654e38e8a3a2e022059",
+      "expected_path": "inputs/62.raw",
+      "expected_sha256": "078f955ca1ba204f32d1646bf967def622856852358d500ba13ba7fc422aa838",
+      "lz_match_bytes": 15139,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 14433148,
+      "ordinal": 62,
+      "raw_bytes": 16384
+    },
+    {
+      "encoded_bytes": 9978,
+      "encoded_path": "inputs/63.encoded",
+      "encoded_sha256": "a265028d298a7f7e1e17da4b0dca7af964ced8ec946a59aa7636a89dd4dd007f",
+      "expected_path": "inputs/63.raw",
+      "expected_sha256": "69b97b14d84e655e960427ed1ce882421a7e39822a7b750e3ce9f1414c7bcae3",
+      "lz_match_bytes": 15139,
+      "lz_match_tokens": 1112,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "offset": 6556261,
+      "ordinal": 63,
+      "raw_bytes": 16384
+    }
+  ],
+  "prior_census": {
+    "path": "/Users/qianqi/HeptaRuntimeTasks/hia-R12-journal-codec-work-20261203-2c4ada-v1/REPORT.json",
+    "sha256": "1d6a70527cb5f31fe49a5bbc2d01b50e5b9ade712ae606966266383cfbb2b1e6"
+  },
+  "schema": "hepta.hia.cold-private-decoder-inline-corpus.v1",
+  "scope": "64 actual encoded LZ chunks selected for high match-token work; stress component, not a random or whole-cold wall estimator",
+  "selection": {
+    "algorithm": "top 64 distinct encoded SHA256 by descending (match token count, match decoded bytes, raw extent, encoded SHA256); first source occurrence in sorted journal/offset order",
+    "physical_lz_chunks_scanned": 494448,
+    "source_journals": 34
+  },
+  "selection_elapsed_ns": 22324296875,
+  "source_journals": [
+    {
+      "bytes": 12176782,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/evidence.hiaqj",
+      "sha256": "f7e02ce40aa712c8092a5944cbd343f95d1d0833340c7aa028381af013603702",
+      "zip_crc32": 554038414
+    },
+    {
+      "bytes": 12825845,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-chain/evidence.hiaqj",
+      "sha256": "f2ebfd54e109a712a496a974f0b94c4942c932c264ef777f2485a080cbbe4de3",
+      "zip_crc32": 1997828610
+    },
+    {
+      "bytes": 6632497,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-cli/evidence.hiaqj",
+      "sha256": "9ce1918780ee116ef65998eb4f461f4d61206be32f7ff6bcdb44842d9998f848",
+      "zip_crc32": 287868602
+    },
+    {
+      "bytes": 15517783,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-multi/evidence.hiaqj",
+      "sha256": "fe6d25abd65935a1236abb0b819b260511f0e94f59308fe9e647add0fdb778f2",
+      "zip_crc32": 3703073291
+    },
+    {
+      "bytes": 31610430,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-names/evidence.hiaqj",
+      "sha256": "ce51e96f778d61d52899c2f73169e687de8d70aaf1fb11657f89ca8c4c698828",
+      "zip_crc32": 876725436
+    },
+    {
+      "bytes": 41128553,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-scalar-casts/evidence.hiaqj",
+      "sha256": "8da3e421655ef6e061bc5464eaaa760197d9585032c418c7ae1a6a2409aaa34a",
+      "zip_crc32": 2744555210
+    },
+    {
+      "bytes": 47607820,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/modified-signed/evidence.hiaqj",
+      "sha256": "3ded98f398e65c03304130a142fbc3e0ec9b6cb3b3995c00949a92056606a7da",
+      "zip_crc32": 2659855606
+    },
+    {
+      "bytes": 12858696,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/original-chain/evidence.hiaqj",
+      "sha256": "99681be86d175798da9aa209ec084c210911bfea5acae1939aeeaa68f92afd0a",
+      "zip_crc32": 97928668
+    },
+    {
+      "bytes": 5295746,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/original-cli/evidence.hiaqj",
+      "sha256": "d141c75bc47578619ef8a193e15160f52d5a2ac9b210b004751bb0e8f6504cf1",
+      "zip_crc32": 2594809151
+    },
+    {
+      "bytes": 15460377,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/original-multi/evidence.hiaqj",
+      "sha256": "6ea1a7577d44beeb1a505f828b9b776678e6e72fab8288ad850a237d52267c00",
+      "zip_crc32": 3103323354
+    },
+    {
+      "bytes": 31579942,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/original-names/evidence.hiaqj",
+      "sha256": "b6f6610b4be1e63f99319b9b00fc4b16d1a81831ce68e748af432bb170efae54",
+      "zip_crc32": 2439006780
+    },
+    {
+      "bytes": 41120906,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/original-scalar-casts/evidence.hiaqj",
+      "sha256": "4fedd50f2b4f6664fccfd6e53ebc99eb937504d19d8ebb4fe67b12601812c225",
+      "zip_crc32": 3452593887
+    },
+    {
+      "bytes": 47570228,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/original-signed/evidence.hiaqj",
+      "sha256": "113435bf9e7c65bee17baa289a662e0a73125d2f98b70a43d308473ce05913c9",
+      "zip_crc32": 4265045473
+    },
+    {
+      "bytes": 974398,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-allocator/evidence.hiaqj",
+      "sha256": "49671ee0614a60c62bc9680c3222d58098d25405736c6ebfa9dc493755b60029",
+      "zip_crc32": 1148600469
+    },
+    {
+      "bytes": 2861783,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-bulk/evidence.hiaqj",
+      "sha256": "9b7d5437bf081688e0d02266fb0f03040586b48dbfac35e70a680ed98e360f2e",
+      "zip_crc32": 2400167422
+    },
+    {
+      "bytes": 6449954,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-capacity/evidence.hiaqj",
+      "sha256": "d851faf49ce7ae5b6b09cc1e460b380c46e7bdfd4615d690d0f207579bf42ad4",
+      "zip_crc32": 2941690940
+    },
+    {
+      "bytes": 2168670,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-cfg/evidence.hiaqj",
+      "sha256": "1f0244b4575fa3c5c43675a77a3573a573a9efe9922aea3dcbc69bc1c6555608",
+      "zip_crc32": 1043285597
+    },
+    {
+      "bytes": 2105995,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-chain/evidence.hiaqj",
+      "sha256": "3b8fbae4895fa9e514f7dd8a1eb89c041918bdacf5c640f2be18c0b26b909605",
+      "zip_crc32": 319075115
+    },
+    {
+      "bytes": 1230560,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-cli/evidence.hiaqj",
+      "sha256": "29abe4210c02d33007bb0f93aee086c1ed50774cf595e970db37dbfa0c54d263",
+      "zip_crc32": 4174723179
+    },
+    {
+      "bytes": 1715701,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-core/evidence.hiaqj",
+      "sha256": "0da23aca2b15e7df1337f81dbda58dd017518ef42ae30a74c1027dd3b381695d",
+      "zip_crc32": 3244978405
+    },
+    {
+      "bytes": 4198867,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-effects/evidence.hiaqj",
+      "sha256": "ac3e0b18af841f76119d65837b1cb38ad1df9f33d065a9bba874d311a3763e6a",
+      "zip_crc32": 296976733
+    },
+    {
+      "bytes": 1228042,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-explicit-traps/evidence.hiaqj",
+      "sha256": "e4808b1104a350e9f31061443117c3e8eff148c06ea64556b8569f2338df0f85",
+      "zip_crc32": 622087062
+    },
+    {
+      "bytes": 6767804,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-exports/evidence.hiaqj",
+      "sha256": "c498068fbe259adb9c9638cd7175d411a1a1b22ed0f7c4d502aff4496e451ca1",
+      "zip_crc32": 4186757900
+    },
+    {
+      "bytes": 12090512,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-keyword/evidence.hiaqj",
+      "sha256": "ed41c442067700d637a5ba5589c20cacfa9792c4ad85c38281b51dc983e3810f",
+      "zip_crc32": 1315825572
+    },
+    {
+      "bytes": 2099654,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-loan/evidence.hiaqj",
+      "sha256": "8277faa09f82b6351a8e77c72f57c730e6bdcc5539bc14e65cb95376c656a905",
+      "zip_crc32": 1188475470
+    },
+    {
+      "bytes": 10782027,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-multi/evidence.hiaqj",
+      "sha256": "32556eba23ef10c79d12a2651bceace09ec81f4e812e27ae77d4746937753373",
+      "zip_crc32": 3863851000
+    },
+    {
+      "bytes": 5998180,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-names/evidence.hiaqj",
+      "sha256": "1f1aa909e5571e050966ccca19c77f32eced002e04ba98f402902961df6d6a56",
+      "zip_crc32": 124236434
+    },
+    {
+      "bytes": 2672254,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-observers/evidence.hiaqj",
+      "sha256": "cca5d3ebb8f773751dd6c55d3bb5296484e0d84f030c85d91996e65ef8d6e3b0",
+      "zip_crc32": 278048435
+    },
+    {
+      "bytes": 1538238,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-owned/evidence.hiaqj",
+      "sha256": "0caf91b04814e1cfc025b3f9b86ba2388f8b3bafe9ba3e2e0ab393da15f6f788",
+      "zip_crc32": 1425054996
+    },
+    {
+      "bytes": 1152068,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-resource/evidence.hiaqj",
+      "sha256": "94503d575ca271253ffdcec6993101be09959cd46cf4993dd90e171d41055013",
+      "zip_crc32": 47862091
+    },
+    {
+      "bytes": 18524256,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-scalar-casts/evidence.hiaqj",
+      "sha256": "db50d371945da4fa8773ec06669a5ffd1f674dcdeb45bd7449e1190ddcd2f53a",
+      "zip_crc32": 1266556310
+    },
+    {
+      "bytes": 2184446,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-select/evidence.hiaqj",
+      "sha256": "3b47eeb7f908ea61d155f24984321295a127f4e0f74d7922f1653274740a6615",
+      "zip_crc32": 3676788737
+    },
+    {
+      "bytes": 19693625,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-signed/evidence.hiaqj",
+      "sha256": "fcacc9a7f7ae7c07b61ec051df663f242dea2decd980e1829e84fae7a0f744b5",
+      "zip_crc32": 2530317046
+    },
+    {
+      "bytes": 2008170,
+      "member": "hia-current-campaign/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/reference-tail/evidence.hiaqj",
+      "sha256": "bea905b98370ed0aa8f73c5284c6f33c7aa0d9527ae92b6d5ead698ed2a284f5",
+      "zip_crc32": 206411996
+    }
+  ],
+  "source_unchanged": true,
+  "source_zip": {
+    "bytes": 316582213,
+    "path": "/Users/qianqi/HeptaRuntimeTasks/hia-R12-installed-original-artifact-20261203-2c4ada-v3/original-artifact.zip",
+    "sha256": "5ad012f9f8db2be3d89e1e21edb4c74ec60acb7d6d4becadb688af06a451fbb4"
+  }
+}
