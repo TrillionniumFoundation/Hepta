@@ -1,0 +1,163 @@
+{
+  "all_input_pins_unchanged": true,
+  "full_digest_results_recomputed": 55,
+  "model_invoked": false,
+  "no_product_reexecution": true,
+  "original_processes": {
+    "direct3": {
+      "process": {
+        "argv": [
+          "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+          "-B",
+          "-u",
+          "-c",
+          "import os,runpy,sys;os.dup2(1,2);sys.argv=sys.argv[1:];runpy.run_path(sys.argv[0],run_name='__main__')",
+          "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/run_hia_unittest_gate.py",
+          "tests.test_hia_elf_linker.StandaloneDirectSharedLinkerTests"
+        ],
+        "automatic_retry": false,
+        "cleanup_confirmed": true,
+        "cleanup_elapsed_seconds": 0.0411010809475556,
+        "cleanup_limit_seconds": 3,
+        "cwd": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta",
+        "exact_child_echild": true,
+        "files": {
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 645,
+            "sha256": "a137e48e751fa6b254cb5164ff5706bb864b6c43219048dad7b435404400ac17"
+          }
+        },
+        "group_signal": "SIGKILL-before-reap",
+        "leader_reaped": true,
+        "pid": 3161717,
+        "returncode": 0,
+        "status": "exited",
+        "streams_complete": true,
+        "wall_limit_seconds": 120,
+        "work_elapsed_seconds": 0.8568898270023055
+      },
+      "receipt": {
+        "bytes": 1016,
+        "mode": 384,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1/evidence/original-direct-3/process.json",
+        "sha256": "a0b8b68883aa5d27fcd23745f500f6e5a689333594d22fd03d3bbbd28512ad99"
+      }
+    },
+    "original25": {
+      "process": {
+        "argv": [
+          "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+          "-B",
+          "-u",
+          "-c",
+          "import os,runpy,sys;os.dup2(1,2);sys.argv=sys.argv[1:];runpy.run_path(sys.argv[0],run_name='__main__')",
+          "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/run_hia_unittest_gate.py",
+          "tests.test_hia_selfhost_shared_linker",
+          "tests.test_hia_core_workspace_pipeline"
+        ],
+        "automatic_retry": false,
+        "cleanup_confirmed": true,
+        "cleanup_elapsed_seconds": 0.12216476898174733,
+        "cleanup_limit_seconds": 3,
+        "cwd": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta",
+        "exact_child_echild": true,
+        "files": {
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 5447,
+            "sha256": "100ab34491cc0e5b84bbb14acbb0e181e9f8d33cda28573f9ff86435b31253e7"
+          }
+        },
+        "group_signal": "SIGKILL-before-reap",
+        "leader_reaped": true,
+        "pid": 3158266,
+        "returncode": 0,
+        "status": "exited",
+        "streams_complete": true,
+        "wall_limit_seconds": 120,
+        "work_elapsed_seconds": 26.094837277021725
+      },
+      "receipt": {
+        "bytes": 1037,
+        "mode": 384,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1/evidence/original-25/process.json",
+        "sha256": "1dc5d4b545dddd088d9edfb861bc555b608eae230fb1c93ae3b8ac7efa9e97ac"
+      }
+    },
+    "witness": {
+      "process": {
+        "argv": [
+          "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+          "-I",
+          "-B",
+          "-u",
+          "-c",
+          "from pathlib import Path;from hashlib import sha256;import json,sys;sys.path.insert(0,sys.argv[1]);from tests.test_hia_core_workspace_pipeline import CoreWorkspacePipelineNativeTests as T;f=Path(sys.argv[2]);case=T(sys.argv[5]);case.folder=f;case.executable=Path(sys.argv[3]);case.shared_executable=Path(sys.argv[4]);getattr(case,sys.argv[5])();print(json.dumps({'status':'ACTUAL_INSTALLED_MULTIMODULE_PASS','original_method':sys.argv[5],'replay':str(f/'sha256-multimodule/actual-replay.json')}))",
+          "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta",
+          "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1/evidence/actual-installed",
+          "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-workspace-compile",
+          "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-elf-link-direct-shared",
+          "test_real_SHA_multimodule_install_restart_saved_requests_and_rollback_without_host_compilation"
+        ],
+        "automatic_retry": false,
+        "cleanup_confirmed": true,
+        "cleanup_elapsed_seconds": 0.0016076629981398582,
+        "cleanup_limit_seconds": 3,
+        "cwd": "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1",
+        "exact_child_echild": true,
+        "files": {
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 322,
+            "sha256": "e70684dc865cef1b9adfe42a4d007c67d8cd4d5240e9727970f5ea7957c68f7a"
+          }
+        },
+        "group_signal": "SIGKILL-before-reap",
+        "leader_reaped": true,
+        "pid": 3158241,
+        "returncode": 0,
+        "status": "exited",
+        "streams_complete": true,
+        "wall_limit_seconds": 120,
+        "work_elapsed_seconds": 0.9671200179727748
+      },
+      "receipt": {
+        "bytes": 1896,
+        "mode": 384,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1/evidence/actual-installed-owned-process/process.json",
+        "sha256": "825c412991bfe0a67a8a1733b9ed167075a5a114dcce230c8fa6fcaf1d4ae7b3"
+      }
+    }
+  },
+  "original_report": {
+    "bytes": 24958,
+    "mode": 384,
+    "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1/evidence/REPORT.json",
+    "sha256": "134472e7e94d0654afa8810d9f362140b1ccd6b1bdae969867db4d50c6dd3c5e"
+  },
+  "original_tests": 28,
+  "parent_campaign_qualification_granted": false,
+  "prior_D5_wrong_optional_CLI_failure_unchanged": true,
+  "readback_elapsed_seconds": 1.467532001028303,
+  "replay": {
+    "bytes": 9493,
+    "mode": 384,
+    "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1/evidence/actual-installed/sha256-multimodule/actual-replay.json",
+    "sha256": "39c786b231de0a4de7a46fd0fff7280bcc43bcc61985eaa9904a313f72546d6d"
+  },
+  "runtime_head": "79cd6acdc6a412152a8fc80cc12097d1122a57f0",
+  "schema": "hepta.hia.D6.canonical-E.installed-workspace-independent-readback.v1",
+  "source_head": "c981ee2e9a51406803735c230177321c5cdf59b4",
+  "status": "ACTUAL_E_INSTALLED_55_AND_ORIGINAL_25_PLUS_3_RAW_READBACK_PASS",
+  "whole_native_delivery_qualified": false
+}
