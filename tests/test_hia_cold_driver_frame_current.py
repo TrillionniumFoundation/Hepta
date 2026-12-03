@@ -416,5 +416,61 @@ class CurrentFrameInvocationTests(unittest.TestCase):
             self.assertFalse((h.output / "qualification.json").exists())
 
 
+class CurrentFrameChildIsolationTests(unittest.TestCase):
+    """Real kernel child controls; these tiny probes do not qualify HIA products."""
+
+    def image(self, raw):
+        return frame.NativeHiaJsonImage(raw, sha256(raw).hexdigest())
+
+    def before(self):
+        raw = bytearray(b"\x11" * 512)
+        frame.struct.pack_into("<Q", raw, 504, frame.MASK)
+        return bytes(raw)
+
+    def test_actual_native_child_is_nondumpable_and_parent_is_unchanged(self):
+        libc = frame.ctypes.CDLL(None, use_errno=True)
+        libc.prctl.argtypes = (frame.ctypes.c_int, *(frame.ctypes.c_ulong,) * 4)
+        libc.prctl.restype = frame.ctypes.c_int
+        parent_dumpable = libc.prctl(3, 0, 0, 0, 0)
+        parent_core = frame.resource.getrlimit(frame.resource.RLIMIT_CORE)
+        # Linux x86-64 syscall 157, PR_GET_DUMPABLE=3; return actual kernel value.
+        probe = self.image(bytes.fromhex("b89d000000bf0300000031f631d24531d24531c00f05c3"))
+        before = self.before()
+        status, after = frame.memory_call(probe, before, 64, 72, 128, 64, 192, 8)
+        self.assertEqual(status, 0)
+        self.assertEqual(after[:504], before[:504])
+        self.assertEqual(frame.struct.unpack_from("<Q", after, 504), (0,))
+        self.assertEqual(libc.prctl(3, 0, 0, 0, 0), parent_dumpable)
+        self.assertEqual(frame.resource.getrlimit(frame.resource.RLIMIT_CORE), parent_core)
+
+    def test_real_SIGILL_keeps_every_preceding_shared_write_without_a_dump(self):
+        # Actual stores to source[0] and output[1], followed by UD2.
+        probe = self.image(bytes.fromhex("c6075ac64201a70f0b"))
+        before = self.before()
+        expected = bytearray(before)
+        expected[64] = 0x5A
+        expected[129] = 0xA7
+        status, after = frame.memory_call(probe, before, 64, 72, 128, 64, 192, 8)
+        self.assertTrue(os.WIFSIGNALED(status))
+        self.assertEqual(os.WTERMSIG(status), frame.signal.SIGILL)
+        self.assertFalse(os.WCOREDUMP(status))
+        self.assertEqual(after, bytes(expected))
+
+    def test_core_control_failure_refuses_before_any_native_write(self):
+        # This entry would visibly write source[0]; all guard failures must keep
+        # the complete allocation unchanged and report ordinary exit 125.
+        probe = self.image(bytes.fromhex("c6075a31c0c3"))
+        before = self.before()
+        from unittest.mock import Mock
+        for results in ((-1,), (0, 1), (0, -1)):
+            with self.subTest(results=results):
+                fake = SimpleNamespace(prctl=Mock(side_effect=results))
+                with patch.object(frame.ctypes, "CDLL", return_value=fake):
+                    status, after = frame.memory_call(probe, before, 64, 72, 128, 64, 192, 8)
+                self.assertTrue(os.WIFEXITED(status))
+                self.assertEqual(os.WEXITSTATUS(status), 125)
+                self.assertEqual(after, before)
+
+
 if __name__ == "__main__":
     unittest.main()
