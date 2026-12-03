@@ -1,0 +1,141 @@
+{
+  "authoring_cost": "unknown; not zero",
+  "baseline_source_commit": "c981ee2e9a51406803735c230177321c5cdf59b4",
+  "baseline_source_tree": "77e7e208f67ed5cfd6369548164e316feaf8cc17",
+  "blocks": 8,
+  "candidate_source_files": {
+    "tools/hia_selfhost_names.py": {
+      "bytes": 46070,
+      "sha256": "16fa0c9139d708887cc9f078a2ee9d4e9afa4b7782dd9a56c9cb0609fb27021c"
+    },
+    "examples/hia_bootstrap/selfhost.hepta": {
+      "bytes": 474369,
+      "sha256": "0b0ddafaa053e93023f7aafb91150c55ce3d242044c1a3add8e80f7559223315"
+    },
+    "tests/test_hia_selfhost_line_scan.py": {
+      "bytes": 33289,
+      "sha256": "4242424b234d159a3d5bbde00f7070b9e62b2be3bb6652e4ccb0769223b08489"
+    }
+  },
+  "correctness": "Every emitted image must equal its fixed whole-file bytes/SHA, and B0-to-B1-to-B2 must reach the registered fixed point for each arm.",
+  "deployment": "not-executed",
+  "driver": {
+    "bytes": 8644,
+    "sha256": "41f95da1b6c0d6652590e4a25c025fde8323b1acc40a134bf1880dc5bffcf5f0"
+  },
+  "host_policy": "Same Linux x86-64 host, Python, input bytes, flat ABI and output/workspace capacities. Collect actual CPU model/affinity/cgroup and load; do not infer physical host identity from container uname.",
+  "input_order": [
+    "baseline-source",
+    "candidate-source"
+  ],
+  "inputs": {
+    "baseline-source": {
+      "expected_image": {
+        "bytes": 641344,
+        "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+      },
+      "source": {
+        "bytes": 474960,
+        "sha256": "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359"
+      }
+    },
+    "candidate-source": {
+      "source": {
+        "bytes": 474369,
+        "sha256": "0b0ddafaa053e93023f7aafb91150c55ce3d242044c1a3add8e80f7559223315"
+      },
+      "expected_image": {
+        "bytes": 639666,
+        "sha256": "d6e24541d0c922f2de424ed400e8540971d2d76c187410b6dfcbcf6a9896c60c"
+      }
+    }
+  },
+  "integration_decision": "Component results alone do not qualify a release or close the hosted original 180+3 full cold gate. Normal source authoring, derivation and matching cold remain required.",
+  "measurement": "Original native_elapsed_ns surrounds the actual native ABI entry. Child wall, complete call wall, preparation and total wall recorded separately. No rows removed or retried.",
+  "model": "not-executed",
+  "new_component_outer_cleanup_seconds": 3,
+  "new_component_outer_observation_seconds": 240,
+  "order": [
+    "baseline",
+    "candidate",
+    "candidate",
+    "baseline"
+  ],
+  "original_child_limits": {
+    "address_bytes": 268435456,
+    "core_dumpable": false,
+    "cpu_seconds": 10,
+    "output_capacity": 1048576,
+    "stack_bytes": 8388608,
+    "workspace_bytes": 1048576
+  },
+  "original_parent_per_call_seconds": 20,
+  "samples": 64,
+  "samples_per_arm_per_input": 16,
+  "schema": "hia.selfhost.line-scan.component-plan.v1",
+  "scope": "Isolated real selfhost compiler component; no source manifest or cold qualification is inherited.",
+  "source_files": [
+    "tools/hia_selfhost_names.py",
+    "tools/generate_hia_selfhost.py",
+    "examples/hia_bootstrap/selfhost.hepta",
+    "tests/test_hia_selfhost_names.py",
+    "tests/test_hia_selfhost_line_scan.py",
+    "tools/qualify_hia_selfhost.py",
+    "tools/hia_selfhost_child.py",
+    "benchmarks/hia_selfhost_line_scan/component.py"
+  ],
+  "unchanged_observers": {
+    "tools/hia_selfhost_child.py": {
+      "bytes": 7375,
+      "sha256": "da86d7cb653761cc308feee8581e9e9536db8beb990bab32ecf3e51ce92f3b10"
+    },
+    "tools/qualify_hia_selfhost.py": {
+      "bytes": 78866,
+      "sha256": "8c9e40d2e7b4471a6e5aa621a3fdc00ff8d4d3a6936b5e300f23d8d12b3d6efb"
+    }
+  },
+  "sampling_basis": {
+    "scope": "Prior original compiler instrumented diagnostic and actual function offsets/disassembly; candidate-design evidence, not benchmark speed",
+    "calls": 6,
+    "in_image_RIP_samples": 1444,
+    "discover_blocks_samples": 132,
+    "discover_blocks_bytes": 12645,
+    "discover_blocks_instructions": 1875,
+    "discover_blocks_mov": 1664,
+    "handler": "SIGPROF/ITIMER_PROF; original native bytes and actual RX permissions unchanged; handler has overhead",
+    "intervals_us": [
+      1000,
+      1300,
+      1700,
+      1700,
+      1300,
+      1000
+    ]
+  },
+  "source_structure": {
+    "functions": 128,
+    "instructions": 8189,
+    "blocks": 1503,
+    "unchanged_limits": {
+      "functions": 128,
+      "instructions": 8192,
+      "blocks": 1536
+    },
+    "new_helper": "scan_line",
+    "changed_existing_function": "discover_blocks",
+    "all_other_original_functions_semantically_identical": true
+  },
+  "correctness_controls": {
+    "original_name_methods": 7,
+    "new_methods": 2,
+    "line_cases": 786,
+    "discovery_cases": 29,
+    "native_calls": 844,
+    "independent_VM_calls": 844,
+    "native_fixed_point_actual": true,
+    "source_control_owner_job": "1a23bab851c-e37d-471b",
+    "status": "PASS",
+    "native_code_builds": 5,
+    "coverage": "all 256 bytes in three contexts; exact EOF, max-u64 starts, 1MiB input boundary, original full 1MiB discovery state, name and block capacities"
+  }
+}
