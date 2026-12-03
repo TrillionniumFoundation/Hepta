@@ -29,9 +29,23 @@ BUNDLE_SCHEMA = 'hepta.hia.artifact-page-bundle.v2'
 WORKER_SCHEMA = 'hepta.hia.artifact-page-worker-bundle.v1'
 TARGET = 'linux-x86_64-lp64'
 ABI = 'hia-byte-six-argument-v1'
+LEGACY_PROFILE = 'legacy-scheduler-64k-v1'
+CURRENT_PROFILE = 'native-source-authority-v1'
+CURRENT_SOURCE_PATH = 'examples/hia_bootstrap/source_artifact_page_manifest_current.hepta'
+CURRENT_TABLE_PATH = 'examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd'
+CURRENT_MODEL_PATH = 'docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json'
 
 
-def recipes():
+def profile_paths(profile):
+    if type(profile) is not str or profile not in (LEGACY_PROFILE, CURRENT_PROFILE):
+        raise ValueError('unknown Page Worker source profile')
+    if profile == CURRENT_PROFILE:
+        return CURRENT_SOURCE_PATH, CURRENT_TABLE_PATH, CURRENT_MODEL_PATH
+    return SOURCE_PATH, TABLE_PATH, MODEL_PATH
+
+
+def recipes(*, profile=LEGACY_PROFILE):
+    profile_paths(profile)
     entries = [
         image_recipe(1, 1, POLICY_SCHEMA, 'artifact-page-policy.image.bin',
                      'page/policy/manifest.json'),
@@ -57,11 +71,24 @@ def recipes():
                       base_bundle='schedulers.json', base_bundle_sha256=wrapper.digest(0),
                       page_bundle='page/manifest.json', page_bundle_sha256=wrapper.digest(1)))
     entries.append(wrapper)
+    if profile == CURRENT_PROFILE:
+        # Mode 9 already limits the complete scheduler output to 1 MiB.
+        # The current profile hashes that whole map; legacy mode 3 stays 64 KiB.
+        wrapper = Recipe(4, 0, ['scheduler_base', 'page_manifest'],
+                         output_path='page-worker.json')
+        wrapper.bounds(0, 2, 1048576)
+        wrapper.bounds(1, 1, 8192)
+        wrapper.child(1, 2, 0)
+        wrapper.json(dict(schema=WORKER_SCHEMA, target=TARGET, abi=ABI,
+                          base_bundle='schedulers.json', base_bundle_sha256=wrapper.digest(0),
+                          page_bundle='page/manifest.json', page_bundle_sha256=wrapper.digest(1)))
+        entries.append(wrapper)
     return entries
 
 
-def render():
-    entries = recipes()
+def render(*, profile=LEGACY_PROFILE):
+    source_path, table_path, _ = profile_paths(profile)
+    entries = recipes(profile=profile)
     for entry in entries:
         if (len(entry.slots) > 512 or not 1 <= len(entry.operations) <= 4096
                 or len(entry.validators) > 512):
@@ -92,26 +119,32 @@ def render():
         functions.append(dict(name=names[node.name], params=[builder.param(a) for a in builder.params],
             returns=[builder.returns], effects=['read', 'write', 'trap'], entry='b0', blocks=builder.blocks))
     document = compact_authoring_cfg(dict(schema='hepta.hia.program.v9',
-        module='source_artifact_page_manifest', functions=functions))
+        module=Path(source_path).stem, functions=functions))
     raw = render_assembly(document).encode()
     spec = dict(schema='hepta.hia.artifact-page-manifest-records.v1',
-        request=REQUEST_MAGIC.decode(), source_path=SOURCE_PATH, source_bytes=len(raw),
-        source_sha256=sha256(raw).hexdigest(), table_path=TABLE_PATH,
+        request=REQUEST_MAGIC.decode(), source_path=source_path, source_bytes=len(raw),
+        source_sha256=sha256(raw).hexdigest(), table_path=table_path,
         table_bytes=len(table), table_sha256=pin.hex(),
         scheduler_admission='opaque exact bytes; the scheduler owner independently validates the bound base',
         records=[dict(mode=e.mode, role=e.role, pieces=[*e.pieces, 'tables'],
             output=e.output_path, slot_count=len(e.slots),
             validator_count=len(e.validators)) for e in entries])
+    if profile == CURRENT_PROFILE:
+        spec['scheduler_profile'] = CURRENT_PROFILE
+        spec['native_source_map_max_bytes'] = 1048576
+        spec['legacy_mode_3_max_bytes'] = 65536
     return raw, table, spec
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--profile', choices=(LEGACY_PROFILE, CURRENT_PROFILE), default=LEGACY_PROFILE)
     args = parser.parse_args()
-    source, table, spec = render()
-    for name, raw in ((SOURCE_PATH, source), (TABLE_PATH, table),
-                      (MODEL_PATH, (json.dumps(spec, sort_keys=True, indent=2) + '\n').encode())):
+    source_path, table_path, model_path = profile_paths(args.profile)
+    source, table, spec = render(profile=args.profile)
+    for name, raw in ((source_path, source), (table_path, table),
+                      (model_path, (json.dumps(spec, sort_keys=True, indent=2) + '\n').encode())):
         path = ROOT / name
         if args.check:
             if path.read_bytes() != raw:

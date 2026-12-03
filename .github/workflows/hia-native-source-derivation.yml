@@ -29,6 +29,20 @@ on:
       - 'examples/hia_bootstrap/cold_sha256_nonalias.hepta'
       - 'examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta'
       - 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
+      - 'docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json'
+      - 'examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd'
+      - 'examples/hia_bootstrap/source_artifact_page_manifest_current.hepta'
+      - 'examples/hia_bootstrap/worker_install_profile.hiastd'
+      - 'examples/hia_bootstrap/worker_install_v2_profile.hiastd'
+      - 'tests/test_hia_agent_proof_source_history.py'
+      - 'tests/test_hia_artifact_page_native_source_profile.py'
+      - 'tools/generate_hia_artifact_page_manifest.py'
+      - 'tools/generate_hia_worker_install_recipes.py'
+      - 'tools/hia_agent_proof_source_history.py'
+      - 'tools/hia_artifact_page_worker_recipe.py'
+      - 'tools/hia_current_source_generation.py'
+      - 'tools/qualify_hia_service_bootstrap_callers.py'
+      - 'tools/read_hia_service_bootstrap.py'
   workflow_dispatch:
 
 permissions:
@@ -161,6 +175,9 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
+            tests.test_hia_artifact_page_native_source_profile \
+            tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \
+            tests.test_hia_agent_proof_source_history \
             2>&1 | tee "$HIA_DERIVATION/direct-edge-source-tests.log"
           python -I -B tools/qualify_hia_seed_direct_edges.py \
             --bootstrap "$HIA_DERIVATION/original-roots" \
@@ -206,7 +223,7 @@ jobs:
           seeds = json.loads((root / 'preseed/report.json').read_bytes())
           prep = json.loads((root / 'preparation/report.json').read_bytes())
           assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
-          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1894
+          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1897
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
           expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
           captured = json.loads((root / 'source-input/report.json').read_bytes())

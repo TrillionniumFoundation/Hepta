@@ -67,6 +67,12 @@ def _source_pin(raw):
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
 
 
+_PROOF_CALLER = "tests/test_hia_agent_native_proof_contract.py"
+_PROOF_HISTORY = "tools/hia_agent_proof_source_history.py"
+_PROOF_HISTORY_PIN = {"bytes": 4000,
+    "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7"}
+
+
 _SCOPED_HISTORY = 'tools/hia_scoped_caller_source_history.py'
 _SCOPED_HISTORY_PIN = {"bytes":7154,"sha256":"608b2a291cfe41d5314d15da320d835c03ee5453b9987e76d383a80ce94fe773"}
 _SCOPED_SOURCE_DIGESTS = {
@@ -162,6 +168,26 @@ def admit_original_scope(root, scope_name):
         physical = capture(name)
         selected, selected_take, cold_history = physical, capture_path, None
         journal_history = None
+        proof_projection = None
+        if name == _PROOF_CALLER:
+            helper = capture(_PROOF_HISTORY)
+            if _source_pin(helper) != _PROOF_HISTORY_PIN:
+                raise ValueError("bootstrap proof caller complete source relation changed")
+            from tools import hia_agent_proof_source_history as proof_history
+            proof_history.verify_executed_source(helper)
+            selected, proof_projection = proof_history.predecessor(physical)
+            proof_projection = {
+                "reader": {"path": _PROOF_HISTORY, **_source_pin(helper)},
+                **proof_projection,
+            }
+            def proof_take(path, *, caller=name, current=physical, prior=selected):
+                observed = capture_path(path)
+                if Path(path).relative_to(root).as_posix() == caller:
+                    if observed != current:
+                        raise ValueError("bootstrap proof caller changed between source layers")
+                    return prior
+                return observed
+            selected_take = proof_take
         if name == _JOURNAL_CALLER and _source_pin(physical) == _CURRENT_JOURNAL_CALLER_SOURCE:
             caller_bytes = capture(_JOURNAL_CALLER_VIEW_SOURCE)
             if _source_pin(caller_bytes) != _JOURNAL_CALLER_VIEW_PIN:
@@ -211,6 +237,17 @@ def admit_original_scope(root, scope_name):
             raw = bootstrap_caller_predecessor(root, name, selected, expected, prior_capture)
             if raw != selected:
                 predecessors[name] = {'physical': _source_pin(physical), 'predecessor': _source_pin(raw)}
+        if proof_projection is not None:
+            if name not in predecessors or _source_pin(raw) != expected:
+                raise ValueError("bootstrap proof caller lost its complete original source relation")
+            predecessors[name] = {
+                "physical": _source_pin(physical),
+                "predecessor": _source_pin(raw),
+                "historical_input": _source_pin(selected),
+                "additive_proof_caller_source_history": proof_projection,
+                "prior_scope_review": predecessors[name],
+                "prior_projection_is_physical_source": False,
+            }
         if _source_pin(raw) == expected:
             continue
         if name == _JOURNAL_CALLER:

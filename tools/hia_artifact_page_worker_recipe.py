@@ -6,16 +6,20 @@ its canonical manifest is rebuilt by HIA before the Page bundle is published.
 """
 from __future__ import annotations
 
-from tools.generate_hia_artifact_page_manifest import TABLE_PATH, REQUEST_MAGIC
+from tools.generate_hia_artifact_page_manifest import (
+    TABLE_PATH, REQUEST_MAGIC, LEGACY_PROFILE, CURRENT_PROFILE, profile_paths)
 
 
-def _manifest(recipe, mode, role, *parts):
-    if not hasattr(recipe, 'artifact_page_framer'):
-        recipe.artifact_page_framer = recipe.leaf('source_artifact_page_manifest.hepta')
-        recipe.artifact_page_tables = recipe.source(TABLE_PATH)
+def _manifest(recipe, mode, role, *parts, source_profile=LEGACY_PROFILE):
+    source, table, _ = profile_paths(source_profile)
+    prefix = 'artifact_page_current' if source_profile == CURRENT_PROFILE else 'artifact_page'
+    framer_name, table_name = prefix + '_framer', prefix + '_tables'
+    if not hasattr(recipe, framer_name):
+        setattr(recipe, framer_name, recipe.leaf(source.rsplit('/', 1)[1]))
+        setattr(recipe, table_name, recipe.source(table))
     wire = recipe.wire(REQUEST_MAGIC, (mode, role, len(parts) + 1),
-                       (*parts, recipe.artifact_page_tables))
-    return recipe.run(recipe.artifact_page_framer, wire)
+                       (*parts, getattr(recipe, table_name)))
+    return recipe.run(getattr(recipe, framer_name), wire)
 
 
 def publish_page(recipe):
@@ -37,7 +41,10 @@ def publish_page(recipe):
     recipe.publish('page/manifest.json', _manifest(recipe, 2, 0, *manifests))
 
 
-def wrap_page(recipe, scheduling):
-    wrapper = _manifest(recipe, 3, 0, scheduling, recipe.import_product('page/manifest.json'))
+def wrap_page(recipe, scheduling, *, source_profile=LEGACY_PROFILE):
+    profile_paths(source_profile)
+    mode = 4 if source_profile == CURRENT_PROFILE else 3
+    wrapper = _manifest(recipe, mode, 0, scheduling, recipe.import_product('page/manifest.json'),
+                        source_profile=source_profile)
     recipe.publish('page-worker.json', wrapper)
     return wrapper
