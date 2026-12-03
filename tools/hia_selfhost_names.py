@@ -198,15 +198,12 @@ def discover_blocks(s:readbuf, w:mutbuf) -> u64:
     # normal parser still validates every byte, opcode and edge afterwards.
     # Avoid lexing all instruction operands an extra time just to find labels.
     first_line = 1
-    scan = 0
     while (first_line == 1 or get(w, 8) != @end@ or instruction_ahead(s, w) != 0) and get(w, 40) == 0:
         if first_line == 0 and get(w, 8) == @block@ and instruction_ahead(s, w) == 0:
             next_token(s, w)
             read_block_name(s, w, 1)
         first_line = 0
-        scan = get(w, 0)
-        while scan < length(s) and byte(s, scan) != 10:
-            scan = scan + 1
+        scan = scan_line(s, get(w, 0))
         if scan == length(s):
             return fail(w, 46)
         put(w, 0, scan + 1)
@@ -218,6 +215,13 @@ def discover_blocks(s:readbuf, w:mutbuf) -> u64:
     put(w, 32, quoted)
     put(w, 120, previous)
     return 0
+
+def scan_line(s:readbuf, pos:u64) -> u64:
+    # Discovery skips opaque line bytes; the ordinary parser still admits
+    # every instruction afterward. Keep this byte loop's carried state small.
+    while pos < length(s) and byte(s, pos) != 10:
+        pos = pos + 1
+    return pos
 """
 
 

@@ -10,6 +10,7 @@ from tools.generate_hia_release_install import POLICY_SOURCE as RELEASE_WRITER
 from tools.generate_hia_worker_describe_flow import POLICY as DESCRIBE, flow_source
 from tools.generate_hia_worker_describe_reactor import program as entry_program
 from tools.generate_hia_worker_inspection_effect import function
+from tools.generate_hia_worker_input_flow import SESSION_IDENTITY_POLICY
 
 SOURCE = Path('examples/hia_bootstrap/worker_bootstrap_flow.hepta')
 
@@ -32,6 +33,8 @@ def bootstrap(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return BAD
     if op != PATH_EFFECT and op != ROOT_BIND and op != ROOT_CREATE and input_word(s, 24) != 0:
         return BAD
+    if state >= SESSION_STARTED:
+        return bootstrap_session(s, o, w, state)
     if state <= RESOURCE_NAME:
         return index_resources(s, o, w, state)
     if state <= RENDER:
@@ -213,17 +216,41 @@ def retain_documents(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
     if state == HASH_RECEIPT:
         return parse_hash_receipt(s, o, w)
     if state == RETAINED:
-        if size < 200 or size > 400 or input_word(s, 64) != DOCUMENT_RECEIPT:
+        if size < 232 or size > 432 or input_word(s, 64) != SESSION_RESULT:
             return BAD
+        request = input_word(s, 72)
+        generation = input_word(s, 80)
+        prior_request = get(w, SESSION_REQUEST)
+        prior_generation = get(w, SESSION_GENERATION)
+        first = get(w, SESSION_MODE) == 2
+        if (input_word(s, 88) != size - 32 or input_word(s, 96) != DOCUMENT_RECEIPT
+                or request < prior_request or generation < prior_generation):
+            return BAD
+        advance = request - prior_request
+        # Discovery always looks the artifact up again after an INSERT.
+        # Its unchanged 12-action bound permits at most two INSERT attempts:
+        # HASH + LOOKUP + (PUT, INSERT, LOOKUP)*attempts + GET + PROFILE? + DONE.
+        profile = get(w, DOC_TABLE + 32 * get(w, ORDINAL) + 24) != 0
+        minimum = choose(first, 2, 3) + choose(profile, 3, 0)
+        if advance != minimum and advance != minimum + 6 and advance != minimum + 12:
+            return BAD
+        # Zero-count INSERT retries do not advance the Store generation.
+        maximum_generation_advance = choose(profile, 1, 0) + choose(advance == minimum, 0, 1)
+        if generation - prior_generation > maximum_generation_advance:
+            return BAD
+        put(w, SESSION_REQUEST, request)
+        put(w, SESSION_GENERATION, generation)
+        put(w, SESSION_MODE, 1)
+        size = size - 32
         put(o, TICKET, get(w, ORDINAL))
         copy_private(w, o, DIGEST, TICKET + 8, 64)
         prior = get(w, RECEIPT_BYTES)
         fragment(o, 0, get(w, RECEIPT_FD), 0, prior)
         fragment(o, 1, INLINE_FRAGMENT, TICKET, 72)
-        fragment(o, 2, input_word(s, 32), 0, size)
+        fragment(o, 2, input_word(s, 32), 32, size)
         if prior == 0:
             fragment(o, 0, INLINE_FRAGMENT, TICKET, 72)
-            fragment(o, 1, input_word(s, 32), 0, size)
+            fragment(o, 1, input_word(s, 32), 32, size)
         put(w, RECEIPT_EXPECTED, prior + 72 + size)
         # The ticket precedes this receipt, following the prior receipts.
         return issue(o, w, ACCUMULATED, MAKE, 0, 0, choose(prior == 0, 2, 3), 0)
@@ -233,7 +260,8 @@ def retain_documents(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
     put(w, RECEIPT_BYTES, size)
     ordinal = get(w, ORDINAL)
     if ordinal == MANIFEST_SLOT:
-        return assemble_manifest(o, w, METADATA, METADATA_REQUEST)
+        put(o, 176, 0)
+        return issue(o, w, SESSION_FINISHED, FINISH_PEER, 0, 0, 0, 0)
     put(w, ORDINAL, ordinal + 1)
     if ordinal + 1 == MANIFEST_SLOT:
         put(w, DOC_VERSION, 0)
@@ -265,18 +293,7 @@ def parse_hash_receipt(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         at = at + 1
     if actual != get(w, DOC_TABLE + 32 * get(w, ORDINAL) + 16):
         return BAD
-    argv(o, 0, INPUT_ARG, 1)
-    argv(o, 1, INPUT_ARG, 2)
-    j = 0
-    while j < 6:
-        role = STORE_ROLE + j
-        role_argument(w, o, 2 + j, role)
-        j = j + 1
-    version = get(w, DOC_TABLE + 32 * get(w, ORDINAL) + 24)
-    argv(o, 8, DECIMAL_ARG, choose(version == 0, 2, 1))
-    argv(o, 9, DECIMAL_ARG, version)
-    put_document(w, o)
-    return issue(o, w, RETAINED, RUN, CUSTODY_ROLE, 10, 1, 0)
+    return observe_session(o, w)
 
 def assemble_manifest(o:mutbuf, w:mutbuf, next:u64, magic:u64) -> u64:
     width = get(w, IDENTITY_BYTES)
@@ -461,7 +478,101 @@ def initialize_store(o:mutbuf, w:mutbuf) -> u64:
 
 def begin_retention(o:mutbuf, w:mutbuf) -> u64:
     put(w, ORDINAL, 0)
-    return digest_document(o, w)
+    argv(o, 0, INPUT_ARG, 1)
+    put(o, 160, STORE)
+    argv(o, 1, LITERAL_ARG, 160)
+    argv(o, 2, INPUT_ARG, 2)
+    put(o, 176, 0)
+    return issue(o, w, SESSION_STARTED, START_PEER, STORE_ROLE, 3, 0, 0)
+'''
+
+
+SESSION_BOOTSTRAP_POLICY = r'''
+def bootstrap_session(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
+    if state == SESSION_STARTED:
+        if length(s) != 80 or input_word(s, 40) != 16:
+            return BAD
+        reply = input_word(s, 64)
+        command = input_word(s, 72)
+        if reply < 3 or command < 3 or valid_fd(reply) == False or valid_fd(command) == False or reply == command:
+            return BAD
+        if reply == get(w, ROOT_FD) or command == get(w, ROOT_FD) or reply == get(w, PACK_FD) or command == get(w, PACK_FD):
+            return BAD
+        i = 0
+        while i < ROLE_COUNT:
+            fd = get(w, ROLE_BASE + i * 8)
+            if reply == fd or command == fd:
+                return BAD
+            i = i + 1
+        put(w, SESSION_REPLY, reply)
+        put(w, SESSION_COMMAND, command)
+        put(o, 144, 80)
+        put(o, 176, 0)
+        return issue(o, w, SESSION_READY, RECEIVE_PEER, 0, 0, 0, 0)
+    if state == SESSION_READY:
+        if length(s) != 144 or input_word(s, 40) != 80:
+            return BAD
+        copy_span(s, o, 64, HEADER, 80)
+        return issue(o, w, SESSION_VALIDATED, RUN, STORE_ROLE + 1, 0, 0, 80)
+    if state == SESSION_VALIDATED:
+        if length(s) != 80 or input_word(s, 40) != 16 or input_word(s, 64) != 1:
+            return BAD
+        put(w, SESSION_GENERATION, input_word(s, 72))
+        put(w, SESSION_MODE, 2)
+        return digest_document(o, w)
+    if state == SESSION_OBSERVED:
+        if (length(s) != 256 or input_word(s, 32) != get(w, ROOT_FD) or input_word(s, 40) != 192
+                or session_identity(s, 64) == False or input_word(s, 64) != get(w, ROOT_DEVICE)
+                or input_word(s, 72) != get(w, ROOT_INODE)):
+            return BAD
+        if get(w, SESSION_BOUND) != 0:
+            if session_same(s, 64, w, SESSION_IDENTITY) == False:
+                return BAD
+        else:
+            copy_span(s, w, 64, SESSION_IDENTITY, 192)
+            put(w, SESSION_BOUND, 1)
+        put(o, HEADER, SESSION_MAGIC)
+        put(o, HEADER + 8, 1)
+        put(o, HEADER + 16, get(w, SESSION_REQUEST))
+        put(o, HEADER + 24, get(w, SESSION_GENERATION))
+        put(o, HEADER + 32, get(w, SESSION_MODE))
+        put(o, HEADER + 40, get(w, SESSION_REPLY))
+        put(o, HEADER + 48, get(w, SESSION_COMMAND))
+        put(o, HEADER + 56, get(w, ROOT_FD))
+        copy_span(s, o, 64, HEADER + 64, 192)
+        return issue(o, w, SESSION_PREPARED, MAKE, 0, 0, 0, 256)
+    if state == SESSION_PREPARED:
+        control = input_word(s, 32)
+        if input_word(s, 40) != 256 or control < 3 or valid_fd(control) == False:
+            return BAD
+        if control == get(w, ROOT_FD) or control == get(w, SESSION_REPLY) or control == get(w, SESSION_COMMAND):
+            return BAD
+        argv(o, 0, INPUT_ARG, 1)
+        argv(o, 1, INPUT_ARG, 2)
+        j = 0
+        while j < 6:
+            role_argument(w, o, 2 + j, STORE_ROLE + j)
+            j = j + 1
+        version = get(w, DOC_TABLE + 32 * get(w, ORDINAL) + 24)
+        argv(o, 8, DECIMAL_ARG, choose(version == 0, 2, 1))
+        argv(o, 9, DECIMAL_ARG, version)
+        argv(o, 10, FD_ARG, control)
+        argv(o, 11, FD_ARG, get(w, SESSION_REPLY))
+        argv(o, 12, FD_ARG, get(w, SESSION_COMMAND))
+        argv(o, 13, FD_ARG, get(w, ROOT_FD))
+        put_document(w, o)
+        return issue(o, w, RETAINED, RUN, CUSTODY_ROLE, 14, 1, 0)
+    if state == SESSION_FINISHED:
+        if length(s) != 64 or input_word(s, 32) != 0 or input_word(s, 40) != 0:
+            return BAD
+        return assemble_manifest(o, w, METADATA, METADATA_REQUEST)
+    return BAD
+
+def observe_session(o:mutbuf, w:mutbuf) -> u64:
+    put(o, 144, get(w, SESSION_REPLY))
+    put(o, 160, get(w, SESSION_COMMAND))
+    put(o, 168, get(w, ROOT_FD))
+    return issue(o, w, SESSION_OBSERVED, SESSION_CHECK, 0, 0, 0, 0)
 '''
 
 
@@ -474,6 +585,7 @@ def program():
         'HASH_PREFIX': b'{"sha256', 'HASH_TAIL': b'","bytes',
         'MANIFEST_REQUEST': b'HIADBM01', 'METADATA_REQUEST': b'HIADBT01', 'BOOT_METADATA': b'HIADMT01',
         'STORE_INIT': b'HIAWNA01', 'STORE': b'store', 'ARTIFACTS_HEAD': b'artifact',
+        'SESSION_MAGIC': b'HIAWSS01', 'SESSION_RESULT': b'HIASDO01',
         'SQLITE_HEAD': b'state.sq', 'SQLITE_TAIL': b'lite3', 'SQLITE_WAL': b'lite3-wa',
         'SQLITE_SHM': b'lite3-sh', 'SQLITE_JOURNAL': b'lite3-jo',
         'SQLITE_JOURNAL_TAIL': b'urnal',
@@ -485,6 +597,10 @@ def program():
                   INLINE_FRAGMENT=(1 << 64) - 1, DEFAULT_CHILD_LEASE=10_000_000_000,
                   DOCUMENT_LIMIT=1048576,
                   RUN=1, READ=2, PUBLISH=3, FINISHED=5, MAKE=11,
+                  START_PEER=6, RECEIVE_PEER=7, FINISH_PEER=8, SESSION_CHECK=29,
+                  SESSION_REPLY=3120, SESSION_COMMAND=3128, SESSION_REQUEST=3136,
+                  SESSION_GENERATION=3144, SESSION_MODE=3152, SESSION_BOUND=3160,
+                  SESSION_IDENTITY=3200,
                   ROOT_BIND=14, PATH_EFFECT=15, DIR_ENTRIES=16, ROOT_CHECK=17, ROOT_CREATE=28,
                   INPUT_ARG=1, LITERAL_ARG=2, DECIMAL_ARG=3, FD_ARG=4, JOINED_ARG=5,
                   PLAN_ROLE=0, DISCOVERY_ROLE=1, ASSEMBLE_ROLE=2, CUSTODY_ROLE=3,
@@ -502,17 +618,21 @@ def program():
         'ARTIFACTS_OPEN', 'ARTIFACT_ENTRIES', 'INIT_RECEIPT', 'BOUND_STORE',
         'HASHED', 'HASH_RECEIPT', 'RETAINED', 'ACCUMULATED',
         'MANIFEST_PLAN', 'MANIFEST_RENDER', 'METADATA', 'ROOT_RECHECKED', 'PUBLISHED',
+        'SESSION_STARTED', 'SESSION_READY', 'SESSION_VALIDATED', 'SESSION_OBSERVED',
+        'SESSION_PREPARED', 'SESSION_FINISHED',
     )
     values.update({name: i for i, name in enumerate(states, 1)})
     controls = (
         function(DESCRIBE, 'issue').replace('seq > 160', 'seq > 1536').replace(
-            '    put(o, 152,', '    put(o, 136, 0)\n    put(o, 152,'),
+            '    put(o, 152,', '    put(o, 136, 0)\n    put(o, 152,').replace(
+            'choose(op == RUN, DEFAULT_CHILD_LEASE, 0)',
+            'choose(op == RUN or op == START_PEER or op == RECEIVE_PEER or op == FINISH_PEER, DEFAULT_CHILD_LEASE, 0)'),
         *(function(DESCRIBE, name) for name in
           ('read_span', 'argv', 'fragment', 'prefixed', 'copy_private', 'role_argument')),
         *(function(entry_program(), name) for name in ('valid_fd', 'is_hex', 'copy_span', 'input_word', 'put', 'write')),
         function(RELEASE_WRITER, 'get'),
     )
-    return flow_source(POLICY, (ROOT_POLICY, *controls), values)
+    return flow_source(POLICY, (ROOT_POLICY, SESSION_BOOTSTRAP_POLICY, SESSION_IDENTITY_POLICY, *controls), values)
 
 
 if __name__ == '__main__':
