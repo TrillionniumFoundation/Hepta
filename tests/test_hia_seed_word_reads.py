@@ -23,7 +23,7 @@ class GuardedWordReadSourceTests(unittest.TestCase):
             with self.subTest(profile=profile):
                 parent = author.constant_program()
                 self.assertEqual(sha256(parent.encode()).hexdigest(), PARENTS[profile])
-                guarded = author.word_read_program if profile == 'endian-shift' else author.program
+                guarded = author.word_read_program
                 old = ast.parse(parent); current = ast.parse(guarded())
                 before = {node.name: node for node in old.body}
                 after = {node.name: node for node in current.body}
@@ -46,7 +46,7 @@ class GuardedWordReadSourceTests(unittest.TestCase):
     def test_changed_parent_reapplication_and_cross_profile_are_refused(self):
         for profile, author, module in PROFILES:
             parent = author.constant_program()
-            guarded = author.word_read_program if profile == 'endian-shift' else author.program
+            guarded = author.word_read_program
             for changed in (parent + "\n", guarded(), author.program(),
                             parent.replace("while i < 8", "while i < 7", 1),
                             parent.replace("registers > 2048", "registers > 4096")):
