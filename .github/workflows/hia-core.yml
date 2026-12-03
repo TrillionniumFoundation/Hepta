@@ -263,6 +263,7 @@ jobs:
           HEPTA_HIA_SERVICE_ARTIFACT_LOCAL_RELEASE_EVIDENCE: ${{ runner.temp }}/hia-service-artifact-local-release
           HEPTA_HIA_SERVICE_READ_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-service-read-source
         run: |
+          python -B tools/hia_core_reference_source.py --source . --scope core --output "$RUNNER_TEMP/hia-core-reference-source" -- \
           python -B - <<'PY'
           import unittest
           names = (
@@ -720,7 +721,7 @@ jobs:
           HEPTA_HIA_SERVICE_INSPECTION_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-service-inspection-source
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_service_inspection_native.ServiceInspectionSourceTests 2>&1 | tee "$RUNNER_TEMP/hia-service-inspection-source.log"
+          python -B tools/hia_core_reference_source.py --source . --scope inspect --output "$RUNNER_TEMP/hia-inspection-reference-source" -- python -B tools/run_hia_unittest_gate.py tests.test_hia_service_inspection_native.ServiceInspectionSourceTests 2>&1 | tee "$RUNNER_TEMP/hia-service-inspection-source.log"
       - name: Complete inspection public receiver lifetime Source supplement
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30

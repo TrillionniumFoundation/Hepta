@@ -64,6 +64,11 @@ class NativeSourceSnapshotMetadataTests(unittest.TestCase):
                 target = authoring / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((root / name).read_bytes())
+            contract_file = authoring / contract.CONTRACT_PATH
+            contract_file.parent.mkdir(parents=True, exist_ok=True)
+            contract_file.write_text(json.dumps({"source_identity": {"files": {
+                name: sha256((authoring / name).read_bytes()).hexdigest()
+                for name in declared}}}, sort_keys=True) + "\n")
             for args in (("init", "-q"), ("add", "."),
                          ("-c", "user.name=Control", "-c", "user.email=control@example.invalid",
                           "commit", "-qm", "Source metadata control, no native qualification")):
@@ -72,7 +77,7 @@ class NativeSourceSnapshotMetadataTests(unittest.TestCase):
             # Keep the actual setup/build helper, with a minimal declared fixture
             # domain. The helper must be discovered as package source, not
             # supplied by the static contract or the native frontend whitelist.
-            with patch.object(contract, "SOURCE_FILES", declared), \
+            with patch.object(contract, "SOURCE_FILES", (*declared, contract.CONTRACT_PATH)), \
                     patch.object(snapshot, "REQUIRED", declared):
                 record = snapshot.stage_source_snapshot(staged, authoring)
             result = subprocess.run(
@@ -82,6 +87,8 @@ class NativeSourceSnapshotMetadataTests(unittest.TestCase):
                 cwd=staged, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
             self.assertEqual(result.returncode, 0,
                              (result.stdout + result.stderr).decode(errors="replace"))
+            self.assertEqual((staged / contract.CONTRACT_PATH).read_bytes(), contract_file.read_bytes())
+            self.assertNotIn(helper, json.loads(contract_file.read_bytes())["source_identity"]["files"])
             self.assertEqual((staged / helper).read_bytes(), (root / helper).read_bytes())
             self.assertEqual(record["files"][helper]["sha256"],
                              sha256((root / helper).read_bytes()).hexdigest())
@@ -100,6 +107,9 @@ class NativeSourceSnapshotMetadataTests(unittest.TestCase):
                 root, staged = base / "authoring", base / "staged"
                 (root / "hepta").mkdir(parents=True)
                 staged.mkdir()
+                contract_file = root / contract.CONTRACT_PATH
+                contract_file.parent.mkdir(parents=True, exist_ok=True)
+                contract_file.write_text(json.dumps({"source_identity": {"files": {}}}) + "\n")
                 target = root / "hepta/new_build_helper.py"
                 if kind == "symlink":
                     outside = base / "outside.py"

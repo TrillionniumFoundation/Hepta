@@ -26,6 +26,16 @@ SELECTORS = (
     'tests.test_hia_delivery_journal_preparation.DeliveryJournalPreparationSourceTests',
 )
 CONTROL_PATHS = tuple('/'.join(name.split('.')[:2]) + '.py' for name in SELECTORS)
+
+# The original 153-file relation stops at the reviewed caller predecessor.
+# This separately pinned bridge retains the later two tests in physical bytes.
+PROOF_CALLER = 'tests/test_hia_agent_native_proof_contract.py'
+PROOF_HISTORY = 'tools/hia_agent_proof_source_history.py'
+PROOF_HISTORY_PIN = {
+    'bytes': 4000,
+    'sha256': '96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7',
+}
+
 _EXECUTED_PATH = Path(__file__).resolve(strict=True)
 _EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()
 
@@ -132,6 +142,39 @@ def restore_group(sources, modes, frozen):
     return restored, value
 
 
+def _reviewed_sources(history, physical, value):
+    """Bind the one additive caller bridge before the fixed original relation."""
+    if type(physical) is not dict or set(physical) != set(value['files']):
+        raise ValueError('Delivery Source9 physical bridge group differs')
+    reviewed = dict(physical)
+    bridges = {}
+    expected = value['files'][PROOF_CALLER]['new']
+    raw = physical[PROOF_CALLER]
+    if pin(raw) != {key: expected[key] for key in ('bytes', 'sha256')}:
+        from tools import hia_agent_proof_source_history as caller
+        helper = history.capture(history.root / PROOF_HISTORY)
+        if (pin(helper) != PROOF_HISTORY_PIN
+                or history._initial[PROOF_HISTORY][1] != 0o644):
+            raise ValueError('Delivery Source9 complete proof-caller bridge differs')
+        caller.verify_executed_source(helper)
+        prior, relation = caller.predecessor(raw)
+        if (caller.CALLER != PROOF_CALLER
+                or pin(prior) != {key: expected[key] for key in ('bytes', 'sha256')}
+                or blob(prior) != expected['blob']):
+            raise ValueError('Delivery Source9 proof bridge did not reach its reviewed endpoint')
+        reviewed[PROOF_CALLER] = prior
+        bridges[PROOF_CALLER] = {
+            'reader': {'path': PROOF_HISTORY, **PROOF_HISTORY_PIN},
+            'complete_physical_source': {
+                **pin(raw), 'blob': blob(raw), 'mode': expected['mode']},
+            'complete_reviewed_current_source': dict(expected),
+            'additive_source_relation': relation,
+            'physical_capture_rewritten': False,
+            'current_product_execution_qualified': False,
+        }
+    return reviewed, bridges
+
+
 def prepare(history, names):
     from tools import hia_frozen_component_sources as engine
     root = history.root
@@ -149,7 +192,8 @@ def prepare(history, names):
         raise ValueError('Delivery Source9 omitted one of its 153 complete inputs')
     actual = {name: history.capture(root / name) for name in value['files']}
     modes = {name: history._initial[name][1] for name in value['files']}
-    restored, value = restore_group(actual, modes, frozen)
+    reviewed, bridges = _reviewed_sources(history, actual, value)
+    restored, value = restore_group(reviewed, modes, frozen)
     proof = {
         'schema': 'hepta.hia.delivery-source9-current-history.v1', 'scope': SCOPE,
         'relation': {'path': FIXTURE, **FIXTURE_PIN},
@@ -157,6 +201,14 @@ def prepare(history, names):
         'complete_source_count': 153, 'changed_source_count': 49,
         'original_control_selectors': list(SELECTORS), 'original_method_count': 9,
         'complete_current_sources': {name: row['new'] for name, row in value['files'].items()},
+        'complete_physical_sources': {
+            name: {**pin(raw), 'blob': blob(raw),
+                   'mode': '100755' if modes[name] == 0o755 else '100644'}
+            for name, raw in actual.items()},
+        'complete_reviewed_current_sources': {
+            name: row['new'] for name, row in value['files'].items()},
+        'physical_to_reviewed_source_count': len(bridges),
+        'physical_to_reviewed_relations': bridges,
         'complete_retained_sources': {name: row['old'] for name, row in value['files'].items()},
         'original_complete_control_modules_unchanged': True,
         'complete_inverse_and_independent_forward_verified': True,
