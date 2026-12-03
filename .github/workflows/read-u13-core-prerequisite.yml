@@ -1,0 +1,40 @@
+name: Read all U13 original Core and prerequisite evidence
+on:
+  push:
+    branches:
+      - 'evidence/hia-u13-core-prerequisite-readback-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout independent observer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Checkout exact complete unified source
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: 1459543db05885e62075aa5b57fc7fa7b5a982d8
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Read every source byte and all original artifact members within 300 seconds
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -I -B scripts/read_u13_complete_core.py
+      - name: Retain full independently read evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: u13-complete-core-prerequisite-readback-v1
+          path: ${{ runner.temp }}/combined-core-prerequisite-readback/
+          if-no-files-found: error
+          compression-level: 9
