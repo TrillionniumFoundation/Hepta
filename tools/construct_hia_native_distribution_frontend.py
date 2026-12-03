@@ -59,7 +59,7 @@ ORIGINAL_ROOT_PINS = {
 }
 BOOTSTRAP_NAMES = (*ROOT_NAMES, 'hia-cold-build')
 PRODUCT_NAMES = ('hia-native-distribution', 'hia-subprocess-wheel')
-PRESEED_PIN = (13455, '542021d6abccaf5cdaaec7bbadaf765ec016dc8f1b0ebadd53dc24f8af84015c')
+PRESEED_PIN = (13561, 'bed791206b27ec830847b5580afa87575a2a7b6e87cee63fb73bf70ffe79d790')
 SOURCE_PREFIX = 'examples/hia_bootstrap/'
 DIRECT_ROLES = (
     'native_distribution_entry', 'native_distribution_entry_packer',

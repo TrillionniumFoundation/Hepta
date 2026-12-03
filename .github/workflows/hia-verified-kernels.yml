@@ -58,6 +58,7 @@ jobs:
           tests.test_hia_cold_sha_rolling_schedule
           tests.test_hia_seed_direct_edges
           tests.test_hia_native_source_manifest
+          tests.test_hia_cold_construction_scratch
           tests.test_hia_seed_word_reads
           tests.test_hia_seed_private_literals
           tests.test_hia_general_cnf_source_closure
@@ -73,6 +74,21 @@ jobs:
           command -v strace
           python -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'
           python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/verified-native-cold.json"
+      - name: Execute native construction scratch capability controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          from tools.hia_cold_compiler import compiler_from_cold_report
+          from tools.qualify_hia_cold_construction_scratch import Qualification
+          root = Path(os.environ['RUNNER_TEMP'])
+          compiler = compiler_from_cold_report(root / 'verified-native-cold.json')
+          controls = Qualification(compiler, hashlib.sha256(compiler.read_bytes()).hexdigest(),
+                                   root / 'verified-construction-scratch', Path('/dev/shm'), trace=True)
+          controls.run()
+          PY
       - name: Build source-bound decoder and CNF manifests
         shell: bash
         run: |
@@ -160,6 +176,7 @@ jobs:
             ${{ runner.temp }}/verified-native-cold.generations.json
             ${{ runner.temp }}/verified-native-cold.native-cold/
             ${{ runner.temp }}/verified-native-cold.native-cold.observer/
+            ${{ runner.temp }}/verified-construction-scratch/
             ${{ runner.temp }}/verified-native-cold.native-cold/campaign.json
             ${{ runner.temp }}/verified-native-cold.native-cold/*.stdout
             ${{ runner.temp }}/verified-native-cold.native-cold/*.stderr

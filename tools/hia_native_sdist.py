@@ -216,6 +216,7 @@ FRONTEND_MODULES = (
     "tools/build_hia_native_command_wheel.py",
     "tools/build_hia_native_continuation.py",
     "tools/build_hia_native_distribution.py",
+    "tools/hia_construction_scratch_receipt.py",
     "tools/build_hia_native_filter.py",
     "tools/build_hia_native_store_release.py",
     "tools/build_hia_nominal_constructor.py",
@@ -342,11 +343,25 @@ HOST_BINDING_RESOURCES = (
     'tools/hia_verified_record_state_source.py',
     'tools/qualify_hia_verified_record_build.py',
 )
+CONSTRUCTION_DEVELOPMENT_RESOURCES = (
+    "docs/HIA_CONSTRUCTION_SCRATCH.md",
+    "tools/hia_cold_construction_scratch.py",
+    "tools/hia_distribution_construction_scratch.py",
+    "tools/qualify_hia_cold_construction_scratch.py",
+    "tests/test_hia_cold_construction_scratch.py",
+    "tests/hia_native_default_host_binding_history.py",
+    "tests/test_hia_native_default_host_binding_history.py",
+    "tests/fixtures/hia_native_default_host_binding_source_layer.json",
+    "tests/hia_reference_profile_current_bindings.py",
+    "tests/test_hia_reference_profile_current_bindings.py",
+    "tests/fixtures/hia_reference_profile_current_bindings_v1.json",
+)
 REQUIRED = (
     "pyproject.toml", "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
     "docs/HIA_SELFHOST_CORE_SUPPORT.json",
     *FRONTEND_MODULES, *BOOTSTRAP_RESOURCES, *DERIVED_FRONTEND_RESOURCES,
     *HOST_BINDING_RESOURCES,
+    *CONSTRUCTION_DEVELOPMENT_RESOURCES,
 )
 
 

@@ -238,6 +238,7 @@ class Builder:
                 "whole_cold_qualification_claimed": False}}
         self.save()
         self.publish("tmp-build-entry-policy", self.flat("cold_build_entry"), executable=False)
+        self.publish("tmp-build-entry-scratch", self.flat("cold_construction_scratch"), executable=False)
         self.publish("tmp-build-entry-packer", self.tool("cold_build_entry_packer").read_bytes())
         self.publish("tmp-source-bootstrap-entry-policy", self.flat("cold_source_bootstrap_entry", "cold-bulk-word"), executable=False)
         self.publish("tmp-source-bootstrap-entry-packer", self.tool("cold_source_bootstrap_entry_packer", "v1").read_bytes())

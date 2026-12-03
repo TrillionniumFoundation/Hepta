@@ -105,7 +105,17 @@ class GuardedControllerWriteTests(unittest.TestCase):
                 self.assertNotIn(b"int.rem", raw)
                 packer = (ROOT / "examples/hia_bootstrap" /
                           (name + "_packer.hepta")).read_bytes()
-                self.assertEqual(sha256(packer).hexdigest(), PACKERS[name])
+                if name == "cold_build_entry":
+                    # The explicit three-policy capsule has a new wire. Retain
+                    # the complete original two-policy byte control separately.
+                    predecessor = render_assembly(constructor.packer_document(
+                        constructor.packer(construction_scratch=False), name + "_packer")).encode()
+                    self.assertEqual(sha256(predecessor).hexdigest(), PACKERS[name])
+                    current = render_assembly(constructor.packer_document(
+                        constructor.packer(), name + "_packer")).encode()
+                    self.assertEqual(packer, current)
+                else:
+                    self.assertEqual(sha256(packer).hexdigest(), PACKERS[name])
 
 
 if __name__ == "__main__":

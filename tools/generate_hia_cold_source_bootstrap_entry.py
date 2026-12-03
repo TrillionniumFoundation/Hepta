@@ -63,7 +63,9 @@ def replace_function(text,name,new):
     lines=text.splitlines();return '\n'.join(lines[:node.lineno-1]+new.strip().splitlines()+lines[node.end_lineno:])+'\n'
 
 def source():
-    text=base_source()
+    # The explicit scratch capability covers the pre-cold seven-stage entry.
+    # This independent post-cold capsule keeps its original policy and ABI.
+    text=base_source(construction_scratch=False)
     # Two additional asset rows need 256 bytes. Shift the adjacent private tables
     # by 512 bytes, retaining their original counts and the 8 MiB total workspace.
     class ShiftTables(ast.NodeTransformer):

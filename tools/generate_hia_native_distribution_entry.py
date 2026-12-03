@@ -42,12 +42,14 @@ STAGES = (
 PACKAGE_LIMIT = 1_073_872_896
 WHEEL_NAME = "hia_core-0.3.0-py3-none-linux_x86_64.whl"
 INPUT_PINS = {
+    "tools/hia_distribution_construction_scratch.py": "5e94ddf9cbd5edb33afdb0a2f6e572979de6d6f7832925438681396fc4da50a4",
+    "tools/hia_cold_construction_scratch.py": "273b60387ac6d0370dd4810bbaafb81b1b8dc9c46b90050e291af1c32bd4b94f",
     "tools/generate_hia_cold_cli.py": "9e0ff0d0619280a83edc623d1a741585ad729c702cd7bbbc643dcc889f7850ab",
-    "tools/generate_hia_cold_build_entry.py": "03780d92c1670159c1f5931eb8680041a2a3de1c94aee02668c96c29a1317d5b",
+    "tools/generate_hia_cold_build_entry.py": "0817274e4c8dcaaba1b02e3f880341155b3960e294c4651b0772b58109998f20",
     "tools/generate_hia_cold_master_common.py": "8841e374540beffa5a2b1e9ea4e0db4bdd1b44ddbb543837738af989acb725b4",
     "tools/generate_hia_release_owner.py": "f2f4279f5e7e4b5487713ef362e9f693e3f4a33a3be5965a7d5f098cd89a56a2",
     "tools/generate_hia_release_build_entry.py": "206caa6e902629c97e191ea9a76f8b65e5331b47c84971f6d7065c55fba32622",
-    "tools/hia_cold_build_entry_syscalls.S": "a3b5851b8236644c1d32085815774dd032cb4f7e6871f1bf340b653a5e57a44d",
+    "tools/hia_cold_build_entry_syscalls.S": "7b4743f02ed173c885af02661acc529c4150f982f68268f16d7dc98d64604eec",
 }
 
 # The work buffer remains the existing 8 MiB cold-entry carrier workspace.
@@ -55,11 +57,12 @@ INPUT_PINS = {
 # do not overlap any live I/O scratch region.
 MEMORY = {
     "control": (30000, 2048),
-    "paths": (200000, 20 * 8192),
+    "paths": (200000, 21 * 8192),
     "request": (400000, 65536),
     "program_records": (500000, 9 * 192),
     "proof_records": (530000, 64 * 192),
-    "directory_records": (884000, 4 * 144),
+    "scratch_receipt": (560000, 18048),
+    "directory_records": (884000, 5 * 144),
     "constants": (900000, 65536),
     "authority": (1048576, 1048576),
     "source_manifest": (2097152, 1048576),
@@ -1749,6 +1752,8 @@ CONSTANTS = {
     175: "artifact", 176: "toolchain_manifest", 177: "frontend_inputs",
     178: "native_qualification_source_only", 179: "source_total_bytes",
     180: "installed_members_verified", 181: "installed_verify_passed",
+    182: "--construction-scratch", 183: "construction_scratch",
+    184: "construction-scratch.receipt", 185: "construction.claim",
     190: "hia-native-distribution",
 }
 for _index, _name in enumerate(FRONTEND_INPUTS):
@@ -1927,11 +1932,13 @@ def source(root: Path = ROOT) -> str:
                     and any(isinstance(t, ast.Name) and t.id == "HELPER_NAMES" for t in node.targets))
     if len(declared) != 20 or declared[0] != "writing" or declared[-1] != "put":
         raise ValueError("cold helper declaration differs")
-    text = POLICY
+    from tools.hia_distribution_construction_scratch import extend
+    text = extend(POLICY)
     magic = {"ARGV": b"HIAARG01", "MANIFEST": b"HIASXM01", "AUTHORITY": b"HIATBS01",
              "SUB": b"HIASUB03", "SUB_OK": b"HIASBR01", "BOOT_OK": b"HIATBOK1",
              "POST_OK": b"HIASBOK1", "POST_INPUTS": b"HIASBIN1",
-             "COLD_ADMIT": b"HIAADC01", "SET": b"HIASET01"}
+             "COLD_ADMIT": b"HIAADC01", "SET": b"HIASET01",
+             "SCRATCH_RECEIPT": b"HIACSR01"}
     for key, value in magic.items():
         text = text.replace("@" + key + "@", str(int.from_bytes(value, "little")))
     if re.search(r"@[A-Z_]+@", text):

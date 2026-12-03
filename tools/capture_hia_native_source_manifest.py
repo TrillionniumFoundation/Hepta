@@ -18,10 +18,12 @@ import sys
 
 MAXIMUM_SOURCE_BYTES = 67108864
 # Exact Core path set at e42c1cc54acab2df922ab8f365618516227c4dd3.
-# The only extension is the real packaged Service bootstrap source.
+# The two exact extensions are consumed by the packaged Service bootstrap and
+# the native construction entry; the complete original Core set stays fixed.
 CORE_NATIVE_SOURCE_COUNT = 1897
 CORE_NATIVE_PATHS_SHA256 = '271ec800f08dbfe008fd1d51fcd8334fee49d3efbb366e67668d45e3813c0869'
 SERVICE_BOOTSTRAP_SOURCE = 'examples/hia_bootstrap/service_bootstrap_word.hepta'
+CONSTRUCTION_SCRATCH_SOURCE = 'examples/hia_bootstrap/cold_construction_scratch.hepta'
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 
@@ -190,20 +192,23 @@ def publish_new(output, files):
 
 
 def current_native_paths(authority):
-    """Admit only the retained Core domain and its one actual package dependency."""
+    """Admit the complete retained Core domain and two actual native dependencies."""
     require(type(authority) is dict and set(authority) == {'schema', 'paths'}
             and authority['schema'] == 'hepta.hia.native-source-authority.v1',
             'source authority schema differs')
     paths = authority['paths']
-    require(type(paths) is list and len(paths) == CORE_NATIVE_SOURCE_COUNT + 1
+    require(type(paths) is list and len(paths) == CORE_NATIVE_SOURCE_COUNT + 2
             and all(type(name) is str for name in paths)
             and paths == sorted(set(paths)), 'original complete source path authority differs')
     require(SERVICE_BOOTSTRAP_SOURCE in paths,
             'complete source authority lacks the packaged service bootstrap source')
-    retained = [name for name in paths if name != SERVICE_BOOTSTRAP_SOURCE]
+    require(CONSTRUCTION_SCRATCH_SOURCE in paths,
+            'complete source authority lacks the native construction scratch source')
+    retained = [name for name in paths if name not in
+                (SERVICE_BOOTSTRAP_SOURCE, CONSTRUCTION_SCRATCH_SOURCE)]
     encoded = json.dumps(retained, ensure_ascii=True, separators=(',', ':')).encode('ascii')
     require(sha256(encoded).hexdigest() == CORE_NATIVE_PATHS_SHA256,
-            'complete source authority differs from Core plus service bootstrap')
+            'complete source authority differs from Core plus service bootstrap and construction scratch')
     return paths
 
 

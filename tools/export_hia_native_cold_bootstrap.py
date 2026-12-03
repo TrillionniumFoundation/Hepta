@@ -416,7 +416,7 @@ def check_construction(source, build, document, roots, products, sources,
     authority = source.read(BOOT + 'cold_build_sources.hiadat')
     entries = {}
     expected_entries = (
-        ('hia-cold-build', 'tmp-build-entry-policy', 'tmp-build-entry-packer', 'cold_build_recipe.hiadat', b'HIAQBE01'),
+        ('hia-cold-build', 'tmp-build-entry-policy', 'tmp-build-entry-packer', 'cold_build_recipe.hiadat', b'HIAQBE02'),
         ('hia-source-bootstrap', 'tmp-source-bootstrap-entry-policy', 'tmp-source-bootstrap-entry-packer',
          'cold_source_bootstrap_recipe.hiadat', b'HIASBP01'),
     )
@@ -427,7 +427,13 @@ def check_construction(source, build, document, roots, products, sources,
         recipe = source.read(BOOT + recipe_name)
         bindings = [sha256(authority).digest(), sha256(recipe).digest(),
                     *(sha256(roots[root]).digest() for root in ROOT_NAMES)]
-        packet = magic + struct.pack('<2Q', len(policy), len(sha)) + b''.join(bindings) + policy + sha
+        parts = [policy, sha]
+        if name == 'hia-cold-build':
+            scratch = products['tmp-build-entry-scratch']
+            need(content_pin(row['scratch_policy']) == pin(scratch),
+                 'entry scratch policy differs from its current native source')
+            parts.insert(1, scratch)
+        packet = magic + struct.pack('<' + 'Q' * len(parts), *(len(part) for part in parts)) + b''.join(bindings) + b''.join(parts)
         need(row['bound_pins'] == [value.hex() for value in bindings]
              and content_pin(row['policy']) == pin(policy) and content_pin(row['sha']) == pin(sha)
              and content_pin(row['packer']) == pin(packer), 'entry packer input bindings differ')

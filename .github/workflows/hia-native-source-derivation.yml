@@ -59,6 +59,18 @@ on:
       - 'tools/hia_seed_direct_edges.py'
       - 'tools/qualify_hia_seed_direct_edges.py'
       - 'tools/capture_hia_native_source_manifest.py'
+      - 'tools/hia_cold_construction_scratch.py'
+      - 'tools/hia_distribution_construction_scratch.py'
+      - 'tools/hia_construction_scratch_receipt.py'
+      - 'tools/qualify_hia_cold_construction_scratch.py'
+      - 'tests/test_hia_cold_construction_scratch.py'
+      - 'tests/hia_native_default_host_binding_history.py'
+      - 'tests/test_hia_native_default_host_binding_history.py'
+      - 'tests/fixtures/hia_native_default_host_binding_source_layer.json'
+      - 'tests/hia_reference_profile_current_bindings.py'
+      - 'tests/test_hia_reference_profile_current_bindings.py'
+      - 'tests/fixtures/hia_reference_profile_current_bindings_v1.json'
+      - 'examples/hia_bootstrap/cold_construction_scratch.hepta'
       - 'tools/generate_hia_seed_cold_endian_shift_backend.py'
       - 'tools/generate_hia_seed_cold_bulk_word_backend.py'
       - 'tests/test_hia_seed_direct_edges.py'
@@ -214,6 +226,10 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
+            tests.test_hia_cold_construction_scratch \
+            tests.test_hia_native_default_host_binding_history \
+            tests.test_hia_reference_profile_history \
+            tests.test_hia_reference_profile_current_bindings \
             tests.test_hia_artifact_page_native_source_profile \
             tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \
             tests.test_hia_agent_proof_source_history \
@@ -284,8 +300,8 @@ jobs:
           root = Path(os.environ['HIA_DERIVATION'])
           seeds = json.loads((root / 'preseed/report.json').read_bytes())
           prep = json.loads((root / 'preparation/report.json').read_bytes())
-          assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
-          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1898
+          assert seeds['passed'] and len(seeds['sources']) == 15 and len(seeds['invocations']) == 56
+          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1899
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
           expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
           captured = json.loads((root / 'source-input/report.json').read_bytes())

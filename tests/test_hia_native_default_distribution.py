@@ -141,7 +141,7 @@ class NativeFrontendSourceControls(unittest.TestCase):
             actual = (ROOT / name).read_bytes()
             previous = successor.predecessor(ROOT, name, actual)
             self.assertEqual(successor.pin(previous), record["original"])
-            self.assertEqual(restore(actual, record), previous)
+            self.assertEqual(restore(successor.default_layer(ROOT, name, actual), record), previous)
             with self.assertRaises(ValueError):
                 successor.predecessor(ROOT, name, actual + b"\n")
 

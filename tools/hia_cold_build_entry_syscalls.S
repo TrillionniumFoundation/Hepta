@@ -70,6 +70,20 @@ advance:
     mov r9d,STATE_BYTES
     .byte 0xe8
 policy_hole: .long 0
+.ifdef CONSTRUCTION_SCRATCH
+    cmp eax,5
+    jne policy_action
+    mov rdi,r12
+    mov rsi,r13
+    mov rdx,r14
+    mov ecx,PLAN_BYTES
+    mov r8,r15
+    mov r9d,STATE_BYTES
+    .byte 0xe8
+.global scratch_hole
+scratch_hole: .long 0
+policy_action:
+.endif
     cmp eax,1
     je syscall_action
     cmp eax,2
