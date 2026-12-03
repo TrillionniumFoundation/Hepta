@@ -722,6 +722,8 @@ worker_emit_proof_hole: .long 0
  je .Lboot_entries
  cmp rax, 17
  je .Lboot_check
+ cmp rax, 22
+ je .Lboot_create_root
  .endif
  .ifdef WORKER_LAUNCHER
  cmp rax, 18
@@ -2137,6 +2139,19 @@ worker_emit_proof_hole: .long 0
 .ifdef WORKER_BOOTSTRAP
 /* Linux conveys only observations and held descriptors. HIA chooses every
  * probe, decides whether the empty-state rules pass, and binds final custody. */
+/* Creation is a separate HIA-selected effect. Its result, including EEXIST,
+ * returns to the policy before the original root custody path is repeated. */
+.Lboot_create_root:
+ mov edi, -100
+ mov rsi, [r15+16]
+ mov edx, 448                    /* New root mode 0700, never chmod an existing root. */
+.Lboot_create_root_effect:
+ mov eax, 258                    /* mkdirat */
+ syscall
+ cmp rax, -4
+ je .Lboot_create_root_effect
+ jmp .Lboot_result
+
 .Lboot_bind:
  mov edi, -100
  mov rsi, [r15+16]
@@ -2147,6 +2162,8 @@ worker_emit_proof_hole: .long 0
  syscall
  cmp rax, -4
  je .Lboot_open_root
+ test rax, rax
+ js .Lboot_result
  cmp rax, 3
  jl .Lrefused
  mov [rbp+BOOT_ROOT], rax
