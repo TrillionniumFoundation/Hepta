@@ -30,6 +30,7 @@ jobs:
           tests.test_hia_cold_qualification_helpers
           tests.test_hia_bootstrap_proof_source_composition
           tests.test_hia_retained_proof_caller_composition
+          tests.test_hia_agent_read_page_native_custody
       - name: v9 fixed-width memory independent source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
