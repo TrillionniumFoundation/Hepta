@@ -107,14 +107,14 @@ jobs:
         run: |
           set -euo pipefail
           python -B -m tools.qualify_hia_verified_record_bootstrap \
-            --output "$HIA_RECORD_JOB_ROOT/bootstrap"
+            --profile selfhost-line-scan-v1 --output "$HIA_RECORD_JOB_ROOT/bootstrap"
       - name: Qualify all record components on one native image
         run: |
           set -euo pipefail
           python -B -m tools.qualify_hia_verified_record_components \
             --root "$GITHUB_WORKSPACE" \
             --compiler "$HIA_RECORD_JOB_ROOT/bootstrap/B3.image.bin" \
-            --compiler-sha acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9 \
+            --compiler-sha d6e24541d0c922f2de424ed400e8540971d2d76c187410b6dfcbcf6a9896c60c \
             --output "$HIA_RECORD_JOB_ROOT/components" --cc cc
       - name: Check the independent local HIA image identity
         run: |

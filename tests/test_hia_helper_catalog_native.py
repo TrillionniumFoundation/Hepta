@@ -49,8 +49,8 @@ class HelperCatalogNativeControls(unittest.TestCase):
             raise AssertionError((p.returncode, p.stderr))
         cls.images = _compiled_sources(p.stdout, named)
         cls.compiler = cls.images['selfhost.hepta']
-        if sha256(cls.compiler).hexdigest() != 'acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9':
-            raise AssertionError('development compiler differs from its exact source-built identity')
+        from tools.hia_selfhost_compiler_profiles import check_compiler
+        cls.compiler_profile = check_compiler(named['selfhost.hepta'], cls.compiler)
         cls.sources = named
 
     def invoke(self, executable, wire, *, accepted=True):
