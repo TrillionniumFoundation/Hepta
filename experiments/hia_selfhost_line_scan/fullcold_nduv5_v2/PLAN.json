@@ -1,0 +1,136 @@
+{
+  "schema": "hepta.hia.selfhost-line-scan-nduv5-fullcold-ABBA.v1",
+  "status": "REGISTERED_NOT_EXECUTED",
+  "root": "/home/qq/HeptaRuntimeTasks/hia-line-scan-nduv5-fullcold-20261203-2c4ada-v2/abba-v2",
+  "order": [
+    "baseline",
+    "candidate",
+    "candidate",
+    "baseline"
+  ],
+  "sources": {
+    "baseline": {
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D6-cached-edge-candidate-20261203-2c4ada-v1/baseline",
+      "head": "c981ee2e9a51406803735c230177321c5cdf59b4",
+      "tree": "77e7e208f67ed5cfd6369548164e316feaf8cc17",
+      "tracked_files": 8577,
+      "tracked_bytes": 560326349,
+      "compiler_bytes": 641344,
+      "compiler_sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    },
+    "candidate": {
+      "path": "/home/qq/HeptaRuntimeTasks/hia-line-scan-nduv5-fullcold-20261203-2c4ada-v2/frozen-delivery",
+      "head": "2570e3a8b146715758f46e5b2741a918f6dbbc11",
+      "tree": "484010159e4926d4d1ea0c0134c9d76bb40a57e8",
+      "parent": "f0dc083a1edebf1ff7589e4efcc78d64d4d99653",
+      "tracked_files": 8584,
+      "tracked_bytes": 560400738,
+      "compiler_bytes": 639666,
+      "compiler_sha256": "d6e24541d0c922f2de424ed400e8540971d2d76c187410b6dfcbcf6a9896c60c"
+    }
+  },
+  "interpreter": {
+    "LD_LIBRARY_PATH": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/lib",
+    "bytes": 17752,
+    "configuration": {
+      "CONFIG_ARGS": "'--prefix=/opt/hostedtoolcache/Python/3.12.14/x64' '--enable-shared' '--enable-optimizations' '--enable-loadable-sqlite-extensions' 'LDFLAGS=-Wl,--rpath=/opt/hostedtoolcache/Python/3.12.14/x64/lib'",
+      "PY_CFLAGS": "-fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall",
+      "PY_CFLAGS_NODIST": "-fno-semantic-interposition -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wstrict-prototypes -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-use -fprofile-correction -I./Include/internal",
+      "Py_DEBUG": 0,
+      "base_prefix": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install",
+      "executable": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/python/bin/python",
+      "jsonschema": null,
+      "version": "3.12.14 (main, Aug 13 2026, 02:47:42) [GCC 13.3.0]",
+      "z3": "4.15.4.0"
+    },
+    "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/python/bin/python",
+    "resolved_path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/bin/python3.12",
+    "sha256": "bef88f140b625959f8af25c7b75cce2cd5d4b29cc2f2b079befd7f68eda4dba0"
+  },
+  "outer_owner": {
+    "bytes": 67821,
+    "cleanup_seconds": 3,
+    "copy_path": "/home/qq/HeptaRuntimeTasks/hia-D6-cached-edge-candidate-20261203-2c4ada-v1/execution-registration-v2/original-R6-owned-child.py",
+    "entry": "run_child",
+    "native_source_or_product_changed": false,
+    "sha256": "4ac842a305a0789806cdd55b1ad8c8be10f688dd8cfad9a6e405494ca33d22f0",
+    "source_head": "79cd6acdc6a412152a8fc80cc12097d1122a57f0",
+    "source_path": "tests/hia_current_native_agent_loaded.py",
+    "work_seconds": 756
+  },
+  "resource_gates": {
+    "inner_work_seconds": 180,
+    "inner_cleanup_seconds": 3,
+    "native_coordinator_observer_seconds": 756,
+    "outer_unit_seconds": 850,
+    "memory_max_bytes": 8589934592,
+    "cpu_quota": null,
+    "phases": 60,
+    "qualification_nodes": 479882,
+    "source_paths": 1882
+  },
+  "native_cli": [
+    "{python}",
+    "-B",
+    "tools/replay_hia_native_cold.py",
+    "--output",
+    "{slot}/qualified.json"
+  ],
+  "freeze": {
+    "same_machine": "ai395",
+    "same_isa": "x86_64",
+    "all_actual_affinity_cpus": 32,
+    "original_native_budget_unchanged": true,
+    "headless_remove_DBUS_SESSION_BUS_ADDRESS": true,
+    "remove_ambient_HIA_overrides": true,
+    "private_ext4_TMPDIR": true,
+    "no_global_scheduler_or_crash_policy_changes": true,
+    "slots_are_new_and_not_reused": true,
+    "no_randomization_after_outcomes": true,
+    "prior_native_calls": 0,
+    "prior_observer_failures_retained": [
+      "registration-v1 syntax compilation before launch",
+      "registration-v2 tuple-versus-JSON-list libc identity before slot directory or native call"
+    ]
+  },
+  "required_checks": [
+    "all_19_families_both_compilers",
+    "all_independent_references_before_B0",
+    "export_manifest_matches_qualification",
+    "fresh_home_and_tmp",
+    "lossless_phase_archives_verified",
+    "native_hia_toolchain_only",
+    "nested_full_qualification_pass",
+    "nested_process_exit_zero",
+    "no_ancestor_git_identity",
+    "no_bytecode_cache_created",
+    "no_inherited_target_or_successor_images",
+    "origin_hashes_preserved",
+    "owned_process_tree_cleanup_confirmed",
+    "source_export_hashes_preserved"
+  ],
+  "qualification": {
+    "all_four_original_slots_required_for_whole_cold_speedup": true,
+    "AI395_result_does_not_qualify_hosted_EPYC_or_all_hosts": true,
+    "component_wheel_and_173_prior_pass_do_not_admit_cold": true,
+    "original565_after_cold_remains_separate": true,
+    "installed_release_not_executed_in_this_profile": true,
+    "no_product_adoption_or_main_merge": true
+  },
+  "costs": {
+    "model_authoring_tokens": "unknown",
+    "source_authoring_and_derivation": "reported_separately_from_retained_originals",
+    "source_materialization": "reported_separately_from_SOURCE-PREPARATION.json",
+    "native_work_and_cleanup": "measured_per_original_receipt",
+    "CLI_wall_and_child_CPU": "reported_separately_no_wall_subtraction_labeled_CPU",
+    "evidence_readback": "measured_separately",
+    "deployment": "not-executed"
+  },
+  "prerequisite_readback": {
+    "path": "/home/qq/HeptaRuntimeTasks/hia-line-scan-nduv5-fullcold-20261203-2c4ada-v2/SOURCE-PREPARATION.json",
+    "derivation_reader": "/home/qq/HeptaRuntimeTasks/hia-line-scan-nduv5-seven-stage-originals-20261203-2c4ada-v4/independent-closure-v1/READBACK.json",
+    "derivation_reader_sha256": "832ef926c2ef43d95d6ab3ee6f6c93c5effa326c54bc6d60a2efd90a4601848f",
+    "source_PR": 1103,
+    "delivery_PR": 1112
+  }
+}

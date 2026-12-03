@@ -1,0 +1,7 @@
+# Original-budget full cold ABBA, actual registration v4
+
+The fixed comparison remains baseline D6 / candidate 2570e3a8 / candidate / baseline. All native budgets, paths, phases and nodes are unchanged. This successor normalizes libc identity to a JSON list and checks actual host JSON roundtrip before registration. It does not weaken any host, ISA, interpreter, file identity, source, receipt or cleanup assertion.
+
+Earlier observer attempts remain immutable: registration-v1 failed syntax compilation; the first unit under registration-v2 rejected tuple/list host identity before creating a slot or STARTED; preparation-v3 pointed to the existing registration output root and failed mkdir before native calls. The new registration-v4 uses an explicit serialized input packet with its root checked before launch, and new abba-v2 outputs. Every preceding attempt executed zero native cold calls. c3089f26 retains the earlier public registration. Actual original Mac job IDs and terminal stderr are retained in the corresponding task roots; no result is discarded or presented as a product failure.
+
+The actual v4 registration physically reopened all 8577 baseline and 8584 candidate source files, verified the real official Python 3.12.14/library/fcntl images, same full machine/ISA/rlimits, and kernel F_ADD_SEALS/F_GET_SEALS plus EPERM write rejection. Four new native invocations have yet to run when this commit is published. No old cold admission is inherited. No model or deployment cost is represented as zero.
