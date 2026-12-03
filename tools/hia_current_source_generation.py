@@ -1758,18 +1758,36 @@ def _original393_current_test_predecessors(history, names):
         raise ValueError('original393 current-test immutable inverse engine differs')
     physical = {name: history.capture(history.root / name)
                 for name in ORIGINAL393_TEST_PREDECESSORS}
+    selected = dict(physical)
+    successor_relations = {}
     for name, expected in ORIGINAL393_TEST_PREDECESSORS.items():
-        if pin(physical[name]) != expected['current']:
+        if pin(physical[name]) == expected['current']:
+            continue
+        relation = RELEASE_INSTALL_SOURCE_RELATION
+        if (name != RELEASE_INSTALL_SOURCE or pin(physical[name]) != {
+                'bytes': relation['new_bytes'], 'sha256': relation['new_sha256']}):
             raise ValueError('original393 current-test physical source is unreviewed: ' + name)
+        # The retained installer and original393 fixtures have the same complete
+        # predecessor. Admit the already reviewed physical successor first,
+        # then replay the fixed original393 endpoint without relabelling it as
+        # the physical capture or changing either historical relation.
+        prior, review = _retained_release_install_source(history, names)
+        if (set(prior) != {name} or review is None
+                or pin(prior[name]) != expected['original']):
+            raise ValueError('original393 installer predecessor composition differs')
+        selected[name] = _forward_source_relation(prior[name], value['files'][name], engine)
+        if pin(selected[name]) != expected['current']:
+            raise ValueError('original393 installer fixed current endpoint differs')
+        successor_relations[name] = review
     restored = {}
     from hashlib import sha1
     def blob(source):
         return sha1(b'blob ' + str(len(source)).encode() + b'\0' + source).hexdigest()
     for name, expected in ORIGINAL393_TEST_PREDECESSORS.items():
-        restored[name] = engine.history_inverse(physical[name], value['files'][name],
+        restored[name] = engine.history_inverse(selected[name], value['files'][name],
                                                 expected['original'])
         if value['git_blobs'][name] != {
-                'current': blob(physical[name]), 'original': blob(restored[name])}:
+                'current': blob(selected[name]), 'original': blob(restored[name])}:
             raise ValueError('original393 current-test complete Git blob identities differ')
     return restored, {
         'schema': 'hepta.hia.original393-current-test-predecessors-review.v1',
@@ -1780,6 +1798,8 @@ def _original393_current_test_predecessors(history, names):
         'historical_source_commit': value['historical_source_commit'],
         'current_source_commit': value['current_source_commit'],
         'complete_physical_sources': {name: pin(source) for name, source in physical.items()},
+        'fixed_fixture_current_sources': {name: pin(source) for name, source in selected.items()},
+        'physical_successor_relations': successor_relations,
         'complete_original_sources': {name: pin(source) for name, source in restored.items()},
         'git_blobs': value['git_blobs'],
         'complete_inverse_and_forward_replay_verified': True,
