@@ -1,0 +1,41 @@
+name: F299 original packaging fixtures
+on:
+  push:
+    branches: [codex/evidence-f299-packaging-fixtures-20261203-a0c846c577cc-v1]
+permissions:
+  contents: read
+jobs:
+  original-fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Read isolated observer
+        uses: actions/checkout@v4
+        with:
+          path: observer
+          persist-credentials: false
+      - name: Read exact original F299 source
+        uses: actions/checkout@v4
+        with:
+          ref: 299fd1af52044dbd68e9710a7235744d09a159fd
+          path: source
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Original source job dependencies
+        run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+      - name: Exact two fixture repairs and all eight original tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B observer/scripts/f299_packaging_fixtures.py --source "$GITHUB_WORKSPACE/source" --bundle "$GITHUB_WORKSPACE/observer/scripts/f299_packaging_candidate.json" --output "$RUNNER_TEMP/f299-packaging-fixture-observation-v1" --self-sha256 d2dc8c579aeaa06822ddb9a2ddf335e50525dc82f5652f84e6a663ebf1cca227
+      - name: Preserve complete original streams and source inventories
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f299-packaging-fixtures-complete-v1
+          path: ${{ runner.temp }}/f299-packaging-fixture-observation-v1
+          if-no-files-found: error
+          retention-days: 90
