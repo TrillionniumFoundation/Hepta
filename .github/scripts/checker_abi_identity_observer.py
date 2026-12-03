@@ -83,7 +83,8 @@ def main():
     output.mkdir(mode=0o700)
     report = {"schema": "hepta.host-checker-abi-experiment.v1", "status": "HOLD",
               "source_commit": "93dc38752bc4300664d57aee58086a7c6d92fda8",
-              "whole_work_seconds": 180, "per_child_work_seconds": 20, "cleanup_seconds": 3,
+              "whole_work_seconds": 180, "per_child_work_seconds": 60, "cleanup_seconds": 3,
+              "original_nested_subprocess_timeout_seconds": 45,
               "whole_trusted_kernel_qualified": False, "native_semantic_refinement_claimed": False,
               "production_activated": False, "original_product_ref_changed": False,
               "calls": [], "source_snapshots": {}, "deliberate_test_restoration_stat_changes": {}}
@@ -99,8 +100,8 @@ def main():
         scripts = observer / ".github/scripts"
         helper = load("_abi_source_authority", scripts / "run_opcode_source.py",
                       pins["files"][".github/scripts/run_opcode_source.py"])
-        owner_module = load("_abi_original_process_owner", scripts / "opcode_process_owner.py",
-                            pins["files"][".github/scripts/opcode_process_owner.py"])
+        owner_module = load("_abi_original_process_owner", scripts / "r5_native_prepare.py",
+                            pins["files"][".github/scripts/r5_native_prepare.py"])
         for name, expected in pins["files"].items():
             raw, version = helper.held(observer / name)
             require(pin(raw) == expected, "complete observer file differs: " + name)
@@ -125,29 +126,59 @@ def main():
 
         executable_path = Path(sys.executable).resolve(strict=True)
         executable_raw, executable_version = interpreter_image(helper, executable_path)
-        interpreter = output / "owned-python"
-        owner_module.save(output, "owned-python", executable_raw, mode=0o500)
-        owner = owner_module.Owner(interpreter)
         report["python_image"] = {**pin(executable_raw), "original_path": str(executable_path),
                                   "original_stat": executable_version}
 
         def run(phase):
+            nonlocal owner
             check()
             child_report = output / (phase + "-methods.json")
-            argv = tuple(os.fsencode(value) for value in
-                         (str(executable_path), "-I", "-B", str(scripts / "checker_abi_identity_tests.py"),
-                          "--source", str(source), "--manifest", str(observer / "abi-transition.json"),
-                          "--dependency", str(dependency),
-                          "--phase", phase, "--output", str(child_report)))
-            stdout, stderr, row = owner.call(b"", argv=argv)
-            row["phase"] = phase
+            argv = [str(executable_path), "-I", "-B", str(scripts / "checker_abi_identity_tests.py"),
+                    "--source", str(source), "--manifest", str(observer / "abi-transition.json"),
+                    "--dependency", str(dependency), "--phase", phase, "--output", str(child_report)]
+            env = {"PATH": "", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC",
+                   "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(dependency)}
+            owner = owner_module.Owner()
+            started = time.monotonic()
+            deadline = min(DEADLINE, started + 60)
+            child = None
+            timed_out = False
+            error = None
+            try:
+                child = owner.launch(phase, argv, output, cwd=source, env=env)
+                while child.returncode is None:
+                    require(not owner.interrupted, "test process owner interrupted")
+                    if time.monotonic() >= deadline:
+                        timed_out = True
+                        break
+                    owner.tick()
+                    if child.returncode is None:
+                        time.sleep(min(0.025, max(0, deadline - time.monotonic())))
+                work_ended = time.monotonic()
+                timed_out = timed_out or work_ended > deadline
+            except BaseException as caught:
+                work_ended = time.monotonic()
+                error = {"type": type(caught).__name__, "message": str(caught)}
+            finally:
+                cleanup = owner.cleanup()
+                events = list(owner.events)
+                interrupted = owner.interrupted
+                owner.close()
+                owner = None
+            stdout, _stdout_version = helper.held(output / (phase + ".stdout"))
+            stderr, _stderr_version = helper.held(output / (phase + ".stderr"))
+            row = {"phase": phase, "argv": argv, "pid": None if child is None else child.pid,
+                   "returncode": None if child is None else child.returncode,
+                   "timed_out": timed_out, "error": error, "interrupted": interrupted,
+                   "work_seconds": 60, "actual_work_seconds": work_ended - started,
+                   "cleanup": cleanup, "events": events, "stdout": pin(stdout), "stderr": pin(stderr)}
             report["calls"].append(row)
-            helper.save(output, phase + ".stdout", stdout)
-            helper.save(output, phase + ".stderr", stderr)
             helper.save(output, phase + "-owner.json", row)
-            require(not row["timed_out"] and not row["error"] and not row["cleanup_error"]
-                    and row["streams_complete"] and row["leader_reaped"] and row["owned_group_absent"]
-                    and row["return_code"] == 0, "actual owned test process failed: " + phase)
+            require(not timed_out and error is None and interrupted is None
+                    and child is not None and child.returncode == 0
+                    and cleanup["complete"] and cleanup["observed_echild"]
+                    and cleanup["remaining_children"] == [] and not cleanup["errors"]
+                    and cleanup["elapsed_seconds"] < 3, "actual owned test process failed: " + phase)
             raw, _version = helper.held(child_report)
             value = json.loads(raw)
             require(value["phase"] == phase and value["experiment_expectation_met"], "test report refused")
@@ -219,8 +250,6 @@ def main():
                  for name, row in candidate_before["files"].items()} ==
                 {name: {key: row[key] for key in ("bytes", "sha256", "mode", "git_blob")}
                  for name, row in candidate_after["files"].items()}, "final complete candidate bytes and modes")
-        owner.close()
-        owner = None
         require(interpreter_image(helper, executable_path) == (executable_raw, executable_version),
                 "original interpreter changed")
         for name, expected in physical.items():
