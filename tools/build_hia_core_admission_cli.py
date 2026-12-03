@@ -16,6 +16,7 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from tools.build_hia_core_admission import build as build_kernel
+from tools.hia_selfhost_contract import PROFILE
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
 from tools.build_hia_source_build import _check_pack_output
 from tools.generate_hia_core_admission_cli import INSPECT_MAGIC, MAGIC, NORMALIZE_MAGIC, PROOF_SUBJECT_MAGIC, PROOF_WIRE_MAGIC

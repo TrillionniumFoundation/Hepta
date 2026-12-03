@@ -34,6 +34,7 @@ SOURCES = (
     'tools/generate_hia_source_build.py',
     'tools/hia_source_build_syscalls.S',
     'tools/build_hia_source_build.py',
+    'tools/hia_sqlite_build_inputs.py',
 )
 
 

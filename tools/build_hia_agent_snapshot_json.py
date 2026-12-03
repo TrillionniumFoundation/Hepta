@@ -32,7 +32,9 @@ def build(output, compiler, cold_report):
     contract = validate_contract()
     expected_sources = {**contract['source_identity']['files'],
                         CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
-    if qualification.get('profile') != PROFILE or qualification.get('source_manifest') != expected_sources:
+    if ((qualification.get('schema') != NATIVE_COLD_SCHEMA
+         and qualification.get('profile') != PROFILE)
+            or qualification.get('source_manifest') != expected_sources):
         raise ValueError('cold qualification source identity does not match current source')
     admitted_sources = admit_cold_build(inputs[compiler], inputs[cold_report])
     if any(admitted_sources.get(p.relative_to(ROOT).as_posix()) != sha256(raw).hexdigest()
