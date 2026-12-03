@@ -1,0 +1,108 @@
+name: HIA reference VM word access authoring
+
+on:
+  push:
+    branches:
+      - 'codex/hia-cold-reference-word-access-20261203-b1359'
+    paths:
+      - '.github/workflows/hia-cold-reference-word-access.yml'
+      - 'tools/hia_reference_word_access.py'
+      - 'tools/hia_reference_word_controls.py'
+      - 'tools/generate_hia_cold_reference_words.py'
+      - 'tests/test_hia_reference_word_access.py'
+      - 'examples/hia_bootstrap/cold_reference_word/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-author:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HIA_EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Capture the clean exact source
+        run: |
+          set -euo pipefail
+          echo "HIA_WORD_OUTPUT=$RUNNER_TEMP/hia-reference-word-source" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/hia-reference-word-source"
+          python -I -B - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'hia-reference-word-source'
+          def git(*args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args]).decode().strip()
+          assert git('rev-parse', 'HEAD') == os.environ['HIA_EXPECTED_HEAD']
+          assert git('status', '--porcelain=v1', '--untracked-files=all') == ''
+          identity = {'head': git('rev-parse', 'HEAD'), 'tree': git('rev-parse', 'HEAD^{tree}')}
+          (root / 'source.json').write_text(json.dumps(identity, sort_keys=True) + '\n')
+          PY
+      - name: Author both separate profiles and exercise complete inverses
+        run: |
+          set -euo pipefail
+          python -I -B tools/generate_hia_cold_reference_words.py \
+            2>&1 | tee "$HIA_WORD_OUTPUT/author.log"
+          python -B -m unittest -v tests.test_hia_reference_word_access \
+            2>&1 | tee "$HIA_WORD_OUTPUT/source-controls.log"
+          python -I -B tools/generate_hia_cold_reference_words.py --check \
+            2>&1 | tee "$HIA_WORD_OUTPUT/author-check.log"
+      - name: Export complete generated source for independent readback
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import base64, json, os, subprocess, sys
+          from hashlib import sha1, sha256
+          from pathlib import Path
+          source = Path.cwd()
+          sys.path.insert(0, str(source))
+          from tools.hia_reference_word_access import PROFILES
+          from tools.hia_reference_word_controls import cases, oracle
+          output = Path(os.environ['HIA_WORD_OUTPUT'])
+          identity = json.loads((output / 'source.json').read_bytes())
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD']).decode().strip() == identity['head'] == os.environ['HIA_EXPECTED_HEAD']
+          assert subprocess.check_output(['git', 'diff', '--name-only']) == b''
+          expected = {spec['output'] for spec in PROFILES.values()}
+          untracked = set(subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard']).decode().splitlines())
+          assert untracked <= expected
+          counts = {'return': 0, 'trap': 0}
+          for case in cases():
+              counts[oracle(case)[0]] += 1
+          files = {}
+          for profile, spec in PROFILES.items():
+              name = spec['output']
+              raw = (source / name).read_bytes()
+              target = output / 'authored' / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(raw)
+              assert target.read_bytes() == raw
+              encoded = base64.b64encode(raw).decode('ascii')
+              chunks = [encoded[i:i + 2048] for i in range(0, len(encoded), 2048)]
+              files[name] = {'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
+                             'git_blob': sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest(),
+                             'parts': len(chunks), 'profile': profile}
+              for index, chunk in enumerate(chunks):
+                  print('HIA_VM_WORD_SOURCE_PART ' + name + ' ' + str(index) + '/' + str(len(chunks)) + ' ' + chunk)
+          result = {'schema': 'hepta.hia.reference-word-source-authoring.v1', 'passed': True,
+                    'source': identity, 'profiles': PROFILES, 'files': files,
+                    'source_control_methods': 6, 'independent_byte_oracle_cases': counts,
+                    'native_calls_executed': 0, 'whole_cold_qualified': False,
+                    'whole_delivery_qualified': False, 'performance_claimed': False}
+          (output / 'SOURCE-RESULT.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n')
+          print('HIA_VM_WORD_AUTHOR_META ' + json.dumps(result, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-reference-word-source-authoring
+          path: ${{ env.HIA_WORD_OUTPUT }}/
+          if-no-files-found: error
+          compression-level: 1
