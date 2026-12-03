@@ -368,6 +368,16 @@ class SafeCoreTests(unittest.TestCase):
             if name == "z3":
                 raise ImportError("unavailable")
             return original(name, *args, **kwargs)
+        import os
+        from hepta import hia_default_native
+
+        # This fault targets the reference solver. A selected native decoder
+        # and CNF pair legitimately proves this program without importing Z3.
+        reference_environment = {
+            key: value for key, value in os.environ.items()
+            if key not in {"HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST",
+                           "HEPTA_HIA_CNF_MANIFEST"}
+        }
         output = self.newpath("unproved.so")
         # No proof provider may discharge this negative control. The selected
         # HIA lane can validate this scalar even when Z3 cannot be imported.
@@ -378,6 +388,34 @@ class SafeCoreTests(unittest.TestCase):
             with self.assertRaisesRegex(SafeCoreRejected, "unavailable"):
                 build_safe_core(arithmetic("int.add.wrap", "u32"), output)
         self.assertFalse(output.exists())
+
+    def test_missing_selected_native_solver_never_falls_back_or_publishes(self):
+        import os
+        from hashlib import sha256
+        import hepta.hia_safe_core as module
+        from hepta.hia_cnf_native import SCHEMA, SELECTOR, SOURCE
+
+        original = module.importlib.import_module
+        def no_fallback(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("a missing selected native solver must not fall back to Z3")
+            return original(name, *args, **kwargs)
+
+        missing_manifest = self.newpath("absent-native-cnf.json")
+        missing_image = self.newpath("missing-image-cnf.json")
+        missing_image.write_text(json.dumps({
+            "schema": SCHEMA, "source_sha256": sha256(SOURCE.read_bytes()).hexdigest(),
+            "image_path": "absent-native-cnf.bin", "image_sha256": "0" * 64,
+            "compiler_sha256": "0" * 64,
+        }))
+        for manifest in (missing_manifest, missing_image):
+            output = self.newpath(manifest.stem + ".so")
+            with (self.subTest(manifest=manifest.name),
+                  patch.dict(os.environ, {SELECTOR: str(manifest)}),
+                  patch.object(module.importlib, "import_module", no_fallback)):
+                with self.assertRaises(FileNotFoundError):
+                    build_safe_core(arithmetic("int.add.wrap", "u32"), output)
+                self.assertFalse(output.exists())
 
     def test_solver_unknown_never_publishes_a_candidate(self):
         import z3

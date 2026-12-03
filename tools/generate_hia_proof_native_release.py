@@ -16,6 +16,25 @@ from tools.generate_hia_native_controller_release import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+# Exact ordinary proof source from fb135ab / blob 2e0e792e; the Core cold
+# optimizer uses its separate rolling path and cannot redefine this domain.
+COLD_SHA_PATH = BOOT + "cold_sha256_nonalias.hepta"
+PROOF_SHA_PATH = COLD_SHA_PATH
+COLD_SEED_SHA_PATH = BOOT + "cold_sha256_nonalias_rolling.hepta"
+PROOF_SHA_PIN = {"bytes": 54403, "sha256": "3c46f59b647de5998f71e995c0496b110bf9138a50f6ade926f445a1345d4ce0"}
+
+
+def capture_proof_sha(record):
+    rows = [row for row in record["modules"] if row["path"] == COLD_SHA_PATH]
+    if (len(rows) != 1 or rows[0]["source"] != PROOF_SHA_PIN
+            or record["source_files"].get(COLD_SHA_PATH) != PROOF_SHA_PIN):
+        raise ValueError("proof component authority no longer binds the exact ordinary SHA source")
+    raw = (ROOT / PROOF_SHA_PATH).read_bytes()
+    if {"bytes": len(raw), "sha256": sha256(raw).hexdigest()} != PROOF_SHA_PIN:
+        raise ValueError("ordinary proof SHA source differs from its fixed source domain")
+    return raw
+
+
 RECIPE = BOOT + "release_stage_proof.hiastd"
 RECEIPT = "docs/HIA_BACKGROUND_NATIVE_PROOF_QUALIFICATION.json"
 NORMALIZER = "hia-nominal-constructor"
@@ -104,6 +123,7 @@ def declaration():
 
 def build_recipe():
     raw, record = declaration()
+    proof_sha = capture_proof_sha(record)
     modules = record["modules"]
     paths = sorted(row["path"] for row in modules)
     assert len(paths) == len(set(paths))
@@ -186,6 +206,8 @@ def build_recipe():
     assert tuple(r.published) == PUBLISHED
     assert len(r.nodes) <= 8192 and r.next_handle <= 2049
     assert len(r.binary()) <= 1048576
+    if capture_proof_sha(record) != proof_sha:
+        raise ValueError("ordinary proof SHA changed during recipe authoring")
     return r, paths, resources
 
 

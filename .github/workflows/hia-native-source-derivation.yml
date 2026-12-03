@@ -8,6 +8,21 @@ on:
       - 'tools/hia_native_sdist.py'
       - 'tests/test_hia_native_sdist_declared_sources.py'
       - 'tests/test_hia_release_install.py'
+      - 'tools/generate_hia_worker_bootstrap_flow.py'
+      - 'tools/generate_hia_worker_flow_packer.py'
+      - 'examples/hia_bootstrap/worker_bootstrap_flow.hepta'
+      - 'examples/hia_bootstrap/worker_bootstrap_flow_packer.hepta'
+      - 'tests/test_hia_worker_bootstrap_root*.py'
+      - 'tools/hia_seed_composition.py'
+      - 'tests/test_hia_seed_composition.py'
+      - 'tools/generate_hia_worker_install_bind.py'
+      - 'examples/hia_bootstrap/source_worker_install_bind.hepta'
+      - 'examples/hia_bootstrap/source_worker_install_bind_v1.hepta'
+      - 'tests/test_hia_worker_install_result.py'
+      - 'tools/generate_hia_mcp_service_config.py'
+      - 'examples/hia_bootstrap/mcp_service_config.hepta'
+      - 'tools/qualify_hia_mcp_service_config.py'
+      - 'tools/qualify_hia_job_launch.py'
       - 'tools/author_hia_native_distribution_frontend.py'
       - 'tools/export_hia_native_cold_bootstrap.py'
       - 'tools/hia_native_cold_preseed.py'
@@ -17,6 +32,26 @@ on:
       - 'tools/qualify_hia_cold_driver_frame.py'
       - 'tests/test_hia_cold_chunk_digest_memo.py'
       - 'examples/hia_bootstrap/cold_qualification_driver.hepta'
+      - 'tools/hia_native_sdist.py'
+      - 'tests/test_hia_native_builder_source_binding.py'
+      - 'tools/build_hia_core_admission_cli.py'
+      - 'tools/build_hia_core_patch_result_cli.py'
+      - 'tools/build_hia_source_build.py'
+      - 'tools/build_hia_agent_snapshot_json.py'
+      - 'tools/build_hia_core_patch_cli.py'
+      - 'tools/build_hia_core_workspace_cli.py'
+      - 'tools/build_hia_core_workspace_facts.py'
+      - 'tools/build_hia_core_workspace_json_cli.py'
+      - 'tools/build_hia_core_workspace_pipeline.py'
+      - 'tools/build_hia_exec_release.py'
+      - 'tools/qualify_hia_exec_release.py'
+      - 'tools/read_hia_exec_release.py'
+      - 'tools/generate_hia_shared_linker.py'
+      - 'examples/hia_bootstrap/elf_shared_linker.hepta'
+      - 'examples/hia_bootstrap/safe_core_x64_decode.hepta'
+      - 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta'
+      - 'tools/build_hia_release_install.py'
+      - 'tools/build_hia_release_selection.py'
       - 'tools/hia_native_cold_construct.py'
       - 'tools/construct_hia_native_distribution_frontend.py'
       - 'tools/generate_hia_cold_sha_alias.py'
@@ -187,6 +222,15 @@ jobs:
             --bootstrap "$HIA_DERIVATION/original-roots" \
             --output "$HIA_DERIVATION/direct-edge-native" \
             2>&1 | tee "$HIA_DERIVATION/direct-edge-native.log"
+      - name: Qualify private literals in the composed native seed
+        id: private_literals
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/qualify_hia_seed_private_literals.py \
+            --bootstrap "$HIA_DERIVATION/original-roots" \
+            --output "$HIA_DERIVATION/private-literal-native" \
+            2>&1 | tee "$HIA_DERIVATION/private-literal-native.log"
       - name: Qualify digest memo sources and the complete current native frame
         id: digest_memo
         shell: bash
@@ -210,6 +254,19 @@ jobs:
                       '--mode', 'current-source-compiler']
           runpy.run_module('tools.qualify_hia_cold_driver_frame', run_name='__main__')
           PY_FRAME
+      - name: Check current common source composition and root filesystem controls
+        id: common_source_controls
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_seed_composition tests.test_hia_seed_private_literals \
+            tests.test_hia_seed_word_reads tests.test_hia_native_page_composition \
+            tests.test_hia_proof_source_domain tests.test_hia_worker_bootstrap_root \
+            tests.test_hia_worker_bootstrap_root_ports tests.test_hia_native_builder_source_binding \
+            tests.test_hia_native_sdist_declared_sources \
+            2>&1 | tee "$HIA_DERIVATION/common-source-controls.log"
       - name: Prepare and read back the complete current source authority
         id: preparation
         shell: bash
@@ -227,7 +284,7 @@ jobs:
           seeds = json.loads((root / 'preseed/report.json').read_bytes())
           prep = json.loads((root / 'preparation/report.json').read_bytes())
           assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
-          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1897
+          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1898
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
           expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
           captured = json.loads((root / 'source-input/report.json').read_bytes())

@@ -131,7 +131,166 @@ PEER_KINDS = ('cost', 'read-store', 'read-external', 'input', 'artifact', 'disco
 MAGIC = int.from_bytes(b'HIADPK01', 'little')
 
 
+def bootstrap_root_transport(flow):
+    """Add the HIA-selected root-creation port to this one adapter variant."""
+    replacements = (
+        (b' cmp rax, 17\n je .Lboot_check\n .endif',
+         b' cmp rax, 17\n je .Lboot_check\n cmp rax, 28\n je .Lboot_create_root\n .endif'),
+        (b'.Lboot_open_root:\n mov eax, 257\n syscall\n cmp rax, -4\n je .Lboot_open_root\n cmp rax, 3',
+         b'.Lboot_open_root:\n mov eax, 257\n syscall\n cmp rax, -4\n je .Lboot_open_root\n cmp rax, -2\n je .Lboot_root_missing\n cmp rax, 3'),
+    )
+    for original, replacement in replacements:
+        if flow.count(original) != 1:
+            raise ValueError('unexpected Discovery root transport layout')
+        flow = flow.replace(original, replacement)
+    return flow + ROOT_CREATE_TRANSPORT
+
+
+ROOT_CREATE_TRANSPORT = r'''
+.text
+/* This action is selected only after the HIA startup policy observes ENOENT.
+ * Create one leaf relative to a held parent, sync it and the parent, and
+ * report the actual errno. HIA must then repeat the original root admission. */
+.Lboot_root_missing:
+ mov QWORD PTR [rbp+OBS+24], 2
+ jmp .Lnext
+
+.Lboot_create_root:
+ mov rsi, [r15+16]
+ lea r12, [rbp+SCRATCH]
+ xor ecx, ecx
+ xor r13d, r13d
+ cmp BYTE PTR [rsi], 47
+ jne .Lrefused
+.Lboot_create_copy:
+ cmp rcx, 4096
+ jae .Lrefused
+ mov al, [rsi+rcx]
+ mov [r12+rcx], al
+ test al, al
+ jz .Lboot_create_copied
+ cmp al, 47
+ jne .Lboot_create_next
+ test rcx, rcx
+ jz .Lboot_create_next
+ call .Lboot_create_component
+ mov r13, rcx
+.Lboot_create_next:
+ inc rcx
+ jmp .Lboot_create_copy
+.Lboot_create_copied:
+ call .Lboot_create_component
+ mov BYTE PTR [r12+r13], 0
+ lea r14, [r12+r13+1]
+ mov rsi, r12
+ test r13, r13
+ jnz .Lboot_create_parent
+ lea rsi, [rip+.Lboot_create_slash]
+.Lboot_create_parent:
+ mov edi, -100
+ mov edx, 720896                /* CLOEXEC | NOFOLLOW | DIRECTORY */
+ xor r10d, r10d
+.Lboot_create_parent_open:
+ mov eax, 257
+ syscall
+ cmp rax, -4
+ je .Lboot_create_parent_open
+ cmp rax, 3
+ jge .Lboot_create_parent_ready
+ test rax, rax
+ jns .Lrefused
+ jmp .Lboot_create_observe
+.Lboot_create_parent_ready:
+ mov r12, rax
+ mov r13, r14
+ mov edi, r12d
+ mov rsi, r13
+ mov edx, 448                   /* 0700; never change an existing inode */
+.Lboot_create_mkdir:
+ mov eax, 258
+ syscall
+ cmp rax, -4
+ je .Lboot_create_mkdir
+ test rax, rax
+ jnz .Lboot_create_close_parent
+ mov edi, r12d
+ mov rsi, r13
+ mov edx, 720896
+ xor r10d, r10d
+.Lboot_create_child_open:
+ mov eax, 257
+ syscall
+ cmp rax, -4
+ je .Lboot_create_child_open
+ cmp rax, 3
+ jge .Lboot_create_child_ready
+ test rax, rax
+ jns .Lrefused
+ jmp .Lboot_create_close_parent
+.Lboot_create_child_ready:
+ mov r14, rax
+ mov edi, r14d
+.Lboot_create_sync_child:
+ mov eax, 74                    /* fsync the new directory */
+ syscall
+ cmp rax, -4
+ je .Lboot_create_sync_child
+ test rax, rax
+ jnz .Lboot_create_close_child
+ mov edi, r12d
+.Lboot_create_sync_parent:
+ mov eax, 74                    /* make the new name durable in its parent */
+ syscall
+ cmp rax, -4
+ je .Lboot_create_sync_parent
+.Lboot_create_close_child:
+ mov rbx, rax
+ mov edi, r14d
+ mov eax, 3
+ syscall
+ test rax, rax
+ jnz .Lrefused
+ mov rax, rbx
+.Lboot_create_close_parent:
+ mov rbx, rax
+ mov edi, r12d
+ mov eax, 3
+ syscall
+ test rax, rax
+ jnz .Lrefused
+ mov rax, rbx
+.Lboot_create_observe:
+ test rax, rax
+ jg .Lrefused
+ neg rax
+ mov [rbp+OBS+24], rax
+ jmp .Lnext
+
+.Lboot_create_component:
+ mov rdx, rcx
+ sub rdx, r13
+ dec rdx
+ jle .Lrefused
+ cmp rdx, 1
+ jne .Lboot_create_dotdot
+ cmp BYTE PTR [r12+r13+1], 46
+ je .Lrefused
+ ret
+.Lboot_create_dotdot:
+ cmp rdx, 2
+ jne .Lboot_create_component_ready
+ cmp WORD PTR [r12+r13+1], 11822  /* '..' */
+ je .Lrefused
+.Lboot_create_component_ready:
+ ret
+
+.Lboot_create_slash: .asciz "/"
+'''.encode('ascii')
+
+
 def adapter_source(flow, ports, *, kind='describe', peers=b'', launcher=b''):
+    if kind == 'discovery-bootstrap':
+        flow = bootstrap_root_transport(flow)
     # Local references let the existing flat-template builder prove that
     # every syscall adapter relocation is already resolved. The sole HIA
     # application call deliberately remains a zero rel32 hole.

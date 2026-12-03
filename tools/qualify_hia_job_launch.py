@@ -261,6 +261,30 @@ def main():
         compare('cancel',setreq(args=['w'],timeout_seconds=5),cancel=True)
         compare('outside-cwd',setreq(cwd='/tmp'),expected=False)
         compare('cwd-required',lambda r,b,j,a:r.pop('cwd'),expected=False)
+        # Operator mode permits an initial-cwd allowlist without claiming to
+        # confine later filesystem access. Both actual runners enforce it.
+        compare('operator-initial-cwd-allowed',setreq(execution_mode='operator'))
+        def operator_missing_cwd(r,b,j,a):
+            r['execution_mode']='operator'
+            r.pop('cwd')
+        compare('operator-initial-cwd-required',operator_missing_cwd,expected=False)
+        def operator_outside_cwd(r,b,j,a):
+            outside=a.parent/(a.name+'-outside');outside.mkdir()
+            r.update(execution_mode='operator',cwd=str(outside))
+        compare('operator-initial-cwd-outside',operator_outside_cwd,expected=False)
+        def operator_component_boundary(r,b,j,a):
+            allowed=a/'allowed';allowed.mkdir()
+            outside=a/'allowed-sibling';outside.mkdir()
+            r.update(execution_mode='operator',cwd=str(outside),
+                     allowed_cwd_prefixes=[str(allowed)])
+        compare('operator-initial-cwd-component-boundary',operator_component_boundary,expected=False)
+        def operator_symlink_escape(r,b,j,a):
+            allowed=a/'allowed';allowed.mkdir()
+            outside=a/'outside';outside.mkdir()
+            link=allowed/'escape';link.symlink_to(outside,target_is_directory=True)
+            r.update(execution_mode='operator',cwd=str(link),
+                     allowed_cwd_prefixes=[str(allowed)])
+        compare('operator-initial-cwd-symlink-escape',operator_symlink_escape,expected=False)
         compare('cwd-unrestricted',setreq(allowed_cwd_prefixes=[]))
         compare('root-relative',setreq(allowed_cwd_prefixes=['.']),expected=False)
         compare('root-wrong-type',setreq(allowed_cwd_prefixes=[1]),expected=False)

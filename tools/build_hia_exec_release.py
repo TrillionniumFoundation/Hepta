@@ -75,6 +75,39 @@ def _admission(compiler_raw, cold_raw, *, development, expected_compiler_sha256)
     return admit_cold_build(compiler_raw, cold_raw), 'CURRENT_SOURCE_COLD'
 
 
+def capture_native_inputs(compiler, cold_report, admitted, captured, *, compiler_raw, cold_raw):
+    """Keep original native locations and exact host Git custody as distinct inputs."""
+    if cold_raw is None:
+        return None, None, {}, None
+    from tools.hia_native_cold_admission import SCHEMA as NATIVE_SCHEMA, read_json
+    if read_json(cold_raw).get('schema') != NATIVE_SCHEMA:
+        return None, None, {}, None
+    from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS, read_cold_build_inputs
+    inputs = read_cold_build_inputs(cold_report)
+    if (inputs.compiler_bytes != compiler_raw or inputs.report_bytes != cold_raw
+            or inputs.sources != admitted):
+        raise ValueError('exec-release compiler or source differs from admitted cold inputs')
+    development_inputs = {name: (ROOT / name).read_bytes() for name in NATIVE_CUSTODY_INPUTS}
+    custody = inputs.capture_custody({**captured, **development_inputs}, root=ROOT)
+    def file_pin(path, raw):
+        return {'path': str(path), 'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+    binding = {
+        'report': file_pin(inputs.report_path, inputs.report_bytes),
+        'location_index': file_pin(inputs.location_path, inputs.location_bytes),
+        'generations': [{'name': 'B' + str(number), **file_pin(path, raw)}
+                        for number, (path, raw) in enumerate(inputs.generations, 1)],
+    }
+    return inputs, custody, development_inputs, binding
+
+
+def unchanged_native_inputs(inputs, custody, captured, development_inputs):
+    if inputs is not None:
+        from tools.hia_component_input_custody import verify_component_custody
+        verify_component_custody(custody, inputs.compiler_bytes, inputs.report_bytes,
+                                 inputs.sources, {**captured, **development_inputs}, root=ROOT)
+        inputs.unchanged()
+
+
 def build(output: Path, compiler: Path, cold_report: Path | None, *,
           development=False, expected_compiler_sha256=None) -> Path:
     compiler_raw = compiler.read_bytes()
@@ -82,9 +115,11 @@ def build(output: Path, compiler: Path, cold_report: Path | None, *,
     admitted, authority = _admission(compiler_raw, cold_raw,
         development=development, expected_compiler_sha256=expected_compiler_sha256)
     source_raw = {name: (ROOT / name).read_bytes() for name in SOURCES}
+    cold_inputs, custody, development_inputs, native_binding = capture_native_inputs(
+        compiler, cold_report, admitted, source_raw, compiler_raw=compiler_raw, cold_raw=cold_raw)
     if (not 0 < len(compiler_raw) <= LIMIT
-            or any(admitted.get(name) != sha256(raw).hexdigest()
-                   for name, raw in source_raw.items())):
+            or (cold_inputs is None and any(admitted.get(name) != sha256(raw).hexdigest()
+                                           for name, raw in source_raw.items()))):
         raise ValueError('complete exec-release source closure differs from the admitted contract')
     # Admission precedes output creation. No cold failure reaches a DEV branch.
     output.mkdir(mode=0o700)
@@ -128,6 +163,7 @@ def build(output: Path, compiler: Path, cold_report: Path | None, *,
             or any(path.read_bytes() != raw for path, raw in consumed.items())
             or current_sources() != admitted):
         raise ValueError('source, compiler, actual native artifact or receipt changed')
+    unchanged_native_inputs(cold_inputs, custody, source_raw, development_inputs)
     executable = exact_file(output / 'hia-exec-release', executable_raw, 0o500)
     report = {
         'schema': SCHEMA, 'status': 'NATIVE_EXEC_RELEASE_BUILT',
@@ -156,6 +192,11 @@ def build(output: Path, compiler: Path, cold_report: Path | None, *,
         'whole_native_delivery_qualified': False, 'all_input_equivalence_proved': False,
         'cold_or_gc_or_existing_resource_holds_resolved': False,
     }
+    if custody is not None:
+        report['native_cold_inputs'] = native_binding
+        report['component_input_custody'] = custody
+        report['development_inputs'] = {name: sha256(raw).hexdigest()
+                                        for name, raw in development_inputs.items()}
     raw_report = (json.dumps(report, indent=2, sort_keys=True) + '\n').encode()
     exact_file(output / 'build.json', raw_report, 0o400)
     if (executable.read_bytes() != executable_raw
@@ -163,6 +204,7 @@ def build(output: Path, compiler: Path, cold_report: Path | None, *,
             or any((ROOT / name).read_bytes() != raw for name, raw in source_raw.items())
             or current_sources() != admitted):
         raise ValueError('exec-release bootstrap final readback changed')
+    unchanged_native_inputs(cold_inputs, custody, source_raw, development_inputs)
     return executable
 
 

@@ -143,6 +143,7 @@ class NativeInputIdentityTests(unittest.TestCase):
                 selected.admitted_source_sha256 = "0" * 64
             self.assertEqual(selected.admitted_source_sha256, original)
             selected.admitted_source_sha256 = original
+            self.assertEqual(payload_sha256(PAYLOAD), DIGEST)
             report = scope.finish()
         self.assertEqual(report["native_helpers"][0]["source_sha256"], original)
 

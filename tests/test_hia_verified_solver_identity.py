@@ -22,6 +22,10 @@ from unittest.mock import patch
 root = Path(sys.argv[1])
 sys.path.insert(0, str(root))
 sys.path.insert(1, sys.argv[2])
+# These controls alter Z3's loaded sources and library, so the proof must
+# actually use Z3. Preserve the selected native decoder and exercise the
+# general proof route instead of asking an unused solver to reject input.
+os.environ.pop('HEPTA_HIA_CNF_MANIFEST', None)
 '''
 CONTROLLED = r'''
 from hepta.hia_safe_core import _solver_identity

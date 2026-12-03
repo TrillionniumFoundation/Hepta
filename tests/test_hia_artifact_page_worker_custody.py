@@ -95,12 +95,12 @@ def _loss_case(manifest, output):
 class ArtifactPageWorkerSourceTests(unittest.TestCase):
     def test_native_manifest_author_and_closed_tables(self):
         from tools.generate_hia_artifact_page_manifest import render, SOURCE_PATH, TABLE_PATH, MODEL_PATH
-        source, table, spec = render()
+        source, table, spec = render(ROOT / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')
         self.assertEqual((ROOT / SOURCE_PATH).read_bytes(), source)
         self.assertEqual((ROOT / TABLE_PATH).read_bytes(), table)
         self.assertEqual((ROOT / MODEL_PATH).read_bytes(), encoded(spec))
         self.assertEqual([(r['mode'], r['role']) for r in spec['records']],
-                         [(1, 1), (1, 2), (2, 0), (3, 0)])
+                         [(1, 1), (1, 2), (2, 0), (3, 0), (4, 0)])
         self.assertIn('opaque exact bytes', spec['scheduler_admission'])
 
     def test_public_page_factory_is_its_exact_five_field_contract(self):
@@ -418,7 +418,9 @@ class ArtifactPageWorkerNativeTests(unittest.TestCase):
         sample = frame(2, 0, leaves)
         bad = [('magic', b'X' + sample[1:]), ('empty', b''), ('short', sample[:31]),
                ('truncated', sample[:-1]), ('trailing', sample + b'x'),
-               ('unknown-mode', frame(4, 0, leaves)), ('unknown-role', frame(2, 1, leaves)),
+               ('unknown-mode', frame(5, 0, leaves)),
+               ('native-mode-wrong-domain', frame(4, 0, leaves)),
+               ('unknown-role', frame(2, 1, leaves)),
                ('missing-child', frame(2, 0, leaves[:1])),
                ('extra-child', frame(2, 0, [*leaves, b'x'])),
                ('table-pin', frame(2, 0, leaves, supplied_table=table[:-1] + bytes([table[-1] ^ 1])))]

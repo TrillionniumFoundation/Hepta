@@ -1,0 +1,993 @@
+{
+  "actual_installed_source_builder": {
+    "bytes": 814475,
+    "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/campaign-D-v1/acceptance/default-distribution/omitted/ordinary-depot/c0d92e20fb4189974a76b396742cbdfd6895b56db64aa9a37d8f7145c327eaa3/hia-source-build",
+    "sha256": "d3f6ad17b19c179fa799e80d0220e2c20cfe17af2a007b40dd04c16219818073"
+  },
+  "cases": [
+    {
+      "expected_rc": 16,
+      "id": "actual-D-scheduler",
+      "input": {
+        "bytes": 221679,
+        "sha256": "f32e96ffc5d74153ead7b51249d1882371470730705a895e0d9f5d98f5610c19"
+      },
+      "passed": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "expected_rc": 0,
+      "id": "legacy-65536",
+      "input": {
+        "bytes": 68181,
+        "sha256": "6e4dc1e080b0f31cd9d1f06465611ac2d86bfe58dac4ea598a84f862f75681cb"
+      },
+      "passed": true,
+      "stdout": {
+        "bytes": 388,
+        "sha256": "270bac53cfa3d39518efe63b6f1122337bfdb6e48f45af8d1bc7239d3f7ab04f"
+      }
+    },
+    {
+      "expected_rc": 16,
+      "id": "legacy-65537",
+      "input": {
+        "bytes": 68182,
+        "sha256": "9d06417592c5fe78c782bad38180cb894b6cc2302fafc58153089a22aea9748b"
+      },
+      "passed": true,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "cold": {
+    "bytes": 259661,
+    "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/campaign-D-v1/acceptance/default-distribution/omitted/work-0/cold.json",
+    "sha256": "aebb6791aaec177198fb561c7b89450fc96aac015146375fd6221798968df009"
+  },
+  "commands": [
+    {
+      "command": [
+        "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+        "-I",
+        "-S",
+        "-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py",
+        "--request",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf/request.json",
+        "--sha256",
+        "8c613aad1e208776be37ca97f678f242451f723c0608625f6345b59191f8e8e9"
+      ],
+      "directory": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf",
+      "group": "diagnostic",
+      "id": "compile-original-page-leaf",
+      "image": {
+        "bytes": 814475,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/campaign-D-v1/acceptance/default-distribution/omitted/ordinary-depot/c0d92e20fb4189974a76b396742cbdfd6895b56db64aa9a37d8f7145c327eaa3/hia-source-build",
+        "sha256": "d3f6ad17b19c179fa799e80d0220e2c20cfe17af2a007b40dd04c16219818073"
+      },
+      "input": {
+        "bytes": 613064,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf/stdin.raw",
+        "sha256": "f4328679daebe53c571cd5e4c588f594e4929f55f23f09122588e04f9ff4b58b"
+      },
+      "observed_owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 13161553,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 317438985841880
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2133747,
+            "pid": 2133749,
+            "ppid": 2133747,
+            "sid": 2133747,
+            "start_ticks": 31743856
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 317438562871952,
+            "pid": 2133749
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 317438562900775,
+            "pgid": 2133747,
+            "pid": 2133749,
+            "ppid": 2133747,
+            "sid": 2133747,
+            "start_ticks": 31743856
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 317438985838854,
+            "pid": 2133749,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 317438993695010,
+            "pid": 2133749,
+            "returncode": 0,
+            "start_ticks": 31743856
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2133718,
+        "platform": "linux",
+        "qualification_pid": 2133749,
+        "qualification_seconds": 120,
+        "qualification_started": true,
+        "receipt_sha256": "c06ca585475a701db30a3a932d8ca00c954162418284411451fd3bb2c92cfc3f",
+        "request_sha256": "042e10f631d576a074e9d4293f6175b1e03f2963f436c664c1b39b3cd4a98d11",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2133747,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      },
+      "owner.json": {
+        "bytes": 1483,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf/owner.json",
+        "sha256": "c06ca585475a701db30a3a932d8ca00c954162418284411451fd3bb2c92cfc3f"
+      },
+      "owner.json.request.json": {
+        "bytes": 1448,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf/owner.json.request.json",
+        "sha256": "042e10f631d576a074e9d4293f6175b1e03f2963f436c664c1b39b3cd4a98d11"
+      },
+      "owner.json.stderr.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf/owner.json.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "owner.json.stdout.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf/owner.json.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "request": {
+        "bytes": 626,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf/request.json",
+        "sha256": "8c613aad1e208776be37ca97f678f242451f723c0608625f6345b59191f8e8e9"
+      },
+      "source_pins": {
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tests/hia_exec_release_controls.py": {
+          "bytes": 13631,
+          "sha256": "5f78f0b444f3dc3561e98d48e98cb547b2556d15c9daf8b7d71d1563378568f3"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py": {
+          "bytes": 4358,
+          "sha256": "73d0338bebb15c68f16e518302df7a42c02f42fb79516762ee7495e1a602abf7"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_selfhost_process_owner.py": {
+          "bytes": 17601,
+          "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+        }
+      },
+      "started_ns": 317438518410396,
+      "stderr.raw": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout.raw": {
+        "bytes": 1438712,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/compile-original-page-leaf/stdout.raw",
+        "sha256": "81c07f9c40530e01925b9c160bffb6917037d9dfd80b0dbe6e08620a72d8208f"
+      },
+      "stopped_ns": 317439039486497
+    },
+    {
+      "command": [
+        "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+        "-I",
+        "-S",
+        "-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py",
+        "--request",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf/request.json",
+        "--sha256",
+        "47a0b682749d9b9c35e31e0aee535d7918537fd31a29a0f526d5978fdab339bc"
+      ],
+      "directory": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf",
+      "group": "diagnostic",
+      "id": "pack-original-page-leaf",
+      "image": {
+        "bytes": 814475,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/campaign-D-v1/acceptance/default-distribution/omitted/ordinary-depot/c0d92e20fb4189974a76b396742cbdfd6895b56db64aa9a37d8f7145c327eaa3/hia-source-build",
+        "sha256": "d3f6ad17b19c179fa799e80d0220e2c20cfe17af2a007b40dd04c16219818073"
+      },
+      "input": {
+        "bytes": 1438712,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf/stdin.raw",
+        "sha256": "81c07f9c40530e01925b9c160bffb6917037d9dfd80b0dbe6e08620a72d8208f"
+      },
+      "observed_owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 12781965,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 317439518187528
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2133786,
+            "pid": 2133788,
+            "ppid": 2133786,
+            "sid": 2133786,
+            "start_ticks": 31743908
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 317439085374214,
+            "pid": 2133788
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 317439085405412,
+            "pgid": 2133786,
+            "pid": 2133788,
+            "ppid": 2133786,
+            "sid": 2133786,
+            "start_ticks": 31743908
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 317439518184602,
+            "pid": 2133788,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 317439525941383,
+            "pid": 2133788,
+            "returncode": 0,
+            "start_ticks": 31743908
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2133718,
+        "platform": "linux",
+        "qualification_pid": 2133788,
+        "qualification_seconds": 120,
+        "qualification_started": true,
+        "receipt_sha256": "a8bfe655ba5c06ec3315d9dc1cd0ae699c5727c1c172a8debfa0b4576aaebee4",
+        "request_sha256": "c1b772d0c61977984b3867ba2535d3dc164573674d5b99b52437a955656dc1ce",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2133786,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      },
+      "owner.json": {
+        "bytes": 1483,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf/owner.json",
+        "sha256": "a8bfe655ba5c06ec3315d9dc1cd0ae699c5727c1c172a8debfa0b4576aaebee4"
+      },
+      "owner.json.request.json": {
+        "bytes": 1430,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf/owner.json.request.json",
+        "sha256": "c1b772d0c61977984b3867ba2535d3dc164573674d5b99b52437a955656dc1ce"
+      },
+      "owner.json.stderr.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf/owner.json.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "owner.json.stdout.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf/owner.json.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "request": {
+        "bytes": 622,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf/request.json",
+        "sha256": "47a0b682749d9b9c35e31e0aee535d7918537fd31a29a0f526d5978fdab339bc"
+      },
+      "source_pins": {
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tests/hia_exec_release_controls.py": {
+          "bytes": 13631,
+          "sha256": "5f78f0b444f3dc3561e98d48e98cb547b2556d15c9daf8b7d71d1563378568f3"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py": {
+          "bytes": 4358,
+          "sha256": "73d0338bebb15c68f16e518302df7a42c02f42fb79516762ee7495e1a602abf7"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_selfhost_process_owner.py": {
+          "bytes": 17601,
+          "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+        }
+      },
+      "started_ns": 317439043181751,
+      "stderr.raw": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout.raw": {
+        "bytes": 826405,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/pack-original-page-leaf/stdout.raw",
+        "sha256": "e34be2ab35b67e44944ad8890b7c9d2cdf3a1c8e7af734fd44357631b856dfff"
+      },
+      "stopped_ns": 317439564984000
+    },
+    {
+      "command": [
+        "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+        "-I",
+        "-S",
+        "-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py",
+        "--request",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler/request.json",
+        "--sha256",
+        "87b3131fd49c167ba191365ff6aa8c743679a8272fb41feccd0df8ac270c4227"
+      ],
+      "directory": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler",
+      "group": "diagnostic",
+      "id": "actual-D-scheduler",
+      "image": {
+        "bytes": 826405,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/original-page",
+        "sha256": "e34be2ab35b67e44944ad8890b7c9d2cdf3a1c8e7af734fd44357631b856dfff"
+      },
+      "input": {
+        "bytes": 221679,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler/stdin.raw",
+        "sha256": "f32e96ffc5d74153ead7b51249d1882371470730705a895e0d9f5d98f5610c19"
+      },
+      "observed_owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 11849948,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 317439639471421
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2133789,
+            "pid": 2133790,
+            "ppid": 2133789,
+            "sid": 2133789,
+            "start_ticks": 31743960
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 317439609241405,
+            "pid": 2133790
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 317439609267153,
+            "pgid": 2133789,
+            "pid": 2133790,
+            "ppid": 2133789,
+            "sid": 2133789,
+            "start_ticks": 31743960
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 317439639469388,
+            "pid": 2133790,
+            "si_code": 1,
+            "si_status": 16
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 317439646296615,
+            "pid": 2133790,
+            "returncode": 16,
+            "start_ticks": 31743960
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2133718,
+        "platform": "linux",
+        "qualification_pid": 2133790,
+        "qualification_seconds": 120,
+        "qualification_started": true,
+        "receipt_sha256": "34a0957fe0fac3a271c17764028562907cbf274019ce68812e41c10c109a2eae",
+        "request_sha256": "d83876f053116f0f74b046f18d2ec6001687a2722a14f519da9005bc72649c50",
+        "returncode": 16,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "QUALIFICATION_FAILED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2133789,
+        "supervisor_returncode": 1,
+        "timed_out": false
+      },
+      "owner.json": {
+        "bytes": 1483,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler/owner.json",
+        "sha256": "34a0957fe0fac3a271c17764028562907cbf274019ce68812e41c10c109a2eae"
+      },
+      "owner.json.request.json": {
+        "bytes": 1400,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler/owner.json.request.json",
+        "sha256": "d83876f053116f0f74b046f18d2ec6001687a2722a14f519da9005bc72649c50"
+      },
+      "owner.json.stderr.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler/owner.json.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "owner.json.stdout.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler/owner.json.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "request": {
+        "bytes": 484,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler/request.json",
+        "sha256": "87b3131fd49c167ba191365ff6aa8c743679a8272fb41feccd0df8ac270c4227"
+      },
+      "source_pins": {
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tests/hia_exec_release_controls.py": {
+          "bytes": 13631,
+          "sha256": "5f78f0b444f3dc3561e98d48e98cb547b2556d15c9daf8b7d71d1563378568f3"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py": {
+          "bytes": 4358,
+          "sha256": "73d0338bebb15c68f16e518302df7a42c02f42fb79516762ee7495e1a602abf7"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_selfhost_process_owner.py": {
+          "bytes": 17601,
+          "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+        }
+      },
+      "started_ns": 317439568735969,
+      "stderr.raw": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout.raw": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/actual-D-scheduler/stdout.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stopped_ns": 317439688444274
+    },
+    {
+      "command": [
+        "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+        "-I",
+        "-S",
+        "-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py",
+        "--request",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536/request.json",
+        "--sha256",
+        "89f988dc74dfbffa960e58ecaa04838d64e6b4ac56fcfe8dd831948637736906"
+      ],
+      "directory": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536",
+      "group": "diagnostic",
+      "id": "legacy-65536",
+      "image": {
+        "bytes": 826405,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/original-page",
+        "sha256": "e34be2ab35b67e44944ad8890b7c9d2cdf3a1c8e7af734fd44357631b856dfff"
+      },
+      "input": {
+        "bytes": 68181,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536/stdin.raw",
+        "sha256": "6e4dc1e080b0f31cd9d1f06465611ac2d86bfe58dac4ea598a84f862f75681cb"
+      },
+      "observed_owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 11557010,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 317439760033960
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2133793,
+            "pid": 2133794,
+            "ppid": 2133793,
+            "sid": 2133793,
+            "start_ticks": 31743972
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 317439729793604,
+            "pid": 2133794
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 317439729821957,
+            "pgid": 2133793,
+            "pid": 2133794,
+            "ppid": 2133793,
+            "sid": 2133793,
+            "start_ticks": 31743972
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 317439760031956,
+            "pid": 2133794,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 317439766594840,
+            "pid": 2133794,
+            "returncode": 0,
+            "start_ticks": 31743972
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2133718,
+        "platform": "linux",
+        "qualification_pid": 2133794,
+        "qualification_seconds": 120,
+        "qualification_started": true,
+        "receipt_sha256": "c137f4cf25527c2c7ad42c1b12909ae7cee280101bb23b60729b418b1bc3faa2",
+        "request_sha256": "f892b07c0c4d99863051d44606dcb5a33e0a8a6855e5cb29fa2b845783607813",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2133793,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      },
+      "owner.json": {
+        "bytes": 1483,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536/owner.json",
+        "sha256": "c137f4cf25527c2c7ad42c1b12909ae7cee280101bb23b60729b418b1bc3faa2"
+      },
+      "owner.json.request.json": {
+        "bytes": 1364,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536/owner.json.request.json",
+        "sha256": "f892b07c0c4d99863051d44606dcb5a33e0a8a6855e5cb29fa2b845783607813"
+      },
+      "owner.json.stderr.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536/owner.json.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "owner.json.stdout.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536/owner.json.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "request": {
+        "bytes": 478,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536/request.json",
+        "sha256": "89f988dc74dfbffa960e58ecaa04838d64e6b4ac56fcfe8dd831948637736906"
+      },
+      "source_pins": {
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tests/hia_exec_release_controls.py": {
+          "bytes": 13631,
+          "sha256": "5f78f0b444f3dc3561e98d48e98cb547b2556d15c9daf8b7d71d1563378568f3"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py": {
+          "bytes": 4358,
+          "sha256": "73d0338bebb15c68f16e518302df7a42c02f42fb79516762ee7495e1a602abf7"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_selfhost_process_owner.py": {
+          "bytes": 17601,
+          "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+        }
+      },
+      "started_ns": 317439690062252,
+      "stderr.raw": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout.raw": {
+        "bytes": 388,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65536/stdout.raw",
+        "sha256": "270bac53cfa3d39518efe63b6f1122337bfdb6e48f45af8d1bc7239d3f7ab04f"
+      },
+      "stopped_ns": 317439809992651
+    },
+    {
+      "command": [
+        "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+        "-I",
+        "-S",
+        "-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py",
+        "--request",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537/request.json",
+        "--sha256",
+        "e65695d4297bdffb1cec496af7252d0e36ac5cffd185e69366dd0b0c8201ed7c"
+      ],
+      "directory": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537",
+      "group": "diagnostic",
+      "id": "legacy-65537",
+      "image": {
+        "bytes": 826405,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/original-page",
+        "sha256": "e34be2ab35b67e44944ad8890b7c9d2cdf3a1c8e7af734fd44357631b856dfff"
+      },
+      "input": {
+        "bytes": 68182,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537/stdin.raw",
+        "sha256": "9d06417592c5fe78c782bad38180cb894b6cc2302fafc58153089a22aea9748b"
+      },
+      "observed_owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 11676233,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 317439883443970
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2133795,
+            "pid": 2133796,
+            "ppid": 2133795,
+            "sid": 2133795,
+            "start_ticks": 31743985
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 317439853216318,
+            "pid": 2133796
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 317439853242727,
+            "pgid": 2133795,
+            "pid": 2133796,
+            "ppid": 2133795,
+            "sid": 2133795,
+            "start_ticks": 31743985
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 317439883442768,
+            "pid": 2133796,
+            "si_code": 1,
+            "si_status": 16
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 317439890158256,
+            "pid": 2133796,
+            "returncode": 16,
+            "start_ticks": 31743985
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2133718,
+        "platform": "linux",
+        "qualification_pid": 2133796,
+        "qualification_seconds": 120,
+        "qualification_started": true,
+        "receipt_sha256": "d7075bc56f342441aa9ad811dcfef3ff5dce80b49b0290d9435db7d985a2a330",
+        "request_sha256": "0275355745babec30097057817e10a8b8bf5b9a9cf77ed68ca723d770a675890",
+        "returncode": 16,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "QUALIFICATION_FAILED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2133795,
+        "supervisor_returncode": 1,
+        "timed_out": false
+      },
+      "owner.json": {
+        "bytes": 1483,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537/owner.json",
+        "sha256": "d7075bc56f342441aa9ad811dcfef3ff5dce80b49b0290d9435db7d985a2a330"
+      },
+      "owner.json.request.json": {
+        "bytes": 1364,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537/owner.json.request.json",
+        "sha256": "0275355745babec30097057817e10a8b8bf5b9a9cf77ed68ca723d770a675890"
+      },
+      "owner.json.stderr.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537/owner.json.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "owner.json.stdout.log": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537/owner.json.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "request": {
+        "bytes": 478,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537/request.json",
+        "sha256": "e65695d4297bdffb1cec496af7252d0e36ac5cffd185e69366dd0b0c8201ed7c"
+      },
+      "source_pins": {
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tests/hia_exec_release_controls.py": {
+          "bytes": 13631,
+          "sha256": "5f78f0b444f3dc3561e98d48e98cb547b2556d15c9daf8b7d71d1563378568f3"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_exec_release_child.py": {
+          "bytes": 4358,
+          "sha256": "73d0338bebb15c68f16e518302df7a42c02f42fb79516762ee7495e1a602abf7"
+        },
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/hepta/tools/hia_selfhost_process_owner.py": {
+          "bytes": 17601,
+          "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+        }
+      },
+      "started_ns": 317439812108158,
+      "stderr.raw": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537/stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout.raw": {
+        "bytes": 0,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D5-worker-page-refusal-20261203-2c4ada-v1/commands/legacy-65537/stdout.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stopped_ns": 317439931172361
+    }
+  ],
+  "compiler": {
+    "bytes": 641344,
+    "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/campaign-D-v1/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat",
+    "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+  },
+  "index": {
+    "bytes": 1612,
+    "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/campaign-D-v1/acceptance/default-distribution/omitted/work-0/cold.generations.json",
+    "sha256": "e510773e82dad9a20d9f126c56bef1413a925c018bbd5eedc2e2417f0b7c532c"
+  },
+  "original_inputs": {
+    "page": {
+      "bytes": 328,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/campaign-D-v1/acceptance/private/native-installation/page/manifest.json",
+      "sha256": "faefa48445283da513598a7883420e05a2e9f343a63f3ece27a077b2588faceb"
+    },
+    "schedulers": {
+      "bytes": 219034,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D5-R5-installed-20261203-2c4ada/campaign-D-v1/acceptance/private/native-installation/schedulers.json",
+      "runtime_source_count": 1696,
+      "sha256": "a636bd38ec141e6bd942ce2f396614ba7bb4490ad20807fba9e041d8978b2ad4"
+    }
+  },
+  "original_inputs_unchanged": true,
+  "original_page_executable": {
+    "bytes": 826405,
+    "sha256": "e34be2ab35b67e44944ad8890b7c9d2cdf3a1c8e7af734fd44357631b856dfff"
+  },
+  "passed": true,
+  "published_boundary": {
+    "core-worker.json": false,
+    "page-worker.json": false,
+    "schedulers.json": true,
+    "worker.json": false
+  },
+  "schema": "hepta.hia.worker-page-refusal-diagnostic.v1",
+  "scope": "minimal original D5 component only; parent D remains HOLD",
+  "sources": {
+    "examples/hia_bootstrap/selfhost.hepta": {
+      "bytes": 474960,
+      "sha256": "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359"
+    },
+    "examples/hia_bootstrap/source_artifact_page_manifest.hepta": {
+      "bytes": 114755,
+      "sha256": "bc8b29ce1756942fa90db0b0e4aa9f772cff2ed3a0690f0c2728a645da865b27"
+    },
+    "examples/hia_bootstrap/source_build_packer.hepta": {
+      "bytes": 23189,
+      "sha256": "7e57561ac5623e662b86549bdcf02c673f1192aadedebb69a7344b0f51616d69"
+    }
+  },
+  "table": {
+    "bytes": 2261,
+    "records": [
+      {
+        "mode": 1,
+        "ordinal": 0,
+        "pieces": 3,
+        "role": 1,
+        "validators": [
+          [
+            1,
+            0,
+            1,
+            1048576,
+            ""
+          ],
+          [
+            1,
+            1,
+            1,
+            1048576,
+            ""
+          ],
+          [
+            1,
+            2,
+            1,
+            1048576,
+            ""
+          ]
+        ]
+      },
+      {
+        "mode": 1,
+        "ordinal": 1,
+        "pieces": 3,
+        "role": 2,
+        "validators": [
+          [
+            1,
+            0,
+            1,
+            1048576,
+            ""
+          ],
+          [
+            1,
+            1,
+            1,
+            1048576,
+            ""
+          ],
+          [
+            1,
+            2,
+            1,
+            1048576,
+            ""
+          ]
+        ]
+      },
+      {
+        "mode": 2,
+        "ordinal": 2,
+        "pieces": 2,
+        "role": 0,
+        "validators": [
+          [
+            1,
+            0,
+            1,
+            8192,
+            ""
+          ],
+          [
+            3,
+            0,
+            1,
+            1,
+            ""
+          ],
+          [
+            1,
+            1,
+            1,
+            8192,
+            ""
+          ],
+          [
+            3,
+            1,
+            1,
+            2,
+            ""
+          ],
+          [
+            4,
+            0,
+            1,
+            0,
+            ""
+          ]
+        ]
+      },
+      {
+        "mode": 3,
+        "ordinal": 3,
+        "pieces": 2,
+        "role": 0,
+        "validators": [
+          [
+            1,
+            0,
+            2,
+            65536,
+            ""
+          ],
+          [
+            1,
+            1,
+            1,
+            8192,
+            ""
+          ],
+          [
+            3,
+            1,
+            2,
+            0,
+            ""
+          ]
+        ]
+      }
+    ],
+    "sha256": "c6071ec8e1e8dfb7f52258b2572e28dc38f9ac8df6d1aa69e93312ed0ab72d8a"
+  },
+  "whole_installation_qualified": false
+}

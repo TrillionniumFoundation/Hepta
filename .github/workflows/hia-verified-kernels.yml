@@ -58,6 +58,8 @@ jobs:
           tests.test_hia_cold_sha_rolling_schedule
           tests.test_hia_seed_direct_edges
           tests.test_hia_native_source_manifest
+          tests.test_hia_seed_word_reads
+          tests.test_hia_seed_private_literals
           tests.test_hia_general_cnf_source_closure
           tests.test_hia_cold_chunk_digest_memo
       - name: Construct and qualify the actual native cold compiler
@@ -95,6 +97,7 @@ jobs:
             tests.test_hia_safe_core \
             tests.test_hia_safe_core_artifact \
             tests.test_hia_safe_core_cmovne \
+            tests.test_hia_safe_core_constant_branch \
             tests.test_hia_safe_core_unsigned_casts \
             tests.test_hia_safe_core_unsigned_shifts \
             tests.test_hia_safe_core_unsigned_multiply \

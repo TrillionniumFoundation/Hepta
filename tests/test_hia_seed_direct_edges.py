@@ -80,7 +80,7 @@ class DirectEdgeTests(unittest.TestCase):
             ('bulk-word', bulk_parent, bulk, 'seed_cold_bulk_word_backend'),
         ):
             before = ast.parse(parent())
-            after = ast.parse(current())
+            after = ast.parse(direct_edge_program(parent(), profile=profile))
             inverse = copy.deepcopy(after)
             self.assertEqual(inverse.body.pop().name, 'copy_injective_edge')
             edge = next(node for node in inverse.body if node.name == 'edge')

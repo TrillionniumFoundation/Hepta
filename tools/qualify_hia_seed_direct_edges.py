@@ -193,6 +193,7 @@ def main():
     roles = {'endian-shift': 'seed_cold_endian_shift_backend', 'bulk-word': 'seed_cold_bulk_word_backend'}
     captured = {name: (ROOT / name).read_bytes() for name in (
         'tools/qualify_hia_seed_direct_edges.py', 'tools/hia_seed_direct_edges.py',
+        'tools/hia_seed_composition.py', 'tools/hia_seed_private_literals.py',
         'tools/qualify_hia_seed_cold_backend.py',
         'tools/generate_hia_seed_cold_endian_shift_backend.py',
         'tools/generate_hia_seed_cold_bulk_word_backend.py',

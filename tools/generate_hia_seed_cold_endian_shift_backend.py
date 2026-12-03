@@ -13,6 +13,8 @@ from tools.generate_hia_seed_cold_backend import program as cold_program
 from tools.hia_seed_constant_access import constant_access_program
 from tools.hia_seed_word_reads import guarded_word_read_program
 from tools.hia_seed_direct_edges import direct_edge_program
+from tools.hia_seed_private_literals import private_literal_program
+from tools.hia_seed_composition import compose_disjoint_functions
 
 
 MARK = '''
@@ -178,8 +180,15 @@ def word_read_program():
     return guarded_word_read_program(constant_program(), profile='endian-shift')
 
 
+def composed_program(parent):
+    return compose_disjoint_functions(parent,
+        direct_edge_program(parent, profile='endian-shift'),
+        private_literal_program(parent),
+        changes=({'edge'}, {'generate', 'instruction'}))
+
+
 def program():
-    return direct_edge_program(word_read_program(), profile='endian-shift')
+    return composed_program(word_read_program())
 
 
 def main():
