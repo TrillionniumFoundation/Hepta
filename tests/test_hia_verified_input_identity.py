@@ -18,6 +18,7 @@ import textwrap
 import unittest
 
 from tests.hia_verified_fixture_sources import copy_selected_machine_proof_sources
+from tests.hia_verified_isolated_package import copy_verified_native_resources
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -115,6 +116,8 @@ class VerifiedInputIdentityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="hia-input-identity-") as directory:
             root = Path(directory)
             shutil.copytree(ROOT / "hepta", root / "hepta", ignore=shutil.ignore_patterns("__pycache__"))
+            copy_selected_machine_proof_sources(ROOT, root / "hepta")
+            copy_verified_native_resources(ROOT, root)
             copy_selected_machine_proof_sources(ROOT, root / "hepta")
             completed = subprocess.run([sys.executable, "-I", "-B", "-c",
                 PRELUDE + textwrap.dedent(source), str(root)],

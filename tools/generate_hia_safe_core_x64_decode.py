@@ -2602,10 +2602,53 @@ def mv_cmovne(o:mutbuf, w:mutbuf, register:u64, source:u64) -> u64:
     put(w, register * 8, value)
     return 1
 
+def mv_literal_condition(o:mutbuf, w:mutbuf, condition:u64) -> u64:
+    # 0 is unknown, 1 is false and 2 is true. Only exact 64-bit literal
+    # nodes qualify; no sample, solver outcome or prior path is reused.
+    operation = get(w, MV_FLAGS)
+    left = get(w, MV_LEFT)
+    right = get(w, MV_RIGHT)
+    count = get(w, MV_NODES)
+    valid_left = left > 0 and left <= count and left <= MV_COUNT
+    valid_right = right > 0 and right <= count and right <= MV_COUNT
+    # Clamp before reading: even an unknown register uses an in-bounds row.
+    # Its contents cannot qualify unless the original node index was valid.
+    first = MV_HEADER + choose(valid_left, left - 1, 0) * 40
+    second = MV_HEADER + choose(valid_right, right - 1, 0) * 40
+    first_kind = get(o, first)
+    second_kind = get(o, second)
+    first_width = get(o, first + 8)
+    second_width = get(o, second + 8)
+    known = valid_left and valid_right and first_kind == 2 and second_kind == 2
+    known = known and first_width == 64 and second_width == 64
+    a = get(o, first + 32)
+    b = get(o, second + 32)
+    # MUL sets both CF and OF from the exact unsigned high half.
+    # Two nonzero high limbs imply overflow. Otherwise cross and the
+    # low-product carry fit u64, so their 32-bit comparison is exact.
+    high_a = a >> 32
+    high_b = b >> 32
+    low_a = a & 4294967295
+    low_b = b & 4294967295
+    cross = high_a * low_b + high_b * low_a
+    carry = (low_a * low_b) >> 32
+    high = (high_a != 0 and high_b != 0) or cross + carry > 4294967295
+    equal = choose(operation == OP_TEST, (a & b) == 0, a == b)
+    positive = choose(operation == OP_MUL, high, equal)
+    take = choose((condition & 1) == 0, positive, positive == False)
+    product_flag = operation == OP_MUL and condition <= 3
+    equality_flag = (operation == OP_TEST or operation == OP_CMP) and (condition == 4 or condition == 5)
+    return choose(known and (product_flag or equality_flag), choose(take, 2, 1), 0)
+
 def mv_branch(o:mutbuf, w:mutbuf, pc:u64, condition:u64, target:u64) -> u64:
     depth = get(w, MV_BRANCH_SEEN)
     if depth >= mv_max_branch_depth(w) or target >= MAX_TEXT:
         return 0
+    literal = mv_literal_condition(o, w, condition)
+    if literal != 0:
+        taken = literal - 1
+        put(w, MV_PC, choose(taken != 0, target, get(w, MV_PC)))
+        return mv_division_guard(o, w, condition, taken)
     frame = mv_branch_frame(depth)
     put(w, MV_BRANCH_SEEN, depth + 1)
     if depth < get(w, MV_PREFIX):

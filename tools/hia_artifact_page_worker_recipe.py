@@ -41,7 +41,14 @@ def publish_page(recipe):
     recipe.publish('page/manifest.json', _manifest(recipe, 2, 0, *manifests))
 
 
-def wrap_page(recipe, scheduling, *, source_profile=LEGACY_PROFILE):
+def wrap_page(recipe, scheduling, *, source_profile=LEGACY_PROFILE, native_source_authority=None):
+    if native_source_authority is not None:
+        if type(native_source_authority) is not bool:
+            raise ValueError('native Page selector must be an explicit boolean')
+        selected = CURRENT_PROFILE if native_source_authority else LEGACY_PROFILE
+        if source_profile not in (LEGACY_PROFILE, selected):
+            raise ValueError('conflicting Page source profile selectors')
+        source_profile = selected
     profile_paths(source_profile)
     mode = 4 if source_profile == CURRENT_PROFILE else 3
     wrapper = _manifest(recipe, mode, 0, scheduling, recipe.import_product('page/manifest.json'),
