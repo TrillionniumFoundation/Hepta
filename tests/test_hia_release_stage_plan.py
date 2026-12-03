@@ -106,7 +106,7 @@ class ReleaseStageSourceTests(unittest.TestCase):
 
     def test_all_outputs_match_current_stage_declarations(self):
         from tools.build_hia_core_edit import PROGRAMS
-        from tools.build_hia_worker_release import INSTALLED_HELPERS
+        from tools.build_hia_worker_release import RELEASE_STAGE4_HELPERS
         from tools.build_hia_json_preflight import CANDIDATES
         from tools.build_hia_sqlite_components import UNITS, PROJECTION
         from tools.build_hia_agent_artifact_capture import UNIT
@@ -115,7 +115,7 @@ class ReleaseStageSourceTests(unittest.TestCase):
         expected = {
             1: ['hia-safe-core-prove'], 2: ['hia-nominal-constructor'],
             3: [*(name for name, _ in PROGRAMS.values()), 'hia-worker-scalar-implementation'],
-            4: [name for kind in INSTALLED_HELPERS
+            4: [name for kind in RELEASE_STAGE4_HELPERS
                 for name in (kind + '-manifest.json', CANDIDATES[kind][1] + '.image.bin')],
             5: [*(f"module-{group['role']}.bin" for group in plan['modules']), 'hia-agent-store'],
             6: ['hia-native'], 7: ['hia-agent-read-carrier'], 8: ['hia-owned-reference-wire'],
@@ -126,16 +126,16 @@ class ReleaseStageSourceTests(unittest.TestCase):
         actual = {stage: [r[2] for r in rows() if r[:2] == ['output', str(stage)]]
                   for stage in range(1, 11)}
         self.assertEqual(actual, expected)
-        self.assertEqual(sum(map(len, actual.values())), 66)
+        self.assertEqual(sum(map(len, actual.values())), 70)
 
     def test_declared_ordered_constructor_and_helper_groups(self):
         from tools.build_hia_nominal_constructor import COMPONENTS, CONSTRUCTOR_IMAGES
-        from tools.build_hia_worker_release import INSTALLED_HELPERS
+        from tools.build_hia_worker_release import RELEASE_STAGE4_HELPERS
         from tools.build_hia_json_preflight import CANDIDATES
         constructor = [(Path(COMPONENTS[key]).name,
                         COMPONENTS[key].removeprefix('examples/hia_bootstrap/'))
                        for key in CONSTRUCTOR_IMAGES]
-        helpers = [(CANDIDATES[kind][0] + '.hepta',) * 2 for kind in INSTALLED_HELPERS]
+        helpers = [(CANDIDATES[kind][0] + '.hepta',) * 2 for kind in RELEASE_STAGE4_HELPERS]
         for stage, group, expected in ((2, 'constructor', constructor), (4, 'helpers', helpers)):
             actual = [tuple(r[3:]) for r in rows() if r[:3] == ['compile', str(stage), group]]
             self.assertEqual(actual, expected)
@@ -161,7 +161,7 @@ class ReleaseStageNativeTests(unittest.TestCase):
 
     def test_complete_native_plan_matches_every_declared_record(self):
         stages, outputs, records = decode_plan(self.invoke(TABLE.read_bytes()))
-        self.assertEqual((stages, outputs), (10, 66))
+        self.assertEqual((stages, outputs), (14, 88))
         expected = [(KINDS[r[0]], int(r[1]), r[2:]) for r in rows()]
         self.assertEqual(records, expected)
 
@@ -171,7 +171,7 @@ class ReleaseStageNativeTests(unittest.TestCase):
         duplicate = next(line for line in lines if line.startswith(b'compile\t2\t'))
         invalid = (
             valid[:-1], valid + b'\0', valid.replace(b'HIASTG01\t', b'HIASTG01x\t', 1),
-            valid.replace(b'\t10\t66\n', b'\t10\t65\n', 1),
+            valid.replace(b'\t14\t88\n', b'\t14\t87\n', 1),
             valid.replace(b'stage\t2\t', b'stage\t3\t', 1),
             valid.replace(b'need\t3\t1\thia-safe-core-prove', b'need\t3\t4\thia-safe-core-prove', 1),
             valid.replace(b'need\t3\t1\thia-safe-core-prove', b'need\t3\t1\thia-missing', 1),
@@ -212,7 +212,7 @@ class ReleaseStageNativeTests(unittest.TestCase):
     def test_unknown_roles_and_incomplete_frames_publish_nothing(self):
         valid = frame_request(4, 1, 1, [b'source', b'image', b'selfhost', b'compiler'])
         for wire in (valid[:-1], valid + b'x', valid[:48] + struct.pack('<Q', (1 << 64) - 1),
-                     frame_request(4, 1, 0, [b'x'] * 4), frame_request(4, 1, 9, [b'x'] * 4),
+                     frame_request(4, 1, 0, [b'x'] * 4), frame_request(4, 1, 11, [b'x'] * 4),
                      frame_request(3, 1, 0, [b'x']), frame_request(1, 1, 0, [b'x']),
                      frame_request(10, 3, 19, [b'x', b'y' * 32]),
                      frame_request(10, 3, 20, [b'x', b'y' * 31]),
@@ -262,18 +262,23 @@ class ReleaseStageConsumerTests(unittest.TestCase):
         return self.kits[key]
 
     def test_generated_helper_frame_is_accepted_by_real_hia_manifest_owner(self):
-        from tools.build_hia_json_preflight import _image_manifest
+        from tools.build_hia_json_preflight import CANDIDATES, _image_manifest
+        from tools.build_hia_worker_release import RELEASE_STAGE4_HELPERS
         owner, kit_images = self.kit('source_helper_manifest.hepta', 'source_build_packer.hepta')
-        source = (SOURCES / 'agent_schema.hepta').read_bytes()
-        _, images = self.compile({'agent_schema.hepta': source})
-        image = images['agent_schema.hepta']
         compiler = kit_images['selfhost.hepta']
-        parts = [source, image, (SOURCES / 'selfhost.hepta').read_bytes(), compiler]
-        framed = self.invoke(frame_request(4, 1, 1, parts))
-        raw = self.native(owner, 'build', framed)
-        expected = _image_manifest('agent-schema', 'agent-schema', source, image,
-                                   'agent-schema.image.bin', sha256(compiler).hexdigest())
-        self.assertEqual(json.loads(raw), expected)
+        for ordinal, kind in enumerate(RELEASE_STAGE4_HELPERS, 1):
+            with self.subTest(role=ordinal, kind=kind):
+                symbol, protocol = CANDIDATES[kind]
+                name = symbol + '.hepta'
+                source = (SOURCES / name).read_bytes()
+                _, images = self.compile({name: source})
+                image = images[name]
+                parts = [source, image, (SOURCES / 'selfhost.hepta').read_bytes(), compiler]
+                framed = self.invoke(frame_request(4, 1, ordinal, parts))
+                raw = self.native(owner, 'build', framed)
+                expected = _image_manifest(kind, protocol, source, image,
+                                           protocol + '.image.bin', sha256(compiler).hexdigest())
+                self.assertEqual(json.loads(raw), expected)
 
     def test_generated_sqlite_frame_is_accepted_by_real_hia_embed_owner(self):
         owner, _ = self.kit('source_sqlite_unit.hepta', 'elf_embed_image.hepta')

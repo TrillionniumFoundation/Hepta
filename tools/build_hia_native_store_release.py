@@ -19,7 +19,7 @@ from tools.build_hia_core_edit import PROGRAMS as CORE_EDIT_PROGRAMS
 from tools.build_hia_source_build import _compiled_sources, _named_source_request, _run_captured
 from tools.build_hia_json_preflight import CANDIDATES, ROOT, _image_manifest, admit_cold_build, current_sources
 from tools.build_hia_sqlite_components import PROJECTION, UNITS
-from tools.build_hia_worker_release import AGENT_STDIO_ROLES, INSTALLED_HELPERS
+from tools.build_hia_worker_release import AGENT_STDIO_ROLES, RELEASE_STAGE4_HELPERS
 
 
 # These are release entry points. Other stdio variants have independent build contracts.
@@ -185,17 +185,17 @@ def _stage_sqlite_migrations(work, compile_sources, admitted, publish, tools, li
 
 
 def _stage_helper_images(work, seed, compile_sources, call, compiler, publish):
-    """Rebuild the eight flat images and let HIA attest each source/compiler/image tuple."""
+    """Rebuild the declared Stage 4 flat images and let HIA attest each source/compiler/image tuple."""
     builds = release_sources(seed, compile_sources, call)
     author, kit_images, kit_sources = builds.kit_objects('source_helper_manifest.hepta', 'source_build_packer.hepta')
     if kit_images['selfhost.hepta'] != compiler:
         raise ValueError('flat helper compiler differs from the admitted cold compiler')
     selfhost = kit_sources['selfhost.hepta']
-    names = [CANDIDATES[kind][0] + '.hepta' for kind in INSTALLED_HELPERS]
+    names = [CANDIDATES[kind][0] + '.hepta' for kind in RELEASE_STAGE4_HELPERS]
     _, images, sources = compile_sources({name: name for name in names})
     compiler_sha = sha256(compiler).hexdigest()
 
-    for role, (kind, name) in enumerate(zip(INSTALLED_HELPERS, names, strict=True), 1):
+    for role, (kind, name) in enumerate(zip(RELEASE_STAGE4_HELPERS, names, strict=True), 1):
         source, image = sources[name], images[name]
         frame = struct.pack('<8s5Q', b'HIAHLM01', role, len(source), len(image), len(selfhost), len(compiler))
         raw = call(author, 'build', frame + source + image + selfhost + compiler)

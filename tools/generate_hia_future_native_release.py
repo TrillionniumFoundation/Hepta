@@ -152,7 +152,7 @@ def register_stage(paths, resources, published):
     table = ROOT / BOOT / 'release_stage_sources.tsv'
     lines = table.read_text('ascii').splitlines()
     header = lines[0].split('\t')
-    assert header[0] == 'stage' and 12 <= int(header[1]) <= 16
+    assert header[0] == 'HIASTG01' and 12 <= int(header[1]) <= 16
     records = [line for line in lines[1:] if line.split('\t')[1] != '13']
     before = [line for line in records if int(line.split('\t')[1]) < 13]
     after = [line for line in records if int(line.split('\t')[1]) > 13]
@@ -168,7 +168,7 @@ def register_stage(paths, resources, published):
     assert public_protocol in ('HIABFPP2', 'HIABFPP3')
     rows.append('framing\t13\t0\t' + public_protocol + '\tsource-bound-matching-inherited-future-family')
     output_count = sum(line.startswith('output\t') for line in records) + len(published)
-    final = ['stage\t' + str(max(int(header[1]), 13)) + '\t' + str(output_count)] + before + rows + after
+    final = ['HIASTG01\t' + str(max(int(header[1]), 13)) + '\t' + str(output_count)] + before + rows + after
     encoded = ('\n'.join(final) + '\n').encode('ascii')
     assert len(encoded) <= 262144 and output_count <= 128
     assert sum(line.startswith('compile\t') for line in final) <= 1024

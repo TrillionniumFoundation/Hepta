@@ -167,13 +167,13 @@ def constructor(recipe):
 
 
 def helpers(recipe):
-    from tools.build_hia_worker_release import INSTALLED_HELPERS
+    from tools.build_hia_worker_release import RELEASE_STAGE4_HELPERS
     from tools.build_hia_json_preflight import CANDIDATES
     author, kit_sources, _ = recipe.kit('source_helper_manifest.hepta', 'source_build_packer.hepta')
-    names = [CANDIDATES[kind][0] + '.hepta' for kind in INSTALLED_HELPERS]
+    names = [CANDIDATES[kind][0] + '.hepta' for kind in RELEASE_STAGE4_HELPERS]
     sources, images = recipe.compile({name: name for name in names})
     compiler = recipe.import_product('selfhost.image.bin')
-    for role, (kind, name) in enumerate(zip(INSTALLED_HELPERS, names, strict=True), 1):
+    for role, (kind, name) in enumerate(zip(RELEASE_STAGE4_HELPERS, names, strict=True), 1):
         image, source = images[name], sources[name]
         manifest = recipe.frame_run(author, 4, 1, role,
                                     [source, image, kit_sources['selfhost.hepta'], compiler])
@@ -350,7 +350,7 @@ def recipes():
         stage(rest)
     assert first.published == outputs(2)
     assert rest.published == [name for stage in range(4, 11) for name in outputs(stage)]
-    assert len(first.published) + len(rest.published) == 40
+    assert len(first.published) + len(rest.published) == 44
     return {RECIPE_NAMES[0]: first, RECIPE_NAMES[1]: rest}
 
 

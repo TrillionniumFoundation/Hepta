@@ -1,4 +1,5 @@
-stage	14	84
+HIASTG01	14	88
+stage	1	safe-core-prove
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -251,6 +252,8 @@ compile	4	helpers	agent_inspection.hepta	agent_inspection.hepta
 compile	4	helpers	agent_identity.hepta	agent_identity.hepta
 compile	4	helpers	elf_shared_linker.hepta	elf_shared_linker.hepta
 compile	4	helpers	scalar_reference.hepta	scalar_reference.hepta
+compile	4	helpers	core_json_bytes.hepta	core_json_bytes.hepta
+compile	4	helpers	nominal_tokens.hepta	nominal_tokens.hepta
 kit	4	source_helper_manifest.hepta	source_build_packer.hepta
 output	4	agent-schema-manifest.json
 output	4	agent-schema.image.bin
@@ -268,6 +271,10 @@ output	4	elf-shared-linker-manifest.json
 output	4	elf-shared-linker.image.bin
 output	4	scalar-reference-manifest.json
 output	4	scalar-reference.image.bin
+output	4	core-json-bytes-manifest.json
+output	4	core-json-bytes.image.bin
+output	4	nominal-tokens-manifest.json
+output	4	nominal-tokens.image.bin
 framing	4	1	HIAHLM01	hia-wire-policy-checks-required
 stage	5	agent-store
 need	5	0	hia-source-build

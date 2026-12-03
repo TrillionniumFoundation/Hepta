@@ -105,7 +105,7 @@ def register_stage(paths,resources,published,*,root=ROOT):
     from tools.hia_native_release_dependencies import read_source_table
     table=Path(root)/BOOT/'release_stage_sources.tsv'
     lines=table.read_text('ascii').splitlines()
-    if not lines or len(lines[0].split('\t'))!=3 or lines[0].split('\t')[0]!='stage':
+    if not lines or len(lines[0].split('\t'))!=3 or lines[0].split('\t')[0]!='HIASTG01':
         raise ValueError('missing native release source table header')
     records=[line for line in lines[1:] if int(line.split('\t')[1])!=14]
     before=[line for line in records if int(line.split('\t')[1])<14]
@@ -113,7 +113,7 @@ def register_stage(paths,resources,published,*,root=ROOT):
     records=before+registration(paths,resources,published)+after
     stages=max(int(line.split('\t')[1]) for line in records)
     outputs=sum(line.startswith('output\t') for line in records)
-    raw=('\n'.join([f'stage\t{stages}\t{outputs}',*records])+'\n').encode('ascii')
+    raw=('\n'.join([f'HIASTG01\t{stages}\t{outputs}',*records])+'\n').encode('ascii')
     read_source_table(raw)
     if len(raw)>262144:
         raise ValueError('native release source table exceeds its retained byte budget')

@@ -8,7 +8,7 @@ import subprocess
 import unittest
 
 from tools.build_hia_json_preflight import CANDIDATES, _image_manifest
-from tools.build_hia_worker_release import INSTALLED_HELPERS
+from tools.build_hia_worker_release import RELEASE_STAGE4_HELPERS
 from tools.generate_hia_release_stage_recipes import ROOT, PROGRAMS, RECIPE_NAMES
 
 
@@ -71,7 +71,7 @@ class ReleaseStageRecipeSourceTests(unittest.TestCase):
             actual.extend(names)
         expected = [*outputs(2), *(name for stage in range(4, 11) for name in outputs(stage))]
         self.assertEqual(actual, expected)
-        self.assertEqual(len(set(actual)), 40)
+        self.assertEqual(len(set(actual)), 44)
 
     def test_transport_resources_rederive_from_original_flow_sources(self):
         from tools.generate_hia_release_stage_recipes import read_adapters
@@ -130,7 +130,7 @@ class ReleaseStageSemanticGuardTests(unittest.TestCase):
         return False
 
     def test_each_helper_binds_exact_source_image_compiler_and_manifest_schema(self):
-        for ordinal, kind in enumerate(INSTALLED_HELPERS, 1):
+        for ordinal, kind in enumerate(RELEASE_STAGE4_HELPERS, 1):
             source, image, compiler = b'source\0' * 11, b'\x7fimage\xff' * 9, b'compiler' * 65
             protocol = CANDIDATES[kind][1]
             expected = _image_manifest(kind, protocol, source, image,
@@ -149,7 +149,7 @@ class ReleaseStageSemanticGuardTests(unittest.TestCase):
             self.assertFalse(self.check(5, ordinal, [variants[0], source, image, compiler + b'x']))
 
     def test_helper_rejects_duplicate_unknown_missing_and_trailing_fields(self):
-        kind = INSTALLED_HELPERS[0]
+        kind = RELEASE_STAGE4_HELPERS[0]
         protocol = CANDIDATES[kind][1]
         parts = [b'', b'image', b'compiler']
         expected = _image_manifest(kind, protocol, *parts[:2], protocol + '.image.bin', sha256(parts[2]).hexdigest())
@@ -160,7 +160,7 @@ class ReleaseStageSemanticGuardTests(unittest.TestCase):
                     json.dumps(dict(expected, unknown='x')).encode()):
             self.assertFalse(self.check(5, 1, [bad, *parts]))
         self.assertFalse(self.check(5, 0, [raw, *parts]))
-        self.assertFalse(self.check(5, 9, [raw, *parts]))
+        self.assertFalse(self.check(5, len(RELEASE_STAGE4_HELPERS) + 1, [raw, *parts]))
 
     @unittest.skipUnless(os.environ.get('HIA_TEST_ARTIFACT_DESCRIPTOR'),
                          'requires an actual source-built artifact publisher')

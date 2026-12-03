@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-03",
+  "scope": "BOOTSTRAP_DEVELOPMENT_ONLY",
+  "base": "72740bdbc2e755e3f1c087327854cc2b6b390f4e",
+  "base_tree": "83a16d8fb332153a62e2962bf81091ef11c7300a",
+  "stage1_label": "New descriptive label from existing stage-1 output, not historical recovery.",
+  "publications": 84,
+  "stages": 14,
+  "source_table_required_source_paths": 475,
+  "source_files": [
+    {
+      "path": "examples/hia_bootstrap/release_stage_sources.tsv",
+      "base_blob": "032c71d667c7602a08f4829dfd6a2d1180c9846e",
+      "sha256": "368038c2a2548db07a32b91a95f7ae053f9b81c38a99b4a6947fd889dcb0020b"
+    },
+    {
+      "path": "tools/hia_native_release_dependencies.py",
+      "base_blob": "fb34d33389ffe61ddb0d1406ecd6e153ebcefef7",
+      "sha256": "a69f60f76d620bb121abc0196f33d5e969ded84504b25e8a0f047d1a1a37be53"
+    },
+    {
+      "path": "tools/generate_hia_native_controller_release.py",
+      "base_blob": "b6a941c90929a5e7b7cc1ff91e5051030a8dd7c2",
+      "sha256": "4c9254e430041501588046fb2beb89cb6d79aa0e4f7dd4994da40bf41fda5249"
+    },
+    {
+      "path": "tools/generate_hia_native_runtime_release.py",
+      "base_blob": "3e0d39d3632ffda37084dd9f52e092eff5d7b3a6",
+      "sha256": "e8a0a470e6b7deed1d3f2af9b370e3beed1422476deaa99df116b8481bc2cf4c"
+    },
+    {
+      "path": "tools/generate_hia_future_native_release.py",
+      "base_blob": "ffcbe4ce5d094a597159411e4666403e9be57c00",
+      "sha256": "25cc71ae5667b5789b49cc1c56ad7af1cf25751a8ebe125d3ac75793e0b23f42"
+    },
+    {
+      "path": "tools/generate_hia_generation_lease_native_release.py",
+      "base_blob": "f3303c624d7d3f34634eea4f17e5482e077f4451",
+      "sha256": "20f6b50cb12a68aab3e3a73c94633fff77108485f2e44c190217c15ec6c57199"
+    },
+    {
+      "path": "tests/test_hia_native_release_dependencies.py",
+      "base_blob": "35cc4d18c50f80c40f3c06d1943c7120b6452275",
+      "sha256": "6109e5b09ea2d559103683d9c7ab789077ac903e7260034eeb9f61b20fb0622e"
+    },
+    {
+      "path": "tests/test_hia_release_stage_plan.py",
+      "base_blob": "62d81d34e4cc07b0d20513fab902220d2512e24f",
+      "sha256": "bf23d9e2a00a02664654ea020a8c39f6b3a21e274382d720cca8383c398122eb"
+    }
+  ],
+  "retained_native_planner": {
+    "source_commit": "e4661c9ac0dd51231a25ef8ba9bcd077a8c95dbe",
+    "elf_sha256": "4fd5babcfc87b67bb2b0d86a25c94a5fa260c674fc9638d45635daded95cee36",
+    "scope": "Explicit development bootstrap; not matching-source cold."
+  },
+  "controls": [
+    {
+      "job": "1a23c6e5c73-e37d-5538",
+      "exit": 0,
+      "host": "ai395",
+      "scope": "Actual source reader before/after in memory; 1 acceptance, 5 refusals; 84 publications and 475 sources unchanged."
+    },
+    {
+      "job": "1a23c6f4842-e37d-5559",
+      "exit": 1,
+      "host": "ai395",
+      "scope": "Stages 11-13 each completed two exact table regenerations; stage 14 initially failed because the test harness injected the patched reader under the wrong module key. Original stderr retained."
+    },
+    {
+      "job": "1a23c6faa7d-e37d-5565",
+      "exit": 0,
+      "host": "ai395",
+      "scope": "Corrected module binding; stage 14 repaired stale 13/81 header and generated the identical 14/84 table twice."
+    },
+    {
+      "job": "1a23c702cd3-e37d-5578",
+      "exit": 0,
+      "host": "ai395",
+      "scope": "Original complete native table test and all 11 original malformed-plan cases executed with corrected current table count; 2 test methods PASS."
+    }
+  ],
+  "unknown": {
+    "job": "1a23c6b407f-e37d-54e8",
+    "key": "hia-stage-table-protocol-20261203-v1",
+    "status": "launch_unknown; subsequent original status/dir read reported FileNotFound; not replayed. Independent narrower controls did not write that candidate directory."
+  },
+  "limitations": [
+    "No production release execution or matching-source cold admission.",
+    "The 88-publication Stage 4 recipe remains a separate candidate; no expansion in this commit.",
+    "Whole test suites and regenerated source authority not executed/updated in this commit.",
+    "No canonical ref changed."
+  ],
+  "whole": false,
+  "production_activated": false
+}

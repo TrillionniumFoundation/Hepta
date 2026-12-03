@@ -55,6 +55,8 @@ INSTALLED_HELPERS = (
     'agent-schema', 'agent-response-schema', 'agent-verify-response-schema',
     'agent-discovery', 'agent-inspection', 'agent-identity', 'elf-shared-linker', 'scalar-reference',
 )
+# Stage 4 also publishes these explicit native images. Keep Worker role ordinals stable.
+RELEASE_STAGE4_HELPERS = (*INSTALLED_HELPERS, 'core-json-bytes', 'nominal-tokens')
 ADDITIONAL_HELPERS = (
     'worker-request', 'agent-journal', 'execution-budget', 'candidate-budget',
     'agent-read-page', 'agent-read-request', 'inspection-request', 'slot-ledger', 'execution-ledger', 'scalar-symbolic',

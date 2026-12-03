@@ -253,6 +253,8 @@ CANDIDATES = {
     'evaluate-reference-wire': ('evaluate_reference_wire', 'evaluate-reference-wire'),
     'evaluate-reference-wire-filter': ('evaluate_reference_wire_filter_packer', 'evaluate-reference-wire-filter'),
     'scalar-reference': ('scalar_reference', 'scalar-reference'),
+    'core-json-bytes': ('core_json_bytes', 'core-json-bytes'),
+    'nominal-tokens': ('nominal_tokens', 'nominal-tokens'),
     'scalar-symbolic': ('scalar_symbolic', 'scalar-symbolic'),
     'cnf': ('cnf', 'cnf'),
     'elf-linker-filter': ('elf_linker_filter_packer', 'elf-linker-filter'),
