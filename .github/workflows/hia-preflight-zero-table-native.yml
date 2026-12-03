@@ -2,7 +2,7 @@ name: Exact D93 zero-table native ABI and all170-case comparison
 on:
   push:
     branches:
-      - 'codex/evidence-preflight-zero-table-native-full170-20261203-a0c846c577cc-v1'
+      - 'codex/evidence-preflight-zero-table-native-full170-20261203-a0c846c577cc-v2'
 permissions:
   contents: read
 jobs:
@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "CUSTODY=$RUNNER_TEMP/preflight-zero-table-full170-v1" >> "$GITHUB_ENV"
+          echo "CUSTODY=$RUNNER_TEMP/preflight-zero-table-full170-v2" >> "$GITHUB_ENV"
       - name: Run all eight original owner controls and the explicit argv control
         shell: bash
         run: |
@@ -46,19 +46,22 @@ jobs:
           timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/explicit_argv_owner_controls.py \
             --component "$GITHUB_WORKSPACE/observer/.github/scripts/opcode_process_owner.py" --sha256 7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130 \
             --controls "$CUSTODY-owner-controls" --output "$CUSTODY-argv-controls"
+      - name: Run twelve actual outer cancellation and bounded-publication controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          BOUNDED_OUTER_CONTROL_OUTPUT="$CUSTODY-bounded-controls" timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/bounded_outer_controls.py
       - name: Restore all 170 original inputs and the completed exact source proof within 300 seconds
         shell: bash
         run: |
           set -euo pipefail
           umask 077
           set +e
-          python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode restore \
+          timeout --signal=TERM --kill-after=3s 300s python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode restore \
             --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
-            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 c67088f0df553f439c2afe9bb30530d37607ceccd41ad814eb65890add3da2c6
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 ee5f6898bc6bcedcb4aa3197cb851a19a5f0daa3caf7cf35ee1ba99cab2fea61 --pins-sha256 b20c6c68a4b5499502f5980c4748e42fbad5f5b76065f2765b900f43b906f671
           code=$?
           set -e
-          if [ -f "$CUSTODY/restore.stdout" ]; then cat "$CUSTODY/restore.stdout"; fi
-          if [ -f "$CUSTODY/restore.stderr" ]; then cat "$CUSTODY/restore.stderr"; fi
           exit "$code"
       - name: Rebuild both stages and complete all 144 native ABI calls within 180 seconds
         shell: bash
@@ -66,13 +69,11 @@ jobs:
           set -euo pipefail
           umask 077
           set +e
-          python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode construct \
+          timeout --signal=TERM --kill-after=3s 180s python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode construct \
             --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
-            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 c67088f0df553f439c2afe9bb30530d37607ceccd41ad814eb65890add3da2c6
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 ee5f6898bc6bcedcb4aa3197cb851a19a5f0daa3caf7cf35ee1ba99cab2fea61 --pins-sha256 b20c6c68a4b5499502f5980c4748e42fbad5f5b76065f2765b900f43b906f671
           code=$?
           set -e
-          if [ -f "$CUSTODY/construct.stdout" ]; then cat "$CUSTODY/construct.stdout"; fi
-          if [ -f "$CUSTODY/construct.stderr" ]; then cat "$CUSTODY/construct.stderr"; fi
           exit "$code"
       - name: Run all170 original cases in A-A and A-B-B-A order within 180 seconds
         shell: bash
@@ -80,13 +81,11 @@ jobs:
           set -euo pipefail
           umask 077
           set +e
-          python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode compare \
+          timeout --signal=TERM --kill-after=3s 180s python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode compare \
             --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
-            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 c67088f0df553f439c2afe9bb30530d37607ceccd41ad814eb65890add3da2c6
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 ee5f6898bc6bcedcb4aa3197cb851a19a5f0daa3caf7cf35ee1ba99cab2fea61 --pins-sha256 b20c6c68a4b5499502f5980c4748e42fbad5f5b76065f2765b900f43b906f671
           code=$?
           set -e
-          if [ -f "$CUSTODY/compare.stdout" ]; then cat "$CUSTODY/compare.stdout"; fi
-          if [ -f "$CUSTODY/compare.stderr" ]; then cat "$CUSTODY/compare.stderr"; fi
           exit "$code"
       - name: Preserve all raw evidence and failures
         if: ${{ always() }}
@@ -100,3 +99,4 @@ jobs:
             ${{ env.CUSTODY }}
             ${{ env.CUSTODY }}-owner-controls
             ${{ env.CUSTODY }}-argv-controls
+            ${{ env.CUSTODY }}-bounded-controls

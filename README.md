@@ -7,3 +7,12 @@ All35 construction owner calls (34 compiler/tool calls plus one original Python 
 Budgets stay restoration300 seconds, construction180, comparison180, each native owner20 seconds and cleanup3 seconds, isolated job20 minutes. No timeout is enlarged. The source15 proof is the exact previous actual result, not a new source test invocation. The original two observer HOLD runs remain distinct. Successful completion qualifies only this exact component scope; it does not qualify wholecold180, Slot248/bootstrap6 at1800 seconds, installed acceptance, or statistical stability. No candidate is adopted by this branch.
 
 The unchanged outer observer is retained in its original success-path scope; external cancellation/all-exception cleanup is not newly qualified. The isolated CI supervisor remains its documented fallback.
+
+
+## Bounded observer successor
+
+The original full170 run 47183304609 / job144528220768 was cancelled. Its compare completion, 1020 exchanges and raw upload remain unavailable; the old result is not reclassified. The known source gap was an unbounded multi-megabyte base64 report printed to the CI log, with the final deadline check only after flush. This is a source finding, not a proven cause of the original cancellation.
+
+This successor changes only the experimental observer and its workflow. It preserves all original152 positive and18 refusal cases, all6 arms, exactD93 bytes, original144 ABI calls, original35 construction calls, the original20-second child work and3-second cleanup bounds, and original300/180/180 phase budgets. The complete reports, stdout, stderr and exchanges remain in the original artifact directories. The success log contains a bounded4096-byte summary with complete report byte count and SHA256.
+
+The outer observer reuses the final Runtime trace cancellation helpers byte-for-byte. A sole main thread/defaultSIGCHLD owns the unreaped child; WNOWAIT keeps the process-group identity until the last signal; one3-second cleanup window terminates/kills/reaps the child/group. A phase alarm and a workflow timeout at the same original work budget with kill-after3 provide a bounded publication/termination path. The original8 owner and1 argv controls remain unchanged;12 additional real subprocess controls exercise this observer. These are observer controls and do not establish native/compiler/cold qualification.
