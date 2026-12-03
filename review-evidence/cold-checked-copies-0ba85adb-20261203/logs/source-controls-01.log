@@ -1,0 +1,27 @@
+test_hia_cold_codec_loops (unittest.loader._FailedTest.test_hia_cold_codec_loops) ... ERROR
+test_changed_original_range_or_entry_checks_are_refused (tests.test_hia_cold_checked_copies.ColdCheckedCopyScopeTests.test_changed_original_range_or_entry_checks_are_refused) ... ok
+test_inverse_refuses_changed_copy_direction_mask_and_extra_branch (tests.test_hia_cold_checked_copies.ColdCheckedCopyScopeTests.test_inverse_refuses_changed_copy_direction_mask_and_extra_branch) ... ok
+test_inverse_retains_every_previous_actor_function_and_guard (tests.test_hia_cold_checked_copies.ColdCheckedCopyScopeTests.test_inverse_retains_every_previous_actor_function_and_guard) ... ok
+test_word_store_capability_is_not_added_to_the_original_nonword_profile (tests.test_hia_cold_checked_copies.ColdCheckedCopyScopeTests.test_word_store_capability_is_not_added_to_the_original_nonword_profile) ... ok
+
+======================================================================
+ERROR: test_hia_cold_codec_loops (unittest.loader._FailedTest.test_hia_cold_codec_loops)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_hia_cold_codec_loops
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/be1f6ba90635/native-cold-codec-20261203/candidate-source/tests/test_hia_cold_codec_loops.py", line 11, in <module>
+    from tools import generate_hia_seed_bulk_backend as seed
+  File "/workspace/scratch/be1f6ba90635/native-cold-codec-20261203/candidate-source/tools/generate_hia_seed_bulk_backend.py", line 15, in <module>
+    from tools.generate_hia_worker_config_json import document
+  File "/workspace/scratch/be1f6ba90635/native-cold-codec-20261203/candidate-source/tools/generate_hia_worker_config_json.py", line 12, in <module>
+    from tools.generate_hia_json_preflight import SOURCE as BASE
+ModuleNotFoundError: No module named 'tools.generate_hia_json_preflight'
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.665s
+
+FAILED (errors=1)

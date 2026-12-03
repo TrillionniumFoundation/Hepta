@@ -1,0 +1,142 @@
+{
+  "schema": "hepta.cold-codec-disjoint-native-controls.v1",
+  "scope": "development component only; full cold remains unqualified",
+  "source_head": "ddb768c8a2bd627b8fc0fd7c25296d1bc13cd1ea",
+  "compiler": {
+    "path": "/home/qq/HeptaRuntimeTasks/dot-p0-package-be1f6ba90635/current-cold.native-cold/cold/qualification/base/B3.flat",
+    "bytes": 641344,
+    "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+  },
+  "products": {
+    "baseline": {
+      "source_bytes": 26301,
+      "source_sha256": "9ed68a87777c623b520ebcb2bd3275bdfba06b5c1bce13e8278b606487b077f2",
+      "image_bytes": 30156,
+      "image_sha256": "38bbd8fb83d464cdfa35e8da0d180b05ae375a4234c8a0c6a2d782d03f97e6d3",
+      "functions": 7,
+      "blocks": 102,
+      "ops": 470,
+      "compile_seconds": 0.017711305059492588
+    },
+    "candidate": {
+      "source_bytes": 28129,
+      "source_sha256": "c658e82ca4db85a0e5a6c3fa70b547e37051bd6a537a81d3e21e8d9d982f6611",
+      "image_bytes": 32562,
+      "image_sha256": "1dc1f5e364d0cdaa760be3f611e792287790f81103cd22dde999709c72142249",
+      "functions": 7,
+      "blocks": 108,
+      "ops": 497,
+      "compile_seconds": 0.034607386001880514
+    }
+  },
+  "candidate_source_sha256": "7f80110a03c64a8db270cfea9c53bc8c6587ee8f812a06aeee158afb75ebd27b",
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64"
+  },
+  "passed": true,
+  "full_cold_qualified": false,
+  "budget_changed": false,
+  "journals": [
+    {
+      "path": "/workspace/scratch/be1f6ba90635/native-D3-formal-47142578422/journals-01/hia-formal-cold.native-cold/cold/qualification/modified-cli/evidence.hiaqj",
+      "bytes": 6794069,
+      "sha256": "339bdd9975ce7b2a1622c74151b4770e1f1161539220fb9cd93c97415f06325e",
+      "chunks": 5667,
+      "backrefs_independently_decoded": 804,
+      "logical_bytes": 57284074,
+      "decoded_stream_sha256": "fb119c0f112ba64af175a5db40d40d5ecab38fbdaa0c1201a3698a84966ca1af",
+      "records": 836,
+      "complete_record_state": {
+        "partial_header": 0,
+        "payload_remaining": 0
+      },
+      "every_chunk_full_workspace_compared": true,
+      "final_workspace_sha256": "dd246679ffb003207af48910439bad293e1954add7e1488fce3b86a71a47e78e",
+      "native_call_seconds": [
+        0.27428154,
+        0.19860238
+      ],
+      "elapsed_seconds": 2.8977025909989607,
+      "same_chunk_benchmark": {
+        "encoded_bytes": 11804,
+        "encoded_sha256": "c0e64d5c40423ff5d7d44b12698536bfc9a2aefc1ff9585ab46203e5e9ea6a28",
+        "iterations_per_sample": 500,
+        "sample_seconds": [
+          [
+            0.137296133,
+            0.096485768,
+            0.09755901,
+            0.10237307
+          ],
+          [
+            0.068134593,
+            0.071652403,
+            0.070796557,
+            0.067732007
+          ]
+        ],
+        "median_seconds": [
+          0.09996604,
+          0.069465575
+        ],
+        "candidate_over_baseline": 0.6948917352332852
+      }
+    },
+    {
+      "path": "/workspace/scratch/be1f6ba90635/native-D3-formal-47142578422/journals-01/hia-formal-cold.native-cold/cold/qualification/original-signed/evidence.hiaqj",
+      "bytes": 47856987,
+      "sha256": "3a5ca07be5429a1fefbe08e188b1faf7a9f6626b53c2a852c3e2849ecfe1380f",
+      "chunks": 131588,
+      "backrefs_independently_decoded": 16160,
+      "logical_bytes": 1169473114,
+      "decoded_stream_sha256": "f1314fdceea02c109bec7a79922134696144ac8c7936aa1f3f329e1d2f11cc77",
+      "records": 22544,
+      "complete_record_state": {
+        "partial_header": 0,
+        "payload_remaining": 0
+      },
+      "every_chunk_full_workspace_compared": true,
+      "final_workspace_sha256": "d93c73983725e1a187c63c77f0d15c85943d0bdda568d8582bdbd53d08e6afe9",
+      "native_call_seconds": [
+        3.195006236,
+        2.395960948
+      ],
+      "elapsed_seconds": 56.51170328200169,
+      "same_chunk_benchmark": {
+        "encoded_bytes": 12499,
+        "encoded_sha256": "0691c4e08a0f8a23688f19a1abf287d849a4fa4609cbcde16af09b2da36ccdca",
+        "iterations_per_sample": 500,
+        "sample_seconds": [
+          [
+            0.091708825,
+            0.083470471,
+            0.082919118,
+            0.087213953
+          ],
+          [
+            0.066756215,
+            0.059839244,
+            0.062156319,
+            0.0582316
+          ]
+        ],
+        "median_seconds": [
+          0.085342212,
+          0.0609977815
+        ],
+        "candidate_over_baseline": 0.7147433851374745
+      }
+    }
+  ],
+  "controls": {
+    "native_full_workspace_cases": 2095,
+    "explicit_short_literal_tail_cases": 35,
+    "wrapper_domain_refusals": 5,
+    "rejected_cases": 1534,
+    "valid_boundary_cases": 87,
+    "workspace_compared_bytes_each_case": 4194304,
+    "output_preserved": true
+  },
+  "elapsed_seconds": 63.591847720999795
+}
