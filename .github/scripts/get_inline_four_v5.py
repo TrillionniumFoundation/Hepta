@@ -125,7 +125,7 @@ def alpha_inverse(old,new,get_name):
                 assert len(candidate["args"])==len(candidate["out"])==1 and candidate["out"][0]["type"]=="usize"
                 assert rename[candidate["args"][0]]==op["args"][1]
                 temp=candidate["out"][0]["name"]
-                assert temp not in rename and uses[temp]==1
+                assert temp not in rename and uses.get(temp,0)==1
                 assert load["op"]=="buffer.load.u64.le" and load["attrs"]=={} and len(load["args"])==2
                 assert rename[load["args"][0]]==op["args"][0] and load["args"][1]==temp
                 bind(load["out"],op["out"])
@@ -196,7 +196,7 @@ def main():
     closure_raw,closure_version=held(args.closure.absolute(),1<<20)
     assert pin(closure_raw)=={"bytes":9458,"sha256":"60b9b7ff8009be1dc56383df2e53654460a1fe599e53010b495e3c60f51267c9"}
     closure=json.loads(closure_raw)
-    report={"schema":"hepta.selfhost.four-get-inline-source-component.v4","status":"HOLD",
+    report={"schema":"hepta.selfhost.four-get-inline-source-component.v5","status":"HOLD",
       "source_commit":"5cd0aac79eb88481930ff777cbcce5a566b5ab9a","budget_seconds":120,
       "source_only":True,"native_constructed":False,"native_qualified":False,"performance_measured":False,
       "whole_cold_qualified":False,"private_call_frame_equivalence":"PENDING_ACTUAL_IMAGE_AND_BOUNDARY_CONTROLS",
@@ -321,7 +321,7 @@ def main():
         report["elapsed_seconds"]=time.monotonic()-START
         report_pin=write(out,"report.json",report)
         check()
-        print("GET_INLINE_FOUR_V4_SOURCE_RESULT "+json.dumps({"status":report["status"],"counts":report["counts"],"outputs":report["outputs"],"report":report_pin,"elapsed_seconds":time.monotonic()-START},sort_keys=True),flush=True)
+        print("GET_INLINE_FOUR_V5_SOURCE_RESULT "+json.dumps({"status":report["status"],"counts":report["counts"],"outputs":report["outputs"],"report":report_pin,"elapsed_seconds":time.monotonic()-START},sort_keys=True),flush=True)
         check()
     except BaseException as error:
         report.update(status="HOLD",error_type=type(error).__name__,error=str(error),elapsed_seconds=time.monotonic()-START)

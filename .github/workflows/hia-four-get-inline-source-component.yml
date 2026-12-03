@@ -2,7 +2,7 @@ name: Four checked get sites isolated source component
 on:
   push:
     branches:
-      - 'codex/evidence-selfhost-four-get-inline-20261203-a0c846c577cc-v4'
+      - 'codex/evidence-selfhost-four-get-inline-20261203-a0c846c577cc-v5'
 permissions:
   contents: read
 jobs:
@@ -32,17 +32,17 @@ jobs:
           umask 077
           set +e
           timeout --signal=TERM --kill-after=3s 120s \
-            python -I -B observer/.github/scripts/get_inline_four_v4.py \
+            python -I -B observer/.github/scripts/get_inline_four_v5.py \
             --source "$GITHUB_WORKSPACE/source" \
             --closure "$GITHUB_WORKSPACE/observer/.github/scripts/get_inline_source_closure_v3.json" \
-            --output "$RUNNER_TEMP/get-inline-four-source-v4" \
-            --self-sha256 427b28613f373e9cdfdd77a60470049692eeecd56dbe5b1abfa0c2b4633d2197 \
-            > "$RUNNER_TEMP/get-inline-four-source-v4.stdout" \
-            2> "$RUNNER_TEMP/get-inline-four-source-v4.stderr"
+            --output "$RUNNER_TEMP/get-inline-four-source-v5" \
+            --self-sha256 bc85bb43a64caf4d37c9f4c6af3ca6070e015b12e872718ee3b4f66b4c1f4fe1 \
+            > "$RUNNER_TEMP/get-inline-four-source-v5.stdout" \
+            2> "$RUNNER_TEMP/get-inline-four-source-v5.stderr"
           result=$?
           set -e
-          cat "$RUNNER_TEMP/get-inline-four-source-v4.stdout"
-          cat "$RUNNER_TEMP/get-inline-four-source-v4.stderr"
+          cat "$RUNNER_TEMP/get-inline-four-source-v5.stdout"
+          cat "$RUNNER_TEMP/get-inline-four-source-v5.stderr"
           exit "$result"
       - name: Preserve complete bounded source outcome in the original job log
         if: ${{ always() }}
@@ -52,8 +52,8 @@ jobs:
           timeout --signal=TERM --kill-after=3s 45s python -I -B - "$RUNNER_TEMP" <<'PY'
           import base64,hashlib,io,json,lzma,os,stat,sys,tarfile,time
           from pathlib import Path
-          start=time.monotonic();root=Path(sys.argv[1]);out=root/"get-inline-four-source-v4"
-          paths=[root/"get-inline-four-source-v4.stdout",root/"get-inline-four-source-v4.stderr"]
+          start=time.monotonic();root=Path(sys.argv[1]);out=root/"get-inline-four-source-v5"
+          paths=[root/"get-inline-four-source-v5.stdout",root/"get-inline-four-source-v5.stderr"]
           if out.exists():
               assert out.is_dir() and not out.is_symlink()
               paths+=sorted(out.iterdir())
@@ -88,22 +88,26 @@ jobs:
               assert len(tar.getmembers())==len(members)
               for entry,item in zip(tar.getmembers(),members):
                   assert entry.name==item["path"] and entry.mode==item["mode"] and tar.extractfile(entry).read()==raws[entry.name]
-          archive=root/"get-inline-four-source-v4-evidence.tar.xz"
+          archive=root/"get-inline-four-source-v5-evidence.tar.xz"
           with archive.open("xb") as stream:
               stream.write(packed);stream.flush();os.fsync(stream.fileno())
           assert archive.read_bytes()==packed
-          print("GET_INLINE_FOUR_V4_COMPLETE_RAW_EVIDENCE "+json.dumps({"schema":"hepta.four-get-inline.raw-source-outcome.v1","retention_complete":True,"does_not_reclassify_source_result":True,"members":members,"decoded_bytes":total,"archive":{"bytes":len(packed),"sha256":hashlib.sha256(packed).hexdigest(),"base64":base64.b64encode(packed).decode()}},sort_keys=True),flush=True)
+          for item in members:
+              if item["path"].endswith(("/report.json","/failure.json","/full-alpha-witness.json")):
+                  assert item["bytes"]<=1<<20
+                  print("GET_INLINE_FOUR_V5_COMPLETE_SMALL_FILE "+json.dumps({"member":item,"content_base64":base64.b64encode(raws[item["path"]]).decode()},sort_keys=True),flush=True)
+          print("GET_INLINE_FOUR_V5_COMPLETE_RAW_EVIDENCE "+json.dumps({"schema":"hepta.four-get-inline.raw-source-outcome.v1","retention_complete":True,"does_not_reclassify_source_result":True,"members":members,"decoded_bytes":total,"archive":{"bytes":len(packed),"sha256":hashlib.sha256(packed).hexdigest(),"base64":base64.b64encode(packed).decode()}},sort_keys=True),flush=True)
           assert time.monotonic()-start<45
           PY
       - name: Retain complete candidate, source relation and every actual outcome
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: get-inline-four-source-component-v4
+          name: get-inline-four-source-component-v5
           if-no-files-found: warn
           compression-level: 9
           path: |
-            ${{ runner.temp }}/get-inline-four-source-v4
-            ${{ runner.temp }}/get-inline-four-source-v4.stdout
-            ${{ runner.temp }}/get-inline-four-source-v4.stderr
-            ${{ runner.temp }}/get-inline-four-source-v4-evidence.tar.xz
+            ${{ runner.temp }}/get-inline-four-source-v5
+            ${{ runner.temp }}/get-inline-four-source-v5.stdout
+            ${{ runner.temp }}/get-inline-four-source-v5.stderr
+            ${{ runner.temp }}/get-inline-four-source-v5-evidence.tar.xz
