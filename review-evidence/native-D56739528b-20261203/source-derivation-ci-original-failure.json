@@ -1,0 +1,32 @@
+{
+  "schema": "hepta.original-ci-first-error-observation.v1",
+  "head": "6739528b8b3c8aae24270547b8ce7529db45296b",
+  "run": 47180660079,
+  "job": 144518692163,
+  "passed_before_failure": [
+    "clean exact source and roots",
+    "complete source capture",
+    "trace support",
+    "15-source native preseed"
+  ],
+  "failing_step": "Qualify the bounded native edge profiles and descriptor custody",
+  "python": "3.12.14",
+  "tests": 76,
+  "errors": 2,
+  "failures": 0,
+  "first_error": "ModuleNotFoundError: No module named 'setuptools'",
+  "production_fix_required": false,
+  "ci_prerequisite_fix_required": true,
+  "all_original_gates_preserved": true,
+  "excerpt": [
+    "2026-12-03T19:04:53.2580795Z ERROR: test_actual_backend_executes_its_complete_current_module (tests.test_hia_native_default_host_binding_history.NativeDefaultHostBindingHistoryTests.test_actual_backend_executes_its_complete_current_module)",
+    "2026-12-03T19:04:53.2595780Z ModuleNotFoundError: No module named 'setuptools'",
+    "2026-12-03T19:04:53.2597438Z ERROR: test_explicit_reference_selection_does_not_change_production_default (tests.test_hia_reference_profile_history.ReferenceProfileContinuityTests.test_explicit_reference_selection_does_not_change_production_default)",
+    "2026-12-03T19:04:53.2602739Z ModuleNotFoundError: No module named 'setuptools'",
+    "2026-12-03T19:04:53.2603617Z Ran 76 tests in 43.573s",
+    "2026-12-03T19:04:53.2603888Z FAILED (errors=2)",
+    "2026-12-03T19:04:55.0214791Z SHA256 digest of uploaded artifact zip is 3763166eafe22a16dd6141aac64373fb31f559aec9b2d55b6b7e40ee107a704f",
+    "2026-12-03T19:04:55.4448777Z Artifact hia-native-source-derivation-evidence.zip successfully finalized. Artifact ID 15762404036",
+    "2026-12-03T19:04:55.4449931Z Artifact hia-native-source-derivation-evidence has been successfully uploaded! Final size is 6290956 bytes. Artifact ID is 15762404036"
+  ]
+}
