@@ -30,7 +30,8 @@ jobs:
         with:
           python-version: '3.14.4'
       - name: Install independent reference libraries
-        run: python -m pip install --only-binary=:all: z3-solver==4.15.4.0 jsonschema==4.26.0
+        run: >-
+          python -m pip install --only-binary=:all: z3-solver==4.15.4.0 jsonschema==4.26.0
       - name: Execute the closed bundle, complete native receipts and real TCP recovery
         run: >-
           python -I -B tools/qualify_hia_apple_lan_native.py
