@@ -1041,10 +1041,17 @@ def next_token(s:readbuf, w:mutbuf) -> u64:
         put(w, 0, pos)
         return 0
     c = byte(s, pos)
-    if c == 10 or c == 40 or c == 41 or c == 44 or c == 58 or c == 61 or c == 123 or c == 125 or c == 45 or c == 62 or c == 91 or c == 93:
-        put(w, 8, c)
-        put(w, 0, pos + 1)
-        return 0
+    # Exact membership in the twelve ASCII punctuation bytes. The source
+    # byte is checked below 128, and the shift count is always in 0..63.
+    # Non-ASCII bytes keep the same later lexical refusal and source offset.
+    if c < 128:
+        val = 7205815478885811200
+        if c >= 64:
+            val = 2882303762188206080
+        if ((val >> (c & 63)) & 1) == 1:
+            put(w, 8, c)
+            put(w, 0, pos + 1)
+            return 0
     if c == 95:
         if pos + 1 == n or is_word(byte(s, pos + 1)) == 0:
             put(w, 8, 95)
