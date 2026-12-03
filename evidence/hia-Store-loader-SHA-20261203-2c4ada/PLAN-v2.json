@@ -1,0 +1,68 @@
+{
+  "schema": "hepta.Store-loader-SHA-finite-ABBA-plan.v2",
+  "source_commit": "d224b23e4b3455a6d659b7f031da784bfa10f4fe",
+  "source_tree": "5b298510fb9ce53c5c187ee74fec1a30054d97b4",
+  "baseline": "f514e5c4853e053d7de3ff363dff80f39d0a05b8",
+  "host": "ROG",
+  "frozen_input_preparation": {
+    "bytes": 19664,
+    "sha256": "aa6a106b5921df1ab1b690f69a9a78a529fe3a91c5bca298e242585cc1cf04fa"
+  },
+  "images": {
+    "A": {
+      "bytes": 1027127,
+      "sha256": "d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c"
+    },
+    "B": {
+      "bytes": 1028903,
+      "sha256": "746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811"
+    }
+  },
+  "unchanged_module_count": 4,
+  "unchanged_module_bytes": 4123767,
+  "untimed_controls": [
+    "complete-four-module-A-with-metadata-trace",
+    "complete-four-module-B-with-metadata-trace"
+  ],
+  "timing_order": [
+    "A",
+    "B",
+    "B",
+    "A"
+  ],
+  "post_timing_refusals": "flip the middle byte of each of the four actual module payloads; both images must refuse before readiness",
+  "native_call_count": 14,
+  "work_seconds": 120,
+  "cleanup_seconds": 3,
+  "owner_sha256": "51166edccbec513783dbcbf3611761634edd2c4f2d72e4e70779810f5f635c1b",
+  "driver": {
+    "bytes": 9261,
+    "sha256": "bb472b325fe2cf66ef41c9be3cdeddc2b3e2b19a0246bb20f40d74cab559251a",
+    "git_blob": "56c3b299e455e90ed531fee19897e61171ace393"
+  },
+  "automatic_retry": false,
+  "continue_after_failure": false,
+  "new_MCP_requests": 0,
+  "queries_or_transactions": 0,
+  "statistical_superiority_claim": false,
+  "whole_Worker_qualified": false,
+  "whole_cold_qualified": false,
+  "system_trace_observer": {
+    "path": "/usr/bin/strace",
+    "owner_uid": 0,
+    "regular_file": true,
+    "no_symlink": true,
+    "link_count": 1,
+    "group_or_world_writable": false,
+    "full_bytes_and_physical_identity_before_after": true
+  },
+  "prior_observer_HOLD": {
+    "commit": "79129dae5abdf3d6e9ea68c3db38dbfc70783184",
+    "job_id": "1a23ccf559f-e37d-5e49",
+    "report_sha256": "eeaff8162f2404a258cc710251a4cce7068f27cfde22091546102cdf2e62995e",
+    "actual_native_calls": 1,
+    "timing_calls": 0,
+    "reason": "the first trace omitted actual openat2 syscall; all original evidence retained"
+  },
+  "metadata_trace_checks": "Each of four exact named openat2(fd20) must feed complete contiguous pread64(fd16) and pwrite64(fd17), seals15, then an exact-size RX mmap; payload bytes are not printed."
+}
