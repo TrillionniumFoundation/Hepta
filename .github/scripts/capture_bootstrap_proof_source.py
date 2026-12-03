@@ -5,8 +5,8 @@ OUT=pathlib.Path(os.environ["RUNNER_TEMP"])/"bootstrap-proof-source-custody"
 OUT.mkdir(mode=0o700,exist_ok=True)
 BASE="93dc38752bc4300664d57aee58086a7c6d92fda8"
 OVERRIDES={
- "tools/hia_current_source_generation.py":{"bytes":172671,"sha256":"7d8bfd03c2383bbb60b213ff9ed98fe35193559faefbeca51e79f727caca99b7","git_blob":"288ee88abe30a0f5ba281a267a10d400ed9fe6f1","git_mode":"100644"},
- "tests/test_hia_bootstrap_proof_source_history.py":{"bytes":14845,"sha256":"ca00b2b62e0fa2058fa3a7a6dd54519b4b9f07d2bd90bcf2b0a960671b5b0919","git_blob":"3afc3500769c7cebeb3b2cfc25d6d280b93bc1a4","git_mode":"100644"}}
+ "tools/hia_current_source_generation.py":{"bytes":176067,"sha256":"ca37dcaada829257d4d0d9f5ded41c66e99fe86eab3f33a4b7aea268ba030b13","git_blob":"0e16e97b68201d28104c7180ec6803f37edf7423","git_mode":"100644"},
+ "tests/test_hia_bootstrap_proof_source_history.py":{"bytes":18091,"sha256":"e631779b99c43dac73959c0478a035838b6790927ecdcd53077fda7cd0261ae2","git_blob":"97a0f834f0eb076c46fabe5cb0419d152bdb8a5d","git_mode":"100644"}}
 def run(*args):
  return subprocess.check_output(["git","-C",str(ROOT),*args],timeout=30)
 def stamp(s):

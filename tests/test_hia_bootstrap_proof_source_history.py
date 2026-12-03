@@ -307,5 +307,68 @@ class RetainedProofCallerSourceTests(unittest.TestCase):
                     path.write_bytes(self.current[name])
 
 
+class RetainedReleaseInstallFixtureSourceTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(prefix="hia-retained-release-install-")
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve(strict=True)
+        self.name = generation.RELEASE_INSTALL_SOURCE
+        self.raw = (ROOT / self.name).read_bytes()
+        self.path = self.root / self.name
+        self.path.parent.mkdir(parents=True)
+        self.path.write_bytes(self.raw)
+        self.path.chmod(0o644)
+
+    def invoke(self):
+        history = generation.PhysicalHistory(self.root, Path.read_bytes)
+        sources, review = generation._retained_release_install_source(history, (self.name,))
+        return sources, review, history
+
+    def test_complete_current_fixture_maps_to_the_original_131_source_pin(self):
+        before = self.path.read_bytes(), self.path.stat().st_ctime_ns
+        sources, review, history = self.invoke()
+        self.assertEqual(generation.pin(self.raw), {
+            "bytes": 35712, "sha256": "d0b8ab7ad1b63837a9fa26956a0a9848f06422c45ebed66c89af19e0e56159cc"})
+        self.assertEqual(generation.pin(sources[self.name]), {
+            "bytes": 35511, "sha256": "e9066cee6b34ebdf59e68f12a1493c45c57a611860b09c7d18a507b78811a240"})
+        self.assertEqual(history.captures, {self.name: self.raw})
+        self.assertEqual(history.prior_sources, {})
+        self.assertTrue(review["complete_inverse_and_forward_replay_verified"])
+        self.assertIs(review["physical_capture_rewritten"], False)
+        self.assertIs(review["current_product_execution_qualified"], False)
+        self.assertIs(review["whole_native_stack_qualified"], False)
+        self.assertEqual((self.path.read_bytes(), self.path.stat().st_ctime_ns), before)
+
+    def test_complete_prior_fixture_remains_a_legacy_source_without_new_authorities(self):
+        prior = generation.release_install_source_predecessor(self.raw)
+        self.path.write_bytes(prior)
+        sources, review, history = self.invoke()
+        self.assertEqual((sources, review), ({}, None))
+        self.assertEqual(history.captures, {self.name: prior})
+
+    def test_missing_changed_and_partially_reverted_fixture_sources_refuse(self):
+        values = (None, self.raw + b"\n",
+                  self.raw.replace(b"'source_manifest': sources,", b"'source_manifest': {},", 1))
+        for raw in values:
+            with self.subTest(missing=raw is None):
+                if raw is None:
+                    self.path.unlink()
+                else:
+                    self.path.write_bytes(raw)
+                try:
+                    with self.assertRaises((OSError, ValueError)):
+                        self.invoke()
+                finally:
+                    self.path.write_bytes(self.raw)
+                    self.path.chmod(0o644)
+
+    def test_unselected_fixture_source_captures_nothing(self):
+        def forbidden(path):
+            self.fail("unselected fixture source was captured: " + str(path))
+        history = generation.PhysicalHistory(self.root, forbidden)
+        self.assertEqual(generation._retained_release_install_source(history, (Q, R)), ({}, None))
+        self.assertEqual(history.captures, {})
+
+
 if __name__ == "__main__":
     unittest.main()

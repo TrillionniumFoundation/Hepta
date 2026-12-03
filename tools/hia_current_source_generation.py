@@ -554,6 +554,51 @@ def _retained_proof_caller_source(history, names):
         "scope": "EXPLICIT_RETAINED_PROOF_CALLER_SOURCE_DATA_ONLY", **review}
 
 
+RELEASE_INSTALL_SOURCE = "tests/test_hia_release_install.py"
+RELEASE_INSTALL_CURRENT = {"bytes": 35712,
+    "sha256": "d0b8ab7ad1b63837a9fa26956a0a9848f06422c45ebed66c89af19e0e56159cc"}
+RELEASE_INSTALL_PRIOR = {"bytes": 35511,
+    "sha256": "e9066cee6b34ebdf59e68f12a1493c45c57a611860b09c7d18a507b78811a240"}
+
+
+def release_install_source_predecessor(raw):
+    """Reverse only the reviewed nonexecuting setup-fixture source addition."""
+    if pin(raw) != RELEASE_INSTALL_CURRENT:
+        raise ValueError("retained release-install complete current source differs")
+    removed = b"                    cold.write_text('isolated build setup; not cold qualification\\n')\n"
+    added = b"                    cold.write_text(json.dumps({\n                        'schema': 'hepta.test.nonqualifying-cold-custody-fixture.v1',\n                        'source_manifest': sources,\n                        'scope': 'NONEXECUTING_BUILD_SETUP_FIXTURE',\n                    }) + '\\n')\n"
+    anchor = b"                    compiler.write_bytes(b'not executed: isolated setup fixture')\n"
+    placement = b"                    sources = {n: sha256((module.ROOT / n).read_bytes()).hexdigest() for n in names}\n"
+    if (raw.count(added) != 1 or raw.count(anchor) != 1
+            or raw.count(placement) != 1 or removed in raw):
+        raise ValueError("retained release-install exact fixture source differs")
+    restored = raw.replace(added, b"", 1).replace(anchor, anchor + removed, 1)
+    if (pin(restored) != RELEASE_INSTALL_PRIOR
+            or restored.replace(removed, b"", 1).replace(placement, placement + added, 1) != raw):
+        raise ValueError("retained release-install complete inverse or forward differs")
+    return restored
+
+
+def _retained_release_install_source(history, names):
+    if RELEASE_INSTALL_SOURCE not in names:
+        return {}, None
+    physical = history.capture(history.root / RELEASE_INSTALL_SOURCE)
+    if pin(physical) == RELEASE_INSTALL_PRIOR:
+        return {}, None
+    predecessor = release_install_source_predecessor(physical)
+    return {RELEASE_INSTALL_SOURCE: predecessor}, {
+        "scope": "EXPLICIT_RETAINED_RELEASE_INSTALL_FIXTURE_SOURCE_DATA_ONLY",
+        "path": RELEASE_INSTALL_SOURCE,
+        "source_commit": "299fd1af52044dbd68e9710a7235744d09a159fd",
+        "physical_current": pin(physical), "complete_predecessor": pin(predecessor),
+        "complete_inverse_and_forward_replay_verified": True,
+        "physical_capture_rewritten": False,
+        "prior_projection_is_physical_source": False,
+        "current_product_execution_qualified": False,
+        "whole_native_stack_qualified": False,
+    }
+
+
 QUALIFIER_CALLER_SOURCES = (
     'tests/test_hia_native_build_admission_native.py',
     'tools/qualify_hia_native_build_admission_callers.py',
@@ -1757,6 +1802,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     scoped_reader_sources, scoped_reader_review = ({}, None)
     bootstrap_sources, bootstrap_review = ({}, None)
     proof_sources, proof_review = ({}, None)
+    release_install_sources, release_install_review = ({}, None)
     cold_support_sources, cold_support_review = ({}, None)
     if project_store_sources:
         store_sources, store_review = _retained_store_sources(history, names)
@@ -1768,11 +1814,13 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             history, names, scoped_sources, scoped_review)
         bootstrap_sources, bootstrap_review = _bootstrap_source_predecessor(history, names)
         proof_sources, proof_review = _retained_proof_caller_source(history, names)
+        release_install_sources, release_install_review = _retained_release_install_source(history, names)
         cold_support_sources, cold_support_review = _retained_cold_compiler_source(history, names)
     scoped_review_before = json.dumps(scoped_review, sort_keys=True)
     scoped_reader_review_before = json.dumps(scoped_reader_review, sort_keys=True)
     bootstrap_review_before = json.dumps(bootstrap_review, sort_keys=True)
     proof_review_before = json.dumps(proof_review, sort_keys=True)
+    release_install_review_before = json.dumps(release_install_review, sort_keys=True)
     cold_support_review_before = json.dumps(cold_support_review, sort_keys=True)
     unified_review_before = json.dumps(unified_review, sort_keys=True)
     component_review = component_history[2] if component_history is not None else None
@@ -1802,7 +1850,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raise ValueError('original source view has a non-string source name')
         actual = history.capture(history.root / name)
         raw = qualifier_sources.get(name, store_sources.get(name,
-            history.prior_sources.get(name, proof_sources.get(name, actual))))
+            history.prior_sources.get(name, proof_sources.get(name,
+                release_install_sources.get(name, actual)))))
         if registration_history is not None and name == registration.SOURCE:
             raw = registration_history['prior']
         if caller_history is not None and name in caller_views.CURRENT:
@@ -1860,6 +1909,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['retained_scoped_reader_source_history'] = scoped_reader_review
     record['retained_bootstrap_source_history'] = bootstrap_review
     record['retained_proof_caller_source_history'] = proof_review
+    record['retained_release_install_source_history'] = release_install_review
     record['retained_cold_compiler_source_history'] = cold_support_review
     record['retained_original_component_reader_history'] = component_review
     record['caller_qualifier_source_history'] = qualifier_review
@@ -1882,6 +1932,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             from tools import hia_native_cold_caller_history as cold
             cold.verify_unchanged(qualifier_history)
         verify_unchanged(history)
+        if (json.dumps(release_install_review, sort_keys=True) != release_install_review_before
+                or json.dumps(record.get('retained_release_install_source_history'),
+                              sort_keys=True) != release_install_review_before):
+            raise ValueError('retained release-install source history review changed')
         if (json.dumps(proof_review, sort_keys=True) != proof_review_before
                 or json.dumps(record.get('retained_proof_caller_source_history'),
                               sort_keys=True) != proof_review_before):

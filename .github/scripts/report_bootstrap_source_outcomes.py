@@ -28,7 +28,8 @@ for domain,directory in domains.items():
       "summary":{k:v for k,v in result.items() if k not in omitted},"streams":{}}
  review=result.get("source_preparation",{})
  row["retained_source_reviews"]={k:review.get(k) for k in
-   ("retained_bootstrap_source_history","retained_proof_caller_source_history")}
+   ("retained_bootstrap_source_history","retained_proof_caller_source_history",
+    "retained_release_install_source_history")}
  for name in ("stdout","stderr"):
   stream=root/("tests."+name)
   if stream.is_file():
