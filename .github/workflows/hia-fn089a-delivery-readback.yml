@@ -1,0 +1,99 @@
+name: Fn089a complete source and delivery readback
+on:
+  push:
+    branches:
+      - 'codex/evidence-fn089a-source-readback-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-artifact-readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CUSTODY: ${{ runner.temp }}/fn089a-independent-source-delivery-v1
+    steps:
+      - name: Check out the isolated observer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out the exact complete original D base
+        uses: actions/checkout@v4
+        with:
+          ref: f4777644ece3bda58a7d19cfe106170708470f18
+          path: base-source
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Bind observer bytes and official original artifacts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python -I -B observer/.github/scripts/fn089a_readback_ci.py prepare \
+            --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
+            --base "$GITHUB_WORKSPACE/base-source"
+      - name: Read both complete original ZIPs under the original transport budget
+        id: transport
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          started=$(python -I -B -c 'import time; print(time.monotonic_ns())')
+          set +e
+          timeout --signal=TERM --kill-after=3s 300s \
+            python -I -B observer/.github/scripts/read_fn089a_transport.py \
+            --input "$CUSTODY/input-private.json" \
+            > "$CUSTODY/transport.stdout" 2> "$CUSTODY/transport.stderr"
+          result=$?
+          set -e
+          python -I -B observer/.github/scripts/fn089a_readback_ci.py finish \
+            --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
+            --base "$GITHUB_WORKSPACE/base-source" --stage transport \
+            --returncode "$result" --start-ns "$started"
+      - name: Bind all 1894 sources, original owners and complete delivery
+        id: semantics
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          started=$(python -I -B -c 'import time; print(time.monotonic_ns())')
+          set +e
+          timeout --signal=TERM --kill-after=3s 300s \
+            python -I -B observer/.github/scripts/read_fn089a_semantics.py \
+            --directory "$CUSTODY/original-artifacts" \
+            --base-source "$GITHUB_WORKSPACE/base-source" \
+            --expected-reader-sha256 b33ef7b6e0c4aad35cc1884af3766293b0f8155e60e914e885ceeed4f372f8d1 \
+            > "$CUSTODY/semantics.stdout" 2> "$CUSTODY/semantics.stderr"
+          result=$?
+          set -e
+          python -I -B observer/.github/scripts/fn089a_readback_ci.py finish \
+            --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
+            --base "$GITHUB_WORKSPACE/base-source" --stage semantics \
+            --returncode "$result" --start-ns "$started"
+      - name: Retain complete readback evidence and actual outcomes
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fn089a-independent-complete-readback
+          if-no-files-found: warn
+          compression-level: 9
+          path: |
+            ${{ env.CUSTODY }}/prepare.json
+            ${{ env.CUSTODY }}/*-admission.json
+            ${{ env.CUSTODY }}/*-late-*.json
+            ${{ env.CUSTODY }}/*.stdout
+            ${{ env.CUSTODY }}/*.stderr
+            ${{ env.CUSTODY }}/original-artifacts/report.json
+            ${{ env.CUSTODY }}/original-artifacts/failure.json
+            ${{ env.CUSTODY }}/original-artifacts/member-pins.json
+            ${{ env.CUSTODY }}/original-artifacts/selected
+            ${{ env.CUSTODY }}/original-artifacts/delivery-files
+            ${{ env.CUSTODY }}/original-artifacts/semantic-readback-v1
