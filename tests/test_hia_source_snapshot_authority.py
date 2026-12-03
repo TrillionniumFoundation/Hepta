@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from tools import hia_native_sdist as staging
 from tools.hia_selfhost_contract import CONTRACT_PATH
+from tools.hia_release_contract import validate_release_contract as actual_contract_reader
 
 
 class SourceSnapshotAuthorityTests(unittest.TestCase):
@@ -151,6 +152,51 @@ class SourceSnapshotAuthorityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source changed"):
             with staging.materialized_source(destination):
                 self.fail("a changed native input reached the portable build")
+
+    def test_actual_domain_reader_refuses_incomplete_or_foreign_contract_before_copy(self):
+        self.validation.side_effect = actual_contract_reader
+        for roles in (None, {"authoring_authority": "foreign-authority.json"}):
+            with self.subTest(roles=roles):
+                contract = deepcopy(self.contract)
+                if roles is not None:
+                    contract["source_identity"]["roles"] = roles
+                self.contract_path.write_text(json.dumps(contract))
+                destination = self.destination()
+                with self.assertRaisesRegex(ValueError, "source roles|source contract domain"):
+                    staging.stage_source_snapshot(destination, root=self.root)
+                self.assertEqual(list(destination.iterdir()), [])
+
+    def test_same_bytes_contract_inode_or_mode_change_during_validation_is_refused(self):
+        raw = self.contract_path.read_bytes()
+        for kind in ("inode", "mode"):
+            with self.subTest(kind=kind):
+                self.contract_path.write_bytes(raw)
+                self.contract_path.chmod(0o644)
+                def admit_then_change(root):
+                    if kind == "inode":
+                        replacement = self.base / "contract-replacement"
+                        replacement.write_bytes(raw)
+                        replacement.replace(root / CONTRACT_PATH)
+                    else:
+                        (root / CONTRACT_PATH).chmod(0o600)
+                    return deepcopy(self.contract)
+                self.validation.side_effect = admit_then_change
+                destination = self.destination()
+                with self.assertRaisesRegex(ValueError, "source contract changed during admission"):
+                    staging.stage_source_snapshot(destination, root=self.root)
+                self.assertEqual(list(destination.iterdir()), [])
+
+    def test_final_source_readback_refuses_before_publishing_snapshot_marker(self):
+        destination = self.destination()
+        copy = shutil.copyfileobj
+        def copy_last_then_change_prior_input(inp, out, length):
+            copy(inp, out, length)
+            if Path(inp.name).name == "author.py":
+                (self.root / "Makefile").write_bytes(b"changed after its earlier copy\n")
+        with patch.object(staging.shutil, "copyfileobj", side_effect=copy_last_then_change_prior_input):
+            with self.assertRaisesRegex(ValueError, "source input changed at staging readback"):
+                staging.stage_source_snapshot(destination, root=self.root)
+        self.assertFalse((destination / staging.MARKER).exists())
 
 
 if __name__ == "__main__":

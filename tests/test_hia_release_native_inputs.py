@@ -18,6 +18,7 @@ from tools import build_hia_release_selection as selector
 from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS
 from tools.hia_native_cold_admission import SCHEMA
 from tools.hia_native_worker_source_authority import SOURCE_SUFFIXES
+from tools.hia_sqlite_build_inputs import SELF as SQLITE_INPUT_HELPER
 from tests.test_hia_release_install import packer_admission_witness
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +33,7 @@ class ReleaseNativeInputTests(unittest.TestCase):
         self.root.mkdir()
         names = set(installer.SOURCES) | set(installer.DIRECTORY_SOURCES)
         names |= set(selector.SOURCES) | set(NATIVE_CUSTODY_INPUTS)
+        names.add(SQLITE_INPUT_HELPER)
         self.captured = {name: (ROOT / name).read_bytes() for name in names}
         for name, raw in self.captured.items():
             path = self.root / name
@@ -131,6 +133,7 @@ class ReleaseNativeInputTests(unittest.TestCase):
                 self.assertIn("tools/build_hia_release_" +
                               ("selection" if module is selector else "install") + ".py",
                               receipt["host_authoring_inputs"])
+                self.assertIn(SQLITE_INPUT_HELPER, receipt["host_authoring_inputs"])
                 for name, row in (receipt["native_inputs"] | receipt["host_authoring_inputs"]).items():
                     self.assertEqual(self.git("cat-file", "blob", row["git_blob"]).encode(),
                                      self.captured[name])
@@ -168,7 +171,8 @@ class ReleaseNativeInputTests(unittest.TestCase):
         other = self.base / "other.flat"
         other.write_bytes(b"foreign compiler control")
         for module, kind in self.variants:
-            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, "compiler or source differs"):
+            with self.subTest(kind=kind), self.assertRaisesRegex(
+                    ValueError, "SQLite inputs differ from the admitted physical cold campaign"):
                 self.build(module, kind, compiler=other)
             self.assertFalse(self.output.exists())
 
@@ -216,9 +220,27 @@ class ReleaseNativeInputTests(unittest.TestCase):
                 self.assertEqual(executable.read_bytes(), self.payload)
                 self.assertNotIn("component_input_custody", report)
                 self.assertNotIn("development_inputs", report)
-                with self.assertRaisesRegex(ValueError, "source missing from matching cold contract"):
+                with self.assertRaisesRegex(
+                        ValueError, "legacy component inputs are not bound by the complete cold source"):
                     self.build(module, kind, legacy=True)
                 self.assertFalse(self.output.exists())
+
+    def test_current_host_helper_is_required_before_and_after_actual_compile_boundary(self):
+        path = self.root / SQLITE_INPUT_HELPER
+        original = self.captured[SQLITE_INPUT_HELPER]
+        for module, kind in self.variants:
+            with self.subTest(kind=kind, boundary="before"):
+                path.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    self.build(module, kind)
+                self.assertFalse(self.output.exists())
+                path.write_bytes(original)
+            with self.subTest(kind=kind, boundary="after"):
+                self.compile_mutation = lambda: path.write_bytes(original + b"\n# changed helper\n")
+                with self.assertRaisesRegex(ValueError, "captured build input changed"):
+                    self.build(module, kind)
+                self.assert_unpublished()
+                path.write_bytes(original)
 
 
 if __name__ == "__main__":
