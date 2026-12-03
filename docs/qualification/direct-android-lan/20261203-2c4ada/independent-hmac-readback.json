@@ -1,0 +1,492 @@
+{
+  "exchanges": [
+    {
+      "label": "initial-status",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 86,
+        "sha256": "1980bcf014f33815c996768f30dc2186eaf1e2c695256d93366e41e9e21183fa"
+      },
+      "response_stream": {
+        "bytes": 694,
+        "sha256": "c11a04c566cb0f913289871aeb74b4348ff97d6a2ba5143615cb128f1104d6cb"
+      },
+      "sequence": 0
+    },
+    {
+      "label": "original-v8",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 105,
+        "sha256": "90806340b2ab6123114435408a6c1c9cc01d82145b6c7255d5135430b09dd0ca"
+      },
+      "response_stream": {
+        "bytes": 186086,
+        "sha256": "f5addd115e650f7f636b1b5c2a3ea2d9b36dba1beff0787c141e612b70865364"
+      },
+      "sequence": 1
+    },
+    {
+      "label": "same-key-v8",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 105,
+        "sha256": "21f718903fec6f04a94f223955070a45107e017e642f1590f5f751c0a6589f74"
+      },
+      "response_stream": {
+        "bytes": 861,
+        "sha256": "a9cbbd1b2d11122866b49c8ee04e81329ffe71492ff20f5074d36e8b75e4a5b2"
+      },
+      "sequence": 2
+    },
+    {
+      "label": "same-key-v8-receipt",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 103,
+        "sha256": "87909b17578885969c9abf1140d437f61a25c1764a2b50ea739fb887aaee03f7"
+      },
+      "response_stream": {
+        "bytes": 186818,
+        "sha256": "47aa3131f4828b5bc4e006f7f28264fd0223f9425d6e80d91ee48928f1e61d99"
+      },
+      "sequence": 3
+    },
+    {
+      "label": "drop-after-accepted",
+      "phases": [
+        "TRANSPORT_ACCEPTED"
+      ],
+      "request_frame": {
+        "bytes": 104,
+        "sha256": "c3764b4848221dea275b715cb95827a46458535b05b8496580bec663fb55b1a9"
+      },
+      "response_stream": {
+        "bytes": 262,
+        "sha256": "bc46c8f529f541950434eeef043c6760668c9194485889d7aff0eb4d198e5631"
+      },
+      "sequence": 4
+    },
+    {
+      "label": "drop-same-key-reconnect",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 104,
+        "sha256": "214e8d268e23d20e69259b2628a16ddf72e2627766fb81f3b9e69f3159bf06c8"
+      },
+      "response_stream": {
+        "bytes": 857,
+        "sha256": "56e42723bdc79f5bbc708655bff931d4c6689e3b5f350e6b80621d9b52c63a93"
+      },
+      "sequence": 5
+    },
+    {
+      "label": "drop-same-key-reconnect-receipt",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 99,
+        "sha256": "dea910adbcaad1ffedfd07860a4eca63bb47de6123956bcb02a0fefaaf2bdf9e"
+      },
+      "response_stream": {
+        "bytes": 186819,
+        "sha256": "7fb9f9610f1d741afca7c75302cab39dd73c94216e77f5da9c0f76258dfb0844"
+      },
+      "sequence": 6
+    },
+    {
+      "label": "cold-v8-original-replay",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 105,
+        "sha256": "24a62020405eaf1626fde7d6062c9fb36eabcf3a52afbe8f502a9b6c157a37f8"
+      },
+      "response_stream": {
+        "bytes": 861,
+        "sha256": "f93c9748fbf41bc89939583a7c10823dde48fae0f9c3c86bb55943cd7ffe3380"
+      },
+      "sequence": 7
+    },
+    {
+      "label": "cold-v8-original-replay-receipt",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 103,
+        "sha256": "f9e768672a75cd28d336cc304ed2c0bea3af8db8ac36c2d20962d61356fd18b8"
+      },
+      "response_stream": {
+        "bytes": 186818,
+        "sha256": "fa7d4f65eac2fee1ebd4203991ef564435b830ca8ab49238a5c8a85628eb5daf"
+      },
+      "sequence": 8
+    },
+    {
+      "label": "cold-v8-drop-replay",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 104,
+        "sha256": "601ccee7cfa887f331c5ca012deebeae4f44471f203330a65303d0fbcbb92bfd"
+      },
+      "response_stream": {
+        "bytes": 857,
+        "sha256": "2ac2f6f40527d15b2958ce54f93829f5ee48092e2ef9466bd1baa65004d3ddb7"
+      },
+      "sequence": 9
+    },
+    {
+      "label": "cold-v8-drop-replay-receipt",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 100,
+        "sha256": "56dece4975d3b3934c70c217bc8f106335755d8752f2dd67c7f3314920e46f2d"
+      },
+      "response_stream": {
+        "bytes": 186821,
+        "sha256": "52a4a9244f342f13aee237e6e1d81efca4a6319c88a2d19928bd34e2478e11ce"
+      },
+      "sequence": 10
+    },
+    {
+      "label": "adopt-v9",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 91,
+        "sha256": "05b203cfaeee9d9807b2543eaccf64f962c594e4da17c14abb71aed8cc81a7aa"
+      },
+      "response_stream": {
+        "bytes": 676,
+        "sha256": "4a55a0799043d5f94992e73587d679836b46ce335dc9555a891ee707d3da7740"
+      },
+      "sequence": 11
+    },
+    {
+      "label": "stale-generation-refused",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 91,
+        "sha256": "2ad8940948e2afc1f5ae55d888f9e493914ed0347ba4a88c07dd2b685ed2c13a"
+      },
+      "response_stream": {
+        "bytes": 594,
+        "sha256": "e9e04cc5a26e242e0dd459cc0723741296e914454a4f9a64f3575523fe5f96e8"
+      },
+      "sequence": 12
+    },
+    {
+      "label": "original-v9",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 106,
+        "sha256": "4a925d744295f940e2dd374103021fe250ff95c5920ebd5787f01cb71986306c"
+      },
+      "response_stream": {
+        "bytes": 180846,
+        "sha256": "6f8185b4703574d048de4d35e82fd030038ed5570363ffdf73a4c08af68b5d70"
+      },
+      "sequence": 13
+    },
+    {
+      "label": "old-v8-after-adoption",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 106,
+        "sha256": "0427913c9206004bb6730c47ce23186ae6235acb33a5d9b9c9e0ee9b4ec5d983"
+      },
+      "response_stream": {
+        "bytes": 863,
+        "sha256": "5dfc6ba7e3f0359764ed447265b2ff67351bc1d653cb537639a8c1040ddd530e"
+      },
+      "sequence": 14
+    },
+    {
+      "label": "old-v8-after-adoption-receipt",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 104,
+        "sha256": "68256b119faa703d3d4189b1c23a2385a6c67f72908173eb584282ff056fc102"
+      },
+      "response_stream": {
+        "bytes": 186820,
+        "sha256": "729169f10875e27354a74ae0648b6c2d6d81c26cffd5184860bab47e1c2b76ce"
+      },
+      "sequence": 15
+    },
+    {
+      "label": "rollback-v8",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 91,
+        "sha256": "4ac6acb8b97ca53682741b929fb3f9b4051ffffc649210b0c6c01e0fc90cd425"
+      },
+      "response_stream": {
+        "bytes": 676,
+        "sha256": "2e6938666d52a8610116c78727a95fb5c8eed2a72f7bc1c1bbe6aab72ccd221e"
+      },
+      "sequence": 16
+    },
+    {
+      "label": "old-v9-after-rollback",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 106,
+        "sha256": "9a2192c0dacaa43289174ccea2f7c0352e7b02df3ba4c28af941a61d752f5438"
+      },
+      "response_stream": {
+        "bytes": 863,
+        "sha256": "f673e3b847d83c3a301d4a9f724e337c74508724a4937c6d6671c9f834db5ce5"
+      },
+      "sequence": 17
+    },
+    {
+      "label": "old-v9-after-rollback-receipt",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 104,
+        "sha256": "34918a2fb4f97601fd9bbfc2b8701f30c796452ef7483b04ed77fdadf5ec77e0"
+      },
+      "response_stream": {
+        "bytes": 181578,
+        "sha256": "1e6881b656c8475ffc1a4cef64cce5a8c19fc8467e67ab14d1f044254b3bc49f"
+      },
+      "sequence": 18
+    },
+    {
+      "label": "old-v8-after-rollback",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 106,
+        "sha256": "cdfbb9d200748d9a4544c4f034b2871c91191189d5afa5646a6ae79758333e2a"
+      },
+      "response_stream": {
+        "bytes": 863,
+        "sha256": "bdf8efb6574408b611daf809946a2ae48d154b8496f13a9d873f2880aa84c6e5"
+      },
+      "sequence": 19
+    },
+    {
+      "label": "old-v8-after-rollback-receipt",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 104,
+        "sha256": "e4a223915970217ac0852cf518da711a09f9bba3d2a5d2da200ac0b0af57ef94"
+      },
+      "response_stream": {
+        "bytes": 186820,
+        "sha256": "114e32c568aa3f5b1f10831564f1048e538e2bb3da4f0d03a756b56619f71534"
+      },
+      "sequence": 20
+    },
+    {
+      "label": "old-key-conflict",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 106,
+        "sha256": "19d49e510eb57422c9c21ee3f69092715ab11fb46a5a4b483de1c4dd04ce24bd"
+      },
+      "response_stream": {
+        "bytes": 585,
+        "sha256": "682a09e05e82de655c6b974305c72566279bbbf2769cb1c3b3de6c845f6201d1"
+      },
+      "sequence": 21
+    },
+    {
+      "label": "fault-recovered-lan-replay",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 115,
+        "sha256": "5d8b78b0350e6b0b667e62c63c0aaa44a9e8aac9eb0326fc93a8bbe0065a275d"
+      },
+      "response_stream": {
+        "bytes": 872,
+        "sha256": "928e83583ed18d14cb23da5c447a3473f85887f911963591637019f3f4e83e3f"
+      },
+      "sequence": 22
+    },
+    {
+      "label": "fault-recovered-lan-replay-receipt",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 113,
+        "sha256": "fbc9c5376f515f43cb233eb70e8e5d28c6ddd8defe8a616efad95cace61a817a"
+      },
+      "response_stream": {
+        "bytes": 186846,
+        "sha256": "07516fb739b35ba4763f31036ff7527d44c036ef42cecd9fff8ea474d932c27f"
+      },
+      "sequence": 23
+    },
+    {
+      "label": "final-status",
+      "phases": [
+        "TRANSPORT_ACCEPTED",
+        "RESULT"
+      ],
+      "request_frame": {
+        "bytes": 87,
+        "sha256": "bf7d338e84548ac8d7a6c2e2f2eaf4f527767947d865b85e5eb0a675036636e3"
+      },
+      "response_stream": {
+        "bytes": 696,
+        "sha256": "99ec9c4aef6d7228ee3611d1fa8be86e87d13fc46d7397c55921f9e6156dd9f5"
+      },
+      "sequence": 24
+    }
+  ],
+  "key_exported": false,
+  "negative": [
+    {
+      "label": "wire-negative-bad-mac",
+      "phases": [],
+      "request": {
+        "bytes": 106,
+        "sha256": "ab32a5fe596f02eb29444050fa8e2e9ecc21f95d522b1cb8abbc40122fc7abc2"
+      },
+      "response": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "wire-negative-old-sequence",
+      "phases": [
+        "REFUSED"
+      ],
+      "request": {
+        "bytes": 86,
+        "sha256": "1980bcf014f33815c996768f30dc2186eaf1e2c695256d93366e41e9e21183fa"
+      },
+      "response": {
+        "bytes": 294,
+        "sha256": "124e31d12f261448633810558a940c4af74519bc972fdcd2ed6ca29c79320eb1"
+      }
+    },
+    {
+      "label": "wire-negative-oversized-length",
+      "phases": [],
+      "request": {
+        "bytes": 12,
+        "sha256": "834f368ef288bccfd389316d0287ef4cb02b4c7514a16e742fb7325c5fb1011d"
+      },
+      "response": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "wire-negative-trailing-frame-bytes",
+      "phases": [],
+      "request": {
+        "bytes": 107,
+        "sha256": "b8e2bdd1655ad33fae094c5ceaba353d6e5970ac1363e601a35ad11190d5c192"
+      },
+      "response": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "wire-negative-unreviewed-operation",
+      "phases": [
+        "REFUSED"
+      ],
+      "request": {
+        "bytes": 90,
+        "sha256": "cba70d605835fbdf687ec15a4bfc32b2a9b7c0eb67785068686878498dbd5e02"
+      },
+      "response": {
+        "bytes": 297,
+        "sha256": "06fd0c92173d9a202769b0cb123f1d6d71cd27ea7699c18442291b7adf01176b"
+      }
+    },
+    {
+      "label": "wire-negative-wrong-session",
+      "phases": [
+        "REFUSED"
+      ],
+      "request": {
+        "bytes": 87,
+        "sha256": "5d0c979abd9401e086b5a0c81c9335a6eb2b40f7ce2c2d43f35f7bc6cbacc40e"
+      },
+      "response": {
+        "bytes": 296,
+        "sha256": "e3437ae1a09e3792a23686ce464fe7ba633dc9028f7e568c1c828e0e7191b8ff"
+      }
+    }
+  ],
+  "original_command_records_verified": 146,
+  "private_session_custody_records_verified_on_original_host": 18,
+  "report": {
+    "bytes": 116782,
+    "sha256": "ae2366863cc00fa788cdca5a9b4b2c97971fae4fad10f3030ecc74db0954471e"
+  },
+  "schema": "hepta.android.lan.independent-hmac-readback.v1",
+  "status": "PASS"
+}
