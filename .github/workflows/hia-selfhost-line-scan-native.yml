@@ -1,0 +1,118 @@
+name: HIA bounded selfhost line scan and original compiler IP evidence
+
+on:
+  push:
+    branches:
+      - codex/hia-selfhost-line-scan-20261203-b1359
+    paths:
+      - '.github/workflows/hia-selfhost-line-scan-native.yml'
+      - 'tools/hia_selfhost_line_scan.py'
+      - 'tools/generate_hia_selfhost_line_scan.py'
+      - 'tools/qualify_hia_selfhost_line_scan.py'
+      - 'tools/build_hia_selfhost_line_scan_inputs.py'
+      - 'tools/prepare_hia_selfhost_flat_profile.py'
+      - 'tools/profile_hia_selfhost_flat.py'
+      - 'tests/test_hia_selfhost_line_scan.py'
+      - 'examples/hia_bootstrap/selfhost_line_scan.hepta'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-selfhost-component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HIA_EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Check exact source, all original bounds, complete inverse, and VM boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HIA_EXPECTED_HEAD"
+          test -z "$(git status --porcelain=v1)"
+          python -B -m unittest tests.test_hia_selfhost_line_scan -v \
+            2>&1 | tee "$RUNNER_TEMP/hia-line-scan-source.log"
+      - name: Derive original compiler and observer from all four fixed native seed roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m tools.build_hia_selfhost_line_scan_inputs \
+            --bootstrap native/bootstrap/linux-x86_64/bin \
+            --output "$RUNNER_TEMP/hia-line-scan-construction" \
+            2>&1 | tee "$RUNNER_TEMP/hia-line-scan-construction.log"
+      - name: Compare 956 complete native observations under both original wrapper variants
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_selfhost_line_scan \
+            --compiler "$RUNNER_TEMP/hia-line-scan-construction/native/B3.flat" \
+            --observer "$RUNNER_TEMP/hia-line-scan-construction/native/native-observer.elf" \
+            --output "$RUNNER_TEMP/hia-line-scan-differential" \
+            2>&1 | tee "$RUNNER_TEMP/hia-line-scan-differential.log"
+      - name: Freeze original compiler inputs and actual native function-offset table
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m tools.prepare_hia_selfhost_flat_profile \
+            --native "$RUNNER_TEMP/hia-line-scan-differential/native" \
+            --compiler "$RUNNER_TEMP/hia-line-scan-construction/native/B3.flat" \
+            --observer "$RUNNER_TEMP/hia-line-scan-construction/native/native-observer.elf" \
+            --output "$RUNNER_TEMP/hia-line-scan-profile-inputs" \
+            2>&1 | tee "$RUNNER_TEMP/hia-line-scan-profile-prepare.log"
+      - name: Observe six actual original compiler calls with complete pre/post RX comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          from hashlib import sha256
+          import os
+          from pathlib import Path
+          import subprocess, sys
+          root = Path(os.environ['RUNNER_TEMP'])
+          inputs = root / 'hia-line-scan-profile-inputs'
+          digest = sha256((inputs / 'CAPTURE.json').read_bytes()).hexdigest()
+          raise SystemExit(subprocess.run([sys.executable, '-B', '-m', 'tools.profile_hia_selfhost_flat',
+              '--inputs', str(inputs), '--capture-sha256', digest,
+              '--output', str(root / 'hia-line-scan-profile')]).returncode)
+          PY
+      - name: Retain exact source and hardware observations
+        if: always()
+        shell: bash
+        run: |
+          python -B - <<'PY'
+          from pathlib import Path
+          import json, os, platform, subprocess
+          root = Path(os.environ['RUNNER_TEMP'])
+          record = {'head': subprocess.check_output(['git', 'rev-parse', 'HEAD']).decode().strip(),
+                    'tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}']).decode().strip(),
+                    'tracked_status': subprocess.check_output(['git', 'status', '--porcelain=v1', '--untracked-files=no']).decode(),
+                    'machine': platform.machine(), 'cpu_count': os.cpu_count(),
+                    'affinity': sorted(os.sched_getaffinity(0)),
+                    'cpu_models': sorted({line.split(':', 1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name')})}
+          (root / 'hia-line-scan-source-hardware.json').write_text(json.dumps(record, indent=2) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-selfhost-line-scan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/hia-line-scan-source.log
+            ${{ runner.temp }}/hia-line-scan-source-hardware.json
+            ${{ runner.temp }}/hia-line-scan-construction/
+            ${{ runner.temp }}/hia-line-scan-construction.log
+            ${{ runner.temp }}/hia-line-scan-differential/
+            ${{ runner.temp }}/hia-line-scan-differential.log
+            ${{ runner.temp }}/hia-line-scan-profile-inputs/
+            ${{ runner.temp }}/hia-line-scan-profile-prepare.log
+            ${{ runner.temp }}/hia-line-scan-profile/
+          if-no-files-found: error
+          compression-level: 1
