@@ -67,6 +67,7 @@ on:
       - 'tools/generate_hia_seed_cold_bulk_word_backend.py'
       - 'tests/test_hia_seed_direct_edges.py'
       - 'tests/test_hia_native_source_manifest.py'
+      - 'tests/test_hia_native_source_manifest_scope.py'
       - 'examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta'
       - 'examples/hia_bootstrap/cold_sha256_nonalias.hepta'
       - 'examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta'
@@ -182,6 +183,7 @@ jobs:
         run: |
           set -euo pipefail
           python -I -B tools/capture_hia_native_source_manifest.py \
+            --authority-profile common-1898 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" \
             --output "$HIA_DERIVATION/source-input" \
@@ -217,6 +219,7 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
+            tests.test_hia_native_source_manifest_scope \
             tests.test_hia_seed_private_literals tests.test_hia_seed_endian_composition \
             tests.test_hia_artifact_page_native_source_profile \
             tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \

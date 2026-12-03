@@ -17,6 +17,12 @@ import subprocess
 import sys
 
 MAXIMUM_SOURCE_BYTES = 67108864
+RETAINED_AUTHORITY_PROFILE = 'retained-1897'
+COMMON_AUTHORITY_PROFILE = 'common-1898'
+COMMON_AUTHORITY_PIN = {
+    'bytes': 114089,
+    'sha256': '5f55bc5620576b2fc89d0016d4de31d7e1715c0555145e571038e3e2c4031e51',
+}
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 
@@ -184,7 +190,27 @@ def publish_new(output, files):
             require(reader.read(name)[0] == raw, 'source capture publication bytes differ')
 
 
-def capture(source, expected_head, expected_tree, output):
+def selected_authority_paths(authority_raw, authority_profile):
+    """Keep the original path domain and explicitly bind the common successor."""
+    require(authority_profile in (RETAINED_AUTHORITY_PROFILE, COMMON_AUTHORITY_PROFILE),
+            'unknown source authority profile')
+    authority = json.loads(authority_raw, object_pairs_hook=unique)
+    require(type(authority) is dict and set(authority) == {'schema', 'paths'}
+            and authority['schema'] == 'hepta.hia.native-source-authority.v1',
+            'source authority schema differs')
+    paths = authority['paths']
+    expected_count = 1897 if authority_profile == RETAINED_AUTHORITY_PROFILE else 1898
+    require(type(paths) is list and len(paths) == expected_count
+            and all(type(name) is str for name in paths)
+            and paths == sorted(set(paths)), 'original complete source path authority differs')
+    if authority_profile == COMMON_AUTHORITY_PROFILE:
+        require(pin(authority_raw) == COMMON_AUTHORITY_PIN,
+                'selected common source path authority differs')
+    return paths
+
+
+def capture(source, expected_head, expected_tree, output, *,
+            authority_profile=RETAINED_AUTHORITY_PROFILE):
     require(not sys.flags.optimize, 'source capture requires enabled assertions')
     source, output = Path(source), Path(output)
     require(re.fullmatch('[0-9a-f]{40}', expected_head) is not None
@@ -213,12 +239,7 @@ def capture(source, expected_head, expected_tree, output):
         authority_raw, _ = reader.read(authority_name, 1048576)
         require(authority_raw == git('show', expected_head + ':' + authority_name),
                 'source authority differs from selected Git content')
-        authority = json.loads(authority_raw, object_pairs_hook=unique)
-        require(type(authority) is dict and set(authority) == {'schema', 'paths'}
-                and authority['schema'] == 'hepta.hia.native-source-authority.v1', 'source authority schema differs')
-        paths = authority['paths']
-        require(type(paths) is list and len(paths) == 1897 and all(type(name) is str for name in paths)
-                and paths == sorted(set(paths)), 'original complete source path authority differs')
+        paths = selected_authority_paths(authority_raw, authority_profile)
         for name in paths:
             raw, info = reader.read(name)
             mode, kind, blob = tracked[name]
@@ -236,6 +257,12 @@ def capture(source, expected_head, expected_tree, output):
               'source_after': after, 'authority': pin(authority_raw), 'manifest': pin(manifest),
               'all_git_blob_and_descriptor_bytes_verified': True, 'files': captured,
               'whole_cold_qualified': False, 'production_authority_granted': False}
+    if authority_profile == COMMON_AUTHORITY_PROFILE:
+        report['authority_profile'] = {
+            'name': COMMON_AUTHORITY_PROFILE,
+            'paths': len(captured),
+            'complete_authority': pin(authority_raw),
+        }
     publish_new(output, [('source-manifest.hiasxm', manifest),
                          ('report.json', (json.dumps(report, indent=2) + '\n').encode())])
     require(identity() == after, 'source identity changed during capture publication')
@@ -250,8 +277,13 @@ def main():
     parser.add_argument('--expected-head', required=True)
     parser.add_argument('--expected-tree', required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--authority-profile',
+                        choices=(RETAINED_AUTHORITY_PROFILE, COMMON_AUTHORITY_PROFILE),
+                        default=RETAINED_AUTHORITY_PROFILE,
+                        help='Select the retained path domain or the exact common authority.')
     args = parser.parse_args()
-    capture(args.source, args.expected_head, args.expected_tree, args.output)
+    capture(args.source, args.expected_head, args.expected_tree, args.output,
+            authority_profile=args.authority_profile)
 
 
 if __name__ == '__main__':
