@@ -148,6 +148,7 @@ INSTALLER_SOURCES = (
     'tools/generate_hia_release_install.py',
     'tools/hia_release_install_syscalls.S',
     'tools/build_hia_release_install.py',
+    'tools/hia_sqlite_build_inputs.py',
 )
 NEGATIVE_ZERO = object()
 
