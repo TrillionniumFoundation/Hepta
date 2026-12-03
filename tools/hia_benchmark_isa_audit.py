@@ -121,7 +121,13 @@ def decode(text):
 
 
 def operation(assembly):
+    # objdump prints legacy prefixes as separate words. They must not hide a
+    # transfer from the closure walk (for example, a REP-prefixed RET).
+    prefixes = {"rep", "repz", "repnz", "data16", "addr32", "cs", "ds", "es", "ss", "fs", "gs",
+                "bnd", "notrack"}
     words = assembly.split(None, 1)
+    while words[0] in prefixes and len(words) == 2:
+        words = words[1].split(None, 1)
     return words[0], words[1] if len(words) == 2 else ""
 
 
@@ -152,7 +158,7 @@ def v3_source(instructions):
         mnemonic, operand = operation(assembly)
         if mnemonic.startswith("j") or mnemonic.startswith("loop") or mnemonic == "call":
             if DIRECT.fullmatch(operand):
-                assembly = mnemonic + " ."
+                assembly = assembly[:-len(operand)].rstrip() + " ."
         # GNU objdump spells padding prefixes separately; keeping all of them
         # sometimes duplicates GAS's automatic operand prefix. Only decoded
         # NOPs are normalized; every other instruction is checked as printed.

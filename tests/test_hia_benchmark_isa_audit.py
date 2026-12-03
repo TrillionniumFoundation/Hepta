@@ -103,6 +103,16 @@ class LoadedIsaTests(unittest.TestCase):
         report = audit_loaded_symbols(path, ["kernel"])
         self.assertEqual(report["feature_check"]["exact_compatible_endbr64_nops"], 1)
 
+    def test_legacy_prefix_does_not_hide_return_or_indirect_jump(self):
+        path = self.assembly("rep-return", ".global kernel\n.type kernel,@function\nkernel:\n"
+                             "rep ret\n.size kernel,.-kernel\nvmovdqu64 zmm0,ZMMWORD PTR [rdi]")
+        report = audit_loaded_symbols(path, ["kernel"])
+        self.assertEqual(report["instruction_count"], 1)
+        path = self.assembly("prefixed-indirect", ".global kernel\n.type kernel,@function\nkernel:\n"
+                             ".byte 0x3e,0xff,0xe0\n.size kernel,.-kernel")
+        with self.assertRaisesRegex(ValueError, "indirect control"):
+            audit_loaded_symbols(path, ["kernel"])
+
     def test_actual_loaded_byte_change_is_refused(self):
         path = self.assembly("changed", ".global kernel\n.type kernel,@function\nkernel:\n"
                              "xor eax,eax\nret\n.size kernel,.-kernel")
