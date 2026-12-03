@@ -1,100 +1,195 @@
-name: F299 complete source and delivery readback
+name: F299 D93 final original custody and tuple export
 on:
   push:
     branches:
-      - 'codex/evidence-f299-source-readback-20261203-a0c846c577cc-v1'
+      - 'codex/evidence-f299-final-custody-export-20261203-a0c846c577cc-v1'
 permissions:
   contents: read
   actions: read
 jobs:
-  original-artifact-readback:
+  original-evidence-only:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Select the private observation directory
-        shell: bash
-        run: echo "CUSTODY=${RUNNER_TEMP}/f299-independent-source-delivery-v1" >> "$GITHUB_ENV"
-      - name: Check out the isolated observer
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           path: observer
           persist-credentials: false
           fetch-depth: 1
-      - name: Check out the exact complete original Fn source
-        uses: actions/checkout@v4
-        with:
-          ref: 299fd1af52044dbd68e9710a7235744d09a159fd
-          path: base-source
-          persist-credentials: false
-          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
-      - name: Bind observer bytes and official original artifacts
+      - name: Read the complete original admitted artifact and exact D Git delivery
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           umask 077
-          python -I -B observer/.github/scripts/fn0a967_readback_ci.py prepare \
-            --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
-            --base "$GITHUB_WORKSPACE/base-source"
-      - name: Read both complete original ZIPs under the original transport budget
-        id: transport
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          started=$(python -I -B -c 'import time; print(time.monotonic_ns())')
-          set +e
-          timeout --signal=TERM --kill-after=3s 300s \
-            python -I -B observer/.github/scripts/read_fn0a967_transport.py \
-            --input "$CUSTODY/input-private.json" \
-            > "$CUSTODY/transport.stdout" 2> "$CUSTODY/transport.stderr"
-          result=$?
-          set -e
-          python -I -B observer/.github/scripts/fn0a967_readback_ci.py finish \
-            --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
-            --base "$GITHUB_WORKSPACE/base-source" --stage transport \
-            --returncode "$result" --start-ns "$started"
-      - name: Bind all 1897 sources, original owners and complete delivery
-        id: semantics
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          started=$(python -I -B -c 'import time; print(time.monotonic_ns())')
-          set +e
-          timeout --signal=TERM --kill-after=3s 300s \
-            python -I -B observer/.github/scripts/read_fn0a967_semantics.py \
-            --directory "$CUSTODY/original-artifacts" \
-            --base-source "$GITHUB_WORKSPACE/base-source" \
-            --expected-reader-sha256 4207026f9166a465353cec1606bf90cbcc20736c367571a3c84f9d3c0e45d2af \
-            > "$CUSTODY/semantics.stdout" 2> "$CUSTODY/semantics.stderr"
-          result=$?
-          set -e
-          python -I -B observer/.github/scripts/fn0a967_readback_ci.py finish \
-            --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
-            --base "$GITHUB_WORKSPACE/base-source" --stage semantics \
-            --returncode "$result" --start-ns "$started"
-      - name: Retain complete readback evidence and actual outcomes
+          timeout --signal=TERM --kill-after=3s 300s python -I -B - <<'PY'
+          import base64, hashlib, io, json, os, runpy, signal, stat, time, urllib.request, zipfile
+          from pathlib import Path, PurePosixPath
+          started = time.monotonic()
+          deadline = started + 300
+          def check():
+              if time.monotonic() >= deadline:
+                  raise TimeoutError("complete final custody export exceeded 300 seconds")
+          def alarm(signum, frame):
+              raise TimeoutError("complete final custody export exceeded 300 seconds")
+          signal.signal(signal.SIGALRM, alarm)
+          signal.setitimer(signal.ITIMER_REAL, 300)
+          observer = Path("observer").absolute()
+          m = runpy.run_path(str(observer/".github/scripts/fn0a967_readback_ci.py"))
+          api, read, pin, parse, dump, write = (m[name] for name in ("api","read","pin","parse","dump","write"))
+          before = m["observer_identity"](observer)
+          root = Path(os.environ["RUNNER_TEMP"])/"f299-final-custody-export-v1"
+          root.mkdir(mode=0o700)
+          result = {"schema":"hepta.F299.D93.complete-source-artifact-custody.v1","passed":False,
+                    "compiler_executed":False,"whole_cold_qualified":False,"installed_qualified":False,
+                    "D_checkout_qualified":False,"budget_seconds":300,"observer":before}
+          try:
+              run = api("actions/runs/47091070248")
+              job = api("actions/jobs/144199842136")
+              assert run["id"] == 47091070248 and run["head_sha"] == "ac8e70ffe53112a3d86a0678121485b046417538"
+              assert run["status"] == job["status"] == "completed" and run["conclusion"] == job["conclusion"] == "success"
+              assert job["id"] == 144199842136 and job["run_id"] == run["id"]
+              assert run["repository"]["full_name"] == m["REPO"] and run["repository"]["id"] == 1432132756
+              assert run["path"] == ".github/workflows/hia-fn0a967-delivery-readback.yml"
+              meta = api("actions/artifacts/15710878305")
+              assert (meta["id"],meta["size_in_bytes"],meta["digest"]) == (15710878305,2402974,"sha256:e858e6be897b308882aaf0fe71e5105b35c3d27d290acfea986fc70034f02d14")
+              assert not meta["expired"] and meta["workflow_run"]["id"] == run["id"] and meta["workflow_run"]["head_sha"] == run["head_sha"]
+              url = api("actions/artifacts/15710878305/zip",redirect=True)
+              with urllib.request.urlopen(url,timeout=30) as response:
+                  data = response.read(meta["size_in_bytes"]+1)
+              assert pin(data) == {"bytes":meta["size_in_bytes"],"sha256":meta["digest"][7:]}
+              write(root/"original-readback.zip",data)
+              inventory = {}
+              with zipfile.ZipFile(io.BytesIO(data)) as z:
+                  total = 0
+                  for member in z.infolist():
+                      check()
+                      path = member.filename
+                      pure = PurePosixPath(path)
+                      assert path not in inventory and not pure.is_absolute() and ".." not in pure.parts and not member.is_dir()
+                      assert stat.S_IFMT(member.external_attr>>16) in (0,stat.S_IFREG)
+                      assert not member.flag_bits&1 and member.file_size <= 16<<20
+                      raw = z.read(member)
+                      assert len(raw) == member.file_size
+                      total += len(raw)
+                      assert total <= 64<<20
+                      inventory[path] = {**pin(raw),"crc32":member.CRC,"zip_mode":member.external_attr>>16}
+                  assert len(inventory) == len(z.infolist())
+                  assert not any(name.endswith("/failure.json") or "-late-" in name for name in inventory)
+                  def exact(name):
+                      raw = z.read(name)
+                      assert pin(raw) == {key:inventory[name][key] for key in ("bytes","sha256")}
+                      return raw
+                  report_raw = exact("original-artifacts/semantic-readback-v2/report.json")
+                  assert pin(report_raw) == {"bytes":9297,"sha256":"a0358a0b31f4ecfcdb5f860b5e6be6b8f3c274619670e8c7194f3c26d0e75def"}
+                  report = parse(report_raw)
+                  admission_raw = exact("semantics-admission.json")
+                  admission = parse(admission_raw)
+                  assert admission["passed"] is True and admission["returncode"] == 0 and admission["output_complete"] is True
+                  assert admission["report"] == pin(report_raw) and admission["elapsed_ns"] <= 300000000000
+                  assert report["passed"] is True and report["complete_Fn_checkout_qualified"] is True
+                  assert report["source"] == {"head":m["HEAD"],"tree":m["TREE"],"tracked_status":""}
+                  assert report["source_count"] == 1897 and report["source_bytes"] == 342980715
+                  assert report["source_fd_files"] == report["actual_Fn_tree_entries"] == 8591
+                  assert report["complete_tracked_source_bytes"] == 562972600
+                  assert report["whole_cold_qualified"] is False and report["whole_native_delivery_qualified"] is False
+                  fd_raw = exact("original-artifacts/semantic-readback-v2/source-fd-pins.json")
+                  fd_rows = parse(fd_raw)
+                  assert len(fd_rows) == 8591 and sum(row["bytes"] for row in fd_rows.values()) == 562972600
+                  delivery_raw = exact("original-artifacts/selected/delivery-manifest.json")
+                  delivery = parse(delivery_raw)
+                  assert delivery["files"] == report["delivery_members"] and len(delivery["files"]) == 13
+                  assert delivery["source"] == report["source"] and int(delivery["github_run_id"]) == 47074984224
+                  native_manifest_raw = exact("original-artifacts/selected/preparation/source-manifest.hiasxm")
+                  assert pin(native_manifest_raw) == report["source_manifest"]
+                  old_members_raw = exact("original-artifacts/semantic-readback-v2/member-pins.json")
+                  old_members = parse(old_members_raw)
+                  assert {kind:len(rows) for kind,rows in old_members.items()} == report["zip_member_counts"]
+                  assert sum(row["bytes"] for rows in old_members.values() for row in rows.values()) == report["decoded_bytes"]
+                  original_log_raw = exact("original-artifacts/selected/digest-memo-source-tests.log")
+                  assert pin(original_log_raw) == {"bytes":9391,"sha256":"8d17e835e51ee9401f400ce3d0407198c2a6afe162eabf0b4fcf9e616bb1118f"}
+                  F = api("git/commits/"+m["HEAD"])
+                  D = api("git/commits/93dc38752bc4300664d57aee58086a7c6d92fda8")
+                  assert F["sha"] == m["HEAD"] and F["tree"]["sha"] == m["TREE"] and [p["sha"] for p in F["parents"]] == ["5cd0aac79eb88481930ff777cbcce5a566b5ab9a"]
+                  assert D["sha"] == "93dc38752bc4300664d57aee58086a7c6d92fda8" and D["tree"]["sha"] == "7b48fe7bda828f7fc28f110ce84f04d6b3afcef3"
+                  assert [p["sha"] for p in D["parents"]] == [F["sha"]]
+                  trees = {}
+                  def entry(path):
+                      current = D["tree"]["sha"]
+                      parts = path.split("/")
+                      for index,name in enumerate(parts):
+                          if current not in trees:
+                              tree = api("git/trees/"+current)
+                              assert tree["sha"] == current and not tree.get("truncated",False)
+                              trees[current] = tree
+                          found = [row for row in trees[current]["tree"] if row["path"] == name]
+                          assert len(found) == 1
+                          row = found[0]
+                          if index+1 < len(parts):
+                              assert row["type"] == "tree" and row["mode"] == "040000"
+                              current = row["sha"]
+                          else:
+                              return row
+                  physical = {}
+                  for name,expected in delivery["files"].items():
+                      raw = exact("original-artifacts/delivery-files/"+name)
+                      assert pin(raw) == {key:expected[key] for key in ("bytes","sha256")}
+                      blob = hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+                      row = entry(name)
+                      assert blob == expected["git_blob"] == row["sha"] and row["mode"] == expected["git_mode"]
+                      assert row["type"] == "blob" and row["size"] == len(raw)
+                      assert expected["git_mode"] == ("100755" if expected["mode"]&0o111 else "100644")
+                      physical[name] = expected
+                  changed = api("compare/"+F["sha"]+"..."+D["sha"])
+                  assert changed["ahead_by"] == 1 and changed["behind_by"] == 0
+                  assert {row["filename"] for row in changed["files"]} == {"native/bootstrap/linux-x86_64/manifest.json","native/frontend/linux-x86_64/manifest.json"}
+                  catalog_path = "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+                  catalog = {key:fd_rows[catalog_path][key] for key in ("bytes","sha256","git_blob","git_mode")}
+                  catalog["path"] = catalog_path
+                  catalog_git = entry(catalog_path)
+                  assert catalog_git["sha"] == catalog["git_blob"] and catalog_git["mode"] == catalog["git_mode"] and catalog_git["size"] == catalog["bytes"]
+                  tuple_data = {"schema":"hepta.current-native.source-delivery-tuple-suggestion.v2",
+                    "source":{"commit":F["sha"],"tree":F["tree"]["sha"],"sole_parent":F["parents"][0]["sha"],"tracked_files":8591,"tracked_bytes":562972600},
+                    "distribution":{"commit":D["sha"],"tree":D["tree"]["sha"],"sole_parent":F["sha"]},
+                    "producer":{"run":47074984224,"job":144143765093,"delivery_artifact":15703138497,"evidence_artifact":15704232990},
+                    "semantic_readback":{"run":run["id"],"job":job["id"],"observer_commit":run["head_sha"],"report":pin(report_raw),"actual_terminal":"completed/success"},
+                    "catalog":catalog,"native_inputs":{"count":1897,"bytes":342980715,"manifest":report["source_manifest"]},
+                    "delivery_files":physical,"D_changed_paths":sorted(row["filename"] for row in changed["files"]),
+                    "whole_cold_qualified":False,"whole_native_delivery_qualified":False,"installed_qualified":False,"D_checkout_qualified":False}
+                  result.update(original_artifact=meta,actual_run=run,actual_job=job,member_count=len(inventory),decoded_bytes=total,
+                    complete_member_crc_sha256=inventory,complete_semantic_report={"pin":pin(report_raw),"base64":base64.b64encode(report_raw).decode(),"decoded":report},
+                    complete_semantic_admission={"pin":pin(admission_raw),"base64":base64.b64encode(admission_raw).decode(),"decoded":admission},
+                    complete_delivery_manifest={"pin":pin(delivery_raw),"base64":base64.b64encode(delivery_raw).decode(),"decoded":delivery},
+                    native_manifest={"pin":pin(native_manifest_raw),"base64":base64.b64encode(native_manifest_raw).decode()},
+                    original_member_pins=pin(old_members_raw),all_source_fd_inventory=pin(fd_raw),tuple_suggestion=tuple_data,
+                    actual_D_git_trees=trees,actual_F_commit=F,actual_D_commit=D)
+              assert read(root/"original-readback.zip")[0] == data
+              assert m["observer_identity"](observer) == before
+              check()
+              result.update(passed=True,elapsed_seconds=time.monotonic()-started)
+              result_raw = (json.dumps(result,sort_keys=True,indent=2)+"\n").encode()
+              write(root/"complete-custody.json",result_raw)
+              dump(root/"tuple-suggestion.json",tuple_data)
+              check()
+              print("F299_D93_FINAL_CUSTODY_BASE64 "+base64.b64encode(result_raw).decode(),flush=True)
+              print("F299_D93_FINAL_CUSTODY_PIN "+json.dumps(pin(result_raw),sort_keys=True),flush=True)
+              check()
+          except BaseException as error:
+              result.update(passed=False,error_type=type(error).__name__,error=str(error),elapsed_seconds=time.monotonic()-started)
+              dump(root/"failure.json",result)
+              raise
+          PY
+      - name: Retain exact original readback and outcomes
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: f299-independent-complete-readback
+          name: f299-d93-final-custody-export
           if-no-files-found: warn
           compression-level: 9
           path: |
-            ${{ env.CUSTODY }}/prepare.json
-            ${{ env.CUSTODY }}/*-admission.json
-            ${{ env.CUSTODY }}/*-late-*.json
-            ${{ env.CUSTODY }}/*.stdout
-            ${{ env.CUSTODY }}/*.stderr
-            ${{ env.CUSTODY }}/original-artifacts/report.json
-            ${{ env.CUSTODY }}/original-artifacts/failure.json
-            ${{ env.CUSTODY }}/original-artifacts/member-pins.json
-            ${{ env.CUSTODY }}/original-artifacts/selected
-            ${{ env.CUSTODY }}/original-artifacts/delivery-files
-            ${{ env.CUSTODY }}/original-artifacts/semantic-readback-v2
+            ${{ runner.temp }}/f299-final-custody-export-v1/*.json
