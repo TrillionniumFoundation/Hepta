@@ -1,0 +1,1364 @@
+﻿2026-12-03T11:34:43.3875874Z Current runner version: '2.338.2'
+2026-12-03T11:34:43.3896430Z ##[group]Runner Image Provisioner
+2026-12-03T11:34:43.3897312Z Hosted Compute Agent
+2026-12-03T11:34:43.3897687Z Version: 20261111.635
+2026-12-03T11:34:43.3898379Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:34:43.3898870Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:34:43.3899287Z Worker ID: {2bd3c44a-5565-46d9-b45e-1f95a208437f}
+2026-12-03T11:34:43.3899774Z Region: centralus
+2026-12-03T11:34:43.3900118Z Cloud: Azure
+2026-12-03T11:34:43.3900482Z ##[endgroup]
+2026-12-03T11:34:43.3901428Z ##[group]Operating System
+2026-12-03T11:34:43.3901805Z Ubuntu
+2026-12-03T11:34:43.3902179Z 26.04.1
+2026-12-03T11:34:43.3902498Z LTS
+2026-12-03T11:34:43.3902810Z ##[endgroup]
+2026-12-03T11:34:43.3903231Z ##[group]Runner Image
+2026-12-03T11:34:43.3903687Z Image: ubuntu-26.04
+2026-12-03T11:34:43.3904072Z Version: 20261122.9.1
+2026-12-03T11:34:43.3904851Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-03T11:34:43.3905763Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-03T11:34:43.3906357Z ##[endgroup]
+2026-12-03T11:34:43.3907311Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:34:43.3908859Z Contents: read
+2026-12-03T11:34:43.3909306Z Metadata: read
+2026-12-03T11:34:43.3909668Z Packages: read
+2026-12-03T11:34:43.3910009Z ##[endgroup]
+2026-12-03T11:34:43.3911537Z Secret source: Actions
+2026-12-03T11:34:43.3912132Z Cache mode: write
+2026-12-03T11:34:43.3912790Z Prepare workflow directory
+2026-12-03T11:34:43.4166286Z Prepare all required actions
+2026-12-03T11:34:43.4214412Z Getting action download info
+2026-12-03T11:34:43.8045486Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T11:34:43.8782155Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-03T11:34:43.9491020Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-03T11:34:44.2094930Z Complete job name: source
+2026-12-03T11:34:44.2925515Z ##[group]Run actions/checkout@v4
+2026-12-03T11:34:44.2926259Z with:
+2026-12-03T11:34:44.2926696Z   repository: TrillionniumFoundation/Hepta
+2026-12-03T11:34:44.2929260Z   token: ***
+2026-12-03T11:34:44.2929519Z   ssh-strict: true
+2026-12-03T11:34:44.2929783Z   ssh-user: git
+2026-12-03T11:34:44.2930049Z   persist-credentials: true
+2026-12-03T11:34:44.2930342Z   clean: true
+2026-12-03T11:34:44.2930619Z   sparse-checkout-cone-mode: true
+2026-12-03T11:34:44.2930928Z   fetch-depth: 1
+2026-12-03T11:34:44.2931191Z   fetch-tags: false
+2026-12-03T11:34:44.2931473Z   show-progress: true
+2026-12-03T11:34:44.2931740Z   lfs: false
+2026-12-03T11:34:44.2931989Z   submodules: false
+2026-12-03T11:34:44.2932255Z   set-safe-directory: true
+2026-12-03T11:34:44.2932556Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:34:44.2933271Z ##[endgroup]
+2026-12-03T11:34:44.5325326Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-03T11:34:44.5327548Z ##[group]Getting Git version info
+2026-12-03T11:34:44.5328043Z Working directory is '/home/runner/work/Hepta/Hepta'
+2026-12-03T11:34:44.5328897Z [command]/usr/bin/git version
+2026-12-03T11:34:44.5329362Z git version 2.56.1
+2026-12-03T11:34:44.5345656Z ##[endgroup]
+2026-12-03T11:34:44.5358939Z Temporarily overriding HOME='/home/runner/work/_temp/8a40980d-9319-40f6-89c2-4279d4e07f7c' before making global git config changes
+2026-12-03T11:34:44.5359955Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:34:44.5362923Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-03T11:34:44.5437737Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2026-12-03T11:34:44.5440972Z ##[group]Initializing the repository
+2026-12-03T11:34:44.5445633Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2026-12-03T11:34:44.5557011Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T11:34:44.5558239Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T11:34:44.5558799Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T11:34:44.5559243Z hint: call:
+2026-12-03T11:34:44.5559490Z hint:
+2026-12-03T11:34:44.5559828Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T11:34:44.5560200Z hint:
+2026-12-03T11:34:44.5560547Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T11:34:44.5561093Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T11:34:44.5561535Z hint:
+2026-12-03T11:34:44.5561788Z hint: 	git branch -m <name>
+2026-12-03T11:34:44.5562073Z hint:
+2026-12-03T11:34:44.5562445Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T11:34:44.5588462Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2026-12-03T11:34:44.5615796Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-03T11:34:44.5681183Z ##[endgroup]
+2026-12-03T11:34:44.5682397Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:34:44.5685147Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T11:34:44.5719723Z ##[endgroup]
+2026-12-03T11:34:44.5720451Z ##[group]Setting up auth
+2026-12-03T11:34:44.5729414Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:34:44.5771175Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:34:44.6182034Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:34:44.6212743Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:34:44.6456931Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:34:44.6488136Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:34:44.6727160Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T11:34:44.6764340Z ##[endgroup]
+2026-12-03T11:34:44.6764919Z ##[group]Fetching the repository
+2026-12-03T11:34:44.6771419Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3534e7285bf30e8c66f9776052dd71c2cb7bf60f:refs/remotes/origin/codex/hia-selfhost-line-scan-20261203-2c4ada
+2026-12-03T11:34:59.8183968Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-03T11:34:59.8184764Z  * [new ref]         3534e7285bf30e8c66f9776052dd71c2cb7bf60f -> origin/codex/hia-selfhost-line-scan-20261203-2c4ada
+2026-12-03T11:34:59.8188584Z ##[endgroup]
+2026-12-03T11:34:59.8188960Z ##[group]Determining the checkout info
+2026-12-03T11:34:59.8190979Z ##[endgroup]
+2026-12-03T11:34:59.8196768Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T11:34:59.8250398Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:34:59.8301370Z ##[group]Checking out the ref
+2026-12-03T11:34:59.8302368Z [command]/usr/bin/git checkout --progress --force -B codex/hia-selfhost-line-scan-20261203-2c4ada refs/remotes/origin/codex/hia-selfhost-line-scan-20261203-2c4ada
+2026-12-03T11:35:00.8372101Z Updating files:  39% (3425/8580)
+2026-12-03T11:35:00.8421105Z Updating files:  40% (3432/8580)
+2026-12-03T11:35:00.8466790Z Updating files:  41% (3518/8580)
+2026-12-03T11:35:00.8511202Z Updating files:  42% (3604/8580)
+2026-12-03T11:35:00.8566269Z Updating files:  43% (3690/8580)
+2026-12-03T11:35:00.8627580Z Updating files:  44% (3776/8580)
+2026-12-03T11:35:00.8702694Z Updating files:  45% (3861/8580)
+2026-12-03T11:35:00.8845113Z Updating files:  46% (3947/8580)
+2026-12-03T11:35:00.8919220Z Updating files:  47% (4033/8580)
+2026-12-03T11:35:00.8997845Z Updating files:  48% (4119/8580)
+2026-12-03T11:35:00.9126273Z Updating files:  49% (4205/8580)
+2026-12-03T11:35:00.9311402Z Updating files:  50% (4290/8580)
+2026-12-03T11:35:00.9386073Z Updating files:  51% (4376/8580)
+2026-12-03T11:35:00.9465834Z Updating files:  52% (4462/8580)
+2026-12-03T11:35:00.9547296Z Updating files:  53% (4548/8580)
+2026-12-03T11:35:00.9661705Z Updating files:  54% (4634/8580)
+2026-12-03T11:35:00.9724191Z Updating files:  55% (4719/8580)
+2026-12-03T11:35:00.9789795Z Updating files:  56% (4805/8580)
+2026-12-03T11:35:00.9851977Z Updating files:  57% (4891/8580)
+2026-12-03T11:35:00.9907495Z Updating files:  58% (4977/8580)
+2026-12-03T11:35:00.9970053Z Updating files:  59% (5063/8580)
+2026-12-03T11:35:01.0023996Z Updating files:  60% (5148/8580)
+2026-12-03T11:35:01.0068778Z Updating files:  61% (5234/8580)
+2026-12-03T11:35:01.0120522Z Updating files:  62% (5320/8580)
+2026-12-03T11:35:01.0175362Z Updating files:  63% (5406/8580)
+2026-12-03T11:35:01.0232109Z Updating files:  64% (5492/8580)
+2026-12-03T11:35:01.0292324Z Updating files:  65% (5577/8580)
+2026-12-03T11:35:01.0357032Z Updating files:  66% (5663/8580)
+2026-12-03T11:35:01.0408817Z Updating files:  67% (5749/8580)
+2026-12-03T11:35:01.0447911Z Updating files:  68% (5835/8580)
+2026-12-03T11:35:01.0492220Z Updating files:  69% (5921/8580)
+2026-12-03T11:35:01.0548376Z Updating files:  70% (6006/8580)
+2026-12-03T11:35:01.0599737Z Updating files:  71% (6092/8580)
+2026-12-03T11:35:01.0641357Z Updating files:  72% (6178/8580)
+2026-12-03T11:35:01.0698680Z Updating files:  73% (6264/8580)
+2026-12-03T11:35:01.0753667Z Updating files:  74% (6350/8580)
+2026-12-03T11:35:01.0797469Z Updating files:  75% (6435/8580)
+2026-12-03T11:35:01.0845469Z Updating files:  76% (6521/8580)
+2026-12-03T11:35:01.0892061Z Updating files:  77% (6607/8580)
+2026-12-03T11:35:01.0943410Z Updating files:  78% (6693/8580)
+2026-12-03T11:35:01.0988931Z Updating files:  79% (6779/8580)
+2026-12-03T11:35:01.1037467Z Updating files:  80% (6864/8580)
+2026-12-03T11:35:01.1094136Z Updating files:  81% (6950/8580)
+2026-12-03T11:35:01.1153030Z Updating files:  82% (7036/8580)
+2026-12-03T11:35:01.1210796Z Updating files:  83% (7122/8580)
+2026-12-03T11:35:01.1257072Z Updating files:  84% (7208/8580)
+2026-12-03T11:35:01.1301180Z Updating files:  85% (7293/8580)
+2026-12-03T11:35:01.1351587Z Updating files:  86% (7379/8580)
+2026-12-03T11:35:01.1389937Z Updating files:  87% (7465/8580)
+2026-12-03T11:35:01.1428319Z Updating files:  88% (7551/8580)
+2026-12-03T11:35:01.1467264Z Updating files:  89% (7637/8580)
+2026-12-03T11:35:01.1525370Z Updating files:  90% (7722/8580)
+2026-12-03T11:35:01.1579856Z Updating files:  91% (7808/8580)
+2026-12-03T11:35:01.1633305Z Updating files:  92% (7894/8580)
+2026-12-03T11:35:01.1696714Z Updating files:  93% (7980/8580)
+2026-12-03T11:35:01.1755646Z Updating files:  94% (8066/8580)
+2026-12-03T11:35:01.1800695Z Updating files:  95% (8151/8580)
+2026-12-03T11:35:01.1855691Z Updating files:  96% (8237/8580)
+2026-12-03T11:35:01.1909251Z Updating files:  97% (8323/8580)
+2026-12-03T11:35:01.1967619Z Updating files:  98% (8409/8580)
+2026-12-03T11:35:01.2034814Z Updating files:  99% (8495/8580)
+2026-12-03T11:35:01.2035039Z Updating files: 100% (8580/8580)
+2026-12-03T11:35:01.2039272Z Updating files: 100% (8580/8580), done.
+2026-12-03T11:35:01.2098984Z Switched to a new branch 'codex/hia-selfhost-line-scan-20261203-2c4ada'
+2026-12-03T11:35:01.2104474Z branch 'codex/hia-selfhost-line-scan-20261203-2c4ada' set up to track 'origin/codex/hia-selfhost-line-scan-20261203-2c4ada'.
+2026-12-03T11:35:01.2190334Z ##[endgroup]
+2026-12-03T11:35:01.2237595Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T11:35:01.2267178Z 3534e7285bf30e8c66f9776052dd71c2cb7bf60f
+2026-12-03T11:35:01.2480293Z ##[group]Run actions/setup-python@v5
+2026-12-03T11:35:01.2480468Z with:
+2026-12-03T11:35:01.2480597Z   python-version: 3.14
+2026-12-03T11:35:01.2480878Z   check-latest: false
+2026-12-03T11:35:01.2482273Z   token: ***
+2026-12-03T11:35:01.2482405Z   update-environment: true
+2026-12-03T11:35:01.2482563Z   allow-prereleases: false
+2026-12-03T11:35:01.2482705Z   freethreaded: false
+2026-12-03T11:35:01.2482841Z ##[endgroup]
+2026-12-03T11:35:01.3452382Z ##[group]Installed versions
+2026-12-03T11:35:01.3530738Z (node:2199) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:35:01.3531145Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:35:01.3531886Z Successfully set up CPython (3.14.10)
+2026-12-03T11:35:01.3532307Z ##[endgroup]
+2026-12-03T11:35:01.3653461Z ##[group]Run python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+2026-12-03T11:35:01.3654047Z [36;1mpython -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0[0m
+2026-12-03T11:35:01.3702560Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:35:01.3702841Z env:
+2026-12-03T11:35:01.3703139Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:35:01.3703468Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:35:01.3762787Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:35:01.3763187Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:35:01.3763548Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:35:01.3763902Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:35:01.3764098Z ##[endgroup]
+2026-12-03T11:35:02.8422330Z Collecting jsonschema==4.26.0
+2026-12-03T11:35:02.9003338Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T11:35:02.9722074Z Collecting setuptools==78.1.1
+2026-12-03T11:35:02.9855011Z   Downloading setuptools-78.1.1-py3-none-any.whl.metadata (6.5 kB)
+2026-12-03T11:35:03.0170266Z Collecting z3-solver==4.15.4.0
+2026-12-03T11:35:03.0303110Z   Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (602 bytes)
+2026-12-03T11:35:03.0525041Z Collecting attrs>=22.2.0 (from jsonschema==4.26.0)
+2026-12-03T11:35:03.0654036Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-12-03T11:35:03.0875122Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0)
+2026-12-03T11:35:03.1005342Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-03T11:35:03.1252976Z Collecting referencing>=0.28.4 (from jsonschema==4.26.0)
+2026-12-03T11:35:03.1381987Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T11:35:03.2993413Z Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+2026-12-03T11:35:03.3124063Z   Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+2026-12-03T11:35:03.3300600Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2026-12-03T11:35:03.3615850Z Downloading setuptools-78.1.1-py3-none-any.whl (1.3 MB)
+2026-12-03T11:35:03.4014780Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 41.7 MB/s  0:00:00
+2026-12-03T11:35:03.4162252Z Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (29.3 MB)
+2026-12-03T11:35:03.6622641Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.3/29.3 MB 118.9 MB/s  0:00:00
+2026-12-03T11:35:03.6751474Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-03T11:35:03.6898682Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-03T11:35:03.7038348Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-03T11:35:03.7180033Z Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+2026-12-03T11:35:03.8450920Z Installing collected packages: z3-solver, setuptools, rpds-py, attrs, referencing, jsonschema-specifications, jsonschema
+2026-12-03T11:35:04.9449527Z 
+2026-12-03T11:35:04.9472348Z Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 referencing-0.37.0 rpds-py-2026.9.1 setuptools-78.1.1 z3-solver-4.15.4.0
+2026-12-03T11:35:05.0273316Z ##[group]Run set -eu
+2026-12-03T11:35:05.0273541Z [36;1mset -eu[0m
+2026-12-03T11:35:05.0277648Z [36;1mfor component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice scalar_symbolic agent_read_page mcp_stdio_packer mcp_terminal agent_schema agent_discovery agent_inspection agent_artifact_capture elf_linker shared_linker elf_verified_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_suite core_inspect_json core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli core_edit_packer core_edit_templates composite_types task_helpers composite_functions composite_constructor composite_outer worker_prepare worker_request release_install release_selection retirement_state agent_journal agent_journal_transport journal_stdio_packer execution_budget candidate_budget source_build nominal_json nominal_transport_adapters slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation execution_ledger continuation sqlite_agent_catalog sqlite_table_walk sqlite_pager_adapters sqlite_component_adapters sqlite_migration_adapters sqlite_migration_plan sqlite_migration_projection sqlite_pager_stream sqlite_migration_stage sqlite_migration_publish sqlite_migrate linked_observer native_mapping publication_measurement scalar_profile generation_retention bounded_memory full_cost patch_impact static_budget store_lifecycle store_transaction service_context cost_ledger evaluation native_build_admission emission store_artifact_profile cli_discovery_json slot_operations service_artifact service_read service_slot service_inspection service_lease store_file_capture service_discovery service_verification service_bootstrap executable_capture exec_release; do[0m
+2026-12-03T11:35:05.0281699Z [36;1m  python3 -B -m "tools.generate_hia_$component"[0m
+2026-12-03T11:35:05.0281884Z [36;1mdone[0m
+2026-12-03T11:35:05.0282016Z [36;1mgit diff --exit-code[0m
+2026-12-03T11:35:05.0310071Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:35:05.0310221Z env:
+2026-12-03T11:35:05.0310384Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:35:05.0310641Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:35:05.0310884Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:35:05.0311107Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:35:05.0311339Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:35:05.0311572Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:35:05.0311766Z ##[endgroup]
+2026-12-03T11:35:05.2402086Z core_workspace_pipeline_packer.hepta 22894
+2026-12-03T11:35:05.9239362Z core_workspace_facts.hepta 193221
+2026-12-03T11:35:06.1185644Z core_workspace_facts_packer.hepta 14276
+2026-12-03T11:35:07.3937543Z core_workspace_materialize.hepta 357043
+2026-12-03T11:35:07.5756978Z core_workspace_cli_packer.hepta 18011
+2026-12-03T11:35:07.7767635Z capability_renaming.hepta 26706
+2026-12-03T11:35:08.1004763Z core_module_graph.hepta 61190
+2026-12-03T11:35:09.0591576Z core_workspace_json.hepta 260751
+2026-12-03T11:35:09.2497105Z core_workspace_json_packer.hepta 14279
+2026-12-03T11:35:10.6893007Z agent_identity.hepta 437460
+2026-12-03T11:35:11.0040265Z agent_slice.hepta 66303
+2026-12-03T11:35:13.7974108Z mcp_terminal_admission.hepta 203431
+2026-12-03T11:35:22.2634983Z elf_static_linker.hepta 95933
+2026-12-03T11:35:24.4714210Z native_filter_packer.hepta 14265
+2026-12-03T11:35:24.4714950Z direct_shared_linker_filter_packer.hepta 14286
+2026-12-03T11:35:24.4715253Z safe_core_loader_filter_packer.hepta 15932
+2026-12-03T11:35:24.4715544Z evaluate_reference_wire_filter_packer.hepta 14285
+2026-12-03T11:35:24.4715839Z scalar_reference_cli_packer.hepta 27543
+2026-12-03T11:35:24.4716093Z elf_linker_filter_packer.hepta 21080
+2026-12-03T11:35:24.4716348Z worker_request_filter_packer.hepta 16352
+2026-12-03T11:35:24.6575953Z core_json_cli_packer.hepta 17710
+2026-12-03T11:35:25.1199843Z agent_stdio_dispatch.hepta 74538
+2026-12-03T11:35:25.1200115Z agent_stdio_packer.hepta 47124
+2026-12-03T11:35:25.3057781Z agent_snapshot.hepta 19274
+2026-12-03T11:35:25.7721964Z agent_snapshot_json.hepta 119455
+2026-12-03T11:35:25.9626589Z agent_snapshot_json_packer.hepta 14271
+2026-12-03T11:35:26.1794554Z sha256_stream.hepta 31728
+2026-12-03T11:35:26.3567253Z native_observer_packer.hepta 20355
+2026-12-03T11:35:26.5510415Z sha256.hepta 24442
+2026-12-03T11:35:26.8480263Z json_preflight.hepta 61360
+2026-12-03T11:35:27.2186185Z json_decode.hepta 86790
+2026-12-03T11:35:27.9695072Z json_canonical.hepta 111109
+2026-12-03T11:35:27.9695409Z core_pretty_json.hepta 113478
+2026-12-03T11:35:28.6105550Z core_json_frontend.hepta 168248
+2026-12-03T11:35:30.2615489Z {"blocks": 1503, "bytes": 474369, "functions": {"account_nodes": "f44", "adjacent": "f28", "align8": "f42", "args": "f4", "bulk_buffer": "f49", "bulk_range_guard": "f48", "call_loan": "f106", "call_results": "f95", "cast_integer": "f89", "chain_bytes_drop": "f86", "chain_bytes_head": "f87", "chain_bytes_is_empty": "f88", "chain_bytes_pop": "f85", "chain_bytes_push": "f84", "chain_drop_call": "f80", "chain_drop_helper": "f81", "chain_instruction": "f83", "chain_store_transfer": "f82", "check_graph": "f11", "checked_integer": "f46", "cli_begin": "f107", "cli_finish": "f109", "cli_to": "f108", "compile": "f0", "copy_argument": "f16", "decimal": "f31", "define": "f8", "discover_blocks": "f119", "edge": "f5", "elf_begin": "f40", "elf_finish": "f41", "elf_section": "f43", "emit": "f25", "emit4": "f24", "emit8": "f23", "emit_bytes": "f45", "expect": "f27", "explicit_trap": "f102", "export_loader_hook": "f125", "export_wrapper": "f123", "exports_finish": "f124", "fail": "f35", "fix_all": "f22", "frame": "f15", "function_start": "f14", "get": "f37", "guard_failure": "f110", "identifier": "f111", "instruction": "f6", "instruction_ahead": "f117", "instruction_effects": "f92", "integer_type": "f96", "integer_width": "f99", "is_word": "f32", "keyword": "f33", "load_var": "f17", "loan_access": "f52", "loan_ancestor": "f53", "loan_argument": "f60", "loan_borrow": "f56", "loan_call": "f58", "loan_finish": "f57", "loan_incoming": "f59", "loan_live": "f51", "loan_operation": "f54", "loan_produce": "f55", "loan_transfer": "f61", "lookup_identifier": "f113", "match": "f34", "mem": "f20", "next_token": "f30", "normalize": "f19", "operation": "f7", "operation_dispatch": "f50", "owned_allocate_libc": "f74", "owned_branch": "f70", "owned_define_outputs": "f69", "owned_drop_libc": "f75", "owned_elf_finish": "f79", "owned_elf_relocations": "f78", "owned_immediate": "f72", "owned_import": "f73", "owned_instruction": "f77", "owned_move_buffer": "f76", "owned_patch": "f71", "owned_read_outputs": "f68", "owner_call_consume": "f65", "owner_consume": "f64", "owner_free": "f62", "owner_produce": "f63", "owner_type": "f67", "parse_block": "f3", "parse_effects": "f90", "parse_function": "f1", "parse_params": "f2", "put": "f36", "read_block_name": "f118", "read_exports": "f121", "read_function_name": "f114", "read_result_types": "f93", "read_return_loans": "f103", "read_type": "f10", "read_value_name": "f116", "relocation": "f21", "require_effects": "f91", "reserved_function": "f115", "resource_type": "f66", "result_offset": "f127", "return_results": "f94", "returned_consume": "f105", "returned_loan": "f104", "same_identifier": "f112", "scalar_literal": "f100", "scalar_type": "f98", "scan_line": "f120", "select_scalar": "f47", "separated": "f29", "signed_integer": "f101", "signed_type": "f97", "state_get32": "f39", "state_put32": "f38", "store_var": "f18", "tail_self_call": "f12", "validate_exports": "f122", "variable": "f9", "word_memory": "f126", "wrapper": "f13", "write4": "f26"}, "operations": 8189}
+2026-12-03T11:35:30.5173987Z agent_binary64.hepta 43375
+2026-12-03T11:35:30.9207605Z agent_data_json.hepta 92852
+2026-12-03T11:35:31.3855497Z instruction_policy.hepta 103163
+2026-12-03T11:35:32.1784239Z program_shape.hepta 188907
+2026-12-03T11:35:32.9208724Z function_shape.hepta 179136
+2026-12-03T11:35:33.6331766Z artifact_publication_policy.hepta 82484
+2026-12-03T11:35:33.6332313Z artifact_publication_packer.hepta 99296
+2026-12-03T11:35:34.0439626Z core_admission_cli_packer.hepta 14270
+2026-12-03T11:35:34.0440120Z core_normalize_cli_packer.hepta 16549
+2026-12-03T11:35:34.0440574Z core_inspect_cli_packer.hepta 16547
+2026-12-03T11:35:34.0440824Z core_proof_wire_cli_packer.hepta 16550
+2026-12-03T11:35:34.0441082Z core_proof_subject_cli_packer.hepta 16553
+2026-12-03T11:35:38.4752075Z core_admission.hepta 448506
+2026-12-03T11:35:38.7698187Z agent_binary64_format.hepta 50025
+2026-12-03T11:35:41.7190285Z core_patch.hepta 245389
+2026-12-03T11:35:41.9291850Z core_patch_cli_packer.hepta 24675
+2026-12-03T11:35:42.1499223Z core_patch_result_cli_packer.hepta 29875
+2026-12-03T11:35:50.0183492Z composite_types.hepta 397648
+2026-12-03T11:35:50.5238097Z task_helpers.hepta 123801
+2026-12-03T11:35:54.3945461Z composite_function_admit.hepta 193107
+2026-12-03T11:35:54.3945721Z composite_function_records.hepta 239206
+2026-12-03T11:35:54.3945901Z composite_function_advanced.hepta 208259
+2026-12-03T11:35:54.3946073Z composite_function_terms.hepta 220931
+2026-12-03T11:35:54.3946245Z composite_function_render.hepta 137591
+2026-12-03T11:35:55.1026411Z composite_constructor_owner.hepta 159090
+2026-12-03T11:35:55.1027964Z composite_constructor_render.hepta 20920
+2026-12-03T11:35:55.8029267Z composite_outer_owner.hepta 125031
+2026-12-03T11:35:55.8029627Z composite_outer_render.hepta 62671
+2026-12-03T11:35:58.1629645Z worker_request.hepta 396089
+2026-12-03T11:35:58.9695977Z release_install_policy.hepta 100259
+2026-12-03T11:35:58.9696242Z release_install_packer.hepta 76476
+2026-12-03T11:35:58.9696425Z release_directory_packer.hepta 40256
+2026-12-03T11:35:59.6239125Z release_selection_policy.hepta 75137
+2026-12-03T11:35:59.6239387Z release_selection_packer.hepta 95393
+2026-12-03T11:36:00.0747077Z retirement_state.hepta 110243
+2026-12-03T11:36:01.6745380Z agent_journal.hepta 420034
+2026-12-03T11:36:02.9801806Z execution_budget.hepta 84963
+2026-12-03T11:36:03.2174052Z candidate_budget.hepta 35670
+2026-12-03T11:36:03.7666677Z source_build_policy.hepta 95089
+2026-12-03T11:36:03.7667205Z source_build_packer.hepta 23189
+2026-12-03T11:36:04.4137636Z nominal_json.hepta 168481
+2026-12-03T11:36:06.9033493Z slot_ledger.hepta 110025
+2026-12-03T11:36:08.4855192Z cli_control.hepta 251566
+2026-12-03T11:36:08.4855513Z arguments.hepta 182581
+2026-12-03T11:36:09.6510204Z cli_format.hepta 320859
+2026-12-03T11:36:10.9719964Z json_wire.hepta 343263
+2026-12-03T11:36:11.9519274Z worker_report.hepta 266855
+2026-12-03T11:36:12.1972275Z machine_encoding.hepta 30865
+2026-12-03T11:36:12.8458015Z machine_state.hepta 174666
+2026-12-03T11:36:13.6182482Z machine_instructions.hepta 208001
+2026-12-03T11:36:14.3717540Z machine_plan.hepta 190984
+2026-12-03T11:36:30.5603945Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_pool.hepta
+2026-12-03T11:36:30.5604473Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_000.hepta
+2026-12-03T11:36:30.5604898Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_001.hepta
+2026-12-03T11:36:30.5605335Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_002.hepta
+2026-12-03T11:36:30.5605767Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_003.hepta
+2026-12-03T11:36:30.5606198Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_004.hepta
+2026-12-03T11:36:30.5606617Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_005.hepta
+2026-12-03T11:36:30.5607723Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_006.hepta
+2026-12-03T11:36:30.5608146Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_007.hepta
+2026-12-03T11:36:30.5608598Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_008.hepta
+2026-12-03T11:36:30.5609050Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_009.hepta
+2026-12-03T11:36:30.5609502Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_010.hepta
+2026-12-03T11:36:30.5609956Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_011.hepta
+2026-12-03T11:36:30.5610418Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_012.hepta
+2026-12-03T11:36:30.5610873Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_013.hepta
+2026-12-03T11:36:30.5611209Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_014.hepta
+2026-12-03T11:36:30.5611502Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_015.hepta
+2026-12-03T11:36:30.5611782Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_016.hepta
+2026-12-03T11:36:30.5612066Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_017.hepta
+2026-12-03T11:36:30.5612351Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_018.hepta
+2026-12-03T11:36:30.5612633Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_019.hepta
+2026-12-03T11:36:30.5612917Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_020.hepta
+2026-12-03T11:36:30.5613200Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_021.hepta
+2026-12-03T11:36:30.5613480Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_022.hepta
+2026-12-03T11:36:30.5613759Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_023.hepta
+2026-12-03T11:36:30.5614042Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_024.hepta
+2026-12-03T11:36:30.5614329Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_025.hepta
+2026-12-03T11:36:30.5614609Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_026.hepta
+2026-12-03T11:36:30.5614888Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_027.hepta
+2026-12-03T11:36:30.5615172Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_028.hepta
+2026-12-03T11:36:30.5615456Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_029.hepta
+2026-12-03T11:36:30.5615734Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_030.hepta
+2026-12-03T11:36:30.5616013Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_lowering_031.hepta
+2026-12-03T11:36:34.6739897Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_emitter_pool.hepta
+2026-12-03T11:36:34.6740463Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_emitter_000.hepta
+2026-12-03T11:36:34.6740915Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_emitter_001.hepta
+2026-12-03T11:36:34.6741408Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_emitter_002.hepta
+2026-12-03T11:36:34.6741860Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_emitter_003.hepta
+2026-12-03T11:36:34.6742324Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_emitter_004.hepta
+2026-12-03T11:36:34.6742769Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_emitter_005.hepta
+2026-12-03T11:36:34.6743226Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_emitter_006.hepta
+2026-12-03T11:36:34.6743679Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/core_emitter_007.hepta
+2026-12-03T11:36:38.5243663Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/byte_wrapper_pool.hepta
+2026-12-03T11:36:38.5244088Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/byte_wrapper_000.hepta
+2026-12-03T11:36:38.5244395Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/byte_wrapper_001.hepta
+2026-12-03T11:36:38.5245092Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/byte_wrapper_002.hepta
+2026-12-03T11:36:38.5245378Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/byte_wrapper_003.hepta
+2026-12-03T11:36:38.5245664Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/byte_wrapper_004.hepta
+2026-12-03T11:36:38.5245952Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/byte_wrapper_005.hepta
+2026-12-03T11:36:38.5246248Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/byte_wrapper_006.hepta
+2026-12-03T11:36:38.5246543Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/byte_wrapper_007.hepta
+2026-12-03T11:36:44.4293483Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_pool.hepta
+2026-12-03T11:36:44.4294045Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_000.hepta
+2026-12-03T11:36:44.4294530Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_001.hepta
+2026-12-03T11:36:44.4294994Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_002.hepta
+2026-12-03T11:36:44.4295517Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_003.hepta
+2026-12-03T11:36:44.4295972Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_004.hepta
+2026-12-03T11:36:44.4296427Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_005.hepta
+2026-12-03T11:36:44.4297045Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_006.hepta
+2026-12-03T11:36:44.4297513Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_007.hepta
+2026-12-03T11:36:44.4297979Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_008.hepta
+2026-12-03T11:36:44.4298431Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_009.hepta
+2026-12-03T11:36:44.4298879Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_010.hepta
+2026-12-03T11:36:44.4299336Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/machine_object_011.hepta
+2026-12-03T11:36:47.3265944Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/execution_observation_pool.hepta
+2026-12-03T11:36:47.3266611Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/execution_observation_000.hepta
+2026-12-03T11:36:47.3267260Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/execution_observation_001.hepta
+2026-12-03T11:36:47.3267760Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/execution_observation_002.hepta
+2026-12-03T11:36:47.3268275Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/execution_observation_003.hepta
+2026-12-03T11:36:47.3268779Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/execution_observation_004.hepta
+2026-12-03T11:36:47.3269282Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/execution_observation_005.hepta
+2026-12-03T11:36:47.3269774Z /home/runner/work/Hepta/Hepta/examples/hia_bootstrap/execution_observation_006.hepta
+2026-12-03T11:36:48.1555177Z continuation_policy.hepta 32738
+2026-12-03T11:36:48.1555521Z continuation_packer.hepta 33344
+2026-12-03T11:36:48.1555777Z continuation_inprocess_packer.hepta 29127
+2026-12-03T11:36:48.1556119Z continuation_guard_check.hepta 3634
+2026-12-03T11:36:48.1556377Z continuation_guarded_packer.hepta 28780
+2026-12-03T11:36:52.5533746Z linked_observer_policy.hepta 25189
+2026-12-03T11:36:52.5534110Z linked_observer_packer.hepta 49654
+2026-12-03T11:36:52.8294210Z native_mapping.hepta 49181
+2026-12-03T11:36:53.0905075Z publication_measurement.hepta 34921
+2026-12-03T11:36:53.5001862Z scalar_profile.hepta 97800
+2026-12-03T11:36:53.7365794Z generation_retention.hepta 36149
+2026-12-03T11:36:53.8903310Z bounded_memory.hepta 8131
+2026-12-03T11:36:54.0956590Z full_cost.hepta 28098
+2026-12-03T11:36:54.3470114Z patch_impact.hepta 43481
+2026-12-03T11:36:54.9245798Z static_budget.hepta 156459
+2026-12-03T11:36:55.1804039Z store_lifecycle.hepta 41910
+2026-12-03T11:36:55.4351905Z store_transaction.hepta 43682
+2026-12-03T11:36:55.7807165Z service_context.hepta 70715
+2026-12-03T11:36:56.0527855Z cost_ledger.hepta 49169
+2026-12-03T11:36:56.4768678Z evaluation.hepta 94374
+2026-12-03T11:36:56.8233895Z native_build_admission.hepta 70986
+2026-12-03T11:36:57.1070210Z emission.hepta 54033
+2026-12-03T11:36:57.4340048Z store_artifact_profile.hepta 66927
+2026-12-03T11:36:58.2625069Z {
+2026-12-03T11:36:58.2625384Z   "catalog_digests_stored": 0,
+2026-12-03T11:36:58.2625632Z   "counts": {
+2026-12-03T11:36:58.2625763Z     "blocks": 257,
+2026-12-03T11:36:58.2625893Z     "functions": 40,
+2026-12-03T11:36:58.2626023Z     "max_ssa": 540,
+2026-12-03T11:36:58.2626155Z     "operations": 5764
+2026-12-03T11:36:58.2626284Z   },
+2026-12-03T11:36:58.2626416Z   "final_json_documents_stored": 0,
+2026-12-03T11:36:58.2626580Z   "instruction_records": 54,
+2026-12-03T11:36:58.2626729Z   "metadata_domain": "current_cli",
+2026-12-03T11:36:58.2627185Z   "schema": "hepta.hia.cli-discovery-json-generation.v1",
+2026-12-03T11:36:58.2627393Z   "schema_count": 9,
+2026-12-03T11:36:58.2627570Z   "scope": "SOURCE_GENERATION_NOT_RUNTIME_OR_COLD_QUALIFICATION",
+2026-12-03T11:36:58.2627773Z   "source_bytes": 272735,
+2026-12-03T11:36:58.2628039Z   "source_sha256": "f8b22394340c55293304cda3678ce70c6171cad296dd99c785650ef00785741a",
+2026-12-03T11:36:58.2628280Z   "sources": [
+2026-12-03T11:36:58.2628401Z     {
+2026-12-03T11:36:58.2628522Z       "bytes": 14989,
+2026-12-03T11:36:58.2628687Z       "git_blob": "a548808b8d83bfcb745ebca7b3c2049171e7244a",
+2026-12-03T11:36:58.2628883Z       "path": "hepta/cli.py",
+2026-12-03T11:36:58.2629108Z       "sha256": "e66c2cdc3a66ca1f3f09c813b5f279cfb60fad7b972e6b708179fb5c93b9bdee"
+2026-12-03T11:36:58.2629334Z     },
+2026-12-03T11:36:58.2629443Z     {
+2026-12-03T11:36:58.2629555Z       "bytes": 23584,
+2026-12-03T11:36:58.2629716Z       "git_blob": "d707bf40cd234920954d5adf9fa1ec8069e8c731",
+2026-12-03T11:36:58.2629911Z       "path": "hepta/hia_opcodes.py",
+2026-12-03T11:36:58.2630138Z       "sha256": "b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb"
+2026-12-03T11:36:58.2630359Z     },
+2026-12-03T11:36:58.2630466Z     {
+2026-12-03T11:36:58.2630575Z       "bytes": 6731,
+2026-12-03T11:36:58.2630738Z       "git_blob": "a8e23949c5db502fd77564915b95d19d0714bc8c",
+2026-12-03T11:36:58.2630927Z       "path": "hepta/hia_schema.py",
+2026-12-03T11:36:58.2631155Z       "sha256": "ffdc1cdaf89b9e14c7a4f82450f761e59b61b66cd0506f3d21f605b98a5e5d4f"
+2026-12-03T11:36:58.2631382Z     },
+2026-12-03T11:36:58.2631489Z     {
+2026-12-03T11:36:58.2631599Z       "bytes": 91105,
+2026-12-03T11:36:58.2631763Z       "git_blob": "6c059ae0adf3b2df88851c0782c7c11b699477b4",
+2026-12-03T11:36:58.2631966Z       "path": "tools/generate_hia_selfhost.py",
+2026-12-03T11:36:58.2632197Z       "sha256": "87c9da8680311da05243e62e4652d006f6cbd89d862cf5b5319f0f5b4aff64d1"
+2026-12-03T11:36:58.2632412Z     },
+2026-12-03T11:36:58.2632519Z     {
+2026-12-03T11:36:58.2632625Z       "bytes": 5986,
+2026-12-03T11:36:58.2632782Z       "git_blob": "6911388c9bc6b25fbb640ec3792ed62babb950f6",
+2026-12-03T11:36:58.2633004Z       "path": "tools/generate_hia_sha256.py",
+2026-12-03T11:36:58.2633239Z       "sha256": "3e5e9995cef686b04ce3e94af24b8abcb3372e7c54b1d06a7ae4e7bc60ba5a7f"
+2026-12-03T11:36:58.2633468Z     },
+2026-12-03T11:36:58.2633581Z     {
+2026-12-03T11:36:58.2633700Z       "bytes": 20612,
+2026-12-03T11:36:58.2633862Z       "git_blob": "2abf20d39bad748500a1a0fab462761c9cd099c1",
+2026-12-03T11:36:58.2634056Z       "path": "hepta/hia_agent_assembly.py",
+2026-12-03T11:36:58.2634284Z       "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab"
+2026-12-03T11:36:58.2634499Z     }
+2026-12-03T11:36:58.2634603Z   ],
+2026-12-03T11:36:58.2634795Z   "table_sha256": "afe3dfd94966e954f311f2a756528846e871fe4da86bd3fb29dd4558242dcdb3"
+2026-12-03T11:36:58.2635025Z }
+2026-12-03T11:36:58.7508751Z slot_operations.hepta 113306
+2026-12-03T11:36:58.9780269Z service_artifact.hepta 30697
+2026-12-03T11:36:59.2288519Z service_read.hepta 38193
+2026-12-03T11:36:59.4999545Z service_slot.hepta 46693
+2026-12-03T11:36:59.8641541Z service_inspection.hepta 77758
+2026-12-03T11:37:00.1815658Z service_lease.hepta 62204
+2026-12-03T11:37:00.7201771Z store_file_capture.hepta 143654
+2026-12-03T11:37:00.9616721Z service_discovery.hepta 39609
+2026-12-03T11:37:01.6654810Z service_verification.hepta 201629
+2026-12-03T11:37:02.1819280Z service_bootstrap.hepta 121961
+2026-12-03T11:37:02.4613412Z executable_capture.hepta 47862
+2026-12-03T11:37:03.0267405Z exec_release_policy.hepta 68933
+2026-12-03T11:37:03.0267747Z exec_release_packer.hepta 35604
+2026-12-03T11:37:03.4279021Z ##[group]Run python -B tools/check_hia_core_only.py
+2026-12-03T11:37:03.4279282Z [36;1mpython -B tools/check_hia_core_only.py[0m
+2026-12-03T11:37:03.4306682Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:37:03.4306973Z env:
+2026-12-03T11:37:03.4307174Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:37:03.4307421Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:37:03.4307666Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:37:03.4307895Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:37:03.4308131Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:37:03.4308355Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:37:03.4308545Z ##[endgroup]
+2026-12-03T11:41:01.5963612Z {"hia_source_files": 1711, "hia_source_manifest_sha256": "9d34576bf2577cc89abc6cefe22ebeb1cb001ca754d9f6e910cbb2c7b9ea8998", "hia_source_suffix": ".hepta", "high_level_source_language": "removed", "package_python_files": 342, "python_source_files": 3951, "schema": "hepta.hia.core-only-source-check.v1", "source_manifest_sha256": "c6db931bf8a4ccfbf5781841e2533bc7b3d311808dec9a205455e094f65f4c03", "status": "PASS", "whole_native_delivery_qualified": false}
+2026-12-03T11:41:01.6212736Z ##[group]Run python -B tools/generate_hia_selfhost_contract.py --check
+2026-12-03T11:41:01.6213066Z [36;1mpython -B tools/generate_hia_selfhost_contract.py --check[0m
+2026-12-03T11:41:01.6241714Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:41:01.6241875Z env:
+2026-12-03T11:41:01.6242049Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:01.6242326Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:01.6242584Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:01.6242816Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:01.6243059Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:01.6243302Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:01.6243504Z ##[endgroup]
+2026-12-03T11:41:02.1342186Z Traceback (most recent call last):
+2026-12-03T11:41:02.1350884Z   File "/home/runner/work/Hepta/Hepta/tools/generate_hia_selfhost_contract.py", line 42, in <module>
+2026-12-03T11:41:02.1351215Z     main()
+2026-12-03T11:41:02.1351340Z     ~~~~^^
+2026-12-03T11:41:02.1351600Z   File "/home/runner/work/Hepta/Hepta/tools/generate_hia_selfhost_contract.py", line 32, in main
+2026-12-03T11:41:02.1351892Z     contract = validate_release_contract()
+2026-12-03T11:41:02.1352235Z   File "/home/runner/work/Hepta/Hepta/tools/hia_release_contract.py", line 48, in validate_release_contract
+2026-12-03T11:41:02.1369559Z ##[error]    raise ValueError('release source contract differs from the current source closure')
+2026-12-03T11:41:02.1374654Z ValueError: release source contract differs from the current source closure
+2026-12-03T11:41:02.1511255Z ##[error]Process completed with exit code 1.
+2026-12-03T11:41:02.1613854Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:02.1614044Z with:
+2026-12-03T11:41:02.1614262Z   name: hia-slot-capture-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:02.1614513Z   if-no-files-found: error
+2026-12-03T11:41:02.1614670Z   include-hidden-files: true
+2026-12-03T11:41:02.1614822Z   retention-days: 7
+2026-12-03T11:41:02.1615590Z   path: /home/runner/work/_temp/hia-slot-fixed-word-source/
+/home/runner/work/_temp/hia-slot-fixed-word-source.log
+/home/runner/work/_temp/hia-executable-capture-source/
+/home/runner/work/_temp/hia-executable-capture-source.log
+/home/runner/work/_temp/hia-executable-capture-receipt-source/
+/home/runner/work/_temp/hia-executable-capture-receipt-source.log
+
+2026-12-03T11:41:02.1616525Z   compression-level: 6
+2026-12-03T11:41:02.1616665Z   overwrite: false
+2026-12-03T11:41:02.1617017Z env:
+2026-12-03T11:41:02.1617185Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.1617506Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:02.1617764Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.1617994Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.1618232Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.1618466Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:02.1618663Z ##[endgroup]
+2026-12-03T11:41:02.2885387Z (node:2717) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:02.2885955Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:02.2924741Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:02.2939325Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:02.2965122Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-slot-fixed-word-source/
+/home/runner/work/_temp/hia-slot-fixed-word-source.log
+/home/runner/work/_temp/hia-executable-capture-source/
+/home/runner/work/_temp/hia-executable-capture-source.log
+/home/runner/work/_temp/hia-executable-capture-receipt-source/
+/home/runner/work/_temp/hia-executable-capture-receipt-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:02.3133048Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:02.3133238Z with:
+2026-12-03T11:41:02.3133461Z   name: hia-caller-terminal-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:02.3133737Z   if-no-files-found: error
+2026-12-03T11:41:02.3133890Z   include-hidden-files: true
+2026-12-03T11:41:02.3134043Z   retention-days: 7
+2026-12-03T11:41:02.3135025Z   path: /home/runner/work/_temp/hia-caller-terminal-source/
+/home/runner/work/_temp/hia-retained-original393-source.log
+/home/runner/work/_temp/hia-retained-original393-source/result.json
+/home/runner/work/_temp/hia-retained-original393-source/tests.stdout
+/home/runner/work/_temp/hia-retained-original393-source/tests.stderr
+
+2026-12-03T11:41:02.3136223Z   compression-level: 6
+2026-12-03T11:41:02.3136460Z   overwrite: false
+2026-12-03T11:41:02.3136660Z env:
+2026-12-03T11:41:02.3137106Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.3137563Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:02.3137954Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.3138298Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.3138672Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.3139034Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:02.3139368Z ##[endgroup]
+2026-12-03T11:41:02.4411645Z (node:2729) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:02.4412082Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:02.4451762Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:02.4478101Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:02.4480904Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-caller-terminal-source/
+/home/runner/work/_temp/hia-retained-original393-source.log
+/home/runner/work/_temp/hia-retained-original393-source/result.json
+/home/runner/work/_temp/hia-retained-original393-source/tests.stdout
+/home/runner/work/_temp/hia-retained-original393-source/tests.stderr. No artifacts will be uploaded.
+2026-12-03T11:41:02.4638101Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:02.4638411Z with:
+2026-12-03T11:41:02.4638778Z   name: hia-caller-terminal-readback-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:02.4639176Z   if-no-files-found: error
+2026-12-03T11:41:02.4639334Z   include-hidden-files: true
+2026-12-03T11:41:02.4639486Z   retention-days: 7
+2026-12-03T11:41:02.4639958Z   path: /home/runner/work/_temp/hia-caller-terminal-readback-source/
+/home/runner/work/_temp/hia-retained-original393-source/tests.stderr
+/home/runner/work/_temp/hia-retained-original393-source/result.json
+
+2026-12-03T11:41:02.4640452Z   compression-level: 6
+2026-12-03T11:41:02.4640611Z   overwrite: false
+2026-12-03T11:41:02.4640740Z env:
+2026-12-03T11:41:02.4640907Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.4641348Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:02.4641696Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.4641931Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.4642165Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.4642399Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:02.4642596Z ##[endgroup]
+2026-12-03T11:41:02.6020856Z (node:2741) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:02.6021654Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:02.6070569Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:02.6098546Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:02.6101693Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-caller-terminal-readback-source/
+/home/runner/work/_temp/hia-retained-original393-source/tests.stderr
+/home/runner/work/_temp/hia-retained-original393-source/result.json. No artifacts will be uploaded.
+2026-12-03T11:41:02.6266659Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:02.6267018Z with:
+2026-12-03T11:41:02.6267245Z   name: hia-caller-qualifier-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:02.6267509Z   if-no-files-found: error
+2026-12-03T11:41:02.6267669Z   include-hidden-files: true
+2026-12-03T11:41:02.6267826Z   retention-days: 7
+2026-12-03T11:41:02.6268731Z   path: /home/runner/work/_temp/hia-caller-qualifier-source/
+/home/runner/work/_temp/hia-caller-qualifier-source.log
+/home/runner/work/_temp/hia-caller-qualifier-entry-controls.log
+/home/runner/work/_temp/hia-caller-qualifier-gate/result.json
+/home/runner/work/_temp/hia-caller-qualifier-gate/consumption.json
+/home/runner/work/_temp/hia-caller-qualifier-gate/tests.stdout
+/home/runner/work/_temp/hia-caller-qualifier-gate/tests.stderr
+
+2026-12-03T11:41:02.6269673Z   compression-level: 6
+2026-12-03T11:41:02.6269814Z   overwrite: false
+2026-12-03T11:41:02.6269946Z env:
+2026-12-03T11:41:02.6270144Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.6270404Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:02.6270661Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.6270892Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.6271131Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.6271369Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:02.6271568Z ##[endgroup]
+2026-12-03T11:41:02.7630888Z (node:2753) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:02.7631380Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:02.7711282Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:02.7718820Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:02.7723084Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-caller-qualifier-source/
+/home/runner/work/_temp/hia-caller-qualifier-source.log
+/home/runner/work/_temp/hia-caller-qualifier-entry-controls.log
+/home/runner/work/_temp/hia-caller-qualifier-gate/result.json
+/home/runner/work/_temp/hia-caller-qualifier-gate/consumption.json
+/home/runner/work/_temp/hia-caller-qualifier-gate/tests.stdout
+/home/runner/work/_temp/hia-caller-qualifier-gate/tests.stderr. No artifacts will be uploaded.
+2026-12-03T11:41:02.7873275Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:02.7873467Z with:
+2026-12-03T11:41:02.7873684Z   name: hia-vm-integer-divrem-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:02.7873952Z   if-no-files-found: error
+2026-12-03T11:41:02.7874109Z   include-hidden-files: true
+2026-12-03T11:41:02.7874256Z   retention-days: 7
+2026-12-03T11:41:02.7874438Z   path: /home/runner/work/_temp/hia-vm-integer-divrem-source.log
+2026-12-03T11:41:02.7874669Z   compression-level: 6
+2026-12-03T11:41:02.7874809Z   overwrite: false
+2026-12-03T11:41:02.7874930Z env:
+2026-12-03T11:41:02.7875092Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.7875349Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:02.7875599Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.7875822Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.7876080Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.7876308Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:02.7876502Z ##[endgroup]
+2026-12-03T11:41:02.9141871Z (node:2765) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:02.9145205Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:02.9154867Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-vm-integer-divrem-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:02.9330963Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:02.9331153Z with:
+2026-12-03T11:41:02.9331381Z   name: hia-vm-integer-arithmetic-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:02.9331655Z   if-no-files-found: error
+2026-12-03T11:41:02.9331810Z   include-hidden-files: true
+2026-12-03T11:41:02.9331967Z   retention-days: 7
+2026-12-03T11:41:02.9332157Z   path: /home/runner/work/_temp/hia-vm-integer-arithmetic-source.log
+2026-12-03T11:41:02.9332378Z   compression-level: 6
+2026-12-03T11:41:02.9332516Z   overwrite: false
+2026-12-03T11:41:02.9332644Z env:
+2026-12-03T11:41:02.9332820Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.9333073Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:02.9333321Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.9333547Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.9333815Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:02.9334046Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:02.9334244Z ##[endgroup]
+2026-12-03T11:41:03.0704774Z (node:2777) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:03.0705719Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:03.0717686Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-vm-integer-arithmetic-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:03.0892821Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:03.0893144Z with:
+2026-12-03T11:41:03.0893371Z   name: hia-vm-integer-scalar-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:03.0893636Z   if-no-files-found: error
+2026-12-03T11:41:03.0893793Z   include-hidden-files: true
+2026-12-03T11:41:03.0893946Z   retention-days: 7
+2026-12-03T11:41:03.0894129Z   path: /home/runner/work/_temp/hia-vm-integer-scalar-source.log
+2026-12-03T11:41:03.0894340Z   compression-level: 6
+2026-12-03T11:41:03.0894480Z   overwrite: false
+2026-12-03T11:41:03.0894607Z env:
+2026-12-03T11:41:03.0894765Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.0895019Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:03.0895271Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.0895497Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.0895759Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.0895999Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:03.0896192Z ##[endgroup]
+2026-12-03T11:41:03.2205791Z (node:2789) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:03.2206489Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:03.2228136Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-vm-integer-scalar-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:03.2414191Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:03.2414483Z with:
+2026-12-03T11:41:03.2414827Z   name: hia-core-retained-inventory-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:03.2415247Z   if-no-files-found: error
+2026-12-03T11:41:03.2415497Z   include-hidden-files: true
+2026-12-03T11:41:03.2415737Z   retention-days: 7
+2026-12-03T11:41:03.2419446Z   path: /home/runner/work/_temp/hia-core-original-inventory.log
+/home/runner/work/_temp/hia-core-original-inventory/result.json
+/home/runner/work/_temp/hia-core-original-inventory/tests.stdout
+/home/runner/work/_temp/hia-core-original-inventory/tests.stderr
+/home/runner/work/_temp/hia-core-caller-inventory.log
+/home/runner/work/_temp/hia-core-caller-inventory/result.json
+/home/runner/work/_temp/hia-core-caller-inventory/tests.stdout
+/home/runner/work/_temp/hia-core-caller-inventory/tests.stderr
+/home/runner/work/_temp/hia-core-artifact-inventory.log
+/home/runner/work/_temp/hia-core-artifact-inventory/result.json
+/home/runner/work/_temp/hia-core-artifact-inventory/tests.stdout
+/home/runner/work/_temp/hia-core-artifact-inventory/tests.stderr
+/home/runner/work/_temp/hia-core-delivery-source.log
+/home/runner/work/_temp/hia-core-delivery-source/result.json
+/home/runner/work/_temp/hia-core-delivery-source/tests.stdout
+/home/runner/work/_temp/hia-core-delivery-source/tests.stderr
+/home/runner/work/_temp/hia-core-delivery-source/observations/
+
+2026-12-03T11:41:03.2423227Z   compression-level: 6
+2026-12-03T11:41:03.2423444Z   overwrite: false
+2026-12-03T11:41:03.2423645Z env:
+2026-12-03T11:41:03.2423897Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.2424320Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:03.2424734Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.2425100Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.2425471Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.2425870Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:03.2426183Z ##[endgroup]
+2026-12-03T11:41:03.3804222Z (node:2801) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:03.3805122Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:03.3918887Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:03.3922346Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:03.3930649Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-core-original-inventory.log
+/home/runner/work/_temp/hia-core-original-inventory/result.json
+/home/runner/work/_temp/hia-core-original-inventory/tests.stdout
+/home/runner/work/_temp/hia-core-original-inventory/tests.stderr
+/home/runner/work/_temp/hia-core-caller-inventory.log
+/home/runner/work/_temp/hia-core-caller-inventory/result.json
+/home/runner/work/_temp/hia-core-caller-inventory/tests.stdout
+/home/runner/work/_temp/hia-core-caller-inventory/tests.stderr
+/home/runner/work/_temp/hia-core-artifact-inventory.log
+/home/runner/work/_temp/hia-core-artifact-inventory/result.json
+/home/runner/work/_temp/hia-core-artifact-inventory/tests.stdout
+/home/runner/work/_temp/hia-core-artifact-inventory/tests.stderr
+/home/runner/work/_temp/hia-core-delivery-source.log
+/home/runner/work/_temp/hia-core-delivery-source/result.json
+/home/runner/work/_temp/hia-core-delivery-source/tests.stdout
+/home/runner/work/_temp/hia-core-delivery-source/tests.stderr
+/home/runner/work/_temp/hia-core-delivery-source/observations/. No artifacts will be uploaded.
+2026-12-03T11:41:03.4151892Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:03.4152174Z with:
+2026-12-03T11:41:03.4152510Z   name: hia-evaluation-worker-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:03.4152915Z   if-no-files-found: error
+2026-12-03T11:41:03.4153223Z   include-hidden-files: true
+2026-12-03T11:41:03.4153457Z   retention-days: 7
+2026-12-03T11:41:03.4154515Z   path: /home/runner/work/_temp/hia-retained-evaluation-worker-source.log
+/home/runner/work/_temp/hia-retained-evaluation-worker-source/result.json
+/home/runner/work/_temp/hia-retained-evaluation-worker-source/tests.stdout
+/home/runner/work/_temp/hia-retained-evaluation-worker-source/tests.stderr
+
+2026-12-03T11:41:03.4155633Z   compression-level: 6
+2026-12-03T11:41:03.4155851Z   overwrite: false
+2026-12-03T11:41:03.4156037Z env:
+2026-12-03T11:41:03.4156283Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.4156737Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:03.4157550Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.4157908Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.4158264Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.4158627Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:03.4158941Z ##[endgroup]
+2026-12-03T11:41:03.5400151Z (node:2814) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:03.5400843Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:03.5438994Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:03.5443975Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:03.5447508Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-retained-evaluation-worker-source.log
+/home/runner/work/_temp/hia-retained-evaluation-worker-source/result.json
+/home/runner/work/_temp/hia-retained-evaluation-worker-source/tests.stdout
+/home/runner/work/_temp/hia-retained-evaluation-worker-source/tests.stderr. No artifacts will be uploaded.
+2026-12-03T11:41:03.5594228Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:03.5594512Z with:
+2026-12-03T11:41:03.5594845Z   name: hia-core-prepared-vm-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:03.5595327Z   path: /home/runner/work/_temp/hia-prepared-vm-source.log
+2026-12-03T11:41:03.5595650Z   if-no-files-found: error
+2026-12-03T11:41:03.5595878Z   compression-level: 6
+2026-12-03T11:41:03.5596093Z   overwrite: false
+2026-12-03T11:41:03.5596487Z   include-hidden-files: false
+2026-12-03T11:41:03.5596713Z env:
+2026-12-03T11:41:03.5597068Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.5597475Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:03.5597885Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.5598256Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.5598625Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.5599046Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:03.5599363Z ##[endgroup]
+2026-12-03T11:41:03.6877183Z (node:2826) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:03.6877728Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:03.6890307Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-prepared-vm-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:03.7076259Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:03.7076550Z with:
+2026-12-03T11:41:03.7077070Z   name: hia-core-arithmetic-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:03.7077491Z   if-no-files-found: error
+2026-12-03T11:41:03.7077713Z   retention-days: 7
+2026-12-03T11:41:03.7078146Z   path: /home/runner/work/_temp/hia-arithmetic-vm-source.log
+/home/runner/work/_temp/hia-generic-vm-source.log
+
+2026-12-03T11:41:03.7078639Z   compression-level: 6
+2026-12-03T11:41:03.7078844Z   overwrite: false
+2026-12-03T11:41:03.7079055Z   include-hidden-files: false
+2026-12-03T11:41:03.7079288Z env:
+2026-12-03T11:41:03.7079533Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.7079944Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:03.7080330Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.7080705Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.7081102Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.7081457Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:03.7081754Z ##[endgroup]
+2026-12-03T11:41:03.8327778Z (node:2838) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:03.8328489Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:03.8360215Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:03.8362236Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:03.8364086Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-arithmetic-vm-source.log
+/home/runner/work/_temp/hia-generic-vm-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:03.8574397Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:03.8574723Z with:
+2026-12-03T11:41:03.8575094Z   name: hia-slot-mechanical-source-build-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:03.8575514Z   if-no-files-found: error
+2026-12-03T11:41:03.8575729Z   retention-days: 7
+2026-12-03T11:41:03.8576203Z   path: /home/runner/work/_temp/hia-slot-mechanical-source-build/
+/home/runner/work/_temp/hia-slot-mechanical-source-build.log
+
+2026-12-03T11:41:03.8576760Z   compression-level: 6
+2026-12-03T11:41:03.8577173Z   overwrite: false
+2026-12-03T11:41:03.8577386Z   include-hidden-files: false
+2026-12-03T11:41:03.8577617Z env:
+2026-12-03T11:41:03.8577856Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.8578258Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:03.8578644Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.8579077Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.8579756Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:03.8580210Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:03.8580589Z ##[endgroup]
+2026-12-03T11:41:03.9839906Z (node:2850) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:03.9840396Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:03.9871123Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:03.9874472Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:03.9876509Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-slot-mechanical-source-build/
+/home/runner/work/_temp/hia-slot-mechanical-source-build.log. No artifacts will be uploaded.
+2026-12-03T11:41:04.0038712Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:04.0039020Z with:
+2026-12-03T11:41:04.0039398Z   name: hia-slot-mechanical-routes-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:04.0039855Z   if-no-files-found: error
+2026-12-03T11:41:04.0040089Z   retention-days: 7
+2026-12-03T11:41:04.0040395Z   path: /home/runner/work/_temp/hia-slot-mechanical-routes-source.log
+2026-12-03T11:41:04.0040759Z   compression-level: 6
+2026-12-03T11:41:04.0040978Z   overwrite: false
+2026-12-03T11:41:04.0041198Z   include-hidden-files: false
+2026-12-03T11:41:04.0041429Z env:
+2026-12-03T11:41:04.0041676Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.0042097Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:04.0042515Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.0042890Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.0043313Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.0043708Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:04.0044030Z ##[endgroup]
+2026-12-03T11:41:04.1335501Z (node:2862) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:04.1335932Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:04.1348571Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-slot-mechanical-routes-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:04.1525557Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:04.1525849Z with:
+2026-12-03T11:41:04.1526198Z   name: hia-slot-definition-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:04.1526633Z   if-no-files-found: error
+2026-12-03T11:41:04.1526994Z   retention-days: 7
+2026-12-03T11:41:04.1527280Z   path: /home/runner/work/_temp/hia-slot-definition-source.log
+2026-12-03T11:41:04.1527622Z   compression-level: 6
+2026-12-03T11:41:04.1527858Z   overwrite: false
+2026-12-03T11:41:04.1528077Z   include-hidden-files: false
+2026-12-03T11:41:04.1528320Z env:
+2026-12-03T11:41:04.1528576Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.1528997Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:04.1529413Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.1529791Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.1530216Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.1530602Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:04.1530925Z ##[endgroup]
+2026-12-03T11:41:04.2813937Z (node:2874) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:04.2814363Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:04.2826628Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-slot-definition-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:04.2991827Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:04.2992116Z with:
+2026-12-03T11:41:04.2992477Z   name: hia-core-slot-operations-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:04.2992918Z   if-no-files-found: error
+2026-12-03T11:41:04.2993142Z   retention-days: 7
+2026-12-03T11:41:04.2993355Z   include-hidden-files: true
+2026-12-03T11:41:04.2993840Z   path: /home/runner/work/_temp/hia-slot-operations-source/
+/home/runner/work/_temp/hia-slot-operations-source.log
+
+2026-12-03T11:41:04.2994357Z   compression-level: 6
+2026-12-03T11:41:04.2994567Z   overwrite: false
+2026-12-03T11:41:04.2994755Z env:
+2026-12-03T11:41:04.2994998Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.2995406Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:04.2995821Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.2996208Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.2996622Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.2997187Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:04.2997498Z ##[endgroup]
+2026-12-03T11:41:04.4252396Z (node:2886) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:04.4253079Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:04.4283471Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:04.4285054Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:04.4287146Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-slot-operations-source/
+/home/runner/work/_temp/hia-slot-operations-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:04.4481765Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:04.4482083Z with:
+2026-12-03T11:41:04.4482383Z   name: hia-service-artifact-local-release-source-47097262833-1
+2026-12-03T11:41:04.4482852Z   path: /home/runner/work/_temp/hia-service-artifact-local-release/
+2026-12-03T11:41:04.4483252Z   if-no-files-found: warn
+2026-12-03T11:41:04.4483508Z   compression-level: 6
+2026-12-03T11:41:04.4483774Z   overwrite: false
+2026-12-03T11:41:04.4484059Z   include-hidden-files: false
+2026-12-03T11:41:04.4484350Z env:
+2026-12-03T11:41:04.4484632Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.4485145Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:04.4485608Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.4486046Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.4486445Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.4487079Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:04.4487415Z ##[endgroup]
+2026-12-03T11:41:04.5771767Z (node:2898) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:04.5772469Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:04.5788477Z ##[warning]No files were found with the provided path: /home/runner/work/_temp/hia-service-artifact-local-release/. No artifacts will be uploaded.
+2026-12-03T11:41:04.5937743Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:04.5937935Z with:
+2026-12-03T11:41:04.5938129Z   name: hia-core-read-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:04.5938372Z   if-no-files-found: error
+2026-12-03T11:41:04.5938521Z   retention-days: 7
+2026-12-03T11:41:04.5938663Z   include-hidden-files: true
+2026-12-03T11:41:04.5938850Z   path: /home/runner/work/_temp/hia-service-read-source/
+2026-12-03T11:41:04.5939197Z   compression-level: 6
+2026-12-03T11:41:04.5939337Z   overwrite: false
+2026-12-03T11:41:04.5939461Z env:
+2026-12-03T11:41:04.5939624Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.5939875Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:04.5940125Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.5940354Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.5940621Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.5940853Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:04.5941045Z ##[endgroup]
+2026-12-03T11:41:04.7299223Z (node:2910) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:04.7299925Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:04.7312896Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-service-read-source/. No artifacts will be uploaded.
+2026-12-03T11:41:04.7565871Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:04.7566069Z with:
+2026-12-03T11:41:04.7566275Z   name: hia-service-lease-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:04.7566525Z   if-no-files-found: error
+2026-12-03T11:41:04.7566670Z   retention-days: 7
+2026-12-03T11:41:04.7566932Z   include-hidden-files: true
+2026-12-03T11:41:04.7567229Z   path: /home/runner/work/_temp/hia-service-lease-source/
+/home/runner/work/_temp/hia-service-lease-source.log
+
+2026-12-03T11:41:04.7567532Z   compression-level: 6
+2026-12-03T11:41:04.7567678Z   overwrite: false
+2026-12-03T11:41:04.7567801Z env:
+2026-12-03T11:41:04.7567961Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.7568213Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:04.7568465Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.7568714Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.7568990Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.7569223Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:04.7569417Z ##[endgroup]
+2026-12-03T11:41:04.9114050Z (node:2922) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:04.9114508Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:04.9147573Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:04.9151766Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:04.9153471Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-service-lease-source/
+/home/runner/work/_temp/hia-service-lease-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:04.9328785Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:04.9329075Z with:
+2026-12-03T11:41:04.9329397Z   name: hia-native-admission-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:04.9329806Z   if-no-files-found: error
+2026-12-03T11:41:04.9330026Z   retention-days: 7
+2026-12-03T11:41:04.9330233Z   include-hidden-files: true
+2026-12-03T11:41:04.9330807Z   path: /home/runner/work/_temp/hia-native-admission-source/
+/home/runner/work/_temp/hia-native-admission-source.log
+
+2026-12-03T11:41:04.9331480Z   compression-level: 6
+2026-12-03T11:41:04.9331701Z   overwrite: false
+2026-12-03T11:41:04.9331901Z env:
+2026-12-03T11:41:04.9332159Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.9332577Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:04.9332996Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.9333377Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.9339926Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:04.9340321Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:04.9340679Z ##[endgroup]
+2026-12-03T11:41:05.0616698Z (node:2934) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:05.0617328Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:05.0647022Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:05.0655313Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:05.0657456Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-native-admission-source/
+/home/runner/work/_temp/hia-native-admission-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:05.0818599Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:05.0818798Z with:
+2026-12-03T11:41:05.0819015Z   name: hia-service-business-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:05.0819271Z   if-no-files-found: error
+2026-12-03T11:41:05.0819416Z   retention-days: 7
+2026-12-03T11:41:05.0819559Z   include-hidden-files: true
+2026-12-03T11:41:05.0820564Z   path: /home/runner/work/_temp/hia-service-slot-source/
+/home/runner/work/_temp/hia-service-slot-source.log
+/home/runner/work/_temp/hia-service-inspection-source/
+/home/runner/work/_temp/hia-service-inspection-source.log
+/home/runner/work/_temp/hia-service-inspection-public-lifetime-source/
+/home/runner/work/_temp/hia-service-inspection-public-lifetime-source.log
+/home/runner/work/_temp/hia-store-file-capture-source/
+/home/runner/work/_temp/hia-store-file-capture-source.log
+
+2026-12-03T11:41:05.0821572Z   compression-level: 6
+2026-12-03T11:41:05.0821703Z   overwrite: false
+2026-12-03T11:41:05.0821824Z env:
+2026-12-03T11:41:05.0822010Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.0822263Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:05.0822507Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.0822731Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.0822955Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.0823179Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:05.0823377Z ##[endgroup]
+2026-12-03T11:41:05.2135354Z (node:2946) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:05.2136032Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:05.2198392Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:05.2201726Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:05.2204768Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-service-slot-source/
+/home/runner/work/_temp/hia-service-slot-source.log
+/home/runner/work/_temp/hia-service-inspection-source/
+/home/runner/work/_temp/hia-service-inspection-source.log
+/home/runner/work/_temp/hia-service-inspection-public-lifetime-source/
+/home/runner/work/_temp/hia-service-inspection-public-lifetime-source.log
+/home/runner/work/_temp/hia-store-file-capture-source/
+/home/runner/work/_temp/hia-store-file-capture-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:05.2369447Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:05.2369732Z with:
+2026-12-03T11:41:05.2369965Z   name: service-discovery-source-47097262833-1
+2026-12-03T11:41:05.2370283Z   include-hidden-files: true
+2026-12-03T11:41:05.2370531Z   if-no-files-found: error
+2026-12-03T11:41:05.2371038Z   path: /home/runner/work/_temp/hia-service-discovery-source/
+/home/runner/work/_temp/hia-service-discovery-source.log
+
+2026-12-03T11:41:05.2371760Z   compression-level: 6
+2026-12-03T11:41:05.2371981Z   overwrite: false
+2026-12-03T11:41:05.2372177Z env:
+2026-12-03T11:41:05.2372427Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.2372832Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:05.2373241Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.2373616Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.2374006Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.2374385Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:05.2374699Z ##[endgroup]
+2026-12-03T11:41:05.3686013Z (node:2958) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:05.3686704Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:05.3716249Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:05.3723133Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:05.3725518Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-service-discovery-source/
+/home/runner/work/_temp/hia-service-discovery-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:05.3904571Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:05.3904856Z with:
+2026-12-03T11:41:05.3905087Z   name: service-verification-source-47097262833-1
+2026-12-03T11:41:05.3905405Z   include-hidden-files: true
+2026-12-03T11:41:05.3905654Z   if-no-files-found: error
+2026-12-03T11:41:05.3906505Z   path: /home/runner/work/_temp/hia-service-verification-source/
+/home/runner/work/_temp/hia-service-verification-source.log
+/home/runner/work/_temp/hia-service-verification-source-entry-controls.log
+
+2026-12-03T11:41:05.3907456Z   compression-level: 6
+2026-12-03T11:41:05.3907689Z   overwrite: false
+2026-12-03T11:41:05.3907890Z env:
+2026-12-03T11:41:05.3908137Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.3908551Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:05.3908960Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.3909369Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.3909777Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.3910180Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:05.3910518Z ##[endgroup]
+2026-12-03T11:41:05.5226408Z (node:2970) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:05.5227307Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:05.5264434Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:05.5267570Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:05.5271709Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-service-verification-source/
+/home/runner/work/_temp/hia-service-verification-source.log
+/home/runner/work/_temp/hia-service-verification-source-entry-controls.log. No artifacts will be uploaded.
+2026-12-03T11:41:05.5421509Z ##[group]Run set -euo pipefail
+2026-12-03T11:41:05.5421734Z [36;1mset -euo pipefail[0m
+2026-12-03T11:41:05.5422117Z [36;1mpython -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_import_gate 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-import-entry-controls.log"[0m
+2026-12-03T11:41:05.5422762Z [36;1mpython -B tools/qualify_hia_behavior_imports.py --source . --output "$RUNNER_TEMP/hia-service-verification-imports" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-imports.log"[0m
+2026-12-03T11:41:05.5452398Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:41:05.5452713Z env:
+2026-12-03T11:41:05.5452944Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.5453349Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:05.5453754Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.5454124Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.5454555Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:05.5454930Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:05.5455246Z ##[endgroup]
+2026-12-03T11:41:06.5538141Z test_actual_original_three_methods_keep_complete_faults_and_all_physical_inputs (tests.test_hia_behavior_import_gate.BehaviorImportGateTests.test_actual_original_three_methods_keep_complete_faults_and_all_physical_inputs) ... ok
+2026-12-03T11:41:11.1692817Z test_every_new_entry_authority_and_both_actual_successors_are_reread_after_real_child (tests.test_hia_behavior_import_gate.BehaviorImportGateTests.test_every_new_entry_authority_and_both_actual_successors_are_reread_after_real_child) ... ok
+2026-12-03T11:41:11.1731195Z test_incomplete_receipt_cannot_turn_clean_method_count_into_a_pass (tests.test_hia_behavior_import_gate.BehaviorImportGateTests.test_incomplete_receipt_cannot_turn_clean_method_count_into_a_pass) ... ok
+2026-12-03T11:41:14.3991850Z test_materialized_source_mode_inventory_and_receipt_drift_are_rejected (tests.test_hia_behavior_import_gate.BehaviorImportGateTests.test_materialized_source_mode_inventory_and_receipt_drift_are_rejected) ... ok
+2026-12-03T11:41:14.4002000Z test_missing_duplicate_reordered_or_extra_methods_never_start (tests.test_hia_behavior_import_gate.BehaviorImportGateTests.test_missing_duplicate_reordered_or_extra_methods_never_start) ... ok
+2026-12-03T11:41:14.4121232Z test_skips_expected_failures_errors_and_last_subtest_failure_are_not_qualification (tests.test_hia_behavior_import_gate.BehaviorImportGateTests.test_skips_expected_failures_errors_and_last_subtest_failure_are_not_qualification) ... ok
+2026-12-03T11:41:14.8776255Z test_unknown_truncated_sources_missing_authorities_and_entry_drift_fail_before_output (tests.test_hia_behavior_import_gate.BehaviorImportGateTests.test_unknown_truncated_sources_missing_authorities_and_entry_drift_fail_before_output) ... ok
+2026-12-03T11:41:14.8777494Z 
+2026-12-03T11:41:14.8777816Z ----------------------------------------------------------------------
+2026-12-03T11:41:14.8778182Z Ran 7 tests in 9.103s
+2026-12-03T11:41:14.8778318Z 
+2026-12-03T11:41:14.8778396Z OK
+2026-12-03T11:41:15.8028899Z test_01_all_seven_capsules_match_frozen_ImportFrom_AST (tests.test_hia_service_verification_imports.ServiceVerificationImportSourceTests.test_01_all_seven_capsules_match_frozen_ImportFrom_AST) ... ok
+2026-12-03T11:41:15.8030360Z test_02_real_import_provider_success_preserves_order_and_value_identity (tests.test_hia_service_verification_imports.ServiceVerificationImportSourceTests.test_02_real_import_provider_success_preserves_order_and_value_identity) ... ok
+2026-12-03T11:41:15.8032001Z test_03_every_import_and_from_attribute_fault_preserves_real_exception_protocol (tests.test_hia_service_verification_imports.ServiceVerificationImportSourceTests.test_03_every_import_and_from_attribute_fault_preserves_real_exception_protocol) ... ok
+2026-12-03T11:41:15.8032833Z 
+2026-12-03T11:41:15.8033290Z ----------------------------------------------------------------------
+2026-12-03T11:41:15.8033606Z Ran 3 tests in 0.339s
+2026-12-03T11:41:15.8033740Z 
+2026-12-03T11:41:15.8033816Z OK
+2026-12-03T11:41:15.8035691Z {"planned": ["tests.test_hia_service_verification_imports.ServiceVerificationImportSourceTests.test_01_all_seven_capsules_match_frozen_ImportFrom_AST", "tests.test_hia_service_verification_imports.ServiceVerificationImportSourceTests.test_02_real_import_provider_success_preserves_order_and_value_identity", "tests.test_hia_service_verification_imports.ServiceVerificationImportSourceTests.test_03_every_import_and_from_attribute_fault_preserves_real_exception_protocol"], "result": "/home/runner/work/_temp/hia-service-verification-imports/result.json", "status": "PASS"}
+2026-12-03T11:41:15.8199948Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:15.8200127Z with:
+2026-12-03T11:41:15.8200284Z   name: service-verification-imports-47097262833-1
+2026-12-03T11:41:15.8200480Z   include-hidden-files: true
+2026-12-03T11:41:15.8200634Z   if-no-files-found: error
+2026-12-03T11:41:15.8201105Z   path: /home/runner/work/_temp/hia-service-verification-imports/
+/home/runner/work/_temp/hia-service-verification-imports.log
+/home/runner/work/_temp/hia-service-verification-import-entry-controls.log
+
+2026-12-03T11:41:15.8201586Z   compression-level: 6
+2026-12-03T11:41:15.8201719Z   overwrite: false
+2026-12-03T11:41:15.8201838Z env:
+2026-12-03T11:41:15.8201994Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:15.8202243Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:15.8202488Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:15.8202750Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:15.8202973Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:15.8203197Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:15.8203387Z ##[endgroup]
+2026-12-03T11:41:15.9438661Z (node:3001) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:15.9439083Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:15.9993055Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:15.9994154Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:15.9994631Z With the provided path, there will be 475 files uploaded
+2026-12-03T11:41:15.9995505Z Artifact name is valid!
+2026-12-03T11:41:15.9997778Z Root directory input is valid!
+2026-12-03T11:41:16.2803593Z Beginning upload of artifact content to blob storage
+2026-12-03T11:41:16.5802963Z (node:3001) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T11:41:16.9554323Z Uploaded bytes 2405682
+2026-12-03T11:41:16.9938688Z Finished uploading artifact content to blob storage!
+2026-12-03T11:41:16.9939258Z SHA256 digest of uploaded artifact zip is bb97416871214e9c6e7d734ba17b1082f7061f930446ef90d5e23bb22dd75d33
+2026-12-03T11:41:16.9940028Z Finalizing artifact upload
+2026-12-03T11:41:17.3725668Z Artifact service-verification-imports-47097262833-1.zip successfully finalized. Artifact ID 15713148244
+2026-12-03T11:41:17.3726518Z Artifact service-verification-imports-47097262833-1 has been successfully uploaded! Final size is 2405682 bytes. Artifact ID is 15713148244
+2026-12-03T11:41:17.3732538Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47097262833/artifacts/15713148244
+2026-12-03T11:41:17.3924100Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:17.3924287Z with:
+2026-12-03T11:41:17.3924449Z   name: service-bootstrap-fixed-words-47097262833-1
+2026-12-03T11:41:17.3924657Z   include-hidden-files: true
+2026-12-03T11:41:17.3924814Z   if-no-files-found: error
+2026-12-03T11:41:17.3924960Z   retention-days: 7
+2026-12-03T11:41:17.3925279Z   path: /home/runner/work/_temp/hia-service-bootstrap-fixed-words/
+/home/runner/work/_temp/hia-service-bootstrap-fixed-words.log
+
+2026-12-03T11:41:17.3925629Z   compression-level: 6
+2026-12-03T11:41:17.3925767Z   overwrite: false
+2026-12-03T11:41:17.3925891Z env:
+2026-12-03T11:41:17.3926051Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.3926312Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:17.3926564Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.3927181Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.3927575Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.3927816Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:17.3928008Z ##[endgroup]
+2026-12-03T11:41:17.5287521Z (node:3014) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:17.5288414Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:17.5324952Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:17.5326567Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:17.5329040Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-service-bootstrap-fixed-words/
+/home/runner/work/_temp/hia-service-bootstrap-fixed-words.log. No artifacts will be uploaded.
+2026-12-03T11:41:17.5492739Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:17.5493045Z with:
+2026-12-03T11:41:17.5493285Z   name: service-bootstrap-source-47097262833-1
+2026-12-03T11:41:17.5493590Z   include-hidden-files: true
+2026-12-03T11:41:17.5493847Z   if-no-files-found: error
+2026-12-03T11:41:17.5494186Z   path: /home/runner/work/_temp/hia-service-bootstrap-source.log
+2026-12-03T11:41:17.5494531Z   compression-level: 6
+2026-12-03T11:41:17.5494753Z   overwrite: false
+2026-12-03T11:41:17.5494956Z env:
+2026-12-03T11:41:17.5495221Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.5495633Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:17.5496053Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.5496427Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.5496981Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.5497423Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:17.5497733Z ##[endgroup]
+2026-12-03T11:41:17.6854770Z (node:3026) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:17.6855193Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:17.6867438Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-service-bootstrap-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:17.7027704Z ##[group]Run set -euo pipefail
+2026-12-03T11:41:17.7028050Z [36;1mset -euo pipefail[0m
+2026-12-03T11:41:17.7028430Z [36;1mpython -I -B - "$RUNNER_TEMP/hia-service-bootstrap-runtime-source" <<'PY'[0m
+2026-12-03T11:41:17.7028872Z [36;1mimport hashlib, pathlib, subprocess, sys[0m
+2026-12-03T11:41:17.7029206Z [36;1mroot = pathlib.Path(sys.argv[1])[0m
+2026-12-03T11:41:17.7029503Z [36;1mreport = root / "report.json"[0m
+2026-12-03T11:41:17.7029802Z [36;1mraw = report.read_bytes()[0m
+2026-12-03T11:41:17.7030189Z [36;1mcommand = [sys.executable, "-I", "-B", "tools/read_hia_service_bootstrap.py",[0m
+2026-12-03T11:41:17.7030677Z [36;1m           "--evidence", str(root), "--report-bytes", str(len(raw)),[0m
+2026-12-03T11:41:17.7031121Z [36;1m           "--report-sha256", hashlib.sha256(raw).hexdigest(),[0m
+2026-12-03T11:41:17.7031534Z [36;1m           "--output", str(root / "independent-readback.json")][0m
+2026-12-03T11:41:17.7031944Z [36;1msubprocess.run(command, check=True)[0m
+2026-12-03T11:41:17.7032239Z [36;1mif report.read_bytes() != raw:[0m
+2026-12-03T11:41:17.7032672Z [36;1m    raise ValueError("bootstrap producer report changed during independent readback")[0m
+2026-12-03T11:41:17.7033105Z [36;1mPY[0m
+2026-12-03T11:41:17.7069099Z shell: /usr/bin/bash -e {0}
+2026-12-03T11:41:17.7069352Z env:
+2026-12-03T11:41:17.7069580Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.7069850Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:17.7070335Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.7070715Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.7071084Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.7071471Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:17.7071788Z ##[endgroup]
+2026-12-03T11:41:17.7597286Z Traceback (most recent call last):
+2026-12-03T11:41:17.7614712Z   File "<stdin>", line 4, in <module>
+2026-12-03T11:41:17.7615099Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+2026-12-03T11:41:17.7615408Z     with self.open(mode='rb', buffering=0) as f:
+2026-12-03T11:41:17.7615601Z          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T11:41:17.7615885Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 771, in open
+2026-12-03T11:41:17.7616214Z     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-03T11:41:17.7616453Z            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T11:41:17.7616952Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/hia-service-bootstrap-runtime-source/report.json'
+2026-12-03T11:41:17.7705924Z ##[error]Process completed with exit code 1.
+2026-12-03T11:41:17.7737851Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:17.7738034Z with:
+2026-12-03T11:41:17.7738209Z   name: service-bootstrap-runtime-source-47097262833-1
+2026-12-03T11:41:17.7738416Z   include-hidden-files: true
+2026-12-03T11:41:17.7738580Z   if-no-files-found: error
+2026-12-03T11:41:17.7738787Z   path: /home/runner/work/_temp/hia-service-bootstrap-runtime-source/
+2026-12-03T11:41:17.7739015Z   compression-level: 6
+2026-12-03T11:41:17.7739153Z   overwrite: false
+2026-12-03T11:41:17.7739285Z env:
+2026-12-03T11:41:17.7739444Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.7739718Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:17.7739971Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.7740212Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.7740443Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.7740703Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:17.7740900Z ##[endgroup]
+2026-12-03T11:41:17.9007923Z (node:3040) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:17.9008641Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:17.9021994Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-service-bootstrap-runtime-source/. No artifacts will be uploaded.
+2026-12-03T11:41:17.9195004Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:17.9195216Z with:
+2026-12-03T11:41:17.9195368Z   name: worker-unknown-source-47097262833-1
+2026-12-03T11:41:17.9195557Z   include-hidden-files: true
+2026-12-03T11:41:17.9195718Z   if-no-files-found: error
+2026-12-03T11:41:17.9196016Z   path: /home/runner/work/_temp/hia-worker-unknown-source
+/home/runner/work/_temp/hia-worker-unknown-source.log
+
+2026-12-03T11:41:17.9196327Z   compression-level: 6
+2026-12-03T11:41:17.9196465Z   overwrite: false
+2026-12-03T11:41:17.9196594Z env:
+2026-12-03T11:41:17.9196757Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.9197285Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:17.9197553Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.9197806Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.9198062Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:17.9198338Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:17.9198691Z ##[endgroup]
+2026-12-03T11:41:18.0542202Z (node:3052) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:18.0543085Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:18.0575196Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T11:41:18.0576652Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-03T11:41:18.0582047Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-worker-unknown-source
+/home/runner/work/_temp/hia-worker-unknown-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:18.0737560Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:18.0737754Z with:
+2026-12-03T11:41:18.0738000Z   name: worker-manifest-pins-source-47097262833-1
+2026-12-03T11:41:18.0738201Z   if-no-files-found: error
+2026-12-03T11:41:18.0738420Z   path: /home/runner/work/_temp/hia-worker-manifest-pins-source.log
+2026-12-03T11:41:18.0738710Z   compression-level: 6
+2026-12-03T11:41:18.0738856Z   overwrite: false
+2026-12-03T11:41:18.0738997Z   include-hidden-files: false
+2026-12-03T11:41:18.0739143Z env:
+2026-12-03T11:41:18.0739309Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.0739641Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:18.0739900Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.0740133Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.0740454Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.0740720Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:18.0740916Z ##[endgroup]
+2026-12-03T11:41:18.2046068Z (node:3064) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:18.2046628Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:18.2058540Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-worker-manifest-pins-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:18.2241297Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:18.2241483Z with:
+2026-12-03T11:41:18.2241652Z   name: worker-installed-journal-source-47097262833-1
+2026-12-03T11:41:18.2241866Z   if-no-files-found: error
+2026-12-03T11:41:18.2242082Z   path: /home/runner/work/_temp/hia-worker-installed-journal-source.log
+2026-12-03T11:41:18.2242315Z   compression-level: 6
+2026-12-03T11:41:18.2242455Z   overwrite: false
+2026-12-03T11:41:18.2242598Z   include-hidden-files: false
+2026-12-03T11:41:18.2242750Z env:
+2026-12-03T11:41:18.2242913Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.2243172Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:18.2243447Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.2243678Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.2243914Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.2244179Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:18.2244377Z ##[endgroup]
+2026-12-03T11:41:18.3600281Z (node:3076) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:18.3600930Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:18.3613701Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-worker-installed-journal-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:18.3775067Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T11:41:18.3775256Z with:
+2026-12-03T11:41:18.3775465Z   name: hia-exec-release-source-3534e7285bf30e8c66f9776052dd71c2cb7bf60f-1
+2026-12-03T11:41:18.3775856Z   if-no-files-found: error
+2026-12-03T11:41:18.3776014Z   include-hidden-files: true
+2026-12-03T11:41:18.3776248Z   retention-days: 7
+2026-12-03T11:41:18.3776516Z   path: /home/runner/work/_temp/hia-exec-release-source.log
+2026-12-03T11:41:18.3776730Z   compression-level: 6
+2026-12-03T11:41:18.3776987Z   overwrite: false
+2026-12-03T11:41:18.3777117Z env:
+2026-12-03T11:41:18.3777282Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.3777544Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-03T11:41:18.3777806Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.3778039Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.3778316Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-03T11:41:18.3778553Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-03T11:41:18.3778751Z ##[endgroup]
+2026-12-03T11:41:18.5123547Z (node:3088) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:41:18.5124003Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:41:18.5136392Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-exec-release-source.log. No artifacts will be uploaded.
+2026-12-03T11:41:18.5352989Z Post job cleanup.
+2026-12-03T11:41:18.6027082Z [command]/usr/bin/git version
+2026-12-03T11:41:18.6070243Z git version 2.56.1
+2026-12-03T11:41:18.6104293Z Temporarily overriding HOME='/home/runner/work/_temp/2bd428ba-144a-4da3-8bbe-1ffb4dcf51c9' before making global git config changes
+2026-12-03T11:41:18.6105309Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:41:18.6110830Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-03T11:41:18.6157065Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:41:18.6197706Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:41:18.6527480Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:41:18.6559790Z http.https://github.com/.extraheader
+2026-12-03T11:41:18.6571647Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-03T11:41:18.6624641Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:41:18.6911973Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:41:18.6946955Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:41:18.7341262Z Cleaning up orphan processes
+2026-12-03T11:41:18.7609098Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

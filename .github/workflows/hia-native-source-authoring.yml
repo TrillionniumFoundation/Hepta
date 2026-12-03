@@ -155,17 +155,11 @@ jobs:
           after = json.loads(native)
           old_files = before['source_identity']['files']
           new_files = after['source_identity']['files']
-          # F6 carries only the separately exercised explicit native Page domain.
+          # Independent line-scan compiler candidate on frozen D6.
           # The authority retains all 1882 paths and the original acceptance.
           native_patch = {
-              'examples/hia_bootstrap/source_artifact_page_manifest.hepta':
-                  {'bytes': 114755, 'sha256': 'd23cd9515e21a1b3e6b3da99723d938353ada82c9ad39f83d7839b841c17138a'},
-              'examples/hia_bootstrap/artifact_page_manifest_tables.hiastd':
-                  {'bytes': 2833, 'sha256': '0ff81886a52da7128e1edbc6e2bcf6cf419dd916a306aaf408e5c3257d670c79'},
-              'examples/hia_bootstrap/worker_install_profile.hiastd':
-                  {'bytes': 11248, 'sha256': '0811e34723acd6a0a80137e541fc3dbafdb5722b890cb34bc490b8d1993d920c'},
-              'examples/hia_bootstrap/worker_install_v2_profile.hiastd':
-                  {'bytes': 11248, 'sha256': 'f31cd75c829e0092743f66ad5df1f5208feff35f7605cae9dbaad1143366dfe3'},
+              'examples/hia_bootstrap/selfhost.hepta':
+                  {'bytes': 474369, 'sha256': '0b0ddafaa053e93023f7aafb91150c55ce3d242044c1a3add8e80f7559223315'},
           }
           assert len(new_files) == len(old_files) == 1881 and set(new_files) == set(old_files)
           expected = json.loads(json.dumps(before))
