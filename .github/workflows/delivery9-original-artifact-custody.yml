@@ -1,0 +1,29 @@
+name: Delivery9 original artifact complete custody
+on:
+  push:
+    branches:
+      - 'evidence/hia-delivery9-proof-bridge-readback-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read only the immutable original artifact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I -B .github/scripts/read_delivery9_original_artifact.py
+      - name: Preserve original and readback
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: delivery9-original-artifact-readback-v1
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
+          path: ${{ runner.temp }}/delivery9-original-artifact-readback-v1/
