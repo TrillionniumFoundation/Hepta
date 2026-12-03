@@ -1,0 +1,56 @@
+name: Exact D93 preflight zero-table source and VM controls
+on:
+  push:
+    branches:
+      - 'codex/evidence-preflight-zero-table-source-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+jobs:
+  exact-source-and-vm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the private observer only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the exact unchanged D93 source
+        uses: actions/checkout@v4
+        with:
+          ref: 93dc38752bc4300664d57aee58086a7c6d92fda8
+          path: frozen-source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Select this private source-only output directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "CUSTODY=$RUNNER_TEMP/preflight-zero-table-source-v1" >> "$GITHUB_ENV"
+      - name: Exact two-function construction and fifteen complete source controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/zero_table_source_phase.py \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" \
+            --observer "$GITHUB_WORKSPACE/observer" \
+            --self-sha256 962683d1a871b587798f9bba0e14f75bf4c64fa659e8c4b29556cdbd1632de36 \
+            --pins-sha256 a30d60b0f1a69b66ee767eb9cbb952757c0f7d0353ad450afe89a98270a27035
+          code=$?
+          set -e
+          if [ -f "$CUSTODY/source.stdout" ]; then cat "$CUSTODY/source.stdout"; fi
+          if [ -f "$CUSTODY/source.stderr" ]; then cat "$CUSTODY/source.stderr"; fi
+          exit "$code"
+      - name: Retain every actual source result, VM observation and failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preflight-zero-table-source-v1-complete
+          path: ${{ env.CUSTODY }}
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 3
