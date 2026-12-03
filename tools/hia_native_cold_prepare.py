@@ -68,6 +68,7 @@ def main():
     def write_json(path, value):
         path.write_text(json.dumps(value, indent=2) + "\n")
     try:
+        module("compiler-source-bindings", "tools.generate_hia_cold_source_bindings", ["--check"])
         module("release-source-dependencies", "tools.hia_native_release_dependencies", ["--check-source-files"])
         sys.path.insert(0, str(source))
         from tools.hia_native_worker_source_authority import load_native_source_authority, _object

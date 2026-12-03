@@ -288,9 +288,238 @@ ROOT_CREATE_TRANSPORT = r'''
 '''.encode('ascii')
 
 
+
+def store_session_transport(flow, *, kind):
+    """Observe private shared capabilities only for Discovery/bootstrap.
+
+    Other adapter variants do not receive any changed assembly bytes.
+    """
+    def replace(old, new):
+        nonlocal flow
+        if flow.count(old) != 1:
+            raise ValueError('unexpected Store-session adapter layout')
+        flow = flow.replace(old, new)
+    replace(b' cmp rax, 5\n jne .Lrefused',
+            b' cmp rax, 29\n je .Lstore_session_observe\n cmp rax, 5\n jne .Lrefused')
+    if kind == 'discovery-bootstrap':
+        replace(b'.equ CARRIED, 33200\n.equ NUMBERS, 33408\n.equ ARGV_LIMIT, 12',
+                b'.equ CARRIED, 33200\n.equ NUMBERS, 33408\n.equ ARGV_LIMIT, 14')
+        replace(b'.equ PROCESS, 34000',
+                b'.equ PROCESS, 34000\n'
+                b'.if ARGV + 8 * (ARGV_LIMIT + 2) > CARRIED || CARRIED + 4 * ARGV_LIMIT > NUMBERS || NUMBERS + 32 * ARGV_LIMIT > PROCESS\n'
+                b'.error "Store-session child arguments overlap private storage"\n.endif')
+    elif kind == 'discovery':
+        replace(b' cmp QWORD PTR [r15], ROLE_COUNT + EXTRA_ARGS + 2\n je .Ldiscovery_arity\n cmp QWORD PTR [r15], ROLE_COUNT + EXTRA_ARGS + 3',
+                b' cmp QWORD PTR [r15], ROLE_COUNT + EXTRA_ARGS + 2\n je .Ldiscovery_arity\n'
+                b' cmp QWORD PTR [r15], ROLE_COUNT + EXTRA_ARGS + 3\n je .Ldiscovery_arity\n'
+                b' cmp QWORD PTR [r15], ROLE_COUNT + EXTRA_ARGS + 6')
+        replace(b' mov [rbp+OBS+40], rax\n cmp QWORD PTR [r15], ROLE_COUNT + EXTRA_ARGS + 3',
+                b' mov [rbp+OBS+40], rax\n' + SESSION_DISCOVERY_METADATA +
+                b' cmp QWORD PTR [r15], ROLE_COUNT + EXTRA_ARGS + 3')
+    else:
+        raise ValueError('Store sessions belong only to Discovery/bootstrap')
+    return flow + SESSION_OBSERVE_TRANSPORT
+
+
+SESSION_OBSERVE_TRANSPORT = r'''
+.text
+/* Observe held root + named root + private channel identities. HIA authorizes
+ * these observations. No Store command, request number or policy lives here.
+ * COMMAND operands: +144 reply FD, +160 command FD, +168 held root FD.
+ */
+.Lstore_session_observe:
+ mov r12, [rbp+COMMAND+144]
+ mov r13, [rbp+COMMAND+160]
+ mov r14, [rbp+COMMAND+168]
+ mov rax, r12
+ call .Lsession_fd
+ mov rax, r13
+ call .Lsession_fd
+ mov rax, r14
+ call .Lsession_fd
+ cmp r12, r13
+ je .Lrefused
+ cmp r12, r14
+ je .Lrefused
+ cmp r13, r14
+ je .Lrefused
+ mov edi, r14d
+ lea rsi, [rbp+SCRATCH]
+ mov eax, 5
+ syscall
+ test rax, rax
+ js .Lrefused
+ lea rdi, [rbp+OBS+64]
+ call .Lsession_stat_identity
+ mov rax, [rbp+SCRATCH+16]
+ mov [rbp+OBS+64+184], rax
+ mov edi, -100
+ mov rsi, [r15+16]
+ mov edx, 720896              /* O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC */
+ xor r10d, r10d
+.Lsession_open_named:
+ mov eax, 257
+ syscall
+ cmp rax, -4
+ je .Lsession_open_named
+ cmp rax, 3
+ jl .Lrefused
+ cmp rax, 2147483647
+ ja .Lrefused
+ mov ebx, eax
+ mov edi, eax
+ lea rsi, [rbp+SCRATCH]
+ mov eax, 5
+ syscall
+ mov r10, rax
+ mov edi, ebx
+ mov eax, 3
+ syscall
+ test rax, rax
+ js .Lrefused
+ test r10, r10
+ js .Lrefused
+ lea rdi, [rbp+OBS+64+32]
+ call .Lsession_stat_identity
+ mov edi, r12d
+ lea rsi, [rbp+SCRATCH]
+ mov eax, 5
+ syscall
+ test rax, rax
+ js .Lrefused
+ lea rdi, [rbp+OBS+64+64]
+ call .Lsession_stat_identity
+ mov edi, r12d
+ mov esi, 3                  /* F_GETFL */
+ mov eax, 72
+ syscall
+ test rax, rax
+ js .Lrefused
+ mov [rbp+OBS+64+96], rax
+ mov edi, r12d
+ mov esi, 21531              /* FIONREAD, count unread bytes without consuming */
+ lea rdx, [rbp+SCRATCH+144]
+ mov DWORD PTR [rdx], 0
+ mov eax, 16
+ syscall
+ test rax, rax
+ js .Lrefused
+ mov eax, DWORD PTR [rbp+SCRATCH+144]
+ mov [rbp+OBS+64+104], rax
+ mov DWORD PTR [rbp+SCRATCH+160], r12d
+ mov WORD PTR [rbp+SCRATCH+164], 1
+ mov WORD PTR [rbp+SCRATCH+166], 0
+ lea rdi, [rbp+SCRATCH+160]
+ mov esi, 1
+ xor edx, edx
+ mov eax, 7
+ syscall
+ test rax, rax
+ js .Lrefused
+ movzx eax, WORD PTR [rbp+SCRATCH+166]
+ mov [rbp+OBS+64+112], rax
+ mov edi, r13d
+ lea rsi, [rbp+SCRATCH]
+ mov eax, 5
+ syscall
+ test rax, rax
+ js .Lrefused
+ lea rdi, [rbp+OBS+64+120]
+ call .Lsession_stat_identity
+ mov edi, r13d
+ mov esi, 3
+ mov eax, 72
+ syscall
+ test rax, rax
+ js .Lrefused
+ mov [rbp+OBS+64+152], rax
+ mov edi, r13d
+ mov esi, 21531
+ lea rdx, [rbp+SCRATCH+144]
+ mov DWORD PTR [rdx], 0
+ mov eax, 16
+ syscall
+ test rax, rax
+ js .Lrefused
+ mov eax, DWORD PTR [rbp+SCRATCH+144]
+ mov [rbp+OBS+64+160], rax
+ mov DWORD PTR [rbp+SCRATCH+160], r13d
+ mov WORD PTR [rbp+SCRATCH+164], 4
+ mov WORD PTR [rbp+SCRATCH+166], 0
+ lea rdi, [rbp+SCRATCH+160]
+ mov esi, 1
+ xor edx, edx
+ mov eax, 7
+ syscall
+ test rax, rax
+ js .Lrefused
+ movzx eax, WORD PTR [rbp+SCRATCH+166]
+ mov [rbp+OBS+64+168], rax
+ mov eax, 107
+ syscall
+ mov [rbp+OBS+64+176], rax
+ mov [rbp+OBS+32], r14
+ mov QWORD PTR [rbp+OBS+40], 192
+ mov QWORD PTR [rbp+OBS+56], 192
+ mov QWORD PTR [rbp+OBS_SIZE], 256
+ jmp .Lnext
+.Lsession_fd:
+ cmp rax, 3
+ jl .Lrefused
+ cmp rax, 2147483647
+ ja .Lrefused
+ ret
+.Lsession_stat_identity:
+ mov rax, [rbp+SCRATCH]
+ mov [rdi], rax
+ mov rax, [rbp+SCRATCH+8]
+ mov [rdi+8], rax
+ mov eax, DWORD PTR [rbp+SCRATCH+28]
+ mov [rdi+16], rax
+ mov eax, DWORD PTR [rbp+SCRATCH+24]
+ mov [rdi+24], rax
+ ret
+'''.encode('ascii')
+
+SESSION_DISCOVERY_METADATA = r'''
+ /* Explicit borrowed-Store entry: original ten operands plus one sealed
+  * session record and the three held capabilities named by that record. */
+ cmp QWORD PTR [r15], ROLE_COUNT + EXTRA_ARGS + 6
+ jne .Ldiscovery_legacy_metadata
+ mov rsi, [r15+96]
+ call .Lparse_fd
+ mov [rbp+OBS+48], rax
+ mov edi, eax
+ lea rsi, [rbp+FD_INFO]
+ call hia_worker_fd_observe
+ test rax, rax
+ js .Lrefused
+ cmp QWORD PTR [rbp+FD_INFO+8], 15
+ jne .Lrefused
+ cmp QWORD PTR [rbp+FD_INFO+16], 32768
+ jne .Lrefused
+ mov rax, [rbp+FD_INFO+24]
+ mov [rbp+OBS+56], rax
+ mov rsi, [r15+104]
+ call .Lparse_fd
+ mov [rbp+OBS+ROLE_RECORD_END], rax
+ mov rsi, [r15+112]
+ call .Lparse_fd
+ mov [rbp+OBS+ROLE_RECORD_END+8], rax
+ mov rsi, [r15+120]
+ call .Lparse_fd
+ mov [rbp+OBS+ROLE_RECORD_END+16], rax
+ mov rax, 3544409130989078856  /* HIAWSE01 */
+ mov [rbp+OBS+ROLE_RECORD_END+24], rax
+ jmp .Ldiscovery_metadata_ready
+.Ldiscovery_legacy_metadata:
+'''.encode('ascii')
+
 def adapter_source(flow, ports, *, kind='describe', peers=b'', launcher=b''):
     if kind == 'discovery-bootstrap':
         flow = bootstrap_root_transport(flow)
+    if kind in ('discovery', 'discovery-bootstrap'):
+        flow = store_session_transport(flow, kind=kind)
     # Local references let the existing flat-template builder prove that
     # every syscall adapter relocation is already resolved. The sole HIA
     # application call deliberately remains a zero rel32 hole.
