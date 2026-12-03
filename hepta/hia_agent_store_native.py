@@ -316,9 +316,9 @@ def _sealed_image(code):
                 if size <= 0:
                     raise StoreProtocolError('cannot write the admitted native Store image')
                 payload = payload[size:]
-            seals = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_GROW | fcntl.F_SEAL_WRITE
-            fcntl.fcntl(child_fd, fcntl.F_ADD_SEALS, seals)
-            if (fcntl.fcntl(child_fd, fcntl.F_GET_SEALS) != seals
+            seals = getattr(fcntl, 'F_SEAL_SEAL', 0x0001) | getattr(fcntl, 'F_SEAL_SHRINK', 0x0002) | getattr(fcntl, 'F_SEAL_GROW', 0x0004) | getattr(fcntl, 'F_SEAL_WRITE', 0x0008)
+            fcntl.fcntl(child_fd, getattr(fcntl, 'F_ADD_SEALS', 1033), seals)
+            if (fcntl.fcntl(child_fd, getattr(fcntl, 'F_GET_SEALS', 1034)) != seals
                     or os.fstat(child_fd).st_size != len(code)
                     or os.pread(child_fd, len(code), 0) != code):
                 raise StoreProtocolError('native Store executable changed before sealing')
@@ -549,10 +549,10 @@ class NativeStoreConnection:
                         stderr=subprocess.PIPE, env={'PATH': ''}, timeout=_TIMEOUT * expected_commands)
                 except subprocess.TimeoutExpired as error:
                     raise StoreProtocolError('native Store transport deadline exceeded') from error
-            seals = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_GROW | fcntl.F_SEAL_WRITE
+            seals = getattr(fcntl, 'F_SEAL_SEAL', 0x0001) | getattr(fcntl, 'F_SEAL_SHRINK', 0x0002) | getattr(fcntl, 'F_SEAL_GROW', 0x0004) | getattr(fcntl, 'F_SEAL_WRITE', 0x0008)
             size = os.fstat(sink).st_size - 48
             if (result.returncode or result.stderr or not 0 <= size <= row_limit
-                    or fcntl.fcntl(sink, fcntl.F_GET_SEALS) != seals):
+                    or fcntl.fcntl(sink, getattr(fcntl, 'F_GET_SEALS', 1034)) != seals):
                 raise StoreProtocolError('native Store descriptor did not confirm the transaction')
             footer = os.pread(sink, 48, size)
             if len(footer) != 48:

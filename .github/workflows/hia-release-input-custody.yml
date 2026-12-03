@@ -78,6 +78,7 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_source_snapshot_authority \
+            tests.test_hia_linux_seal_compatibility \
             tests.test_hia_release_native_inputs \
             tests.test_hia_release_install.NativePackerAdmissionRegressionTests \
             tests.test_hia_native_sdist_modes \
@@ -106,7 +107,8 @@ jobs:
           import json, os, subprocess
           from pathlib import Path
           from tools.hia_native_sdist import stage_source_snapshot, materialized_source
-          from tools.hia_release_contract import validate_release_contract, source_domain
+          from tools.hia_release_contract import validate_release_contract, source_domain, NATIVE_AUTHORITY
+          from tools.hia_native_worker_source_authority import load_native_source_authority
           from tools.build_hia_json_preflight import current_sources
           root = Path(os.environ['GITHUB_WORKSPACE']).resolve()
           expected = os.environ['HIA_EXPECTED_HEAD']
@@ -116,7 +118,8 @@ jobs:
           assert not git(root, 'status', '--porcelain=v1', '--untracked-files=no')
           contract = validate_release_contract(root)
           sources = current_sources()
-          assert source_domain(contract) == 'native' and len(sources) == 1881
+          assert source_domain(contract) == 'native'
+          assert set(sources) == set(load_native_source_authority(root / NATIVE_AUTHORITY))
           stage = Path(os.environ['RUNNER_TEMP']) / 'hia-complete-reference-source'
           stage.mkdir(mode=0o700)
           record = stage_source_snapshot(stage, root=root)
