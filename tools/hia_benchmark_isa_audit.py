@@ -289,6 +289,48 @@ def audit_loaded_symbols(path, symbols, *, observer=None, assembler=None):
             images[key] = LoadedImage(file, info.base, observer)
         return key, address - info.base
 
+    def nonreturning_import_thunk(key, offset):
+        """Recognize only a straight PLT forwarding chain to the abort boundary.
+
+        A direct CALL to abort@PLT has no return edge. Walking its lexical
+        successor can otherwise cross a cold function's end into unrelated
+        startup code. No unknown indirect transfer or ordinary callee is
+        assumed non-returning; every forwarding byte and the actual GOT target
+        are checked again by the normal closure walk.
+        """
+        seen = set()
+        image = images[key]
+        for _ in range(16):
+            if offset in seen:
+                return False
+            seen.add(offset)
+            row = image.instruction(offset)
+            mnemonic, operand = operation(row["assembly"])
+            following = offset + len(row["raw"])
+            if mnemonic == "nop" or (row["raw"] == bytes.fromhex("f30f1efa")
+                                      and row["assembly"] == "endbr64"):
+                offset = following
+                continue
+            if mnemonic != "jmp":
+                return False
+            direct = DIRECT.fullmatch(operand)
+            if direct:
+                offset = int(direct[1], 16)
+                continue
+            indirect = INDIRECT_RIP.fullmatch(operand)
+            if indirect is None:
+                return False
+            disp = int(indirect["disp"], 16) * (-1 if indirect["sign"] == "-" else 1)
+            slot = following + disp
+            imported = image.relocations.get(slot)
+            if imported is None or imported["name"] not in TERMINAL_IMPORTS:
+                return False
+            require(imported["addend"] == 0, "imported call has an unregistered addend")
+            address, = struct.unpack("<Q", image.bytes_at(slot, 8, False))
+            locate(address)  # actual, physically owned target; never a symbol-name guess
+            return True
+        return False
+
     try:
         for name in symbols:
             address = ctypes.cast(getattr(library, name), ctypes.c_void_p).value
@@ -315,6 +357,8 @@ def audit_loaded_symbols(path, symbols, *, observer=None, assembler=None):
                 terminal = False
                 if direct:
                     target = (key, int(direct[1], 16))
+                    if mnemonic == "call":
+                        terminal = nonreturning_import_thunk(*target)
                 else:
                     indirect = INDIRECT_RIP.fullmatch(operand)
                     require(indirect is not None and mnemonic in ("call", "jmp"),

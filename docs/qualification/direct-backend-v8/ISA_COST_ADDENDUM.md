@@ -27,6 +27,13 @@ outside the observation. The untouched timing driver runs in separate fresh
 processes with the registered affinity, environment, and pinned dependencies;
 the result does not claim to trace all timed processes.
 
+A direct call to the abort boundary is recognized only through a bounded,
+straight PLT forwarding chain and its actual loaded GOT binding. Its lexical
+successor is unreachable. Ordinary callees retain their return edge, and an
+unknown register jump is still refused. Native controls distinguish an abort
+call followed by unreachable EVEX bytes from a returning call followed by
+reachable EVEX bytes.
+
 Actual build/proof, loaded-code/ISA, untimed validation, complete measurement
 commands, and fsynced artifact-copy costs are partitioned by arm. Shared observer
 costs remain separate. HIA build and proof retain their combined measured cost

@@ -113,6 +113,21 @@ class LoadedIsaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "indirect control"):
             audit_loaded_symbols(path, ["kernel"])
 
+    def test_actual_abort_plt_has_no_fallthrough_but_returning_calls_do(self):
+        path = self.assembly("abort-boundary", ".global kernel\n.type kernel,@function\nkernel:\n"
+            "call abort@PLT\n.size kernel,.-kernel\n"
+            "vmovdqu64 zmm0,ZMMWORD PTR [rdi]\njmp rax", extra=("-lc",))
+        report = audit_loaded_symbols(path, ["kernel"])
+        self.assertTrue(report["ok"])
+        self.assertEqual([row["name"] for row in report["explicit_terminal_boundaries"]], ["abort"])
+        self.assertFalse(any("zmm" in row["assembly"] for image in report["images"]
+                             for row in image["instructions"]))
+        path = self.assembly("returning-call", ".global kernel\n.type kernel,@function\nkernel:\n"
+            "call returning\nvmovdqu64 zmm0,ZMMWORD PTR [rdi]\nret\n.size kernel,.-kernel\n"
+            "returning:\nret")
+        with self.assertRaisesRegex(ValueError, "EVEX"):
+            audit_loaded_symbols(path, ["kernel"])
+
     def test_actual_loaded_byte_change_is_refused(self):
         path = self.assembly("changed", ".global kernel\n.type kernel,@function\nkernel:\n"
                              "xor eax,eax\nret\n.size kernel,.-kernel")
