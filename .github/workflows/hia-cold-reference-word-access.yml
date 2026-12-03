@@ -73,7 +73,7 @@ jobs:
           expected = {spec['output'] for spec in PROFILES.values()}
           untracked = set(subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard']).decode().splitlines())
           assert untracked <= expected
-          counts = {'return': 0, 'trap': 0}
+          counts = {'return': 0, 'trap': 0, 'shift': 0}
           for case in cases():
               counts[oracle(case)[0]] += 1
           files = {}
@@ -93,7 +93,7 @@ jobs:
                   print('HIA_VM_WORD_SOURCE_PART ' + name + ' ' + str(index) + '/' + str(len(chunks)) + ' ' + chunk)
           result = {'schema': 'hepta.hia.reference-word-source-authoring.v1', 'passed': True,
                     'source': identity, 'profiles': PROFILES, 'files': files,
-                    'source_control_methods': 6, 'independent_byte_oracle_cases': counts,
+                    'source_control_methods': 7, 'independent_byte_oracle_cases': counts,
                     'native_calls_executed': 0, 'whole_cold_qualified': False,
                     'whole_delivery_qualified': False, 'performance_claimed': False}
           (output / 'SOURCE-RESULT.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n')

@@ -9,6 +9,19 @@ VALUES = (0, 1, MASK, 0x0807060504030201)
 WIDTHS = (0, 1, 2, 7, 8, 9, 15, 16, 63, 64, MASK)
 
 
+class Shift(Exception):
+    def __init__(self, count):
+        super().__init__(count)
+        self.count = count
+
+
+def checked_shift(value, count, left):
+    # Core int.shl.checked/int.shr.checked trap for a count outside [0, 64).
+    if not 0 <= count < 64:
+        raise Shift(count)
+    return ((value << count) & MASK) if left else value >> count
+
+
 class Bounds(Exception):
     def __init__(self, index):
         super().__init__(index)
@@ -43,19 +56,25 @@ def cases():
 def oracle(case):
     data = bytearray(case.data)
     value = 0
-    # The first invalid byte terminates these finite buffers, even when the
-    # declared unsigned width is UINT64_MAX. No huge-width loop is materialized.
     count = 8 if case.name == "get" else case.size
-    for i in range(min(count, len(data) + 1)):
+    # Reads check the byte before shifting; a write computes its shifted value
+    # before the store checks its destination. The original Core shifts are
+    # checked, so any ninth byte reaches a count of 64 and traps.
+    for i in range(min(count, len(data) + 1, 9)):
         at = (case.at + i) & MASK
+        shift = i * 8
+        if case.name == "write" and shift >= 64:
+            return ("shift", shift, bytes(data))
         if at >= len(data):
             return ("trap", at, bytes(data))
         if case.name == "write":
-            data[at] = (case.value >> ((i * 8) & 63)) & 255
+            data[at] = (case.value >> shift) & 255
         else:
-            value = (value | (data[at] << ((i * 8) & 63))) & MASK
-    if count > len(data) + 1:
-        raise AssertionError("the bounded byte oracle should already have trapped")
+            if shift >= 64:
+                return ("shift", shift, bytes(data))
+            value = (value | (data[at] << shift)) & MASK
+    if count > min(len(data) + 1, 9):
+        raise AssertionError("the bounded oracle should already have trapped")
     return ("return", 0 if case.name == "write" else value, bytes(data))
 
 
@@ -94,8 +113,8 @@ class Observer:
             "_add": lambda a, b: (a + b) & MASK,
             "_sub": lambda a, b: (a - b) & MASK,
             "_mul": lambda a, b: (a * b) & MASK,
-            "_shl": lambda a, b: (a << (b & 63)) & MASK,
-            "_shr": lambda a, b: a >> (b & 63),
+            "_shl": lambda a, b: checked_shift(a, b, True),
+            "_shr": lambda a, b: checked_shift(a, b, False),
             "_or": lambda a, b: (a | b) & MASK,
             "_and": lambda a, b: a & b,
         }
@@ -144,3 +163,5 @@ class Observer:
             return ("return", result, bytes(data))
         except Bounds as error:
             return ("trap", error.index, bytes(data))
+        except Shift as error:
+            return ("shift", error.count, bytes(data))

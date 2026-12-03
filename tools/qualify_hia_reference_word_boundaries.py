@@ -155,7 +155,7 @@ def qualify(construction, output, expected_head):
     report = {
         "schema": "hepta.hia.reference-word-native-boundaries.v1",
         "passed": False, "case_count": 0, "native_calls": 0,
-        "counts": {name: {"return": 0, "trap": 0} for name in ("original", "current")},
+        "counts": {name: {"return": 0, "trap": 0, "shift": 0} for name in ("original", "current")},
         "whole_cold_qualified": False, "whole_delivery_qualified": False,
         "performance_claimed": False, "mapping_before": {}, "mapping_after": {},
     }
@@ -191,9 +191,12 @@ def qualify(construction, output, expected_head):
             "tools/hia_reference_word_controls.py",
             "hepta/hia_json_preflight_native.py",
             "tools/hia_cold_reference_primitives.S",
+            "hepta/hia_program_runtime.py",
         ):
             captured[path] = (ROOT / path).read_bytes()
         assert pin(captured["tools/hia_cold_reference_primitives.S"]) == TRAP_PRIMITIVE
+        assert pin(captured["hepta/hia_program_runtime.py"]) == {
+            "bytes": 52550, "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"}
         products = construction / "products"
         for variant, expected in (("original", EXPECTED), ("current", CURRENT)):
             for profile, expected_pin in expected.items():
@@ -218,6 +221,7 @@ def qualify(construction, output, expected_head):
             [{"identity": case.identity(), "input_hex": case.data.hex()} for case in values],
             sort_keys=True, separators=(",", ":"),
         ).encode()
+        assert pin(fixture) == {"bytes": 984285, "sha256": "d8cdbeb4eec17894b02f110c429f1226c83587e118747cfa6aa0b21aa8ca4d42"}
         (output / "CASES.json").write_bytes(fixture)
         plan = {
             "schema": "hepta.hia.reference-word-native-boundary-plan.v1",
@@ -230,7 +234,9 @@ def qualify(construction, output, expected_head):
                           "stack_bytes": STACK_BYTES, "core_bytes": 0, "alarm_seconds": 5,
                           "dumpable": 0},
             "comparison": "complete 4096-byte shared page after return or expected SIGABRT",
-            "journal": {"magic": "HIAVMW01", "record_u64": ["case", "variant", "data_bytes", "wait_status", "oracle_kind", "oracle_value"],
+            "oracle_kind": {"return": 0, "bounds_trap": 1, "checked_shift_trap": 2},
+            "expected_counts_each_variant": {"return": 2242, "trap": 6780, "shift": 1170},
+            "journal": {"magic": "HIAVMW02", "record_u64": ["case", "variant", "data_bytes", "wait_status", "oracle_kind", "oracle_value"],
                         "following_bytes": ["4096-byte-before-page", "4096-byte-actual-after-page"]},
             "performance_claimed": False, "whole_cold_qualified": False,
             "exact_trap_signal": int(signal.SIGABRT), "fixed_trap_primitive": TRAP_PRIMITIVE,
@@ -272,7 +278,7 @@ def qualify(construction, output, expected_head):
             assert actual == expected_bytes, row
         report["observer_preflight_native_calls"] = 2
         journal = gzip.open(output / "actual-pages.bin.gz", "xb", compresslevel=1)
-        journal.write(b"HIAVMW01" + struct.pack("<Q", 20384))
+        journal.write(b"HIAVMW02" + struct.pack("<Q", 20384))
         records = (output / "observations.jsonl").open("x", buffering=1)
         for index, case in enumerate(values):
             expected = oracle(case)
@@ -285,7 +291,7 @@ def qualify(construction, output, expected_head):
                 status = native_once(shared, address, image, image_bytes, case)
                 actual = shared[:]
                 expected_bytes = expected_page(before, case, expected)
-                kind = 0 if expected[0] == "return" else 1
+                kind = {"return": 0, "trap": 1, "shift": 2}[expected[0]]
                 journal.write(RECORD.pack(index, variant_id, len(case.data), status, kind, expected[1]))
                 journal.write(before)
                 journal.write(actual)
@@ -313,8 +319,8 @@ def qualify(construction, output, expected_head):
             report["mapping_after"][key] = check_mapping(image, raw)
         assert report["native_calls"] == 20384 and report["case_count"] == 10192
         assert report["counts"] == {
-            "original": {"return": 2537, "trap": 7655},
-            "current": {"return": 2537, "trap": 7655},
+            "original": {"return": 2242, "trap": 6780, "shift": 1170},
+            "current": {"return": 2242, "trap": 6780, "shift": 1170},
         }
         assert all((ROOT / path).read_bytes() == raw for path, raw in captured.items())
         assert git("rev-parse", "HEAD") == expected_head
