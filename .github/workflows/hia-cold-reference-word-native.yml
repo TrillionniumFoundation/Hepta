@@ -1,0 +1,58 @@
+name: HIA reference VM word access native construction
+
+on:
+  push:
+    branches:
+      - 'codex/hia-cold-reference-word-access-20261203-b1359'
+    paths:
+      - '.github/workflows/hia-cold-reference-word-native.yml'
+      - 'tools/build_hia_reference_words_native.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-construction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HIA_EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Reproduce original complete ELFs then build independent candidate profiles
+        run: |
+          set -euo pipefail
+          python -I -B tools/build_hia_reference_words_native.py \
+            --bootstrap native/bootstrap/linux-x86_64/bin \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --output "$RUNNER_TEMP/hia-reference-word-native" \
+            2>&1 | tee "$RUNNER_TEMP/hia-reference-word-native.log"
+      - name: Emit bounded component metadata
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'hia-reference-word-native'
+          for name in ('FROZEN-PLAN.json', 'CONSTRUCTION.json'):
+              path = root / name
+              if path.is_file():
+                  print('HIA_VM_WORD_NATIVE_META', name, json.dumps(json.loads(path.read_bytes()), sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-reference-word-native-construction
+          path: |
+            ${{ runner.temp }}/hia-reference-word-native/
+            ${{ runner.temp }}/hia-reference-word-native.log
+          if-no-files-found: error
+          compression-level: 1

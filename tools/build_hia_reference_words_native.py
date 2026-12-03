@@ -72,25 +72,34 @@ class CapturedSeeds(NativeSeeds):
         self.calls.append(row)
         self.save()
         start = time.monotonic()
+        process = None
+        stdout = stderr = b""
         try:
-            result = subprocess.run(
-                argv, input=raw, capture_output=True, timeout=30,
+            process = subprocess.Popen(
+                argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 env={"PATH": "", "LANG": "C", "LC_ALL": "C", "TZ": "UTC"},
             )
-        except subprocess.TimeoutExpired as error:
-            stdout, stderr = error.stdout or b"", error.stderr or b""
+            try:
+                stdout, stderr = process.communicate(raw, timeout=30)
+            except BaseException:
+                # Retain complete available streams for both a per-call timeout
+                # and the outer fixed-budget interruption, after reaping once.
+                process.kill()
+                stdout, stderr = process.communicate()
+                raise
+            row["returncode"] = process.returncode
+            assert process.returncode == 0 and stdout and not stderr, row
+            assert Path(tool).read_bytes() == before, "native tool changed during construction"
+            return stdout
+        except subprocess.TimeoutExpired:
+            row["timed_out"] = True
+            raise
+        finally:
+            if process is not None:
+                row["returncode"] = process.returncode
             write(prefix.with_suffix(".stdout"), stdout)
             write(prefix.with_suffix(".stderr"), stderr)
-            row.update(timed_out=True, stdout=pin(stdout), stderr=pin(stderr))
-            raise
-        else:
-            write(prefix.with_suffix(".stdout"), result.stdout)
-            write(prefix.with_suffix(".stderr"), result.stderr)
-            row.update(returncode=result.returncode, stdout=pin(result.stdout), stderr=pin(result.stderr))
-            assert result.returncode == 0 and result.stdout and not result.stderr, row
-            assert Path(tool).read_bytes() == before, "native tool changed during construction"
-            return result.stdout
-        finally:
+            row.update(stdout=pin(stdout), stderr=pin(stderr))
             row["observer_elapsed_seconds"] = time.monotonic() - start
             self.save()
 
@@ -133,7 +142,8 @@ def build(bootstrap, output, expected_head):
     output.mkdir(mode=0o700, exist_ok=False)
     report = {
         "schema": "hepta.hia.reference-word-native-construction.v1",
-        "passed": False, "target_compiler_used": False, "host_compiler_used": False,
+        "passed": False, "target_compiler_used": False, "host_machine_codegen_used": False,
+        "development_test_harness_author_used": True,
         "whole_cold_qualified": False, "whole_delivery_qualified": False,
         "performance_claimed": False, "products": {}, "original_reproduced": {},
     }
