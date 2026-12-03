@@ -121,6 +121,15 @@ jobs:
             > "$HIA_DERIVATION/bootstrap-source-tests.stdout" \
             2> "$HIA_DERIVATION/bootstrap-source-tests.stderr"
           cat "$HIA_DERIVATION/bootstrap-source-tests.stderr"
+      - name: Check full runtime authority SHA equivalence controls
+        id: full-sha-controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m unittest -v tests.test_hia_worker_full_authority_sha_inline \
+            > "$HIA_DERIVATION/full-sha-source-tests.stdout" \
+            2> "$HIA_DERIVATION/full-sha-source-tests.stderr"
+          cat "$HIA_DERIVATION/full-sha-source-tests.stderr"
       - name: Execute all original native preseed calls
         id: preseed
         shell: bash
@@ -164,13 +173,11 @@ jobs:
           after = json.loads(native)
           old_files = before['source_identity']['files']
           new_files = after['source_identity']['files']
-          # Startup source authoring: exactly the two exercised bootstrap inputs.
-          # The authority retains all 1882 paths and the original acceptance.
+          # Full runtime authority SHA: one exercised native source changes.
+          # Every role, source path, original budget and acceptance stays bound.
           native_patch = {
-              'examples/hia_bootstrap/worker_bootstrap_flow.hepta':
-                  {'bytes': 103522, 'sha256': 'd288f6409b588a9ddad10264bfe210ce98ac1e3905b908bdf0b0257f40a9b3ca'},
-              'examples/hia_bootstrap/worker_bootstrap_flow_packer.hepta':
-                  {'bytes': 125067, 'sha256': '6fdf05686a50c807e799546e9cf6883511dea6263ff0beecdbf38bec81079d6c'},
+              'examples/hia_bootstrap/worker_evaluate_full_capsule.hepta':
+                  {'bytes': 122883, 'sha256': '60edca2e8ea7f54a64320471a43714137c9e51a81b643b2b6660037fac91716e'},
           }
           assert len(new_files) == len(old_files) == 1881 and set(new_files) == set(old_files)
           expected = json.loads(json.dumps(before))
@@ -258,7 +265,7 @@ jobs:
                   ['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)}
           modified = expected_native_changes | actual_companion_outputs
           original_list = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + source_list], cwd=source)
-          assert original_list == (source / source_list).read_bytes(), 'F8 may not change the native source path set'
+          assert original_list == (source / source_list).read_bytes(), 'candidate may not change the native source path set'
           assert contract_name in modified and 1 <= len(modified) <= 64
           status = subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'],
                                            cwd=source, text=True)
