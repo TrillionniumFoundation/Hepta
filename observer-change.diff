@@ -1,0 +1,84 @@
+--- observer-v2
++++ observer-v3
+@@ -45,6 +45,45 @@
+   require(len(raw)==opened.st_size and stamp(os.fstat(fd))==stamp(opened) and stamp(path.lstat())==stamp(opened),'whole source changed while read')
+   return raw,stamp(opened)
+  finally:os.close(fd)
++
++DEVELOPMENT_OUTPUTS=(
++ 'examples/hia_bootstrap/cold_build_plans/build-plan.json',
++ 'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json',
++)
++
++def preserve_development_outputs(source,out,preparation,label,tracked,git,report):
++ # The original native producer owns exactly these two authoring side outputs.
++ # They are not inputs in either the Git tree or the native source authority.
++ # Preserve their whole bytes outside the checkout before removing only those
++ # newly created paths. Every other untracked path remains a hard failure.
++ raw=git('ls-files','--others','--exclude-standard','-z')
++ paths=[x.decode('utf-8') for x in raw.split(b'\0') if x]
++ report.setdefault('untracked_observations',{})[label]={'paths':paths,**write(out/(label+'-untracked.z'),raw)}
++ require(len(paths)==len(set(paths)) and set(paths)==set(DEVELOPMENT_OUTPUTS),'only original native development outputs may be untracked')
++ before=json.loads((preparation/'before-source-pins.json').read_bytes())
++ after=json.loads((preparation/'after-source-pins.json').read_bytes())
++ authority=json.loads((preparation/'source-manifest.json').read_bytes())
++ prepared=json.loads((preparation/'report.json').read_bytes())
++ require(prepared['passed'] and set(prepared['changed_development_artifacts'])==set(DEVELOPMENT_OUTPUTS),'original producer reports both development outputs')
++ require(not set(DEVELOPMENT_OUTPUTS).intersection(tracked) and not set(DEVELOPMENT_OUTPUTS).intersection(authority),'development outputs are outside both source authorities')
++ observed={}
++ for name in DEVELOPMENT_OUTPUTS:
++  require(name in before and before[name] is None,'development output did not exist before original producer')
++  data,st=read(source/name)
++  require({k:pin(data)[k] for k in ('bytes','sha256')}==after[name],'whole original development output identity')
++  observed[name]={'pin':pin(data),'stat':st,'raw':data}
++ # Read and admit both inputs before modifying either source path.
++ for name,row in observed.items():
++  destination=out/'development-artifacts'/label/name
++  require(write(destination,row['raw'])==row['pin'],'whole external development output copy')
++ for name,row in observed.items():
++  data,st=read(source/name)
++  require(st==row['stat'] and data==row['raw'],'development output changed before removal')
++  (source/name).unlink()
++ require(not git('ls-files','--others','--exclude-standard','-z'),'no unreviewed new source paths')
++ result={name:row['pin'] for name,row in observed.items()}
++ report.setdefault('preserved_development_outputs',{})[label]=result
++ return result
+ 
+ def main():
+  p=argparse.ArgumentParser()
+@@ -129,6 +168,8 @@
+   run('original-127-generators-before-native-prepare',['/bin/bash',str(script)])
+   require(same_bytes(overlay,inventory(tracked)),'original 127 source authoring changed reviewed overlay')
+   run('core-only-source-shape',[sys.executable,'-B','tools/check_hia_core_only.py'])
++  pre_native_untracked=git('ls-files','--others','--exclude-standard','-z');report['before_native_untracked']=write(out/'before-native-untracked.z',pre_native_untracked)
++  require(not pre_native_untracked,'no untracked paths before original native preparation')
+   require(git('rev-parse','HEAD',root=roots).decode().strip()==ROOT_COMMIT,'fixed root checkout')
+   commit=git('cat-file','commit',ROOT_COMMIT,root=roots)
+   require([x.split()[1] for x in commit.decode().splitlines() if x.startswith('parent ')]==[ROOT_PARENT],'original root commit parent')
+@@ -149,7 +190,7 @@
+   run('language-inventory',[sys.executable,'-B','tests/test_hia_selfhost_language_coverage.py','--generate-inventory'])
+   run('opcode-catalog-generation',[sys.executable,'-B','tools/generate_hia_catalog.py'])
+   run('opcode-catalog-check',[sys.executable,'-B','tools/generate_hia_catalog.py','--check'])
+-  require(not git('ls-files','--others','--exclude-standard','-z'),'no unreviewed new source paths')
++  development_first=preserve_development_outputs(source,out,out/'preparation','first-preparation',tracked,git,report)
+   prepared=inventory(tracked)
+   for name in manifest['protected_u14_paths']:require(prepared[name]['git_blob']==before[name]['git_blob'],'preserved cumulative U14 change '+name)
+   for row in manifest['files']:require(prepared[row['path']]['git_blob']==row['after']['git_blob'],'exact qualified overlay retained')
+@@ -158,6 +199,8 @@
+   run('original-127-generators-final',['/bin/bash',str(script)])
+   run('original-native-source-preparation-fixed-point',prepare+['--output',str(out/'preparation-fixed-point')])
+   fixed=json.loads((out/'preparation-fixed-point/report.json').read_bytes());require(fixed['passed'] and not fixed['changed_sources'],'native source generation fixed point')
++  development_fixed=preserve_development_outputs(source,out,out/'preparation-fixed-point','fixed-point-preparation',tracked,git,report)
++  require(development_first==development_fixed,'both original development outputs regenerate byte exactly')
+   require(not git('diff','--name-only') and git('write-tree').decode().strip()==prepared_tree,'entire staged source fixed point')
+   after=inventory(tracked);require(same_bytes(prepared,after),'whole 8595-source fixed point')
+   changed=[n for n in tracked if before[n]['git_blob']!=after[n]['git_blob']]
+@@ -177,6 +220,8 @@
+   report.update(error_type=type(exc).__name__,error=str(exc),traceback=traceback.format_exc())
+   try:
+    if 'tracked' in locals() and 'before' in locals():
++    untracked_failure=git('ls-files','--others','--exclude-standard','-z')
++    report['failure_untracked']={'paths':[x.decode('utf-8') for x in untracked_failure.split(b'\0') if x],**write(out/'failure-untracked.z',untracked_failure)}
+     failed=inventory(tracked);report['failure_inventory']=write(out/'failure-source-inventory.json',wire(failed))
+     report['failure_changed_files']=[{'path':n,'before':before[n],'after':failed[n]} for n in sorted(tracked) if before[n]['git_blob']!=failed[n]['git_blob'] or before[n]['git_mode']!=failed[n]['git_mode']]
+     report['failure_diff']=write(out/'failure-complete-source.diff',git('diff','--binary',BASE,'--'))
