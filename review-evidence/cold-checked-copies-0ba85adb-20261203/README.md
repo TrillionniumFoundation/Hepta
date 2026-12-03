@@ -26,3 +26,9 @@ The original journal members were obtained by bounded HTTP Range with exact ZIP 
 Source-control attempts 01–03 failed on missing dependencies in a deliberately partial local author copy; their complete logs remain here. Once the exact required source blobs were materialized, attempt 04 ran all seven controls successfully. None of those local preparation attempts is a full source qualification.
 
 Harness paths retain their original execution locators. Reproduction requires those pinned source/artifact inputs; scripts are evidence, not a replacement for the production cold gate.
+
+## Later exact-source authoring and original failure
+
+F4 dd61f01c24bb8796a950f38618ecf68fc5445454 was authored from 0ba85adb with fresh original-root preseed; 78 source controls passed and the author job completed in 106.895663530 seconds. Its original fourteen-step derivation job 1a23cd57ade-e37d-5e9d then failed at step 7 after 171.417595060 seconds: the original 47 digest-memo/frame controls returned 43 passes and four errors at the complete historical word-driver source hash. The seven-stage and 60-phase gates had not run. This source has no D delivery qualification.
+
+The original report, complete failed control log and authoritative terminal process status are retained under frozen-dd61. A later distinct source successor 02582f894b5077f3c96d41791f9a096120f44944 adds a complete-source-pinned inverse for the two historical non-memo driver views. Its two original test classes are byte-identical; all historical hashes and assertions remain. Local 18 source controls passed. Complete current-source authoring, the original 47+6 controls and current native frame execution for that successor are in progress, not granted by these local results.

@@ -1,0 +1,150 @@
+--- a/.github/workflows/hia-native-source-derivation.yml
++++ b/.github/workflows/hia-native-source-derivation.yml
+@@ -239,6 +239,7 @@
+           python -B tools/run_hia_unittest_gate.py \
+             tests.test_hia_cold_chunk_digest_memo tests.test_hia_cold_driver_frame \
+             tests.test_hia_cold_bulk_word tests.test_hia_cold_driver_frame_current \
++            tests.test_hia_cold_checked_copy_history \
+             2>&1 | tee "$HIA_DERIVATION/digest-memo-source-tests.log"
+           mkdir "$HIA_DERIVATION/digest-memo-empty-cache"
+           python -I -B -X "pycache_prefix=$HIA_DERIVATION/digest-memo-empty-cache" - <<'PY_FRAME' \
+--- a/.github/workflows/hia-verified-kernels.yml
++++ b/.github/workflows/hia-verified-kernels.yml
+@@ -65,7 +65,7 @@
+           tests.test_hia_safe_core_decoder_author_budget
+           tests.test_hia_cold_master_idle_scheduler
+           tests.test_hia_cold_codec_loops
+-          tests.test_hia_cold_checked_copies
++          tests.test_hia_cold_checked_copies tests.test_hia_cold_checked_copy_history
+       - name: Construct and qualify the actual native cold compiler
+         shell: bash
+         run: |
+--- a/tests/test_hia_cold_bulk_word.py
++++ b/tests/test_hia_cold_bulk_word.py
+@@ -14,10 +14,11 @@
+ from tools.generate_hia_seed_cold_backend import program as cold
+ from tools.generate_hia_seed_cold_bulk_word_backend import program as combined
+ from tools.hia_seed_word_store import add_word_store
+-from tools.generate_hia_cold_qualification_driver import policy_source
+ from tools.generate_hia_cold_toolchain_build import Stage, PROFILE_SOURCE
+ from tools.hia_native_cold_preseed import Builder, PROFILE_SOURCE as PRESEED_PROFILES
+-from tests.test_hia_cold_driver_frame import original_source as original_word_driver
++from tests.test_hia_cold_driver_frame import (
++    original_source as original_word_driver, policy_source,
++)
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ 
+--- a/tests/test_hia_cold_driver_frame.py
++++ b/tests/test_hia_cold_driver_frame.py
+@@ -7,13 +7,20 @@
+ 
+ from hepta.hia_agent_assembly import render_assembly
+ from tools.generate_hia_cold_document import bulk_word_document
+-from tools.generate_hia_cold_qualification_driver import policy_source
++from tools.generate_hia_cold_qualification_driver import policy_source as current_policy_source
++from tools.hia_cold_codec_loops import original_checked_driver_source
+ from tools.hia_cold_driver_frame import guarded_driver_frame
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ ORIGINAL_WORD_SHA256 = "5566029a44371bc4260d8fbe370eae41905e227bf150c47bfb48547c987efaf2"
+ ORIGINAL_BYTE_SHA256 = "8c6089f65e036dd09c71054bf291e948ec0e76ff9f2efe197763e5ba92f63aed"
++
++
++def policy_source(*, word=True, digest_memo=True):
++    """Retain the original non-memo frame view and the actual current driver."""
++    current = current_policy_source(word=word, digest_memo=digest_memo)
++    return current if digest_memo else original_checked_driver_source(current)
+ 
+ 
+ def original_source():
+--- a/tools/hia_cold_codec_loops.py
++++ b/tools/hia_cold_codec_loops.py
+@@ -195,3 +195,67 @@
+     if changed != expected:
+         raise ValueError('private cold codec function set differs')
+     return ast.unparse(ast.fix_missing_locations(tree)) + '\n'
++
++
++# Complete non-memo driver views before/after the two checked-copy branches.
++# These are historical comparison inputs only; current authoring and native
++# execution continue to consume the complete physical current driver.
++_CHECKED_DRIVER_HISTORY = {
++    'cf80c2a4e70446b1973148eadb3033ee5625ce19ff57f9ff3162f7140eadd568':
++        (63639, False, 63504, '8c6089f65e036dd09c71054bf291e948ec0e76ff9f2efe197763e5ba92f63aed'),
++    '1f024a3b462f6e8bb7077ce474a5bf61112148f23de89085aa3fa07890c6ad47':
++        (64330, True, 63932, '9f24a9b96115a6ce59d13a0c58878fd948b7972b501d58bc1004497f8649d593'),
++}
++
++
++def original_checked_driver_source(source):
++    """Invert this exact copy layer for the two complete historical views.
++
++    Both endpoints are full-source byte identities. No changed guard, helper,
++    whitespace, duplicate function or already historical source is admitted.
++    The new physical source is never returned as a historical qualification.
++    """
++    raw = source.encode('utf-8')
++    identity = _CHECKED_DRIVER_HISTORY.get(sha256(raw).hexdigest())
++    if identity is None or len(raw) != identity[0]:
++        raise ValueError('checked driver history requires a complete pinned current view')
++    _, word_store_enabled, previous_size, previous_digest = identity
++    tree = ast.parse(source)
++    matches = [node for node in tree.body
++               if isinstance(node, ast.FunctionDef) and node.name == 'unpack_chunk']
++    if len(matches) != 1:
++        raise ValueError('checked driver history requires one complete decoder')
++    expected = {
++        'amount <= distance': '''if amount <= distance:
++    move_within(w, 940000 + out, 940000 + out - distance, amount)
++else:
++    copy_forward(w, 940000 + out, 940000 + out - distance, amount, distance)
++''',
++        'amount < 8': '''if amount < 8:
++    mask = (1 << (amount * 8)) - 1
++    preserved = word_load(w, 940000 + out) & (mask ^ 18446744073709551615)
++    word_store(w, 940000 + out, preserved | (word_load(w, pos) & mask))
++else:
++    move_within(w, 940000 + out, pos, amount)
++''',
++    }
++    counts = {name: 0 for name in expected}
++
++    class Restore(ast.NodeTransformer):
++        def visit_If(self, node):
++            condition = ast.unparse(node.test)
++            if condition in expected:
++                if ast.dump(node) != ast.dump(ast.parse(expected[condition]).body[0]):
++                    raise ValueError('checked driver history copy branch differs: ' + condition)
++                counts[condition] += 1
++                return node.orelse[0]
++            return self.generic_visit(node)
++
++    Restore().visit(matches[0])
++    if counts != {'amount <= distance': 1, 'amount < 8': int(word_store_enabled)}:
++        raise ValueError('checked driver history copy layer count differs')
++    previous = ast.unparse(ast.fix_missing_locations(tree)) + '\n'
++    raw = previous.encode('utf-8')
++    if len(raw) != previous_size or sha256(raw).hexdigest() != previous_digest:
++        raise ValueError('checked driver history complete predecessor differs')
++    return previous
+--- a/tools/qualify_hia_cold_driver_frame.py
++++ b/tools/qualify_hia_cold_driver_frame.py
+@@ -30,6 +30,7 @@
+ from tools.generate_hia_cold_qualification_driver import policy_source, template
+ from tools.generate_hia_cold_qualification_plan import Plan
+ from tools.hia_cold_driver_frame import CALL_SHA256, PUT_SHA256, guarded_driver_frame
++from tools.hia_cold_codec_loops import original_checked_driver_source
+ from tools.hia_native_seed_test_support import NativeSeeds
+ 
+ 
+@@ -770,7 +771,7 @@
+ 
+ 
+ def sources():
+-    framed = policy_source(digest_memo=False)
++    framed = original_checked_driver_source(policy_source(digest_memo=False))
+     tree = ast.parse(framed)
+     call = next(node for node in tree.body if node.name == "call")
+     call.body = call.body[1:]
