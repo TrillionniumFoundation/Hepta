@@ -193,6 +193,7 @@ jobs:
                            'files': sorted(new_files)}
           allowed_native_changes = {
               'docs/HIA_SELFHOST_CORE_SUPPORT.json',
+              'examples/hia_bootstrap/release_stage_sources.tsv',
               'docs/HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS.json',
               'docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json',
               'examples/hia_bootstrap/cold_build_recipe.hiadat',
@@ -208,6 +209,21 @@ jobs:
               'examples/hia_bootstrap/worker_manifest_current_tables.hiastd',
               'examples/hia_bootstrap/worker_manifest_default_tables.hiastd',
           }
+          # The normal catalog author adds this one required constructor import.
+          # Both whole byte pins and the exact relation are independently read back.
+          stage_table_name = 'examples/hia_bootstrap/release_stage_sources.tsv'
+          stage_table_before = subprocess.check_output(
+              ['/usr/bin/git', 'show', 'HEAD:' + stage_table_name], cwd=source)
+          stage_table_after = (source / stage_table_name).read_bytes()
+          assert pin(stage_table_before) == {
+              'bytes': 116067, 'sha256': 'afbc81920ffc6091addd97e6f48ab04ef48fd00edfb7cd839ba1f6ba79df8c4e'}
+          assert pin(stage_table_after) == {
+              'bytes': 116094, 'sha256': '69bbc5e47ae8adfed8fe137e6f5ee192f46b271287cbcf610b66fb911cb4304d'}
+          stage_anchor = b'need\t30\t0\tselfhost.image.bin\n'
+          stage_addition = b'need\t30\t0\thia-source-build\n'
+          assert stage_table_before.count(stage_anchor) == 1
+          assert stage_table_after == stage_table_before.replace(
+              stage_anchor, stage_anchor + stage_addition, 1)
           expected_native_changes = set(prep['changed_sources'])
           assert contract_name in expected_native_changes and expected_native_changes <= allowed_native_changes
           # Bind every actual regenerated input; unrelated source changes refuse.
