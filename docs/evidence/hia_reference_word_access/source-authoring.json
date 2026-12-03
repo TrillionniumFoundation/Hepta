@@ -1,0 +1,83 @@
+{
+  "files": {
+    "examples/hia_bootstrap/cold_reference_word/cold_export_reference_vm.hepta": {
+      "bytes": 287951,
+      "git_blob": "8ddc30f0d80eab1f351060bda898a8eea977552f",
+      "parts": 188,
+      "profile": "export-30m",
+      "sha256": "c19b28fbb3e895602bfdbe20debe12147fc106f816a541c9a3a883468b86e93b"
+    },
+    "examples/hia_bootstrap/cold_reference_word/owned_reference.hepta": {
+      "bytes": 287942,
+      "git_blob": "12f85a8f0e116956876244387427faa49390a04f",
+      "parts": 188,
+      "profile": "owned",
+      "sha256": "1c02032030248239a41eda6ab26c4afcbaf6c9946829b430990d1a788dc4b1e9"
+    }
+  },
+  "independent_byte_oracle_cases": {
+    "return": 2537,
+    "trap": 7655
+  },
+  "native_calls_executed": 0,
+  "passed": true,
+  "performance_claimed": false,
+  "profiles": {
+    "export-30m": {
+      "bytes": 285403,
+      "module": "cold_export_reference_vm_word_access",
+      "output": "examples/hia_bootstrap/cold_reference_word/cold_export_reference_vm.hepta",
+      "parent": "examples/hia_bootstrap/cold_export_reference_vm.hepta",
+      "sha256": "8f4b483eb94d8c67962317be8fe564dfe9d1b786f4d37c40cdf91075ccfda160"
+    },
+    "owned": {
+      "bytes": 285394,
+      "module": "owned_reference_word_access",
+      "output": "examples/hia_bootstrap/cold_reference_word/owned_reference.hepta",
+      "parent": "examples/hia_bootstrap/owned_reference.hepta",
+      "sha256": "5106673b05282dab7db39a5af431699de2e978ee6197c9291089fa616e872dbe"
+    }
+  },
+  "schema": "hepta.hia.reference-word-source-authoring.v1",
+  "source": {
+    "head": "2b68bad3d3689a81d8f7da1b32e3b0105755a2db",
+    "tree": "c5fa6737b69fc1fed6a859daa62a09f4d5fedfc8"
+  },
+  "source_control_methods": 6,
+  "whole_cold_qualified": false,
+  "whole_delivery_qualified": false,
+  "source_author_run": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47120136297",
+  "source_author_job": 144301631659,
+  "source_control_elapsed_seconds": 44.642,
+  "artifact": {
+    "id": 15730550271,
+    "bytes": 158135,
+    "sha256": "8a9352b50bea8b87747ae7f1a4d424d2c84801c56c46ae29de3da026e2553b48"
+  },
+  "independent_generated_source_readback": {
+    "passed": true,
+    "all_parts_unique_complete": true,
+    "full_bytes_sha256_independently_checked": true,
+    "files": {
+      "examples/hia_bootstrap/cold_reference_word/cold_export_reference_vm.hepta": {
+        "bytes": 287951,
+        "git_blob": "8ddc30f0d80eab1f351060bda898a8eea977552f",
+        "parts": 188,
+        "profile": "export-30m",
+        "sha256": "c19b28fbb3e895602bfdbe20debe12147fc106f816a541c9a3a883468b86e93b"
+      },
+      "examples/hia_bootstrap/cold_reference_word/owned_reference.hepta": {
+        "bytes": 287942,
+        "git_blob": "12f85a8f0e116956876244387427faa49390a04f",
+        "parts": 188,
+        "profile": "owned",
+        "sha256": "1c02032030248239a41eda6ab26c4afcbaf6c9946829b430990d1a788dc4b1e9"
+      }
+    }
+  },
+  "limitations": [
+    "Source and bounded byte semantics only; no native candidate has run in this result.",
+    "Both original VM sources and every production cold selector remain unchanged.",
+    "Native equivalence, same-host performance and complete original cold qualification are separate required gates."
+  ]
+}

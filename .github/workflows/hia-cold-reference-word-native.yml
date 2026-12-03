@@ -1,0 +1,75 @@
+name: HIA reference VM word access native construction
+
+on:
+  push:
+    branches:
+      - 'codex/hia-cold-reference-word-access-20261203-b1359'
+    paths:
+      - '.github/workflows/hia-cold-reference-word-native.yml'
+      - 'tools/build_hia_reference_words_native.py'
+      - 'tools/qualify_hia_reference_word_boundaries.py'
+      - 'tools/hia_reference_word_controls.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-construction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HIA_EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Reproduce original complete ELFs then build independent candidate profiles
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 240s python -I -B tools/build_hia_reference_words_native.py \
+            --bootstrap native/bootstrap/linux-x86_64/bin \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --output "$RUNNER_TEMP/hia-reference-word-native" \
+            2>&1 | tee "$RUNNER_TEMP/hia-reference-word-native.log"
+      - name: Execute every finite boundary case through both native versions
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 240s python -I -B tools/qualify_hia_reference_word_boundaries.py \
+            --construction "$RUNNER_TEMP/hia-reference-word-native" \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --output "$RUNNER_TEMP/hia-reference-word-boundaries" \
+            2>&1 | tee "$RUNNER_TEMP/hia-reference-word-boundaries.log"
+      - name: Emit bounded component metadata
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          base = Path(os.environ['RUNNER_TEMP'])
+          for directory, names in (
+              ('hia-reference-word-native', ('FROZEN-PLAN.json', 'CONSTRUCTION.json')),
+              ('hia-reference-word-boundaries', ('FROZEN-PLAN.json', 'QUALIFICATION.json')),
+          ):
+              for name in names:
+                  path = base / directory / name
+                  if path.is_file():
+                      print('HIA_VM_WORD_NATIVE_META', directory + '/' + name,
+                            json.dumps(json.loads(path.read_bytes()), sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-reference-word-native-construction
+          path: |
+            ${{ runner.temp }}/hia-reference-word-native/
+            ${{ runner.temp }}/hia-reference-word-native.log
+            ${{ runner.temp }}/hia-reference-word-boundaries/
+            ${{ runner.temp }}/hia-reference-word-boundaries.log
+          if-no-files-found: error
+          compression-level: 1

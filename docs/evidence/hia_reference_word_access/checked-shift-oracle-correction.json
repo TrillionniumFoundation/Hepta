@@ -1,0 +1,63 @@
+{
+  "schema": "hepta.hia.reference-word-checked-shift-correction.v1",
+  "source_head": "c0205099ded2bfbe6344421cc6d6b275e11242f4",
+  "run": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47126051358",
+  "job": 144322634080,
+  "artifact": {
+    "id": 15732815703,
+    "bytes": 7037763,
+    "sha256": "8823029a257396463d7009eac9b74dbc261f2438b96adf82fcfa3586d29b5716"
+  },
+  "passed": false,
+  "completed_case_pairs": 3218,
+  "completed_native_calls": 6437,
+  "failed_case": {
+    "index": 3218,
+    "variant": "original",
+    "identity": [
+      "uint",
+      9,
+      0,
+      9,
+      0
+    ],
+    "expected_by_incorrect_oracle": "return",
+    "actual_signal": 6
+  },
+  "authority": {
+    "source": "hepta/hia_program_runtime.py",
+    "bytes": 52550,
+    "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca",
+    "rule": "int.shl.checked and int.shr.checked require a shift count less than the word width; a u64 count of 64 traps with overflow."
+  },
+  "correction": {
+    "native_candidate_source_changed": false,
+    "native_images_changed": false,
+    "budget_changed": false,
+    "case_count": 10192,
+    "native_comparisons": 20384,
+    "complete_case_corpus": {
+      "bytes": 984285,
+      "sha256": "d8cdbeb4eec17894b02f110c429f1226c83587e118747cfa6aa0b21aa8ca4d42"
+    },
+    "expected_counts_each_variant": {
+      "return": 2242,
+      "trap": 6780,
+      "shift": 1170
+    },
+    "read_order": "Read bounds precede the checked shift.",
+    "write_order": "The checked shift precedes store bounds; preserve the exact first eight writes before a ninth-byte shift trap.",
+    "new_source_control": "Execute both unchanged original Core checked-shift operations across valid and invalid counts, alongside the full byte oracle.",
+    "prior_source_semantic_model_invalidated": true,
+    "complete_source_inverse_unchanged": true
+  },
+  "observer_preflight": {
+    "same_original_image_and_empty_get": true,
+    "inherited_dumpable_seconds": 0.32580546799999865,
+    "nondumpable_seconds": 0.002818082999993976,
+    "exact_SIGABRT_and_complete_pages_both_passed": true,
+    "candidate_speed_claim": false
+  },
+  "whole_cold_qualified": false,
+  "performance_claimed": false
+}

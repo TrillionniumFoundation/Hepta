@@ -1,0 +1,44 @@
+{
+  "schema": "hepta.hia.reference-word-native-observer-failure.v1",
+  "source_head": "2fe974674605a604f086887dc2b974e3bd573998",
+  "run": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47123431413",
+  "job": 144313250305,
+  "artifact": {
+    "id": 15731452898,
+    "bytes": 6330634,
+    "sha256": "b147cfd5e509f8387c396c7393d5c8261cfb5505dfd906ebf9592148d3527593"
+  },
+  "passed": false,
+  "native_calls": 1,
+  "completed_case_pairs": 0,
+  "case": {
+    "identity": [
+      "get",
+      0,
+      0,
+      8,
+      0
+    ],
+    "variant": "original",
+    "wait_status": 134,
+    "observed_signal": 6,
+    "incorrect_observer_expected_signal": 4,
+    "complete_page_equal": true,
+    "complete_page_sha256": "7e58881f1dc2fcd02a3377a4d035caf3fb8d7a042cf03283c07ee5da9981aa38"
+  },
+  "correction": {
+    "source": "tools/hia_cold_reference_primitives.S",
+    "pin": {
+      "bytes": 1099,
+      "sha256": "cf2ae9a5c424acc1ec69ac58f493889627cd59895ead401fef996aa1ea13288f"
+    },
+    "reason": "The original closed reference-VM linker embeds the fixed SIGABRT primitive. The original helper traps via tgkill(signal=6). The earlier observer incorrectly borrowed SIGILL from a different backend.",
+    "exact_expected_signal": 6,
+    "all_other_signals_refused": true,
+    "candidate_source_changed": false,
+    "budget_changed": false,
+    "case_set_changed": false
+  },
+  "whole_cold_qualified": false,
+  "performance_claimed": false
+}
