@@ -802,10 +802,19 @@ def memory_call(image, before, source_at, source_size, output_at, output_size, w
                        prot=mmap.PROT_READ | mmap.PROT_WRITE)
     shared[:] = before
     address = ctypes.addressof(ctypes.c_char.from_buffer(shared))
+    # A pipe-based core collector may ignore RLIMIT_CORE=0.  Resolve the
+    # Linux control before fork, then suppress dumps only in this owned child;
+    # kernel SIGILL and the complete shared allocation remain observable.
+    prctl = ctypes.CDLL(None, use_errno=True).prctl
+    prctl.argtypes = (ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong,
+                     ctypes.c_ulong, ctypes.c_ulong)
+    prctl.restype = ctypes.c_int
     pid = os.fork()
     if pid == 0:
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         signal.alarm(3)
+        if prctl(4, 0, 0, 0, 0) != 0 or prctl(3, 0, 0, 0, 0) != 0:
+            os._exit(125)
         result = image._entry(address + source_at, source_size,
                               address + output_at, output_size,
                               address + work_at, work_size)
