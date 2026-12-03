@@ -112,6 +112,15 @@ jobs:
           assert not (root / 'trace-preflight.stderr').read_bytes()
           assert b'execve("/usr/bin/true"' in (root / 'trace-preflight.trace').read_bytes()
           PY
+      - name: Check the startup authors and observation controls
+        id: startup-controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m unittest -v tests.test_hia_worker_bootstrap_root \
+            > "$HIA_DERIVATION/bootstrap-source-tests.stdout" \
+            2> "$HIA_DERIVATION/bootstrap-source-tests.stderr"
+          cat "$HIA_DERIVATION/bootstrap-source-tests.stderr"
       - name: Execute all original native preseed calls
         id: preseed
         shell: bash
@@ -155,15 +164,13 @@ jobs:
           after = json.loads(native)
           old_files = before['source_identity']['files']
           new_files = after['source_identity']['files']
-          # F8 combines the exercised Worker result and operator initial-cwd contracts.
+          # Startup source authoring: exactly the two exercised bootstrap inputs.
           # The authority retains all 1882 paths and the original acceptance.
           native_patch = {
-              'examples/hia_bootstrap/source_worker_install_bind.hepta':
-                  {'bytes': 335111, 'sha256': '72f7386373d22045018ccea644735849acadfae71b1a4e558f15c3cf13a3967c'},
-              'examples/hia_bootstrap/source_worker_install_bind_v1.hepta':
-                  {'bytes': 335066, 'sha256': '3da768ba7a068fab4e34e0ea6aa34a5f0393ddd8c6e9850cff1c84eced252159'},
-              'examples/hia_bootstrap/mcp_service_config.hepta':
-                  {'bytes': 260826, 'sha256': '8c2844764607d6c2bc90e0e83dc228822f84c91030b896b14f4b2169901c9eca'},
+              'examples/hia_bootstrap/worker_bootstrap_flow.hepta':
+                  {'bytes': 103522, 'sha256': 'd288f6409b588a9ddad10264bfe210ce98ac1e3905b908bdf0b0257f40a9b3ca'},
+              'examples/hia_bootstrap/worker_bootstrap_flow_packer.hepta':
+                  {'bytes': 125067, 'sha256': '6fdf05686a50c807e799546e9cf6883511dea6263ff0beecdbf38bec81079d6c'},
           }
           assert len(new_files) == len(old_files) == 1881 and set(new_files) == set(old_files)
           expected = json.loads(json.dumps(before))
