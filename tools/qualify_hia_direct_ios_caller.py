@@ -39,6 +39,37 @@ def complete_receipt(module, binary, original, metadata, observed, stat, request
     return {**check, "complete_before_after_bytes": True, "same_actual_file_identity": True}
 
 
+
+def portable_receipt(module, binary, original, metadata, observed, request):
+    """Check complete remote payload bytes without claiming independent stat.
+
+    The exported final file and original object are required. The remote inode
+    and device are typed observations from the captured caller; no local file's
+    inode is substituted for them. The original same-machine complete_receipt
+    gate remains separate and continues to require an actual supplied stat.
+    """
+    for field, maximum in (("byte", 255), ("size", 1024)):
+        if type(request.get(field)) is not int or not 0 <= request[field] <= maximum:
+            raise ValueError("finite original request identity required")
+    check = module.validate_loaded_payload(binary, original, metadata, observed)
+    positive = ("pid", "device", "inode", "file_bytes")
+    if (any(type(observed.get(field)) is not int or observed[field] <= 0 for field in positive) or
+            any(type(observed.get(field)) is not int for field in ("byte", "size")) or
+            observed.get("readback_before_entry") is not True or
+            observed.get("readback_after_entry") is not True or
+            observed.get("file_identity_unchanged") is not True or
+            observed.get("payload_before_hex") != observed.get("payload_hex") or
+            observed.get("payload_after_hex") != observed.get("payload_hex") or
+            observed["file_bytes"] != len(binary) or
+            observed["byte"] != request["byte"] or observed["size"] != request["size"] or
+            observed.get("digest") != sha256(bytes([request["byte"]]) * request["size"]).hexdigest()):
+        raise ValueError("complete remote before/after request receipt differs")
+    return {**check, "complete_before_after_bytes": True,
+            "caller_file_identity_unchanged": True,
+            "remote_stat_independently_verified": False,
+            "remote_file_observation": {field: observed[field] for field in positive}}
+
+
 def qualify(source, bundle, expected, output):
     source, bundle, output = map(lambda p: Path(p).resolve(), (source, bundle, output))
     if platform.system() != "Darwin" or platform.machine() != "arm64":

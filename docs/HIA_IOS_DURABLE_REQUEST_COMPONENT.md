@@ -49,3 +49,13 @@ This component does not grant iOS signing, provisioning, installation, execution
 The source build command continues to require a newly prepared, clean source bundle before creating a new unsigned app package. It does not accept edited source bytes inside the old pinned bundle.
 
 The Linux common D5/R5 source, native authority, original 180 + 3 second cold budget, release controls, and installed image are untouched.
+
+## Portable receipt reader and complete retained artifact
+
+The separate `portable_receipt(module, binary, original, metadata, observed, request)` adapter checks the exported final Mach-O, the original object, the complete before/after loaded bytes and the actual request digest. The original same-machine `complete_receipt` gate still requires a supplied physical stat and is unchanged. The portable adapter requires positive integer PID/device/inode observations and an exact final-file size, but always returns `remote_stat_independently_verified=false`. It never substitutes a local export's inode for the remote file's identity.
+
+Four read-only test methods passed against all 22 retained original receipts, with 15 corrupt-receipt cases, four invalid request cases, and the preserved same-machine stat requirement. This readback performed zero native calls. Original job `1a23a64458d-e37d-29f2` completed successfully in 0.054 seconds for the suite. The preceding launcher fixture-path failure is retained in OWNER.json and did not run the controls.
+
+The complete original source, command streams, final binaries, receipts and storage states are in `evidence/hia-ios-durable-request-20261203-2c4ada/hia-ios-durable-request-evidence.tar.gz`: 1,579,148 bytes, SHA-256 `2a49d9576193948fb662ff96f9648c9b41b415f1d1dd9b9a31ccca3510fdc546`, Git blob `b6ab03ed9ac3a4f719dd8557d43aa9af8b0de14f`. Its 389 regular members contain 8,027,576 uncompressed bytes. Every member was read back and compared with its captured original, followed by another physical check of all originals. The two deliberately created symlinks used by refusal controls are preserved as metadata only; the archive does not recreate them on extraction. The original prepared manifest is retained separately with its unchanged pin.
+
+The offline reader controls can be run with `python -m unittest tests.test_hia_direct_ios_portable_receipt`. They verify the entire archive and manifest pins before reading the retained actual observations. This remains historical Mac execution evidence plus portable reader validation; it does not grant a new iOS execution or remote filesystem observation.
