@@ -149,7 +149,18 @@ def prepare(history, names):
         raise ValueError('Delivery Source9 omitted one of its 153 complete inputs')
     actual = {name: history.capture(root / name) for name in value['files']}
     modes = {name: history._initial[name][1] for name in value['files']}
-    restored, value = restore_group(actual, modes, frozen)
+    selected = dict(actual)
+    proof_caller_review = None
+    from tools import hia_current_source_generation as current
+    proof_caller = current.PROOF_CALLER_SOURCE
+    expected_proof = {key: value['files'][proof_caller]['new'][key]
+                      for key in ('bytes', 'sha256')}
+    if pin(actual[proof_caller]) != expected_proof:
+        selected[proof_caller], proof_caller_review = current.proof_caller_source_predecessor(
+            history, actual[proof_caller])
+        if pin(selected[proof_caller]) != expected_proof:
+            raise ValueError('Delivery Source9 proof caller recovered another fixed input')
+    restored, value = restore_group(selected, modes, frozen)
     proof = {
         'schema': 'hepta.hia.delivery-source9-current-history.v1', 'scope': SCOPE,
         'relation': {'path': FIXTURE, **FIXTURE_PIN},
@@ -157,6 +168,9 @@ def prepare(history, names):
         'complete_source_count': 153, 'changed_source_count': 49,
         'original_control_selectors': list(SELECTORS), 'original_method_count': 9,
         'complete_current_sources': {name: row['new'] for name, row in value['files'].items()},
+        'complete_physical_sources': {name: {**pin(raw), 'blob': blob(raw), 'mode': modes[name]}
+                                      for name, raw in actual.items()},
+        'additive_proof_caller_source_history': proof_caller_review,
         'complete_retained_sources': {name: row['old'] for name, row in value['files'].items()},
         'original_complete_control_modules_unchanged': True,
         'complete_inverse_and_independent_forward_verified': True,

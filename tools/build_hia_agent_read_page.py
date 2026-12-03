@@ -10,6 +10,7 @@ import struct
 
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.generate_hia_agent_journal_transport import SOURCE as JOURNAL_TRANSPORT
 from tools.generate_hia_journal_stdio_packer import (
     MAGIC as JOURNAL_PACK_MAGIC, SOURCE as JOURNAL_PACKER, template as journal_template,
@@ -198,8 +199,8 @@ def build(output, compiler, cold_report, manifest, *, kind='read-page'):
     sources = {name: (ROOT / name).read_bytes() for name in (source, DRIVER, *pack_inputs)}
     source_digests = {name: sha256(raw).hexdigest() for name, raw in sources.items()}
     admitted = admit_cold_build(pins[compiler], pins[cold_report])
-    if any(admitted.get(name) != digest for name, digest in source_digests.items()):
-        raise ValueError(label + ' build needs matching cold sources')
+    binding = capture_builder_inputs(compiler, cold_report, pins[compiler], pins[cold_report],
+                                     admitted, sources, root=ROOT)
     record = json.loads(pins[manifest])
     if (record.get('schema') != schema
             or record.get('compiler_sha256') != sha256(pins[compiler]).hexdigest()
@@ -230,6 +231,7 @@ def build(output, compiler, cold_report, manifest, *, kind='read-page'):
     if (current_sources() != admitted or any(path.read_bytes() != raw for path, raw in pins.items())
             or any((ROOT / name).read_bytes() != raw for name, raw in sources.items())):
         raise ValueError(label + ' inputs changed before publishing')
+    binding.unchanged()
     target = output / ('hia-' + label)
     with target.open('xb') as stream:
         stream.write(executable)
@@ -237,7 +239,10 @@ def build(output, compiler, cold_report, manifest, *, kind='read-page'):
     with (output / 'build.json').open('x') as stream:
         json.dump({'schema': 'hepta.hia.' + label + '-stdio-build.v1',
                    'source_sha256': source_digests, 'binding': record,
-                   'executable_sha256': sha256(executable).hexdigest(), **build_receipt}, stream, indent=2)
+                   'compiler_sha256': sha256(pins[compiler]).hexdigest(),
+                   'cold_report_sha256': sha256(pins[cold_report]).hexdigest(),
+                   'executable_sha256': sha256(executable).hexdigest(),
+                   **binding.report_fields(), **build_receipt}, stream, indent=2)
         stream.write('\n')
     return target
 

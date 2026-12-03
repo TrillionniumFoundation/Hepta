@@ -21,6 +21,18 @@ class DeliverySource9HistoryTests(unittest.TestCase):
         cls.prior, _, _ = subject.prepare(history, names)
         current.verify_unchanged(history)
         cls.sources = dict(history.captures)
+        # These original controls exercise the immutable 153-file endpoint.
+        # Keep that fixture distinct from the current physical proof caller;
+        # the added composition controls exercise the physical successor.
+        caller = current.PROOF_CALLER_SOURCE
+        expected = {key: cls.relation['files'][caller]['new'][key]
+                    for key in ('bytes', 'sha256')}
+        if current.pin(cls.sources[caller]) != expected:
+            cls.sources[caller], _ = current.proof_caller_source_predecessor(
+                history, cls.sources[caller])
+        if current.pin(cls.sources[caller]) != expected:
+            raise ValueError('original Delivery Source9 fixture has another complete caller')
+        current.verify_unchanged(history)
         cls.modes = {name: row[1] for name, row in history._initial.items()}
 
     def setUp(self):

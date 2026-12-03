@@ -29,6 +29,7 @@ jobs:
           tests.test_hia_cold_construction_front
           tests.test_hia_cold_qualification_helpers
           tests.test_hia_bootstrap_proof_source_composition
+          tests.test_hia_retained_proof_caller_composition
       - name: v9 fixed-width memory independent source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
@@ -420,6 +421,7 @@ jobs:
               'tests.test_hia_standalone_builder_source_binding',
               'tests.test_hia_compile_stage_custody',
               'tests.test_hia_sqlite_build_inputs',
+              'tests.test_hia_agent_stdio_build_custody',
               'tests.test_hia_native_cold_ci_regressions',
               'tests.test_hia_native_sdist_modes',
               'tests.test_hia_verified_record_reference',
@@ -1437,7 +1439,9 @@ jobs:
           python -B -m tests.test_hia_agent_artifact_capture_runtime \
             --executable "$installed/hia-agent-artifact-capture" --test-root "$package" \
             --manifest "$RUNNER_TEMP/agent-artifact-capture/build.json"
-          python -B -m tests.test_hia_agent_store_runtime \
+          # Public workers select helpers only through their explicit pinned bundle.
+          env -u HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST -u HEPTA_HIA_CNF_MANIFEST \
+            python -B -m tests.test_hia_agent_store_runtime \
             --executable "$installed/hia-agent-store" --module-root "$installed" \
             --initializer "$installed/hia-agent-store-init" \
             --batch "$installed/hia-agent-batch-commit" \
