@@ -320,12 +320,16 @@ def main():
                 section="frontend/construction-"+str(index)
                 raw=er(section+"/report.json");assert same(raw,expected)
                 record=js(raw)
-                assert expected["invocations"]==55 and len(record["products"])==25
+                assert expected["invocations"]==55 and set(record["products"])=={"hia-native-distribution","hia-subprocess-wheel"}
                 current_products=complete_native_calls(section,record,55)
                 for name,bound in expected["products"].items():
                     assert same(current_products[name],bound)
                     assert current_products[name]==products["native/frontend/linux-x86_64/bin/"+name]
-                frontend_products.append(current_products)
+                product_prefix=section+"/products/"
+                all_products={name[len(product_prefix):]:er(name) for name in inventories["evidence"] if name.startswith(product_prefix)}
+                assert len(all_products)==25 and set(current_products)<=set(all_products)
+                assert all(all_products[name]==data for name,data in current_products.items())
+                frontend_products.append(all_products)
             assert frontend_products[0]==frontend_products[1]
             for name in ("bin/hia-native-distribution","bin/hia-subprocess-wheel","manifest.json","sources.hiasxm"):
                 assert products["native/frontend/linux-x86_64/"+name]==er("frontend/frontend/"+name)
@@ -412,7 +416,7 @@ def main():
           "decoded_bytes":sum(v["bytes"] for rows in inventories.values() for v in rows.values()),
           "delivery_members":delivery["files"],"producer_reports_verified":delivery["reports"],"owner":owner,
           "seven_stage_passed":True,"preseed_complete_calls":53,"frontend_independent_rebuilds":2,
-          "frontend_complete_product_bytes_equal":True,"frontend_products_each":25,"frontend_complete_calls_each":55,
+          "frontend_complete_product_bytes_equal":True,"frontend_products_each":25,"frontend_final_products_each":2,"frontend_complete_calls_each":55,
           "native_frame":{"qualification":pin(qraw),"cases":2814,"invocations":51,"products":17,"source_files":355,"benchmarks":3,"paired_plan_groups":4,"source_tests":47,"elapsed_ns":q["elapsed_ns"]}})
         dump(out/"member-pins.json",inventories);dump(out/"source-fd-pins.json",fd_rows);dump(out/"report.json",result)
         print(json.dumps({k:v for k,v in result.items() if k not in ("delivery_members","producer_reports_verified")},sort_keys=True),flush=True)

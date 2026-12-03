@@ -18,7 +18,7 @@ ARTIFACTS = (
 )
 SCRIPTS = {
  "read_fn0a967_transport.py": (9907, "a2683fbdea1e1cdc279e22038bbf0779b399f6ed368f86b956d07f0c2b30e0fe"),
- "read_fn0a967_semantics.py": (36028, "98418a36dfd40fe9e1236799f13d7cbeaa5cfd85fa788acdde706cf0c02f1baa"),
+ "read_fn0a967_semantics.py": (36480, "4df4e6112ce6910363faa4e05f84a6d4a23ebba7c3f37674ee1e9524eb19c55c"),
 }
 EXPECTED_PATHS = {
  ".github/scripts/read_fn0a967_transport.py",
