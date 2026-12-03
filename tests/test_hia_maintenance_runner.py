@@ -59,7 +59,7 @@ class Controls(unittest.TestCase):
         support.mkdir()
         manifest = support / "SUPPORT.json"
         manifest.write_bytes(b"{}"); manifest.chmod(0o400)
-        return {"schema": runner.PLAN_SCHEMA,
+        return {"schema": runner.PLAN_SCHEMA, "audit_commitment_sha256": "e" * 64,
             "study": {"root": str(self.root / "study"), "commit": "a" * 40, "tree": "b" * 40,
                       "inventory": self.file(b"{}")},
             "parent": {"runtime_source": str(self.root / "runtime"), "hepta_source": str(self.root / "hepta"),
@@ -110,6 +110,25 @@ class Controls(unittest.TestCase):
         self.assertEqual(sum(row["phase"] == "calibration" for row in plan["cells"]), 8)
         self.assertEqual(sum(row["phase"] == "heldout" for row in plan["cells"]), 32)
         self.assertTrue(all(type(key) is str for row in plan["cells"] for key in row["calibration"]))
+        self.assertFalse(Path(plan["output_root"]).exists())
+
+    def test_private_audit_commitment_is_required_typed_and_frozen_without_a_path(self):
+        plan = self.plan()
+        raw = runner.encoded(plan)
+        expected = sha256(raw).hexdigest()
+        missing = deepcopy(plan); del missing["audit_commitment_sha256"]
+        with self.assertRaisesRegex(ValueError, "closed complete runner plan"):
+            self.validate(missing)
+        for value in (None, True, 1, [], {}, "", "0" * 64, "e" * 63, "E" * 64, "/private/oracle.json"):
+            changed = deepcopy(plan); changed["audit_commitment_sha256"] = value
+            with self.subTest(value=repr(value)), self.assertRaisesRegex(ValueError, "manifest commitment"):
+                self.validate(changed)
+        changed = deepcopy(plan); changed["audit_commitment_sha256"] = "f" * 64
+        with self.assertRaisesRegex(ValueError, "complete plan bytes differ"):
+            runner.validate_plan(runner.encoded(changed), expected)
+        changed = deepcopy(plan); changed["private_audit_path"] = "/private/oracle.json"
+        with self.assertRaisesRegex(ValueError, "closed complete runner plan"):
+            self.validate(changed)
         self.assertFalse(Path(plan["output_root"]).exists())
 
     def test_unknown_plan_field_and_partial_cohort_refused(self):
@@ -462,7 +481,7 @@ class Controls(unittest.TestCase):
                 "pending_phase": None, "child_measurement_within_original_budget": True}}
         self.assertEqual(runner.classify({"status": "OWNED_PROCESS_COMPLETED"}, b"{}", child, cell), "unknown")
 
-    def calibration_provider_fixture(self, *, missing_usage=False, wrong_stdin=False, tokens=30):
+    def calibration_provider_fixture(self, *, missing_usage=False, wrong_stdin=False, tokens=30, calibration=()):
         # This is deliberately a file fixture, not an executed provider. It uses
         # the real observer's five-counter parser and complete prompt encoder.
         sys.path.insert(0, str(ROOT))
@@ -479,7 +498,7 @@ class Controls(unittest.TestCase):
         identity = {key: plan["provider"]["binary"][key] for key in ("path", "bytes", "sha256")}
         version = {"returncode": 0, "stdout": "codex-cli 0.159.2\n", "stderr": "", "cli_identity": identity}
         plan["provider"]["version_observation"] = self.document(version)
-        request = provider.request_document(public, [], {"remaining_tokens": tokens}, grammar, calibration=())
+        request = provider.request_document(public, [], {"remaining_tokens": tokens}, grammar, calibration=calibration)
         usage = {"input_tokens": 10, "cached_input_tokens": 4, "cache_write_input_tokens": 3,
                  "output_tokens": 7, "reasoning_output_tokens": 2}
         events = [{"type": "thread.started", "thread_id": "synthetic-fixture-thread"},
@@ -516,11 +535,11 @@ class Controls(unittest.TestCase):
         turn = {"index": 1, "receipt": actual, "receipt_sha256": object_raw(runner.encoded(actual))}
         return root, turn, public, grammar, plan, provider, object_raw
 
-    def check_calibration_fixture(self, fixture, *, settled_failure=False):
+    def check_calibration_fixture(self, fixture, *, settled_failure=False, expected_calibration=()):
         root, turn, public, grammar, plan, provider, _ = fixture
         refs = runner.References()
         value = runner.calibration_turn(root, turn, 1, public, grammar, plan, provider, refs,
-                                        settled_failure=settled_failure)
+                                        settled_failure=settled_failure, expected_calibration=expected_calibration)
         refs.terminal()
         return value, refs
 
@@ -531,6 +550,16 @@ class Controls(unittest.TestCase):
         self.assertTrue(refs.empty_rows)
         self.assertTrue(any(name.endswith("PROCESS.json") for name in refs.rows))
         self.assertTrue(any(name.endswith("stdin.raw") for name in refs.rows))
+
+    def test_heldout_turn_matches_both_original_calibration_feedback_values(self):
+        feedback = [{"fixture_only": "settled calibration one"}, {"fixture_only": "settled calibration two"}]
+        fixture = self.calibration_provider_fixture(calibration=feedback)
+        value, _ = self.check_calibration_fixture(fixture, expected_calibration=feedback)
+        self.assertEqual(value, 22)
+        for wrong in ((), feedback[:1], list(reversed(feedback)),
+                      [feedback[0], {"fixture_only": "unrelated calibration"}]):
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "foreign task, feedback"):
+                self.check_calibration_fixture(fixture, expected_calibration=wrong)
 
     def test_calibration_missing_raw_terminal_usage_cannot_become_zero(self):
         fixture = self.calibration_provider_fixture(missing_usage=True)

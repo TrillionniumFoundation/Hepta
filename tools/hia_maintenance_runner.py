@@ -181,9 +181,10 @@ def process_identity(pid):
 def validate_plan(raw, expected):
     plan = canonical(raw, expected, "plan")
     shape(plan, {"schema", "study", "parent", "provider", "grammar", "support", "cells",
-                 "budget", "output_root", "shared_preparation"}, "complete runner plan")
+                 "budget", "output_root", "shared_preparation", "audit_commitment_sha256"}, "complete runner plan")
     require(plan["schema"] == PLAN_SCHEMA and plan["budget"] == BUDGET
             and all(type(value) is int for value in plan["budget"].values()), "original cell budget and plan schema")
+    digest(plan["audit_commitment_sha256"], "preregistered private audit manifest commitment")
     physical_path(plan["output_root"], "single-use output root")
     study = plan["study"]
     shape(study, {"root", "commit", "tree", "inventory"}, "study source")
@@ -434,8 +435,14 @@ def observed_reference(path, references, *, mode=0o400):
     return references.read(reference), reference
 
 
-def calibration_turn(root, turn, number, public, grammar, plan, provider_module, references, *, settled_failure=False):
-    """Read the actual original process, prompt and complete five-counter stream."""
+def calibration_turn(root, turn, number, public, grammar, plan, provider_module, references, *,
+                     settled_failure=False, expected_calibration=()):
+    """Read the actual process, prompt and five-counter stream.
+
+    Heldout callers supply only the two feedback values independently obtained
+    from calibrations(); this argument does not admit serialized prior results.
+    Calibration callers retain the default empty-feedback contract.
+    """
     require(type(turn) is dict and type(turn.get("index")) is int and turn["index"] == number,
             "original calibration turn order differs")
     actual = turn["receipt"]
@@ -446,9 +453,11 @@ def calibration_turn(root, turn, number, public, grammar, plan, provider_module,
     request_key = digest(actual["request_sha256"], "provider request object")
     request_raw, _ = observed_reference(root / "objects" / request_key, references)
     request = canonical(request_raw, request_key, "original calibration provider request")
-    require(request.get("calibration") == []
+    require(type(expected_calibration) in (tuple, list) and len(expected_calibration) in (0, 2)
+            and request.get("calibration") == list(expected_calibration)
             and encoded(provider_module.request_document(public, request["history"],
-                request["original_budget_and_observed_costs"], grammar, calibration=())) == request_raw,
+                request["original_budget_and_observed_costs"], grammar,
+                calibration=expected_calibration)) == request_raw,
             "calibration provider prompt contains foreign task, feedback or protocol fields")
     require(type(settled_failure) is bool and actual.get("provider_process_and_usage_settled") is True
             and type(actual.get("within_original_remaining_allowance")) is bool,
