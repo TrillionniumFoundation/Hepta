@@ -559,7 +559,7 @@ def _frontend_inputs(source, bootstrap, frontend, head, captured):
     return {"path": str(manifest_path), **_pin(manifest_raw)}
 
 
-def _invoke_distribution(output, *, cold_directory=None, cold_only=False):
+def _invoke_distribution(output, *, cold_directory=None, cold_only=False, construction_scratch=None):
     """Call one native owner and read its result without implementing its stages."""
     _require(not sys.flags.optimize, "native distribution requires enabled assertions")
     _require(sys.platform == "linux" and os.uname().machine == "x86_64",
@@ -591,6 +591,9 @@ def _invoke_distribution(output, *, cold_directory=None, cold_only=False):
     elif cold_directory is not None:
         cold_directory = _absolute_path(Path(cold_directory).absolute())
         command.extend(("--cold", cold_directory))
+    if construction_scratch is not None:
+        construction_scratch = _absolute_path(construction_scratch)
+        command.extend(("--construction-scratch", construction_scratch))
     expected_stages = NATIVE_STAGES[:2] if cold_only else NATIVE_STAGES
     # Each original deadline remains inside HIA. This observer only bounds the
     # sum of those stages and their existing cleanup allowances, plus transport.
@@ -636,6 +639,14 @@ def _invoke_distribution(output, *, cold_directory=None, cold_only=False):
             _read_bound_file({"path": str(source / name), **row}, captured,
                              maximum=67108864, within=source)
         _read_bound_file(receipt["toolchain_manifest"], captured, maximum=1048576, within=output)
+        if construction_scratch is None:
+            _require("construction_scratch" not in receipt,
+                     "native owner selected an unrequested construction directory")
+        else:
+            from tools.hia_construction_scratch_receipt import verify
+            verify(construction_scratch, receipt.get("construction_scratch"), output=output,
+                   source_manifest=receipt["source_manifest"], tool_manifest=receipt["toolchain_manifest"],
+                   read_file=_read_bound_file, captured=captured)
         stages = receipt.get("stages")
         _require(type(stages) is list and len(stages) == len(expected_stages),
                  "native owner omitted a stage receipt")
@@ -660,6 +671,10 @@ def _invoke_distribution(output, *, cold_directory=None, cold_only=False):
                      "native generation path differs")
             _read_bound_file(row["artifact"], captured, maximum=1048576)
         _unchanged(captured)
+        if construction_scratch is not None:
+            verify(construction_scratch, receipt["construction_scratch"], output=output,
+                   source_manifest=receipt["source_manifest"], tool_manifest=receipt["toolchain_manifest"],
+                   read_file=_read_bound_file, captured=captured)
         _committed_source(source, head)
         observer.update(passed=receipt["passed"], native_receipt={"path": str(receipt_path), **_pin(receipt_raw)},
                         physical_inputs={path: _content_pin(row) for path, row in captured.items()})
@@ -672,14 +687,15 @@ def _invoke_distribution(output, *, cold_directory=None, cold_only=False):
         _save(control / "build.json", observer)
 
 
-def replay_native_cold(output):
+def replay_native_cold(output, *, construction_scratch=None):
     """Publish the native cold bytes and the original location-only index ABI."""
     requested = _absolute_path(Path(output).absolute())
     index_path = requested.with_suffix(".generations.json")
     _require(not requested.exists() and not index_path.exists(), "native cold location output already exists")
     requested.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    options = {} if construction_scratch is None else {"construction_scratch": construction_scratch}
     receipt, sources, captured, observer = _invoke_distribution(
-        requested.with_suffix(".native-cold"), cold_only=True)
+        requested.with_suffix(".native-cold"), cold_only=True, **options)
     cold_raw = _read_bound_file(receipt["cold"], captured)
     cold = _json(cold_raw)
     rows = []
@@ -699,7 +715,7 @@ def replay_native_cold(output):
     return cold
 
 
-def build(output, compiler, cold_report):
+def build(output, compiler, cold_report, *, construction_scratch=None):
     """Keep the public ABI while HIA owns the complete provided-cold build."""
     output = _absolute_path(Path(output).absolute())
     compiler = _absolute_path(Path(compiler).absolute())
@@ -711,7 +727,8 @@ def build(output, compiler, cold_report):
     actual_cold = cold_directory / "final-cold.json"
     _require(_content_pin(fingerprint(actual_cold)) == _content_pin(inputs[str(cold_report)]),
              "public cold report is not the exact native cold report")
-    receipt, sources, captured, observer = _invoke_distribution(output, cold_directory=cold_directory)
+    options = {} if construction_scratch is None else {"construction_scratch": construction_scratch}
+    receipt, sources, captured, observer = _invoke_distribution(output, cold_directory=cold_directory, **options)
     _require(_content_pin(receipt["compiler"]) == _content_pin(inputs[str(compiler)])
              and _content_pin(receipt["cold"]) == _content_pin(inputs[str(cold_report)])
              and receipt.get("installed_rebuild_equal") is True

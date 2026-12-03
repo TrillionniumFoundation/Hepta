@@ -132,6 +132,7 @@ class NativeSourceManifestTests(unittest.TestCase):
 
 class CurrentNativeAuthorityTests(unittest.TestCase):
     service = 'examples/hia_bootstrap/service_bootstrap_word.hepta'
+    scratch = 'examples/hia_bootstrap/cold_construction_scratch.hepta'
 
     def authority(self):
         root = Path(__file__).resolve().parents[1]
@@ -141,8 +142,17 @@ class CurrentNativeAuthorityTests(unittest.TestCase):
         authority = self.authority()
         paths = current_native_paths(authority)
         self.assertEqual(paths, authority['paths'])
-        self.assertEqual(len(paths), 1898)
+        self.assertEqual(len(paths), 1899)
         self.assertEqual(paths.count(self.service), 1)
+        self.assertEqual(paths.count(self.scratch), 1)
+
+    def test_equal_count_cannot_substitute_the_native_scratch_dependency(self):
+        authority = self.authority()
+        authority['paths'].remove(self.scratch)
+        authority['paths'].append('examples/hia_bootstrap/proof_cold_sha256_nonalias.hepta')
+        authority['paths'].sort()
+        with self.assertRaisesRegex(ValueError, 'lacks the native construction scratch'):
+            current_native_paths(authority)
 
     def test_previous_core_set_without_the_real_dependency_is_refused(self):
         authority = self.authority()

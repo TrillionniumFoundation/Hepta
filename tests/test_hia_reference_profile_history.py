@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from tests import hia_reference_profile_history as history
 from tests import hia_reference_profile_migration as migration
+from tests import hia_reference_profile_current_bindings as current_bindings
 from tests.hia_distribution_fixture import (reference_build_settings, reference_fixture_environment,
                                             clean_reference_environment)
 
@@ -38,7 +39,7 @@ class ReferenceProfileContinuityTests(unittest.TestCase):
         for name, record in records.items():
             with self.subTest(name=name):
                 physical = (ROOT / name).read_bytes()
-                current = migration.reference_source(name, physical)
+                current = current_bindings.reference_source(name, physical)
                 original = history.predecessor(name, current)
                 self.assertEqual(history._pin(original), record['original'])
                 self.assertEqual(history._pin(current), record['current'])

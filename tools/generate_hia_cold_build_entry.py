@@ -1517,18 +1517,20 @@ def outer_complete(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
 AUTHORITY_PATH=b'examples/hia_bootstrap/cold_build_sources.hiadat'
 RECIPE_PATH=b'examples/hia_bootstrap/cold_build_recipe.hiadat'
 
-def template():
+def template(*, construction_scratch=False):
     with tempfile.TemporaryDirectory(prefix='hia-cold-build-author-') as tmp:
         obj=Path(tmp)/'entry.o';raw=Path(tmp)/'entry.bin'
-        subprocess.run(['as','--64',str(ROOT/'tools/hia_cold_build_entry_syscalls.S'),'-o',str(obj)],check=True,capture_output=True)
+        flags=['--defsym','CONSTRUCTION_SCRATCH=1'] if construction_scratch else []
+        subprocess.run(['as','--64',*flags,str(ROOT/'tools/hia_cold_build_entry_syscalls.S'),'-o',str(obj)],check=True,capture_output=True)
         subprocess.run(['objcopy','-O','binary','-j','.text',str(obj),str(raw)],check=True,capture_output=True)
         symbols={name:int(addr,16) for addr,_,name in (line.split() for line in subprocess.check_output(['nm','-n',str(obj)],text=True).splitlines())}
         assert symbols['_start']==0 and 'R_X86_64' not in subprocess.check_output(['objdump','-r',str(obj)],text=True)
         code=raw.read_bytes()
     header=(b'\x7fELF\x02\x01\x01'+bytes(9)+struct.pack('<HHIQQQIHHHHHH',2,62,1,0x4000b0,64,0,0,64,56,2,0,0,0)+struct.pack('<IIQQQQQQ',1,5,0,0x400000,0x400000,0,0,4096)+struct.pack('<IIQQQQQQ',0x6474e551,6,0,0,0,0,0,16))
-    return header+code,{name:176+symbols[name] for name in ('policy_hole','sha_hole','entry_pins')}
+    names=('policy_hole','sha_hole','entry_pins')+(('scratch_hole',) if construction_scratch else ())
+    return header+code,{name:176+symbols[name] for name in names}
 
-def packer():
+def predecessor_packer():
     prefix,holes=template()
     text=f'''def pack(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     if length(s) < 314 or uint(s,0,8) != {int.from_bytes(b'HIAQBE01','little')}:
@@ -1558,11 +1560,49 @@ def packer():
 '''
     return text+LINK_SOURCE[LINK_SOURCE.index('\ndef uint('):]
 
-def source():
+def packer(*, construction_scratch=True):
+    if not construction_scratch:
+        return predecessor_packer()
+    prefix,holes=template(construction_scratch=True)
+    text=f'''def pack(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
+    if length(s) < 323 or uint(s,0,8) != {int.from_bytes(b'HIAQBE02','little')}:
+        return 4294967295
+    policy = uint(s,8,8)
+    scratch = uint(s,16,8)
+    sha = uint(s,24,8)
+    if policy == 0 or scratch == 0 or sha == 0 or policy > 1048576 or scratch > 1048576 or sha > 1048576 or length(s) != 320+policy+scratch+sha:
+        return 4294967295
+    i = 32
+    while i < 320:
+        if uint(s,i,8) | uint(s,i+8,8) | uint(s,i+16,8) | uint(s,i+24,8) == 0:
+            return 4294967295
+        i = i+32
+    size = {len(prefix)}+policy+scratch+sha
+    if size > 1048576 or length(o) < size:
+        return 4294967294
+'''
+    for at in range(0,len(prefix),8):
+        raw=prefix[at:at+8];text+=f'    write(o,{at},{int.from_bytes(raw,"little")},{len(raw)})\n'
+    text+=f'''    write(o,96,size,8)
+    write(o,104,size,8)
+    write(o,{holes['policy_hole']},{len(prefix)-holes['policy_hole']-4},4)
+    write(o,{holes['scratch_hole']},{len(prefix)-holes['scratch_hole']-4}+policy,4)
+    write(o,{holes['sha_hole']},{len(prefix)-holes['sha_hole']-4}+policy+scratch,4)
+    copy_bytes(s,o,32,{holes['entry_pins']},288)
+    copy_bytes(s,o,320,{len(prefix)},policy+scratch+sha)
+    return size
+'''
+    return text+LINK_SOURCE[LINK_SOURCE.index('\ndef uint('):]
+
+def source(*, construction_scratch=True, scratch_policy=False):
     original=cli_source()
     nodes={n.name:ast.get_source_segment(original,n) for n in ast.parse(original).body if isinstance(n,ast.FunctionDef)}
     selected=('copy_input','open_path','paths','seal_request','sealing','launch','launching','child','argument')
-    text=SOURCE+'\n\n'+'\n\n'.join(nodes[name] for name in selected)+'\n'+helpers()
+    policy=SOURCE
+    if construction_scratch:
+        from tools.hia_cold_construction_scratch import extend
+        policy=extend(policy)
+    text=policy+'\n\n'+'\n\n'.join(nodes[name] for name in selected)+'\n'+helpers()
     # All operands in these receipt guards are pure reads at fixed, already
     # bounded private-workspace addresses. Eager u64 predicates preserve their
     # result while avoiding a separate CFG diamond for every OR operand.
@@ -1594,6 +1634,9 @@ def source():
     text=text.replace('@AUTHORITY_PATH_SIZE@',str(len(AUTHORITY_PATH))).replace('@RECIPE_PATH_SIZE@',str(len(RECIPE_PATH)))
     items=[(61000,b'hia-cold-build\0'),(61032,b'/\0'),(61040,b'\0'),(61100,b'build-evidence\0'),(61132,b'home\0'),(61148,b'tmp\0'),(61200,b'PATH=\0'),(61216,b'LANG=C\0'),(61232,b'LC_ALL=C\0'),(61248,b'TZ=UTC\0'),(61264,b'HOME=\0'),(61280,b'/home\0'),(61296,b'TMPDIR=\0'),(61312,b'/tmp\0'),(61328,b'process-owner.receipt\0'),(61360,b'.git\0'),(61376,b'__pycache__\0'),(61400,b'/proc/self/exe\0'),(61424,b'--internal\0'),(61448,b'evidence.hiaqj\0'),(61472,b'build.receipt\0'),(61504,AUTHORITY_PATH+b'\0'),(61632,RECIPE_PATH+b'\0'),(61760,b'source.manifest.hiasxm\0'),(61792,b'toolchain.manifest.hiasxm\0'),(62000,b'--source\0'),(62016,b'--bootstrap\0'),(62032,b'--output\0'),(62400,b'fast\0'),(62416,b'cold\0')]
     items.append((61856,b'driver.receipt\0'))
+    if construction_scratch:
+        from tools.hia_cold_construction_scratch import constants as scratch_constants
+        items.extend(scratch_constants())
     roots=['hia-seed-assembly','hia-seed-projector','hia-seed-backend','hia-seed-filter-pack','hia-cold-qualification-driver','hia-independent-subprocess','hia-cold-process-owner']
     for i,name in enumerate(roots):items.append((62100+i*40,name.encode()+b'\0'))
     reserved=['build-evidence','home','tmp','source.manifest.hiasxm','toolchain.manifest.hiasxm','process-owner.receipt','build.receipt']
@@ -1604,9 +1647,15 @@ def source():
     count=(len(stores)+63)//64
     text+='\ndef constants(w:mutbuf) -> u64:\n'+''.join(f'    constants_{i}(w)\n' for i in range(count))+'    return 0\n'
     for i in range(count):text+=f'\ndef constants_{i}(w:mutbuf) -> u64:\n'+'\n'.join(stores[i*64:(i+1)*64])+'\n    return 0\n'
-    return guarded_u64_read(accelerate(text,bulk=True))
+    text=guarded_u64_read(accelerate(text,bulk=True))
+    if construction_scratch:
+        from tools.hia_cold_construction_scratch import modules
+        return modules(text)[int(scratch_policy)]
+    if scratch_policy:
+        raise ValueError('scratch policy requires its explicit source extension')
+    return text
 
 if __name__=='__main__':
-    for name,text in [('cold_build_entry',source()),('cold_build_entry_packer',packer())]:
-        doc=bulk_document(text,name) if name == 'cold_build_entry' else packer_document(text,name);raw=render_assembly(doc).encode();(ROOT/'examples/hia_bootstrap'/(name+'.hepta')).write_bytes(raw)
+    for name,text in [('cold_build_entry',source()),('cold_construction_scratch',source(scratch_policy=True)),('cold_build_entry_packer',packer())]:
+        doc=packer_document(text,name) if name == 'cold_build_entry_packer' else bulk_document(text,name);raw=render_assembly(doc).encode();(ROOT/'examples/hia_bootstrap'/(name+'.hepta')).write_bytes(raw)
         print(name,len(raw),len(doc['functions']),sum(len(f['blocks']) for f in doc['functions']),sum(len(b['ops']) for f in doc['functions'] for b in f['blocks']),sha256(raw).hexdigest(),flush=True)

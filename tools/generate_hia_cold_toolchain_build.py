@@ -559,6 +559,7 @@ def stage_orchestration(build, entry=True):
     s.publish(gate, "hia-cold-report-admit", "hia-cold-report-admit")
     if entry:
         s.publish(s.flat("cold_build_entry"), "tmp-build-entry-policy", executable=False)
+        s.publish(s.flat("cold_construction_scratch"), "tmp-build-entry-scratch", executable=False)
         s.publish(s.tool("cold_build_entry_packer"), "tmp-build-entry-packer")
         s.publish(s.flat("cold_source_bootstrap_entry", "cold-bulk-word"),
                   "tmp-source-bootstrap-entry-policy", executable=False)
@@ -703,9 +704,10 @@ def stage_binding(build, entry=True):
         pin_inputs = [authority, build_recipe, *[s.boot(i) for i in range(7)]]
         pins = [p.sha256(x) for x in pin_inputs]
         build_policy = s.prior("tmp-build-entry-policy")
-        prefix = p.literal(b"HIAQBE01")
-        lengths = [p.length(x) for x in (build_policy,sha)]
-        packet = p.concat(prefix, *lengths, *pins, build_policy, sha)
+        scratch_policy = s.prior("tmp-build-entry-scratch")
+        prefix = p.literal(b"HIAQBE02")
+        lengths = [p.length(x) for x in (build_policy,scratch_policy,sha)]
+        packet = p.concat(prefix, *lengths, *pins, build_policy, scratch_policy, sha)
         image = call(p, s.prior("tmp-build-entry-packer"), packet, label="actual-nine-pin-build-entry-pack")
         running = s.bind("captured-build-entry", 5)
         p.compare(image, running, label="public-build-entry-source-rebuild-entire-image")

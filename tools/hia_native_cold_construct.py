@@ -86,7 +86,7 @@ def main():
         authority = (source / "examples/hia_bootstrap/cold_build_sources.hiadat").read_bytes()
         assert authority[:8] == b"HIATBS01" and struct.unpack_from("<Q", authority, 16)[0] == len(files)
         entries = [
-            ("hia-cold-build", "tmp-build-entry-policy", "tmp-build-entry-packer", "cold_build_recipe.hiadat", b"HIAQBE01"),
+            ("hia-cold-build", "tmp-build-entry-policy", "tmp-build-entry-packer", "cold_build_recipe.hiadat", b"HIAQBE02"),
             ("hia-source-bootstrap", "tmp-source-bootstrap-entry-policy", "tmp-source-bootstrap-entry-packer", "cold_source_bootstrap_recipe.hiadat", b"HIASBP01"),
         ]
         for target_name, role, packer_name, recipe, magic in entries:
@@ -97,7 +97,10 @@ def main():
             tool.chmod(0o500)
             pins = [sha256(authority).digest(), sha256((source / "examples/hia_bootstrap" / recipe).read_bytes()).digest(),
                     *(bytes.fromhex(r["sha256"]) for r in report["bootstrap"])]
-            packet = magic + struct.pack("<2Q", len(policy), len(sha)) + b"".join(pins) + policy + sha
+            parts = [policy, sha]
+            if target_name == "hia-cold-build":
+                parts.insert(1, product("tmp-build-entry-scratch"))
+            packet = magic + struct.pack("<" + "Q" * len(parts), *(len(part) for part in parts)) + b"".join(pins) + b"".join(parts)
             (output / (target_name + ".packet")).write_bytes(packet)
             process = subprocess.run([str(tool)], input=packet, capture_output=True, env={"PATH": ""}, timeout=30)
             (output / (target_name + ".packer.stderr")).write_bytes(process.stderr)
@@ -110,6 +113,8 @@ def main():
                 "sha": pin(sha), "packer": pin(packer), "packet": pin(packet),
                 "bound_pins": [p.hex() for p in pins],
             }
+            if target_name == "hia-cold-build":
+                report["packers"][target_name]["scratch_policy"] = pin(parts[1])
             save()
         entry = output / "hia-cold-build"
         toolchain = output / "toolchain"
