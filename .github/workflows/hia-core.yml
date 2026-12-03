@@ -1006,6 +1006,17 @@ jobs:
           sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Source location and C ABI author controls
+        run: |
+          set -euo pipefail
+          caller_tools="$RUNNER_TEMP/hia-author-caller-tools"
+          mkdir -m 0700 "$caller_tools"
+          ln -s "$CLANG" "$caller_tools/clang"
+          PATH="$caller_tools:$PATH" python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_c_header \
+            tests.test_hia_source_locations \
+            tests.test_hia_compact_locations \
+            tests.test_hia_c_header_supplied_object
       - name: Prepare original locked Rust caller dependencies
         run: |
           set -euo pipefail
