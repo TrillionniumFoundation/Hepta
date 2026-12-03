@@ -128,6 +128,47 @@ class LoadedIsaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "EVEX"):
             audit_loaded_symbols(path, ["kernel"])
 
+    def test_declared_relative_pointer_is_followed_and_mutation_is_refused(self):
+        path = self.assembly("relative", ".global kernel\n.type kernel,@function\nkernel:\n"
+            "jmp QWORD PTR [rip+pointer_slot]\n.size kernel,.-kernel\n"
+            "local_target:\nvpxor ymm0,ymm0,ymm0\nvzeroupper\nret\n"
+            '.section .data.rel.ro,"aw",@progbits\n.global pointer_slot\n'
+            ".protected pointer_slot\n.type pointer_slot,@object\npointer_slot:\n"
+            ".quad local_target\n.size pointer_slot,8")
+        report = audit_loaded_symbols(path, ["kernel"])
+        transfers = [row for image in report["images"] for row in image["local_relative_transfers"]]
+        self.assertEqual(len(transfers), 1)
+        self.assertEqual(transfers[0]["relocation_kind"], 8)
+        self.assertTrue(any("vpxor" in row["assembly"] for image in report["images"]
+                            for row in image["instructions"]))
+        library = ctypes.CDLL(str(path))
+        slot = ctypes.c_void_p.in_dll(library, "pointer_slot")
+        old = slot.value
+        page = ctypes.addressof(slot) & -4096
+        libc = ctypes.CDLL(None)
+        libc.mprotect.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int]
+        self.assertEqual(libc.mprotect(page, 4096, 3), 0)
+        slot.value = old + 1
+        self.assertEqual(libc.mprotect(page, 4096, 1), 0)
+        try:
+            with self.assertRaisesRegex(ValueError, "relative pointer differs"):
+                audit_loaded_symbols(path, ["kernel"])
+        finally:
+            self.assertEqual(libc.mprotect(page, 4096, 3), 0)
+            slot.value = old
+            self.assertEqual(libc.mprotect(page, 4096, 1), 0)
+        path = self.assembly("relative-evex", ".global kernel\n.type kernel,@function\nkernel:\n"
+            "jmp QWORD PTR [rip+slot]\n.size kernel,.-kernel\n"
+            "local_target:\nvmovdqu64 zmm0,ZMMWORD PTR [rdi]\nret\n"
+            '.section .data.rel.ro,"aw",@progbits\nslot:\n.quad local_target')
+        with self.assertRaisesRegex(ValueError, "EVEX"):
+            audit_loaded_symbols(path, ["kernel"])
+        path = self.assembly("undeclared-pointer", ".global kernel\n.type kernel,@function\nkernel:\n"
+            "jmp QWORD PTR [rip+slot]\n.size kernel,.-kernel\n"
+            '.section .data.rel.ro,"aw",@progbits\nslot:\n.quad 0')
+        with self.assertRaisesRegex(ValueError, "not a declared ELF relocation"):
+            audit_loaded_symbols(path, ["kernel"])
+
     def test_actual_loaded_byte_change_is_refused(self):
         path = self.assembly("changed", ".global kernel\n.type kernel,@function\nkernel:\n"
                              "xor eax,eax\nret\n.size kernel,.-kernel")

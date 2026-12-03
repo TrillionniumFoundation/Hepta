@@ -100,6 +100,10 @@ def elf(data):
                 require(target not in relocations, "ambiguous imported pointer")
                 relocations[target] = {"name": symbol_name(section[6], symbol),
                                        "kind": kind, "addend": addend}
+            elif kind == 8:  # RELATIVE: a statically declared same-image pointer
+                require(symbol == 0 and target not in relocations,
+                        "ambiguous or symbol-bearing relative pointer")
+                relocations[target] = {"name": None, "kind": kind, "addend": addend}
     return loads, relocations
 
 
@@ -218,6 +222,7 @@ class LoadedImage:
         self.instructions = decode(process.stdout.decode())
         self.observed = {}
         self.imports = []
+        self.local_transfers = []
 
     def bytes_at(self, offset, size, executable):
         candidates = [p for p in self.loads if p["virtual"] <= offset and
@@ -260,7 +265,8 @@ class LoadedImage:
         instructions = [dict(address=at, bytes=row["raw"].hex(), assembly=row["assembly"])
                         for at, row in sorted(self.observed.items())]
         return dict(path=str(self.path), base=self.base, **pin(self.data),
-                    actual_file_bytes_match=True, instructions=instructions, imports=self.imports)
+                    actual_file_bytes_match=True, instructions=instructions, imports=self.imports,
+                    local_relative_transfers=self.local_transfers)
 
     def close(self):
         os.close(self.fd)
@@ -365,23 +371,35 @@ def audit_loaded_symbols(path, symbols, *, observer=None, assembler=None):
                             "unknown indirect control transfer: " + row["assembly"])
                     disp = int(indirect["disp"], 16) * (-1 if indirect["sign"] == "-" else 1)
                     slot = next_offset + disp
-                    require(slot in image.relocations, "indirect transfer is not a declared ELF import")
+                    require(slot in image.relocations, "indirect transfer is not a declared ELF relocation")
                     imported = image.relocations[slot]
-                    require(imported["addend"] == 0, "imported call has an unregistered addend")
-                    name = imported["name"]
                     address, = struct.unpack("<Q", image.bytes_at(slot, 8, False))
-                    imported_key, imported_offset = locate(address)
-                    binding = dict(name=name, relocation=slot, relocation_kind=imported["kind"],
-                                   provider=imported_key[0], provider_offset=imported_offset,
-                                   actual_pointer=address, observation="actual RTLD_NOW GOT slot")
-                    require(name in MEMORY_IMPORTS | TERMINAL_IMPORTS,
-                            "unregistered imported kernel call: " + name)
-                    if name in TERMINAL_IMPORTS:
-                        terminal = True
-                        boundaries.append(dict(binding, scope="invalid-input non-returning abort path"))
+                    if imported["kind"] == 8:
+                        require(address == image.base + imported["addend"],
+                                "actual local relative pointer differs from ELF addend")
+                        target = locate(address)
+                        require(target == (key, imported["addend"]),
+                                "relative control transfer escapes its declared image")
+                        image.local_transfers.append(dict(relocation=slot, relocation_kind=8,
+                            target_offset=imported["addend"], actual_pointer=address,
+                            observation="actual pointer equals loaded base plus ELF RELATIVE addend"))
+                        if mnemonic == "call":
+                            terminal = nonreturning_import_thunk(*target)
                     else:
-                        target = (imported_key, imported_offset)
-                    image.imports.append(binding)
+                        require(imported["addend"] == 0, "imported call has an unregistered addend")
+                        name = imported["name"]
+                        imported_key, imported_offset = locate(address)
+                        binding = dict(name=name, relocation=slot, relocation_kind=imported["kind"],
+                                       provider=imported_key[0], provider_offset=imported_offset,
+                                       actual_pointer=address, observation="actual RTLD_NOW GOT slot")
+                        require(name in MEMORY_IMPORTS | TERMINAL_IMPORTS,
+                                "unregistered imported kernel call: " + name)
+                        if name in TERMINAL_IMPORTS:
+                            terminal = True
+                            boundaries.append(dict(binding, scope="invalid-input non-returning abort path"))
+                        else:
+                            target = (imported_key, imported_offset)
+                        image.imports.append(binding)
                 if target is not None:
                     pending.append(target)
                 if mnemonic == "jmp" or terminal:

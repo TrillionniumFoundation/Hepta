@@ -34,6 +34,12 @@ unknown register jump is still refused. Native controls distinguish an abort
 call followed by unreachable EVEX bytes from a returning call followed by
 reachable EVEX bytes.
 
+Statically declared `R_X86_64_RELATIVE` pointers used by Rust are also followed,
+only when the actual pointer equals the loaded image base plus the exact ELF
+addend and resolves back to that same image. Their target instructions receive
+the same byte and ISA checks. Mutated pointers, undeclared pointer slots, and
+out-of-profile targets are refused by separate actual native controls.
+
 Actual build/proof, loaded-code/ISA, untimed validation, complete measurement
 commands, and fsynced artifact-copy costs are partitioned by arm. Shared observer
 costs remain separate. HIA build and proof retain their combined measured cost
