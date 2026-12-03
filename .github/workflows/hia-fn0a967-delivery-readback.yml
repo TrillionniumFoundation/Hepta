@@ -1,4 +1,4 @@
-name: F299 original artifact transport; source semantics pending
+name: F299 original artifact facts; source semantics pending
 on:
   push:
     branches:
@@ -59,6 +59,57 @@ jobs:
             --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
             --base "$GITHUB_WORKSPACE/base-source" --stage transport \
             --returncode "$result" --start-ns "$started"
+      - name: Export actual dynamic artifact facts without semantic qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 60s python -I -B - <<'PY'
+          import base64, json, os, runpy, time
+          from pathlib import Path
+          started = time.monotonic()
+          deadline = started + 60
+          root = Path(os.environ['CUSTODY'])
+          module = runpy.run_path('observer/.github/scripts/fn0a967_readback_ci.py')
+          read, parse, pin, dump = (module[name] for name in ('read','parse','pin','dump'))
+          transport = parse(read(root/'transport-admission.json')[0])
+          assert transport['passed'] is True and transport['returncode'] == 0 and transport['output_complete'] is True
+          assert transport['original_fn'] == module['HEAD'] and transport['original_run'] == module['RUN']
+          report_raw = read(root/'original-artifacts/report.json')[0]
+          assert pin(report_raw) == transport['report']
+          report = parse(report_raw)
+          assert report['passed'] is True and report['whole_cold_qualified'] is False
+          members_raw = read(root/'original-artifacts/member-pins.json')[0]
+          members = parse(members_raw)
+          def original(name):
+              raw = read(root/'original-artifacts/selected'/name, 16<<20)[0]
+              expected = members['evidence'][name]
+              assert pin(raw) == {key:expected[key] for key in ('bytes','sha256')}
+              return raw
+          log = original('digest-memo-source-tests.log')
+          q_raw = original('digest-memo-native-frame/qualification.json')
+          producer_raw = original('digest-memo-native-frame/construction/current-source-producer.json')
+          construction_raw = original('digest-memo-native-frame/construction/construction.json')
+          delivery_raw = original('delivery-manifest.json')
+          q, producer, construction, delivery = map(parse,(q_raw,producer_raw,construction_raw,delivery_raw))
+          assert delivery['source']['head'] == module['HEAD'] and delivery['source']['tree'] == module['TREE']
+          facts = {'schema':'hepta.F299.original-artifact-dynamic-facts.v1',
+           'source':delivery['source'],'original_run':module['RUN'],
+           'transport_admission':pin(read(root/'transport-admission.json')[0]),
+           'member_pins':pin(members_raw),
+           'source_test_log':{**pin(log),'base64':base64.b64encode(log).decode()},
+           'frame_qualification':pin(q_raw),'current_source_compiler':q['current_source_compiler'],
+           'producer_source_pins_count':len(producer['source_pins']),
+           'construction_calls':len(construction['calls']),'construction_compiles':len(construction['compiles']),
+           'producer_report':pin(producer_raw),'construction_report':pin(construction_raw),
+           'semantic_stage_status':'NOT_RUN_PENDING_ORIGINAL_ARTIFACT_FACTS',
+           'compiler_executed':False,'whole_cold_qualified':False,'whole_native_delivery_qualified':False}
+          facts['elapsed_seconds'] = time.monotonic()-started
+          assert time.monotonic() < deadline
+          dump(root/'artifact-facts.json',facts)
+          assert time.monotonic() < deadline
+          print('F299_ORIGINAL_ARTIFACT_FACTS_JSON '+json.dumps(facts,sort_keys=True,separators=(',',':')),flush=True)
+          assert time.monotonic() < deadline
+          PY
       # Semantic stage NOT_RUN: freeze actual artifact facts before running the retained reader.
       - name: Retain complete readback evidence and actual outcomes
         if: ${{ always() }}
@@ -69,6 +120,7 @@ jobs:
           compression-level: 9
           path: |
             ${{ env.CUSTODY }}/prepare.json
+            ${{ env.CUSTODY }}/artifact-facts.json
             ${{ env.CUSTODY }}/*-admission.json
             ${{ env.CUSTODY }}/*-late-*.json
             ${{ env.CUSTODY }}/*.stdout
