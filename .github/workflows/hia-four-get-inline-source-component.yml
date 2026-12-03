@@ -1,0 +1,57 @@
+name: Four checked get sites isolated source component
+on:
+  push:
+    branches:
+      - 'codex/evidence-selfhost-four-get-inline-20261203-a0c846c577cc-v3'
+permissions:
+  contents: read
+jobs:
+  source-author-and-alpha-relation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@v4
+        with:
+          ref: 5cd0aac79eb88481930ff777cbcce5a566b5ab9a
+          path: source
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Generate the isolated four-site candidate and compare the complete source relation
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          timeout --signal=TERM --kill-after=3s 120s \
+            python -I -B observer/.github/scripts/get_inline_four_v3.py \
+            --source "$GITHUB_WORKSPACE/source" \
+            --closure "$GITHUB_WORKSPACE/observer/.github/scripts/get_inline_source_closure_v3.json" \
+            --output "$RUNNER_TEMP/get-inline-four-source-v3" \
+            --self-sha256 0a772ab527258781786cdce8217f6c5b47a18417436a24fda61511bbe97c2492 \
+            > "$RUNNER_TEMP/get-inline-four-source-v3.stdout" \
+            2> "$RUNNER_TEMP/get-inline-four-source-v3.stderr"
+          result=$?
+          set -e
+          cat "$RUNNER_TEMP/get-inline-four-source-v3.stdout"
+          cat "$RUNNER_TEMP/get-inline-four-source-v3.stderr"
+          exit "$result"
+      - name: Retain complete candidate, source relation and every actual outcome
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: get-inline-four-source-component-v3
+          if-no-files-found: warn
+          compression-level: 9
+          path: |
+            ${{ runner.temp }}/get-inline-four-source-v3
+            ${{ runner.temp }}/get-inline-four-source-v3.stdout
+            ${{ runner.temp }}/get-inline-four-source-v3.stderr
