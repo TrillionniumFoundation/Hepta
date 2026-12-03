@@ -18,106 +18,499 @@ import struct
 import subprocess
 import sys
 
-APP_SOURCE = r'''
+REQUEST_STORE_SOURCE = r'''
+
 #import <Foundation/Foundation.h>
-#import <UIKit/UIKit.h>
+#import <CoreFoundation/CoreFoundation.h>
+#import <CommonCrypto/CommonDigest.h>
+#include <errno.h>
 #include <fcntl.h>
+#include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <sys/sysctl.h>
+#include <string.h>
+#include <sys/file.h>
+#include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
+
+/* The journal is append-only. A receipt is durable before its commit marker.
+ * Unknown pending requests are retained and never automatically executed again.
+ * This is process-crash recovery, not an iOS hard resource or network profile. */
+#define HIA_STORE_MAX_BYTES (4u << 20)
+typedef struct {
+    int directory;
+    int lock;
+    struct stat identity;
+    __unsafe_unretained NSString *path;
+} HIARequestStore;
+
+static void HIAStoreNeed(BOOL ok, NSString *why) {
+    if (!ok) @throw [NSException exceptionWithName:@"HIA_IOS_HOLD" reason:why userInfo:nil];
+}
+static NSString *HIAStoreSHA(NSData *data) {
+    HIAStoreNeed(data.length <= HIA_STORE_MAX_BYTES, @"bounded metadata or receipt");
+    unsigned char hash[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(data.bytes, (CC_LONG)data.length, hash);
+    NSMutableString *text = [NSMutableString stringWithCapacity:64];
+    for (NSUInteger i = 0; i < sizeof(hash); ++i) [text appendFormat:@"%02x", hash[i]];
+    return text;
+}
+static NSData *HIAStoreJSON(id object) {
+    NSError *error = nil;
+    NSData *raw = [NSJSONSerialization dataWithJSONObject:object options:NSJSONWritingSortedKeys error:&error];
+    HIAStoreNeed(raw != nil && error == nil && raw.length <= HIA_STORE_MAX_BYTES, @"canonical bounded JSON");
+    return raw;
+}
+static NSDictionary *HIAStoreObject(NSData *raw) {
+    HIAStoreNeed(raw != nil && raw.length <= HIA_STORE_MAX_BYTES, @"present bounded JSON");
+    NSError *error = nil;
+    id object = [NSJSONSerialization JSONObjectWithData:raw options:0 error:&error];
+    HIAStoreNeed([object isKindOfClass:NSDictionary.class] && error == nil, @"complete JSON object");
+    HIAStoreNeed([HIAStoreJSON(object) isEqualToData:raw], @"canonical unambiguous journal bytes");
+    return object;
+}
+static unsigned long long HIAStoreNow(void) {
+    struct timespec now;
+    HIAStoreNeed(clock_gettime(CLOCK_REALTIME, &now) == 0 && now.tv_sec >= 0, @"journal timestamp");
+    return (unsigned long long)now.tv_sec * 1000000000ull + (unsigned long long)now.tv_nsec;
+}
+static void HIAStoreKey(NSString *key) {
+    HIAStoreNeed([key isKindOfClass:NSString.class] && key.length > 0 && key.length <= 80,
+                 @"bounded stable request key");
+    for (NSUInteger i = 0; i < key.length; ++i) {
+        unichar c = [key characterAtIndex:i];
+        HIAStoreNeed((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                     (c >= '0' && c <= '9') || c == '_' || c == '-', @"closed request key alphabet");
+    }
+}
+static BOOL HIAStoreSameFile(const struct stat *a, const struct stat *b) {
+    return S_ISREG(a->st_mode) && S_ISREG(b->st_mode) &&
+        a->st_dev == b->st_dev && a->st_ino == b->st_ino &&
+        a->st_uid == b->st_uid && a->st_mode == b->st_mode &&
+        a->st_nlink == 1 && b->st_nlink == 1 && a->st_size == b->st_size &&
+        a->st_mtimespec.tv_sec == b->st_mtimespec.tv_sec &&
+        a->st_mtimespec.tv_nsec == b->st_mtimespec.tv_nsec &&
+        a->st_ctimespec.tv_sec == b->st_ctimespec.tv_sec &&
+        a->st_ctimespec.tv_nsec == b->st_ctimespec.tv_nsec;
+}
+static void HIAStoreDirectory(HIARequestStore *store) {
+    struct stat open, named;
+    HIAStoreNeed(fstat(store->directory, &open) == 0 &&
+        lstat(store->path.fileSystemRepresentation, &named) == 0 &&
+        S_ISDIR(open.st_mode) && S_ISDIR(named.st_mode) &&
+        open.st_dev == store->identity.st_dev && open.st_ino == store->identity.st_ino &&
+        named.st_dev == open.st_dev && named.st_ino == open.st_ino &&
+        open.st_uid == getuid() && named.st_uid == getuid() &&
+        (open.st_mode & 0777) == 0700 && (named.st_mode & 0777) == 0700,
+        @"same private journal directory");
+}
+static void HIAStoreClose(HIARequestStore *store) {
+    if (store->lock >= 0) { flock(store->lock, LOCK_UN); close(store->lock); store->lock = -1; }
+    if (store->directory >= 0) { close(store->directory); store->directory = -1; }
+}
+static void HIAStoreOpen(HIARequestStore *store, NSString *path) {
+    store->directory = -1; store->lock = -1; store->path = path;
+    HIAStoreNeed(mkdir(path.fileSystemRepresentation, 0700) == 0 || errno == EEXIST, @"create private journal");
+    store->directory = open(path.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+    HIAStoreNeed(store->directory >= 0 && fstat(store->directory, &store->identity) == 0, @"open journal directory");
+    HIAStoreDirectory(store);
+    store->lock = openat(store->directory, "owner.lock", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
+    struct stat lock;
+    HIAStoreNeed(store->lock >= 0 && fstat(store->lock, &lock) == 0 &&
+        S_ISREG(lock.st_mode) && lock.st_nlink == 1 && lock.st_uid == getuid() &&
+        (lock.st_mode & 0777) == 0600 && lock.st_size == 0 &&
+        flock(store->lock, LOCK_EX | LOCK_NB) == 0, @"exclusive journal owner");
+    struct stat named;
+    HIAStoreNeed(fstatat(store->directory, "owner.lock", &named, AT_SYMLINK_NOFOLLOW) == 0 &&
+        HIAStoreSameFile(&lock, &named), @"same journal lock inode");
+}
+static NSData *HIAStoreRead(HIARequestStore *store, NSString *name) {
+    HIAStoreNeed([name rangeOfString:@"/"].location == NSNotFound, @"flat journal file");
+    HIAStoreDirectory(store);
+    int fd = openat(store->directory, name.fileSystemRepresentation, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    if (fd < 0) { HIAStoreNeed(errno == ENOENT, @"open captured journal file"); return nil; }
+    @try {
+        struct stat before, after, named;
+        HIAStoreNeed(fstat(fd, &before) == 0 && S_ISREG(before.st_mode) && before.st_nlink == 1 &&
+            before.st_uid == getuid() && (before.st_mode & 0777) == 0600 &&
+            before.st_size >= 0 && before.st_size <= HIA_STORE_MAX_BYTES, @"private bounded regular journal file");
+        NSMutableData *data = [NSMutableData dataWithLength:(NSUInteger)before.st_size];
+        NSUInteger offset = 0;
+        while (offset < data.length) {
+            ssize_t n = read(fd, (unsigned char *)data.mutableBytes + offset, data.length - offset);
+            if (n < 0 && errno == EINTR) continue;
+            HIAStoreNeed(n > 0, @"complete journal read"); offset += (NSUInteger)n;
+        }
+        unsigned char extra;
+        ssize_t tail; do { tail = read(fd, &extra, 1); } while (tail < 0 && errno == EINTR);
+        HIAStoreNeed(tail == 0 && fstat(fd, &after) == 0 &&
+            fstatat(store->directory, name.fileSystemRepresentation, &named, AT_SYMLINK_NOFOLLOW) == 0 &&
+            HIAStoreSameFile(&before, &after) && HIAStoreSameFile(&before, &named),
+            @"unchanged complete journal bytes and identity");
+        HIAStoreDirectory(store);
+        return data;
+    } @finally { close(fd); }
+}
+static void HIAStoreCreate(HIARequestStore *store, NSString *name, NSData *data) {
+    HIAStoreNeed(data != nil && data.length <= HIA_STORE_MAX_BYTES &&
+        [name rangeOfString:@"/"].location == NSNotFound, @"bounded new journal file");
+    HIAStoreDirectory(store);
+    HIAStoreNeed(HIAStoreRead(store, name) == nil, @"journal records are never replaced");
+    NSString *temporary = [@"uncommitted-" stringByAppendingString:NSUUID.UUID.UUIDString];
+    int fd = openat(store->directory, temporary.fileSystemRepresentation,
+                    O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC | O_NOFOLLOW, 0600);
+    HIAStoreNeed(fd >= 0, @"exclusive journal temporary file");
+    @try {
+        NSUInteger offset = 0;
+        while (offset < data.length) {
+            ssize_t n = write(fd, (const unsigned char *)data.bytes + offset, data.length - offset);
+            if (n < 0 && errno == EINTR) continue;
+            HIAStoreNeed(n > 0, @"complete journal write"); offset += (NSUInteger)n;
+        }
+        HIAStoreNeed(fsync(fd) == 0, @"durable journal file");
+        HIAStoreNeed(close(fd) == 0, @"close durable journal file"); fd = -1;
+        HIAStoreDirectory(store);
+        HIAStoreNeed(renameatx_np(store->directory, temporary.fileSystemRepresentation,
+            store->directory, name.fileSystemRepresentation, RENAME_EXCL) == 0,
+            @"publish new journal record without replacement");
+        HIAStoreNeed(fsync(store->directory) == 0, @"durable journal directory");
+        HIAStoreNeed([HIAStoreRead(store, name) isEqualToData:data], @"exact published journal bytes");
+    } @finally { if (fd >= 0) close(fd); }
+}
+static NSString *HIARequestName(NSString *key, NSString *suffix) {
+    HIAStoreKey(key);
+    return [NSString stringWithFormat:@"%@.%@.json", key, suffix];
+}
+static void HIARequestPending(NSDictionary *pending, NSString *key, NSData *identity) {
+    HIAStoreNeed(pending.count == 7 &&
+        [pending[@"schema"] isEqual:@"hepta.hia.ios-request-pending.v1"] &&
+        [pending[@"key"] isEqual:key] &&
+        [pending[@"identity_b64"] isEqual:[identity base64EncodedStringWithOptions:0]] &&
+        [pending[@"identity_sha256"] isEqual:HIAStoreSHA(identity)] &&
+        [pending[@"created_ns"] isKindOfClass:NSNumber.class] &&
+        [pending[@"created_ns"] unsignedLongLongValue] > 0 &&
+        [pending[@"attempt_id"] isKindOfClass:NSString.class] &&
+        [[NSUUID alloc] initWithUUIDString:pending[@"attempt_id"]] != nil &&
+        [pending[@"execution_deadline_enforced"] isEqual:@NO], @"original pending identity");
+}
+static NSDictionary *HIARequestReceipt(NSDictionary *receipt, NSString *key, NSData *pendingRaw, NSData *identity) {
+    HIAStoreNeed(receipt.count == 7 &&
+        [receipt[@"schema"] isEqual:@"hepta.hia.ios-request-receipt.v1"] &&
+        [receipt[@"key"] isEqual:key] &&
+        [receipt[@"pending_sha256"] isEqual:HIAStoreSHA(pendingRaw)] &&
+        [receipt[@"identity_sha256"] isEqual:HIAStoreSHA(identity)] &&
+        [receipt[@"payload_b64"] isKindOfClass:NSString.class] &&
+        [receipt[@"payload_sha256"] isKindOfClass:NSString.class] &&
+        [receipt[@"recorded_ns"] isKindOfClass:NSNumber.class] &&
+        [receipt[@"recorded_ns"] unsignedLongLongValue] > 0, @"receipt belongs to original pending request");
+    NSData *payload = [[NSData alloc] initWithBase64EncodedString:receipt[@"payload_b64"] options:0];
+    HIAStoreNeed(payload != nil && payload.length > 0 &&
+        [receipt[@"payload_sha256"] isEqual:HIAStoreSHA(payload)] &&
+        [receipt[@"payload_b64"] isEqual:[payload base64EncodedStringWithOptions:0]], @"complete retained original receipt");
+    return @{@"payload":payload};
+}
+static NSData *HIARequestCommitBytes(NSString *key, NSData *pendingRaw, NSData *receiptRaw) {
+    return HIAStoreJSON(@{@"schema":@"hepta.hia.ios-request-committed.v1", @"key":key,
+        @"pending_sha256":HIAStoreSHA(pendingRaw), @"receipt_sha256":HIAStoreSHA(receiptRaw)});
+}
+static NSDictionary *HIARequestBegin(HIARequestStore *store, NSString *key, NSDictionary *identity) {
+    NSData *identityRaw = HIAStoreJSON(identity);
+    NSString *pendingName = HIARequestName(key, @"pending");
+    NSString *receiptName = HIARequestName(key, @"receipt");
+    NSString *commitName = HIARequestName(key, @"committed");
+    NSData *pendingRaw = HIAStoreRead(store, pendingName);
+    NSData *receiptRaw = HIAStoreRead(store, receiptName);
+    NSData *commitRaw = HIAStoreRead(store, commitName);
+    if (pendingRaw == nil) {
+        HIAStoreNeed(receiptRaw == nil && commitRaw == nil, @"orphan receipt or commit refused");
+        NSDictionary *pending = @{@"schema":@"hepta.hia.ios-request-pending.v1", @"key":key,
+            @"identity_b64":[identityRaw base64EncodedStringWithOptions:0], @"identity_sha256":HIAStoreSHA(identityRaw),
+            @"created_ns":@(HIAStoreNow()), @"attempt_id":NSUUID.UUID.UUIDString,
+            @"execution_deadline_enforced":@NO};
+        pendingRaw = HIAStoreJSON(pending);
+        HIAStoreCreate(store, pendingName, pendingRaw);
+        return @{@"status":@"NEW", @"pending":pendingRaw, @"identity":identityRaw};
+    }
+    HIARequestPending(HIAStoreObject(pendingRaw), key, identityRaw);
+    HIAStoreNeed(receiptRaw != nil, commitRaw == nil ?
+        @"pending request has unknown outcome; retained without execution" : @"committed request lost its receipt");
+    NSDictionary *decoded = HIARequestReceipt(HIAStoreObject(receiptRaw), key, pendingRaw, identityRaw);
+    NSData *expectedCommit = HIARequestCommitBytes(key, pendingRaw, receiptRaw);
+    BOOL recovered = commitRaw == nil;
+    if (recovered) HIAStoreCreate(store, commitName, expectedCommit);
+    else HIAStoreNeed([commitRaw isEqualToData:expectedCommit], @"original commit binds exact receipt and pending");
+    HIAStoreNeed([HIAStoreRead(store, pendingName) isEqualToData:pendingRaw] &&
+                 [HIAStoreRead(store, receiptName) isEqualToData:receiptRaw], @"unchanged retained request");
+    return @{@"status":recovered ? @"RECOVERED" : @"REPLAYED", @"pending":pendingRaw,
+        @"identity":identityRaw, @"payload":decoded[@"payload"], @"receipt_sha256":HIAStoreSHA(receiptRaw)};
+}
+static NSData *HIARequestRetainReceipt(HIARequestStore *store, NSString *key, NSDictionary *transaction, NSData *payload) {
+    HIAStoreNeed([transaction[@"status"] isEqual:@"NEW"] && payload != nil && payload.length > 0,
+                 @"only a new request can retain its native receipt");
+    NSData *pendingRaw = transaction[@"pending"], *identityRaw = transaction[@"identity"];
+    HIARequestPending(HIAStoreObject(pendingRaw), key, identityRaw);
+    HIAStoreNeed([HIAStoreRead(store, HIARequestName(key, @"pending")) isEqualToData:pendingRaw] &&
+                 HIAStoreRead(store, HIARequestName(key, @"committed")) == nil, @"unchanged pending before receipt");
+    NSData *receiptRaw = HIAStoreJSON(@{@"schema":@"hepta.hia.ios-request-receipt.v1", @"key":key,
+        @"pending_sha256":HIAStoreSHA(pendingRaw), @"identity_sha256":HIAStoreSHA(identityRaw),
+        @"payload_b64":[payload base64EncodedStringWithOptions:0], @"payload_sha256":HIAStoreSHA(payload),
+        @"recorded_ns":@(HIAStoreNow())});
+    HIAStoreCreate(store, HIARequestName(key, @"receipt"), receiptRaw);
+    return receiptRaw;
+}
+static void HIARequestCommit(HIARequestStore *store, NSString *key, NSDictionary *transaction, NSData *receiptRaw) {
+    NSData *pendingRaw = transaction[@"pending"], *identityRaw = transaction[@"identity"];
+    HIARequestPending(HIAStoreObject(pendingRaw), key, identityRaw);
+    HIARequestReceipt(HIAStoreObject(receiptRaw), key, pendingRaw, identityRaw);
+    HIAStoreNeed([HIAStoreRead(store, HIARequestName(key, @"pending")) isEqualToData:pendingRaw] &&
+                 [HIAStoreRead(store, HIARequestName(key, @"receipt")) isEqualToData:receiptRaw],
+                 @"receipt is durable before commit");
+    HIAStoreCreate(store, HIARequestName(key, @"committed"), HIARequestCommitBytes(key, pendingRaw, receiptRaw));
+}
+
+static BOOL HIAHex(NSString *text, NSUInteger count) {
+    if (![text isKindOfClass:NSString.class] || text.length != count) return NO;
+    for (NSUInteger i = 0; i < count; ++i) {
+        unichar c = [text characterAtIndex:i];
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return NO;
+    }
+    return YES;
+}
+static BOOL HIAUnsigned(id value, unsigned long long maximum) {
+    if (![value isKindOfClass:NSNumber.class] || CFGetTypeID((__bridge CFTypeRef)value) != CFNumberGetTypeID() ||
+        CFNumberIsFloatType((__bridge CFNumberRef)value)) return NO;
+    return [value longLongValue] >= 0 && [value unsignedLongLongValue] <= maximum;
+}
+static NSDictionary *HIARequestIdentity(NSDictionary *request) {
+    HIAStoreNeed([request isKindOfClass:NSDictionary.class] && request.count == 6, @"exact request identity fields");
+    NSString *identifier = request[@"id"], *version = request[@"version"];
+    HIAStoreKey(identifier);
+    HIAStoreNeed(([version isEqual:@"8"] || [version isEqual:@"9"]) &&
+        HIAUnsigned(request[@"byte"], 255) && HIAUnsigned(request[@"size"], 1024) &&
+        HIAHex(request[@"core_sha256"], 64) && HIAHex(request[@"prepared_manifest_sha256"], 64),
+        @"bounded complete business request identity");
+    return @{@"id":identifier, @"version":version, @"byte":request[@"byte"], @"size":request[@"size"],
+        @"core_sha256":request[@"core_sha256"], @"prepared_manifest_sha256":request[@"prepared_manifest_sha256"]};
+}
+static NSDictionary *HIANativeReceipt(NSData *payload, NSDictionary *identity) {
+    NSError *error = nil;
+    id object = [NSJSONSerialization JSONObjectWithData:payload options:0 error:&error];
+    HIAStoreNeed([object isKindOfClass:NSDictionary.class] && error == nil, @"complete native JSON receipt");
+    NSDictionary *receipt = object;
+    HIAStoreNeed([receipt[@"machine"] isEqual:@"arm64"] && [receipt[@"readback_before_entry"] isEqual:@YES] &&
+        [receipt[@"readback_after_entry"] isEqual:@YES] && [receipt[@"file_identity_unchanged"] isEqual:@YES] &&
+        [receipt[@"protection"] isEqual:@5] && [receipt[@"byte"] isEqual:identity[@"byte"]] &&
+        [receipt[@"size"] isEqual:identity[@"size"]] && HIAHex(receipt[@"digest"], 64) &&
+        HIAUnsigned(receipt[@"payload_bytes"], 16u << 20) && [receipt[@"payload_bytes"] unsignedLongLongValue] > 0 &&
+        HIAUnsigned(receipt[@"pid"], INT32_MAX) && [receipt[@"pid"] unsignedLongLongValue] > 0 &&
+        HIAUnsigned(receipt[@"inode"], INT64_MAX) && HIAUnsigned(receipt[@"device"], INT64_MAX) &&
+        HIAUnsigned(receipt[@"file_bytes"], INT64_MAX), @"native request and file observation identity");
+    NSUInteger hexBytes = [receipt[@"payload_bytes"] unsignedLongLongValue] * 2;
+    HIAStoreNeed(HIAHex(receipt[@"payload_hex"], hexBytes) &&
+        [receipt[@"payload_before_hex"] isEqual:receipt[@"payload_hex"]] &&
+        [receipt[@"payload_after_hex"] isEqual:receipt[@"payload_hex"]], @"complete before and after loaded bytes");
+    return receipt;
+}
+
+'''
+
+APP_SOURCE = REQUEST_STORE_SOURCE + r'''
+
+#import <UIKit/UIKit.h>
+#import <CoreFoundation/CoreFoundation.h>
+#include <sys/sysctl.h>
 
 extern int hia_apple_cli_main(int, char **);
 
-static void need(BOOL ok, NSString *why) {
-    if (!ok) { fprintf(stderr, "HIA_IOS_CONTROL: %s\n", why.UTF8String); exit(125); }
+static void need(BOOL ok, NSString *why) { HIAStoreNeed(ok, why); }
+static NSDictionary *HIAAppContext(void) {
+    static NSDictionary *context;
+    @synchronized (NSBundle.class) {
+        if (context != nil) return context;
+        NSBundle *bundle = NSBundle.mainBundle;
+        NSString *documents = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
+        need(documents != nil, @"Documents directory");
+        NSError *error = nil;
+        need([NSFileManager.defaultManager createDirectoryAtPath:documents withIntermediateDirectories:YES
+             attributes:nil error:&error] && error == nil, @"Documents directory exists");
+        NSString *version = [bundle objectForInfoDictionaryKey:@"CFBundleVersion"];
+        NSString *core = [bundle objectForInfoDictionaryKey:@"HIACoreSHA256"];
+        NSString *manifest = [bundle objectForInfoDictionaryKey:@"HIAPreparedManifestSHA256"];
+        need(([version isEqual:@"8"] || [version isEqual:@"9"]) && HIAHex(core, 64) && HIAHex(manifest, 64),
+             @"current frozen application identity");
+        context = @{@"documents":documents, @"store":[documents stringByAppendingPathComponent:@"hia-request-ledger-v1"],
+            @"version":version, @"core_sha256":core, @"prepared_manifest_sha256":manifest};
+    }
+    return context;
 }
-static NSString *hex(NSData *data) {
-    const unsigned char *bytes = data.bytes;
-    NSMutableString *result = [NSMutableString stringWithCapacity:data.length * 2];
-    for (NSUInteger i = 0; i < data.length; ++i) [result appendFormat:@"%02x", bytes[i]];
-    return result;
+NSDictionary *HIARequestStatus(void) {
+    NSDictionary *context = HIAAppContext();
+    return @{@"status":@"READY", @"version":context[@"version"], @"core_sha256":context[@"core_sha256"],
+        @"prepared_manifest_sha256":context[@"prepared_manifest_sha256"], @"request_store":@"append-only-receipt-before-commit-v1",
+        @"hard_cpu_budget_qualified":@NO, @"hard_wall_budget_qualified":@NO,
+        @"hard_memory_budget_qualified":@NO, @"whole_native_delivery_qualified":@NO};
 }
 static NSData *invoke(NSString *path, NSArray<NSString *> *args) {
-    need(args.count == 1 || args.count == 2, @"finite caller argv");
-    char *argv[4] = {"hia-direct-sha", NULL, NULL, NULL};
+    need(args.count >= 1 && args.count <= 3, @"finite caller argv");
+    char *argv[5] = {"hia-direct-sha", NULL, NULL, NULL, NULL};
     for (NSUInteger i = 0; i < args.count; ++i) argv[i + 1] = (char *)args[i].UTF8String;
     need(fflush(stdout) == 0, @"flush before captured caller");
     int saved = dup(STDOUT_FILENO);
-    int output = open(path.fileSystemRepresentation, O_CREAT | O_WRONLY | O_TRUNC, 0600);
-    need(saved >= 0 && output >= 0 && dup2(output, STDOUT_FILENO) >= 0, @"capture caller output");
-    close(output);
-    int code = hia_apple_cli_main((int)args.count + 1, argv);
-    need(fflush(stdout) == 0 && dup2(saved, STDOUT_FILENO) >= 0, @"restore caller output");
-    close(saved); need(code == 0, @"direct caller failed");
+    int output = open(path.fileSystemRepresentation, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (saved < 0 || output < 0) {
+        if (saved >= 0) close(saved); if (output >= 0) close(output);
+        need(NO, @"exclusive caller capture");
+    }
+    @try {
+        need(dup2(output, STDOUT_FILENO) >= 0, @"capture caller output");
+        int code = hia_apple_cli_main((int)args.count + 1, argv);
+        need(fflush(stdout) == 0 && fsync(output) == 0, @"durable complete caller output");
+        need(code == 0, @"direct caller failed");
+    } @finally {
+        int restored = dup2(saved, STDOUT_FILENO);
+        close(output); close(saved);
+        need(restored >= 0, @"restore caller output");
+    }
     NSData *data = [NSData dataWithContentsOfFile:path];
-    need(data != nil, @"complete captured caller bytes");
+    need(data != nil && data.length <= HIA_STORE_MAX_BYTES, @"bounded complete caller bytes");
     return data;
 }
+static NSDictionary *HIARequestDispatchMode(NSString *key, NSDictionary *request, BOOL existingOnly) {
+    HIAStoreKey(key);
+    NSDictionary *context = HIAAppContext(), *identity = HIARequestIdentity(request);
+    HIARequestStore store = {.directory=-1, .lock=-1};
+    @try {
+        HIAStoreOpen(&store, context[@"store"]);
+        NSData *existing = HIAStoreRead(&store, HIARequestName(key, @"pending"));
+        if (existing == nil) {
+            need(!existingOnly, @"unknown request has no retained receipt");
+            need([identity[@"version"] isEqual:context[@"version"]] &&
+                [identity[@"core_sha256"] isEqual:context[@"core_sha256"]] &&
+                [identity[@"prepared_manifest_sha256"] isEqual:context[@"prepared_manifest_sha256"]],
+                @"new execution requires the current installed application identity");
+        }
+        NSDictionary *transaction = HIARequestBegin(&store, key, identity);
+        NSData *payload = transaction[@"payload"];
+        NSString *status = transaction[@"status"], *receiptHash = transaction[@"receipt_sha256"];
+        if (payload == nil) {
+            NSString *captureName = [NSString stringWithFormat:@"capture-%@.json", NSUUID.UUID.UUIDString];
+            NSString *capture = [context[@"store"] stringByAppendingPathComponent:captureName];
+            NSData *captured = invoke(capture, @[@"--receipt", [identity[@"byte"] stringValue], [identity[@"size"] stringValue]]);
+            payload = HIAStoreRead(&store, captureName);
+            need([payload isEqualToData:captured], @"complete original native capture");
+            HIANativeReceipt(payload, identity);
+            NSData *receiptRaw = HIARequestRetainReceipt(&store, key, transaction, payload);
+            HIARequestCommit(&store, key, transaction, receiptRaw);
+            receiptHash = HIAStoreSHA(receiptRaw);
+            status = @"COMMITTED";
+        }
+        NSDictionary *native = HIANativeReceipt(payload, identity);
+        return @{@"status":status, @"request_key":key, @"identity_sha256":HIAStoreSHA(HIAStoreJSON(identity)),
+            @"receipt_sha256":receiptHash, @"native_receipt_sha256":HIAStoreSHA(payload),
+            @"native_receipt_b64":[payload base64EncodedStringWithOptions:0], @"native_receipt":native,
+            @"digest":native[@"digest"], @"executed_now":@([status isEqual:@"COMMITTED"]),
+            @"hard_cpu_budget_qualified":@NO, @"hard_wall_budget_qualified":@NO,
+            @"hard_memory_budget_qualified":@NO, @"whole_native_delivery_qualified":@NO};
+    } @finally { HIAStoreClose(&store); }
+}
+NSDictionary *HIARequestDispatch(NSString *key, NSDictionary *request) {
+    return HIARequestDispatchMode(key, request, NO);
+}
+NSDictionary *HIARequestLookup(NSString *key, NSDictionary *request) {
+    return HIARequestDispatchMode(key, request, YES);
+}
+
+NSDictionary *HIARequestReceiptForKey(NSString *key) {
+    HIAStoreKey(key);
+    NSDictionary *context = HIAAppContext();
+    HIARequestStore store = {.directory=-1, .lock=-1};
+    @try {
+        HIAStoreOpen(&store, context[@"store"]);
+        NSData *pendingRaw = HIAStoreRead(&store, HIARequestName(key, @"pending"));
+        need(pendingRaw != nil, @"unknown request has no retained receipt");
+        NSDictionary *pending = HIAStoreObject(pendingRaw);
+        need([pending[@"identity_b64"] isKindOfClass:NSString.class], @"retained identity bytes");
+        NSData *identityRaw = [[NSData alloc] initWithBase64EncodedString:pending[@"identity_b64"] options:0];
+        NSDictionary *identity = HIARequestIdentity(HIAStoreObject(identityRaw));
+        HIARequestPending(pending, key, HIAStoreJSON(identity));
+        NSData *receiptRaw = HIAStoreRead(&store, HIARequestName(key, @"receipt"));
+        need(receiptRaw != nil, @"pending outcome remains unknown; no native retry");
+        NSDictionary *decoded = HIARequestReceipt(HIAStoreObject(receiptRaw), key, pendingRaw, identityRaw);
+        NSData *commitRaw = HIAStoreRead(&store, HIARequestName(key, @"committed"));
+        if (commitRaw != nil) need([commitRaw isEqualToData:HIARequestCommitBytes(key, pendingRaw, receiptRaw)],
+                                  @"retained commit identity");
+        NSData *payload = decoded[@"payload"];
+        NSDictionary *native = HIANativeReceipt(payload, identity);
+        return @{@"status":commitRaw != nil ? @"REPLAYED" : @"RETAINED_UNCOMMITTED",
+            @"request_key":key, @"identity":identity, @"identity_sha256":HIAStoreSHA(identityRaw),
+            @"receipt_sha256":HIAStoreSHA(receiptRaw), @"native_receipt_sha256":HIAStoreSHA(payload),
+            @"native_receipt_b64":[payload base64EncodedStringWithOptions:0],
+            @"native_receipt":native, @"digest":native[@"digest"], @"executed_now":@NO,
+            @"hard_cpu_budget_qualified":@NO, @"hard_wall_budget_qualified":@NO,
+            @"hard_memory_budget_qualified":@NO, @"whole_native_delivery_qualified":@NO};
+    } @finally { HIAStoreClose(&store); }
+}
+
 static NSDictionary *run_requests(void) {
-    NSFileManager *fs = NSFileManager.defaultManager;
-    NSString *documents = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
-    need(documents != nil, @"Documents directory");
-    NSError *error = nil;
-    [fs createDirectoryAtPath:documents withIntermediateDirectories:YES attributes:nil error:&error];
-    need(error == nil, @"create durable request directory");
+    NSDictionary *context = HIAAppContext();
     NSBundle *bundle = NSBundle.mainBundle;
     NSData *original = [NSData dataWithContentsOfFile:[bundle pathForResource:@"requests" ofType:@"json"]];
+    NSError *error = nil;
     NSDictionary *expected = [NSJSONSerialization JSONObjectWithData:
         [NSData dataWithContentsOfFile:[bundle pathForResource:@"expected" ofType:@"json"]] options:0 error:&error];
-    need(original != nil && expected != nil && error == nil, @"bundled request oracle");
-    NSString *savedPath = [documents stringByAppendingPathComponent:@"requests.json"];
-    BOOL resumed = [fs fileExistsAtPath:savedPath];
-    if (!resumed) need([original writeToFile:savedPath options:NSDataWritingAtomic error:&error], @"save original requests");
-    NSData *saved = [NSData dataWithContentsOfFile:savedPath];
-    need([saved isEqualToData:original], @"saved request identity differs from frozen business");
-    NSArray *requests = [NSJSONSerialization JSONObjectWithData:saved options:0 error:&error];
-    need([requests isKindOfClass:NSArray.class] && requests.count == 11 && error == nil, @"eleven saved requests");
-    NSString *counterPath = [documents stringByAppendingPathComponent:@"launch-count.json"];
-    NSNumber *previous = @0;
-    if ([fs fileExistsAtPath:counterPath]) {
-        id row = [NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:counterPath]
-                                               options:NSJSONReadingFragmentsAllowed error:&error];
-        need([row isKindOfClass:NSNumber.class] && error == nil, @"launch counter");
-        previous = row;
-    }
-    unsigned long long count = previous.unsignedLongLongValue + 1;
-    NSString *prefix = [NSString stringWithFormat:@"launch-%llu", count];
-    NSString *inspectionPath = [documents stringByAppendingPathComponent:[prefix stringByAppendingString:@"-loaded.json"]];
-    NSData *inspectionData = invoke(inspectionPath, @[@"--inspect"]);
-    NSDictionary *inspection = [NSJSONSerialization JSONObjectWithData:inspectionData options:0 error:&error];
-    need([inspection[@"readback_before_entry"] boolValue] && [inspection[@"protection"] intValue] == 5 &&
-         [inspection[@"digest"] isEqual:expected[@"inspection_digest"]] && error == nil,
-         @"complete before-entry readback and SHA result");
+    need(original != nil && [expected isKindOfClass:NSDictionary.class] && error == nil, @"bundled request oracle");
+    NSArray *requests = [NSJSONSerialization JSONObjectWithData:original options:0 error:&error];
+    need([requests isKindOfClass:NSArray.class] && requests.count == 11 && error == nil, @"eleven frozen requests");
+    BOOL resumed = NO;
+    HIARequestStore store = {.directory=-1, .lock=-1};
+    @try {
+        HIAStoreOpen(&store, context[@"store"]);
+        NSData *saved = HIAStoreRead(&store, @"frozen-requests.json");
+        resumed = saved != nil;
+        if (saved == nil) HIAStoreCreate(&store, @"frozen-requests.json", original);
+        else need([saved isEqualToData:original], @"saved request bytes differ from frozen business");
+    } @finally { HIAStoreClose(&store); }
+    NSString *launch = NSUUID.UUID.UUIDString;
     NSMutableArray *results = [NSMutableArray array];
-    for (NSDictionary *request in requests) {
+    NSUInteger executed = 0, replayed = 0, recovered = 0;
+    NSDictionary *inspection = nil;
+    NSMutableArray *all = [NSMutableArray arrayWithObject:@{@"id":@"inspection", @"byte":@97, @"size":@3}];
+    [all addObjectsFromArray:requests];
+    for (NSDictionary *request in all) {
         NSString *identifier = request[@"id"];
-        need([identifier isKindOfClass:NSString.class] && [identifier hasPrefix:@"sha-"] &&
-             identifier.length <= 16 && [identifier rangeOfString:@"/"].location == NSNotFound,
-             @"closed saved request identifier");
-        NSString *path = [documents stringByAppendingPathComponent:
-                          [NSString stringWithFormat:@"%@-%@.bin", prefix, identifier]];
-        NSData *result = invoke(path, @[[request[@"byte"] stringValue], [request[@"size"] stringValue]]);
-        NSString *actual = hex(result);
-        need(result.length == 32 && [actual isEqual:expected[@"digests"][identifier]], @"complete direct SHA digest");
-        [results addObject:@{@"id":identifier, @"digest":actual}];
+        NSMutableDictionary *identity = [request mutableCopy];
+        identity[@"version"] = context[@"version"];
+        identity[@"core_sha256"] = context[@"core_sha256"];
+        identity[@"prepared_manifest_sha256"] = context[@"prepared_manifest_sha256"];
+        NSString *key = [NSString stringWithFormat:@"v%@-%@", context[@"version"], identifier];
+        NSDictionary *result = HIARequestDispatch(key, identity);
+        NSString *oracle = [identifier isEqual:@"inspection"] ? expected[@"inspection_digest"] : expected[@"digests"][identifier];
+        need([result[@"digest"] isEqual:oracle], @"complete direct SHA digest equals independent oracle");
+        if ([result[@"status"] isEqual:@"COMMITTED"]) ++executed;
+        else if ([result[@"status"] isEqual:@"RECOVERED"]) ++recovered;
+        else ++replayed;
+        if ([identifier isEqual:@"inspection"]) inspection = result;
+        else [results addObject:@{@"request_key":result[@"request_key"], @"status":result[@"status"],
+            @"digest":result[@"digest"], @"identity_sha256":result[@"identity_sha256"],
+            @"receipt_sha256":result[@"receipt_sha256"], @"native_receipt_sha256":result[@"native_receipt_sha256"]}];
     }
     char model[128]; size_t modelBytes = sizeof(model);
     need(sysctlbyname("hw.machine", model, &modelBytes, NULL, 0) == 0, @"actual device model");
-    NSDictionary *report = @{@"schema":@"hepta.hia.direct-ios-app-execution-component.v1",
-       @"status":@"PASS_EXECUTION_COMPONENT", @"hardware_model":[NSString stringWithUTF8String:model],
-       @"system_version":UIDevice.currentDevice.systemVersion, @"launch":@(count),
-       @"resumed_saved_requests":@(resumed), @"build_version":[bundle objectForInfoDictionaryKey:@"CFBundleVersion"],
-       @"core_sha256":[bundle objectForInfoDictionaryKey:@"HIACoreSHA256"],
-       @"prepared_manifest_sha256":[bundle objectForInfoDictionaryKey:@"HIAPreparedManifestSHA256"],
-       @"readback":inspection, @"results":results, @"network_recovery_qualified":@NO,
-       @"hard_memory_budget_qualified":@NO, @"whole_native_delivery_qualified":@NO};
-    NSData *reportData = [NSJSONSerialization dataWithJSONObject:report options:NSJSONWritingPrettyPrinted error:&error];
-    need(reportData != nil && error == nil &&
-         [reportData writeToFile:[documents stringByAppendingPathComponent:[prefix stringByAppendingString:@"-report.json"]]
-                        options:NSDataWritingAtomic error:&error], @"save execution component report");
-    NSData *counter = [NSJSONSerialization dataWithJSONObject:@(count) options:NSJSONWritingFragmentsAllowed error:&error];
-    need(counter != nil && [counter writeToFile:counterPath options:NSDataWritingAtomic error:&error], @"save launch count");
+    NSDictionary *report = @{@"schema":@"hepta.hia.direct-ios-durable-request-component.v1",
+        @"status":@"PASS_EXECUTION_AND_RETAINED_REQUEST_COMPONENT",
+        @"hardware_model":[NSString stringWithUTF8String:model], @"system_version":UIDevice.currentDevice.systemVersion,
+        @"launch_id":launch, @"resumed_saved_requests":@(resumed), @"build_version":context[@"version"],
+        @"core_sha256":context[@"core_sha256"], @"prepared_manifest_sha256":context[@"prepared_manifest_sha256"],
+        @"inspection_request":inspection, @"results":results, @"executed_now":@(executed),
+        @"replayed_without_execution":@(replayed), @"recovered_without_execution":@(recovered),
+        @"retained_request_count":@12, @"business_request_count":@11,
+        @"network_recovery_qualified":@NO, @"hard_cpu_budget_qualified":@NO,
+        @"hard_wall_budget_qualified":@NO, @"hard_memory_budget_qualified":@NO,
+        @"whole_native_delivery_qualified":@NO};
+    @try {
+        HIAStoreOpen(&store, context[@"store"]);
+        HIAStoreCreate(&store, [NSString stringWithFormat:@"launch-%@-report.json", launch], HIAStoreJSON(report));
+    } @finally { HIAStoreClose(&store); }
     return report;
 }
 
@@ -130,14 +523,22 @@ static NSDictionary *run_requests(void) {
     UIViewController *view = [UIViewController new];
     view.view.backgroundColor = UIColor.systemBackgroundColor;
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectInset(self.window.bounds, 24, 60)];
-    label.numberOfLines = 0; label.text = @"Checking saved SHA requests...";
+    label.numberOfLines = 0; label.text = @"Checking retained SHA requests...";
     [view.view addSubview:label]; self.window.rootViewController = view; [self.window makeKeyAndVisible];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        NSDictionary *report = run_requests();
-        dispatch_async(dispatch_get_main_queue(), ^{
-            label.text = [NSString stringWithFormat:@"SHA verification completed\n11 saved requests\nLaunch %@\nVersion %@",
-                          report[@"launch"], report[@"build_version"]];
-        });
+        @try {
+            NSDictionary *report = run_requests();
+            dispatch_async(dispatch_get_main_queue(), ^{
+                label.text = [NSString stringWithFormat:@"SHA requests verified\nExecuted %@ / replayed %@ / recovered %@\nVersion %@",
+                    report[@"executed_now"], report[@"replayed_without_execution"],
+                    report[@"recovered_without_execution"], report[@"build_version"]];
+            });
+        } @catch (NSException *exception) {
+            fprintf(stderr, "HIA_IOS_HOLD: %s\n", exception.reason.UTF8String);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                label.text = [@"HOLD: " stringByAppendingString:exception.reason ?: @"unknown request outcome"];
+            });
+        }
     });
     return YES;
 }
@@ -145,6 +546,7 @@ static NSDictionary *run_requests(void) {
 int main(int argc, char **argv) {
     @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass(HIAAppDelegate.class)); }
 }
+
 '''
 
 
