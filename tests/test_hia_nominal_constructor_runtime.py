@@ -379,6 +379,21 @@ def pretty(value):
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + '\n').encode()
 
 
+def semantic_refusal_reference(action, source, destination):
+    """Require the reference CLI's diagnostic and no publication for this fixture."""
+    from hepta.cli import _reference_hia_main
+
+    stdout = StringIO()
+    with redirect_stdout(stdout):
+        status = _reference_hia_main([action, str(source), '-o', str(destination)])
+    expected = pretty({'ok': False, 'status': 'error', 'diagnostics': [{
+        'code': 'E_DRIVER', 'message': "E_HIA_EFFECT: missing effects ['alloc']",
+        'phase': 'driver'}]})
+    assert (status, stdout.getvalue().encode('utf-8')) == (2, expected)
+    assert not destination.parent.exists()
+    return status, expected, b''
+
+
 def check_ordinary(executable, run):
     root = Path(__file__).resolve().parents[1]
     sources = subprocess.check_output(
@@ -1015,8 +1030,9 @@ def check_render_assembly(executable, programs, rejected):
         broken = root / 'unverified.hepta'
         broken.write_bytes(rejected)
         forbidden = root / 'forbidden' / 'must-not-exist.hepta'
+        expected = semantic_refusal_reference('render-assembly', broken, forbidden)
         refused = render(broken, '-o', forbidden)
-        assert refused == (2, b'', b'') and not forbidden.parent.exists()
+        assert refused == expected and not forbidden.parent.exists()
     assert profile_refusals >= 5 and rendered >= 5, (profile_refusals, rendered)
     print(f'{profile_refusals} byte-exact profile refusals and {rendered} rendered/published '
           'primitive assemblies; five no-replace and three symlink-parent diagnostics; unverified nominal input has no '
@@ -1047,8 +1063,9 @@ def check_publication(executable, programs, rejected):
         broken = root / 'rejected.hepta'
         broken.write_bytes(rejected)
         untouched = root / 'not-created' / 'normalized.hepta'
+        expected = semantic_refusal_reference('normalize', broken, untouched)
         result = publish(broken, untouched)
-        assert (result.returncode, result.stdout, result.stderr) == (2, b'', b'')
+        assert (result.returncode, result.stdout, result.stderr) == expected
         assert not untouched.parent.exists()
 
         protected = root / 'protected'

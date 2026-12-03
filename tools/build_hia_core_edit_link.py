@@ -35,8 +35,8 @@ def build_implementations(native_tools, admitted, prover=None, *, codec=None):
     labels = {**core.NOMINAL_IMAGE_LABELS, **core.NOMINAL_BUILD_IMAGES}
     common = {core.NOMINAL_COMPONENTS[key]: label for key, label in labels.items()}
     build_common = {core.NOMINAL_BUILD_SOURCES[key]: label for key, label in labels.items()}
-    # The private object builder needs only NOMINAL_HASH. Edit and publication
-    # roles also call response syntax and reporting modes of the full owner.
+    # The private object builder needs hash and driver-refusal modes. Edit and
+    # publication roles also call response syntax and the full reporting owner.
     role_common = {kind: build_common if kind == 'build_object' else common for kind in kinds}
     files = sorted(set().union(*(role_common[kind] for kind in kinds),
                                *(core.NOMINAL_CLI_IMAGES[kind] for kind in kinds)))
