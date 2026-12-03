@@ -1,0 +1,69 @@
+name: Explicit U14 unified source authoring
+on:
+  push:
+    branches:
+      - 'codex/evidence-unified-source-u15-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+jobs:
+  regenerate-one-reviewed-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out the exact isolated authoring observer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out exact U14 with all cumulative source fixes
+        uses: actions/checkout@v4
+        with:
+          ref: e6891d9f071e4b2aec7e4c258032ab3b7885d47b
+          path: source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check out the original seven native roots and parent
+        uses: actions/checkout@v4
+        with:
+          ref: 10d5d035788cf61cad9db5cb83063d4d0e777fa7
+          path: original-root-custody
+          fetch-depth: 2
+          sparse-checkout: native/bootstrap/linux-x86_64/bin
+          persist-credentials: false
+      - name: Select the original Core source Python
+        uses: actions/setup-python@v5
+        id: source_python
+        with:
+          python-version: '3.14'
+      - name: Select the original native authoring Python
+        uses: actions/setup-python@v5
+        id: native_python
+        with:
+          python-version: '3.12.14'
+      - name: Install the original frozen Core source dependencies
+        run: '"${{ steps.source_python.outputs.python-path }}" -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0'
+      - name: Regenerate complete candidate using original native contract producer
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 1500s "${{ steps.source_python.outputs.python-path }}" -I -B \
+            "$GITHUB_WORKSPACE/observer/prepare_unified_source.py" \
+            --source "$GITHUB_WORKSPACE/source" \
+            --observer "$GITHUB_WORKSPACE/observer" \
+            --roots "$GITHUB_WORKSPACE/original-root-custody" \
+            --native-python "${{ steps.native_python.outputs.python-path }}" \
+            --output "$RUNNER_TEMP/unified-source-u15-authoring"
+      - name: Preserve all original authoring inputs outputs and failures
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-source-u15-authoring-complete
+          if-no-files-found: warn
+          compression-level: 3
+          retention-days: 30
+          path: ${{ runner.temp }}/unified-source-u15-authoring
+
