@@ -1,0 +1,32 @@
+name: Read immutable D93 original source failures
+on:
+  push:
+    branches:
+      - 'codex/evidence-d93-source-failures-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-failure-readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Read each fixed ZIP and every complete member
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -I -B .github/scripts/read_d93_source_failures.py
+      - name: Preserve original evidence readback
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: d93-original-source-failure-readback
+          path: ${{ runner.temp }}/d93-original-source-failure-readback/
+          if-no-files-found: error
+          compression-level: 9
