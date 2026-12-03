@@ -17,7 +17,7 @@ import time
 import traceback
 import types
 
-PLAN_SHA256 = "881abb62641b7ed089cf6321fd812ddeb0c7820ad3999deca2ace0dc7e2ae75f"
+PLAN_SHA256 = "4cf9d5e66b2b2fe3996dfe2ba4ca9e3bf9c18fdb4a04ff346f088293402470b4"
 HELPER = "tools/hia_core_reference_source.py"
 HELPER_PIN = (48064, "29f4ee7426d1fb6a9bd0c883ec467916fface80b002356d0d2508856a170bf25")
 EXPECTED_STATUS = "CURRENT_PROOF_AND_REVIEWED_REFERENCE_CONTROLS_PASS"

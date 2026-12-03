@@ -2,7 +2,7 @@ name: Original full Core and independent inspect on combined source
 on:
   push:
     branches:
-      - evidence/hia-combined-core-inspect-20261203-a0c846c577cc-v1
+      - evidence/hia-unified-core-inspect-20261203-a0c846c577cc-v1
 permissions:
   contents: read
 jobs:
@@ -15,8 +15,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: a4eb9d0bc65216a7c8639d6092fb718048b499c0
-          fetch-depth: 2
+          ref: 1459543db05885e62075aa5b57fc7fa7b5a982d8
+          fetch-depth: 4
           path: source
           persist-credentials: false
       - uses: actions/setup-python@v5
