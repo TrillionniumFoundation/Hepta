@@ -1,0 +1,107 @@
+name: HIA bounded selfhost state reads
+
+on:
+  push:
+    branches:
+      - codex/hia-selfhost-state-reads-20261203-b1359
+    paths:
+      - '.github/workflows/hia-selfhost-state-reads-native.yml'
+      - 'tools/hia_selfhost_state_reads.py'
+      - 'tools/generate_hia_selfhost_state_reads.py'
+      - 'tools/qualify_hia_selfhost_state_reads.py'
+      - 'tools/qualify_hia_selfhost_state_read_boundaries.py'
+      - 'tools/qualify_hia_selfhost_state_reads_abba.py'
+      - 'tests/test_hia_selfhost_state_reads.py'
+      - 'examples/hia_bootstrap/selfhost_state_reads.hepta'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-state-read-component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HIA_EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Check exact source, complete original inverse, all limits and VM boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HIA_EXPECTED_HEAD"
+          test -z "$(git status --porcelain=v1)"
+          python -B -m tools.generate_hia_selfhost_state_reads --check
+          python -B -m unittest tests.test_hia_selfhost_state_reads -v \
+            2>&1 | tee "$RUNNER_TEMP/hia-state-read-source.log"
+      - name: Independently derive original B0 B1 B2 B3 and observer from four native roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m tools.build_hia_selfhost_line_scan_inputs \
+            --bootstrap native/bootstrap/linux-x86_64/bin \
+            --output "$RUNNER_TEMP/hia-state-read-construction" \
+            2>&1 | tee "$RUNNER_TEMP/hia-state-read-construction.log"
+      - name: Compare 964 complete native compiler calls including all retained refusal sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_selfhost_state_reads \
+            --compiler "$RUNNER_TEMP/hia-state-read-construction/native/B3.flat" \
+            --observer "$RUNNER_TEMP/hia-state-read-construction/native/native-observer.elf" \
+            --output "$RUNNER_TEMP/hia-state-read-differential" \
+            2>&1 | tee "$RUNNER_TEMP/hia-state-read-differential.log"
+      - name: Execute all 9390 native byte lane short buffer and overflow controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_selfhost_state_read_boundaries \
+            --compiler "$RUNNER_TEMP/hia-state-read-construction/native/B3.flat" \
+            --observer "$RUNNER_TEMP/hia-state-read-construction/native/native-observer.elf" \
+            --output "$RUNNER_TEMP/hia-state-read-boundaries" \
+            2>&1 | tee "$RUNNER_TEMP/hia-state-read-boundaries.log"
+      - name: Independently read all raw pairs then execute sixteen RX and sixty four ABBA controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m tools.qualify_hia_selfhost_state_reads_abba \
+            --native "$RUNNER_TEMP/hia-state-read-differential/native" \
+            --observer "$RUNNER_TEMP/hia-state-read-construction/native/native-observer.elf" \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --output "$RUNNER_TEMP/hia-state-read-abba" \
+            2>&1 | tee "$RUNNER_TEMP/hia-state-read-abba.log"
+      - name: Retain exact hardware and executing source
+        if: always()
+        shell: bash
+        run: |
+          python -B - <<'PY'
+          import json, os, pathlib, platform, subprocess
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True).strip()
+          cpus = pathlib.Path('/proc/cpuinfo').read_text()
+          report = {'head': git('rev-parse', 'HEAD'), 'tree': git('rev-parse', 'HEAD^{tree}'),
+              'tracked_status': git('status', '--porcelain=v1'), 'machine': platform.machine(),
+              'cpu_count': os.cpu_count(), 'affinity': sorted(os.sched_getaffinity(0)),
+              'cpu_models': sorted({s.split(':',1)[1].strip() for s in cpus.splitlines() if s.startswith('model name')})}
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'hia-state-read-hardware.json').write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
+          print(json.dumps(report, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-selfhost-state-read-${{ github.sha }}
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/hia-state-read-source.log
+            ${{ runner.temp }}/hia-state-read-construction*
+            ${{ runner.temp }}/hia-state-read-differential*
+            ${{ runner.temp }}/hia-state-read-boundaries*
+            ${{ runner.temp }}/hia-state-read-abba*
+            ${{ runner.temp }}/hia-state-read-hardware.json
