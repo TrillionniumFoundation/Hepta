@@ -22,6 +22,7 @@ STATUSES = frozenset(("completed", "rejected", "failed", "timed_out", "unknown")
 MAX_OBJECT = 16 << 20
 MAX_BUNDLE = 512 << 20
 MAX_OBJECTS = 16384
+_DEFAULT_COHORT = object()
 
 
 def encoded(value):
@@ -138,11 +139,17 @@ class CellJournal:
 
     def __init__(self, evidence, *, cell_id, arm, task_id, budget,
                  origin_ns, deadline_ns, boot_id, clock=time.monotonic_ns,
-                 scope="learner"):
+                 scope="learner", cohort=_DEFAULT_COHORT):
         require(type(cell_id) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", cell_id),
                 "stable original cell identity")
         require(type(scope) is str and scope in {"learner", "independent_audit"},
                 "registered measurement scope")
+        if cohort is _DEFAULT_COHORT:
+            cohort = "heldout" if scope == "learner" else None
+        require((scope == "learner" and type(cohort) is str
+                 and cohort in {"calibration", "heldout"})
+                or (scope == "independent_audit" and cohort is None),
+                "registered learner cohort or no independent-audit cohort required")
         require((scope == "learner" and arm in {"fixed", "greedy", "ordinary", "ndu"})
                 or (scope == "independent_audit" and arm is None), "registered arm")
         require(type(task_id) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", task_id),
@@ -161,7 +168,7 @@ class CellJournal:
         require(type(boot_id) is str and boot_id == actual_boot, "original supervisor boot differs")
         self.evidence, self.clock = evidence, clock
         self.cell_id, self.arm, self.task_id = cell_id, arm, task_id
-        self.scope = scope
+        self.scope, self.cohort = scope, cohort
         self.budget = deepcopy(budget)
         self.origin_ns = self.cursor_ns = origin_ns
         self.deadline_ns = deadline_ns
@@ -170,7 +177,7 @@ class CellJournal:
         self.unknown_usage = False
         evidence.named("CELL-ORIGIN.json", {
             "schema": "hepta.hia.maintenance-cell-origin.v3", "cell_id": cell_id,
-            "arm": arm, "scope": scope, "task_id": task_id, "origin_ns": self.origin_ns,
+            "arm": arm, "scope": scope, "cohort": cohort, "task_id": task_id, "origin_ns": self.origin_ns,
             "deadline_ns": self.deadline_ns, "boot_id": self.boot_id, "budget": budget})
 
     def costs(self):
@@ -248,7 +255,8 @@ class CellJournal:
         require(self.closed, "cell measurement interval is not terminal")
         total = sum(row["wall_ns"] for row in self.entries)
         require(total == self.cursor_ns - self.origin_ns, "cell intervals must be contiguous")
-        return {"scope": self.scope, "entries": deepcopy(self.entries), "measured_wall_ns": total,
+        return {"scope": self.scope, "cohort": self.cohort,
+                "entries": deepcopy(self.entries), "measured_wall_ns": total,
                 "known_model_tokens": sum(row["model_tokens"] or 0 for row in self.entries),
                 "model_usage_complete": not self.unknown_usage, "pending_phase": self.pending,
                 "original_deadline_ns": self.deadline_ns,

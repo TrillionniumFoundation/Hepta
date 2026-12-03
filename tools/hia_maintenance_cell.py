@@ -449,24 +449,28 @@ class MCPBackend:
 
 
 def run_cell(*, public, cell_id, arm, owner_interval, admission, provider, output,
-             grammar, calibration=(), ndu_bridge=None):
+             grammar, calibration=(), ndu_bridge=None, phase="heldout"):
     """Execute one cell; a separate owner and terminal audit must qualify it.
 
     Caller must use the immutable original 180+3 owner request. The provider
     interface may deliver a separately owned remote result, but its receipt
     must retain its own raw usage and actual completion on the timing host.
     """
+    require(type(phase) is str and phase in {"calibration", "heldout"},
+            "registered original learner phase")
     public = public_task(public)
     require(type(calibration) in {tuple, list} and len(calibration) <= 2,
             "only this arm's two original calibration results")
+    require(phase != "calibration" or not calibration,
+            "calibration phase cannot receive earlier task feedback")
     output = Path(output).absolute()
     evidence = Evidence(output)
     journal = CellJournal(evidence, cell_id=cell_id, arm=arm, task_id=public["id"],
         budget={"wall_ns": 180_000_000_000, "model_tokens": 32768},
         origin_ns=owner_interval["origin_ns"], deadline_ns=owner_interval["deadline_ns"],
-        boot_id=owner_interval["boot_id"])
+        boot_id=owner_interval["boot_id"], cohort=phase)
     backend, submitted, turns, history = None, [], [], []
-    report = {"schema": SCHEMA, "cell_id": cell_id, "task_id": public["id"], "arm": arm,
+    report = {"schema": SCHEMA, "cell_id": cell_id, "task_id": public["id"], "arm": arm, "phase": phase,
               "status": "unsettled", "public_task_sha256": evidence.put(public),
               "protocol_and_tasks_are_frozen_by_this_function": False,
               "independent_terminal_label": "UNSETTLED", "evidence_authenticated": False,
