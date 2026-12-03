@@ -24,6 +24,8 @@ def main():
     parser.add_argument("--base", required=True)
     parser.add_argument("--preseed", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--reference-vm-profile", choices=("original", "guarded-word-v1"),
+                        default="original", help="explicit cold caller selection; original remains the default")
     args = parser.parse_args()
     source = args.source.resolve(strict=True)
     output = args.output
@@ -41,6 +43,7 @@ def main():
         "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
         "target_or_successor_compiler_used": False,
         "development_authoring": True, "calls": [],
+        "reference_vm_profile": args.reference_vm_profile,
     }
     def save():
         (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
@@ -72,6 +75,8 @@ def main():
         sys.path.insert(0, str(source))
         from tools.hia_native_worker_source_authority import load_native_source_authority, _object
         from tools.generate_hia_cold_toolchain_build import generate, encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE
+        if args.reference_vm_profile == "guarded-word-v1":
+            from tools.hia_reference_word_cold_profile import generate
         from tools.generate_hia_cold_source_bootstrap import build_plans
         from tools.generate_hia_cold_report_admit import render, validate_catalog, CHECKS
         from tools.generate_hia_source_release_cold_admit import native_authority_contract, CONTRACT_PATH
