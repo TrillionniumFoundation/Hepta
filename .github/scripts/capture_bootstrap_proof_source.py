@@ -1,12 +1,35 @@
-"""Capture the complete D93 checkout plus the two explicit candidate sources."""
+"""Capture the complete D93 checkout plus the four explicit candidate sources."""
 import hashlib,json,os,pathlib,stat,subprocess,sys
 ROOT=pathlib.Path(sys.argv[2]).resolve(strict=True)
 OUT=pathlib.Path(os.environ["RUNNER_TEMP"])/"bootstrap-proof-source-custody"
 OUT.mkdir(mode=0o700,exist_ok=True)
 BASE="93dc38752bc4300664d57aee58086a7c6d92fda8"
 OVERRIDES={
- "tools/hia_current_source_generation.py":{"bytes":176067,"sha256":"ca37dcaada829257d4d0d9f5ded41c66e99fe86eab3f33a4b7aea268ba030b13","git_blob":"0e16e97b68201d28104c7180ec6803f37edf7423","git_mode":"100644"},
- "tests/test_hia_bootstrap_proof_source_history.py":{"bytes":18091,"sha256":"e631779b99c43dac73959c0478a035838b6790927ecdcd53077fda7cd0261ae2","git_blob":"97a0f834f0eb076c46fabe5cb0419d152bdb8a5d","git_mode":"100644"}}
+  "tools/hia_current_source_generation.py": {
+    "bytes": 176067,
+    "sha256": "ca37dcaada829257d4d0d9f5ded41c66e99fe86eab3f33a4b7aea268ba030b13",
+    "git_blob": "0e16e97b68201d28104c7180ec6803f37edf7423",
+    "git_mode": "100644"
+  },
+  "tests/test_hia_bootstrap_proof_source_history.py": {
+    "bytes": 18091,
+    "sha256": "e631779b99c43dac73959c0478a035838b6790927ecdcd53077fda7cd0261ae2",
+    "git_blob": "97a0f834f0eb076c46fabe5cb0419d152bdb8a5d",
+    "git_mode": "100644"
+  },
+  "tools/hia_delivery_source9_history.py": {
+    "bytes": 14124,
+    "sha256": "3e9603c14433c676a1e957edad98eafbb673693a64b5c100eab3a9b8ddcea69b",
+    "git_blob": "dd38ee430215bb5b7abb737c014e55c3009c8395",
+    "git_mode": "100644"
+  },
+  "tests/test_hia_delivery_source9_proof_caller.py": {
+    "bytes": 10573,
+    "sha256": "6b9ea456ea39a5ccb10a1a1424d6c68cc3242afb53a5c38efec92b690b8068af",
+    "git_blob": "c88496ddf54106b34c415bd176e7c0368add54b8",
+    "git_mode": "100644"
+  }
+}
 def run(*args):
  return subprocess.check_output(["git","-C",str(ROOT),*args],timeout=30)
 def stamp(s):

@@ -1,1 +1,1 @@
-Private source candidate controls and unchanged original source-only qualification gates. Product native qualification remains separate.
+Isolated observer for four reviewed source-compatibility candidates on the exact D93 checkout. All six original source domains retain their selectors, assertions and internal budgets. This branch does not qualify a native product or installation.
