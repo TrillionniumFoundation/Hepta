@@ -1,0 +1,1501 @@
+{
+  "all_four_modules_authenticated_each_call": true,
+  "all_four_payload_mutations_refused_by_both_images": true,
+  "all_original_inputs_and_copied_state_unchanged": true,
+  "automatic_retry": false,
+  "elapsed_seconds": 5.942732813011389,
+  "finite_change_percent": -19.950482306000016,
+  "finite_wall_means_seconds": {
+    "A": 0.5825867374660447,
+    "B": 0.46635787349077873
+  },
+  "limits": {
+    "cleanup_seconds": 3,
+    "work_seconds": 120
+  },
+  "native_calls": [
+    {
+      "arguments": [
+        "-f",
+        "-qq",
+        "-ttt",
+        "-T",
+        "-s",
+        "256",
+        "-e",
+        "trace=execve,execveat,openat,openat2,dup3,close,read,write,pread64,pwrite64,mmap,mprotect,munmap,fcntl,memfd_create,fstat,newfstatat,exit,exit_group",
+        "-e",
+        "raw=read,write,pread64,pwrite64",
+        "-o",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/untimed-complete-four-module-A.trace",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "argv": [
+        "/usr/bin/strace",
+        "-f",
+        "-qq",
+        "-ttt",
+        "-T",
+        "-s",
+        "256",
+        "-e",
+        "trace=execve,execveat,openat,openat2,dup3,close,read,write,pread64,pwrite64,mmap,mprotect,munmap,fcntl,memfd_create,fstat,newfstatat,exit,exit_group",
+        "-e",
+        "raw=read,write,pread64,pwrite64",
+        "-o",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/untimed-complete-four-module-A.trace",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "automatic_retry": false,
+      "case": "untimed-complete-four-module-A",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.0034354079980403185,
+      "cpu_system_seconds": 0.01609,
+      "cpu_user_seconds": 0.44260499999999997,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 2370264,
+        "sha256": "f47342683309e807bca57d6d89b82f94a9b39aa614e9c28c2b67cefbc35eee58"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 80,
+          "sha256": "e733ddb3731dfc1750061b1de3a1c112ae4384ea24b42a8b1b7bedb84d742bb5"
+        }
+      },
+      "installed_path": "/usr/bin/strace",
+      "metadata_trace": {
+        "bytes": 101905,
+        "sha256": "3ef37268c47fe7eb8d48e8863d72064d47a8bc89afeb825f6397d4e4aee0c0cf"
+      },
+      "observed_module_extents": [
+        {
+          "RX_bytes": 1037597,
+          "name": "module-0.bin",
+          "one_byte_exact_EOF_probes": 1,
+          "pread64_bytes": 1037597,
+          "pwrite64_bytes": 1037597,
+          "seals": 15
+        },
+        {
+          "RX_bytes": 1019733,
+          "name": "module-1.bin",
+          "one_byte_exact_EOF_probes": 1,
+          "pread64_bytes": 1019733,
+          "pwrite64_bytes": 1019733,
+          "seals": 15
+        },
+        {
+          "RX_bytes": 1038055,
+          "name": "module-2.bin",
+          "one_byte_exact_EOF_probes": 1,
+          "pread64_bytes": 1038055,
+          "pwrite64_bytes": 1038055,
+          "seals": 15
+        },
+        {
+          "RX_bytes": 1028382,
+          "name": "module-3.bin",
+          "one_byte_exact_EOF_probes": 1,
+          "pread64_bytes": 1028382,
+          "pwrite64_bytes": 1028382,
+          "seals": 15
+        }
+      ],
+      "pid": 813948,
+      "returncode": 0,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "A",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.4903073339955881
+    },
+    {
+      "arguments": [
+        "-f",
+        "-qq",
+        "-ttt",
+        "-T",
+        "-s",
+        "256",
+        "-e",
+        "trace=execve,execveat,openat,openat2,dup3,close,read,write,pread64,pwrite64,mmap,mprotect,munmap,fcntl,memfd_create,fstat,newfstatat,exit,exit_group",
+        "-e",
+        "raw=read,write,pread64,pwrite64",
+        "-o",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/untimed-complete-four-module-B.trace",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "argv": [
+        "/usr/bin/strace",
+        "-f",
+        "-qq",
+        "-ttt",
+        "-T",
+        "-s",
+        "256",
+        "-e",
+        "trace=execve,execveat,openat,openat2,dup3,close,read,write,pread64,pwrite64,mmap,mprotect,munmap,fcntl,memfd_create,fstat,newfstatat,exit,exit_group",
+        "-e",
+        "raw=read,write,pread64,pwrite64",
+        "-o",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/untimed-complete-four-module-B.trace",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "automatic_retry": false,
+      "case": "untimed-complete-four-module-B",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.003449796000495553,
+      "cpu_system_seconds": 0.023938,
+      "cpu_user_seconds": 0.5594950000000001,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 2370264,
+        "sha256": "f47342683309e807bca57d6d89b82f94a9b39aa614e9c28c2b67cefbc35eee58"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 80,
+          "sha256": "e733ddb3731dfc1750061b1de3a1c112ae4384ea24b42a8b1b7bedb84d742bb5"
+        }
+      },
+      "installed_path": "/usr/bin/strace",
+      "metadata_trace": {
+        "bytes": 101905,
+        "sha256": "b205e0a6faf3cbbc87c07eceac668b09306c25b206be5d9803c321d7ef6c6c51"
+      },
+      "observed_module_extents": [
+        {
+          "RX_bytes": 1037597,
+          "name": "module-0.bin",
+          "one_byte_exact_EOF_probes": 1,
+          "pread64_bytes": 1037597,
+          "pwrite64_bytes": 1037597,
+          "seals": 15
+        },
+        {
+          "RX_bytes": 1019733,
+          "name": "module-1.bin",
+          "one_byte_exact_EOF_probes": 1,
+          "pread64_bytes": 1019733,
+          "pwrite64_bytes": 1019733,
+          "seals": 15
+        },
+        {
+          "RX_bytes": 1038055,
+          "name": "module-2.bin",
+          "one_byte_exact_EOF_probes": 1,
+          "pread64_bytes": 1038055,
+          "pwrite64_bytes": 1038055,
+          "seals": 15
+        },
+        {
+          "RX_bytes": 1028382,
+          "name": "module-3.bin",
+          "one_byte_exact_EOF_probes": 1,
+          "pread64_bytes": 1028382,
+          "pwrite64_bytes": 1028382,
+          "seals": 15
+        }
+      ],
+      "pid": 813953,
+      "returncode": 0,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "B",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.6113981219823472
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "automatic_retry": false,
+      "case": "01-timed-A",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.003953363047912717,
+      "cpu_system_seconds": 0.007000999999999993,
+      "cpu_user_seconds": 0.6320730000000001,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1027127,
+        "sha256": "d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 80,
+          "sha256": "e733ddb3731dfc1750061b1de3a1c112ae4384ea24b42a8b1b7bedb84d742bb5"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+      "pid": 813956,
+      "returncode": 0,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": true,
+      "variant": "A",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.66081538394792
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "automatic_retry": false,
+      "case": "02-timed-B",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.0035086970310658216,
+      "cpu_system_seconds": 0.0020000000000000018,
+      "cpu_user_seconds": 0.376976,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1028903,
+        "sha256": "746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 80,
+          "sha256": "e733ddb3731dfc1750061b1de3a1c112ae4384ea24b42a8b1b7bedb84d742bb5"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+      "pid": 814001,
+      "returncode": 0,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": true,
+      "variant": "B",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.40049159596674144
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "automatic_retry": false,
+      "case": "03-timed-B",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.0035458359634503722,
+      "cpu_system_seconds": 0.0029990000000000017,
+      "cpu_user_seconds": 0.5069629999999998,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1028903,
+        "sha256": "746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 80,
+          "sha256": "e733ddb3731dfc1750061b1de3a1c112ae4384ea24b42a8b1b7bedb84d742bb5"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+      "pid": 814037,
+      "returncode": 0,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": true,
+      "variant": "B",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.532224151014816
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules"
+      ],
+      "automatic_retry": false,
+      "case": "04-timed-A",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.003385725023690611,
+      "cpu_system_seconds": 0.0010000000000000009,
+      "cpu_user_seconds": 0.4817079999999998,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1027127,
+        "sha256": "d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 80,
+          "sha256": "e733ddb3731dfc1750061b1de3a1c112ae4384ea24b42a8b1b7bedb84d742bb5"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+      "pid": 814040,
+      "returncode": 0,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": true,
+      "variant": "A",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.5043580909841694
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-0.bin"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-0.bin"
+      ],
+      "automatic_retry": false,
+      "case": "reject-module-0.bin-A",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.0015455649700015783,
+      "cpu_system_seconds": 0.0019949999999999968,
+      "cpu_user_seconds": 0.14565200000000011,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1027127,
+        "sha256": "d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+      "pid": 814041,
+      "returncode": 73,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "A",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.14946644403971732
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-0.bin"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-0.bin"
+      ],
+      "automatic_retry": false,
+      "case": "reject-module-0.bin-B",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.0032363440259359777,
+      "cpu_system_seconds": 0.0020010000000000028,
+      "cpu_user_seconds": 0.14003900000000025,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1028903,
+        "sha256": "746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+      "pid": 814042,
+      "returncode": 73,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "B",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.14377728797262534
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-1.bin"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-1.bin"
+      ],
+      "automatic_retry": false,
+      "case": "reject-module-1.bin-A",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.0032816100283525884,
+      "cpu_system_seconds": 0.002012,
+      "cpu_user_seconds": 0.23140599999999978,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1027127,
+        "sha256": "d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+      "pid": 814045,
+      "returncode": 73,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "A",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.25551693502347916
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-1.bin"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-1.bin"
+      ],
+      "automatic_retry": false,
+      "case": "reject-module-1.bin-B",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.003382269002031535,
+      "cpu_system_seconds": 0.0029939999999999967,
+      "cpu_user_seconds": 0.2225760000000001,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1028903,
+        "sha256": "746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+      "pid": 814046,
+      "returncode": 73,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "B",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.2472954670083709
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-2.bin"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-2.bin"
+      ],
+      "automatic_retry": false,
+      "case": "reject-module-2.bin-A",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.0033036109525710344,
+      "cpu_system_seconds": 0.0010010000000000088,
+      "cpu_user_seconds": 0.4903850000000003,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1027127,
+        "sha256": "d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+      "pid": 814047,
+      "returncode": 73,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "A",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.5131139880395494
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-2.bin"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-2.bin"
+      ],
+      "automatic_retry": false,
+      "case": "reject-module-2.bin-B",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.003303229983430356,
+      "cpu_system_seconds": 0.001998999999999987,
+      "cpu_user_seconds": 0.2919159999999996,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1028903,
+        "sha256": "746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+      "pid": 814052,
+      "returncode": 73,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "B",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.31582735502161086
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-3.bin"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-3.bin"
+      ],
+      "automatic_retry": false,
+      "case": "reject-module-3.bin-A",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.0016282409778796136,
+      "cpu_system_seconds": 0.0020000000000000018,
+      "cpu_user_seconds": 0.4740549999999999,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1027127,
+        "sha256": "d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+      "pid": 814090,
+      "returncode": 73,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "A",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.49773025402100757
+    },
+    {
+      "arguments": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-3.bin"
+      ],
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+        "store",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-execution-v3/module-negatives/module-3.bin"
+      ],
+      "automatic_retry": false,
+      "case": "reject-module-3.bin-B",
+      "cleanup_confirmed": true,
+      "cleanup_limit_seconds": 3,
+      "cleanup_seconds": 0.0034207209828309715,
+      "cpu_system_seconds": 0.0039990000000000026,
+      "cpu_user_seconds": 0.36782300000000046,
+      "exact_child_echild": true,
+      "executable": {
+        "bytes": 1028903,
+        "sha256": "746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811"
+      },
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "installed_path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+      "pid": 814095,
+      "returncode": 73,
+      "sealed_executable": false,
+      "signal": "SIGKILL-before-reap",
+      "status": "exited",
+      "stdin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdin_descriptor": {
+        "bytes": 0,
+        "offset": 0,
+        "sealed": true,
+        "seals": 15
+      },
+      "streams_complete": true,
+      "timed": false,
+      "variant": "B",
+      "wall_limit_seconds": 120,
+      "work_seconds": 0.39381619001505896
+    }
+  ],
+  "plan": {
+    "automatic_retry": false,
+    "baseline": "f514e5c4853e053d7de3ff363dff80f39d0a05b8",
+    "cleanup_seconds": 3,
+    "continue_after_failure": false,
+    "driver": {
+      "bytes": 9493,
+      "git_blob": "ced36febf59198d8f9a2e85bb21f5ade650140e2",
+      "sha256": "244039c917e248c2b5cfd23b349bda769c02d633fef81a7b4384bbd33df058d2"
+    },
+    "frozen_input_preparation": {
+      "bytes": 19664,
+      "sha256": "aa6a106b5921df1ab1b690f69a9a78a529fe3a91c5bca298e242585cc1cf04fa"
+    },
+    "host": "ROG",
+    "images": {
+      "A": {
+        "bytes": 1027127,
+        "sha256": "d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c"
+      },
+      "B": {
+        "bytes": 1028903,
+        "sha256": "746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811"
+      }
+    },
+    "metadata_trace_checks": "Each of four exact named openat2(fd20) must feed complete contiguous pread64(fd16) and pwrite64(fd17), one original one-byte zero-result EOF probe at exact file extent, seals15, then an exact-size RX mmap; payload bytes are not printed.",
+    "native_call_count": 14,
+    "new_MCP_requests": 0,
+    "owner_sha256": "51166edccbec513783dbcbf3611761634edd2c4f2d72e4e70779810f5f635c1b",
+    "post_timing_refusals": "flip the middle byte of each of the four actual module payloads; both images must refuse before readiness",
+    "prior_observer_HOLD": {
+      "actual_native_calls": 1,
+      "commit": "79129dae5abdf3d6e9ea68c3db38dbfc70783184",
+      "job_id": "1a23ccf559f-e37d-5e49",
+      "reason": "the first trace omitted actual openat2 syscall; all original evidence retained",
+      "report_sha256": "eeaff8162f2404a258cc710251a4cce7068f27cfde22091546102cdf2e62995e",
+      "timing_calls": 0
+    },
+    "prior_observer_HOLD_2": {
+      "actual_full_trace_bytes": 101905,
+      "actual_full_trace_sha256": "936dca3bd6a1280f50f31eaca5c4f8ef1950b541745bd7580252b4c28829ad7d",
+      "actual_native_calls": 1,
+      "commit": "4847fc303c7a237a0c4b9d2515b02be401054cfe",
+      "job_id": "1a23cd1964f-e37d-5e63",
+      "reason": "metadata reader omitted the original one-byte exact-EOF probe after each complete module",
+      "report_sha256": "07781771bbf99fbd3ecbb033247239572c35961e0d5b32fd121da7d6266e8325",
+      "timing_calls": 0
+    },
+    "queries_or_transactions": 0,
+    "schema": "hepta.Store-loader-SHA-finite-ABBA-plan.v3",
+    "source_commit": "d224b23e4b3455a6d659b7f031da784bfa10f4fe",
+    "source_tree": "5b298510fb9ce53c5c187ee74fec1a30054d97b4",
+    "statistical_superiority_claim": false,
+    "system_trace_observer": {
+      "full_bytes_and_physical_identity_before_after": true,
+      "group_or_world_writable": false,
+      "link_count": 1,
+      "no_symlink": true,
+      "owner_uid": 0,
+      "path": "/usr/bin/strace",
+      "regular_file": true
+    },
+    "timing_order": [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    "unchanged_module_bytes": 4123767,
+    "unchanged_module_count": 4,
+    "untimed_controls": [
+      "complete-four-module-A-with-metadata-trace",
+      "complete-four-module-B-with-metadata-trace"
+    ],
+    "whole_Worker_qualified": false,
+    "whole_cold_qualified": false,
+    "work_seconds": 120
+  },
+  "prepared_inputs": {
+    "all_copied_bytes_and_modes_equal": true,
+    "images": {
+      "A": {
+        "bytes": 1027127,
+        "git_blob": "fc20fb5a9f7b69c4af01956c42cc811cf4eaad4a",
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-A",
+        "sha256": "d31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c"
+      },
+      "B": {
+        "bytes": 1028903,
+        "git_blob": "727a423e9fb0326c20fdcb3bd6d5b809394addf7",
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/hia-agent-store-B",
+        "sha256": "746fb5e335bceb993f59a87f90cc5ff8ef6367bb74eaa33b31164a54fad6c811"
+      }
+    },
+    "module_root": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/modules",
+    "modules": {
+      "module-0.bin": {
+        "bytes": 1037597,
+        "git_blob": "5f994e044f59ea86d0f42d5a7e489a14b9ba0699",
+        "sha256": "dfc3c6707417f5c2f072b5928f3ad2807e7a9f9b52b46b9c9ba17779abdafd9d"
+      },
+      "module-1.bin": {
+        "bytes": 1019733,
+        "git_blob": "87c1736c12d15bd5c2e01ba4edfddd97f338dbd2",
+        "sha256": "1f9e39e9bed039f96aed1dc2aa11888a8a8571dfc3c3532fbb7eeed64071b338"
+      },
+      "module-2.bin": {
+        "bytes": 1038055,
+        "git_blob": "7a551d8f766d532ff7036ca94cc291d8ee0b1762",
+        "sha256": "42c32ac46151bdc95ccc68b38e19b50cfeaa69416f376eed7935ffaef8781cf6"
+      },
+      "module-3.bin": {
+        "bytes": 1028382,
+        "git_blob": "41e690c8e889f2da50c0a6739f37755cab86d8fc",
+        "sha256": "df0d20a814381c3a5a7b733e2c99bb66b6f7ad13c63a73ca6b44213644d18a39"
+      }
+    },
+    "modules_total_bytes": 4123767,
+    "namespace": "store",
+    "new_native_executions": 0,
+    "original_prototype_unchanged": true,
+    "prototype": "/home/qian-qi/HeptaRuntimeTasks/hia-evaluate-full-sha-inline-20261203-2c4ada-rog-v1/runtime-ABBA-v1/private-state-A",
+    "prototype_state": {
+      "artifacts/06e18650ccb09af898a48d37a1f3aa1b862127cc99aa1d4cddee54e27567ac32": {
+        "bytes": 6765,
+        "git_blob": "5af20bfa73555752493da2c38d8407e50695d694",
+        "mode": 256,
+        "sha256": "06e18650ccb09af898a48d37a1f3aa1b862127cc99aa1d4cddee54e27567ac32"
+      },
+      "artifacts/09597dacc845f9f229267ebdba7ffa03849ebe53f6d7ac9631a31b678393c283": {
+        "bytes": 3505,
+        "git_blob": "efe553368800d3a600b6f4be5c6c875273e63a20",
+        "mode": 256,
+        "sha256": "09597dacc845f9f229267ebdba7ffa03849ebe53f6d7ac9631a31b678393c283"
+      },
+      "artifacts/0c78109217bfd9a0db2ba52880a1cb6631582c55ff3358af82704537eb517839": {
+        "bytes": 12128,
+        "git_blob": "a1982120dc0ebf9cfebc318ac2d3ab2790d079c6",
+        "mode": 256,
+        "sha256": "0c78109217bfd9a0db2ba52880a1cb6631582c55ff3358af82704537eb517839"
+      },
+      "artifacts/0e473d21aecff3eebb9760cd10debff8d3894014db379e2d85281d53a5ea33e9": {
+        "bytes": 1162,
+        "git_blob": "c8708bbfd1b03e98c867f255a1d829269f00e183",
+        "mode": 256,
+        "sha256": "0e473d21aecff3eebb9760cd10debff8d3894014db379e2d85281d53a5ea33e9"
+      },
+      "artifacts/18c0ee097bb8ed8a08e95103790eb3cd88dd16d4b386f61093038e1840d6e911": {
+        "bytes": 9640,
+        "git_blob": "6d2f9ca9f39998949d7a9d89a3fa89b1693f1f61",
+        "mode": 256,
+        "sha256": "18c0ee097bb8ed8a08e95103790eb3cd88dd16d4b386f61093038e1840d6e911"
+      },
+      "artifacts/1b2680291060df62d51179b38628fbbc9e7a1af30e17990e4e120502af2b5d32": {
+        "bytes": 12468,
+        "git_blob": "059df7c60c2de8330ff028416c4e80f678c7db5f",
+        "mode": 256,
+        "sha256": "1b2680291060df62d51179b38628fbbc9e7a1af30e17990e4e120502af2b5d32"
+      },
+      "artifacts/1b899b87637db6848c49d31e6df0b66cde994ee3d2a5a426141bc2468d080dd7": {
+        "bytes": 300,
+        "git_blob": "f955d770b7f54ef57fffc4ab07a906a96f4b13bc",
+        "mode": 256,
+        "sha256": "1b899b87637db6848c49d31e6df0b66cde994ee3d2a5a426141bc2468d080dd7"
+      },
+      "artifacts/1da97dbc48af93b07d3869a33187adba32be9797b3bdba3c895ddad08265afaa": {
+        "bytes": 673,
+        "git_blob": "6a56344b262c5002a3b37eec06540c42d9b23fdc",
+        "mode": 256,
+        "sha256": "1da97dbc48af93b07d3869a33187adba32be9797b3bdba3c895ddad08265afaa"
+      },
+      "artifacts/35901aa9a866a3e9a6bc51a960de320317b7a807de0946324739fe5089d9c86e": {
+        "bytes": 12331,
+        "git_blob": "7b05faf336d740dbf451dddc044be4b5752f7e46",
+        "mode": 256,
+        "sha256": "35901aa9a866a3e9a6bc51a960de320317b7a807de0946324739fe5089d9c86e"
+      },
+      "artifacts/3622213aaff05174afb1c4612b79e7f7fa0300d3cf236fa110d5249283c8a06b": {
+        "bytes": 2675,
+        "git_blob": "0ac91ecd1bd18a7df03201a3aad1d6bf395ba79b",
+        "mode": 256,
+        "sha256": "3622213aaff05174afb1c4612b79e7f7fa0300d3cf236fa110d5249283c8a06b"
+      },
+      "artifacts/36f6ab58a7e71ee479d42c943a76f39a6a1d6df66c1d7d573e5940f390eace03": {
+        "bytes": 23055,
+        "git_blob": "6f56e3c6d37bd5c275815588ba67e54aa8987bd2",
+        "mode": 256,
+        "sha256": "36f6ab58a7e71ee479d42c943a76f39a6a1d6df66c1d7d573e5940f390eace03"
+      },
+      "artifacts/53b877e2c946727c3a95baccdf74eda8bcc32674626fb85fc2113cfbd665a48f": {
+        "bytes": 3525,
+        "git_blob": "775ddbf8dda0d664599d7f674e95492b6ae2fd99",
+        "mode": 256,
+        "sha256": "53b877e2c946727c3a95baccdf74eda8bcc32674626fb85fc2113cfbd665a48f"
+      },
+      "artifacts/5f3bae121f35ccc5bdea00a2a62d8dfd122df121b8d196cda859b363a1a97bc0": {
+        "bytes": 7341,
+        "git_blob": "b4bd884df895621023b5dd925cc85b52470bcf79",
+        "mode": 256,
+        "sha256": "5f3bae121f35ccc5bdea00a2a62d8dfd122df121b8d196cda859b363a1a97bc0"
+      },
+      "artifacts/712240f254dfbf621ccd2b23f9997753b0e3e2b1aa7b8da8ae41078030ab67e5": {
+        "bytes": 4305,
+        "git_blob": "2309ce9c6ad53991884d6c79bb9f9cb1772a126e",
+        "mode": 256,
+        "sha256": "712240f254dfbf621ccd2b23f9997753b0e3e2b1aa7b8da8ae41078030ab67e5"
+      },
+      "artifacts/7b67a6b0b5929439498ed5efd96e6b7bd2888dde681a42c1c09d24763c27149b": {
+        "bytes": 7315,
+        "git_blob": "110ffd1c8ccaf86b26b87ed2ccbfecab03301f1c",
+        "mode": 256,
+        "sha256": "7b67a6b0b5929439498ed5efd96e6b7bd2888dde681a42c1c09d24763c27149b"
+      },
+      "artifacts/87ada07c8820d2623120e14eeac45e2f3685632826215709b9005009f3153e4e": {
+        "bytes": 12397,
+        "git_blob": "e46e3fd2a6d593c5be666e31563ec037dd236b45",
+        "mode": 256,
+        "sha256": "87ada07c8820d2623120e14eeac45e2f3685632826215709b9005009f3153e4e"
+      },
+      "artifacts/8b20629e36cd0548d2a8940e032e96573ae0ec64304ae193d0a2bad2032552b2": {
+        "bytes": 890,
+        "git_blob": "94882c7dd73f0bac8eea4853dcbc6c8298996551",
+        "mode": 256,
+        "sha256": "8b20629e36cd0548d2a8940e032e96573ae0ec64304ae193d0a2bad2032552b2"
+      },
+      "artifacts/981b52a47c9e9e206e31bae864d7f7d6920308e421143ac7792540604bbaa5d7": {
+        "bytes": 290,
+        "git_blob": "7d20271ea698a5efdc208fe5fe5bb23f77fffbb4",
+        "mode": 256,
+        "sha256": "981b52a47c9e9e206e31bae864d7f7d6920308e421143ac7792540604bbaa5d7"
+      },
+      "artifacts/ac47613dcc4700dbef3ad1fd42a5e4c42efe953ff0c38f73891b52189376883c": {
+        "bytes": 1355,
+        "git_blob": "1db47ddfd54148af8c0b921d45084e65a5d3c103",
+        "mode": 256,
+        "sha256": "ac47613dcc4700dbef3ad1fd42a5e4c42efe953ff0c38f73891b52189376883c"
+      },
+      "artifacts/b3850b2edacaf14311f3396312f716646420c7a88d45729e1f6f75515b0efc3c": {
+        "bytes": 4638,
+        "git_blob": "e1ce4f5abdc830c37abfcc1f0be5c06df579bf30",
+        "mode": 256,
+        "sha256": "b3850b2edacaf14311f3396312f716646420c7a88d45729e1f6f75515b0efc3c"
+      },
+      "artifacts/b51a8ee9acee76819a81d05f1518c525bdb426bdfe576600248cbe445234bf46": {
+        "bytes": 5247,
+        "git_blob": "af2cd06cafa586693eeda108fa577073c6eed253",
+        "mode": 256,
+        "sha256": "b51a8ee9acee76819a81d05f1518c525bdb426bdfe576600248cbe445234bf46"
+      },
+      "artifacts/c0d95d8f0a6de4687b3d3379a01cd42a4ad9039bbdc954e5f12ad318c5c45dd4": {
+        "bytes": 7253,
+        "git_blob": "29f5d493ccb000afa2e30b6da970db7365a326e2",
+        "mode": 256,
+        "sha256": "c0d95d8f0a6de4687b3d3379a01cd42a4ad9039bbdc954e5f12ad318c5c45dd4"
+      },
+      "artifacts/d4a9b4f4db91f673c6ea7456600c7e326f9a9e9f6b76d084917d94d260a72894": {
+        "bytes": 612,
+        "git_blob": "1117626dc99125cc7c9d0876bb10674e322d0a65",
+        "mode": 256,
+        "sha256": "d4a9b4f4db91f673c6ea7456600c7e326f9a9e9f6b76d084917d94d260a72894"
+      },
+      "artifacts/e3e5d533e9c5c7d45e0ed71951af2a94df5f0230aaa2f273e534417c58dfe8d3": {
+        "bytes": 17316,
+        "git_blob": "1a67b502b11951ed669ce21303d1e7c1dc03d8f6",
+        "mode": 256,
+        "sha256": "e3e5d533e9c5c7d45e0ed71951af2a94df5f0230aaa2f273e534417c58dfe8d3"
+      },
+      "artifacts/e619bf9a9bfea7cf16b10171a96d617add624a154dbae6bbc57adfa2288dfc3a": {
+        "bytes": 605,
+        "git_blob": "8ea9f10708005b604b30d4b02f97c59dd44f4d68",
+        "mode": 256,
+        "sha256": "e619bf9a9bfea7cf16b10171a96d617add624a154dbae6bbc57adfa2288dfc3a"
+      },
+      "artifacts/ee3a4252feca5e550148db8cf5310c3e3b0b29ef872394ec45d5ae3ad8839972": {
+        "bytes": 757,
+        "git_blob": "345cc73d5d1afd932a54f696a98766fa8efb2af0",
+        "mode": 256,
+        "sha256": "ee3a4252feca5e550148db8cf5310c3e3b0b29ef872394ec45d5ae3ad8839972"
+      },
+      "artifacts/f2530a06a6b45439b4e0ff3c106b9d904cad76ef48bffb13dce3879b6b90c607": {
+        "bytes": 2420,
+        "git_blob": "7295dd4f1d024de0e0b1543c24516c40df1a0a2e",
+        "mode": 256,
+        "sha256": "f2530a06a6b45439b4e0ff3c106b9d904cad76ef48bffb13dce3879b6b90c607"
+      },
+      "artifacts/fd87f5579783ed08120b28d90ce48433ced8bcb1c1bb6cf3e67d45cca15f558a": {
+        "bytes": 369551,
+        "git_blob": "24b55ef2a561225ccc9d1f496c07f567b6dfcbb2",
+        "mode": 256,
+        "sha256": "fd87f5579783ed08120b28d90ce48433ced8bcb1c1bb6cf3e67d45cca15f558a"
+      },
+      "store/anchor.0000000000000000": {
+        "bytes": 128,
+        "git_blob": "3d1317fd3166312d8b5defa4011478562413dcbb",
+        "mode": 256,
+        "sha256": "2e5d33b902052283658586be11bd04e192e71c198c3e24dfdf5daa49ff757478"
+      },
+      "store/anchor.0000000000000001": {
+        "bytes": 128,
+        "git_blob": "5a04c2ff2a818d2607e04617c3ecca78d7b4f0b1",
+        "mode": 256,
+        "sha256": "fe4e38e4cc293e60605b896004dd8dec30dc526207fc032841c500993feadaf5"
+      },
+      "store/anchor.0000000000000002": {
+        "bytes": 128,
+        "git_blob": "0ae6317f7ca1c7eab1bd99730f931569c6104471",
+        "mode": 256,
+        "sha256": "fd6a307d427c43267eded70eb26105a5f6c95580dc939a88a9479914d925192c"
+      },
+      "store/anchor.0000000000000003": {
+        "bytes": 128,
+        "git_blob": "fe1fda7061eafbda42e22193f80d5e747f2b13b0",
+        "mode": 256,
+        "sha256": "575c0fed820cd1de2b134db8faae451120e6c63c7c799530fcfed0c82894bcd9"
+      },
+      "store/anchor.0000000000000004": {
+        "bytes": 128,
+        "git_blob": "8a2fd1cbeae5de0e2412ba14bc13eebb90a26050",
+        "mode": 256,
+        "sha256": "e0140d523ad626296403a8fbafa33157427bfbfae4c977249b57fa54fb11780f"
+      },
+      "store/anchor.0000000000000005": {
+        "bytes": 128,
+        "git_blob": "87ba1857ff01e5f1da1ef45580109d0378073278",
+        "mode": 256,
+        "sha256": "19ad245e916ecf5a7533bff0e25c7085746123dd4080223595ec0e2ee578db62"
+      },
+      "store/anchor.0000000000000006": {
+        "bytes": 128,
+        "git_blob": "1e039bbd268c5f082773d5dc75e99406dac66325",
+        "mode": 256,
+        "sha256": "fa3d89bb48a1dd305c732cbdaa09db68c17a5d6c88c44b782b12f5c037e23320"
+      },
+      "store/anchor.0000000000000007": {
+        "bytes": 128,
+        "git_blob": "2e8274238fbd1448313d2e295400602c34659d61",
+        "mode": 256,
+        "sha256": "d7264a31f0f1aee54bc68be61b2dbb21f1ebd444bf7b5a63b47a19c6ae110beb"
+      },
+      "store/anchor.0000000000000008": {
+        "bytes": 128,
+        "git_blob": "842f70eff8f0fc52a1582b88eafdec0ee2ebc75b",
+        "mode": 256,
+        "sha256": "ec5c1be27d59a288007dc77c136db0c698eb4eb9aedfbce11b5b96fed1971367"
+      },
+      "store/anchor.0000000000000009": {
+        "bytes": 128,
+        "git_blob": "0569c17e4eac177a973c72e1d9b9750cb238a0f4",
+        "mode": 256,
+        "sha256": "664ab0dfe159416b9d76961f3d431b793d53fffa6380a11d49cd581f024a0062"
+      },
+      "store/anchor.000000000000000a": {
+        "bytes": 128,
+        "git_blob": "5080838a2fc2298456455ea129775a3bbe73dc17",
+        "mode": 256,
+        "sha256": "0dfe4e2f86d7384bd41846d9dd2c756fe5e629dd24d43ae803450c8f270fa754"
+      },
+      "store/anchor.000000000000000b": {
+        "bytes": 128,
+        "git_blob": "67cab2d2e7b3d3076df5959f3f782ab185378478",
+        "mode": 256,
+        "sha256": "35af1ecb09cf6992f1d9557914e7b4755c7ce2b1b0978ceb0e53b93ef5effddb"
+      },
+      "store/anchor.000000000000000c": {
+        "bytes": 128,
+        "git_blob": "f85c0b9f0cef5f88b1f108b69c879d2616c58362",
+        "mode": 256,
+        "sha256": "470165c3989d59d65f323f2be9f8df8812da925ff14aa69e6f4adec0821cfee9"
+      },
+      "store/anchor.000000000000000d": {
+        "bytes": 128,
+        "git_blob": "d53e1057389c960c32ddf9a6e55fb99bd15bbbda",
+        "mode": 256,
+        "sha256": "fc136ac45fca57ee207409d6c06250f8945c14b8c91b0450f7a3c005bc0eac71"
+      },
+      "store/anchor.000000000000000e": {
+        "bytes": 128,
+        "git_blob": "6a85985fa279fbff9593085cd42658bb6ffe32b3",
+        "mode": 256,
+        "sha256": "36b742e15eed12fec40acacd3bc203841f2fa7830a48c9789ce51e429a68a343"
+      },
+      "store/anchor.000000000000000f": {
+        "bytes": 128,
+        "git_blob": "004fc63f167504688362be5a136620ecec3bc938",
+        "mode": 256,
+        "sha256": "f4c113f01c227f66df0860baac94b50240f1604916bb0a86d0ce1cc52402d02c"
+      },
+      "store/anchor.0000000000000010": {
+        "bytes": 128,
+        "git_blob": "a102aac0b938c5a32139f6f6bcafde643e0a6068",
+        "mode": 256,
+        "sha256": "4fe270f3351d6134df3565e4823063fc320b6e3ec785ba4d3390ecace333c1b9"
+      },
+      "store/anchor.0000000000000011": {
+        "bytes": 128,
+        "git_blob": "9b01fc2824c27650e310d6e11e24d4bf74b9083e",
+        "mode": 256,
+        "sha256": "892e862cfa11ec8c9ab728ee6689fc17e31d5510e532b484f6600cc7710905f0"
+      },
+      "store/anchor.0000000000000012": {
+        "bytes": 128,
+        "git_blob": "816a3d6bb002d84499df74e6a199bb4fa7dbff1f",
+        "mode": 256,
+        "sha256": "dbe53d558aa1b0eca268ca2ddf5e5676501aca1f8dc8a8a06a4ab329b037ac43"
+      },
+      "store/anchor.0000000000000013": {
+        "bytes": 128,
+        "git_blob": "8206947ec71be468ab8b8743880f2d59a767d737",
+        "mode": 256,
+        "sha256": "29739e057e5f87fcf05a8dfb3ea7e6ee0e80b9f6b95dc7c8869b7601d5e3e0be"
+      },
+      "store/anchor.0000000000000014": {
+        "bytes": 128,
+        "git_blob": "a5a7f5f5dac5e37fe63156576033870c08d9c738",
+        "mode": 256,
+        "sha256": "d402996186216f6cf8904ef1877ab968fb8175f38822474917b0976b3bbafe4b"
+      },
+      "store/anchor.0000000000000015": {
+        "bytes": 128,
+        "git_blob": "927a6e100bd48f9f379045a752d0c638660b927a",
+        "mode": 256,
+        "sha256": "e791fa25ca1038095527d6d18b93baeffb10fe3c30b6743d18d403dd8773e3cb"
+      },
+      "store/anchor.0000000000000016": {
+        "bytes": 128,
+        "git_blob": "c7a9aabe5d6f2c9bb7a7798c555c483da31cc38a",
+        "mode": 256,
+        "sha256": "f99a15b983b1149dfaeae2649f0e676eb60aeeab91bbdccf122a28d3d8fa9a16"
+      },
+      "store/anchor.0000000000000017": {
+        "bytes": 128,
+        "git_blob": "6623e631532f76397d344768e577b5f9f6d8bd48",
+        "mode": 256,
+        "sha256": "852a8188d0fa975f300ca16242e2f24f60bda786b168e4441d77f9285b22965b"
+      },
+      "store/anchor.0000000000000018": {
+        "bytes": 128,
+        "git_blob": "3d85f9dec93aa88210a507dc2390619818966173",
+        "mode": 256,
+        "sha256": "755b509317b4f3c1a5ae3eb3af2afeaed2385dce01f94fffc86495e97c45fa6c"
+      },
+      "store/anchor.0000000000000019": {
+        "bytes": 128,
+        "git_blob": "bc8c56074d8679820983bb375f3bf13b02d02af6",
+        "mode": 256,
+        "sha256": "689df38c3f6b749b717f5e9c2490a01abf8ff9e660601a4fb2f045ff56c9713a"
+      },
+      "store/anchor.000000000000001a": {
+        "bytes": 128,
+        "git_blob": "b1e6082dd9192bc1b978bc498fd88331cbe99531",
+        "mode": 256,
+        "sha256": "ee304d8cfc5227d9dcac9d58dabe835b508ac26a31e5caa5900166f4e83f9260"
+      },
+      "store/anchor.000000000000001b": {
+        "bytes": 128,
+        "git_blob": "5c28308aa6ed39b63acfec222fbdd36c12699d3b",
+        "mode": 256,
+        "sha256": "e9a6c004287b56c2d73dd39dd516ddf0dad0af1b0ef46a05a8cc1dd07dbf8c3b"
+      },
+      "store/anchor.000000000000001c": {
+        "bytes": 128,
+        "git_blob": "ef3b71c92a14dc7de4a5333e93da366288cb74dd",
+        "mode": 256,
+        "sha256": "170a43b88d8b10fcffa2a019d2c82135ba7a1a18e2bc04b1c43213cba8a34584"
+      },
+      "store/anchor.000000000000001d": {
+        "bytes": 128,
+        "git_blob": "0d55935a899843a72fc983a62d13c1643bdd6b95",
+        "mode": 256,
+        "sha256": "2e53731a404c35d92988304041584c745f6f74e8a1de1b07d45a6d9595b386d1"
+      },
+      "store/anchor.000000000000001e": {
+        "bytes": 128,
+        "git_blob": "a7a3fedfa23108b4136df0c8ca83147911a1912e",
+        "mode": 256,
+        "sha256": "a82a3d1cb395125f89636271400320f4d7244eb550f08d9fc862ff61dced0aa9"
+      },
+      "store/anchor.000000000000001f": {
+        "bytes": 128,
+        "git_blob": "651458a8aab960319961d734782c28610b9af1ef",
+        "mode": 256,
+        "sha256": "f88b45acfa2b362d56b81f2a4d7cb7b93fad424fc4f9dac5a26efa7f5af47c81"
+      },
+      "store/anchor.0000000000000020": {
+        "bytes": 128,
+        "git_blob": "2c888cf3a190b3514c840a21bbdbe5dadbc254d0",
+        "mode": 256,
+        "sha256": "16fb4b163229520f8c0e7c905f6e96346e559166698353e272ffdf5c3ffbda0b"
+      },
+      "store/anchor.0000000000000021": {
+        "bytes": 128,
+        "git_blob": "0dac456f6202c3237cbd159d3e840f4f7112ea69",
+        "mode": 256,
+        "sha256": "ccefa65dc085502ad7de0bd8b16884601834f7e860aac4a9e67ebe2620c66e7b"
+      },
+      "store/anchor.0000000000000022": {
+        "bytes": 128,
+        "git_blob": "e8f71e59f0af07b50dee244d716ac5ad29830bda",
+        "mode": 256,
+        "sha256": "f69b72b8f418baf2d6e08da046b4487cfcf0776539fd0f87fe03f174e3cc15c0"
+      },
+      "store/anchor.0000000000000023": {
+        "bytes": 128,
+        "git_blob": "c41247d137f1ad2a48ddc39963335dd9955e266d",
+        "mode": 256,
+        "sha256": "ffa9b986f01ad3d26a5fe62211b991755d7274f350e1df97b6440a1b0b75700a"
+      },
+      "store/anchor.0000000000000024": {
+        "bytes": 128,
+        "git_blob": "cd3e3685c5b5b7bb61f2ff629d8c600c44f04b11",
+        "mode": 256,
+        "sha256": "170ea4635abd059592513156c6fa46ba87855206bf18206192d03359f3d70087"
+      },
+      "store/anchor.0000000000000025": {
+        "bytes": 128,
+        "git_blob": "dd0307db68d061d1240ae2b43e4744fd2fc47390",
+        "mode": 256,
+        "sha256": "9b86f4bd2605e20effd0b97a011da05b433fc87026295196f12214ac995d1c44"
+      },
+      "store/anchor.0000000000000026": {
+        "bytes": 128,
+        "git_blob": "4523130dd2f45d3fb551c538973d3b296434fd16",
+        "mode": 256,
+        "sha256": "dba992c0e74e7f29ebce67ffb51c153cfdeca2492d92ff8f7b5dfbda00917e4e"
+      },
+      "store/anchor.0000000000000027": {
+        "bytes": 128,
+        "git_blob": "8902548d6c29168931795d2e5d5272ec46251b70",
+        "mode": 256,
+        "sha256": "3e1ff2f243b9e2e5333c9217af091c073f81a63f233334245ea73c13cc8dee6a"
+      },
+      "store/namespace.bin": {
+        "bytes": 16,
+        "git_blob": "18dcef18b3b45c74cc7c59f2f92035aed5ef472c",
+        "mode": 256,
+        "sha256": "7ac843a9bfb17ccd8f243e6a34b27cb5a0646f3aad47821943db643be0ded20c"
+      },
+      "store/wal.data": {
+        "bytes": 27457,
+        "git_blob": "45bf73a8116262860acc7cb0047780c66e25366f",
+        "mode": 384,
+        "sha256": "d2fe8e4f99146cd3dbf401ee7ee500c6691cf2b5d19116e85fc3d4e87769b0ea"
+      },
+      "store/wal.lock": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "state_root": "/home/qian-qi/HeptaRuntimeTasks/hia-store-loader-SHA-inline-20261203-2c4ada-v1/ABBA-preparation-v1/private-state",
+    "status": "PASS"
+  },
+  "prior_observer_HOLD": {
+    "actual_native_calls": 1,
+    "job_id": "1a23ccf559f-e37d-5e49",
+    "reason": "openat2 not selected by metadata trace",
+    "report_sha256": "eeaff8162f2404a258cc710251a4cce7068f27cfde22091546102cdf2e62995e",
+    "timing_calls": 0
+  },
+  "scope": "finite complete four-module Store authentication and connection readiness; no query/adopt/whole-Worker qualification",
+  "statistical_superiority_claim": false,
+  "status": "PASS",
+  "timing_order": [
+    "A",
+    "B",
+    "B",
+    "A"
+  ],
+  "whole_Worker_qualified": false,
+  "whole_cold_qualified": false
+}
