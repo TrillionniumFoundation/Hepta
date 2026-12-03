@@ -32,9 +32,14 @@ def build_implementations(native_tools, admitted, prover=None, *, codec=None):
     kinds = [kind for kind in core.NOMINAL_CLI_IMAGES if kind != 'build_object']
     if prover is not None:
         kinds.append('build_object')
-    common = {core.NOMINAL_BUILD_SOURCES[key]: label
-              for key, label in {**core.NOMINAL_IMAGE_LABELS, **core.NOMINAL_BUILD_IMAGES}.items()}
-    files = sorted(set(common).union(*(core.NOMINAL_CLI_IMAGES[kind] for kind in kinds)))
+    labels = {**core.NOMINAL_IMAGE_LABELS, **core.NOMINAL_BUILD_IMAGES}
+    common = {core.NOMINAL_COMPONENTS[key]: label for key, label in labels.items()}
+    build_common = {core.NOMINAL_BUILD_SOURCES[key]: label for key, label in labels.items()}
+    # The private object builder needs only NOMINAL_HASH. Edit and publication
+    # roles also call response syntax and reporting modes of the full owner.
+    role_common = {kind: build_common if kind == 'build_object' else common for kind in kinds}
+    files = sorted(set().union(*(role_common[kind] for kind in kinds),
+                               *(core.NOMINAL_CLI_IMAGES[kind] for kind in kinds)))
     sources, images = {}, {}
     for offset in range(0, len(files), 12):
         chunk = files[offset:offset + 12]
@@ -74,7 +79,7 @@ def build_implementations(native_tools, admitted, prover=None, *, codec=None):
             adapters.append(core.EDIT_RESPONSE)
         if kind in ('batch_apply', 'publish_batch'):
             adapters.append(core.BATCH_CAPTURE)
-        payloads = {**common, **core.NOMINAL_CLI_IMAGES[kind]}
+        payloads = {**role_common[kind], **core.NOMINAL_CLI_IMAGES[kind]}
         parts = [*(objects[path] for path in adapters), *(sources[path] for path in payloads)]
         if kind == 'build_object':
             parts.append(prover)
