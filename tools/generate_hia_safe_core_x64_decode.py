@@ -1937,9 +1937,6 @@ def mv_stack_position(address:u64) -> bool:
 def mv_stack_access(sp:u64, address:u64, writing:bool) -> bool:
     return mv_stack_position(address) and address >= sp and (writing == False or address < MV_STACK_TOP)
 
-def mv_stack_slot(address:u64) -> u64:
-    return MV_STACK + address - MV_STACK_BASE
-
 def mv_caller_preserved(w:mutbuf) -> bool:
     if get(w, 32) != MV_STACK_TOP + 8:
         return False
@@ -2037,6 +2034,8 @@ def mv_step(s:readbuf, o:mutbuf, w:mutbuf, row:u64, sp:u64) -> u64:
         return 1
     return mv_arithmetic(o, w, op, a, get(w, b * 8))
 
+# Inline the pure stack-offset arithmetic at its four call sites to keep
+# this decoder within the native compiler's original 128-function bound.
 def mv_control(w:mutbuf, op:u64, argument:u64, sp:u64) -> u64:
     if op == OP_PUSH or op == OP_CALL:
         if sp == MV_STACK_BASE:
@@ -2061,7 +2060,7 @@ def mv_control(w:mutbuf, op:u64, argument:u64, sp:u64) -> u64:
                 return 0
             value = get(w, argument * 8)
         put(w, 32, sp - 8)
-        put(w, mv_stack_slot(sp - 8), value)
+        put(w, (MV_STACK + (sp - 8) - MV_STACK_BASE), value)
         return 1
     register = argument
     if op == OP_LEAVE:
@@ -2069,7 +2068,7 @@ def mv_control(w:mutbuf, op:u64, argument:u64, sp:u64) -> u64:
         sp = get(w, 40)
     if mv_stack_position(sp) == False:
         return 0
-    value = get(w, mv_stack_slot(sp))
+    value = get(w, (MV_STACK + sp - MV_STACK_BASE))
     put(w, 32, sp + 8)
     if op == OP_RET:
         if value == MV_CALLER:
@@ -2099,9 +2098,9 @@ def mv_memory(w:mutbuf, op:u64, a:u64, b:u64, c:u64, sp:u64) -> u64:
     if mv_stack_position(origin) == False or mv_stack_access(sp, address, op == OP_STORE) == False:
         return 0
     if op == OP_STORE:
-        put(w, mv_stack_slot(address), get(w, register * 8))
+        put(w, (MV_STACK + address - MV_STACK_BASE), get(w, register * 8))
     elif op == OP_LOAD:
-        put(w, register * 8, get(w, mv_stack_slot(address)))
+        put(w, register * 8, get(w, (MV_STACK + address - MV_STACK_BASE)))
     else:
         put(w, register * 8, address)
     return 1
