@@ -69,7 +69,7 @@ class ColdBulkWordScopeTests(unittest.TestCase):
     def test_driver_only_put_changes_and_original_partial_trap_order_remains(self):
         # Compare this word-store layer before the separately qualified frame
         # guard; ColdDriverFrameTests checks its exact complete-source inverse.
-        before, after = functions(policy_source(word=False)), functions(original_word_driver())
+        before, after = functions(policy_source(word=False, digest_memo=False)), functions(original_word_driver())
         self.assertEqual(set(before), set(after))
         for name in before.keys() - {'put'}:
             self.assertEqual(ast.dump(before[name]), ast.dump(after[name]), name)

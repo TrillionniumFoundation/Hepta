@@ -17,7 +17,7 @@ ORIGINAL_BYTE_SHA256 = "8c6089f65e036dd09c71054bf291e948ec0e76ff9f2efe197763e5ba
 
 
 def original_source():
-    current = policy_source()
+    current = policy_source(digest_memo=False)
     tree = ast.parse(current)
     matches = [node for node in tree.body
                if isinstance(node, ast.FunctionDef) and node.name == "call"]
@@ -36,12 +36,12 @@ class ColdDriverFrameTests(unittest.TestCase):
     def test_whole_original_source_and_fallback_are_preserved(self):
         original = original_source()
         self.assertEqual(sha256(original.encode()).hexdigest(), ORIGINAL_WORD_SHA256)
-        self.assertEqual(guarded_driver_frame(original), policy_source())
-        self.assertEqual(sha256(policy_source(word=False).encode()).hexdigest(),
+        self.assertEqual(guarded_driver_frame(original), policy_source(digest_memo=False))
+        self.assertEqual(sha256(policy_source(word=False, digest_memo=False).encode()).hexdigest(),
                          ORIGINAL_BYTE_SHA256)
 
     def test_complete_guard_and_captured_scalar_store_order(self):
-        call = next(node for node in ast.parse(policy_source()).body if node.name == "call")
+        call = next(node for node in ast.parse(policy_source(digest_memo=False)).body if node.name == "call")
         guard = call.body[0]
         self.assertIsInstance(guard, ast.If)
         self.assertFalse(guard.orelse)
@@ -64,12 +64,12 @@ class ColdDriverFrameTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         guarded_driver_frame(changed)
         with self.assertRaises(ValueError):
-            guarded_driver_frame(policy_source())
+            guarded_driver_frame(policy_source(digest_memo=False))
         with self.assertRaises(ValueError):
-            guarded_driver_frame(policy_source(word=False))
+            guarded_driver_frame(policy_source(word=False, digest_memo=False))
 
     def test_original_view_refuses_changed_guard_or_fallback_before_return(self):
-        current = policy_source()
+        current = policy_source(digest_memo=False)
         changes = (
             current.replace("length(w) >= 8", "length(w) >= 7", 1),
             current.replace("word_store(o, 8, a)", "word_store(o, 8, b)", 1),
@@ -84,14 +84,19 @@ class ColdDriverFrameTests(unittest.TestCase):
 
     def test_only_call_changes_in_emitted_driver(self):
         before = bulk_word_document(original_source(), "cold_qualification_driver")
-        after = bulk_word_document(policy_source(), "cold_qualification_driver")
+        after = bulk_word_document(policy_source(digest_memo=False), "cold_qualification_driver")
         self.assertEqual(len(before["functions"]), len(after["functions"]))
-        call_index = next(i for i, node in enumerate(ast.parse(policy_source()).body)
+        call_index = next(i for i, node in enumerate(ast.parse(policy_source(digest_memo=False)).body)
                           if node.name == "call")
         changed = [i for i, pair in enumerate(zip(before["functions"], after["functions"]))
                    if pair[0] != pair[1]]
         self.assertEqual(changed, [call_index])
-        self.assertEqual(render_assembly(after).encode(),
+        # Retain the complete historical framed document, then bind the
+        # additional memo layer to the actual current generated document.
+        self.assertEqual(sha256(render_assembly(after).encode()).hexdigest(),
+                         "122ed45fbb8a7d8c369c9a133c7ebaf67d1ff4666d4ea363d185311cd466de25")
+        current = bulk_word_document(policy_source(), "cold_qualification_driver")
+        self.assertEqual(render_assembly(current).encode(),
                          (ROOT / "examples/hia_bootstrap/cold_qualification_driver.hepta").read_bytes())
 
 
