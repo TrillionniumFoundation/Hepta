@@ -1,0 +1,34 @@
+{
+  "schema": "hepta.hia.reference-word-native-observer-failure.v2",
+  "source_head": "da3ec3b20b2968f81c59d74856c06ca47ee3d2c7",
+  "run": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47123854630",
+  "job": 144314760465,
+  "artifact": {
+    "id": 15730373624,
+    "bytes": 6465646,
+    "sha256": "35c6bebd20d7fe97a473e6cc338f6db965a091edd35827307cca5aa896ef8659"
+  },
+  "passed": false,
+  "budget_seconds": 240,
+  "case_count": 10192,
+  "required_native_comparisons": 20384,
+  "observed_error": "The fixed 240-second boundary budget expired while waiting for a child. Cleanup then raised BufferError because the active exception frame retained a ctypes exported view of the shared mapping.",
+  "terminal_json_available": false,
+  "completed_native_comparisons": null,
+  "full_raw_prefix_retained_in_artifact": true,
+  "core_collection_cost_hypothesis_proven": false,
+  "correction": {
+    "native_code_changed": false,
+    "case_set_changed": false,
+    "budget_changed": false,
+    "observer_child_dumpable": 0,
+    "child_dumpability_readback_required": true,
+    "complete_RX_bytes_required": true,
+    "exact_expected_signal": 6,
+    "shared_mapping_cleanup": "Pass the integer address after immediately releasing the temporary ctypes export; do not retain an exported buffer in active exception frames.",
+    "added_preflight_calls": 2,
+    "preflight_scope": "Same original empty-get native code with inherited versus process-local zero dumpability, both with exact SIGABRT and complete-page checks; included in the same fixed 240-second budget."
+  },
+  "whole_cold_qualified": false,
+  "performance_claimed": false
+}

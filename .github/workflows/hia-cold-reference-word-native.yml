@@ -31,7 +31,7 @@ jobs:
       - name: Reproduce original complete ELFs then build independent candidate profiles
         run: |
           set -euo pipefail
-          python -I -B tools/build_hia_reference_words_native.py \
+          timeout --signal=TERM --kill-after=3s 240s python -I -B tools/build_hia_reference_words_native.py \
             --bootstrap native/bootstrap/linux-x86_64/bin \
             --expected-head "$HIA_EXPECTED_HEAD" \
             --output "$RUNNER_TEMP/hia-reference-word-native" \
@@ -39,7 +39,7 @@ jobs:
       - name: Execute every finite boundary case through both native versions
         run: |
           set -euo pipefail
-          python -I -B tools/qualify_hia_reference_word_boundaries.py \
+          timeout --signal=TERM --kill-after=3s 240s python -I -B tools/qualify_hia_reference_word_boundaries.py \
             --construction "$RUNNER_TEMP/hia-reference-word-native" \
             --expected-head "$HIA_EXPECTED_HEAD" \
             --output "$RUNNER_TEMP/hia-reference-word-boundaries" \

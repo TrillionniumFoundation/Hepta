@@ -53,6 +53,16 @@ ENTRY_CANARY = 0xF1E2D3C4B5A69788
 PAGE_BYTES = 4096
 SOURCE_AT, OUTPUT_AT, WORK_AT = 64, 256, 512
 RECORD = struct.Struct("<6Q")
+LIBC = ctypes.CDLL(None, use_errno=True)
+LIBC.prctl.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
+LIBC.prctl.restype = ctypes.c_int
+
+
+def dumpable():
+    result = LIBC.prctl(3, 0, 0, 0, 0)
+    if result < 0:
+        raise OSError(ctypes.get_errno(), "PR_GET_DUMPABLE")
+    return result
 
 
 def save(path, value):
@@ -83,10 +93,10 @@ def initial_page(case, sequence, variant):
     return bytes(raw)
 
 
-def expected_page(before, case, expected):
+def expected_page(before, case, expected, observed_dumpable=0):
     raw = bytearray(before)
     struct.pack_into("<4Q", raw, 16, CPU_SECONDS, ADDRESS_BYTES, STACK_BYTES, 0)
-    struct.pack_into("<Q", raw, 56, 1)
+    struct.pack_into("<Q", raw, 56, 1 + 2 * int(observed_dumpable == 0))
     if case.name == "write":
         raw[OUTPUT_AT:OUTPUT_AT + len(case.data)] = expected[2]
     if expected[0] == "return":
@@ -95,7 +105,7 @@ def expected_page(before, case, expected):
     return bytes(raw)
 
 
-def native_once(shared, buffer, image, image_bytes, case):
+def native_once(shared, address, image, image_bytes, case, *, make_nondumpable=True):
     child = os.fork()
     if child == 0:
         try:
@@ -104,15 +114,18 @@ def native_once(shared, buffer, image, image_bytes, case):
             resource.setrlimit(resource.RLIMIT_STACK, (STACK_BYTES, STACK_BYTES))
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
             signal.alarm(5)
+            if make_nondumpable:
+                assert LIBC.prctl(4, 0, 0, 0, 0) == 0, "PR_SET_DUMPABLE(0)"
+                assert dumpable() == 0
             actual = tuple(resource.getrlimit(kind)[0] for kind in (
                 resource.RLIMIT_CPU, resource.RLIMIT_AS, resource.RLIMIT_STACK, resource.RLIMIT_CORE))
             struct.pack_into("<4Q", shared, 16, *actual)
-            struct.pack_into("<Q", shared, 56, 1)
+            struct.pack_into("<Q", shared, 56, 1 + 2 * int(dumpable() == 0))
             assert ctypes.string_at(image._image_address, len(image_bytes)) == image_bytes
             result = image._entry(
-                ctypes.byref(buffer, SOURCE_AT), len(case.data),
-                ctypes.byref(buffer, OUTPUT_AT), len(case.data),
-                ctypes.byref(buffer, WORK_AT), 64,
+                ctypes.c_void_p(address + SOURCE_AT), len(case.data),
+                ctypes.c_void_p(address + OUTPUT_AT), len(case.data),
+                ctypes.c_void_p(address + WORK_AT), 64,
             )
             struct.pack_into("<Q", shared, 48, result)
             assert ctypes.string_at(image._image_address, len(image_bytes)) == image_bytes
@@ -148,11 +161,14 @@ def qualify(construction, output, expected_head):
     }
     start = time.monotonic()
     previous = signal.getsignal(signal.SIGALRM)
+    previous_term = signal.getsignal(signal.SIGTERM)
     def deadline(signum, frame):
-        raise TimeoutError("fixed 240-second native boundary budget expired")
+        reason = "fixed 240-second native boundary budget expired" if signum == signal.SIGALRM else "external native boundary termination"
+        raise TimeoutError(reason)
     signal.signal(signal.SIGALRM, deadline)
+    signal.signal(signal.SIGTERM, deadline)
     signal.setitimer(signal.ITIMER_REAL, METHOD_SECONDS)
-    shared = buffer = journal = records = None
+    shared = journal = records = None
     try:
         def git(*args):
             return subprocess.check_output(["git", "--no-replace-objects", "-C", str(ROOT), *args]).decode().strip()
@@ -211,17 +227,50 @@ def qualify(construction, output, expected_head):
             "harnesses": HARNESSES, "complete_elf_profiles": {"original": EXPECTED, "current": CURRENT},
             "component_seconds": METHOD_SECONDS, "cleanup_seconds": 3,
             "per_child": {"cpu_seconds": CPU_SECONDS, "address_bytes": ADDRESS_BYTES,
-                          "stack_bytes": STACK_BYTES, "core_bytes": 0, "alarm_seconds": 5},
+                          "stack_bytes": STACK_BYTES, "core_bytes": 0, "alarm_seconds": 5,
+                          "dumpable": 0},
             "comparison": "complete 4096-byte shared page after return or expected SIGABRT",
             "journal": {"magic": "HIAVMW01", "record_u64": ["case", "variant", "data_bytes", "wait_status", "oracle_kind", "oracle_value"],
                         "following_bytes": ["4096-byte-before-page", "4096-byte-actual-after-page"]},
             "performance_claimed": False, "whole_cold_qualified": False,
             "exact_trap_signal": int(signal.SIGABRT), "fixed_trap_primitive": TRAP_PRIMITIVE,
+            "observer_preflight_native_calls": 2,
+            "observer_preflight": ["inherited dumpability", "process-local dumpable zero"],
         }
         save(output / "FROZEN-PLAN.json", plan)
         report.update(source=source, plan=pin((output / "FROZEN-PLAN.json").read_bytes()))
         shared = mmap.mmap(-1, PAGE_BYTES, flags=mmap.MAP_SHARED, prot=mmap.PROT_READ | mmap.PROT_WRITE)
-        buffer = (ctypes.c_ubyte * PAGE_BYTES).from_buffer(shared)
+        exported = (ctypes.c_ubyte * PAGE_BYTES).from_buffer(shared)
+        address = ctypes.addressof(exported)
+        del exported  # No exported buffer can be retained by an exception frame.
+        report["host_core_pattern"] = Path("/proc/sys/kernel/core_pattern").read_text().strip()
+        report["observer_preflight"] = []
+        pre_case = values[0]
+        pre_expected = oracle(pre_case)
+        assert pre_case.identity() == ("get", 0, 0, 8, 0) and pre_expected[0] == "trap"
+        image, image_bytes = images["original-get"]
+        for name, suppress in (("inherited", False), ("nondumpable", True)):
+            inherited = dumpable()
+            assert inherited in (0, 1)
+            before = initial_page(pre_case, 0, 1)
+            shared[:] = before
+            began = time.monotonic()
+            status = native_once(shared, address, image, image_bytes, pre_case,
+                                 make_nondumpable=suppress)
+            elapsed = time.monotonic() - began
+            actual = shared[:]
+            expected_bytes = expected_page(before, pre_case, pre_expected, 0 if suppress else inherited)
+            (output / ("preflight-" + name + ".before")).write_bytes(before)
+            (output / ("preflight-" + name + ".after")).write_bytes(actual)
+            row = {"name": name, "wait_status": status, "elapsed_seconds": elapsed,
+                   "dumpable": 0 if suppress else inherited,
+                   "complete_page_equal": actual == expected_bytes,
+                   "actual_page": pin(actual), "expected_page": pin(expected_bytes)}
+            report["observer_preflight"].append(row)
+            save(output / "QUALIFICATION.json", report)
+            assert os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGABRT, row
+            assert actual == expected_bytes, row
+        report["observer_preflight_native_calls"] = 2
         journal = gzip.open(output / "actual-pages.bin.gz", "xb", compresslevel=1)
         journal.write(b"HIAVMW01" + struct.pack("<Q", 20384))
         records = (output / "observations.jsonl").open("x", buffering=1)
@@ -232,7 +281,8 @@ def qualify(construction, output, expected_head):
                 image, image_bytes = images[key]
                 before = initial_page(case, index, variant_id)
                 shared[:] = before
-                status = native_once(shared, buffer, image, image_bytes, case)
+                report["last_started"] = {"case": index, "variant": variant, "identity": case.identity()}
+                status = native_once(shared, address, image, image_bytes, case)
                 actual = shared[:]
                 expected_bytes = expected_page(before, case, expected)
                 kind = 0 if expected[0] == "return" else 1
@@ -257,7 +307,8 @@ def qualify(construction, output, expected_head):
             report["case_count"] += 1
             if (index + 1) % 1000 == 0:
                 save(output / "QUALIFICATION.json", report)
-                print("VM_NATIVE_BOUNDARY_PROGRESS", index + 1, report["native_calls"], flush=True)
+                print("VM_NATIVE_BOUNDARY_PROGRESS", index + 1, report["native_calls"],
+                      time.monotonic() - start, flush=True)
         for key, (image, raw) in images.items():
             report["mapping_after"][key] = check_mapping(image, raw)
         assert report["native_calls"] == 20384 and report["case_count"] == 10192
@@ -276,14 +327,17 @@ def qualify(construction, output, expected_head):
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous)
+        signal.signal(signal.SIGTERM, previous_term)
         if records is not None:
             records.close()
         if journal is not None:
             journal.close()
-        if buffer is not None:
-            del buffer
         if shared is not None:
-            shared.close()
+            try:
+                shared.close()
+            except BaseException:
+                report["passed"] = False
+                report["cleanup_error"] = traceback.format_exc()
         report["observer_elapsed_seconds"] = time.monotonic() - start
         for name in ("actual-pages.bin.gz", "observations.jsonl", "CASES.json"):
             path = output / name
@@ -299,6 +353,7 @@ def main():
     parser.add_argument("--expected-head", required=True)
     args = parser.parse_args()
     result = qualify(args.construction, args.output, args.expected_head)
+    assert result["passed"] is True, result
     print("VM_NATIVE_BOUNDARIES_PASS", json.dumps(result, sort_keys=True), flush=True)
 
 
