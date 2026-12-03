@@ -1,0 +1,196 @@
+{
+  "cases": [
+    "test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved",
+    "test_current_unrecognized_stage_cannot_be_discarded"
+  ],
+  "current_source_modified": false,
+  "current_source_table": {
+    "bytes": 116094,
+    "sha256": "69bbc5e47ae8adfed8fe137e6f5ee192f46b271287cbcf610b66fb911cb4304d"
+  },
+  "elapsed_seconds": 0.05469150497810915,
+  "error_count": 0,
+  "expected_original_failures_preserved": true,
+  "failure_count": 2,
+  "failures": [
+    {
+      "test": "test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved (exact_b584_catalog_baseline.CurrentReleaseCatalogControls.test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved)",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-common-native-release-compiler-profile-20261203-2c4ada-v1/catalog-baseline-two-controls-v1/exact-b584-data/tests/test_hia_release_extension_catalog.py\", line 54, in test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved\n    self.assertEqual(report['catalog_profile'], 'current-twenty-six')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'current-native-wheel-thirty-four' != 'current-twenty-six'\n- current-native-wheel-thirty-four\n+ current-twenty-six\n\n"
+    },
+    {
+      "test": "test_current_unrecognized_stage_cannot_be_discarded (exact_b584_catalog_baseline.CurrentReleaseCatalogControls.test_current_unrecognized_stage_cannot_be_discarded)",
+      "traceback": "ValueError: native release source table stage out of range\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-common-native-release-compiler-profile-20261203-2c4ada-v1/catalog-baseline-two-controls-v1/exact-b584-data/tests/test_hia_release_extension_catalog.py\", line 99, in test_current_unrecognized_stage_cannot_be_discarded\n    with self.assertRaisesRegex(ValueError, 'unrecognized stage'):\n         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"unrecognized stage\" does not match \"native release source table stage out of range\"\n"
+    }
+  ],
+  "native_calls": 0,
+  "registered_dags": [
+    "safe",
+    "constructor",
+    "core",
+    "additional",
+    "helper_extensions",
+    "agent_helpers",
+    "core_companions",
+    "controller",
+    "runtime",
+    "value",
+    "value_extension",
+    "llvm_engine",
+    "llvm_budget",
+    "llvm_public",
+    "proof",
+    "background_core",
+    "background_rank",
+    "generation_sidecar",
+    "generation_frontend",
+    "generation_prepare",
+    "generation_root",
+    "service_slot_lease",
+    "service_slot_lease_entry",
+    "ndu_evaluator",
+    "carrier_policies",
+    "worker_compat",
+    "collection",
+    "native_wheel"
+  ],
+  "schema": "hia.release-catalog-exact-b584-two-controls.v1",
+  "scope": "baseline_readonly_diagnostic",
+  "source_head": "b58405d7742b7f132a28ed4a63209724acd85dbc",
+  "source_pins": {
+    "examples/hia_bootstrap/release_stage_additional.hiastd": {
+      "bytes": 52878,
+      "sha256": "abb935b64c3648c917e1fda72d3f346c0e8eb188166786ee25f51091114f123e"
+    },
+    "examples/hia_bootstrap/release_stage_agent_helpers.hiastd": {
+      "bytes": 6255,
+      "sha256": "3c2bcb31528b5b2c28db61cd185f940203e840132bf66b1f7cca6670a56c54a4"
+    },
+    "examples/hia_bootstrap/release_stage_background_core.hiastd": {
+      "bytes": 176889,
+      "sha256": "e1b5e10bff9ae929f220e197716ad19c847a0f2d3c09b69e1b4eaab0ab13bff9"
+    },
+    "examples/hia_bootstrap/release_stage_background_rank.hiastd": {
+      "bytes": 53297,
+      "sha256": "e965ef45158ca5d9417bdaa035bd0cce187508da8cc0072bee60cfa22dac976b"
+    },
+    "examples/hia_bootstrap/release_stage_carrier_policies.hiastd": {
+      "bytes": 2412,
+      "sha256": "ba5a41ac144dd7729e6954b4bce76be22abbf5a1c6245f7fcf91186903901bca"
+    },
+    "examples/hia_bootstrap/release_stage_collection.hiastd": {
+      "bytes": 44102,
+      "sha256": "23e3b8d4c602776085e7dc2e4eba9397e230cf6b6a86b23105f372d7bedaf0b1"
+    },
+    "examples/hia_bootstrap/release_stage_constructor.hiastd": {
+      "bytes": 12732,
+      "sha256": "866b0535c3d5a733e874b08d834ee407251f6a8102826c13601c9253db5cc264"
+    },
+    "examples/hia_bootstrap/release_stage_controller.hiastd": {
+      "bytes": 70747,
+      "sha256": "ca322eb6b99d8cb39c3cf2c4b99aaa5bed11e221b32539681951d5fecbcb4aea"
+    },
+    "examples/hia_bootstrap/release_stage_core.hiastd": {
+      "bytes": 92934,
+      "sha256": "2f5532dac7a35e87757d4b1174a6fbc40cd14300f197bbebbb57cedd93f69910"
+    },
+    "examples/hia_bootstrap/release_stage_core_companions.hiastd": {
+      "bytes": 7867,
+      "sha256": "f9faf33695861d3cc8f856ae1bd5f76f60f4d23918e6e053edc69f3d0e2a2a4c"
+    },
+    "examples/hia_bootstrap/release_stage_generation_frontend.hiastd": {
+      "bytes": 42724,
+      "sha256": "5c1c07bb105d31ad9175f4666e2547bfa325941b25d61ec521743708a432167b"
+    },
+    "examples/hia_bootstrap/release_stage_generation_prepare.hiastd": {
+      "bytes": 44769,
+      "sha256": "cd9ff459339b454309c14c93c1e610ec1afc6803e42d88b9faaadb9635f58022"
+    },
+    "examples/hia_bootstrap/release_stage_generation_root.hiastd": {
+      "bytes": 107716,
+      "sha256": "4ba8a91569b165127654278c21e9763058eb97bae708ee5b42f2475cd43b1abb"
+    },
+    "examples/hia_bootstrap/release_stage_generation_sidecar.hiastd": {
+      "bytes": 71117,
+      "sha256": "e0e5d77934c9dcddfe55245bf918c9b09a8096603fc2e64f07ceff64cc5b38a5"
+    },
+    "examples/hia_bootstrap/release_stage_helper_extensions.hiastd": {
+      "bytes": 6215,
+      "sha256": "9d1bad3c86dbb8df83fa60c7e0a2b7d50ba98a577da7e3da36d302450ba034c4"
+    },
+    "examples/hia_bootstrap/release_stage_llvm_budget.hiastd": {
+      "bytes": 24371,
+      "sha256": "b61e03c25851d2568d183bfcb9732fef83c06e11447572ac1c4fa5c9154f48b4"
+    },
+    "examples/hia_bootstrap/release_stage_llvm_engine.hiastd": {
+      "bytes": 26156,
+      "sha256": "87e2fed5e3e1c0303b6a86608be44bf9cd55b598bc43a6e96a0699812eb98ac2"
+    },
+    "examples/hia_bootstrap/release_stage_llvm_public.hiastd": {
+      "bytes": 96804,
+      "sha256": "e667acc1648f50e7207e8849e69f0013769b7f687f548e377fabaaaa0e312984"
+    },
+    "examples/hia_bootstrap/release_stage_native_wheel.hiastd": {
+      "bytes": 32552,
+      "sha256": "aeb017f67dbb90742a019bd33854589d6d509413fcc5a3fe09391445c08c311e"
+    },
+    "examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd": {
+      "bytes": 102332,
+      "sha256": "fc898dffeed47f301aaa7dddba55f90d0c2b94650b8fc944656ddcd96c5f9860"
+    },
+    "examples/hia_bootstrap/release_stage_proof.hiastd": {
+      "bytes": 53715,
+      "sha256": "bb828c4dc06cb62df8a398fa8e0372be484b53e0b9d275fe219d180892189488"
+    },
+    "examples/hia_bootstrap/release_stage_runtime.hiastd": {
+      "bytes": 14263,
+      "sha256": "7533cc9c57f41179cd5d81636ab6bfa55306db8553e58d542e47f0a446c5a4cd"
+    },
+    "examples/hia_bootstrap/release_stage_safe.hiastd": {
+      "bytes": 13628,
+      "sha256": "f88f8b0dcc1d7054851f56a0be002b1126df7b754f3ca11b35d98ba66fa4b653"
+    },
+    "examples/hia_bootstrap/release_stage_service_slot_lease.hiastd": {
+      "bytes": 42168,
+      "sha256": "5cec5d8ed7bcc45c2396dd785e07bed5c1f96320af6c355a818f0a74b1638ee7"
+    },
+    "examples/hia_bootstrap/release_stage_service_slot_lease_entry.hiastd": {
+      "bytes": 30307,
+      "sha256": "3d590268884596e4bc7726e4bcb8378394027aaa01e2e2d57131f6cfc149b495"
+    },
+    "examples/hia_bootstrap/release_stage_sources.tsv": {
+      "bytes": 116094,
+      "sha256": "69bbc5e47ae8adfed8fe137e6f5ee192f46b271287cbcf610b66fb911cb4304d"
+    },
+    "examples/hia_bootstrap/release_stage_value.hiastd": {
+      "bytes": 29267,
+      "sha256": "cc0c1a478573cfe08565069a6596ac1d942eceffce6c1482c77062665f6e7260"
+    },
+    "examples/hia_bootstrap/release_stage_value_extension.hiastd": {
+      "bytes": 37499,
+      "sha256": "079c56dc26856c182c603428a4d0c683ce0168f4686e44ff102a020890125c69"
+    },
+    "examples/hia_bootstrap/release_stage_worker_compat.hiastd": {
+      "bytes": 72901,
+      "sha256": "4e6731f01d2b4ed6aa1a334b46affc0bcd3abd36eaca75dba45673862cc9c292"
+    },
+    "tests/fixtures/hia_release_stage_current_9cd_sources.tsv.txt": {
+      "bytes": 98280,
+      "sha256": "2934e32002f481a5e1ba17da72d908695be36d28cc5ee0838a28e4dcc976f719"
+    },
+    "tests/test_hia_release_extension_catalog.py": {
+      "bytes": 10889,
+      "sha256": "c56c34ffd169f414d984ebf1084dabbe7374c20a3076eaa1c890d817aab8eb76"
+    },
+    "tools/generate_hia_release_owner.py": {
+      "bytes": 112026,
+      "sha256": "ce4af9d5b075a692b2bcd438eabf02bdcababd653ed9fa7862ce137fd8936799"
+    }
+  },
+  "stderr": {
+    "bytes": 2399,
+    "sha256": "770d13aa5a1a87d8bcdd602b3190a9e7ad9f28d37b8a9d8388f9fc4618d13fe1"
+  },
+  "table_header": "stage\t34\t147",
+  "table_same_as_b584": true,
+  "testsRun": 2
+}
