@@ -1,0 +1,122 @@
+name: Four checked get original native construction and complete retained cases
+on:
+  push:
+    branches:
+      - 'codex/evidence-four-get-native-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+jobs:
+  original-images-and-complete-cases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Pin every executable observer and create an isolated output root
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s\n' \
+            '803cb94f1351baae4df203ce9d14bc1741cb94c7d2833a456336ceb35ef886ae  .github/scripts/four_get_native_v3.py' \
+            '8b989ba1ddeb9343d46411e0a5f53dc7ff97497def2c8c3e70a8b0cd3bb6c2a6  .github/scripts/four_get_owner_controls_v2.py' \
+            '93f45f8290180e8113f47e818ace8b34d7d7999b004615a493426b0f98991edb  .github/scripts/four_get_restore_v2.py' \
+            'ca861f4745dc44fa547ce0e96ec86f641a78be14d2d0aa7906a63b17bc98fb58  .github/scripts/four_get_outcomes_v1.py' \
+            | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/four-get-native-component-v1"
+          printf 'CUSTODY=%s\n' "$RUNNER_TEMP/four-get-native-component-v1" >> "$GITHUB_ENV"
+      - name: Restore all immutable original inputs and candidate source bytes within 300 seconds
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          timeout --signal=INT --kill-after=3s 300s \
+            python -I -B .github/scripts/four_get_restore_v2.py \
+            --output "$CUSTODY/restore" \
+            --self-sha256 93f45f8290180e8113f47e818ace8b34d7d7999b004615a493426b0f98991edb \
+            > "$CUSTODY/restore.stdout" 2> "$CUSTODY/restore.stderr"
+          result=$?
+          set -e
+          cat "$CUSTODY/restore.stdout"
+          cat "$CUSTODY/restore.stderr"
+          exit "$result"
+      - name: Exercise exact owner failure controls on this runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          timeout --signal=INT --kill-after=3s 60s \
+            python -I -B .github/scripts/four_get_owner_controls_v2.py \
+            --component "$GITHUB_WORKSPACE/.github/scripts/four_get_native_v3.py" \
+            --component-sha256 803cb94f1351baae4df203ce9d14bc1741cb94c7d2833a456336ceb35ef886ae \
+            --output "$CUSTODY/owner-controls" \
+            > "$CUSTODY/owner-controls.stdout" 2> "$CUSTODY/owner-controls.stderr"
+          result=$?
+          set -e
+          cat "$CUSTODY/owner-controls.stdout"
+          cat "$CUSTODY/owner-controls.stderr"
+          exit "$result"
+      - name: Execute seven actual original B3 construction and selfhost calls within 180 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          timeout --signal=INT --kill-after=3s 180s \
+            python -I -B .github/scripts/four_get_native_v3.py \
+            --mode construct --inputs "$CUSTODY/restore" --output "$CUSTODY/construct" \
+            --self-sha256 803cb94f1351baae4df203ce9d14bc1741cb94c7d2833a456336ceb35ef886ae \
+            > "$CUSTODY/construct.stdout" 2> "$CUSTODY/construct.stderr"
+          result=$?
+          set -e
+          cat "$CUSTODY/construct.stdout"
+          cat "$CUSTODY/construct.stderr"
+          exit "$result"
+      - name: Execute all 403 retained inputs in six exact A A B B A A arms within 180 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          timeout --signal=INT --kill-after=3s 180s \
+            python -I -B .github/scripts/four_get_native_v3.py \
+            --mode compare --inputs "$CUSTODY/restore" --construction "$CUSTODY/construct" \
+            --output "$CUSTODY/compare" \
+            --self-sha256 803cb94f1351baae4df203ce9d14bc1741cb94c7d2833a456336ceb35ef886ae \
+            > "$CUSTODY/compare.stdout" 2> "$CUSTODY/compare.stderr"
+          result=$?
+          set -e
+          cat "$CUSTODY/compare.stdout"
+          cat "$CUSTODY/compare.stderr"
+          exit "$result"
+      - name: Preserve complete reports and streams without reclassifying any outcome
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' \
+            '803cb94f1351baae4df203ce9d14bc1741cb94c7d2833a456336ceb35ef886ae  .github/scripts/four_get_native_v3.py' \
+            '8b989ba1ddeb9343d46411e0a5f53dc7ff97497def2c8c3e70a8b0cd3bb6c2a6  .github/scripts/four_get_owner_controls_v2.py' \
+            '93f45f8290180e8113f47e818ace8b34d7d7999b004615a493426b0f98991edb  .github/scripts/four_get_restore_v2.py' \
+            'ca861f4745dc44fa547ce0e96ec86f641a78be14d2d0aa7906a63b17bc98fb58  .github/scripts/four_get_outcomes_v1.py' \
+            | sha256sum --check --strict
+          timeout --signal=TERM --kill-after=3s 45s \
+            python -I -B .github/scripts/four_get_outcomes_v1.py "$RUNNER_TEMP/four-get-native-component-v1"
+      - name: Retain complete original inputs native exchanges reports and every failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: four-get-original-native-component-v1
+          if-no-files-found: warn
+          compression-level: 6
+          path: ${{ runner.temp }}/four-get-native-component-v1
