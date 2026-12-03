@@ -7,7 +7,7 @@ import unittest
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_worker_config_json import document
-from tools.generate_hia_seed_cold_endian_shift_backend import word_read_program as endian_parent, program as endian
+from tools.generate_hia_seed_cold_endian_shift_backend import word_read_program as endian_parent, direct_edge_only_program as endian, program as complete_endian
 from tools.generate_hia_seed_cold_bulk_word_backend import word_read_program as bulk_parent, program as bulk
 from tools.hia_seed_direct_edges import DIRECT_EDGE, direct_edge_program
 
@@ -86,7 +86,8 @@ class DirectEdgeTests(unittest.TestCase):
             edge = next(node for node in inverse.body if node.name == 'edge')
             self.assertIsInstance(edge.body.pop(0), ast.If)
             self.assertEqual(ast.dump(inverse), ast.dump(before), profile)
-            rendered = render_assembly(document(current(), entry)).encode()
+            complete = complete_endian if profile == 'endian-shift' else current
+            rendered = render_assembly(document(complete(), entry)).encode()
             self.assertEqual(rendered, (ROOT / 'examples/hia_bootstrap' / (entry + '.hepta')).read_bytes())
 
     def test_changed_parent_unknown_profile_and_reapplication_refuse(self):

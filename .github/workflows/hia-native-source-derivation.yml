@@ -13,11 +13,18 @@ on:
       - 'tools/generate_hia_cold_sha_alias.py'
       - 'tools/hia_cold_sha_rolling_schedule.py'
       - 'tools/hia_seed_direct_edges.py'
+      - 'tools/hia_seed_scalar_liveness.py'
+      - 'tools/hia_agent_native_transport.py'
+      - 'tools/qualify_hia_seed_scalar_liveness.py'
+      - 'tools/qualify_hia_seed_composed_sha.py'
       - 'tools/qualify_hia_seed_direct_edges.py'
       - 'tools/capture_hia_native_source_manifest.py'
       - 'tools/generate_hia_seed_cold_endian_shift_backend.py'
       - 'tools/generate_hia_seed_cold_bulk_word_backend.py'
       - 'tests/test_hia_seed_direct_edges.py'
+      - 'tests/test_hia_seed_scalar_liveness.py'
+      - 'tests/test_hia_agent_native_transport.py'
+      - 'tests/test_hia_workspace_release_member.py'
       - 'tests/test_hia_native_source_manifest.py'
       - 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta'
       - 'examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta'
@@ -155,12 +162,18 @@ jobs:
         run: |
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
-            tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
+            tests.test_hia_seed_direct_edges tests.test_hia_seed_scalar_liveness \
+            tests.test_hia_workspace_release_member tests.test_hia_native_source_manifest \
+            tests.test_hia_agent_native_transport \
             2>&1 | tee "$HIA_DERIVATION/direct-edge-source-tests.log"
           python -I -B tools/qualify_hia_seed_direct_edges.py \
             --bootstrap "$HIA_DERIVATION/original-roots" \
             --output "$HIA_DERIVATION/direct-edge-native" \
             2>&1 | tee "$HIA_DERIVATION/direct-edge-native.log"
+          python -B -m tools.qualify_hia_seed_scalar_liveness \
+            --bootstrap "$HIA_DERIVATION/original-roots" \
+            --output "$HIA_DERIVATION/scalar-liveness-native" \
+            2>&1 | tee "$HIA_DERIVATION/scalar-liveness-native.log"
       - name: Prepare and read back the complete current source authority
         id: preparation
         shell: bash
@@ -191,6 +204,11 @@ jobs:
           assert prep['source_manifest'] == captured['manifest']
           assert not subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'])
           PY
+          python -B -m tools.qualify_hia_seed_composed_sha \
+            --bootstrap "$HIA_DERIVATION/original-roots" \
+            --component "$HIA_DERIVATION/scalar-liveness-native" \
+            --output "$HIA_DERIVATION/composed-rolling-sha" \
+            2>&1 | tee "$HIA_DERIVATION/composed-rolling-sha.log"
       - name: Observe normal source authoring of all five frontend inputs
         id: authoring
         shell: bash

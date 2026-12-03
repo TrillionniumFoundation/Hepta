@@ -13,6 +13,7 @@ from tools.generate_hia_seed_cold_backend import program as cold_program
 from tools.hia_seed_constant_access import constant_access_program
 from tools.hia_seed_word_reads import guarded_word_read_program
 from tools.hia_seed_direct_edges import direct_edge_program
+from tools.hia_seed_scalar_liveness import scalar_liveness_direct_edge_program
 
 
 MARK = '''
@@ -178,8 +179,12 @@ def word_read_program():
     return guarded_word_read_program(constant_program(), profile='endian-shift')
 
 
-def program():
+def direct_edge_only_program():
     return direct_edge_program(word_read_program(), profile='endian-shift')
+
+
+def program():
+    return scalar_liveness_direct_edge_program(word_read_program())
 
 
 def main():

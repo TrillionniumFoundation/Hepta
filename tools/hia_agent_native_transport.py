@@ -4,7 +4,9 @@ This module carries no HIA grammar, examples, optimizer or task fixture.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
+import math
 import os
 import select
 import subprocess
@@ -21,8 +23,7 @@ class QualificationFailure(AssertionError):
     pass
 
 
-def strict_jsonrpc_message(line):
-    """Reject ambiguous or non-JSON server frames before trusting any RPC id."""
+def _strict_json(line):
     def unique_fields(pairs):
         result = {}
         for key, value in pairs:
@@ -34,9 +35,20 @@ def strict_jsonrpc_message(line):
     def reject_constant(value):
         raise ValueError("nonfinite JSON-RPC value: " + value)
 
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            reject_constant(value)
+        return number
+
+    return json.loads(line, object_pairs_hook=unique_fields,
+                      parse_constant=reject_constant, parse_float=finite_float)
+
+
+def strict_jsonrpc_message(line):
+    """Reject ambiguous or non-JSON server frames before trusting any RPC id."""
     try:
-        return json.loads(line, object_pairs_hook=unique_fields,
-                          parse_constant=reject_constant)
+        return _strict_json(line)
     except (ValueError, UnicodeError) as error:
         raise QualificationFailure("invalid MCP JSON-RPC frame: " + str(error)) from error
 
@@ -50,7 +62,11 @@ class MCPStdio:
     """
 
     def __init__(self, command, *, cwd=None, env=None, timeout=180):
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("MCP timeout must be finite and positive")
         self.timeout = timeout
+        self._operation_deadline = None
+        self._write_failed = False
         self.stderr_file = tempfile.TemporaryFile(mode="w+b")
         self.process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, stderr=self.stderr_file,
@@ -59,6 +75,7 @@ class MCPStdio:
         self.pending_bytes = b""
         self.protocol_records = []
         try:
+            os.set_blocking(self.process.stdin.fileno(), False)
             self.initialized = self.rpc("initialize", {
                 "protocolVersion": "2025-03-26", "capabilities": {},
                 "clientInfo": {"name": "hia-agent-native-qualification", "version": "1"}})
@@ -68,19 +85,72 @@ class MCPStdio:
             raise
 
     def notify(self, method, params):
+        deadline = self._deadline()
         message = {"jsonrpc": "2.0", "method": method, "params": params}
-        self.process.stdin.write(json_bytes(message) + b"\n")
-        self.process.stdin.flush()
+        self._write_message(json_bytes(message) + b"\n", deadline)
+
+    def _deadline(self):
+        deadline = time.monotonic() + self.timeout
+        if self._operation_deadline is not None:
+            deadline = min(deadline, self._operation_deadline)
+        return deadline
+
+    @staticmethod
+    def _remaining(deadline):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("MCP operation deadline expired; operation outcome is unknown")
+        return remaining
+
+    @contextmanager
+    def _operation(self):
+        previous = self._operation_deadline
+        deadline = self._deadline()
+        self._operation_deadline = deadline
+        try:
+            yield deadline
+        finally:
+            self._operation_deadline = previous
+
+    def _write_message(self, raw, deadline):
+        """Own every partial pipe write inside the same operation deadline."""
+        if self._write_failed:
+            raise QualificationFailure("MCP write outcome is unknown; reconnect before recovery")
+        offset = 0
+        fd = self.process.stdin.fileno()
+        try:
+            while offset < len(raw):
+                remaining = self._remaining(deadline)
+                _, ready, _ = select.select([], [fd], [], min(remaining, 1))
+                if not ready:
+                    if self.process.poll() is not None:
+                        raise QualificationFailure("MCP server exited during request transmission")
+                    continue
+                self._remaining(deadline)
+                try:
+                    count = os.write(fd, raw[offset:offset + 65536])
+                except (BlockingIOError, InterruptedError):
+                    continue
+                if count <= 0:
+                    raise QualificationFailure("MCP request pipe made no progress")
+                offset += count
+            self._remaining(deadline)
+        except BaseException:
+            # A new frame after an incomplete prefix would corrupt the stream.
+            # Never synthesize or automatically resend the uncertain request.
+            self._write_failed = True
+            raise
 
     def _read_message(self, deadline):
         while True:
+            remaining = self._remaining(deadline)
             if b"\n" in self.pending_bytes:
                 line, self.pending_bytes = self.pending_bytes.split(b"\n", 1)
                 if line.strip():
-                    return strict_jsonrpc_message(line)
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise TimeoutError("MCP response deadline expired; operation outcome is unknown")
+                    message = strict_jsonrpc_message(line)
+                    self._remaining(deadline)
+                    return message
+                continue
             ready, _, _ = select.select([self.process.stdout], [], [], min(remaining, 1))
             if not ready:
                 if self.process.poll() is not None:
@@ -94,11 +164,11 @@ class MCPStdio:
                 raise QualificationFailure("MCP response exceeded qualification client limit")
 
     def rpc(self, method, params):
+        deadline = self._deadline()
+        self._remaining(deadline)
         self.counter += 1
         request = {"jsonrpc": "2.0", "id": self.counter, "method": method, "params": params}
-        self.process.stdin.write(json_bytes(request) + b"\n")
-        self.process.stdin.flush()
-        deadline = time.monotonic() + self.timeout
+        self._write_message(json_bytes(request) + b"\n", deadline)
         while True:
             response = self._read_message(deadline)
             self.protocol_records.append({"request": request, "response": response})
@@ -118,6 +188,7 @@ class MCPStdio:
                 raise QualificationFailure("MCP server emitted a malformed matching response")
             if "error" in response:
                 raise QualificationFailure(f"MCP {method} error: {response['error']}")
+            self._remaining(deadline)
             return response["result"]
 
     @staticmethod
@@ -128,30 +199,38 @@ class MCPStdio:
         for content in result.get("content", []):
             if content.get("type") == "text":
                 try:
-                    value = json.loads(content["text"])
-                except (ValueError, TypeError):
+                    value = _strict_json(content["text"])
+                except (json.JSONDecodeError, TypeError, UnicodeError):
                     continue
+                except ValueError as error:
+                    raise QualificationFailure("invalid typed HIA envelope: " + str(error)) from error
                 if isinstance(value, dict) and "contract_version" in value:
                     return value
         raise QualificationFailure("MCP tool returned no typed HIA envelope: " + json.dumps(result))
 
     def call(self, tool, arguments):
-        deadline = time.monotonic() + self.timeout
-        while True:
-            result = self._domain_result(self.rpc("tools/call", {"name": tool, "arguments": arguments}))
-            if result.get("status") != "accepted":
-                return result
-            if time.monotonic() >= deadline:
-                return result  # accepted remains accepted; never manufacture completion
-            time.sleep(0.05)
+        with self._operation() as deadline:
+            while True:
+                result = self._domain_result(self.rpc("tools/call", {"name": tool, "arguments": arguments}))
+                if result.get("status") != "accepted":
+                    self._remaining(deadline)
+                    return result
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return result  # accepted remains accepted; never manufacture completion
+                time.sleep(min(0.05, remaining))
+                if time.monotonic() >= deadline:
+                    return result  # do not start another poll outside the original bound
 
     def list_tools(self):
-        result = self.rpc("tools/list", {})
-        tools = list(result.get("tools", []))
-        while result.get("nextCursor"):
-            result = self.rpc("tools/list", {"cursor": result["nextCursor"]})
-            tools.extend(result.get("tools", []))
-        return tools
+        with self._operation() as deadline:
+            result = self.rpc("tools/list", {})
+            tools = list(result.get("tools", []))
+            while result.get("nextCursor"):
+                result = self.rpc("tools/list", {"cursor": result["nextCursor"]})
+                tools.extend(result.get("tools", []))
+            self._remaining(deadline)
+            return tools
 
     def stderr(self):
         self.stderr_file.flush()
