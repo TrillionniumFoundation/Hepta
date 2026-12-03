@@ -17,6 +17,11 @@ import subprocess
 import sys
 
 MAXIMUM_SOURCE_BYTES = 67108864
+# Exact Core path set at e42c1cc54acab2df922ab8f365618516227c4dd3.
+# The only extension is the real packaged Service bootstrap source.
+CORE_NATIVE_SOURCE_COUNT = 1897
+CORE_NATIVE_PATHS_SHA256 = '271ec800f08dbfe008fd1d51fcd8334fee49d3efbb366e67668d45e3813c0869'
+SERVICE_BOOTSTRAP_SOURCE = 'examples/hia_bootstrap/service_bootstrap_word.hepta'
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 
@@ -184,6 +189,24 @@ def publish_new(output, files):
             require(reader.read(name)[0] == raw, 'source capture publication bytes differ')
 
 
+def current_native_paths(authority):
+    """Admit only the retained Core domain and its one actual package dependency."""
+    require(type(authority) is dict and set(authority) == {'schema', 'paths'}
+            and authority['schema'] == 'hepta.hia.native-source-authority.v1',
+            'source authority schema differs')
+    paths = authority['paths']
+    require(type(paths) is list and len(paths) == CORE_NATIVE_SOURCE_COUNT + 1
+            and all(type(name) is str for name in paths)
+            and paths == sorted(set(paths)), 'original complete source path authority differs')
+    require(SERVICE_BOOTSTRAP_SOURCE in paths,
+            'complete source authority lacks the packaged service bootstrap source')
+    retained = [name for name in paths if name != SERVICE_BOOTSTRAP_SOURCE]
+    encoded = json.dumps(retained, ensure_ascii=True, separators=(',', ':')).encode('ascii')
+    require(sha256(encoded).hexdigest() == CORE_NATIVE_PATHS_SHA256,
+            'complete source authority differs from Core plus service bootstrap')
+    return paths
+
+
 def capture(source, expected_head, expected_tree, output):
     require(not sys.flags.optimize, 'source capture requires enabled assertions')
     source, output = Path(source), Path(output)
@@ -214,11 +237,7 @@ def capture(source, expected_head, expected_tree, output):
         require(authority_raw == git('show', expected_head + ':' + authority_name),
                 'source authority differs from selected Git content')
         authority = json.loads(authority_raw, object_pairs_hook=unique)
-        require(type(authority) is dict and set(authority) == {'schema', 'paths'}
-                and authority['schema'] == 'hepta.hia.native-source-authority.v1', 'source authority schema differs')
-        paths = authority['paths']
-        require(type(paths) is list and len(paths) == 1897 and all(type(name) is str for name in paths)
-                and paths == sorted(set(paths)), 'original complete source path authority differs')
+        paths = current_native_paths(authority)
         for name in paths:
             raw, info = reader.read(name)
             mode, kind, blob = tracked[name]

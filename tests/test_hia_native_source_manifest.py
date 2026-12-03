@@ -1,11 +1,12 @@
 """Real descriptor custody controls for the independent source capture."""
 from pathlib import Path
 import os
+import json
 import tempfile
 import unittest
 from unittest import mock
 
-from tools.capture_hia_native_source_manifest import SourceTree
+from tools.capture_hia_native_source_manifest import SourceTree, current_native_paths
 
 
 class NativeSourceManifestTests(unittest.TestCase):
@@ -127,6 +128,64 @@ class NativeSourceManifestTests(unittest.TestCase):
                     reader.read('part/item')
             self.assertEqual(changed, [True])
             self.assertEqual(path.read_bytes(), raw)
+
+
+class CurrentNativeAuthorityTests(unittest.TestCase):
+    service = 'examples/hia_bootstrap/service_bootstrap_word.hepta'
+
+    def authority(self):
+        root = Path(__file__).resolve().parents[1]
+        return json.loads((root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes())
+
+    def test_actual_current_authority_admits_the_complete_extended_domain(self):
+        authority = self.authority()
+        paths = current_native_paths(authority)
+        self.assertEqual(paths, authority['paths'])
+        self.assertEqual(len(paths), 1898)
+        self.assertEqual(paths.count(self.service), 1)
+
+    def test_previous_core_set_without_the_real_dependency_is_refused(self):
+        authority = self.authority()
+        authority['paths'].remove(self.service)
+        with self.assertRaisesRegex(ValueError, 'complete source path authority differs'):
+            current_native_paths(authority)
+
+    def test_equal_count_cannot_substitute_the_service_dependency(self):
+        authority = self.authority()
+        authority['paths'].remove(self.service)
+        authority['paths'].append('examples/hia_bootstrap/proof_cold_sha256_nonalias.hepta')
+        authority['paths'].sort()
+        with self.assertRaisesRegex(ValueError, 'lacks the packaged service bootstrap'):
+            current_native_paths(authority)
+
+    def test_equal_count_cannot_replace_a_retained_core_dependency(self):
+        authority = self.authority()
+        authority['paths'].remove('examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta')
+        authority['paths'].append('examples/hia_bootstrap/proof_cold_sha256_nonalias.hepta')
+        authority['paths'].sort()
+        with self.assertRaisesRegex(ValueError, 'differs from Core plus service bootstrap'):
+            current_native_paths(authority)
+
+    def test_extra_or_duplicate_paths_do_not_expand_the_domain(self):
+        for duplicate in (False, True):
+            with self.subTest(duplicate=duplicate):
+                authority = self.authority()
+                if duplicate:
+                    authority['paths'][-1] = authority['paths'][0]
+                else:
+                    authority['paths'].append('examples/hia_bootstrap/undeclared.hepta')
+                authority['paths'].sort()
+                with self.assertRaisesRegex(ValueError, 'complete source path authority differs'):
+                    current_native_paths(authority)
+
+    def test_authority_schema_remains_closed(self):
+        for key, value in (('schema', 'hepta.hia.native-source-authority.v2'),
+                           ('extra', 'unselected scope')):
+            with self.subTest(key=key):
+                authority = self.authority()
+                authority[key] = value
+                with self.assertRaisesRegex(ValueError, 'source authority schema differs'):
+                    current_native_paths(authority)
 
 
 class FrontendPreseedIdentityTests(unittest.TestCase):
