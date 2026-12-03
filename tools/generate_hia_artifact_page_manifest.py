@@ -31,7 +31,58 @@ TARGET = 'linux-x86_64-lp64'
 ABI = 'hia-byte-six-argument-v1'
 
 
-def recipes():
+NATIVE_WRAPPER_MODE = 4
+NATIVE_SCHEDULER_LIMIT = 1 << 20
+
+
+def native_scheduler_size(authority_path):
+    """Derive the exact complete native scheduler JSON extent from its owner.
+
+    Source pins and digest slots are fixed 64-byte lowercase hex fields. The
+    scheduler remains responsible for admitting every source and child; this
+    composition owner hashes its complete opaque output. No native input may
+    fall back to the historical 64 KiB wrapper.
+    """
+    from tools.hia_native_worker_source_authority import load_native_source_authority
+    from tools.hia_worker_protocol_model import worker_model
+    from tools.generate_hia_worker_manifest import recipes as worker_recipes
+
+    path = Path(authority_path)
+    before = path.read_bytes()
+    load_native_source_authority(path)
+    sizes = []
+    for protocol in ('02', '03'):
+        model = worker_model(ROOT, path, protocol=protocol)
+        selected = [record for record in worker_recipes(model)
+                    if (record.mode, record.role) == (9, 0)]
+        if len(selected) != 1:
+            raise ValueError('native scheduler owner record is not unique')
+        record = selected[0]
+        if (len(record.slots) > 512 or not 1 <= len(record.operations) <= 4096
+                or len(record.validators) > 512):
+            raise ValueError('native scheduler exceeds the original table budgets')
+        size = 0
+        for kind, value in record.operations:
+            if kind == 0 and isinstance(value, bytes) and value:
+                size += len(value)
+            elif kind == 1 and type(value) is int and 0 <= value < len(record.slots):
+                slot_kind, _, extra = record.slots[value]
+                if slot_kind not in (1, 2, 3) or (slot_kind != 3 and extra):
+                    raise ValueError('native scheduler digest slot shape differs')
+                size += 64
+            elif kind == 4 and isinstance(value, bytes) and len(value) > 8:
+                size += 64
+            else:
+                raise ValueError('native scheduler has a variable-width output operation')
+        if not 2 <= size <= NATIVE_SCHEDULER_LIMIT:
+            raise ValueError('complete native scheduler exceeds the original 1 MiB domain')
+        sizes.append(size)
+    if len(set(sizes)) != 1 or path.read_bytes() != before:
+        raise ValueError('native scheduler protocols or authority changed')
+    return sizes[0]
+
+
+def recipes(native_source_authority=None):
     entries = [
         image_recipe(1, 1, POLICY_SCHEMA, 'artifact-page-policy.image.bin',
                      'page/policy/manifest.json'),
@@ -57,11 +108,22 @@ def recipes():
                       base_bundle='schedulers.json', base_bundle_sha256=wrapper.digest(0),
                       page_bundle='page/manifest.json', page_bundle_sha256=wrapper.digest(1)))
     entries.append(wrapper)
+    if native_source_authority is not None:
+        extent = native_scheduler_size(native_source_authority)
+        native = Recipe(NATIVE_WRAPPER_MODE, 0, ['scheduler_base', 'page_manifest'],
+                        output_path='page-worker.json')
+        native.bounds(0, extent, extent)
+        native.bounds(1, 1, 8192)
+        native.child(1, 2, 0)
+        native.json(dict(schema=WORKER_SCHEMA, target=TARGET, abi=ABI,
+                         base_bundle='schedulers.json', base_bundle_sha256=native.digest(0),
+                         page_bundle='page/manifest.json', page_bundle_sha256=native.digest(1)))
+        entries.append(native)
     return entries
 
 
-def render():
-    entries = recipes()
+def render(native_source_authority=None):
+    entries = recipes(native_source_authority)
     for entry in entries:
         if (len(entry.slots) > 512 or not 1 <= len(entry.operations) <= 4096
                 or len(entry.validators) > 512):
@@ -102,14 +164,22 @@ def render():
         records=[dict(mode=e.mode, role=e.role, pieces=[*e.pieces, 'tables'],
             output=e.output_path, slot_count=len(e.slots),
             validator_count=len(e.validators)) for e in entries])
+    if native_source_authority is not None:
+        spec['native_scheduler_composition'] = dict(
+            mode=NATIVE_WRAPPER_MODE,
+            source_authority_sha256=sha256(Path(native_source_authority).read_bytes()).hexdigest(),
+            complete_scheduler_bytes=entries[-1].validators[0][2],
+            maximum_bytes=NATIVE_SCHEDULER_LIMIT,
+            historical_mode=3, historical_maximum_bytes=65536)
     return raw, table, spec
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--native-source-authority', type=Path)
     args = parser.parse_args()
-    source, table, spec = render()
+    source, table, spec = render(args.native_source_authority)
     for name, raw in ((SOURCE_PATH, source), (TABLE_PATH, table),
                       (MODEL_PATH, (json.dumps(spec, sort_keys=True, indent=2) + '\n').encode())):
         path = ROOT / name

@@ -37,7 +37,8 @@ def publish_page(recipe):
     recipe.publish('page/manifest.json', _manifest(recipe, 2, 0, *manifests))
 
 
-def wrap_page(recipe, scheduling):
-    wrapper = _manifest(recipe, 3, 0, scheduling, recipe.import_product('page/manifest.json'))
+def wrap_page(recipe, scheduling, *, native_source_authority=False):
+    mode = 4 if native_source_authority else 3
+    wrapper = _manifest(recipe, mode, 0, scheduling, recipe.import_product('page/manifest.json'))
     recipe.publish('page-worker.json', wrapper)
     return wrapper
