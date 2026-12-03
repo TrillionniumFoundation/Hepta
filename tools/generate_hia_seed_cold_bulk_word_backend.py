@@ -17,6 +17,7 @@ from tools.generate_hia_seed_cold_endian_shift_backend import MARK, cache_progra
 from tools.hia_seed_word_store import add_word_store
 from tools.hia_seed_constant_access import constant_access_program
 from tools.hia_seed_word_reads import guarded_word_read_program
+from tools.hia_seed_direct_edges import direct_edge_program
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = "7943019c96438fd6f39bcc3905061a4be8e56d86516fe28c5e4f82c0b96ff565"
@@ -120,8 +121,12 @@ def constant_program():
     return constant_access_program(original_program(), profile='bulk-word')
 
 
-def program():
+def word_read_program():
     return guarded_word_read_program(constant_program(), profile='bulk-word')
+
+
+def program():
+    return direct_edge_program(word_read_program(), profile='bulk-word')
 
 
 def main():

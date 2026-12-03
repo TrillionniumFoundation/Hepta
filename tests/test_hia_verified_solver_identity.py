@@ -11,6 +11,7 @@ import textwrap
 import unittest
 
 from tests.hia_verified_isolated_package import copy_verified_native_resources
+from tests.hia_verified_fixture_sources import copy_selected_machine_proof_sources
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +39,13 @@ def library_path():
 def proof(name='candidate.so'):
     from hepta.hia_verified_scalar import build_verified_scalar
     from tests.test_hia_program import arithmetic
-    return build_verified_scalar(arithmetic('int.div.checked', 'u64'), root / name)
+    from hepta.hia_cnf_native import NativeCnf, UNKNOWN
+    # Exercise the Z3 provider whose executed bytes this suite mutates. Keep
+    # the selected native decoder, but make native solving return no decision.
+    with (patch.object(NativeCnf, "solve_circuit", return_value=None),
+          patch.object(NativeCnf, "solve_artifact_wire", return_value=None),
+          patch.object(NativeCnf, "solve_sparse", return_value=(UNKNOWN, 0, 0))):
+        return build_verified_scalar(arithmetic('int.div.checked', 'u64'), root / name)
 def rejected(name='candidate.so'):
     try:
         proof(name)
@@ -56,6 +63,7 @@ class VerifiedSolverIdentityTests(unittest.TestCase):
             root = Path(directory)
             shutil.copytree(ROOT / "hepta", root / "hepta", ignore=shutil.ignore_patterns("__pycache__"))
             copy_verified_native_resources(ROOT, root)
+            copy_selected_machine_proof_sources(ROOT, root / "hepta")
             shutil.copytree(SOLVER, root / "z3", ignore=shutil.ignore_patterns("__pycache__"))
             result = subprocess.run([sys.executable, "-I", "-B", "-c",
                                      PRELUDE + textwrap.dedent(source), str(root), str(ROOT)],

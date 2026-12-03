@@ -514,7 +514,7 @@ def stage_semantic(build):
 
 def cold_sha(s):
     fallback = s.flat("cold_sha256_stream", "word")
-    fast = s.flat("cold_sha256_nonalias", "cold-endian-shift")
+    fast = s.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")
     image = s.framed(s.tool("cold_sha256_alias_packer", "word"),
                     b"HIASHA01", [fallback, fast],
                     "cold-SHA-exact-alias-dispatch-and-independent-policies")

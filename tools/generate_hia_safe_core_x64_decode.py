@@ -1732,15 +1732,18 @@ def mv_tree(s:readbuf, o:mutbuf, w:mutbuf, words:u64, count:u64) -> u64:
     steps = 0
     depth = 0
     paths = 0
+    visits = 0
     terminal_limit = 1 << mv_max_branch_depth(w)
-    while paths < terminal_limit:
+    while visits < terminal_limit:
         value = mv_next_terminal(s, o, w, words, count)
         if value == 0:
             return 0
         steps = steps + get(w, MV_STEPS)
         path_depth = MV_STACK_TOP - get(w, MV_LOW)
-        depth = choose(path_depth > depth, path_depth, depth)
-        paths = paths + 1
+        if mv_path_may_reach(o, w):
+            depth = choose(path_depth > depth, path_depth, depth)
+            paths = paths + 1
+        visits = visits + 1
         value = mv_fold_path(o, w, value)
         if value == 0:
             return 0
@@ -1786,19 +1789,26 @@ def mv_fold_path(o:mutbuf, w:mutbuf, terminal:u64) -> u64:
             put(w, MV_PREFIX, depth)
             return value
         predicate = get(w, frame + 8)
-        value = mv_node(o, w, 11, predicate - 1, value - 1, not_taken - 1)
-        if value == 0:
-            return 0
-        stopped = mv_join_abort(o, w, predicate - 1, get(w, MV_ABORT) - 1, get(w, frame + 24) - 1)
-        if stopped == 0:
-            return 0
-        put(w, MV_ABORT, stopped)
-        if mv_has_writable_loan(w):
-            after = mv_word(o, w, 11, 8, predicate - 1, get(w, MV_BYTE_AFTER) - 1,
-                            get(w, MV_BYTE_BRANCH + (depth - 1) * 8) - 1)
-            if after == 0:
+        known = mv_literal_predicate(o, w, predicate)
+        if known == 0:
+            value = mv_node(o, w, 11, predicate - 1, value - 1, not_taken - 1)
+            if value == 0:
                 return 0
-            put(w, MV_BYTE_AFTER, after)
+            stopped = mv_join_abort(o, w, predicate - 1, get(w, MV_ABORT) - 1, get(w, frame + 24) - 1)
+            if stopped == 0:
+                return 0
+            put(w, MV_ABORT, stopped)
+            if mv_has_writable_loan(w):
+                after = mv_word(o, w, 11, 8, predicate - 1, get(w, MV_BYTE_AFTER) - 1,
+                                get(w, MV_BYTE_BRANCH + (depth - 1) * 8) - 1)
+                if after == 0:
+                    return 0
+                put(w, MV_BYTE_AFTER, after)
+        elif known == 1:
+            value = not_taken
+            put(w, MV_ABORT, get(w, frame + 24))
+            if mv_has_writable_loan(w):
+                put(w, MV_BYTE_AFTER, get(w, MV_BYTE_BRANCH + (depth - 1) * 8))
         depth = depth - 1
     put(w, MV_PREFIX, 0)
     return value
@@ -2601,7 +2611,24 @@ def mv_cmovne(o:mutbuf, w:mutbuf, register:u64, source:u64) -> u64:
     put(w, register * 8, value)
     return 1
 
-def mv_literal_condition(o:mutbuf, w:mutbuf, condition:u64) -> u64:
+def mv_branch(o:mutbuf, w:mutbuf, pc:u64, condition:u64, target:u64) -> u64:
+    depth = get(w, MV_BRANCH_SEEN)
+    if depth >= mv_max_branch_depth(w) or target >= MAX_TEXT:
+        return 0
+    frame = mv_branch_frame(depth)
+    put(w, MV_BRANCH_SEEN, depth + 1)
+    if depth < get(w, MV_PREFIX):
+        # Nothing from an alternative prefix is reused. Replay starts from
+        # the fixed ABI state, chasing precisely the prior branch decisions.
+        if pc != get(w, frame):
+            return 0
+        taken = get(w, frame + 16)
+        if taken != 0:
+            put(w, MV_PC, target)
+        return mv_division_guard(o, w, condition, taken)
+    # Validate every original syntactic path, including its ABI and memory
+    # rules. Exact constants prune only the observable join and reachable
+    # path/depth accounting; they cannot hide an invalid dead return.
     # 0 is unknown, 1 is false and 2 is true. Only exact 64-bit literal
     # nodes qualify; no sample, solver outcome or prior path is reused.
     operation = get(w, MV_FLAGS)
@@ -2637,29 +2664,10 @@ def mv_literal_condition(o:mutbuf, w:mutbuf, condition:u64) -> u64:
     take = choose((condition & 1) == 0, positive, positive == False)
     product_flag = operation == OP_MUL and condition <= 3
     equality_flag = (operation == OP_TEST or operation == OP_CMP) and (condition == 4 or condition == 5)
-    return choose(known and (product_flag or equality_flag), choose(take, 2, 1), 0)
-
-def mv_branch(o:mutbuf, w:mutbuf, pc:u64, condition:u64, target:u64) -> u64:
-    depth = get(w, MV_BRANCH_SEEN)
-    if depth >= mv_max_branch_depth(w) or target >= MAX_TEXT:
-        return 0
-    literal = mv_literal_condition(o, w, condition)
-    if literal != 0:
-        taken = literal - 1
-        put(w, MV_PC, choose(taken != 0, target, get(w, MV_PC)))
-        return mv_division_guard(o, w, condition, taken)
-    frame = mv_branch_frame(depth)
-    put(w, MV_BRANCH_SEEN, depth + 1)
-    if depth < get(w, MV_PREFIX):
-        # Nothing from an alternative prefix is reused. Replay starts from
-        # the fixed ABI state, chasing precisely the prior branch decisions.
-        if pc != get(w, frame):
-            return 0
-        taken = get(w, frame + 16)
-        if taken != 0:
-            put(w, MV_PC, target)
-        return mv_division_guard(o, w, condition, taken)
-    predicate = mv_condition(o, w, condition)
+    if known and (product_flag or equality_flag):
+        predicate = mv_word(o, w, 2, 1, 0, 0, choose(take, 1, 0))
+    else:
+        predicate = mv_condition(o, w, condition)
     if predicate == 0:
         return 0
     put(w, frame, pc)
@@ -2667,6 +2675,83 @@ def mv_branch(o:mutbuf, w:mutbuf, pc:u64, condition:u64, target:u64) -> u64:
     put(w, frame + 16, 0)
     return mv_division_guard(o, w, condition, 0)
 
+
+def mv_literal_word(o:mutbuf,w:mutbuf,node:u64,before:u64) -> bool:
+    if node >= before or node >= get(w,MV_NODES):
+        return False
+    row=MV_HEADER+node*40
+    return get(o,row)==2 and get(o,row+8)==64
+
+def mv_literal_product_exceeds(a:u64,b:u64,limit:u64) -> bool:
+    # The low limbs and each cross limb fit a u64. At most one cross
+    # product is nonzero after the high/high overflow case is excluded.
+    if (a>>32)!=0 and (b>>32)!=0:
+        return True
+    low=(a&4294967295)*(b&4294967295)
+    cross=(a>>32)*(b&4294967295)+(a&4294967295)*(b>>32)
+    if (cross>>32)!=0:
+        return True
+    upper=(low>>32)+cross
+    if (upper>>32)!=0:
+        return True
+    product=(upper<<32)|(low&4294967295)
+    return product>limit
+
+def mv_literal_predicate(o:mutbuf,w:mutbuf,node:u64) -> u64:
+    # 0 is unknown, 1 is proved false, 2 is proved true. Only actual
+    # literal records and descending one-bit NOT edges are interpreted.
+    inverted=0
+    while node!=0 and node<=get(w,MV_NODES):
+        index=node-1
+        row=MV_HEADER+index*40
+        op=get(o,row)
+        if get(o,row+8)!=1:
+            return 0
+        if op==6:
+            child=get(o,row+16)
+            if child>=index:
+                return 0
+            node=child+1
+            inverted=inverted^1
+        else:
+            value=0
+            if op==2:
+                value=get(o,row+32)
+                if value>1:
+                    return 0
+            elif op==7 or op==8 or op==MV_PRODUCT_LIMIT:
+                left=get(o,row+16)
+                right=get(o,row+24)
+                if mv_literal_word(o,w,left,index)==False or mv_literal_word(o,w,right,index)==False:
+                    return 0
+                a=get(o,MV_HEADER+left*40+32)
+                b=get(o,MV_HEADER+right*40+32)
+                if op==MV_PRODUCT_LIMIT:
+                    third=get(o,row+32)
+                    if mv_literal_word(o,w,third,index)==False:
+                        return 0
+                    limit=get(o,MV_HEADER+third*40+32)
+                    value=choose(mv_literal_product_exceeds(a,b,limit),1,0)
+                else:
+                    value=choose(choose(op==7,a==b,a!=b),1,0)
+            else:
+                return 0
+            return 1+(value^inverted)
+    return 0
+
+def mv_path_may_reach(o:mutbuf,w:mutbuf) -> bool:
+    count=get(w,MV_BRANCH_SEEN)
+    if count>mv_max_branch_depth(w):
+        return True
+    depth=0
+    while depth<count:
+        frame=mv_branch_frame(depth)
+        known=mv_literal_predicate(o,w,get(w,frame+8))
+        taken=get(w,frame+16)!=0
+        if (known==1 and taken) or (known==2 and taken==False):
+            return False
+        depth=depth+1
+    return True
 '''
 
 QUERY_SOURCE = r'''
@@ -2796,6 +2881,62 @@ def query_source():
 ARTIFACT_SOURCE_PATH = 'examples/hia_bootstrap/safe_core_artifact_wire.hepta'
 
 
+
+def share_decoder_constant_returns(document):
+    """Share identical constant-return blocks in this private decoder author.
+
+    Each selected block executes one constant and returns only that constant.
+    Its incoming values remain in their original positions and none is read.
+    The entry, every decision and all other operations remain unchanged.
+    This leaves the native compiler and its original admission limits intact.
+    """
+    from copy import deepcopy
+    import json
+    from hepta.hia_program import verify_program
+    verify_program(document)
+    result = deepcopy(document)
+    for function in result['functions']:
+        representatives = {}
+        replacements = {}
+        for block in function['blocks']:
+            if block['id'] == function['entry'] or len(block['ops']) != 1:
+                continue
+            operation = block['ops'][0]
+            term = block['term']
+            if (operation['op'] != 'const' or operation['args']
+                    or len(operation['out']) != 1 or term['op'] != 'ret'
+                    or term['values'] != [operation['out'][0]['name']]):
+                continue
+            # Keep every type, attribute and other field in the comparison;
+            # normalize only the block label and its local SSA identifiers.
+            shape = deepcopy(block)
+            del shape['id']
+            for index, parameter in enumerate(shape['params']):
+                parameter['name'] = 'parameter_' + str(index)
+            shape['ops'][0]['out'][0]['name'] = 'returned_constant'
+            shape['term']['values'] = ['returned_constant']
+            key = json.dumps(shape, sort_keys=True, separators=(',', ':'))
+            if key in representatives:
+                replacements[block['id']] = representatives[key]
+            else:
+                representatives[key] = block['id']
+        for block in function['blocks']:
+            term = block['term']
+            if term['op'] == 'jump':
+                edges = [term]
+            elif term['op'] == 'branch':
+                edges = [term['then'], term['else']]
+            elif term['op'] == 'ret':
+                edges = []
+            else:
+                raise ValueError('private decoder terminator outside the author domain')
+            for edge in edges:
+                edge['target'] = replacements.get(edge['target'], edge['target'])
+        function['blocks'] = [block for block in function['blocks']
+                              if block['id'] not in replacements]
+    verify_program(result)
+    return result
+
 def document(*, artifact_wire=False):
     class Constants(ast.NodeTransformer):
         def visit_Name(self, node):
@@ -2828,8 +2969,9 @@ def artifact_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         functions.append({'name': names[node.name], 'params': [builder.param(value) for value in builder.params],
                           'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
                           'entry': 'b0', 'blocks': builder.blocks})
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v8', 'module': ('safe_core_artifact_wire' if artifact_wire else 'safe_core_x64_decode'),
-                                  'functions': functions})
+    result = compact_authoring_cfg({'schema': 'hepta.hia.program.v8', 'module': ('safe_core_artifact_wire' if artifact_wire else 'safe_core_x64_decode'),
+                                    'functions': functions})
+    return result if artifact_wire else share_decoder_constant_returns(result)
 
 
 if __name__ == '__main__':

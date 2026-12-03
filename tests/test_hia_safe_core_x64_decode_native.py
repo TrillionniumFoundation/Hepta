@@ -130,6 +130,60 @@ class SafeCoreX64DecodeNativeTests(unittest.TestCase):
             with self.subTest(case=name):
                 self.assertIsNone(project(raw, calls))
 
+    def test_literal_dead_frames_do_not_inflate_depth_or_hide_invalid_abi(self):
+        from hepta.hia_machine_x64 import Code
+
+        def project(right, condition, prefix, invalid=None):
+            code = Code()
+            if prefix:
+                code.alu_imm('sub', 'rsp', prefix)
+            code.mov_imm('rax', 7)
+            if right is None:
+                code.mov_rr('rcx', 'rdi')
+            else:
+                code.mov_imm('rcx', right)
+            code.cmp('rax', 'rcx')
+            code.jcc(condition, 'branch')
+            if prefix:
+                code.alu_imm('add', 'rsp', prefix)
+            code.ret()
+            code.label('branch')
+            if invalid:
+                if prefix:
+                    code.alu_imm('add', 'rsp', prefix)
+                if invalid == 'callee-saved':
+                    code.mov_imm('rbx', 99)
+                elif invalid == 'return-word':
+                    code.alu_imm('add', 'rsp', 8)
+                else:
+                    raise AssertionError(invalid)
+                code.ret()
+            else:
+                code.alu_imm('sub', 'rsp', 8)
+                code.call('abort')
+                code.ud2()
+            text, relocations = code.finalize()
+            calls = {r['offset'] - 1: r['symbol'] for r in relocations}
+            return self.native.project_scalar_values(
+                {'text': text, 'entry': 0, 'calls': calls}, int(right is None))
+
+        for right in (7, 8, None):
+            for condition in ('e', 'ne'):
+                for prefix in (0, 16):
+                    with self.subTest(right=right, condition=condition, prefix=prefix):
+                        result = project(right, condition, prefix)
+                        self.assertIsNotNone(result)
+                        reaches_abort = right is None or ((right == 7) == (condition == 'e'))
+                        self.assertEqual(result[3]['maximum_observed_stack_bytes'],
+                                         prefix + (16 if reaches_abort else 0))
+        # Literal impossibility changes only the depth counter. The same
+        # syntactic paths must still satisfy the original return/ABI checks.
+        for prefix in (0, 16):
+            for invalid in ('callee-saved', 'return-word'):
+                with self.subTest(prefix=prefix, invalid=invalid):
+                    self.assertIsNone(project(8, 'e', prefix, invalid))
+
+
     def test_projection_requires_guarded_division_and_models_masked_cl_shifts(self):
         from hepta.hia_machine_x64 import Code
         from hepta.hia_cnf_native import (

@@ -52,7 +52,7 @@ class PrivateLiteralTests(unittest.TestCase):
 
     def test_complete_original_inverse_and_checked_in_author_output(self):
         old = ast.parse(author.word_read_program())
-        current = ast.parse(author.program())
+        current = ast.parse(author.private_literal_only_program())
         inverse = copy.deepcopy(current)
         self.assertEqual([node.name for node in inverse.body[-4:]],
                          ['private_literal_list_has', 'private_literal_edge', 'private_literal_dead', 'private_shift_literal'])

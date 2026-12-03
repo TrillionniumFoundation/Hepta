@@ -45,7 +45,7 @@ INPUT_PINS = {
     "tools/generate_hia_cold_cli.py": "9e0ff0d0619280a83edc623d1a741585ad729c702cd7bbbc643dcc889f7850ab",
     "tools/generate_hia_cold_build_entry.py": "03780d92c1670159c1f5931eb8680041a2a3de1c94aee02668c96c29a1317d5b",
     "tools/generate_hia_cold_master_common.py": "8841e374540beffa5a2b1e9ea4e0db4bdd1b44ddbb543837738af989acb725b4",
-    "tools/generate_hia_release_owner.py": "ce4af9d5b075a692b2bcd438eabf02bdcababd653ed9fa7862ce137fd8936799",
+    "tools/generate_hia_release_owner.py": "f2f4279f5e7e4b5487713ef362e9f693e3f4a33a3be5965a7d5f098cd89a56a2",
     "tools/generate_hia_release_build_entry.py": "206caa6e902629c97e191ea9a76f8b65e5331b47c84971f6d7065c55fba32622",
     "tools/hia_cold_build_entry_syscalls.S": "a3b5851b8236644c1d32085815774dd032cb4f7e6871f1bf340b653a5e57a44d",
 }

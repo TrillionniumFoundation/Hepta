@@ -53,9 +53,9 @@ def trapped(native):
   native._entry(ctypes.byref(buf,64),64,ctypes.byref(buf,512),64,ctypes.byref(buf,1024),64);os._exit(111)
  _,status=os.waitpid(child,0);assert os.WIFSIGNALED(status) and os.WTERMSIG(status)==signal.SIGILL,status
  assert shared[:]==initial;del buf;shared.close()
-def qualify(bootstrap, output):
+def qualify(bootstrap, output, *, original_component=False):
  out=Path(output).resolve();out.mkdir(mode=0o700,exist_ok=False)
- report=dict(schema='hepta.hia.private-literal-native-qualification.v1',passed=False,whole_cold_qualified=False,exhaustive_graphs=0,controls=[],mutants={},rejections=0)
+ report=dict(schema='hepta.hia.private-literal-native-qualification.v1',profile='original-private-literal' if original_component else 'complete-composed-backend',passed=False,whole_cold_qualified=False,exhaustive_graphs=0,controls=[],mutants={},rejections=0)
  records=(out/'observations.jsonl').open('x',buffering=1);seeds=None
  def save():
   if seeds is not None:seeds.save()
@@ -81,10 +81,12 @@ def qualify(bootstrap, output):
    mutant=scope(HELPERS.replace(before,after));caught=[c['name'] for c in controls if analyze(c['wire'],c['literal'],mutant)!=c['elide']]
    assert caught,name;report['mutants'][name]=caught
   parent_py = author.word_read_program()
-  parent_source = render_assembly(document(parent_py, 'seed_cold_endian_shift_backend')).encode()
-  source = (ROOT/'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta').read_bytes()
-  assert source == render_assembly(document(author.program(), 'seed_cold_endian_shift_backend')).encode()
-  captured = {name:(ROOT/name).read_bytes() for name in ('tools/hia_seed_private_literals.py', 'tools/hia_seed_private_literal_controls.py', 'tools/qualify_hia_seed_private_literals.py', 'tools/generate_hia_seed_cold_endian_shift_backend.py', 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta')}
+  parent_source = render_assembly(document(parent_py if original_component else author.liveness_direct_edge_program(), 'seed_cold_endian_shift_backend')).encode()
+  final_source = (ROOT/'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta').read_bytes()
+  assert final_source == render_assembly(document(author.program(), 'seed_cold_endian_shift_backend')).encode()
+  source = render_assembly(document(source_program(parent_py), 'seed_cold_endian_shift_backend')).encode() if original_component else final_source
+  report['current_component_source'] = pin(source)
+  captured = {name:(ROOT/name).read_bytes() for name in ('tools/hia_seed_private_literals.py', 'tools/hia_seed_private_literal_controls.py', 'tools/qualify_hia_seed_private_literals.py', 'tools/hia_seed_composed_backend.py', 'tools/hia_seed_scalar_liveness.py', 'tools/generate_hia_seed_cold_endian_shift_backend.py', 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta')}
   report['source_pins'] = {name:pin(raw) for name,raw in captured.items()}
   for bad in (parent_py+'\n',parent_py.replace('def generate(','def unknown_generate('),source_program(parent_py)):
    try:source_program(bad)
@@ -136,7 +138,8 @@ def main():
  parser=argparse.ArgumentParser(description=__doc__)
  parser.add_argument('--bootstrap',type=Path,required=True)
  parser.add_argument('--output',type=Path,required=True)
+ parser.add_argument('--original-component',action='store_true')
  args=parser.parse_args()
- qualify(args.bootstrap,args.output)
+ qualify(args.bootstrap,args.output,original_component=args.original_component)
 
 if __name__=='__main__':main()

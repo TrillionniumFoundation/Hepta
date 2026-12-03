@@ -1,4 +1,4 @@
-"""Keep the private SHA schedule in a bounded sixteen-word scalar window.
+"""Keep the private SHA schedule in six live words across each source edge.
 
 The input is the exact retained scheduled nonalias author. Only compress and
 its three private helpers change. Stream validation, padding, byte copies and
@@ -17,16 +17,21 @@ CHAIN = 'abcdefgh'
 
 
 def _body():
-    text = 'schedule_at = 512 + i * 8\nround_at = i * 8\n'
+    # Six live words stay within the source compiler's sixteen-argument edges.
+    # At each iteration they hold W[i-16], W[i-6], W[i-5], W[i-4], W[i-2], W[i-1].
+    text = 'schedule_at = 512 + i * 8\nround_at = i * 8\ncold_prior = cold_carry_0\n'
     for j in range(4):
-        text += f'''x = cold_schedule_{(j + 1) % 16}
-y = cold_schedule_{(j + 14) % 16}
+        newer = f'cold_carry_{4 + j}' if j < 2 else f'cold_schedule_{j - 2}'
+        middle = 'word_load(w, schedule_at - 56)' if j == 0 else f'cold_carry_{j}'
+        text += f'''x = word_load(w, schedule_at - {120 - j * 8})
+y = {newer}
 cold_x = x * 4294967297
 cold_y = y * 4294967297
 sx = (cold_x >> 7) ^ (cold_x >> 18) ^ (x >> 3)
 sy = (cold_y >> 17) ^ (cold_y >> 19) ^ (y >> 10)
-cold_schedule_{j} = (cold_schedule_{j} + sx + cold_schedule_{(j + 9) % 16} + sy) & 4294967295
+cold_schedule_{j} = (cold_prior + sx + {middle} + sy) & 4294967295
 word_store(w, schedule_at + {j * 8}, cold_schedule_{j})
+cold_prior = x
 cold_e = e * 4294967297
 s1 = (cold_e >> 6) ^ (cold_e >> 11) ^ (cold_e >> 25)
 choose_bits = g ^ (e & (f ^ g))
@@ -45,9 +50,7 @@ c = b
 b = a
 a = (t1 + t2) & 4294967295
 '''
-    text += '\n'.join(f'cold_rotated_{k} = cold_schedule_{k}' for k in range(4)) + '\n'
-    text += '\n'.join(f'cold_schedule_{k} = cold_schedule_{k + 4}' for k in range(12)) + '\n'
-    text += '\n'.join(f'cold_schedule_{12 + k} = cold_rotated_{k}' for k in range(4)) + '\n'
+    text += 'cold_carry_0 = x\ncold_carry_1 = cold_carry_4\ncold_carry_2 = cold_carry_5\ncold_carry_3 = cold_schedule_0\ncold_carry_4 = cold_schedule_2\ncold_carry_5 = cold_schedule_3\n'
     return ast.parse(text + 'i = i + 4\n').body
 
 
@@ -100,13 +103,14 @@ def source_program(parent):
     if restore.restored_chain_reads != 8:
         raise ValueError('fixed SHA final chaining reads differ')
     preload = ast.parse('\n'.join(
-        f'cold_schedule_{k} = word_load(w, {512 + k * 8})' for k in range(16))).body
+        f'cold_carry_{k} = word_load(w, {512 + index * 8})'
+        for k, index in enumerate((0, 10, 11, 12, 14, 15)))).body
     loop = ast.While(test=ast.parse('i < 64', mode='eval').body, body=_body(), orelse=[])
     compression.body[at:at + len(expected_calls)] = preload + [loop]
     module.body = [node for node in module.body if node.name not in HELPERS]
-    # At i=16, scalar k is W[i-16+k]. Four recurrences overwrite slots 0..3
-    # only after their operands are read. Rotation establishes this invariant
-    # at i+4, and every original schedule address is written before its round.
+    # All six carried words map to the documented offsets at i=16. The four
+    # recurrences preserve the ordered schedule stores; the final six moves
+    # establish the same offsets at i+4 without changing the state ABI.
     old_functions = {node.name: node for node in original.body}
     inverse = copy.deepcopy(module)
     inverse.body = [copy.deepcopy(old_functions[node.name]) if node.name == 'compress' else node

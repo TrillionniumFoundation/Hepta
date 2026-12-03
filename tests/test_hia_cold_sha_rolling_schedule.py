@@ -14,7 +14,7 @@ import unittest
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_cold_sha_alias import (
-    document, rolling_nonalias_source, scheduled_nonalias_source,
+    document, proof_nonalias_source, rolling_nonalias_source, scheduled_nonalias_source,
 )
 from tools.hia_cold_sha_rolling_schedule import source_program
 
@@ -48,6 +48,11 @@ class DAG:
         return ('node', value.index) if isinstance(value, Term) else ('u64', value)
 
     def op(self, kind, left, right=None):
+        if kind == 'Sub':
+            # Only concrete bounded address subtraction is admitted here.
+            assert type(left) is int and type(right) is int
+            assert 0 <= right <= left <= MASK
+            return left - right
         if right is None:
             if isinstance(left, int):
                 return int.from_bytes(left.to_bytes(8, 'little'), 'big')
@@ -169,12 +174,12 @@ class ColdShaRollingScheduleTests(unittest.TestCase):
         self.assertEqual(sha256(self.old_source.encode()).hexdigest(),
                          '0423b6505fe15715732e09522a287aa14d3b89295d27db9325fabbb4fb66be5e')
         self.assertEqual(sha256(self.new_source.encode()).hexdigest(),
-                         '0d2bfb2c080dacf5f77341df31727796c5a0ac49bc30e2c27e827b8f5898b4fd')
-        raw = render_assembly(document(self.new_source, 'cold_sha256_nonalias',
+                         '57bafe88525892a875e2fd088062cf746dd8dd9b0fbc5ed95e758263ba69f1dd')
+        raw = render_assembly(document(self.new_source, 'cold_sha256_nonalias_rolling',
                                        literal_operands=True)).encode()
         self.assertEqual(sha256(raw).hexdigest(),
-                         '086c7c224d856336556d0815399f602bed148f807991272f67a0d26caf9570e8')
-        self.assertEqual(raw, (ROOT/'examples/hia_bootstrap/cold_sha256_nonalias.hepta').read_bytes())
+                         '4f357a9d36c14aad381b9b35440fae48f7f656251954d576ad4487660f0fa6a0')
+        self.assertEqual(raw, (ROOT/'examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta').read_bytes())
 
     def test_complete_full_u64_state_and_schedule_trace_are_equal(self):
         dag = DAG()
@@ -187,7 +192,7 @@ class ColdShaRollingScheduleTests(unittest.TestCase):
             self.assertEqual(actual['final_state'][index],
                              dag.code(dag.term(('initial-u64', index))))
         self.assertEqual((len(old.loads), len(old.writes)), (176, 96))
-        self.assertEqual((len(new.loads), len(new.writes)), (120, 72))
+        self.assertEqual((len(new.loads), len(new.writes)), (170, 72))
         self.assertEqual(new.calls, ['compress'])
         self.assertEqual(new.loops[-1]['counter_values'], list(range(16, 64, 4)))
 
@@ -203,12 +208,11 @@ class ColdShaRollingScheduleTests(unittest.TestCase):
 
     def test_wrong_recurrence_constant_rotation_full_width_and_write_are_rejected(self):
         controls = {
-            'recurrence': ('cold_schedule_0 + sx + cold_schedule_9 + sy',
-                           'cold_schedule_0 + sx + cold_schedule_8 + sy'),
+            'recurrence': ('cold_prior + sx + word_load(w, schedule_at - 56) + sy',
+                           'cold_prior + sx + word_load(w, schedule_at - 64) + sy'),
             'round-constant': ('word_load(w, round_at + 0)',
                                'word_load(w, round_at + 8)'),
-            'rotation': ('cold_schedule_0 = cold_schedule_4',
-                         'cold_schedule_0 = cold_schedule_5'),
+            'rotation': ('cold_carry_0 = x', 'cold_carry_0 = cold_carry_1'),
             'full-u64-chain': ('a = word_load(w, 1024)',
                                'a = word_load(w, 1024) & 4294967295'),
             'schedule-write': ('word_store(w, schedule_at + 0, cold_schedule_0)', '0'),
@@ -224,6 +228,38 @@ class ColdShaRollingScheduleTests(unittest.TestCase):
                 except AssertionError:
                     continue
                 self.assertNotEqual(actual, expected)
+
+    def test_proof_profile_keeps_the_original_source_and_assembly(self):
+        source = proof_nonalias_source()
+        self.assertEqual(sha256(source.encode()).hexdigest(),
+                         '1d681d9790960ed11820af77fde9a1ddb945db74bab249a751eed9a442b41131')
+        raw = render_assembly(document(source, 'cold_sha256_nonalias')).encode()
+        self.assertEqual((len(raw), sha256(raw).hexdigest()),
+                         (54403, '3c46f59b647de5998f71e995c0496b110bf9138a50f6ade926f445a1345d4ce0'))
+        self.assertEqual(raw, (ROOT/'examples/hia_bootstrap/cold_sha256_nonalias.hepta').read_bytes())
+
+    def test_both_profiles_fit_the_existing_source_compiler_argument_limit(self):
+        for source, name, literals in ((proof_nonalias_source(), 'cold_sha256_nonalias', False),
+                                       (self.new_source, 'cold_sha256_nonalias_rolling', True)):
+            doc = document(source, name, literal_operands=literals)
+            for function in doc['functions']:
+                self.assertLessEqual(len(function['params']), 16)
+                for block in function['blocks']:
+                    self.assertLessEqual(len(block['params']), 16)
+                    term = block['term']
+                    edges = [term] if term['op'] == 'jump' else [term['then'], term['else']] if term['op'] == 'branch' else []
+                    for edge in edges:
+                        self.assertLessEqual(len(edge['args']), 16)
+                    for operation in block['ops']:
+                        if operation['op'] == 'call':
+                            self.assertLessEqual(len(operation['args']), 16)
+
+    def test_address_subtraction_rejects_symbolic_or_underflowing_operands(self):
+        dag = DAG()
+        self.assertEqual(dag.op('Sub', 1184, 56), 1128)
+        for left, right in ((0, 1), (1 << 64, 1), (5, -1), (dag.term(('input', 0)), 1), (4, dag.term(('input', 1)))):
+            with self.subTest(left=left, right=right), self.assertRaises(AssertionError):
+                dag.op('Sub', left, right)
 
     def test_changed_source_parent_is_refused(self):
         with self.assertRaisesRegex(ValueError, 'fixed scheduled SHA parent'):

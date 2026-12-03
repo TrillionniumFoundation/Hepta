@@ -394,6 +394,26 @@ class ProofContractTests(AgentToolCase):
         result = self.reject("hia_verify", recorded["arguments"])
         self.assertEqual(result["error"]["code"], "E_HIA_PROOF_SCOPE")
 
+    def test_cached_checker_selection_cannot_be_substituted(self):
+        candidate = self.prepare()
+        self.session.verify(candidate)
+        recorded = self.last_verification_call()
+        changed = deepcopy(recorded["response"])
+        changed["result"]["checks"][0]["checker"]["native_selection_sha256"] = "0" * 64
+        self.replace_cached_response(changed)
+        result = self.reject("hia_verify", recorded["arguments"])
+        self.assertEqual(result["error"]["code"], "E_HIA_PROOF_SCOPE")
+
+    def test_cached_checker_requires_its_original_native_selection(self):
+        candidate = self.prepare()
+        self.session.verify(candidate)
+        recorded = self.last_verification_call()
+        changed = deepcopy(recorded["response"])
+        del changed["result"]["checks"][0]["checker"]["native_selection_sha256"]
+        self.replace_cached_response(changed)
+        result = self.reject("hia_verify", recorded["arguments"])
+        self.assertEqual(result["error"]["code"], "E_HIA_PROOF_SCOPE")
+
     def test_cached_valid_shape_cannot_change_the_retained_checker_conclusion(self):
         base = self.prepare()
         candidate = self.session.import_program(add_program(optimized=True))

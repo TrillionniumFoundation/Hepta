@@ -1006,7 +1006,11 @@ def _stage_source_members(work, stage, admitted, members, publish, *, compiler_b
             raise ValueError('native release plan differs from its directory bootstrap')
         yield from schedule[1:]
 
+    seen_planned_members = set()
     for index, ((name, packer, sources), owner) in enumerate(planned_members()):
+        if name in seen_planned_members:
+            raise ValueError('duplicate compiled Store member: ' + name)
+        seen_planned_members.add(name)
         if pack_directory is None and name != 'hia-directory-package-build':
             raise ValueError('the first native release member must bootstrap its directory packer')
         if owner == index:
@@ -1052,12 +1056,10 @@ def _stage_source_members(work, stage, admitted, members, publish, *, compiler_b
             verify_adapter(product, images[name + '.hepta'], binding, entries=(0,))
         if not product.startswith(b'\x7fELF'):
             raise ValueError('native source member returned an invalid release program: ' + name)
-        if name in products:
-            raise ValueError('duplicate compiled Store member: ' + name)
-        if name in members:
+        if name in products or name in members:
             # The bootstrap capture tool is also rebuilt by the ordinary native
-            # member plan. Its captured bytes must agree before the same staged
-            # identity can be reused; every other repeated product is refused.
+            # member plan. Its complete bytes must match the captured or staged
+            # identity; every other repeated product is refused.
             if name != 'hia-source-capture' or product != captured(name):
                 raise ValueError('duplicate compiled Store member: ' + name)
         else:

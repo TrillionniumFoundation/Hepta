@@ -8,6 +8,7 @@ The checked-in HIA packer contains the fixed mechanical template and produces
 both relative jumps from actual supplied flat extents without a host linker.
 """
 from pathlib import Path
+from hashlib import sha256
 import ast,copy,struct,subprocess,tempfile
 from tools.generate_hia_cold_sha256_stream import source_program as original_source,Builder as WordBuilder
 from tools.generate_hia_selfhost import compact_authoring_cfg,total_scalar_functions
@@ -316,6 +317,39 @@ def static_schedule_blocks(module):
     return module
 
 
+def proof_nonalias_source():
+    """Retained proof profile from 22b2bcd5, independent of the cold companion."""
+    module=ast.parse(original_source())
+    compression=next(n for n in module.body if isinstance(n,ast.FunctionDef) and n.name=='compress')
+    algebra=LowWordAlgebra();algebra.visit(compression)
+    assert algebra.removed==48
+    stream=next(n for n in module.body if isinstance(n,ast.FunctionDef) and n.name=='stream')
+    update=next(n for n in stream.body if isinstance(n,ast.If) and ast.unparse(n.test)=='op == 1')
+    loop=next(n for n in update.body if isinstance(n,ast.While));fast=loop.body[0]
+    assert isinstance(fast,ast.If) and ast.unparse(fast.test)=='used == 0 and length(s) - i >= 64'
+    body=''
+    for index in range(8):
+        body+=f'cold_transfer = word_load(s, i + {index*8})\nword_store(w, {1112+index*8}, cold_transfer)\n'
+    fast.body=ast.parse(body+'compress(w)\ni = i + 64\n').body
+    BooleanAlgebra().visit(compression)
+    loops = [n for n in compression.body if isinstance(n, ast.While)]
+    assert len(loops) == 3
+    replace_be(loops[0])
+    compression.body.remove(loops[1])
+    first_rounds = copy.deepcopy(loops[2])
+    hoist_round(first_rounds, 4, first=True)
+    at = compression.body.index(loops[2])
+    compression.body[at:at] = first_rounds.body
+    hoist_round(loops[2], 4)
+    fused = copy.deepcopy(loops[2])
+    loops[2].test = ast.parse('i < 16',mode='eval').body
+    fuse_schedule_round(fused,4)
+    compression.body.insert(compression.body.index(loops[2])+1,fused)
+    source=ast.unparse(ast.fix_missing_locations(module))+'\n'
+    if sha256(source.encode()).hexdigest() != '1d681d9790960ed11820af77fde9a1ddb945db74bab249a751eed9a442b41131':
+        raise ValueError('retained proof SHA source profile differs')
+    return source
+
 def nonalias_source():
     module=ast.parse(original_source())
     compression=next(n for n in module.body if isinstance(n,ast.FunctionDef) and n.name=='compress')
@@ -428,7 +462,7 @@ def put(o:mutbuf,at:u64,value:u64) -> u64:
     return s
 
 def document(source,module,*,literal_operands=False):
-    assert not literal_operands or module=='cold_sha256_nonalias'
+    assert not literal_operands or module in ('cold_sha256_nonalias', 'cold_sha256_nonalias_rolling')
     builder_class=ColdShaLiteralBuilder if literal_operands else Builder
     nodes=ast.parse(source).body;names={n.name:'f'+str(i)for i,n in enumerate(nodes)}
     signatures={n.name:([a.annotation.id for a in n.args.args],n.returns.id)for n in nodes}
@@ -439,7 +473,14 @@ def document(source,module,*,literal_operands=False):
     return compact_authoring_cfg({'schema':'hepta.hia.program.v9','module':module,'functions':functions})
 
 def main():
-    for name,source,literal_operands in [('cold_sha256_nonalias',rolling_nonalias_source(),True),('cold_sha256_alias_packer',packer_source(),False)]:
-        doc=document(source,name,literal_operands=literal_operands);raw=render_assembly(doc).encode();(ROOT/'examples/hia_bootstrap'/(name+'.hepta')).write_bytes(raw)
+    profiles = [('cold_sha256_nonalias',proof_nonalias_source(),False),
+                ('cold_sha256_nonalias_rolling',rolling_nonalias_source(),True),
+                ('cold_sha256_alias_packer',packer_source(),False)]
+    for name,source,literal_operands in profiles:
+        doc=document(source,name,literal_operands=literal_operands)
+        raw=render_assembly(doc).encode()
+        if name=='cold_sha256_nonalias' and sha256(raw).hexdigest()!='3c46f59b647de5998f71e995c0496b110bf9138a50f6ade926f445a1345d4ce0':
+            raise ValueError('retained proof SHA assembly differs')
+        (ROOT/'examples/hia_bootstrap'/(name+'.hepta')).write_bytes(raw)
         print(name,len(raw),len(doc['functions']),sum(len(f['blocks'])for f in doc['functions']),sum(len(b['ops'])for f in doc['functions']for b in f['blocks']))
 if __name__=='__main__':main()
