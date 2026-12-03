@@ -14,10 +14,11 @@ from tools.generate_hia_seed_endian_backend import program as endian
 from tools.generate_hia_seed_cold_backend import program as cold
 from tools.generate_hia_seed_cold_bulk_word_backend import program as combined
 from tools.hia_seed_word_store import add_word_store
-from tools.generate_hia_cold_qualification_driver import policy_source
 from tools.generate_hia_cold_toolchain_build import Stage, PROFILE_SOURCE
 from tools.hia_native_cold_preseed import Builder, PROFILE_SOURCE as PRESEED_PROFILES
-from tests.test_hia_cold_driver_frame import original_source as original_word_driver
+from tests.test_hia_cold_driver_frame import (
+    original_source as original_word_driver, policy_source,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -65,7 +65,7 @@ jobs:
           tests.test_hia_safe_core_decoder_author_budget
           tests.test_hia_cold_master_idle_scheduler
           tests.test_hia_cold_codec_loops
-          tests.test_hia_cold_checked_copies
+          tests.test_hia_cold_checked_copies tests.test_hia_cold_checked_copy_history
       - name: Construct and qualify the actual native cold compiler
         shell: bash
         run: |
@@ -171,3 +171,4 @@ jobs:
             ${{ runner.temp }}/verified-decoder/
             ${{ runner.temp }}/verified-cnf/
           if-no-files-found: warn
+

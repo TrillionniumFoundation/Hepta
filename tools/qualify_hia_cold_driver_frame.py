@@ -30,6 +30,7 @@ from tools.generate_hia_cold_document import bulk_word_document
 from tools.generate_hia_cold_qualification_driver import policy_source, template
 from tools.generate_hia_cold_qualification_plan import Plan
 from tools.hia_cold_driver_frame import CALL_SHA256, PUT_SHA256, guarded_driver_frame
+from tools.hia_cold_codec_loops import original_checked_driver_source
 from tools.hia_native_seed_test_support import NativeSeeds
 
 
@@ -770,7 +771,7 @@ def pin(raw):
 
 
 def sources():
-    framed = policy_source(digest_memo=False)
+    framed = original_checked_driver_source(policy_source(digest_memo=False))
     tree = ast.parse(framed)
     call = next(node for node in tree.body if node.name == "call")
     call.body = call.body[1:]

@@ -239,6 +239,7 @@ jobs:
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_cold_chunk_digest_memo tests.test_hia_cold_driver_frame \
             tests.test_hia_cold_bulk_word tests.test_hia_cold_driver_frame_current \
+            tests.test_hia_cold_checked_copy_history \
             2>&1 | tee "$HIA_DERIVATION/digest-memo-source-tests.log"
           mkdir "$HIA_DERIVATION/digest-memo-empty-cache"
           python -I -B -X "pycache_prefix=$HIA_DERIVATION/digest-memo-empty-cache" - <<'PY_FRAME' \

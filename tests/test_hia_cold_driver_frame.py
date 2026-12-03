@@ -7,13 +7,20 @@ from unittest.mock import patch
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_cold_document import bulk_word_document
-from tools.generate_hia_cold_qualification_driver import policy_source
+from tools.generate_hia_cold_qualification_driver import policy_source as current_policy_source
+from tools.hia_cold_codec_loops import original_checked_driver_source
 from tools.hia_cold_driver_frame import guarded_driver_frame
 
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL_WORD_SHA256 = "5566029a44371bc4260d8fbe370eae41905e227bf150c47bfb48547c987efaf2"
 ORIGINAL_BYTE_SHA256 = "8c6089f65e036dd09c71054bf291e948ec0e76ff9f2efe197763e5ba92f63aed"
+
+
+def policy_source(*, word=True, digest_memo=True):
+    """Retain the original non-memo frame view and the actual current driver."""
+    current = current_policy_source(word=word, digest_memo=digest_memo)
+    return current if digest_memo else original_checked_driver_source(current)
 
 
 def original_source():

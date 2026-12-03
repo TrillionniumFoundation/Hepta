@@ -195,3 +195,67 @@ def specialize(source, *, packing=False):
     if changed != expected:
         raise ValueError('private cold codec function set differs')
     return ast.unparse(ast.fix_missing_locations(tree)) + '\n'
+
+
+# Complete non-memo driver views before/after the two checked-copy branches.
+# These are historical comparison inputs only; current authoring and native
+# execution continue to consume the complete physical current driver.
+_CHECKED_DRIVER_HISTORY = {
+    'cf80c2a4e70446b1973148eadb3033ee5625ce19ff57f9ff3162f7140eadd568':
+        (63639, False, 63504, '8c6089f65e036dd09c71054bf291e948ec0e76ff9f2efe197763e5ba92f63aed'),
+    '1f024a3b462f6e8bb7077ce474a5bf61112148f23de89085aa3fa07890c6ad47':
+        (64330, True, 63932, '9f24a9b96115a6ce59d13a0c58878fd948b7972b501d58bc1004497f8649d593'),
+}
+
+
+def original_checked_driver_source(source):
+    """Invert this exact copy layer for the two complete historical views.
+
+    Both endpoints are full-source byte identities. No changed guard, helper,
+    whitespace, duplicate function or already historical source is admitted.
+    The new physical source is never returned as a historical qualification.
+    """
+    raw = source.encode('utf-8')
+    identity = _CHECKED_DRIVER_HISTORY.get(sha256(raw).hexdigest())
+    if identity is None or len(raw) != identity[0]:
+        raise ValueError('checked driver history requires a complete pinned current view')
+    _, word_store_enabled, previous_size, previous_digest = identity
+    tree = ast.parse(source)
+    matches = [node for node in tree.body
+               if isinstance(node, ast.FunctionDef) and node.name == 'unpack_chunk']
+    if len(matches) != 1:
+        raise ValueError('checked driver history requires one complete decoder')
+    expected = {
+        'amount <= distance': '''if amount <= distance:
+    move_within(w, 940000 + out, 940000 + out - distance, amount)
+else:
+    copy_forward(w, 940000 + out, 940000 + out - distance, amount, distance)
+''',
+        'amount < 8': '''if amount < 8:
+    mask = (1 << (amount * 8)) - 1
+    preserved = word_load(w, 940000 + out) & (mask ^ 18446744073709551615)
+    word_store(w, 940000 + out, preserved | (word_load(w, pos) & mask))
+else:
+    move_within(w, 940000 + out, pos, amount)
+''',
+    }
+    counts = {name: 0 for name in expected}
+
+    class Restore(ast.NodeTransformer):
+        def visit_If(self, node):
+            condition = ast.unparse(node.test)
+            if condition in expected:
+                if ast.dump(node) != ast.dump(ast.parse(expected[condition]).body[0]):
+                    raise ValueError('checked driver history copy branch differs: ' + condition)
+                counts[condition] += 1
+                return node.orelse[0]
+            return self.generic_visit(node)
+
+    Restore().visit(matches[0])
+    if counts != {'amount <= distance': 1, 'amount < 8': int(word_store_enabled)}:
+        raise ValueError('checked driver history copy layer count differs')
+    previous = ast.unparse(ast.fix_missing_locations(tree)) + '\n'
+    raw = previous.encode('utf-8')
+    if len(raw) != previous_size or sha256(raw).hexdigest() != previous_digest:
+        raise ValueError('checked driver history complete predecessor differs')
+    return previous
