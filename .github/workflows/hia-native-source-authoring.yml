@@ -187,7 +187,26 @@ jobs:
               'examples/hia_bootstrap/worker_manifest_default_tables.hiastd',
           }
           assert set(prep['changed_sources']) == expected_native_changes
-          assert prep['changed_development_artifacts'] == []
+          expected_development = {
+              'examples/hia_bootstrap/cold_build_plans/build-plan.json',
+              'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json',
+          }
+          assert set(prep['changed_development_artifacts']) == expected_development
+          before_pins = json.loads((root / 'preparation/before-source-pins.json').read_bytes())
+          after_pins = json.loads((root / 'preparation/after-source-pins.json').read_bytes())
+          development_files = {}
+          for name in sorted(expected_development):
+              assert before_pins[name] is None
+              assert not subprocess.check_output(['/usr/bin/git', 'ls-tree', '-r', '--name-only',
+                                                  'HEAD', '--', name], cwd=source)
+              raw = (source / name).read_bytes()
+              assert pin(raw) == after_pins[name]
+              target = root / 'development-artifacts' / name
+              target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+              with target.open('xb') as stream:
+                  stream.write(raw)
+              assert target.read_bytes() == raw
+              development_files[name] = {**pin(raw), 'tracked': False, 'before': None}
           # These two normal author outputs intentionally sit outside the
           # native input authority. The original preparation already reran
           # their authors in --check mode; bind the complete physical alias too.
@@ -239,6 +258,7 @@ jobs:
                     'source': identity, 'changed_sources': prep['changed_sources'],
                     'changed_development_artifacts': prep['changed_development_artifacts'],
                     'authored_files': rows,
+                    'development_artifacts': development_files,
                     'contract': {**pin(native), 'git_blob': sha1(b'blob ' + str(len(native)).encode() + b'\0' + native).hexdigest()},
                     'source_manifest': pin(manifest), 'source_count': 1882, 'phase_count': 60,
                     'qualification_nodes': 479882, 'qualification_granted': False,
