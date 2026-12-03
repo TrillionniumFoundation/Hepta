@@ -90,6 +90,14 @@ def main():
         cases.append(row)
 
     invoke('complete-operator-profile', fixture())
+    for roots in (['/srv/hia/install'], ['/srv/hia'], ['/elsewhere', '/srv/hia/install']):
+        value = fixture()
+        value['configuration']['hosts']['rog']['allowed_cwd_prefixes'] = roots
+        invoke('operator-initial-cwd-' + '-'.join(roots), value)
+    value = fixture()
+    value['configuration']['hosts']['rog']['allowed_cwd_prefixes'] = ['/srv/hia/install']
+    value['configuration']['hia_worker']['working_directory'] = '/srv/hia/install-sibling'
+    invoke('operator-initial-cwd-component-boundary', value, True)
     value = fixture()
     config_wire = json.dumps(value['configuration'], separators=(',', ':')).encode()
     wrapped = (b'{"configuration":' + b' ' * ((8 << 20) - len(config_wire)) + config_wire
@@ -173,7 +181,7 @@ def main():
         ('execution_mode', 'unknown'), ('remote_state_dir', 'relative'),
         ('ssh_target', '-oProxyCommand=bad'), ('ssh_target', '\n'), ('ssh_target', '   \t'),
         ('allowed_read_path_prefixes', []), ('allowed_write_path_prefixes', []),
-        ('allowed_read_path_prefixes', ['relative']), ('allowed_cwd_prefixes', ['/srv/hia/install']),
+        ('allowed_read_path_prefixes', ['relative']), ('allowed_cwd_prefixes', ['/srv/other']),
         ('protected_path_prefixes', ['/srv/secret']), ('denied_executables', ['python']),
         ('native_jobs', {}),
     ):
