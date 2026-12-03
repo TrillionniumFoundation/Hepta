@@ -1,0 +1,37 @@
+{
+  "schema": "hepta.hia.worker-bootstrap-root-port-controls.v1",
+  "candidate_commit": "8875d2a71699d77ff40d5259e8a53e3b175976ba",
+  "host": "AI395",
+  "platform": "Linux x86_64",
+  "suite_methods": 15,
+  "native_port_methods": 9,
+  "returncode": 0,
+  "elapsed_ns": 1359123724,
+  "test_source_sha256": "d62c41a7e941d0d95f551f7c5a424eaa226223c052e9089467ad6ed899d00ebb",
+  "argv": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "tests.test_hia_worker_bootstrap_root",
+    "tests.test_hia_worker_bootstrap_root_ports"
+  ],
+  "stdout": "",
+  "stderr": "test_existing_root_owner_mode_and_descriptor_checks_remain (tests.test_hia_worker_bootstrap_root.BootstrapRootPolicyTests.test_existing_root_owner_mode_and_descriptor_checks_remain) ... ok\ntest_final_recheck_requires_the_original_fd_device_and_inode (tests.test_hia_worker_bootstrap_root.BootstrapRootPolicyTests.test_final_recheck_requires_the_original_fd_device_and_inode) ... ok\ntest_missing_root_requests_one_creation_then_rebinds (tests.test_hia_worker_bootstrap_root.BootstrapRootPolicyTests.test_missing_root_requests_one_creation_then_rebinds) ... ok\ntest_other_errno_malformed_observations_and_repeat_creation_refuse (tests.test_hia_worker_bootstrap_root.BootstrapRootPolicyTests.test_other_errno_malformed_observations_and_repeat_creation_refuse) ... ok\ntest_packer_is_exact_normal_authoring_output (tests.test_hia_worker_bootstrap_root.BootstrapRootSourceTests.test_packer_is_exact_normal_authoring_output) ... ok\ntest_policy_is_exact_normal_authoring_output (tests.test_hia_worker_bootstrap_root.BootstrapRootSourceTests.test_policy_is_exact_normal_authoring_output) ... ok\ntest_create_does_not_make_missing_ancestors (tests.test_hia_worker_bootstrap_root_ports.BootstrapRootLinuxPortTests.test_create_does_not_make_missing_ancestors) ... ok\ntest_create_rejects_symlink_parent_without_changing_its_target (tests.test_hia_worker_bootstrap_root_ports.BootstrapRootLinuxPortTests.test_create_rejects_symlink_parent_without_changing_its_target) ... ok\ntest_creation_path_grammar_cannot_select_ambiguous_components (tests.test_hia_worker_bootstrap_root_ports.BootstrapRootLinuxPortTests.test_creation_path_grammar_cannot_select_ambiguous_components) ... ok\ntest_eexist_race_still_requires_original_directory_admission (tests.test_hia_worker_bootstrap_root_ports.BootstrapRootLinuxPortTests.test_eexist_race_still_requires_original_directory_admission) ... ok\ntest_foreign_owned_directory_observation_is_refused_by_hia (tests.test_hia_worker_bootstrap_root_ports.BootstrapRootLinuxPortTests.test_foreign_owned_directory_observation_is_refused_by_hia) ... ok\ntest_locked_root_replacement_is_refused_at_custody_recheck (tests.test_hia_worker_bootstrap_root_ports.BootstrapRootLinuxPortTests.test_locked_root_replacement_is_refused_at_custody_recheck) ... ok\ntest_missing_create_bind_and_existing_eexist_preserve_private_directory (tests.test_hia_worker_bootstrap_root_ports.BootstrapRootLinuxPortTests.test_missing_create_bind_and_existing_eexist_preserve_private_directory) ... ok\ntest_symlink_and_regular_file_are_never_followed_or_replaced (tests.test_hia_worker_bootstrap_root_ports.BootstrapRootLinuxPortTests.test_symlink_and_regular_file_are_never_followed_or_replaced) ... ok\ntest_unsafe_existing_directory_is_observed_and_refused_by_hia (tests.test_hia_worker_bootstrap_root_ports.BootstrapRootLinuxPortTests.test_unsafe_existing_directory_is_observed_and_refused_by_hia) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 1.073s\n\nOK\n",
+  "scope": {
+    "generated_hia_policy_executed_by": "Core interpreter",
+    "filesystem_effects": "Exact emitted Linux root-port assembly in a bounded standalone harness",
+    "whole_installed_worker_qualification": false,
+    "source_cold_qualification": false,
+    "original_request_replayed": false
+  },
+  "bounds": {
+    "test_process_seconds": 120,
+    "assembler_seconds": 10,
+    "linker_seconds": 10,
+    "native_effect_seconds": 5,
+    "race_wait_seconds": 5,
+    "race_cleanup_seconds": 3
+  }
+}
