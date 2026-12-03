@@ -1,0 +1,175 @@
+{
+  "VM_observations": {
+    "bytes": 469070,
+    "sha256": "f651bfc541b236ae1f0297b24cc4ab323dd0337e0ee61cb46d6c3268c00653ab"
+  },
+  "VM_pairs": 250,
+  "VM_steps_not_native_performance": true,
+  "archive": {
+    "bytes": 333384,
+    "full_readback": true,
+    "members": 11,
+    "sha256": "0913eb1c6c9337d7c6914ebbd632608f8b16d2b7c6f038944b94dbd03a391ace"
+  },
+  "complete_function_delta": {
+    "bytes": 894116,
+    "sha256": "b0f2f6ad8e3787e26c61bbd3689214ffc392a4787ee4765676708fc5e0887f1b"
+  },
+  "controls": {
+    "errors": 0,
+    "failures": 0,
+    "ids": [
+      "test_preflight_zero_table.PreflightZeroTableControls.test_actual_selected_preflight_drift_refused",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_complete_actual_source_one_function_inverse",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_complete_and_partial_physical_aliases",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_complete_guard_mutation_refused",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_expired_views_and_owners_preserve_first_refusal",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_invalid_and_duplicate_diagnostics_preserved",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_invalid_limits_keep_full_bytes_and_original_order",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_node_and_depth_budget_order_preserved",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_original_loop_mutations_refused",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_original_output_guard_and_exact_boundary",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_other_authored_function_mutation_refused",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_seeded_json_and_decoded_key_equivalence",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_short_workspaces_keep_original_no_write_return",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_valid_json_complete_bytes_and_reference_status",
+      "test_preflight_zero_table.PreflightZeroTableControls.test_whole_author_AST_inverse_and_same_guard"
+    ],
+    "run": 15,
+    "skipped": 0
+  },
+  "default_changed": false,
+  "elapsed_seconds": 37.150939174,
+  "modules": {
+    "canonical": {
+      "after_bounds": {
+        "blocks": 388,
+        "functions": 22,
+        "instructions": 1806,
+        "max_block_params": 15,
+        "max_function_blocks": 80
+      },
+      "baseline": {
+        "bytes": 113768,
+        "sha256": "531e090f776f9b39a722fe64269e947672f334c0a20efeff217ae3b4fa83439d"
+      },
+      "before_bounds": {
+        "blocks": 391,
+        "functions": 22,
+        "instructions": 1808,
+        "max_block_params": 15,
+        "max_function_blocks": 83
+      },
+      "candidate": {
+        "bytes": 113194,
+        "sha256": "5911f2842c10822306f30c27b1b279d28510d736b3a382f0c2b27473dad7f82e"
+      },
+      "default_changed": false,
+      "guard_scope": "same complete length/overflow guards before first table write",
+      "native_gain_claimed": false,
+      "old_clear_loop": "clear = 0\nwhile clear < slots * 8:\n    put(o, clear, 0)\n    clear = clear + 8\n",
+      "only_one_selected_function_changed": true,
+      "preflight_function": "f12",
+      "replacement": "fill_range(o, 0, slots * 8, 0)\n",
+      "source_path": "examples/hia_bootstrap/seed_front_bulk/json_canonical.hepta",
+      "source_statement_index": 10,
+      "whole_actual_document_inverse": true,
+      "whole_author_AST_inverse": true
+    },
+    "core": {
+      "after_bounds": {
+        "blocks": 1502,
+        "functions": 96,
+        "instructions": 7492,
+        "max_block_params": 15,
+        "max_function_blocks": 121
+      },
+      "baseline": {
+        "bytes": 464026,
+        "sha256": "68ea794f201e19ca118536085fe4261323fce1fd79783bd3a71a4eed39b1018c"
+      },
+      "before_bounds": {
+        "blocks": 1505,
+        "functions": 96,
+        "instructions": 7494,
+        "max_block_params": 15,
+        "max_function_blocks": 121
+      },
+      "candidate": {
+        "bytes": 463452,
+        "sha256": "79cc9309040f3d48e840b313bfed75673f4b082fd23cd95c3bb9c399ba4eb4e2"
+      },
+      "default_changed": false,
+      "guard_scope": "same complete length/overflow guards before first table write",
+      "native_gain_claimed": false,
+      "old_clear_loop": "clear = 0\nwhile clear < slots * 8:\n    put(o, clear, 0)\n    clear = clear + 8\n",
+      "only_one_selected_function_changed": true,
+      "preflight_function": "f32",
+      "replacement": "fill_range(o, 0, slots * 8, 0)\n",
+      "source_path": "examples/hia_bootstrap/seed_front_bulk/core_admission.hepta",
+      "source_statement_index": 10,
+      "whole_actual_document_inverse": true,
+      "whole_author_AST_inverse": true
+    }
+  },
+  "native_ABI_aliases": "NOT_RUN",
+  "native_executed": false,
+  "passed": true,
+  "prefix_alias_models": {
+    "bytes": 30861,
+    "sha256": "e27ee1ae679ccab34ef942730561fcbcddb61b35bdce25cb2e8443f208a83df0"
+  },
+  "prior_failures_retained": true,
+  "products": {
+    "canonical-baseline.hepta": {
+      "bytes": 113768,
+      "sha256": "531e090f776f9b39a722fe64269e947672f334c0a20efeff217ae3b4fa83439d"
+    },
+    "canonical-candidate.hepta": {
+      "bytes": 113194,
+      "sha256": "5911f2842c10822306f30c27b1b279d28510d736b3a382f0c2b27473dad7f82e"
+    },
+    "core-baseline.hepta": {
+      "bytes": 464026,
+      "sha256": "68ea794f201e19ca118536085fe4261323fce1fd79783bd3a71a4eed39b1018c"
+    },
+    "core-candidate.hepta": {
+      "bytes": 463452,
+      "sha256": "79cc9309040f3d48e840b313bfed75673f4b082fd23cd95c3bb9c399ba4eb4e2"
+    }
+  },
+  "schema": "hepta.private-preflight-zero-table-source.v1",
+  "separate_prefix_alias_models": 28,
+  "source_before_after_equal": true,
+  "source_bytes": 562972600,
+  "source_files": 8591,
+  "source_helpers": {
+    "/home/runner/work/Hepta/Hepta/observer/.github/scripts/preflight_zero_table_profile.py": {
+      "bytes": 14748,
+      "sha256": "9b88e492f4f0d9321d4d18980b23afb1738c98e0b0625217f775446a5afeaf27"
+    },
+    "/home/runner/work/Hepta/Hepta/observer/.github/scripts/test_preflight_zero_table.py": {
+      "bytes": 10618,
+      "sha256": "d6d150fc4c2b06222869faa843eff96747941383e579955b6e838f07167bc0a9"
+    }
+  },
+  "source_identity": {
+    "actual_index_equal": true,
+    "commit": "93dc38752bc4300664d57aee58086a7c6d92fda8",
+    "commit_object": {
+      "bytes": 945,
+      "sha256": "5cdd28e25b821aba3b8b6d48052689e8847bc08912641bda755bdd088d86ad22"
+    },
+    "files": 8591,
+    "sole_parent": "299fd1af52044dbd68e9710a7235744d09a159fd",
+    "tree": "7b48fe7bda828f7fc28f110ce84f04d6b3afcef3",
+    "tree_stream": {
+      "bytes": 550294,
+      "sha256": "1f810e5e1fab6fed2a5ca2361141dcf7cfe7f19c73f660d8558c699598dd31da"
+    },
+    "unique_tree_objects": 293
+  },
+  "status": "ZERO_TABLE_SOURCE_AND_VM_PASS_NOT_NATIVE_QUALIFIED",
+  "whole_cold_qualified": false,
+  "work_budget_seconds": 300
+}

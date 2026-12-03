@@ -1,0 +1,38 @@
+{
+  "schema": "hepta.preflight-zero-table.native-abi-raw-first-review.v1",
+  "reviewer": "runtime_native_gates",
+  "conclusion": "SOURCE_GO",
+  "source": {
+    "git_blob": "6ca6d8acf020bc9d02d1c4ae1b5ae2ae33914117",
+    "bytes": 7604,
+    "sha256": "3f44eec4516ea5d38d523b232d2935ffe45879dca52ec5935afc5798273a9b65"
+  },
+  "superseded_source": {
+    "git_blob": "fe2d372f72366994868f05ad0f95664bf7b31097",
+    "bytes": 7238,
+    "sha256": "f20af4e2f63663b991963e48c16ecc9b2e278bc95b1812a0132d14eba0ac03d2",
+    "reported_not_run": true
+  },
+  "prior_abi_vector_review_git": "5d4844c989a83cea144a77bf06c08e28153a0e0a",
+  "reviewed_defect": "The prior version could reject changed canaries or an unequal result before preserving that current pair's raw status and whole backing. Root correctly required evidence retention before comparison.",
+  "exact_two_edit_whole_inverse": true,
+  "unchanged": [
+    "All36 fixtures and layout tuples",
+    "All144 actual native calls and image/loader identity requirements",
+    "Original20-second child deadline, external Owner3 cleanup, construction180 as reviewed by root",
+    "Before/after held reads and final flush/deadline behavior",
+    "Original native mapping and true pointer/length ABI"
+  ],
+  "new_failure_boundary": [
+    "actual returns the actual status and all backing bytes without discarding them on canary mismatch.",
+    "The full original and candidate pair, initial groups, layouts and expected status are appended before canary or equality/expected refusal.",
+    "Both canary flags and full-backing equality are calculated from actual returned bytes; none is prefilled as true.",
+    "An ordinary comparison refusal now leaves the failing row in report.calls before except emits the HOLD report."
+  ],
+  "limits": [
+    "No actual native calls or controls were executed by this reviewer.",
+    "A process-level native crash is still governed by the original external owner/streams; this change is not a guarantee of post-crash Python memory recovery.",
+    "The earlier source-only ABI design approval applies to the fixed vectors/loader, while this current raw-first source supersedes the unexecuted prior implementation.",
+    "Actual root-reviewed native construction and complete original frames remain pending, with public_Core_loan_qualification and whole_cold_qualified false."
+  ]
+}

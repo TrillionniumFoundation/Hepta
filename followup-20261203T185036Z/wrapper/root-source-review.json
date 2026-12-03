@@ -1,0 +1,47 @@
+{
+  "schema": "hepta.wrapper-six-case-root-source-review.v1",
+  "status": "GO_ISOLATED_DIAGNOSTIC_ONLY",
+  "reviewed_at": "2026-12-03T17:43:39Z",
+  "observer_tree": "f3086635b08fdba37f9629cee647ef39c19763eb",
+  "sole_parent": "93dc38752bc4300664d57aee58086a7c6d92fda8",
+  "handoff": {
+    "git_blob": "fc6ca4c35150d64f491e7a4978283b5ebf127703",
+    "bytes": 190083,
+    "sha256": "756da163abed57e609875dbe7895f54b418e1da3a664f9997cc679c27baa1480"
+  },
+  "complete_source_read": {
+    "files": 18,
+    "edits": 11,
+    "originalBytes": 18406,
+    "diagnosticBytes": 20978,
+    "forwardEqual": true,
+    "inverseEqual": true
+  },
+  "reviewed_boundaries": [
+    "Initial argv uses original RSP before a 16-byte aligned private stack reservation; private pointer remains at the original top-level call sites.",
+    "Snapshot saves flags plus all fifteen GPRs before either syscall, reads exact stack offsets, restores in reverse, and uses only added page offsets within 4096 bytes.",
+    "Two real ordinal0/11 probes require saved RSP equality, 16-byte alignment, all GPRs, full flags including DF/CF, raw clock/rusage copies, all remaining page bytes zero, and a real protected next page before selected cases.",
+    "Construct requires full original1172649-byte ELF reproduction and nine exact original native sections; diagnostic changes only wrapper/envelope and a separate832-byte stderr suffix.",
+    "Restoration reads all22 carriers,80 raw members,1191 case members and170 records; execution is fixed six original cases43/44/45/48/55/152 once per baseline/profile with complete original stdout,exit and stderr-prefix relation.",
+    "Whole before/after8591-file source identities, full diagnostic input rereads, raw exchanges and terminal outputs remain inside their300/180/180 phase budgets."
+  ],
+  "unchanged_outer_function_text": {
+    "pin": true,
+    "save": true,
+    "absent": true,
+    "run": true
+  },
+  "actual_controls_must_pass_before_cases": {
+    "original_owner": 8,
+    "explicit_argv": 1,
+    "source_frame": 16,
+    "real_probes": 2
+  },
+  "planned_real_native_calls": 14,
+  "no_claims": [
+    "No original Slot/bootstrap1800 qualification or whole cold/native/install qualification.",
+    "No speedup, statistical significance, adoption or product/default change.",
+    "Existing isolated outer cleanup predicate is retained; this review does not newly qualify arbitrary cancellation cleanup. CI job20-minute bound remains backstop."
+  ],
+  "next_action": "Create exactly the reviewed isolated observer commit/ref and run once; retain all refusal records and diagnose any actual failure without changing original gates."
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "hepta.preflight-zero-table-root-source-review.v1",
+  "status": "GO_V2_SOURCE_CONTROLS_ONLY",
+  "reviewed_at": "2026-12-03T18:34:34Z",
+  "handoff": {
+    "git_blob": "bbde3b0bd5570d19ea4253b44acb3226162a7d57",
+    "bytes": 73740,
+    "sha256": "37d74964150ae63ba4f8f22eb4b51ef38eebf6a10b876eb52c6f726cf5c7b710"
+  },
+  "tree": "ed69eeab81246465b25dc8f5fc2c94615d818037",
+  "base": {
+    "commit": "93dc38752bc4300664d57aee58086a7c6d92fda8",
+    "tree": "7b48fe7bda828f7fc28f110ce84f04d6b3afcef3",
+    "sole_parent": "299fd1af52044dbd68e9710a7235744d09a159fd",
+    "files": 8591,
+    "bytes": 562972600
+  },
+  "whole_eight_files_read_and_pinned": true,
+  "original_outer_functions_equal": {
+    "pin": true,
+    "save": true,
+    "absent": true,
+    "run": true
+  },
+  "reviewed_semantics": [
+    "The target is exactly one original preflight in each current selected Core/canonical source. It replaces only clear=0 plus while clear<slots*8: put(o,clear,0); clear+=8 with fill_range(o,0,slots*8,0).",
+    "The immediately preceding complete output-range guard is required to match its original AST; all other prefix/suffix statements retain original order and whole AST inverse equality.",
+    "Only the selected preflight function is replaced in each admitted actual assembly document. All other authored functions and every original actual function are retained, including pre-existing hot-path optimizations.",
+    "Actual original authored preflight must equal the full selected function before substitution, and the complete resulting assembly is independently re-admitted. Native bounds remain128/1536/8192/256/16.",
+    "Canonical VM test owners use real full bytearrays, with no memoryview-backed private owner; return/trap/full backing bytes/resources are compared and exhaustion refuses rather than being counted as equivalence.",
+    "Physical-overlap controls are expressly a separate source-prefix byte model, which stops immediately after clearing. They do not assert full VM/native acceptance; real native ABI overlap remains mandatory before optimization measurements.",
+    "Source observer requires all15 controls, full8591-file source before/after and input identity equality, complete product/function-delta/VM/model archive readback, and durable terminal output inside the same300-second budget."
+  ],
+  "preserved_failure": "Unexecuted V1 was rejected before launch because its memoryview owner violated the existing VM's bytearray input invariant. That was a test-construction defect, not an observed product semantic difference; V1 remains NOT_RUN.",
+  "next_actions": [
+    "Create only the reviewed V2 isolated source observer and run its15 controls once.",
+    "Before the fixed six-case A/A+ABBA experiment, execute actual native ABI alias/short-range/full-buffer controls for original and candidate preflights.",
+    "Adoption requires full original170-case semantics and unchanged Slot248/bootstrap6 original1800 gates after a meaningful measured benefit; source VM steps and prefix models are not performance evidence."
+  ],
+  "native_executed": false,
+  "performance_claimed": false,
+  "original_gate_closed": false
+}

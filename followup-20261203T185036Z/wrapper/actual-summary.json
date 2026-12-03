@@ -1,0 +1,286 @@
+{
+  "schema": "hepta.wrapper-six-case-complete-report-readback.v1",
+  "status": "ACTUAL_ISOLATED_DIAGNOSTIC_PASS",
+  "run": 47165852659,
+  "job": 144465615964,
+  "commit": "09ead2e38c45b5c5db1d0694ed41723f1a20afcf",
+  "tree": "f3086635b08fdba37f9629cee647ef39c19763eb",
+  "source_review": "dc16fff3281c1d45a153a049e08851c071dec3dc",
+  "complete_fresh_git_objects": [
+    {
+      "name": "restoration",
+      "bytes": 9271,
+      "sha256": "9c006d14a98bdb119858d86bb2909870174e9295a663b01825456e9fd14fdb59",
+      "git_blob": "8c5fa824d8b538dfb2a2df20d169bb25ebff9fed"
+    },
+    {
+      "name": "construction",
+      "bytes": 36415,
+      "sha256": "725ac47f0935df352a4a24ddaa6c8de96e19e526471ecba88bc4201e9973b964",
+      "git_blob": "c40911aa38c7ddcef3bcf0ef785f71a2dda35926"
+    },
+    {
+      "name": "diagnosis",
+      "bytes": 69619,
+      "sha256": "31cf185c946c7a06c3d8915412442d72ced02739b81deb92ad704eb35be8614f",
+      "git_blob": "1f56cf9f1eedac0349cfc76c8f1280b15f82b015"
+    },
+    {
+      "name": "complete-job-log",
+      "bytes": 203558,
+      "sha256": "10346673cb01d4d45843fade144971816d638c4260ae0db291aa450bb23e92bd",
+      "git_blob": "85000283400d80038d579d69b9a941f132421fdd"
+    }
+  ],
+  "actual_semantic_checks": {
+    "passed": true,
+    "outer": 3,
+    "GNU": 16,
+    "native": 14,
+    "cases": 6,
+    "all_full_report_sha": true,
+    "all_actual_cleanup": true,
+    "all_stage_u64_recomputed": true,
+    "official_raw_zip_independent_readback": false
+  },
+  "actual_outer_terminals": {
+    "restore": {
+      "mode": "restore",
+      "passed": true,
+      "report": {
+        "bytes": 9271,
+        "sha256": "9c006d14a98bdb119858d86bb2909870174e9295a663b01825456e9fd14fdb59"
+      },
+      "elapsed_seconds": 4.442805449000005,
+      "owner": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-I",
+            "-B",
+            "/home/runner/work/Hepta/Hepta/observer/.github/scripts/restore_wrapper_inputs.py",
+            "--source",
+            "/home/runner/work/Hepta/Hepta/frozen-source",
+            "--data",
+            "/home/runner/work/Hepta/Hepta/original-data",
+            "--output",
+            "/home/runner/work/_temp/qualification-wrapper-diagnostic-v1/inputs",
+            "--self-sha256",
+            "c4d5eb91985a3726d881598cf13fc6d2a7a69e8578748a26c6634e8396a9d63d",
+            "--deadline-ns",
+            "363726356071"
+          ],
+          "started_monotonic_ns": "63742301015",
+          "ended_monotonic_ns": "68166450753",
+          "deadline_monotonic_ns": "363726356071",
+          "pid": 2612,
+          "returncode": 0,
+          "timed_out": false,
+          "error": null,
+          "cleanup_error": null,
+          "cleanup_seconds": 0.00044348000000127286,
+          "group_absent": true,
+          "leader_reaped": true,
+          "stdout": {
+            "bytes": 262,
+            "sha256": "6e087e7f40fcd4c64ab46a28e5680f92fcae9ad00f05c986b1fd96be5f9ac20e"
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      ]
+    },
+    "construct": {
+      "mode": "construct",
+      "passed": true,
+      "report": {
+        "bytes": 36415,
+        "sha256": "725ac47f0935df352a4a24ddaa6c8de96e19e526471ecba88bc4201e9973b964"
+      },
+      "elapsed_seconds": 4.337513713000007,
+      "owner": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-I",
+            "-B",
+            "/home/runner/work/Hepta/Hepta/observer/.github/scripts/run_wrapper_native.py",
+            "--source",
+            "/home/runner/work/Hepta/Hepta/frozen-source",
+            "--inputs",
+            "/home/runner/work/_temp/qualification-wrapper-diagnostic-v1/inputs",
+            "--output",
+            "/home/runner/work/_temp/qualification-wrapper-diagnostic-v1/construct",
+            "--mode",
+            "construct",
+            "--self-sha256",
+            "1a6f50feaf53359609650d1491d3fdf76c6df31d57c258e17d75b625635de083",
+            "--owner-sha256",
+            "7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130",
+            "--deadline-ns",
+            "248337753927"
+          ],
+          "started_monotonic_ns": "68349522586",
+          "ended_monotonic_ns": "72672047603",
+          "deadline_monotonic_ns": "248337753927",
+          "pid": 2672,
+          "returncode": 0,
+          "timed_out": false,
+          "error": null,
+          "cleanup_error": null,
+          "cleanup_seconds": 0.0005340720000077681,
+          "group_absent": true,
+          "leader_reaped": true,
+          "stdout": {
+            "bytes": 459,
+            "sha256": "f1df8c34eaef18b00481695336ac7fd127631244ded6c5ac40c6236e0700ac17"
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      ]
+    },
+    "diagnose": {
+      "mode": "diagnose",
+      "passed": true,
+      "report": {
+        "bytes": 69619,
+        "sha256": "31cf185c946c7a06c3d8915412442d72ced02739b81deb92ad704eb35be8614f"
+      },
+      "elapsed_seconds": 4.137089116000013,
+      "owner": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-I",
+            "-B",
+            "/home/runner/work/Hepta/Hepta/observer/.github/scripts/run_wrapper_native.py",
+            "--source",
+            "/home/runner/work/Hepta/Hepta/frozen-source",
+            "--inputs",
+            "/home/runner/work/_temp/qualification-wrapper-diagnostic-v1/inputs",
+            "--output",
+            "/home/runner/work/_temp/qualification-wrapper-diagnostic-v1/diagnose",
+            "--mode",
+            "diagnose",
+            "--self-sha256",
+            "1a6f50feaf53359609650d1491d3fdf76c6df31d57c258e17d75b625635de083",
+            "--owner-sha256",
+            "7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130",
+            "--deadline-ns",
+            "254791822186",
+            "--construction",
+            "/home/runner/work/_temp/qualification-wrapper-diagnostic-v1/construct"
+          ],
+          "started_monotonic_ns": "74804027419",
+          "ended_monotonic_ns": "78925488177",
+          "deadline_monotonic_ns": "254791822186",
+          "pid": 2742,
+          "returncode": 0,
+          "timed_out": false,
+          "error": null,
+          "cleanup_error": null,
+          "cleanup_seconds": 0.0004489690000042401,
+          "group_absent": true,
+          "leader_reaped": true,
+          "stdout": {
+            "bytes": 458,
+            "sha256": "66f33ae7189a22b955bb28b4953ab99b57f9caf5c67de88d2221ea016c8d111e"
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      ]
+    }
+  },
+  "actual_products": {
+    "baseline": {
+      "bytes": 1172649,
+      "sha256": "0f1533c963f8a71840ab0afc8e3182c6ac682d221d5c5509404d147b861c8ae0"
+    },
+    "diagnostic": {
+      "bytes": 1173159,
+      "sha256": "a59dbb3c8ac8cf716889145d1c2a63bca82272fbf757f16f65e09f36740e4d39"
+    }
+  },
+  "phase_boundaries": {
+    "source_preflight": {
+      "wall_ns": "2678059",
+      "cpu_ns": "2681000",
+      "wall_fraction": 0.022289059073785488,
+      "cpu_fraction": 0.022319161512141923
+    },
+    "syntax": {
+      "wall_ns": "18906031",
+      "cpu_ns": "18901000",
+      "wall_fraction": 0.1573518887409948,
+      "cpu_fraction": 0.15734967241364958
+    },
+    "core_admission": {
+      "wall_ns": "57729463",
+      "cpu_ns": "57706000",
+      "wall_fraction": 0.48047313786026136,
+      "cpu_fraction": 0.4803989310778298
+    },
+    "canonicalization": {
+      "wall_ns": "32963975",
+      "cpu_ns": "32958000",
+      "wall_fraction": 0.27435392053789254,
+      "cpu_fraction": 0.2743733402152829
+    },
+    "presentation_and_hashing": {
+      "wall_ns": "7864399",
+      "cpu_ns": "7866000",
+      "wall_fraction": 0.06545414193295201,
+      "cpu_fraction": 0.06548397032991733
+    },
+    "diagnostic_formatter": {
+      "wall_ns": "9354",
+      "cpu_ns": "9000",
+      "wall_fraction": 0.00007785185411381507,
+      "cpu_fraction": 0.00007492445117839512
+    }
+  },
+  "selected_cases": [
+    43,
+    44,
+    45,
+    48,
+    55,
+    152
+  ],
+  "scope": "Six fixed instrumented cases only; RUSAGE_SELF/monotonic boundary snapshots include instrumentation overhead. No speedup, stable performance, original native/wholecold/install qualification, or adoption.",
+  "original_170_case_bytes": 170,
+  "actual_native_calls": 14,
+  "actual_original_owner_controls": 8,
+  "actual_explicit_argv_control": 1,
+  "actual_source_frame_controls": 16,
+  "official_artifact": {
+    "id": 15755244714,
+    "name": "qualification-wrapper-explicit-diagnostic-complete",
+    "size_in_bytes": 7471206,
+    "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/15755244714",
+    "archive_download_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/15755244714/zip",
+    "expired": false,
+    "created_at": "2026-12-03T17:45:22Z",
+    "expires_at": "2027-01-02T17:45:20Z",
+    "updated_at": "2026-12-03T17:45:22Z",
+    "digest": "sha256:a0c46e97fa5138564608831cbb9908c05329126995bcddebd1256881aecea3b2",
+    "workflow_run": {
+      "id": 47165852659,
+      "repository_id": 1432132756,
+      "head_repository_id": 1432132756,
+      "head_branch": "codex/evidence-qualification-phase-wrapper-20261203-a0c846c577cc-v1",
+      "head_sha": "09ead2e38c45b5c5db1d0694ed41723f1a20afcf"
+    }
+  },
+  "official_zip_independent_full_readback": false,
+  "original_failures_retained": true,
+  "ROG_tasks_launched": 0
+}
