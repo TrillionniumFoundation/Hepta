@@ -31,7 +31,7 @@ CONTRACTS = {
     "docs/HIA_NATIVE_NDU_RANK_BUILD.json": "d0a4b5d83dd0f6802728adf19cd4b2e2349af72416c894420e612cb1fdd232fd",
 }
 PROGRAMS = "examples/hia_bootstrap/"
-STEP_SECONDS = 20
+STEP_SECONDS = 120
 
 
 def pin(raw):
@@ -196,6 +196,9 @@ class Observation:
 
     def cli(self, program, operation, wire, directory):
         from tools.build_hia_source_build import _run_captured
+        import inspect
+        if inspect.signature(_run_captured).parameters["timeout"].default != STEP_SECONDS:
+            raise ValueError("observer limit differs from the original current release native runner")
         if type(program) is not bytes or type(wire) is not bytes or not program.startswith(b"\x7fELF"):
             raise ValueError("native call requires captured ELF and input bytes")
         ordinal = len(self.native_calls) + 1
@@ -457,19 +460,20 @@ def main():
     began = time.monotonic_ns()
     plan_raw = read_regular(args.plan)
     plan = json.loads(plan_raw)
-    if (plan.get("schema") != "hepta.hia.line-scan-ndu-construction-plan.v1" or
+    if (plan.get("schema") != "hepta.hia.line-scan-ndu-construction-plan.v2" or
             plan.get("driver") != pin(read_regular(__file__)) or
             plan.get("native_per_call_seconds") != STEP_SECONDS or
             plan.get("independent_constructions") != 2 or
             plan.get("source_head") != SOURCE_HEAD or plan.get("source_tree") != SOURCE_TREE):
         raise ValueError("frozen observer plan does not match this executable source")
-    report = {"schema": "hepta.hia.line-scan-ndu-construction-observation.v1",
+    report = {"schema": "hepta.hia.line-scan-ndu-construction-observation.v2",
               "status": "HOLD", "matching_cold_qualified_here": False,
               "whole_package_published": False, "historical_contracts_modified": False,
               "native_authority_paths": 1882, "plan": pin(plan_raw),
               "driver": pin(read_regular(__file__)), "source_head": SOURCE_HEAD,
               "source_tree": SOURCE_TREE, "source_root": str(args.source),
-              "original_native_per_call_seconds": STEP_SECONDS,
+              "original_current_release_native_per_call_seconds": STEP_SECONDS,
+              "historical_20_second_leaf_bootstrap_recipe_executed": False,
               "authoring_cost": "unknown; not zero", "model": "not-executed",
               "deployment": "not-executed",
               "scope": "Two real complete constructions under the frozen compiler component; construction evidence only"}
