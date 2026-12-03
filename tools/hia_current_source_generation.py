@@ -536,6 +536,69 @@ def proof_caller_source_predecessor(history, raw):
     return prior, {"reader": {"path": PROOF_CALLER_HISTORY, **pin(helper)}, **review}
 
 
+PROOF_CALLER_SOURCE_PRIOR = {"bytes": 24953,
+    "sha256": "cb958dfdac9ae83b421a55c34109247dbda64af85171525969da55ad3a6d1f03"}
+
+
+def _retained_proof_caller_source(history, names):
+    """Keep the complete physical proof tests before selecting older source data."""
+    if PROOF_CALLER_SOURCE not in names:
+        return {}, None
+    physical = history.capture(history.root / PROOF_CALLER_SOURCE)
+    if pin(physical) == PROOF_CALLER_SOURCE_PRIOR:
+        return {}, None
+    predecessor, review = proof_caller_source_predecessor(history, physical)
+    if pin(predecessor) != PROOF_CALLER_SOURCE_PRIOR:
+        raise ValueError("retained proof caller complete predecessor differs")
+    return {PROOF_CALLER_SOURCE: predecessor}, {
+        "scope": "EXPLICIT_RETAINED_PROOF_CALLER_SOURCE_DATA_ONLY", **review}
+
+
+RELEASE_INSTALL_SOURCE = "tests/test_hia_release_install.py"
+RELEASE_INSTALL_CURRENT = {"bytes": 35712,
+    "sha256": "d0b8ab7ad1b63837a9fa26956a0a9848f06422c45ebed66c89af19e0e56159cc"}
+RELEASE_INSTALL_PRIOR = {"bytes": 35511,
+    "sha256": "e9066cee6b34ebdf59e68f12a1493c45c57a611860b09c7d18a507b78811a240"}
+
+
+def release_install_source_predecessor(raw):
+    """Reverse only the reviewed nonexecuting setup-fixture source addition."""
+    if pin(raw) != RELEASE_INSTALL_CURRENT:
+        raise ValueError("retained release-install complete current source differs")
+    removed = b"                    cold.write_text('isolated build setup; not cold qualification\\n')\n"
+    added = b"                    cold.write_text(json.dumps({\n                        'schema': 'hepta.test.nonqualifying-cold-custody-fixture.v1',\n                        'source_manifest': sources,\n                        'scope': 'NONEXECUTING_BUILD_SETUP_FIXTURE',\n                    }) + '\\n')\n"
+    anchor = b"                    compiler.write_bytes(b'not executed: isolated setup fixture')\n"
+    placement = b"                    sources = {n: sha256((module.ROOT / n).read_bytes()).hexdigest() for n in names}\n"
+    if (raw.count(added) != 1 or raw.count(anchor) != 1
+            or raw.count(placement) != 1 or removed in raw):
+        raise ValueError("retained release-install exact fixture source differs")
+    restored = raw.replace(added, b"", 1).replace(anchor, anchor + removed, 1)
+    if (pin(restored) != RELEASE_INSTALL_PRIOR
+            or restored.replace(removed, b"", 1).replace(placement, placement + added, 1) != raw):
+        raise ValueError("retained release-install complete inverse or forward differs")
+    return restored
+
+
+def _retained_release_install_source(history, names):
+    if RELEASE_INSTALL_SOURCE not in names:
+        return {}, None
+    physical = history.capture(history.root / RELEASE_INSTALL_SOURCE)
+    if pin(physical) == RELEASE_INSTALL_PRIOR:
+        return {}, None
+    predecessor = release_install_source_predecessor(physical)
+    return {RELEASE_INSTALL_SOURCE: predecessor}, {
+        "scope": "EXPLICIT_RETAINED_RELEASE_INSTALL_FIXTURE_SOURCE_DATA_ONLY",
+        "path": RELEASE_INSTALL_SOURCE,
+        "source_commit": "299fd1af52044dbd68e9710a7235744d09a159fd",
+        "physical_current": pin(physical), "complete_predecessor": pin(predecessor),
+        "complete_inverse_and_forward_replay_verified": True,
+        "physical_capture_rewritten": False,
+        "prior_projection_is_physical_source": False,
+        "current_product_execution_qualified": False,
+        "whole_native_stack_qualified": False,
+    }
+
+
 QUALIFIER_CALLER_SOURCES = (
     'tests/test_hia_native_build_admission_native.py',
     'tools/qualify_hia_native_build_admission_callers.py',
@@ -1028,6 +1091,64 @@ def _scoped_reader_predecessor(history, names, qualifiers, qualifier_review):
     }
 
 
+# Complete F0a proof-caller additions, independently reversible as source data.
+# Both physical bootstrap readers must belong to the same reviewed generation.
+BOOTSTRAP_PROOF_SOURCE_RELATIONS = {
+    "tools/qualify_hia_service_bootstrap_callers.py": {
+        "old_bytes": 27399,
+        "old_sha256": "7efa777ad565bc9c61b84fcc9d3e4ed93880497bf3a4fe1bb790fd34fec99767",
+        "new_bytes": 29337,
+        "new_sha256": "02fde5240bbb9c4905e2a284d406733c2d7e93f68428ba74db76d13fb10bac36",
+        "hunks": [
+            {
+                "old_offset": 2548,
+                "new_offset": 2548,
+                "old_hex": "",
+                "new_hex": "5f50524f4f465f43414c4c4552203d202274657374732f746573745f6869615f6167656e745f6e61746976655f70726f6f665f636f6e74726163742e7079220a5f50524f4f465f484953544f5259203d2022746f6f6c732f6869615f6167656e745f70726f6f665f736f757263655f686973746f72792e7079220a5f50524f4f465f484953544f52595f50494e203d207b226279746573223a20343030302c0a2020202022736861323536223a202239366362643466383266643933323132653764643732366161656362353735633033393062343232336232613836653863656663396236656465356639326237227d0a0a0a"
+            },
+            {
+                "old_offset": 6918,
+                "new_offset": 7162,
+                "old_hex": "",
+                "new_hex": "202020202020202070726f6f665f70726f6a656374696f6e203d204e6f6e650a20202020202020206966206e616d65203d3d205f50524f4f465f43414c4c45523a0a20202020202020202020202068656c706572203d2063617074757265285f50524f4f465f484953544f5259290a2020202020202020202020206966205f736f757263655f70696e2868656c7065722920213d205f50524f4f465f484953544f52595f50494e3a0a2020202020202020202020202020202072616973652056616c75654572726f722822626f6f7473747261702070726f6f662063616c6c657220636f6d706c65746520736f757263652072656c6174696f6e206368616e67656422290a20202020202020202020202066726f6d20746f6f6c7320696d706f7274206869615f6167656e745f70726f6f665f736f757263655f686973746f72792061732070726f6f665f686973746f72790a20202020202020202020202070726f6f665f686973746f72792e7665726966795f65786563757465645f736f757263652868656c706572290a20202020202020202020202073656c65637465642c2070726f6f665f70726f6a656374696f6e203d2070726f6f665f686973746f72792e7072656465636573736f7228706879736963616c290a20202020202020202020202070726f6f665f70726f6a656374696f6e203d207b0a2020202020202020202020202020202022726561646572223a207b2270617468223a205f50524f4f465f484953544f52592c202a2a5f736f757263655f70696e2868656c706572297d2c0a202020202020202020202020202020202a2a70726f6f665f70726f6a656374696f6e2c0a2020202020202020202020207d0a2020202020202020202020206465662070726f6f665f74616b6528706174682c202a2c2063616c6c65723d6e616d652c2063757272656e743d706879736963616c2c207072696f723d73656c6563746564293a0a202020202020202020202020202020206f62736572766564203d20636170747572655f706174682870617468290a20202020202020202020202020202020696620506174682870617468292e72656c61746976655f746f28726f6f74292e61735f706f7369782829203d3d2063616c6c65723a0a20202020202020202020202020202020202020206966206f6273657276656420213d2063757272656e743a0a20202020202020202020202020202020202020202020202072616973652056616c75654572726f722822626f6f7473747261702070726f6f662063616c6c6572206368616e676564206265747765656e20736f75726365206c617965727322290a202020202020202020202020202020202020202072657475726e207072696f720a2020202020202020202020202020202072657475726e206f627365727665640a20202020202020202020202073656c65637465645f74616b65203d2070726f6f665f74616b650a"
+            },
+            {
+                "old_offset": 9989,
+                "new_offset": 11309,
+                "old_hex": "",
+                "new_hex": "202020202020202069662070726f6f665f70726f6a656374696f6e206973206e6f74204e6f6e653a0a2020202020202020202020206966206e616d65206e6f7420696e207072656465636573736f7273206f72205f736f757263655f70696e287261772920213d2065787065637465643a0a2020202020202020202020202020202072616973652056616c75654572726f722822626f6f7473747261702070726f6f662063616c6c6572206c6f73742069747320636f6d706c657465206f726967696e616c20736f757263652072656c6174696f6e22290a2020202020202020202020207072656465636573736f72735b6e616d655d203d207b0a2020202020202020202020202020202022706879736963616c223a205f736f757263655f70696e28706879736963616c292c0a20202020202020202020202020202020227072656465636573736f72223a205f736f757263655f70696e28726177292c0a2020202020202020202020202020202022686973746f726963616c5f696e707574223a205f736f757263655f70696e2873656c6563746564292c0a202020202020202020202020202020202261646469746976655f70726f6f665f63616c6c65725f736f757263655f686973746f7279223a2070726f6f665f70726f6a656374696f6e2c0a20202020202020202020202020202020227072696f725f73636f70655f726576696577223a207072656465636573736f72735b6e616d655d2c0a20202020202020202020202020202020227072696f725f70726f6a656374696f6e5f69735f706879736963616c5f736f75726365223a2046616c73652c0a2020202020202020202020207d0a"
+            }
+        ]
+    },
+    "tools/read_hia_service_bootstrap.py": {
+        "old_bytes": 132905,
+        "old_sha256": "67f3a2eb75b5aab3af7b19cc532cb64bdffa08070e0911de7861773b52e8fc17",
+        "new_bytes": 134716,
+        "new_sha256": "4789a2208277664d9e3cbe568a991c1fb214881d015548aa53c5e307f802de36",
+        "hunks": [
+            {
+                "old_offset": 105702,
+                "new_offset": 105702,
+                "old_hex": "",
+                "new_hex": "5f50524f4f465f43414c4c4552203d202274657374732f746573745f6869615f6167656e745f6e61746976655f70726f6f665f636f6e74726163742e7079220a5f50524f4f465f484953544f5259203d2022746f6f6c732f6869615f6167656e745f70726f6f665f736f757263655f686973746f72792e7079220a5f50524f4f465f484953544f52595f50494e203d207b226279746573223a20343030302c0a2020202022736861323536223a202239366362643466383266643933323132653764643732366161656362353735633033393062343232336232613836653863656663396236656465356639326237227d0a0a0a"
+            },
+            {
+                "old_offset": 110016,
+                "new_offset": 110260,
+                "old_hex": "",
+                "new_hex": "202020202020202070726f6f665f70726f6a656374696f6e203d204e6f6e650a20202020202020206966206e616d65203d3d205f50524f4f465f43414c4c45523a0a20202020202020202020202068656c706572203d2074616b65285f50524f4f465f484953544f52592c205f50524f4f465f484953544f52595f50494e290a20202020202020202020202066726f6d20746f6f6c7320696d706f7274206869615f6167656e745f70726f6f665f736f757263655f686973746f72792061732070726f6f665f686973746f72790a20202020202020202020202070726f6f665f686973746f72792e7665726966795f65786563757465645f736f757263652868656c706572290a20202020202020202020202073656c65637465642c2070726f6f665f70726f6a656374696f6e203d2070726f6f665f686973746f72792e7072656465636573736f7228706879736963616c290a20202020202020202020202070726f6f665f70726f6a656374696f6e203d207b0a2020202020202020202020202020202022726561646572223a207b2270617468223a205f50524f4f465f484953544f52592c202a2a732e62797465735f70696e2868656c706572297d2c0a202020202020202020202020202020202a2a70726f6f665f70726f6a656374696f6e2c0a2020202020202020202020207d0a2020202020202020202020206465662070726f6f665f74616b6528706174682c202a2c2063616c6c65723d6e616d652c2063757272656e743d706879736963616c2c207072696f723d73656c6563746564293a0a202020202020202020202020202020206f62736572766564203d2074616b655f706174682870617468290a20202020202020202020202020202020696620506174682870617468292e72656c61746976655f746f28524f4f54292e61735f706f7369782829203d3d2063616c6c65723a0a20202020202020202020202020202020202020206966206f6273657276656420213d2063757272656e743a0a20202020202020202020202020202020202020202020202072616973652056616c75654572726f722822626f6f7473747261702070726f6f662063616c6c6572206368616e676564206265747765656e20736f75726365206c617965727322290a202020202020202020202020202020202020202072657475726e207072696f720a2020202020202020202020202020202072657475726e206f627365727665640a20202020202020202020202073656c65637465645f74616b65203d2070726f6f665f74616b650a"
+            },
+            {
+                "old_offset": 112941,
+                "new_offset": 114125,
+                "old_hex": "",
+                "new_hex": "202020202020202069662070726f6f665f70726f6a656374696f6e206973206e6f74204e6f6e653a0a2020202020202020202020206966206e616d65206e6f7420696e207072656465636573736f7273206f72206e6f7420732e73616d6528732e62797465735f70696e28726177292c206f6c645f70696e293a0a2020202020202020202020202020202072616973652056616c75654572726f722822626f6f7473747261702070726f6f662063616c6c6572206c6f73742069747320636f6d706c657465206f726967696e616c20736f757263652072656c6174696f6e22290a2020202020202020202020207072656465636573736f72735b6e616d655d203d207b0a2020202020202020202020202020202022706879736963616c223a20732e62797465735f70696e28706879736963616c292c0a20202020202020202020202020202020227072656465636573736f72223a20732e62797465735f70696e28726177292c0a2020202020202020202020202020202022686973746f726963616c5f696e707574223a20732e62797465735f70696e2873656c6563746564292c0a202020202020202020202020202020202261646469746976655f70726f6f665f63616c6c65725f736f757263655f686973746f7279223a2070726f6f665f70726f6a656374696f6e2c0a20202020202020202020202020202020227072696f725f73636f70655f726576696577223a207072656465636573736f72735b6e616d655d2c0a20202020202020202020202020202020227072696f725f70726f6a656374696f6e5f69735f706879736963616c5f736f75726365223a2046616c73652c0a2020202020202020202020207d0a"
+            }
+        ]
+    }
+}
+
+
 def _bootstrap_source_predecessor(history, names):
     if BOOTSTRAP_QUALIFIER not in names:
         return {}, None
@@ -1035,12 +1156,19 @@ def _bootstrap_source_predecessor(history, names):
     row = BOOTSTRAP_QUALIFIER_SOURCE_RELATION
     old = {'bytes': row['old_bytes'], 'sha256': row['old_sha256']}
     current = {'bytes': row['new_bytes'], 'sha256': row['new_sha256']}
-    if pin(raw) == old:
+    physical = pin(raw)
+    if physical == old:
         return {}, None
-    if pin(raw) != current:
+    proof_row = BOOTSTRAP_PROOF_SOURCE_RELATIONS[BOOTSTRAP_QUALIFIER]
+    proof_current = {'bytes': proof_row['new_bytes'], 'sha256': proof_row['new_sha256']}
+    has_proof_history = physical == proof_current
+    if physical != current and not has_proof_history:
         raise ValueError('original393 bootstrap qualifier source is unreviewed')
     reader = history.capture(history.root / BOOTSTRAP_QUALIFIER_READER)
-    if pin(reader) != BOOTSTRAP_QUALIFIER_READER_PIN:
+    reader_row = BOOTSTRAP_PROOF_SOURCE_RELATIONS[BOOTSTRAP_QUALIFIER_READER]
+    reader_expected = ({'bytes': reader_row['new_bytes'], 'sha256': reader_row['new_sha256']}
+                       if has_proof_history else BOOTSTRAP_QUALIFIER_READER_PIN)
+    if pin(reader) != reader_expected:
         raise ValueError('original393 bootstrap qualifier independent reader differs')
     engine_raw = history.capture(history.root / ENGINE)
     if sha256(engine_raw).hexdigest() != ENGINE_SHA256:
@@ -1048,13 +1176,111 @@ def _bootstrap_source_predecessor(history, names):
     from tools import hia_frozen_component_sources as engine
     if Path(engine.__file__).read_bytes() != engine_raw:
         raise ValueError('original393 bootstrap imported another inverse engine')
-    result = engine.history_inverse(raw, row, old)
-    return {BOOTSTRAP_QUALIFIER: result}, {
+    sources, proof_review = {}, None
+    if has_proof_history:
+        helper = history.capture(history.root / PROOF_CALLER_HISTORY)
+        if pin(helper) != PROOF_CALLER_HISTORY_PIN:
+            raise ValueError('original393 bootstrap proof caller source relation differs')
+        from tools import hia_agent_proof_source_history as proof_history
+        proof_history.verify_executed_source(helper)
+        raw = engine.history_inverse(raw, proof_row, current)
+        sources[BOOTSTRAP_QUALIFIER_READER] = engine.history_inverse(
+            reader, reader_row, BOOTSTRAP_QUALIFIER_READER_PIN)
+        proof_review = {
+            'source_commit': '0a967306381807f0f8fe6c5b40f4a1d4dc9cdbf1',
+            'complete_physical_sources': {
+                BOOTSTRAP_QUALIFIER: physical,
+                BOOTSTRAP_QUALIFIER_READER: pin(reader)},
+            'complete_predecessor_sources': {
+                BOOTSTRAP_QUALIFIER: current,
+                BOOTSTRAP_QUALIFIER_READER: dict(BOOTSTRAP_QUALIFIER_READER_PIN)},
+            'proof_caller_history': {'path': PROOF_CALLER_HISTORY, **pin(helper)},
+            'complete_inverse_and_forward_replay_verified': True,
+            'all_preexisting_source_bytes_retained': True,
+            'physical_capture_rewritten': False,
+            'prior_projection_is_physical_source': False,
+            'current_product_execution_qualified': False,
+            'whole_native_stack_qualified': False,
+        }
+    sources[BOOTSTRAP_QUALIFIER] = engine.history_inverse(raw, row, old)
+    review = {
         'scope': 'EXPLICIT_ORIGINAL393_BOOTSTRAP_SOURCE_DATA_ONLY',
-        'physical_current': current, 'retained_current': old,
-        'physical_independent_reader': dict(BOOTSTRAP_QUALIFIER_READER_PIN),
+        'physical_current': physical, 'retained_current': old,
+        'physical_independent_reader': pin(reader),
         'complete_inverse_and_forward_replay_verified': True,
         'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+        'whole_native_stack_qualified': False,
+    }
+    if proof_review is not None:
+        review['additive_proof_caller_source_history'] = proof_review
+    return sources, review
+
+
+RESOURCE_PACKAGING_SOURCE_RELATIONS = {
+    "compiler_fixtures": {
+        "old_bytes": 104564,
+        "old_sha256": "4e200feddf33e250d3d53d30e71a491c53ef081044f10905f85e375cfab622df",
+        "new_bytes": 104894,
+        "new_sha256": "de65604bc35ae568e183a51cd330908e24bbf0c70fcc12384e56addf5b5071ae",
+        "hunks": [
+            {
+                "old_offset": 1780,
+                "new_offset": 1780,
+                "old_hex": "",
+                "new_hex": "202020202774657374732f66697874757265732f6869615f736c6f745f7465726d696e616c5f736f757263655f666978747572655f76312e6a736f6e272c0a202020202774657374732f66697874757265732f6869615f76657269666965645f7265636f72645f6f726967696e616c5f30323233303731322e70792e747874272c0a202020202774657374732f6869615f736c6f745f7465726d696e616c5f736f757263655f666978747572652e7079272c0a202020202774657374732f746573745f6869615f736c6f745f7465726d696e616c5f736f757263655f666978747572652e7079272c0a202020202774657374732f746573745f6869615f76657269666965645f7265636f72645f7265666572656e63652e7079272c0a2020202027746f6f6c732f6869615f76657269666965645f7265636f72645f7265666572656e63652e7079272c0a"
+            }
+        ]
+    },
+    "complete_qa_closure": {
+        "old_bytes": 104564,
+        "old_sha256": "4e200feddf33e250d3d53d30e71a491c53ef081044f10905f85e375cfab622df",
+        "new_bytes": 105397,
+        "new_sha256": "a1b015452ae375830df1295cfa26390e52e9972aeae849c4862570d46678e0a2",
+        "hunks": [
+            {
+                "old_offset": 1780,
+                "new_offset": 1780,
+                "old_hex": "",
+                "new_hex": "202020202774657374732f66697874757265732f6869615f736c6f745f7465726d696e616c5f736f757263655f666978747572655f76312e6a736f6e272c0a202020202774657374732f66697874757265732f6869615f76657269666965645f7265636f72645f6f726967696e616c5f30323233303731322e70792e747874272c0a202020202774657374732f6869615f736c6f745f7465726d696e616c5f736f757263655f666978747572652e7079272c0a202020202774657374732f746573745f6869615f736c6f745f7465726d696e616c5f736f757263655f666978747572652e7079272c0a202020202774657374732f746573745f6869615f76657269666965645f7265636f72645f7265666572656e63652e7079272c0a2020202027746f6f6c732f6869615f76657269666965645f7265636f72645f7265666572656e63652e7079272c0a20202020272e6769746875622f776f726b666c6f77732f6869612d636f72652e796d6c272c0a202020202774657374732f66697874757265732f6869615f64656c69766572795f736f75726365395f63757272656e745f746f5f6f726967696e616c5f76312e6a736f6e272c0a202020202774657374732f746573745f6869615f6167656e745f70726f6f665f736f757263655f686973746f72792e7079272c0a202020202774657374732f746573745f6869615f626f6f7473747261705f70726f6f665f736f757263655f686973746f72792e7079272c0a202020202774657374732f746573745f6869615f636f72655f7265666572656e63655f736f757263652e7079272c0a202020202774657374732f746573745f6869615f64656c69766572795f736f75726365395f686973746f72792e7079272c0a202020202774657374732f746573745f6869615f64656c69766572795f736f75726365395f70726f6f665f63616c6c65722e7079272c0a2020202027746f6f6c732f6869615f6167656e745f70726f6f665f736f757263655f686973746f72792e7079272c0a2020202027746f6f6c732f6869615f636f72655f7265666572656e63655f736f757263652e7079272c0a2020202027746f6f6c732f6869615f64656c69766572795f736f75726365395f686973746f72792e7079272c0a"
+            }
+        ]
+    }
+}
+
+
+def _resource_packaging_source_predecessor(history, raw):
+    """Undo only two admitted data-only SDIST_SUPPORT_FILES extensions."""
+    if history.capture(history.root / RESOURCE_CALLER) != raw:
+        raise ValueError('original393 packaging caller differs from its physical source')
+    actual = pin(raw)
+    if actual == UNIFIED393_CURRENT[RESOURCE_CALLER]:
+        return raw, None
+    matches = [(name, row) for name, row in RESOURCE_PACKAGING_SOURCE_RELATIONS.items()
+               if actual == {'bytes': row['new_bytes'], 'sha256': row['new_sha256']}]
+    if len(matches) != 1:
+        raise ValueError('original393 packaging caller is mixed or unreviewed')
+    profile, row = matches[0]
+    frozen = history.capture(history.root / ENGINE)
+    if pin(frozen) != {'bytes': 15561, 'sha256': ENGINE_SHA256}:
+        raise ValueError('original393 packaging immutable inverse engine differs')
+    from tools import hia_frozen_component_sources as engine
+    if Path(engine.__file__).read_bytes() != frozen:
+        raise ValueError('original393 packaging imported another inverse engine')
+    original = engine.history_inverse(raw, row, UNIFIED393_CURRENT[RESOURCE_CALLER])
+    if _forward_source_relation(original, row, engine) != raw:
+        raise ValueError('original393 packaging complete forward replay differs')
+    return original, {
+        'scope': 'EXPLICIT_ORIGINAL393_PACKAGING_SOURCE_DATA_ONLY',
+        'profile': profile,
+        'complete_physical_current': actual,
+        'complete_reference_current': pin(original),
+        'immutable_inverse_engine': {'path': ENGINE, **pin(frozen)},
+        'only_SDIST_SUPPORT_FILES_literal_extended': True,
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False,
+        'original_test_methods_changed': False,
+        'original_fixed_authorities_changed': False,
         'current_product_execution_qualified': False,
         'whole_native_stack_qualified': False,
     }
@@ -1068,7 +1294,15 @@ def _unified393_sources(history, names):
     if selected != set(UNIFIED393_CURRENT):
         raise ValueError('unified original393 source view omitted its complete group')
     physical = {name: history.capture(history.root / name) for name in UNIFIED393_CURRENT}
-    actual = {name: pin(raw) for name, raw in physical.items()}
+    physical_actual = {name: pin(raw) for name, raw in physical.items()}
+    selected_sources = dict(physical)
+    packaging_review = None
+    if physical_actual[RESOURCE_CALLER] in (
+            {'bytes': row['new_bytes'], 'sha256': row['new_sha256']}
+            for row in RESOURCE_PACKAGING_SOURCE_RELATIONS.values()):
+        selected_sources[RESOURCE_CALLER], packaging_review = (
+            _resource_packaging_source_predecessor(history, physical[RESOURCE_CALLER]))
+    actual = {name: pin(raw) for name, raw in selected_sources.items()}
     if actual == UNIFIED393_PRIOR:
         return {}, None
     profile = 'current' if actual == UNIFIED393_CURRENT else 'retained'
@@ -1108,14 +1342,24 @@ def _unified393_sources(history, names):
             or {name: cold.KNOWN_CURRENT[name] for name in UNIFIED393_PRIOR} != UNIFIED393_PRIOR):
         raise ValueError('unified original393 lost the complete original 131-source endpoints')
     resources = _current_resource_sources(history) if profile == 'current' else None
+    def resource_take(path):
+        current = history.capture(path)
+        _, name = _name(history.root, path)
+        if packaging_review is not None and name == RESOURCE_CALLER:
+            if current != physical[name]:
+                raise ValueError('original393 packaging physical caller changed during replay')
+            return selected_sources[name]
+        return current
+
     projected = {}
-    for name, raw in physical.items():
+    for name, raw in selected_sources.items():
         row = value['files'][name]
         if ({'bytes': row['new_bytes'], 'sha256': row['new_sha256']} != UNIFIED393_LEGACY_CURRENT[name]
                 or {'bytes': row['old_bytes'], 'sha256': row['old_sha256']} != UNIFIED393_PRIOR[name]):
             raise ValueError('unified original393 whole-file endpoints differ: ' + name)
         if resources is not None and name == RESOURCE_CALLER:
-            original = resources.current_predecessor(name, raw, root=history.root, take=history.capture)
+            original = resources.current_predecessor(name, raw, root=history.root,
+                take=resource_take if packaging_review is not None else history.capture)
             if pin(original) != UNIFIED393_PRIOR[name]:
                 raise ValueError('unified original393 current resource predecessor differs')
             retained = _forward_source_relation(original, row, engine)
@@ -1126,12 +1370,12 @@ def _unified393_sources(history, names):
                 raise ValueError('unified original393 current and retained resource paths differ')
         else:
             projected[name] = engine.history_inverse(raw, row, UNIFIED393_PRIOR[name])
-    return projected, {
+    review = {
         'schema': 'hepta.hia.retained393-unified-source-review.v1',
         'scope': 'EXPLICIT_ORIGINAL393_SOURCE_DATA_ONLY',
         'physical_profile': profile,
         'source_commits': dict(UNIFIED393_COMMITS),
-        'complete_current_sources': actual,
+        'complete_current_sources': physical_actual,
         'complete_original_sources': {name: pin(raw) for name, raw in projected.items()},
         'complete_original_authorities': {name: pin(history.captures[name])
                                           for name in UNIFIED393_AUTHORITIES},
@@ -1142,6 +1386,11 @@ def _unified393_sources(history, names):
         'original_test_methods_changed': False, 'current_product_execution_qualified': False,
         'whole_native_stack_qualified': False,
     }
+
+    if packaging_review is not None:
+        review['additive_packaging_source_history'] = packaging_review
+        review['complete_reference_current_sources'] = actual
+    return projected, review
 
 
 def _original_component_entry(history, names, unified_review):
@@ -1644,6 +1893,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     scoped_sources, scoped_review = ({}, None)
     scoped_reader_sources, scoped_reader_review = ({}, None)
     bootstrap_sources, bootstrap_review = ({}, None)
+    proof_sources, proof_review = ({}, None)
+    release_install_sources, release_install_review = ({}, None)
     cold_support_sources, cold_support_review = ({}, None)
     if project_store_sources:
         store_sources, store_review = _retained_store_sources(history, names)
@@ -1654,10 +1905,14 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         scoped_reader_sources, scoped_reader_review = _scoped_reader_predecessor(
             history, names, scoped_sources, scoped_review)
         bootstrap_sources, bootstrap_review = _bootstrap_source_predecessor(history, names)
+        proof_sources, proof_review = _retained_proof_caller_source(history, names)
+        release_install_sources, release_install_review = _retained_release_install_source(history, names)
         cold_support_sources, cold_support_review = _retained_cold_compiler_source(history, names)
     scoped_review_before = json.dumps(scoped_review, sort_keys=True)
     scoped_reader_review_before = json.dumps(scoped_reader_review, sort_keys=True)
     bootstrap_review_before = json.dumps(bootstrap_review, sort_keys=True)
+    proof_review_before = json.dumps(proof_review, sort_keys=True)
+    release_install_review_before = json.dumps(release_install_review, sort_keys=True)
     cold_support_review_before = json.dumps(cold_support_review, sort_keys=True)
     unified_review_before = json.dumps(unified_review, sort_keys=True)
     component_review = component_history[2] if component_history is not None else None
@@ -1686,7 +1941,9 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         if type(name) is not str:
             raise ValueError('original source view has a non-string source name')
         actual = history.capture(history.root / name)
-        raw = qualifier_sources.get(name, store_sources.get(name, history.prior_sources.get(name, actual)))
+        raw = qualifier_sources.get(name, store_sources.get(name,
+            history.prior_sources.get(name, proof_sources.get(name,
+                release_install_sources.get(name, actual)))))
         if registration_history is not None and name == registration.SOURCE:
             raw = registration_history['prior']
         if caller_history is not None and name in caller_views.CURRENT:
@@ -1743,6 +2000,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['retained_scoped_source_history'] = scoped_review
     record['retained_scoped_reader_source_history'] = scoped_reader_review
     record['retained_bootstrap_source_history'] = bootstrap_review
+    record['retained_proof_caller_source_history'] = proof_review
+    record['retained_release_install_source_history'] = release_install_review
     record['retained_cold_compiler_source_history'] = cold_support_review
     record['retained_original_component_reader_history'] = component_review
     record['caller_qualifier_source_history'] = qualifier_review
@@ -1765,6 +2024,14 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             from tools import hia_native_cold_caller_history as cold
             cold.verify_unchanged(qualifier_history)
         verify_unchanged(history)
+        if (json.dumps(release_install_review, sort_keys=True) != release_install_review_before
+                or json.dumps(record.get('retained_release_install_source_history'),
+                              sort_keys=True) != release_install_review_before):
+            raise ValueError('retained release-install source history review changed')
+        if (json.dumps(proof_review, sort_keys=True) != proof_review_before
+                or json.dumps(record.get('retained_proof_caller_source_history'),
+                              sort_keys=True) != proof_review_before):
+            raise ValueError('retained proof caller source history review changed')
         if (json.dumps(store_test_reader_review, sort_keys=True) != store_test_reader_review_before
                 or json.dumps(record.get('retained_store_test_entry_reader_source_history'),
                               sort_keys=True) != store_test_reader_review_before):
