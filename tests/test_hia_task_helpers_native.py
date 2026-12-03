@@ -175,9 +175,8 @@ class TaskHelpersNativeTests(unittest.TestCase):
             cls.fixture_scope = 'DEVELOPMENT_ONLY'
         elif cold:
             from tools.build_hia_json_preflight import build
-            report = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            compiler = compiler_from_cold_report(Path(cold))
             cls.manifest = build(cls.folder / 'qualified', compiler, Path(cold), candidate='task-helpers')
             cls.fixture_scope = 'MATCHING_SOURCE_COLD_BUILD'
         else:
@@ -449,8 +448,9 @@ int main(void){
             destination = source / name; destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, destination)
         wheels, installed = self.folder / 'wheels', self.folder / 'installed'
-        built = subprocess.run([sys.executable, '-B', '-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation',
-            '--wheel-dir', str(wheels), str(source)], cwd=source, capture_output=True, timeout=120,
+        from tests.hia_distribution_fixture import ordinary_wheel
+        built = subprocess.run([sys.executable, '-B', '-m', 'pip', 'wheel', '--no-index', '--no-deps', '--no-build-isolation',
+            '--wheel-dir', str(wheels), str(ordinary_wheel(source, python=sys.executable))], cwd=source, capture_output=True, timeout=120,
             env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'})
         self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
         wheel, = wheels.glob('*.whl')

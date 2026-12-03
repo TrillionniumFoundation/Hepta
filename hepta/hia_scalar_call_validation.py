@@ -14,11 +14,13 @@ import json
 from pathlib import Path
 import time
 
-from .hia_scalar_proof_contract import begin_scalar_proof, finish_scalar_proof
+from .hia_scalar_proof_contract import (
+    CIRCUIT_TRANSLATION_CHECKER, begin_scalar_proof, finish_scalar_proof,
+)
 from .hia_program import HIAProgramRejected, verify_program
 from .hia_program_runtime import HIAProgramTrap, execute_program
 from .hia_translation_validation import (
-    QUALIFIED_CORE_SCHEMAS, _Encoder, _OutsideProfile, _TRAP_TAGS, _profile,
+    MAX_RETURNS, QUALIFIED_CORE_SCHEMAS, _Encoder, _OutsideProfile, _TRAP_TAGS, _profile,
     _signature, _z3_module,
 )
 
@@ -43,21 +45,25 @@ def _closure(document, function):
         if len(graphs) + len(active) >= MAX_FUNCTIONS:
             raise _OutsideProfile("call_function_budget_exceeded")
         fn = functions[name]
-        if len(fn["returns"]) != 1:
-            raise _OutsideProfile("one_scalar_call_result_required")
+        if len(fn["returns"]) > MAX_RETURNS:
+            raise _OutsideProfile("bounded_scalar_call_results_required")
         blocks += len(fn["blocks"])
         operations += sum(len(b["ops"]) for b in fn["blocks"])
         if blocks > MAX_BLOCKS or operations > MAX_OPERATIONS:
             raise _OutsideProfile("call_closure_program_budget_exceeded")
         shape, callees = copy.deepcopy(fn), []
         for block in shape["blocks"]:
+            shaped_ops = []
             for op in block["ops"]:
-                if op["op"] == "call":
-                    if len(op["out"]) != 1:
-                        raise _OutsideProfile("one_scalar_call_result_required")
-                    callees.append(op["attrs"]["function"])
-                    typ = op["out"][0]["type"]
-                    op.update(op="const", args=[], attrs={"value": None if typ == "unit" else False if typ == "bool" else 0})
+                if op["op"] != "call":
+                    shaped_ops.append(op)
+                    continue
+                callees.append(op["attrs"]["function"])
+                for result in op["out"]:
+                    typ = result["type"]
+                    literal = None if typ == "unit" else False if typ == "bool" else 0
+                    shaped_ops.append({"op": "const", "args": [], "out": [result], "attrs": {"value": literal}})
+            block["ops"] = shaped_ops
         # Only the graph/type/effect check uses a call-shaped placeholder.  The
         # encoder below reads the ORIGINAL blocks and actual callees, never it.
         _, order = _profile(shape)
@@ -90,10 +96,11 @@ class _Calls(_Encoder):
         tag, values = self.function(callee, [env[name] for name in op["args"]],
                                     *self.graphs[callee["name"]])
         self.incomplete.append(tag < 0)
-        # The callee produces ONE already ordered first-trap tag.  These
+        # The callee produces one already ordered first-trap tag.  These
         # mutually exclusive conditions enter the caller at the call's exact
         # position; later caller operations remain unreachable after any trap.
-        return values[0], [(code, tag == value) for code, value in sorted(_TRAP_TAGS.items())]
+        result = values[0] if len(values) == 1 else values
+        return result, [(code, tag == value) for code, value in sorted(_TRAP_TAGS.items())]
 
 
 def _observe(program, function, arguments):
@@ -103,6 +110,51 @@ def _observe(program, function, arguments):
         return {"status": "returned", "values": result["values"]}
     except HIAProgramTrap as error:
         return {"status": "trapped", "code": error.code}
+
+
+def _native_call_query(function, closures, scope, *, totality, deadline_ns):
+    from .hia_cnf_native import selected_cnf
+    from .hia_optimization import _native_circuit_decision, _native_solver_identity, _native_word_table_decision
+
+    cnf = selected_cnf()
+    if cnf is None:
+        return None
+    if (scope["source_identity"] or {}).get("cnf.image.bin") != cnf.image_sha256:
+        raise _OutsideProfile("native_call_identity_changed")
+    projected = cnf.project_scalar_calls(function, closures, totality=totality,
+                                         expansion_limit=MAX_CALL_EXPANSIONS)
+    if projected is None:
+        return None
+    circuit, expansions = projected
+    verdict = (_native_circuit_decision(cnf, circuit, deadline_ns)
+               or _native_word_table_decision(cnf, circuit, deadline_ns))
+    if verdict is None:
+        return None
+    decision, model, discharge, _ = verdict
+    return decision, model, expansions, _native_solver_identity(cnf), discharge
+
+
+def _native_call_equivalence(report, selected, checked, closures, scope, deadline_ns):
+    from .hia_cnf_native import UNSAT, scalar_model_arguments
+
+    native = _native_call_query(report["function"], closures, scope, totality=False, deadline_ns=deadline_ns)
+    if native is None:
+        return False
+    verdict, model, expansions, identity, discharge = native
+    report.update(solver={"name": CIRCUIT_TRANSLATION_CHECKER, "identity": identity,
+                          "discharge": discharge}, solver_result="unsat" if verdict == UNSAT else "sat",
+                  call_expansions=expansions, call_closures=[sorted(graphs) for _, graphs in closures])
+    if verdict == UNSAT:
+        report["status"] = "proved"
+        report["claims"]["all_input_return_and_first_trap_equivalence"] = True
+    else:
+        arguments = list(scalar_model_arguments(model, selected[0]["params"]))
+        before, after = (_observe(p, report["function"], arguments) for p in checked)
+        if before == after:
+            report["reason"] = "counterexample_replay_disagrees_with_encoder"
+        else:
+            report.update(status="disproved", counterexample={"arguments": arguments, "before": before, "after": after})
+    return True
 
 
 def validate_scalar_calls(before, after, *, function, timeout_ms=10000):
@@ -133,6 +185,9 @@ def validate_scalar_calls(before, after, *, function, timeout_ms=10000):
         selected = [f[function] for f, _ in closures]
         if _signature(selected[0]) != _signature(selected[1]):
             raise _OutsideProfile("signature_mismatch")
+        if _native_call_equivalence(report, selected, checked, closures, scope,
+                                    started + timeout_ms * 1_000_000):
+            return report
         z = _z3_module()
         from .hia_optimization import PINNED_Z3_VERSION, _solver_identity
         if z.get_version_string() != PINNED_Z3_VERSION:
@@ -175,7 +230,8 @@ def validate_scalar_calls(before, after, *, function, timeout_ms=10000):
         report["reason"] = str(error)
         report["error_type"] = type(error).__name__
     finally:
-        finish_scalar_proof(report, scope, started_ns=started)
+        native = report.get("solver", {}).get("name") == CIRCUIT_TRANSLATION_CHECKER
+        finish_scalar_proof(report, scope, started_ns=started, deadline_ms=timeout_ms if native else None)
     return report
 
 

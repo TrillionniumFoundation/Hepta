@@ -21,8 +21,8 @@ from tools.build_hia_agent_stdio import DISPATCH, PACKER, build
 
 EXPECTED_CAPABILITY = {
     'schema':'hepta.hia.agent-stdio.v1','implementation':'hia-native',
-    'operations':['capabilities','verify','compile','render-assembly','assemble','check-assembly'],'build_profile':0,
-    'input':'primitive-v8-Core-JSON','input_bytes_max':8388608,
+    'operations':['capabilities','verify','compile','render-assembly','assemble','check-assembly','catalog'],'build_profile':0,
+    'input':'primitive-v6/v7/v8/v9-Core-JSON','input_bytes_max':8388608,
     'assembly_input':'hia-asm.v1','assembly_input_bytes_max':1048576,
     'compiler_bytes_max':1048576,'program_nodes_max':1048576,'json_depth_max':128,
     'target':'linux-x86_64','runtime_python_required':False,
@@ -114,29 +114,47 @@ def dispatcher_reference():
     assert result==0xfffffffe and raw==b'\xa5'*3
     result,raw=vm_window(DISPATCH,b'verify',workspace=bytes(47))
     assert result==0xfffffffd and raw==b'\xa5'
-    for phase,profile in ((3,0),(0,3),(2,3)):
+    for phase,profile in ((3,0),(0,4),(2,3),(5,0)):
         workspace=bytearray(48)
         struct.pack_into('<Q',workspace,0,phase);struct.pack_into('<Q',workspace,40,profile)
         result,raw=vm_window(DISPATCH,b'assemble',workspace=workspace)
         assert result==0xfffffffd and raw==b'\xa5'
+    workspace=struct.pack('<6Q',5,0,0,0,0,3)
+    for argument, expected in ((b'--output-profile=flat',1), (b'--output-profile=elf',2),
+                               (b'--output-profile=exec',3), (b'--output-profile=elfx',0),
+                               (b'--output-profile=',0), (b'--Output-profile=elf',0)):
+        result,raw=vm_window(DISPATCH,argument,workspace=workspace)
+        assert result==expected and raw==b'\xa5'
+    workspace=struct.pack('<6Q',6,0,0,0,0,3)
+    for argument, expected in ((b'--input-file',1), (b'--input-filex',0xffffffff),
+                               (b'--input-fil',0xffffffff), (b'',0xffffffff)):
+        result,raw=vm_window(DISPATCH,argument,workspace=workspace)
+        assert result==expected and raw==b'\xa5'
 
 
-def packed_reference(dispatch=b'\xc3',frontend=b'\xc3',compiler=b'\xc3',profile=0):
+def packed_reference(dispatch=b'\xc3',frontend=b'\xc3',compiler=b'\xc3',profile=0,catalog=b'table'):
     prefix,holes=template()
-    raw=bytearray(prefix+dispatch+frontend+compiler)
+    raw=bytearray(prefix+dispatch+frontend+compiler+catalog)
     struct.pack_into('<QQ',raw,96,len(raw),len(raw))
-    for name in ('profile_dispatch_initial','profile_dispatch_verified','profile_dispatch_assembly','profile_frontend'):
+    for name in ('profile_dispatch_initial','profile_dispatch_verified','profile_dispatch_output_profile',
+                 'profile_dispatch_file_argument',
+                 'profile_dispatch_catalog_argument','profile_dispatch_catalog_finish'):
         struct.pack_into('<I',raw,holes[name],profile)
     for name,position in [('dispatch_initial',len(prefix)),('dispatch_verified',len(prefix)),
-                          ('dispatch_assembly',len(prefix)),
+                          ('dispatch_assembly',len(prefix)),('dispatch_output_profile',len(prefix)),
+                          ('dispatch_file_argument',len(prefix)),
+                          ('dispatch_catalog_argument',len(prefix)),
+                          ('dispatch_catalog_finish',len(prefix)),
                           ('frontend',len(prefix)+len(dispatch)),
-                          ('compiler',len(prefix)+len(dispatch)+len(frontend))]:
+                          ('compiler',len(prefix)+len(dispatch)+len(frontend)),
+                          ('catalog_data',len(raw)-len(catalog))]:
         struct.pack_into('<i',raw,holes[name],position-holes[name]-4)
+    struct.pack_into('<I',raw,holes['catalog_size'],len(catalog))
     return bytes(raw)
 
 
 def packer_reference():
-    frame=struct.pack('<5Q',MAGIC,1,1,1,2)+b'\xc3'*3
+    frame=struct.pack('<6Q',MAGIC,1,1,1,2,5)+b'\xc3'*3+b'table'
     expected=packed_reference(profile=2)
     assert expected[:16]==b'\x7fELF\x02\x01\x01'+bytes(9)
     assert struct.unpack_from('<HHIQQ',expected,16)==(2,62,1,0x4000b0,64)
@@ -147,7 +165,8 @@ def packer_reference():
         result,raw=vm_window(PACKER,frame,capacity=len(expected)+1,start=start,count=count)
         assert result==len(expected) and raw==(expected+b'\xa5')[start:start+count],(start,result)
     for source,capacity,status in [(frame[:-1],4,0xffffffff),(frame,4,0xfffffffe),
-                                   (struct.pack('<5Q',MAGIC,1,1,1,3)+b'\xc3'*3,4,0xffffffff)]:
+                                   (struct.pack('<6Q',MAGIC,1,1,1,4,5)+frame[48:],4,0xffffffff),
+                                   (struct.pack('<6Q',MAGIC,1,1,1,2,0)+frame[48:51],4,0xffffffff)]:
         result,raw=vm_window(PACKER,source,capacity=capacity,count=capacity)
         assert result==status and raw==b'\xa5'*capacity
 
@@ -160,6 +179,20 @@ class AgentStdioSourceTests(unittest.TestCase):
 
     def test_all_packer_bytes_in_core_vm_before_native_seed(self):
         packer_reference()
+
+    def test_catalog_short_output_and_invalid_table_do_not_publish(self):
+        workspace=struct.pack('<10Q',4,0,0,0,0,0,0,0,1,1)
+        # The synthetic v1 reply lives in the current v1–v9 table format.
+        header_size = 4 + 12 * 9
+        header = struct.pack('<4I', header_size + 8, 0, 1, 3) + bytes(header_size - 16)
+        for table,capacity,status in (
+            (header+struct.pack('<2I',0,3)+b'abc',4,3),
+            (header+struct.pack('<2I',0,3)+b'abc',2,0xfffffffe),
+            (header+struct.pack('<2I',1,3)+b'abc',4,0xffffffff),
+        ):
+            result,raw=vm_window(DISPATCH,table,workspace=workspace,capacity=capacity,count=capacity)
+            self.assertEqual(result,status)
+            self.assertEqual(raw,b'abc\xa5' if result==3 else b'\xa5'*capacity)
 
     def test_unqualified_builder_and_unsupported_profiles_refuse(self):
         with tempfile.TemporaryDirectory(prefix='hia-agent-refusal-') as tmp:
@@ -187,13 +220,13 @@ class AgentStdioNativeTests(unittest.TestCase):
             cls.cold=cls.root/'cold.json'
             actual=cold_replay(cls.cold)
             assert actual['status']=='COLD_SELFHOST_REPLAY_PASS',actual
-        outer=json.loads(cls.cold.read_bytes())
-        assert outer['status']=='COLD_SELFHOST_REPLAY_PASS' and all(outer['checks'].values())
-        actual=json.loads(Path(outer['nested_report']).read_bytes())
+        from tools.hia_cold_compiler import read_cold_build_inputs; _cold_inputs = read_cold_build_inputs(cls.cold); outer = _cold_inputs.report
+        assert _cold_inputs.native or (outer['status']=='COLD_SELFHOST_REPLAY_PASS' and all(outer['checks'].values()))
+        actual = _cold_inputs.location
         cls.compiler=Path(actual['generations'][-1]['produced_image'])
         assert all(h==sha256(cls.compiler.read_bytes()).hexdigest() for h in outer['generation_sha256'])
         cls.executables={profile:build(cls.root/profile,cls.compiler,cls.cold,output_profile=profile)
-                         for profile in ('flat','elf','exec')}
+                         for profile in ('flat','elf','exec','portable')}
         source=DISPATCH.parents[2]/'examples/hia_bootstrap/selfhost.hepta'
         cls.assembly=(source.parent/'bytesum.hepta').read_bytes()
         cls.sample=assemble_program(cls.assembly).as_dict()
@@ -203,7 +236,7 @@ class AgentStdioNativeTests(unittest.TestCase):
                               capture_output=True,timeout=20,env={'PATH':'','LANG':'C'},**kwargs)
 
     def test_capabilities_and_usage_need_no_stdin_payload_or_host_tools(self):
-        for index,profile in enumerate(('flat','elf','exec')):
+        for index,profile in enumerate(('flat','elf','exec','portable')):
             p=self.invoke(['capabilities'],b'not JSON',profile)
             self.assertEqual((p.returncode,p.stderr),(0,b''))
             self.assertEqual(json.loads(p.stdout),{**EXPECTED_CAPABILITY,'build_profile':index})
@@ -213,6 +246,45 @@ class AgentStdioNativeTests(unittest.TestCase):
             p=self.invoke(args)
             self.assertEqual((p.returncode,p.stdout),(64,b''))
             self.assertEqual(json.loads(p.stderr)['category'],'usage')
+
+    def test_catalog_matches_all_hosted_versions_under_empty_path(self):
+        from hepta.hia_opcodes import opcode_catalog
+        from tests.hia_agent_stdio_catalog_history import run_catalog_v8_baseline
+        from tools.hia_cli_discovery_compat import legacy_catalog_owner
+
+        destination = os.environ.get('HEPTA_HIA_AGENT_STDIO_CATALOG_HISTORY_EVIDENCE')
+        if destination == '':
+            raise ValueError('empty historical catalog evidence destination')
+        history = run_catalog_v8_baseline(
+            Path(destination) if destination is not None else self.root / 'catalog-v8-baseline',
+            self.compiler)
+        self.assertEqual(history['status'], 'ORIGINAL_V8_CATALOG_PASS')
+        self.assertEqual(history['original_native_calls'], 19)
+        original = legacy_catalog_owner()
+        for version in range(1, 9):
+            schema = f'hepta.hia.program.v{version}'
+            self.assertEqual(opcode_catalog(schema), original.opcode_catalog(schema))
+
+        def expected(version):
+            schema=f'hepta.hia.program.v{version}'
+            return (json.dumps(opcode_catalog(schema),ensure_ascii=False,indent=2,sort_keys=True)+'\n').encode()
+
+        for version in range(1,10):
+            with self.subTest(version=version):
+                p=self.invoke(['catalog','--schema',f'hepta.hia.program.v{version}'],b'ignored')
+                self.assertEqual((p.returncode,p.stdout,p.stderr),(0,expected(version),b''))
+        for profile in ('elf','exec'):
+            p=self.invoke(['catalog'],profile=profile)
+            self.assertEqual((p.returncode,p.stdout,p.stderr),(0,expected(9),b''))
+        p=self.invoke(['catalog','--s=hepta.hia.program.v2','--schem','hepta.hia.program.v5'])
+        self.assertEqual((p.returncode,p.stdout,p.stderr),(0,expected(5),b''))
+        for extra in (['--schema'],['--schema='],['schema'],['--schema-extra'],
+                      ['--schema','hepta.hia.program.v10'],['--schema','hepta.hia.program.v80'],
+                      ['--schema=hepta.hia.program.v0','--schema=hepta.hia.program.v8'],['x'*64]):
+            with self.subTest(extra=extra):
+                p=self.invoke(['catalog',*extra])
+                self.assertEqual((p.returncode,p.stdout),(64,b''))
+                self.assertEqual(json.loads(p.stderr)['category'],'usage')
 
     def test_verify_then_compile_actual_hia_program_and_copy(self):
         wire=json.dumps(self.sample,separators=(',',':')).encode()
@@ -263,7 +335,7 @@ class AgentStdioNativeTests(unittest.TestCase):
         # apparently successful assembly view before mandatory native checking.
         for label in ('old','nominal','invalid-unused'):
             bad=copy.deepcopy(self.sample)
-            if label=='old':bad['schema']='hepta.hia.program.v7'
+            if label=='old':bad['schema']='hepta.hia.program.v5'
             elif label=='nominal':bad['types']=[]
             else:bad['functions'].append(f('unused',[],['u32'],[],[b('entry',[],[],ret('undefined'))]))
             result=self.invoke(['render-assembly'],json.dumps(bad).encode())
@@ -421,6 +493,122 @@ class AgentStdioNativeTests(unittest.TestCase):
             refused=self.invoke(['assemble'],source,profile=profile)
             self.assertEqual((refused.returncode,refused.stdout),(2,b''))
 
+    def test_portable_compiler_selects_all_three_outputs_without_another_binary(self):
+        from tools.qualify_hia_selfhost_cli import echo_source
+        sources = {
+            'flat': self.assembly,
+            'elf': self.assembly.replace(b'v8 selfhost\n', b'v8 selfhost_elf\n', 1),
+            'exec': echo_source().replace(b'v8 selfhost\n', b'v8 selfhost_exec\n', 1),
+        }
+        expected_default = self.invoke(['assemble'], sources['flat'])
+        actual_default = self.invoke(['assemble'], sources['flat'], profile='portable')
+        self.assertEqual((actual_default.returncode, actual_default.stdout), (0, expected_default.stdout))
+        for mode, source in sources.items():
+            wire = assemble_program(source).canonical_bytes
+            for action, payload in (('assemble', source), ('check-assembly', source),
+                                    ('compile', wire), ('verify', wire), ('render-assembly', wire)):
+                with self.subTest(mode=mode, action=action):
+                    expected = self.invoke([action], payload, profile=mode)
+                    actual = self.invoke([action, '--output-profile=' + mode], payload, profile='portable')
+                    self.assertEqual((expected.returncode, expected.stderr), (0, b''))
+                    self.assertEqual((actual.returncode, actual.stdout, actual.stderr), (0, expected.stdout, b''))
+        for arguments in (
+            ['assemble', '--output-profile=ELF'],
+            ['assemble', '--output-profile=elf', '--output-profile=exec'],
+            ['assemble', '--output-profile', 'flat'],
+            ['capabilities', '--output-profile=elf'],
+            ['catalog', '--output-profile=elf'],
+        ):
+            refused = self.invoke(arguments, sources['flat'], profile='portable')
+            self.assertEqual((refused.returncode, refused.stdout), (64, b''))
+        refused = self.invoke(['assemble', '--output-profile=elf'], sources['exec'], profile='portable')
+        self.assertEqual((refused.returncode, refused.stdout), (2, b''))
+        refused = self.invoke(['assemble', '--output-profile=flat'], sources['flat'])
+        self.assertEqual((refused.returncode, refused.stdout), (64, b''))
+
+    def test_portable_compiler_reads_ordinary_files_with_the_unchanged_stdio_limits(self):
+        folder = self.root / 'input-files'
+        folder.mkdir()
+        assembly = folder / '编译 sample.hepta'
+        assembly.write_bytes(self.assembly)
+        core = folder / 'program.json'
+        core.write_bytes(assemble_program(self.assembly).canonical_bytes)
+        for action, path in (('assemble', assembly), ('check-assembly', assembly),
+                             ('compile', core), ('verify', core), ('render-assembly', core)):
+            with self.subTest(action=action):
+                expected = self.invoke([action], path.read_bytes(), profile='portable')
+                observed = self.invoke([action, '--input-file', str(path)], b'not the file', profile='portable')
+                self.assertEqual(expected.returncode, 0)
+                self.assertEqual((observed.returncode, observed.stdout, observed.stderr),
+                                 (0, expected.stdout, b''))
+        elf = folder / 'exported.hepta'
+        elf.write_bytes(self.assembly.replace(b'v8 selfhost\n', b'v8 selfhost_elf\n', 1))
+        flags = ['--output-profile=elf']
+        expected = self.invoke(['assemble', *flags], elf.read_bytes(), profile='portable')
+        observed = subprocess.run([self.executables['portable'], 'assemble', *flags, '--input-file', elf],
+                                  capture_output=True, env={'PATH': ''}, timeout=20,
+                                  preexec_fn=lambda: os.close(0))
+        self.assertEqual((observed.returncode, observed.stdout, observed.stderr), (0, expected.stdout, b''))
+        fifo = folder / 'fifo'
+        os.mkfifo(fifo)
+        symlink = folder / 'symlink'
+        symlink.symlink_to(assembly)
+        for path in (fifo, symlink, folder, folder / 'missing'):
+            observed = self.invoke(['assemble', '--input-file', path], profile='portable')
+            self.assertEqual((observed.returncode, observed.stdout), (4, b''))
+        for action, path, ceiling in (('assemble', assembly, 1 << 20), ('verify', core, 8 << 20)):
+            raw = path.read_bytes()
+            path.write_bytes(raw.ljust(ceiling, b' '))
+            result = self.invoke([action, '--input-file', path], profile='portable')
+            expected = self.invoke([action], path.read_bytes(), profile='portable')
+            self.assertEqual((result.returncode, result.stdout, result.stderr),
+                             (expected.returncode, expected.stdout, expected.stderr))
+            with path.open('ab') as stream:
+                stream.write(b' ')
+            result = self.invoke([action, '--input-file', path], profile='portable')
+            self.assertEqual((result.returncode, result.stdout), (3, b''))
+        for arguments in (['assemble', '--input-file'], ['assemble', '--input-file', ''],
+                          ['assemble', '--input-filex', assembly], ['capabilities', '--input-file', assembly],
+                          ['assemble', '--input-file', assembly, '--output-profile=elf']):
+            result = self.invoke(arguments, profile='portable')
+            self.assertEqual((result.returncode, result.stdout), (64, b''))
+        result = self.invoke(['assemble', '--input-file', assembly], profile='flat')
+        self.assertEqual((result.returncode, result.stdout), (64, b''))
+
+    def test_explicit_v6_v7_schemas_preserve_namespaces_and_feature_guards(self):
+        def invoke(action, raw):
+            return self.invoke([action, '--output-profile=elf'], raw, profile='portable')
+
+        scalar = (b'hia-asm.v1 hepta.hia.program.v6 signed_export\n'
+                  b'exports(entry)\nfn entry(a:i32,b:i32) -> (i32) effects(trap) entry(b0)\n'
+                  b'block b0(a:i32,b:i32)\n  n:i32 = int.rem.checked(a,b)\n  ret(n)\nend\n')
+        core = assemble_program(scalar)
+        assembled = invoke('assemble', scalar)
+        compiled = invoke('compile', core.canonical_bytes)
+        rendered = invoke('render-assembly', core.canonical_bytes)
+        self.assertEqual((assembled.returncode, compiled.returncode, rendered.returncode), (0,0,0))
+        self.assertEqual(compiled.stdout, assembled.stdout)
+        self.assertEqual(rendered.stdout, render_assembly(core).encode())
+        self.assertEqual(struct.unpack_from('<H', assembled.stdout, 16)[0], 1)
+
+        chain = (b'hia-asm.v1 hepta.hia.program.v7 chain_entry\n'
+                 b'exports(entry)\nfn entry() -> (u64) effects(alloc) entry(b0)\n'
+                 b'block b0()\n  c:chain = chain.empty()\n  _ = owner.drop(c)\n'
+                 b'  n:u64 = const() {"value":37}\n  ret(n)\nend\n')
+        valid = assemble_program(chain)
+        self.assertEqual(invoke('check-assembly',chain).returncode,0)
+        self.assertEqual(invoke('verify',valid.canonical_bytes).returncode,0)
+        loan = chain.replace(b'entry(b0)\n',b'entry(b0) return_loans([null])\n',1)
+        self.assertEqual(invoke('check-assembly',loan.replace(b'program.v7',b'program.v8',1)).returncode,0)
+        for raw in (chain.replace(b'program.v7',b'program.v6',1),
+                    chain.replace(b'program.v7',b'program.v5',1), loan):
+            result=invoke('assemble',raw)
+            self.assertEqual((result.returncode,result.stdout),(2,b''))
+        for schema in ('hepta.hia.program.v6','hepta.hia.program.v5'):
+            prohibited={**valid.as_dict(),'schema':schema}
+            result=invoke('compile',json.dumps(prohibited).encode())
+            self.assertEqual((result.returncode,result.stdout),(2,b''))
+
     def test_original_modified_compiler_chains_are_genuine_and_separate(self):
         from tools.qualify_hia_selfhost import compile_stage,mutate_compiler
         original=(DISPATCH.parent/'selfhost.hepta').read_bytes()
@@ -440,11 +628,11 @@ class AgentStdioNativeTests(unittest.TestCase):
             else:self.assertEqual(b2.read_bytes(),self.compiler.read_bytes())
 
     def test_raw_assembly_produces_original_and_modified_executable_selfhost_chains(self):
-        from tools.qualify_hia_selfhost import mutate_compiler
+        from tools.qualify_hia_selfhost import mutate_compiler, with_selfhost_module
         original=(DISPATCH.parent/'selfhost.hepta').read_bytes()
         fixed_points=[]
         for index,raw in enumerate((original,mutate_compiler(original))):
-            source=raw.replace(b'v8 selfhost\n',b'v8 selfhost_exec\n',1)
+            source=with_selfhost_module(raw,b'selfhost_exec')
             first=self.invoke(['assemble'],source,profile='exec')
             self.assertEqual((first.returncode,first.stderr),(0,b''))
             images=[first.stdout]

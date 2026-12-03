@@ -45,7 +45,7 @@ def vm_stream(chunks):
         body.effect('loan.end', [view])
     for owner in owners:
         body.effect('owner.drop', [owner])
-    source = ('hia-asm.v1 hepta.hia.program.v8 stream_reference\n'
+    source = ('hia-asm.v1 hepta.hia.program.v9 stream_reference\n'
         'fn observe() -> (' + ','.join(['u32'] * len(results) + ['u8'] * 32) + ') '
         'effects(alloc,read,write,trap) entry(b0)\nblock b0()\n' + body.text()
         + '  ret(' + ','.join([*results, *observed]) + ')\nend\n'
@@ -63,6 +63,46 @@ class Sha256StreamSourceTests(unittest.TestCase):
         self.assertEqual(SOURCE.read_text(), render_assembly(document()))
         for chunks in ([], [b'a', b'', b'bc'], [b'a' * 55, b'b'], [b'a' * 63, b'b', b'c']):
             self.assertEqual(vm_stream(chunks), sha256(b''.join(chunks)).digest())
+
+
+    def test_word_helpers_preserve_full_u64_and_neighboring_bytes(self):
+        # Inspect actual generated helper transitions, including nonzero high
+        # halves used by total-length and other stream metadata words.
+        from tools.hia_selfhost_bulk import Body
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_program import execute_program
+        for offset, value in ((0, 0), (1, 0x0123456789abcdef),
+                              (7, 1 << 63), (24, (1 << 64) - 1)):
+            body = Body(0)
+            owner = body.value('buffer', 'buffer.new', [body.const('usize', 32)])
+            view = body.value('mutbuf', 'borrow.mut', [owner])
+            initial = bytes((i * 17 + 3) & 255 for i in range(32))
+            for i, byte in enumerate(initial):
+                body.effect('buffer.store', [view, body.const('usize', i),
+                                            body.const('u8', byte)])
+            at = body.const('u64', offset)
+            old = body.value('u64', 'call', [view, at], {'function': 'f3'})
+            code = body.value('u64', 'call', [view, at, body.const('u64', value)],
+                              {'function': 'f4'})
+            new = body.value('u64', 'call', [view, at], {'function': 'f3'})
+            observed = [body.value('u8', 'buffer.load',
+                        [view, body.const('usize', i)]) for i in range(32)]
+            body.effect('loan.end', [view])
+            body.effect('owner.drop', [owner])
+            source = ('hia-asm.v1 hepta.hia.program.v9 word_reference\n'
+                      'fn observe() -> (' + ','.join(['u64'] * 3 + ['u8'] * 32) +
+                      ') effects(alloc,read,write,trap) entry(b0)\nblock b0()\n' +
+                      body.text() + '  ret(' + ','.join([old, code, new, *observed]) +
+                      ')\nend\n' + SOURCE.read_text().split('\n', 1)[1])
+            result = execute_program(assemble_program(source), 'observe', [],
+                                     max_steps=2000000)
+            self.assertEqual(result['status'], 'returned', result)
+            expected = bytearray(initial)
+            expected[offset:offset + 8] = value.to_bytes(8, 'little')
+            self.assertEqual(result['values'][:3],
+                             [int.from_bytes(initial[offset:offset + 8], 'little'),
+                              0, value])
+            self.assertEqual(bytes(result['values'][3:]), bytes(expected))
 
 
 class Sha256StreamNativeTests(unittest.TestCase):
@@ -137,6 +177,28 @@ class Sha256StreamNativeTests(unittest.TestCase):
         wires = [bytes([i]) * (i * 29) for i in range(64)]
         with ThreadPoolExecutor(max_workers=8) as pool:
             self.assertEqual(list(pool.map(self.image.digest, wires)), [sha256(w).digest() for w in wires])
+
+    def test_installation_and_backend_identities_match_without_host_hashing(self):
+        from hepta.hia_agent_contract import installation_manifest
+
+        with patch.dict('os.environ', {'HEPTA_HIA_SHA256_STREAM_MANIFEST': ''}):
+            expected = installation_manifest()
+        with patch.dict('os.environ', {'HEPTA_HIA_SHA256_STREAM_MANIFEST': str(self.manifest)}), \
+                patch('hepta.hia_agent_contract.sha256', side_effect=AssertionError('foreign installation hash')), \
+                patch('hepta.hia_program_native.sha256', side_effect=AssertionError('foreign backend hash')):
+            self.assertEqual(installation_manifest(), expected)
+            read_bytes = Path.read_bytes
+            changed_path = ROOT / 'hepta/hia_opcodes.py'
+
+            def changed_source(path):
+                data = read_bytes(path)
+                return data + b'\n# independent stale identity control\n' if path == changed_path else data
+
+            with patch.object(Path, 'read_bytes', new=changed_source):
+                stale = installation_manifest()
+            self.assertNotEqual(stale['worker_sha256'], expected['worker_sha256'])
+            self.assertNotEqual(stale['backend_sha256'], expected['backend_sha256'])
+            self.assertEqual(stale['catalog_sha256'], expected['catalog_sha256'])
 
     def raw(self, wire, state, *, source_size=None, output_size=32, state_size=STATE_BYTES):
         source = ctypes.create_string_buffer(wire, max(1, len(wire)))

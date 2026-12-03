@@ -8,12 +8,19 @@ aborting native process performed normal-path destructor cleanup.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import mmap
+import os
+from weakref import proxy
 
 from .hia_program import (HIAProgramRejected, OWNERS, RESOURCES, SCALARS, WIDTHS,
                           integer_range, scalar_value_valid, verify_program)
 from .hia_bounded_memory import fill_bytes, move_bytes
+from .hia_bounded_memory_native import SELECTOR as BOUNDED_MEMORY_SELECTOR
 from .hia_schema import supports_feature
-from .hia_opcodes import ExecutionObservationRejected, validate_execution_observation
+from .hia_execution_ledger_native import vm_execution_ledger_validator
+from .hia_opcodes import ExecutionObservationRejected, WORD_LOADS, WORD_STORES
+from .hia_scalar_reference_native import (OPCODES as NATIVE_SCALAR_OPCODES, OWNER_RECORD_BYTES,
+                                          selected_scalar_reference)
 
 
 class HIAProgramTrap(ArithmeticError):
@@ -37,6 +44,13 @@ class _Owner:
     ident: int
     data: bytearray
     active: bool = True
+
+
+@dataclass(frozen=True)
+class _OwnerSpan:
+    ident: int
+    offset: int
+    length: int
 
 
 @dataclass(eq=False)
@@ -98,6 +112,7 @@ class _Machine:
         self.program = program
         document = program.as_dict()
         self.functions = {f["name"]: f for f in document["functions"]}
+        self.scalar_reference = selected_scalar_reference()
         self.recursive_chain = supports_feature(document["schema"], "recursive_chain")
         self.max_steps, self.max_heap_bytes = max_steps, max_heap_bytes
         self.allocation_fail_at, self.max_call_depth = allocation_fail_at, max_call_depth
@@ -106,6 +121,9 @@ class _Machine:
         self.loans_started = self.loans_ended = 0
         self.owners = {}
         self.chains = {}
+        self.native_owner_count = None
+        self.native_chain_count = None
+        self.native_resources = None
         self.chains_created = self.chains_consumed = 0
         self.chain_nodes_created = self.chain_nodes_dropped = 0
 
@@ -118,20 +136,26 @@ class _Machine:
         result = {"allocations": self.allocations, "frees": self.frees,
                 "allocation_attempts": self.allocation_attempts,
                 "owners_created": self.owner_count, "owners_dropped": self.drops,
-                "live_owners": len(self.owners), "live_bytes": self.live_bytes,
+                "live_owners": self.native_owner_count if self.native_owner_count is not None else len(self.owners),
+                "live_bytes": self.live_bytes,
                 "peak_bytes": self.peak_bytes,
                 "loans_started": self.loans_started, "loans_ended": self.loans_ended,
                 "live_local_loans": self.loans_started - self.loans_ended}
+        if self.native_resources is not None:
+            result.update(self.native_resources.owner_counters())
         # Existing profiles retain the original report shape. New counters
         # describe the recursive data structure independently of byte owners.
         if self.recursive_chain:
             result.update({"chains_created": self.chains_created,
                            "chains_consumed": self.chains_consumed,
-                           "live_chains": len(self.chains),
+                           "live_chains": self.live_chains(),
                            "chain_nodes_created": self.chain_nodes_created,
                            "chain_nodes_dropped": self.chain_nodes_dropped,
                            "live_chain_nodes": self.chain_nodes_created - self.chain_nodes_dropped})
         return result
+
+    def live_chains(self):
+        return len(self.chains) if self.native_chain_count is None else self.native_chain_count
 
     def new_chain(self, head=None):
         self.chains_created += 1
@@ -175,20 +199,34 @@ class _Machine:
         self.peak_bytes = max(self.peak_bytes, self.live_bytes)
         return owner
 
+    def live_owners(self):
+        if self.native_resources is None:
+            return len(self.owners) if self.native_owner_count is None else self.native_owner_count
+        return self.native_resources.owner_counters()["live_owners"]
+
     def allocate(self, size, optional):
         # Zero-size owners are real capabilities but require no allocator call,
         # cannot fail, and do not consume the deterministic failure injection.
-        if size == 0:
+        reference = self.scalar_reference
+        if reference is None:
+            reference = self.package_scalar_reference()
+        if reference is None:
+            decision, attempts = self._reference_allocation_decision(size)
+        else:
+            decide = reference.allocation if self.scalar_reference is not None else reference.package_allocation
+            decision, attempts = decide(
+                size, self.max_heap_bytes, self.live_bytes, self.allocation_attempts, self.allocation_fail_at)
+        self.allocation_attempts = attempts
+        if decision == "empty":
             return self.new_owner(bytearray()), True
-        if size > (1 << 63) - 1:
+        if decision == "object-model":
             if optional:
                 return self.new_owner(bytearray()), False
             raise HIAProgramTrap("allocation", "allocation exceeds the 64-bit object-size model")
         # A host evaluator budget is not reported as a program malloc failure.
-        if size > self.max_heap_bytes - self.live_bytes:
+        if decision == "heap-budget":
             raise HIAProgramBudgetExceeded("heap", "finite live-byte limit reached")
-        self.allocation_attempts += 1
-        failed = self.allocation_fail_at == self.allocation_attempts
+        failed = decision == "injected"
         if not failed:
             try:
                 return self.new_owner(bytearray(size)), True
@@ -197,6 +235,17 @@ class _Machine:
         if failed and optional:
             return self.new_owner(bytearray()), False
         raise HIAProgramTrap("allocation", "allocator returned failure")
+
+    def _reference_allocation_decision(self, size):
+        attempts = self.allocation_attempts
+        if size == 0:
+            return "empty", attempts
+        if size > (1 << 63) - 1:
+            return "object-model", attempts
+        if size > self.max_heap_bytes - self.live_bytes:
+            return "heap-budget", attempts
+        attempts += 1
+        return ("injected" if self.allocation_fail_at == attempts else "allocate"), attempts
 
     def drop(self, owner):
         owner = _underlying(owner)
@@ -210,6 +259,23 @@ class _Machine:
         owner.active = False
         owner.data = bytearray()
 
+    def package_scalar_reference(self):
+        """Reuse this machine's package binding when no reference evaluator is selected."""
+        if self.scalar_reference is not None:
+            return None
+        if not hasattr(self, '_package_integer'):
+            from .hia_default_native import default_integer_image
+            self._package_integer = default_integer_image()
+        return self._package_integer
+
+    def borrowed_byte_operation(self, *, bounded=False):
+        if self.scalar_reference is not None:
+            return self.scalar_reference.byte_operation
+        if bounded and BOUNDED_MEMORY_SELECTOR in os.environ:
+            return None
+        package = self.package_scalar_reference()
+        return package.package_byte_operation if package is not None else None
+
     def operation(self, ins, env, depth):
         op, attrs = ins["op"], ins["attrs"]
         names = ins["args"]
@@ -217,9 +283,26 @@ class _Machine:
         outputs = ins["out"]
         typ = outputs[0]["type"] if outputs else None
         result = []
-        if op == "const":
+        if op == "x86.tlb.invlpg":
+            raise HIAProgramRejected("x86 INVLPG requires native CPL0 execution", "E_HIA_RUNTIME_UNSUPPORTED")
+        if op == "x86.fence.mfence":
+            raise HIAProgramRejected("x86 MFENCE requires native execution", "E_HIA_RUNTIME_UNSUPPORTED")
+        scalar_op = "cast." + attrs["mode"] if op == "int.cast" else op
+        package_scalar = None
+        if self.scalar_reference is None and scalar_op in NATIVE_SCALAR_OPCODES:
+            package_scalar = self.package_scalar_reference()
+        if (self.scalar_reference is not None and scalar_op in NATIVE_SCALAR_OPCODES
+                and (typ in WIDTHS or typ == "bool")):
+            result = [self.scalar_reference.operation(scalar_op, typ, args)]
+        elif package_scalar is not None:
+            result = [package_scalar.package_integer_operation(scalar_op, typ, args)]
+        elif op == "const":
             result = [attrs["value"]]
-        elif op in {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}:
+        elif op in ({"int.add.checked", "int.add.wrap", "int.sub.checked",
+                     "int.sub.wrap", "int.mul.checked", "int.mul.wrap"}
+                    # Literal types avoid mutable type/str globals and opcode hooks.
+                    if ().__class__.__class__(op) is "".__class__ else
+                    {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}):
             a, b = args
             kind = op.split(".")[1]
             value = a + b if kind == "add" else a - b if kind == "sub" else a * b
@@ -333,18 +416,47 @@ class _Machine:
             else:
                 self.drop(args[0])
             del env[names[0]]
+        elif op in WORD_LOADS or op in WORD_STORES:
+            owner, index = _underlying(args[0]), args[1]
+            if op in WORD_STORES and (not isinstance(args[0], _View) or not args[0].mutable):
+                raise HIAProgramRejected("word store through non-mutable view", "E_HIA_RUNTIME_INVARIANT")
+            extent = len(owner.data)
+            # The complete fixed-width range is checked before any memory
+            # access. In particular subtraction cannot underflow and no short
+            # store may modify a prefix before trapping.
+            if index > extent or 8 > extent - index:
+                raise HIAProgramTrap("bounds", "u64 word outside the borrowed buffer")
+            byte_operation = self.borrowed_byte_operation()
+            if byte_operation is not None:
+                operation = op.removeprefix("buffer.")
+                if op in WORD_LOADS:
+                    result = [byte_operation(operation, owner.data, offset=index)]
+                else:
+                    byte_operation(operation, owner.data, offset=index, value=args[2])
+            elif op in WORD_LOADS:
+                result = [int.from_bytes(owner.data[index:index + 8], WORD_LOADS[op])]
+            else:
+                owner.data[index:index + 8] = args[2].to_bytes(8, WORD_STORES[op])
         elif op == "buffer.load":
             owner, index = _underlying(args[0]), args[1]
-            if index >= len(owner.data):
-                raise HIAProgramTrap("bounds", "byte load outside the borrowed buffer")
-            result = [owner.data[index]]
+            byte_operation = self.borrowed_byte_operation()
+            if byte_operation is not None:
+                result = [byte_operation("load", owner.data, offset=index)]
+            else:
+                if index >= len(owner.data):
+                    raise HIAProgramTrap("bounds", "byte load outside the borrowed buffer")
+                result = [owner.data[index]]
         elif op == "buffer.store":
             owner, index, value = _underlying(args[0]), args[1], args[2]
             if not isinstance(args[0], _View) or not args[0].mutable:
                 raise HIAProgramRejected("write through non-mutable view", "E_HIA_RUNTIME_INVARIANT")
-            if index >= len(owner.data):
-                raise HIAProgramTrap("bounds", "byte store outside the borrowed buffer")
-            owner.data[index] = value
+            byte_operation = self.borrowed_byte_operation()
+            if byte_operation is not None:
+                byte_operation("store", owner.data, offset=index, value=value)
+            else:
+                if index >= len(owner.data):
+                    raise HIAProgramTrap("bounds", "byte store outside the borrowed buffer")
+                owner.data[index] = value
         elif op == "buffer.fill":
             owner, value = _underlying(args[0]), args[1]
             if not isinstance(args[0], _View) or not args[0].mutable:
@@ -352,7 +464,11 @@ class _Machine:
             # Bounded host scratch, not an O(owner_length) temporary.
             # The HIA Owner allocation and its declared effects are unchanged.
             try:
-                fill_bytes(owner.data, 0, len(owner.data), value)
+                byte_operation = self.borrowed_byte_operation(bounded=True)
+                if byte_operation is not None:
+                    byte_operation("fill", owner.data, count=len(owner.data), value=value)
+                else:
+                    fill_bytes(owner.data, 0, len(owner.data), value)
             except MemoryError as exc:
                 raise HIAProgramBudgetExceeded("host_memory", "bulk fill exceeds host memory") from exc
         elif op == "buffer.copy":
@@ -361,10 +477,14 @@ class _Machine:
                 raise HIAProgramRejected("copy requires checked mutable and shared loans", "E_HIA_RUNTIME_INVARIANT")
             if destination is source:
                 raise HIAProgramRejected("copy alias escaped static owner verification", "E_HIA_RUNTIME_INVARIANT")
-            if size > len(destination.data) or size > len(source.data):
-                raise HIAProgramTrap("bounds", "bulk copy exceeds an owner extent")
-            # Distinct live allocations are guaranteed by the verified roots.
-            memoryview(destination.data)[:size] = memoryview(source.data)[:size]
+            byte_operation = self.borrowed_byte_operation()
+            if byte_operation is not None:
+                byte_operation("copy", destination.data, source=source.data, count=size)
+            else:
+                if size > len(destination.data) or size > len(source.data):
+                    raise HIAProgramTrap("bounds", "bulk copy exceeds an owner extent")
+                # Distinct live allocations are guaranteed by the verified roots.
+                memoryview(destination.data)[:size] = memoryview(source.data)[:size]
         elif op == "buffer.move_within":
             # Exact memmove semantics, including overlapping byte ranges.
             # All offsets are already verified usize; prove each subrange
@@ -375,16 +495,21 @@ class _Machine:
                 raise HIAProgramRejected("in-place move needs a unique mutable loan",
                                          "E_HIA_RUNTIME_INVARIANT")
             extent = len(owner.data)
-            if (destination > extent or source > extent
-                    or size > extent - destination or size > extent - source):
-                raise HIAProgramTrap("bounds", "in-place byte range exceeds owned extent")
-            if size:
-                # Match memmove overlap semantics without O(size) host scratch.
-                try:
-                    move_bytes(owner.data, destination, source, size)
-                except MemoryError as exc:
-                    raise HIAProgramBudgetExceeded(
-                        "host_memory", "in-place copy exceeds host memory") from exc
+            try:
+                byte_operation = self.borrowed_byte_operation(bounded=True)
+                if byte_operation is not None:
+                    byte_operation("move", owner.data, offset=destination,
+                                   source_offset=source, count=size)
+                else:
+                    if (destination > extent or source > extent
+                            or size > extent - destination or size > extent - source):
+                        raise HIAProgramTrap("bounds", "in-place byte range exceeds owned extent")
+                    # Match memmove overlap semantics without O(size) host scratch.
+                    if size:
+                        move_bytes(owner.data, destination, source, size)
+            except MemoryError as exc:
+                raise HIAProgramBudgetExceeded(
+                    "host_memory", "in-place copy exceeds host memory") from exc
         elif op == "buffer.fill_range":
             view, offset, size, value = args
             owner = _underlying(view)
@@ -392,14 +517,18 @@ class _Machine:
                 raise HIAProgramRejected("range fill requires unique mutable loan",
                                          "E_HIA_RUNTIME_INVARIANT")
             extent = len(owner.data)
-            if offset > extent or size > extent - offset:
-                raise HIAProgramTrap("bounds", "fill range exceeds owned extent")
-            if size:
-                try:
-                    fill_bytes(owner.data, offset, size, value)
-                except MemoryError as exc:
-                    raise HIAProgramBudgetExceeded(
-                        "host_memory", "range fill exceeds host memory") from exc
+            try:
+                byte_operation = self.borrowed_byte_operation(bounded=True)
+                if byte_operation is not None:
+                    byte_operation("fill", owner.data, offset=offset, count=size, value=value)
+                else:
+                    if offset > extent or size > extent - offset:
+                        raise HIAProgramTrap("bounds", "fill range exceeds owned extent")
+                    if size:
+                        fill_bytes(owner.data, offset, size, value)
+            except MemoryError as exc:
+                raise HIAProgramBudgetExceeded(
+                    "host_memory", "range fill exceeds host memory") from exc
         elif op == "buffer.copy_range":
             dest_view, src_view = args[:2]
             destination, source = _underlying(dest_view), _underlying(src_view)
@@ -409,23 +538,32 @@ class _Machine:
                 raise HIAProgramRejected("range copy violates checked distinct-owner loans",
                                          "E_HIA_RUNTIME_INVARIANT")
             dst_size, src_size = len(destination.data), len(source.data)
-            if (dst_offset > dst_size or src_offset > src_size
-                    or size > dst_size - dst_offset or size > src_size - src_offset):
-                raise HIAProgramTrap("bounds", "cross-owner range copy exceeds byte extent")
-            if size:
-                memoryview(destination.data)[dst_offset:dst_offset + size] = (
-                    memoryview(source.data)[src_offset:src_offset + size])
+            byte_operation = self.borrowed_byte_operation()
+            if byte_operation is not None:
+                byte_operation("copy_range", destination.data, offset=dst_offset,
+                               source=source.data, source_offset=src_offset, count=size)
+            else:
+                if (dst_offset > dst_size or src_offset > src_size
+                        or size > dst_size - dst_offset or size > src_size - src_offset):
+                    raise HIAProgramTrap("bounds", "cross-owner range copy exceeds byte extent")
+                if size:
+                    memoryview(destination.data)[dst_offset:dst_offset + size] = (
+                        memoryview(source.data)[src_offset:src_offset + size])
         elif op == "buffer.swap":
             owner = _underlying(args[0])
             left, right = args[1:]
             if not isinstance(args[0], _View) or not args[0].mutable:
                 raise HIAProgramRejected("swap needs one live mutable borrow",
                                          "E_HIA_RUNTIME_INVARIANT")
-            # Snapshot both source bytes before modifying either position.
-            if left >= len(owner.data) or right >= len(owner.data):
-                raise HIAProgramTrap("bounds", "swap byte offset outside owner extent")
-            a, b = owner.data[left], owner.data[right]
-            owner.data[left], owner.data[right] = b, a
+            byte_operation = self.borrowed_byte_operation()
+            if byte_operation is not None:
+                byte_operation("swap", owner.data, offset=left, source_offset=right)
+            else:
+                # Snapshot both source bytes before modifying either position.
+                if left >= len(owner.data) or right >= len(owner.data):
+                    raise HIAProgramTrap("bounds", "swap byte offset outside owner extent")
+                a, b = owner.data[left], owner.data[right]
+                owner.data[left], owner.data[right] = b, a
         elif op == "call":
             callee = self.functions[attrs["function"]]
             for name, param in zip(names, callee["params"]):
@@ -464,19 +602,7 @@ class _Machine:
                 for index, (typ, origin) in enumerate(zip(fn["returns"], fn.get("return_loans", [None] * len(values)))):
                     if typ not in {"readbuf", "mutbuf"}:
                         continue
-                    value, parent = values[index], bindings[origin]
-                    _underlying(value)
-                    _underlying(parent)
-                    if (not isinstance(value, _View) or not isinstance(parent, _View)
-                            or typ == "mutbuf" and (not value.mutable or not parent.mutable)):
-                        raise HIAProgramRejected("returned view permission invariant", "E_HIA_RUNTIME_INVARIANT")
-                    if value is parent:
-                        # Forwarding must not expose one consumable runtime view
-                        # as both the caller's parent and its returned child.
-                        values[index] = _View(parent, typ == "mutbuf")
-                        self.loans_started += 1
-                    elif value.parent is not parent:
-                        raise HIAProgramRejected("returned view origin invariant", "E_HIA_RUNTIME_INVARIANT")
+                    values[index] = self.return_view(values[index], bindings[origin], typ)
                 return values
             if term["op"] == "trap":
                 raise HIAProgramTrap(term["code"], "explicit core trap")
@@ -487,6 +613,37 @@ class _Machine:
             # create new dynamic instances of the same static SSA names.
             env = {p["name"]: a for p, a in zip(target["params"], values)}
             current = target["id"]
+
+    def return_view(self, value, parent, typ):
+        _underlying(value)
+        _underlying(parent)
+        if (not isinstance(value, _View) or not isinstance(parent, _View)
+                or typ == "mutbuf" and (not value.mutable or not parent.mutable)):
+            raise HIAProgramRejected("returned view permission invariant", "E_HIA_RUNTIME_INVARIANT")
+        if value is parent:
+            # The caller keeps its parent and receives a separate child loan.
+            self.loans_started += 1
+            return _View(parent, typ == "mutbuf")
+        if value.parent is not parent:
+            raise HIAProgramRejected("returned view origin invariant", "E_HIA_RUNTIME_INVARIANT")
+        return value
+
+    def execute(self, fn, arguments):
+        result = None
+        native = self.scalar_reference
+        if native is not None:
+            result = native.program(self.program.canonical_bytes, fn["name"], arguments,
+                                    self.max_steps, self.max_call_depth, machine=self)
+        elif type(self) is _Machine:
+            package = self.package_scalar_reference()
+            if package is not None:
+                result = package.package_program(self, fn["name"], arguments)
+        if result is None:
+            return self.invoke(fn, arguments)
+        self.steps, values, error = result
+        if error is not None:
+            raise error
+        return values
 
     def report(self, function, status, values=None, error=None, *, external_roots=()):
         # Borrowed entry storage belongs to its caller, not this VM's heap.
@@ -506,7 +663,8 @@ class _Machine:
             raise HIAProgramRejected("invalid external runtime roots", "E_HIA_RUNTIME_INVARIANT")
         resources = self.resources()
         try:
-            validate_execution_observation(status, resources, steps=self.steps,
+            validator = vm_execution_ledger_validator()
+            validator(status, resources, steps=self.steps,
                 max_steps=self.max_steps, max_heap_bytes=self.max_heap_bytes,
                 error_code=error.code if error is not None else None,
                 with_chains=self.recursive_chain, allow_host_memory=True,
@@ -529,6 +687,298 @@ class _Machine:
         return result
 
 
+class _ReferenceResources:
+    """Transport physical memory effects for HIA's resource arenas."""
+
+    def __init__(self, machine, native):
+        self.machine = proxy(machine)
+        self.native = native
+        self.loans = bytearray(24 * 17)
+        self.chains = bytearray(40 * 17)
+        self.owners = bytearray(OWNER_RECORD_BYTES * 17)
+        self.storage = None
+        self.machine.native_resources = self
+        self.machine.native_chain_count = 0
+        self.external_owners = {}
+        self.external_loans = set()
+
+    def encode(self, kind, value):
+        from .hia_scalar_reference_native import WORD_MASK
+
+        if kind in SCALARS:
+            return int(value or 0) & WORD_MASK
+        if kind in OWNERS:
+            return value.ident
+        # The only physical input views here are externally owned roots.
+        if not isinstance(value, _View) or not isinstance(value.parent, _Owner) or value.parent.ident >= 0:
+            raise HIAProgramRejected("invalid external runtime view", "E_HIA_RUNTIME_INVARIANT")
+        self.external_owners[value.parent.ident] = value.parent
+        token, _ = self.loan(2, self.owner_token(value.parent.ident), mutable=kind == "mutbuf")
+        self.external_loans.add(token)
+        return token
+
+    @staticmethod
+    def owner_token(ident):
+        return (ident << 1) & ((1 << 64) - 1)
+
+    def owner(self, root):
+        ident = (root >> 1) - ((1 << 63) if root >> 63 else 0)
+        if ident < 0:
+            owner = self.external_owners.get(ident)
+            if owner is None or not owner.active:
+                raise HIAProgramRejected("expired runtime owner", "E_HIA_RUNTIME_INVARIANT")
+            return owner
+        extent, state = self._owner_operation(3, ident)
+        offset = state[0]
+        capacity = 0 if self.storage is None else len(self.storage)
+        if offset > capacity or extent > capacity - offset:
+            raise HIAProgramRejected("runtime owner exceeds native storage", "E_HIA_RUNTIME_INVARIANT")
+        return _OwnerSpan(ident, offset, extent)
+
+    def byte_storage(self, owner):
+        if isinstance(owner, _OwnerSpan):
+            if not owner.length:
+                return b""
+            return memoryview(self.storage)[owner.offset:owner.offset + owner.length]
+        return owner.data
+
+    def _owner_operation(self, operation, subject=0):
+        while True:
+            status, value, counters = self.native.owner_operation(
+                self.owners, operation, subject, self.machine.max_heap_bytes, self.machine.allocation_fail_at)
+            if status == 0:
+                return value, counters
+            if status == 1:
+                raise HIAProgramRejected("expired runtime owner", "E_HIA_RUNTIME_INVARIANT")
+            self._grow_arena(self.owners, OWNER_RECORD_BYTES)
+
+    def owner_counters(self):
+        _, counters = self._owner_operation(0)
+        attempts, allocations, frees, created, dropped, live, peak = counters
+        return {"allocation_attempts": attempts, "allocations": allocations, "frees": frees,
+                "owners_created": created, "owners_dropped": dropped,
+                "live_owners": created - dropped, "live_bytes": live, "peak_bytes": peak}
+
+    def empty_owner(self):
+        return self._owner_operation(2)[0]
+
+    def drop_owner(self, ident):
+        self._owner_operation(4, ident)
+
+    def attach_storage(self, size):
+        maximum = self.machine.max_heap_bytes
+        while True:
+            status, value = self.native.attach_storage(self.owners, self.storage, size, maximum)
+            if status == 0:
+                return value
+            if status == 3:
+                self._grow_arena(self.owners, OWNER_RECORD_BYTES)
+                continue
+            capacity = 0 if self.storage is None else len(self.storage)
+            if not capacity < value <= maximum:
+                raise HIAProgramRejected("invalid native storage extent", "E_HIA_RUNTIME_INVARIANT")
+            expanded = max(value, min(maximum, max(mmap.PAGESIZE, capacity * 2)))
+            try:
+                if self.storage is None:
+                    self.storage = mmap.mmap(-1, expanded)
+                else:
+                    self.storage.resize(expanded)
+            except (MemoryError, OSError, OverflowError):
+                return None
+
+    def allocate_owner(self, size, optional):
+        decision, _ = self._owner_operation(1, size)
+        if decision == 0:
+            return self.empty_owner(), True
+        if decision == 1:
+            if optional:
+                return self.empty_owner(), False
+            raise HIAProgramTrap("allocation", "allocation exceeds the 64-bit object-size model")
+        if decision == 2:
+            raise HIAProgramBudgetExceeded("heap", "finite live-byte limit reached")
+        if decision == 4:
+            owner = self.attach_storage(size)
+            if owner is not None:
+                return owner, True
+        if optional:
+            return self.empty_owner(), False
+        raise HIAProgramTrap("allocation", "allocator returned failure")
+
+    def loan(self, operation, first, second=0, *, mutable=False):
+        while True:
+            status, token, root = self.native.loan_operation(self.loans, operation, first, second, mutable)
+            if status == 0:
+                return token, self.owner(root)
+            if status != 3:
+                messages = {1: "expired/cyclic runtime view", 2: "returned view permission invariant",
+                            4: "returned view origin invariant"}
+                raise HIAProgramRejected(messages[status], "E_HIA_RUNTIME_INVARIANT")
+            self._grow_arena(self.loans, 24)
+
+    @staticmethod
+    def _grow_arena(table, width):
+        remaining = width * (1 << 24) - len(table)
+        if not remaining:
+            raise HIAProgramBudgetExceeded("host_memory", "native resource arena capacity exhausted")
+        try:
+            table.extend(bytes(min(len(table), remaining)))
+        except MemoryError as error:
+            raise HIAProgramBudgetExceeded("host_memory", "cannot extend native resource arena") from error
+
+    def chain(self, operation, subject=0, payload=0, storage=0, allocated=False):
+        while True:
+            status, first, payload_out, storage_out, present, live = self.native.chain_operation(
+                self.chains, operation, subject, payload, storage, allocated)
+            if status == 0:
+                self.machine.native_chain_count = live
+                return first, payload_out, storage_out, present
+            if status == 1:
+                raise HIAProgramRejected("expired runtime chain", "E_HIA_RUNTIME_INVARIANT")
+            self._grow_arena(self.chains, 40)
+
+    def drop_chain(self, subject):
+        head, _, _, _ = self.chain(5, subject)
+        self.machine.chains_consumed += 1
+        while head:
+            self.machine.tick()
+            head, payload, storage, _ = self.chain(6, head)
+            self.drop_owner(payload)
+            self.drop_owner(storage)
+            self.machine.chain_nodes_dropped += 1
+
+    def _chain_operation(self, op, words):
+        if op == "chain.empty":
+            token, _, _, _ = self.chain(1)
+            self.machine.chains_created += 1
+            return [token]
+        if op == "chain.is_empty":
+            _, _, _, present = self.chain(2, words[0])
+            return [int(not present)]
+        if op == "chain.try_push":
+            original, payload = words
+            self.chain(2, original)
+            self.owner(self.owner_token(payload))
+            storage, allocated = self.allocate_owner(CHAIN_NODE_BYTES, True)
+            changed, _, _, pushed = self.chain(3, original, payload, storage, allocated)
+            if pushed:
+                self.machine.chain_nodes_created += 1
+                remainder = self.empty_owner()
+            else:
+                self.drop_owner(storage)
+                remainder = payload
+            self.machine.chains_consumed += 1
+            self.machine.chains_created += 1
+            return [changed, remainder, int(pushed)]
+        if op == "chain.pop":
+            changed, payload, storage, present = self.chain(4, words[0])
+            self.machine.chains_consumed += 1
+            if present:
+                self.drop_owner(storage)
+                self.machine.chain_nodes_dropped += 1
+            else:
+                payload = self.empty_owner()
+            self.machine.chains_created += 1
+            return [changed, payload, int(present)]
+        raise HIAProgramRejected("unhandled native chain opcode", "E_HIA_RUNTIME_INVARIANT")
+
+    def transfer_bytes(self, name, destination, *, source=None, **transfer):
+        if isinstance(destination, _OwnerSpan) and (source is None or isinstance(source, _OwnerSpan)):
+            return self.native.storage_bytes(name, self.owners, self.storage, destination.ident,
+                                             source=0 if source is None else source.ident, **transfer)
+        return self.native.byte_operation(name, self.byte_storage(destination),
+                                          source=None if source is None else self.byte_storage(source),
+                                          **transfer)
+
+    def _byte_operation(self, op, first_kind, words):
+        read_only = op in {"len", "load", "load.u64.le", "load.u64.be"}
+        token = self.owner_token(words[0]) if first_kind == "buffer" else words[0]
+        _, owner = self.loan(1, token, mutable=not read_only)
+        extent = owner.length if isinstance(owner, _OwnerSpan) else len(owner.data)
+        if op == "len":
+            return [extent]
+        if op in {"load", "load.u64.le", "load.u64.be"}:
+            return [self.transfer_bytes(op, owner, offset=words[1])]
+        if op in {"store.u64.le", "store.u64.be"}:
+            self.transfer_bytes(op, owner, offset=words[1], value=words[2])
+            return []
+        if op in {"copy", "copy_range"}:
+            _, source = self.loan(1, words[1])
+            if owner.ident == source.ident:
+                message = ("copy alias escaped static owner verification" if op == "copy" else
+                           "range copy violates checked distinct-owner loans")
+                raise HIAProgramRejected(message, "E_HIA_RUNTIME_INVARIANT")
+            offsets = {} if op == "copy" else {"offset": words[2], "source_offset": words[3]}
+            self.transfer_bytes(op, owner, source=source, count=words[-1], **offsets)
+            return []
+        options = {
+            "store": ("store", ("offset", "value"), None),
+            "fill": ("fill", ("value",), "bulk fill exceeds host memory"),
+            "fill_range": ("fill", ("offset", "count", "value"), "range fill exceeds host memory"),
+            "move_within": ("move", ("offset", "source_offset", "count"), "in-place copy exceeds host memory"),
+            "swap": ("swap", ("offset", "source_offset"), None),
+        }
+        name, keys, memory_error = options[op]
+        transfer = dict(zip(keys, words[1:]))
+        if op == "fill":
+            transfer["count"] = extent
+        try:
+            self.transfer_bytes(name, owner, **transfer)
+        except MemoryError as error:
+            if memory_error is None:
+                raise
+            raise HIAProgramBudgetExceeded("host_memory", memory_error) from error
+        return []
+
+    def operation(self, request, words):
+        op, first_kind = request.operation, request.first_kind
+        if op == "return_loans":
+            values = list(words[:request.outputs])
+            for result, original, mutable in request.return_loans:
+                token, _ = self.loan(4, words[result], words[original], mutable=mutable)
+                self.machine.loans_started += token != words[result]
+                values[result] = token
+            return values
+        if op in {"borrow.read", "borrow.mut", "chain.head_read", "chain.head_mut"}:
+            if first_kind == "chain":
+                _, payload, _, present = self.chain(2, words[0])
+                if not present:
+                    raise HIAProgramTrap("bounds", "head borrow of an empty chain")
+                parent = self.owner_token(payload)
+            else:
+                parent = self.owner_token(words[0]) if first_kind == "buffer" else words[0]
+            token, _ = self.loan(2, parent, mutable=op in {"borrow.mut", "chain.head_mut"})
+            self.machine.loans_started += 1
+            return [token]
+        if op == "loan.end":
+            if words[0] in self.external_loans:
+                raise HIAProgramRejected("end of external loan", "E_HIA_RUNTIME_INVARIANT")
+            self.loan(3, words[0])
+            self.machine.loans_ended += 1
+            return []
+        if op.startswith("buffer.") and op not in {"buffer.new", "buffer.try_new"}:
+            return self._byte_operation(op.removeprefix("buffer."), first_kind, words)
+        if op.startswith("chain."):
+            return self._chain_operation(op, words)
+        if op in {"buffer.new", "buffer.try_new"}:
+            optional = op == "buffer.try_new"
+            owner, allocated = self.allocate_owner(words[0], optional)
+            return [owner, int(allocated)] if optional else [owner]
+        if op in {"owner.move", "owner.drop"}:
+            subject, = words
+            if first_kind == "chain":
+                if op == "owner.drop":
+                    self.drop_chain(subject)
+                else:
+                    self.chain(2, subject)
+            else:
+                if op == "owner.drop":
+                    self.drop_owner(subject)
+                else:
+                    self._owner_operation(3, subject)
+            return [subject] if op == "owner.move" else []
+        raise HIAProgramRejected("unhandled native resource opcode", "E_HIA_RUNTIME_INVARIANT")
+
+
 def execute_program(program, function, arguments, *, max_steps=1_000_000,
                     max_heap_bytes=16 * 1024 * 1024, allocation_fail_at=None,
                     max_call_depth=256, bounded_resource_limits=None):
@@ -539,6 +989,20 @@ def execute_program(program, function, arguments, *, max_steps=1_000_000,
     Resource-returning functions remain available as internal core functions.
     """
     checked = verify_program(program)
+    return _execute_verified_program(checked, function, arguments,
+        max_steps=max_steps, max_heap_bytes=max_heap_bytes,
+        allocation_fail_at=allocation_fail_at, max_call_depth=max_call_depth,
+        bounded_resource_limits=bounded_resource_limits)
+
+
+def _execute_verified_program(checked, function, arguments, *, max_steps=1_000_000,
+                              max_heap_bytes=16 * 1024 * 1024, allocation_fail_at=None,
+                              max_call_depth=256, bounded_resource_limits=None):
+    """Execute one admitted snapshot with an independent invocation state.
+
+    Public execution still verifies the actual complete bytes on every call.
+    A request-local reference plan can share only fully verified metadata.
+    """
     if (type(function) is not str or type(arguments) not in (list, tuple)
             or type(max_steps) is not int or not 1 <= max_steps <= 10_000_000
             or type(max_heap_bytes) is not int or not 0 <= max_heap_bytes <= 1024 * 1024 * 1024
@@ -582,7 +1046,7 @@ def execute_program(program, function, arguments, *, max_steps=1_000_000,
     if any(not scalar_value_valid(a, p["type"]) for p, a in zip(fn["params"], arguments)):
         raise HIAProgramRejected("entry arguments are not exactly typed machine values", "E_HIA_INPUT")
     try:
-        values = machine.invoke(fn, arguments)
+        values = machine.execute(fn, arguments)
     except HIAProgramTrap as exc:
         exc.report = report("trapped", error=exc)
         raise
@@ -593,6 +1057,6 @@ def execute_program(program, function, arguments, *, max_steps=1_000_000,
         limit = HIAProgramBudgetExceeded("calls", "host recursion limit reached")
         limit.report = report("budget_exceeded", error=limit)
         raise limit from exc
-    if machine.owners or machine.chains or machine.loans_started != machine.loans_ended:
+    if machine.live_owners() or machine.live_chains() or machine.loans_started != machine.loans_ended:
         raise HIAProgramRejected("successful scalar entry leaked a verified resource", "E_HIA_RUNTIME_INVARIANT")
     return report("returned", values)

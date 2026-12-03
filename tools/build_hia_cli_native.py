@@ -33,14 +33,24 @@ def owner_sources():
     return {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in OWNER_FILES}
 
 
-def _build(output, compiler, *, cold_report=None):
+def _build(output, compiler, *, cold_report=None, package_custody=None):
     compiler_raw = compiler.read_bytes()
     cold_raw = cold_report.read_bytes() if cold_report is not None else None
     sources = admit_cold_build(compiler_raw, cold_raw) if cold_raw is not None else None
     before = owner_sources()
     inputs = {name: (ROOT / path).read_bytes() for name, path in SOURCES.items()}
-    if sources is not None and any(sources.get(name) != digest for name, digest in before.items()):
-        raise ValueError("CLI bundle inputs are outside the matching current cold closure")
+    package_binding = None
+    if package_custody is None:
+        if sources is not None and any(sources.get(name) != digest for name, digest in before.items()):
+            raise ValueError("CLI bundle inputs are outside the matching current cold closure")
+    else:
+        from tools.hia_native_package_custody import verify_package_build_inputs
+        captured = {name: (ROOT / name).read_bytes() for name in OWNER_FILES}
+        if {name: sha256(raw).hexdigest() for name, raw in captured.items()} != before:
+            raise ValueError("CLI package sources changed during capture")
+        package_binding = verify_package_build_inputs(
+            package_custody, root=ROOT, compiler_bytes=compiler_raw,
+            cold_bytes=cold_raw, sources=sources, captured=captured)
     output.mkdir(mode=0o700)
     bundle = {"schema": "hepta.hia.cli-native-bundle.v1"}
     receipts = {}
@@ -62,12 +72,19 @@ def _build(output, compiler, *, cold_report=None):
             or (cold_report is not None
                 and (cold_report.read_bytes() != cold_raw or current_sources() != sources))):
         raise ValueError("CLI bundle build inputs changed")
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_raw,
+                cold_bytes=cold_raw, sources=sources,
+                captured=captured) != package_binding:
+            raise ValueError("CLI package custody changed")
     target = output / "manifest.json"
     target.write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n")
     (output / "build.json").write_text(json.dumps({
         "schema": "hepta.hia.cli-native-build.v1",
         "scope": "MATCHING_SOURCE_COLD_BUILD" if cold_raw is not None else "DEVELOPMENT_ONLY_NOT_MATCHING_SOURCE_COLD",
         "source_manifest": sources, "owner_sources_before": before, "owner_sources_after": after,
+        **({} if package_binding is None else {"package_input_custody": package_binding}),
         "compiler_sha256": sha256(compiler_raw).hexdigest(),
         "cold_report_sha256": sha256(cold_raw).hexdigest() if cold_raw is not None else None,
         "children": receipts, "bundle": bundle,
@@ -77,11 +94,18 @@ def _build(output, compiler, *, cold_report=None):
         "production_activated": False, "whole_cli_native": False,
         "whole_native_delivery_qualified": False,
     }, indent=2, sort_keys=True) + "\n")
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_raw,
+                cold_bytes=cold_raw, sources=sources,
+                captured=captured) != package_binding:
+            raise ValueError("CLI package custody changed at publication")
     return target
 
 
-def build(output, compiler, cold_report):
-    return _build(Path(output), Path(compiler), cold_report=Path(cold_report))
+def build(output, compiler, cold_report, *, package_custody=None):
+    return _build(Path(output), Path(compiler), cold_report=Path(cold_report),
+                  package_custody=package_custody)
 
 
 def build_development(output, compiler):

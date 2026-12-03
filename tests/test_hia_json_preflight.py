@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import unittest
 from unittest.mock import patch
@@ -104,6 +105,59 @@ class HIAPreflightTests(unittest.TestCase):
             self.admit(wire, nodes=3, depth=0)
         with self.assertRaisesRegex(ValueError, 'isolated Unicode surrogate'):
             self.admit(wire, nodes=3, depth=1)
+
+    def test_plain_unicode_keys_need_no_second_decoder(self):
+        wire = '{"plain":0,"Ω":{"𐐷":true},"quote\\"key":null,"\\u0065scape":false}'
+        escaped_keys = ['"quote\\"key"', '"\\u0065scape"']
+        with patch('hepta.hia_json_preflight.json.loads', wraps=json.loads) as loads:
+            _preflight_hia_json_reference(wire, max_nodes=262144, max_depth=64)
+            self.assertEqual([call.args[0] for call in loads.call_args_list], escaped_keys)
+            loads.reset_mock()
+            self.admit(wire)
+        # The native scanner decodes both escapes without consulting Python.
+        expected = [] if os.environ.get('HEPTA_HIA_JSON_PREFLIGHT_MANIFEST') else escaped_keys
+        self.assertEqual([call.args[0] for call in loads.call_args_list], expected)
+
+    def test_plain_and_escaped_keys_share_duplicate_identity_and_order(self):
+        spellings = (
+            ('a', r'\u0061'),
+            ('Ω', r'\u03a9'),
+            ('𐐷', r'\ud801\udc37'),
+            ('slash/', r'slash\/'),
+            ('quote"', r'quote\"'),
+            ('back\\slash', r'back\\slash'),
+        )
+        for plain, escaped in spellings:
+            literal = json.dumps(plain, ensure_ascii=False)
+            escaped = '"' + escaped + '"'
+            for first, second in ((literal, escaped), (escaped, literal)):
+                # The duplicate is earlier than the invalid second value and
+                # its hypothetical node-budget overflow.
+                wire = '{' + first + ':0,' + second + ':"\ud800"}'
+                with self.subTest(plain=plain, first=first):
+                    for admit in (_preflight_hia_json_reference, preflight_hia_json):
+                        with self.assertRaisesRegex(
+                                ValueError, '^HIA JSON preflight: duplicate decoded object key$'):
+                            admit(wire, max_nodes=2, max_depth=1)
+
+    def test_atom_dispatch_retains_literal_boundaries_and_diagnostics(self):
+        for token in ('true', 'false', 'null', '-0', '0', '-123', '123',
+                      '"true"', '"false"', '"null"', '"123"'):
+            with self.subTest(token=token):
+                self.admit(token, nodes=1, depth=0)
+        for token, reason in (
+            ('tru', 'expected JSON integer or literal'),
+            ('fal', 'expected JSON integer or literal'),
+            ('nul', 'expected JSON integer or literal'),
+            ('truex', 'extra JSON data'),
+            ('false0', 'extra JSON data'),
+            ('nulltrue', 'extra JSON data'),
+            ('-true', 'expected JSON integer or literal'),
+            ('-null', 'expected JSON integer or literal'),
+            ('-01', 'extra JSON data'),
+        ):
+            with self.subTest(token=token):
+                self.assert_syntax_refusal_routes(token, reason)
 
     def test_only_ascii_digits_and_json_whitespace_form_spans(self):
         space = ' \t\r\n' * 4096

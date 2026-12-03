@@ -16,12 +16,45 @@ from tools import hia_core_source_identity as integrated
 
 
 class SourceHeadIdentityTests(unittest.TestCase):
+    def test_growing_source_read_is_bounded_without_waiting_for_eof(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "growing.py"
+            path.write_bytes(b"abc")
+            original_fdopen = os.fdopen
+            calls = []
+
+            class GrowingStream:
+                def __init__(self, stream):
+                    self.stream = stream
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    self.stream.close()
+
+                def fileno(self):
+                    return self.stream.fileno()
+
+                def read(self, limit):
+                    calls.append(limit)
+                    if len(calls) > 4:
+                        raise AssertionError("source identity waited for an endlessly growing EOF")
+                    with path.open("ab") as writer:
+                        writer.write(b"x")
+                    return self.stream.read(limit)
+
+            with patch.object(integrated.os, "fdopen", side_effect=lambda *a, **k: GrowingStream(original_fdopen(*a, **k))):
+                with self.assertRaisesRegex(ValueError, "file changed during identity read"):
+                    integrated._digest_file(path)
+            self.assertEqual(calls, [4])
+
     def git(self, root, *arguments, payload=None):
         return subprocess.run(["git", "--no-replace-objects", "-C", str(root), *arguments],
                               input=payload, capture_output=True, check=True, timeout=10).stdout
 
     @contextmanager
-    def repository(self):
+    def repository(self, *, redirect=True):
         with tempfile.TemporaryDirectory(prefix="hepta-head-identity-") as directory:
             root = Path(directory)
             self.git(root, "init", "--quiet", "--object-format=sha1")
@@ -37,12 +70,65 @@ class SourceHeadIdentityTests(unittest.TestCase):
             (root / "executable.sh").chmod(0o755)
             self.git(root, "add", ".")
             self.git(root, "commit", "--quiet", "-m", "frozen source")
+            if not redirect:
+                yield root
+                return
             # Preserve the actual git implementation and its no-replace policy.
             # Only redirect its repository, like the original independent repro.
             raw_git = integrated._git
             with patch.object(integrated, "ROOT", root), \
                     patch.object(integrated, "_git", side_effect=lambda *args: raw_git(*args, root=root)):
                 yield root
+
+    def test_explicit_root_uses_its_own_tree_without_global_redirection(self):
+        configured_root = integrated.ROOT
+        with self.repository(redirect=False) as root:
+            state = integrated._source_state(root=root)
+            self.assertEqual(integrated.ROOT, configured_root)
+            self.assertEqual(state["head"], self.git(root, "rev-parse", "HEAD").decode().strip())
+            self.assertEqual(state["files"], integrated._inventory(state["tree"], root=root))
+            self.assertEqual(state["files"], {name: sha256((root / name).read_bytes()).hexdigest()
+                for name in ("sample.py", "nested/child.txt", "executable.sh")})
+            child = root / "export"
+            child.mkdir()
+            with self.assertRaisesRegex(ValueError, "worktree root"):
+                integrated._source_state(root=child)
+
+    def test_parent_directory_symlink_cannot_rebind_identical_head_bytes(self):
+        with self.repository() as root, tempfile.TemporaryDirectory() as external:
+            child = root / "nested/child.txt"
+            (Path(external) / "child.txt").write_bytes(child.read_bytes())
+            child.unlink()
+            child.parent.rmdir()
+            child.parent.symlink_to(external, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "source parent is a symlink"):
+                integrated._digest_file(child)
+            with self.assertRaisesRegex(ValueError, "source parent is a symlink"):
+                integrated._source_state()
+
+        # A parent may be replaced *after* the preflight is_symlink() check.
+        # The descriptor walk must bind the directory observed during opening,
+        # not just the bytes at a subsequently retargeted pathname.
+        with self.repository() as root, tempfile.TemporaryDirectory() as external:
+            child = root / "nested/child.txt"
+            (Path(external) / "child.txt").write_bytes(child.read_bytes())
+            original_is_symlink = Path.is_symlink
+            exchanged = False
+
+            def exchange_after_preflight(path):
+                nonlocal exchanged
+                if path == child.parent and not exchanged:
+                    exchanged = True
+                    child.unlink()
+                    child.parent.rmdir()
+                    child.parent.symlink_to(external, target_is_directory=True)
+                    return False
+                return original_is_symlink(path)
+
+            with patch.object(Path, "is_symlink", exchange_after_preflight):
+                with self.assertRaisesRegex(ValueError, "source parent is a symlink"):
+                    integrated._source_state()
+            self.assertTrue(exchanged)
 
     def set_hint(self, root, flag):
         self.git(root, "update-index", "--no-assume-unchanged", "--", "sample.py")

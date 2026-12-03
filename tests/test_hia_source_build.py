@@ -170,12 +170,29 @@ def vm_packer():
 
 
 class SourceBuilderSourceTests(unittest.TestCase):
+    def test_batch_readback_rebinds_every_original_and_compiled_member(self):
+        from tools.build_hia_source_build import _compiled_sources
+
+        sources = {'first.hepta': SMALL, 'second.hepta': SMALL.replace(b'7', b'8')}
+        members = [
+            ('first.hepta', 0o400, sources['first.hepta']), ('first.hepta.bin', 0o400, b'first'),
+            ('second.hepta', 0o400, sources['second.hepta']), ('second.hepta.bin', 0o400, b'second'),
+        ]
+        raw = bundle(members)
+        self.assertEqual(_compiled_sources(raw, sources),
+                         {'first.hepta': b'first', 'second.hepta': b'second'})
+        for bad in (raw[:-1], raw + b'x', bundle([*members[:-1], members[1]]),
+                    bundle([*members[:2], ('second.hepta', 0o400, SMALL), members[3]])):
+            with self.assertRaises(ValueError):
+                _compiled_sources(bad, sources)
+
     def test_complete_generated_sources_and_disjoint_fixed_layout(self):
         from tools.qualify_hia_selfhost import CAPACITY
         self.assertEqual(POLICY.read_text(), render_assembly(document(policy_source(), 'source_build_policy')))
         self.assertEqual(PACKER.read_text(), render_assembly(document(packer_source(), 'source_build_packer')))
         self.assertEqual(IMAGE_LIMIT, CAPACITY)
         self.assertEqual(COMPILER_WORK_BYTES, CAPACITY)
+        self.assertEqual(POLICY_WORK_BYTES, IMAGE_AT + 5 * CAPACITY)
         regions = [(LAYOUT['ARGS'], 4096), (LAYOUT['WORK'], POLICY_WORK_BYTES),
                    (LAYOUT['COMPWORK'], COMPILER_WORK_BYTES), (LAYOUT['FRAME'], LAYOUT['FRAME_CAP']),
                    (LAYOUT['OUT'], WIRE_LIMIT), (LAYOUT['WIRE'], LAYOUT['WIRE_CAP'])]
@@ -183,6 +200,75 @@ class SourceBuilderSourceTests(unittest.TestCase):
             self.assertEqual(start + size, following)
             self.assertEqual(start % 4096, 0)
         self.assertEqual(regions[-1][0] + regions[-1][1], LAYOUT['MAPSIZE'])
+
+    def test_compiler_workspace_words_are_bound_to_the_complete_native_response(self):
+        from tools.hia_selfhost_native_observer import retain_process_streams
+        from tools.qualify_hia_selfhost import _capture_compiler_words
+
+        source, output = b'input', b'out'
+        workspace = struct.pack('<3Q', 5, 19, 101)
+        runner, image = sha256(b'runner').hexdigest(), sha256(b'image').hexdigest()
+        request = dict(observer_sha256=runner, image_sha256=image, source_sha256=sha256(source).hexdigest(),
+                       capacity=len(output), workspace_size=len(workspace))
+        result = dict(runner_sha256=runner, artifact_sha256=image, native_elapsed_ns=17, result_u64=3,
+                      workspace_header={})
+        response = struct.pack('<8sQQ', b'HIAOBR02', 3, 17) + source + output + workspace
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            (directory / 'compile.request.json').write_text(json.dumps(request, sort_keys=True) + '\n')
+
+            def capture(raw, stderr=b''):
+                retain_process_streams(directory, 'compile', raw, stderr, request=request, returncode=0, timed_out=False)
+                _capture_compiler_words(directory, 'compile', result, source, output, len(workspace), (0, 16))
+
+            capture(response)
+            self.assertEqual(result['workspace_header'], {'0': 5, '16': 101})
+            self.assertEqual(json.loads((directory / 'compile.receipt.json').read_bytes()), result)
+            for altered in (response[:-1], response + b'x', b'?' + response[1:],
+                            response[:16] + struct.pack('<Q', 18) + response[24:],
+                            response[:24] + b'?' + response[25:]):
+                with self.subTest(extent=len(altered)), self.assertRaises(ValueError):
+                    capture(altered)
+            with self.assertRaises(ValueError):
+                capture(response, stderr=b'failed')
+
+    def test_cold_observer_is_portable_and_changed_executable_is_refused(self):
+        from tools.generate_hia_native_observer import reference_image
+        from tools.hia_selfhost_native_observer import PACKER
+        from tools.replay_hia_selfhost_cold import cold_compiler_observer, exported_observer
+
+        image = reference_image()
+        source_sha = sha256(PACKER.read_bytes()).hexdigest()
+        identity = sha256(image).hexdigest()
+        nested = {
+            'native_observer_reference': {'before_B0': True, 'every_output_byte_compared': True,
+                'expected_image_bytes': len(image), 'expected_image_sha256': identity, 'packer_source_sha256': source_sha},
+            'native_observer_build': {'independent_reference_before_B0': True, 'executable_sha256': identity,
+                'source_sha256': source_sha},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'native-observer.elf'
+            path.write_bytes(image)
+            captured = exported_observer(path, nested, source_sha)
+            portable = json.dumps({'native_flat_observer_hex': captured.hex()}).encode()
+            self.assertEqual(cold_compiler_observer(portable), image)
+            self.assertEqual(cold_compiler_observer(b'{}'), image)
+            wrong = bytearray(image)
+            wrong[-1] ^= 1
+            path.write_bytes(wrong)
+            with self.assertRaises(ValueError):
+                exported_observer(path, nested, source_sha)
+            for altered in (None, 0, wrong.hex(), image.hex()[:-2]):
+                with self.subTest(altered=type(altered)), self.assertRaises(ValueError):
+                    cold_compiler_observer(json.dumps({'native_flat_observer_hex': altered}).encode())
+            other = path.with_name('observer-link')
+            other.symlink_to(path)
+            with self.assertRaises(OSError):
+                exported_observer(other, nested, source_sha)
+            path.write_bytes(image)
+            nested['native_observer_reference']['before_B0'] = False
+            with self.assertRaises(ValueError):
+                exported_observer(path, nested, source_sha)
 
     def test_independent_vm_arguments_and_permanent_protocol_poison(self):
         args = struct.pack('<2Q', 1, 5) + b'build'
@@ -259,8 +345,8 @@ class SourceBuilderNativeTests(unittest.TestCase):
         cls.generations = []
         if cold:
             from tools.build_hia_source_build import build
-            outer = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(outer['nested_report']).read_bytes())
+            from tools.hia_cold_compiler import read_cold_build_inputs; _cold_inputs = read_cold_build_inputs(Path(cold)); outer = _cold_inputs.report
+            nested = _cold_inputs.location
             cls.compiler = Path(nested['generations'][-1]['produced_image'])
             cls.app = build(cls.folder / 'cold-build', cls.compiler, Path(cold))
             cls.policy_image = (cls.app.parent / 'policy.image.bin').read_bytes()
@@ -356,6 +442,73 @@ class SourceBuilderNativeTests(unittest.TestCase):
             image.write_bytes(built[(name + '.hepta.bin').encode()])
             receipt, _ = invoke(self.case, name, image, b'', capacity=0, workspace_size=0)
             self.assertEqual((receipt['status'], receipt['core_u32']), ('returned', value))
+
+    def test_source_inventory_orders_independent_digests_and_rejects_ambiguous_rows(self):
+        def request(rows, size=123):
+            data = bytearray(struct.pack('<8sQQ', b'HIAINV01', len(rows), size))
+            for name, digest in rows:
+                data.extend(struct.pack('<2Q', len(name), len(digest)) + name + digest)
+            return bytes(data)
+
+        zero, one = b'0' * 64, b'1' * 64
+        rows = [(b'abc', zero), (b'a', one)]
+        expected = b'\x01a' + bytes.fromhex(one.decode()) + b'\x03abc' + bytes(32) + struct.pack('<Q8s', 123, b'HIAATT01')
+        for order in (rows, rows[::-1]):
+            self.assertEqual(self.run_app(request(order), 'inventory'), expected)
+        for wire in (request([]), request(rows, 23), request([rows[0], rows[0]]),
+                     request([(b'.file', zero)]), request([(b'file', b'A'*64)]),
+                     request([(b'file', b'1'*63)]), request(rows) + b'x'):
+            with self.subTest(wire=wire):
+                self.assertEqual(self.run_app(wire, 'inventory', code=16), b'')
+
+    def test_named_sources_compile_in_directory_order_and_refuse_invalid_groups(self):
+        changed = SMALL.replace(b'"value":7', b'"value":19')
+        sources = {'z.hepta': SMALL, 'a-0.hepta': changed, 'a.hepta': SMALL}
+        def frame(rows):
+            wire = bytearray(struct.pack('<8sQ', b'HIANAM01', len(rows)))
+            for name, source in rows:
+                raw_name = name.encode('ascii')
+                wire.extend(struct.pack('<QQ', len(raw_name), len(source)))
+                wire.extend(raw_name)
+                wire.extend(source)
+            return bytes(wire)
+        expected = self.run_app(bundle([(name, 0o400, source) for name, source in sorted(sources.items())]))
+        rows = list(sources.items())
+        self.assertEqual(self.run_app(frame(rows), 'sources'), expected)
+        self.assertEqual(self.run_app(frame(rows[::-1]), 'sources'), expected)
+        self.assertNotEqual(unpack(expected)[b'a-0.hepta.bin'], unpack(expected)[b'z.hepta.bin'])
+        for wire in (frame([]), frame(rows + rows[:1]), frame(rows)[:-1], frame(rows) + b'x',
+                     frame([('bad/name.hepta', SMALL)]), frame([('wrong.bin', SMALL)]),
+                     frame([('a.hepta', b'')]), self.input_bundle):
+            self.run_app(wire, 'sources', code=16)
+        self.run_app(frame(rows), 'build', code=16)
+        self.run_app(frame(rows + [('zz.hepta', b'invalid assembly')]), 'sources', code=18)
+
+    def test_compile_accepts_raw_assembly_and_rebuilds_the_qualified_compiler(self):
+        self.assertEqual(self.run_app(self.sources[1][2], 'compile'), self.compiler_image)
+        for source in (SMALL, SMALL.replace(b'"value":7', b'"value":19')):
+            expected = unpack(self.run_app(bundle([('sample.hepta', 0o400, source)])))
+            self.assertEqual(self.run_app(source, 'compile'), expected[b'sample.hepta.bin'])
+        self.run_app(b'', 'compile', code=16)
+        self.run_app(b'!' * (IMAGE_LIMIT + 1), 'compile', code=17)
+        self.run_app(SMALL + b'bad trailing input', 'compile', code=18)
+        self.run_app(self.input_bundle, 'compile', code=18)
+
+    def test_native_seed_generations_bind_all_three_cold_images_before_publication(self):
+        from tools.build_hia_source_build import _rebuild_source_seed
+
+        sources = {name: source for name, _, source in self.sources}
+        images = dict(zip(ROLE_NAMES, (self.policy_image, self.compiler_image, self.packer_image), strict=True))
+        executable, kit, trace = _rebuild_source_seed(self.original_app, self.input_bundle, sources, images, self.case)
+        self.assertEqual(executable, self.original_app)
+        self.assertEqual(kit, self.run_app(self.input_bundle))
+        for n in (1, 2):
+            self.assertEqual(trace[n - 1], {'generation': n, 'executable_sha256': sha256(executable).hexdigest(),
+                                            'sourcekit_sha256': sha256(kit).hexdigest()})
+        for name in ROLE_NAMES:
+            with self.subTest(source=name), self.assertRaisesRegex(ValueError, 'images differ from cold inputs'):
+                _rebuild_source_seed(self.original_app, self.input_bundle, sources,
+                                     {**images, name: images[name][:-1]}, self.case)
 
     def test_complete_sourcekit_and_two_native_self_rebuilds(self):
         previous = self.original_app

@@ -131,9 +131,8 @@ class MachinePlanNativeTests(unittest.TestCase):
             cls.folder = Path(cls.temporary.name)
         if cold:
             from tools.build_hia_machine_plan import build
-            report = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            compiler = compiler_from_cold_report(Path(cold))
             cls.manifest = build(cls.folder / 'qualified', compiler, Path(cold))
             cls.scope = 'MATCHING_SOURCE_COLD_BUILD'
         elif development:
@@ -310,22 +309,35 @@ class MachinePlanNativeTests(unittest.TestCase):
                 self.assertNotEqual(_implementation_hash(), selected)
 
     def test_actual_wheel_native_calls_without_authoring_or_checkout_fallback(self):
-        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, PUBLICATION_BUILD_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
+        from hepta import hia_agent_contract as contract
+        from hepta.hia_executable_capture import PACKAGE_RESOURCES
+        from hepta.hia_vm_integer_divrem_protocol import (
+            SOURCE_NAME, ARITHMETIC_SOURCE_NAME, SCALAR_SOURCE_NAME,
+        )
         root = Path(__file__).resolve().parents[1]
         case = self.folder / 'installed-control'
         case.mkdir()
         source = case / 'source'
         source.mkdir()
         shutil.copytree(root / 'hepta', source / 'hepta', ignore=shutil.ignore_patterns('__pycache__'))
-        resources = (tuple('docs/' + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES + PUBLICATION_BUILD_FILES + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
+        resources = (
+            *('docs/' + name for name in contract.DISCOVERY_FILES),
+            *contract.NATIVE_SOURCE_FILES, *contract.PUBLICATION_BUILD_FILES,
+            *contract.SOURCE_BUILD_FILES, *contract.COMPILER_BUILD_FILES,
+            *contract.BACKEND_BUILD_FILES, *contract.EMITTER_BUILD_FILES,
+            *contract.BYTE_WRAPPER_BUILD_FILES, *contract.MACHINE_OBJECT_BUILD_FILES,
+            *contract.EXECUTION_OBSERVATION_BUILD_FILES, *contract.CONTINUATION_BUILD_FILES,
+            *PACKAGE_RESOURCES, SOURCE_NAME, ARITHMETIC_SOURCE_NAME, SCALAR_SOURCE_NAME,
+        )
         for name in (*resources, 'setup.py', 'pyproject.toml', 'MANIFEST.in'):
             target = source / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(root / name, target)
         packaging_python = os.environ.get('HEPTA_HIA_TEST_PACKAGING_PYTHON', sys.executable)
         wheels, installed = case / 'wheels', case / 'installed'
+        from tests.hia_distribution_fixture import ordinary_wheel
         commands = [[packaging_python, '-B', '-m', 'pip', 'wheel', '--no-cache-dir', '--no-deps',
-                     '--no-index', '--no-build-isolation', '--wheel-dir', str(wheels), str(source)]]
+                     '--no-index', '--no-build-isolation', '--wheel-dir', str(wheels), str(ordinary_wheel(source, python=packaging_python))]]
         records = []
 
         def command(arguments, label, *, env=None):

@@ -189,9 +189,8 @@ class ExecutionObservationNativeTests(unittest.TestCase):
             cls.addClassCleanup(temporary.cleanup);cls.folder=Path(temporary.name)
         if cold:
             from tools.build_hia_execution_observation import build
-            report=json.loads(Path(cold).read_bytes())
-            nested=json.loads(Path(report['nested_report']).read_bytes())
-            path=build(cls.folder/'qualified',Path(nested['generations'][-1]['produced_image']),Path(cold))
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            path=build(cls.folder/'qualified',compiler_from_cold_report(Path(cold)),Path(cold))
         if not path:raise unittest.SkipTest('requires own cold or explicit development image')
         cls.manifest=Path(path).resolve(strict=True)
         cls.owner=installed_execution_observation(str(cls.manifest),vars(original))
@@ -282,8 +281,13 @@ class ExecutionObservationNativeTests(unittest.TestCase):
                         'resources': {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in resources},
                         'document': None}
             request = case / 'expected.json'
-            request.write_text(json.dumps(expected, sort_keys=True))
+            import zipfile
+            from tests.hia_distribution_fixture import derived_python_pin, ordinary_wheel
             packaging = os.environ.get('HEPTA_HIA_TEST_PACKAGING_PYTHON', sys.executable)
+            distribution = ordinary_wheel(source, python=packaging)
+            with zipfile.ZipFile(distribution) as archive:
+                expected['python']['hepta/hia_default_native_pin.py'] = derived_python_pin(archive)
+            request.write_text(json.dumps(expected, sort_keys=True))
             wheels, installed = case / 'wheels', case / 'installed'
             processes = []
             def run(arguments, label, env=None):
@@ -297,7 +301,7 @@ class ExecutionObservationNativeTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return result
             run([packaging, '-B', '-m', 'pip', 'wheel', '--no-cache-dir', '--no-deps', '--no-index',
-                 '--no-build-isolation', '--wheel-dir', str(wheels), str(source)], 'wheel-build')
+                 '--no-build-isolation', '--wheel-dir', str(wheels), str(distribution)], 'wheel-build')
             wheel, = wheels.glob('*.whl')
             run([packaging, '-B', '-m', 'pip', 'install', '--no-cache-dir', '--no-deps', '--no-index',
                  '--target', str(installed), str(wheel)], 'wheel-install')

@@ -19,10 +19,19 @@ def agent_capabilities():
         "high_level_hepta": "removed",
         "high_level_source_required": False,
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
-        "build": {"backend": "native", "kind": "object",
+        "build": {"backend": "auto", "kind": "object",
                   "target": "x86_64-unknown-linux-gnu", "fallback": False,
-                  "available_backends": ["native", "selfhost"],
-                  "selfhost": {"input": "bounded primitive Core v8 with scalar exports",
+                  "available_backends": ["auto", "native", "selfhost"],
+                  "available_kinds": ["object", "shared"],
+                  "auto_object": "ordinary direct native object; no final-image validation claim",
+                  "auto_shared": {"selection": "admitted scalar, SIMD or checked Safe Core",
+                                  "final_image_validation_required": True,
+                                  "default_target_isa": "native",
+                                  "available_target_isas": ["native", "sse2", "avx2", "avx512"],
+                                  "simd_abi": "direct synchronous borrowed pointer/length with u64 result",
+                                  "outside_profile": "reject before publication"},
+                  "native_shared": "ordinary linked native ABI; no final-image validation claim",
+                  "selfhost": {"input": "bounded primitive Core v8/v9 with scalar exports",
                                "selection": "explicit compiler manifest and SHA256",
                                "runtime": "Linux x86-64 sealed native executable",
                                "hosted_cli_and_publication": True}},
@@ -34,6 +43,10 @@ def agent_capabilities():
     }
 
 def output_json(value):
+    from .hia_cli_discovery_selection import DiscoveryJsonBytes
+    if type(value) is DiscoveryJsonBytes:
+        print(value.payload.decode("utf-8")[:-1])
+        return
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
 
 def publish_json_view(value, destination):
@@ -56,7 +69,7 @@ def publish_json_view(value, destination):
     return {"schema": "hepta.hia.json-view-output.v1", "ok": True,
             "output": str(target), "view_schema": value["schema"], "publication": receipt}
 
-def _reference_hia_main(argv=None):
+def _reference_hia_main(argv=None, *, package_discovery=False):
     parser = argparse.ArgumentParser(prog="hia", description="HIA Core Agent interface")
     parser.add_argument("--version", action="version", version="hia " + __version__)
     actions = parser.add_subparsers(dest="hia_action", required=True)
@@ -71,11 +84,13 @@ def _reference_hia_main(argv=None):
         if action in {"import-assembly", "render-assembly", "normalize", "build", "patch", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}:
             command.add_argument("--output", "-o", required=action=="build")
         if action=="build":
-            command.add_argument("--backend", choices=["native", "selfhost"], default="native")
-            command.add_argument("--kind", choices=["object"], default="object")
+            command.add_argument("--backend", choices=["auto", "native", "selfhost"], default="auto")
+            command.add_argument("--kind", choices=["object", "shared"], default="object")
             command.add_argument("--target", choices=["x86_64-unknown-linux-gnu"], default="x86_64-unknown-linux-gnu")
             command.add_argument("--selfhost-manifest", help="Operator-selected native compiler manifest")
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
+            command.add_argument("--target-isa", choices=["native", "sse2", "avx2", "avx512"],
+                                 help="ISA for verified shared builds (default: native)")
         if action in {"patch", "impact"}: command.add_argument("--request", required=True)
         if action=="edit-query":
             command.add_argument("--function", required=True)
@@ -93,15 +108,26 @@ def _reference_hia_main(argv=None):
             parser.error("--backend selfhost requires --selfhost-manifest and --selfhost-manifest-sha256")
         if args.backend != "selfhost" and any(value is not None for value in selected):
             parser.error("selfhost compiler options require --backend selfhost")
+        if args.backend == "selfhost" and args.kind != "object":
+            parser.error("--backend selfhost requires --kind object")
+        if args.backend == "auto" and args.kind == "shared":
+            if args.target_isa is None:
+                args.target_isa = "native"
+        elif args.target_isa is not None:
+            parser.error("--target-isa requires --backend auto --kind shared")
     try:
         if args.hia_action=="capabilities":
-            output_json(agent_capabilities())
+            from .hia_cli_discovery_selection import selected_json
+            selected = selected_json(1, package_default=package_discovery)
+            output_json(agent_capabilities() if selected is None else selected)
             return 0
         from .hia_program import verify_program
         from .hia_program_tools import read_bounded, decode_json, inspect_program, apply_program_patch, publish_program
         if args.hia_action == 'catalog':
             from .hia_opcodes import opcode_catalog
-            output_json(opcode_catalog(args.schema))
+            from .hia_cli_discovery_selection import selected_json
+            selected = selected_json(2, args.schema, package_default=package_discovery)
+            output_json(opcode_catalog(args.schema) if selected is None else selected)
             return 0
         if args.hia_action in {'import-assembly', 'render-assembly', 'check-assembly'}:
             from .hia_agent_assembly import assemble_program, render_assembly, diagnose_assembly
@@ -136,7 +162,11 @@ def _reference_hia_main(argv=None):
             else:
                 print(text, end='')
             return 0
-        program = verify_program(read_bounded(args.input))
+        if args.hia_action == 'build' and args.backend == 'selfhost':
+            from .hia_program_selfhost import _verify_selfhost_input
+            program, _nominal_schema = _verify_selfhost_input(read_bounded(args.input))
+        else:
+            program = verify_program(read_bounded(args.input))
         if args.hia_action == 'edit-batch-query':
             from .hia_edit_batch import prepare_batch
             query = prepare_batch(program, decode_json(read_bounded(args.selections)))
@@ -182,9 +212,13 @@ def _reference_hia_main(argv=None):
                 result = build_program_selfhost(program, args.output,
                     manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256,
                     kind=args.kind, target=args.target)
+            elif args.backend == 'auto' and args.kind == 'shared':
+                from .hia_verified_kernel import build_verified_kernel
+                result = build_verified_kernel(program, args.output, strategy='auto',
+                                               simd_isa=args.target_isa)
             else:
                 from .hia_program_native import build_program_machine
-                result = build_program_machine(program, args.output, kind='object', linker='cc')
+                result = build_program_machine(program, args.output, kind=args.kind, linker='cc')
             output_json(result)
             return 0 if result.get('ok') is True else 1
         if args.hia_action == 'impact':
@@ -212,6 +246,10 @@ def hia_main(argv=None):
     if selected is not None:
         from .hia_cli_native import installed_cli
         return installed_cli(selected).run(argv, sys.modules[__name__])
-    return _reference_hia_main(argv)
+    from .hia_default_native import default_cli
+    owner = default_cli()
+    if owner is not None:
+        return owner.run(argv, sys.modules[__name__])
+    return _reference_hia_main(argv, package_discovery=True)
 
 main = hia_main

@@ -89,11 +89,33 @@ class CorePatchSourceTests(unittest.TestCase):
                 self.assertEqual(code, 32 + len(wanted))
                 self.assertEqual(output[32:], wanted)
 
+    def test_base_span_preserves_the_exact_suffix_of_admitted_json(self):
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+        from tools.generate_hia_core_patch import nominal_base_span
+
+        source = SOURCE.parent / 'core_edit' / 'nominal_base_span.hepta'
+        self.assertEqual(source.read_text(), nominal_base_span())
+        checked = assemble_program(source.read_bytes())
+        machine = _Machine(checked, 100_000, 1 << 20, None, 32)
+        base = b' \t[  ' + wire({'nested': [{'quote': '}["\\'}], 'empty': {}})
+        suffix = b' \r,  {"fields":["attrs"]} ]'
+        for raw, end in ((base + suffix, len(base)), (b'[{},{}]', 3),
+                         (base + b' ]junk', 0), (b'not-json', 0)):
+            roots = [_Owner(-1, bytearray(raw)), _Owner(-2, bytearray()),
+                     _Owner(-3, bytearray())]
+            actual = machine.invoke(checked.as_dict()['functions'][0],
+                                    [_View(roots[0], False), _View(roots[1], True),
+                                     _View(roots[2], True)])[0]
+            self.assertEqual(actual, end)
+
     def test_independent_VM_stale_overlap_and_exact_types(self):
         program = scalar_program()
         request = add_two_patch(program)
         request['expected_sha256'] = '0' * 64
         self.assertEqual(interpreted(request_wire(program, request))[0], 0xfffffff9)
+        request['expected_sha256'] = '0' * 63 + 'g'
+        self.assertEqual(interpreted(request_wire(program, request))[0], 0xfffffffa)
         request = add_two_patch(program)
         request['edits'] *= 2
         self.assertEqual(interpreted(request_wire(program, request))[0], 0xfffffff3)
@@ -133,16 +155,16 @@ class CorePatchNativeTests(unittest.TestCase):
         if cold:
             from tools.build_hia_core_patch_cli import current_sources, REQUIRED_CHECKS
             from tools.hia_selfhost_contract import PROFILE
-            report = json.loads(Path(cold).read_bytes())
-            assert (report.get('schema') == 'hepta.hia.selfhost-cold-replay.v1'
+            from tools.hia_cold_compiler import read_cold_build_inputs; _cold_inputs = read_cold_build_inputs(Path(cold)); report = _cold_inputs.report
+            assert (_cold_inputs.native or (report.get('schema') == 'hepta.hia.selfhost-cold-replay.v1'
                     and report.get('status') == 'COLD_SELFHOST_REPLAY_PASS'
                     and type(report.get('returncode')) is int and report['returncode'] == 0
                     and report.get('profile') == PROFILE
                     and report.get('source_manifest') == current_sources()
                     and type(report.get('checks')) is dict
                     and set(report['checks']) == REQUIRED_CHECKS
-                    and all(value is True for value in report['checks'].values()))
-            nested = json.loads(Path(report['nested_report']).read_bytes())
+                    and all(value is True for value in report['checks'].values())))
+            nested = _cold_inputs.location
             compiler = Path(nested['generations'][-1]['produced_image'])
             assert report['generation_sha256'] == [sha256(compiler.read_bytes()).hexdigest()] * 3
         else:
@@ -363,20 +385,20 @@ class CorePatchNativeTests(unittest.TestCase):
             self.admission_manifest.write_bytes(original)
 
     def test_actual_installed_wheel_patches_without_checkout_tools_and_refuses_missing_source(self):
-        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, PUBLICATION_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
         root = Path(__file__).resolve().parents[1]
-        resources = (tuple('docs/'+name for name in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_BUILD_FILES+COMPILER_BUILD_FILES+PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
-        self.assertIn('examples/hia_bootstrap/core_patch.hepta',resources)
-        source = self.folder/'wheel-source'
+        source = self.folder / 'wheel-source'
         source.mkdir()
-        shutil.copytree(root/'hepta',source/'hepta',ignore=shutil.ignore_patterns('__pycache__'))
-        for name in (*resources,'setup.py','pyproject.toml','MANIFEST.in'):
-            destination = source/name
-            destination.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(root/name,destination)
+        # Exercise the production packaging rules, not a snapshot of one
+        # component's resource list. Installed imports are checked below.
+        for name in ('hepta', 'examples', 'docs', 'tools', 'tests'):
+            shutil.copytree(root / name, source / name,
+                            ignore=shutil.ignore_patterns('__pycache__'))
+        for name in ('setup.py', 'pyproject.toml', 'MANIFEST.in'):
+            shutil.copyfile(root / name, source / name)
         wheels = self.folder/'wheels'
-        result = subprocess.run([sys.executable,'-B','-m','pip','wheel','--no-deps',
-            '--no-build-isolation','--wheel-dir',str(wheels),str(source)],
+        from tests.hia_distribution_fixture import ordinary_wheel
+        result = subprocess.run([sys.executable,'-B','-m','pip','wheel', '--no-index','--no-deps',
+            '--no-build-isolation','--wheel-dir',str(wheels),str(ordinary_wheel(source, python=sys.executable))],
             cwd=source,capture_output=True,timeout=120,
             env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'})
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)

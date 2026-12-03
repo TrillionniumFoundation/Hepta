@@ -75,7 +75,7 @@ class SelfhostSourceTests(unittest.TestCase):
             b=Builder(n,names,signatures);b.statements(n.body)
             functions.append(dict(name=names[n.name],params=[b.param(v) for v in b.params],
                 returns=[b.returns],effects=['read','write','trap'],entry='b0',blocks=b.blocks))
-        tail=render_assembly(dict(schema='hepta.hia.program.v8',module='scanner_words',functions=functions)).split('\n',1)[1]
+        tail=render_assembly(dict(schema='hepta.hia.program.v9',module='scanner_words',functions=functions)).split('\n',1)[1]
         values=(0,1,255,256,65535,65536,(1<<20)-1,1<<20,1<<24,(1<<32)-1)
         for at in (0,8,24,40,56,80,88,96,104,112,120,136,224,240,248):
             for value in values:
@@ -88,7 +88,7 @@ class SelfhostSourceTests(unittest.TestCase):
                 wide=b.value('u64','call',[view,b.const('u64',at)],{'function':names['get']})
                 high=[b.value('u8','buffer.load',[view,b.const('usize',at+i)]) for i in range(4,8)]
                 b.effect('loan.end',[view]);b.effect('owner.drop',[owner])
-                source=('hia-asm.v1 hepta.hia.program.v8 scanner_words\n'
+                source=('hia-asm.v1 hepta.hia.program.v9 scanner_words\n'
                     'fn reference_entry() -> (u64,u64,u8,u8,u8,u8) effects(alloc,read,write,trap) entry(b0)\n'
                     'block b0()\n'+b.text()+'  ret('+','.join([narrow,wide,*high])+')\nend\n'+tail)
                 result=execute_program(assemble_program(source),'reference_entry',[])
@@ -771,7 +771,7 @@ def disguised(x:u64) -> u64:
         assemble_program(backward_chain_source())
         for name, source in recursion_refusals().items():
             with self.subTest(case=name):
-                assemble_program(source)  # valid general Core; outside this bounded recursive profile
+                assemble_program(source)  # same original bytes; native completion/budget evidence is checked below
         for name, source in call_graph_invalid_sources(SAMPLE.read_bytes()).items():
             with self.subTest(case=name), self.assertRaises(HIAProgramRejected):
                 assemble_program(source)
@@ -1033,7 +1033,19 @@ class SelfhostNativeTests(unittest.TestCase):
 
     def test_non_tail_recursion_and_bad_backward_signatures_are_transactionally_refused(self):
         results = [row for row in self.report["call_graph_observations"] if "-reject-" in row["case"]]
-        self.assertEqual(len(results), 14)
+        # Preserve this historical test ID and every malformed-source assertion.
+        # The six former recursive rejections now have actual execution receipts.
+        self.assertEqual(len(results), 8)
+        original = {"recursion-" + name for name in recursion_refusals()}
+        promoted = [row for row in self.report["tail_call_observations"] if row["case"] in original]
+        self.assertEqual(len(promoted), 6)
+        for row in promoted:
+            self.assertNotEqual(row["build"]["core_u32"], INVALID)
+            if row["case"] == "recursion-unreachable-cycle":
+                self.assertEqual(row["native"]["core_u32"], 7)
+            else:
+                self.assertTrue(row["native_budget_trap"])
+                self.assertEqual(row["native"]["returncode"], -4)
         for result in results:
             self.assertEqual(result.get("core_u32"), INVALID, result)
             self.assertTrue(result.get("output_unchanged"), result)
@@ -1047,7 +1059,7 @@ class SelfhostNativeTests(unittest.TestCase):
             if "-tail-" in name:
                 self.assertTrue(accepted, name)
         rejections = [r for r in self.report["tail_call_observations"] if "-tail-refuse-" in r["case"]]
-        self.assertEqual(len(rejections), 12)
+        self.assertEqual(len(rejections), 6)
         for result in rejections:
             self.assertEqual(result["core_u32"], INVALID)
             self.assertTrue(result["output_unchanged"])

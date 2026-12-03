@@ -101,6 +101,11 @@ def entry_outcome(argv, manifest=None):
 
 
 class CliSourceTests(unittest.TestCase):
+    def test_assembly_driver_source_regenerates(self):
+        from tools.generate_hia_assembly_driver import SOURCE, document, render_assembly, source_program
+
+        self.assertEqual(SOURCE.read_text(), render_assembly(document(source_program(), "assembly_driver")))
+
     def test_complete_regeneration_and_unchanged_native_profile(self):
         from hepta.hia_agent_assembly import render_assembly
         from tools import generate_hia_cli_control, generate_hia_cli_format
@@ -191,9 +196,8 @@ class CliNativeTests(unittest.TestCase):
             cls.addClassCleanup(cls.temporary.cleanup)
         if cold:
             from tools.build_hia_cli_native import build
-            outer = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(outer["nested_report"]).read_bytes())
-            cls.compiler = Path(nested["generations"][-1]["produced_image"])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            cls.compiler = compiler_from_cold_report(Path(cold))
             cls.manifest = build(cls.folder / "qualified", cls.compiler, Path(cold))
             cls.scope = "MATCHING_SOURCE_COLD_BUILD"
         else:
@@ -285,6 +289,55 @@ class CliNativeTests(unittest.TestCase):
         self.observations.append({'test': self.id(), 'calls': calls,
                                   'native_build_semantics_qualified_by_this_control': False})
 
+    def test_verified_shared_options_and_cross_field_refusals_match_reference(self):
+        prefix = ['build', str(self.folder / 'missing-verified.core.hepta'),
+                  '-o', str(self.folder / 'not-published-verified.so')]
+        tails = [
+            ['--kind', 'shared'],
+            ['--kind', 'shared', '--backend', 'auto', '--target-isa', 'sse2'],
+            ['--target-isa', 'native'],
+            ['--backend', 'native', '--kind', 'shared', '--target-isa', 'sse2'],
+            ['--kind', 'shared', '--target-isa', 'invalid'],
+            ['--kind', 'shared', '--target'],
+            ['--backend', 'selfhost', '--kind', 'shared', '--selfhost-manifest', 'compiler.json',
+             '--selfhost-manifest-sha256', 'a' * 64],
+        ]
+        for tail in tails:
+            argv = prefix + tail
+            with self.subTest(argv=argv), patch.dict(os.environ, environment(), clear=True):
+                expected = entry_outcome(argv)
+                actual = entry_outcome(argv, self.manifest)
+                self.assertEqual(actual, expected)
+                self.observations.append({'test': self.id(), 'argv': argv,
+                                          'expected': expected, 'actual': actual})
+        self.assertFalse((self.folder / 'not-published-verified.so').exists())
+
+    def test_hia_continuation_routes_verified_shared_isa_without_direct_fallback(self):
+        from tests.test_hia_agent_entry import fixture
+        import hepta.hia_verified_kernel as verified
+        import hepta.hia_program_native as direct
+        source = self.folder / 'selected-verified.core.hepta'
+        source.write_text(json.dumps(fixture()))
+        for selected in (None, 'native', 'sse2', 'avx2', 'avx512'):
+            argv = ['build', str(source), '-o', str(self.folder / 'verified.so'), '--kind', 'shared']
+            if selected is not None:
+                argv += ['--target-isa', selected]
+            calls = []
+            def observe(program, output, **options):
+                calls.append((program.sha256, output, options))
+                return {'ok': True, 'scope': 'foreign-effect-transport-control'}
+            with self.subTest(isa=selected), patch.dict(os.environ, environment(), clear=True), \
+                    patch.object(verified, 'build_verified_kernel', side_effect=observe), \
+                    patch.object(direct, 'build_program_machine', side_effect=AssertionError('direct emitter fallback')):
+                expected = entry_outcome(argv)
+                actual = entry_outcome(argv, self.manifest)
+            self.assertEqual(actual, expected)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0], calls[1])
+            self.assertEqual(calls[1][2], {'strategy': 'auto', 'simd_isa': selected or 'native'})
+            self.observations.append({'test': self.id(), 'calls': calls,
+                                      'native_build_semantics_qualified_by_this_control': False})
+
     def test_argparse_order_abbreviation_clusters_repetition_and_sentinel(self):
         cases = [
             [], ["--version"], ["--vers"], ["--version=x"], ["--help=x"], ["-hv"], ["-hh"],
@@ -304,6 +357,9 @@ class CliNativeTests(unittest.TestCase):
             ["catalog", "--schema"], ["catalog", "--schema", "bad"],
             ["catalog", "--sch=hepta.hia.program.v2"],
             ["catalog", "--schema", "hepta.hia.program.v1", "--schema", "hepta.hia.program.v8"],
+            ["catalog", "--schema", "hepta.hia.program.v8", "--schema", "hepta.hia.program.v9"],
+            ["catalog", "--schema", "hepta.hia.program.v9", "--schema", "hepta.hia.program.v8"],
+            ["catalog", "--schema", "hepta.hia.program.v10"],
             ["build", "x"], ["build", "--help", "--backend", "bad"],
             ["build", "--backend", "bad", "--help"], ["build", "x", "-o"],
             ["build", "x", "-oone", "--output=two"], ["build", "x", "-o=-leading"],
@@ -320,6 +376,37 @@ class CliNativeTests(unittest.TestCase):
         for argv in cases:
             with self.subTest(argv=argv):
                 self.assert_parse_same(argv)
+
+    def test_catalog_latest_and_each_old_schema_preserve_word_opcode_boundary(self):
+        word_ops = {"buffer.load.u64.le", "buffer.load.u64.be",
+                    "buffer.store.u64.le", "buffer.store.u64.be"}
+        cases = [(None, 9), *[("hepta.hia.program.v" + str(version), version)
+                             for version in range(1, 10)]]
+        for schema, version in cases:
+            argv = ["catalog"] + ([] if schema is None else ["--schema", schema])
+            with self.subTest(schema=schema), patch.dict(os.environ, environment(), clear=True):
+                parsed = self.assert_parse_same(argv)
+                self.assertEqual(parsed[0][0], "namespace")
+                self.assertEqual(parsed[0][1]["schema"], "hepta.hia.program.v" + str(version))
+                expected = entry_outcome(argv)
+                actual = entry_outcome(argv, self.manifest)
+                self.assertEqual(actual, expected)
+                self.assertEqual(actual[0], ("return", 0))
+                catalog = json.loads(actual[1])
+                self.assertEqual(catalog["core_schema"], "hepta.hia.program.v" + str(version))
+                present = {item["name"] for item in catalog["instructions"]} & word_ops
+                self.assertEqual(present, word_ops if version == 9 else set())
+                self.observations.append({"test": self.id(), "argv": argv,
+                                          "expected": expected, "actual": actual})
+        argv = ["catalog", "--schema", "hepta.hia.program.v10"]
+        with patch.dict(os.environ, environment(), clear=True):
+            expected = entry_outcome(argv)
+            actual = entry_outcome(argv, self.manifest)
+            self.assertEqual(actual, expected)
+            self.assertEqual(actual[0], ("exit", 2))
+            self.assertEqual(actual[1], "")
+            self.observations.append({"test": self.id(), "argv": argv,
+                                      "expected": expected, "actual": actual})
 
     def test_help_wrapping_columns_and_exact_unicode_repr(self):
         widths = ("1", "2", "3", "18", "20", "39", "40", "80", "120",
@@ -740,23 +827,34 @@ raise SystemExit(0 if passed else 1)
     def test_actual_installed_wheel_without_retained_cli_or_checkout_resources(self):
         from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, PUBLICATION_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
         from tests.test_hia_agent_entry import fixture
+        from tests.test_hia_agent_installed_resources import (
+            EXECUTABLE_CAPTURE_RESOURCES, VM_INTEGER_DIVREM_RESOURCES,
+            VM_INTEGER_ARITHMETIC_RESOURCES, VM_INTEGER_SCALAR_RESOURCES,
+        )
         case = self.folder / "installed-control"
         case.mkdir(mode=0o700)
         source, wheels, installed = case / "source", case / "wheels", case / "installed"
         source.mkdir(mode=0o700)
         resources = ((tuple("docs/" + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES
                      + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES + PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES)
+        resources += (*EXECUTABLE_CAPTURE_RESOURCES, *VM_INTEGER_DIVREM_RESOURCES,
+                      *VM_INTEGER_ARITHMETIC_RESOURCES, *VM_INTEGER_SCALAR_RESOURCES)
         required = {
             "control": "examples/hia_bootstrap/cli_control.hepta",
             "format": "examples/hia_bootstrap/cli_format.hepta",
         }
         for name in required.values():
             self.assertIn(name, NATIVE_SOURCE_FILES)
-        shutil.copytree(ROOT / "hepta", source / "hepta", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-        for name in (*resources, "setup.py", "pyproject.toml", "MANIFEST.in"):
+        contract = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
+        contract_bytes = (ROOT / contract).read_bytes()
+        pinned = json.loads(contract_bytes)['source_identity']['files']
+        self.assertTrue(set(resources).issubset(pinned))
+        for name, identity in {**pinned, contract: sha256(contract_bytes).hexdigest()}.items():
             target = source / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, target)
+            raw = (ROOT / name).read_bytes()
+            self.assertEqual(sha256(raw).hexdigest(), identity, name)
+            target.write_bytes(raw)
         bundle = case / "bundle"
         shutil.copytree(self.manifest.parent, bundle)
         manifest = bundle / self.manifest.name
@@ -773,7 +871,7 @@ raise SystemExit(0 if passed else 1)
         }
 
         def command(arguments, label, *, env=None):
-            result = subprocess.run(arguments, cwd=case, env=env, capture_output=True, timeout=120)
+            result = subprocess.run(arguments, cwd=case, env=env, capture_output=True, timeout=1200 if label == "wheel" else 120)
             (case / (label + ".stdout")).write_bytes(result.stdout)
             (case / (label + ".stderr")).write_bytes(result.stderr)
             records.append({"label": label, "argv": arguments, "returncode": result.returncode,
@@ -811,9 +909,37 @@ cli._reference_hia_main=forbidden_cli
 argparse.ArgumentParser=forbidden_parser
 entries=[e for e in importlib.metadata.distribution("hia-core").entry_points
          if e.group=="console_scripts" and e.name=="hia"]
-assert len(entries)==1 and entries[0].value=="hepta.cli:hia_main"
-entry=entries[0].load()
-assert entry is cli.hia_main
+assert not entries
+physical_entry = installed / "bin/hia"
+assert physical_entry.read_bytes().startswith(b"\x7fELF")
+from hepta.hia_program_selfhost import SOURCE_FILES
+for relative in SOURCE_FILES:
+ resource = physical_entry.parent / Path(relative).name
+ assert resource.read_bytes() == (installed / "hepta/_data" / relative).read_bytes()
+ assert resource.is_file() and not (resource.stat().st_mode & 0o111)
+import subprocess
+physical = subprocess.run([physical_entry, "--version"], cwd=installed, env={"PATH": ""}, capture_output=True)
+assert physical.returncode == 0 and physical.stdout == b"hia 0.3.0\n" and not physical.stderr
+def public_catalog():
+ return subprocess.run([physical_entry, "catalog"], cwd=installed, env={"PATH": ""}, capture_output=True)
+catalog=public_catalog()
+assert catalog.returncode==0 and catalog.stdout and not catalog.stderr
+member=installed/"bin/hia-catalog"
+original=member.read_bytes()
+mode=member.stat().st_mode
+try:
+ member.write_bytes(original[:-1]+bytes([original[-1]^1]))
+ changed=public_catalog()
+ assert changed.returncode!=0 and not changed.stdout and not changed.stderr
+ member.write_bytes(original)
+ member.chmod(0o777)
+ writable=public_catalog()
+ assert writable.returncode!=0 and not writable.stdout and not writable.stderr
+finally:
+ member.write_bytes(original)
+ member.chmod(mode)
+assert public_catalog().stdout==catalog.stdout
+entry=cli.hia_main
 os.environ[SELECTOR]=str(manifest)
 source_bytes={}
 for name,path in SOURCES.items():
@@ -849,6 +975,21 @@ bad=call(["verify"])
 assert bad["kind"]=="exit" and bad["code"]==2 and "required: input" in bad["stderr"] and bad["stdout"]==""
 missing=call(["verify",str(input_path.with_suffix(".missing"))])
 assert missing["kind"]=="return" and missing["code"]==2 and json.loads(missing["stdout"])["diagnostics"][0]["code"]=="E_DRIVER"
+from unittest.mock import patch
+import hepta.hia_verified_kernel as verified_kernel
+import hepta.hia_program_native as direct_native
+shared_calls=[]
+def capture_shared(program,output,**options):
+ shared_calls.append({"core_sha256":program.sha256,"output":output,"options":options})
+ return {"ok":True,"scope":"installed-foreign-effect-transport-control"}
+with patch.object(verified_kernel,"build_verified_kernel",side_effect=capture_shared),patch.object(direct_native,"build_program_machine",side_effect=AssertionError("unverified shared fallback")):
+ for isa in (None,"sse2","avx2","avx512"):
+  argv=["build",str(input_path),"-o",str(input_path.with_suffix(".so")),"--kind","shared"]
+  if isa is not None:argv += ["--target-isa",isa]
+  shared=call(argv)
+  assert shared["kind"]=="return" and shared["code"]==0 and json.loads(shared["stdout"])["ok"]
+assert [item["options"] for item in shared_calls]==[{"strategy":"auto","simd_isa":isa} for isa in ("native","sse2","avx2","avx512")]
+assert not input_path.with_suffix(".so").exists()
 refusals=[]
 def refuse(label,expected):
  before={name:len(values) for name,values in native_returns.items()}
@@ -896,6 +1037,7 @@ print(json.dumps({"schema":"hepta.hia.cli-installed-execution.v1",
  "bundle_sha256":sha256(bundle_original).hexdigest(),"native_returns":native_returns,
  "console_entry_point":entries[0].value,"isolated_without_site":True,"empty_PATH":True,
  "forbidden_entries":forbidden_entries,"calls":calls,"refusals":refusals,
+ "shared_build_transport":shared_calls,"shared_build_execution_qualified_by_this_control":False,
  "sources_and_bundle_restored":True,"whole_native_delivery_qualified":False},sort_keys=True))
 '''
         try:

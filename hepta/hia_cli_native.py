@@ -6,7 +6,7 @@ adapter transports strings/handles and performs requested effects. Existing
 semantic bodies, read_bounded policy, publication and successful pretty JSON
 remain named foreign owners; this is not a whole-native CLI delivery claim.
 
-The presentation profiles are ordinary English CPython 3.12.14, 3.14.4 and 3.14.10,
+The presentation profiles are ordinary English CPython 3.12.3, 3.12.14, 3.14.4 and 3.14.10,
 with the default 3.14 color theme. Arbitrary Python argument objects, custom
 argparse subclasses/themes, and concurrent mutation of environment or streams
 during parser construction are outside this explicit selected profile.
@@ -29,8 +29,10 @@ from .hia_json_preflight_native import (
 
 SELECTOR = "HEPTA_HIA_CLI_MANIFEST"
 SCHEMA = "hepta.hia.cli-native-bundle.v1"
+DISCOVERY_BUNDLE_SCHEMA = "hepta.hia.cli-native-bundle.v2"
 CONTROL_SCHEMA = "hepta.hia.cli-control-native.v1"
 FORMAT_SCHEMA = "hepta.hia.cli-format-native.v1"
+RUNTIME_PROFILES = {(3, 12, 3): 3123, (3, 12, 14): 312, (3, 14, 4): 314, (3, 14, 10): 31410}
 SOURCES = {
     "control": _source_resource_path("examples/hia_bootstrap/cli_control.hepta"),
     "format": _source_resource_path("examples/hia_bootstrap/cli_format.hepta"),
@@ -92,12 +94,15 @@ def _frame(arguments, version, environment, profile, columns, color_terminal, ig
     return bytes(raw)
 
 
+def native_cli_profile():
+    return RUNTIME_PROFILES.get(tuple(sys.version_info[:3])) if sys.implementation.name == "cpython" else None
+
+
 def _runtime_profile():
-    observed = tuple(sys.version_info[:3])
-    profiles = {(3, 12, 14): 312, (3, 14, 4): 314, (3, 14, 10): 31410}
-    if sys.implementation.name != "cpython" or observed not in profiles:
-        raise RuntimeError("selected native CLI requires its pinned CPython 3.12.14, 3.14.4 or 3.14.10 profile")
-    return profiles[observed]
+    profile = native_cli_profile()
+    if profile is None:
+        raise RuntimeError("selected native CLI requires its pinned CPython 3.12.3, 3.12.14, 3.14.4 or 3.14.10 profile")
+    return profile
 
 
 def _terminal_columns():
@@ -154,9 +159,10 @@ def _publish_assembly(program, text, destination):
 
 
 class NativeCli:
-    def __init__(self, control, formatter):
+    def __init__(self, control, formatter, discovery=None):
         self.control = control
         self.formatter = formatter
+        self.discovery = discovery
 
     def _format_call(self, raw, workspace):
         # This allocation scales with complete input and worst-case escapes;
@@ -223,6 +229,10 @@ class NativeCli:
         return _text(text)
 
     def run(self, argv, cli):
+        if native_cli_profile() == 3123 and SELECTOR not in os.environ:
+            argv = sys.argv[1:] if argv is None else list(argv)
+            if any(type(argument) is not str for argument in argv):
+                return cli._reference_hia_main(argv, package_discovery=True)
         session = self.prepare(argv, cli)
         if session.kind:
             first, second = self.format_result(session)
@@ -291,7 +301,7 @@ class CliSession:
 
     def _namespace(self):
         values = {}
-        for index in range(19):
+        for index in range(20):
             kind, begin, size, key = struct.unpack_from("<4Q", self.workspace, 256 + index * 32)
             if kind == 0:
                 continue
@@ -325,7 +335,7 @@ class CliSession:
         raise RuntimeError("unknown native CLI foreign or literal handle")
 
     def field(self, namespace, index):
-        if index >= 19:
+        if index >= 20:
             raise RuntimeError("native CLI field index outside namespace")
         name = self._literal(_q(self.workspace, 256 + index * 32 + 24))
         return getattr(self.value(namespace), name)
@@ -345,7 +355,7 @@ class CliSession:
                 raise RuntimeError("invalid native CLI command envelope")
             if code == 1:
                 operation, sequence, catching, a, b, c, d = command[1:8]
-                if not 1 <= operation <= 42 or sequence == 0 or catching not in (0, 1):
+                if not 1 <= operation <= 43 or sequence == 0 or catching not in (0, 1):
                     raise RuntimeError("invalid native CLI effect instruction")
                 self.command = (operation, sequence, catching, a, b, c, d)
                 self.pending = True
@@ -366,10 +376,15 @@ class CliSession:
         value, register, field = self.value, self.register, self.field
         zero = (0, 0, 0)
         if operation == 1:
-            result = self.cli.agent_capabilities()
+            from .hia_cli_discovery_selection import selected_json
+            selected = selected_json(1, package_owner=self.owner.discovery)
+            result = self.cli.agent_capabilities() if selected is None else selected
         elif operation == 2:
             from .hia_opcodes import opcode_catalog
-            result = opcode_catalog(field(a, b))
+            from .hia_cli_discovery_selection import selected_json
+            schema = field(a, b)
+            selected = selected_json(2, schema, package_owner=self.owner.discovery)
+            result = opcode_catalog(schema) if selected is None else selected
         elif operation == 3:
             result = self.common["read_bounded"](field(a, b), limit=c)
         elif operation == 4:
@@ -388,7 +403,7 @@ class CliSession:
             result = self.common["inspect_program"](value(a))
         elif operation == 11:
             from .hia_program_native import build_program_machine
-            result = build_program_machine(value(a), field(b, c), kind="object", linker="cc")
+            result = build_program_machine(value(a), field(b, c), kind=field(b, 5), linker="cc")
         elif operation == 42:
             from .hia_program_selfhost import build_program_selfhost
             arguments = value(b)
@@ -396,6 +411,10 @@ class CliSession:
                 manifest=arguments.selfhost_manifest,
                 manifest_sha256=arguments.selfhost_manifest_sha256,
                 kind=arguments.kind, target=arguments.target)
+        elif operation == 43:
+            from .hia_verified_kernel import build_verified_kernel
+            result = build_verified_kernel(value(a), field(b, 3), strategy="auto",
+                                           simd_isa=field(b, 19))
         elif operation == 12:
             result = self.common["decode_json"](value(a))
         elif operation == 13:
@@ -548,7 +567,7 @@ def _relative_path(value):
             and all(part not in ("", ".", "..") for part in value.split("/")))
 
 
-def installed_cli(manifest_path):
+def installed_cli(manifest_path, *, expected_sha256=None):
     """Bind both sources and exact child manifests; selected failures never fall back.
 
     Warm cache entries retain their original immutable image mapping. They
@@ -560,14 +579,22 @@ def installed_cli(manifest_path):
         raw = stream.read(8193)
     if len(raw) > 8192:
         raise ValueError("native CLI bundle exceeds manifest extent")
+    if expected_sha256 is not None and sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("package native CLI bundle identity mismatch")
     bundle = json.JSONDecoder(object_pairs_hook=_unique_manifest_pairs).decode(raw.decode("utf-8"))
     keys = {"schema", "control_manifest", "control_manifest_sha256",
             "format_manifest", "format_manifest_sha256"}
-    if type(bundle) is not dict or set(bundle) != keys or bundle["schema"] != SCHEMA:
+    if type(bundle) is not dict or bundle.get("schema") not in (SCHEMA, DISCOVERY_BUNDLE_SCHEMA):
+        raise ValueError("invalid native CLI bundle")
+    roles = ("control", "format")
+    if bundle["schema"] == DISCOVERY_BUNDLE_SCHEMA:
+        keys.update(("discovery_manifest", "discovery_manifest_sha256"))
+        roles = (*roles, "discovery")
+    if set(bundle) != keys:
         raise ValueError("invalid native CLI bundle")
     children = {}
     compilers = []
-    for name in ("control", "format"):
+    for name in roles:
         relative, expected = bundle[name + "_manifest"], bundle[name + "_manifest_sha256"]
         if (not _relative_path(relative) or type(expected) is not str or len(expected) != 64
                 or any(char not in "0123456789abcdef" for char in expected)):
@@ -584,16 +611,21 @@ def installed_cli(manifest_path):
             raise ValueError("invalid native CLI child image path")
         compilers.append(metadata.get("compiler_sha256"))
         children[name] = (child, child_raw)
-    if compilers[0] != compilers[1]:
+    if any(identity != compilers[0] for identity in compilers[1:]):
         raise ValueError("native CLI companion compilers differ")
     source_hashes = {name: sha256(source.read_bytes()).hexdigest() for name, source in SOURCES.items()}
     control = _load_manifest(str(children["control"][0]), children["control"][1],
                              source_hashes["control"], CONTROL_SCHEMA, NativeHiaJsonImage)
     formatter = _load_manifest(str(children["format"][0]), children["format"][1],
                                source_hashes["format"], FORMAT_SCHEMA, NativeHiaJsonImage)
+    discovery = None
+    if "discovery" in children:
+        from .hia_cli_discovery_json_native import installed_cli_discovery_json
+        discovery = installed_cli_discovery_json(str(children["discovery"][0]),
+                                                  expected_sha256=bundle["discovery_manifest_sha256"])
     if (path.read_bytes() != raw
             or any(child.read_bytes() != child_raw for child, child_raw in children.values())
             or any(sha256(source.read_bytes()).hexdigest() != source_hashes[name]
                    for name, source in SOURCES.items())):
         raise ValueError("native CLI selection changed while loading")
-    return NativeCli(control, formatter)
+    return NativeCli(control, formatter, discovery)

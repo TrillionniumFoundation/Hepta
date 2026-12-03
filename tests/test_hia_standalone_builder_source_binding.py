@@ -11,6 +11,7 @@ import importlib
 import json
 from pathlib import Path
 import stat
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -29,6 +30,32 @@ CHECKS = {
 }
 
 
+def _publication_descriptor_fixture():
+    """Nonexecuting pack output with the publisher's complete private ABI note.
+
+    Both entry points contain UD2 traps. This records custody and descriptor
+    admission only; it cannot publish a file or qualify native execution.
+    """
+    raw = bytearray(360)
+    raw[:16] = b'\x7fELF\x02\x01\x01' + bytes(9)
+    struct.pack_into('<HHIQQQIHHHHHH', raw, 16,
+                     2, 62, 1, 0x400160, 64, 0, 0, 64, 56, 3, 0, 0, 0)
+    headers = (
+        (1, 5, 0, 0x400000, 0x400000, 360, 360, 4096),
+        (0x6474e551, 6, 0, 0, 0, 0, 0, 16),
+        (4, 4, 232, 0x4000e8, 0x4000e8, 120, 120, 4),
+    )
+    for index, header in enumerate(headers):
+        struct.pack_into('<II6Q', raw, 64 + index * 56, *header)
+    struct.pack_into('<III', raw, 232, 9, 96, 1)
+    raw[244:256] = b'HIADELIV\0' + bytes(3)
+    struct.pack_into('<12Q', raw, 256,
+                     int.from_bytes(b'HIADCTL1', 'little'), 1,
+                     0x400160, 0x400164, 16, 128, 96, 24, 0, 0, 63, 0)
+    raw[352:] = b'\x0f\x0b\0\0\x0f\x0b\0\0'
+    return bytes(raw)
+
+
 class StandaloneBuilderSourceBindingTests(unittest.TestCase):
     BUILDERS = (
         ('sha256', 'build_hia_sha256', {'candidate': 'sha256'}, 'sha256'),
@@ -43,7 +70,7 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
         ('build_hia_agent_slice', 'native_filter_packer', 'hia-agent-slice'),
         ('build_hia_agent_stdio', 'agent_stdio_packer', 'hia-native'),
         ('build_hia_core_json_cli', 'core_json_cli_packer', 'hia-core-json'),
-        ('build_hia_elf_linker', 'native_filter_packer', 'hia-elf-link'),
+        ('build_hia_elf_linker', 'elf_linker_filter_packer', 'hia-elf-link'),
         ('build_hia_agent_snapshot_json', 'agent_snapshot_json_packer', 'hia-snapshot-json'),
         ('build_hia_core_workspace_json_cli', 'core_workspace_json_packer', 'hia-workspace-json'),
         ('build_hia_core_workspace_facts', 'core_workspace_facts_packer', 'hia-workspace-json'),
@@ -52,6 +79,8 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
         ('build_hia_core_workspace_pipeline', 'core_workspace_pipeline_packer', 'hia-workspace-compile'),
         ('build_hia_core_patch_cli', 'core_patch_cli_packer', 'hia-patch-core'),
         ('build_hia_core_patch_result_cli', 'core_patch_result_cli_packer', 'hia-patch-result'),
+        ('build_hia_release_install', 'release_install_packer', 'hia-release'),
+        ('build_hia_release_selection', 'release_selection_packer', 'hia-select'),
     )
 
     def setUp(self):
@@ -64,6 +93,14 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
         self.applications = tuple((importlib.import_module('tools.' + module),
                                    'examples/hia_bootstrap/' + source + '.hepta', target)
                                   for module, source, target in self.APPLICATION_BUILDERS)
+        self.source_builder = importlib.import_module('tools.build_hia_source_build')
+        self.invoked_packers = tuple(
+            (module, target, 'filter-build.json' if target == 'hia-agent-slice' else 'build.json')
+            for module, _, target in self.applications
+            if not hasattr(module, 'NativeHiaJsonImage')) + (
+                (self.publication, 'hia-artifact', 'build.json'),
+                (self.source_builder, 'hia-source-build', 'build.json'),
+            )
         admission_wrapper = importlib.import_module('tools.build_hia_core_admission')
         temporary = tempfile.TemporaryDirectory(prefix='hia-standalone-custody-')
         self.addCleanup(temporary.cleanup)
@@ -71,16 +108,18 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
         sources = ({row[3] for row in self.builders} | set(self.publication.SOURCES)
                    | {'related-source.py', CONTRACT_PATH})
         all_modules = ({row[1] for row in self.builders} | {row[0] for row in self.applications}
-                       | {admission_wrapper})
+                       | {admission_wrapper, self.source_builder})
         for module in all_modules:
             sources.update(getattr(module, 'SOURCES', ()))
+            sources.update(getattr(module, 'INPUTS', ()))
             for field in ('SOURCE', 'PACKER', 'PACKER_SOURCE', 'DISPATCH', 'ADMISSION'):
                 value = getattr(module, field, None)
                 if isinstance(value, Path):
                     sources.add(value.relative_to(module.ROOT).as_posix())
         sources.update('examples/hia_bootstrap/' + name + '.hepta' for name in
                        ('agent_slice', 'core_json_frontend', 'agent_snapshot_json',
-                        'core_workspace_json', 'elf_static_linker', 'native_filter_packer'))
+                        'core_workspace_json', 'elf_static_linker', 'native_filter_packer',
+                        'elf_linker_filter_packer'))
         self.source_names = tuple(sorted(sources))
         for name in self.source_names:
             path = self.root / name
@@ -102,11 +141,14 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
         self.calls = []
         self.mutation = None
         self.pack_mutation = None
+        self.pack_receipt_mutation = None
+        self.pack_output_mutation = None
         self.inspection_mutation = None
         self.latest_image = None
         self.addCleanup(patch.stopall)
         patch.object(shared, 'ROOT', self.root).start()
         patch('tools.hia_selfhost_contract.validate_contract', side_effect=self.contract).start()
+        patch('tools.hia_release_contract.validate_release_contract', side_effect=self.contract).start()
         patch('tools.qualify_hia_selfhost.compile_stage', side_effect=self.compile).start()
         patch('tools.qualify_hia_selfhost.invoke', side_effect=self.pack).start()
         patch('tools.qualify_hia_selfhost_cli.inspect_executable', side_effect=self.inspect).start()
@@ -131,10 +173,14 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
         return {name: sha256((self.root / name).read_bytes()).hexdigest()
                 for name in self.source_names if name != self.omitted_source}
 
-    def contract(self):
+    def contract(self, root=None):
+        if root is not None and Path(root) != self.root:
+            raise AssertionError('custody fixture used an unrelated source root')
         files = self.sources()
         del files[CONTRACT_PATH]
-        return {'source_identity': {'files': files}}
+        return {'source_identity': {
+            'roles': {'seed_entry': 'tools/qualify_hia_selfhost.py:build_seed'},
+            'files': files}}
 
     def compile(self, output, label, compiler, source):
         self.calls.append((label, compiler.read_bytes(), source))
@@ -145,23 +191,45 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
         if self.mutation:
             self.mutation()
         return image, {'custody_stub': True, 'native_execution': False,
-                       'produced_sha256': sha256(raw).hexdigest(), 'produced_bytes': len(raw)}
+                       'produced_sha256': sha256(raw).hexdigest(), 'produced_bytes': len(raw),
+                       'status': 'returned', 'abi_status': 0, 'core_u32': len(raw),
+                       'artifact_sha256': sha256(compiler.read_bytes()).hexdigest(),
+                       'image_sha256': sha256(compiler.read_bytes()).hexdigest(),
+                       'input_sha256': sha256(source).hexdigest(),
+                       'source_sha256': sha256(source).hexdigest(), 'input_bytes': len(source),
+                       'source_unchanged': True, 'forbidden_compiler_modules_loaded': []}
 
     def pack(self, *args):
         # Bind the actual fixture image and input at the recording boundary.
         # This nonexecuting stub never constitutes native qualification.
+        raw = b'not an ELF executable; custody fixture only'
+        if len(args) >= 4 and args[1] == 'publication-pack':
+            raw = _publication_descriptor_fixture()
         receipt = {'status': 'returned', 'custody_stub': True,
-                   'native_execution': False}
+                   'native_execution': False, 'core_u32': len(raw),
+                   'result_u64': len(raw), 'format': 'flat-x86-64',
+                   'return_encoding': 'zero-extended-u32',
+                   'output_sha256': sha256(raw).hexdigest(),
+                   'forbidden_compiler_modules_loaded': []}
         if len(args) >= 4:
             _, _, image, source = args[:4]
             receipt.update(abi_status=0,
+                           artifact_sha256=sha256(image.read_bytes()).hexdigest(),
                            image_sha256=sha256(image.read_bytes()).hexdigest(),
+                           input_sha256=sha256(source).hexdigest(), input_bytes=len(source),
                            source_sha256=sha256(source).hexdigest(),
                            source_unchanged=True)
         if self.pack_mutation:
             self.pack_mutation()
-        raw = b'not an ELF executable; custody fixture only'
-        receipt['core_u32'] = len(raw)
+        if len(args) >= 4 and args[1] == 'agent-pack':
+            catalog_size, = struct.unpack_from('<Q', source, 40)
+            raw += source[-catalog_size:]
+        receipt.update(core_u32=len(raw), result_u64=len(raw),
+                       output_sha256=sha256(raw).hexdigest())
+        if self.pack_receipt_mutation:
+            self.pack_receipt_mutation(receipt)
+        if self.pack_output_mutation:
+            raw = self.pack_output_mutation(raw)
         return receipt, raw
 
     def inspect(self, raw):
@@ -377,6 +445,56 @@ class StandaloneBuilderSourceBindingTests(unittest.TestCase):
                 self.assertFalse(receipt.get('whole_native_delivery_qualified',
                                             receipt.get('native_only_delivery_qualified',
                                                         receipt.get('whole_stack_rewritten_in_hia', False))))
+
+    def test_native_packers_refuse_failed_or_unbound_native_receipts(self):
+        self.write_report()
+        changes = [
+            ('actual-nonzero-ABI-return', lambda r: r.update(
+                abi_status=1, result_u64=(1 << 32) | r['core_u32'])),
+            ('missing-ABI', lambda r: r.pop('abi_status')),
+            ('missing-input-identity', lambda r: r.pop('input_sha256')),
+        ]
+        for field, value in (
+                ('status', 'child_failed'), ('abi_status', False), ('abi_status', 0.0),
+                ('result_u64', True), ('result_u64', -1),
+                ('result_u64', 0x100000000), ('core_u32', True),
+                ('core_u32', 0), ('core_u32', (1 << 20) + 1),
+                ('format', 'seed-shared'), ('return_encoding', 'packed-ABI-status-and-u32'),
+                ('artifact_sha256', '0' * 64), ('image_sha256', '0' * 64),
+                ('input_sha256', '0' * 64), ('source_sha256', '0' * 64),
+                ('input_bytes', False), ('input_bytes', 0),
+                ('source_unchanged', 1), ('source_unchanged', False),
+                ('output_sha256', '0' * 64), ('forbidden_compiler_modules_loaded', None),
+                ('forbidden_compiler_modules_loaded', ['hepta.hia_program_native'])):
+            changes.append((field + '-' + str(len(changes)),
+                            lambda r, k=field, v=value: r.update({k: v})))
+        for module, target, receipt_name in self.invoked_packers:
+            for label, mutation in changes:
+                with self.subTest(builder=module.__name__, receipt=label):
+                    self.pack_receipt_mutation = mutation
+                    output = self.root / (module.__name__ + '-bad-pack-' + label)
+                    with self.assertRaises(ValueError):
+                        module.build(output, self.compiler, self.cold)
+                    self.assertFalse((output / target).exists())
+                    self.assertFalse((output / receipt_name).exists())
+
+    def test_native_packers_bind_complete_captured_output_bytes(self):
+        self.write_report()
+        changes = (
+            ('changed', lambda raw: b'X' + raw[1:]),
+            ('truncated', lambda raw: raw[:-1]),
+            ('extended', lambda raw: raw + b'X'),
+            ('mutable', bytearray),
+        )
+        for module, target, receipt_name in self.invoked_packers:
+            for label, mutation in changes:
+                with self.subTest(builder=module.__name__, output=label):
+                    self.pack_output_mutation = mutation
+                    output = self.root / (module.__name__ + '-pack-output-' + label)
+                    with self.assertRaises(ValueError):
+                        module.build(output, self.compiler, self.cold)
+                    self.assertFalse((output / target).exists())
+                    self.assertFalse((output / receipt_name).exists())
 
     def test_outer_builders_refuse_stale_captured_source_before_creating_output(self):
         self.write_report()

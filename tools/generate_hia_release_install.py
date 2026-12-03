@@ -16,7 +16,10 @@ from tools.generate_hia_artifact_publication import document
 ROOT = Path(__file__).resolve().parents[1]
 MAGIC = int.from_bytes(b'HIAINS01', 'little')
 BUNDLE_MAGIC = int.from_bytes(b'HIAREL01', 'little')
-WIRE_LIMIT = 64 << 20
+EXTENDED_BUNDLE_MAGIC = int.from_bytes(b'HIAREL02', 'little')
+V1_WIRE_LIMIT = 128 << 20
+WIRE_LIMIT = 256 << 20
+MAX_RELEASE_MEMBERS = 384
 WORK_BYTES = 65536
 
 POLICY_SOURCE = '''def policy(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -32,6 +35,34 @@ POLICY_SOURCE = '''def policy(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         while i < 32:
             v = unhex(byte(w, 768 + i * 2)) * 16 + unhex(byte(w, 769 + i * 2))
             if byte(s, i) != v:
+                return 11
+            i = i + 1
+        return 0
+    if phase == 21:
+        if directory(w, 560) == 0 or get(w, 584) & 18 != 0:
+            return 10
+        if get(w, 416) != get(w, 560) or get(w, 424) != get(w, 568):
+            return 12
+        return 0
+    if phase == 18:
+        if length(s) < 40 or uint(s, length(s) - 8, 8) != INVENTORY_MAGIC:
+            return 16
+        size = uint(s, length(s) - 16, 8)
+        if size < 24 or size > RELEASE_WIRE_LIMIT or size > length(s) - 16:
+            return 16
+        if length(s) - 16 - size > 65536:
+            return 16
+        put(w, 136, size)
+        return 0
+    if phase == 19:
+        return source_inventory(s, w)
+    if phase == 20:
+        index = get(w, 32)
+        if length(s) != 32 or index >= get(w, 24) or index >= MAX_RELEASE_MEMBERS:
+            return 16
+        i = 0
+        while i < 32:
+            if byte(s, i) != byte(w, SOURCE_DIGEST_BASE + index * 32 + i):
                 return 11
             i = i + 1
         return 0
@@ -130,9 +161,47 @@ def arguments(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         op = 1
     if a == 6 and uint(s, 24, 6) == 133476589827702:
         op = 2
+    if a == 6 and uint(s, 24, 6) == ATTEST_OPERATION:
+        op = 3
     if op == 0:
         return 16
     root = 24 + a
+    if root_arguments(s, o, w, root, b) != 0:
+        return 16
+    i = 0
+    while i < 64:
+        v = byte(s, root + b + i)
+        if unhex(v) > 15:
+            return 16
+        store(w, 768 + i, v)
+        i = i + 1
+    store(w, 832, 0)
+    put(w, 8, op)
+    put(w, 88, b)
+    return op
+
+def root_arguments(s:readbuf, o:mutbuf, w:mutbuf, root:u64, b:u64) -> u64:
+    put(w, 160, 0)
+    put(w, 168, 0)
+    if b >= 3 and uint(s, root, 3) == 3826790:
+        if b < 4 or b > 13 or byte(s, root + 3) == 48:
+            return 16
+        descriptor = 0
+        i = 3
+        while i < b:
+            digit = byte(s, root + i)
+            if digit < 48 or digit > 57:
+                return 16
+            descriptor = descriptor * 10 + digit - 48
+            if descriptor > 2147483647:
+                return 16
+            i = i + 1
+        if descriptor < 3:
+            return 16
+        put(w, 160, 1)
+        put(w, 168, descriptor)
+        store(o, 0, 0)
+        return 0
     if byte(s, root) != 47:
         return 16
     store(o, 0, 0)
@@ -154,17 +223,7 @@ def arguments(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if component(s, root + begin, b - begin) == 0:
             return 16
     store(o, b, 0)
-    i = 0
-    while i < 64:
-        v = byte(s, root + b + i)
-        if unhex(v) > 15:
-            return 16
-        store(w, 768 + i, v)
-        i = i + 1
-    store(w, 832, 0)
-    put(w, 8, op)
-    put(w, 88, b)
-    return op
+    return 0
 
 def component(s:readbuf, at:u64, size:u64) -> u64:
     if size == 0 or size > 255:
@@ -176,12 +235,14 @@ def component(s:readbuf, at:u64, size:u64) -> u64:
     return 1
 
 def package(s:readbuf, w:mutbuf) -> u32:
-    if length(s) < 24 or length(s) > 67108864:
+    if length(s) < 24 or length(s) > RELEASE_WIRE_LIMIT:
         return 16
-    if uint(s, 0, 8) != 3544407730921556296 or uint(s, 16, 8) != 0:
+    magic = uint(s, 0, 8)
+    if (magic != 3544407730921556296 and magic != EXTENDED_BUNDLE_MAGIC) or uint(s, 16, 8) != 0:
         return 16
     count = uint(s, 8, 8)
-    if count == 0 or count > 256:
+    extended = count > 256 or length(s) > V1_WIRE_LIMIT
+    if count == 0 or count > MAX_RELEASE_MEMBERS or (magic == EXTENDED_BUNDLE_MAGIC) != extended:
         return 16
     at = 24
     i = 0
@@ -234,9 +295,44 @@ def package(s:readbuf, w:mutbuf) -> u32:
     put(w, 24, count)
     return 0
 
+def source_inventory(s:readbuf, w:mutbuf) -> u32:
+    size = get(w, 136)
+    count = get(w, 24)
+    if length(s) < 16 or size != get(w, 16) or size > length(s) - 16 or count > MAX_RELEASE_MEMBERS:
+        return 16
+    at = size
+    end = length(s) - 16
+    index = 0
+    while index < count:
+        if at >= end:
+            return 16
+        name_size = byte(s, at)
+        at = at + 1
+        row = 4096 + index * 96
+        name = get(w, row)
+        if name_size != get(w, row + 8) or name_size > end - at:
+            return 16
+        i = 0
+        while i < name_size:
+            if byte(s, at + i) != byte(s, name + i):
+                return 11
+            i = i + 1
+        at = at + name_size
+        if end - at < 32:
+            return 16
+        i = 0
+        while i < 32:
+            store(w, SOURCE_DIGEST_BASE + index * 32 + i, byte(s, at + i))
+            i = i + 1
+        at = at + 32
+        index = index + 1
+    if at != end:
+        return 16
+    return 0
+
 def select(s:readbuf, w:mutbuf) -> u32:
     index = get(w, 32)
-    if index >= get(w, 24) or index >= 256:
+    if index >= get(w, 24) or index >= MAX_RELEASE_MEMBERS:
         return 16
     row = 4096 + index * 96
     name = get(w, row)
@@ -262,7 +358,7 @@ def directory(w:mutbuf, at:u64) -> u64:
 
 def file_stat(w:mutbuf, phase:u64) -> u32:
     index = get(w, 32)
-    if index >= get(w, 24) or index >= 256:
+    if index >= get(w, 24) or index >= MAX_RELEASE_MEMBERS:
         return 16
     row = 4096 + index * 96
     if get(w, 440) & 4294967295 != 32768 + get(w, row + 32):
@@ -359,6 +455,8 @@ def receipt(o:mutbuf, w:mutbuf) -> u32:
         at = append(o, at, 1702195828, 4)
     else:
         at = append(o, at, 435728179558, 5)
+    if get(w, 8) == 3:
+        SOURCE_RECEIPT
     at = append(o, at, 2685, 2)
     return at
 
@@ -447,6 +545,17 @@ def write(o:mutbuf, at:u64, v:u64, size:u64) -> u64:
 
 def policy_source():
     source = POLICY_SOURCE.replace('30526565255720553', str(int.from_bytes(b'install', 'little')))
+    for token, value in (('RELEASE_WIRE_LIMIT', WIRE_LIMIT), ('EXTENDED_BUNDLE_MAGIC', EXTENDED_BUNDLE_MAGIC),
+                         ('V1_WIRE_LIMIT', V1_WIRE_LIMIT), ('MAX_RELEASE_MEMBERS', MAX_RELEASE_MEMBERS)):
+        source = source.replace(token, str(value))
+    # The admitted package table starts at 4096 and occupies 96 bytes per member.
+    source = source.replace('SOURCE_DIGEST_BASE', str(4096 + MAX_RELEASE_MEMBERS * 96))
+    source = source.replace('INVENTORY_MAGIC', str(int.from_bytes(b'HIAATT01', 'little')))
+    source = source.replace('ATTEST_OPERATION', str(int.from_bytes(b'attest', 'little')))
+    extra = b',"source_attested":true'
+    source = source.replace('SOURCE_RECEIPT', '\n        '.join(
+        f'at = append(o, at, {int.from_bytes(extra[i:i+8], "little")}, {len(extra[i:i+8])})'
+        for i in range(0, len(extra), 8)))
     source = source.replace('133476589827702', str(int.from_bytes(b'verify', 'little')))
     source = source.replace('3544407730921556296', str(BUNDLE_MAGIC))
     source = source.replace('7022071303105570862', str(int.from_bytes(b'.hia-sta', 'little')))
@@ -471,10 +580,10 @@ def policy_source():
     return source
 
 
-def template():
+def template(adapter='hia_release_install_syscalls.S'):
     with tempfile.TemporaryDirectory(prefix='hia-release-template-') as folder:
         obj, raw = Path(folder)/'adapter.o', Path(folder)/'adapter.bin'
-        subprocess.run(['as', '--64', str(ROOT/'tools/hia_release_install_syscalls.S'), '-o', str(obj)],
+        subprocess.run(['as', '--64', str(ROOT/'tools'/adapter), '-o', str(obj)],
                        check=True, capture_output=True)
         subprocess.run(['objcopy', '-O', 'binary', '-j', '.text', str(obj), str(raw)],
                        check=True, capture_output=True)
@@ -493,9 +602,9 @@ def template():
                         ('policy_initial_hole','policy_hole','sha_hole')}
 
 
-def packer_source():
+def packer_source(adapter='hia_release_install_syscalls.S'):
     from tools.generate_hia_native_filter import LINK_SOURCE
-    prefix, holes = template()
+    prefix, holes = template(adapter)
     source = f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) < 26 or length(s) > 1048576:
         return 4294967295
@@ -523,7 +632,12 @@ def packer_source():
 
 
 def main():
-    for name, source in [('release_install_policy', policy_source()), ('release_install_packer', packer_source())]:
+    sources = [
+        ('release_install_policy', policy_source()),
+        ('release_install_packer', packer_source()),
+        ('release_directory_packer', packer_source('hia_release_directory_syscalls.S')),
+    ]
+    for name, source in sources:
         path = ROOT/'examples/hia_bootstrap'/f'{name}.hepta'
         path.write_text(render_assembly(document(source, name)))
         print(path.name, path.stat().st_size)

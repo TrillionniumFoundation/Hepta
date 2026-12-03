@@ -103,6 +103,22 @@ internal failures become `NominalJSONProtocolError`; they are not relabelled as
 invalid user JSON. A rejected output buffer is private scratch, including the
 decoder's work area, and the Python API never exposes it as a packet.
 
+## Standalone native transport
+
+Build with `tools.build_hia_nominal_json --standalone` to include
+`hia-nominal-packet`. The Linux x86-64 executable takes no arguments; send
+the 64-byte `HIANJQ01` request header, one little-endian unsigned 64-bit
+JSON byte length, the raw JSON, and EOF. The header contains the eight-byte
+tag, decimal digit limit, wrapper flag, legacy flag, and four zero words.
+
+On success it returns the exact 64-byte `HIANJP01` header followed by the
+packet, with no interpreter, runtime FFI, or subprocess. On codec refusal
+it exits 65 and returns only `HIANJE01` and the original zero-extended status.
+Truncated or overlong transport framing exits 64 without output; an
+oversized declared JSON length instead returns the codec byte-limit refusal
+without reading its body. This transport does not elaborate composite
+types, run the verified Core program, or replace ordinary `hia verify`.
+
 For a valid configuration, input-byte limits precede complete UTF-8 validation;
 UTF-8 validation precedes the existing ordered syntax/budget/duplicate checks;
 the full preflight precedes integer conversion limits. Thus a late invalid UTF-8
@@ -285,3 +301,243 @@ routes remain. Any later public replacement must retain the byte/UTF-8/Core64/
 integer-policy error order and original diagnostics, plus downstream primitive
 Core verification. Fixed native image dispatch does not by itself replace the
 host payload adapters listed above.
+
+## Compact JSON rendering for type-command transport
+
+The same executable also accepts `HIAJTQ01` followed by seven zero
+little-endian u64 words, a u64 packet byte length, one nominal typed
+packet, and EOF. The packet can be the result of the forward codec or a
+derived type command. Rendering preserves object-member order, decimal
+integer spelling and Unicode; quotes, backslashes and ASCII controls
+are escaped as by the existing compact UTF-8 type-command writer.
+It does not sort keys or normalize values.
+
+A successful response is `HIAJTP01` followed by output length, input
+length, the number of traversed packet nodes (including object keys),
+three reserved zero words, version one, and the compact JSON bytes.
+HIA validates container lengths and arities, key type, leaf framing,
+canonical decimal and strict UTF-8, with no output on refusal. Like a
+streaming JSON writer, it does not enforce unique object keys on an
+externally constructed packet; forward admission and the type reader
+remain responsible for semantic member validation.
+
+Packets are limited to 32 MiB, 1,048,576 nodes and 130 nested container
+frames; the JSON output is bounded by the existing type command limit,
+8 MiB + 128 bytes. The extra frames allow a raw depth-128 document with
+the existing constructor wrapper to round trip. These are codec
+limits, not permissions to send more deeply nested commands to the
+actual type resolver. Invalid packet representation uses
+`0xffffffff`, traversal or output limits `0xfffffffe`, input byte
+limit `0xfffffffb`, and invalid request/work buffers `0xfffffffd`,
+in the existing `HIANJE01` envelope. Refusal returns no partial JSON.
+The codec does not yet translate the constructor continuation tokens
+or dispatch the five resolver commands.
+
+The type resolver can return the existing `HIACTP01` constructor frame
+directly, without constructing resolver descriptors or having a host
+marshal the reply. The caller writes the last 64 bytes of a 128 MiB
+type workspace: `HIACTQ01`, a nonzero request sequence, command kind
+(1 initializer, 2 parameters, 3 resolve, 4 returned origins, 5 task
+protocol), and five zero words. The unchanged compact JSON request
+must agree with the requested kind.
+
+A completed reply replaces the control words with `HIACTY01`, the
+issued sequence and kind, the native semantic code, byte extent, and
+the three resolver counters. Binary reply payloads are zero or more
+u64 issued identities, or the original constructor origin rows. On
+semantic refusal the constructor frame contains the existing generic
+error bit, no rows, and the native code is retained in the separate
+custody words. The caller, not the type resolver, owns continuation
+sequencing. Invalid frames still fail before dispatch. Without the
+explicit private request magic, the existing JSON-descriptor ABI is
+unchanged.
+
+## Standalone nominal constructor
+
+`hia-nominal-constructor` binds the type owner, constructor owner and stream
+renderer, and bidirectional codec from the same cold-built source tree. It
+does not spawn a child process. The constructor can now issue each of its
+five existing dependent type commands as a typed packet without host object
+materialization. `HIACCQ01` plus the pending sequence and kind requests that
+packet; `HIACCP01` returns the same sequence, kind and packet length followed
+by four zero words and the packet. Emission is one-shot along with the
+existing token stream path. Wrong sequence, replay and insufficient output
+capacity cannot change the pending constructor stage.
+
+The standalone command takes no arguments. Stdin is a 64-byte header
+(`HIACSX01`, decimal digit limit, legacy bit, raw JSON byte length, four
+zero words), the exact bytes and EOF. Stdout starts with `HIACSF01`, the
+constructor and type error codes, final stage, interface profile, number of
+completed dependent requests, input length and version one. The remainder is
+the complete original `HIACTK01` token stream; source references denote offsets
+in the exact immutable constructor packet for the original JSON. The
+regular callback API still materializes its original objects and diagnostics.
+
+Exit 0 completes initialization and emits the final state. Exit 65 reports a
+semantic refusal and its completed state prefix, or the existing fixed codec
+refusal with no constructor state. Exit 64 means bad outer framing; 74 means
+an OS or internal transport failure. This plain constructor mode uses the raw
+codec envelope and stops before function lowering. The later modes explicitly
+enter the rest of the pipeline.
+
+A client can request the exact constructor-to-next-stage packet instead of
+the terminal token stream. With the same raw framing, use `HIACBX01` and
+the first reserved word set to role 1 (function entry) or role 2 (outer
+module entry). On success the response is `HIACIP01`, role, packet length,
+profile, completed request count, three zero words, and the seed packet.
+The HIA constructor assembles it from the committed document, signatures,
+and (where appropriate) returned-loan origins. It does not round-trip
+through host dictionaries or materialize the terminal token stream. On
+construction failure, the original failure-prefix response is unchanged.
+This exposes the handoff artifact, not completion of those later stages.
+
+Role 3 in the `HIACBX01` envelope carries the first function through its
+admission pass. The executable hands role 1's raw packet to the native
+function owner with the same live resolver retained from construction.
+For every block or instruction parameter request, HIA emits the type
+command packet and reads the existing binary resolver reply directly.
+Construction failure still returns the original constructor prefix.
+Otherwise role 3 returns a single `HIAFAF01` frame: the original action,
+admission error, phase, generated-name counter, slot count, request
+count, and optional delegated type-error code. Action 10 / phase 100
+means admission can hand off to records/lowering; it does not claim any
+function body has been lowered. Action 1 is a semantic refusal.
+
+The private stage admits existing parameter requests through either
+`HIAFRS01` or the correlated two-party `HIACTP01` byte protocol. The
+existing host-facing API and its original output remain unchanged.
+
+
+Role 4 carries the first function through its complete lowering pass. It uses
+the same live type session to admit parameters, resolve types, specialize
+partial records, and resolve task protocols. For a task helper, the HIA
+renderer projects the admitted descriptors into the original helper packet.
+The HIA helper returns the complete generated function, correlated to the
+request; the lowering image admits its result directly.
+
+A successful role 4 response is `HIAFBL01` (with the same fields as
+`HIAFAF01`), then `HIAFPP01` (action zero, request, payload length, final fresh
+and slot counters, and two reserved words), the typed Core function packet,
+and zero or more `HIAFHR01` helper frames. Each helper frame has error, final
+fresh counter, generated name ID, compact JSON length, request number, and
+two reserved words; its JSON is the original `{"helper":…}` envelope. The
+adapter retains successful helper frames on a private anonymous descriptor
+until the function completes. A refusal emits the status frame alone;
+delegated helper diagnostics use codes 65–67, separate from type diagnostics.
+An earlier constructor refusal retains its original framing.
+
+The typed function packet is a private artifact bounded by the supplied
+output buffer; it does not change the more general public streaming route.
+Role 4 does not advance to later functions or replace outer-module assembly.
+
+
+Role 5 carries the entire nominal module through native elaboration. It
+starts both native handoffs against the same admitted constructor and
+resolver. The outer owner selects each function and binds its completed
+workspace, including the helper lease, completed handle count, names,
+inventory caps and ordering. A native typed encoder then resolves the
+issued object handles to the retained Core function packets. This
+produces the complete Core document, not a dictionary assembled by a
+host process. The private frame/output capacity does not change the
+public structural quotas.
+
+After successful elaboration role 5 emits `HIAOMF01` (action, outer
+error, phase, request count, handle, ordinary function count, helper
+function count) followed by `HIAOTP01` (request, payload length, ordinary
+count, helper count, fresh-name counter, and two reserved words) and the
+complete Core typed packet. On an outer refusal only the status frame
+is written; a delegated function refusal also returns its `HIAFBL01`
+status. Earlier constructor refusals retain their framing. No partial
+module or helper stream is published. Primitive Core verification
+remains a separate required stage.
+
+
+Role 6 runs the complete native nominal path and then independently verifies
+the emitted primitive Core. The original source also passes the
+262,144-node / depth-64 ordinary canonicalizer, rather than relying on the
+general packet codec's depth-128 envelope. Both canonical snapshots must
+fit the existing 8 MiB budget. No canonical bytes are published before the
+primitive loan, effect, SSA and other checks accept the lowered document.
+
+On success `HIAVCF01` contains zero stage and status, original composite
+profile, canonical input length, canonical Core length and two reserved zero
+words. Original canonical UTF-8 bytes precede canonical Core bytes. On a
+post-ingress refusal no payload is present: nonzero stage identifies original
+canonical admission, Core encoding, primitive Core admission, or Core
+canonicalization (1–4) and retains that stage's status. Existing codec,
+constructor and outer error frames are unchanged.
+
+Roles 7, 8 and 9 apply the same independent admission, then produce the
+ordinary verification report, inspection report and normalized Core
+respectively. Successful output is pretty JSON followed by a newline and
+has no frame prefix. Refusals retain the existing role 6 framing, without
+any report or partial Core. The reports distinguish the original structured
+snapshot from the verified Core and do not claim native execution or
+whole-language soundness.
+
+The cold-built, sealed native `hia` routes `verify`, `inspect` and
+`normalize` through this component. It checks the component's
+size, digest and custody before handing over a source descriptor. The
+component decodes the original schema and selects native nominal lowering
+or the existing independent primitive verifier.
+
+With `normalize -o PATH`, the verified canonical Core goes directly to
+the existing native filesystem publisher in the same process. No public
+frame can supply allegedly verified bytes. The result distinguishes the
+original source SHA-256 from the verified Core SHA-256, and uses the same
+nofollow and no-overwrite publication policy.
+
+For `hia build -o PATH`, the installed object builder reuses the constructor
+and outer lowering in the same process. The builder captures the input once,
+independently admits the lowered Core in fresh scratch, and uses the same
+native object emitter, inventory checks and no-overwrite publication as for
+primitive Core. Its report binds the canonical nominal input separately from
+the verified Core and the emitted object. Edit commands and the host CLI/API
+are not changed by this route.
+
+Ordinary `render-assembly` uses the same verified classification. Valid
+nominal documents and primitive v1–v5 produce the exact public unsupported
+profile diagnostic before any output-path effects. Nominal lowering alone
+cannot trigger that diagnostic: the resulting Core must pass independent
+admission. Primitive v6–v8 use the existing HIA renderer and round-trip
+check before writing assembly bytes or publishing a new file. The direct
+Core helpers remain available; the installed dispatcher does not invoke
+the former unstructured renderer for this command.
+
+For the packaged `hia build` object path, the bounded launcher expands the native
+builder into a private executable file descriptor and seals it before execution.
+The release pins the launcher bytes; the build receipt's implementation digest
+identifies the exact expanded ELF that produced the object.
+
+The installed `hia edit-query` paths (stdout and atomic file publication)
+retain the original canonical input digest while selecting instructions from
+independently reverified lowered Core. HIA finds the end of the base in the
+strictly decoded command envelope; the Linux bridge preserves the selector
+bytes.
+
+The installed `hia patch` (stdout and atomic file publication) and
+`hia impact` routes also admit nominal inputs. Both patch schemas retain
+the original canonical input digest in the receipt without changing the
+patch precondition: the request must bind the independently verified Core
+digest. The impact graph validates these two identities separately.
+
+`hia edit-batch-query` uses the same captured base for all ordered selections.
+The outer manifest and every nested query retain its original input digest;
+the Core digest still identifies the snapshot on which selections were made.
+Overlapping selections are rejected before any publication.
+
+`hia edit-apply` reconstructs the entire original query, including the nominal
+input identity, against the same independently verified Core. It preserves
+the exact response bytes used for its receipt and independently admits the
+revised Core before stdout or no-overwrite file publication.
+
+`hia edit-batch-apply` independently rebuilds and checks the outer and nested
+queries against the same captured nominal snapshot. It applies the selected
+fields together, verifies only the complete candidate, and binds the exact
+response bytes in the resulting receipt. A change to a nested original input
+digest alone is enough to refuse the request without publishing a file.
+
+The installed build, patch, impact and edit roles reuse the ordinary HIA
+constructor's diagnostic renderer for a rejected nominal source. They emit
+the structured refusal before producing a build or edit receipt or creating an
+output path.

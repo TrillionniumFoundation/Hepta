@@ -7,9 +7,11 @@ checkers, the backend, or arbitrary native execution.
 from __future__ import annotations
 
 from copy import deepcopy
+from hashlib import sha256
 import platform
 
 from .hia_agent_store import digest, reject
+from .hia_opcodes import TRAP_CODES
 
 
 PROOF_SCHEMA = "hepta.hia.agent.proof-result.v1"
@@ -63,11 +65,68 @@ def _require(condition, message):
         reject("E_HIA_PROOF_SCOPE", message, "verification")
 
 
+def _safe_core_input_report(record, identity):
+    from .hia_verified_input_identity import INPUT_SOURCE_FILES, PROFILE, SELECTORS
+
+    if type(record) is not dict or set(record) != {
+        "profile", "python_sources", "selectors", "native_bundle", "native_helpers", "native_helper_semantics"
+    }:
+        return False
+    selectors, bundle, helpers = record["selectors"], record["native_bundle"], record["native_helpers"]
+    if (record["profile"] != PROFILE
+            or record["python_sources"] != {
+                name: identity[name] for name in (*INPUT_SOURCE_FILES, "hia_loaded_source.py")}
+            or record["native_helper_semantics"] !=
+               "operator-selected trusted code; actual mappings identified, not independently refined"
+            or type(selectors) is not dict or set(selectors) != set(SELECTORS)
+            or any(value is not None and type(value) is not str for value in selectors.values())
+            or type(bundle) is not dict or set(bundle) - {"native_helpers_sha256"}
+            or type(helpers) is not list):
+        return False
+    bound_images = {
+        "hepta.hia_safe_core_x64_decode_native.NativeSafeCoreX64Decode": "x64_decoder",
+        "hepta.hia_safe_core_elf_inventory_native.NativeSafeCoreElfInventory": "elf_inventory",
+        "hepta.hia_cnf_native.NativeCnf": "cnf",
+    }
+    known = set()
+    for helper in helpers:
+        if type(helper) is not dict or set(helper) != {
+            "manifest_path", "schema", "factory", "source_path", "source_sha256", "mapped_image_sha256",
+            "image_bytes", "entry_address", "mapping", "native_semantic_refinement_proved"
+        }:
+            return False
+        factory, mapping, address, size = (helper[name] for name in ("factory", "mapping", "entry_address", "image_bytes"))
+        if (type(factory) is not str or not factory.startswith("hepta.")
+                or factory.split(".")[1] + ".py" not in INPUT_SOURCE_FILES
+                or type(address) is not int or address <= 0 or type(size) is not int or not 0 < size <= 1 << 20
+                or type(mapping) is not dict or set(mapping) != {"start", "end", "permissions"}
+                or mapping["start"] != address or mapping["end"] != address + size
+                or mapping["permissions"] not in ("r-xp", "r-xs")
+                or helper["native_semantic_refinement_proved"] is not False
+                or any(type(helper[name]) is not str for name in ("schema", "manifest_path", "source_path"))):
+            return False
+        role = bound_images.get(factory)
+        if role is not None:
+            if (helper["source_sha256"] != identity.get(f"native_{role}_source_sha256")
+                    or helper["mapped_image_sha256"] != identity.get(f"native_{role}_image_sha256")):
+                return False
+            known.add(role)
+        for field in ("source_sha256", "mapped_image_sha256"):
+            value = helper[field]
+            if type(value) is not str or len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
+                return False
+    # Package-owned ELF inventory may be bound directly by the ELF checker,
+    # not an input observer. The decoder and solver do report both routes.
+    return all(role in known for role in ("x64_decoder", "cnf")
+               if f"native_{role}_image_sha256" in identity)
+
+
 def _safe_core_method(status, subject, evidence):
     """Consume the independent checker's exact identity and ordered obligations."""
     from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_PROPERTY, ARTIFACT_OBLIGATIONS,
-        SCHEMA, CLAIMS, ASSUMPTIONS, LIMITS, UNPROVED_OBLIGATIONS, _checker_source_identity,
-        _solver_identity)
+        SCHEMA, CLAIMS, ASSUMPTIONS, LIMITS, UNPROVED_OBLIGATIONS, MACHINE_CIRCUIT_ASSUMPTIONS,
+        MACHINE_CIRCUIT_SOLVER_VERSION, _checker_source_identity, _machine_circuit_solver,
+        _selected_machine_proof, _solver_identity)
     _require(evidence.get("method") == SAFE_CORE_METHOD and evidence.get("outcome") == status
              and evidence.get("profile") == ARTIFACT_PROFILE
              and evidence.get("service_profile") == SAFE_CORE_SERVICE_PROFILE,
@@ -98,15 +157,30 @@ def _safe_core_method(status, subject, evidence):
         "object_sha256": binding["object_sha256"], "final_image_sha256": binding["final_image_sha256"],
         "entry_symbol": entry, "foreign_buffer_exports": []}
     solver = evidence.get("solver")
-    try:
-        import importlib
-        actual_solver = _solver_identity(importlib.import_module("z3"))
-    except Exception:
-        _require(False, "the retained machine solver identity cannot be re-established")
-    _require(solver == actual_solver and validation.get("solver") == solver,
+    native = type(solver) is dict and solver.get("version") == MACHINE_CIRCUIT_SOLVER_VERSION
+    if native:
+        actual_solver = _machine_circuit_solver(_selected_machine_proof())
+        assumptions = MACHINE_CIRCUIT_ASSUMPTIONS
+    else:
+        try:
+            import importlib
+            actual_solver = _solver_identity(importlib.import_module("z3"))
+        except Exception:
+            _require(False, "the retained machine solver identity cannot be re-established")
+        assumptions = ASSUMPTIONS
+    _require(actual_solver is not None and solver == actual_solver and validation.get("solver") == solver,
              "independent machine solver binding or native library differs")
     checker = {"name": _CHECKERS[SAFE_CORE_METHOD], "source_identity": identity,
                "solver": solver, "producer_reemission_used": False}
+    raw_checker = validation.get("checker")
+    _require(type(raw_checker) is dict, "raw machine checker is not an object")
+    checker_input = raw_checker.get("input_execution")
+    if validation.get("complete") is True:
+        _require(_safe_core_input_report(checker_input, identity),
+                 "raw machine primitive input execution identity differs")
+    else:
+        _require("input_execution" not in raw_checker, "partial machine result carries a completed input proof")
+    reported_checker = {name: value for name, value in raw_checker.items() if name != "input_execution"}
     _require(validation.get("schema") == SCHEMA and validation.get("profile") == ARTIFACT_PROFILE
              and validation.get("artifact_input_profile") == ARTIFACT_PROFILE
              and validation.get("validation_mode") == "independent_supplied_bytes"
@@ -116,8 +190,8 @@ def _safe_core_method(status, subject, evidence):
              and validation.get("input_sha256") == raw_subject["input_sha256"]
              and validation.get("function") == entry and validation.get("foreign_buffer_exports") == []
              and validation.get("backend_implementation_sha256") is None
-             and validation.get("source_identity") == identity and validation.get("checker") == checker
-             and validation.get("assumptions") == ASSUMPTIONS and validation.get("limits") == LIMITS
+             and validation.get("source_identity") == identity and reported_checker == checker
+             and validation.get("assumptions") == assumptions and validation.get("limits") == LIMITS
              and validation.get("unproved_obligations") == UNPROVED_OBLIGATIONS,
              "raw machine checker scope or exact input identity differs")
     image = validation.get("image_binding")
@@ -133,6 +207,16 @@ def _safe_core_method(status, subject, evidence):
     _require(all(type(row.get("query_sha256")) is str and len(row["query_sha256"]) == 64
                  and row.get("query_file") == f"{index:02d}-{row['name']}.smt2"
                  for index, row in enumerate(rows)), "machine proof lacks exact retained query identities")
+    if native:
+        for index, row in enumerate(rows):
+            discharge = row.get("native_cnf")
+            _require(type(discharge) is dict and discharge.get("method") == "native_hia_circuit_cnf"
+                     and discharge.get("image_sha256") == solver["library_sha256"]
+                     and type(discharge.get("formula_sha256")) is str
+                     and len(discharge["formula_sha256"]) == 64
+                     and (discharge.get("structural_reduction") == "native_hia_bounded_machine_projection"
+                          if index in (1, 2) else "structural_reduction" not in discharge),
+                     "native machine query lacks its bound HIA discharge")
     if status == "proved":
         _require(evidence.get("deadline_met") is True and "counterexample" not in evidence
                  and validation.get("ok") is True and validation.get("complete") is True
@@ -173,7 +257,7 @@ def proof_subject(record, target_profile):
     }
 
 
-def _method(claim, status, subject, evidence):
+def _reference_method(claim, status, subject, evidence):
     """Reject a conclusion that contradicts the retained checker's own result."""
     _require(type(evidence) is dict, "verification evidence must be a retained object")
     core = subject["candidate_core_sha256"]
@@ -231,6 +315,9 @@ def _method(claim, status, subject, evidence):
                          and type(evidence.get("obligations")) is list
                          and all(type(item) is dict and item.get("result") == "unsat" for item in evidence["obligations"]),
                          "compositional proof lacks its identified solver or discharged obligations")
+            solver = evidence.get("solver")
+            if type(solver) is dict and solver.get("name") == "HIA" and status in {"proved", "refuted"}:
+                _native_circuit_scope(status, evidence)
             return "compositional_scalar_effect"
         _require(False, "unrecognized behavioral equivalence evidence")
     if claim == "lowering_refinement":
@@ -261,9 +348,90 @@ def _method(claim, status, subject, evidence):
     _require(False, "unknown proof property")
 
 
+def _method(claim, status, subject, evidence):
+    from .hia_agent_store import _native_agent_identity
+    from .hia_agent_identity_native import (
+        PROOF_EVIDENCE_METHODS, PROOF_FINITE_COUNTEREXAMPLE, PROOF_COMPOSITIONAL,
+        PROOF_INDEPENDENT_MACHINE,
+    )
+
+    native = _native_agent_identity()
+    if native is None or type(evidence) is not dict:
+        return _reference_method(claim, status, subject, evidence)
+    decision = native.proof_evidence(claim, status, subject, evidence,
+                                     admission_checker=_CHECKERS['core_admission'])
+    if 0 < decision < PROOF_FINITE_COUNTEREXAMPLE:
+        return PROOF_EVIDENCE_METHODS[decision]
+    if decision == PROOF_FINITE_COUNTEREXAMPLE:
+        from .hia_worker_report_native import selected_json_equality
+        equal = selected_json_equality()
+        _require(not equal(evidence.get('before'), evidence.get('after')),
+                 'finite-domain refutation lacks a differing observation')
+        return 'finite_domain'
+    if decision in (PROOF_COMPOSITIONAL, PROOF_INDEPENDENT_MACHINE):
+        # These paths still rely on separate circuit or machine semantics.
+        return _reference_method(claim, status, subject, evidence)
+    _reference_method(claim, status, subject, evidence)
+    _require(False, 'native proof evidence disagrees with the retained contract')
+
+
+def _native_circuit_scope(status, evidence):
+    from .hia_cnf_native import selected_cnf
+    from .hia_optimization import _native_solver_identity, checker_identity
+    from .hia_scalar_reference_native import selected_scalar_reference
+
+    selected = selected_cnf()
+    _require(selected is not None and evidence["solver"] == _native_solver_identity(selected)
+             and evidence["checker_sha256"] == checker_identity(),
+             "native circuit solver or binding differs from the installation")
+    obligations = evidence.get("obligations")
+    _require(type(obligations) is list and bool(obligations), "native circuit proof has no discharged obligations")
+    for index, item in enumerate(obligations):
+        expected = "sat" if status == "refuted" and index + 1 == len(obligations) else "unsat"
+        _require(type(item) is dict and item.get("result") == expected,
+                 "native circuit proof has an unexpected decision")
+        try:
+            formula = bytes.fromhex(item["cnf_frame_hex"])
+            discharge = item["discharge"]
+        except (KeyError, TypeError, ValueError):
+            _require(False, "native circuit proof lacks its retained formula")
+        _require(type(discharge) is dict
+                 and item.get("cnf_encoding") == "hepta.hia.cnf-sparse-le.v2"
+                 and len(formula) >= 40 and formula[:8] == b"HIACNX02"
+                 and formula[24:32] == bytes(8)
+                 and discharge.get("method") == "native_hia_core_circuit"
+                 and discharge.get("image_sha256") == selected.image_sha256
+                 and discharge.get("formula_sha256") == sha256(formula).hexdigest(),
+                 "native circuit proof formula identity differs")
+    if status == "refuted":
+        last = obligations[-1]
+        replay = last.get("counterexample_replay")
+        reference = selected_scalar_reference()
+
+        def valid_observation(side):
+            values, trap = replay.get(f"{side}_values"), replay.get(f"{side}_trap")
+            return (f"{side}_values" in replay
+                    and ((type(values) is list and trap is None)
+                         or (values is None and type(trap) is str and trap in TRAP_CODES)))
+
+        _require(type(last.get("counterexample")) is dict and type(replay) is dict
+                 and replay.get("function") == last.get("function")
+                 and type(replay.get("arguments")) is list
+                 and valid_observation("base") and valid_observation("candidate")
+                 and (replay["base_values"], replay.get("base_trap"))
+                 != (replay["candidate_values"], replay.get("candidate_trap"))
+                 and replay.get("scalar_reference_image_sha256") == (None if reference is None else reference.image_sha256),
+                 "native circuit refutation lacks a typed replay or its evaluator identity differs")
+
+
 def proof_result(*, claim, status, domain, subject, profile, installation, evidence):
     """Produce a self-contained description, never upgrade checker conclusions."""
     method = _method(claim, status, subject, evidence)
+    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD} else None
+    solver_fields = ("name", "version", "binding_sha256", "library_sha256")
+    _require(solver is None or type(solver) is dict and all(type(solver.get(key)) is str for key in solver_fields),
+             "solver identity is incomplete")
+    solver_identity = None if solver is None else {key: solver[key] for key in solver_fields}
     assumptions = [
         _item("identified_checker_execution", "The identified Python runtime, checker source and hashing implementation execute their specified checks faithfully."),
     ]
@@ -281,10 +449,12 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if method == "finite_domain":
         assumptions.append(_item("complete_finite_domain", "The input domain is the complete declared-width domain of the checked pure scalar acyclic functions, limited to 12 input bits and 4096 enumerated cases; the reference interpreter defines the observations."))
     if method == "compositional_scalar_effect":
-        assumptions.extend([
-            _item("structural_correspondence", "The qualified primitive Core v1-v7 profile requires identical signatures, CFG edges and ordered resource/call operations; corresponding effects share the same modeled state."),
-            _item("identified_smt_solver", "When solving is performed, the identified pinned Z3 binding and native library correctly decide the retained bit-vector obligations."),
-        ])
+        if solver is not None and solver["name"] == "HIA":
+            assumptions.append(_item("structural_correspondence", "The admitted scalar blocks have identical signatures, CFG edges and corresponding internal calls; no external resource-effect operation is admitted."))
+            assumptions.append(_item("identified_hia_circuit_solver", "The identified HIA image correctly encodes admitted scalar block exits and overflow and decides each retained Boolean obligation."))
+        else:
+            assumptions.append(_item("structural_correspondence", "The qualified primitive Core v1-v7 profile requires identical signatures, CFG edges and ordered resource/call operations; corresponding effects share the same modeled state."))
+            assumptions.append(_item("identified_smt_solver", "When solving is performed, the identified pinned Z3 binding and native library correctly decide the retained bit-vector obligations."))
         obligations.append(_item("vm_tick_preservation", "VM instruction tick counts and native execution costs are not equivalence observables in this structural profile."))
     if method == "checked_explicit_machine_choices":
         assumptions.extend([
@@ -312,11 +482,6 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if status != "proved":
         obligations.append(_item("requested_property", "The requested property is not established; this result is " + status + " and cannot satisfy a required proof."))
 
-    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD} else None
-    solver_fields = ("name", "version", "binding_sha256", "library_sha256")
-    _require(solver is None or type(solver) is dict and all(type(solver.get(key)) is str for key in solver_fields),
-             "solver identity is incomplete")
-    solver_identity = None if solver is None else {key: solver[key] for key in solver_fields}
     return {
         "schema": PROOF_SCHEMA, "claim": claim, "status": status, "domain": domain,
         "subject": deepcopy(subject),
@@ -326,6 +491,9 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
         "checker": {
             "name": _CHECKERS[method], "method": method,
             "installation": deepcopy(installation),
+            # A selected bundle pins every nested manifest and executable.
+            # Bind its identity separately from the installed Python/backend
+            # bytes; the absence of an operator-selected bundle is explicit.
             "native_selection_sha256": digest({
                 "schema": "hepta.hia.agent.proof-native-selection.v1",
                 "native_helpers_sha256": installation.get("native_helpers_sha256"),

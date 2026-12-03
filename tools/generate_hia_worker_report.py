@@ -8,10 +8,13 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
+from hepta.hia_agent_worker import WORKER_OPTIONS
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
 SOURCE_PATH = 'examples/hia_bootstrap/worker_report.hepta'
 MAGIC = int.from_bytes(b'HIAWKR02', 'little')
+STANDALONE_MAGIC = int.from_bytes(b'HIAWKR03', 'little')
+STREAM_MAGIC = int.from_bytes(b'HIAWKR04', 'little')
 HIGH = 1 << 63
 LITERALS = {
     'SCHEMA_KEY': 'schema', 'REPORT_SCHEMA': 'hia-agent-worker-report-v1',
@@ -33,10 +36,14 @@ LITERALS = {
     'MODE_ERROR': 'manifest read and request execution are distinct modes',
     'ARG_ERROR': 'request execution requires --state-root and --request-json-stdin',
     'NATIVE_HELPERS_SHA': 'native_helpers_sha256',
+    'ADMIT_TERMINAL': 'admit_for_terminal',
+    'ADMIT_STREAM': 'admit_stdin_for_terminal',
 }
 CONSTANTS = {name: HIGH + i for i, name in enumerate(LITERALS, 1)}
 FIELDS = {
-    'MAGIC': MAGIC, 'HIGH': HIGH,
+    'MAGIC': MAGIC, 'STANDALONE_MAGIC': STANDALONE_MAGIC, 'STREAM_MAGIC': STREAM_MAGIC, 'HIGH': HIGH,
+    'ARGV_REQUEST': int.from_bytes(b'HIAWAV01', 'little'),
+    'ARGV_REPLY': int.from_bytes(b'HIAWVO01', 'little'),
     'AWAIT': 8, 'SEQ': 16, 'PHASE': 24, 'EXC': 32, 'EXC_DOMAIN': 40,
     'ENTERED': 48, 'REQUEST': 56, 'IDENTITIES': 64, 'AFTER': 72, 'REPLY': 80,
     'SERVICE': 88, 'PENDING_EXC': 96, 'PENDING_DOMAIN': 104, 'CATCH': 112,
@@ -51,13 +58,14 @@ FIELDS = {
     'TEMP': 376, 'REPORT': 384, 'REPORT_INDEX': 392, 'WIRE_ROOT': 400,
     'FORMAT_IMAGE': 408,
     'HANDLED_EXC': 416, 'REQ_CONTEXT': 424,
+    'STANDALONE': 432, 'TERMINAL_CALLBACK': 440,
     'EQ_LEFT': 512, 'EQ_RIGHT': 520, 'EQ_NEXT': 528, 'EQ_RESULT': 536,
     'EQ_DEPTH': 544, 'EQ_LIMIT': 552, 'EQ_CHILD': 560,
     'EL_KIND': 568, 'EL_SIZE': 576, 'EL_A': 584, 'EL_B': 592,
     'ER_KIND': 600, 'ER_SIZE': 608, 'ER_A': 616, 'ER_B': 624,
     'EQ_INDEX': 632, 'EQ_COUNT': 640, 'EQ_RECORD': 648,
     'EQ_LEAF_NE': 656, 'EQ_OPAQUE_RESULT': 664,
-    'EQ_TOTAL': 672,
+    'EQ_TOTAL': 672, 'EQ_JSON_ONLY': 680,
     'NODE_BASE': 32768, 'DATA_BASE': 65536, 'EQ_BASE': 131072,
     'EQ_CHUNK_A': 8192, 'EQ_CHUNK_B': 12288,
 }
@@ -68,11 +76,25 @@ FIELDS['FALSE_NODE'] = HIGH + len(LITERALS) + 2
 
 SOURCE = r'''
 def worker_report(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(s) >= 8 and read64(s, 0) == ARGV_REQUEST:
+        return worker_argv(s, o)
     if length(w) < 262144 or length(o) < 8:
         return 199
     if get(w, 0) == 0:
-        if length(s) != 112 or read64(s, 0) != MAGIC or read64(s, 8) != 0 or read64(s, 16) != 0:
+        if length(s) == 40 and read64(s, 0) == MAGIC and read64(s, 8) == 1 and read64(s, 16) == 0:
+            left = read64(s, 24)
+            right = read64(s, 32)
+            if left == 0 or right == 0 or left >= HIGH or right >= HIGH:
+                return 199
+            put(w, 0, MAGIC)
+            put(w, EQ_JSON_ONLY, 1)
+            return equal_begin(w, left, right, 239)
+        if length(s) != 112 or read64(s, 8) != 0 or read64(s, 16) != 0:
             return 199
+        profile = read64(s, 0)
+        if profile != MAGIC and profile != STANDALONE_MAGIC and profile != STREAM_MAGIC:
+            return 199
+        put(w, STANDALONE, choose(profile == STREAM_MAGIC, 2, choose(profile == STANDALONE_MAGIC, 1, 0)))
         if read64(s, 24) > 1 or read64(s, 32) > 1 or read64(s, 104) != 0:
             return 199
         put(w, 0, MAGIC)
@@ -114,6 +136,9 @@ def worker_report(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             domain = read64(s, 40)
             if exception == 0 or domain > 1:
                 return 199
+            if get(w, EQ_JSON_ONLY) != 0:
+                put(w, EXC, exception)
+                return 3
             if get(w, CALL_REGION) != 0:
                 put(w, CALL_REGION, 0)
                 put(w, PENDING_EXC, exception)
@@ -172,8 +197,8 @@ def control(s:readbuf, w:mutbuf, phase:u64) -> u64:
         if get(w, MANIFEST_MODE) != 0:
             put(w, WIRE_ROOT, get(w, IDENTITIES))
             if get(w, REQUEST_MODE) != 0:
-                return ask(w, 22, L_MODE_ERROR, 0, 0, 0, 90)
-            put(w, PHASE, 90)
+                return ask(w, 22, L_MODE_ERROR, 0, 0, 0, 3)
+            put(w, PHASE, 3)
             return 0
         return ask(w, 1, get(w, STATE_ROOT), 0, 0, 0, 2)
     if phase == 2:
@@ -182,9 +207,15 @@ def control(s:readbuf, w:mutbuf, phase:u64) -> u64:
         put(w, PHASE, 3)
         return 0
     if phase == 3:
-        put(w, CATCH, 1)
+        if get(w, MANIFEST_MODE) == 0:
+            put(w, CATCH, 1)
         index = get(w, PIN_INDEX)
         if index == 3:
+            if get(w, MANIFEST_MODE) != 0:
+                put(w, PHASE, 90)
+                return 0
+            if get(w, STANDALONE) == 2:
+                return ask(w, 13, L_REQUEST_SELECTOR, 0, 0, 0, 11)
             return ask(w, 11, 8388609, 0, 0, 0, 10)
         expected = get(w, PIN_WORKER + index * 8)
         put(w, EXPECTED, expected)
@@ -210,17 +241,24 @@ def control(s:readbuf, w:mutbuf, phase:u64) -> u64:
         put(w, SELECTED, read64(s, 32))
         return ask(w, 1, read64(s, 32), 0, 0, 0, 12)
     if phase == 12:
+        if get(w, STANDALONE) == 2:
+            return ask(w, 14, get(w, SELECTED), 0, 0, 0, 13)
         if read64(s, 32) == 0 or (read64(s, 32) == 4 and read64(s, 40) == 0):
             return ask(w, 15, get(w, RAW), get(w, IDENTITIES), 0, 0, 17)
         return ask(w, 14, get(w, SELECTED), 0, 0, 0, 13)
     if phase == 13:
-        return ask(w, 7, read64(s, 32), L_ADMIT, 0, 0, 14)
+        method = choose(get(w, STANDALONE) != 0, L_ADMIT_TERMINAL, L_ADMIT)
+        if get(w, STANDALONE) == 2:
+            method = L_ADMIT_STREAM
+        return ask(w, 7, read64(s, 32), method, 0, 0, 14)
     if phase == 14:
         put(w, CALLABLE, read64(s, 32))
         return ask(w, 5, get(w, IDENTITIES), L_CATALOG_SHA, 0, 0, 15)
     if phase == 15:
-        return ask(w, 30, get(w, CALLABLE), get(w, RAW), read64(s, 32), 0, 16)
+        return ask(w, 30, get(w, CALLABLE), get(w, RAW), read64(s, 32), get(w, STANDALONE), 16)
     if phase == 16 or phase == 17:
+        if phase == 16:
+            put(w, TERMINAL_CALLBACK, read64(s, 40))
         put(w, REQUEST, read64(s, 32))
         return ask(w, 10, get(w, STATE_ROOT), get(w, ARTIFACT_ROOTS), 0, 0, 18)
     if phase == 18:
@@ -377,6 +415,12 @@ def reporting(s:readbuf, w:mutbuf, phase:u64) -> u64:
     if phase == 80:
         put(w, CATCH, 0)
         put(w, HANDLED_EXC, 0)
+        if get(w, TERMINAL_CALLBACK) != 0:
+            # Only the service body is serialized here. The separately
+            # pinned executable binds the unchanged original request.
+            put(w, WIRE_ROOT, get(w, REPLY))
+            put(w, PHASE, 90)
+            return 0
         report = object(w, 10)
         put(w, NODE_BASE + (report - HIGH) * 48 + 8, 9)
         put(w, REPORT, report)
@@ -422,6 +466,10 @@ def reporting(s:readbuf, w:mutbuf, phase:u64) -> u64:
     if phase == 93:
         return ask(w, 24, get(w, WIRE_ROOT), read64(s, 32), 0, 0, 94)
     if phase == 94:
+        if get(w, TERMINAL_CALLBACK) != 0:
+            return ask(w, 38, read64(s, 32), get(w, TERMINAL_CALLBACK), get(w, IDENTITIES), 0, 96)
+        return ask(w, 25, read64(s, 32), L_NEWLINE, 0, 0, 95)
+    if phase == 96:
         return ask(w, 25, read64(s, 32), L_NEWLINE, 0, 0, 95)
     if phase == 95:
         put(w, RETURN_CODE, 0)
@@ -563,6 +611,8 @@ def equality(s:readbuf, w:mutbuf, phase:u64) -> u64:
         a = get(w, EL_KIND)
         b = get(w, ER_KIND)
         if a == 8 or b == 8:
+            if get(w, EQ_JSON_ONLY) != 0:
+                return 199
             put(w, EQ_LEAF_NE, choose(get(w, EQ_CHILD) == 0, 1, 0))
             return ask(w, 20, get(w, EQ_LEFT), get(w, EQ_RIGHT), get(w, EQ_LEAF_NE), 0, 220)
         if a >= 1 and a <= 3 and b >= 1 and b <= 3:
@@ -741,6 +791,9 @@ def equality(s:readbuf, w:mutbuf, phase:u64) -> u64:
         if index >= left_size or index >= right_size:
             return eq_pop(w, choose(left_size == right_size, 1, 0))
         return ask(w, 2, get(w, frame), index, 0, 0, 226)
+    if phase == 239:
+        put(w, RETURN_CODE, choose(get(w, EQ_RESULT) == 1, 0, 2))
+        return 2
     return 199
 
 def integer_bits(kind:u64, size:u64, value:u64) -> u64:
@@ -805,11 +858,79 @@ def constant_program():
     return '\n'.join(lines + ['    return 0', ''])
 
 
+ARGV = r'''
+def worker_argv(s:readbuf, o:mutbuf) -> u32:
+    if length(o) < 16 or length(s) > 8388608:
+        return 0
+    at = 8
+    count = 0
+    while at < length(s):
+        end = worker_arg_end(s, at)
+        if end == length(s):
+            return 0
+        split = at
+        while split < end and byte(s, split) != 61:
+            split = split + 1
+        role = worker_arg_role(s, at, split - at)
+        if role == 0:
+            return 0
+        start = 0
+        size = 0
+        if worker_arg_boolean(role):
+            if split != end:
+                return 0
+        else:
+            if split != end:
+                start = split + 1
+            else:
+                start = end + 1
+                end = worker_arg_end(s, start)
+                if end == length(s) or (end > start + 1 and byte(s, start) == 45):
+                    return 0
+            size = end - start
+        cursor = 16 + count * 24
+        if cursor + 24 > length(o):
+            return 0
+        put(o, cursor, role)
+        put(o, cursor + 8, start)
+        put(o, cursor + 16, size)
+        count = count + 1
+        at = end + 1
+    put(o, 0, ARGV_REPLY)
+    put(o, 8, count)
+    return 16 + count * 24
+
+def worker_arg_end(s:readbuf, start:u64) -> u64:
+    end = start
+    while end < length(s) and byte(s, end) != 0:
+        end = end + 1
+    return end
+'''
+
+
+def argv_options():
+    lines = ['def worker_arg_role(s:readbuf, start:u64, size:u64) -> u64:']
+    for role, (name, _action) in enumerate(WORKER_OPTIONS, 1):
+        text = ('--' + name).encode('ascii')
+        words = len(text) // 8
+        terms = [f'size == {len(text)}']
+        for at in range(0, words * 8, 8):
+            word = int.from_bytes(text[at:at + 8], 'little')
+            terms.append(f'read64(s, start + {at}) == {word}')
+        terms.extend(f'byte(s, start + {at}) == {text[at]}' for at in range(words * 8, len(text)))
+        lines.extend(('    if ' + ' and '.join(terms) + ':', f'        return {role}'))
+    flags = [f'role == {role}' for role, (_, action) in enumerate(WORKER_OPTIONS, 1)
+             if action == 'store_true']
+    lines.extend(('    return 0', '', 'def worker_arg_boolean(role:u64) -> bool:',
+                  '    return ' + ' or '.join(flags), ''))
+    return '\n' + '\n'.join(lines)
+
+
 def source_program():
     class Constants(ast.NodeTransformer):
         def visit_Name(self, node):
             return ast.copy_location(ast.Constant(FIELDS[node.id]), node) if node.id in FIELDS else node
-    tree = Constants().visit(ast.parse(SOURCE + EQUALITY + constant_program()))
+    tree = Constants().visit(ast.parse(SOURCE + EQUALITY + constant_program() + ARGV + argv_options()))
     return ast.unparse(ast.fix_missing_locations(tree)) + '\n'
 
 

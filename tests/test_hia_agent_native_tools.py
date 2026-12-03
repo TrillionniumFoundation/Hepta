@@ -22,10 +22,27 @@ from unittest.mock import patch
 from jsonschema import Draft202012Validator
 
 from hepta.hia_agent_service import HIAAgentService
+from hepta.hia_agent_store import AgentStore
 from tools.hia_agent_native_qualification import (
     CATALOG_PATH, Session, ToolClient, add_program, branch_program,
     exhaustive_u8_workload, json_bytes, scripted_loop,
 )
+
+
+def _evaluation_deadline_details(store, evaluation, call_ns):
+    """Read only existing timing receipts, after the caller timer stops."""
+    measurement, _ = store.get_json(evaluation["measurements"])
+    ledger, _ = store.get_json(evaluation["full_cost_ledger"])
+    ref_runs = measurement["reference_runs"]
+    return json.dumps({
+        "client_dispatch_ns": call_ns,
+        "evaluation_through_report_ns": ledger["evaluation_wall_ns_through_report"],
+        "reference_parent_span_ns": measurement["reference_wall_ns"],
+        "reference_batch_wall_ns": {
+            label: outcome.get("wall_ns") for label, outcome in ref_runs.items()
+        },
+        "native_claim_wall_ns": ledger["native_child_wall_ns"],
+    }, sort_keys=True)
 
 
 class AgentToolCase(unittest.TestCase):
@@ -88,7 +105,7 @@ class ArtifactContractTests(AgentToolCase):
         # Discovery must expose the exact current source-bound contract, not
         # merely a historically hard-coded profile label.
         self.assertEqual(support, validate_contract())
-        self.assertEqual(support["limits"]["function_results"], 3)
+        self.assertEqual(support["limits"]["function_results"], 6)
         self.assertEqual(support["limits"]["tail_self_call_additional_frames"], 0)
         backend = self.client.result("hia_describe", {"section": "backend"})
         self.assertIn(self.service.resources["self_hosting_core_support"], backend["resources"])
@@ -569,7 +586,15 @@ class NativeLifecycleTests(AgentToolCase):
             budget={"max_native_wall_ms": 1})
         started = time.monotonic()
         evaluation = self.session.evaluate(baseline, build, receipts=receipts)
-        self.assertLess(time.monotonic() - started, 5)
+        elapsed = time.monotonic() - started
+        details = None
+        if elapsed >= 5:
+            try:
+                details = _evaluation_deadline_details(
+                    self.service.store, evaluation, self.client.records[-1]["elapsed_ns"])
+            except (KeyError, TypeError, ValueError) as exc:
+                details = f"timing receipts unavailable: {type(exc).__name__}"
+        self.assertLess(elapsed, 5, details)
         self.assertEqual(evaluation["outcome"], "budget_exceeded")
         self.assertTrue(evaluation["report_complete"])
         self.assertTrue(evaluation["termination_confirmed"])
@@ -599,13 +624,21 @@ class NativeLifecycleTests(AgentToolCase):
         context_deadline_ns = int(context_row["created_ns"]) + 3_000_000_000
         from hepta.hia_agent_runner import run_reference_batch
         references, wall_reads, entered_evaluation = [], [], []
+        evaluation_windows = []
         real_time_ns = time.time_ns
         required_claims = self.service._required_claims
+        wall_window = self.service._wall_window
 
         def observe_wall_time():
             observed = real_time_ns()
             wall_reads.append(observed)
             return observed
+
+        def observe_window(context, *, created_ns=None):
+            window = wall_window(context, created_ns=created_ns)
+            if created_ns is not None:
+                evaluation_windows.append((created_ns, window[1]))
+            return window
 
         def wait_inside_evaluation(*arguments):
             result = required_claims(*arguments)
@@ -626,6 +659,7 @@ class NativeLifecycleTests(AgentToolCase):
             self.assertTrue(wall_reads)
             remaining_ms = max(0, (context_deadline_ns - wall_reads[-1]) // 1_000_000)
             self.assertEqual(options["timeout_ms"], remaining_ms)
+            self.assertEqual(evaluation_windows[-1], (int(context_row["created_ns"]), remaining_ms))
             self.assertGreater(options["timeout_ms"], 0)
             observed = run_reference_batch(program, cases, **options)
             references.append(observed)
@@ -635,6 +669,7 @@ class NativeLifecycleTests(AgentToolCase):
         # before dispatch left only 100ms for schema, source-identity and
         # context I/O, so a valid rejection could bypass the reference test.
         with patch("hepta.hia_agent_service.time.time_ns", side_effect=observe_wall_time), \
+             patch.object(self.service, "_wall_window", side_effect=observe_window), \
              patch.object(self.service, "_required_claims", side_effect=wait_inside_evaluation), \
              patch("hepta.hia_agent_runner.run_reference_batch", side_effect=observe_reference):
             evaluation = self.session.evaluate(baseline, build, receipts=receipts)
@@ -711,6 +746,61 @@ class NativeLifecycleTests(AgentToolCase):
             self.reject("hia_rollback", self.session.arguments(target_slot="does-not-exist",
                 expected_current={"generation": invalid, "epoch": "0"},
                 retained_generation="0", reason="integer range must be checked"))
+
+
+class AgentStoreInitializationTests(unittest.TestCase):
+    def test_malformed_database_closes_connection_and_preserves_input(self):
+        import sqlite3
+
+        with tempfile.TemporaryDirectory(prefix="hia-store-malformed-") as directory:
+            root = Path(directory)
+            database = root / "state.sqlite3"
+            original = b"this is not a sqlite database\n" * 8
+            database.write_bytes(original)
+            database.chmod(0o600)
+            identity = database.stat()
+            connections = []
+            real_connect = sqlite3.connect
+
+            def connect(*args, **kwargs):
+                connection = real_connect(*args, **kwargs)
+                connections.append(connection)
+                self.addCleanup(connection.close)
+                return connection
+
+            with patch("sqlite3.connect", side_effect=connect):
+                with self.assertRaisesRegex(sqlite3.DatabaseError, "not a database"):
+                    AgentStore(root)
+            self.assertEqual(len(connections), 1)
+            with self.assertRaisesRegex(sqlite3.ProgrammingError, "closed database"):
+                connections[0].execute("SELECT 1")
+            self.assertEqual(database.read_bytes(), original)
+            self.assertEqual((database.stat().st_dev, database.stat().st_ino),
+                             (identity.st_dev, identity.st_ino))
+
+    def test_normal_store_retains_wal_durability_and_artifact_across_reopen(self):
+        import sqlite3
+
+        with tempfile.TemporaryDirectory(prefix="hia-store-reopen-") as directory:
+            store = AgentStore(directory)
+            try:
+                self.assertIsNone(store.db.isolation_level)
+                self.assertFalse(store.db.in_transaction)
+                self.assertEqual(store.db.execute("PRAGMA journal_mode").fetchone()[0], "wal")
+                self.assertEqual(store.db.execute("PRAGMA synchronous").fetchone()[0], 2)
+                with store.transaction():
+                    reference = store.put(b"retained artifact", "input", {"purpose": "reopen"})
+            finally:
+                store.close()
+            with self.assertRaisesRegex(sqlite3.ProgrammingError, "closed database"):
+                store.db.execute("SELECT 1")
+            reopened = AgentStore(directory)
+            try:
+                self.assertEqual(reopened.get(reference, kind="input"),
+                                 (b"retained artifact", {"purpose": "reopen"}))
+                self.assertFalse(reopened.db.in_transaction)
+            finally:
+                reopened.close()
 
 
 if __name__ == "__main__":

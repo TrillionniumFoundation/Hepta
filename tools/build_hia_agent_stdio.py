@@ -19,7 +19,8 @@ if __package__ in {None, ''}:
 
 from tools.build_hia_json_preflight import (admit_cold_build, current_sources,
                                            build as build_frontend)
-from tools.generate_hia_agent_stdio import MAGIC, LIMIT
+from tools.build_hia_source_build import _check_pack_output
+from tools.generate_hia_agent_stdio import MAGIC, LIMIT, OUTPUT_PROFILES, catalog_table
 from tools.qualify_hia_selfhost import compile_stage, invoke
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
@@ -28,7 +29,7 @@ PACKER = ROOT/'examples/hia_bootstrap/agent_stdio_packer.hepta'
 
 
 def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='flat'):
-    if type(output_profile) is not str or output_profile not in ('flat','elf','exec'):
+    if type(output_profile) is not str or output_profile not in OUTPUT_PROFILES:
         raise ValueError('unknown Agent stdio output profile')
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
     sources = {path: path.read_bytes() for path in
@@ -48,18 +49,18 @@ def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='fl
     dispatch_bytes, frontend_bytes = dispatch.read_bytes(), frontend.read_bytes()
     if sha256(frontend_bytes).hexdigest() != metadata['image_sha256']:
         raise ValueError('Agent frontend bytes changed')
-    profile = ('flat','elf','exec').index(output_profile)
-    frame = struct.pack('<5Q',MAGIC,len(dispatch_bytes),len(frontend_bytes),len(compiler_bytes),profile)
-    frame += dispatch_bytes+frontend_bytes+compiler_bytes
+    profile = OUTPUT_PROFILES.index(output_profile)
+    catalog = catalog_table()
+    frame = struct.pack('<6Q', MAGIC, len(dispatch_bytes), len(frontend_bytes),
+                        len(compiler_bytes), profile, len(catalog))
+    frame += dispatch_bytes+frontend_bytes+compiler_bytes+catalog
     if len(frame)>LIMIT:
         raise ValueError('Agent images exceed unchanged packer frame limit')
     result, packed = invoke(output,'agent-pack',packer,frame)
-    count = result.get('core_u32')
-    if result.get('status')!='returned' or type(count) is not int or not 0<count<=LIMIT:
-        raise ValueError('native HIA Agent packer rejected frame')
-    raw = packed[:count]
+    raw = _check_pack_output(result, packed, artifact=packer_bytes, source=frame, capacity=LIMIT)
     inspection = inspect_executable(raw)
-    if (len(raw)!=count or compiler.read_bytes()!=compiler_bytes or cold_report.read_bytes()!=cold_bytes
+    if (not raw.endswith(catalog)
+            or compiler.read_bytes()!=compiler_bytes or cold_report.read_bytes()!=cold_bytes
             or any(path.read_bytes()!=data for path,data in sources.items())
             or dispatch.read_bytes()!=dispatch_bytes or frontend.read_bytes()!=frontend_bytes
             or packer.read_bytes()!=packer_bytes or frontend_manifest.read_bytes()!=frontend_manifest_bytes
@@ -75,6 +76,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='fl
         'dispatch_sha256':sha256(dispatch_bytes).hexdigest(),
         'frontend_sha256':sha256(frontend_bytes).hexdigest(),
         'packer_sha256':sha256(packer_bytes).hexdigest(),
+        'catalog_table_sha256':sha256(catalog).hexdigest(),
         'source_sha256':{path.relative_to(ROOT).as_posix():sha256(raw).hexdigest()
                          for path,raw in sources.items()},
         'cold_report_sha256':sha256(cold_bytes).hexdigest(),
@@ -94,7 +96,7 @@ def main():
     parser.add_argument('--compiler',type=Path,required=True)
     parser.add_argument('--cold-report',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--output-profile',choices=('flat','elf','exec'),default='flat')
+    parser.add_argument('--output-profile',choices=OUTPUT_PROFILES,default='flat')
     args=parser.parse_args()
     print(build(args.output.resolve(),args.compiler.resolve(),args.cold_report.resolve(),
                 output_profile=args.output_profile))

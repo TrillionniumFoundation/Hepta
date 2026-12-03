@@ -60,12 +60,15 @@ def _width(token):
     return int(token)
 
 
+_CHECKER_INPUTS = (
+    "hia_scalar_lowering_check.py", "hia_optimization.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py",
+    "hia_program_runtime.py", "hia_program_llvm.py", "hia_initialization.py", "hia_schema.py",
+)
+
+
 def checker_identity():
-    digest = sha256()
-    for name in ("hia_scalar_lowering_check.py", "hia_optimization.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py",
-                 "hia_program_runtime.py", "hia_program_llvm.py", "hia_initialization.py", "hia_schema.py"):
-        digest.update(name.encode() + b"\0" + Path(__file__).with_name(name).read_bytes() + b"\0")
-    return digest.hexdigest()
+    from .hia_current_checker_identity import checker_identity as current_identity
+    return current_identity(_CHECKER_INPUTS)
 
 
 class _LLVM:
@@ -459,109 +462,118 @@ def verify_scalar_lowering(program, *, function=None, llvm_text=None, timeout_ms
     _require(type(timeout_ms) is int and 1 <= timeout_ms <= 30000, "invalid solver timeout")
     validation_started = time.monotonic_ns()
     deadline = validation_started + timeout_ms * 1_000_000
-    checked = verify_program(program)
-    document = checked.as_dict()
-    _require(checked.structured_bytes is None, "selected lowering check requires explicit primitive Core")
-    if function is None:
-        _require(len(document["functions"]) == 1, "select a function in a multi-function Core")
-        function = document["functions"][0]["name"]
-    indices = [index for index, fn in enumerate(document["functions"]) if fn["name"] == function]
-    _require(type(function) is str and len(indices) == 1, "unknown selected Core function")
-    function_index = indices[0]
-    fn = document["functions"][function_index]
-    functions = {f["name"]: f for f in document["functions"]}
-    pending, reachable = [function], set()
-    operations, call_graph = [], {}
-    while pending:
-        name = pending.pop()
-        if name in reachable:
-            continue
-        reachable.add(name)
-        _require(len(reachable) <= 16, "selected call graph exceeds function budget")
-        current = functions[name]
-        _require(len(current["params"]) <= 32 and all(p["type"] in SCALARS - {"unit"} for p in current["params"]) and
-                 len(current["returns"]) == 1 and current["returns"][0] in SCALARS and len(current["blocks"]) <= 128 and
-                 all(p["type"] in SCALARS for block in current["blocks"] for p in block["params"]),
-                 "selected lowering check requires scalar arguments and one result")
-        current_ops = [op for block in current["blocks"] for op in block["ops"]]
-        operations.extend(current_ops)
-        _require(len(operations) <= MAX_OPERATIONS and all(op["op"] in PURE | {"call"} for op in current_ops),
-                 "unsupported scalar lowering operation")
-        calls = {op["attrs"]["function"] for op in current_ops if op["op"] == "call"}
-        call_graph[name] = calls
-        pending.extend(calls)
-    _acyclic(call_graph)
-    emitted = emit_program_llvm(checked)
-    text = emitted.text if llvm_text is None else llvm_text
-    _require(type(text) is str and len(text) <= MAX_LLVM_BYTES and
-             len(text.encode("utf-8")) <= MAX_LLVM_BYTES, "LLVM text budget exceeded")
-    # The model treats abort as an external terminating runtime primitive.
-    # A custom definition/alias must not inherit that assumption. The actual
-    # C runtime and link-time interposition remain outside this internal-body
-    # check; a declaration alone is not a native execution guarantee.
-    abort_declarations = re.findall(r'(?m)^[ \t]*(?:declare|define)[^\n]*@(?:abort|"abort")\([^\n]*$', text)
-    _require(abort_declarations == ["declare void @abort() noreturn"] and
-             re.search(r'(?m)^[ \t]*@(?:abort|"abort")[ \t]*=', text) is None and
-             re.search(r"(?m)^[ \t]*module[ \t]+asm\b", text) is None,
-             "selected lowering check requires the unchanged external abort primitive")
-    _require(time.monotonic_ns() < deadline, "selected lowering deadline exhausted during admission")
-    import z3 as z
-    _require(z.get_version_string() == PINNED_Z3_VERSION, "pinned Z3 version required")
-    identity, solver_identity = checker_identity(), _solver_identity(z)
-    context = z.Context()
-    inputs = {p["name"]: _fresh(z, p["name"], p["type"], context) for p in fn["params"]}
-    core_budget, llvm_budget = _WorkBudget("Core", deadline), _WorkBudget("LLVM", deadline)
-    expected, core_abort, _ = _reference(z, context, fn, inputs, document, core_budget)
-    allowed_indices = frozenset(index for index, target in enumerate(document["functions"]) if target["name"] in reachable)
-    observed, abort, poison = _LLVM(z, context, text, fn, inputs, function_index, document,
-                                   allowed_indices, budget=llvm_budget).execute()
-    disagreements = []
-    for core_path, core_value in expected:
-        for llvm_path, llvm_value in observed:
-            _require(core_value.sort() == llvm_value.sort(), "selected LLVM return type differs")
-            disagreements.append(z.And(core_path, llvm_path, core_value != llvm_value))
-    core_returned = z.Or(*[path for path, _ in expected]) if expected else z.BoolVal(False, ctx=context)
-    llvm_returned = z.Or(*[path for path, _ in observed]) if observed else z.BoolVal(False, ctx=context)
-    mismatch = z.Or(poison, abort != core_abort, core_returned != llvm_returned, *disagreements)
-    solver = z.Solver(ctx=context)
-    solver.add(mismatch)
-    query = solver.sexpr()
-    _require(len(query.encode()) <= MAX_LLVM_BYTES, "SMT query budget exceeded")
-    remaining_ms = (deadline - time.monotonic_ns()) // 1_000_000
-    _require(remaining_ms >= 1, "selected lowering deadline exhausted before solving")
-    solver.set(timeout=int(remaining_ms))
-    started = time.monotonic_ns()
-    outcome = solver.check()
-    wall_ns = time.monotonic_ns() - started
-    _require(checker_identity() == identity and _solver_identity(z) == solver_identity,
-             "checker or solver changed during validation")
-    _require(time.monotonic_ns() < deadline, "selected lowering deadline exhausted before final validation")
-    status = "verified" if outcome == z.unsat else "refuted" if outcome == z.sat else "unknown"
-    report = {"schema": SCHEMA, "status": status, "verified": outcome == z.unsat,
-              "core_sha256": checked.sha256, "llvm_sha256": sha256(text.encode()).hexdigest(),
-              "actual_emitter_output": text == emitted.text, "checker_sha256": identity,
-              "solver": solver_identity, "solver_result": str(outcome), "solver_wall_ns": wall_ns,
-              "solver_timeout_ms": int(remaining_ms),
-              "validation_wall_ns": time.monotonic_ns() - validation_started,
-              "symbolic_steps": {"core": core_budget.used, "llvm": llvm_budget.used,
-                                 "maximum_per_lane": MAX_LLVM_STEPS},
-              "query_sha256": sha256(query.encode()).hexdigest(), "smtlib": query,
-              "function": fn["name"], "function_index": function_index, "operations": len(operations),
-              "call_closure": sorted(reachable),
-              "blocks": len(fn["blocks"]), "core_return_paths": len(expected), "llvm_return_paths": len(observed),
-              "claims": {"selected_body_all_input_value_and_abort_equivalence": outcome == z.unsat,
-                         "selected_body_poison_unreachable": outcome == z.unsat,
-                         "all_programs_of_this_profile_proved": False,
-                         "core_encoder_correspondence_proved": False,
-                         "llvm_parser_correspondence_proved": False,
-                         "native_backend_refinement_proved": False,
-                         "c_abi_proved": False, "resource_or_concurrency_safety_proved": False,
-                         "whole_language_soundness_proved": False,
-                         "publication_authority": False}}
-    if outcome == z.sat:
-        model = solver.model()
-        report["counterexample"] = {name: str(model.eval(value, model_completion=True))
-                                    for name, (value, _) in inputs.items()}
-    elif outcome != z.unsat:
-        report["reason"] = solver.reason_unknown()
-    return report
+    from .hia_current_checker_identity import checker_scope
+    with checker_scope(_CHECKER_INPUTS) as checker_capture:
+        checked = verify_program(program)
+        document = checked.as_dict()
+        _require(checked.structured_bytes is None, "selected lowering check requires explicit primitive Core")
+        if function is None:
+            _require(len(document["functions"]) == 1, "select a function in a multi-function Core")
+            function = document["functions"][0]["name"]
+        indices = [index for index, fn in enumerate(document["functions"]) if fn["name"] == function]
+        _require(type(function) is str and len(indices) == 1, "unknown selected Core function")
+        function_index = indices[0]
+        fn = document["functions"][function_index]
+        functions = {f["name"]: f for f in document["functions"]}
+        pending, reachable = [function], set()
+        operations, call_graph = [], {}
+        while pending:
+            name = pending.pop()
+            if name in reachable:
+                continue
+            reachable.add(name)
+            _require(len(reachable) <= 16, "selected call graph exceeds function budget")
+            current = functions[name]
+            _require(len(current["params"]) <= 32 and all(p["type"] in SCALARS - {"unit"} for p in current["params"]) and
+                     len(current["returns"]) == 1 and current["returns"][0] in SCALARS and len(current["blocks"]) <= 128 and
+                     all(p["type"] in SCALARS for block in current["blocks"] for p in block["params"]),
+                     "selected lowering check requires scalar arguments and one result")
+            current_ops = [op for block in current["blocks"] for op in block["ops"]]
+            operations.extend(current_ops)
+            _require(len(operations) <= MAX_OPERATIONS and all(op["op"] in PURE | {"call"} for op in current_ops),
+                     "unsupported scalar lowering operation")
+            calls = {op["attrs"]["function"] for op in current_ops if op["op"] == "call"}
+            call_graph[name] = calls
+            pending.extend(calls)
+        _acyclic(call_graph)
+        emitted = emit_program_llvm(checked)
+        text = emitted.text if llvm_text is None else llvm_text
+        _require(type(text) is str and len(text) <= MAX_LLVM_BYTES and
+                 len(text.encode("utf-8")) <= MAX_LLVM_BYTES, "LLVM text budget exceeded")
+        # The model treats abort as an external terminating runtime primitive.
+        # A custom definition/alias must not inherit that assumption. The actual
+        # C runtime and link-time interposition remain outside this internal-body
+        # check; a declaration alone is not a native execution guarantee.
+        abort_declarations = re.findall(r'(?m)^[ \t]*(?:declare|define)[^\n]*@(?:abort|"abort")\([^\n]*$', text)
+        _require(abort_declarations == ["declare void @abort() noreturn"] and
+                 re.search(r'(?m)^[ \t]*@(?:abort|"abort")[ \t]*=', text) is None and
+                 re.search(r"(?m)^[ \t]*module[ \t]+asm\b", text) is None,
+                 "selected lowering check requires the unchanged external abort primitive")
+        _require(time.monotonic_ns() < deadline, "selected lowering deadline exhausted during admission")
+        import z3 as z
+        _require(z.get_version_string() == PINNED_Z3_VERSION, "pinned Z3 version required")
+        identity, solver_identity = checker_identity(), _solver_identity(z)
+        context = z.Context()
+        inputs = {p["name"]: _fresh(z, p["name"], p["type"], context) for p in fn["params"]}
+        core_budget, llvm_budget = _WorkBudget("Core", deadline), _WorkBudget("LLVM", deadline)
+        expected, core_abort, _ = _reference(z, context, fn, inputs, document, core_budget)
+        allowed_indices = frozenset(index for index, target in enumerate(document["functions"]) if target["name"] in reachable)
+        observed, abort, poison = _LLVM(z, context, text, fn, inputs, function_index, document,
+                                       allowed_indices, budget=llvm_budget).execute()
+        disagreements = []
+        for core_path, core_value in expected:
+            for llvm_path, llvm_value in observed:
+                _require(core_value.sort() == llvm_value.sort(), "selected LLVM return type differs")
+                disagreements.append(z.And(core_path, llvm_path, core_value != llvm_value))
+        core_returned = z.Or(*[path for path, _ in expected]) if expected else z.BoolVal(False, ctx=context)
+        llvm_returned = z.Or(*[path for path, _ in observed]) if observed else z.BoolVal(False, ctx=context)
+        mismatch = z.Or(poison, abort != core_abort, core_returned != llvm_returned, *disagreements)
+        solver = z.Solver(ctx=context)
+        solver.add(mismatch)
+        query = solver.sexpr()
+        _require(len(query.encode()) <= MAX_LLVM_BYTES, "SMT query budget exceeded")
+        remaining_ms = (deadline - time.monotonic_ns()) // 1_000_000
+        _require(remaining_ms >= 1, "selected lowering deadline exhausted before solving")
+        solver.set(timeout=int(remaining_ms))
+        started = time.monotonic_ns()
+        outcome = solver.check()
+        wall_ns = time.monotonic_ns() - started
+        _require(checker_identity() == identity and _solver_identity(z) == solver_identity,
+                 "checker or solver changed during validation")
+        _require(time.monotonic_ns() < deadline, "selected lowering deadline exhausted before final validation")
+        status = "verified" if outcome == z.unsat else "refuted" if outcome == z.sat else "unknown"
+        report = {"schema": SCHEMA, "status": status, "verified": outcome == z.unsat,
+                  "core_sha256": checked.sha256, "llvm_sha256": sha256(text.encode()).hexdigest(),
+                  "actual_emitter_output": text == emitted.text, "checker_sha256": identity,
+                  "solver": solver_identity, "solver_result": str(outcome), "solver_wall_ns": wall_ns,
+                  "solver_timeout_ms": int(remaining_ms),
+                  "validation_wall_ns": time.monotonic_ns() - validation_started,
+                  "symbolic_steps": {"core": core_budget.used, "llvm": llvm_budget.used,
+                                     "maximum_per_lane": MAX_LLVM_STEPS},
+                  "query_sha256": sha256(query.encode()).hexdigest(), "smtlib": query,
+                  "function": fn["name"], "function_index": function_index, "operations": len(operations),
+                  "call_closure": sorted(reachable),
+                  "blocks": len(fn["blocks"]), "core_return_paths": len(expected), "llvm_return_paths": len(observed),
+                  "claims": {"selected_body_all_input_value_and_abort_equivalence": outcome == z.unsat,
+                             "selected_body_poison_unreachable": outcome == z.unsat,
+                             "all_programs_of_this_profile_proved": False,
+                             "core_encoder_correspondence_proved": False,
+                             "llvm_parser_correspondence_proved": False,
+                             "native_backend_refinement_proved": False,
+                             "c_abi_proved": False, "resource_or_concurrency_safety_proved": False,
+                             "whole_language_soundness_proved": False,
+                             "publication_authority": False}}
+        if outcome == z.sat:
+            model = solver.model()
+            report["counterexample"] = {name: str(model.eval(value, model_completion=True))
+                                        for name, (value, _) in inputs.items()}
+        elif outcome != z.unsat:
+            report["reason"] = solver.reason_unknown()
+        report["checker_inputs"] = checker_capture.finish()
+        _require(time.monotonic_ns() < deadline, "selected lowering deadline exhausted before final input custody")
+        report["validation_wall_ns"] = time.monotonic_ns() - validation_started
+        return report
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

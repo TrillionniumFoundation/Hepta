@@ -25,16 +25,48 @@ scalar function in two independently verified programs. It supports:
   the count, not the bits discarded by a left shift.
 
 The encoder creates symbolic inputs covering every value of each declared type
-and asks Z3 whether a behavior difference exists. `unsat` yields `proved`;
-`sat` yields `disproved` only after the model's arguments are replayed in the
+and asks whether a behavior difference exists. With a source-bound
+`HEPTA_HIA_CNF_MANIFEST`, HIA projects the bounded boolean and fixed-width
+integer graph into its own Boolean solver, including the checked operations'
+ordered traps. If the native profile or its circuit budget cannot decide the
+obligation, the existing Z3 path can try it. `unsat` yields `proved`; `sat`
+yields `disproved` only after the model's arguments are replayed in the
 canonical HIA interpreter and reproduce different observations. This replay
 validates counterexamples; it is **not** the basis of the all-input proof.
+
+The cold-built Linux x86-64 `hia-proof-cnf` executable accepts the existing
+bounded HIA proof frames on stdin and writes their binary replies on stdout.
+It uses the same HIA circuit projector and Boolean solver without Python or Z3
+at runtime. Build it with `python -m tools.build_hia_proof_cnf --compiler B3.image.bin
+--cold-report cold.json --output new-proof-dir`. This is a proof component: it
+does not turn arbitrary source or ELF inputs into independently verified
+programs, and an unknown or refused frame supplies no proof.
 
 Loops, calls, resources, foreign code, concurrency, and floating point are
 outside this profile. A function is limited to 128 blocks, 2048 operations,
 32 parameters, and 16 returns. Unsupported inputs, solver absence, solver
 timeout/unknown, and invalid canonical programs return `unknown`; none are
 implicitly approved, including an identical unsupported before/after pair.
+
+`validate_scalar_calls` is a separate bounded profile for acyclic direct
+calls. With the installed HIA checker selected, actual callee graphs produce
+typed summaries that are rebound to each call site's arguments. The checker
+does not use the inlining producer, and observes traps at the original call
+position. If Boolean search is inconclusive, the HIA word evaluator can
+exhaustively check domains with at most 16 input bits and sufficient work
+budget. Larger or unsupported obligations may use the existing pinned Z3
+path; they are not certified by an incomplete search.
+
+`validate_bounded_translation` is the separate single-feedback-edge
+profile. The selected HIA image discovers the feedback edge and enumerates
+the reachable (block, traversal count) pairs in deterministic order, with
+the same block and operation limits as the retained path. The canonical
+unfolding marks a would-be traversal past its limit
+with a distinct Boolean return. The selected HIA circuit checker tests
+whether that marker or an incomplete outcome is reachable; normal traps in
+the original graph do not count as truncation. Only a successful bound check
+admits the independent all-input comparison against the candidate. Bounds
+and results are freshly checked, not assumptions supplied by the unroller.
 
 ## API and consumers
 
@@ -69,15 +101,15 @@ authorize arbitrary edits to other functions.
 
 ## Trust and claims
 
-Z3 and the Python symbolic encoder are in the trusted implementation. The
-encoder follows the canonical executable HIA semantics; its correspondence is
+The selected solver and its encoder are in the trusted implementation. The
+encoders follow the canonical executable HIA semantics; their correspondence is
 tested and inspected, not proved by Lean/Coq. Canonical ownership checks remain
 executable checks, not a whole-language soundness theorem. This module does not
 prove LLVM/native refinement, resource bounds, latency, energy, or global
 optimality. Backend execution requires its existing qualification independently.
 
-The optional `z3-solver` dependency is needed to obtain `proved` or `disproved`.
-Absence is reported as `unknown` with `reason = "solver_unavailable"`.
+If the installed HIA solver cannot decide a case and the optional `z3-solver`
+dependency is absent, the result is `unknown` with `reason = "solver_unavailable"`.
 
 Run the focused adversarial tests and retain a real qualification receipt:
 

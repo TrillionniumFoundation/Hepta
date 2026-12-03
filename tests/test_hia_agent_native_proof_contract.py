@@ -6,13 +6,14 @@ grant ordinary artifact writers the private verification-receipt authority.
 from __future__ import annotations
 
 from copy import deepcopy
+from hashlib import sha256
 import importlib.util
 import json
 import platform
 import unittest
 from unittest.mock import patch
 
-from hepta.hia_agent_store import AgentRejected, digest, wire
+from hepta.hia_agent_store import AgentRejected, wire
 from tests.test_hia_agent_native_tools import AgentToolCase
 from tools.hia_agent_native_qualification import add_program, branch_program
 
@@ -42,6 +43,7 @@ class ProofContractTests(AgentToolCase):
         self.assertEqual(check["profile"], self.session.profiles["validation"])
         self.assertEqual(check["validator"], check["profile"])
         self.assertEqual(check["checker"]["installation"], self.service.identities)
+        from hepta.hia_agent_store import digest
         self.assertEqual(check["checker"]["native_selection_sha256"], digest({
             "schema": "hepta.hia.agent.proof-native-selection.v1",
             "native_helpers_sha256": self.service.identities.get("native_helpers_sha256"),
@@ -113,6 +115,8 @@ class ProofContractTests(AgentToolCase):
         self.service._verification(result["verification_receipt"], self.session.context, candidate)
 
     def test_finite_domain_is_complete_despite_single_case_workload(self):
+        from hepta.hia_opcodes import EXECUTION_RESOURCE_FIELDS
+
         base = self.prepare()
         candidate = self.session.import_program(add_program(optimized=True))
         result = self.session.verify(candidate, base=base, claims=["behavior_equivalence"])
@@ -122,6 +126,15 @@ class ProofContractTests(AgentToolCase):
         evidence = self.session.read_json(check["evidence_artifact"])
         self.assertEqual((evidence["checked"], evidence["required"]), (256, 256))
         self.assertTrue(evidence["complete"])
+        transcript = sha256()
+        resources = dict.fromkeys(EXECUTION_RESOURCE_FIELDS, 0)
+        for value in range(256):
+            observation = {"status": "returned", "first_trap": None,
+                           "resources": resources, "values": [(value + 7) % 256]}
+            row = {"case": {"function": "transform", "arguments": [value]},
+                   "before": observation, "after": observation}
+            transcript.update(json.dumps(row, sort_keys=True, separators=(',', ':')).encode())
+        self.assertEqual(evidence["transcript_sha256"], transcript.hexdigest())
         self.assert_scope(check, candidate, base=base)
         self.service._verification(result["verification_receipt"], self.session.context, candidate)
 
@@ -159,8 +172,17 @@ class ProofContractTests(AgentToolCase):
 
     @unittest.skipUnless(importlib.util.find_spec("z3"), "optional pinned Z3 is not installed")
     def test_compositional_proof_names_the_actual_solver_and_excluded_vm_ticks(self):
-        base = self.prepare(typ="u32")
-        candidate = self.session.import_program(add_program(optimized=True, typ="u32"))
+        self.session.freeze({"schema": "hepta.hia.agent.workload.v1",
+            "cases": [{"function": "transform", "arguments": [0]}],
+            "warmup_iterations": 0, "repetitions": 1})
+        original = add_program(typ="u32")
+        folded = add_program(optimized=True, typ="u32")
+        original["functions"][0]["effects"] = folded["functions"][0]["effects"] = ["trap"]
+        operations = original["functions"][0]["blocks"][0]["ops"]
+        operations[0]["attrs"]["value"] = 7
+        operations[2]["op"] = "int.mul.checked"  # Deliberately outside the native circuit profile.
+        base = self.session.import_program(original)
+        candidate = self.session.import_program(folded)
         result = self.session.verify(candidate, base=base, claims=["behavior_equivalence"])
         check = result["checks"][0]
         self.assertEqual(check["status"], "proved", check)

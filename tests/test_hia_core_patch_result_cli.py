@@ -208,6 +208,29 @@ class CorePatchResultCliAdapterTests(unittest.TestCase):
             actual = self.invoke(result, result_code=value)
             self.assertEqual((actual.returncode, actual.stdout, actual.stderr), (expected, b'', b''))
 
+    def test_private_worker_preserves_a_kernel_refusal_without_candidate_bytes(self):
+        result = struct.pack('<4Q', RESULT_MAGIC, 2, 2, 0) + b'C0{}'
+        for status in (0xfffffff1, 0xfffffff9, 0xfffffffe):
+            with self.subTest(status=status):
+                private = self.invoke(result, argv=('v1', '--agent-status'), result_code=status)
+                receipt = struct.pack('<8sQ', b'HIAPRF01', status)
+                self.assertEqual((private.returncode, private.stdout, private.stderr), (0, receipt, b''))
+        success = self.invoke(result, argv=('v1', '--agent-status'))
+        self.assertEqual((success.returncode, success.stdout, success.stderr), (0, result, b''))
+
+    def test_private_core_refusal_transports_only_the_rejected_program_span(self):
+        result = struct.pack('<4Q', RESULT_MAGIC, 2, 2, 0) + b'C0{}'
+        for parameters, body in (({'base': 0xffffffef}, b'B0'), ({'candidate': 0xfffffff0}, b'C0')):
+            with self.subTest(parameters=parameters):
+                public = self.invoke(result, **parameters)
+                self.assertEqual((public.returncode, public.stdout), (2, b''))
+                private = self.invoke(result, argv=('v1', '--agent-status'), **parameters)
+                self.assertEqual((private.returncode, private.stdout, private.stderr),
+                                 (0, b'HIAPCR01' + body, b''))
+        for parameters in ({'base': 0xfffffffd}, {'candidate': 0xfffffffd}):
+            private = self.invoke(result, argv=('v1', '--agent-status'), **parameters)
+            self.assertEqual((private.returncode, private.stdout), (4, b''))
+
     def test_argument_guard_requires_one_exact_declared_schema(self):
         result = struct.pack('<4Q', RESULT_MAGIC, 2, 2, 0) + b'C0{}'
         for argv in ((), ('',), ('v',), ('v0',), ('v3',), ('1',), ('v1x',),
@@ -241,9 +264,9 @@ class CorePatchResultCliNativeTests(unittest.TestCase):
         selected = os.environ.get('HEPTA_HIA_CORE_PATCH_RESULT_CLI_COLD_REPORT')
         cls.cold = Path(selected) if selected else None
         if cls.cold:
-            report = json.loads(cls.cold.read_bytes())
-            assert report['status'] == 'COLD_SELFHOST_REPLAY_PASS' and all(report['checks'].values())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
+            from tools.hia_cold_compiler import read_cold_build_inputs; _cold_inputs = read_cold_build_inputs(cls.cold); report = _cold_inputs.report
+            assert _cold_inputs.native or (report['status'] == 'COLD_SELFHOST_REPLAY_PASS' and all(report['checks'].values()))
+            nested = _cold_inputs.location
             compiler = Path(nested['generations'][-1]['produced_image'])
             assert report['generation_sha256'] == [sha256(compiler.read_bytes()).hexdigest()] * 3
             cls.executable = build(cls.folder / 'qualified', compiler, cls.cold)

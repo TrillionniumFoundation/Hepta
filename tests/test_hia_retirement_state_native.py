@@ -292,9 +292,8 @@ class RetirementStateNativeTests(unittest.TestCase):
             from tools.build_hia_retirement_state import build
             report_path = Path(cold)
             report_bytes = report_path.read_bytes()
-            report = json.loads(report_bytes)
-            nested = json.loads(Path(report['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            compiler = compiler_from_cold_report(report_path)
             cls.manifest = build(cls.folder / 'qualified', compiler, report_path)
             if report_path.read_bytes() != report_bytes:
                 raise ValueError('retirement cold fixture report changed during admission')
@@ -625,8 +624,9 @@ print(json.dumps({'descriptor': 0, 'before': before, 'after': observed}, sort_ke
             shutil.copyfile(ROOT / name, target)
         packaging = os.environ.get('HEPTA_HIA_TEST_PACKAGING_PYTHON', sys.executable)
         wheels, installed = case / 'wheels', case / 'installed'
+        from tests.hia_distribution_fixture import ordinary_wheel
         built = subprocess.run([packaging, '-B', '-m', 'pip', 'wheel', '--no-deps', '--no-index',
-            '--no-build-isolation', '--wheel-dir', str(wheels), str(source)],
+            '--no-build-isolation', '--wheel-dir', str(wheels), str(ordinary_wheel(source, python=packaging))],
             cwd=case, capture_output=True, timeout=120)
         (case / 'wheel-build.log').write_bytes(built.stdout + built.stderr)
         self.assertEqual(built.returncode, 0, built.stdout + built.stderr)

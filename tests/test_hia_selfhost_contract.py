@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from hashlib import sha256
+import ast
 import json
 from pathlib import Path
 import platform
 import shutil
+import sys
 import tempfile
 import unittest
 
@@ -14,7 +16,39 @@ from tools.hia_selfhost_contract import (CONTRACT_PATH, PROFILE, ROOT,
 from tools.replay_hia_selfhost_cold import cold_replay
 
 
+# Retained complete registry counter before the flat literal fast path.
+def _retained_native_worker_helper_count(root):
+    path = Path(root) / 'hepta/hia_native_helpers.py'
+    declarations = [
+        node for node in ast.parse(path.read_bytes(), filename=str(path)).body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == 'HELPERS'
+                for target in node.targets)
+    ]
+    if (len(declarations) != 1 or len(declarations[0].targets) != 1
+            or not isinstance(declarations[0].value, ast.Dict)):
+        raise ValueError('native helper registry must have one literal HELPERS declaration')
+    table = declarations[0].value
+    helpers = ast.literal_eval(table)
+    if (type(helpers) is not dict or len(helpers) != len(table.keys)
+            or any(type(selector) is not str
+                   or not selector.startswith('HEPTA_HIA_')
+                   or not selector.endswith('_MANIFEST')
+                   or type(contract) is not tuple or len(contract) != 2
+                   or any(type(name) is not str or not name.isidentifier()
+                          for name in contract)
+                   for selector, contract in helpers.items())):
+        raise ValueError('native helper registry has duplicate or invalid literal contracts')
+    return len(helpers)
+
+
 class SelfhostContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        from tests.hia_hosted_contract_source_fixture import bind_hosted_contract_case
+        bind_hosted_contract_case(cls, sys.modules[__name__])
+
     def test_hosted_agent_discovery_resources_are_in_actual_source_identity(self):
         from hepta.hia_agent_contract import DISCOVERY_FILES
         declared = validate_contract()["source_identity"]["files"]
@@ -32,8 +66,11 @@ class SelfhostContractTests(unittest.TestCase):
         declared = validate_contract()["source_identity"]["files"]
         # The public freeze reads its own explicit inventory. A newly declared
         # selfhost helper must be present there before a release can be locked.
+        automatic_python_sources = {
+            path.relative_to(ROOT).as_posix() for path in (ROOT / "hepta").rglob("*.py")
+        }
         self.assertEqual(set(BOOTSTRAP_FILES) - {CONTRACT_PATH},
-                         {name for name in declared if not name.startswith("hepta/")})
+                         set(declared) - automatic_python_sources)
 
     def test_contract_binds_support_and_complete_seed_source_closure(self):
         contract = validate_contract()
@@ -41,6 +78,7 @@ class SelfhostContractTests(unittest.TestCase):
         self.assertEqual(contract["target"]["triple"], "x86_64-unknown-linux-gnu")
         self.assertEqual(contract["abi"]["entry"], "f0")
         files = contract["source_identity"]["files"]
+        self.assertIn("tools/generate_hia_catalog.py", files)
         for path in (ROOT / "hepta").rglob("*.py"):
             self.assertEqual(files[path.relative_to(ROOT).as_posix()], sha256(path.read_bytes()).hexdigest())
         self.assertFalse(contract["claims"]["whole_HIA_language_self_hosted"])
@@ -66,15 +104,66 @@ class SelfhostContractTests(unittest.TestCase):
         self.assertEqual(owned["items"][:4], ["buffer.new", "buffer.try_new", "owner.move", "owner.drop"])
         self.assertFalse(owned["allocation"]["workspace_is_heap"])
         self.assertEqual(owned["allocation"]["imports"], ["calloc", "free"])
-        self.assertEqual(owned["excluded"], ["more than three results"])
-        self.assertEqual(contract["limits"]["internal_result_area_bytes"], 64)
+        self.assertEqual(owned["excluded"], ["more than six results"])
+        self.assertEqual(contract["limits"]["internal_result_area_bytes"], 128)
         self.assertEqual(contract["limits"]["internal_result_stride_bytes"], 16)
         self.assertEqual(contract["limits"]["internal_result_descriptor_words"], 2)
-        self.assertEqual(contract["limits"]["function_results"], 3)
+        self.assertEqual(contract["limits"]["function_results"], 6)
         self.assertEqual(contract["abi"]["core_return"], "u32")
         for path in ("tools/hia_selfhost_owned_elf.py", "tools/hia_selfhost_owned_elf_cases.py",
                      "tools/qualify_hia_selfhost_owned_elf.py"):
             self.assertIn(path, files)
+
+    def test_matching_cold_builder_inputs_are_in_actual_source_identity(self):
+        import ast
+        import importlib
+
+        declared = validate_contract()["source_identity"]["files"]
+        covered = set()
+        for path in sorted((ROOT / "tools").glob("build_hia*.py")):
+            raw = path.read_bytes()
+            tree = ast.parse(raw, filename=str(path))
+            admission_names = {
+                alias.asname or alias.name
+                for node in ast.walk(tree)
+                if isinstance(node, ast.ImportFrom)
+                and node.module == "tools.build_hia_json_preflight"
+                for alias in node.names if alias.name == "admit_cold_build"
+            }
+            calls_cold_admission = any(
+                isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id in admission_names for node in ast.walk(tree))
+            declares_inputs = any(
+                (isinstance(node, ast.Assign) and any(
+                    isinstance(target, ast.Name) and target.id == "INPUTS"
+                    for target in node.targets))
+                or (isinstance(node, ast.AnnAssign)
+                    and isinstance(node.target, ast.Name) and node.target.id == "INPUTS")
+                for node in tree.body)
+            if not calls_cold_admission or not declares_inputs:
+                continue
+            name = path.relative_to(ROOT).as_posix()
+            covered.add(name)
+            with self.subTest(builder=name):
+                self.assertEqual(declared.get(name), sha256(raw).hexdigest())
+                # Read the same complete tuple the builder uses, including
+                # imported component tuples and expanded fixture paths.
+                # Importing declarations does not call a builder or compiler.
+                module = importlib.import_module("tools." + path.stem)
+                self.assertEqual(Path(module.__file__).resolve(), path.resolve())
+                self.assertIs(type(module.INPUTS), tuple)
+                self.assertTrue(module.INPUTS)
+                for filename in module.INPUTS:
+                    with self.subTest(builder=name, input=filename):
+                        self.assertIs(type(filename), str)
+                        self.assertEqual(
+                            declared.get(filename),
+                            sha256((ROOT / filename).read_bytes()).hexdigest())
+        self.assertTrue({
+            "tools/build_hia_vm_integer_divrem.py",
+            "tools/build_hia_vm_integer_arithmetic.py",
+            "tools/build_hia_vm_integer_scalar.py",
+        }.issubset(covered), covered)
 
     def test_capacity_growth_preserves_workspace_and_core_byte_limits(self):
         from hepta.hia_program import MAX_BYTES, MAX_NODES
@@ -150,6 +239,133 @@ class SelfhostContractTests(unittest.TestCase):
             self.assertFalse((root / "missing").exists())
 
 
+    def test_cold_report_publication_refuses_a_competing_file_or_symlink(self):
+        # The output was absent at admission, but an unrelated writer claims
+        # the pathname while the separately owned cold run is in progress.
+        from unittest.mock import patch
+        from tools import replay_hia_selfhost_cold as replay
+
+        with tempfile.TemporaryDirectory(prefix="hia-cold-late-owner-") as temporary:
+            root = Path(temporary)
+            (root / "compiler.hepta").write_bytes(b"immutable source")
+            (root / "contract.json").write_text("{}")
+            contract = {
+                "profile": "test",
+                "source_identity": {"files": {
+                    "compiler.hepta": sha256(b"immutable source").hexdigest()
+                }}
+            }
+            for kind in ("file", "symlink"):
+                with self.subTest(kind=kind):
+                    directory = root / kind
+                    directory.mkdir()
+                    output = directory / "report.json"
+                    protected = directory / "independent.txt"
+                    protected.write_bytes(b"unrelated owner's bytes")
+
+                    def competing_run(*args, **kwargs):
+                        if kind == "file":
+                            output.write_bytes(b"competing writer's report")
+                        else:
+                            output.symlink_to(protected)
+                        return {"status": "FAILED", "cleanup": {"complete": True},
+                                "returncode": 1}
+
+                    with (patch.object(replay, "ROOT", root),
+                          patch.object(replay, "CONTRACT_PATH", "contract.json"),
+                          patch.object(replay, "validate_contract", return_value=contract),
+                          patch.object(replay, "run_owned", side_effect=competing_run)):
+                        with self.assertRaises(FileExistsError):
+                            replay.cold_replay(output)
+                    self.assertEqual(protected.read_bytes(), b"unrelated owner's bytes")
+                    if kind == "file":
+                        self.assertEqual(output.read_bytes(), b"competing writer's report")
+                    else:
+                        self.assertTrue(output.is_symlink())
+
+    def test_flat_native_helper_registry_keeps_current_literals_without_recursive_eval(self):
+        from unittest.mock import patch
+        from tools.hia_selfhost_contract import _native_worker_helper_count
+        expected = _retained_native_worker_helper_count(ROOT)
+        self.assertGreater(expected, 0)
+        # Poison the old recursive evaluator only for the new actual path.
+        # The complete live registry, including all its current declarations,
+        # still must be read and admitted; no stored count substitutes for it.
+        with patch.object(ast, 'literal_eval', side_effect=AssertionError('recursive evaluator entered')):
+            self.assertEqual(_native_worker_helper_count(ROOT), expected)
+
+    def test_flat_native_helper_registry_preserves_original_literal_and_refusal_domain(self):
+        from tools.hia_selfhost_contract import _native_worker_helper_count
+        values = [
+            "{}", "{'HEPTA_HIA_X_MANIFEST': ('module', 'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': ('mod' 'ule', 'Factory')}",
+            "{'HEPTA_HIA_Ω_MANIFEST': ('δοκιμή', '𐐷')}",
+            "{'HEPTA_HIA_X_MANIFEST': ('module', 'Factory'), 'HEPTA_HIA_Y_MANIFEST': ('other', 'Type')}",
+            "{'HEPTA_HIA_X_MANIFEST': ('module', 'Factory'), 'HEPTA_HIA_X_MANIFEST': ('other', 'Type')}",
+            "{'X': ('module', 'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': ('not.a.name', 'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': ('module', '')}",
+            "{'HEPTA_HIA_X_MANIFEST': ('module', '9type')}",
+            "{'HEPTA_HIA_X_MANIFEST': ['module', 'Factory']}",
+            "{'HEPTA_HIA_X_MANIFEST': ('module',)}",
+            "{'HEPTA_HIA_X_MANIFEST': ('module', 'Factory', 'extra')}",
+            "{'HEPTA_HIA_X_MANIFEST': (b'module', 'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': ('module', b'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': (1, 'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': (True, 'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': (None, 'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': ('module', 1+2j)}",
+            "{'HEPTA_HIA_X_MANIFEST': ('module', -1)}",
+            "{1: ('module', 'Factory')}", "{True: ('module', 'Factory')}",
+            "{b'HEPTA_HIA_X_MANIFEST': ('module', 'Factory')}",
+            "{[]: ('module', 'Factory')}", "{{}: ('module', 'Factory')}",
+            "{('tuple',): ('module', 'Factory')}",
+            "{**{'HEPTA_HIA_X_MANIFEST': ('module', 'Factory')}}",
+            "{'HEPTA_HIA_X_MANIFEST': tuple(('module', 'Factory'))}",
+            "{'HEPTA_HIA_X_MANIFEST': (unknown, 'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': (f'module', 'Factory')}",
+            "{'HEPTA_HIA_X_MANIFEST': ('mod' + 'ule', 'Factory')}",
+            "dict(HEPTA_HIA_X_MANIFEST=('module', 'Factory'))", "[]", "None",
+        ]
+        sources = ['HELPERS = ' + value + '\n' for value in values]
+        sources += ["", "HELPERS = {}\nHELPERS = {}\n", "HELPERS = OTHER = {}\n",
+                    "HELPERS: dict = {}\n", "HELPERS += {}\n", "HELPERS = {\n"]
+        with tempfile.TemporaryDirectory(prefix='hia-flat-registry-domain-') as temporary:
+            root = Path(temporary)
+            path = root / 'hepta/hia_native_helpers.py'
+            path.parent.mkdir()
+            for source in sources:
+                path.write_text(source)
+                with self.subTest(source=source):
+                    try:
+                        expected = _retained_native_worker_helper_count(root)
+                    except Exception as original:
+                        with self.assertRaises(type(original)):
+                            _native_worker_helper_count(root)
+                    else:
+                        self.assertEqual(_native_worker_helper_count(root), expected)
+
+    def test_flat_native_helper_registry_reads_each_source_without_executing_it(self):
+        from unittest.mock import patch
+        from tools.hia_selfhost_contract import _native_worker_helper_count
+        with tempfile.TemporaryDirectory(prefix='hia-flat-registry-read-') as temporary:
+            root = Path(temporary)
+            path = root / 'hepta/hia_native_helpers.py'
+            path.parent.mkdir()
+            # Top-level provider code is parsed, just as before, never executed.
+            prefix = "raise RuntimeError('module must not execute')\n"
+            with patch.object(ast, 'literal_eval', side_effect=AssertionError('recursive evaluator entered')):
+                for count in (0, 1, 3, 2, 1, 0):
+                    entries = {f'HEPTA_HIA_{index}_MANIFEST': ('module', 'Factory')
+                               for index in range(count)}
+                    path.write_text(prefix + 'HELPERS = ' + repr(entries) + '\n')
+                    self.assertEqual(_native_worker_helper_count(root), count)
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                _native_worker_helper_count(root)
+
+
+
 def cold_failure_diagnostic(output, result):
     """Retain actual bounded child diagnosis before temporary cleanup."""
     if result.get("status") == "COLD_SELFHOST_REPLAY_PASS":
@@ -188,6 +404,12 @@ def cold_failure_diagnostic(output, result):
 @unittest.skipUnless(platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"}
                      and shutil.which("ld"), "Linux x86-64 and GNU ld required")
 class SelfhostColdReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        from tests.hia_hosted_contract_source_fixture import bind_hosted_contract_case
+        bind_hosted_contract_case(cls, sys.modules[__name__])
+
     def test_source_only_clean_rebuild_has_original_and_modified_fixed_points(self):
         with tempfile.TemporaryDirectory(prefix="hia-cold-replay-test-") as temporary:
             output = Path(temporary) / "cold.json"

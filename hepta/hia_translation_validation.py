@@ -1,9 +1,10 @@
 """Fail-closed, all-input translation validation for a finite scalar HIA profile.
 
 The canonical HIA verifier remains the structural/resource authority.  This
-module first re-runs it, then encodes the actual operations of a public scalar
-function in Z3.  It asks whether *any* well-typed input changes the return values
-or the first specified trap code.  Only UNSAT is a successful equivalence check.
+module first re-runs it, then encodes the operations of a public scalar
+function in the selected bounded HIA circuit or Z3. It asks whether *any*
+well-typed input changes the return values or the first specified trap code.
+Only UNSAT is a successful equivalence check.
 
 This is an executable SMT encoder, not a machine-checked refinement proof of
 the encoder, HIA verifier, LLVM, linker, or native code.  The supported profile
@@ -18,21 +19,23 @@ from hashlib import sha256
 import importlib
 import json
 from pathlib import Path
+import time
 
 from .hia_program import (
     HIAProgramRejected, SCALARS, TRAP_CODES, WIDTHS, integer_range, verify_program,
 )
 
-from .hia_scalar_proof_contract import (begin_scalar_proof, finish_scalar_proof,
-                                        same_scalar_proof_scope)
+from .hia_scalar_symbolic_native import (
+    MAX_BLOCKS, MAX_OPERATIONS, MAX_PARAMETERS, MAX_RETURNS, SymbolicRecipeRejected,
+    selected_scalar_symbolic,
+)
+from .hia_scalar_proof_contract import (
+    CIRCUIT_TRANSLATION_CHECKER, begin_scalar_proof, finish_scalar_proof, same_scalar_proof_scope,
+)
 
 SCHEMA = "hepta.hia.translation-validation.v1"
 QUALIFIED_CORE_SCHEMAS = frozenset("hepta.hia.program.v" + str(version) for version in range(1, 8))
 PROFILE = "hia.scalar-acyclic-bitvector-traps.v1"
-MAX_BLOCKS = 128
-MAX_OPERATIONS = 2048
-MAX_PARAMETERS = 32
-MAX_RETURNS = 16
 MAX_TIMEOUT_MS = 60_000
 _TRAP_TAGS = {code: index + 1 for index, code in enumerate(sorted(TRAP_CODES))}
 _OPS = frozenset({
@@ -84,7 +87,7 @@ def _receipt(function, timeout_ms):
             "Only the selected public scalar function is compared; other exports are not proved equivalent.",
             "Acyclic CFGs and the listed scalar operations only; calls, loops and resources return unknown.",
             "Exact return values and the first specified trap code are observable; runtime/host budgets are not.",
-            "The Python encoder, canonical verifier and Z3 solver are trusted; encoder refinement is not machine-proved.",
+            "The selected encoder, canonical verifier and Z3 solver are trusted; encoder refinement is not machine-proved.",
             "No LLVM/native equivalence, resource quota, timing, energy or global-optimality proof is implied.",
             "Receipts must be rebound to exact bytes and the proof recomputed at the point of use.",
         ],
@@ -95,27 +98,61 @@ def _signature(fn):
     return ([p["type"] for p in fn["params"]], fn["returns"])
 
 
+def _successors(block):
+    term = block["term"]
+    if term["op"] == "jump":
+        return [term["target"]]
+    if term["op"] == "branch":
+        return [term["then"]["target"], term["else"]["target"]]
+    return []
+
+
+def _declared_types(fn, blocks):
+    yield from (p["type"] for p in fn["params"])
+    yield from fn["returns"]
+    for block in blocks.values():
+        yield from (p["type"] for p in block["params"])
+        yield from (output["type"] for op in block["ops"] for output in op["out"])
+
+
 def _profile(fn):
     blocks = {block["id"]: block for block in fn["blocks"]}
+    native = selected_scalar_symbolic()
+    if native is None:
+        return _reference_profile(fn, blocks)
+    names = sorted(blocks)
+    operations = sum(len(b["ops"]) for b in blocks.values())
+    parameters, returns = len(fn["params"]), len(fn["returns"])
+    flags = 0
+    if (len(blocks) <= MAX_BLOCKS and operations <= MAX_OPERATIONS
+            and parameters <= MAX_PARAMETERS and returns <= MAX_RETURNS):
+        flags = (bool(set(fn["effects"]) - {"trap"})
+                 | (any(typ not in SCALARS for typ in _declared_types(fn, blocks)) << 1)
+                 | (any(op["op"] not in _OPS for b in blocks.values() for op in b["ops"]) << 2))
+    try:
+        order, refusal = native.function_order(
+            names, (_successors(blocks[name]) for name in names), operations, parameters, returns, flags)
+    except SymbolicRecipeRejected as error:
+        raise _OutsideProfile("native_symbolic_profile_unavailable") from error
+    if refusal is not None:
+        raise _OutsideProfile(refusal)
+    return blocks, list(order)
+
+
+def _reference_profile(fn, blocks):
     if len(blocks) > MAX_BLOCKS or sum(len(b["ops"]) for b in blocks.values()) > MAX_OPERATIONS:
         raise _OutsideProfile("symbolic_program_budget_exceeded")
     if len(fn["params"]) > MAX_PARAMETERS or len(fn["returns"]) > MAX_RETURNS:
         raise _OutsideProfile("symbolic_signature_budget_exceeded")
     if set(fn["effects"]) - {"trap"}:
         raise _OutsideProfile("resource_effects_outside_scalar_profile")
-    declared = [p["type"] for p in fn["params"]] + fn["returns"]
-    declared += [p["type"] for b in blocks.values() for p in b["params"]]
-    declared += [p["type"] for b in blocks.values() for op in b["ops"] for p in op["out"]]
-    if any(typ not in SCALARS for typ in declared):
+    if any(typ not in SCALARS for typ in _declared_types(fn, blocks)):
         raise _OutsideProfile("resource_types_outside_scalar_profile")
     if any(op["op"] not in _OPS for b in blocks.values() for op in b["ops"]):
         raise _OutsideProfile("operation_outside_scalar_profile")
     successors, degree = {}, {ident: 0 for ident in blocks}
     for ident, block in blocks.items():
-        term = block["term"]
-        edges = ([term] if term["op"] == "jump" else
-                 [term["then"], term["else"]] if term["op"] == "branch" else [])
-        successors[ident] = [edge["target"] for edge in edges]
+        successors[ident] = _successors(block)
         for target in successors[ident]:
             degree[target] += 1
     pending = deque(sorted(ident for ident in blocks if degree[ident] == 0))
@@ -139,10 +176,16 @@ class _Encoder:
         # Z3 AST/context ownership is explicit so parallel compiler workers
         # cannot accidentally mix symbolic inputs or solver state.
         self.context = z3.Context()
+        self.native_symbolic = selected_scalar_symbolic()
 
     def any(self, expressions):
-        expressions = list(expressions)
-        return self.z.Or(*expressions) if expressions else self.z.BoolVal(False, self.context)
+        guards = tuple(expressions)
+        if self.native_symbolic is not None:
+            return self.control("join", guards, edges=len(guards))[0]
+        return self._reference_any(guards)
+
+    def _reference_any(self, guards):
+        return self.z.Or(*guards) if guards else self.z.BoolVal(False, self.context)
 
     def literal(self, value, typ):
         if typ == "unit":
@@ -176,6 +219,15 @@ class _Encoder:
         args = [env[n] for n in op["args"]]
         typ = op["out"][0]["type"]
         source = types[op["args"][0]] if args else typ
+        if self.native_symbolic is not None:
+            try:
+                return self.native_symbolic.operation(z, self.context, name, attrs, typ, source, args,
+                                                      translation=True)
+            except SymbolicRecipeRejected as error:
+                raise z.Z3Exception(str(error)) from error
+        return self._reference_operation(z, name, attrs, typ, source, args)
+
+    def _reference_operation(self, z, name, attrs, typ, source, args):
         traps = []
         if name == "const":
             value = self.literal(attrs["value"], typ)
@@ -247,6 +299,38 @@ class _Encoder:
             raise _OutsideProfile("unhandled_scalar_operation")
         return value, traps
 
+    def phi(self, arrivals, index, typ):
+        if typ == "unit":
+            return None
+        if self.native_symbolic is not None:
+            guards = tuple(guard for guard, _ in arrivals)
+            values = tuple(values[index] for _, values in arrivals)
+            return self.control("phi", (*guards, *values, self.zero(typ)), edges=len(guards))[0]
+        if len(arrivals) == 1:
+            # Off the sole incoming guard this value is never observed.
+            return arrivals[0][1][index]
+        value = self.zero(typ)
+        for guard, values in arrivals:
+            value = self.choose(guard, values[index], value, typ)
+        return value
+
+    def split(self, guard, condition):
+        if self.native_symbolic is None:
+            z = self.z
+            return z.And(guard, condition), z.And(guard, z.Not(condition))
+        return self.control("split", (guard, condition))
+
+    def observe(self, guard, value, previous):
+        if self.native_symbolic is None:
+            return self.z.If(guard, value, previous)
+        return self.control("observe", (guard, value, previous))[0]
+
+    def control(self, kind, operands, *, edges=0):
+        try:
+            return self.native_symbolic.control(self.z, self.context, kind, operands, edges=edges)
+        except SymbolicRecipeRejected as error:
+            raise self.z.Z3Exception(str(error)) from error
+
     def function(self, fn, inputs, blocks, order):
         z = self.z
         incoming = {ident: [] for ident in blocks}
@@ -255,48 +339,38 @@ class _Encoder:
         for ident in order:
             block = blocks[ident]
             arrivals = incoming[ident]
-            guard = self.any(g for g, _ in arrivals)
+            guard = self.any(guard for guard, _ in arrivals)
             types = {p["name"]: p["type"] for p in block["params"]}
-            env = {}
-            for index, param in enumerate(block["params"]):
-                value = self.zero(param["type"])
-                if len(arrivals) == 1:
-                    # On every execution of this block its only edge guard is
-                    # true, so its argument is the phi value. Off that guard,
-                    # values are unobservable: traps, outcomes and successor
-                    # edges below retain the complete reachability guard.
-                    # Scalar BV expressions themselves are total in Z3.
-                    value = arrivals[0][1][index]
-                else:
-                    # Preserve zero-arrival defaults and all guarded merges.
-                    for edge_guard, values in arrivals:
-                        value = self.choose(edge_guard, values[index], value, param["type"])
-                env[param["name"]] = value
+            env = {param["name"]: self.phi(arrivals, index, param["type"])
+                   for index, param in enumerate(block["params"])}
             for op in block["ops"]:
                 value, traps = self.operation(op, env, types)
                 for code, condition in traps:
-                    outcomes.append((z.And(guard, condition), _TRAP_TAGS[code], None))
-                    guard = z.And(guard, z.Not(condition))
-                output = op["out"][0]
-                env[output["name"]], types[output["name"]] = value, output["type"]
+                    trapped, guard = self.split(guard, condition)
+                    outcomes.append((trapped, _TRAP_TAGS[code], None))
+                outputs = op["out"]
+                returned = (value,) if len(outputs) == 1 else value
+                for output, item in zip(outputs, returned, strict=True):
+                    env[output["name"]], types[output["name"]] = item, output["type"]
             term = block["term"]
             if term["op"] == "ret":
                 outcomes.append((guard, 0, [env[name] for name in term["values"]]))
             elif term["op"] == "trap":
                 outcomes.append((guard, _TRAP_TAGS[term["code"]], None))
             else:
-                edges = [(guard, term)] if term["op"] == "jump" else [
-                    (z.And(guard, env[term["cond"]]), term["then"]),
-                    (z.And(guard, z.Not(env[term["cond"]])), term["else"]),
-                ]
+                if term["op"] == "jump":
+                    edges = ((guard, term),)
+                else:
+                    yes, no = self.split(guard, env[term["cond"]])
+                    edges = ((yes, term["then"]), (no, term["else"]))
                 for edge_guard, edge in edges:
                     incoming[edge["target"]].append((edge_guard, [env[n] for n in edge["args"]]))
         tag = z.IntVal(-1, self.context)  # Acyclic verified control flow ends in ret/trap.
         values = [self.zero(typ) for typ in fn["returns"]]
         for guard, code, returned in outcomes:
-            tag = z.If(guard, code, tag)
+            tag = self.observe(guard, code, tag)
             if returned is not None:
-                values = [self.choose(guard, val, old, typ)
+                values = [None if typ == "unit" else self.observe(guard, val, old)
                           for val, old, typ in zip(returned, values, fn["returns"])]
         return tag, values
 
@@ -363,16 +437,48 @@ def _partition_entry_equality(z, encoder, inputs, functions, difference):
     return difference, {"strategy": "unpartitioned", "input_assumptions": []}
 
 
+def _native_translation(result, cnf, checked, first, second, graphs, deadline_ns):
+    from .hia_cnf_native import UNSAT, scalar_model_arguments
+    from .hia_optimization import _native_circuit_decision, _native_solver_identity, _native_word_table_decision
+
+    circuit = cnf.project_scalar_graphs((first, second), graphs, totality=False)
+    decision = (_native_circuit_decision(cnf, circuit, deadline_ns)
+                or _native_word_table_decision(cnf, circuit, deadline_ns))
+    if decision is None:
+        return False
+    verdict, model, evidence, _formula = decision
+    result["solver"].update(name=CIRCUIT_TRANSLATION_CHECKER, version="1",
+                            result="unsat" if verdict == UNSAT else "sat",
+                            identity=_native_solver_identity(cnf), discharge=evidence)
+    result["limits"][3] = (
+        "The canonical verifier, circuit projection, HIA solver and independent Core replay are trusted.")
+    if verdict == UNSAT:
+        result.update(status="proved", reason="all_input_behavior_difference_unsatisfiable")
+        result["claims"].update(all_input_behavior_equivalence_proved=True, first_trap_code_preserved=True)
+    else:
+        arguments = list(scalar_model_arguments(model, first["params"]))
+        observations = {label: _execute_observation(doc, first["name"], arguments)
+                        for label, doc in checked.items()}
+        if observations["before"] == observations["after"]:
+            result["reason"] = "counterexample_replay_disagrees_with_encoder"
+        else:
+            result.update(status="disproved", reason="behavioral_counterexample_replayed",
+                          counterexample={"arguments": arguments, "parameter_types": _signature(first)[0],
+                                          **observations})
+    return True
+
+
 def validate_translation(before, after, *, function=None, timeout_ms=2000):
     """Compare all typed inputs of one function; return a JSON evidence receipt.
 
-    ``proved`` means Z3 found the exact behavioral-difference query UNSAT in the
+    ``proved`` means the identified solver found the exact behavioral-difference query UNSAT in the
     declared scalar profile.  ``disproved`` includes a concrete counterexample
     independently replayed by the canonical interpreter.  Invalid programs,
     unsupported constructs, unavailable solver, and solver exhaustion all yield
     ``unknown``.  Missing/changed signatures do not constitute an equivalence
     proof.  If omitted, ``function`` is inferred only for single-function cores.
     """
+    started = time.monotonic_ns()
     scope = begin_scalar_proof("validate_translation")
     result = _receipt(function, timeout_ms)
     if type(timeout_ms) is not int or not 1 <= timeout_ms <= MAX_TIMEOUT_MS:
@@ -413,6 +519,25 @@ def validate_translation(before, after, *, function=None, timeout_ms=2000):
     except _OutsideProfile as exc:
         result["reason"] = str(exc)
         return finish_scalar_proof(result, scope)
+    from .hia_cnf_native import selected_cnf
+
+    solver_timeout = timeout_ms
+    try:
+        cnf = selected_cnf()
+        if cnf is not None:
+            if (scope["source_identity"] or {}).get("cnf.image.bin") != cnf.image_sha256:
+                raise _OutsideProfile("native_translation_identity_changed")
+            if _native_translation(result, cnf, checked, first, second, graphs, started + timeout_ms * 1_000_000):
+                return finish_scalar_proof(result, scope, started_ns=started, deadline_ms=timeout_ms)
+            solver_timeout -= (time.monotonic_ns() - started + 999999) // 1_000_000
+            if solver_timeout <= 0:
+                raise _OutsideProfile("proof_deadline_exhausted")
+    except _OutsideProfile as exc:
+        result["reason"] = str(exc)
+        return finish_scalar_proof(result, scope)
+    except (OSError, ValueError, RuntimeError) as exc:
+        result.update(reason="native_translation_unavailable", error_type=type(exc).__name__)
+        return finish_scalar_proof(result, scope)
     try:
         z = _z3_module()
     except (ImportError, OSError):
@@ -440,7 +565,7 @@ def validate_translation(before, after, *, function=None, timeout_ms=2000):
             z, encoder, inputs, (second, first), difference)
         result["solver"]["query_preprocessing"] = preprocessing
         solver = z.Solver(ctx=encoder.context)
-        solver.set(timeout=timeout_ms)
+        solver.set(timeout=solver_timeout)
         solver.add(difference)
         verdict = solver.check()
         result["solver"]["result"] = str(verdict)
@@ -477,7 +602,8 @@ def validate_translation(before, after, *, function=None, timeout_ms=2000):
     except z.Z3Exception as exc:
         result["reason"] = "solver_error"
         result["solver"]["error"] = str(exc)
-    return finish_scalar_proof(result, scope)
+    return finish_scalar_proof(result, scope, started_ns=started if cnf is not None else None,
+                               deadline_ms=timeout_ms)
 
 
 def verify_translation_receipt(before, after, receipt, *, function=None, timeout_ms=2000):

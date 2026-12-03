@@ -1,97 +1,122 @@
-# Checked abstract core and cross-execution tools
+# Retained abstract proofs and final-machine-byte validation
 
-> Historical finite Core/native observations; removed harnesses are not
-> delivered product entry points or current-source qualification.
+The repository contains seven Lean model files. They are executable proof
+inputs, not a claim that the complete HIA implementation is verified. The
+`HIA formal and final machine bytes` workflow replays these exact files on
+every pushed or proposed head, checks every theorem's axiom dependencies,
+and retains the kernel's positive and deliberately broken-model output.
 
-## Common exit accounting model
+## Current model inventory
 
-`hia_exit_accounting.py` independently models byte-allocation, empty-owner,
-loan, release and stopped-prefix counters over mathematical integers. Run
-`python tools/verify_hia_exit_accounting.py --output /tmp/hia-exit-accounting`
-with Z3 available. The runner retains 15 inductive/exit queries, their 15
-nonvacuity checks and four countermodels to broken rules; unknown answers fail.
-It does not import the production interpreter. Its aggregate drop guards do
-not prove individual-owner borrow safety, implementation correspondence or
-machine-integer overflow. This is solver evidence with Z3 in the trust base,
-not an extension of the Lean-kernel results below. See the
-[shared observation contract](../docs/HIA_COMMON_EXIT_OBSERVATION.md).
+| Source | Property proved within its explicit model |
+| --- | --- |
+| `HiaSelectedCore.lean` | Composition of a selected straight-line wrapping-u32 register machine |
+| `HiaRegisterSafety.lean` | Defined register reads, total selected-machine execution, and dead-literal preservation |
+| `HiaCapabilityRenaming.lean` | Injective capability renaming, closed graphs, and finite-trace rank preservation |
+| `HiaCapabilityLifecycle.lean` | Structural preservation of allocation, borrowing, and release transitions |
+| `HiaCapabilityBorrow.lean` | Guarded borrow compatibility, suspended-parent access, and trace exclusivity |
+| `HiaInitializationPrefix.lean` | Initialization prefixes, exact completed bounds, and incomplete/strided counterexamples |
+| `HiaNduBudgetErasure.lean` | Budget erasure for a finite deterministic tree of nonnegative scalar costs |
 
-## Allocation identity and typed expression core
+The combined replay expands the reviewed local imports directly from source
+and uses no cached project `.olean` files. A missing or newly added model is a
+failure until the inventory is explicitly reviewed. Standard axiom dependencies
+are limited to `propext`, `Quot.sound`, and `Classical.choice`; custom axioms and
+`sorryAx` cannot qualify a positive theorem. A semantic change to capability
+kind renaming must be rejected at the intended preservation theorem.
 
-`HeptaMemory.lean` adds 19 kernel-checked theorems. Its explicit memory model
-distinguishes allocation identity, generation and offset, rejects stale or
-retired pointers, forbids nonempty one-past reads, narrows view ranges without
-gaining write permission, and preserves pairwise loan compatibility on admission.
-Its separate closed expression model proves canonical forms, small-step type
-preservation, progress, trace preservation and the absence of a stuck reachable
-well-typed expression.
+Lean elaboration can execute metaprograms. This command is therefore **not a
+sandbox for arbitrary Lean input**: the seven reviewed model source hashes
+are pinned in the runner before any model reaches the kernel process. Updating
+a model requires an explicit review and profile update, then a real replay;
+the hash check itself is not a theorem proof. Additional lexical diagnostics
+reject hidden axioms, omitted theorem declarations and unreviewed elaboration
+entries such as `run_tac`. The actual positive and semantic-mutation kernel
+runs remain mandatory after the source-profile check.
 
-> Removed source/mixed-campaign reproduction command; its harness is not
-> delivered. No historical result is promoted to current qualification.
+The original selected-Core, register-rewrite and initialization-prefix
+qualification commands also run, including their original negative mutations.
+The selected-Core commands reverify actual Core inputs before exporting them
+to their Lean model. This binding does **not** prove the Python exporter or
+verifier correct.
 
-This checker verifies the pinned Lean executable SHA-256, inventories every
-theorem's standard axiom dependencies and requires five rejected mutations:
-removing allocation identity, generation or extent checks, granting write
-permission to a read-only view, and making addition return a Boolean. The
-kernel diagnostics for each broken variant are retained.
+## Reproduce the kernel checks
 
-The memory definitions use mathematical natural numbers and explicit abstract
-identities; actual allocator identity freshness, generation overflow, machine
-pointer representation, initialization, alignment, FFI and concurrent runtime
-implementation are not established. Allocation records are supplied assumptions;
-there is no global freshness or pointer unforgeability theorem. Pairwise view
-compatibility does not establish the validity or liveness of each admitted
-view. The expression core has wrapping words,
-Booleans, addition, equality and conditionals; it is not the complete production
-Hepta type system or checked-panic arithmetic semantics. No correspondence from
-the Python frontend, IR or native backends to either definition is proved.
+The private installer authenticates the complete official Lean 4.19.0 archive
+against `toolchain-lock.json` before extraction and installs the checker,
+shared runtime and reviewed `.olean` support. It does not change system
+directories or shell configuration. `tar` and `zstd` must be available.
 
-## Earlier abstract resource and lowering core
+```sh
+python -B tools/install_hia_proof_checker.py --destination /tmp/hia-proof-checker
+python -B tools/qualify_hia_formal_inventory.py \
+  --expected-head FULL_40_CHARACTER_FROZEN_COMMIT \
+  --lean /tmp/hia-proof-checker/lean-4.19.0-linux/bin/lean \
+  --output-directory /tmp/hia-formal-inventory
+```
 
-`HeptaCore.lean` contains 11 kernel-checked theorems about three explicit models:
+Both directories must be new. Supply `--archive /path/to/lean-4.19.0-linux.tar.zst`
+to reuse a downloaded archive; its full SHA-256 is still mandatory. The proof
+receipt binds model bytes, the runner, the actual kernel, its support manifest,
+the complete theorem inventory, and positive/negative diagnostics. These are
+verification dependencies, not HIA program runtime dependencies.
 
-1. Loan-count resource state transitions preserve live/borrow consistency;
-   borrowed resources cannot be released, released resources cannot be borrowed,
-   and a successful release cannot be repeated.
-2. Task-group admission and channel occupancy transitions preserve their stated
-   task/input-byte/queue-slot bounds.
-3. A structural translation from wrapping-u64 expressions to a stack machine
-   preserves the evaluated value for every expression and initial stack.
+Use the independently frozen commit for `--expected-head`. CI checks out the
+pull request event's head directly, passes that exact identity to the checker,
+and names evidence with it. A same-tree synthetic merge, wrong head, dirty tree,
+or modified bytes hidden by Git index hints cannot satisfy this check. Both
+before/after inventories are read from the raw Git tree and actual file bytes.
 
-`retired harness verify-formal` checks every theorem's axiom dependencies and rejects
-placeholder/custom axioms. The reported dependencies are standard `propext`
-and `Quot.sound`. Two negative mutations remove a resource guard and a task
-budget guard; Lean must reject the resulting broken proofs.
+When supplying `--lean` directly, use the private installation produced by the
+pinned-archive installer (or independently authenticate the same release).
+The replay pins the kernel executable, records its support files, and requires
+them to remain unchanged; recording an arbitrary pre-existing support directory
+alone does not establish its publisher provenance. CI obtains that provenance
+from the authenticated archive installation.
 
-## Scope
+Run the original selected-input mutation gates with the same checker:
 
-The model abstracts individual loan identities and lifetimes to a count. It
-does not model pointers, provenance, the actual AST/checker, Rust/GCC lowering,
-FFI, the allocator, physical hardware, scheduling, panic recovery or termination.
-The stack translation is defined in this proof file; it is not a proof that
-`emit_rust` or `emit_c` preserves semantics. Establishing those refinements is
-remaining work. Passing these proofs must never set the compiler's
-`whole_language_soundness_proved` claim to true.
+```sh
+for profile in selected_formal register_safety initialization_prefix; do
+  python -B "tools/qualify_hia_$profile.py" \
+    --lean /tmp/hia-proof-checker/lean-4.19.0-linux/bin/lean \
+    --output-directory "/tmp/hia-$profile" || exit 1
+done
+```
 
-## Reproduce
+## Final machine bytes
 
-The pinned proof checker is [Lean 4.19.0](https://lean-lang.org/doc/reference/latest/releases/v4.19.0/).
-The optional installer downloads its official release, verifies the archived
-SHA-256, and selects the transitive modules listed in `proof-dependencies.txt`.
-It also installs the SHA-pinned Ubuntu AArch64 QEMU user emulator. It does not
-change system directories or shell configuration.
+Safe Core is a separate translation validator. It independently models the
+admitted Core and supplied final ELF/x86-64 bytes, binds symbols, relocations
+and loader metadata, and asks the pinned Z3 4.15.4 solver to discharge its
+stated obligations. It rejects unknown answers. The supplied-artifact route
+does not invoke the producer or require canonical instruction encoding.
 
-> Removed source/mixed-campaign reproduction command; its harness is not
-> delivered. No historical result is promoted to current qualification.
+```sh
+python -m pip install z3-solver==4.15.4.0
+python -B tools/run_hia_unittest_gate.py \
+  tests.test_hia_formal_inventory \
+  tests.test_hia_safe_core tests.test_hia_safe_core_artifact \
+  tests.test_hia_safe_core_loader_contract \
+  tests.test_hia_safe_core_unsigned_casts tests.test_hia_safe_core_cmovne
+```
 
-The Lean installer requires the optional Python `zstandard` package; extracting
-the QEMU package requires `dpkg-deb`. These are verification dependencies, not
-runtime dependencies of Hepta programs or the compiler frontend. Existing Lean
-and QEMU executables can instead be supplied using `--lean` and `--qemu`.
+This gate requires Linux x86-64 and GNU `ld`; a skipped test is a failure.
+Its negative controls include changed arithmetic, ABI preservation failures,
+borrowed-memory errors, altered relocation and loader authorities, retained
+solver queries, unavailable solvers and mismatched final images. Consult
+`hepta/hia_safe_core.py` for the exact admitted profile, limits and assumptions.
 
-`artifacts/formal-validation.json` binds the source and actual Lean executable.
-`artifacts/cross-execution.json` records AArch64 execution under QEMU, including
-a deliberately wrong sum implementation that must fail. This is ISA execution
-under emulation, not physical-board or independently compiled foreign-C ABI
-qualification. The syscall harness is a Rust `no_std` program with valid arrays
-and explicit C-ABI calls into the Hepta library.
+## Remaining proof boundary
+
+Kernel checking the abstract models does not establish implementation
+correspondence for the Python checker, assembler, independent x86 decoder,
+ELF/ABI model, allocator, FFI, concurrent runtime or hardware. Safe Core still
+trusts its independent Python semantics and Z3. Its acyclic, bounded model is
+not whole-language coverage. Neither receipt authorizes loading, execution
+or adoption, and neither sets `whole_language_soundness_proved` to true.
+
+The independent `hia_exit_accounting.py` mathematical model and
+`tools/verify_hia_exit_accounting.py` retain their separate solver-based scope.
+Historical references to removed `HeptaCore.lean`, `HeptaMemory.lean`, and
+retired mixed-language/QEMU harnesses are not current proof entry points.

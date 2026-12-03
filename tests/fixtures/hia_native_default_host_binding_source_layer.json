@@ -1,0 +1,85 @@
+{
+  "schema": "hepta.hia.native-default-host-binding-source-layer.v1",
+  "scope": "explicit historical source inverse only; current physical backend execution remains separate",
+  "path": "tools/hia_wheel_backend.py",
+  "current_source_commit": "ddb768c8a2bd627b8fc0fd7c25296d1bc13cd1ea",
+  "current_git_blob": "0d9bbe9743546ab2303e5736f722d80989ad66c5",
+  "retained_default_fixture": {
+    "path": "tests/fixtures/hia_native_default_source_predecessors.json",
+    "bytes": 22518,
+    "sha256": "ff8981475efd85f0863a032a491831de689dc1c31237ad241fd4f4051b5c0184"
+  },
+  "original_baseline": {
+    "commit": "4db6007fd56edd8645c5b6b0de01dedf7b7b5920",
+    "git_blob": "48e460f37ee58b6ad591e2950a3a03168cf7618b",
+    "bytes": 4661,
+    "sha256": "085e5fd1e8d8a9830326443b5b3ddc2e36e003fcaf94313ea4a68c3a09c74c72"
+  },
+  "record": {
+    "current": {
+      "bytes": 7681,
+      "sha256": "7ba327fb309efe0cb20a1779789512e83b80dbf6abb48f9b9f06610814d37212"
+    },
+    "original": {
+      "bytes": 5955,
+      "sha256": "feb3d64a2dcb773afe383cd1b19036a080bd05c5b96ef18a0098e4dded0a3e5b"
+    },
+    "splices": [
+      {
+        "offset": 1796,
+        "before": "",
+        "after": "def _host_binding_distribution(config_settings):\n    \"\"\"Select the explicit record profile without importing host tools by default.\"\"\"\n    if config_settings is None or 'hia.host-binding' not in config_settings:\n        return False\n    value = config_settings['hia.host-binding']\n    if type(value) is list and len(value) == 1:\n        value = value[0]\n    if type(value) is not str or value not in ('true', 'false'):\n        raise ValueError('hia.host-binding must be exactly true or false')\n    if value == 'true' and _reference_distribution(config_settings):\n        raise ValueError('host-binding and reference wheel profiles are mutually exclusive')\n    return value == 'true'\n\n\n"
+      },
+      {
+        "offset": 1852,
+        "before": "",
+        "after": "    _host_binding_distribution(config_settings)\n"
+      },
+      {
+        "offset": 2247,
+        "before": "",
+        "after": "    _host_binding_distribution(config_settings)\n"
+      },
+      {
+        "offset": 2645,
+        "before": "",
+        "after": "    if _host_binding_distribution(config_settings):\n        raise ValueError('the explicit host-binding profile requires an immutable wheel')\n"
+      },
+      {
+        "offset": 2929,
+        "before": "",
+        "after": "    host_binding = _host_binding_distribution(config_settings)\n"
+      },
+      {
+        "offset": 3202,
+        "before": "",
+        "after": "    if host_binding:\n        from tools.build_hia_native_host_binding import prepare_metadata\n        return prepare_metadata(metadata_directory)\n"
+      },
+      {
+        "offset": 3514,
+        "before": "",
+        "after": "    if _host_binding_distribution(config_settings):\n        raise ValueError('the explicit host-binding profile requires an immutable wheel')\n"
+      },
+      {
+        "offset": 3866,
+        "before": "",
+        "after": "    host_binding = _host_binding_distribution(config_settings)\n"
+      },
+      {
+        "offset": 4189,
+        "before": "",
+        "after": "    if host_binding:\n        from tools.build_hia_native_host_binding import build_wheel as build_host_binding\n        return build_host_binding(wheel_directory, config_settings, metadata_directory)\n"
+      },
+      {
+        "offset": 5228,
+        "before": "",
+        "after": "    if _host_binding_distribution(config_settings):\n        raise ValueError('the explicit host-binding profile requires an immutable wheel')\n"
+      },
+      {
+        "offset": 5494,
+        "before": "",
+        "after": "    _host_binding_distribution(config_settings)\n"
+      }
+    ]
+  }
+}

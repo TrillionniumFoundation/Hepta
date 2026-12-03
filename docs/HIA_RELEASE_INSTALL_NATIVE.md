@@ -10,8 +10,8 @@ copies the two HIA images. There is no Python, libc, dynamic interpreter or chil
 executable at runtime.
 
 This replaces the installation byte/publication boundary for this explicit
-package profile. It does not compile the package, select the default `hia`
-entry, implement the eleven-tool worker, migrate its journal, upgrade a service,
+package profile. It does not select the default `hia` entry, implement the
+eleven-tool worker, migrate its journal, upgrade a service,
 activate a release, delete old owners, or establish that packaged code is HIA
 or qualified. The initial build/custody driver and authoring-time fixed-adapter
 assembler remain hosted components.
@@ -51,17 +51,39 @@ releases in place. There is no automatic `current` update.
 
 ## Exact package format
 
+To construct a package with the native directory builder, build the same
+tool with `--kind directory` and run:
+
+```sh
+/new/private/builder/hia-directory-package-build /absolute/private/input \
+  > release.hiapack 2> release.sha256
+```
+
+The source must be an ordinary effective-UID-owned directory with mode `0700`
+or a sealed release directory with mode `0500`.
+The builder accepts only the direct regular files described below, with modes
+`0400` or `0500`, one hard link, and the same owner. It checks file identity
+before and after reading and emits records in ascending ASCII filename order.
+On exit zero, stdout contains the package and stderr contains its lowercase
+SHA-256 followed by a newline. This receipt is not a signature or an external
+authorization to install the package. A nonzero exit can leave partial output;
+discard it even if the digest was already written.
+
 The binary input is little-endian and includes no implicit padding:
 
 | Field | Encoding |
 | --- | --- |
-| Magic | Eight bytes `HIAREL01` |
-| Entry count | u64, 1 through 256 inclusive |
+| Magic | Eight bytes `HIAREL01` or `HIAREL02`, as selected below |
+| Entry count | u64, 1 through 384 inclusive |
 | Reserved | u64 zero |
 | Each entry | u64 name length, u64 mode, u64 payload length, exact name bytes, exact payload bytes |
 
-The entire package is at most 64 MiB, inclusive. The transport reads an extra
-byte solely to reject oversize input. Entry names are 1–127 ASCII bytes matching
+The entire package is at most 256 MiB, inclusive. The format uses `HIAREL01`
+when the package has at most 256 entries and is at most 128 MiB. It uses
+`HIAREL02` when either bound is exceeded, up to 384 entries and 256 MiB. The
+installer rejects a magic that does not match this exact selection; both
+versions use the same record layout. The transport reads an extra byte solely
+to reject oversize input. Entry names are 1–127 ASCII bytes matching
 `[A-Za-z0-9][A-Za-z0-9._-]*`, unique across the package. Names are single path
 components. Mode is exactly `0400` for data/source or `0500` for an executable;
 there are no ownership/set-id/ACL/xattr instructions. Empty files are allowed.
@@ -118,7 +140,7 @@ durable release. Never interpret missing receipt bytes as proof of no effect.
 | 14 | Stage creation or no-replace publication failed |
 | 15 | Mapping, descriptor, synchronization or receipt I/O failure |
 | 16 | Argument, package or internal policy-state refusal |
-| 17 | Input exceeds 64 MiB |
+| 17 | Input exceeds 256 MiB |
 | 64 | Wrong argument count |
 
 No failure recursively removes a stage. A failure or SIGKILL before publication
@@ -151,3 +173,38 @@ retained as a failure, not skipped or counted as a product pass. A supplied
 source contract and native compiler image. Without it, the suite records an
 explicit B0/B1/B2 development build after independent VM execution. That result
 does not qualify a later joint source or close whole-native delivery.
+
+
+### Compiler-matched Agent Store build plan
+
+The Agent Store plan binds the complete native input frames, every filtered
+unit, four module bundles, the module manifest, and the executable root. A
+compiler upgrade changes actual function offsets and bytes, even when the HIA
+unit sources are unchanged. The release must regenerate this entire plan and
+the word filter's exact frame-hash table. Changing only the outer bundle hash
+does not produce a matching Store.
+
+The tool tools/rebase_hia_agent_store_plan.py creates a separate migration
+candidate. It first compiles all units with the previous compiler and requires
+both the raw image and native-filter output to reproduce the previous checked-in
+pins. It then observes each compiler's actual function record, maps the existing
+patch by function ordinal, preserves the replacement bytes, and uses the new
+function extent. The HIA word filter and native bundle/root packers produce
+the new images. Old compiler frames and one-byte code mutations are rejected
+by the new exact frame table. Source and compiler custody are rechecked before
+the candidate report is marked passed.
+
+For a current-plan reproducibility check, supply the matching admitted B3 as
+both --previous-compiler and --compiler, a fresh --output directory, and
+--check. The result must reproduce the checked-in plan, word filter, root packer, and syscall adapter byte
+for byte. This development command is not part of ordinary release execution;
+the native release owner continues to enforce every exact plan hash.
+
+
+The module locations in the syscall adapter are part of this same compiler
+contract. Regeneration verifies every old module, manifest, and executable,
+then updates every unit-table location and the producer callback location.
+The root packer retains the exact assembled adapter bytes and their source
+binding. A migration is ready only after actual Store transactions pass with
+the resulting executable; matching packaging hashes alone do not establish
+that runtime condition.

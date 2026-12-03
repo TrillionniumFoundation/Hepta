@@ -1,12 +1,16 @@
 # Safe Core: Core semantics to the final machine image
 
-Status: **opt-in candidate validation profile**. This entry preserves default
-HIA emission and does not deploy a production service. Adding its implementation
-changes the worker's complete source inventory, so an integrated release must
-freeze new worker pins; an older installation receipt cannot qualify it.
-A successful result is an all-input SMT result for the explicitly
-stated independent models, not a Lean-kernel proof of the hardware ISA or of the
-whole language.
+This is an explicitly selected validation profile. It checks exact Core,
+object and final executable bytes under independent models. A successful result
+is an all-input symbolic result for that stated model; it is not a kernel-checked
+proof of the hardware ISA or whole language. Installation identity and complete
+scope must match before a result can satisfy a required claim.
+
+The native path uses HIA subject, ELF, instruction, machine-observation,
+obligation and proof-scope owners, including `supplied_safe_core_proof.hepta`.
+The admitted native CNF solver discharges the resulting obligations. Current
+source and executable identities come from the actual release and checker
+receipt, not from the historical hosted implementation.
 
 ## Accepted program boundary
 
@@ -22,26 +26,46 @@ The profile identifier is
 | Borrowed storage | At most one `readbuf` or `mutbuf` function parameter; no owner creation, allocation, transfer, returned loan or concurrency |
 | Public ABI | SysV AMD64, at most six expanded argument words; a loan expands to pointer/length; borrowed entries return the existing packed ABI status / `u32` result |
 | Machine choices | Canonical build entry preserves its producer-identity check; the separate supplied-ELF entry admits independently validated bytes in the same closed instruction/ABI model |
-| Object / image | Direct ELF64 object, GNU-ld Linux x86-64 shared library, exactly one immediately bound `abort@GLIBC_2.2.5` import |
+| Object / image | Direct ELF64 object and Linux x86-64 shared library in the admitted loader shape, exactly one immediately bound `abort@GLIBC_2.2.5` import |
 | Resource boundary | 64 KiB text, 16 KiB assumed available caller stack, bounded symbolic paths/steps, and a 100-60,000 ms symbolic-validation deadline |
 
-Outside-profile programs, missing Z3, solver `unknown`, a deadline, incomplete
+Outside-profile programs, unavailable admitted solver, solver `unknown`, a deadline, incomplete
 paths, unsupported bytes or loader metadata all reject. There is no sampled
 execution fallback that can turn an unknown proof result into approval.
+
+The checking request selects the versioned profile explicitly. A new version does not broaden an
+earlier version's Core operations or instruction decoder:
+
+| Version | Additional admitted scalar semantics |
+| --- | --- |
+| v2 | `u16` values and checked unsigned casts |
+| v3 | Checked unsigned negation and checked variable left/right shifts |
+| v4 | Checked unsigned multiplication at u8/u16/u32/u64/usize widths |
+| v5 | Checked unsigned division and remainder at those five widths |
+| v6 | Signed i8/i16/i32/i64/isize arithmetic, comparisons, shifts and mixed-sign casts |
+
+The v4 Core model multiplies zero-extended operands into a full 128-bit
+product and aborts when that product exceeds the declared unsigned type's
+maximum. ABI inputs are normalized to their declared widths first; a u8 input
+with raw word 256 therefore means zero. Narrowing the result before checking
+would discard an observable overflow and is rejected. All versions retain the
+same finite control-flow, storage, ABI, loader and resource boundaries above.
+The v5 Core model uses unsigned quotient/remainder and traps exactly when the
+normalized divisor is zero. Signed arithmetic is admitted separately by v6,
+without widening any earlier profile.
 
 ## The chain being checked
 
 1. **Exact Core.** The existing canonical verifier rechecks the actual primitive
-   operations and resource interfaces. A separate interpreter in
-   `hia_safe_core.py` encodes their unsigned bitvector and byte-array semantics.
+   operations and resource interfaces. An independent HIA Core model encodes their versioned integer bitvector and byte-array semantics.
    It does not call the production VM or copy a desired answer into the model.
 
 2. **Lowering and instruction templates.** The canonical build entry retains its
    producer-identity check. The supplied-ELF checker directly consumes an object
    and final image and never imports or invokes the encoder or linker.
-   `hia_safe_core_x64.py` independently decodes the
+   The independent HIA instruction model decodes the
    *linked* bytes and symbolically executes its closed instruction set. It does
-   not import `Code` or the lowering implementation. Arithmetic, carry/zero
+   not invoke the lowering implementation. Arithmetic, carry/zero
    flags, conditional branches, byte stores, stack operations and calls are
    interpreted from the decoded bytes. Unreviewed instructions are rejected,
    including instructions in unreachable regions.
@@ -51,8 +75,43 @@ execution fallback that can turn an unknown proof result into approval.
    becomes a fresh arbitrary Boolean on each model execution. A candidate that
    relies on the prior zero flag surviving multiplication must therefore pass
    for both outcomes; the checker does not assign a convenient fixed value.
-   Checked multiplication and memory/narrow `IMUL` forms remain outside this
-   profile. This leaf extension does not prove refinement to the full ISA.
+   Checked multiplication remains outside v1/v2/v3. Memory/narrow `IMUL` forms
+   remain outside every version. These leaf extensions do not prove refinement
+   to the full ISA.
+
+   The v4 decoder additionally admits register-only `REX.W + F7 /4` unsigned
+   `MUL`. Both input words are read before updating RAX and RDX, including when
+   either implicit output is also the explicit source. RDX receives the high
+   64 bits and RAX the low 64 bits. CF and OF indicate whether the high word is
+   nonzero; SF/ZF/AF/PF are undefined. The model supports CF-consuming conditions
+   and assigns a fresh arbitrary value to ZF; conditions consuming OF/SF/PF are
+   still outside the decoder. It does not carry an old ZF through multiplication
+   or derive ZF from the product. These rules follow the
+   [Intel SDM Volume 2B, order 253667-080US, MUL, pp. 4-146–4-147](https://cdrdv2-public.intel.com/782151/253667-sdm-vol-2b.pdf).
+   Independent GNU assembler encodings and executed alias/flag boundary cases
+   supplement the all-input independent-model obligations.
+
+   The v5 decoder additionally admits register-only `REX.W + F7 /6` unsigned
+   `DIV`. It reads the old full RDX:RAX dividend and explicit divisor, then
+   writes the quotient to RAX and remainder to RDX. A zero divisor or an
+   unrepresentable quotient causes `#DE`; every arithmetic flag is undefined.
+   These rules follow the
+   [Intel SDM Volume 2A, order 253666-060US, DIV, pp. 3-285–3-287](https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-software-developer-vol-2a-manual.pdf).
+   The modeled CF and ZF receive separate arbitrary values. `#DE` is outside
+   the admitted return/abort outcomes: any reachable fault makes terminal
+   coverage fail, or the existing no-terminal-outcome rule rejects the image.
+   It cannot implement the Core's explicit libc-abort behavior.
+
+   The division model retains the complete 128-bit dividend. For base
+   `B = 2**64`, unsigned words H/L and nonzero D, `(H*B+L)//D < B` exactly
+   when `H < D`. Only when independent execution has simplified H to the
+   exact constant zero does it reduce the result expressions to 64-bit
+   `UDiv`/`URem`. A source operation, profile label or saved receipt never
+   supplies this premise. The integer quotient bound, overflow criterion and
+   Euclidean uniqueness have separate all-integer UNSAT regression queries;
+   native nonzero-high and operand-alias cases check the complete path as well.
+   This exact simplification preserves the existing proof deadline. An unknown
+   result still rejects rather than granting a narrower sampled guarantee.
 
 3. **ABI.** The model starts with arbitrary raw argument-register words. Narrow
    types and Boolean normalization therefore cover dirty upper register bits.
@@ -65,7 +124,7 @@ execution fallback that can turn an unknown proof result into approval.
    `abort`. Treating the callee as terminal cannot skip the calling instruction's
    memory access or admit a stack pointer outside the caller's stack budget.
 
-4. **Relocation and loader authority.** `hia_safe_core_elf.py` compares every
+4. **Relocation and loader authority.** The independent HIA ELF model compares every
    final text byte against the object, permitting differences only in the exact
    two admitted `E8 rel32` call fields. Internal calls must land at the exact
    function boundary. The external call is bound through PLT bytes, the GOT
@@ -80,10 +139,13 @@ execution fallback that can turn an unknown proof result into approval.
    section bindings unchanged while breaking the loader's mapping bounds.
    SysV/GNU hash tables must actually resolve the checked
    entrypoint; a matching symbol-table label alone is insufficient.
-   Direct shared-image linkage explicitly requests `--hash-style=both` (through
-   `-Wl,` for a C driver), because distribution-specific GNU-ld defaults otherwise
-   omit a lookup table required by this closed profile. The build receipt
-   records this flag. See [ELF gABI, Program Header / PT_LOAD](https://gabi.xinuos.com/elf/07-pheader.html).
+   The native shared linker constructs both required symbol-lookup tables.
+   `hia-elf-link-shared` consumes one generated ET_REL object on stdin and
+   writes candidate ET_DYN bytes on stdout. Linker refusal has no external
+   linker fallback. Linkage itself does not validate Core or authorize loading;
+   the independent semantic and loader checks still gate verified publication.
+
+   See [ELF gABI, Program Header / PT_LOAD](https://gabi.xinuos.com/elf/07-pheader.html).
    The single `PT_GNU_RELRO` must retain its reviewed read-only header shape and
    file/virtual mapping inside the GOT's writable load. Its effective protection
    is `[floor(start / 4096) * 4096, floor(end / 4096) * 4096)` and must cover the
@@ -91,7 +153,7 @@ execution fallback that can turn an unknown proof result into approval.
    remove execution from the checked text, or a second RELRO header could select
    a different range. This follows the trusted glibc loader's
    [`_dl_protect_relro`](https://sources.debian.org/src/glibc/2.44-1/elf/dl-reloc.c/)
-   and remains limited to this Linux x86-64, 4 KiB GNU-ld shape.
+   and remains limited to this Linux x86-64, 4 KiB admitted shared-image shape.
 
 5. **Final immutable image.** `build_safe_core` links into a private temporary
    directory, validates those final bytes, and publishes the exact bytes only
@@ -124,8 +186,9 @@ cases. Those finite tests are not the source of the all-input claim.
 ## Independent consumer entry
 
 `validate_safe_core_artifact(core, object_bytes, final_bytes, ...)` accepts exact
-immutable byte strings. Its profile is
-`hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1`.
+immutable byte strings. Its default profile is
+`hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1`; explicit
+versions 2 through 6 select the matching versioned supplied-ELF profile.
 It uses the same Core operations, ABI, loader and resource limits above, but
 requires no producer object, emitter invocation or compiler correctness premise.
 The ELF reader derives `.text`, function extents, symbols and relocations from
@@ -138,40 +201,33 @@ the canonical profile and its reemission identity check as producer provenance.
 Their semantic result is computed by the independent consumer entry. Reemission
 is labeled `semantic_proof: false`; it is never substituted for the SMT checks.
 
-A standalone consumer can recheck an already built artifact:
+The native consumer receives the captured Core, object and final-image bytes
+through the admitted source-bound role. Their exact sizes and digests are bound
+before proof work. Retain canonical Core, all query and result bytes, timing,
+counterexamples and the terminal status, including refused attempts. The
+checker does not load or execute the candidate. Any later loading action must
+independently bind the inspected bytes to its own authority.
 
-```sh
-python tools/check_hia_safe_core.py \
-  --source /tmp/hia-safe-core-scalar/source.core.hepta \
-  --object /tmp/hia-safe-core-scalar/candidate.o \
-  --image /tmp/hia-safe-core-scalar/program.so \
-  --output /tmp/hia-safe-core-scalar-independent
-```
-
-The optional `--source-sha256`, `--object-sha256` and `--image-sha256` arguments
-bind caller-selected identities before solver work. The new output directory
-retains captured source/object/image bytes, canonical Core, every produced SMT
-query and result, and a terminal `attempt.json`, including rejected attempts and
-counterexamples. The checker does not load or execute the image. A later consumer
-must still bind the exact inspected bytes to its own authorized loading action.
+The old function names in this contract distinguish canonical-producer and
+supplied-artifact semantics. They do not advertise a retired hosted CLI. The
+installed `hia-safe-core-prove`, `hia-safe-core-loader`, `hia-core-proof-wire`
+and `hia-proof-cnf` roles use their admitted binary protocols; Agent callers
+use the discovered `hia_verify` operation described below.
 
 Each successful result carries `subject`, `property`, `profile`, `assumptions`,
-`checker` and `unproved_obligations` in its raw validation record. For the CLI
-above, read `<output>/attempt.json` at `.validation`; stdout only summarizes
-the status and output location. The `build_safe_core(...)` API likewise places
-the complete proof record at `.validation` in its returned object. Checker
-identity separates the consumer
-model sources and pinned solver from optional producer provenance. The raw entry
-can be imported and used with imports of the native emitter, encoder, ELF writer
-and byte-ABI producer actively forbidden. Tests also replace `MOV RAX,0` with
+`checker` and `unproved_obligations` in its raw validation record. Retain the
+complete validation record with the result. Checker identity separates consumer
+model sources and the pinned solver from optional producer provenance. The
+supplied-artifact path requires no producer invocation; its model and query
+inputs are the captured bytes. Adversarial controls replace `MOV RAX,0` with
 `XOR RAX,RAX` plus NOPs: these noncanonical bytes may pass the semantic checker,
 while jointly changing object and final-image addition into subtraction produces
 a real counterexample. Matching producer hashes are insufficient in either case.
 
-The qualification now runs these consumer tests and independently rechecks all
-three retained positive artifacts with pinned input hashes. This addition leaves
-the selfhost v6 support matrix intact. The complete selfhost compiler, loops,
-multiple functions, owned resources and general ELF remain outside this finite
+Qualification must recheck its declared positive and negative artifacts with
+pinned input hashes. These checks do not broaden the compiler support matrix.
+The complete selfhost compiler, loops, multiple functions, owned resources and
+general ELF remain outside this finite
 semantic profile; a whole-selfhost refinement proof remains an open obligation.
 
 ## Agent artifact consumption
@@ -187,20 +243,22 @@ The build retains the original `image.object_bytes` in a dedicated immutable
 reference and hash to the exact Core and final image. Verification and receipt
 consumption check those bindings. They never reemit an object as a replacement
 for missing retained evidence. Core, object and final bytes used for checking
-and hashing are the same immutable observations; the raw API rejects
-`bytearray`, memory views and subclasses instead of accepting mutable inputs.
+and hashing are the same immutable observations; the transport captures and
+binds the complete inputs before checking and refuses changed identities at
+publication.
 
 This Agent profile admits only final shared ELF and one unsigned scalar acyclic
 function with an empty foreign export manifest. The broader raw borrowed-range
-profile remains available through its separate API/CLI; the Agent's existing
-scalar target ABI does not acquire that calling authority. Object-only builds,
+profile remains available through its separate native checking contract; the
+Agent's existing scalar target ABI does not acquire that calling authority.
+Object-only builds,
 loops, multiple functions and other unsupported Core/ELF/instruction forms do
 not get a refinement proof. A valid scoped native proof can satisfy an exact
 artifact's required lowering claim while the existing workload, equivalence,
 resource and conditional adoption gates still apply.
 
 The proof envelope carries the raw report, all five ordered obligations, the
-actual independent checker and solver identities, and immutable SMT query
+actual independent checker and solver identities, and immutable query
 references. Nonvacuity must be SAT and the four violation queries UNSAT. A
 real SAT violation is a refutation; budget expiry, an unknown solver result or
 incomplete evidence cannot be promoted to `proved`. Checks after the final
@@ -208,12 +266,10 @@ solver/identity read and before Agent publication enforce the frozen deadline.
 The canonical whole-Core lowering request remains unsupported and machine-plan
 proofs remain conditional on their original producer assumptions.
 
-The integration regressions run with:
-
-```sh
-python -B -m unittest tests.test_hia_agent_native_machine_validation -v
-python -B -m unittest tests.test_hia_agent_native_proof_contract -v
-```
+Current acceptance must exercise actual native proof production and receipt
+consumption, including changed subjects, wrong object/image bindings, weakened
+assumptions, altered solver identity, replay and deadline expiry. A component
+build or source inventory alone is not evidence that these proof gates ran.
 
 ## Trust and caller assumptions
 
@@ -230,9 +286,12 @@ interposition, concurrent memory modification, signals and hardware faults are
 outside this profile. The model assumes the declared 16 KiB of stack is
 available; it does not turn an exhausted process stack into a safe call.
 
-The independent Python Core/x86/ELF models, the canonical verifier and the
-identified Z3 binary/bindings remain trusted. Their correspondence to a full
-Intel ISA model has not been machine-checked. The receipts accordingly retain:
+The independent HIA Core/x86/ELF models, canonical verifier and admitted
+native solver remain trusted. Their correspondence to a full
+Intel ISA model has not been machine-checked. The scope therefore keeps these obligations open. A legacy-compatible receipt
+may retain the field name `python_checker_soundness_proved`; its value remains
+false and does not identify a current dependency. The actual `checker` record
+identifies the executing implementation:
 
 ```json
 {
@@ -249,44 +308,62 @@ The next formal step is to connect this closed decoder and state relation to a
 kernel-checked ISA definition. Increasing the Core profile requires new
 operation/flag/memory/ABI obligations and negative controls before admission.
 
-## Reproduce a build
+## Source-bound qualification
 
-Use Linux x86-64, GNU ld/glibc and the existing `z3-solver==4.15.4.0` optional
-verification dependency. The receipt records the actual loaded Z3 library and
-Python binding hashes, not only the package version.
+Use the current native checker roles from the verified installation. Record
+the exact selected profile, Core, object, final image, query bytes, solver
+identity and full scoped outcome. Native query generation and native solver
+execution must both be observed. Current evidence is indexed by
+[CURRENT.md](CURRENT.md); former hosted experiments are retained only in
+[historical qualification provenance](HIA_HISTORICAL_QUALIFICATION_PROVENANCE.json).
 
-```sh
-python tools/build_hia_safe_core.py \
-  --source examples/hia_safe_core/scalar_add.core.hepta \
-  --output /tmp/hia-safe-core-scalar
+Positive cases must be accompanied by independent wrong-producer controls:
+addition changed to subtraction, equal-to-extent access admitted, byte store
+changed to a word store, saved-register corruption and an invalid stack before
+a nonreturning abort. A same-producer byte regeneration can accept these pairs;
+the independent semantics must still refute them. Retain failed queries and
+counterexamples, and never load a negative-control candidate as a qualified
+program. Replay each query using fresh solver state with its original budget.
 
-python tools/build_hia_safe_core.py \
-  --source examples/hia_safe_core/guarded_update.core.hepta \
-  --foreign-extent 4096 \
-  --output /tmp/hia-safe-core-borrowed
-```
+A qualification cannot claim completion with skipped or missing obligations.
+It does not select a production release or establish whole-language soundness.
 
-The output directories must be new. They retain original/canonical Core,
-candidate object/text, raw `.smt2` queries and per-query results, attempt timing
-and the authoritative terminal `attempt.json`. A rejected or unknown attempt
-keeps its report and available queries; it has no published `program.so`.
+## Signed integers in version 6
 
-## Reproduce the adversarial qualification
+`hia.safe-core.integer-acyclic-single-borrow.x86_64.v6` and its
+`supplied-elf` counterpart add `i8/i16/i32/i64/isize` to the preceding
+unsigned operation set. The original one-function, acyclic control-flow,
+borrowed-memory, ABI and resource bounds remain in force.
 
-```sh
-python tools/qualify_hia_safe_core.py --output /tmp/hia-safe-core-qualification
-```
+The independent Core model represents signed arguments by exact low-width
+sign extension and checks arithmetic in a sufficiently wide domain before
+narrowing. Signed division truncates toward zero, and the remainder follows
+the dividend. Both operations abort on a zero divisor or `MIN/-1`. Checked
+casts compare the mathematical source value with the destination interval,
+including mixed signed/unsigned conversions through the full 64-bit range.
+Negative shift counts and counts at or above the value width abort before
+the machine masks CL.
 
-This runs the full targeted test inventory with no allowed skips, builds three
-positive examples, retains five wrong-backend object/image pairs, and replays
-every retained query with a fresh solver context. The wrong producers mutate
-addition into subtraction, admit the equal-to-extent byte access, emit an
-eight-byte store in place of a byte store, clobber a callee-saved register, and
-set `RSP` to zero immediately before the nonreturning `abort` call.
-They are accepted by their own image regeneration step and must still produce
-real semantic `sat` counterexamples in the independent checker.
+The v6 decoder adds 64-bit SAR, NEG, CQO, full IMUL, IDIV and signed/overflow
+conditions. CF, ZF, SF and OF follow each actual instruction: zero-count
+shifts preserve flags; one-bit shifts define OF; multi-bit shift OF and
+multiply/divide undefined flags remain arbitrary. The signed division model
+uses the actual old RDX:RAX and divisor, including aliases. Architectural
+#DE is an uncompleted machine path and cannot stand in for a Core abort.
 
-The binaries named `candidate.rejected.*` are negative-control evidence and must
-not be loaded. `original-files.json` binds every retained file. The qualification
-does not move the default release, alter a production task, or establish that
-the complete HIA language is sound.
+Register kernels use caller-saved registers and no stack on successful paths.
+Their abort stub retains the modeled 16-byte stack effect. Narrow checked
+multiplication retains the architectural overflow branch so that the
+full-product relation can be discharged within the unchanged default
+15-second proof deadline. Unsupported register pressure can select the
+ordinary checked route before proof; failed proof never triggers a fallback.
+
+Signed qualification must cover independent Core and instruction semantics,
+ordinary final images, borrowed-memory effects, noncanonical producers, raw
+argument normalization, live register aliases, sealed loading, every admitted
+signed width and deliberately wrong final images. Solver `unknown` and expired
+deadlines remain failures. Historical external-assembler or Rust comparisons
+are supplemental observations; the current native qualification must retain
+its own actual source-bound controls.
+
+Instruction semantics follow the [Intel instruction-set reference](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html).

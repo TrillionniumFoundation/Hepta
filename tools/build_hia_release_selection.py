@@ -16,6 +16,8 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
+from tools.build_hia_source_build import _check_pack_output
 from tools.generate_hia_release_selection import MAGIC
 from tools.qualify_hia_selfhost import compile_stage, invoke
 from tools.qualify_hia_selfhost_cli import inspect_executable
@@ -37,8 +39,8 @@ def build(output: Path, compiler: Path, cold_report: Path):
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
     source_bytes = {name: (ROOT/name).read_bytes() for name in SOURCES}
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
-    if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
-        raise ValueError('release selection source missing from matching cold contract')
+    binding = capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
+                                     admitted, source_bytes, root=ROOT)
     output.mkdir(mode=0o700)
     images, receipts = {}, {}
     for label, name in zip(('policy', 'sha256', 'selection', 'packer'), SOURCES[:4]):
@@ -47,16 +49,14 @@ def build(output: Path, compiler: Path, cold_report: Path):
     payloads = [images[key][1] for key in ('policy', 'sha256', 'selection')]
     frame = struct.pack('<4Q', MAGIC, *map(len, payloads)) + b''.join(payloads)
     result, packed = invoke(output, 'selection-pack', images['packer'][0], frame)
-    size = result.get('core_u32')
-    if result.get('status') != 'returned' or type(size) is not int or not 0 < size <= len(packed):
-        raise ValueError('native HIA selection packer refused image frame')
-    raw = packed[:size]
+    raw = _check_pack_output(result, packed, artifact=images['packer'][1], source=frame)
     inspection = inspect_executable(raw)
     if (compiler.read_bytes() != compiler_bytes or cold_report.read_bytes() != cold_bytes
             or any((ROOT/name).read_bytes() != data for name, data in source_bytes.items())
             or any(path.read_bytes() != data for path, data in images.values())
             or current_sources() != admitted):
         raise ValueError('release selection inputs changed before publication')
+    binding.unchanged()
     executable = output/'hia-select'
     with executable.open('xb') as stream:
         stream.write(raw)
@@ -83,6 +83,7 @@ def build(output: Path, compiler: Path, cold_report: Path):
         'complete_native_build_or_release_lifecycle': False,
         'whole_native_delivery_qualified': False,
     }
+    report.update(binding.report_fields())
     with (output/'build.json').open('x') as stream:
         json.dump(report, stream, indent=2, sort_keys=True)
         stream.write('\n')

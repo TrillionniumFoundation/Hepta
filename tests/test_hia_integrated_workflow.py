@@ -88,10 +88,18 @@ class CoreWorkflowContractTests(unittest.TestCase):
             'child_limits', 'seccomp', 'side_effects', 'cleanup',
             'mapping_identity', 'startup_isolation'))
         required.add('tests.test_hia_selfhost_emitter_words')
+        required.add('tests.test_hia_mcp_request_native')
+        required.add('tests.test_hia_mcp_reply_native')
+        required.add('tests.test_hia_mcp_negotiation_native')
+        required.add('tests.test_hia_mcp_catalog_native')
+        required.add('tests.test_hia_mcp_uri_native')
+        required.add('tests.test_hia_mcp_terminal_native')
+        required.add('tests.test_hia_mcp_schema_native')
         required.add('tests.test_hia_json_preflight_native')
         required.add('tests.test_hia_agent_data_json_native')
         required.add('tests.test_hia_agent_binary64_native')
         required.add('tests.test_hia_agent_binary64_format_native')
+        required.add('tests.test_hia_scalar_reference_native')
         required.add('tests.test_hia_program_selfhost.SelfhostBuildNativeTests')
         self.assertEqual(set(names), required)
         self.assertEqual(len(names), len(required))
@@ -232,11 +240,12 @@ class CoreWorkflowContractTests(unittest.TestCase):
         source = WORKFLOW.read_text()
         self.assertNotIn('continue-on-error', source)
         self.assertIn('--output "$RUNNER_TEMP/hia-cold.json"', source)
-        for path in ['hia-cold.json', 'hia-cold.cold/', 'hia-language.json', 'hia-language.assertions.json',
+        for path in ['hia-cold.json', 'hia-cold.native-cold/', 'hia-cold.native-cold.observer/',
+                     'hia-cold.generations.json', 'hia-language.json', 'hia-language.assertions.json',
                      'hia-language.evidence/', 'hia-nominal-fixture/',
                      'hia-module-projects/', 'hia-journal-callers.json']:
             self.assertIn('            ${{ runner.temp }}/' + path, lines)
-        self.assertLess(source.index('tools/replay_hia_selfhost_cold.py'),
+        self.assertLess(source.index('tools/replay_hia_native_cold.py'),
                         source.index('      - name: Preserve actual cold failure and stage evidence'))
 
     def test_candidate_budget_ci_requires_complete_bundle_composition_and_zero_anomalies(self):

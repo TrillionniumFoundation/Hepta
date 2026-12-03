@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -23,7 +24,7 @@ from hepta.hia_safe_core_x64 import decode, SafeCoreMachineRejected
 from hepta.hia_machine_x64 import Code
 from hepta.hia_machine_elf import write_elf_object
 from tools.check_hia_safe_core import check
-from tests.test_hia_program import arithmetic, b, c, f, ret
+from tests.test_hia_program import arithmetic, b, branch, c, f, i, jump, m, ret
 
 ROOT = Path(__file__).resolve().parents[1]
 AVAILABLE = (platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"}
@@ -31,6 +32,31 @@ AVAILABLE = (platform.system() == "Linux" and platform.machine().lower() in {"x8
 
 
 class SafeCoreImmutableInputTests(unittest.TestCase):
+    def test_native_cnf_proof_wire_preserves_exact_independent_replay(self):
+        from hepta.hia_cnf_native import SPARSE_REQUEST
+        from hepta.hia_safe_core_x64_decode_native import selected_safe_core_x64_decode
+
+        decoder = selected_safe_core_x64_decode()
+        if decoder is None:
+            self.skipTest("the cold HIA decoder is required")
+
+        def packet(variables, clauses, tokens, budget=0):
+            return struct.pack(f"<5Q{len(tokens)}H", SPARSE_REQUEST, variables,
+                               clauses, budget, len(tokens), *tokens)
+
+        expected = (
+            b"(set-logic QF_UF)\n"
+            b"(declare-fun v1 () Bool)\n(declare-fun v2 () Bool)\n(declare-fun v3 () Bool)\n"
+            b"(assert false)\n(assert v1)\n(assert (not v2))\n(assert (or (not v1) v3))\n(check-sat)\n"
+        )
+        self.assertEqual(decoder.format_proof_query(packet(3, 4, (0, 2, 0, 5, 0, 3, 6, 0))), expected)
+        top = decoder.format_proof_query(packet(4096, 1, (8193, 0)))
+        self.assertTrue(top.endswith(b"(declare-fun v4096 () Bool)\n(assert (not v4096))\n(check-sat)\n"))
+        for malformed in (packet(1, 1, (1, 0)), packet(1, 1, (4, 0)), packet(1, 1, (2,)),
+                          packet(1, 2, (2, 0)), packet(1, 1, (2, 0), budget=1)):
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                decoder.format_proof_query(malformed)
+
     def test_imul_register_fields_and_unreviewed_encodings(self):
         for destination in range(16):
             for source in range(16):
@@ -96,7 +122,9 @@ class SafeCoreArtifactTests(unittest.TestCase):
                 raise SafeCoreRejected("test clock crossed the frozen deadline")
             original_deadline(theory)
 
-        with patch.object(checker, "_solver_identity", side_effect=identify), patch.object(checker._Theory, "check_time", deadline):
+        with (patch.object(checker, "_try_native_scalar_artifact", return_value=None),
+              patch.object(checker, "_solver_identity", side_effect=identify),
+              patch.object(checker._Theory, "check_time", deadline)):
             with self.assertRaises(SafeCoreRejected) as caught:
                 validate_safe_core_artifact(self.core, self.image.object_bytes, self.data,
                                            query_directory=self.newdir() / "queries")
@@ -124,6 +152,612 @@ class SafeCoreArtifactTests(unittest.TestCase):
         at = offsets[0]
         self.assertEqual(self.image.text_bytes[at:at + 3], b"\x48\x01\xc8")
         return self.mutate_pair(self.image.object_bytes, self.data, at, b"\x48\x29\xc8")
+
+    def test_native_word_model_proves_signed_unsigned_comparisons_and_conditional_moves(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+        from tools.qualify_hia_machine_registers import explicit_plan
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the admitted flag semantics reached the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        directory = self.newdir()
+        cases = (("u32", "lt", 1), ("i32", "ge", 6), ("u64", "eq", 1))
+        for typ, predicate, version in cases:
+            for selection in ("none", "cmov", "branch"):
+                with self.subTest(typ=typ, predicate=predicate, selection=selection):
+                    params = [("left", typ), ("right", typ)]
+                    compare = i("compare." + predicate, ("left", "right"), (("choice", "bool"),))
+                    ops, returns, result = [compare], ["bool"], "choice"
+                    if selection != "none":
+                        ops.append(i("select", ("choice", "left", "right"), (("selected", typ),)))
+                        returns, result = [typ], "selected"
+                    core = verify_program(m(f("compare_words", params, returns, [],
+                                              [b("entry", params, ops, ret(result))])))
+                    plan = explicit_plan(core, select="cmov_scalar") if selection == "cmov" else None
+                    image = emit_program_machine(core, machine_plan=plan)
+                    final = directory / (f"{typ}-{selection}.so")
+                    compile_program_machine(image, program=core, output=final, linker="ld", machine_plan=plan)
+                    text = decode(image.text_bytes, allow_signed=version == 6)
+                    flag_op = next((at, op) for at, op in text.items() if op.op == "setcc")
+                    self.assertEqual(any(op.op == "cmovne" for op in text.values()), selection == "cmov")
+                    self.assertEqual(any(op.op == "jcc" for op in text.values()), selection == "branch")
+                    with patch("importlib.import_module", side_effect=no_host_solver):
+                        report = validate_safe_core_artifact(core, image.object_bytes, final.read_bytes(),
+                                                             profile_version=version)
+                        self.assertTrue(report["complete"])
+                        self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+                        self.assertEqual(report["model_counts"]["machine_terminal_paths"],
+                                         2 if selection == "branch" else 1)
+                        at, instruction = flag_op
+                        original = image.text_bytes[at:at + instruction.size]
+                        changed = original[:2] + bytes([original[2] ^ 1]) + original[3:]
+                        obj, supplied = self.mutate_pair(image.object_bytes, final.read_bytes(), at, changed)
+                        with self.assertRaises(SafeCoreRejected) as caught:
+                            validate_safe_core_artifact(core, obj, supplied, profile_version=version)
+                        self.assertEqual(caught.exception.validation["status"], "refuted")
+
+    def test_native_machine_proof_follows_a_core_diamond_and_exact_join_parameters(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("a finite Core diamond entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        arguments = [("left", "u32"), ("right", "u32")]
+        blocks = [
+            b("entry", arguments, [i("compare.lt", ("left", "right"), (("condition", "bool"),))],
+              branch("condition", ("choose_left", "left"), ("choose_right", "right"))),
+            b("join", [("chosen", "u32")], [], ret("chosen")),
+            b("choose_left", [("first", "u32")], [], jump("join", "first")),
+            b("choose_right", [("second", "u32")], [], jump("join", "second")),
+        ]
+        core = verify_program(m(f("minimum", arguments, ["u32"], [], blocks)))
+        image = emit_program_machine(core)
+        final = self.newdir() / "minimum.so"
+        compile_program_machine(image, program=core, output=final, linker="ld")
+        supplied = final.read_bytes()
+        with patch("importlib.import_module", side_effect=no_host_solver):
+            report = validate_safe_core_artifact(core, image.object_bytes, supplied)
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+        self.assertEqual(report["model_counts"]["core_terminal_paths"], 2)
+        self.assertEqual(report["model_counts"]["machine_terminal_paths"], 2)
+
+    def test_native_machine_partition_replays_distinct_nested_prefixes(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the machine partition entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        arguments = [("left", "u8"), ("right", "u8"), ("middle", "u8")]
+        blocks = [
+            b("entry", arguments, [i("compare.lt", ("left", "right"), (("first", "bool"),))],
+              branch("first", ("less", "left", "middle"), ("more", "right", "middle"))),
+            b("less", [("low", "u8"), ("less_middle", "u8")],
+              [i("compare.lt", ("low", "less_middle"), (("second", "bool"),))],
+              branch("second", ("small", "low"), ("small", "less_middle"))),
+            b("more", [("high", "u8"), ("more_middle", "u8")],
+              [i("compare.le", ("high", "more_middle"), (("third", "bool"),))],
+              branch("third", ("large", "more_middle"), ("large", "high"))),
+            b("small", [("minimum", "u8")], [], jump("join", "minimum")),
+            b("large", [("maximum", "u8")], [], jump("join", "maximum")),
+            b("join", [("chosen", "u8")], [], ret("chosen")),
+        ]
+        core = verify_program(m(f("partition", arguments, ["u8"], [], blocks)))
+        image = emit_program_machine(core)
+        final = self.newdir() / "partition.so"
+        compile_program_machine(image, program=core, output=final, linker="ld")
+        supplied = final.read_bytes()
+        with patch("importlib.import_module", side_effect=no_host_solver):
+            report = validate_safe_core_artifact(core, image.object_bytes, supplied)
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+        self.assertEqual(report["model_counts"]["core_terminal_paths"], 4)
+        self.assertEqual(report["model_counts"]["machine_terminal_paths"], 4)
+
+    def test_native_machine_proof_joins_abort_and_return_without_a_host_solver(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the abort partition entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        arguments = [("left", "u8"), ("right", "u8")]
+
+        def source(comparison):
+            blocks = [
+                b("entry", arguments, [i(comparison, ("left", "right"), (("condition", "bool"),))],
+                  branch("condition", ("failure",), ("success", "right"))),
+                b("success", [("result", "u8")], [], ret("result")),
+                b("failure", [], [], {"op": "trap", "code": "user"}),
+            ]
+            return verify_program(m(f("check", arguments, ["u8"], ["trap"], blocks)))
+
+        core = source("compare.lt")
+        image = emit_program_machine(core)
+        final = self.newdir() / "conditional-abort.so"
+        compile_program_machine(image, program=core, output=final, linker="ld")
+        supplied = final.read_bytes()
+        with patch("importlib.import_module", side_effect=no_host_solver):
+            report = validate_safe_core_artifact(core, image.object_bytes, supplied)
+            with self.assertRaises(SafeCoreRejected) as refused:
+                validate_safe_core_artifact(source("compare.eq"), image.object_bytes, supplied)
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+        self.assertEqual(report["model_counts"]["machine_terminal_paths"], 2)
+        self.assertEqual(refused.exception.validation["status"], "refuted")
+
+    def test_native_machine_defines_arithmetic_flags_for_checked_add_and_subtract(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("checked arithmetic entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        directory = self.newdir()
+        for profile, typ in ((1, "u64"), (6, "i64")):
+            for op in ("int.add.checked", "int.sub.checked"):
+                with self.subTest(typ=typ, operation=op):
+                    core = verify_program(arithmetic(op, typ))
+                    image = emit_program_machine(core)
+                    final = directory / (typ + "-" + op + ".so")
+                    compile_program_machine(image, program=core, output=final, linker="ld")
+                    with patch("importlib.import_module", side_effect=no_host_solver):
+                        report = validate_safe_core_artifact(core, image.object_bytes, final.read_bytes(),
+                                                            profile_version=profile)
+                    self.assertTrue(report["complete"])
+                    self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+                    self.assertEqual(report["model_counts"]["machine_terminal_paths"], 2)
+
+    def test_native_borrowed_length_proves_the_exact_packed_extent_guard(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the borrowed length proof entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        params = [("loan", "readbuf")]
+        ops = [i("buffer.len", ("loan",), (("extent", "usize"),)),
+               i("int.cast", ("extent",), (("answer", "u32"),), mode="wrap")]
+        core = verify_program(m(f("loan_length", params, ["u32"], ["read", "trap"],
+                                  [b("entry", params, ops, ret("answer"))])))
+        exports = (("loan_length", 64),)
+        image = emit_program_machine(core, foreign_buffer_exports=exports)
+        final = self.newdir() / "loan-length.so"
+        compile_program_machine(image, program=core, output=final, linker="ld")
+        supplied = final.read_bytes()
+        with patch("importlib.import_module", side_effect=no_host_solver):
+            report = validate_safe_core_artifact(core, image.object_bytes, supplied,
+                                                 foreign_buffer_exports=exports)
+            with self.assertRaises(SafeCoreRejected) as refused:
+                validate_safe_core_artifact(core, image.object_bytes, supplied,
+                                            foreign_buffer_exports=(("loan_length", 63),))
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+        self.assertEqual(report["foreign_buffer_exports"], [["loan_length", 64]])
+        self.assertEqual(refused.exception.validation["status"], "refuted")
+        self.assertEqual(refused.exception.counterexample["abi_words"][1], 64)
+
+    def test_native_borrowed_byte_proves_bounds_abort_and_the_exact_return(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the fixed borrowed read entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        params = [("loan", "readbuf")]
+        directory = self.newdir()
+        for index in (0, 7):
+            with self.subTest(index=index):
+                name = "loan_byte_" + str(index)
+                ops = [c("index", "usize", index),
+                       i("buffer.load", ("loan", "index"), (("byte", "u8"),)),
+                       i("int.cast", ("byte",), (("answer", "u32"),), mode="wrap")]
+                core = verify_program(m(f(name, params, ["u32"], ["read", "trap"],
+                                          [b("entry", params, ops, ret("answer"))])))
+                exports = ((name, 64),)
+                image = emit_program_machine(core, foreign_buffer_exports=exports)
+                final = directory / (name + ".so")
+                compile_program_machine(image, program=core, output=final, linker="ld")
+                supplied = final.read_bytes()
+                with patch("importlib.import_module", side_effect=no_host_solver):
+                    report = validate_safe_core_artifact(core, image.object_bytes, supplied,
+                                                         foreign_buffer_exports=exports)
+                    with self.assertRaises(SafeCoreRejected) as refused:
+                        validate_safe_core_artifact(core, image.object_bytes, supplied,
+                                                    foreign_buffer_exports=((name, 63),))
+                self.assertTrue(report["complete"])
+                self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+                outcomes = {row["name"]: row for row in report["obligations"]}
+                bounds = outcomes["machine_memory_access_bounds"]
+                self.assertEqual(bounds["result"], "unsat")
+                self.assertNotIn("structural_reduction", bounds["native_cnf"])
+                self.assertEqual(refused.exception.validation["status"], "refuted")
+                witness = refused.exception.counterexample
+                self.assertEqual(witness["obligation"], "machine_memory_access_bounds")
+                self.assertEqual(witness["abi_words"][1], 64)
+
+    def test_native_borrowed_index_is_proved_for_all_abi_words(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the indexed loan proof entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        params = [("loan", "readbuf"), ("index", "usize")]
+        ops = [i("buffer.load", ("loan", "index"), (("byte", "u8"),)),
+               i("int.cast", ("byte",), (("answer", "u32"),), mode="wrap")]
+        core = verify_program(m(f("loan_at", params, ["u32"], ["read", "trap"],
+                                  [b("entry", params, ops, ret("answer"))])))
+        exports = (("loan_at", 64),)
+        image = emit_program_machine(core, foreign_buffer_exports=exports)
+        final = self.newdir() / "loan-at.so"
+        compile_program_machine(image, program=core, output=final, linker="ld")
+        supplied = final.read_bytes()
+        with patch("importlib.import_module", side_effect=no_host_solver):
+            report = validate_safe_core_artifact(core, image.object_bytes, supplied,
+                                                 foreign_buffer_exports=exports)
+            with self.assertRaises(SafeCoreRejected) as refused:
+                validate_safe_core_artifact(core, image.object_bytes, supplied,
+                                            foreign_buffer_exports=(("loan_at", 63),))
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+        self.assertEqual([row["result"] for row in report["obligations"]],
+                         ["sat", "unsat", "unsat", "unsat", "unsat"])
+        witness = refused.exception.counterexample
+        self.assertEqual(witness["obligation"], "machine_memory_access_bounds")
+        self.assertEqual(witness["abi_words"][1], 64)
+        self.assertLess(witness["abi_words"][2], 64)
+        self.assertEqual(witness["caller_byte"]["offset"], witness["abi_words"][2])
+
+    def test_native_borrowed_pair_proves_independent_caller_bytes(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the paired loan proof entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        params = [("loan", "readbuf")]
+        exports = (("loan_pair", 64),)
+        directory = self.newdir()
+
+        def build(operation, *, reverse=False):
+            inputs = ("rhs", "lhs") if reverse else ("lhs", "rhs")
+            ops = [c("right", "usize", 7),
+                   i("buffer.load", ("loan", "right"), (("rhs", "u8"),)),
+                   c("left", "usize", 0),
+                   i("buffer.load", ("loan", "left"), (("lhs", "u8"),)),
+                   i(operation, inputs, (("value", "u8"),)),
+                   i("int.cast", ("value",), (("answer", "u32"),), mode="wrap")]
+            core = verify_program(m(f("loan_pair", params, ["u32"], ["read", "trap"],
+                                      [b("entry", params, ops, ret("answer"))])))
+            image = emit_program_machine(core, foreign_buffer_exports=exports)
+            final = directory / (operation + ("-reverse" if reverse else "") + ".so")
+            compile_program_machine(image, program=core, output=final, linker="ld")
+            return core, image.object_bytes, final.read_bytes()
+
+        core, obj, supplied = build("bit.xor")
+        and_program, wrong_obj, wrong = build("bit.and")
+        with patch("importlib.import_module", side_effect=no_host_solver):
+            report = validate_safe_core_artifact(core, obj, supplied, foreign_buffer_exports=exports)
+            with self.assertRaises(SafeCoreRejected) as too_wide:
+                validate_safe_core_artifact(core, obj, supplied, foreign_buffer_exports=(("loan_pair", 63),))
+            with self.assertRaises(SafeCoreRejected) as wrong_value:
+                validate_safe_core_artifact(core, wrong_obj, wrong, foreign_buffer_exports=exports)
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+        self.assertEqual(too_wide.exception.counterexample["obligation"], "machine_memory_access_bounds")
+        caller_bytes = wrong_value.exception.counterexample["caller_bytes"]
+        self.assertEqual([byte["offset"] for byte in caller_bytes], [0, 7])
+        left, right = (byte["value"] for byte in caller_bytes)
+        self.assertNotEqual(left ^ right, left & right)
+
+        programs = {"bit.and": (and_program, wrong_obj, wrong)}
+        for operation in ("bit.and", "bit.or", "int.add.wrap", "int.sub.wrap"):
+            with self.subTest(operation=operation):
+                if operation not in programs:
+                    programs[operation] = build(operation)
+                program, primary_object, primary = programs[operation]
+                with patch("importlib.import_module", side_effect=no_host_solver):
+                    qualified = validate_safe_core_artifact(
+                        program, primary_object, primary, foreign_buffer_exports=exports)
+                self.assertTrue(qualified["complete"])
+                self.assertEqual(qualified["solver"]["version"], "machine-word-circuit-cnf.v1")
+        forward_program, _, _ = programs["int.sub.wrap"]
+        reverse_program, reverse_object, reverse = build("int.sub.wrap", reverse=True)
+        with patch("importlib.import_module", side_effect=no_host_solver):
+            result = validate_safe_core_artifact(reverse_program, reverse_object, reverse,
+                                                 foreign_buffer_exports=exports)
+            with self.assertRaises(SafeCoreRejected) as backwards:
+                validate_safe_core_artifact(forward_program, reverse_object, reverse,
+                                            foreign_buffer_exports=exports)
+        self.assertTrue(result["complete"])
+        lhs, rhs = (byte["value"] for byte in backwards.exception.counterexample["caller_bytes"])
+        self.assertNotEqual((lhs - rhs) & 255, (rhs - lhs) & 255)
+
+    def test_native_borrowed_write_proves_effects_on_all_terminal_paths(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the mutable loan proof entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        exports = (("loan_write", 64),)
+        directory = self.newdir()
+
+        def build(indexed, substitute=None):
+            params = [("loan", "mutbuf")]
+            if indexed:
+                params.append(("index", "usize"))
+            params.append(("value", "u8"))
+            ops = [] if indexed else [c("index", "usize", 7)]
+            value = "value"
+            if substitute is not None:
+                value = "substitute"
+                ops.append(c(value, "u8", substitute))
+            ops.extend([i("buffer.store", ("loan", "index", value)), c("zero", "u32", 0)])
+            core = verify_program(m(f("loan_write", params, ["u32"], ["write", "trap"],
+                                      [b("entry", params, ops, ret("zero"))])))
+            image = emit_program_machine(core, foreign_buffer_exports=exports)
+            final = directory / f"write-{indexed}-{substitute}.so"
+            compile_program_machine(image, program=core, output=final, linker="ld")
+            return core, image.object_bytes, final.read_bytes()
+
+        for indexed in (False, True):
+            with self.subTest(indexed=indexed):
+                core, obj, supplied = build(indexed)
+                _, wrong_obj, wrong = build(indexed, substitute=17)
+                with patch("importlib.import_module", side_effect=no_host_solver):
+                    report = validate_safe_core_artifact(core, obj, supplied, foreign_buffer_exports=exports)
+                    with self.assertRaises(SafeCoreRejected) as too_wide:
+                        validate_safe_core_artifact(core, obj, supplied, foreign_buffer_exports=(("loan_write", 63),))
+                    with self.assertRaises(SafeCoreRejected) as wrong_value:
+                        validate_safe_core_artifact(core, wrong_obj, wrong, foreign_buffer_exports=exports)
+                self.assertTrue(report["complete"])
+                self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+                self.assertEqual(too_wide.exception.counterexample["obligation"], "machine_memory_access_bounds")
+                witness = wrong_value.exception.counterexample
+                words = witness["abi_words"]
+                self.assertEqual(witness["obligation"], "core_to_final_image_return_abort_and_caller_bytes")
+                self.assertEqual(witness["caller_byte"]["offset"], words[2] if indexed else 7)
+                self.assertNotEqual(words[-1] & 255, 17)
+
+    def test_native_read_after_write_distinguishes_pre_and_post_store_memory(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the mutable loan readback entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        exports = (("loan_readback", 64),)
+        directory = self.newdir()
+
+        def build(indexed, load_first=False):
+            params = [("loan", "mutbuf")]
+            ops = [] if indexed else [c("index", "usize", 7)]
+            if indexed:
+                params.append(("index", "usize"))
+            params.append(("value", "u8"))
+            store = i("buffer.store", ("loan", "index", "value"))
+            load = i("buffer.load", ("loan", "index"), (("loaded", "u8"),))
+            ops.extend((load, store) if load_first else (store, load))
+            ops.append(i("int.cast", ("loaded",), (("result", "u32"),), mode="wrap"))
+            core = verify_program(m(f("loan_readback", params, ["u32"], ["read", "write", "trap"],
+                                      [b("entry", params, ops, ret("result"))])))
+            image = emit_program_machine(core, foreign_buffer_exports=exports)
+            final = directory / f"readback-{indexed}-{load_first}.so"
+            compile_program_machine(image, program=core, output=final, linker="ld")
+            return core, image.object_bytes, final.read_bytes()
+
+        for indexed in (False, True):
+            with self.subTest(indexed=indexed):
+                core, obj, supplied = build(indexed)
+                exchange, wrong_obj, wrong = build(indexed, load_first=True)
+                with patch("importlib.import_module", side_effect=no_host_solver):
+                    report = validate_safe_core_artifact(core, obj, supplied, foreign_buffer_exports=exports)
+                    with self.assertRaises(SafeCoreRejected) as stale:
+                        validate_safe_core_artifact(core, wrong_obj, wrong, foreign_buffer_exports=exports)
+                    exchange_report = validate_safe_core_artifact(
+                        exchange, wrong_obj, wrong, foreign_buffer_exports=exports)
+                    with self.assertRaises(SafeCoreRejected) as invented_prior:
+                        validate_safe_core_artifact(exchange, obj, supplied, foreign_buffer_exports=exports)
+                for checked in (report, exchange_report):
+                    self.assertTrue(checked["complete"])
+                    self.assertEqual(checked["solver"]["version"], "machine-word-circuit-cnf.v1")
+                self.assertEqual(invented_prior.exception.counterexample["obligation"],
+                                 "core_to_final_image_return_abort_and_caller_bytes")
+                witness = stale.exception.counterexample
+                words = witness["abi_words"]
+                self.assertEqual(witness["obligation"], "core_to_final_image_return_abort_and_caller_bytes")
+                self.assertEqual(witness["caller_byte"]["offset"], words[2] if indexed else 7)
+                self.assertNotEqual(witness["caller_byte"]["value"], words[-1] & 255)
+
+    def test_native_write_and_return_length_check_both_observations(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the mutable loan length entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        directory = self.newdir()
+        exports = (("loan_write_length", 64),)
+
+        def build(indexed, return_length):
+            params = [("loan", "mutbuf")]
+            position = [] if indexed else [c("index", "usize", 7)]
+            if indexed:
+                params.append(("index", "usize"))
+            params.append(("value", "u8"))
+            store = i("buffer.store", ("loan", "index", "value"))
+            result = [c("result", "u32", 0)]
+            if return_length:
+                result = [i("buffer.len", ("loan",), (("length", "usize"),)),
+                          i("int.cast", ("length",), (("result", "u32"),), mode="wrap")]
+            core = verify_program(m(f("loan_write_length", params, ["u32"], ["read", "write", "trap"],
+                                      [b("entry", params, [*position, store, *result], ret("result"))])))
+            image = emit_program_machine(core, foreign_buffer_exports=exports)
+            final = directory / f"write-length-{indexed}-{return_length}.so"
+            compile_program_machine(image, program=core, output=final, linker="ld")
+            return core, image.object_bytes, final.read_bytes()
+
+        for indexed in (False, True):
+            with self.subTest(indexed=indexed):
+                core, obj, valid = build(indexed, True)
+                _, wrong_obj, wrong = build(indexed, False)
+                with patch("importlib.import_module", side_effect=no_host_solver):
+                    report = validate_safe_core_artifact(core, obj, valid, foreign_buffer_exports=exports)
+                    with self.assertRaises(SafeCoreRejected) as mismatch:
+                        validate_safe_core_artifact(core, wrong_obj, wrong, foreign_buffer_exports=exports)
+                self.assertTrue(report["complete"])
+                self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+                counterexample = mismatch.exception.counterexample
+                self.assertEqual(counterexample["obligation"], "core_to_final_image_return_abort_and_caller_bytes")
+                words = counterexample["abi_words"]
+                self.assertEqual(counterexample["caller_byte"]["offset"], words[2] if indexed else 7)
+                self.assertGreater(words[1], counterexample["caller_byte"]["offset"])
+
+    def test_native_machine_proves_checked_product_overflow_at_full_width(self):
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("checked multiplication entered the hosted checker")
+            return real_import(name, *args, **kwargs)
+
+        directory = self.newdir()
+        for typ, profile in (("u64", 4), ("i64", 6)):
+            with self.subTest(typ=typ):
+                core = verify_program(arithmetic("int.mul.checked", typ))
+                image = emit_program_machine(core)
+                final = directory / (typ + "-checked-product.so")
+                compile_program_machine(image, program=core, output=final, linker="ld")
+                with patch("importlib.import_module", side_effect=no_host_solver):
+                    report = validate_safe_core_artifact(core, image.object_bytes, final.read_bytes(),
+                                                         profile_version=profile)
+                self.assertTrue(report["complete"])
+                self.assertEqual(report["solver"]["version"], "machine-word-circuit-cnf.v1")
+                self.assertEqual(report["model_counts"]["machine_terminal_paths"], 2)
+                self.assertEqual([row["result"] for row in report["obligations"]],
+                                 ["sat", "unsat", "unsat", "unsat", "unsat"])
+
+    def test_selected_scalar_elf_proof_checks_actual_bytes_without_host_solver(self):
+        import z3
+        from hepta.hia_safe_core import _selected_machine_proof
+
+        if any(component is None for component in _selected_machine_proof()):
+            self.skipTest("requires the native HIA x64 decoder and CNF solver")
+        real_import = importlib.import_module
+
+        def no_host_solver(name, *args, **kwargs):
+            if name == "z3":
+                raise AssertionError("the hosted checker must not run on this scalar lane")
+            return real_import(name, *args, **kwargs)
+
+        directory = self.newdir()
+        for typ, op, version in (("u8", "int.mul.wrap", 1), ("u32", "int.sub.wrap", 1),
+                                 ("u32", "int.mul.wrap", 1), ("u64", "int.mul.wrap", 1),
+                                 ("i32", "int.add.wrap", 6), ("i32", "int.mul.wrap", 6)):
+            with self.subTest(type=typ, operation=op):
+                core = verify_program(arithmetic(op, typ))
+                image = emit_program_machine(core)
+                case = typ + "-" + op
+                final = directory / (case + ".so")
+                compile_program_machine(image, program=core, output=final, linker="ld")
+                queries = directory / (case + "-queries")
+                with patch("importlib.import_module", side_effect=no_host_solver):
+                    proof = validate_safe_core_artifact(
+                        core, image.object_bytes, final.read_bytes(), profile_version=version,
+                        query_directory=queries)
+                self.assertTrue(proof["complete"])
+                self.assertEqual(proof["solver"]["version"], "machine-word-circuit-cnf.v1")
+                self.assertEqual([row["result"] for row in proof["obligations"]],
+                                 ["sat", "unsat", "unsat", "unsat", "unsat"])
+                for row in proof["obligations"]:
+                    query = (queries / row["query_file"]).read_bytes()
+                    self.assertEqual(row["query_sha256"], sha256(query).hexdigest())
+                    independent = z3.Solver()
+                    independent.from_string(query.decode())
+                    self.assertEqual(str(independent.check()), row["result"])
+        obj, final = self.wrong_addition()
+        queries = directory / "refuted-queries"
+        with patch("importlib.import_module", side_effect=no_host_solver), self.assertRaises(SafeCoreRejected) as caught:
+            validate_safe_core_artifact(self.core, obj, final, query_directory=queries)
+        error = caught.exception
+        self.assertEqual(error.validation["status"], "refuted")
+        self.assertFalse(error.validation["complete"])
+        self.assertEqual(error.validation["subject"]["final_image_sha256"], sha256(final).hexdigest())
+        left, right = error.counterexample["abi_words"]
+        self.assertNotEqual((left + right) & 0xffffffff, (left - right) & 0xffffffff)
+        last = error.validation["obligations"][-1]
+        independent = z3.Solver()
+        independent.from_string((queries / last["query_file"]).read_text())
+        self.assertEqual(independent.check(), z3.sat)
 
     def custom_leaf(self, code, name="leaf"):
         # Retain the established two-function, two-relocation artifact shape.

@@ -51,6 +51,30 @@ def _check_call_receipt(receipt, *, artifact, source, size):
         raise ValueError('actual native call identity does not match captured inputs')
 
 
+def _check_pack_output(receipt, output, *, artifact, source, capacity=1 << 20):
+    """Bind an ordinary flat packer's complete return and captured output.
+
+    A returned child can still report a nonzero ABI status or changed input.
+    Its low-u32 output length and a parseable ELF do not establish success.
+    ``artifact`` and ``source`` are the caller's snapshots taken before invoke,
+    not values reconstructed from the returned receipt.
+    """
+    if (type(receipt) is not dict or type(output) is not bytes
+            or type(artifact) is not bytes or type(source) is not bytes
+            or type(capacity) is not int or not 0 < capacity <= 2 << 20):
+        raise ValueError('native pack output transport differs')
+    size = receipt.get('core_u32')
+    if (type(size) is not int or not 0 < size <= len(output) <= capacity
+            or type(receipt.get('result_u64')) is not int
+            or receipt['result_u64'] != size
+            or receipt.get('format') != 'flat-x86-64'
+            or receipt.get('return_encoding') != 'zero-extended-u32'
+            or receipt.get('output_sha256') != sha256(output).hexdigest()):
+        raise ValueError('native pack return or output bytes differ')
+    _check_call_receipt(receipt, artifact=artifact, source=source, size=size)
+    return output[:size]
+
+
 def _check_compile_receipt(receipt, *, compiler, source, produced):
     _check_call_receipt(receipt, artifact=compiler, source=source, size=len(produced))
     if (not 0 < len(produced) <= 1 << 20
@@ -60,16 +84,65 @@ def _check_compile_receipt(receipt, *, compiler, source, produced):
         raise ValueError('native compile receipt does not bind actual produced bytes')
 
 
-def _source_bundle(sources):
+def _source_bundle(sources, *, names=ROLE_NAMES):
     """Bootstrap transport only; the native policy independently admits all bytes."""
-    wire = bytearray(struct.pack('<3Q', BUNDLE_MAGIC, 3, 0))
-    for name, raw in zip(ROLE_NAMES, sources):
+    wire = bytearray(struct.pack('<3Q', BUNDLE_MAGIC, len(names), 0))
+    for name, raw in zip(names, sources, strict=True):
         name = name.encode('ascii')
         wire += struct.pack('<3Q', len(name), 0o400, len(raw)) + name + raw
     return bytes(wire)
 
 
-def _run_captured(executable, operation, wire, directory):
+def _named_source_request(sources, *, tag=b'HIANAM01'):
+    frame = bytearray(struct.pack('<8sQ', tag, len(sources)))
+    for name, raw in sources.items():
+        encoded = name.encode('ascii')
+        frame.extend(struct.pack('<2Q', len(encoded), len(raw)))
+        frame.extend(encoded)
+        frame.extend(raw)
+    return bytes(frame)
+
+
+def _compiled_sources(raw, sources):
+    """Read only the admitted source/image pairs from a successful native build."""
+    expected = set(sources) | {name + '.bin' for name in sources}
+    if (not 24 <= len(raw) <= 64 << 20
+            or struct.unpack_from('<3Q', raw) != (BUNDLE_MAGIC, len(expected), 0)):
+        raise ValueError('native batch output does not bind the requested inventory')
+    cursor, members = 24, {}
+    for _ in expected:
+        if len(raw) - cursor < 24:
+            raise ValueError('truncated native batch member')
+        name_size, mode, size = struct.unpack_from('<3Q', raw, cursor)
+        cursor += 24
+        stop = cursor + name_size + size
+        if not (1 <= name_size <= 127 and 0 < size <= 1 << 20
+                and mode == 0o400 and stop <= len(raw)):
+            raise ValueError('invalid native batch member extent')
+        name = raw[cursor:cursor + name_size].decode('ascii')
+        if name not in expected or name in members:
+            raise ValueError('unexpected or duplicate native batch member')
+        members[name] = raw[cursor + name_size:stop]
+        cursor = stop
+    if (cursor != len(raw) or set(members) != expected
+            or any(members[name] != source for name, source in sources.items())):
+        raise ValueError('native batch did not return the exact supplied sources')
+    return {name: members[name + '.bin'] for name in sources}
+
+
+def compile_source_batch(bootstrap, compiler, cold_report, sources, *, package_custody=None):
+    """Build all selected source/image pairs in one sealed HIA process."""
+    if not 1 <= len(sources) <= 128:
+        raise ValueError('native batch source inventory exceeds the builder profile')
+    _, executable = _build_captured(bootstrap, compiler, cold_report,
+                                    package_custody=package_custody)
+    run = _run_captured(executable, 'sources', _named_source_request(sources), bootstrap)
+    if run.returncode or run.stderr:
+        raise ValueError('HIA refused the complete native batch: ' + str(run.returncode))
+    return _compiled_sources(run.stdout, sources)
+
+
+def _run_captured(executable, operation, wire, directory, *, pass_fds=(), stdin=None, stdout=subprocess.PIPE, timeout=120):
     """Execute a sealed descriptor; a pathname swap cannot select other code."""
     fd = os.memfd_create('hia-source-build-bootstrap', os.MFD_ALLOW_SEALING)
     try:
@@ -82,9 +155,14 @@ def _run_captured(executable, operation, wire, directory):
         fcntl.fcntl(fd, getattr(fcntl, 'F_ADD_SEALS', 1033), 15)
         if fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) & 15 != 15:
             raise ValueError('native bootstrap descriptor was not sealed')
-        return subprocess.run(['/proc/self/fd/' + str(fd), operation], input=wire,
-                              capture_output=True, env={'PATH': ''}, cwd=directory,
-                              timeout=120, pass_fds=(fd,))
+        argv = ['/proc/self/fd/' + str(fd)]
+        if isinstance(operation, tuple):
+            argv.extend(operation)
+        elif operation is not None:
+            argv.append(operation)
+        return subprocess.run(argv, input=wire, stdin=stdin,
+                              stdout=stdout, stderr=subprocess.PIPE, env={'PATH': ''}, cwd=directory,
+                              timeout=timeout, pass_fds=(fd, *pass_fds))
     finally:
         os.close(fd)
 
@@ -212,52 +290,92 @@ def _publish_captured(directory, executable, report, *, sourcekit=None):
         os.close(dfd)
 
 
-def build(output: Path, compiler: Path, cold_report: Path):
+def _rebuild_source_seed(bootstrap, wire, sources, images, directory):
+    """Use the previous HIA executable to compile and pack each native generation."""
+    previous = bootstrap
+    prior_kit = None
+    generations = []
+    for generation in (1, 2):
+        built = _run_captured(previous, 'build', wire, directory)
+        if built.returncode or built.stderr:
+            raise ValueError(f'native source-kit compilation failed in generation {generation}')
+        if _compiled_sources(built.stdout, sources) != images:
+            raise ValueError(f'native source-kit images differ from cold inputs in generation {generation}')
+        if prior_kit is not None and built.stdout != prior_kit:
+            raise ValueError('native source-kit bytes changed between generations')
+        rebuilt = _run_captured(previous, 'pack', built.stdout, directory)
+        if rebuilt.returncode or rebuilt.stderr or rebuilt.stdout != previous:
+            raise ValueError(f'native self-repack did not reproduce generation {generation}')
+        previous, prior_kit = rebuilt.stdout, built.stdout
+        generations.append({'generation': generation, 'executable_sha256': sha256(previous).hexdigest(),
+                            'sourcekit_sha256': sha256(prior_kit).hexdigest()})
+    return previous, prior_kit, generations
+
+
+def _build_captured(output: Path, compiler: Path, cold_report: Path, *, package_custody=None):
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
+    from tools.qualify_hia_selfhost import CAPACITY, release_compiler_calls
     source_bytes = {name: (ROOT / name).read_bytes() for name in SOURCES}
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
-    if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
-        raise ValueError('source builder source missing from matching cold contract')
+    package_binding = None
+    component_binding = None
+    if package_custody is None:
+        from tools.hia_sqlite_build_inputs import capture_builder_inputs
+        component_binding = capture_builder_inputs(
+            compiler, cold_report, compiler_bytes, cold_bytes, admitted, source_bytes, root=ROOT)
+    else:
+        from tools.hia_native_package_custody import verify_package_build_inputs
+        package_binding = verify_package_build_inputs(
+            package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+            cold_bytes=cold_bytes, sources=admitted, captured=source_bytes)
     if not 0 < len(compiler_bytes) <= 1 << 20:
         raise ValueError('compiler image exceeds the retained image limit')
-    output.mkdir(mode=0o700)
-    # The actual compiler path passed to every child contains captured bytes.
-    # Per-call receipts bind the bytes actually loaded, catching even a
-    # temporary swap restored before the final pathname readback.
-    pinned_compiler = output / 'captured-compiler.image.bin'
-    pinned_compiler.write_bytes(compiler_bytes)
-    pinned_compiler.chmod(0o400)
-    images, receipts = {}, {}
-    for label, name in (('policy', SOURCES[0]), ('packer', SOURCES[2])):
-        path, receipt = compile_stage(output, label, pinned_compiler, source_bytes[name])
-        raw = path.read_bytes()
-        _check_compile_receipt(receipt, compiler=compiler_bytes, source=source_bytes[name], produced=raw)
-        images[label] = (path, raw)
-        receipts[label] = receipt
-    policy, packer = images['policy'][1], images['packer'][1]
-    frame = struct.pack('<4Q', PACK_MAGIC, len(policy), len(compiler_bytes), len(packer)) + policy + compiler_bytes + packer
-    receipt, packed = invoke(output, 'bootstrap-pack', images['packer'][0], frame)
-    size = receipt.get('core_u32')
-    if type(size) is not int or not 0 < size <= len(packed):
-        raise ValueError('HIA source-builder packer refused the bootstrap frame')
-    _check_call_receipt(receipt, artifact=packer, source=frame, size=size)
-    if receipt.get('output_sha256') != sha256(packed).hexdigest():
-        raise ValueError('packer output bytes do not match the actual receipt')
-    executable_bytes = packed[:size]
+    if any(len(source_bytes[name]) > CAPACITY for name in (SOURCES[0], SOURCES[2])):
+        raise ValueError('source builder exceeds the cold compiler input bound')
+    with release_compiler_calls(cold_bytes):
+        output.mkdir(mode=0o700)
+        # The actual compiler path passed to every child contains captured bytes.
+        # Per-call receipts bind the bytes actually loaded, catching even a
+        # temporary swap restored before the final pathname readback.
+        pinned_compiler = output / 'captured-compiler.image.bin'
+        pinned_compiler.write_bytes(compiler_bytes)
+        pinned_compiler.chmod(0o400)
+        images, receipts = {}, {}
+        for label, name in (('policy', SOURCES[0]), ('packer', SOURCES[2])):
+            path, receipt = compile_stage(output, label, pinned_compiler, source_bytes[name])
+            raw = path.read_bytes()
+            _check_compile_receipt(receipt, compiler=compiler_bytes, source=source_bytes[name], produced=raw)
+            images[label] = (path, raw)
+            receipts[label] = receipt
+        policy, packer = images['policy'][1], images['packer'][1]
+        frame = struct.pack('<4Q', PACK_MAGIC, len(policy), len(compiler_bytes), len(packer)) + policy + compiler_bytes + packer
+        if len(frame) > CAPACITY:
+            raise ValueError('bootstrap pack exceeds the cold observer input bound')
+        receipt, packed = invoke(output, 'bootstrap-pack', images['packer'][0], frame)
+    executable_bytes = _check_pack_output(receipt, packed, artifact=packer, source=frame)
     inspection = inspect_executable(executable_bytes)
+    compiled = _run_captured(executable_bytes, 'compile', source_bytes[SOURCES[1]], output)
+    if compiled.returncode or compiled.stderr or compiled.stdout != compiler_bytes:
+        raise ValueError('installed raw-source compiler does not reproduce the qualified compiler image')
     wire = _source_bundle([source_bytes[name] for name in SOURCES[:3]])
-    built = _run_captured(executable_bytes, 'build', wire, output)
-    if built.returncode or built.stderr:
-        raise ValueError('native source-kit compilation refused the captured source bundle')
-    rebuilt = _run_captured(executable_bytes, 'pack', built.stdout, output)
-    if rebuilt.returncode or rebuilt.stderr or rebuilt.stdout != executable_bytes:
-        raise ValueError('native source-kit identity and self-repack do not reproduce the executable')
+    selected_sources = {role: source_bytes[path] for role, path in zip(ROLE_NAMES, SOURCES[:3], strict=True)}
+    selected_images = dict(zip(ROLE_NAMES, (policy, compiler_bytes, packer), strict=True))
+    native_executable, native_kit, generations = _rebuild_source_seed(
+        executable_bytes, wire, selected_sources, selected_images, output)
     if (compiler.read_bytes() != compiler_bytes or cold_report.read_bytes() != cold_bytes
             or pinned_compiler.read_bytes() != compiler_bytes
             or any((ROOT / name).read_bytes() != raw for name, raw in source_bytes.items())
             or any(path.read_bytes() != raw for path, raw in images.values())
             or current_sources() != admitted):
         raise ValueError('source builder inputs changed before publication')
+    if component_binding is not None:
+        component_binding.unchanged()
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+                cold_bytes=cold_bytes, sources=admitted,
+                captured=source_bytes) != package_binding:
+            raise ValueError('source builder package custody changed')
     executable = output / 'hia-source-build'
     report = {
         'schema': 'hepta.hia.source-build-bootstrap.v1',
@@ -268,9 +386,10 @@ def build(output: Path, compiler: Path, cold_report: Path):
         'cold_report_sha256': sha256(cold_bytes).hexdigest(),
         'image_sha256': {name: sha256(raw).hexdigest() for name, (_, raw) in images.items()},
         'compile_receipts': receipts, 'pack_receipt': receipt,
-        'executable_path': executable.name, 'executable_sha256': sha256(executable_bytes).hexdigest(),
-        'executable': inspection, 'sourcekit_sha256': sha256(built.stdout).hexdigest(),
-        'native_self_repack_equal': True, 'memory_layout': LAYOUT,
+        'executable_path': executable.name, 'executable_sha256': sha256(native_executable).hexdigest(),
+        'executable': inspection, 'sourcekit_sha256': sha256(native_kit).hexdigest(),
+        'published_native_generation': 2, 'native_generations': generations,
+        'native_self_repack_equal': True, 'native_compiler_self_rebuild_equal': True, 'memory_layout': LAYOUT,
         'input_and_output_limit': 64 << 20, 'source_and_image_limit': 1 << 20,
         'runtime_python_or_libc_or_child_required': False,
         'runtime_source_compile_dispatch_owned_by_HIA': True,
@@ -280,7 +399,24 @@ def build(output: Path, compiler: Path, cold_report: Path):
         'host_bootstrap_and_cold_custody_driver': True,
         'all_input_equivalence_proved': False, 'whole_native_delivery_qualified': False,
     }
-    _publish_captured(output, executable_bytes, report, sourcekit=built.stdout)
+    if component_binding is not None:
+        report.update(component_binding.report_fields())
+    if package_binding is not None:
+        report['package_input_custody'] = package_binding
+    _publish_captured(output, native_executable, report, sourcekit=native_kit)
+    if component_binding is not None:
+        component_binding.unchanged()
+    if package_custody is not None:
+        if verify_package_build_inputs(
+                package_custody, root=ROOT, compiler_bytes=compiler_bytes,
+                cold_bytes=cold_bytes, sources=admitted,
+                captured=source_bytes) != package_binding:
+            raise ValueError('source builder package custody changed at publication')
+    return executable, native_executable
+
+
+def build(output: Path, compiler: Path, cold_report: Path):
+    executable, _ = _build_captured(output, compiler, cold_report)
     return executable
 
 

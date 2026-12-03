@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from hashlib import sha256
 import json
 import os
@@ -58,6 +58,8 @@ def main():
     selection.add_argument('--cold-report', type=Path)
     parser.add_argument('--development', action='store_true')
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--evidence-directory', type=Path,
+                        help='new directory retaining the actual native build and test inputs')
     parser.add_argument('--module', action='append')
     parser.add_argument('--exclude', action='append', default=[], metavar='TEST_ID=REASON')
     args = parser.parse_args()
@@ -73,15 +75,21 @@ def main():
         exclusions[key] = reason
     if args.output.exists():
         parser.error('output already exists; preserve prior observations')
+    if args.evidence_directory:
+        if args.evidence_directory.exists():
+            parser.error('evidence directory already exists; preserve prior observations')
+        args.evidence_directory.mkdir(mode=0o700, parents=True)
     from hepta.hia_agent_journal_native import SELECTOR, TOOLS, JournalSession, installed_agent_journal
     from hepta.hia_agent_service import HIAAgentService
     from hepta import hia_agent_journal_native as native
-    with tempfile.TemporaryDirectory(prefix='hia-journal-callers-') as tmp:
+    evidence_owner = (nullcontext(str(args.evidence_directory.resolve()))
+                      if args.evidence_directory else
+                      tempfile.TemporaryDirectory(prefix='hia-journal-callers-'))
+    with evidence_owner as tmp:
         if args.cold_report:
             from tools.build_hia_json_preflight import build
-            cold = json.loads(args.cold_report.read_bytes())
-            nested = json.loads(Path(cold['nested_report']).read_bytes())
-            manifest = build(Path(tmp) / 'build', Path(nested['generations'][-1]['produced_image']),
+            from tools.hia_cold_compiler import compiler_from_cold_report
+            manifest = build(Path(tmp) / 'build', compiler_from_cold_report(args.cold_report),
                              args.cold_report, candidate='agent-journal')
             scope = 'MATCHING_SOURCE_COLD_SELECTED_CALLERS'
         else:
@@ -147,6 +155,8 @@ def main():
             'python': sys.version, 'executable': sys.executable, 'platform': platform.platform(),
             'image_sha256': image.image_sha256,
             'manifest': json.loads(manifest.read_bytes()),
+            'manifest_sha256': sha256(manifest.read_bytes()).hexdigest(),
+            'retained_evidence_directory': (str(Path(tmp)) if args.evidence_directory else None),
             'source_sha256': {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in source_names},
             'wall_seconds': time.monotonic() - started,
             'tests_run': result.testsRun,

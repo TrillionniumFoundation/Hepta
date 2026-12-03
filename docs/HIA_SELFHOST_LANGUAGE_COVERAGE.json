@@ -22,6 +22,76 @@
     },
     "successors": "stdlib-only disposable child; all input translation is executed HIA"
   },
+  "bounded_recursion_scope": {
+    "budget_failure": "UD2/SIGILL before callee frame allocation or effects",
+    "exact_tail_call_additional_frames": 0,
+    "former_refusals": [
+      {
+        "family": "scalar",
+        "id": "recursion-non-tail-direct-recursion",
+        "native_profile_expected": "compiled",
+        "source_sha256": "27aecc04ca4f1741a00f177b24bdc24b29104224a105165a2d7bf4bdfd0e4230"
+      },
+      {
+        "family": "scalar",
+        "id": "recursion-mutual-recursion",
+        "native_profile_expected": "compiled",
+        "source_sha256": "80572b027b4a4dbe3329d83aeb5febe0e0d2a06d0e73e9409592e995e3f47141"
+      },
+      {
+        "family": "scalar",
+        "id": "recursion-unreachable-cycle",
+        "native_profile_expected": "compiled",
+        "source_sha256": "189526994763a9c1474195a390a573b675462167a80eef646dbc1f23d9658750"
+      },
+      {
+        "family": "scalar",
+        "id": "tail-returned-other-value",
+        "native_profile_expected": "compiled",
+        "source_sha256": "4df827db912be0dc0f35d18371d55412d60438d168d708ea130b806560238feb"
+      },
+      {
+        "family": "scalar",
+        "id": "tail-instruction-after-call",
+        "native_profile_expected": "compiled",
+        "source_sha256": "ab4b46548a2ccee677432f80095bd2375437e1c02b18be7217b9d45b5ff69433"
+      },
+      {
+        "family": "scalar",
+        "id": "tail-edge-after-call",
+        "native_profile_expected": "compiled",
+        "source_sha256": "37bc772b42d2c4a6566461d10c34490109bd925c3e478b516add8dc01db1d303"
+      },
+      {
+        "family": "multi",
+        "id": "multi-tail-results-reordered",
+        "native_profile_expected": "compiled",
+        "source_sha256": "8aaedb2e81a2bc002221e54b9f316d8410cb14f6fead74a9c210e375769c1138"
+      },
+      {
+        "family": "multi",
+        "id": "multi-tail-result-replaced",
+        "native_profile_expected": "compiled",
+        "source_sha256": "1923143ee4601b0fe2096b2708245f56571bcdf035cc5a2041624d6043789226"
+      },
+      {
+        "family": "multi",
+        "id": "multi-tail-result-then-operation",
+        "native_profile_expected": "compiled",
+        "source_sha256": "a01b1a552acfb6d02c30e1e86017091b617702c92f6a5a7b45ec195d80c82b55"
+      },
+      {
+        "family": "multi",
+        "id": "multi-void-tail-not-immediate",
+        "native_profile_expected": "compiled",
+        "source_sha256": "fee903d2f923914dd730a651fae7e40cfe946f2693a60ca6924231fe36a9e770"
+      }
+    ],
+    "live_frames": 256,
+    "private_frame_bytes": 6291456,
+    "qualification": "tools.hia_selfhost_recursion.qualify and tools.hia_selfhost_multi_results.qualify",
+    "vm_exception_report_equivalence": false
+  },
   "chain_scope": {
     "allocator_qualification": "tools.qualify_hia_selfhost_chain_flow.qualify; explicit ordinary allocator NULL inputs and native event conservation",
     "bounded_scalar_owner_multi_result_call_return_abi_supported": true,
@@ -2421,6 +2491,56 @@
   },
   "features": [
     {
+      "alignment": "unaligned byte-buffer offsets accepted",
+      "area": "fixed_width_byte_memory",
+      "bounds": "offset <= length and 8 <= length - offset before pointer arithmetic or any byte access",
+      "compiler_source_uses_word_ops": true,
+      "effects": {
+        "load": [
+          "read",
+          "trap"
+        ],
+        "store": [
+          "write",
+          "trap"
+        ]
+      },
+      "existing_evidence": [
+        "tools.qualify_hia_word_memory.qualify_raw",
+        "tools.qualify_hia_word_memory.qualify_refusals",
+        "tests.test_hia_word_memory"
+      ],
+      "failed_store": "bounds trap before any store byte is written",
+      "hia_functions": {
+        "word_memory": "f125"
+      },
+      "input_schema": "hepta.hia.program.v9",
+      "loans": "existing readable / exclusive writable loan guards; no alias or escape relaxation",
+      "native_json_frontends_expanded": true,
+      "new_witnesses": [
+        "word-*"
+      ],
+      "offset_type": "usize (unsigned 64-bit Core scalar)",
+      "old_schema": "v8 and earlier reject all four operations",
+      "operations": [
+        "buffer.load.u64.le",
+        "buffer.load.u64.be",
+        "buffer.store.u64.le",
+        "buffer.store.u64.be"
+      ],
+      "optional_selected_core_policies_expanded": true,
+      "selected_core_v9_components": [
+        "instruction_policy",
+        "program_shape",
+        "core_admission",
+        "core_lowering"
+      ],
+      "status": "bounded_subset",
+      "value_type": "u64",
+      "width_bytes": 8,
+      "workspace_json_v9_schema_materialization": true
+    },
+    {
       "area": "scalar_types",
       "existing_evidence": [],
       "hia_functions": {
@@ -2469,7 +2589,8 @@
         "loan_incoming": "f59",
         "loan_operation": "f54",
         "loan_transfer": "f61",
-        "operation": "f7"
+        "operation": "f7",
+        "word_memory": "f125"
       },
       "items": [
         "borrowed readbuf/mutbuf parameters",
@@ -2496,7 +2617,8 @@
         "existing-readonly-*",
         "swap-*",
         "bulk-*",
-        "loan-*"
+        "loan-*",
+        "word-*"
       ],
       "status": "bounded_subset"
     },
@@ -2628,18 +2750,18 @@
       "hia_functions": {
         "args": "f4",
         "call_results": "f95",
-        "check_calls": "f12",
         "copy_argument": "f16",
         "instruction": "f6",
+        "read_function_name": "f114",
         "read_result_types": "f93",
         "return_results": "f94"
       },
       "items": [
-        "zero to three scalar, owned or parameter-bound borrowed results",
+        "zero to six scalar, owned or parameter-bound borrowed results",
         "exact signatures",
         "forward direct calls",
         "backward direct calls",
-        "HIA-checked non-self acyclic call graph"
+        "signature-checked direct and mutual recursion"
       ],
       "new_witnesses": [
         "parameters-16",
@@ -2653,24 +2775,32 @@
     {
       "area": "recursion",
       "existing_evidence": [
-        "tools.hia_selfhost_tailcalls.qualify_tailcalls"
+        "tools.hia_selfhost_tailcalls.qualify_tailcalls",
+        "tools.hia_selfhost_recursion.qualify"
       ],
       "hia_functions": {
-        "check_calls": "f12",
+        "function_start": "f14",
         "instruction": "f6",
         "parse_block": "f3",
-        "return_results": "f94"
+        "return_results": "f94",
+        "tail_self_call": "f12"
       },
       "items": [
-        "direct self call immediately returning its exact zero-to-three scalar/owner/loan result tuple in order",
+        "direct self call immediately returning its exact zero-to-six scalar/owner/loan result tuple in order",
         "parallel argument staging and same-frame entry jump",
-        "non-tail self calls and mutual recursion rejected",
-        "non-tail cycles in non-entry-reachable functions rejected"
+        "non-tail self calls and mutual recursion use independent frames",
+        "non-entry-reachable recursive functions are checked and emitted",
+        "private per-invocation depth and stack-byte guards before callee effects",
+        "budget exhaustion emits UD2/SIGILL, not a VM exception report"
       ],
       "limits": {
         "additional_frames_per_self_tail_call": 0,
+        "budget_report_equivalence": false,
+        "frame_charge": "generated frame allocation plus 16 bytes for saved rbp and return address",
         "iteration_bound": "external CPU/wall budget, as for accepted loops",
+        "live_frames": 256,
         "pending_result_workspace_offset": 256,
+        "private_frame_bytes": 6291456,
         "runtime_termination_proved": false
       },
       "new_witnesses": [
@@ -2708,7 +2838,7 @@
         "scratch_is_heap": false
       },
       "excluded": [
-        "more than three results"
+        "more than six results"
       ],
       "existing_evidence": [
         "tools.qualify_hia_selfhost_owned_elf.qualify",
@@ -2868,7 +2998,7 @@
       "status": "not_implemented"
     }
   ],
-  "general_core_opcode_count": 50,
+  "general_core_opcode_count": 54,
   "general_core_opcodes_outside_profile": [],
   "input_opcode_inventory_scope": "union of explicit output-format profiles; owned-buffer and chain operations require selfhost_elf; opcode-name coverage does not imply all Core types or result shapes",
   "input_opcodes": [
@@ -2887,9 +3017,13 @@
     "buffer.fill_range",
     "buffer.len",
     "buffer.load",
+    "buffer.load.u64.be",
+    "buffer.load.u64.le",
     "buffer.move_within",
     "buffer.new",
     "buffer.store",
+    "buffer.store.u64.be",
+    "buffer.store.u64.le",
     "buffer.swap",
     "buffer.try_new",
     "call",
@@ -2940,8 +3074,12 @@
       "buffer.fill_range",
       "buffer.len",
       "buffer.load",
+      "buffer.load.u64.be",
+      "buffer.load.u64.le",
       "buffer.move_within",
       "buffer.store",
+      "buffer.store.u64.be",
+      "buffer.store.u64.le",
       "buffer.swap",
       "call",
       "compare.eq",
@@ -2982,9 +3120,123 @@
       "buffer.fill_range",
       "buffer.len",
       "buffer.load",
+      "buffer.load.u64.be",
+      "buffer.load.u64.le",
       "buffer.move_within",
       "buffer.new",
       "buffer.store",
+      "buffer.store.u64.be",
+      "buffer.store.u64.le",
+      "buffer.swap",
+      "buffer.try_new",
+      "call",
+      "chain.empty",
+      "chain.head_mut",
+      "chain.head_read",
+      "chain.is_empty",
+      "chain.pop",
+      "chain.try_push",
+      "compare.eq",
+      "compare.ge",
+      "compare.gt",
+      "compare.le",
+      "compare.lt",
+      "compare.ne",
+      "const",
+      "int.add.checked",
+      "int.add.wrap",
+      "int.cast",
+      "int.div.checked",
+      "int.mul.checked",
+      "int.mul.wrap",
+      "int.neg.checked",
+      "int.rem.checked",
+      "int.shl.checked",
+      "int.shr.checked",
+      "int.sub.checked",
+      "int.sub.wrap",
+      "loan.end",
+      "owner.drop",
+      "owner.move",
+      "select"
+    ]
+  },
+  "input_opcodes_by_schema": {
+    "hepta.hia.program.v8": [
+      "bit.and",
+      "bit.not",
+      "bit.or",
+      "bit.xor",
+      "bool.and",
+      "bool.not",
+      "bool.or",
+      "borrow.mut",
+      "borrow.read",
+      "buffer.copy",
+      "buffer.copy_range",
+      "buffer.fill",
+      "buffer.fill_range",
+      "buffer.len",
+      "buffer.load",
+      "buffer.move_within",
+      "buffer.new",
+      "buffer.store",
+      "buffer.swap",
+      "buffer.try_new",
+      "call",
+      "chain.empty",
+      "chain.head_mut",
+      "chain.head_read",
+      "chain.is_empty",
+      "chain.pop",
+      "chain.try_push",
+      "compare.eq",
+      "compare.ge",
+      "compare.gt",
+      "compare.le",
+      "compare.lt",
+      "compare.ne",
+      "const",
+      "int.add.checked",
+      "int.add.wrap",
+      "int.cast",
+      "int.div.checked",
+      "int.mul.checked",
+      "int.mul.wrap",
+      "int.neg.checked",
+      "int.rem.checked",
+      "int.shl.checked",
+      "int.shr.checked",
+      "int.sub.checked",
+      "int.sub.wrap",
+      "loan.end",
+      "owner.drop",
+      "owner.move",
+      "select"
+    ],
+    "hepta.hia.program.v9": [
+      "bit.and",
+      "bit.not",
+      "bit.or",
+      "bit.xor",
+      "bool.and",
+      "bool.not",
+      "bool.or",
+      "borrow.mut",
+      "borrow.read",
+      "buffer.copy",
+      "buffer.copy_range",
+      "buffer.fill",
+      "buffer.fill_range",
+      "buffer.len",
+      "buffer.load",
+      "buffer.load.u64.be",
+      "buffer.load.u64.le",
+      "buffer.move_within",
+      "buffer.new",
+      "buffer.store",
+      "buffer.store.u64.be",
+      "buffer.store.u64.le",
       "buffer.swap",
       "buffer.try_new",
       "call",
@@ -3094,7 +3346,10 @@
       0,
       1,
       2,
-      3
+      3,
+      4,
+      5,
+      6
     ],
     "combinations": [
       "forward/backward direct calls",
@@ -3109,7 +3364,7 @@
       "buffer",
       "chain"
     ],
-    "private_result_area_bytes": 64,
+    "private_result_area_bytes": 128,
     "private_result_stride_bytes": 16,
     "public_entry": "unchanged f0(readbuf,mutbuf,mutbuf)->u32",
     "qualification": "tools.hia_selfhost_multi_results.qualify on original B3 and mutated M3",
@@ -3174,40 +3429,65 @@
         "source_offset": 240
       },
       "function_name_resolution": "bounded 128-entry hash filter plus mandatory length and every-source-byte equality",
-      "function_results": 3,
+      "function_results": 6,
       "functions": 128,
       "identifier_temporary_offsets": [
         456,
         464,
         472
       ],
-      "instruction_results": 3,
+      "input_schema_workspace_bytes": [
+        1016592,
+        1016600
+      ],
+      "instruction_results": 6,
       "instructions": 8192,
-      "internal_frame_overhead_bytes": 576,
-      "internal_result_area_bytes": 64,
+      "internal_frame_overhead_bytes": 640,
+      "internal_result_area_bytes": 128,
       "internal_result_descriptor_words": 2,
       "internal_result_stride_bytes": 16,
       "output_capacity_bytes": 1048576,
       "parameters_or_arguments": 16,
+      "private_call_budget_rbp_offset": -16,
+      "private_call_frame_bytes_max": 6291456,
+      "recursive_live_frames_max": 256,
       "relative_relocations": 12000,
       "resource_graph_parse_rounds_max": 1,
       "resource_graph_queue_entries_per_function": 256,
       "resource_graph_queue_workspace_end_exclusive": 928528,
       "resource_graph_queue_workspace_start": 926480,
       "resource_graph_queued_replays_per_block_max": 1,
+      "result_name_workspace_bytes": [
+        858368,
+        858464
+      ],
+      "result_output_workspace_bytes": [
+        1088,
+        1184
+      ],
       "result_signature_workspace_record_offsets": {
         "count": 184,
         "return_loan_origins": [
           216,
           224,
-          232
+          232,
+          296,
+          304,
+          312
         ],
         "types": [
           192,
           200,
-          208
+          208,
+          272,
+          280,
+          288
         ]
       },
+      "returned_identity_workspace_bytes": [
+        1184,
+        1232
+      ],
       "semantic_call_graph_checked_after_all_names_and_signatures": true,
       "signature_prepasses": 1,
       "source_bytes": 1048576,
@@ -3249,6 +3529,32 @@
       "derived_maximum_with_other_limits": 11522
     }
   },
+  "native_nominal_build_scope": {
+    "compiler_kernel_profile_expanded": false,
+    "entry": "hepta.hia_program_selfhost.build_program_selfhost",
+    "host_boundaries": [
+      "bounded decode",
+      "sealed process custody",
+      "public Core admission",
+      "publication"
+    ],
+    "hosted_cli_preverification": "same native-only entry; original input/Core identities retained",
+    "input_core_schemas": {
+      "hepta.hia.composite.v1": "hepta.hia.program.v6",
+      "hepta.hia.composite.v2": "hepta.hia.program.v7",
+      "hepta.hia.composite.v3": "hepta.hia.program.v7",
+      "hepta.hia.composite.v4": "hepta.hia.program.v8"
+    },
+    "lowering": "hepta.hia_nominal_program_native.lower_nominal",
+    "maximum_internal_results": 6,
+    "native_continuation_owner": "HIACTR/HIAOTR constructor, function and outer loops inside the selected executable",
+    "native_diagnostics": "constructor, type, function, helper and post-lowering Core refusals",
+    "public_exports": "original scalar signatures only",
+    "qualification": "tests.test_hia_program_selfhost.SelfhostBuildNativeTests",
+    "retained_semantic_owner_fallback": false,
+    "selection": "one complete source-bound sealed HIA program; explicit manifest pin or matching-source wheel RECORD",
+    "standalone_nominal_transport_completed": true
+  },
   "owned_buffer_scope": {
     "allocation_effect": "alloc required for allocation, drop and calls to allocating functions",
     "bounded_scalar_owner_multi_result_call_return_abi_supported": true,
@@ -3270,8 +3576,116 @@
     "reference": "independent Core VM, direct native backend, linked successor ELF and byte/result observations",
     "runtime": "explicit calloc/free ELF imports under the existing Core allocator contract"
   },
-  "profile": "selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec",
+  "profile": "selfhost-core-linux-x86_64-v95-bounded-recursion",
   "rejected_inputs": [
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.load.u64.le-v8",
+      "source_sha256": "a65f6b293795d2eaf793c3ea4a55bcf7830fd05055a4b53f34f37de5659c1ce9"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.load.u64.le-offset-type",
+      "source_sha256": "6d9c34cfa84b95c1bf248409403202710080702ab06257445d6aa046b8eb9349"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.load.u64.le-missing-trap",
+      "source_sha256": "ef98ed5a67b32f39f3ff5a9974e157be644dbba74e3a38d4652354f0e1f5486c"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.load.u64.le-attributes",
+      "source_sha256": "1f28a3644b5140e96e03b8577b51dbdd6ea682967e8b0bdf738387830eea4fca"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.load.u64.be-v8",
+      "source_sha256": "d5a457b5c8586a94d772b965ccb68a22aee4e71e3371bda06e127a6750ec1fbf"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.load.u64.be-offset-type",
+      "source_sha256": "6c5620a7a6c3ba7c7ab12c813d2c2f31777967e504c78525eabf341f3331b66e"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.load.u64.be-missing-trap",
+      "source_sha256": "0b3608f08d975e06377682d295d0d8a9cd1c05d6a8efeeef805a3e0c46fd3634"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.load.u64.be-attributes",
+      "source_sha256": "f9dc0a6cff69b83d1552a4546aedc9b0fb261487647026f3730c120c41cb073b"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.le-v8",
+      "source_sha256": "955a1ec98687a83373be837810a5a9ebf92b8d2cfc5bea3bbf18614b5b44584f"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.le-offset-type",
+      "source_sha256": "7d8ed6190be6f18d54fa461d45ff28bbe2764bdf935b9e023a3413414d3a7625"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.le-missing-trap",
+      "source_sha256": "f6fe7c807af03978647e72103da6290413c5d4fea3f432d99bcdffe9b5b20bd0"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.le-attributes",
+      "source_sha256": "27373ba917f06a6d60d3ee75cfa97c2fee7be7d7185c0612c8ac4def9c39775d"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.le-readonly",
+      "source_sha256": "9b6d114b4920c08d44a2bce08d0faa6017d8d857bbf57ba14a7659ff9f343d53"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.be-v8",
+      "source_sha256": "96ff8ecdc63a4f99ba5e672709165971e757003e1dd63f7b57b3f9e2fe6d5b85"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.be-offset-type",
+      "source_sha256": "2ba197e0a7413182efe99d4a17563d2788761bba4bc0cf0145b78b1e4a666b9a"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.be-missing-trap",
+      "source_sha256": "3a77b8cd2e864081d3a5f753c5aaaa856c444a8a6ef42ae77a1a991a39e2ac73"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.be-attributes",
+      "source_sha256": "2ed608c02c8f2af0bf2dab61defcddc3e04c6727cfaf6e96a9ddf1fe252ff664"
+    },
+    {
+      "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
+      "general_core_expected": "rejected",
+      "id": "word-buffer.store.u64.be-readonly",
+      "source_sha256": "39a9e5e46459e0e69cfa0c9dfcffbd4f93f246ef3c11c4b85db22b3bc2affdeb"
+    },
     {
       "boundary": "grammar, types, SSA, control and resource admission",
       "general_core_expected": "rejected",
@@ -3517,24 +3931,6 @@
       "general_core_expected": "rejected",
       "id": "call-overflow-callee",
       "source_sha256": "1da0b0540c29b654816077df65ce2fb5e1df74ea088f22b9c7d1b55baa9b2771"
-    },
-    {
-      "boundary": "v6 checked tail-self-only recursion",
-      "general_core_expected": "accepted",
-      "id": "recursion-non-tail-direct-recursion",
-      "source_sha256": "27aecc04ca4f1741a00f177b24bdc24b29104224a105165a2d7bf4bdfd0e4230"
-    },
-    {
-      "boundary": "v6 checked tail-self-only recursion",
-      "general_core_expected": "accepted",
-      "id": "recursion-mutual-recursion",
-      "source_sha256": "80572b027b4a4dbe3329d83aeb5febe0e0d2a06d0e73e9409592e995e3f47141"
-    },
-    {
-      "boundary": "v6 checked tail-self-only recursion",
-      "general_core_expected": "accepted",
-      "id": "recursion-unreachable-cycle",
-      "source_sha256": "189526994763a9c1474195a390a573b675462167a80eef646dbc1f23d9658750"
     },
     {
       "boundary": "mutbuf, usize indices, zero results, exact arity",
@@ -4005,37 +4401,19 @@
       "source_sha256": "d5efc0431dc73e5fa3abdc1b4fdbda2292054dcd9825f62c97c2bbb38e5f38f3"
     },
     {
-      "boundary": "immediate exact tail return and mutable arguments",
-      "general_core_expected": "accepted",
-      "id": "tail-returned-other-value",
-      "source_sha256": "4df827db912be0dc0f35d18371d55412d60438d168d708ea130b806560238feb"
-    },
-    {
-      "boundary": "immediate exact tail return and mutable arguments",
-      "general_core_expected": "accepted",
-      "id": "tail-instruction-after-call",
-      "source_sha256": "ab4b46548a2ccee677432f80095bd2375437e1c02b18be7217b9d45b5ff69433"
-    },
-    {
-      "boundary": "immediate exact tail return and mutable arguments",
-      "general_core_expected": "accepted",
-      "id": "tail-edge-after-call",
-      "source_sha256": "37bc772b42d2c4a6566461d10c34490109bd925c3e478b516add8dc01db1d303"
-    },
-    {
-      "boundary": "immediate exact tail return and mutable arguments",
+      "boundary": "exact call signature and mutable arguments",
       "general_core_expected": "rejected",
       "id": "tail-missing-argument",
       "source_sha256": "92bd5ec1dc115f0030eb968713e44609dd6f43a6beba5206a1f0f7c8bda23bad"
     },
     {
-      "boundary": "immediate exact tail return and mutable arguments",
+      "boundary": "exact call signature and mutable arguments",
       "general_core_expected": "rejected",
       "id": "tail-wrong-argument-type",
       "source_sha256": "e45e335faff6ef4c810512293b450472bc0c63508342fb040cee6bed8d6508b7"
     },
     {
-      "boundary": "immediate exact tail return and mutable arguments",
+      "boundary": "exact call signature and mutable arguments",
       "general_core_expected": "rejected",
       "id": "tail-mutable-call-alias",
       "source_sha256": "35d1ca0df7fd2e061aa1f3bbbcc9bd65216c3a630607406a4e8d9faca352c5e8"
@@ -5202,27 +5580,32 @@
   "source": {
     "authoring_map": {
       "path": "tools/generate_hia_selfhost.py",
-      "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0"
+      "sha256": "87c9da8680311da05243e62e4652d006f6cbd89d862cf5b5319f0f5b4aff64d1"
     },
     "compiler": {
       "path": "examples/hia_bootstrap/selfhost.hepta",
-      "sha256": "388b182e42675f11435867dd99520e9452a4ff48e23c0766a3952b662acc7627"
+      "sha256": "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359"
     },
-    "semantic_support_sha256": "a2942ae99fdf2dbe3c9c85845feaa47e185d556eed282114de07aebf45ee1e0f",
+    "semantic_support_sha256": "0810ff47e10b2b456274d4180ac710858f0056fdccc181aaaaa7c1261886c19c",
     "support_projection_omits": [
       "source_identity"
     ]
   },
   "syntax": {
     "contract": {
+      "accepted_input_core": [
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
+      ],
       "block_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; 256 declarations per function; declared entry at any source position; Core __hia_ prefix rejected",
+      "compiler_source_core": "hepta.hia.program.v9",
       "core": "hepta.hia.program.v8",
       "effect_clauses": "any ordered duplicate-free subset of alloc,read,write,trap, including effects()",
       "executable_module": "selfhost_exec",
       "function_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; Core reserved function names and __hia_ prefix rejected",
-      "function_results": "zero to three scalar, owned buffer/chain or parameter-bound borrowed values internally; public f0 remains exactly u32",
+      "function_results": "zero to six scalar, owned buffer/chain or parameter-bound borrowed values internally; public f0 remains exactly u32",
       "header": "hia-asm.v1",
-      "instruction_results": "zero or one; internal calls have zero to three scalar, owned or parameter-bound borrowed results; buffer.try_new has exactly (buffer,bool); chain.try_push/chain.pop have exactly (chain,buffer,bool)",
+      "instruction_results": "zero or one; internal calls have zero to six scalar, owned or parameter-bound borrowed results; buffer.try_new has exactly (buffer,bool); chain.try_push/chain.pop have exactly (chain,buffer,bool)",
       "module": "ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; Core __hia_ prefix rejected; ordinary module labels without explicit exports select flat output",
       "object_module": "selfhost_elf",
       "value_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; 2048 distinct interned names per function including signature; Core __hia_ prefix rejected",
@@ -5290,5 +5673,40 @@
       "noncontiguous-function",
       "unsupported-arbitrary-function-name"
     ]
+  },
+  "word_memory_scope": {
+    "additional_backend_qualification": "tools/qualify_hia_word_memory.py",
+    "all_input_correctness_proved": false,
+    "bounds_traps": 32,
+    "byte_orders": [
+      "little",
+      "big"
+    ],
+    "coverage_in_this_run": "all four opcodes execute under both B3 and M3 with independent byte/VM oracles",
+    "destination_kind": "mutbuf",
+    "failed_store": "no bytes from the failed instruction are written; prior writes remain visible",
+    "guard": "unsigned offset <= length and 8 <= length - offset before any access",
+    "native_frontend_profiles_upgraded": false,
+    "opcodes": [
+      "buffer.load.u64.le",
+      "buffer.load.u64.be",
+      "buffer.store.u64.le",
+      "buffer.store.u64.be"
+    ],
+    "positive_witnesses": 100,
+    "refusal_witnesses": 18,
+    "selected_native_core_v9_components": [
+      "instruction_policy",
+      "program_shape",
+      "core_admission",
+      "core_lowering"
+    ],
+    "since_schema": "hepta.hia.program.v9",
+    "source_kinds": [
+      "readbuf",
+      "mutbuf"
+    ],
+    "unaligned": true,
+    "width_bytes": 8
   }
 }

@@ -20,6 +20,7 @@ if __package__ in {None, ''}:
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 from tools.generate_hia_core_patch_cli import MAGIC, BUNDLE_LIMIT
 from tools.hia_selfhost_contract import CONTRACT_PATH, PROFILE, validate_contract
+from tools.build_hia_json_preflight import admit_cold_build
 from tools.qualify_hia_selfhost import compile_stage
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
@@ -45,15 +46,17 @@ def build(output, compiler, cold_report):
     cold = json.loads(pins[cold_report])
     # Reject malformed receipts before touching an output directory, including
     # when the current source contract has not yet been regenerated.
-    if (type(cold) is not dict or cold.get('schema') != 'hepta.hia.selfhost-cold-replay.v1'
-            or cold.get('profile') != PROFILE or cold.get('status') != 'COLD_SELFHOST_REPLAY_PASS'
-            or type(cold.get('returncode')) is not int or cold['returncode'] != 0
-            or type(cold.get('checks')) is not dict
-            or set(cold['checks']) != REQUIRED_CHECKS
-            or any(value is not True for value in cold['checks'].values())
-            or cold.get('generation_sha256') != [sha256(pins[compiler]).hexdigest()] * 3):
-        raise ValueError('completed matching-source native cold qualification required for Core patch CLI')
-    sources = current_sources()
+    from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA
+    if type(cold) is not dict or cold.get('schema') != NATIVE_COLD_SCHEMA:
+        if (type(cold) is not dict or cold.get('schema') != 'hepta.hia.selfhost-cold-replay.v1'
+                or cold.get('profile') != PROFILE or cold.get('status') != 'COLD_SELFHOST_REPLAY_PASS'
+                or type(cold.get('returncode')) is not int or cold['returncode'] != 0
+                or type(cold.get('checks')) is not dict
+                or set(cold['checks']) != REQUIRED_CHECKS
+                or any(value is not True for value in cold['checks'].values())
+                or cold.get('generation_sha256') != [sha256(pins[compiler]).hexdigest()] * 3):
+            raise ValueError('completed matching-source native cold qualification required for Core patch CLI')
+    sources = admit_cold_build(pins[compiler], pins[cold_report])
     if (cold.get('source_manifest') != sources
             or any(sources.get(path.relative_to(ROOT).as_posix()) != sha256(pins[path]).hexdigest()
                    for path in (SOURCE, ADMISSION, PACKER))):
