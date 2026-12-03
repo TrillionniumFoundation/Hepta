@@ -18,7 +18,7 @@ ARTIFACTS = (
 )
 SCRIPTS = {
  "read_fn0a967_transport.py": (9901, "042c142127f906db965c4269953651000376ec7886993c17eaa6342c9adc2ec0"),
- "read_fn0a967_semantics.py": (36480, "4df4e6112ce6910363faa4e05f84a6d4a23ebba7c3f37674ee1e9524eb19c55c"),
+ "read_fn0a967_semantics.py": (33731, "4207026f9166a465353cec1606bf90cbcc20736c367571a3c84f9d3c0e45d2af"),
 }
 EXPECTED_PATHS = {
  ".github/scripts/read_fn0a967_transport.py",
@@ -195,7 +195,7 @@ def prepare(root, observer, base):
     assert parse(semantic_raw) == semantic_metadata
     dump(root / "prepare.json", {
         "schema": "hepta.F299.independent-ci-source-readback-prepare.v1",
-        "semantic_stage_status": "NOT_RUN_PENDING_ORIGINAL_ARTIFACT_FACTS",
+        "semantic_stage_status": "READY_FOR_ORIGINAL_SEMANTIC_GATE_WITH_FROZEN_FACTS",
         "observer": source, "base": base_before, "original_run": run,
         "artifacts": public, "private_download_urls_exported": False,
         "semantic_metadata": pin(semantic_raw),
@@ -239,12 +239,12 @@ def finish(root, observer, base, stage, returncode, start_ns):
             assert report["all_zip_members_crc_sha256_verified"] is True
             assert report["native_frame"]["cases"] == 2814
             assert report["complete_Fn_checkout_qualified"] is True and report["source_overlays_used"] is False
-            assert report["actual_Fn_tree_entries"] == report["source_fd_files"] == 8590
-            assert report["complete_tracked_source_bytes"] == 562965519
+            assert report["actual_Fn_tree_entries"] == report["source_fd_files"] == 8591
+            assert report["complete_tracked_source_bytes"] == 562972600
             assert report["preseed_complete_calls"] == 53
             assert report["frontend_complete_calls_each"] == 55 and report["frontend_products_each"] == 25
             assert len(report["complete_git_batch_receipts"]) == 2
-            assert all(r["count"] == 8590 and r["bytes"] == 562965519 and r["returncode"] == 0
+            assert all(r["count"] == 8591 and r["bytes"] == 562972600 and r["returncode"] == 0
                        and r["broken_pipe"] is False and r["stderr"]["bytes"] == 0
                        for r in report["complete_git_batch_receipts"])
         logs = {}
