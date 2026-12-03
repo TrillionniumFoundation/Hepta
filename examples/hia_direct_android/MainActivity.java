@@ -95,6 +95,106 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> screen.setText(text));
         }, "hia-request").start();
     }
+    private static String verifyNativeRecords(JSONObject child, JSONObject owner, JSONObject image,
+                                               int byteValue, int size) throws Exception {
+        require("child".equals(child.getString("kind")) && "aarch64".equals(child.getString("machine")) &&
+                "owner".equals(owner.getString("kind")) && "PASS_CHILD".equals(owner.getString("status")) &&
+                child.getLong("pid") == owner.getLong("child_pid") && child.getLong("ppid") == owner.getLong("pid") &&
+                owner.getInt("returncode") == 0 && !owner.getBoolean("timed_out") &&
+                owner.getLong("wall_limit_ns") == 3000000000L && owner.getLong("wall_ns") <= 3000000000L,
+                "actual child custody and original wall budget");
+        require(child.getInt("parent_death_signal") == 9 &&
+                owner.getLong("work_limit_ns") == 2750000000L &&
+                owner.getLong("cleanup_reserve_ns") == 250000000L &&
+                owner.getLong("work_deadline_ns") - owner.getLong("started_ns") == 2750000000L &&
+                owner.getLong("overall_deadline_ns") - owner.getLong("started_ns") == 3000000000L &&
+                owner.getBoolean("child_reaped") && owner.getBoolean("observed_echild") &&
+                owner.getBoolean("process_group_empty") && owner.getBoolean("cleanup_complete") &&
+                owner.getBoolean("cleanup_within_deadline"),"bounded owner cleanup and parent death custody");
+        for (String key : new String[]{"cpu_limit_seconds","address_space_limit_bytes","core_limit_bytes"}) {
+            JSONArray limits = child.getJSONArray(key);
+            long expected = key.equals("cpu_limit_seconds") ? 2 : key.equals("address_space_limit_bytes") ? 268435456 : 0;
+            require(limits.length() == 2 && limits.getLong(0) == expected && limits.getLong(1) == expected,"original limits");
+        }
+        require(child.getInt("byte") == byteValue && child.getInt("size") == size &&
+                child.getBoolean("readback_before_entry") && child.getBoolean("readback_after_entry") &&
+                "r-xp".equals(child.getString("protection")) &&
+                child.getLong("payload_file_offset") == image.getLong("payload_file_offset") &&
+                child.getLong("payload_vaddr") == image.getLong("payload_vaddr") &&
+                child.getLong("payload_bytes") == image.getLong("payload_bytes") &&
+                child.getLong("payload_address") == child.getLong("load_bias") + image.getLong("payload_vaddr") &&
+                child.getLong("entry_address") == child.getLong("load_bias") +
+                    image.getJSONObject("public_entry_vaddrs").getLong("digest") &&
+                child.getLong("file_bytes") == image.getLong("final_bytes") && child.getLong("inode") > 0 &&
+                child.getLong("payload_file_offset") == child.getLong("mapping_file_offset") +
+                    child.getLong("payload_address") - child.getLong("mapping_start") &&
+                child.getLong("mapped_address_space_bytes_before_readback") <= 268435456L,
+                "loaded payload and actual entry metadata");
+        byte[] before = unhex(child.getString("payload_before_hex")), after = unhex(child.getString("payload_after_hex"));
+        require(before.length == image.getLong("payload_bytes") && java.util.Arrays.equals(before,after) &&
+                hash(before).equals(image.getString("payload_sha256")),"complete loaded business bytes");
+        byte[] input = new byte[size];java.util.Arrays.fill(input,(byte)byteValue);
+        String expectedDigest = hash(input);
+        require(expectedDigest.equals(child.getString("digest")),"independent complete SHA oracle");
+        return expectedDigest;
+    }
+    private static boolean sameJson(Object left, Object right) throws Exception {
+        if (left instanceof JSONObject && right instanceof JSONObject) {
+            JSONObject a=(JSONObject)left,b=(JSONObject)right;
+            if (a.length()!=b.length()) return false;
+            java.util.Iterator<String> keys=a.keys();
+            while (keys.hasNext()) {
+                String key=keys.next();
+                if (!b.has(key) || !sameJson(a.get(key),b.get(key))) return false;
+            }
+            return true;
+        }
+        if (left instanceof JSONArray && right instanceof JSONArray) {
+            JSONArray a=(JSONArray)left,b=(JSONArray)right;
+            if (a.length()!=b.length()) return false;
+            for (int i=0;i<a.length();++i) if (!sameJson(a.get(i),b.get(i))) return false;
+            return true;
+        }
+        return left.equals(right);
+    }
+    private void recoverCommittedReceipt(JSONObject state, JSONObject manifest, String bundleHash) throws Exception {
+        if (!state.has("pending")) return;
+        JSONObject pending=state.getJSONObject("pending");
+        String id=pending.getString("request_id"),nonce=pending.getString("receipt_nonce");
+        require(id.matches("[A-Za-z0-9_-]{1,64}") && nonce.matches("[0-9a-f]{32}"),"pending receipt identity");
+        byte[] original;
+        try { original=file("request-"+id+".json"); } catch (FileNotFoundException unfinished) { return; }
+        JSONObject receipt=new JSONObject(new String(original,StandardCharsets.UTF_8));
+        int version=pending.getInt("version"),byteValue=pending.getInt("byte"),size=pending.getInt("size");
+        require((version==8 || version==9) && byteValue>=0 && byteValue<=255 && size>=0 && size<=1024 &&
+                state.getInt("version")==version && state.getLong("generation")==pending.getLong("generation") &&
+                "EXECUTED".equals(receipt.getString("status")) && !receipt.getBoolean("cached") &&
+                "run".equals(receipt.getString("operation")) && id.equals(receipt.getString("request_id")) &&
+                nonce.equals(receipt.getString("receipt_nonce")) && bundleHash.equals(receipt.getString("bundle_sha256")) &&
+                receipt.getInt("version")==version && receipt.getInt("byte")==byteValue && receipt.getInt("size")==size &&
+                receipt.getLong("generation")==state.getLong("generation") &&
+                !state.getJSONObject("requests").has(id),"pending receipt does not bind its original state");
+        JSONObject image=manifest.getJSONObject("images").getJSONObject(Integer.toString(version));
+        byte[] nativeRaw=receipt.getString("native_stdout_utf8").getBytes(StandardCharsets.UTF_8);
+        require(hash(nativeRaw).equals(receipt.getString("native_stdout_sha256")),"retained original stdout changed");
+        String[] lines=new String(nativeRaw,StandardCharsets.UTF_8).trim().split("\\n");
+        require(lines.length==2,"retained original native record count");
+        JSONObject child=new JSONObject(lines[0]),owner=new JSONObject(lines[1]);
+        require(sameJson(child,receipt.getJSONObject("child")) && sameJson(owner,receipt.getJSONObject("owner")),
+                "retained parsed records differ from original native bytes");
+        String digest=verifyNativeRecords(child,owner,image,byteValue,size);
+        require(digest.equals(receipt.getString("digest")),"retained digest differs");
+        File executable=new File(getApplicationInfo().nativeLibraryDir,"libhia_sha_v"+version+".so");
+        try (InputStream input=new FileInputStream(executable)) {
+            require(hash(read(input)).equals(image.getString("final_elf_sha256")),"retained execution image changed");
+        }
+        state.getJSONObject("requests").put(id,new JSONObject().put("byte",byteValue).put("size",size)
+                .put("version",version).put("receipt_sha256",hash(original)));
+        state.remove("pending");saveJson("state.json",state);
+        saveJson("recovered-"+id+".json",new JSONObject().put("schema","hepta.hia.android-receipt-commit-recovery.v1")
+                .put("request_id",id).put("receipt_sha256",hash(original)).put("native_reexecuted",false)
+                .put("all_original_native_guards_replayed",true));
+    }
     private int bootCount() throws Exception {
         int count = Settings.Global.getInt(getContentResolver(),Settings.Global.BOOT_COUNT,-1);
         require(count >= 0,"LAN boot identity unavailable");return count;
@@ -341,6 +441,7 @@ public final class MainActivity extends Activity {
             saveJson("state.json",state);
         }
         require(bundleHash.equals(state.getString("bundle_sha256")), "installed bundle differs from persisted state");
+        recoverCommittedReceipt(state,manifest,bundleHash);
         String operation = intent.getStringExtra("operation");
         if (operation == null) operation = "status";
         JSONObject answer = new JSONObject().put("operation",operation).put("bundle_sha256",bundleHash);
@@ -404,10 +505,13 @@ public final class MainActivity extends Activity {
         byte[] executableBytes;
         try (InputStream input = new FileInputStream(executable)) { executableBytes = read(input); }
         require(hash(executableBytes).equals(image.getString("final_elf_sha256")),"installed ELF changed");
+        byte[] nonceBytes=new byte[16];new SecureRandom().nextBytes(nonceBytes);String receiptNonce=hex(nonceBytes);
         state.put("pending",new JSONObject().put("request_id",id).put("version",version)
-                .put("byte",byteValue).put("size",size));saveJson("state.json",state);
+                .put("byte",byteValue).put("size",size).put("generation",state.getLong("generation"))
+                .put("receipt_nonce",receiptNonce));saveJson("state.json",state);
         long started = System.nanoTime();
         Process process = new ProcessBuilder(executable.getAbsolutePath(),Integer.toString(byteValue),Integer.toString(size)).start();
+        process.getOutputStream().close();
         final byte[][] errorBytes = new byte[1][];
         final Exception[] readerError = new Exception[1];
         Thread errors = new Thread(() -> {
@@ -421,59 +525,43 @@ public final class MainActivity extends Activity {
             catch (Exception e) { readerError[0] = e; }
         },"hia-stdout");
         outputs.start();
-        boolean ended = process.waitFor(5,TimeUnit.SECONDS);
-        if (!ended) process.destroyForcibly();
-        outputs.join(1000);errors.join(1000);
-        require(ended && !outputs.isAlive() && !errors.isAlive() && readerError[0] == null &&
+        long observerDeadline=started+7000000000L;
+        boolean ended=process.waitFor(5,TimeUnit.SECONDS),reaped=ended;
+        if (!ended) {
+            process.destroyForcibly();
+            process.getInputStream().close();process.getErrorStream().close();
+            long remaining=observerDeadline-System.nanoTime();
+            if (remaining>0) reaped=process.waitFor(remaining,TimeUnit.NANOSECONDS);
+        }
+        for (Thread reader : new Thread[]{outputs,errors}) {
+            long remaining=observerDeadline-System.nanoTime();
+            if (remaining>0) reader.join(Math.max(1,remaining/1000000L));
+        }
+        require(ended && reaped && System.nanoTime()<=observerDeadline &&
+                !outputs.isAlive() && !errors.isAlive() && readerError[0] == null &&
                 process.exitValue() == 0 && errorBytes[0] != null && errorBytes[0].length == 0 &&
                 outputBytes[0] != null,"native owner execution");
         String[] lines = new String(outputBytes[0],StandardCharsets.UTF_8).trim().split("\\n");
         require(lines.length == 2,"complete child and owner records");
         JSONObject child = new JSONObject(lines[0]), owner = new JSONObject(lines[1]);
-        require("child".equals(child.getString("kind")) && "aarch64".equals(child.getString("machine")) &&
-                "owner".equals(owner.getString("kind")) && "PASS_CHILD".equals(owner.getString("status")) &&
-                child.getLong("pid") == owner.getLong("child_pid") && child.getLong("ppid") == owner.getLong("pid") &&
-                owner.getInt("returncode") == 0 && !owner.getBoolean("timed_out") &&
-                owner.getLong("wall_limit_ns") == 3000000000L && owner.getLong("wall_ns") <= 3000000000L,
-                "actual child custody and original wall budget");
-        require(child.getInt("parent_death_signal") == 9 &&
-                owner.getLong("work_limit_ns") == 2750000000L &&
-                owner.getLong("cleanup_reserve_ns") == 250000000L &&
-                owner.getLong("work_deadline_ns") - owner.getLong("started_ns") == 2750000000L &&
-                owner.getLong("overall_deadline_ns") - owner.getLong("started_ns") == 3000000000L &&
-                owner.getBoolean("child_reaped") && owner.getBoolean("observed_echild") &&
-                owner.getBoolean("process_group_empty") && owner.getBoolean("cleanup_complete") &&
-                owner.getBoolean("cleanup_within_deadline"),"bounded owner cleanup and parent death custody");
-        for (String key : new String[]{"cpu_limit_seconds","address_space_limit_bytes","core_limit_bytes"}) {
-            JSONArray limits = child.getJSONArray(key);
-            long expected = key.equals("cpu_limit_seconds") ? 2 : key.equals("address_space_limit_bytes") ? 268435456 : 0;
-            require(limits.length() == 2 && limits.getLong(0) == expected && limits.getLong(1) == expected,"original limits");
-        }
-        require(child.getInt("byte") == byteValue && child.getInt("size") == size &&
-                child.getBoolean("readback_before_entry") && child.getBoolean("readback_after_entry") &&
-                "r-xp".equals(child.getString("protection")) &&
-                child.getLong("payload_file_offset") == image.getLong("payload_file_offset") &&
-                child.getLong("payload_vaddr") == image.getLong("payload_vaddr") &&
-                child.getLong("payload_bytes") == image.getLong("payload_bytes") &&
-                child.getLong("payload_address") == child.getLong("load_bias") + image.getLong("payload_vaddr") &&
-                child.getLong("entry_address") == child.getLong("load_bias") +
-                    image.getJSONObject("public_entry_vaddrs").getLong("digest"),"loaded payload and actual entry metadata");
-        byte[] before = unhex(child.getString("payload_before_hex")), after = unhex(child.getString("payload_after_hex"));
-        require(before.length == image.getLong("payload_bytes") && java.util.Arrays.equals(before,after) &&
-                hash(before).equals(image.getString("payload_sha256")),"complete loaded business bytes");
-        byte[] input = new byte[size];java.util.Arrays.fill(input,(byte)byteValue);
-        String expectedDigest = hash(input);
-        require(expectedDigest.equals(child.getString("digest")),"independent complete SHA oracle");
+        String expectedDigest = verifyNativeRecords(child,owner,image,byteValue,size);
         try (InputStream in = new FileInputStream(executable)) {
             require(java.util.Arrays.equals(executableBytes,read(in)),"installed ELF changed during call");
         }
         JSONObject receipt = answer.put("status","EXECUTED").put("cached",false).put("request_id",id)
                 .put("version",version).put("generation",state.getLong("generation")).put("byte",byteValue)
                 .put("size",size).put("digest",expectedDigest).put("child",child).put("owner",owner)
+                .put("receipt_nonce",receiptNonce)
                 .put("app_wall_ns",System.nanoTime()-started).put("native_stdout_sha256",hash(outputBytes[0]))
                 .put("native_stdout_utf8",new String(outputBytes[0],StandardCharsets.UTF_8));
         byte[] encoded = (receipt.toString()+"\n").getBytes(StandardCharsets.UTF_8);
         save("request-"+id+".json",encoded);
+        if (intent.getBooleanExtra("fault_after_receipt_commit",false)) {
+            require((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0,
+                    "receipt fault control requires the explicit debug application");
+            android.os.Process.killProcess(android.os.Process.myPid());
+            throw new IOException("receipt fault control did not terminate its own process");
+        }
         requests.put(id,new JSONObject().put("byte",byteValue).put("size",size).put("version",version)
                 .put("receipt_sha256",hash(encoded)));
         state.remove("pending");saveJson("state.json",state);return receipt;

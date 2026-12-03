@@ -176,6 +176,8 @@ def verify_execution(receipt, manifest, manifest_pin):
          and child["payload_address"] == child["load_bias"] + image["payload_vaddr"]
          and child["entry_address"] == child["load_bias"] + image["public_entry_vaddrs"]["digest"]
          and child["file_bytes"] == image["final_bytes"] and child["inode"] > 0
+         and child["payload_file_offset"] == child["mapping_file_offset"] + child["payload_address"] - child["mapping_start"]
+         and child["mapped_address_space_bytes_before_readback"] <= 268435456
          and child["mapping_start"] <= child["payload_address"]
          and child["payload_address"] + image["payload_bytes"] <= child["mapping_end"],
          "installed ELF and complete loaded business range")
@@ -197,6 +199,7 @@ def exchange(session, session_pin, sequence, command, output, *, discard_result=
               "session": session["session"], "sequence": sequence, "command": command,
               "selected_address": session["address"], "selected_port": session["port"],
               "private_session_pin": session_pin, "key_disclosed": False, "request": pin(payload),
+              "stream_eof_observed": False,
               "request_frame": pin(frame), "client_connection_limit_seconds": 10,
               "claims": {"physical_device_identity_qualified": False, "whole_delivery_qualified": False}}
     try:
@@ -220,8 +223,22 @@ def exchange(session, session_pin, sequence, command, output, *, discard_result=
         else:
             value, raw = response_frame(stream, session, sequence, payload, deadline, capture)
             (output / "result.frame").write_bytes(raw); report["response"] = value
+            remaining = deadline - time.monotonic()
+            need(remaining > 0, "response EOF deadline")
+            stream.settimeout(remaining)
+            trailing = stream.recv(1); capture.extend(trailing)
+            need(not trailing, "unexpected trailing response bytes")
+            report["stream_eof_observed"] = True
             need(value["phase"] == "RESULT", "request refused after transport acceptance")
-            result = value["result"]; need(result.get("status") != "FAIL", "business operation refused")
+            result = value["result"]
+            allowed = {"status": {"READY"}, "select": {"SELECTED"}, "run": {"EXECUTED", "REPLAYED"},
+                       "receipt": {"RETAINED_RECEIPT"}}[command[0]]
+            need(result.get("status") in allowed, "business operation refused or returned another scope")
+            if command[0] == "select":
+                need(result["version"] == int(command[1]) and result["generation"] == int(command[2]) + 1,
+                     "selection did not bind the requested generation")
+            if command[0] == "run":
+                need(result["cached"] is (result["status"] == "REPLAYED"), "cached execution scope differs")
             if manifest_raw is not None:
                 manifest = strict_json(manifest_raw); manifest_pin = pin(manifest_raw)
                 need(manifest["schema"] == "hepta.hia.direct-android-apk-input.v1"
@@ -247,7 +264,9 @@ def exchange(session, session_pin, sequence, command, output, *, discard_result=
         if stream is not None:
             stream.close()
         report["wall_seconds"] = time.monotonic() - started
-        report["complete_received_stream"] = pin(bytes(capture))
+        report["received_stream"] = pin(bytes(capture))
+        report["received_stream_kind"] = ("ENTIRE_STREAM_THROUGH_EOF" if report["stream_eof_observed"]
+                                          else "READ_PREFIX_UNTIL_LOCAL_CLOSE_OR_FAILURE")
         (output / "response-stream.bin").write_bytes(capture)
         (output / "report.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
     return report
