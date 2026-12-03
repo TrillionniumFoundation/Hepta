@@ -19,6 +19,7 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_source_build import _check_compile_receipt, _check_pack_output, _run_captured
 from tools.qualify_hia_selfhost import compile_stage, invoke
 from tools.qualify_hia_selfhost_cli import inspect_executable
@@ -126,8 +127,11 @@ def build(output, compiler, cold_report):
     compiler_bytes, report_bytes = compiler.read_bytes(), cold_report.read_bytes()
     admitted = admit_cold_build(compiler_bytes, report_bytes)
     captured = {name: (ROOT / name).read_bytes() for name in SOURCES}
-    if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in captured.items()):
+    if any(not name.endswith('.py') and admitted.get(name) != sha256(raw).hexdigest()
+           for name, raw in captured.items()):
         raise ValueError('source-capture input differs from matching cold admission')
+    build_inputs = capture_builder_inputs(compiler, cold_report, compiler_bytes, report_bytes,
+                                         admitted, captured, root=ROOT)
     observer = bytes.fromhex(json.loads(report_bytes)['native_flat_observer_hex'])
     output.mkdir(mode=0o700)
     images, receipts = {}, {}
@@ -146,11 +150,13 @@ def build(output, compiler, cold_report):
             or any((ROOT / name).read_bytes() != data for name, data in captured.items())
             or any(path.read_bytes() != data for path, data in images.values())):
         raise ValueError('source-capture bootstrap inputs changed before publication')
+    build_inputs.unchanged()
     executable = output / 'hia-source-capture'
     with executable.open('xb') as stream:
         stream.write(raw)
     executable.chmod(0o500)
     report = {
+        **build_inputs.report_fields(),
         'schema': 'hepta.hia.source-capture-build.v1',
         'status': 'NATIVE_SOURCE_CAPTURE_BUILT',
         'compiler_sha256': sha256(compiler_bytes).hexdigest(),

@@ -8,6 +8,7 @@ from pathlib import Path
 import struct
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.generate_hia_native_filter import (
     REFERENCE_CLI_ADAPTER, REFERENCE_CLI_MAGIC, REFERENCE_CLI_PACKER, read_adapter_binding, verify_adapter,
 )
@@ -30,8 +31,11 @@ def build(output, compiler, cold_report):
     sources = (REFERENCE_SOURCE, REFERENCE_CLI_ADAPTER, REFERENCE_CLI_PACKER, DRIVER,
                'tools/generate_hia_native_filter.py')
     source_bytes = {name: (ROOT / name).read_bytes() for name in sources}
-    if any(admitted.get(name) != digest(raw) for name, raw in source_bytes.items()):
+    if any(not name.endswith('.py') and admitted.get(name) != digest(raw)
+           for name, raw in source_bytes.items()):
         raise ValueError('standalone reference executable needs a matching cold source')
+    build_inputs = capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
+                                         admitted, source_bytes, root=ROOT)
     binding = read_adapter_binding(source_bytes[REFERENCE_CLI_PACKER], source_bytes[REFERENCE_CLI_ADAPTER], calls=1)
     output.mkdir(mode=0o700)
     image, image_receipt = compile_stage(output, 'scalar-reference', compiler, source_bytes[REFERENCE_SOURCE])
@@ -52,11 +56,12 @@ def build(output, compiler, cold_report):
             or cold_report.read_bytes() != cold_bytes or image.read_bytes() != image_bytes
             or packer.read_bytes() != packer_bytes or exe.read_bytes() != binary):
         raise ValueError('standalone reference build input changed before publication')
+    build_inputs.unchanged()
     executable = output / 'hia-reference-wire'
     with executable.open('xb') as stream:
         stream.write(binary)
     executable.chmod(0o500)
-    report = {'schema': 'hepta.hia.reference-wire-build.v1', 'executable_path': executable.name,
+    report = {**build_inputs.report_fields(), 'schema': 'hepta.hia.reference-wire-build.v1', 'executable_path': executable.name,
               'source_sha256': {name: digest(raw) for name, raw in source_bytes.items()},
               'compiler_sha256': digest(compiler_bytes), 'cold_report_sha256': digest(cold_bytes),
               'transport_adapter_sha256': binding[0].hex(), 'transport_assembled_during_build': False,

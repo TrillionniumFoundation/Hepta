@@ -11,6 +11,7 @@ import struct
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 from tools.build_hia_core_admission_cli import build as build_core
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_safe_core_binder import build as build_stage
 from tools.generate_hia_native_filter import elf_header, read_adapter_binding, verify_adapter
 from tools.generate_hia_supplied_safe_core_proof import SOURCE_PATH
@@ -71,8 +72,11 @@ def build(output, compiler, cold_report):
                     'tools/build_hia_supplied_safe_core_proof.py', 'tools/generate_hia_supplied_safe_core_proof.py',
                     'tools/generate_hia_supplied_safe_core_proof_packer.py')
     sources = {name: (ROOT / name).read_bytes() for name in source_files}
-    if any(admitted.get(name) != digest(raw) for name, raw in sources.items()):
+    if any(not name.endswith('.py') and admitted.get(name) != digest(raw)
+           for name, raw in sources.items()):
         raise ValueError('supplied Safe Core program differs from admitted cold source')
+    build_inputs = capture_builder_inputs(compiler, cold_report, compiler_bytes, report_bytes,
+                                         admitted, sources, root=ROOT)
     binding = read_adapter_binding(sources[PACKER], sources[ADAPTER], calls=3)
     output.mkdir(mode=0o700)
     compiled = {}
@@ -106,11 +110,13 @@ def build(output, compiler, cold_report):
             or cold_report.read_bytes() != report_bytes
             or any(path.read_bytes() != raw for path, raw in (*compiled.values(), *retained.values()))):
         raise ValueError('supplied Safe Core build input changed before publication')
+    build_inputs.unchanged()
     target = output / 'hia-safe-core-prove'
     with target.open('xb') as stream:
         stream.write(binary)
     target.chmod(0o500)
     (output / 'build.json').write_text(json.dumps({
+        **build_inputs.report_fields(),
         'schema': 'hepta.hia.supplied-safe-core-proof-build.v1',
         'compiler_sha256': digest(compiler_bytes),
         'cold_report_sha256': digest(report_bytes),

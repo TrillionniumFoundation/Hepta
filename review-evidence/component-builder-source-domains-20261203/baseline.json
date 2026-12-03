@@ -1,0 +1,387 @@
+{
+  "builders": 11,
+  "native_build_qualification": false,
+  "original_refusals": [
+    {
+      "case": "agent_native_metadata",
+      "error": "HIA metadata input differs from admitted cold source: tools/generate_hia_agent_native_metadata.py",
+      "old_git_blob": "e1560574bc6fbf3923e3ced8329de4e757be56ac",
+      "old_source_sha256": "9504ffa4c6a8e658b6104090d30be966819d256327d8cc21b0598cd6730a0ae5",
+      "output_created": false,
+      "path": "tools/build_hia_agent_native_metadata.py"
+    },
+    {
+      "case": "direct-call",
+      "error": "standalone direct-call needs matching cold source",
+      "old_git_blob": "c8a14b3e7cc3d666c321d62daa2638cf0067c50c",
+      "old_source_sha256": "69532107f3a8d763de72cad4f17a8d494914ed13a9a8bf98505db1e6db99c69a",
+      "output_created": false,
+      "path": "tools/build_hia_direct_call.py"
+    },
+    {
+      "case": "job-receipt",
+      "error": "standalone job-receipt needs matching cold source",
+      "old_git_blob": "c8a14b3e7cc3d666c321d62daa2638cf0067c50c",
+      "old_source_sha256": "69532107f3a8d763de72cad4f17a8d494914ed13a9a8bf98505db1e6db99c69a",
+      "output_created": false,
+      "path": "tools/build_hia_direct_call.py"
+    },
+    {
+      "case": "subprocess",
+      "error": "standalone subprocess needs matching cold source",
+      "old_git_blob": "c8a14b3e7cc3d666c321d62daa2638cf0067c50c",
+      "old_source_sha256": "69532107f3a8d763de72cad4f17a8d494914ed13a9a8bf98505db1e6db99c69a",
+      "output_created": false,
+      "path": "tools/build_hia_direct_call.py"
+    },
+    {
+      "case": "installed_worker_entry",
+      "error": "installed Worker source differs from cold replay",
+      "old_git_blob": "0abda1505ff015b96db98fe8bed6fd1e6216cbc2",
+      "old_source_sha256": "bde79438d3f8b4df7fb42bb446bf51855d28667a248b6acb851d720c253658a7",
+      "output_created": false,
+      "path": "tools/build_hia_installed_worker_entry.py"
+    },
+    {
+      "case": "nominal_constructor",
+      "error": "constructor source differs from admitted cold build",
+      "old_git_blob": "de6c26f22ffa603710c1eaeda4bfcab7e4857130",
+      "old_source_sha256": "8ebdcdc713ca9fb30495bebb63d0f1ea9233bddfe2dca41b8e75778d5f49a550",
+      "output_created": false,
+      "path": "tools/build_hia_nominal_constructor.py"
+    },
+    {
+      "case": "owned_reference_cli",
+      "error": "standalone HIA owned reference needs matching cold source",
+      "old_git_blob": "876ced59ecb3c6bc363afb63f98aea5f4805040b",
+      "old_source_sha256": "0f730160c8f8df3d1426aaef88fcb470444e839cd82407e269099ac0b198c934",
+      "output_created": false,
+      "path": "tools/build_hia_owned_reference_cli.py"
+    },
+    {
+      "case": "scalar_reference_cli",
+      "error": "standalone reference executable needs a matching cold source",
+      "old_git_blob": "83faf749c2b7a48cc86f21394ee8d74c97499763",
+      "old_source_sha256": "df541c3770e97b03d1d143e19b4b87cf3dc89c206c17419ba5a47c3bbf37183a",
+      "output_created": false,
+      "path": "tools/build_hia_scalar_reference_cli.py"
+    },
+    {
+      "case": "source_capture",
+      "error": "source-capture input differs from matching cold admission",
+      "old_git_blob": "de94e915a163019d2a4bc6ef2db7f089c9976a02",
+      "old_source_sha256": "213c797119b0f658dbdfd7fbfdcef70f83a96d4265f037b7d7bee696f5f88a64",
+      "output_created": false,
+      "path": "tools/build_hia_source_capture.py"
+    },
+    {
+      "case": "supplied_safe_core_proof",
+      "error": "supplied Safe Core program differs from admitted cold source",
+      "old_git_blob": "7d5f5c144fd65307272943dc6fc6985b78ab591c",
+      "old_source_sha256": "8c9308984f5be124bb707c4e182b69c32d3e40559ae9c4c02cdd020622b6f620",
+      "output_created": false,
+      "path": "tools/build_hia_supplied_safe_core_proof.py"
+    },
+    {
+      "case": "worker-describe",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-read",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-cost",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-read-store",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-read-external",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-input",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-artifact",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-replay",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-intake",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-run",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-unkeyed",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-closeout",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-document",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-claim",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-run-input",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-discovery",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-context",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-inspection",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-candidate",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-rollback",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-emit",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-adopt",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-proof",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-verify",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-discovery-bootstrap",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-native-launcher",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-replay-launcher",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-intake-launcher",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker-evaluate-full-launcher",
+      "error": "Worker descriptor flow differs from its exact cold-admitted source",
+      "old_git_blob": "81cbb5a835eea793be0d93f1d28db2dbb293d3d5",
+      "old_source_sha256": "21ecf09c89ad606935ba1dac8dfd276b6f0b4f7bffa6e7c04b9a8772b028efdf",
+      "output_created": false,
+      "path": "tools/build_hia_worker_flow.py"
+    },
+    {
+      "case": "worker_read_release",
+      "error": "Read carrier release differs from the cold-admitted sources",
+      "old_git_blob": "99dc5acd828b54617ad8d6489f708340f97a82fb",
+      "old_source_sha256": "618d1078f7d5f5bd167a3ab4df572229f8a566e9a1d20940a2ceba9f0a76bf12",
+      "output_created": false,
+      "path": "tools/build_hia_worker_read_release.py"
+    },
+    {
+      "case": "continuation-execution-observation-True-False",
+      "error": "continuation source differs from admitted cold: tools/build_hia_native_continuation.py",
+      "old_git_blob": "572f8c0a587f33c9eb9d8c77a9dda93e440decac",
+      "old_source_sha256": "753a6f4b51b518c8496d5c37faabd7d3fb3c171585680cb8be3c1977672a7139",
+      "output_created": false,
+      "path": "tools/build_hia_native_continuation.py"
+    },
+    {
+      "case": "continuation-core-lowering-True-False",
+      "error": "continuation source differs from admitted cold: tools/build_hia_native_continuation.py",
+      "old_git_blob": "572f8c0a587f33c9eb9d8c77a9dda93e440decac",
+      "old_source_sha256": "753a6f4b51b518c8496d5c37faabd7d3fb3c171585680cb8be3c1977672a7139",
+      "output_created": false,
+      "path": "tools/build_hia_native_continuation.py"
+    },
+    {
+      "case": "continuation-core-emitter-True-False",
+      "error": "continuation source differs from admitted cold: tools/build_hia_native_continuation.py",
+      "old_git_blob": "572f8c0a587f33c9eb9d8c77a9dda93e440decac",
+      "old_source_sha256": "753a6f4b51b518c8496d5c37faabd7d3fb3c171585680cb8be3c1977672a7139",
+      "output_created": false,
+      "path": "tools/build_hia_native_continuation.py"
+    },
+    {
+      "case": "continuation-byte-wrapper-True-False",
+      "error": "continuation source differs from admitted cold: tools/build_hia_native_continuation.py",
+      "old_git_blob": "572f8c0a587f33c9eb9d8c77a9dda93e440decac",
+      "old_source_sha256": "753a6f4b51b518c8496d5c37faabd7d3fb3c171585680cb8be3c1977672a7139",
+      "output_created": false,
+      "path": "tools/build_hia_native_continuation.py"
+    },
+    {
+      "case": "continuation-machine-object-True-False",
+      "error": "continuation source differs from admitted cold: tools/build_hia_native_continuation.py",
+      "old_git_blob": "572f8c0a587f33c9eb9d8c77a9dda93e440decac",
+      "old_source_sha256": "753a6f4b51b518c8496d5c37faabd7d3fb3c171585680cb8be3c1977672a7139",
+      "output_created": false,
+      "path": "tools/build_hia_native_continuation.py"
+    },
+    {
+      "case": "continuation-execution-observation-False-False",
+      "error": "continuation source differs from admitted cold: tools/build_hia_native_continuation.py",
+      "old_git_blob": "572f8c0a587f33c9eb9d8c77a9dda93e440decac",
+      "old_source_sha256": "753a6f4b51b518c8496d5c37faabd7d3fb3c171585680cb8be3c1977672a7139",
+      "output_created": false,
+      "path": "tools/build_hia_native_continuation.py"
+    },
+    {
+      "case": "continuation-core-lowering-True-True",
+      "error": "continuation source differs from admitted cold: tools/build_hia_native_continuation.py",
+      "old_git_blob": "572f8c0a587f33c9eb9d8c77a9dda93e440decac",
+      "old_source_sha256": "753a6f4b51b518c8496d5c37faabd7d3fb3c171585680cb8be3c1977672a7139",
+      "output_created": false,
+      "path": "tools/build_hia_native_continuation.py"
+    }
+  ],
+  "roles": 47,
+  "schema": "hepta.component-builder-domain-baseline-control.v1",
+  "source_head": "6739528b8b3c8aae24270547b8ce7529db45296b",
+  "substituted_complete_cold_admission": true,
+  "synthetic_inputs_never_executed": true
+}
