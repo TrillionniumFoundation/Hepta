@@ -1,8 +1,8 @@
-name: Fn0a967 complete source and delivery readback
+name: F299 original artifact transport; source semantics pending
 on:
   push:
     branches:
-      - 'codex/evidence-fn0a967-source-readback-20261203-a0c846c577cc-v1'
+      - 'codex/evidence-f299-source-readback-20261203-a0c846c577cc-v1'
 permissions:
   contents: read
   actions: read
@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Select the private observation directory
         shell: bash
-        run: echo "CUSTODY=${RUNNER_TEMP}/fn0a967-independent-source-delivery-v1" >> "$GITHUB_ENV"
+        run: echo "CUSTODY=${RUNNER_TEMP}/f299-independent-source-delivery-v1" >> "$GITHUB_ENV"
       - name: Check out the isolated observer
         uses: actions/checkout@v4
         with:
@@ -24,7 +24,7 @@ jobs:
       - name: Check out the exact complete original Fn source
         uses: actions/checkout@v4
         with:
-          ref: 0a967306381807f0f8fe6c5b40f4a1d4dc9cdbf1
+          ref: 299fd1af52044dbd68e9710a7235744d09a159fd
           path: base-source
           persist-credentials: false
           fetch-depth: 2
@@ -59,31 +59,12 @@ jobs:
             --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
             --base "$GITHUB_WORKSPACE/base-source" --stage transport \
             --returncode "$result" --start-ns "$started"
-      - name: Bind all 1897 sources, original owners and complete delivery
-        id: semantics
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          started=$(python -I -B -c 'import time; print(time.monotonic_ns())')
-          set +e
-          timeout --signal=TERM --kill-after=3s 300s \
-            python -I -B observer/.github/scripts/read_fn0a967_semantics.py \
-            --directory "$CUSTODY/original-artifacts" \
-            --base-source "$GITHUB_WORKSPACE/base-source" \
-            --expected-reader-sha256 4df4e6112ce6910363faa4e05f84a6d4a23ebba7c3f37674ee1e9524eb19c55c \
-            > "$CUSTODY/semantics.stdout" 2> "$CUSTODY/semantics.stderr"
-          result=$?
-          set -e
-          python -I -B observer/.github/scripts/fn0a967_readback_ci.py finish \
-            --root "$CUSTODY" --observer "$GITHUB_WORKSPACE/observer" \
-            --base "$GITHUB_WORKSPACE/base-source" --stage semantics \
-            --returncode "$result" --start-ns "$started"
+      # Semantic stage NOT_RUN: freeze actual artifact facts before running the retained reader.
       - name: Retain complete readback evidence and actual outcomes
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: fn0a967-independent-complete-readback
+          name: f299-original-transport-readback
           if-no-files-found: warn
           compression-level: 9
           path: |

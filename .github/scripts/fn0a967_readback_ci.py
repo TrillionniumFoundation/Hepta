@@ -1,23 +1,23 @@
-"""Independent CI custody for the fixed Fn0a967 artifacts; never a producer."""
+"""Independent CI custody for the fixed F299 artifacts; never a producer."""
 from __future__ import annotations
 import argparse, hashlib, json, os, stat, subprocess, sys, time
 import urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 REPO = "TrillionniumFoundation/Hepta"
-HEAD = "0a967306381807f0f8fe6c5b40f4a1d4dc9cdbf1"
-TREE = "bf80adabbafa196bdc037ec42bd2889417390030"
+HEAD = "299fd1af52044dbd68e9710a7235744d09a159fd"
+TREE = "37823d85a410062d908d28e2c9e92928deebde8a"
 BASE = HEAD
 BASE_TREE = TREE
-RUN = 47057505440
+RUN = 47074984224
 ARTIFACTS = (
- ("delivery", 15696310519, "hia-native-source-derivation-delivery", 510263,
-  "38c722bc0525a714e29fe2e5edca449e4576e1583e21893292bf101be47d7501"),
- ("evidence", 15696805078, "hia-native-source-derivation-evidence", 54299454,
-  "b344fef918348a53ca444dc7e75ce7fa7181832d176de29b3cf101869fc9721c"),
+ ("delivery", 15703138497, "hia-native-source-derivation-delivery", 510274,
+  "5d96c9dbf57f1e64014e17913bc803495559d12d7516bd32711a684de5915f92"),
+ ("evidence", 15704232990, "hia-native-source-derivation-evidence", 54298770,
+  "420c6866377d6af71a21066947854233f99e0e59742dacfd9b03c51b2f140769"),
 )
 SCRIPTS = {
- "read_fn0a967_transport.py": (9907, "a2683fbdea1e1cdc279e22038bbf0779b399f6ed368f86b956d07f0c2b30e0fe"),
+ "read_fn0a967_transport.py": (9901, "042c142127f906db965c4269953651000376ec7886993c17eaa6342c9adc2ec0"),
  "read_fn0a967_semantics.py": (36480, "4df4e6112ce6910363faa4e05f84a6d4a23ebba7c3f37674ee1e9524eb19c55c"),
 }
 EXPECTED_PATHS = {
@@ -194,7 +194,8 @@ def prepare(root, observer, base):
     semantic_raw, _ = read(semantic_path)
     assert parse(semantic_raw) == semantic_metadata
     dump(root / "prepare.json", {
-        "schema": "hepta.Fn0a967.independent-ci-source-readback-prepare.v1",
+        "schema": "hepta.F299.independent-ci-source-readback-prepare.v1",
+        "semantic_stage_status": "NOT_RUN_PENDING_ORIGINAL_ARTIFACT_FACTS",
         "observer": source, "base": base_before, "original_run": run,
         "artifacts": public, "private_download_urls_exported": False,
         "semantic_metadata": pin(semantic_raw),
@@ -207,7 +208,7 @@ def prepare(root, observer, base):
 def finish(root, observer, base, stage, returncode, start_ns):
     out = root / "original-artifacts"
     report_path = out / ("report.json" if stage == "transport" else "semantic-readback-v2/report.json")
-    result = {"schema": "hepta.Fn0a967.independent-ci-stage-admission.v1",
+    result = {"schema": "hepta.F299.independent-ci-stage-admission.v1",
               "stage": stage, "passed": False, "returncode": returncode,
               "original_fn": HEAD, "original_tree": TREE, "original_run": RUN,
               "work_budget_seconds": 300, "outer_timeout_cleanup_seconds": 3,

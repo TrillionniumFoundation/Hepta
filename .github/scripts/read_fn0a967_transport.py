@@ -1,4 +1,4 @@
-"""Complete transport readback of the two original Fn0a967 producer artifacts.
+"""Complete transport readback of the two original F299 producer artifacts.
 This observer does not execute a compiler or grant source/cold/install qualification.
 """
 import argparse, hashlib, io, json, os, signal, stat, time, traceback, urllib.request, zipfile, tarfile
@@ -42,13 +42,13 @@ def main():
     request_path=check_path(Path(args.input))
     request_raw=request_path.read_bytes();request=js(request_raw)
     root=check_path(Path(request["output"]));root.mkdir(mode=0o700,parents=False,exist_ok=False)
-    report={"schema":"hepta.Fn0a967.original-artifact-transport.v1","passed":False,
+    report={"schema":"hepta.F299.original-artifact-transport.v1","passed":False,
         "head":request["head"],"run":request["run"],"input_pin":pin(request_raw),
         "source_native_manifest_qualified":False,"whole_cold_qualified":False,
         "whole_native_delivery_qualified":False,"compiler_executed":False}
     handles=[];zips={}
     try:
-        assert request["head"]=="0a967306381807f0f8fe6c5b40f4a1d4dc9cdbf1" and request["run"]==47057505440
+        assert request["head"]=="299fd1af52044dbd68e9710a7235744d09a159fd" and request["run"]==47074984224
         artifacts=request["artifacts"];assert len(artifacts)==2
         inv={};archives={}
         for row in artifacts:
@@ -84,7 +84,7 @@ def main():
         assert delivery_raw==read("evidence","delivery-manifest.json")
         delivery=js(delivery_raw)
         assert delivery["passed"] is True and delivery["source_derivation_only"] is True
-        assert delivery["source"]=={"head":request["head"],"tree":"bf80adabbafa196bdc037ec42bd2889417390030","tracked_status":""}
+        assert delivery["source"]=={"head":request["head"],"tree":"37823d85a410062d908d28e2c9e92928deebde8a","tracked_status":""}
         assert int(delivery["github_run_id"])==request["run"]
         assert all(delivery[k] is False for k in ("whole_cold_qualified","whole_native_delivery_qualified","historical_qualification_reused","production_authority_changed"))
         bootstrap=("hia-seed-assembly","hia-seed-projector","hia-seed-backend","hia-seed-filter-pack","hia-cold-qualification-driver","hia-independent-subprocess","hia-cold-process-owner","hia-cold-build")
