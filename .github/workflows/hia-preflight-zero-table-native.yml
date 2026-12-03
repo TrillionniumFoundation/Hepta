@@ -1,0 +1,102 @@
+name: Exact D93 zero-table native ABI and six-case comparison
+on:
+  push:
+    branches:
+      - 'codex/evidence-preflight-zero-table-native-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+jobs:
+  explicit-two-stage-native-profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out only the isolated observer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out exact unchanged D93
+        uses: actions/checkout@v4
+        with:
+          ref: 93dc38752bc4300664d57aee58086a7c6d92fda8
+          path: frozen-source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check out the exact original signed case custody
+        uses: actions/checkout@v4
+        with:
+          ref: 44a78068e1ab9e81ec955a5853a8d0c4fb619983
+          path: original-data
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select this private output
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "CUSTODY=$RUNNER_TEMP/preflight-zero-table-native-v1" >> "$GITHUB_ENV"
+      - name: Run all eight original owner controls and the explicit argv control
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/four_get_owner_controls_v2.py \
+            --component "$GITHUB_WORKSPACE/observer/.github/scripts/opcode_process_owner.py" --component-sha256 7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130 \
+            --output "$CUSTODY-owner-controls"
+          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/explicit_argv_owner_controls.py \
+            --component "$GITHUB_WORKSPACE/observer/.github/scripts/opcode_process_owner.py" --sha256 7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130 \
+            --controls "$CUSTODY-owner-controls" --output "$CUSTODY-argv-controls"
+      - name: Restore all 170 original inputs and the completed exact source proof within 300 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode restore \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 8d17a4f32311d87d83772b42b3a0969bd8eb651927826b419580aaef2a066029
+          code=$?
+          set -e
+          if [ -f "$CUSTODY/restore.stdout" ]; then cat "$CUSTODY/restore.stdout"; fi
+          if [ -f "$CUSTODY/restore.stderr" ]; then cat "$CUSTODY/restore.stderr"; fi
+          exit "$code"
+      - name: Rebuild both stages and complete all 144 native ABI calls within 180 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode construct \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 8d17a4f32311d87d83772b42b3a0969bd8eb651927826b419580aaef2a066029
+          code=$?
+          set -e
+          if [ -f "$CUSTODY/construct.stdout" ]; then cat "$CUSTODY/construct.stdout"; fi
+          if [ -f "$CUSTODY/construct.stderr" ]; then cat "$CUSTODY/construct.stderr"; fi
+          exit "$code"
+      - name: Run exactly six original cases in A-A and A-B-B-A order within 180 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode compare \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 8d17a4f32311d87d83772b42b3a0969bd8eb651927826b419580aaef2a066029
+          code=$?
+          set -e
+          if [ -f "$CUSTODY/compare.stdout" ]; then cat "$CUSTODY/compare.stdout"; fi
+          if [ -f "$CUSTODY/compare.stderr" ]; then cat "$CUSTODY/compare.stderr"; fi
+          exit "$code"
+      - name: Preserve all raw evidence and failures
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preflight-zero-table-native-six-case-complete
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 3
+          path: |
+            ${{ env.CUSTODY }}
+            ${{ env.CUSTODY }}-owner-controls
+            ${{ env.CUSTODY }}-argv-controls
