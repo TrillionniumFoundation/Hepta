@@ -1,0 +1,198 @@
+{
+  "cold": {
+    "bytes": 261678,
+    "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-whole-cold-01/cold.json",
+    "sha256": "5ed474ca44d8a4ec5b46279ac485ee1d7f11eb3ad9bcdbd7f646aa6243b60140"
+  },
+  "cold_job": "1a23cf44ba6-e37d-60ba",
+  "common_installation_qualified": false,
+  "earlier_public_cold_seconds": 173.9749079751782,
+  "elapsed_seconds": 20.63459660159424,
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 47, in <module>\n    run(\"03-original-verified-test-selection\",[py,\"-B\",\"tools/run_hia_unittest_gate.py\",*vm])\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 38, in run\n    if item.get(\"returncode\")!=0:raise RuntimeError(\"original tail failed: \"+name)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: original tail failed: 03-original-verified-test-selection\n",
+  "formal_python_matches_workflow": true,
+  "full_ci_job_replayed": false,
+  "native_cleanup_seconds": 3,
+  "native_manifests": {
+    "HEPTA_HIA_CNF_MANIFEST": {
+      "bytes": 337,
+      "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/cnf/manifest.json",
+      "sha256": "3403dc4a805fd661da00f127154243493c7c1329672db6247fbb1d150c07d43a"
+    },
+    "HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST": {
+      "bytes": 371,
+      "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/decoder/manifest.json",
+      "sha256": "c8baa5e9bde6e5ed0daf375c6060351ce909c127edf0fe7321f1dbac2810e217"
+    }
+  },
+  "native_work_seconds": 180,
+  "outer_tail_limit_seconds": 426.0250920248218,
+  "passed": false,
+  "same_prior_cold_report_reused": true,
+  "schema": "hepta.original-proof-tail-diagnostic.v1",
+  "source_after": {
+    "head": "445aca8deff3a7e753beca8370e811e57951da09",
+    "tracked_status": "",
+    "tree": "84bcea469ae613998a8dccffcd10d980b136625f"
+  },
+  "source_before": {
+    "head": "445aca8deff3a7e753beca8370e811e57951da09",
+    "tracked_status": "",
+    "tree": "84bcea469ae613998a8dccffcd10d980b136625f"
+  },
+  "source_unchanged": true,
+  "steps": [
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/dot-p0-package-be1f6ba90635/package-venv/bin/python",
+        "-B",
+        "-c",
+        "import sys,importlib.metadata; assert sys.version_info[:3]==(3,14,4); assert importlib.metadata.version('z3-solver')=='4.15.4.0'; assert importlib.metadata.version('jsonschema')=='4.26.0'; print(sys.version)"
+      ],
+      "elapsed_seconds": 0.0639587570913136,
+      "name": "00-prerequisites",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/00-prerequisites.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 50,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/00-prerequisites.stdout.log",
+        "sha256": "42e904b45bbc982918f64113eccb0f8e27836174dde26074c824c45c27c5742a"
+      },
+      "timeout_seconds": 426.0144481030293
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/dot-p0-package-be1f6ba90635/package-venv/bin/python",
+        "-B",
+        "-c",
+        "from pathlib import Path\nimport json\nfrom tools.build_hia_json_preflight import build\nfrom tools.hia_cold_compiler import compiler_from_cold_report\nparent=Path('/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01')\ncold=Path('/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-whole-cold-01/cold.json')\ncompiler=compiler_from_cold_report(cold)\npaths={'HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST':build(parent/'decoder',compiler,cold,candidate='safe-core-x64-decode'),'HEPTA_HIA_CNF_MANIFEST':build(parent/'cnf',compiler,cold,candidate='cnf')}\n(parent/'native-manifests.json').write_text(json.dumps({k:str(v) for k,v in paths.items()},indent=2)+'\\n')\nprint(json.dumps({k:str(v) for k,v in paths.items()}))\n"
+      ],
+      "elapsed_seconds": 3.3906503221951425,
+      "name": "01-source-bound-native-helpers",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/01-source-bound-native-helpers.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 298,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/01-source-bound-native-helpers.stdout.log",
+        "sha256": "937ecb652507fc80651e4c3332b8e757cd6799718ea30aa099a6d429d2fda4da"
+      },
+      "timeout_seconds": 425.94997095596045
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/dot-p0-package-be1f6ba90635/package-venv/bin/python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_formal_inventory",
+        "tests.test_hia_safe_core",
+        "tests.test_hia_safe_core_artifact",
+        "tests.test_hia_safe_core_loader_contract",
+        "tests.test_hia_safe_core_unsigned_casts",
+        "tests.test_hia_safe_core_cmovne",
+        "tests.test_hia_safe_core_loaded"
+      ],
+      "elapsed_seconds": 16.789404870010912,
+      "name": "02-original-formal-machine-tests",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 16145,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/02-original-formal-machine-tests.stderr.log",
+        "sha256": "1a038b84b94a23b8ecdcbc4ed678ed96936da58643dbf7e4ae2860a925cb5ea9"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/02-original-formal-machine-tests.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 422.5586671778001
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/dot-p0-package-be1f6ba90635/package-venv/bin/python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_safe_core",
+        "tests.test_hia_safe_core_artifact",
+        "tests.test_hia_safe_core_cmovne",
+        "tests.test_hia_safe_core_constant_branch",
+        "tests.test_hia_safe_core_unsigned_casts",
+        "tests.test_hia_safe_core_unsigned_shifts",
+        "tests.test_hia_safe_core_unsigned_multiply",
+        "tests.test_hia_safe_core_unsigned_division",
+        "tests.test_hia_safe_core_signed",
+        "tests.test_hia_safe_core_loader_contract",
+        "tests.test_hia_verified_scalar",
+        "tests.test_hia_verified_scalar_checked",
+        "tests.test_hia_verified_scalar_shifts",
+        "tests.test_hia_verified_scalar_multiply",
+        "tests.test_hia_verified_scalar_division",
+        "tests.test_hia_verified_scalar_signed",
+        "tests.test_hia_verified_image",
+        "tests.test_hia_verified_source",
+        "tests.test_hia_verified_input_identity",
+        "tests.test_hia_verified_input_native",
+        "tests.test_hia_verified_solver_identity",
+        "tests.test_hia_verified_simd",
+        "tests.test_hia_verified_simd_alpha",
+        "tests.test_hia_verified_simd_unroll_check",
+        "tests.test_hia_verified_simd_unroll",
+        "tests.test_hia_verified_simd_build_limits",
+        "tests.test_hia_verified_simd_wide_check",
+        "tests.test_hia_verified_simd_wide",
+        "tests.test_hia_verified_simd_copy_tail_check",
+        "tests.test_hia_verified_simd_copy_tail",
+        "tests.test_hia_verified_simd_bounded_tail_check",
+        "tests.test_hia_verified_simd_refined",
+        "tests.test_hia_verified_simd_single_byte",
+        "tests.test_hia_verified_kernel_layout_protocol",
+        "tests.test_hia_verified_kernel_layout_receipts",
+        "tests.test_hia_verified_signed_benchmark",
+        "tests.test_hia_verified_signed_source",
+        "tests.test_hia_verified_cpu",
+        "tests.test_hia_verified_kernel_load",
+        "tests.test_hia_verified_scalar_load",
+        "tests.test_hia_verified_cli",
+        "tests.test_hia_agent_native_solver_initialization",
+        "tests.test_hia_agent_entry",
+        "tests.test_hia_cli_native.CliSourceTests",
+        "tests.test_hia_program_native.DirectObjectTests.test_route_inventory_names_explicit_direct_machine_selection",
+        "tests.test_hia_verified_kernel",
+        "tests.log"
+      ],
+      "elapsed_seconds": 0.3677573772147298,
+      "name": "03-original-verified-test-selection",
+      "returncode": 1,
+      "stderr": {
+        "bytes": 272,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/03-original-verified-test-selection.stderr.log",
+        "sha256": "43e2d12694fcb72908c4e2bbdc38a7f5cf80a740eedb83a736c2e7f3cdcf9fb7"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/03-original-verified-test-selection.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 405.76866644993424
+    }
+  ],
+  "verified_python_difference": "Original verified CI selects Python3.12.14; this named-host tail diagnostic uses original formal Python3.14.4. Do not equate it to an unmodified verified CI job.",
+  "workflow_files": [
+    {
+      "bytes": 8764,
+      "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/source-frozen-D-445aca8d-01/.github/workflows/hia-verified-kernels.yml",
+      "sha256": "068a33b1b6d7935321d59ceb7125c8a85f4e2106283b170e98db0ff850abccf4"
+    },
+    {
+      "bytes": 4321,
+      "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/source-frozen-D-445aca8d-01/.github/workflows/hia-formal.yml",
+      "sha256": "b8fe9684920c7fa10675b4343c4c1f640a49e890a85e80cb09962229236f3969"
+    }
+  ]
+}

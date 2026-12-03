@@ -1,6 +1,6 @@
 # D4 exact-source qualification and original failures
 
-This evidence commit has candidate D4 `445aca8deff3a7e753beca8370e811e57951da09` as its parent. It is an evidence branch, not a replacement source or distribution candidate. Runtime's actual common installation acceptance must continue to use its own exact distribution_inputs[0].
+This evidence branch descends directly from candidate D4 `445aca8deff3a7e753beca8370e811e57951da09` as its parent. It is an evidence branch, not a replacement source or distribution candidate. Runtime's actual common installation acceptance must continue to use its own exact distribution_inputs[0].
 
 ## Exact source and delivery
 
@@ -43,4 +43,20 @@ The independent PR formal run 47162233809 also failed at the cold deadline; the 
 
 ## Scope still open
 
-This evidence does not qualify the Runtime common installation, final ELF/loaded-byte checks, installed author tools, independent checker, fresh Agent, adoption, restart, rollback, hosted full gate closure, or the removal of every host responsibility. Those gates remain tied to the actual same-package candidate and must execute. A named-host whole-cold success does not change the hosted failures. The separate construction-scratch candidate is not part of D4 and will require its own source authority, authoring and actual derivation.
+The component results below do not qualify the Runtime common installation, same-package final ELF/loaded-byte checks, installed author tools, independent checker, fresh Agent, adoption, restart, rollback, hosted full gate closure, or the removal of every host responsibility. Those gates remain tied to the actual same-package candidate and must execute. A named-host whole-cold success does not change the hosted failures. The separate construction-scratch candidate is not part of D4 and will require its own source authority, authoring and actual derivation.
+
+## Additional exact D4 component results and retained diagnostic failures
+
+The same original AI395 D4 cold report and physical B3 were reused without constructing a replacement cold campaign. The original decoder and CNF builders passed; their actual source/compiler/image manifests are preserved under `ai395-proof-tails/`. The original seven formal selectors passed 88/88 with no skips in 16.572 seconds on Python 3.14.4, matching the formal workflow's Python version. These include actual loaded-byte and machine-checker refusal controls.
+
+The containing observer job `1a23d06d4d7-e37d-61b9` nevertheless failed: its subsequent verified-selector extraction accidentally included the tee output filename `tests.log`. Test discovery rejected that observer error before running the verified selection. That failed original report, stderr and authoritative terminal status remain preserved.
+
+A separate continuation `1a23d087ada-e37d-61d3` used anchored argument lines and all 46 original verified selectors. It reused the same cold report and native helpers, and did not rerun the successful formal 88. Its remaining diagnostic bound was 405.3712686 seconds, after subtracting the original cold and first observer durations from 600 seconds. It timed out while the checked signed multiplication width-boundary test was running. It did not reach the remaining tests or loaded qualifier. This was a Python 3.14.4 diagnostic; the verified workflow specifies Python 3.12.14. Neither the incomplete verified selection nor the complete hosted CI job is claimed to have passed. The exact 41141-byte log and failed terminal status remain preserved.
+
+A separate invocation of the original formal loaded qualifier, job `1a23d11d15e-e37d-6264`, passed all three cases in 6.064981910 seconds using those same native manifests. It independently validated scalar_add (64 native calls), guarded_update (262), and read_byte (65), including unchanged loaded bytes and closed native resources. Its full original 94609-byte report is SHA256 `bf1f1cc1eb73b9bedb304fe58fe4986cd705323575208c114273416604cbdc7d`. The report retains `whole_domain_native_execution_claimed=false`. All three observer source-before/source-after checks kept exact D4 HEAD/tree and clean tracked bytes.
+
+## Read-only analysis of the original hosted journals
+
+The independent reader checked four original journals against their exact D4 plans: reference-signed 15953 records, base 3394, original-signed 22544, and original-scalar-casts 23768. Every expected logical record was physically retained in each selected journal. Each normal chunk and backward reference was strictly decoded; per-node operations, arguments and payloads were checked against the original plan. This does not infer fsync, mode sealing, driver success or archive publication from logical record completion. In particular the original-scalar-casts journal contains all planned records while the original artifact has no corresponding archive.
+
+The published projection pins the complete original analysis report and per-call files, retains source/plan/journal hashes, and omits only bulky longest-call details. The separate process join matches original leaf receipt PIDs to the retained exec/SIGCHLD trace. Nested child wall times and ancestor rusage fields are kept separate; no sum of overlapping process accounting is treated as wall time or self CPU. This analysis did not execute a native build or replay either failed CI job.

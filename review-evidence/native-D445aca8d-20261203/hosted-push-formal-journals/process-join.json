@@ -1,0 +1,131 @@
+{
+  "schema": "hepta.D4-original-journal-call-process-join.v1",
+  "trace_sha256": "914be1ef8518c286520947c41b13fe953579d929e5d2f68dcea13ae842517901",
+  "phase_completion_claimed": false,
+  "phases": [
+    {
+      "phase": "reference-signed",
+      "journal_sha256": "08a67b184477df7c74e3adb437c03377e86e098eb5a78933be368ea3253ec81e",
+      "calls": 796,
+      "matched_calls": 796,
+      "missing": [],
+      "phase_driver_candidates": {
+        "3878": 796
+      },
+      "drivers": [
+        {
+          "pid": 3878,
+          "events": [
+            {
+              "parent_pid": 3876,
+              "child_pid": 3878,
+              "code": "CLD_EXITED",
+              "status": "0",
+              "user_ticks": 339,
+              "system_ticks": 48,
+              "cpu_seconds_100hz": 3.87
+            }
+          ],
+          "argv0": "hia-cold-master"
+        }
+      ],
+      "child_wall_seconds": 13.797064426,
+      "leaf_cpu_seconds_100hz": 10.25,
+      "nonleaf_call_count": 0,
+      "scope": "Only per-call leaf CPU summed; 100Hz quantization undercounts short tasks. Driver CPU kept separate. No wall partition inferred."
+    },
+    {
+      "phase": "base",
+      "journal_sha256": "049d81907cea51abf4b87a1557432c730c2d56f80424e173ac35497700546092",
+      "calls": 179,
+      "matched_calls": 179,
+      "missing": [],
+      "phase_driver_candidates": {
+        "18770": 179
+      },
+      "drivers": [
+        {
+          "pid": 18770,
+          "events": [
+            {
+              "parent_pid": 3876,
+              "child_pid": 18770,
+              "code": "CLD_EXITED",
+              "status": "0",
+              "user_ticks": 354,
+              "system_ticks": 52,
+              "cpu_seconds_100hz": 4.06
+            }
+          ],
+          "argv0": "hia-cold-master"
+        }
+      ],
+      "child_wall_seconds": 21.724683058,
+      "leaf_cpu_seconds_100hz": 20.89,
+      "nonleaf_call_count": 0,
+      "scope": "Only per-call leaf CPU summed; 100Hz quantization undercounts short tasks. Driver CPU kept separate. No wall partition inferred."
+    },
+    {
+      "phase": "original-signed",
+      "journal_sha256": "16c9a9ba8d1e9e8d425fb9c19ac9b0648dd6237eba67522c882f33145130c4af",
+      "calls": 1176,
+      "matched_calls": 1176,
+      "missing": [],
+      "phase_driver_candidates": {
+        "19134": 1176
+      },
+      "drivers": [
+        {
+          "pid": 19134,
+          "events": [
+            {
+              "parent_pid": 3876,
+              "child_pid": 19134,
+              "code": "CLD_EXITED",
+              "status": "0",
+              "user_ticks": 1236,
+              "system_ticks": 188,
+              "cpu_seconds_100hz": 14.24
+            }
+          ],
+          "argv0": "hia-cold-master"
+        }
+      ],
+      "child_wall_seconds": 11.686070056,
+      "leaf_cpu_seconds_100hz": 7.42,
+      "nonleaf_call_count": 0,
+      "scope": "Only per-call leaf CPU summed; 100Hz quantization undercounts short tasks. Driver CPU kept separate. No wall partition inferred."
+    },
+    {
+      "phase": "original-scalar-casts",
+      "journal_sha256": "571e6b2def404a69c85a11af8740a4b9a08ed50bc55d2b6e006dffd797bf4360",
+      "calls": 1242,
+      "matched_calls": 1242,
+      "missing": [],
+      "phase_driver_candidates": {
+        "23847": 1242
+      },
+      "drivers": [
+        {
+          "pid": 23847,
+          "events": [
+            {
+              "parent_pid": 3875,
+              "child_pid": 23847,
+              "code": "CLD_KILLED",
+              "status": "SIGTERM",
+              "user_ticks": 1403,
+              "system_ticks": 206,
+              "cpu_seconds_100hz": 16.09
+            }
+          ],
+          "argv0": "hia-cold-master"
+        }
+      ],
+      "child_wall_seconds": 12.957982592,
+      "leaf_cpu_seconds_100hz": 8.32,
+      "nonleaf_call_count": 0,
+      "scope": "Only per-call leaf CPU summed; 100Hz quantization undercounts short tasks. Driver CPU kept separate. No wall partition inferred."
+    }
+  ]
+}

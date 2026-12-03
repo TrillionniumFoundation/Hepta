@@ -1,0 +1,117 @@
+{
+  "changed_input": "Exact test selectors are now anchored to their workflow argument lines; all 46 original selectors retained.",
+  "cold": {
+    "bytes": 261678,
+    "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-whole-cold-01/cold.json",
+    "sha256": "5ed474ca44d8a4ec5b46279ac485ee1d7f11eb3ad9bcdbd7f646aa6243b60140"
+  },
+  "cold_rebuilt": false,
+  "common_installation_qualified": false,
+  "elapsed_seconds": 405.5304667633027,
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 40, in <module>\n    run(\"00-original-verified-test-selection\",[py,\"-B\",\"tools/run_hia_unittest_gate.py\",*selectors])\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 32, in run\n    with stdout.open(\"xb\") as a,stderr.open(\"xb\") as b:p=subprocess.run(argv,cwd=source,env=env,stdout=a,stderr=b,timeout=remaining)\n                                                         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/subprocess.py\", line 557, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/subprocess.py\", line 1221, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/subprocess.py\", line 2179, in _communicate\n    self.wait(timeout=self._remaining_time(endtime))\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/subprocess.py\", line 1279, in wait\n    return self._wait(timeout=timeout)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/subprocess.py\", line 2076, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/home/qq/HeptaRuntimeTasks/dot-p0-package-be1f6ba90635/package-venv/bin/python', '-B', 'tools/run_hia_unittest_gate.py', 'tests.test_hia_safe_core', 'tests.test_hia_safe_core_artifact', 'tests.test_hia_safe_core_cmovne', 'tests.test_hia_safe_core_constant_branch', 'tests.test_hia_safe_core_unsigned_casts', 'tests.test_hia_safe_core_unsigned_shifts', 'tests.test_hia_safe_core_unsigned_multiply', 'tests.test_hia_safe_core_unsigned_division', 'tests.test_hia_safe_core_signed', 'tests.test_hia_safe_core_loader_contract', 'tests.test_hia_verified_scalar', 'tests.test_hia_verified_scalar_checked', 'tests.test_hia_verified_scalar_shifts', 'tests.test_hia_verified_scalar_multiply', 'tests.test_hia_verified_scalar_division', 'tests.test_hia_verified_scalar_signed', 'tests.test_hia_verified_image', 'tests.test_hia_verified_source', 'tests.test_hia_verified_input_identity', 'tests.test_hia_verified_input_native', 'tests.test_hia_verified_solver_identity', 'tests.test_hia_verified_simd', 'tests.test_hia_verified_simd_alpha', 'tests.test_hia_verified_simd_unroll_check', 'tests.test_hia_verified_simd_unroll', 'tests.test_hia_verified_simd_build_limits', 'tests.test_hia_verified_simd_wide_check', 'tests.test_hia_verified_simd_wide', 'tests.test_hia_verified_simd_copy_tail_check', 'tests.test_hia_verified_simd_copy_tail', 'tests.test_hia_verified_simd_bounded_tail_check', 'tests.test_hia_verified_simd_refined', 'tests.test_hia_verified_simd_single_byte', 'tests.test_hia_verified_kernel_layout_protocol', 'tests.test_hia_verified_kernel_layout_receipts', 'tests.test_hia_verified_signed_benchmark', 'tests.test_hia_verified_signed_source', 'tests.test_hia_verified_cpu', 'tests.test_hia_verified_kernel_load', 'tests.test_hia_verified_scalar_load', 'tests.test_hia_verified_cli', 'tests.test_hia_agent_native_solver_initialization', 'tests.test_hia_agent_entry', 'tests.test_hia_cli_native.CliSourceTests', 'tests.test_hia_program_native.DirectObjectTests.test_route_inventory_names_explicit_direct_machine_selection', 'tests.test_hia_verified_kernel']' timed out after 405.37126860627905 seconds\n",
+  "formal_88_replayed": false,
+  "full_ci_job_replayed": false,
+  "helpers_rebuilt": false,
+  "native_manifests": {
+    "HEPTA_HIA_CNF_MANIFEST": {
+      "bytes": 337,
+      "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/cnf/manifest.json",
+      "sha256": "3403dc4a805fd661da00f127154243493c7c1329672db6247fbb1d150c07d43a"
+    },
+    "HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST": {
+      "bytes": 371,
+      "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/decoder/manifest.json",
+      "sha256": "c8baa5e9bde6e5ed0daf375c6060351ce909c127edf0fe7321f1dbac2810e217"
+    }
+  },
+  "outer_limit_seconds": 405.39049542322755,
+  "passed": false,
+  "predecessor_failure": "External diagnostic regex incorrectly included tests.log from the tee output filename; original discovery refused before executing verified tests. Original failed result is retained.",
+  "predecessor_original_job": "1a23d06d4d7-e37d-61b9",
+  "predecessor_report": {
+    "bytes": 10181,
+    "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-01/report.json",
+    "sha256": "0df2607f16d188119079fa512c8a9d611816c1d2e6c74f911920bc6b71fbd8aa"
+  },
+  "python": "Python3.14.4, original formal version; original verified CI3.12.14 differs",
+  "schema": "hepta.original-proof-tail-continuation.v1",
+  "source_after": {
+    "head": "445aca8deff3a7e753beca8370e811e57951da09",
+    "tracked_status": "",
+    "tree": "84bcea469ae613998a8dccffcd10d980b136625f"
+  },
+  "source_before": {
+    "head": "445aca8deff3a7e753beca8370e811e57951da09",
+    "tracked_status": "",
+    "tree": "84bcea469ae613998a8dccffcd10d980b136625f"
+  },
+  "source_unchanged": true,
+  "steps": [
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/dot-p0-package-be1f6ba90635/package-venv/bin/python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_safe_core",
+        "tests.test_hia_safe_core_artifact",
+        "tests.test_hia_safe_core_cmovne",
+        "tests.test_hia_safe_core_constant_branch",
+        "tests.test_hia_safe_core_unsigned_casts",
+        "tests.test_hia_safe_core_unsigned_shifts",
+        "tests.test_hia_safe_core_unsigned_multiply",
+        "tests.test_hia_safe_core_unsigned_division",
+        "tests.test_hia_safe_core_signed",
+        "tests.test_hia_safe_core_loader_contract",
+        "tests.test_hia_verified_scalar",
+        "tests.test_hia_verified_scalar_checked",
+        "tests.test_hia_verified_scalar_shifts",
+        "tests.test_hia_verified_scalar_multiply",
+        "tests.test_hia_verified_scalar_division",
+        "tests.test_hia_verified_scalar_signed",
+        "tests.test_hia_verified_image",
+        "tests.test_hia_verified_source",
+        "tests.test_hia_verified_input_identity",
+        "tests.test_hia_verified_input_native",
+        "tests.test_hia_verified_solver_identity",
+        "tests.test_hia_verified_simd",
+        "tests.test_hia_verified_simd_alpha",
+        "tests.test_hia_verified_simd_unroll_check",
+        "tests.test_hia_verified_simd_unroll",
+        "tests.test_hia_verified_simd_build_limits",
+        "tests.test_hia_verified_simd_wide_check",
+        "tests.test_hia_verified_simd_wide",
+        "tests.test_hia_verified_simd_copy_tail_check",
+        "tests.test_hia_verified_simd_copy_tail",
+        "tests.test_hia_verified_simd_bounded_tail_check",
+        "tests.test_hia_verified_simd_refined",
+        "tests.test_hia_verified_simd_single_byte",
+        "tests.test_hia_verified_kernel_layout_protocol",
+        "tests.test_hia_verified_kernel_layout_receipts",
+        "tests.test_hia_verified_signed_benchmark",
+        "tests.test_hia_verified_signed_source",
+        "tests.test_hia_verified_cpu",
+        "tests.test_hia_verified_kernel_load",
+        "tests.test_hia_verified_scalar_load",
+        "tests.test_hia_verified_cli",
+        "tests.test_hia_agent_native_solver_initialization",
+        "tests.test_hia_agent_entry",
+        "tests.test_hia_cli_native.CliSourceTests",
+        "tests.test_hia_program_native.DirectObjectTests.test_route_inventory_names_explicit_direct_machine_selection",
+        "tests.test_hia_verified_kernel"
+      ],
+      "elapsed_seconds": 405.4885462978855,
+      "name": "00-original-verified-test-selection",
+      "stderr": {
+        "bytes": 41141,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-02/00-original-verified-test-selection.stderr.log",
+        "sha256": "f7cc8880ca4fccf37b42bb0eeecfe71ac67446349aaa8df8b292eaf854756827"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/HeptaRuntimeTasks/dot-hia-native-owner-20261203/D445aca8d-original-proof-tails-02/00-original-verified-test-selection.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 405.37126860627905
+    }
+  ]
+}
