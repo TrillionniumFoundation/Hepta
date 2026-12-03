@@ -1,0 +1,69 @@
+name: Original D9d owner receipts and metadata
+on:
+  push:
+    branches:
+      - 'codex/evidence-d9d-original-owner-metadata-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-owners:
+    name: Original ${{ matrix.case }} owner metadata
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [formal, verified, core]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the isolated four-file observer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select a new private output root
+        shell: bash
+        run: echo "CUSTODY=$RUNNER_TEMP/d9d-original-${{ matrix.case }}-owner-metadata-v1" >> "$GITHUB_ENV"
+      - name: Check raw owner and complete metadata readers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B observer/.github/scripts/test_d9d_owner_metadata.py \
+            "$GITHUB_WORKSPACE/observer/.github/scripts/read_d9d_owner_metadata.py"
+      - name: Read complete already verified export and original receipts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$CUSTODY"
+          set +e
+          timeout --signal=TERM --kill-after=3s 300s \
+            python3 -I -B observer/.github/scripts/read_d9d_owner_metadata.py \
+            --case '${{ matrix.case }}' --output "$CUSTODY/metadata" \
+            --source "$GITHUB_WORKSPACE/observer" \
+            > "$CUSTODY/stdout" 2> "$CUSTODY/stderr"
+          result=$?
+          set -e
+          cat "$CUSTODY/stdout"
+          cat "$CUSTODY/stderr" >&2
+          printf '%s\n' "$result" > "$CUSTODY/actual-returncode.txt"
+          if [ "$result" -ne 0 ]; then exit "$result"; fi
+          test -f "$CUSTODY/metadata/report.json"
+          test ! -e "$CUSTODY/metadata/failure.json"
+      - name: Retain original bytes, complete read indexes, and actual terminal
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: D9d-original-${{ matrix.case }}-owner-metadata
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 9
+          path: |
+            ${{ env.CUSTODY }}/stdout
+            ${{ env.CUSTODY }}/stderr
+            ${{ env.CUSTODY }}/actual-returncode.txt
+            ${{ env.CUSTODY }}/metadata/*.json
