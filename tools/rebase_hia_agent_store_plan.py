@@ -4,7 +4,10 @@ This developer migration command writes a separate candidate directory. It
 first reproduces every previous raw image and every previous filtered image.
 Observed native function records map the existing leaf patches to the new
 compiler; the replacement bytes and the source programs remain unchanged.
-The native word filter validates its complete input frame SHA, then native
+An explicit loader-source migration may replace only the loader with the
+mechanically regenerated guarded SHA source, after all original images have
+been reproduced. It cannot be combined with --check. The native word filter
+validates its complete input frame SHA, then native
 bundle and root packers build every resulting image. The ordinary release
 continues to require the checked-in exact pins and never invokes this tool.
 Use the same compiler for both arguments with --check for a current-plan
@@ -12,12 +15,13 @@ reproducibility check. This tool never overwrites the checked-in contract.
 """
 from pathlib import Path
 from hashlib import sha256
-import argparse,copy,ctypes,json,re,struct,subprocess,sys,traceback
+import argparse,copy,ctypes,json,os,re,stat,struct,subprocess,sys,traceback
 F=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--previous-compiler',required=True,type=Path)
 parser.add_argument('--compiler',required=True,type=Path)
 parser.add_argument('--output',required=True,type=Path)
+parser.add_argument('--loader-source',type=Path,help='explicit mechanical guarded-SHA loader migration; other units and all original reproduction gates remain unchanged')
 parser.add_argument('--check',action='store_true',help='require exact regeneration of the checked-in plan, filter, packer and adapter')
 args=parser.parse_args();D=args.output;D.mkdir(mode=0o700)
 sys.path.insert(0,str(F))
@@ -30,6 +34,33 @@ oldcompiler=args.previous_compiler;compiler=args.compiler
 root=F/'examples/hia_bootstrap/agent_store';original=json.loads((root/'build-plan.json').read_text());plan=copy.deepcopy(original);filter_source=(root/'word_filter.hepta').read_text()
 source_paths=[Path(__file__).resolve(),root/'build-plan.json',root/'word_filter.hepta',root/'bundle_packer.hepta',root/'packer.hepta',F/'tools/hia_agent_store_syscalls.S',*[root/v['source'] for v in original['units'].values()]]
 captured_sources={str(p.relative_to(F)):p.read_bytes() for p in source_paths}
+loader_override=None;loader_observation=None;loader_path=None
+if args.loader_source is not None:
+ if args.check:raise ValueError('loader-source migration cannot replace current-plan check')
+ from tools import generate_hia_agent_store_loader_sha_inline as loader_author
+ author_path=F/'tools/generate_hia_agent_store_loader_sha_inline.py'
+ captured_sources[str(author_path.relative_to(F))]=author_path.read_bytes()
+ loader_path=args.loader_source.absolute()
+ fields=('st_dev','st_ino','st_mode','st_nlink','st_uid','st_gid','st_size','st_mtime_ns','st_ctime_ns')
+ def capture_loader():
+  info=loader_path.lstat()
+  if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_uid!=os.geteuid()
+      or info.st_mode&0o022 or not 0<info.st_size<=1<<20):
+   raise ValueError('unsafe explicit loader source')
+  fd=os.open(loader_path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
+  try:
+   def identity(s):return tuple(getattr(s,n)for n in fields)
+   if identity(os.fstat(fd))!=identity(info):raise ValueError('loader source changed before capture')
+   with os.fdopen(os.dup(fd),'rb')as stream:raw=stream.read((1<<20)+1)
+   if len(raw)!=info.st_size or identity(os.fstat(fd))!=identity(info) or identity(loader_path.lstat())!=identity(info):
+    raise ValueError('loader source changed during capture')
+  finally:os.close(fd)
+  return raw,identity(info)
+ loader_override,loader_observation=capture_loader()
+ original_loader=captured_sources['examples/hia_bootstrap/agent_store/'+original['units']['loader']['source']]
+ if loader_override!=loader_author.render(original_loader.decode()).encode():
+  raise ValueError('loader-source is not the exact mechanical guarded-SHA derivation')
+
 compiler_pins={str(p):sha256(p.read_bytes()).hexdigest() for p in [oldcompiler,compiler]}
 r={'source_identity':{n:sha256(b).hexdigest() for n,b in captured_sources.items()},'phase':'compile','items':{},'module_receipts':{},'negative_cases':[],'compiler_sha256':sha256(compiler.read_bytes()).hexdigest(),'old_compiler_sha256':sha256(oldcompiler.read_bytes()).hexdigest()}
 def save():(D/'status.json').write_text(json.dumps(r,indent=2)+'\n')
@@ -112,7 +143,8 @@ try:
  for name,spec in original['units'].items():
   source=(root/spec['source']).read_bytes()
   oldpath,old,oldreceipt=compile_one('old-'+name,source,oldcompiler,'id' in spec)
-  newpath,new,newreceipt=compile_one('new-'+name,source,compiler,'id' in spec)
+  newsource=loader_override if name=='loader' and loader_override is not None else source
+  newpath,new,newreceipt=compile_one('new-'+name,newsource,compiler,'id' in spec)
   old_raw[name]=old;new_raw[name]=new;old_receipts[name]=oldreceipt;new_receipts[name]=newreceipt
   if 'id' not in spec:continue
   assert dig(old)==spec['raw_sha256'],(name,'old raw mismatch')
@@ -193,6 +225,9 @@ try:
  verify_placement(elf,binding,parts,instructions=(b'\xe8',b'\xe8',b'\x48\x8d\x35',b'\xe8'))
  (D/'build-plan.json').write_text(json.dumps(plan,indent=2)+'\n');(D/'patch-function-map.json').write_text(json.dumps(shapes,indent=2)+'\n')
  assert all((F/n).read_bytes()==b for n,b in captured_sources.items()),'source changed during regeneration'
+ if loader_path is not None:
+  assert capture_loader()==(loader_override,loader_observation),'explicit loader source changed during regeneration'
+  r['loader_source_override']={'path':str(loader_path),'bytes':len(loader_override),'sha256':dig(loader_override),'original_sha256':dig(original_loader),'all_other_units_unchanged':True}
  assert all(sha256(Path(p).read_bytes()).hexdigest()==pin for p,pin in compiler_pins.items()),'compiler changed during regeneration'
  if args.check:
   assert (D/'build-plan.json').read_bytes()==(root/'build-plan.json').read_bytes(),'current plan is not reproducible'
