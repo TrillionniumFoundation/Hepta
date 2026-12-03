@@ -74,8 +74,16 @@ def _mapped_image_identity(selected, source, schema, factory):
     mapping = selected._mapping
     _require(type(mapping) is mmap.mmap and not mapping.closed and
              0 < len(mapping) <= MAX_IMAGE_BYTES, "selected native mapping is unavailable or unbounded")
+    entry = selected._entry
+    _require(isinstance(entry, ctypes._CFuncPtr), "selected entry is not a native function")
+    argument_types = entry.argtypes
+    _require(type(argument_types) is tuple and len(argument_types) == 6
+             and all(actual is expected for actual, expected in
+                     zip(argument_types, (ctypes.c_void_p, ctypes.c_uint64) * 3))
+             and entry.restype is ctypes.c_uint64 and entry.errcheck is None,
+             "selected native callable ABI differs from the fixed three-buffer interface")
     size = len(mapping)
-    address = ctypes.cast(selected._entry, ctypes.c_void_p).value
+    address = ctypes.cast(entry, ctypes.c_void_p).value
     _require(type(address) is int and address == selected._image_address and size == selected._image_size,
              "selected native callable does not address its captured mapping")
     mapped_range = None

@@ -164,5 +164,68 @@ class NativeInputIdentityTests(unittest.TestCase):
         self.assertEqual(selected.admitted_source_sha256, sha256(SOURCE.read_bytes()).hexdigest())
 
 
+    @staticmethod
+    def entry_abi_mutations():
+        class ComparablePointer:
+            def from_param(self, value):
+                raise AssertionError("a changed ABI must never be invoked")
+            def __eq__(self, other):
+                return other is ctypes.c_void_p
+        disguised = (ComparablePointer(), ctypes.c_uint64) * 3
+        assert disguised == (ctypes.c_void_p, ctypes.c_uint64) * 3
+        return (("restype", ctypes.c_uint32), ("argtypes", ()),
+                ("argtypes", disguised),
+                ("errcheck", lambda result, function, arguments: result))
+
+    def test_same_cached_callable_abi_changes_are_refused_before_selection(self):
+        self.select()
+        selected = installed_hasher(str(self.manifest))
+        entry = selected._entry
+        mutations = self.entry_abi_mutations()
+        for field, value in mutations:
+            prior = getattr(entry, field)
+            try:
+                setattr(entry, field, value)
+                with self.subTest(field=field), input_execution_scope():
+                    with self.assertRaisesRegex(VerifiedInputRejected, "callable ABI"):
+                        installed_hasher(str(self.manifest))
+            finally:
+                if field == "errcheck" and prior is None:
+                    del entry.errcheck
+                else:
+                    setattr(entry, field, prior)
+            with input_execution_scope() as scope:
+                self.assertIs(installed_hasher(str(self.manifest)), selected)
+                self.assertEqual(payload_sha256(PAYLOAD), DIGEST)
+                self.assertEqual(len(scope.finish()["native_helpers"]), 1)
+
+    def test_same_rx_callable_abi_changes_are_refused_at_scope_completion(self):
+        self.select()
+        with input_execution_scope() as scope:
+            self.assertEqual(payload_sha256(PAYLOAD), DIGEST)
+            selected = installed_hasher(str(self.manifest))
+            entry = selected._entry
+            address, image = ctypes.cast(entry, ctypes.c_void_p).value, selected._mapping[:]
+            mutations = self.entry_abi_mutations()
+            for field, value in mutations:
+                prior = getattr(entry, field)
+                try:
+                    setattr(entry, field, value)
+                    with self.subTest(field=field):
+                        self.assertIs(selected._entry, entry)
+                        self.assertEqual(ctypes.cast(entry, ctypes.c_void_p).value, address)
+                        self.assertEqual(selected._mapping[:], image)
+                        with self.assertRaisesRegex(VerifiedInputRejected, "callable ABI"):
+                            scope.finish()
+                finally:
+                    if field == "errcheck" and prior is None:
+                        del entry.errcheck
+                    else:
+                        setattr(entry, field, prior)
+                self.assertEqual(payload_sha256(PAYLOAD), DIGEST)
+                self.assertEqual(len(scope.finish()["native_helpers"]), 1)
+
+
+
 if __name__ == "__main__":
     unittest.main()

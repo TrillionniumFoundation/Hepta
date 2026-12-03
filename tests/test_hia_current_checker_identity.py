@@ -311,5 +311,87 @@ print(json.dumps({'verified':True,'still_absent':sorted(absent)}))
                     helpers._ACTIVE.images[key] = original
 
 
+    @contextmanager
+    def changed_entry_abi(self, entry, field, value):
+        prior = getattr(entry, field)
+        try:
+            setattr(entry, field, value)
+            yield
+        finally:
+            if field == "errcheck" and prior is None:
+                del entry.errcheck
+            else:
+                setattr(entry, field, prior)
+
+    @staticmethod
+    def entry_abi_mutations():
+        class ComparablePointer:
+            def from_param(self, value):
+                raise AssertionError("a changed ABI must never be invoked")
+            def __eq__(self, other):
+                return other is ctypes.c_void_p
+        disguised = (ComparablePointer(), ctypes.c_uint64) * 3
+        assert disguised == (ctypes.c_void_p, ctypes.c_uint64) * 3
+        return (("restype", ctypes.c_uint32), ("argtypes", ()),
+                ("argtypes", disguised),
+                ("errcheck", lambda result, function, arguments: result))
+
+    def test_in_place_callable_abi_changes_are_refused_before_first_observation(self):
+        manifest = self.manifest()
+        selected = native.NativeJsonPreflight(RETURN_ZERO, sha256(RETURN_ZERO).hexdigest())
+        selected._bind_manifest_source(sha256(native.SOURCE.read_bytes()).hexdigest())
+        for field, value in self.entry_abi_mutations():
+            with self.subTest(field=field), self.changed_entry_abi(selected._entry, field, value):
+                with identity.checker_scope(_CHECKER_INPUTS) as scope:
+                    with self.assertRaisesRegex(identity.CurrentCheckerIdentityRejected, "callable ABI"):
+                        scope.observe(str(manifest), native.SOURCE, native.SCHEMA,
+                                      native.NativeJsonPreflight, selected, "installed")
+            # A restored declaration remains legal; no changed-ABI call is executed.
+            with identity.checker_scope(_CHECKER_INPUTS) as scope:
+                scope.observe(str(manifest), native.SOURCE, native.SCHEMA,
+                              native.NativeJsonPreflight, selected, "installed")
+                self.assertEqual(selected._entry(None, 0, None, 0, None, 0), 0)
+                self.assertEqual(len(scope.finish()["observed_native_images"]), 1)
+
+    def test_in_place_callable_abi_changes_are_refused_at_terminal_with_same_rx_owner(self):
+        manifest = self.manifest()
+        with identity.checker_scope(_CHECKER_INPUTS) as scope:
+            selected = native.installed_preflight(str(manifest))
+            original_entry = selected._entry
+            original_address = ctypes.cast(original_entry, ctypes.c_void_p).value
+            original_image = selected._mapping[:]
+            for field, value in self.entry_abi_mutations():
+                with self.subTest(field=field), self.changed_entry_abi(original_entry, field, value):
+                    self.assertIs(selected._entry, original_entry)
+                    self.assertEqual(ctypes.cast(selected._entry, ctypes.c_void_p).value, original_address)
+                    self.assertEqual(selected._mapping[:], original_image)
+                    with self.assertRaisesRegex(identity.CurrentCheckerIdentityRejected, "callable ABI"):
+                        scope.finish()
+                self.assertEqual(len(scope.finish()["observed_native_images"]), 1)
+
+    def test_late_package_callback_cannot_hide_an_in_place_callable_abi_change(self):
+        default, captured = self.package()
+        with identity.checker_scope(_CHECKER_INPUTS) as scope, \
+             patch.object(default, "_capture_package", return_value=captured):
+            first, second = default.default_core_admission(), default.default_core_admission()
+            entry = first._entry
+            binding = second._default_package_binding
+            original_check, original_restype = binding.check_files, entry.restype
+
+            def late_abi_change():
+                original_check()
+                entry.restype = ctypes.c_uint32
+
+            try:
+                with patch.object(binding, "check_files", late_abi_change):
+                    with self.assertRaisesRegex(identity.CurrentCheckerIdentityRejected, "callable ABI"):
+                        scope.finish()
+                self.assertIs(first._entry, entry)
+            finally:
+                entry.restype = original_restype
+            self.assertEqual(len(scope.finish()["observed_native_images"]), 2)
+
+
+
 if __name__ == "__main__":
     unittest.main()
