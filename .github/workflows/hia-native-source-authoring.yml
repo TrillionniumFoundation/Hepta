@@ -140,6 +140,9 @@ jobs:
           sys.path.insert(0, os.environ['GITHUB_WORKSPACE'])
           sys.argv = ['unittest', '-v',
               'tests.test_hia_cold_source_bindings',
+              'tests.test_hia_release_compiler_bindings',
+              'tests.test_hia_proof_source_domain',
+              'tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests',
               'tests.test_hia_selfhost_compiler_profiles',
               'tests.test_hia_ndu_construction_profile',
               'tests.test_hia_ndu_component_source_admission',
@@ -191,90 +194,65 @@ jobs:
           after = json.loads(native)
           old_files = before['source_identity']['files']
           new_files = after['source_identity']['files']
-          # One current source tree: existing Worker startup/SHA, Store loader
-          # and session, compiler profile, and exact source-bound cold plans.
-          # This fixed map is populated only from independently reviewed source
-          # bytes; the native producer must preserve every other contract field.
+          # Preserve the current Worker, Store, compiler and cold source
+          # profile. Only these fourteen retained release DAGs adopt its
+          # actual constructed compiler/kit and embedded sidecar identities.
           native_patch = {
-              "docs/HIA_COLD_PLAN_CATALOG.json": {
-                  "bytes": 13196,
-                  "sha256": "e8c58eafd998af08841cf1bb0483a39ed638ef39c85f068cc4a8dd84500e4956"
+              "examples/hia_bootstrap/release_stage_background_core.hiastd": {
+                  "bytes": 176889,
+                  "sha256": "1a721c91af49f2d628b378055652bf44a27412fedf060c3aeb96a79fff85658b"
               },
-              "docs/HIA_NATIVE_NDU_RANK_BUILD.json": {
-                  "bytes": 19458,
-                  "sha256": "8d43912c52c73e6e8d49c3f94a53b2419a264fddfc76169bd55f27d8d3e23da2"
+              "examples/hia_bootstrap/release_stage_background_rank.hiastd": {
+                  "bytes": 53297,
+                  "sha256": "4b8e4b5fb1d5d4e9e3dbf96838d4c86f7e5bc5393fb55caea5859899fe51fc5b"
               },
-              "docs/HIA_NATIVE_SELFHOST_METADATA.json": {
-                  "bytes": 158059,
-                  "sha256": "8e672caa6f05dfea3c2c790f01b5d1b42a507235ee7da0cedb24b54fb43579c0"
+              "examples/hia_bootstrap/release_stage_generation_frontend.hiastd": {
+                  "bytes": 42724,
+                  "sha256": "6c96c5dad3b18d5aa1cb8688554608d4b40709fd36fb6b9cc7b81394f126bc7c"
               },
-              "examples/hia_bootstrap/agent_store/build-plan.json": {
-                  "bytes": 27864,
-                  "sha256": "31948dd9619691ff958d1fd090bace07146bca9ec6bccf798e273ba0c0dcf12f"
+              "examples/hia_bootstrap/release_stage_generation_prepare.hiastd": {
+                  "bytes": 44769,
+                  "sha256": "5bc2af05a411c14ce52f4771dca17649360a8ce569adac129a8ef3ffa542e04a"
               },
-              "examples/hia_bootstrap/agent_store/loader.hepta": {
-                  "bytes": 141628,
-                  "sha256": "f4e17b34f0b04756e05eb3d1a5030f8c26e92b6350ec5d71ffdd14387de1660c"
+              "examples/hia_bootstrap/release_stage_generation_root.hiastd": {
+                  "bytes": 107716,
+                  "sha256": "5b664bde7835adb3fd40289cc3862302bb10b0786c4430334b0bac618659b6db"
               },
-              "examples/hia_bootstrap/agent_store/word_filter.hepta": {
-                  "bytes": 99826,
-                  "sha256": "8152a72b09e9318e31d019956606b6f2957d520d781f3f1d9619f028f1774712"
+              "examples/hia_bootstrap/release_stage_generation_sidecar.hiastd": {
+                  "bytes": 71117,
+                  "sha256": "eda0321d18a9f3b8bd2c5b61d8de9ad91d822913bd77304f71b226758d4a3d0f"
               },
-              "examples/hia_bootstrap/cold_plans/base.hiacases": {
-                  "bytes": 1340550,
-                  "sha256": "82cb6bcd2951408b39be5bb75d0fc7fa1d6c55d623df282ba418e951fb3dd184"
+              "examples/hia_bootstrap/release_stage_llvm_budget.hiastd": {
+                  "bytes": 24371,
+                  "sha256": "10c418b840e558aa229f5dd9313582d46fad7973bb480e56594966c77224f7de"
               },
-              "examples/hia_bootstrap/cold_plans/modified-names.hiacases": {
-                  "bytes": 2782741,
-                  "sha256": "274566b1b2851d0881c79b7c5113cf7b7b22770961872c2f50b54aa56ead7c08"
+              "examples/hia_bootstrap/release_stage_llvm_engine.hiastd": {
+                  "bytes": 26156,
+                  "sha256": "65732e5f8e041eeefeffeaad4dd9a42f16199c3ba0a9094a50077171f3b1e3d6"
               },
-              "examples/hia_bootstrap/cold_plans/original-names.hiacases": {
-                  "bytes": 2782741,
-                  "sha256": "9de906e8232d36034f3f039715d50808e9383ce90c4ddcc16a427339d7b20e99"
+              "examples/hia_bootstrap/release_stage_llvm_public.hiastd": {
+                  "bytes": 96804,
+                  "sha256": "a75957cd3c36c3c15f8bd46e2171ee60c4e1ee38ff2b96e0646b72944f17a69c"
               },
-              "examples/hia_bootstrap/cold_plans/reference-core.hiacases": {
-                  "bytes": 64761,
-                  "sha256": "1a2ecfc76bc4889ca7b9764556a9538ddc807c8812aa478937fc9c2593589c21"
+              "examples/hia_bootstrap/release_stage_proof.hiastd": {
+                  "bytes": 53715,
+                  "sha256": "9eddf27cd812b1ae0b7d30cf61fab6b6848df68307e62af1280226ab2d90586c"
               },
-              "examples/hia_bootstrap/cold_plans/reference-names.hiacases": {
-                  "bytes": 1184737,
-                  "sha256": "666a5aa977f452cea4c85137a20c3725493964f8a865f596f74c061ae65ebc7b"
+              "examples/hia_bootstrap/release_stage_service_slot_lease.hiastd": {
+                  "bytes": 42168,
+                  "sha256": "717fe8db5a971570ce16dcbd6cdcc44c19b223c66f67ff155f85e1e9f5a5d369"
               },
-              "examples/hia_bootstrap/ndu_package_members.hepta": {
-                  "bytes": 274660,
-                  "sha256": "691493e2d0893bbfba98a30d8d3c71dd739e742693f339dc0b453bd09ad367c0"
+              "examples/hia_bootstrap/release_stage_service_slot_lease_entry.hiastd": {
+                  "bytes": 30307,
+                  "sha256": "babdd2fb9a603e9cae8f307728ab7f664448b58e2b20551b6d8a87596cf612fd"
               },
-              "examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd": {
-                  "bytes": 102332,
-                  "sha256": "fc898dffeed47f301aaa7dddba55f90d0c2b94650b8fc944656ddcd96c5f9860"
+              "examples/hia_bootstrap/release_stage_value.hiastd": {
+                  "bytes": 29267,
+                  "sha256": "3528254d673369e97d4a96f90b394db52ee5fe1b24c60e8d04456b7bfbc264ff"
               },
-              "examples/hia_bootstrap/release_stage_sources.tsv": {
-                  "bytes": 116094,
-                  "sha256": "69bbc5e47ae8adfed8fe137e6f5ee192f46b271287cbcf610b66fb911cb4304d"
-              },
-              "examples/hia_bootstrap/selfhost.hepta": {
-                  "bytes": 474369,
-                  "sha256": "0b0ddafaa053e93023f7aafb91150c55ce3d242044c1a3add8e80f7559223315"
-              },
-              "examples/hia_bootstrap/worker_bootstrap_flow.hepta": {
-                  "bytes": 137728,
-                  "sha256": "12e030b9ef447d6bb7cc5b9ae7779a5dc5c44f34da8eddf6329725264c86b9dc"
-              },
-              "examples/hia_bootstrap/worker_bootstrap_flow_packer.hepta": {
-                  "bytes": 138096,
-                  "sha256": "42d3b53e01851141baa17339f1cec28d3a454014c1e24d1b310ec92873ddf6a7"
-              },
-              "examples/hia_bootstrap/worker_discovery_flow.hepta": {
-                  "bytes": 102263,
-                  "sha256": "3c33183f311fae36430143db93b8064bba3bffc3d182e1b36120546fcfc7d041"
-              },
-              "examples/hia_bootstrap/worker_discovery_flow_packer.hepta": {
-                  "bytes": 117567,
-                  "sha256": "f01aff5320f2bd83ff3db8024697171f83fb0c911a18e8967c13dde513f8c7c9"
-              },
-              "examples/hia_bootstrap/release_stage_additional.hiastd": {
-                  "bytes": 52878,
-                  "sha256": "abb935b64c3648c917e1fda72d3f346c0e8eb188166786ee25f51091114f123e"
+              "examples/hia_bootstrap/release_stage_value_extension.hiastd": {
+                  "bytes": 37499,
+                  "sha256": "cde89439e699966c564216c62e1cc294f8deb94b19b3fc154ce7ac0c4dd84a4b"
               }
           }
           assert len(new_files) == len(old_files) == 1881 and set(new_files) == set(old_files)
@@ -282,9 +260,10 @@ jobs:
           expected['source_identity']['files'] = new_files
           metadata = json.loads((source / 'docs/HIA_NATIVE_SELFHOST_METADATA.json').read_bytes())
           profile_key = 'native_cold_compiler_source_bindings'
-          assert profile_key not in before
-          expected[profile_key] = metadata[profile_key]
-          expected['native_cold_qualification']['phase_plan_catalog'] = metadata['native_cold_qualification']['phase_plan_catalog']
+          assert before[profile_key] == metadata[profile_key]
+          assert (source / 'docs/HIA_NATIVE_SELFHOST_METADATA.json').read_bytes() == subprocess.check_output(
+              ['/usr/bin/git', 'show', 'HEAD:docs/HIA_NATIVE_SELFHOST_METADATA.json'], cwd=source)
+          assert before['native_cold_qualification']['phase_plan_catalog'] == metadata['native_cold_qualification']['phase_plan_catalog']
           assert expected == after, 'unreviewed native contract metadata or original acceptance changed'
           assert metadata[profile_key]['schema'] == 'hepta.hia.cold-compiler-source-bindings.v2'
           assert metadata[profile_key]['preserved'] == {
@@ -305,6 +284,20 @@ jobs:
           assert sum(len(p['literal_bindings']) for p in metadata[profile_key]['plans']) == 10
           assert sum(len(p.get('source_statistic_bindings', [])) for p in metadata[profile_key]['plans']) == 4
           assert metadata[profile_key]['whole_cold_qualified'] is False
+          sys_path = str(source)
+          import sys
+          sys.path.insert(0, sys_path)
+          from tools.hia_release_compiler_bindings import render_all, metadata as release_metadata
+          release_outputs, release_records = render_all(source)
+          assert set(release_outputs) == set(native_patch)
+          assert sum(row['nodes'] for row in release_records.values()) == 14224
+          assert sum(row['publications'] for row in release_records.values()) == 28
+          assert all(row['original_complete_inverse'] for row in release_records.values())
+          assert all((source / name).read_bytes() == raw for name, raw in release_outputs.items())
+          release_doc = (source / 'docs/HIA_NATIVE_RELEASE_COMPILER_BINDINGS.json').read_bytes()
+          assert release_doc == release_metadata(release_records)
+          assert release_doc == subprocess.check_output(
+              ['/usr/bin/git', 'show', 'HEAD:docs/HIA_NATIVE_RELEASE_COMPILER_BINDINGS.json'], cwd=source)
           for name, digest in new_files.items():
               assert sha256((source / name).read_bytes()).hexdigest() == digest, name
           for name, expected_pin in native_patch.items():
@@ -377,7 +370,8 @@ jobs:
           }
           assert (source / 'examples/hia_bootstrap/cold_report_admit.hepta').read_bytes() == (
               source / 'examples/hia_bootstrap/source_release_cold_admit.hepta').read_bytes()
-          required_checks = {'compiler-source-bindings', 'worker-native-authority-check', 'cold_report_admit-check',
+          required_checks = {'compiler-source-bindings', 'release-compiler-bindings', 'release-compiler-bindings-check',
+                             'worker-native-authority-check', 'cold_report_admit-check',
                              'source_release_cold_admit-check', 'release-contract-check'}
           completed_checks = {row['label'] for row in prep['calls'] if row['returncode'] == 0}
           assert required_checks <= completed_checks

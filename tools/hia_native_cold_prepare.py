@@ -69,6 +69,7 @@ def main():
         path.write_text(json.dumps(value, indent=2) + "\n")
     try:
         module("compiler-source-bindings", "tools.generate_hia_cold_source_bindings", ["--check"])
+        module("release-compiler-bindings", "tools.hia_release_compiler_bindings", ["--check"])
         module("release-source-dependencies", "tools.hia_native_release_dependencies", ["--check-source-files"])
         sys.path.insert(0, str(source))
         from tools.hia_native_worker_source_authority import load_native_source_authority, _object
@@ -167,6 +168,7 @@ def main():
             module(name + "-check", "tools.generate_hia_" + name,
                    ["--contract-root", str(source), "--native-source-authority", str(authority_path), "--check"])
         module("release-stage-recipes-check", "tools.generate_hia_release_stage_recipes", ["--check"])
+        module("release-compiler-bindings-check", "tools.hia_release_compiler_bindings", ["--check"])
         module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])
         assert authority_path.read_bytes() == authority_raw and metadata_path.read_bytes() == metadata_raw
         files = {}

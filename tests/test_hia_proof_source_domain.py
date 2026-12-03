@@ -9,6 +9,7 @@ from unittest import mock
 
 from tools import generate_hia_proof_cold_sha256_nonalias as leaf
 from tools import generate_hia_proof_native_release as author
+from tools import hia_release_compiler_bindings as compiler_bindings
 from tools.generate_hia_native_controller_release import current_source_compiler
 from tools.hia_native_release_dependencies import read_recipe, release_dependencies, check_authorities
 
@@ -34,11 +35,14 @@ class ProofSourceDomainTests(unittest.TestCase):
         self.assertNotIn(author.COLD_SHA_PATH, decoded["sources"])
         self.assertEqual(decoded["publications"], list(author.PUBLISHED))
         recipe, paths, resources = author.build_recipe()
-        self.assertEqual(recipe.binary(), raw)
+        bound, original, _ = compiler_bindings.projected(raw, "proof")
+        self.assertEqual(recipe.binary(), original)
+        self.assertEqual(bound, raw)
         self.assertIn(leaf.SOURCE_PATH, paths)
         self.assertNotIn(author.COLD_SHA_PATH, paths + resources)
         compiler = current_source_compiler(self.record["compiler"])
-        self.assertIn(bytes.fromhex(compiler["sha256"]), raw)
+        self.assertIn(bytes.fromhex(compiler["sha256"]), original)
+        self.assertIn(bytes.fromhex(compiler_bindings.CURRENT["source_builder"]["sha256"]), raw)
 
     def test_release_and_native_authorities_include_the_actual_new_input(self):
         dependency = release_dependencies(ROOT)
