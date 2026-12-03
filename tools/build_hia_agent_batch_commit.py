@@ -57,7 +57,7 @@ def assemble_adapter(output, adapter, source):
     object_path = Path(adapter).name + '.o'
     commands = {
         'relocations': ['readelf', '-r', object_path],
-        'symbols': ['nm', '-n', object_path],
+        'symbols': ['nm', '--target=elf64-x86-64', '-n', object_path],
         'text': ['objcopy', '-O', 'binary', '-j', '.text', object_path, 'adapter.text.bin'],
     }
     observations = {}

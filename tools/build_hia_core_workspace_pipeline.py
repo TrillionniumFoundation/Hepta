@@ -14,10 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
-from tools.build_hia_json_preflight import build as build_candidate
+from tools.build_hia_json_preflight import admit_cold_build, build as build_candidate, current_sources
 import struct
 from tools.generate_hia_core_workspace_pipeline import MAGIC,BUNDLE_LIMIT
-from tools.hia_selfhost_contract import CONTRACT_PATH,PROFILE,validate_contract
+from tools.hia_selfhost_contract import PROFILE
 from tools.qualify_hia_selfhost import compile_stage
 from tools.qualify_hia_selfhost_cli import inspect_executable
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
@@ -30,27 +30,14 @@ SOURCES=('examples/hia_bootstrap/core_workspace_json.hepta',
          'examples/hia_bootstrap/selfhost.hepta')
 
 
-def current_sources():
-    contract=validate_contract()
-    return {**contract['source_identity']['files'],
-            CONTRACT_PATH:sha256((ROOT/CONTRACT_PATH).read_bytes()).hexdigest()}
-
-
 def build(output,compiler,cold_report):
     paths=[compiler,cold_report,*(ROOT/name for name in SOURCES)]
-    pins={p:p.read_bytes() for p in paths};cold=json.loads(pins[cold_report]);sources=current_sources()
-    required={'export_manifest_matches_qualification','isolated_python_without_site',
-        'nested_full_qualification_pass','nested_process_exit_zero','no_ancestor_git_identity',
-        'no_bytecode_cache_created','no_inherited_home_or_python_cache','no_inherited_seed_or_successor_images',
-        'origin_hashes_preserved','owned_process_tree_cleanup_confirmed','source_export_hashes_preserved'}
-    if (type(cold) is not dict or cold.get('schema')!='hepta.hia.selfhost-cold-replay.v1'
-            or cold.get('status')!='COLD_SELFHOST_REPLAY_PASS'
-            or type(cold.get('returncode')) is not int or cold['returncode']!=0
-            or cold.get('profile')!=PROFILE or cold.get('source_manifest')!=sources
-            or type(cold.get('checks')) is not dict or set(cold['checks'])!=required
-            or any(value is not True for value in cold['checks'].values())
-            or cold.get('generation_sha256')!=[sha256(pins[compiler]).hexdigest()]*3
-            or any(sources.get(name)!=sha256(pins[ROOT/name]).hexdigest() for name in SOURCES)):
+    pins={p:p.read_bytes() for p in paths}
+    try:
+        sources=admit_cold_build(pins[compiler],pins[cold_report])
+    except ValueError as error:
+        raise ValueError('completed matching-source cold qualification required for native workspace pipeline') from error
+    if any(sources.get(name)!=sha256(pins[ROOT/name]).hexdigest() for name in SOURCES):
         raise ValueError('completed matching-source cold qualification required for native workspace pipeline')
     output.mkdir(mode=0o700)
     images={};manifest_inputs={}

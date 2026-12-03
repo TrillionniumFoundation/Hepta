@@ -18,6 +18,7 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_source_build import _check_pack_output
 from tools.generate_hia_release_install import MAGIC
 from tools.qualify_hia_selfhost import compile_stage, invoke
@@ -49,8 +50,8 @@ def build(output: Path, compiler: Path, cold_report: Path, *, kind='installer'):
     }[kind]
     source_bytes = {name: (ROOT/name).read_bytes() for name in sources}
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
-    if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
-        raise ValueError('release tool source missing from matching cold contract')
+    binding = capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
+                                     admitted, source_bytes, root=ROOT)
     output.mkdir(mode=0o700)
     images, receipts = {}, {}
     for label, name in zip(('policy', 'packer', 'sha256'), sources[:3]):
@@ -66,6 +67,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, kind='installer'):
             or any(path.read_bytes() != data for path, data in images.values())
             or current_sources() != admitted):
         raise ValueError('release installer inputs changed before publication')
+    binding.unchanged()
     executable = output/executable_name
     with executable.open('xb') as stream:
         stream.write(raw)
@@ -90,6 +92,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, kind='installer'):
         'complete_native_build_or_release_lifecycle': False,
         'whole_native_delivery_qualified': False,
     }
+    report.update(binding.report_fields())
     if kind == 'directory':
         report['schema'] = 'hepta.hia.release-directory-build.v1'
         report['status'] = 'NATIVE_RELEASE_DIRECTORY_BUILDER_BUILT'
