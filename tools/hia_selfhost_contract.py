@@ -1013,6 +1013,12 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json',
+    'examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd',
+    'examples/hia_bootstrap/source_artifact_page_manifest_current.hepta',
+    'tests/test_hia_agent_proof_source_history.py',
+    'tests/test_hia_artifact_page_native_source_profile.py',
+    'tools/hia_agent_proof_source_history.py',
     'docs/HIA_JOB_CONTROL_V1.md',
     'docs/HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json',
     'docs/HIA_JOB_CONTROL_V1_RELEASE.md',

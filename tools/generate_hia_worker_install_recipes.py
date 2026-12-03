@@ -130,8 +130,9 @@ def profile(r,m):
         if name!='journal_cost':r.publish(path,raw,0o500)
     wrapped=scheduling
     if r.protocol.number!='01':
-        from tools.hia_artifact_page_worker_recipe import wrap_page
-        page=wrap_page(r,scheduling)
+        from tools.hia_artifact_page_worker_recipe import wrap_page, LEGACY_PROFILE, CURRENT_PROFILE
+        source_profile=CURRENT_PROFILE if 'native_source_authority' in m else LEGACY_PROFILE
+        page=wrap_page(r,scheduling,source_profile=source_profile)
         from tools.hia_core_companion_worker_recipe import wrap_core
         wrapped=wrap_core(r,page)
     value=r.bind(1,0,r.package(),wrapped,*(r.import_product(name) for _,name,_ in PROFILE_IMAGES),*refs)

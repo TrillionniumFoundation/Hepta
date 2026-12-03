@@ -520,6 +520,22 @@ def evaluation_worker_source_predecessor(raw):
             "original_test_methods_byte_identical": True}
 
 
+PROOF_CALLER_SOURCE = "tests/test_hia_agent_native_proof_contract.py"
+PROOF_CALLER_HISTORY = "tools/hia_agent_proof_source_history.py"
+PROOF_CALLER_HISTORY_PIN = {"bytes": 4000,
+    "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7"}
+
+
+def proof_caller_source_predecessor(history, raw):
+    from tools import hia_agent_proof_source_history as proof_history
+    helper = history.capture(history.root / PROOF_CALLER_HISTORY)
+    if pin(helper) != PROOF_CALLER_HISTORY_PIN:
+        raise ValueError("proof caller complete source relation changed")
+    proof_history.verify_executed_source(helper)
+    prior, review = proof_history.predecessor(raw)
+    return prior, {"reader": {"path": PROOF_CALLER_HISTORY, **pin(helper)}, **review}
+
+
 QUALIFIER_CALLER_SOURCES = (
     'tests/test_hia_native_build_admission_native.py',
     'tools/qualify_hia_native_build_admission_callers.py',
@@ -578,6 +594,8 @@ def _qualifier_caller_sources(history, names):
                             'inverse_and_forward_replay_verified': True}
     actual[EVALUATION_WORKER_SOURCE], evaluation_worker_projection = (
         evaluation_worker_source_predecessor(physical[EVALUATION_WORKER_SOURCE]))
+    actual[PROOF_CALLER_SOURCE], proof_caller_projection = (
+        proof_caller_source_predecessor(history, physical[PROOF_CALLER_SOURCE]))
     for name, raw in actual.items():
         row = value['files'][name]
         if (type(row) is not dict or set(row) != {
@@ -615,9 +633,10 @@ def _qualifier_caller_sources(history, names):
         'complete_physical_sources': {name: pin(raw) for name, raw in physical.items()},
         'original_class_entry_projection': entry_projection,
         'original_evaluation_worker_reader_projection': evaluation_worker_projection,
+        'original_proof_caller_projection': proof_caller_projection,
         'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
         'captured_authorities': {name: pin(history.captures[name])
-                                for name in (SELF, QUALIFIER_DOMAIN_FIXTURE, ENGINE,
+                                for name in (SELF, QUALIFIER_DOMAIN_FIXTURE, ENGINE, PROOF_CALLER_HISTORY,
                                     *(() if entry_projection is None else (entry.SOURCE,)))},
         'complete_inverse_and_forward_replay_verified': True,
         'original_test_methods_changed': False, 'original_fixed_authorities_changed': False,

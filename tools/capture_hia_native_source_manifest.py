@@ -217,7 +217,7 @@ def capture(source, expected_head, expected_tree, output):
         require(type(authority) is dict and set(authority) == {'schema', 'paths'}
                 and authority['schema'] == 'hepta.hia.native-source-authority.v1', 'source authority schema differs')
         paths = authority['paths']
-        require(type(paths) is list and len(paths) == 1894 and all(type(name) is str for name in paths)
+        require(type(paths) is list and len(paths) == 1897 and all(type(name) is str for name in paths)
                 and paths == sorted(set(paths)), 'original complete source path authority differs')
         for name in paths:
             raw, info = reader.read(name)

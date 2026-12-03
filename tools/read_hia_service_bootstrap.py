@@ -1579,6 +1579,12 @@ def _restore_caller_journal_source(raw, provenance):
     return original
 
 
+_PROOF_CALLER = "tests/test_hia_agent_native_proof_contract.py"
+_PROOF_HISTORY = "tools/hia_agent_proof_source_history.py"
+_PROOF_HISTORY_PIN = {"bytes": 4000,
+    "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7"}
+
+
 _SCOPED_HISTORY = 'tools/hia_scoped_caller_source_history.py'
 _SCOPED_HISTORY_PIN = {"bytes":7154,"sha256":"608b2a291cfe41d5314d15da320d835c03ee5453b9987e76d383a80ce94fe773"}
 _SCOPED_SOURCE_DIGESTS = {
@@ -1667,6 +1673,24 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
         physical = take(name)
         selected, selected_take, cold_history = physical, take_path, None
         journal_history = None
+        proof_projection = None
+        if name == _PROOF_CALLER:
+            helper = take(_PROOF_HISTORY, _PROOF_HISTORY_PIN)
+            from tools import hia_agent_proof_source_history as proof_history
+            proof_history.verify_executed_source(helper)
+            selected, proof_projection = proof_history.predecessor(physical)
+            proof_projection = {
+                "reader": {"path": _PROOF_HISTORY, **s.bytes_pin(helper)},
+                **proof_projection,
+            }
+            def proof_take(path, *, caller=name, current=physical, prior=selected):
+                observed = take_path(path)
+                if Path(path).relative_to(ROOT).as_posix() == caller:
+                    if observed != current:
+                        raise ValueError("bootstrap proof caller changed between source layers")
+                    return prior
+                return observed
+            selected_take = proof_take
         if name == _CALLER_JOURNAL_PATH and s.bytes_pin(physical) == _CURRENT_JOURNAL_CALLER_SOURCE:
             caller_bytes = take(_JOURNAL_CALLER_VIEW_SOURCE, _JOURNAL_CALLER_VIEW_PIN)
             from tools import hia_caller_view_source_history as caller_view
@@ -1714,6 +1738,17 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
             raw = bootstrap_caller_predecessor(ROOT, name, selected, old_pin, prior_take)
             if raw != selected:
                 predecessors[name] = {'physical': s.bytes_pin(physical), 'predecessor': s.bytes_pin(raw)}
+        if proof_projection is not None:
+            if name not in predecessors or not s.same(s.bytes_pin(raw), old_pin):
+                raise ValueError("bootstrap proof caller lost its complete original source relation")
+            predecessors[name] = {
+                "physical": s.bytes_pin(physical),
+                "predecessor": s.bytes_pin(raw),
+                "historical_input": s.bytes_pin(selected),
+                "additive_proof_caller_source_history": proof_projection,
+                "prior_scope_review": predecessors[name],
+                "prior_projection_is_physical_source": False,
+            }
         if s.same(s.bytes_pin(raw), old_pin):
             continue
         if name == _CALLER_JOURNAL_PATH:
