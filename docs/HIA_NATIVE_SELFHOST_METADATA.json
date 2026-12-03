@@ -1362,9 +1362,9 @@
   "native_cold_compiler_source_bindings": {
     "all_input_correctness_proved": false,
     "binding_author": {
-      "bytes": 21350,
+      "bytes": 30138,
       "path": "tools/generate_hia_cold_source_bindings.py",
-      "sha256": "88db2a2f2543f64b8df540beefc7621845ccfb10ea332354730f1d47854d9040"
+      "sha256": "43b97ba43dbd64bac16df6860ccfc0f81b90b1b5681496a17009d67d71181c8c"
     },
     "canonical_function_symbols": [
       "f0",
@@ -1500,6 +1500,44 @@
       "bytes": 474369,
       "path": "examples/hia_bootstrap/selfhost.hepta",
       "sha256": "0b0ddafaa053e93023f7aafb91150c55ce3d242044c1a3add8e80f7559223315"
+    },
+    "compiler_structure": {
+      "backward_direct_calls": 1153,
+      "blocks": 1503,
+      "direct_tail_self_calls": 1,
+      "functions": 128
+    },
+    "compiler_structure_origin": {
+      "assembly_admission": {
+        "bytes": 20612,
+        "path": "hepta/hia_agent_assembly.py",
+        "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab"
+      },
+      "expected_record": {
+        "bytes": 40,
+        "sha256": "488b41adfdfe7b7e45877c405f450ec26dff88fa56e9900d920e21620ff66770"
+      },
+      "independent_native_author": {
+        "bytes": 4120,
+        "path": "tools/generate_hia_cold_source_structure.py",
+        "sha256": "04861727a7d77d223329040f2cba9c3f5944a3d3110eb28f15b46cbdd14d4494"
+      },
+      "independent_native_source": {
+        "bytes": 28566,
+        "path": "examples/hia_bootstrap/cold_source_structure.hepta",
+        "sha256": "3c8a6029ca0c4d9f109db8524319e812a11a54634f240f2d1d6c3f2128bf8c64"
+      },
+      "kind": "unchanged original source counter over admitted actual assembly",
+      "native_execution_used_to_set_expected_values": false,
+      "pure_counter_expression": {
+        "bytes": 922,
+        "sha256": "6d8e306d630e57fbac4fdf9a9041f4ae4630147be856518b7f6f66d35b16cd6f"
+      },
+      "python_counter": {
+        "bytes": 78866,
+        "path": "tools/qualify_hia_selfhost.py",
+        "sha256": "8c9e40d2e7b4471a6e5aa621a3fdc00ff8d4d3a6936b5e300f23d8d12b3d6efb"
+      }
     },
     "development_authoring_only": true,
     "function_name_table": {
@@ -1711,6 +1749,12 @@
         "path": "examples/hia_bootstrap/selfhost.hepta",
         "sha256": "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359"
       },
+      "compiler_structure": {
+        "backward_direct_calls": 1153,
+        "blocks": 1502,
+        "direct_tail_self_calls": 1,
+        "functions": 127
+      },
       "name_table": {
         "bytes": 2535,
         "count": 127,
@@ -1792,6 +1836,51 @@
         ],
         "node_count": 8220,
         "original_plan_sha256": "0d9a2dce8365a026cec0c6c492174d95882e70b87995e292619915e6b138cf13"
+      },
+      {
+        "current_plan": {
+          "bytes": 64761,
+          "sha256": "1a2ecfc76bc4889ca7b9764556a9538ddc807c8812aa478937fc9c2593589c21"
+        },
+        "id": "reference-core",
+        "inverse_complete_bytes_verified": true,
+        "literal_bindings": [],
+        "node_count": 504,
+        "original_plan_sha256": "1234727c5f130d51412fa2eaa7bd83d83fbc004cd1e8f86cf802a0cfedacc115",
+        "source_statistic_bindings": [
+          {
+            "current": 128,
+            "expected_argument": 3,
+            "operation": 7,
+            "ordinal": 497,
+            "original": 127,
+            "source_field": "functions"
+          },
+          {
+            "current": 1503,
+            "expected_argument": 3,
+            "operation": 7,
+            "ordinal": 498,
+            "original": 1502,
+            "source_field": "blocks"
+          },
+          {
+            "current": 1153,
+            "expected_argument": 3,
+            "operation": 7,
+            "ordinal": 499,
+            "original": 1153,
+            "source_field": "backward_direct_calls"
+          },
+          {
+            "current": 1,
+            "expected_argument": 3,
+            "operation": 7,
+            "ordinal": 500,
+            "original": 1,
+            "source_field": "direct_tail_self_calls"
+          }
+        ]
       },
       {
         "current_plan": {
@@ -1898,9 +1987,10 @@
       "phase_count": 60,
       "qualification_recipe_byte_identical": true,
       "qualification_wall_limit_seconds": 180,
-      "unaffected_plans_byte_identical": 56
+      "source_statistic_predicates": 4,
+      "unaffected_plans_byte_identical": 55
     },
-    "schema": "hepta.hia.cold-compiler-source-bindings.v1",
+    "schema": "hepta.hia.cold-compiler-source-bindings.v2",
     "whole_cold_qualified": false
   },
   "native_cold_qualification": {
@@ -2025,7 +2115,7 @@
         "kind": "reference",
         "label": "",
         "node_count": 504,
-        "plan_sha256": "1234727c5f130d51412fa2eaa7bd83d83fbc004cd1e8f86cf802a0cfedacc115"
+        "plan_sha256": "1a2ecfc76bc4889ca7b9764556a9538ddc807c8812aa478937fc9c2593589c21"
       },
       {
         "family": "",
