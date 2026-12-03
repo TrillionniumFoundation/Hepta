@@ -30,6 +30,8 @@ BASE_COMMIT = "458e7b1d74dc3b8d31c19e853b1b0956298516ba"
 DRIVER_SHA256 = "f93e8d411b38bae2093d5a6e93c834adb2c7d97dc70dd1106f6affe7117af146"
 LEGACY_LAYOUT_SHA256 = "54cce49b15be996a117bca542966c70f675363e6c1a826d1580e4b6e4af809fe"
 OWNER_SHA256 = "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+ISA_AUDITOR = "tools/hia_benchmark_isa_audit.py"
+ISA_COST_ADDENDUM = "docs/qualification/direct-backend-v8/ISA_COST_ADDENDUM.json"
 ABI_RESOURCES = ("docs/HIA_CORE_LOWERING_ABI.json", "docs/HIA_CORE_EMITTER_ABI.json",
                  "docs/HIA_BYTE_WRAPPER_ABI.json", "docs/HIA_MACHINE_OBJECT_ABI.json")
 
@@ -78,6 +80,12 @@ def protocol():
             all((ROOT / path).is_file() for path in ABI_RESOURCES),
             "tracked pyproject.toml and complete HIA ABI resources are required in a source checkout")
     value = json.loads((ROOT / PROTOCOL).read_bytes())
+    addendum = json.loads((ROOT / ISA_COST_ADDENDUM).read_bytes())
+    require(addendum["protocol_sha256"] == digest(ROOT / PROTOCOL)
+            == "2dbd9ffb043871079871e8ecad3afb4981d1e5f7c17a609ac12776f0f7f7f748"
+            and digest(ROOT / "benchmarks/hia_verified_kernels/reference.cpp")
+            == "1272651188108293db810e5dbbcef612d05d1326d926e10131cf387c255c97cd",
+            "frozen v8 protocol or genuine C++ reference differs")
     require(value["schema"] == "hepta.hia.direct-backend-matched-isa.v8" and
             value["arms"] == list(ARMS) and value["cases"] == 828 and value["samples"] == 17388 and
             value["samples_per_case"] == 21 and value["warmup_batches"] == 3,
@@ -118,6 +126,47 @@ def validate_untimed_layout(case, metadata):
             metadata['source_mod64'] == src % 64 and metadata['destination_mod64'] == dst % 64 and
             metadata['source_mod4096'] == src % 4096 and metadata['destination_mod4096'] == dst % 4096,
             'actual pointer phases, order or signed distance differ')
+
+
+def arm_costs(report):
+    """Partition observed commands; keep unperformed lifecycle/model work null."""
+    result = {}
+    for arm in ARMS:
+        phases = {}
+        for phase in ("build-and-proof", "loaded-isa-validation", "untimed-validation", "measurement"):
+            rows = [row for row in report["commands"]
+                    if row.get("arm") == arm and row.get("phase") == phase]
+            phases[phase] = dict(
+                status="observed" if rows else "not-executed", command_count=len(rows),
+                complete_command_count=sum(row["owner"].get("status") == "OWNED_PROCESS_COMPLETED"
+                                           and row["owner"].get("returncode") == 0 for row in rows),
+                command_labels=[row["label"] for row in rows],
+                wall_seconds=sum(row["wall_seconds"] for row in rows) if rows else None,
+                child_cpu_seconds=sum(row["child_user_seconds"] + row["child_system_seconds"]
+                                      for row in rows) if rows else None)
+        selected = [row for row in report["rows"] if row["arm"] == arm]
+        copies = [row for row in report["costs"].get("artifact_copy_rows", []) if row["arm"] == arm]
+        result[arm] = dict(
+            phases=phases, measured_cases=len(selected),
+            measured_samples=sum(len(row["samples"]) for row in selected),
+            timed_call_elapsed_seconds=(sum(sample["elapsed_ns"] for row in selected
+                                             for sample in row["samples"])/1e9 if selected else None),
+            artifact_copy_deployment=dict(status="observed" if copies else "not-executed",
+                files=copies, bytes=sum(row["bytes"] for row in copies) if copies else None,
+                wall_seconds=sum(row["wall_seconds"] for row in copies) if copies else None,
+                scope="fsynced benchmark artifact copies; no package or service installation"),
+            build_vs_proof_split=dict(status=("not-executed" if not phases["build-and-proof"]["command_count"]
+                                      else "combined-observed" if arm.startswith("hia-")
+                                      else "compile-observed-no-formal-proof"), proof_seconds=None),
+            package_installation=dict(status="not-executed", wall_seconds=None),
+            service_restart=dict(status="not-executed", wall_seconds=None),
+            rollback=dict(status="not-executed", wall_seconds=None),
+            model_calls_inside_campaign=dict(status="not-executed", tokens=None, dollars=None),
+            authoring_and_prior_research=dict(status="unknown", tokens=None, dollars=None,
+                                              wall_seconds=None),
+            environment_preparation=dict(status="external-preexisting-environment", wall_seconds=None),
+            measurement_scope="complete command includes fresh process, load, driver validation, three warmups and all 21 samples; these costs are not separately inferred")
+    return result
 
 
 def build_hia(output, mode, arm):
@@ -162,7 +211,7 @@ def build_hia(output, mode, arm):
     (directory / "BUILD.json").write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
 
 
-def probe_loaded_library(path, output):
+def probe_loaded_library(path, output, symbols):
     """Read every actual executable PT_LOAD byte after a real Linux dlopen."""
     import ctypes
     import struct
@@ -231,6 +280,9 @@ def probe_loaded_library(path, output):
                       pid=os.getpid(), mappings=mappings, executable_segments=observed,
                       loaded_executable_bytes=sum(row["bytes"] for row in observed),
                       scope="all executable PT_LOAD bytes in this independent validation process")
+        sys.path.insert(0, str(ROOT))
+        from tools.hia_benchmark_isa_audit import audit_loaded_symbols
+        result["kernel_isa"] = audit_loaded_symbols(path, symbols)
         with Path(output).open("x") as stream:
             stream.write(json.dumps(result, sort_keys=True, indent=2) + "\n")
     finally:
@@ -282,7 +334,7 @@ def benchmark(output, cpu, expected_head):
     def save():
         (destination / "RESULT.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
 
-    def run(argv, label, timeout=120):
+    def run(argv, label, timeout=120, *, arm=None, phase=None):
         remaining = deadline - time.monotonic()
         require(remaining > 0, "complete campaign deadline reached")
         seconds = min(timeout, 120, remaining)
@@ -297,7 +349,8 @@ def benchmark(output, cpu, expected_head):
         after = resource.getrusage(resource.RUSAGE_CHILDREN)
         stdout = (commands / (label + ".stdout")).read_bytes()
         stderr = (commands / (label + ".stderr")).read_bytes()
-        row = dict(label=label, argv=argv, wall_seconds=time.monotonic() - tick,
+        row = dict(label=label, argv=argv, arm=arm, phase=phase,
+                   wall_seconds=time.monotonic() - tick,
                    child_user_seconds=after.ru_utime-before.ru_utime,
                    child_system_seconds=after.ru_stime-before.ru_stime,
                    child_cpu_scope="owner and its fully reaped ordinary descendants",
@@ -323,7 +376,8 @@ def benchmark(output, cpu, expected_head):
                         "source-clean-" + str(len(report["commands"])), 15), "source worktree is not clean")
         names = [*sorted(path for path in (ROOT / "hepta").rglob("*") if path.is_file()),
                  ROOT / "pyproject.toml", *(ROOT / path for path in ABI_RESOURCES),
-                 ROOT / PROTOCOL, Path(__file__), ROOT / "tools/hia_selfhost_process_owner.py",
+                 ROOT / PROTOCOL, ROOT / ISA_AUDITOR, ROOT / ISA_COST_ADDENDUM,
+                 Path(__file__), ROOT / "tools/hia_selfhost_process_owner.py",
                  ROOT / "tools/benchmark_hia_verified_kernels_layout.py",
                  *(ROOT / "benchmarks/hia_verified_kernels" / name for name in
                    ("PROTOCOL.json", "PROTOCOL_LAYOUT_V7.json", "driver_layout.c", "driver.c",
@@ -337,7 +391,7 @@ def benchmark(output, cpu, expected_head):
         report["source_parent"] = run(["git", "rev-parse", "HEAD^"], "source-parent", 10).strip()
         tools = {}
         for key, supplied in (("gcc", "gcc"), ("g++", "g++"), ("clang++", "clang++"),
-                              ("rustc", "rustc"), ("objdump", "objdump"), ("ldd", "ldd")):
+                              ("rustc", "rustc"), ("objdump", "objdump"), ("as", "as"), ("ldd", "ldd")):
             located = shutil.which(supplied)
             require(located is not None, key + " is required")
             path = Path(located).absolute()
@@ -367,14 +421,16 @@ def benchmark(output, cpu, expected_head):
             ("cpp-clang", tools["clang++"], src / "reference.cpp", p["compiler_flags"]["cpp"]),
             ("rust", tools["rustc"], src / "reference.rs", p["compiler_flags"]["rust"])):
             path = destination / (arm + ".so")
-            run([compiler, *flags, source, "-o", path], "build-" + arm)
+            run([compiler, *flags, source, "-o", path], "build-" + arm,
+                arm=arm, phase="build-and-proof")
             for mode in ("sum", "zero", "copy"):
                 libraries[(arm, mode)] = (path, "reference_" + mode)
         for arm in ARMS[-2:]:
             for mode in ("sum", "zero", "copy"):
                 build_dir = destination / (arm + "-" + mode)
                 run([sys.executable, "-I", "-B", Path(__file__), "--build-hia", build_dir,
-                     "--mode", mode, "--arm", arm], "build-" + arm + "-" + mode)
+                     "--mode", mode, "--arm", arm], "build-" + arm + "-" + mode,
+                    arm=arm, phase="build-and-proof")
                 record = json.loads((build_dir / "BUILD.json").read_bytes())
                 report["builds"][arm + "/" + mode] = record
                 libraries[(arm, mode)] = (Path(record["library"]), record["symbol"])
@@ -394,6 +450,9 @@ def benchmark(output, cpu, expected_head):
         copy_started = time.monotonic()
         deployed = {}
         for index, path in enumerate(unique):
+            owners = {arm for (arm, mode), (library, symbol) in libraries.items() if library == path}
+            require(len(owners) == 1, "one measured arm must own each deployed library")
+            copy_tick = time.monotonic()
             target = deployment / ("%02d-" % index + path.name)
             with path.open("rb") as source, target.open("xb") as stream:
                 shutil.copyfileobj(source, stream)
@@ -401,6 +460,9 @@ def benchmark(output, cpu, expected_head):
                 os.fsync(stream.fileno())
             require(digest(target) == digest(path), "deployment copy differs")
             deployed[path] = target
+            report["costs"].setdefault("artifact_copy_rows", []).append(dict(
+                arm=owners.pop(), source=str(path), destination=str(target), bytes=path.stat().st_size,
+                sha256=digest(target), wall_seconds=time.monotonic()-copy_tick, fsync=True))
         report["costs"]["artifact_copy_deployment"] = dict(
             wall_seconds=time.monotonic()-copy_started,
             bytes=sum(path.stat().st_size for path in unique), fsync=True)
@@ -408,12 +470,20 @@ def benchmark(output, cpu, expected_head):
         for index, path in enumerate(unique):
             target = deployed[path]
             receipt_path = destination / ("loaded-%02d.json" % index)
+            exports = sorted({symbol for (arm, mode), (library, symbol) in libraries.items() if library == path})
+            owners = {arm for (arm, mode), (library, symbol) in libraries.items() if library == path}
+            require(len(owners) == 1, "loaded library must have one measured arm")
             run([sys.executable, "-I", "-B", Path(__file__), "--probe-library", target,
-                 "--probe-output", receipt_path], "loaded-validation-%02d" % index)
+                 "--probe-output", receipt_path,
+                 *(item for symbol in exports for item in ("--probe-symbol", symbol))],
+                "loaded-validation-%02d" % index, arm=owners.pop(), phase="loaded-isa-validation")
             receipt = json.loads(receipt_path.read_bytes())
             require(receipt["ok"] is True and receipt["elf_sha256"] == digest(target) and
                     receipt["loaded_executable_bytes"] > 0 and
-                    all(row["exact_file_bytes_match"] is True for row in receipt["executable_segments"]),
+                    all(row["exact_file_bytes_match"] is True for row in receipt["executable_segments"])
+                    and receipt["kernel_isa"]["ok"] is True
+                    and receipt["kernel_isa"]["feature_check"]["profile"] == p["isa"]["profile"]
+                    and set(receipt["kernel_isa"]["selected_exports"]) == set(exports),
                     "actual loaded-code validation missing")
             report["actual_loaded_code"].append(receipt)
         save()
@@ -423,7 +493,8 @@ def benchmark(output, cpu, expected_head):
             calls = p["span_iterations"][str(case["length"])]
             argv = [driver, case["mode"], deployed[path], symbol, 21, calls,
                     case["length"], case["gap"], case["address_order"]]
-            raw = run([*argv, "--validate-only"], "validate-%04d" % index)
+            raw = run([*argv, "--validate-only"], "validate-%04d" % index,
+                      arm=case["arm"], phase="untimed-validation")
             rows = [json.loads(line) for line in raw.splitlines()]
             require(len(rows) == 2 and rows[0]["validation_only"] is True and rows[0]["cpu"] == cpu and
                     rows[1]["record"] == "validation" and rows[1]["ok"] is True and
@@ -440,7 +511,8 @@ def benchmark(output, cpu, expected_head):
             path, symbol = libraries[(case["arm"], case["mode"])]
             calls = p["span_iterations"][str(case["length"])]
             raw = run([driver, case["mode"], deployed[path], symbol, 21, calls,
-                       case["length"], case["gap"], case["address_order"]], "measure-%04d" % index)
+                       case["length"], case["gap"], case["address_order"]], "measure-%04d" % index,
+                      arm=case["arm"], phase="measurement")
             rows = [json.loads(line) for line in raw.splitlines()]
             require(len(rows) == 22 and rows[0]["cpu"] == cpu, "missing actual layout or sample inventory")
             metadata, samples = rows[0], rows[1:]
@@ -494,6 +566,10 @@ def benchmark(output, cpu, expected_head):
                                             for sample in row["samples"])/1e9,
             model_invocation_inside_campaign=False, assistant_authoring_model_tokens=None,
             assistant_authoring_model_dollars=None, all_in_agent_cost_qualified=False)
+        report["costs"]["by_arm"] = arm_costs(report)
+        report["costs"]["shared_observation_commands"] = [row["label"] for row in report["commands"]
+                                                        if row.get("arm") is None]
+        report["costs"]["shared_cost_apportioned_to_arms"] = False
         save()
     print(json.dumps(dict(ok=report["ok"], status=report["status"], cases=len(report["rows"]),
                           samples=sum(len(row["samples"]) for row in report["rows"]),
@@ -509,13 +585,15 @@ def main():
     parser.add_argument("--plan-only", action="store_true")
     parser.add_argument("--probe-library", type=Path)
     parser.add_argument("--probe-output", type=Path)
+    parser.add_argument("--probe-symbol", action="append", default=[])
     parser.add_argument("--build-hia", type=Path)
     parser.add_argument("--mode", choices=("sum", "zero", "copy"))
     parser.add_argument("--arm", choices=ARMS[-2:])
     args = parser.parse_args()
     if args.probe_library is not None:
         require(args.probe_output is not None, "fresh loaded-code receipt required")
-        probe_loaded_library(args.probe_library, args.probe_output)
+        require(args.probe_symbol, "exact kernel export names are required for ISA validation")
+        probe_loaded_library(args.probe_library, args.probe_output, args.probe_symbol)
         return 0
     if args.build_hia is not None:
         require(args.mode is not None and args.arm is not None, "exact HIA build required")
