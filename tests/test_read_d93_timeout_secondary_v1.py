@@ -224,5 +224,27 @@ class SecondaryReadbackControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
             s.progress_summary(b'{"index":1}\n{"index":2,"index":3}\n')
 
+    def test_streamed_large_progress_covers_every_split_record_and_last_open_case(self):
+        reader = s.ProgressScanner()
+        raw = b'{"event":"start","id":"a","ordinal":0}\n{"event":"stop","id":"a","ordinal":0}\n{"event":"start","id":"b","ordinal":1}\n'
+        for index in range(0, len(raw), 7):
+            reader.feed(raw[index:index + 7])
+        value = reader.finish()
+        self.assertEqual(value["records"], 3)
+        self.assertEqual(value["completed_stop_records"], 1)
+        self.assertEqual(value["last_started_without_stop"], "b")
+        self.assertEqual(value["ordinal_max"], 1)
+        self.assertEqual(value["sequence_errors"], [])
+
+    def test_streamed_progress_late_duplicate_is_refused(self):
+        reader = s.ProgressScanner()
+        reader.feed(b'{"event":"start","id":"a"}\n')
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            reader.feed(b'{"event":"stop","id":"a","id":"b"}\n')
+
+    def test_small_bootstrap_actual_result_suffix_is_preserved(self):
+        self.assertTrue(s.focus_report("bootstrap", {"path": "scope/candidate.result.json", "bytes": 1214}))
+        self.assertFalse(s.focus_report("bootstrap", {"path": "scope/source-before.json", "bytes": 76704}))
+
 if __name__ == "__main__":
     unittest.main()

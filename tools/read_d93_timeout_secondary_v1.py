@@ -50,6 +50,8 @@ def focus_report(label, row):
     name = PurePosixPath(row["path"]).name.lower()
     if row["bytes"] > FOCUS_FILE_MAX:
         return False
+    if label == "bootstrap" and row["bytes"] <= 65536 and name.endswith(".json"):
+        return True
     if name in ("report.json", "result.json", "process.json", "supervisor.json", "progress.jsonl",
                 "plan.json", "planned.json", "summary.json", "argv.json", "command.json",
                 "status.json", "state.json", "journal.jsonl"):
@@ -156,7 +158,70 @@ class EncodedReader:
         self.sha.update(raw)
         return raw
 
-def decode_report(archive, name, row, budget, capture):
+class ProgressScanner:
+    """Summarize every JSONL record without retaining a large raw report."""
+    def __init__(self):
+        self.pending = bytearray()
+        self.records = 0
+        self.first = []
+        self.last = collections.deque(maxlen=16)
+        self.keys = collections.Counter()
+        self.events = collections.Counter()
+        self.minimum = self.maximum = None
+        self.open_id = None
+        self.sequence_errors = []
+        self.completed = 0
+
+    def record(self, raw):
+        m.need(raw.strip(), "empty streamed progress record")
+        row = strict_json(raw)
+        m.need(type(row) is dict, "streamed progress record is not an object")
+        self.records += 1
+        self.keys.update(row.keys())
+        if len(self.first) < 4:
+            self.first.append(row)
+        self.last.append(row)
+        event, identity = row.get("event"), row.get("id")
+        m.need(type(event) is str and type(identity) is str, "progress identity/event is not a string")
+        self.events[event] += 1
+        if event in ("start", "started"):
+            if self.open_id is not None:
+                self.sequence_errors.append({"record": self.records, "error": "overlapping-start"})
+            self.open_id = identity
+        elif event in ("stop", "stopped"):
+            if self.open_id != identity:
+                self.sequence_errors.append({"record": self.records, "error": "stop-identity-mismatch"})
+            self.open_id = None
+            self.completed += 1
+        else:
+            self.sequence_errors.append({"record": self.records, "error": "unknown-event"})
+        ordinal = row.get("ordinal")
+        if type(ordinal) is int:
+            self.minimum = ordinal if self.minimum is None else min(self.minimum, ordinal)
+            self.maximum = ordinal if self.maximum is None else max(self.maximum, ordinal)
+
+    def feed(self, raw):
+        self.pending.extend(raw)
+        while True:
+            end = self.pending.find(b"\n")
+            if end < 0:
+                break
+            self.record(bytes(self.pending[:end]))
+            del self.pending[:end + 1]
+        m.need(len(self.pending) <= 1 << 20, "one progress JSONL record exceeds its bounded reader")
+
+    def finish(self):
+        if self.pending:
+            self.record(bytes(self.pending))
+            self.pending.clear()
+        return {"records": self.records, "first": self.first, "last": list(self.last),
+                "keys": dict(self.keys), "event_counts": dict(self.events),
+                "ordinal_min": self.minimum, "ordinal_max": self.maximum,
+                "completed_stop_records": self.completed, "last_started_without_stop": self.open_id,
+                "sequence_errors": self.sequence_errors, "all_lines_strict_json_read": True,
+                "no_timestamps_inferred": True}
+
+def decode_report(archive, name, row, budget, capture, progress=None):
     digest = hashlib.sha256()
     count = 0
     pieces = bytearray() if capture else None
@@ -171,6 +236,8 @@ def decode_report(archive, name, row, budget, capture):
                 count += len(raw)
                 m.need(count <= row["bytes"], "decoded report exceeds its complete original bound")
                 digest.update(raw)
+                if progress is not None:
+                    progress.feed(raw)
                 if pieces is not None:
                     pieces.extend(raw)
         m.need(encoded.read(1) == b"", "gzip did not consume its complete encoded member")
@@ -285,10 +352,15 @@ def scan_secondary(path, expected, output, budget, *, expected_prior=PRIOR_PIN, 
                    "secondary transport contains an unexpected special member")
             focus = []
             decoded_rows = []
+            complete_bootstrap_progress = []
             focus_bytes = text_bytes = 0
             for label, name, row in sorted(jobs, key=lambda item: focus_priority(item[0], item[2])):
                 capture = focus_report(label, row) and focus_bytes + row["bytes"] <= FOCUS_TOTAL_MAX
-                raw = decode_report(archive, name, row, budget, capture)
+                progress = ProgressScanner() if label == "bootstrap" and row["path"].endswith("/progress.jsonl") else None
+                raw = decode_report(archive, name, row, budget, capture, progress)
+                if progress is not None:
+                    complete_bootstrap_progress.append({"path": row["path"], "bytes": row["bytes"],
+                        "sha256": row["sha256"], "summary": progress.finish()})
                 decoded_rows.append({"label": label, "path": row["path"], "bytes": row["bytes"],
                     "sha256": row["sha256"], "encoded_path": name, "encoded_bytes": row["encoded_bytes"],
                     "encoded_sha256": row["encoded_sha256"]})
@@ -321,7 +393,8 @@ def scan_secondary(path, expected, output, budget, *, expected_prior=PRIOR_PIN, 
         "accepted_gzip_report_count": len(decoded_rows), "decoded_reports": decoded_rows,
         "refused_report_prefixes_not_decoded": True, "complete_bootstrap_report_export": False,
         "metadata_pins": {name: m.pin(raw) for name, raw in metadata.items()},
-        "focus_complete_raw_bytes": focus_bytes, "complete_text_packet_bytes": text_bytes, "focus": focus}
+        "focus_complete_raw_bytes": focus_bytes, "complete_text_packet_bytes": text_bytes, "focus": focus,
+        "complete_bootstrap_progress": complete_bootstrap_progress}
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
