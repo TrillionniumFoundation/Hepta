@@ -763,13 +763,20 @@ def pin(raw):
 
 
 def sources():
-    new = policy_source()
-    tree = ast.parse(new)
+    framed = policy_source(digest_memo=False)
+    tree = ast.parse(framed)
     call = next(node for node in tree.body if node.name == "call")
     call.body = call.body[1:]
     old = ast.unparse(tree) + "\n"
     assert sha256(old.encode()).hexdigest() == ORIGINAL_SOURCE_SHA256
-    assert guarded_driver_frame(old) == new
+    assert guarded_driver_frame(old) == framed
+    new = policy_source()
+    # The current whole driver may add a separately qualified memo,
+    # while the exact frame helpers retain their original semantics.
+    for helper in ("call", "put"):
+        frame_node = next(node for node in ast.parse(framed).body if node.name == helper)
+        current_node = next(node for node in ast.parse(new).body if node.name == helper)
+        assert ast.dump(frame_node) == ast.dump(current_node)
     for name, digest in (("call", CALL_SHA256), ("put", PUT_SHA256)):
         node = next(node for node in ast.parse(old).body if node.name == name)
         assert sha256(ast.get_source_segment(old, node).encode()).hexdigest() == digest
@@ -961,6 +968,7 @@ def qualify(bootstrap, output, *, mode="original"):
                               "uname": tuple(os.uname()), "cpu_affinity": sorted(os.sched_getaffinity(0)),
                               "pid": os.getpid()}
     paths = ("tools/hia_cold_driver_frame.py", "tools/qualify_hia_cold_driver_frame.py",
+             "tools/hia_cold_chunk_digest_memo.py",
              "tools/generate_hia_cold_qualification_driver.py", "tools/hia_cold_byte_loops.py",
              "tools/hia_cold_codec_loops.py", "tools/generate_hia_cold_document.py",
              "tools/hia_native_seed_test_support.py", "hepta/hia_json_preflight_native.py",

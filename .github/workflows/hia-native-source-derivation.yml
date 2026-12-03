@@ -8,6 +8,11 @@ on:
       - 'tools/export_hia_native_cold_bootstrap.py'
       - 'tools/hia_native_cold_preseed.py'
       - 'tools/hia_native_cold_prepare.py'
+      - 'tools/hia_cold_chunk_digest_memo.py'
+      - 'tools/generate_hia_cold_qualification_driver.py'
+      - 'tools/qualify_hia_cold_driver_frame.py'
+      - 'tests/test_hia_cold_chunk_digest_memo.py'
+      - 'examples/hia_bootstrap/cold_qualification_driver.hepta'
       - 'tools/hia_native_cold_construct.py'
       - 'tools/construct_hia_native_distribution_frontend.py'
       - 'tools/generate_hia_cold_sha_alias.py'
@@ -161,6 +166,29 @@ jobs:
             --bootstrap "$HIA_DERIVATION/original-roots" \
             --output "$HIA_DERIVATION/direct-edge-native" \
             2>&1 | tee "$HIA_DERIVATION/direct-edge-native.log"
+      - name: Qualify digest memo sources and the complete current native frame
+        id: digest_memo
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_cold_chunk_digest_memo tests.test_hia_cold_driver_frame \
+            tests.test_hia_cold_bulk_word tests.test_hia_cold_driver_frame_current \
+            2>&1 | tee "$HIA_DERIVATION/digest-memo-source-tests.log"
+          mkdir "$HIA_DERIVATION/digest-memo-empty-cache"
+          python -I -B -X "pycache_prefix=$HIA_DERIVATION/digest-memo-empty-cache" - <<'PY_FRAME' \
+            2>&1 | tee "$HIA_DERIVATION/digest-memo-native-frame.log"
+          import os, runpy, sys
+          from pathlib import Path
+          source = Path(os.environ['GITHUB_WORKSPACE'])
+          output = Path(os.environ['HIA_DERIVATION'])
+          sys.path.insert(0, str(source))
+          sys.argv = ['tools.qualify_hia_cold_driver_frame',
+                      '--bootstrap', str(output / 'original-roots'),
+                      '--output', str(output / 'digest-memo-native-frame'),
+                      '--mode', 'current-source-compiler']
+          runpy.run_module('tools.qualify_hia_cold_driver_frame', run_name='__main__')
+          PY_FRAME
       - name: Prepare and read back the complete current source authority
         id: preparation
         shell: bash
