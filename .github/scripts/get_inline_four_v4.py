@@ -62,8 +62,26 @@ def variable_uses(fn):
         for side in ("then","else"):
             for name in term.get(side,{}).get("args",[]):use(name)
     return counts
+def unique_definitions(fn):
+    """Entry parameters alias function parameters; every other SSA definition is unique."""
+    definitions={}
+    def add(values,origin):
+        for value in values:
+            name=value["name"]
+            assert isinstance(name,str) and name not in definitions,("duplicate SSA definition",name,origin)
+            definitions[name]={"type":value["type"],"origin":origin}
+    add(fn["params"],"function parameters")
+    entries=[b for b in fn["blocks"] if b["id"]==fn["entry"]]
+    assert len(entries)==1 and entries[0]["params"]==fn["params"]
+    assert len({b["id"] for b in fn["blocks"]})==len(fn["blocks"])
+    for block in fn["blocks"]:
+        if block["id"]!=fn["entry"]:add(block["params"],"block "+block["id"])
+        for index,op in enumerate(block["ops"]):add(op["out"],"op "+block["id"]+":"+str(index))
+    return definitions
+
 def alpha_inverse(old,new,get_name):
     """Reverse only independently checked cast/load pairs; compare every remaining field."""
+    unique_definitions(old);unique_definitions(new)
     assert old.keys()==new.keys()
     assert {k:v for k,v in old.items() if k not in ("params","blocks")}=={k:v for k,v in new.items() if k not in ("params","blocks")}
     assert len(old["blocks"])==len(new["blocks"])
@@ -75,8 +93,16 @@ def alpha_inverse(old,new,get_name):
             assert nv["name"] not in rename and ov["name"] not in reverse
             rename[nv["name"]]=ov["name"];reverse[ov["name"]]=nv["name"]
     bind(new["params"],old["params"])
+    old_entry=[b for b in old["blocks"] if b["id"]==old["entry"]]
+    new_entry=[b for b in new["blocks"] if b["id"]==new["entry"]]
+    assert len(old_entry)==len(new_entry)==1
+    # HIA function parameters are exactly the entry block's existing definitions.
+    # Only this structural alias may repeat; all other definitions remain unique.
     for ob,nb in zip(old["blocks"],new["blocks"]):
         assert ob.keys()==nb.keys() and ob["id"]==nb["id"]
+        if ob["id"]==old["entry"]:
+            assert ob["params"]==old["params"] and nb["params"]==new["params"]
+            continue
         bind(nb["params"],ob["params"])
     uses=variable_uses(new)
     rebuilt=copy.deepcopy(new)
@@ -126,6 +152,41 @@ def alpha_inverse(old,new,get_name):
             if side in term:term[side]["args"]=[rename[x] for x in term[side]["args"]]
     assert rebuilt==old
     return witness
+def alpha_reader_controls():
+    params=[{"name":"v0","type":"mutbuf"},{"name":"v1","type":"u64"}]
+    call={"op":"call","args":["v0","v1"],"out":[{"name":"v2","type":"u64"}],"attrs":{"function":"get"}}
+    constant={"op":"const","args":[],"out":[{"name":"v3","type":"u64"}],"attrs":{"value":7}}
+    old={"name":"f","params":copy.deepcopy(params),"returns":["u64"],"effects":["read","trap"],"entry":"b0","blocks":[{"id":"b0","params":copy.deepcopy(params),"ops":[call,constant],"term":{"op":"ret","values":["v2"]}}]}
+    new=copy.deepcopy(old)
+    new["blocks"][0]["ops"]=[
+      {"op":"int.cast","args":["v1"],"out":[{"name":"v2","type":"usize"}],"attrs":{"mode":"wrap"}},
+      {"op":"buffer.load.u64.le","args":["v0","v2"],"out":[{"name":"v3","type":"u64"}],"attrs":{}},
+      {"op":"const","args":[],"out":[{"name":"v4","type":"u64"}],"attrs":{"value":7}}]
+    new["blocks"][0]["term"]["values"]=["v3"]
+    assert len(alpha_inverse(old,new,"get"))==1
+    accepted=[{"case":"entry aliases and distinct unused constant","passed":True}]
+    def reject(label,changed):
+        try:alpha_inverse(old,changed,"get")
+        except AssertionError as error:accepted.append({"case":label,"rejected":True,"reason":str(error)})
+        else:raise AssertionError("alpha reader accepted "+label)
+    changed=copy.deepcopy(new)
+    changed["blocks"][0]["ops"][2]["out"][0]["name"]="v2"
+    reject("unused constant redefines the private cast temporary",changed)
+    changed=copy.deepcopy(new)
+    changed["blocks"][0]["params"][0]["type"]="readbuf"
+    reject("entry parameter type differs from the function parameter",changed)
+    changed=copy.deepcopy(new)
+    changed["blocks"].append({"id":"b1","params":[{"name":"v2","type":"usize"}],"ops":[],"term":{"op":"ret","values":["v3"]}})
+    reject("another block redefines the private cast temporary",changed)
+    changed=copy.deepcopy(new)
+    changed["blocks"][0]["ops"][2]["attrs"]["value"]=8
+    reject("unrelated constant bytes changed",changed)
+    changed=copy.deepcopy(new)
+    changed["blocks"][0]["ops"][1]["args"][1]="v1"
+    reject("checked load bypasses its exact cast temporary",changed)
+    assert len(accepted)==6
+    return accepted
+
 def main():
     assert sys.flags.isolated and sys.dont_write_bytecode and not sys.flags.optimize
     ap=argparse.ArgumentParser();ap.add_argument("--source",type=Path,required=True);ap.add_argument("--closure",type=Path,required=True);ap.add_argument("--output",type=Path,required=True);ap.add_argument("--self-sha256",required=True);args=ap.parse_args()
@@ -135,12 +196,13 @@ def main():
     closure_raw,closure_version=held(args.closure.absolute(),1<<20)
     assert pin(closure_raw)=={"bytes":9458,"sha256":"60b9b7ff8009be1dc56383df2e53654460a1fe599e53010b495e3c60f51267c9"}
     closure=json.loads(closure_raw)
-    report={"schema":"hepta.selfhost.four-get-inline-source-component.v3","status":"HOLD",
+    report={"schema":"hepta.selfhost.four-get-inline-source-component.v4","status":"HOLD",
       "source_commit":"5cd0aac79eb88481930ff777cbcce5a566b5ab9a","budget_seconds":120,
       "source_only":True,"native_constructed":False,"native_qualified":False,"performance_measured":False,
       "whole_cold_qualified":False,"private_call_frame_equivalence":"PENDING_ACTUAL_IMAGE_AND_BOUNDARY_CONTROLS",
       "prior_v1_v2_source_failures":"Preserved; this is a new isolated candidate and invocation."}
     try:
+        report["alpha_reader_controls"]=alpha_reader_controls()
         assert held(source/".git/HEAD")[0].strip()==report["source_commit"].encode()
         assert len(closure)==40 and sum(row["bytes"] for row in closure)==555426
         before={}
@@ -259,7 +321,7 @@ def main():
         report["elapsed_seconds"]=time.monotonic()-START
         report_pin=write(out,"report.json",report)
         check()
-        print("GET_INLINE_FOUR_V3_SOURCE_RESULT "+json.dumps({"status":report["status"],"counts":report["counts"],"outputs":report["outputs"],"report":report_pin,"elapsed_seconds":time.monotonic()-START},sort_keys=True),flush=True)
+        print("GET_INLINE_FOUR_V4_SOURCE_RESULT "+json.dumps({"status":report["status"],"counts":report["counts"],"outputs":report["outputs"],"report":report_pin,"elapsed_seconds":time.monotonic()-START},sort_keys=True),flush=True)
         check()
     except BaseException as error:
         report.update(status="HOLD",error_type=type(error).__name__,error=str(error),elapsed_seconds=time.monotonic()-START)

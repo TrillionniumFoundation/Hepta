@@ -2,7 +2,7 @@ name: Four checked get sites isolated source component
 on:
   push:
     branches:
-      - 'codex/evidence-selfhost-four-get-inline-20261203-a0c846c577cc-v3'
+      - 'codex/evidence-selfhost-four-get-inline-20261203-a0c846c577cc-v4'
 permissions:
   contents: read
 jobs:
@@ -32,26 +32,78 @@ jobs:
           umask 077
           set +e
           timeout --signal=TERM --kill-after=3s 120s \
-            python -I -B observer/.github/scripts/get_inline_four_v3.py \
+            python -I -B observer/.github/scripts/get_inline_four_v4.py \
             --source "$GITHUB_WORKSPACE/source" \
             --closure "$GITHUB_WORKSPACE/observer/.github/scripts/get_inline_source_closure_v3.json" \
-            --output "$RUNNER_TEMP/get-inline-four-source-v3" \
-            --self-sha256 0a772ab527258781786cdce8217f6c5b47a18417436a24fda61511bbe97c2492 \
-            > "$RUNNER_TEMP/get-inline-four-source-v3.stdout" \
-            2> "$RUNNER_TEMP/get-inline-four-source-v3.stderr"
+            --output "$RUNNER_TEMP/get-inline-four-source-v4" \
+            --self-sha256 427b28613f373e9cdfdd77a60470049692eeecd56dbe5b1abfa0c2b4633d2197 \
+            > "$RUNNER_TEMP/get-inline-four-source-v4.stdout" \
+            2> "$RUNNER_TEMP/get-inline-four-source-v4.stderr"
           result=$?
           set -e
-          cat "$RUNNER_TEMP/get-inline-four-source-v3.stdout"
-          cat "$RUNNER_TEMP/get-inline-four-source-v3.stderr"
+          cat "$RUNNER_TEMP/get-inline-four-source-v4.stdout"
+          cat "$RUNNER_TEMP/get-inline-four-source-v4.stderr"
           exit "$result"
+      - name: Preserve complete bounded source outcome in the original job log
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 45s python -I -B - "$RUNNER_TEMP" <<'PY'
+          import base64,hashlib,io,json,lzma,os,stat,sys,tarfile,time
+          from pathlib import Path
+          start=time.monotonic();root=Path(sys.argv[1]);out=root/"get-inline-four-source-v4"
+          paths=[root/"get-inline-four-source-v4.stdout",root/"get-inline-four-source-v4.stderr"]
+          if out.exists():
+              assert out.is_dir() and not out.is_symlink()
+              paths+=sorted(out.iterdir())
+          total=0;members=[];raws={}
+          for path in paths:
+              relative=str(path.relative_to(root))
+              fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+              try:
+                  before=os.fstat(fd)
+                  assert stat.S_ISREG(before.st_mode) and before.st_uid==os.getuid() and before.st_nlink==1 and before.st_size<=3<<20
+                  raw=b""
+                  while True:
+                      chunk=os.read(fd,65536)
+                      if not chunk:break
+                      raw+=chunk
+                      assert len(raw)<=3<<20 and time.monotonic()-start<45
+                  after=os.fstat(fd)
+                  stamp=lambda s:(s.st_dev,s.st_ino,s.st_mode,s.st_uid,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+                  assert stamp(before)==stamp(after)==stamp(path.lstat()) and len(raw)==before.st_size
+              finally:os.close(fd)
+              total+=len(raw);assert total<=8<<20
+              members.append({"path":relative,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"mode":stat.S_IMODE(before.st_mode)})
+              raws[relative]=raw
+          buffer=io.BytesIO()
+          with tarfile.open(fileobj=buffer,mode="w",format=tarfile.USTAR_FORMAT) as tar:
+              for item in members:
+                  info=tarfile.TarInfo(item["path"]);info.size=item["bytes"];info.mode=item["mode"]
+                  tar.addfile(info,io.BytesIO(raws[item["path"]]))
+          packed=lzma.compress(buffer.getvalue(),preset=6)
+          assert len(packed)<=4<<20
+          with tarfile.open(fileobj=io.BytesIO(packed),mode="r:xz") as tar:
+              assert len(tar.getmembers())==len(members)
+              for entry,item in zip(tar.getmembers(),members):
+                  assert entry.name==item["path"] and entry.mode==item["mode"] and tar.extractfile(entry).read()==raws[entry.name]
+          archive=root/"get-inline-four-source-v4-evidence.tar.xz"
+          with archive.open("xb") as stream:
+              stream.write(packed);stream.flush();os.fsync(stream.fileno())
+          assert archive.read_bytes()==packed
+          print("GET_INLINE_FOUR_V4_COMPLETE_RAW_EVIDENCE "+json.dumps({"schema":"hepta.four-get-inline.raw-source-outcome.v1","retention_complete":True,"does_not_reclassify_source_result":True,"members":members,"decoded_bytes":total,"archive":{"bytes":len(packed),"sha256":hashlib.sha256(packed).hexdigest(),"base64":base64.b64encode(packed).decode()}},sort_keys=True),flush=True)
+          assert time.monotonic()-start<45
+          PY
       - name: Retain complete candidate, source relation and every actual outcome
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: get-inline-four-source-component-v3
+          name: get-inline-four-source-component-v4
           if-no-files-found: warn
           compression-level: 9
           path: |
-            ${{ runner.temp }}/get-inline-four-source-v3
-            ${{ runner.temp }}/get-inline-four-source-v3.stdout
-            ${{ runner.temp }}/get-inline-four-source-v3.stderr
+            ${{ runner.temp }}/get-inline-four-source-v4
+            ${{ runner.temp }}/get-inline-four-source-v4.stdout
+            ${{ runner.temp }}/get-inline-four-source-v4.stderr
+            ${{ runner.temp }}/get-inline-four-source-v4-evidence.tar.xz
