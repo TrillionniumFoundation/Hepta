@@ -31,6 +31,7 @@ SOURCES = (
     'tools/generate_hia_release_install.py',
     'tools/hia_release_install_syscalls.S',
     'tools/build_hia_release_install.py',
+    'tools/hia_sqlite_build_inputs.py',
 )
 DIRECTORY_SOURCES = (
     'examples/hia_bootstrap/release_directory_policy.hepta',
@@ -39,6 +40,7 @@ DIRECTORY_SOURCES = (
     SOURCES[3],
     'tools/hia_release_directory_syscalls.S',
     SOURCES[5],
+    SOURCES[6],
 )
 
 

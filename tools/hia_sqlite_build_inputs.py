@@ -70,7 +70,7 @@ def capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
         cold_inputs = read_cold_build_inputs(cold_report)
         _require(cold_inputs.compiler_bytes == compiler_bytes
                  and cold_inputs.report_bytes == cold_bytes and cold_inputs.sources == sources,
-                 'SQLite inputs differ from the admitted physical cold campaign')
+                 'SQLite inputs differ from the admitted physical cold campaign: compiler or source differs')
         captured[SELF] = (root / SELF).read_bytes()
         development = {name: (root / name).read_bytes() for name in NATIVE_CUSTODY_INPUTS}
         custody = cold_inputs.capture_custody({**captured, **development}, root=root)
