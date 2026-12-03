@@ -78,7 +78,22 @@ def source_constructor(directory, tools, admitted):
         if path.name != 'hia-nominal-constructor' or sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError('native Core constructor changed before capture')
 
-    return _stage_nominal_constructor(directory, compile_sources, capture, sqlite_tools)
+    def retain_reference_images(named):
+        wire, images, sources = compile_sources(named)
+        from tools.build_hia_nominal_constructor import COMPONENTS
+
+        # Preserve the exact compiled images used by the installed constructor
+        # for its original independent callback comparison.
+        for role in ('owner', 'render', 'types'):
+            source = COMPONENTS[role]
+            name = Path(source).name
+            if named.get(name) != source.removeprefix(BOOTSTRAP):
+                raise ValueError('constructor reference source is not the captured component: ' + role)
+            with (directory / (role + '.image.bin')).open('xb') as stream:
+                stream.write(images[name])
+        return wire, images, sources
+
+    return _stage_nominal_constructor(directory, retain_reference_images, capture, sqlite_tools)
 
 
 def policy_builder(tools, policy, leaf):

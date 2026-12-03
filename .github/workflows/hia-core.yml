@@ -1439,7 +1439,9 @@ jobs:
           python -B -m tests.test_hia_agent_artifact_capture_runtime \
             --executable "$installed/hia-agent-artifact-capture" --test-root "$package" \
             --manifest "$RUNNER_TEMP/agent-artifact-capture/build.json"
-          python -B -m tests.test_hia_agent_store_runtime \
+          # Public workers select helpers only through their explicit pinned bundle.
+          env -u HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST -u HEPTA_HIA_CNF_MANIFEST \
+            python -B -m tests.test_hia_agent_store_runtime \
             --executable "$installed/hia-agent-store" --module-root "$installed" \
             --initializer "$installed/hia-agent-store-init" \
             --batch "$installed/hia-agent-batch-commit" \

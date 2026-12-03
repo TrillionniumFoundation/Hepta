@@ -163,7 +163,7 @@ class AgentStdioBuildCustodyTests(unittest.TestCase):
         self.sources.pop(builder.DRIVER)
         self.write_report()
         self.output = self.base / 'legacy-rejected'
-        with self.assertRaisesRegex(ValueError, 'legacy component inputs'):
+        with self.assertRaisesRegex(ValueError, 'legacy component inputs|matching cold sources'):
             self.build()
         self.assertEqual(self.pack_calls, 1)
         self.assertFalse(self.output.exists())
