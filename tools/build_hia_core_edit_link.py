@@ -32,9 +32,17 @@ def build_implementations(native_tools, admitted, prover=None, *, codec=None):
     kinds = [kind for kind in core.NOMINAL_CLI_IMAGES if kind != 'build_object']
     if prover is not None:
         kinds.append('build_object')
-    common = {core.NOMINAL_BUILD_SOURCES[key]: label
-              for key, label in {**core.NOMINAL_IMAGE_LABELS, **core.NOMINAL_BUILD_IMAGES}.items()}
-    files = sorted(set(common).union(*(core.NOMINAL_CLI_IMAGES[kind] for kind in kinds)))
+    labels = {**core.NOMINAL_IMAGE_LABELS, **core.NOMINAL_BUILD_IMAGES}
+    common = {core.NOMINAL_COMPONENTS[key]: label for key, label in labels.items()}
+    build_common = {core.NOMINAL_BUILD_SOURCES[key]: label for key, label in labels.items()}
+    # The object builder only needs the hash entry. Ordinary edit roles also
+    # call the presentation component's response syntax and diagnostic entries.
+    payloads_by_kind = {
+        kind: {**(build_common if kind == 'build_object' else common),
+               **core.NOMINAL_CLI_IMAGES[kind]}
+        for kind in kinds
+    }
+    files = sorted({path for payloads in payloads_by_kind.values() for path in payloads})
     sources, images = {}, {}
     for offset in range(0, len(files), 12):
         chunk = files[offset:offset + 12]
@@ -74,7 +82,7 @@ def build_implementations(native_tools, admitted, prover=None, *, codec=None):
             adapters.append(core.EDIT_RESPONSE)
         if kind in ('batch_apply', 'publish_batch'):
             adapters.append(core.BATCH_CAPTURE)
-        payloads = {**common, **core.NOMINAL_CLI_IMAGES[kind]}
+        payloads = payloads_by_kind[kind]
         parts = [*(objects[path] for path in adapters), *(sources[path] for path in payloads)]
         if kind == 'build_object':
             parts.append(prover)
