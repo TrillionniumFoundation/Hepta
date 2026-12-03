@@ -235,7 +235,9 @@ def validate_final_payload(binary, original, observed=None):
               "payload_sha256": sha256(original_text).hexdigest(), "object_sha256": sha256(original).hexdigest(),
               "final_elf_sha256": sha256(binary).hexdigest(), "no_business_relocations": True,
               "full_business_text_unchanged": True, "all_payload_symbols_bound": True,
-              "minimum_load_alignment": min(p[7] for p in loads), "actual_loaded_bytes_verified": False}
+              "minimum_load_alignment": min(p[7] for p in loads),
+              "public_entry_vaddrs": {name: symbol(name)[4] for name in obj["exports"]},
+              "actual_loaded_bytes_verified": False}
     if observed is not None:
         _need(type(observed) is dict and observed.get("machine") == "aarch64"
               and observed.get("payload_bytes") == len(original_text)
