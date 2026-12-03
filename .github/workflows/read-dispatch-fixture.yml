@@ -1,0 +1,38 @@
+name: Read complete original dispatch fixture custody
+on:
+  push:
+    branches:
+      - 'codex/evidence-dispatch-fixture-readback-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 8db3365f5a92771d27d2d5507519f1c059b65a82
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Read all original ZIP members and exact original source-mutation effect
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -I -B observer/.github/scripts/read_dispatch_fixture.py
+      - name: Preserve independent readback
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dispatch-original-fixture-independent-readback
+          path: ${{ runner.temp }}/dispatch-original-fixture-readback/
+          if-no-files-found: error
+          compression-level: 9
