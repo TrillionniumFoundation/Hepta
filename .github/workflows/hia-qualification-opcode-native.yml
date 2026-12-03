@@ -1,0 +1,113 @@
+name: Qualification opcode original signed native component
+on:
+  push:
+    branches:
+      - 'codex/evidence-qualification-opcode-native-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out only the independent observer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out exact unchanged D93 source
+        uses: actions/checkout@v4
+        with:
+          ref: 93dc38752bc4300664d57aee58086a7c6d92fda8
+          path: frozen-source
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select the private evidence directory
+        shell: bash
+        run: echo "CUSTODY=$RUNNER_TEMP/qualification-opcode-original-native-v1" >> "$GITHUB_ENV"
+      - name: Original transport and all original 44 parser controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/test_original_artifact.py "$GITHUB_WORKSPACE/observer/.github/scripts/read_original_artifact.py"
+          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/run_parser_controls.py
+      - name: Full-byte corpus and actual outer owner controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/run_opcode_controls.py
+      - name: Preserve original eight native owner controls and verify explicit argv
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/four_get_owner_controls_v2.py \
+            --component "$GITHUB_WORKSPACE/observer/.github/scripts/opcode_process_owner.py" --component-sha256 7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130 \
+            --output "$CUSTODY-owner-controls"
+          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/explicit_argv_owner_controls.py \
+            --component "$GITHUB_WORKSPACE/observer/.github/scripts/opcode_process_owner.py" --sha256 7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130 \
+            --controls "$CUSTODY-owner-controls" --output "$CUSTODY-argv-controls"
+      - name: Restore exact original source and all signed cases within shared 300 seconds
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/opcode_experiment.py --mode restore \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --observer "$GITHUB_WORKSPACE/observer" --self-sha256 6cb4eafd34aebf1a9c529d327f075bdb749d4a633a0a9ef69b585216f6d83624
+          code=$?
+          set -e
+          for stage in transport input-restoration; do
+            if [ -f "$CUSTODY/$stage.stdout" ]; then cat "$CUSTODY/$stage.stdout"; fi
+            if [ -f "$CUSTODY/$stage.stderr" ]; then cat "$CUSTODY/$stage.stderr"; fi
+          done
+          exit "$code"
+      - name: Rebuild baseline and candidate with original native roots within 180 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/opcode_experiment.py --mode construct \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --observer "$GITHUB_WORKSPACE/observer" --self-sha256 6cb4eafd34aebf1a9c529d327f075bdb749d4a633a0a9ef69b585216f6d83624
+          code=$?
+          set -e
+          if [ -f "$CUSTODY/construct.stdout" ]; then cat "$CUSTODY/construct.stdout"; fi
+          if [ -f "$CUSTODY/construct.stderr" ]; then cat "$CUSTODY/construct.stderr"; fi
+          exit "$code"
+      - name: All 170 real cases per A-A and A-B-B-A arm within 180 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/opcode_experiment.py --mode compare \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --observer "$GITHUB_WORKSPACE/observer" --self-sha256 6cb4eafd34aebf1a9c529d327f075bdb749d4a633a0a9ef69b585216f6d83624
+          code=$?
+          set -e
+          if [ -f "$CUSTODY/compare.stdout" ]; then cat "$CUSTODY/compare.stdout"; fi
+          if [ -f "$CUSTODY/compare.stderr" ]; then cat "$CUSTODY/compare.stderr"; fi
+          exit "$code"
+      - name: Preserve complete original input and actual native exchanges even on failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualification-opcode-original-signed-native-complete
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 3
+          path: |
+            ${{ env.CUSTODY }}/*.json
+            ${{ env.CUSTODY }}/*.stdout
+            ${{ env.CUSTODY }}/*.stderr
+            ${{ env.CUSTODY }}/transport/*.json
+            ${{ env.CUSTODY }}/transport/selected-complete-reports.zip
+            ${{ env.CUSTODY }}/inputs
+            ${{ env.CUSTODY }}/construct
+            ${{ env.CUSTODY }}/compare
+            ${{ env.CUSTODY }}-owner-controls
+            ${{ env.CUSTODY }}-argv-controls
