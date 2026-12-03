@@ -67,3 +67,7 @@ It does not claim an inflight radio cut after authenticated acceptance, phone
 reboot, physical Linux distribution qualification, iOS qualification or a
 complete common Runtime/Hepta delivery. The original TCP-reset test keeps its
 separate evidence scope.
+
+## Executed physical qualification
+
+The original observer frozen at `4a9955d9ef504fa67ebdef5a442fc88641462c82` completed the physical Motorola radio-loss/cold-recovery profile with empty cleanup errors. A separate physical Mac independently verified both final ELFs, all six distinct original native receipts and twelve refusal controls. The exact execution, original limits, full archives, earlier reference failures, and qualification boundary are retained in [the evidence record](../evidence/hia-android-wifi-cold-recovery-20261203-2c4ada/README.md). The source and installed product identified above remain the authority for that observation.
