@@ -221,6 +221,7 @@ def capture_component_custody(compiler_bytes, cold_bytes, sources, captured, *, 
     if report.get("schema") != COLD_SCHEMA:
         _require(all(sources.get(name) == sha256(raw).hexdigest()
                      for name, raw in captured.items()),
+                 "source missing from matching cold contract: "
                  "legacy component inputs are not bound by the complete cold source")
         return None
     _require(type(compiler_bytes) is bytes and report.get("generation_sha256")

@@ -36,7 +36,8 @@ def build(output,compiler,cold_report):
                        else 'COLD_SELFHOST_REPLAY_PASS')
     expected={**contract['source_identity']['files'],CONTRACT_PATH:sha256((ROOT/CONTRACT_PATH).read_bytes()).hexdigest()}
     if (type(qualification) is not dict or qualification.get('status')!=expected_status
-            or qualification.get('profile')!=PROFILE or qualification.get('source_manifest')!=expected
+            or (qualification.get('schema')!=NATIVE_COLD_SCHEMA and qualification.get('profile')!=PROFILE)
+            or qualification.get('source_manifest')!=expected
             or str(SOURCE.relative_to(ROOT)) not in expected or str(PACKER.relative_to(ROOT)) not in expected):
         raise ValueError('completed matching-source cold qualification required for native workspace')
     admitted_sources=admit_cold_build(inputs[compiler],inputs[cold_report])
