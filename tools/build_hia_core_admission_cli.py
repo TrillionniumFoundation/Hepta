@@ -21,7 +21,6 @@ from tools.build_hia_source_build import _check_pack_output
 from tools.generate_hia_core_admission_cli import INSPECT_MAGIC, MAGIC, NORMALIZE_MAGIC, PROOF_SUBJECT_MAGIC, PROOF_WIRE_MAGIC
 from tools.generate_hia_core_suite import SUITE_MAGIC
 from tools.generate_hia_core_totality import MAGIC as TOTALITY_MAGIC
-from tools.hia_selfhost_contract import CONTRACT_PATH, PROFILE, validate_contract
 from tools.qualify_hia_selfhost import compile_stage, invoke
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
@@ -53,15 +52,10 @@ def build(output, compiler, cold_report, *, normalize=False, inspect=False, suit
     component_sources = tuple(SOURCE.with_name(name) for name in component_names)
     sources = (SOURCE, packer_source, *component_sources)
     pins = {p: p.read_bytes() for p in (compiler, cold_report, *sources)}
-    report = json.loads(pins[cold_report])
-    contract = validate_contract()
-    expected = {**contract['source_identity']['files'],
-                CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
-    if (type(report) is not dict or report.get('profile') != PROFILE
-            or report.get('source_manifest') != expected or report.get('status') != 'COLD_SELFHOST_REPLAY_PASS'
-            or any(p.relative_to(ROOT).as_posix() not in expected for p in sources)):
-        raise ValueError('completed matching-source cold qualification required for complete Core CLI')
-    admitted_sources = admit_cold_build(pins[compiler], pins[cold_report])
+    try:
+        admitted_sources = admit_cold_build(pins[compiler], pins[cold_report])
+    except ValueError as error:
+        raise ValueError('completed matching-source cold qualification required for complete Core CLI') from error
     if any(admitted_sources.get(p.relative_to(ROOT).as_posix()) != sha256(pins[p]).hexdigest()
            for p in sources):
         raise ValueError('complete Core CLI source differs from admitted cold source')

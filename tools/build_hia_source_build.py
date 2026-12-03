@@ -318,9 +318,11 @@ def _build_captured(output: Path, compiler: Path, cold_report: Path, *, package_
     source_bytes = {name: (ROOT / name).read_bytes() for name in SOURCES}
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
     package_binding = None
+    component_binding = None
     if package_custody is None:
-        if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
-            raise ValueError('source builder source missing from matching cold contract')
+        from tools.hia_sqlite_build_inputs import capture_builder_inputs
+        component_binding = capture_builder_inputs(
+            compiler, cold_report, compiler_bytes, cold_bytes, admitted, source_bytes, root=ROOT)
     else:
         from tools.hia_native_package_custody import verify_package_build_inputs
         package_binding = verify_package_build_inputs(
@@ -366,6 +368,8 @@ def _build_captured(output: Path, compiler: Path, cold_report: Path, *, package_
             or any(path.read_bytes() != raw for path, raw in images.values())
             or current_sources() != admitted):
         raise ValueError('source builder inputs changed before publication')
+    if component_binding is not None:
+        component_binding.unchanged()
     if package_custody is not None:
         if verify_package_build_inputs(
                 package_custody, root=ROOT, compiler_bytes=compiler_bytes,
@@ -395,9 +399,13 @@ def _build_captured(output: Path, compiler: Path, cold_report: Path, *, package_
         'host_bootstrap_and_cold_custody_driver': True,
         'all_input_equivalence_proved': False, 'whole_native_delivery_qualified': False,
     }
+    if component_binding is not None:
+        report.update(component_binding.report_fields())
     if package_binding is not None:
         report['package_input_custody'] = package_binding
     _publish_captured(output, native_executable, report, sourcekit=native_kit)
+    if component_binding is not None:
+        component_binding.unchanged()
     if package_custody is not None:
         if verify_package_build_inputs(
                 package_custody, root=ROOT, compiler_bytes=compiler_bytes,

@@ -260,7 +260,6 @@ class NativePackerAdmissionRegressionTests(unittest.TestCase):
                     base = Path(folder)
                     compiler, cold, output = base / 'compiler.fixture', base / 'cold.fixture', base / 'build'
                     compiler.write_bytes(b'not executed: isolated setup fixture')
-                    cold.write_text('isolated build setup; not cold qualification\n')
                     module = importlib.import_module('tools.build_hia_' + name)
                     suffix = module.catalog_table() if name == 'agent_stdio' else b''
                     witness, payload = packer_admission_witness(status, suffix)
@@ -271,6 +270,11 @@ class NativePackerAdmissionRegressionTests(unittest.TestCase):
                             module.DISPATCH, module.PACKER,
                             module.ROOT / 'examples/hia_bootstrap/core_json_frontend.hepta')]
                     sources = {n: sha256((module.ROOT / n).read_bytes()).hexdigest() for n in names}
+                    cold.write_text(json.dumps({
+                        'schema': 'hepta.test.nonqualifying-cold-custody-fixture.v1',
+                        'source_manifest': sources,
+                        'scope': 'NONEXECUTING_BUILD_SETUP_FIXTURE',
+                    }) + '\n')
 
                     def compile_setup(directory, stage, unused_image, unused_source):
                         image = directory / (stage + '.isolated.bin')

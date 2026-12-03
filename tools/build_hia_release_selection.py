@@ -16,6 +16,7 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_source_build import _check_pack_output
 from tools.generate_hia_release_selection import MAGIC
 from tools.qualify_hia_selfhost import compile_stage, invoke
@@ -38,8 +39,8 @@ def build(output: Path, compiler: Path, cold_report: Path):
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
     source_bytes = {name: (ROOT/name).read_bytes() for name in SOURCES}
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
-    if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
-        raise ValueError('release selection source missing from matching cold contract')
+    binding = capture_builder_inputs(compiler, cold_report, compiler_bytes, cold_bytes,
+                                     admitted, source_bytes, root=ROOT)
     output.mkdir(mode=0o700)
     images, receipts = {}, {}
     for label, name in zip(('policy', 'sha256', 'selection', 'packer'), SOURCES[:4]):
@@ -55,6 +56,7 @@ def build(output: Path, compiler: Path, cold_report: Path):
             or any(path.read_bytes() != data for path, data in images.values())
             or current_sources() != admitted):
         raise ValueError('release selection inputs changed before publication')
+    binding.unchanged()
     executable = output/'hia-select'
     with executable.open('xb') as stream:
         stream.write(raw)
@@ -81,6 +83,7 @@ def build(output: Path, compiler: Path, cold_report: Path):
         'complete_native_build_or_release_lifecycle': False,
         'whole_native_delivery_qualified': False,
     }
+    report.update(binding.report_fields())
     with (output/'build.json').open('x') as stream:
         json.dump(report, stream, indent=2, sort_keys=True)
         stream.write('\n')
