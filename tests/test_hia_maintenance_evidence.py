@@ -101,6 +101,39 @@ class MaintenanceEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "boot differs"):
             self.journal(boot_id="another-boot")
 
+    def test_independent_audit_has_no_arm_or_model_allowance(self):
+        journal = self.journal(arm=None, scope="independent_audit",
+                               budget={"wall_ns": 180_000_000_000, "model_tokens": 0})
+        self.assertIsNone(journal.arm)
+        self.assertEqual(journal.costs()["remaining_tokens"], 0)
+        journal.run("verification", "independent exact-byte check", lambda: {"checked": True})
+        journal.close()
+        self.assertEqual(journal.result()["scope"], "independent_audit")
+        self.assertTrue(journal.result()["child_measurement_within_original_budget"])
+
+    def test_audit_cannot_borrow_a_learner_arm_tokens_or_another_provider_attempt(self):
+        for change in ({"arm": "ordinary"},
+                       {"budget": {"wall_ns": 180_000_000_000, "model_tokens": 32768}},
+                       {"scope": "unknown"}):
+            options = {"arm": None, "scope": "independent_audit",
+                       "budget": {"wall_ns": 180_000_000_000, "model_tokens": 0}}
+            options.update(change)
+            with self.assertRaises(ValueError): self.journal(**options)
+        journal = self.journal(arm=None, scope="independent_audit",
+                               budget={"wall_ns": 180_000_000_000, "model_tokens": 0})
+        invoked = []
+        for model in (False, True):
+            with self.assertRaisesRegex(ValueError, "cannot invoke"):
+                journal.run("model", "forbidden private-feedback turn", lambda: invoked.append(True), model=model)
+        self.assertEqual(invoked, [])
+        self.assertIsNone(journal.pending)
+
+    def test_audit_setup_never_renews_original_180_second_owner_interval(self):
+        with self.assertRaisesRegex(ValueError, "original supervisor interval"):
+            self.journal(arm=None, scope="independent_audit",
+                         budget={"wall_ns": 180_000_000_000, "model_tokens": 0},
+                         deadline_ns=180_000_000_100)
+
     def test_one_contiguous_interval_charges_overhead_once(self):
         journal = self.journal()
         def first():

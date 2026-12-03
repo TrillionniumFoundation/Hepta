@@ -508,14 +508,27 @@ class MCPControls(unittest.TestCase):
         self.assertEqual(len((self.root / "calls.jsonl").read_bytes().splitlines()), 1)
 
     def test_real_pipe_backpressure_uses_original_absolute_cell_deadline(self):
-        client = self.client("backpressure", duration_ns=700_000_000)
+        # Initialization belongs to the original 180-second cell interval.
+        # This control isolates the 700ms write/backpressure sub-interval after
+        # discovery; interpreter startup is not the write-saturation event.
+        client = self.client("backpressure", duration_ns=180_000_000_000)
         client.connect()
+        original_interval = (client.origin_ns, client.deadline_ns)
+        original_header = (self.root / "journal.jsonl").read_bytes().splitlines()[0]
         original = {"request_key": "original/1", "payload": "x" * (2 << 20)}
         beginning = time.monotonic_ns()
+        write_deadline = min(client.deadline_ns, beginning + 700_000_000)
+        transport_deadline = client.transport._deadline_ns
         try:
-            with self.assertRaises(mcp.PendingOutcome):
-                client.call("hia_artifact", original)
+            # Narrow the real transport deadline only. Do not renew the
+            # original cell interval, header or per-request pending identity.
+            with patch.object(client.transport, "_deadline_ns", side_effect=lambda:
+                              min(transport_deadline(), write_deadline)):
+                with self.assertRaises(mcp.PendingOutcome):
+                    client.call("hia_artifact", original)
             self.assertLess(time.monotonic_ns() - beginning, 1_500_000_000)
+            self.assertEqual((client.origin_ns, client.deadline_ns), original_interval)
+            self.assertEqual((self.root / "journal.jsonl").read_bytes().splitlines()[0], original_header)
             self.assertEqual(client.pending, {"tool": "hia_artifact", "arguments": original})
             self.assertTrue(client.transport.write_failed)
             self.assertEqual((client.calls, client.wire_calls), (1, 1))
