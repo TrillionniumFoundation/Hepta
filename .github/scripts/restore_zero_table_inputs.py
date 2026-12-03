@@ -118,7 +118,7 @@ def main():
         c.need(set(old["roots"])=={"assembly","projector","seed","generic"},"exact four constructor roots")
         cases,case_inventory=w.zip_cases(retained["original-cases.zip"],old["case_index"])
         selected=[row[0] for row in cases if row[0]["ordinal"] in w.SELECTED]
-        c.need([r["ordinal"] for r in selected]==list(w.SELECTED),"fixed six actual cases")
+        c.need([r["ordinal"] for r in selected]==list(w.SELECTED),"all170 actual original cases")
         for name,raw in retained.items():w.publish(out,name,raw,0o500 if name.endswith(".elf") else 0o600)
         c.save(out,"all-original-member-pins.json",observed)
         c.save(out,"all-case-member-pins.json",case_inventory)

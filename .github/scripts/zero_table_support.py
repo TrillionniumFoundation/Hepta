@@ -4,7 +4,7 @@ from pathlib import Path
 import run_opcode_source as c
 TARGET={"bytes":1172649,"sha256":"0f1533c963f8a71840ab0afc8e3182c6ac682d221d5c5509404d147b861c8ae0"}
 CASES={"bytes":2310836,"sha256":"640231742ee043922dd335e7581bcb3d319ee8b12145ebf713eff9241b4a62f4"}
-SELECTED=(43,44,45,48,55,152)
+SELECTED=tuple(range(170))
 PREFIX="qualification-opcode-original-native-v1/"
 
 def strict(raw):

@@ -1,8 +1,8 @@
-name: Exact D93 zero-table native ABI and six-case comparison
+name: Exact D93 zero-table native ABI and all170-case comparison
 on:
   push:
     branches:
-      - 'codex/evidence-preflight-zero-table-native-20261203-a0c846c577cc-v1'
+      - 'codex/evidence-preflight-zero-table-native-full170-20261203-a0c846c577cc-v1'
 permissions:
   contents: read
 jobs:
@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "CUSTODY=$RUNNER_TEMP/preflight-zero-table-native-v1" >> "$GITHUB_ENV"
+          echo "CUSTODY=$RUNNER_TEMP/preflight-zero-table-full170-v1" >> "$GITHUB_ENV"
       - name: Run all eight original owner controls and the explicit argv control
         shell: bash
         run: |
@@ -54,7 +54,7 @@ jobs:
           set +e
           python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode restore \
             --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
-            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 95f1824e9e7dfac196a7437a32252ac89f9a5d38302109d69a13fb1194e69486
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 c67088f0df553f439c2afe9bb30530d37607ceccd41ad814eb65890add3da2c6
           code=$?
           set -e
           if [ -f "$CUSTODY/restore.stdout" ]; then cat "$CUSTODY/restore.stdout"; fi
@@ -68,13 +68,13 @@ jobs:
           set +e
           python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode construct \
             --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
-            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 95f1824e9e7dfac196a7437a32252ac89f9a5d38302109d69a13fb1194e69486
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 c67088f0df553f439c2afe9bb30530d37607ceccd41ad814eb65890add3da2c6
           code=$?
           set -e
           if [ -f "$CUSTODY/construct.stdout" ]; then cat "$CUSTODY/construct.stdout"; fi
           if [ -f "$CUSTODY/construct.stderr" ]; then cat "$CUSTODY/construct.stderr"; fi
           exit "$code"
-      - name: Run exactly six original cases in A-A and A-B-B-A order within 180 seconds
+      - name: Run all170 original cases in A-A and A-B-B-A order within 180 seconds
         shell: bash
         run: |
           set -euo pipefail
@@ -82,7 +82,7 @@ jobs:
           set +e
           python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode compare \
             --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
-            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 95f1824e9e7dfac196a7437a32252ac89f9a5d38302109d69a13fb1194e69486
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 c67088f0df553f439c2afe9bb30530d37607ceccd41ad814eb65890add3da2c6
           code=$?
           set -e
           if [ -f "$CUSTODY/compare.stdout" ]; then cat "$CUSTODY/compare.stdout"; fi
@@ -92,7 +92,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: preflight-zero-table-native-six-case-complete
+          name: preflight-zero-table-native-all170-complete
           if-no-files-found: warn
           retention-days: 30
           compression-level: 3

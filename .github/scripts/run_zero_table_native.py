@@ -1,4 +1,4 @@
-"""Rebuild exact Core/canonical zero-table variants and compare only the six fixed original cases."""
+"""Rebuild exact Core/canonical zero-table variants and compare every original170 case."""
 from __future__ import annotations
 import argparse,base64,gzip,hashlib,io,json,os,signal,stat,struct,sys,time,traceback,zipfile
 from pathlib import Path
@@ -11,7 +11,7 @@ c.DEADLINE=DEADLINE;own.START_NS=START_NS;own.START=START;own.DEADLINE_NS=DEADLI
 BASELINES={"core":{"bytes":464026,"sha256":"68ea794f201e19ca118536085fe4261323fce1fd79783bd3a71a4eed39b1018c"},
            "canonical":{"bytes":113768,"sha256":"531e090f776f9b39a722fe64269e947672f334c0a20efeff217ae3b4fa83439d"}}
 CANDIDATES={"core":{"bytes":463452,"sha256":"79cc9309040f3d48e840b313bfed75673f4b082fd23cd95c3bb9c399ba4eb4e2"},"canonical":{"bytes":113194,"sha256":"5911f2842c10822306f30c27b1b279d28510d736b3a382f0c2b27473dad7f82e"}}
-SELECTED=(43,44,45,48,55,152)
+SELECTED=tuple(range(170))
 TARGET={"bytes":1172649,"sha256":"0f1533c963f8a71840ab0afc8e3182c6ac682d221d5c5509404d147b861c8ae0"}
 SOURCE_FILES=("examples/hia_bootstrap/seed_backend_filter_packer.hepta",
  "examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta",
@@ -161,7 +161,7 @@ def main():
                         take(flat_path,c.pin(flat));abi_images[label]={"path":str(flat_path),"pin":c.pin(flat)}
                 callback_path=Path(__file__).absolute().parent/"native_preflight_alias.py"
                 callback_raw=take(callback_path,{"bytes":7604,"sha256":"3f44eec4516ea5d38d523b232d2935ffe45879dca52ec5935afc5798273a9b65"})
-                take(Path(w.__file__).absolute(),{"bytes":4735,"sha256":"1c087a502e37c7d08b922e4fb3903f7152bfe5be9ec46e7b65bfd135e59c1013"})
+                take(Path(w.__file__).absolute(),{"bytes":4732,"sha256":"645435bd30eda6e12c7e69f271836bdb1a4ee09cb6f905004179d45a34c8581e"})
                 # Copy only this observer's actual interpreter executable.
                 # /proc/self/exe intentionally resolves this process, never a
                 # foreign PID or an unowned executable supplied by an input.
@@ -243,7 +243,7 @@ def main():
                 c.need(sum(r[0]["exit_code"]==0 for r in case_data)==152 and
                        sum(r[0]["exit_code"]!=0 for r in case_data)==18,"all original positive/refusal input records")
                 case_data=[r for r in case_data if r[0]["ordinal"] in SELECTED]
-                c.need(tuple(r[0]["ordinal"] for r in case_data)==SELECTED,"exact original six measured case IDs")
+                c.need(tuple(r[0]["ordinal"] for r in case_data)==SELECTED,"exact original all170 measured case IDs")
                 for arm,which in (("warm-A1","baseline"),("warm-A2","baseline"),("A1","baseline"),("B1","candidate"),("B2","candidate"),("A2","baseline")):
                     c.check();began=time.monotonic_ns();first=len(calls)
                     for case,stdin,stdout,stderr,argv in case_data:
@@ -256,14 +256,14 @@ def main():
                         "actual_child_system_cpu_seconds":sum(r["child_system_cpu_seconds"] for r in subset),
                         "elapsed_with_complete_exchange_archive_ns":str(time.monotonic_ns()-began)}
                     arms.append(result);print("ZERO_TABLE_NATIVE_ARM "+json.dumps(result,sort_keys=True),flush=True)
-                c.need(len(calls)==36 and len(arms)==6 and all(r["calls"]==6 for r in arms),"six arms of exactly six original cases")
+                c.need(len(calls)==1020 and len(arms)==6 and all(r["calls"]==170 for r in arms),"six arms of all170 original cases")
                 report.update(construction_report=c.pin(built_raw),products=built["products"],case_archive=restoration["case_archive"],
-                    all_original_case_inputs_read=170,selected_case_ids=list(SELECTED),complete_original_cases_per_arm=6,
+                    all_original_case_inputs_read=170,selected_case_ids=list(SELECTED),complete_original_cases_per_arm=170,
                     positive_cases_per_arm=sum(r[0]["exit_code"]==0 for r in case_data),
                     negative_cases_per_arm=sum(r[0]["exit_code"]!=0 for r in case_data),
                     all_complete_outputs_stderr_exit_equal=True,timed_comparison_sample_pairs=2,
                     cpu_scope="RUSAGE_CHILDREN before/after differences from the unchanged original owner, not direct wait4 values.",
-                    performance_scope="Six exact original cases; two warm A/A and A/B/B/A passes. Not full170, whole cold, Slot/bootstrap or statistical stability.")
+                    performance_scope="All170 original cases (152 positive and18 refusals); two warm A/A and A/B/B/A passes. Not whole cold, Slot/bootstrap or statistical stability.")
         for value in owners.values():value.close()
         owners.clear()
         with zipfile.ZipFile(out/"native-exchanges.zip") as z:
