@@ -1,5 +1,5 @@
 {
-  "schema": "hepta.vm.explicit-independent-dispatch-candidate.v1",
+  "schema": "hepta.vm.fixed-shape-dispatch-candidate.v2",
   "baseline_head": "93dc38752bc4300664d57aee58086a7c6d92fda8",
   "whole_qualification": false,
   "changes": {
@@ -9,8 +9,8 @@
         "sha256": "e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264"
       },
       "after": {
-        "bytes": 25154,
-        "sha256": "fa439cf4bb3c0b6970ea6a90ebe5441d21ab7c8637bddcf5df5c7b5c2e65e7c3"
+        "bytes": 31529,
+        "sha256": "4b9f8b19c08f7030b094b150c4c8d0405cfbe4b48a184948a9e4e4da2ff2103c"
       },
       "edits": [
         {
@@ -62,6 +62,86 @@
           "label": "bind preparation type",
           "before": "    dispatch = RuntimeDispatch(program)\n",
           "after": "    dispatch = RuntimeDispatch(program, machine_type)\n"
+        },
+        {
+          "before": "    return all(namespace.get(name) is method and method.__code__ is code\n               and method.__defaults__ is defaults[0]\n               and method.__kwdefaults__ is defaults[1]\n               for name, method, code, defaults in zip(\n                   _METHOD_NAMES, _METHODS, _CODES, _DEFAULTS))\n",
+          "after": "    # The same three method identities, code objects and defaults, in order.\n    # Avoid allocating a generator for every recursive VM function call.\n    return (namespace.get(_METHOD_NAMES[0]) is _METHODS[0]\n            and _METHODS[0].__code__ is _CODES[0]\n            and _METHODS[0].__defaults__ is _DEFAULTS[0][0]\n            and _METHODS[0].__kwdefaults__ is _DEFAULTS[0][1]\n            and namespace.get(_METHOD_NAMES[1]) is _METHODS[1]\n            and _METHODS[1].__code__ is _CODES[1]\n            and _METHODS[1].__defaults__ is _DEFAULTS[1][0]\n            and _METHODS[1].__kwdefaults__ is _DEFAULTS[1][1]\n            and namespace.get(_METHOD_NAMES[2]) is _METHODS[2]\n            and _METHODS[2].__code__ is _CODES[2]\n            and _METHODS[2].__defaults__ is _DEFAULTS[2][0]\n            and _METHODS[2].__kwdefaults__ is _DEFAULTS[2][1])\n"
+        },
+        {
+          "before": "            and all(getattr(factory, name) is method\n                    for name, method in zip(_METHOD_NAMES, _METHODS)))",
+          "after": "            and factory.__init__ is _METHODS[0]\n            and factory.operation is _METHODS[1]\n            and factory.invoke is _METHODS[2])"
+        },
+        {
+          "before": "def _handler(parts, ordinal, branch, opcode=None):\n",
+          "after": "\ndef _fixed_shape(prefix, tail, shape):\n    \"\"\"Expand only fixed immutable names; retain live result and zip fallback.\"\"\"\n    argc, outc = shape\n    if (type(argc) is not int or type(outc) is not int\n            or not 0 <= argc <= 8 or not 0 <= outc <= 3):\n        raise ValueError(\"unknown fixed VM operand/result shape\")\n    copied = copy.deepcopy(prefix)\n    positions = [index for index, node in enumerate(copied)\n                 if isinstance(node, ast.Assign) and len(node.targets) == 1\n                 and ast.unparse(node.targets[0]) == \"args\"\n                 and ast.unparse(node.value) == \"[env[name] for name in names]\"]\n    if len(positions) != 1:\n        raise ValueError(\"the original argument lookup changed\")\n    # Only caller-owned, immutable prepared tuples reach these handlers.\n    # Exact list construction preserves all env lookups, their order and errors.\n    copied[positions[0]].value = ast.List(elts=[\n        ast.Subscript(value=ast.Name(id=\"env\", ctx=ast.Load()),\n                      slice=ast.Subscript(value=ast.Name(id=\"names\", ctx=ast.Load()),\n                                          slice=ast.Constant(value=index), ctx=ast.Load()),\n                      ctx=ast.Load()) for index in range(argc)], ctx=ast.Load())\n    copied_tail = copy.deepcopy(tail)\n    loops = [index for index, node in enumerate(copied_tail)\n             if isinstance(node, ast.For)\n             and ast.unparse(node.target) == \"(output, value)\"\n             and ast.unparse(node.iter) == \"zip(outputs, result)\"]\n    if len(loops) != 1:\n        raise ValueError(\"the original complete result validation changed\")\n    loop = copied_tail[loops[0]]\n    expanded = []\n    for index in range(outc):\n        expanded.extend(ast.parse(\n            \"output = outputs[%d]\\nvalue = result[%d]\" % (index, index)).body)\n        expanded.extend(copy.deepcopy(loop.body))\n    copied_tail[loops[0]] = ast.If(\n        test=ast.parse(\"_shape_type(result) is _shape_list and zip is _shape_zip\",\n                       mode=\"eval\").body,\n        body=expanded or [ast.Pass()], orelse=[loop])\n    # The original arity assertion and every original scalar validator remain.\n    if (_ast_bytes(copied_tail[:loops[0]]) != _ast_bytes(tail[:loops[0]])\n            or _ast_bytes(copied_tail[loops[0]].orelse) != _ast_bytes([tail[loops[0]]])):\n        raise ValueError(\"the original result validation fallback changed\")\n    return copied, copied_tail\n\n\ndef _handler(parts, ordinal, branch, opcode=None, *, shape=None):\n"
+        },
+        {
+          "before": "    first, second = copy.deepcopy(native), copy.deepcopy(package)\n    second.orelse = selected_body\n    first.orelse = [second]\n    function.body = preamble + kept + [first] + copy.deepcopy(tail)\n",
+          "after": "    selected_tail = copy.deepcopy(tail)\n    if shape is not None:\n        kept, selected_tail = _fixed_shape(kept, tail, shape)\n        for name in (\"_shape_type\", \"_shape_list\", \"_shape_zip\"):\n            function.args.args.append(ast.arg(arg=name))\n            function.args.defaults.append(ast.Constant(value=None))\n    first, second = copy.deepcopy(native), copy.deepcopy(package)\n    second.orelse = selected_body\n    first.orelse = [second]\n    function.body = preamble + kept + [first] + selected_tail\n"
+        },
+        {
+          "before": "    if (_ast_bytes(second.orelse) != _ast_bytes(reviewed_body)\n            or _ast_bytes(function.body[-len(tail):]) != _ast_bytes(tail)):\n",
+          "after": "    if shape is not None:\n        relation.update(\n            fixed_shape=tuple(shape),\n            original_result_tail_sha256=sha256(_ast_bytes(tail)).hexdigest(),\n            actual_result_tail_sha256=sha256(_ast_bytes(selected_tail)).hexdigest())\n    if (_ast_bytes(second.orelse) != _ast_bytes(reviewed_body)\n            or _ast_bytes(function.body[-len(selected_tail):]) != _ast_bytes(selected_tail)):\n"
+        },
+        {
+          "before": "    if comparison:\n        actual.__defaults__ += (type, int)\n    return actual, MappingProxyType(relation)\n",
+          "after": "    if comparison:\n        actual.__defaults__ += (type, int)\n    if shape is not None:\n        actual.__defaults__ += (type, list, zip)\n    return actual, MappingProxyType(relation)\n"
+        },
+        {
+          "before": "        self.blocks = self.loops = self.calls = 0\n",
+          "after": "        self.blocks = self.loops = self.calls = self.returns = 0\n"
+        },
+        {
+          "before": "\ndef _invocation():\n",
+          "after": "\n    def visit_If(self, node):\n        node = self.generic_visit(node)\n        if ast.unparse(node.test) != \"term['op'] == 'ret'\":\n            return node\n        if (len(node.body) != 4\n                or ast.unparse(node.body[0]) != \"values = [env[name] for name in term['values']]\"\n                or ast.unparse(node.body[1]) != \"bindings = {p['name']: a for p, a in zip(fn['params'], arguments)}\"\n                or not isinstance(node.body[2], ast.For)\n                or ast.unparse(node.body[3]) != \"return values\"):\n            raise ValueError(\"the original complete return/loan body changed\")\n        # Exact plain-list iteration through unchanged builtins has no user\n        # effects. A no-loan function never consumes the temporary bindings.\n        # Every other input/binding retains the whole original four statements.\n        original = copy.deepcopy(node.body)\n        condition = ast.parse(\n            \"self._dispatch_plan.no_return_loans[fn['name']]\"\n            \" and _return_type(arguments) is _return_list\"\n            \" and zip is _return_zip and enumerate is _return_enumerate\"\n            \" and len is _return_len\", mode=\"eval\").body\n        node.body = [ast.If(test=condition,\n                           body=[copy.deepcopy(original[0]), copy.deepcopy(original[3])],\n                           orelse=original)]\n        self.returns += 1\n        return node\n\n\ndef _invocation():\n"
+        },
+        {
+          "before": "    if (transform.blocks, transform.loops, transform.calls) != (1, 1, 1):\n",
+          "after": "    if (transform.blocks, transform.loops, transform.calls, transform.returns) != (1, 1, 1, 1):\n"
+        },
+        {
+          "before": "    module = ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[]))\n    local = {}\n    exec(compile(module, \"<explicit-prepared-vm-invocation>\", \"exec\"),\n         _runtime.__dict__, local)\n    return local[\"invoke\"]\n",
+          "after": "    for name in (\"_return_type\", \"_return_list\", \"_return_zip\",\n                 \"_return_enumerate\", \"_return_len\"):\n        function.args.kwonlyargs.append(ast.arg(arg=name))\n        function.args.kw_defaults.append(ast.Constant(value=None))\n    module = ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[]))\n    local = {}\n    exec(compile(module, \"<explicit-prepared-vm-invocation>\", \"exec\"),\n         _runtime.__dict__, local)\n    actual = local[\"invoke\"]\n    actual.__kwdefaults__ = {\n        \"_return_type\": type, \"_return_list\": list, \"_return_zip\": zip,\n        \"_return_enumerate\": enumerate, \"_return_len\": len}\n    return actual\n"
+        },
+        {
+          "before": "                 \"function_objects\", \"relations\", \"instruction_count\", \"_invoke\",\n                 \"machine_type\")",
+          "after": "                 \"function_objects\", \"relations\", \"instruction_count\", \"_invoke\",\n                 \"machine_type\", \"no_return_loans\")"
+        },
+        {
+          "before": "                    handler_key = ordinal, comparison\n                    if handler_key not in handlers:\n                        handlers[handler_key], relation = _handler(parts, ordinal, body, comparison)\n",
+          "after": "                    shape = ((len(instruction[\"args\"]), len(outputs))\n                             if len(instruction[\"args\"]) <= 8 and len(outputs) <= 3 else None)\n                    handler_key = ordinal, comparison, shape\n                    if handler_key not in handlers:\n                        handlers[handler_key], relation = _handler(\n                            parts, ordinal, body, comparison, shape=shape)\n"
+        },
+        {
+          "before": "            function_objects=MappingProxyType(originals),\n            relations=tuple(relations), instruction_count=instructions,\n",
+          "after": "            function_objects=MappingProxyType(originals),\n            no_return_loans=MappingProxyType({\n                function[\"name\"]: not any(kind in {\"readbuf\", \"mutbuf\"}\n                                          for kind in function[\"returns\"])\n                for function in document[\"functions\"]}),\n            relations=tuple(relations), instruction_count=instructions,\n"
+        },
+        {
+          "before": "test=ast.parse(\"_shape_type(result) is _shape_list and zip is _shape_zip\",",
+          "after": "test=ast.parse(\"_shape_type(result) is _shape_list and zip is _shape_zip\"\n                       \" and len is _shape_len\","
+        },
+        {
+          "before": "        for name in (\"_shape_type\", \"_shape_list\", \"_shape_zip\"):\n",
+          "after": "        for name in (\"_shape_type\", \"_shape_list\", \"_shape_zip\", \"_shape_len\"):\n"
+        },
+        {
+          "before": "        actual.__defaults__ += (type, list, zip)\n",
+          "after": "        actual.__defaults__ += (type, list, zip, len)\n"
+        },
+        {
+          "before": "        # Exact plain-list iteration through unchanged builtins has no user\n        # effects. A no-loan function never consumes the temporary bindings.\n        # Every other input/binding retains the whole original four statements.\n",
+          "after": "        # Exact scalar values in a plain list have no finalizers or user\n        # iteration. A no-loan function never consumes the temporary bindings.\n        # Custom values must retain those references and their release order.\n        # Every other input/binding retains the whole original four statements.\n"
+        },
+        {
+          "before": "            \" and len is _return_len\", mode=\"eval\").body\n",
+          "after": "            \" and len is _return_len\"\n            \" and _return_all(_return_type(value) in _return_scalars\"\n            \" for value in arguments)\", mode=\"eval\").body\n"
+        },
+        {
+          "before": "    for name in (\"_return_type\", \"_return_list\", \"_return_zip\",\n                 \"_return_enumerate\", \"_return_len\"):\n",
+          "after": "    for name in (\"_return_type\", \"_return_list\", \"_return_zip\",\n                 \"_return_enumerate\", \"_return_len\", \"_return_all\", \"_return_scalars\"):\n"
+        },
+        {
+          "before": "        \"_return_enumerate\": enumerate, \"_return_len\": len}\n",
+          "after": "        \"_return_enumerate\": enumerate, \"_return_len\": len,\n        \"_return_all\": all, \"_return_scalars\": (int, bool, type(None))}\n"
         }
       ]
     },
@@ -107,5 +187,7 @@
         }
       ]
     }
-  }
+  },
+  "preceding_candidate": "32f8294fde7d95a3d86b434dee6a17d671f611ac",
+  "preceding_candidate_slot_regression_fraction": 0.24044793223312
 }

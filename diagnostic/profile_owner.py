@@ -108,7 +108,7 @@ def main():
         boundary = json.loads(control_raw)
         if (boundary.get("status") != "DIAGNOSTIC_READY_WITH_ORIGINAL_SOURCE_HISTORY_HOLD"
                 or boundary.get("original_source_history") != "HOLD"
-                or boundary.get("other_actual_controls") != {"baseline":25,"candidate":41}
+                or boundary.get("other_actual_controls") != {"baseline":25,"candidate":51}
                 or boundary.get("original_42_all_pass") is not False
                 or boundary.get("whole_qualification") is not False):
             raise ValueError("exact original source-history failure boundary was not preserved")
@@ -174,8 +174,8 @@ def main():
                         or child["profiled"] is not profiled or child["whole_qualification"] is not False):
                     raise ValueError("diagnostic child scope differs")
                 if lane == "vm":
-                    from isolated_modules import BASELINE, CANDIDATE
-                    expected = BASELINE if arm == "baseline" else CANDIDATE
+                    from isolated_modules import expected_sources
+                    expected = expected_sources(before, arm)
                     if (child.get("execution_arm") != arm
                             or child["execution_source_before"]["whole_files"] != expected
                             or child["execution_source_after"]["whole_files"] != expected):
@@ -211,6 +211,12 @@ def main():
             timings[kind] = {"body_nanoseconds":values,
                 "candidate_over_baseline_total":sum(values["candidate"])/sum(values["baseline"]),
                 "fraction_saved":1-sum(values["candidate"])/sum(values["baseline"]),
+                "owner_total_seconds":{arm:[row["owner"]["elapsed_seconds"] for row in rows if row["execution_arm"]==arm]
+                                       for arm in ("baseline","candidate")},
+                "closure_copy_import_nanoseconds":{arm:[row["report"]["execution_closure_setup_nanoseconds"] for row in rows if row["execution_arm"]==arm]
+                                                  for arm in ("baseline","candidate")},
+                "setup_body_plus_closure_seconds":{arm:[row["report"]["setup_body_plus_execution_closure_seconds"] for row in rows if row["execution_arm"]==arm]
+                                                   for arm in ("baseline","candidate")},
                 "whole_domain_projection_is_not_qualification":True}
         report["actual_unprofiled_abba"] = timings
         after = closure(root)

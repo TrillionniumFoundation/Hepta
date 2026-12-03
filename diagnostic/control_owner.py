@@ -60,7 +60,7 @@ def main():
         before = closure(root)
         report["source_before"] = before
         traces = []
-        for arm, count in (("baseline",26),("candidate",42)):
+        for arm, count in (("baseline",26),("candidate",52)):
             remaining()
             command = [sys.executable,"-I","-B",str(HERE/"candidate_controls.py"),
                        "--root",str(root),"--output",str(output/arm),"--execution-arm",arm]
@@ -88,7 +88,7 @@ def main():
             raise ValueError("complete physical D93 source changed")
         report["source_after"] = after
         report["identical_original_history_traceback"] = traces[0]
-        report["other_actual_controls"] = {"baseline":25,"candidate":41}
+        report["other_actual_controls"] = {"baseline":25,"candidate":51}
         report["status"] = "DIAGNOSTIC_READY_WITH_ORIGINAL_SOURCE_HISTORY_HOLD"
         remaining()
     except BaseException as error:

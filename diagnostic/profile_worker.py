@@ -311,25 +311,30 @@ def main():
     runtime = {"argv": sys.argv, "executable": sys.executable, "version": sys.version,
                "pid": os.getpid(), "pgid": os.getpgrp(), "cwd": os.getcwd()}
     execution = None
+    execution_setup_started = time.perf_counter_ns()
     if options.lane == "vm":
         if options.execution_arm not in ("baseline", "candidate"):
             raise ValueError("explicit VM arm is required")
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import isolated_modules as selected_source
-        selected_source.prepare(root, output / "execution", options.execution_arm)
-        execution = selected_source.install(output / "execution", options.execution_arm)
+        selected_source.prepare(root, output / "execution", options.execution_arm, before)
+        execution = selected_source.install(output / "execution", options.execution_arm, before)
     elif options.execution_arm != "original":
         raise ValueError("original observations cannot load candidate source")
+    execution_setup_ns = time.perf_counter_ns() - execution_setup_started
     setup_started = time.monotonic()
     if options.kind == "slot":
         result = run_slot(root, output, cases, pin(selection_raw), options.lane, options.profiled)
     else:
         result = run_bootstrap(root, output, cases, options.lane, options.profiled)
     result["setup_and_body_seconds"] = time.monotonic() - setup_started
+    result["execution_closure_setup_nanoseconds"] = execution_setup_ns
+    result["setup_body_plus_execution_closure_seconds"] = result["setup_and_body_seconds"] + execution_setup_ns / 1e9
     result["source_files_before_after"] = source_end(before, output)
     if execution is not None:
-        verified = selected_source.verify(output / "execution", options.execution_arm)
-        if verified["whole_files"] != execution["whole_files"]:
+        verified = selected_source.verify(output / "execution", options.execution_arm, before)
+        if (verified["whole_files"] != execution["whole_files"]
+                or verified["file_modes"] != execution["file_modes"]):
             raise ValueError("executed private source changed")
         result["execution_source_before"] = execution
         result["execution_source_after"] = verified

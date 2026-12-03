@@ -114,11 +114,20 @@ def _ordinary_bindings():
     if (_MACHINE.__getattribute__ is not object.__getattribute__
             or "__getattr__" in namespace):
         return False
-    return all(namespace.get(name) is method and method.__code__ is code
-               and method.__defaults__ is defaults[0]
-               and method.__kwdefaults__ is defaults[1]
-               for name, method, code, defaults in zip(
-                   _METHOD_NAMES, _METHODS, _CODES, _DEFAULTS))
+    # The same three method identities, code objects and defaults, in order.
+    # Avoid allocating a generator for every recursive VM function call.
+    return (namespace.get(_METHOD_NAMES[0]) is _METHODS[0]
+            and _METHODS[0].__code__ is _CODES[0]
+            and _METHODS[0].__defaults__ is _DEFAULTS[0][0]
+            and _METHODS[0].__kwdefaults__ is _DEFAULTS[0][1]
+            and namespace.get(_METHOD_NAMES[1]) is _METHODS[1]
+            and _METHODS[1].__code__ is _CODES[1]
+            and _METHODS[1].__defaults__ is _DEFAULTS[1][0]
+            and _METHODS[1].__kwdefaults__ is _DEFAULTS[1][1]
+            and namespace.get(_METHOD_NAMES[2]) is _METHODS[2]
+            and _METHODS[2].__code__ is _CODES[2]
+            and _METHODS[2].__defaults__ is _DEFAULTS[2][0]
+            and _METHODS[2].__kwdefaults__ is _DEFAULTS[2][1])
 
 
 def _ordinary_machine_type(factory):
@@ -142,8 +151,9 @@ def _ordinary_machine_type(factory):
             and factory.__getattribute__ is object.__getattribute__
             and factory.__setattr__ is object.__setattr__
             and factory.__delattr__ is object.__delattr__
-            and all(getattr(factory, name) is method
-                    for name, method in zip(_METHOD_NAMES, _METHODS)))
+            and factory.__init__ is _METHODS[0]
+            and factory.operation is _METHODS[1]
+            and factory.invoke is _METHODS[2])
 
 
 def _ordinary_program(program):
@@ -259,7 +269,53 @@ def _opcode_body(branch, opcode):
     return body, transform.count
 
 
-def _handler(parts, ordinal, branch, opcode=None):
+
+def _fixed_shape(prefix, tail, shape):
+    """Expand only fixed immutable names; retain live result and zip fallback."""
+    argc, outc = shape
+    if (type(argc) is not int or type(outc) is not int
+            or not 0 <= argc <= 8 or not 0 <= outc <= 3):
+        raise ValueError("unknown fixed VM operand/result shape")
+    copied = copy.deepcopy(prefix)
+    positions = [index for index, node in enumerate(copied)
+                 if isinstance(node, ast.Assign) and len(node.targets) == 1
+                 and ast.unparse(node.targets[0]) == "args"
+                 and ast.unparse(node.value) == "[env[name] for name in names]"]
+    if len(positions) != 1:
+        raise ValueError("the original argument lookup changed")
+    # Only caller-owned, immutable prepared tuples reach these handlers.
+    # Exact list construction preserves all env lookups, their order and errors.
+    copied[positions[0]].value = ast.List(elts=[
+        ast.Subscript(value=ast.Name(id="env", ctx=ast.Load()),
+                      slice=ast.Subscript(value=ast.Name(id="names", ctx=ast.Load()),
+                                          slice=ast.Constant(value=index), ctx=ast.Load()),
+                      ctx=ast.Load()) for index in range(argc)], ctx=ast.Load())
+    copied_tail = copy.deepcopy(tail)
+    loops = [index for index, node in enumerate(copied_tail)
+             if isinstance(node, ast.For)
+             and ast.unparse(node.target) == "(output, value)"
+             and ast.unparse(node.iter) == "zip(outputs, result)"]
+    if len(loops) != 1:
+        raise ValueError("the original complete result validation changed")
+    loop = copied_tail[loops[0]]
+    expanded = []
+    for index in range(outc):
+        expanded.extend(ast.parse(
+            "output = outputs[%d]\nvalue = result[%d]" % (index, index)).body)
+        expanded.extend(copy.deepcopy(loop.body))
+    copied_tail[loops[0]] = ast.If(
+        test=ast.parse("_shape_type(result) is _shape_list and zip is _shape_zip"
+                       " and len is _shape_len",
+                       mode="eval").body,
+        body=expanded or [ast.Pass()], orelse=[loop])
+    # The original arity assertion and every original scalar validator remain.
+    if (_ast_bytes(copied_tail[:loops[0]]) != _ast_bytes(tail[:loops[0]])
+            or _ast_bytes(copied_tail[loops[0]].orelse) != _ast_bytes([tail[loops[0]]])):
+        raise ValueError("the original result validation fallback changed")
+    return copied, copied_tail
+
+
+def _handler(parts, ordinal, branch, opcode=None, *, shape=None):
     tree, native, package, prefix, tail, unused, fallback = parts
     function = copy.deepcopy(tree)
     function.name = "_operation_metadata_" + str(ordinal)
@@ -303,10 +359,16 @@ def _handler(parts, ordinal, branch, opcode=None):
         for name in ("_builtin_type", "_builtin_int"):
             function.args.args.append(ast.arg(arg=name))
             function.args.defaults.append(ast.Constant(value=None))
+    selected_tail = copy.deepcopy(tail)
+    if shape is not None:
+        kept, selected_tail = _fixed_shape(kept, tail, shape)
+        for name in ("_shape_type", "_shape_list", "_shape_zip", "_shape_len"):
+            function.args.args.append(ast.arg(arg=name))
+            function.args.defaults.append(ast.Constant(value=None))
     first, second = copy.deepcopy(native), copy.deepcopy(package)
     second.orelse = selected_body
     first.orelse = [second]
-    function.body = preamble + kept + [first] + copy.deepcopy(tail)
+    function.body = preamble + kept + [first] + selected_tail
     relation = {
         "branch": ordinal,
         "body_sha256": sha256(_ast_bytes(branch)).hexdigest(),
@@ -326,8 +388,13 @@ def _handler(parts, ordinal, branch, opcode=None):
     reviewed_body = (branch if opcode is None else
                      _comparison_body(branch, opcode) if comparison else
                      _opcode_body(branch, opcode)[0])
+    if shape is not None:
+        relation.update(
+            fixed_shape=tuple(shape),
+            original_result_tail_sha256=sha256(_ast_bytes(tail)).hexdigest(),
+            actual_result_tail_sha256=sha256(_ast_bytes(selected_tail)).hexdigest())
     if (_ast_bytes(second.orelse) != _ast_bytes(reviewed_body)
-            or _ast_bytes(function.body[-len(tail):]) != _ast_bytes(tail)):
+            or _ast_bytes(function.body[-len(selected_tail):]) != _ast_bytes(selected_tail)):
         raise ValueError("operation body or result validation was changed")
     local = {}
     module = ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[]))
@@ -337,12 +404,14 @@ def _handler(parts, ordinal, branch, opcode=None):
     actual.__defaults__ = (_METHODS[1], _CODES[1], MethodType, _LOADS, _STORES)
     if comparison:
         actual.__defaults__ += (type, int)
+    if shape is not None:
+        actual.__defaults__ += (type, list, zip, len)
     return actual, MappingProxyType(relation)
 
 
 class _Invocation(ast.NodeTransformer):
     def __init__(self):
-        self.blocks = self.loops = self.calls = 0
+        self.blocks = self.loops = self.calls = self.returns = 0
 
     def visit_Assign(self, node):
         if (len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
@@ -379,10 +448,39 @@ class _Invocation(ast.NodeTransformer):
         return self.generic_visit(node)
 
 
+    def visit_If(self, node):
+        node = self.generic_visit(node)
+        if ast.unparse(node.test) != "term['op'] == 'ret'":
+            return node
+        if (len(node.body) != 4
+                or ast.unparse(node.body[0]) != "values = [env[name] for name in term['values']]"
+                or ast.unparse(node.body[1]) != "bindings = {p['name']: a for p, a in zip(fn['params'], arguments)}"
+                or not isinstance(node.body[2], ast.For)
+                or ast.unparse(node.body[3]) != "return values"):
+            raise ValueError("the original complete return/loan body changed")
+        # Exact scalar values in a plain list have no finalizers or user
+        # iteration. A no-loan function never consumes the temporary bindings.
+        # Custom values must retain those references and their release order.
+        # Every other input/binding retains the whole original four statements.
+        original = copy.deepcopy(node.body)
+        condition = ast.parse(
+            "self._dispatch_plan.no_return_loans[fn['name']]"
+            " and _return_type(arguments) is _return_list"
+            " and zip is _return_zip and enumerate is _return_enumerate"
+            " and len is _return_len"
+            " and _return_all(_return_type(value) in _return_scalars"
+            " for value in arguments)", mode="eval").body
+        node.body = [ast.If(test=condition,
+                           body=[copy.deepcopy(original[0]), copy.deepcopy(original[3])],
+                           orelse=original)]
+        self.returns += 1
+        return node
+
+
 def _invocation():
     transform = _Invocation()
     function = transform.visit(ast.parse(_TREES["invoke"]).body[0])
-    if (transform.blocks, transform.loops, transform.calls) != (1, 1, 1):
+    if (transform.blocks, transform.loops, transform.calls, transform.returns) != (1, 1, 1, 1):
         raise ValueError("the fixed invocation relation changed")
     function.body = ast.parse(
         "if not self._dispatch_plan._active(self, fn):\n"
@@ -398,18 +496,27 @@ def _invocation():
     ).body
     function.body = ast.parse("_entry_dispatch = self._dispatch_plan").body + [
         ast.Try(body=original_body, handlers=[], orelse=[], finalbody=cleanup)]
+    for name in ("_return_type", "_return_list", "_return_zip",
+                 "_return_enumerate", "_return_len", "_return_all", "_return_scalars"):
+        function.args.kwonlyargs.append(ast.arg(arg=name))
+        function.args.kw_defaults.append(ast.Constant(value=None))
     module = ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[]))
     local = {}
     exec(compile(module, "<explicit-prepared-vm-invocation>", "exec"),
          _runtime.__dict__, local)
-    return local["invoke"]
+    actual = local["invoke"]
+    actual.__kwdefaults__ = {
+        "_return_type": type, "_return_list": list, "_return_zip": zip,
+        "_return_enumerate": enumerate, "_return_len": len,
+        "_return_all": all, "_return_scalars": (int, bool, type(None))}
+    return actual
 
 
 class RuntimeDispatch:
     """One immutable program's metadata; every machine still starts empty."""
     __slots__ = ("program", "document", "canonical", "structured", "functions",
                  "function_objects", "relations", "instruction_count", "_invoke",
-                 "machine_type")
+                 "machine_type", "no_return_loans")
 
     def __setattr__(self, name, value):
         raise AttributeError("runtime dispatch metadata is read-only")
@@ -448,9 +555,12 @@ class RuntimeDispatch:
                             break
                     ordinal, body = selected
                     comparison = op if ordinal == comparison_branch or op in _STATIC_ARITHMETIC else None
-                    handler_key = ordinal, comparison
+                    shape = ((len(instruction["args"]), len(outputs))
+                             if len(instruction["args"]) <= 8 and len(outputs) <= 3 else None)
+                    handler_key = ordinal, comparison, shape
                     if handler_key not in handlers:
-                        handlers[handler_key], relation = _handler(parts, ordinal, body, comparison)
+                        handlers[handler_key], relation = _handler(
+                            parts, ordinal, body, comparison, shape=shape)
                         relations.append(relation)
                     metadata = (instruction, op, attrs, instruction["args"], outputs,
                                 outputs[0]["type"] if outputs else None,
@@ -463,6 +573,10 @@ class RuntimeDispatch:
         values.update(
             functions=MappingProxyType(functions),
             function_objects=MappingProxyType(originals),
+            no_return_loans=MappingProxyType({
+                function["name"]: not any(kind in {"readbuf", "mutbuf"}
+                                          for kind in function["returns"])
+                for function in document["functions"]}),
             relations=tuple(relations), instruction_count=instructions,
             _invoke=_invocation(),
         )
