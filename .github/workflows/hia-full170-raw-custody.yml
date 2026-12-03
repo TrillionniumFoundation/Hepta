@@ -1,0 +1,45 @@
+name: Fixed full170 completed native raw custody
+on:
+  push:
+    branches:
+      - 'codex/evidence-preflight-zero-full170-raw-export-20261203-a0c846c577cc-v1'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  copy-fixed-completed-raw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the isolated observer only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select a new private output
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "CUSTODY=$RUNNER_TEMP/preflight-zero-full170-raw-export-v1" >> "$GITHUB_ENV"
+      - name: Copy only the fixed completed official raw within 300 seconds
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 -I -B export_fixed_native_raw.py \
+            --output "$CUSTODY" --manifest fixed-input.json --helper retained_original_reader.py \
+            --manifest-sha256 8a1a88d39b9c05cff7a874aca7663a5cb1c06ff925116fb708852698e97d5f4c \
+            --self-sha256 4bb26d4899e9c0eadc1623d78682acd1cc14b98c8fa6c9dc75f849d87a799277 \
+            --observer-commit "$GITHUB_SHA"
+      - name: Preserve every copy result or failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixed-full170-native-raw-custody-result
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 3
+          path: ${{ env.CUSTODY }}
