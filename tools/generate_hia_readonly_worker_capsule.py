@@ -1,6 +1,8 @@
 """Author native authority for the installed Worker routes."""
 from pathlib import Path
 import re
+import ast
+import copy
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_artifact_publication import document
@@ -436,7 +438,106 @@ def native_policy():
     return inventory + profile + PROOF_TRUST_POLICY
 
 
-def source_program(*, artifact=False, evaluate_replay=False, evaluate_intake=False, evaluate_full=False):
+
+
+def _inline_full_authority_sha(text):
+    """Inline the repeated SHA work in the actual full Worker authority.
+
+    This input is the ordinary word-memory authority, before any streaming
+    wrapper changes its view offsets or store semantics. Keep the complete
+    guard, 72 initial writes, helper definitions and all other functions.
+    Only the repeated get/put/rotate calls become the same word operations.
+    """
+    module = ast.parse(text)
+    functions = {node.name: node for node in module.body}
+    shape = lambda node: ast.dump(node, include_attributes=False)
+    expected = ast.parse("""def get(w:mutbuf, index:u64) -> u64:
+    return word_load(w, index)
+
+def put(w:mutbuf, index:u64, value:u64) -> u64:
+    word_store(w, index, value)
+    return 0
+
+def rotate(value:u64, shift:u64) -> u64:
+    return (value >> shift) | ((value << (32 - shift)) & 4294967295)
+""").body
+    for node in expected:
+        if node.name not in functions or shape(functions[node.name]) != shape(node):
+            raise ValueError("full Worker SHA helper definition changed: " + node.name)
+    sha = functions["sha256"]
+    prefix = copy.deepcopy(sha.body[:73])
+    offsets = list(range(0, 512, 8)) + list(range(1024, 1088, 8))
+    for statement, offset in zip(prefix[1:], offsets, strict=True):
+        call = statement.value if isinstance(statement, ast.Expr) else None
+        if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
+                or call.func.id != "put" or len(call.args) != 3 or call.keywords
+                or not isinstance(call.args[0], ast.Name) or call.args[0].id != "w"
+                or not isinstance(call.args[1], ast.Constant) or call.args[1].value != offset
+                or not isinstance(call.args[2], ast.Constant) or type(call.args[2].value) is not int):
+            raise ValueError("full Worker SHA constant initialization changed")
+    preserved = {name: shape(node) for name, node in functions.items() if node is not sha}
+
+    class Inline(ast.NodeTransformer):
+        def __init__(self):
+            self.gets = self.puts = self.rotates = 0
+
+        def visit_Call(self, node):
+            node = self.generic_visit(node)
+            if not isinstance(node.func, ast.Name):
+                return node
+            if node.func.id == "get":
+                if (len(node.args) != 2 or node.keywords
+                        or not isinstance(node.args[0], ast.Name) or node.args[0].id != "w"):
+                    raise ValueError("full Worker SHA get arguments changed")
+                self.gets += 1
+                return ast.copy_location(ast.Call(func=ast.Name("word_load", ast.Load()),
+                                                   args=node.args, keywords=[]), node)
+            if node.func.id == "rotate":
+                if (len(node.args) != 2 or node.keywords
+                        or not isinstance(node.args[0], ast.Name)
+                        or not isinstance(node.args[1], ast.Constant)
+                        or type(node.args[1].value) is not int or not 0 < node.args[1].value < 32):
+                    raise ValueError("full Worker SHA rotate arguments changed")
+                self.rotates += 1
+                value, amount = node.args
+                return ast.copy_location(ast.BinOp(
+                    left=ast.BinOp(left=value, op=ast.RShift(), right=ast.Constant(amount.value)),
+                    op=ast.BitOr(),
+                    right=ast.BinOp(left=ast.BinOp(left=copy.deepcopy(value), op=ast.LShift(),
+                                                  right=ast.Constant(32 - amount.value)),
+                                   op=ast.BitAnd(), right=ast.Constant(4294967295))), node)
+            return node
+
+        def visit_Expr(self, node):
+            node = self.generic_visit(node)
+            call = node.value
+            if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                    and call.func.id == "put"):
+                return node
+            if (len(call.args) != 3 or call.keywords
+                    or not isinstance(call.args[0], ast.Name) or call.args[0].id != "w"):
+                raise ValueError("full Worker SHA put arguments changed")
+            self.puts += 1
+            # The intrinsic evaluates the same view, index and value once, in
+            # order, then performs the original checked eight-byte store.
+            return ast.copy_location(ast.Expr(ast.Call(
+                func=ast.Name("word_store", ast.Load()), args=call.args, keywords=[])), node)
+
+    hot = ast.Module(body=sha.body[73:], type_ignores=[])
+    inline = Inline()
+    inline.visit(hot)
+    if (inline.gets, inline.puts, inline.rotates) != (23, 10, 10):
+        raise ValueError("full Worker SHA hot-loop call inventory changed")
+    if any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+           and n.func.id in ("get", "put", "rotate") for n in ast.walk(hot)):
+        raise ValueError("full Worker SHA retained a hot helper call")
+    sha.body = prefix + hot.body
+    if any(shape(functions[name]) != original for name, original in preserved.items()):
+        raise ValueError("full Worker SHA changed another authority function")
+    return ast.unparse(ast.fix_missing_locations(module)) + "\n"
+
+def source_program(*, artifact=False, evaluate_replay=False, evaluate_intake=False, evaluate_full=False,
+                   inline_full_sha=True):
     tags = {'MANIFEST': NATIVE_MANIFEST if artifact else MANIFEST_MAGIC, 'DOSSIER': DOSSIER_MAGIC,
             'BOOTSTRAP': BOOTSTRAP_MAGIC, 'RESOURCES': RESOURCES_MAGIC}
     if artifact:
@@ -460,7 +561,10 @@ def source_program(*, artifact=False, evaluate_replay=False, evaluate_intake=Fal
     source = native_policy() if artifact else POLICY
     for name, value in constants.items():
         source = re.sub(rf'\b{name}\b', str(value), source)
-    return source + routing(artifact=artifact, evaluate_replay=evaluate_replay or evaluate_intake or evaluate_full) + '\n' + sha256_program(word_memory=evaluate_full)
+    sha = sha256_program(word_memory=evaluate_full)
+    if evaluate_full and inline_full_sha:
+        sha = _inline_full_authority_sha(sha)
+    return source + routing(artifact=artifact, evaluate_replay=evaluate_replay or evaluate_intake or evaluate_full) + '\n' + sha
 
 
 if __name__ == '__main__':
