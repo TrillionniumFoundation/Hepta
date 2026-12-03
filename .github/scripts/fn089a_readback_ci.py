@@ -187,10 +187,20 @@ def prepare(root, observer, base):
         request["artifacts"].append({"kind": kind, "official": meta, "download_url": url})
         public.append({"kind": kind, "official": meta})
     dump(root / "input-private.json", request)
+    # The unchanged V5b reader names this metadata input relative to its
+    # artifact directory. It needs official metadata, not signed URLs.
+    semantic_directory = root / "Fn089a-delivery-readback-input-v1"
+    semantic_directory.mkdir(mode=0o700, parents=False, exist_ok=False)
+    semantic_path = semantic_directory / "input.private.json"
+    semantic_metadata = {"head": HEAD, "run": RUN, "artifacts": public}
+    dump(semantic_path, semantic_metadata)
+    semantic_raw, _ = read(semantic_path)
+    assert parse(semantic_raw) == semantic_metadata
     dump(root / "prepare.json", {
         "schema": "hepta.Fn089a.independent-ci-source-readback-prepare.v1",
         "observer": source, "base": base_before, "original_run": run,
         "artifacts": public, "private_download_urls_exported": False,
+        "semantic_metadata": pin(semantic_raw),
         "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
         "production_authority_changed": False,
     })
@@ -209,6 +219,8 @@ def finish(root, observer, base, stage, returncode, start_ns):
     try:
         assert returncode == 0, ("actual reader exit", returncode)
         preparation = parse(read(root / "prepare.json")[0])
+        semantic_path = root / "Fn089a-delivery-readback-input-v1" / "input.private.json"
+        assert pin(read(semantic_path)[0]) == preparation["semantic_metadata"]
         assert observer_identity(observer) == preparation["observer"]
         assert identity(base, BASE, BASE_TREE) == preparation["base"]
         assert not (out / "failure.json").exists()
