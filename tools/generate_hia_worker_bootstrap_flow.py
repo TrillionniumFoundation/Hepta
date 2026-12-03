@@ -30,7 +30,7 @@ def bootstrap(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return BAD
     if op == READ and (input_word(s, 32) != get(w, 72) or offset != get(w, 80) or captured != get(w, 88)):
         return BAD
-    if op != PATH_EFFECT and input_word(s, 24) != 0:
+    if op != PATH_EFFECT and op != ROOT_BIND and op != ROOT_CREATE and input_word(s, 24) != 0:
         return BAD
     if state <= RESOURCE_NAME:
         return index_resources(s, o, w, state)
@@ -316,12 +316,24 @@ ROOT_POLICY = r'''
 def bind_storage(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
     status = input_word(s, 24)
     if state == BOUND_ROOT:
+        # A fresh public Worker path has no directory yet. Only this observed
+        # ENOENT may request one private leaf; every result returns to the
+        # original descriptor, owner and named-identity checks.
+        if (status == 2 and length(s) == 64 and input_word(s, 32) == 0
+                and input_word(s, 40) == 0 and input_word(s, 48) == 0 and get(w, ROOT_CREATE_ATTEMPTED) == 0):
+            put(w, ROOT_CREATE_ATTEMPTED, 1)
+            return issue(o, w, ROOT_CREATED, ROOT_CREATE, 0, 0, 0, 0)
         if owned_directory(s) == False:
             return BAD
         put(w, ROOT_FD, input_word(s, 32))
         put(w, ROOT_DEVICE, input_word(s, 72))
         put(w, ROOT_INODE, input_word(s, 80))
         return legacy_path(o, w, 0)
+    if state == ROOT_CREATED:
+        if (length(s) != 64 or (status != 0 and status != 17)
+                or input_word(s, 32) != 0 or input_word(s, 40) != 0 or input_word(s, 48) != 0):
+            return BAD
+        return issue(o, w, BOUND_ROOT, ROOT_BIND, 0, 0, 0, 0)
     if state == LEGACY_PATH:
         if status != 2 or length(s) != 64:
             return BAD
@@ -473,7 +485,7 @@ def program():
                   INLINE_FRAGMENT=(1 << 64) - 1, DEFAULT_CHILD_LEASE=10_000_000_000,
                   DOCUMENT_LIMIT=1048576,
                   RUN=1, READ=2, PUBLISH=3, FINISHED=5, MAKE=11,
-                  ROOT_BIND=14, PATH_EFFECT=15, DIR_ENTRIES=16, ROOT_CHECK=17,
+                  ROOT_BIND=14, PATH_EFFECT=15, DIR_ENTRIES=16, ROOT_CHECK=17, ROOT_CREATE=28,
                   INPUT_ARG=1, LITERAL_ARG=2, DECIMAL_ARG=3, FD_ARG=4, JOINED_ARG=5,
                   PLAN_ROLE=0, DISCOVERY_ROLE=1, ASSEMBLE_ROLE=2, CUSTODY_ROLE=3,
                   INIT_ROLE=4, STORE_ROLE=5, PUBLISHER_ROLE=8)
@@ -481,12 +493,12 @@ def program():
         'CONFIG_BYTES', 'PACK_FD', 'PACK_BYTES', 'PACK_AT', 'RESOURCE_INDEX', 'IDENTITY_BYTES',
         'ORDINAL', 'DOC_VERSION', 'ROOT_FD', 'ROOT_DEVICE', 'ROOT_INODE', 'LEGACY_INDEX',
         'EXISTING_STORE', 'LIST_FD', 'RECEIPT_FD', 'RECEIPT_BYTES', 'RECEIPT_EXPECTED',
-        'METADATA_FD', 'METADATA_BYTES',
+        'METADATA_FD', 'METADATA_BYTES', 'ROOT_CREATE_ATTEMPTED',
     )
     values.update({name: 128 + i * 8 for i, name in enumerate(fields)})
     states = (
         'CONFIG', 'RESOURCE_HEAD', 'RESOURCE_SIZES', 'RESOURCE_NAME', 'PLAN', 'PLAN_NAME', 'RENDER',
-        'BOUND_ROOT', 'LEGACY_PATH', 'STORE_PROBED', 'ROOT_ENTRIES', 'ARTIFACTS_CREATED',
+        'BOUND_ROOT', 'ROOT_CREATED', 'LEGACY_PATH', 'STORE_PROBED', 'ROOT_ENTRIES', 'ARTIFACTS_CREATED',
         'ARTIFACTS_OPEN', 'ARTIFACT_ENTRIES', 'INIT_RECEIPT', 'BOUND_STORE',
         'HASHED', 'HASH_RECEIPT', 'RETAINED', 'ACCUMULATED',
         'MANIFEST_PLAN', 'MANIFEST_RENDER', 'METADATA', 'ROOT_RECHECKED', 'PUBLISHED',
