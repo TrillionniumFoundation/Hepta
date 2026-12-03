@@ -273,6 +273,74 @@ class CurrentFrameInvocationTests(unittest.TestCase):
             self.assertEqual([row["dependencies"] for row in h.seeds.calls], [[], [0], [1]])
             self.assertFalse((h.output / "qualification.json").exists())
 
+    def test_authored_source_origin_is_explicit_under_both_directory_orders(self):
+        for directory in ("aaa-checkout", "zzz-checkout"):
+            with self.subTest(directory=directory), self.harness() as h:
+                raw = h.source.read_bytes()
+                captured = h.base / directory / "checked-in.hepta"
+                captured.parent.mkdir()
+                captured.write_bytes(raw)
+                h.custody.inputs.watch(captured, raw)
+                h.custody.producer_paths = h.custody.producer_paths | {captured}
+                self.assertEqual(captured < h.source, directory == "aaa-checkout")
+                with self.assertRaisesRegex(ValueError, "multiple physical origins"):
+                    h.seeds.compile(raw)
+                self.assertEqual(h.calls, [])
+                flat = h.seeds.compile(raw, source_path=h.source)
+                self.assertEqual(h.seeds.calls[0]["source_path"], str(h.source))
+                self.assertEqual(h.seeds._compiles[0]["source_path"], str(h.source))
+                product = h.source.with_suffix(".flat")
+                product.write_bytes(flat)
+                h.seeds.record_product(product, flat)
+                self.assertEqual(h.seeds._products[str(product)], 2)
+                self.assertEqual(h.seeds.verify(), {"invocations": 3, "compiles": 1})
+
+    def test_source_selection_refuses_unregistered_identical_and_registered_different_bytes(self):
+        with self.harness() as h:
+            raw = h.source.read_bytes()
+            foreign = h.base / "foreign.hepta"
+            foreign.write_bytes(raw)
+            different = h.output / "different.hepta"
+            different.write_bytes(raw + b"-different")
+            h.custody.product(different, different.read_bytes(), "authored-source")
+            ordinary = h.output / "ordinary.hepta"
+            ordinary.write_bytes(raw)
+            h.custody.inputs.watch(ordinary, raw)
+            for path in (foreign, different, ordinary):
+                with self.subTest(path=path.name):
+                    with self.assertRaisesRegex(ValueError, "not an admitted complete physical input"):
+                        h.seeds.compile(raw, source_path=path)
+                    self.assertEqual(h.calls, [])
+
+    def test_selected_source_must_still_match_its_complete_physical_capture(self):
+        for mutation in ("bytes", "mode"):
+            with self.subTest(mutation=mutation), self.harness() as h:
+                raw = h.source.read_bytes()
+                if mutation == "bytes":
+                    h.source.chmod(0o600)
+                    h.source.write_bytes(b"X" * len(raw))
+                    h.source.chmod(0o400)
+                else:
+                    h.source.chmod(0o600)
+                with self.assertRaisesRegex(ValueError, "captured input changed"):
+                    h.seeds.compile(raw, source_path=h.source)
+                self.assertEqual(h.calls, [])
+
+    def test_equal_native_bytes_do_not_relabel_a_different_selected_source(self):
+        with self.harness() as h:
+            raw = h.source.read_bytes()
+            other = h.output / "other-source.hepta"
+            other.write_bytes(raw)
+            h.custody.product(other, raw, "authored-source")
+            flat = h.seeds.compile(raw, source_path=other)
+            product = h.source.with_suffix(".flat")
+            product.write_bytes(flat)
+            with self.assertRaisesRegex(ValueError, "no matching physical producer"):
+                h.seeds.record_product(product, flat)
+            self.assertEqual(h.seeds._products, {})
+            self.assertEqual(h.seeds.calls[0]["source_path"], str(other))
+            self.assertEqual(h.seeds.verify(), {"invocations": 3, "compiles": 1})
+
     def test_old_legal_artifact_without_a_current_invocation_is_not_admitted(self):
         with self.harness() as h:
             stale = h.seeds.output / "seed-word"

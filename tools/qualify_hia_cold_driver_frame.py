@@ -268,13 +268,20 @@ class CurrentFrameCustody:
         self.inputs.check()
         self.origins = origins
 
-    def source(self, raw):
+    def source(self, raw, *, source_path=None):
         _frame_require(type(raw) is bytes, "frame compiler source must be held immutable bytes")
         names = [path for path, (value, _) in self.inputs._snapshots.items()
                  if path.suffix == ".hepta" and value == raw
                  and (path in self.producer_paths or self.products.get(str(path), {}).get("kind") == "authored-source")]
         _frame_require(names, "frame compiler source has no current physical source capture")
-        selected = sorted(names)[0]
+        if source_path is None:
+            _frame_require(len(names) == 1,
+                           "frame compiler source has multiple physical origins; select one explicitly")
+            selected = names[0]
+        else:
+            selected = Path(source_path).absolute()
+            _frame_require(selected in names,
+                           "frame selected compiler source is not an admitted complete physical input")
         self.inputs.read(selected)
         return selected
 
@@ -541,8 +548,8 @@ class CurrentFrameSeeds(NativeSeeds):
         finally:
             os.close(descriptor)
 
-    def compile(self, source, profile="v1"):
-        source_path = self.custody.source(source)
+    def compile(self, source, profile="v1", *, source_path=None):
+        source_path = self.custody.source(source, source_path=source_path)
         _frame_require(profile in ("v1", "word", "cold-endian-shift", "cold-bulk-word"),
                        "frame compile profile is outside the original finite domain")
         context = {"source_path": str(source_path), "source": pin(source), "profile": profile}
@@ -969,6 +976,7 @@ def qualify(bootstrap, output, *, mode="original"):
                               "pid": os.getpid()}
     paths = ("tools/hia_cold_driver_frame.py", "tools/qualify_hia_cold_driver_frame.py",
              "tools/hia_cold_chunk_digest_memo.py",
+             "tools/hia_cold_qualification_driver_syscalls.S",
              "tools/generate_hia_cold_qualification_driver.py", "tools/hia_cold_byte_loops.py",
              "tools/hia_cold_codec_loops.py", "tools/generate_hia_cold_document.py",
              "tools/hia_native_seed_test_support.py", "hepta/hia_json_preflight_native.py",
@@ -1010,8 +1018,9 @@ def qualify(bootstrap, output, *, mode="original"):
 
     def compile_source(name, text):
         raw = render_assembly(bulk_word_document(text, name.replace("-", "_"))).encode()
-        publish(name + ".hepta", raw)
-        flat = seeds.compile(raw, "cold-bulk-word")
+        source_path = publish(name + ".hepta", raw)
+        flat = (seeds.compile(raw, "cold-bulk-word", source_path=source_path)
+                if custody is not None else seeds.compile(raw, "cold-bulk-word"))
         publish(name + ".flat", flat)
         return NativeHiaJsonImage(flat, sha256(flat).hexdigest())
 
@@ -1038,8 +1047,9 @@ def qualify(bootstrap, output, *, mode="original"):
                 assert sha256(raw).hexdigest() == ORIGINAL_ASSEMBLY_SHA256
             else:
                 assert raw == captured["examples/hia_bootstrap/cold_qualification_driver.hepta"]
-            publish(name + "-driver.hepta", raw)
-            flat = seeds.compile(raw, "cold-bulk-word")
+            source_path = publish(name + "-driver.hepta", raw)
+            flat = (seeds.compile(raw, "cold-bulk-word", source_path=source_path)
+                    if custody is not None else seeds.compile(raw, "cold-bulk-word"))
             if name == "old" and mode == "original":
                 assert sha256(flat).hexdigest() == ORIGINAL_NATIVE_SHA256
             publish(name + "-driver.flat", flat)
