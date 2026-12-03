@@ -41,7 +41,7 @@ jobs:
           set +e
           timeout --signal=TERM --kill-after=3s 300s python3 -I -B control/scripts/analyze_opcode_case_costs.py \
             "$GITHUB_WORKSPACE/raw-custody" "$GITHUB_WORKSPACE/control/inputs" "$ANALYSIS" \
-            8efd6d4b11c9903bbd2194051e0dcd7bc0b13726a6f84a6528a8f4f15aade0e4 \
+            ac0499faa89344d670e62e726ffc8951a4042a8c87faa94c2cfc2fb1a98b9e2e \
             > "$ANALYSIS.stdout" 2> "$ANALYSIS.stderr"
           code=$?
           set -e

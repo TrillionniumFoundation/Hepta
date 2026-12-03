@@ -201,7 +201,7 @@ def statistics(document):
         names.add(fn["name"]);types=fn.get("returns");blocks=fn.get("blocks")
         need(type(types) is list and all(type(t) is str for t in types) and type(blocks) is list and blocks,"actual canonical function members")
         for block in blocks:
-            need(type(block) is dict and type(block.get("params")) is list and type(block.get("ops")) is list,"actual canonical block")
+            need(type(block) is dict and type(block.get("id")) is str and type(block.get("params")) is list and type(block.get("ops")) is list,"actual canonical block")
             max_params=max(max_params,len(block["params"]));block_count+=1
             for op in block["ops"]:
                 need(type(op) is dict and type(op.get("op")) is str,"actual canonical instruction")
@@ -211,7 +211,7 @@ def statistics(document):
                 values=term.get("values")
                 need(type(values) is list and all(type(n) is str for n in values) and len(values)==len(types),"native-accepted return arity remains whole")
                 n=len(values)
-                returns.append({"function":fn["name"],"block":block["name"],"width":n,
+                returns.append({"function":fn["name"],"block":block["id"],"width":n,
                                 "types":dict(sorted(collections.Counter(types).items())),
                                 "original_seven_indexed_list_pass_traversals":7*n*(n-1)//2})
     return {"functions":len(functions),"blocks":block_count,"instruction_count":sum(ops.values()),
