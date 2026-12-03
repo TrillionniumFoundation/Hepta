@@ -155,21 +155,43 @@ jobs:
           after = json.loads(native)
           old_files = before['source_identity']['files']
           new_files = after['source_identity']['files']
-          added = {'examples/hia_bootstrap/proof_cold_sha256_nonalias.hepta'}
-          assert set(new_files) - set(old_files) == added and not set(old_files) - set(new_files)
+          # F6 carries only the separately exercised explicit native Page domain.
+          # The authority retains all 1882 paths and the original acceptance.
+          native_patch = {
+              'examples/hia_bootstrap/source_artifact_page_manifest.hepta':
+                  {'bytes': 114755, 'sha256': 'd23cd9515e21a1b3e6b3da99723d938353ada82c9ad39f83d7839b841c17138a'},
+              'examples/hia_bootstrap/artifact_page_manifest_tables.hiastd':
+                  {'bytes': 2833, 'sha256': '0ff81886a52da7128e1edbc6e2bcf6cf419dd916a306aaf408e5c3257d670c79'},
+              'examples/hia_bootstrap/worker_install_profile.hiastd':
+                  {'bytes': 11248, 'sha256': '0811e34723acd6a0a80137e541fc3dbafdb5722b890cb34bc490b8d1993d920c'},
+              'examples/hia_bootstrap/worker_install_v2_profile.hiastd':
+                  {'bytes': 11248, 'sha256': 'f31cd75c829e0092743f66ad5df1f5208feff35f7605cae9dbaad1143366dfe3'},
+          }
+          assert len(new_files) == len(old_files) == 1881 and set(new_files) == set(old_files)
           expected = json.loads(json.dumps(before))
           expected['source_identity']['files'] = new_files
           assert expected == after, 'native contract metadata or original acceptance changed'
           for name, digest in new_files.items():
               assert sha256((source / name).read_bytes()).hexdigest() == digest, name
-          assert new_files['examples/hia_bootstrap/cold_sha256_nonalias.hepta'] == old_files['examples/hia_bootstrap/cold_sha256_nonalias.hepta']
-          assert pin((source / next(iter(added))).read_bytes()) == {
-              'bytes': 54403, 'sha256': '3c46f59b647de5998f71e995c0496b110bf9138a50f6ade926f445a1345d4ce0'}
+          for name, expected_pin in native_patch.items():
+              original = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
+              assert pin(original) == pin((source / name).read_bytes()) == expected_pin, name
+              assert new_files[name] == expected_pin['sha256'] and old_files[name] != new_files[name]
+          authority = (source / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes()
+          assert pin(authority) == {
+              'bytes': 113059, 'sha256': '06a75099cc1e4da9394696304474b41220c7943987e894bd682b78caabc32228'}
+          page_spec = json.loads((source / 'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json').read_bytes())
+          assert page_spec['native_scheduler_composition'] == {
+              'complete_scheduler_bytes': 219034, 'historical_maximum_bytes': 65536,
+              'historical_mode': 3, 'maximum_bytes': 1048576, 'mode': 4,
+              'source_authority_sha256': pin(authority)['sha256']}
+          assert (source / 'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json').read_bytes() == subprocess.check_output(
+              ['/usr/bin/git', 'show', 'HEAD:docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json'], cwd=source)
           source_list = 'docs/HIA_COLD_NATIVE_SOURCE_FILES.json'
           files = json.loads((source / source_list).read_bytes())
           assert files == {'schema': 'hepta.hia.native-source-files.v1', 'mode': 'native_only',
                            'files': sorted(new_files)}
-          expected_native_changes = {
+          allowed_native_changes = {
               'docs/HIA_SELFHOST_CORE_SUPPORT.json',
               'docs/HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS.json',
               'docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json',
@@ -186,7 +208,12 @@ jobs:
               'examples/hia_bootstrap/worker_manifest_current_tables.hiastd',
               'examples/hia_bootstrap/worker_manifest_default_tables.hiastd',
           }
-          assert set(prep['changed_sources']) == expected_native_changes
+          expected_native_changes = set(prep['changed_sources'])
+          assert contract_name in expected_native_changes and expected_native_changes <= allowed_native_changes
+          # Bind every actual regenerated input; unrelated source changes refuse.
+          changed_contract_inputs = {name for name in new_files if new_files[name] != old_files[name]}
+          assert changed_contract_inputs == set(native_patch) | (expected_native_changes - {contract_name})
+          assert not expected_native_changes.intersection(native_patch)
           expected_development = {
               'examples/hia_bootstrap/cold_build_plans/build-plan.json',
               'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json',
@@ -220,10 +247,13 @@ jobs:
                              'source_release_cold_admit-check', 'release-contract-check'}
           completed_checks = {row['label'] for row in prep['calls'] if row['returncode'] == 0}
           assert required_checks <= completed_checks
-          modified = expected_native_changes | companion_outputs
+          actual_companion_outputs = {
+              name for name in companion_outputs
+              if (source / name).read_bytes() != subprocess.check_output(
+                  ['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)}
+          modified = expected_native_changes | actual_companion_outputs
           original_list = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + source_list], cwd=source)
-          if original_list != (source / source_list).read_bytes():
-              modified.add(source_list)
+          assert original_list == (source / source_list).read_bytes(), 'F6 may not change the native source path set'
           assert contract_name in modified and 1 <= len(modified) <= 64
           status = subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'],
                                            cwd=source, text=True)
