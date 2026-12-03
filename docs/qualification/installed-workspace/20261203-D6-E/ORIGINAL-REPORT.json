@@ -1,0 +1,449 @@
+{
+  "actual_installed_full_digest_results": 55,
+  "actual_installed_native_compiles_and_links": 4,
+  "actual_installed_process": {
+    "argv": [
+      "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+      "-I",
+      "-B",
+      "-u",
+      "-c",
+      "from pathlib import Path;from hashlib import sha256;import json,sys;sys.path.insert(0,sys.argv[1]);from tests.test_hia_core_workspace_pipeline import CoreWorkspacePipelineNativeTests as T;f=Path(sys.argv[2]);case=T(sys.argv[5]);case.folder=f;case.executable=Path(sys.argv[3]);case.shared_executable=Path(sys.argv[4]);getattr(case,sys.argv[5])();print(json.dumps({'status':'ACTUAL_INSTALLED_MULTIMODULE_PASS','original_method':sys.argv[5],'replay':str(f/'sha256-multimodule/actual-replay.json')}))",
+      "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta",
+      "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1/evidence/actual-installed",
+      "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-workspace-compile",
+      "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-elf-link-direct-shared",
+      "test_real_SHA_multimodule_install_restart_saved_requests_and_rollback_without_host_compilation"
+    ],
+    "automatic_retry": false,
+    "cleanup_confirmed": true,
+    "cleanup_elapsed_seconds": 0.0016076629981398582,
+    "cleanup_limit_seconds": 3,
+    "cwd": "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1",
+    "exact_child_echild": true,
+    "files": {
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 322,
+        "sha256": "e70684dc865cef1b9adfe42a4d007c67d8cd4d5240e9727970f5ea7957c68f7a"
+      }
+    },
+    "group_signal": "SIGKILL-before-reap",
+    "leader_reaped": true,
+    "pid": 3158241,
+    "returncode": 0,
+    "status": "exited",
+    "streams_complete": true,
+    "wall_limit_seconds": 120,
+    "work_elapsed_seconds": 0.9671200179727748
+  },
+  "actual_installed_replay": {
+    "bytes": 9493,
+    "mode": 384,
+    "path": "/home/qian-qi/HeptaRuntimeTasks/hia-D6-canonical-E-workspace-20261203-2c4ada-v1/evidence/actual-installed/sha256-multimodule/actual-replay.json",
+    "sha256": "39c786b231de0a4de7a46fd0fff7280bcc43bcc61985eaa9904a313f72546d6d"
+  },
+  "canonical_parent_scope": "E omitted installation has passed its original artifact gate; whole parent remains independent",
+  "checks": {
+    "actual_entry_not_rebuilt_by_witness": true,
+    "all_input_bytes_unchanged_after_execution": true,
+    "original_omitted_installation_passed": true,
+    "same_source_original_cold_index_B1_B2_B3": true,
+    "wheel_ordinary_actual_installed_role_bytes_equal": true
+  },
+  "component_25": {
+    "original_selectors": [
+      "tests.test_hia_selfhost_shared_linker",
+      "tests.test_hia_core_workspace_pipeline"
+    ],
+    "process": {
+      "argv": [
+        "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+        "-B",
+        "-u",
+        "-c",
+        "import os,runpy,sys;os.dup2(1,2);sys.argv=sys.argv[1:];runpy.run_path(sys.argv[0],run_name='__main__')",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/run_hia_unittest_gate.py",
+        "tests.test_hia_selfhost_shared_linker",
+        "tests.test_hia_core_workspace_pipeline"
+      ],
+      "automatic_retry": false,
+      "cleanup_confirmed": true,
+      "cleanup_elapsed_seconds": 0.12216476898174733,
+      "cleanup_limit_seconds": 3,
+      "cwd": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta",
+      "exact_child_echild": true,
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 5447,
+          "sha256": "100ab34491cc0e5b84bbb14acbb0e181e9f8d33cda28573f9ff86435b31253e7"
+        }
+      },
+      "group_signal": "SIGKILL-before-reap",
+      "leader_reaped": true,
+      "pid": 3158266,
+      "returncode": 0,
+      "status": "exited",
+      "streams_complete": true,
+      "wall_limit_seconds": 120,
+      "work_elapsed_seconds": 26.094837277021725
+    },
+    "tests": 25
+  },
+  "direct_3": {
+    "original_selectors": [
+      "tests.test_hia_elf_linker.StandaloneDirectSharedLinkerTests"
+    ],
+    "process": {
+      "argv": [
+        "/home/qian-qi/hia-compiler-gates-20261202-a0c846c577cc-env/bin/python",
+        "-B",
+        "-u",
+        "-c",
+        "import os,runpy,sys;os.dup2(1,2);sys.argv=sys.argv[1:];runpy.run_path(sys.argv[0],run_name='__main__')",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/run_hia_unittest_gate.py",
+        "tests.test_hia_elf_linker.StandaloneDirectSharedLinkerTests"
+      ],
+      "automatic_retry": false,
+      "cleanup_confirmed": true,
+      "cleanup_elapsed_seconds": 0.0411010809475556,
+      "cleanup_limit_seconds": 3,
+      "cwd": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta",
+      "exact_child_echild": true,
+      "files": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 645,
+          "sha256": "a137e48e751fa6b254cb5164ff5706bb864b6c43219048dad7b435404400ac17"
+        }
+      },
+      "group_signal": "SIGKILL-before-reap",
+      "leader_reaped": true,
+      "pid": 3161717,
+      "returncode": 0,
+      "status": "exited",
+      "streams_complete": true,
+      "wall_limit_seconds": 120,
+      "work_elapsed_seconds": 0.8568898270023055
+    },
+    "tests": 3
+  },
+  "elapsed_seconds": 33.29871359502431,
+  "host": "rog",
+  "input_pins": {
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-core-json": {
+      "bytes": 889517,
+      "mode": 457,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-core-json",
+      "sha256": "5553a1eaf5e7d9ac6399eb8d45b34131b0a07c5a8848a94c314901e084a6a62e"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-elf-link-direct-shared": {
+      "bytes": 198008,
+      "mode": 457,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-elf-link-direct-shared",
+      "sha256": "e58c4e6c13adc470c3473ee8cd5ae88b32deb90fbedd506cfb3d9c752ed6d985"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-workspace-compile": {
+      "bytes": 1835668,
+      "mode": 457,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-workspace-compile",
+      "sha256": "19e4c81c614115fccfacd88e0fd1737b16fbc68f1f1ebff81232dd2b138528f5"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/result.json": {
+      "bytes": 212786,
+      "mode": 384,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/result.json",
+      "sha256": "eccb71c98b36a245308563750b36125402f0594032de8145862e1923d10470f6"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/ordinary-depot/bb15a06f34401464522278c360ec0bc15008e6b271d1a7671fbffb1ca9ed56ab/hia-core-json": {
+      "bytes": 889517,
+      "mode": 320,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/ordinary-depot/bb15a06f34401464522278c360ec0bc15008e6b271d1a7671fbffb1ca9ed56ab/hia-core-json",
+      "sha256": "5553a1eaf5e7d9ac6399eb8d45b34131b0a07c5a8848a94c314901e084a6a62e"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/ordinary-depot/bb15a06f34401464522278c360ec0bc15008e6b271d1a7671fbffb1ca9ed56ab/hia-elf-link-direct-shared": {
+      "bytes": 198008,
+      "mode": 320,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/ordinary-depot/bb15a06f34401464522278c360ec0bc15008e6b271d1a7671fbffb1ca9ed56ab/hia-elf-link-direct-shared",
+      "sha256": "e58c4e6c13adc470c3473ee8cd5ae88b32deb90fbedd506cfb3d9c752ed6d985"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/ordinary-depot/bb15a06f34401464522278c360ec0bc15008e6b271d1a7671fbffb1ca9ed56ab/hia-workspace-compile": {
+      "bytes": 1835668,
+      "mode": 320,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/ordinary-depot/bb15a06f34401464522278c360ec0bc15008e6b271d1a7671fbffb1ca9ed56ab/hia-workspace-compile",
+      "sha256": "19e4c81c614115fccfacd88e0fd1737b16fbc68f1f1ebff81232dd2b138528f5"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/wheels/hia_core-0.3.0-py3-none-linux_x86_64.whl": {
+      "bytes": 299885312,
+      "mode": 384,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/wheels/hia_core-0.3.0-py3-none-linux_x86_64.whl",
+      "sha256": "bc7ea1a0341cd753141d7cdb4e5daf22ec6b173e0610d31ff14bea3d8c3865b1"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/work-0/cold.generations.json": {
+      "bytes": 1612,
+      "mode": 256,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/work-0/cold.generations.json",
+      "sha256": "6d6b18fa319f73cd9b49a751c6ab9a28b10891643b12e5200a93a2c31168d0f8"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/work-0/cold.json": {
+      "bytes": 259661,
+      "mode": 256,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/work-0/cold.json",
+      "sha256": "315d2cd0f0bc2ed08b95a1f95c5c6f1fe1bcbd993bef5b3c78b727d983e9f11f"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat": {
+      "bytes": 641344,
+      "mode": 256,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat",
+      "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/work-0/release/wheel/build.json": {
+      "bytes": 324043,
+      "mode": 256,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/work-0/release/wheel/build.json",
+      "sha256": "f802d6555555f50e99ac86576a5bc68db2c569d55ad8a4a94aa6cffd95269aa0"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/core_admission.hepta": {
+      "bytes": 448506,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/core_admission.hepta",
+      "sha256": "4b6ccb348425daa48438c761fd412ada38d9adb191ba75211a4ce0670e5bd3b8"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/core_json_frontend.hepta": {
+      "bytes": 168248,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/core_json_frontend.hepta",
+      "sha256": "91018730644dd2db22d7a6966e17de777024786bfde41510618c0ca8f62d423c"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/core_workspace_json.hepta": {
+      "bytes": 260751,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/core_workspace_json.hepta",
+      "sha256": "2320a2e05e25a1f1cdbe7962821aa47dcc9887240280ca9e0a688841c21a523c"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/core_workspace_pipeline_packer.hepta": {
+      "bytes": 22894,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/core_workspace_pipeline_packer.hepta",
+      "sha256": "7fc8a52b1ad856871306fb393587552fcd6768e1506029426604237995e006b2"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/selfhost.hepta": {
+      "bytes": 474960,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/examples/hia_bootstrap/selfhost.hepta",
+      "sha256": "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tests/test_hia_core_workspace_pipeline.py": {
+      "bytes": 46933,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tests/test_hia_core_workspace_pipeline.py",
+      "sha256": "7bfcc0c892e6bba2aea81cc8436c8f7a2591de17f5f28acb9b103c0e2130acb8"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tests/test_hia_elf_linker.py": {
+      "bytes": 33540,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tests/test_hia_elf_linker.py",
+      "sha256": "5b4414a1651ca9f0e18ba2b4c30b6a1df3c186a109cba5f724329a1b30ead768"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tests/test_hia_selfhost_shared_linker.py": {
+      "bytes": 6918,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tests/test_hia_selfhost_shared_linker.py",
+      "sha256": "70e6682e2730f701138325cfd38518a135b8f26a3d6066106700875ab7437bd7"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/build_hia_core_workspace_pipeline.py": {
+      "bytes": 7861,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/build_hia_core_workspace_pipeline.py",
+      "sha256": "57e67960ae3a52599d256662af9da0ce1c4dbac2d8d4b77f6d9b8ff51a9d60b1"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/compile_hia_core_workspace.py": {
+      "bytes": 9126,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/compile_hia_core_workspace.py",
+      "sha256": "33c747b043840e5eab02a2c93445921d0d4c04d698ed21e9732c4a84101fd922"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/hia_cold_compiler.py": {
+      "bytes": 10874,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/hia_cold_compiler.py",
+      "sha256": "d5b1a0c3a7bf212afafae976705d1abf60679437d0febcefe93ad1dcb86aa38a"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/hia_component_input_custody.py": {
+      "bytes": 12101,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/hia_component_input_custody.py",
+      "sha256": "9c4d8a947bb55f731774c0e146bdacf3f7a8a69a23311802dec7706c89dda360"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/run_hia_unittest_gate.py": {
+      "bytes": 2935,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/hepta/tools/run_hia_unittest_gate.py",
+      "sha256": "3adb7e277e8b5b6dbfb4b7225c84b6c1b73fa98ff7fe32f34bf01a46c74b7fa4"
+    },
+    "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/runtime/tests/hia_current_native_agent_loaded.py": {
+      "bytes": 67821,
+      "mode": 420,
+      "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/runtime/tests/hia_current_native_agent_loaded.py",
+      "sha256": "4ac842a305a0789806cdd55b1ad8c8be10f688dd8cfad9a6e405494ca33d22f0"
+    }
+  },
+  "model_invoked": false,
+  "native_cold_custody": {
+    "cold_report_sha256": "315d2cd0f0bc2ed08b95a1f95c5c6f1fe1bcbd993bef5b3c78b727d983e9f11f",
+    "compiler_sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
+    "host_authoring_inputs": {
+      "tools/build_hia_core_workspace_pipeline.py": {
+        "bytes": 7861,
+        "git_blob": "b6fd5e94c65d40c225b948ac20be25497fc502b7",
+        "git_mode": "100644",
+        "sha256": "57e67960ae3a52599d256662af9da0ce1c4dbac2d8d4b77f6d9b8ff51a9d60b1"
+      },
+      "tools/compile_hia_core_workspace.py": {
+        "bytes": 9126,
+        "git_blob": "6515c8fe0b478278254e9c0165295538c11037c8",
+        "git_mode": "100644",
+        "sha256": "33c747b043840e5eab02a2c93445921d0d4c04d698ed21e9732c4a84101fd922"
+      },
+      "tools/hia_cold_compiler.py": {
+        "bytes": 10874,
+        "git_blob": "582990f28fd8d4b305fa76a8b72cea167eef6764",
+        "git_mode": "100644",
+        "sha256": "d5b1a0c3a7bf212afafae976705d1abf60679437d0febcefe93ad1dcb86aa38a"
+      },
+      "tools/hia_component_input_custody.py": {
+        "bytes": 12101,
+        "git_blob": "86a7a5150ca200f0d6a83d89e48e3ed81d9840af",
+        "git_mode": "100644",
+        "sha256": "9c4d8a947bb55f731774c0e146bdacf3f7a8a69a23311802dec7706c89dda360"
+      }
+    },
+    "host_authoring_is_native_qualified": false,
+    "native_inputs": {
+      "examples/hia_bootstrap/core_admission.hepta": {
+        "bytes": 448506,
+        "git_blob": "bc2325a7039fd3c1fdda637a089264c3134a4be4",
+        "git_mode": "100644",
+        "sha256": "4b6ccb348425daa48438c761fd412ada38d9adb191ba75211a4ce0670e5bd3b8"
+      },
+      "examples/hia_bootstrap/core_json_frontend.hepta": {
+        "bytes": 168248,
+        "git_blob": "9c93173f062b2dbbac81f284b31d20566d477ddc",
+        "git_mode": "100644",
+        "sha256": "91018730644dd2db22d7a6966e17de777024786bfde41510618c0ca8f62d423c"
+      },
+      "examples/hia_bootstrap/core_workspace_json.hepta": {
+        "bytes": 260751,
+        "git_blob": "e5fc5b843a8f87d6b40f5fb9c4732d791e7a959d",
+        "git_mode": "100644",
+        "sha256": "2320a2e05e25a1f1cdbe7962821aa47dcc9887240280ca9e0a688841c21a523c"
+      },
+      "examples/hia_bootstrap/core_workspace_pipeline_packer.hepta": {
+        "bytes": 22894,
+        "git_blob": "a5d6bc61fede8999bfe0d5102ad933b0a56e652b",
+        "git_mode": "100644",
+        "sha256": "7fc8a52b1ad856871306fb393587552fcd6768e1506029426604237995e006b2"
+      },
+      "examples/hia_bootstrap/selfhost.hepta": {
+        "bytes": 474960,
+        "git_blob": "d798af72bcb3614b871c940291a3ff0407216927",
+        "git_mode": "100644",
+        "sha256": "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359"
+      }
+    },
+    "native_source_manifest_sha256": "59d3fd1c6ce7cd1930f13f87f05c9d29071f7b73a040fdcd35e19a6cf52f75b9",
+    "schema": "hepta.hia.component-input-custody.v1",
+    "source_head": "c981ee2e9a51406803735c230177321c5cdf59b4",
+    "source_tree": "77e7e208f67ed5cfd6369548164e316feaf8cc17",
+    "whole_native_delivery_qualified": false
+  },
+  "parent_campaign_qualification_granted": false,
+  "roles": {
+    "hia-core-json": {
+      "installed": {
+        "bytes": 889517,
+        "mode": 457,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-core-json",
+        "sha256": "5553a1eaf5e7d9ac6399eb8d45b34131b0a07c5a8848a94c314901e084a6a62e"
+      },
+      "installed_record": {
+        "bytes": 889517,
+        "sha256": "5553a1eaf5e7d9ac6399eb8d45b34131b0a07c5a8848a94c314901e084a6a62e"
+      },
+      "ordinary": {
+        "bytes": 889517,
+        "mode": 320,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/ordinary-depot/bb15a06f34401464522278c360ec0bc15008e6b271d1a7671fbffb1ca9ed56ab/hia-core-json",
+        "sha256": "5553a1eaf5e7d9ac6399eb8d45b34131b0a07c5a8848a94c314901e084a6a62e"
+      },
+      "wheel_member": {
+        "bytes": 889517,
+        "crc": 3706652130,
+        "name": "hia_core-0.3.0.data/scripts/hia-core-json",
+        "sha256": "5553a1eaf5e7d9ac6399eb8d45b34131b0a07c5a8848a94c314901e084a6a62e"
+      }
+    },
+    "hia-elf-link-direct-shared": {
+      "installed": {
+        "bytes": 198008,
+        "mode": 457,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-elf-link-direct-shared",
+        "sha256": "e58c4e6c13adc470c3473ee8cd5ae88b32deb90fbedd506cfb3d9c752ed6d985"
+      },
+      "installed_record": {
+        "bytes": 198008,
+        "sha256": "e58c4e6c13adc470c3473ee8cd5ae88b32deb90fbedd506cfb3d9c752ed6d985"
+      },
+      "ordinary": {
+        "bytes": 198008,
+        "mode": 320,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/ordinary-depot/bb15a06f34401464522278c360ec0bc15008e6b271d1a7671fbffb1ca9ed56ab/hia-elf-link-direct-shared",
+        "sha256": "e58c4e6c13adc470c3473ee8cd5ae88b32deb90fbedd506cfb3d9c752ed6d985"
+      },
+      "wheel_member": {
+        "bytes": 198008,
+        "crc": 2080634489,
+        "name": "hia_core-0.3.0.data/scripts/hia-elf-link-direct-shared",
+        "sha256": "e58c4e6c13adc470c3473ee8cd5ae88b32deb90fbedd506cfb3d9c752ed6d985"
+      }
+    },
+    "hia-workspace-compile": {
+      "installed": {
+        "bytes": 1835668,
+        "mode": 457,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/artifact-gate/installed/bin/hia-workspace-compile",
+        "sha256": "19e4c81c614115fccfacd88e0fd1737b16fbc68f1f1ebff81232dd2b138528f5"
+      },
+      "installed_record": {
+        "bytes": 1835668,
+        "sha256": "19e4c81c614115fccfacd88e0fd1737b16fbc68f1f1ebff81232dd2b138528f5"
+      },
+      "ordinary": {
+        "bytes": 1835668,
+        "mode": 320,
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-common-D6-R6-installed-20261203-2c4ada/campaign-E-v1/acceptance/default-distribution/omitted/ordinary-depot/bb15a06f34401464522278c360ec0bc15008e6b271d1a7671fbffb1ca9ed56ab/hia-workspace-compile",
+        "sha256": "19e4c81c614115fccfacd88e0fd1737b16fbc68f1f1ebff81232dd2b138528f5"
+      },
+      "wheel_member": {
+        "bytes": 1835668,
+        "crc": 188275981,
+        "name": "hia_core-0.3.0.data/scripts/hia-workspace-compile",
+        "sha256": "19e4c81c614115fccfacd88e0fd1737b16fbc68f1f1ebff81232dd2b138528f5"
+      }
+    }
+  },
+  "schema": "hepta.hia.D6.canonical-E.installed-workspace-witness.v1",
+  "source_component_builds_equal_actual_installed_bytes": true,
+  "status": "ACTUAL_INSTALLED_WORKSPACE_AND_ORIGINAL_25_PLUS_3_PASS",
+  "whole_native_delivery_qualified": false
+}
