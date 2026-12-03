@@ -1,1 +1,1 @@
-Original dispatch controls with existing current observer recovery. Only the one fixture test is rewired; runtime behavior, original readers, fixed authorities and assertions remain unchanged.
+The exact original38 controls run in a complete independent Git copy. The original late-source mutation test intentionally changes only runtime.py mtime/ctime while restoring bytes. The product checkout retains all eight identity fields; the private full byte/mode/Git tree and all other fields remain unchanged. The first38-pass/outer-identity-HOLD is preserved.

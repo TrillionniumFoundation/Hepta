@@ -1,7 +1,8 @@
 """Capture every physical file of the actual combined Git candidate."""
 import hashlib,json,os,pathlib,stat,subprocess,sys
 ROOT=pathlib.Path(sys.argv[2]).resolve(strict=True)
-OUT=pathlib.Path(os.environ["RUNNER_TEMP"])/"bootstrap-proof-source-custody"
+EXECUTION_CONTROL = len(sys.argv) == 4 and sys.argv[3] == "execution"
+OUT=pathlib.Path(os.environ["RUNNER_TEMP"])/("dispatch-execution-custody" if EXECUTION_CONTROL else "bootstrap-proof-source-custody")
 OUT.mkdir(mode=0o700,exist_ok=True)
 BASE="8db3365f5a92771d27d2d5507519f1c059b65a82"
 OVERRIDES={}
@@ -43,10 +44,34 @@ phase=sys.argv[1]
 if phase=="before":
  (OUT/"source-before.json").write_bytes(raw)
 elif phase=="after":
- if raw!=(OUT/"source-before.json").read_bytes():raise ValueError("complete source or any selected file identity changed")
  (OUT/"source-after.json").write_bytes(raw)
+ previous_raw=(OUT/"source-before.json").read_bytes()
+ if EXECUTION_CONTROL:
+  previous=json.loads(previous_raw)
+  changed=[name for name,row in files.items() if row!=previous["files"][name]]
+  if changed!=["hepta/hia_program.py"]:
+   raise ValueError("private execution differs outside the exact original source-mutation control")
+  name=changed[0]
+  before_identity=previous["files"][name]["identity"]
+  after_identity=files[name]["identity"]
+  differences=[index for index,(a,b) in enumerate(zip(before_identity,after_identity)) if a!=b]
+  if differences!=[6,7]:
+   raise ValueError("private source control changed more than original mtime and ctime")
+  normalized=json.loads(previous_raw)
+  normalized["files"][name]["identity"][6:8]=after_identity[6:8]
+  if normalized!=value:
+   raise ValueError("private source bytes, modes, Git identity or other physical fields changed")
+  print("DISPATCH_EXPECTED_PRIVATE_SOURCE_MUTATION "+json.dumps({
+   "test":"tests.test_hia_program_runtime_dispatch.RuntimeDispatchTests.test_whole_source_late_change_refuses_new_dispatch_and_is_restored",
+   "path":name,"changed_fields":["st_mtime_ns","st_ctime_ns"],
+   "before":before_identity,"after":after_identity,
+   "all_bytes_modes_git_and_other_physical_fields_unchanged":True,
+   "product_checkout_mutated":False},sort_keys=True),flush=True)
+ elif raw!=previous_raw:
+  raise ValueError("complete source or any selected file identity changed")
 else:raise ValueError("unknown capture phase")
 print("BOOTSTRAP_COMPLETE_SOURCE "+json.dumps({"phase":phase,"count":value["file_count"],
       "total_bytes":value["total_bytes"],"report_bytes":len(raw),
       "report_sha256":hashlib.sha256(raw).hexdigest(),"all_git_objects_and_modes_verified":True,
-      "all_eight_identity_fields_unchanged":phase=="after"},sort_keys=True),flush=True)
+      "all_eight_identity_fields_unchanged":phase=="after" and not EXECUTION_CONTROL,
+      "private_original_negative_control":EXECUTION_CONTROL},sort_keys=True),flush=True)

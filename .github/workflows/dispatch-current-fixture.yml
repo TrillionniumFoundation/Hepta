@@ -27,11 +27,19 @@ jobs:
           python-version: '3.14.10'
       - name: Exact complete physical source before
         run: python -I -B observer/.github/scripts/capture_source.py before "$GITHUB_WORKSPACE/product"
+      - name: Independent complete Git execution copy for the original source-mutation control
+        run: |
+          git clone --no-hardlinks --no-checkout "$GITHUB_WORKSPACE/product" "$RUNNER_TEMP/dispatch-execution"
+          git -C "$RUNNER_TEMP/dispatch-execution" checkout --detach 8db3365f5a92771d27d2d5507519f1c059b65a82
+          python -I -B observer/.github/scripts/capture_source.py before "$RUNNER_TEMP/dispatch-execution" execution
       - name: Original dispatch and complete current observer recovery controls
-        working-directory: product
+        working-directory: ${{ runner.temp }}/dispatch-execution
         run: |
           set -euo pipefail
           timeout --signal=TERM --kill-after=3s 180s python -I -B tools/run_hia_unittest_gate.py tests.test_hia_program_runtime_dispatch tests.test_hia_bootstrap_observer_recovery_history tests.test_hia_bootstrap_observer_exception_retention 2>&1 | tee "$RUNNER_TEMP/dispatch-current-fixture.log"
+      - name: Retain complete private source and the exact original negative-control effects
+        if: ${{ always() }}
+        run: python -I -B observer/.github/scripts/capture_source.py after "$RUNNER_TEMP/dispatch-execution" execution
       - name: Exact complete physical source after
         if: ${{ always() }}
         run: python -I -B observer/.github/scripts/capture_source.py after "$GITHUB_WORKSPACE/product"
@@ -42,5 +50,6 @@ jobs:
           path: |
             ${{ runner.temp }}/bootstrap-proof-source-custody/
             ${{ runner.temp }}/dispatch-current-fixture.log
+            ${{ runner.temp }}/dispatch-execution-custody/
           if-no-files-found: error
           compression-level: 9
