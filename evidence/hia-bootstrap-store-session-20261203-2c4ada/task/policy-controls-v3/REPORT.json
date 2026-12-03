@@ -1,0 +1,38 @@
+{
+  "new_native_calls": 0,
+  "outputs": {
+    "examples/hia_bootstrap/worker_bootstrap_flow.hepta": {
+      "bytes": 137293,
+      "sha256": "03df891abd0d4c1b8f112240ddc37e4b85ad0b426a0d5bf4dc1e250eaa2968df"
+    },
+    "tests/test_hia_worker_store_session.py": {
+      "bytes": 11698,
+      "sha256": "a11ebf4623882c7ddc36fbb4f04e3c2b430699ffb5853e275865f96a4661af38"
+    },
+    "tools/generate_hia_worker_bootstrap_flow.py": {
+      "bytes": 27250,
+      "sha256": "b66d570e8f97a3b59ab47378f6442843084f946b986df57e66b31878c77d8740"
+    }
+  },
+  "passed": true,
+  "prior_versions": {
+    "tests/test_hia_worker_store_session.py": "00eb2f7f26fb5b6e91cf912eed3b6cb94a7c88b8465f01782d1879f13cc167bb",
+    "tools/generate_hia_worker_bootstrap_flow.py": "87a7d51e914bd76418f811ec3ebb680f9c8213210ae434f0bf349af9789f8153"
+  },
+  "schema": "hia.bootstrap-store-session.policy-controls.v2",
+  "steps": [
+    {
+      "name": "normal-bootstrap-author",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "name": "controls",
+      "returncode": 0,
+      "stderr": "test_bootstrap_starts_one_original_store_and_uses_original_ready_role (tests.test_hia_worker_store_session.BootstrapSessionPolicyTests.test_bootstrap_starts_one_original_store_and_uses_original_ready_role) ... ok\ntest_parent_preserves_original_receipt_bytes_and_requires_bounded_progress (tests.test_hia_worker_store_session.BootstrapSessionPolicyTests.test_parent_preserves_original_receipt_bytes_and_requires_bounded_progress) ... ok\ntest_parent_rejects_cross_root_and_changed_saved_identity (tests.test_hia_worker_store_session.BootstrapSessionPolicyTests.test_parent_rejects_cross_root_and_changed_saved_identity) ... ok\ntest_parent_seals_complete_identity_and_carries_only_bound_capabilities (tests.test_hia_worker_store_session.BootstrapSessionPolicyTests.test_parent_seals_complete_identity_and_carries_only_bound_capabilities) ... ok\ntest_store_is_finished_before_metadata_and_errors_cannot_publish (tests.test_hia_worker_store_session.BootstrapSessionPolicyTests.test_store_is_finished_before_metadata_and_errors_cannot_publish) ... ok\ntest_before_and_after_identity_refuse_cross_root_pipe_replacement_and_eof (tests.test_hia_worker_store_session.DiscoverySessionPolicyTests.test_before_and_after_identity_refuse_cross_root_pipe_replacement_and_eof) ... ok\ntest_completed_session_publishes_original_receipt_inside_exact_envelope (tests.test_hia_worker_store_session.DiscoverySessionPolicyTests.test_completed_session_publishes_original_receipt_inside_exact_envelope) ... ok\ntest_ordinary_input_bytes_and_legacy_discovery_modes_remain (tests.test_hia_worker_store_session.DiscoverySessionPolicyTests.test_ordinary_input_bytes_and_legacy_discovery_modes_remain) ... ok\ntest_record_sequence_generation_mode_and_capabilities_are_exact (tests.test_hia_worker_store_session.DiscoverySessionPolicyTests.test_record_sequence_generation_mode_and_capabilities_are_exact) ... ok\ntest_shared_entry_captures_record_before_starting_only_effect (tests.test_hia_worker_store_session.DiscoverySessionPolicyTests.test_shared_entry_captures_record_before_starting_only_effect) ... ok\ntest_shared_entry_rejects_alias_invalid_fds_and_other_phase (tests.test_hia_worker_store_session.DiscoverySessionPolicyTests.test_shared_entry_rejects_alias_invalid_fds_and_other_phase) ... ok\ntest_existing_root_owner_mode_and_descriptor_checks_remain (tests.test_hia_worker_bootstrap_root.BootstrapRootPolicyTests.test_existing_root_owner_mode_and_descriptor_checks_remain) ... ok\ntest_final_recheck_requires_the_original_fd_device_and_inode (tests.test_hia_worker_bootstrap_root.BootstrapRootPolicyTests.test_final_recheck_requires_the_original_fd_device_and_inode) ... ok\ntest_missing_root_requests_one_creation_then_rebinds (tests.test_hia_worker_bootstrap_root.BootstrapRootPolicyTests.test_missing_root_requests_one_creation_then_rebinds) ... ok\ntest_other_errno_malformed_observations_and_repeat_creation_refuse (tests.test_hia_worker_bootstrap_root.BootstrapRootPolicyTests.test_other_errno_malformed_observations_and_repeat_creation_refuse) ... ok\ntest_packer_is_exact_normal_authoring_output (tests.test_hia_worker_bootstrap_root.BootstrapRootSourceTests.test_packer_is_exact_normal_authoring_output) ... ok\ntest_policy_is_exact_normal_authoring_output (tests.test_hia_worker_bootstrap_root.BootstrapRootSourceTests.test_policy_is_exact_normal_authoring_output) ... ok\n\n----------------------------------------------------------------------\nRan 17 tests in 1.600s\n\nOK\n",
+      "stdout": ""
+    }
+  ],
+  "wall_seconds": 2.632038719020784
+}
