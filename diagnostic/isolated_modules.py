@@ -9,8 +9,8 @@ from pathlib import Path
 import stat
 import sys
 
-BASELINE = {"hepta/hia_program_runtime.py":{"bytes":52550,"sha256":"639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"},"hepta/hia_program_runtime_dispatch.py":{"bytes":23556,"sha256":"e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264"},"tests/hia_slot_operations_observer.py":{"bytes":20476,"sha256":"a5dede3ad7d516dac32042effbc515ff6c89296e036c88f80ac922283788d095"}}
-CANDIDATE = {"hepta/hia_program_runtime.py":{"bytes":52550,"sha256":"639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"},"hepta/hia_program_runtime_dispatch.py":{"bytes":25154,"sha256":"fa439cf4bb3c0b6970ea6a90ebe5441d21ab7c8637bddcf5df5c7b5c2e65e7c3"},"tests/hia_slot_operations_observer.py":{"bytes":20930,"sha256":"bf8c5c059b107ba8e3d32513cf4849bd433d162de5182d873dd143fbadf223d9"}}
+BASELINE = {"hepta/hia_program_runtime.py":{"bytes":52550,"sha256":"639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"},"hepta/hia_program_runtime_dispatch.py":{"bytes":23556,"sha256":"e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264"},"tests/hia_slot_operations_observer.py":{"bytes":20476,"sha256":"a5dede3ad7d516dac32042effbc515ff6c89296e036c88f80ac922283788d095"},"tests/hia_slot_observer_capture.py":{"bytes":5738,"sha256":"be88912db7a987f1c41b8f4ce44cb10c1d354ec0fc3e36e67571e74f01dd3bbd"}}
+CANDIDATE = {"hepta/hia_program_runtime.py":{"bytes":52550,"sha256":"639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"},"hepta/hia_program_runtime_dispatch.py":{"bytes":25154,"sha256":"fa439cf4bb3c0b6970ea6a90ebe5441d21ab7c8637bddcf5df5c7b5c2e65e7c3"},"tests/hia_slot_operations_observer.py":{"bytes":20930,"sha256":"bf8c5c059b107ba8e3d32513cf4849bd433d162de5182d873dd143fbadf223d9"},"tests/hia_slot_observer_capture.py":{"bytes":5738,"sha256":"be88912db7a987f1c41b8f4ce44cb10c1d354ec0fc3e36e67571e74f01dd3bbd"}}
 MEMBERS = tuple(BASELINE)
 HERE = Path(__file__).resolve().parent
 RELATION_PIN = {"bytes":7701,"sha256":"9547707ca7d742032e4c1caaeb2479d342bf1689fa81a07facab0f06f6cd3d03"}
@@ -67,7 +67,8 @@ def prepare(root, private, arm):
     if pin(relation_raw) != RELATION_PIN:
         raise ValueError("explicit candidate relation pin differs")
     relation = json.loads(relation_raw)
-    if set(relation["changes"]) != set(MEMBERS) - {"hepta/hia_program_runtime.py"}:
+    if set(relation["changes"]) != {"hepta/hia_program_runtime_dispatch.py",
+                                   "tests/hia_slot_operations_observer.py"}:
         raise ValueError("candidate exact changed set differs")
     expected = BASELINE if arm == "baseline" else CANDIDATE
     for name in MEMBERS:
