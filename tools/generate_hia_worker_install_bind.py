@@ -488,15 +488,22 @@ def policy_source(protocol='03'):
     result_fields=[('native_helpers_manifest','path','/worker.json'),('native_helpers_sha256','digest',0),('package_sha256','package',0),('production_activated','false',0),('python_executable','path','/hia-agent-worker'),('native_worker_executable_sha256','digest',1)]
     for index,kind in enumerate(('read','readonly','native','evaluate-replay','evaluate-intake','evaluate-full')):
         label=kind.replace('-','_');result_fields.extend(((f'native_{label}_worker_manifest','path','/'+kind+'-worker.json'),(f'native_{label}_worker_sha256','digest',index+2)))
-    result_fields.extend((('hia_controller_manifest','controller',0),('hia_controller_sha256','controller_pin',0)))
+    # This result is invoked by worker_result only after the complete Store and
+    # Worker DAGs, the final root/source audit, and both directory fsyncs. Keep
+    # the machine-readable success contract on this actual output path; the
+    # old owner SUCCESS_A/SUCCESS_B literals are not used by worker_result.
+    result_fields.extend((('hia_controller_manifest','controller',0),('hia_controller_sha256','controller_pin',0),
+                          ('schema','literal','hepta.hia.native-worker-install.v1'),
+                          ('installed','true',0),('source_attested','true',0)))
     def emit_result_field(key,kind,value,first=False,indent='    '):
         prefix=('{' if first else ', ')+json.dumps(key)+': '
-        if kind=='false':return indent+f'literal(o, w, {literal(prefix+"false")})\n'
+        if kind in ('false','true'):return indent+f'literal(o, w, {literal(prefix+kind)})\n'
         code=indent+f'literal(o, w, {literal(prefix+chr(34))})\n'
         if kind in ('path','controller'):
             code+=indent+'if result_path(s, o, w) == 0:\n'+indent+'    return 0\n'
             if kind=='path':code+=indent+f'literal(o, w, {literal(value)})\n'
             else:code+=indent+f'literal(o, w, {literal("/controller/")})\n'+indent+'hex_input(s, o, w, piece(w, 10) + 24, 32)\n'+indent+f'literal(o, w, {literal("/hia-controller.json")})\n'
+        elif kind=='literal':code+=indent+f'literal(o, w, {literal(value)})\n'
         elif kind=='digest':code+=indent+f'hex_output(o, w, {16777216+value*32}, 32)\n'
         elif kind=='package':code+=indent+'hex_input(s, o, w, piece(w, 1), 32)\n'
         else:code+=indent+'hex_input(s, o, w, piece(w, 10) + 56, 32)\n'
