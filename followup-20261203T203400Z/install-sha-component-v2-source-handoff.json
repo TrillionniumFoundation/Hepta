@@ -1,0 +1,56 @@
+{
+  "schema": "hepta.collection.sha-literal-component-original-bootstrap-source-correction.v1",
+  "scope": "Fix private component input to actual original source-bootstrap SHA role; no product candidate or old image pin changes",
+  "source": {
+    "git_blob": "a85af2c6e722a3b117a9004dbb9dbdbc78ab8d41",
+    "bytes": 27420,
+    "sha256": "79d44b8d6c76bae2e43b339191062a609526d6be19b92045adfd8425446be739"
+  },
+  "preimage": {
+    "git_blob": "c310860bee4e7b21cec4120ac82cbd79d9a26780",
+    "bytes": 27343,
+    "sha256": "9b924f0cf353896f171cfb8ea1cfd02b2fab49474c140c2bc796756f494e7d01"
+  },
+  "edits": [
+    {
+      "before": "\"sha\": \"examples/hia_bootstrap/cold_sha256_stream.hepta\",",
+      "after": "\"sha\": \"examples/hia_bootstrap/sha256_stream.hepta\","
+    },
+    {
+      "before": "\"baseline_policy\": \"examples/hia_bootstrap/release_collection_install_policy.hepta\"}",
+      "after": "\"baseline_policy\": \"examples/hia_bootstrap/release_collection_install_policy.hepta\",\n            \"construction_author\": \"tools/generate_hia_cold_source_bootstrap.py\"}"
+    }
+  ],
+  "inverse_complete_equal": true,
+  "request": {
+    "git_blob": "d7d4e66956e71f3182b7a6abafdba309f6604a5b",
+    "text": "{\n  \"host\": \"rog\",\n  \"executable\": \"/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-python314-environment-v1/venv/bin/python3\",\n  \"args\": [\n    \"-I\",\n    \"-B\",\n    \"/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_sha_literal_component_v4.py\",\n    \"--supervise\",\n    \"--expected-self-sha256\",\n    \"79d44b8d6c76bae2e43b339191062a609526d6be19b92045adfd8425446be739\",\n    \"--root\",\n    \"/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source\",\n    \"--compiler\",\n    \"/var/tmp/hia-prepare-perf-a0c846c577cc/current-native-consumer-D93dc-R24dd-v1/default-distribution/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat\",\n    \"--native-observer\",\n    \"/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_sha_literal_native_observer_v1.elf\",\n    \"--profile\",\n    \"/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_sha_literal_profile_v1.py\",\n    \"--bundle\",\n    \"/var/tmp/hia-prepare-perf-a0c846c577cc/rog_R5_D93_sha_literal_candidate_v1.json\",\n    \"--output\",\n    \"/var/tmp/hia-prepare-perf-a0c846c577cc/R5-D93-collection-sha-literal-component-v2\"\n  ],\n  \"cwd\": \"/var/tmp/hia-prepare-perf-a0c846c577cc/source-D93dc-exact-git-v4/source\",\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"LANG\": \"C.UTF-8\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"PYTHONDONTWRITEBYTECODE\": \"1\"\n  },\n  \"idempotency_key\": \"hia-R5-D93-collection-sha-literal-component-a0c846c577cc-v2\",\n  \"cols\": 120,\n  \"rows\": 24\n}\n"
+  },
+  "prior_actual_failure": {
+    "report_git": "fd386205202807c8e265ddeb4ee2778f706f48e9",
+    "custody_git": "cc6270d9fb918b71e381c1580560d70de56b6a0f",
+    "image_decomposition_git": "5a100baf8a478f50ccac04416ef3286a671933d0"
+  },
+  "original_sha_source": {
+    "path": "examples/hia_bootstrap/sha256_stream.hepta",
+    "git_blob": "330ea790e619aa1fc22ab1355070fba680ec5f61",
+    "bytes": 31728,
+    "sha256": "80df3148e5dc8df8ab4c43e5d1edd1b4057dcdcffe5a06c3635bfee17a779054"
+  },
+  "construction_author": {
+    "git_blob": "f3cc584626f73b17f32d0c85fb3140644323c0d5",
+    "bytes": 15100,
+    "sha256": "3d12b34f49c4b7fddefc5d68f92eb3e9c55e1302bd9446467d38526f0b807a32"
+  },
+  "budgets": {
+    "total_seconds": 180,
+    "per_call_seconds": 20,
+    "cleanup_seconds": 3
+  },
+  "original_installer": {
+    "bytes": 270112,
+    "sha256": "8cdc2c219a5b007cb238301adb508da517da952ee8969aa20e8155499f9941ba"
+  },
+  "product_candidate_unchanged": true,
+  "native_second_attempt_not_run": true
+}
