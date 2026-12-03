@@ -1,0 +1,62 @@
+name: Fixed original opcode case cost attribution
+on:
+  push:
+    branches:
+      - 'codex/evidence-qualification-opcode-case-attribution-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analyze-original-cases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact independent analysis source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out fixed data-only raw custody
+        uses: actions/checkout@v4
+        with:
+          ref: 44a78068e1ab9e81ec955a5853a8d0c4fb619983
+          path: raw-custody
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select independent output
+        shell: bash
+        run: echo "ANALYSIS=$RUNNER_TEMP/opcode-original-case-attribution-v1" >> "$GITHUB_ENV"
+      - name: Parse complete analysis source without executing product code
+        shell: bash
+        run: python3 -I -B -c 'import ast,pathlib; ast.parse(pathlib.Path("control/scripts/analyze_opcode_case_costs.py").read_bytes())'
+      - name: Read complete retained original cases and measured resource records
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          timeout --signal=TERM --kill-after=3s 300s python3 -I -B control/scripts/analyze_opcode_case_costs.py \
+            "$GITHUB_WORKSPACE/raw-custody" "$GITHUB_WORKSPACE/control/inputs" "$ANALYSIS" \
+            8efd6d4b11c9903bbd2194051e0dcd7bc0b13726a6f84a6528a8f4f15aade0e4 \
+            > "$ANALYSIS.stdout" 2> "$ANALYSIS.stderr"
+          code=$?
+          set -e
+          cat "$ANALYSIS.stdout"
+          cat "$ANALYSIS.stderr"
+          exit "$code"
+      - name: Preserve complete analysis and any refusal
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: opcode-original-case-cost-attribution
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 3
+          path: |
+            ${{ env.ANALYSIS }}/*
+            ${{ env.ANALYSIS }}.stdout
+            ${{ env.ANALYSIS }}.stderr
