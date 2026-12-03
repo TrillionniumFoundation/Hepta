@@ -378,6 +378,7 @@ def schedule(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
         if failed(r) and r != 18446744073709551606:
             return finish(o,w,74)
         if r != 0 and not failed(r):
+            put(w,2312,0)
             if getn(w,1440,4) != 0:
                 return finish(o,w,1)
             i = 0
@@ -395,6 +396,8 @@ def schedule(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
                     return resume(s,o,w,700)
                 i = i+1
             return finish(o,w,74)
+        if get(w,2312) != 0:
+            return resume(s,o,w,305)
         if counts(s,w) == 0:
             return finish(o,w,74)
         if get(w,2072) == uint(s,40,8):
@@ -426,6 +429,13 @@ def schedule(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
                 i = i+1
         if get(w,2040) == 0 and get(w,2048) == 0:
             return finish(o,w,65)
+        # Only this master writes its private phase state. After a complete
+        # scan finds no work, that state cannot change until waitpid reaps a
+        # child. Keep every clock and waitpid check while avoiding an identical
+        # counts/ready scan on the next idle iteration.
+        put(w,2312,1)
+        return resume(s,o,w,305)
+    if p == 305:
         put(w,1500,0)
         put(w,1508,1000000)
         return call(o,w,304,35,1500,0,0,0,0,0,3)
@@ -917,6 +927,7 @@ def source():
     for key,value in {'REQUEST':b'HIAQMS01','PLAN':b'HIAQPL01','DRIVER_REQUEST':b'HIAQDR01','DRIVER_OK':b'HIAQOK01','ARCHIVE_REQUEST':b'HIAQARQ1','ARCHIVE_OK':b'HIAQAS01','ARCHIVE':b'HIAQAR01','MASTER_OK':b'HIAQMR01','B3':b'B3.flat\0','M3':b'M3.flat\0'}.items():
         text=text.replace('@'+key+'@',str(int.from_bytes(value,'little')))
     text+='\ndef initialize(w:mutbuf) -> u64:\n'
+    text+='    put(w,2312,0)\n'
     for at,value in [(61000,b'hia-cold-master\0'),(61100,b'.hiaqar\0'),(61120,b'evidence.hiaqj\0'),(61200,b'PATH=\0'),(61216,b'LANG=C\0'),(61232,b'LC_ALL=C\0'),(61248,b'TZ=UTC\0'),(61264,b'\0')]:
         for i in range(0,len(value),8):text+=f'    put(w,{at+i},{int.from_bytes(value[i:i+8],"little")})\n'
     return guarded_u64_read(text+'    return 0\n'+helpers())
