@@ -17,11 +17,12 @@ import tempfile
 
 from .artifact_publication import publish_verified
 from .hia_agent_assembly import assemble_program
-from .hia_native_byte_abi import ABI_ADDRESS, ABI_ALIAS, ABI_EXTENT, ABI_NULL, ABI_OK, LOANS
 from .hia_program import VerifiedProgram, verify_program
 from .object_symbols import inspect_object_symbols
 
 TARGET = "x86_64-unknown-linux-gnu"
+# Closed borrowed-bytes.v1 declaration contract, independent of its emitter.
+LOANS = frozenset({"readbuf", "mutbuf"})
 from .hia_program_tools import read_bounded
 
 
@@ -93,8 +94,7 @@ _C_LIBRARY_PATTERN = re.compile(
     r"(?:E[A-Z0-9]|(?:FE_|LC_|SIG_?|ATOMIC_|TIME_)[A-Z]|(?:PRI|SCN)[a-zX]).*|"
     r"u?int\w*_t|U?INT\w*_(?:C|MAX|MIN|WIDTH)|(?:PTRDIFF|SIZE|WCHAR|WINT)_(?:MAX|MIN|WIDTH)"
 )
-_STATUS_CODES = {"ok": ABI_OK, "extent": ABI_EXTENT, "null": ABI_NULL,
-                 "address": ABI_ADDRESS, "alias": ABI_ALIAS}
+_STATUS_CODES = {"ok": 0, "extent": 1, "null": 2, "address": 3, "alias": 4}
 
 
 def _describe_exports(checked, names, bounds, *, target, profile, object_sha256):
@@ -193,6 +193,8 @@ _SELFHOST_PROFILE = "hepta.hia.program.selfhost-elf-linux-x86_64.v1"
 _DIRECT_IMPORTS = frozenset({"abort", "calloc", "malloc", "free", "memset", "memcpy", "memmove"})
 _MAX_OBJECT_BYTES = 64 * 1024 * 1024
 _MAX_RECEIPT_BYTES = 1024 * 1024
+_MAX_BORROWED_EXTENT = 1 << 20
+_MAX_BORROWED_RANGES = 8
 _SCALAR_PARAMETERS = frozenset(_C_TYPES) - {"unit"}
 
 
@@ -213,7 +215,6 @@ def _inventory(value):
 
 
 def _explicit_bounds(value, checked):
-    from .hia_native_byte_abi import MAX_EXTENT, MAX_RANGES
     if type(value) is not tuple or len(value) > 128:
         raise ValueError("borrowed exports require an explicit bounded immutable tuple")
     document = checked.as_dict()
@@ -223,7 +224,7 @@ def _explicit_bounds(value, checked):
     bounds = {}
     for pair in value:
         if (type(pair) is not tuple or len(pair) != 2 or type(pair[0]) is not str
-                or type(pair[1]) is not int or not 1 <= pair[1] <= MAX_EXTENT
+                or type(pair[1]) is not int or not 1 <= pair[1] <= _MAX_BORROWED_EXTENT
                 or pair[0] in bounds):
             raise ValueError("invalid or duplicate explicit borrowed export")
         name, extent = pair
@@ -231,7 +232,7 @@ def _explicit_bounds(value, checked):
         if fn is None:
             raise ValueError("borrowed export names a missing Core function")
         loans = [p for p in fn["params"] if p["type"] in LOANS]
-        if (not 1 <= len(loans) <= MAX_RANGES or fn["returns"] != ["u32"]
+        if (not 1 <= len(loans) <= _MAX_BORROWED_RANGES or fn["returns"] != ["u32"]
                 or any(p["type"] not in _SCALAR_PARAMETERS | LOANS for p in fn["params"])):
             raise ValueError("borrowed export requires loans, scalar parameters and one u32 result")
         bounds[name] = extent

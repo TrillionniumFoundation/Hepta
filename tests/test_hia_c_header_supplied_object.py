@@ -141,7 +141,7 @@ class SuppliedObjectHeaderTests(unittest.TestCase):
 import importlib.abc, json, pathlib, sys
 sys.path.insert(0, sys.argv[1])
 blocked = {"hepta.hia_program_native", "hepta.hia_machine_x64",
-           "hepta.hia_machine_elf", "hepta.hia_program_selfhost"}
+           "hepta.hia_machine_elf", "hepta.hia_program_selfhost", "hepta.hia_native_byte_abi"}
 class NoProducer(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         if fullname in blocked:
