@@ -193,10 +193,10 @@ def main():
                     c.need(row["module"] in ("core","canonical") and key not in seen,"unique actual ABI control")
                     seen.add(key);old=row["baseline"];new=row["candidate"]
                     c.need(old["status"]==new["status"]==row["expected_status"],"actual ABI status")
-                    before=[base64.b64decode(v,validate=True) for v in old["all_backing_with_canaries_base64"]]
-                    after=[base64.b64decode(v,validate=True) for v in new["all_backing_with_canaries_base64"]]
-                    c.need(before==after and len(before)==len(row["initial_groups_base64"])
-                           and all(v[:32]==bytes(range(32)) and v[-32:]==bytes(range(32)) for v in before),
+                    abi_before=[base64.b64decode(v,validate=True) for v in old["all_backing_with_canaries_base64"]]
+                    abi_after=[base64.b64decode(v,validate=True) for v in new["all_backing_with_canaries_base64"]]
+                    c.need(abi_before==abi_after and len(abi_before)==len(row["initial_groups_base64"])
+                           and all(v[:32]==bytes(range(32)) and v[-32:]==bytes(range(32)) for v in abi_before),
                            "whole native backing buffers and canaries")
                 c.need({v[1] for v in seen if v[0]=="core"}=={v[1] for v in seen if v[0]=="canonical"}
                        and len(calls)==35,"34 actual compiler calls plus one owned native ABI child")

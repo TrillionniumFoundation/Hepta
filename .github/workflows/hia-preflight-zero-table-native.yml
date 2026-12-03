@@ -54,7 +54,7 @@ jobs:
           set +e
           python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode restore \
             --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
-            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 8b42f5cdf1a70000409827860334fea195ad4085854a36ae098e2071da7c7ad6
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 95f1824e9e7dfac196a7437a32252ac89f9a5d38302109d69a13fb1194e69486
           code=$?
           set -e
           if [ -f "$CUSTODY/restore.stdout" ]; then cat "$CUSTODY/restore.stdout"; fi
@@ -68,7 +68,7 @@ jobs:
           set +e
           python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode construct \
             --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
-            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 8b42f5cdf1a70000409827860334fea195ad4085854a36ae098e2071da7c7ad6
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 95f1824e9e7dfac196a7437a32252ac89f9a5d38302109d69a13fb1194e69486
           code=$?
           set -e
           if [ -f "$CUSTODY/construct.stdout" ]; then cat "$CUSTODY/construct.stdout"; fi
@@ -82,7 +82,7 @@ jobs:
           set +e
           python3 -I -B observer/.github/scripts/zero_table_experiment.py --mode compare \
             --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
-            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 8b42f5cdf1a70000409827860334fea195ad4085854a36ae098e2071da7c7ad6
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 1830ed0a0af9627de186d73323a16dc4d139f2d431894e905a3511adb75acdfb --pins-sha256 95f1824e9e7dfac196a7437a32252ac89f9a5d38302109d69a13fb1194e69486
           code=$?
           set -e
           if [ -f "$CUSTODY/compare.stdout" ]; then cat "$CUSTODY/compare.stdout"; fi
