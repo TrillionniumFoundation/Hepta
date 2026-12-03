@@ -524,6 +524,8 @@ PROOF_CALLER_SOURCE = "tests/test_hia_agent_native_proof_contract.py"
 PROOF_CALLER_HISTORY = "tools/hia_agent_proof_source_history.py"
 PROOF_CALLER_HISTORY_PIN = {"bytes": 4000,
     "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7"}
+PROOF_CALLER_RETAINED_PIN = {"bytes": 24953,
+    "sha256": "cb958dfdac9ae83b421a55c34109247dbda64af85171525969da55ad3a6d1f03"}
 
 
 def proof_caller_source_predecessor(history, raw):
@@ -534,6 +536,75 @@ def proof_caller_source_predecessor(history, raw):
     proof_history.verify_executed_source(helper)
     prior, review = proof_history.predecessor(raw)
     return prior, {"reader": {"path": PROOF_CALLER_HISTORY, **pin(helper)}, **review}
+
+
+def _retained_proof_caller_source(history, names):
+    """Compose the exact additive caller inside the retained Store domain."""
+    if PROOF_CALLER_SOURCE not in names:
+        return {}, None
+    physical = history.capture(history.root / PROOF_CALLER_SOURCE)
+    if pin(physical) == PROOF_CALLER_RETAINED_PIN:
+        return {}, None
+    prior, review = proof_caller_source_predecessor(history, physical)
+    if pin(prior) != PROOF_CALLER_RETAINED_PIN:
+        raise ValueError("retained proof caller recovered another complete predecessor")
+    return {PROOF_CALLER_SOURCE: prior}, {
+        "scope": "EXPLICIT_RETAINED_PROOF_CALLER_SOURCE_DATA_ONLY", **review}
+
+
+RELEASE_INSTALL_SOURCE = "tests/test_hia_release_install.py"
+RELEASE_INSTALL_SOURCE_RELATION = {
+    "old_bytes": 35511,
+    "old_sha256": "e9066cee6b34ebdf59e68f12a1493c45c57a611860b09c7d18a507b78811a240",
+    "new_bytes": 35712,
+    "new_sha256": "d0b8ab7ad1b63837a9fa26956a0a9848f06422c45ebed66c89af19e0e56159cc",
+    "hunks": [
+        {
+            "old_offset": 13204,
+            "new_offset": 13204,
+            "old_hex": "2020202020202020202020202020202020202020636f6c642e77726974655f74657874282769736f6c61746564206275696c642073657475703b206e6f7420636f6c64207175616c696669636174696f6e5c6e27290a",
+            "new_hex": ""
+        },
+        {
+            "old_offset": 14020,
+            "new_offset": 13934,
+            "old_hex": "",
+            "new_hex": "2020202020202020202020202020202020202020636f6c642e77726974655f74657874286a736f6e2e64756d7073287b0a20202020202020202020202020202020202020202020202027736368656d61273a202768657074612e746573742e6e6f6e7175616c696679696e672d636f6c642d637573746f64792d666978747572652e7631272c0a20202020202020202020202020202020202020202020202027736f757263655f6d616e6966657374273a20736f75726365732c0a2020202020202020202020202020202020202020202020202773636f7065273a20274e4f4e455845435554494e475f4255494c445f53455455505f46495854555245272c0a20202020202020202020202020202020202020207d29202b20275c6e27290a"
+        }
+    ]
+}
+
+
+def _retained_release_install_source(history, names):
+    """Retain the exact old setup fixture for the fixed 131-source metadata."""
+    if RELEASE_INSTALL_SOURCE not in names:
+        return {}, None
+    physical = history.capture(history.root / RELEASE_INSTALL_SOURCE)
+    relation = RELEASE_INSTALL_SOURCE_RELATION
+    prior_pin = {"bytes": relation["old_bytes"], "sha256": relation["old_sha256"]}
+    if pin(physical) == prior_pin:
+        return {}, None
+    if pin(physical) != {"bytes": relation["new_bytes"], "sha256": relation["new_sha256"]}:
+        raise ValueError("retained release installer complete current source differs")
+    engine_raw = history.capture(history.root / ENGINE)
+    from tools import hia_frozen_component_sources as engine
+    if (sha256(engine_raw).hexdigest() != ENGINE_SHA256
+            or Path(engine.__file__).read_bytes() != engine_raw):
+        raise ValueError("retained release installer immutable inverse engine differs")
+    prior = engine.history_inverse(physical, relation, prior_pin)
+    if _forward_source_relation(prior, relation, engine) != physical:
+        raise ValueError("retained release installer forward replay differs")
+    return {RELEASE_INSTALL_SOURCE: prior}, {
+        "scope": "EXPLICIT_RETAINED_RELEASE_INSTALL_SOURCE_DATA_ONLY",
+        "path": RELEASE_INSTALL_SOURCE,
+        "source_commits": {"current": "299fd1af52044dbd68e9710a7235744d09a159fd",
+                           "previous": "f332fff0f5a11e16d7dc58c9ddeb8d18158c14e1"},
+        "physical_current": pin(physical), "complete_predecessor": prior_pin,
+        "complete_inverse_and_forward_replay_verified": True,
+        "physical_capture_rewritten": False,
+        "current_product_execution_qualified": False,
+        "whole_native_stack_qualified": False,
+    }
 
 
 QUALIFIER_CALLER_SOURCES = (
@@ -1732,6 +1803,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     scoped_reader_sources, scoped_reader_review = ({}, None)
     bootstrap_sources, bootstrap_review = ({}, None)
     cold_support_sources, cold_support_review = ({}, None)
+    proof_sources, proof_review = ({}, None)
+    release_sources, release_review = ({}, None)
     if project_store_sources:
         store_sources, store_review = _retained_store_sources(history, names)
         store_test_sources, store_test_history, store_test_reader_review = _store_test_entry_source(history, names)
@@ -1742,6 +1815,13 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             history, names, scoped_sources, scoped_review)
         bootstrap_sources, bootstrap_review = _bootstrap_source_predecessor(history, names)
         cold_support_sources, cold_support_review = _retained_cold_compiler_source(history, names)
+        release_sources, release_review = _retained_release_install_source(history, names)
+        # Source2 has its own complete older endpoint and independently admits
+        # this same physical addition before replaying its unchanged fixture.
+        if not project_qualifier_caller:
+            proof_sources, proof_review = _retained_proof_caller_source(history, names)
+    proof_review_before = json.dumps(proof_review, sort_keys=True)
+    release_review_before = json.dumps(release_review, sort_keys=True)
     scoped_review_before = json.dumps(scoped_review, sort_keys=True)
     scoped_reader_review_before = json.dumps(scoped_reader_review, sort_keys=True)
     bootstrap_review_before = json.dumps(bootstrap_review, sort_keys=True)
@@ -1806,6 +1886,14 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             if name in qualifier_sources and raw != cold_support_sources[name]:
                 raise ValueError('retained cold support and qualifier source views differ')
             raw = cold_support_sources[name]
+        if name in release_sources:
+            if raw not in (actual, release_sources[name]):
+                raise ValueError('retained release installer and another source projection differ')
+            raw = release_sources[name]
+        if name in proof_sources:
+            if raw not in (actual, proof_sources[name]):
+                raise ValueError("retained proof caller and another source projection differ")
+            raw = proof_sources[name]
         if name in native_ci_sources:
             if raw not in (actual, native_ci_sources[name]):
                 raise ValueError('original393 native-CI and another source projection differ')
@@ -1831,6 +1919,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['retained_scoped_reader_source_history'] = scoped_reader_review
     record['retained_bootstrap_source_history'] = bootstrap_review
     record['retained_cold_compiler_source_history'] = cold_support_review
+    record['retained_proof_caller_source_history'] = proof_review
+    record['retained_release_install_source_history'] = release_review
     record['retained_original_component_reader_history'] = component_review
     record['caller_qualifier_source_history'] = qualifier_review
     record['original_caller_class_source_history'] = class_review
@@ -1874,7 +1964,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
                 raise ValueError('unified original393 component custody changed after callbacks')
         if (store_test_history is not None or unified_review is not None or component_history is not None
                 or scoped_review is not None or bootstrap_review is not None
-                or cold_support_review is not None):
+                or cold_support_review is not None or proof_review is not None
+                or release_review is not None):
             _terminal_physical(history)
         if json.dumps(record.get('retained_original_component_reader_history'), sort_keys=True) != component_review_before:
             raise ValueError('unified original393 component reader review changed')
@@ -1884,6 +1975,14 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raise ValueError('original393 scoped source review changed')
         if json.dumps(record.get('retained_bootstrap_source_history'), sort_keys=True) != bootstrap_review_before:
             raise ValueError('original393 bootstrap source review changed')
+        if (json.dumps(release_review, sort_keys=True) != release_review_before
+                or json.dumps(record.get('retained_release_install_source_history'),
+                              sort_keys=True) != release_review_before):
+            raise ValueError('retained release installer source review changed')
+        if (json.dumps(proof_review, sort_keys=True) != proof_review_before
+                or json.dumps(record.get('retained_proof_caller_source_history'),
+                              sort_keys=True) != proof_review_before):
+            raise ValueError('retained proof caller source review changed')
         if json.dumps(record.get('retained_cold_compiler_source_history'), sort_keys=True) != cold_support_review_before:
             raise ValueError('retained cold compiler source review changed')
         if json.dumps(record.get('retained_unified393_source_history'), sort_keys=True) != unified_review_before:
