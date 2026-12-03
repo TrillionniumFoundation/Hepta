@@ -18,7 +18,7 @@ ARTIFACTS = (
 )
 SCRIPTS = {
  "read_fn089a_transport.py": (9762, "5d6556b0285c139cb9d1ba1fcbc36213998823ac4f1ac4ca9ce97546dd8fd49b"),
- "read_fn089a_semantics.py": (29199, "b33ef7b6e0c4aad35cc1884af3766293b0f8155e60e914e885ceeed4f372f8d1"),
+ "read_fn089a_semantics.py": (29595, "24b927ca909862f4d8b23d13911d23e55a10593f94e31622c2600a148212089b"),
 }
 EXPECTED_PATHS = {
  ".github/scripts/read_fn089a_transport.py",

@@ -311,8 +311,12 @@ def main():
                     receipt=er(prefix+"stdout.bin");journal=er(prefix+"journal.hiaqj");plan=er(prefix+"plan.bin")
                     assert er(prefix+"stderr.bin")==b"" and len(receipt)==64 and receipt[:8]==b"HIAQOK01"
                     assert receipt[32:]==hashlib.sha256(journal).digest() and struct.unpack_from("<3Q",receipt,8)==(record["nodes"],len(plan),len(journal))
-            source_tests=er("digest-memo-source-tests.log").decode()
-            assert "\nRan 47 tests in " in source_tests and source_tests.endswith("\nOK\n\n") and "... skipped" not in source_tests
+            source_test_raw=er("digest-memo-source-tests.log")
+            assert pin(source_test_raw)=={"bytes":9391,"sha256":"f665c156a8ab48b32a7a4933312c1710f8f82d6b0a8051a477ace27834f9478e"}
+            source_tests=source_test_raw.decode()
+            assert "\nRan 47 tests in " in source_tests and source_tests.endswith("\nOK\n") and "... skipped" not in source_tests
+            source_cases=[line for line in source_tests.splitlines() if line.startswith("test_")]
+            assert len(source_cases)==len(set(source_cases))==47 and all(line.endswith(" ... ok") for line in source_cases)
             # Bind the current frame source claims to this exact Fn map as well.
             producer=js(er("digest-memo-native-frame/construction/current-source-producer.json"))
             compiler=js(er("digest-memo-native-frame/construction/construction.json"))
