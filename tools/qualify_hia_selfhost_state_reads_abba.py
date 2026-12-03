@@ -3,7 +3,7 @@
 Use the original observer's native clock as the primary component measurement;
 also retain every complete fork/exec observation wall interval. All prechecks,
 independent raw differential reading, mapped calls and ordinary calls share the
-existing 240+3 component budget. The whole-cold budget remains 180+3. Neither
+fixed owner's 180+3 component budget. The whole-cold budget remains 180+3. Neither
 component timing nor native semantics alone grants release/cold adoption.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ if __package__ in {None, ''}:
 from tools import profile_hia_selfhost_flat as mapping
 from tools.qualify_hia_selfhost_line_scan import observe
 
-WORK = 240
+WORK = 180
 CLEANUP = 3
 LIMIT = 1 << 20
 MAPPING_SHA256 = 'b46111257e398b9869c51181af35f6033dcfdaef04d96c8e74448aeb6a5f2210'

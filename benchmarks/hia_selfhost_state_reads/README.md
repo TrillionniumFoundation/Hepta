@@ -76,9 +76,26 @@ nanoseconds. Complete ordinary observer-execution wall intervals are also
 retained. All four ratios, medians and geometric means are reported; no
 selected fastest trial or timing-based rerun is permitted. Ptrace intervals
 are excluded from timing ratios but included, with all reads and checks, in
-the unchanged 240+3 component budget. The original whole-cold budget remains
+the fixed owner's 180+3 component budget. The original whole-cold budget remains
 180+3, and its full source/phase/archive/readback requirements remain pending.
 
 Local ptrace capability is not presumed. The sixteen loaded candidate-image
 controls, timings, and whole-cold qualification are separate claims; they
 remain pending until their own actual terminal evidence is read completely.
+
+## Retained first CI caller refusal
+
+Run `47200568083`, job `144590721754`, on an AMD EPYC 9V74 runner passed
+the source gates, original four-root construction, all 964 compiler calls and
+all 9,390 boundary calls. The new ABBA caller requested a 240-second budget
+from the original process owner, whose unchanged maximum is 180 seconds.
+The owner correctly refused that request before launching any ABBA worker,
+so that run contains no timing trial or candidate RX success. Its complete
+artifact is `15773376036`, 30,272,222 bytes, SHA-256
+`6562f9f445d0d9eeffa5f00a4933931005783da889180c823ebcf8130957ccc8`.
+
+The corrected caller tightens its whole work budget to 180+3, including all
+prechecks, complete raw reading and every one of the same sixteen mapped and
+sixty-four ordinary calls. It leaves the original owner, all per-call limits,
+the candidate and every native input unchanged. This stricter caller budget
+is not an increase to either the original owner or the cold campaign.
