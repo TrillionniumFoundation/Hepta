@@ -67,6 +67,8 @@ def fixture(blocks=None):
         "original_artifact": pin("retain"), "domain": [],
     }
     r["environment"].update(isa="x86_64", affinity=[2])
+    r["clock"] = {"kind": "linux-monotonic-ns", "host_sha256": r["environment"]["host_sha256"],
+                  "boot_sha256": r["environment"]["boot_sha256"]}
     for n, ident in enumerate(j.VARIANTS):
         ast = core(n)
         r["domain"].append({"id": ident, "ast": ast, "ast_sha256": j.digest(ast)})
@@ -76,10 +78,12 @@ def fixture(blocks=None):
         start = 1_000_000_000 + n * 3_000_000_000
         image = pin("candidate.1")
         e["cells"].append({
-            "arm": arm, "status": "completed", "start_ns": start,
+            "arm": arm, "status": "completed", "clock": deepcopy(r["clock"]), "start_ns": start,
             "work_end_ns": start + 1_000_000_000, "end_ns": start + 1_000_000_100,
             "deadline_ns": start + j.WORK_NS, "wire_calls": 12, "cleanup_complete": True,
             "provider_turns": [{"status": "completed", "end_ns": start + 500_000_000,
+                                "clock": deepcopy(r["clock"]),
+                                "endpoint_observation": "timing_host_process_terminal",
                                 "usage": {"input_tokens": 100, "cached_input_tokens": 50,
                                           "cache_write_input_tokens": 3, "output_tokens": 20,
                                           "reasoning_output_tokens": 5},
@@ -87,7 +91,8 @@ def fixture(blocks=None):
             "decision": "adopt", "selected_id": "candidate.1", "artifact": image,
             "checks": checks(r, image, label=arm), "receipt_sha256": h(arm + ":cell"),
         })
-    audit = {"status": "completed", "start_ns": 20_000_000_000, "work_end_ns": None,
+    audit = {"status": "completed", "clock": deepcopy(r["clock"]),
+             "start_ns": 20_000_000_000, "work_end_ns": None,
              "end_ns": None, "deadline_ns": 20_000_000_000 + j.WORK_NS,
              "wire_calls": 80, "cleanup_complete": True,
              "baseline": {"artifact": deepcopy(r["original_artifact"]),
@@ -98,7 +103,7 @@ def fixture(blocks=None):
         nonlocal cursor
         image = r["original_artifact"] if variant == "retain" else pin(variant)
         audit["cost_events"].append({
-            "id": ident, "kind": kind, "variant_id": variant,
+            "id": ident, "kind": kind, "clock": deepcopy(r["clock"]), "variant_id": variant,
             "artifact_sha256": image["sha256"], "start_ns": cursor, "end_ns": cursor + duration,
             "status": "completed", "environment": deepcopy(r["environment"]),
             "receipt_sha256": h("event:" + ident),
@@ -603,6 +608,38 @@ class JudgeControls(unittest.TestCase):
         self.assertEqual(result["same_pool_ablation"]["status"], "REFUSED_DIFFERENT_POOL_OR_SCALARS")
         self.assertEqual(result["task_label"], "SHOULD_ADOPT")
         self.assertIsNone(result["same_pool_ablation"]["choices_equal"])
+
+    def test_no_authentication_cannot_leak_nested_certified_labels(self):
+        r, e = fixture()
+        for auth in (None, lambda req: replace(authenticated_boundary_fixture(req), complete_physical_readback=False)):
+            result = evaluate(r, e, authenticate=auth)
+            self.assert_unsettled(result)
+            self.assertEqual(result["alternatives"]["candidate.1"]["reported_label"], "CERTIFIED_BENEFICIAL")
+            self.assertEqual({x["label"] for x in result["alternatives"].values()}, {"UNSETTLED"})
+
+    def test_missing_clock_at_any_observation_boundary_is_not_inferred(self):
+        for target in (lambda r, e: r, lambda r, e: e["cells"][0],
+                       lambda r, e: e["cells"][0]["provider_turns"][0],
+                       lambda r, e: e["audit"], lambda r, e: e["audit"]["cost_events"][0]):
+            r, e = fixture(); del target(r, e)["clock"]; resign(r, e)
+            self.assert_unsettled(evaluate(r, e))
+
+    def test_wrong_host_or_boot_clock_cannot_be_compared_even_if_numbers_align(self):
+        for field in ("host_sha256", "boot_sha256"):
+            for target in (lambda r, e: r, lambda r, e: e["cells"][0],
+                           lambda r, e: e["cells"][0]["provider_turns"][0],
+                           lambda r, e: e["audit"], lambda r, e: e["audit"]["cost_events"][0]):
+                with self.subTest(field=field, target=target):
+                    r, e = fixture(); target(r, e)["clock"][field] = h("another:" + field); resign(r, e)
+                    self.assert_unsettled(evaluate(r, e))
+
+    def test_foreign_provider_clock_is_not_a_local_completion_observation(self):
+        r, e = fixture()
+        e["cells"][0]["provider_turns"][0]["endpoint_observation"] = "remote_provider_monotonic"
+        self.assert_unsettled(evaluate(r, e))
+        r, e = fixture()
+        e["audit"]["clock"]["kind"] = "wall-unix-ns"
+        self.assert_unsettled(evaluate(r, e))
 
 
 if __name__ == "__main__":

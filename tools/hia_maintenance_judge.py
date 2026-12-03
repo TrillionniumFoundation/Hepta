@@ -16,6 +16,12 @@ complete task audit interval is added to each planned arm. Transition events
 are used in the gain comparison, not added again to that ledger. Shared study
 preparation, calibration aggregation and human/money costs remain separate;
 the task total is never advertised as the complete cost of the study.
+
+Every compared endpoint uses the registered timing host's original Linux
+monotonic clock and boot. A distributed provider's end_ns is the endpoint at
+which that timing host observed process completion, never the provider host's
+own monotonic value. Such remote clocks may appear only in separately retained
+nested receipts. The independent physical reader must authenticate this origin.
 """
 from __future__ import annotations
 
@@ -49,6 +55,7 @@ PARENT_FIELDS = {
 }
 ENVIRONMENT_FIELDS = {"host_sha256", "boot_sha256", "cpu_sha256", "isa", "affinity",
                       "input_sha256", "layout_sha256", "workload_sha256"}
+CLOCK_FIELDS = {"kind", "host_sha256", "boot_sha256"}
 
 
 class EvidenceRejected(ValueError):
@@ -218,9 +225,14 @@ class _Judge:
             return
         self.receipts.add(hexadecimal(value, "actual receipt"))
 
+    def clock(self, value):
+        shape(value, CLOCK_FIELDS, "original timing-host monotonic clock")
+        require(encoded(value) == encoded(self.r["clock"]),
+                "endpoint is outside the registered timing-host boot clock")
+
     def registration(self):
         r = self.r
-        shape(r, {"schema", "protocol_sha256", "task_id", "cohort", "parent", "environment",
+        shape(r, {"schema", "protocol_sha256", "task_id", "cohort", "parent", "environment", "clock",
                   "check_sets", "original_artifact", "domain"}, "registration")
         require(r["schema"] == REGISTRATION_SCHEMA, "registration schema")
         hexadecimal(r["protocol_sha256"], "frozen protocol")
@@ -231,6 +243,11 @@ class _Judge:
             hexadecimal(value, key, 40 if key.endswith(("_source", "_tree")) else 64)
         self.receipt(r["parent"]["acceptance_sha256"])
         environment(r["environment"])
+        shape(r["clock"], CLOCK_FIELDS, "registered owner clock")
+        require(r["clock"]["kind"] == "linux-monotonic-ns"
+                and r["clock"]["host_sha256"] == r["environment"]["host_sha256"]
+                and r["clock"]["boot_sha256"] == r["environment"]["boot_sha256"],
+                "registered clock must be the actual timing host and original boot")
         shape(r["check_sets"], CHECKS, "all independent check sets")
         for kind, row in r["check_sets"].items():
             shape(row, {"sha256", "cases"}, "complete " + kind + " case set")
@@ -288,6 +305,7 @@ class _Judge:
         return {kind: self.check(rows[kind], kind, image) for kind in CHECKS}
 
     def interval(self, row, where):
+        self.clock(row["clock"])
         start = integer(row["start_ns"], where + " start")
         require(row["deadline_ns"] == start + WORK_NS
                 and type(row["deadline_ns"]) is int, "unchanged original " + where + " deadline")
@@ -309,7 +327,7 @@ class _Judge:
         return None if end is None else end - start, succeeded, terminal
 
     def cell(self, row):
-        shape(row, {"arm", "status", "start_ns", "work_end_ns", "end_ns", "deadline_ns", "wire_calls",
+        shape(row, {"arm", "status", "clock", "start_ns", "work_end_ns", "end_ns", "deadline_ns", "wire_calls",
                     "cleanup_complete", "provider_turns", "decision", "selected_id", "artifact",
                     "checks", "receipt_sha256"}, "cell")
         require(type(row["arm"]) is str and row["arm"] in ARMS, "planned arm")
@@ -322,7 +340,11 @@ class _Judge:
         # but cannot count as a successful model-assisted learner cell.
         complete_usage, charged = True, 0
         for turn in turns:
-            shape(turn, {"status", "end_ns", "usage", "receipt_sha256"}, "provider turn")
+            shape(turn, {"status", "end_ns", "clock", "endpoint_observation", "usage", "receipt_sha256"},
+                  "provider turn")
+            self.clock(turn["clock"])
+            require(turn["endpoint_observation"] == "timing_host_process_terminal",
+                    "provider endpoint must be observed on the original timing host")
             require(type(turn["status"]) is str and turn["status"] in STATES, "provider state")
             self.receipt(turn["receipt_sha256"], optional=turn["status"] == "unknown")
             if turn["end_ns"] is None:
@@ -358,7 +380,7 @@ class _Judge:
         require(type(events) is list and len(events) <= 1024, "bounded complete actual cost inventory")
         by_id, intervals = {}, []
         for event in events:
-            shape(event, {"id", "kind", "variant_id", "artifact_sha256", "start_ns", "end_ns",
+            shape(event, {"id", "kind", "clock", "variant_id", "artifact_sha256", "start_ns", "end_ns",
                           "status", "environment", "receipt_sha256"}, "actual cost event")
             name = identifier(event["id"], "cost event")
             require(name not in by_id, "duplicate cost event would charge or reuse an observation")
@@ -367,6 +389,7 @@ class _Judge:
             hexadecimal(event["artifact_sha256"], "actual cost artifact")
             require(type(event["status"]) is str and event["status"] in STATES, "actual cost status")
             self.receipt(event["receipt_sha256"], optional=event["status"] == "unknown")
+            self.clock(event["clock"])
             environment(event["environment"])
             start = integer(event["start_ns"], "event start", audit["start_ns"])
             end = event["end_ns"]
@@ -471,7 +494,7 @@ class _Judge:
         if set(cells) != set(ARMS) or any(not cell["audit_allowed"] for cell in cells.values()):
             self.reasons.append("unknown_or_unclosed_provider_cell_prevents_private_audit")
         a = e["audit"]
-        shape(a, {"status", "start_ns", "work_end_ns", "end_ns", "deadline_ns", "wire_calls", "cleanup_complete",
+        shape(a, {"status", "clock", "start_ns", "work_end_ns", "end_ns", "deadline_ns", "wire_calls", "cleanup_complete",
                   "baseline", "alternatives", "cost_events", "receipt_sha256"}, "terminal audit")
         self.receipt(a["receipt_sha256"], optional=a["status"] == "unknown")
         audit_wall, audit_settled, audit_terminal = self.interval(a, "independent audit")
@@ -595,6 +618,8 @@ def judge_task(registration_raw, evidence_raw, *, registration_sha256, evidence_
                       evidence_sha256=evidence_sha256)
         for row in result["arms"].values():
             row["correctness"] = "UNSETTLED"
+        for row in result["alternatives"].values():
+            row["reported_label"], row["label"] = row["label"], "UNSETTLED"
         receipts = tuple(sorted(judge.receipts))
         request = AuthenticationRequest(registration_raw, evidence_raw, registration_sha256,
                                         evidence_sha256, receipts, digest(list(receipts)))
@@ -626,6 +651,8 @@ def judge_task(registration_raw, evidence_raw, *, registration_sha256, evidence_
                       task_label=result["reported_label"])
         for row in result["arms"].values():
             row["correctness"] = row["reported_correctness"]
+        for row in result["alternatives"].values():
+            row["label"] = row["reported_label"]
         return result
     except (EvidenceRejected, KeyError, TypeError, ValueError, UnicodeError, RecursionError) as error:
         base["input_error"] = type(error).__name__ + ": " + str(error)[:512]
