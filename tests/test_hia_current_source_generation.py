@@ -179,5 +179,133 @@ class CurrentSourceGenerationTests(unittest.TestCase):
         self.assertTrue(report['terminal_reread_identical'])
 
 
+class DispatchFixtureBindingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tools import hia_source8_dispatch_binding_history as binding
+        cls.binding = binding
+        _, saved = binding.prepare(ROOT, {binding.BUILDER: (ROOT / binding.BUILDER).read_bytes()})
+        try:
+            cls.inputs = dict(saved._initial)
+            cls.current_test = saved.captures[binding.DISPATCH_TEST]
+            cls.prior_test = saved._retained_test_fixture
+            cls.prior_builder = saved.prior_sources[binding.BUILDER]
+            binding.verify_unchanged(saved)
+        finally:
+            saved._projection.cleanup()
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(prefix='hia-dispatch-fixture-binding-')
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve(strict=True)
+        for name, (raw, mode) in self.inputs.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+            path.chmod(mode)
+
+    def prepare(self, *, take=Path.read_bytes):
+        b = self.binding
+        projected, saved = b.prepare(self.root, {b.BUILDER: self.inputs[b.BUILDER][0]}, take=take)
+        self.addCleanup(saved._projection.cleanup)
+        return projected, saved
+
+    def test_complete_current_and_retained_fixtures_preserve_every_original_assertion(self):
+        import ast
+        b = self.binding
+        self.assertEqual(b.pin(self.current_test), b.CURRENT_DISPATCH_TEST)
+        self.assertEqual(b.pin(self.prior_test), b.PRIOR_DISPATCH_TEST)
+        self.assertEqual(b.restore_dispatch_test_fixture(self.current_test), self.prior_test)
+        self.assertEqual(b.restore_dispatch_test_fixture(self.prior_test), self.prior_test)
+        def assertions(raw):
+            return [ast.dump(node, include_attributes=False) for node in ast.walk(ast.parse(raw))
+                    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                    and (node.func.attr.startswith('assert') or node.func.attr == 'fail')]
+        self.assertTrue(assertions(self.prior_test))
+        self.assertEqual(assertions(self.current_test), assertions(self.prior_test))
+
+    def test_private_history_keeps_complete_physical_current_fixture(self):
+        b = self.binding
+        projected, saved = self.prepare()
+        self.assertEqual(projected, {b.BUILDER: self.prior_builder})
+        self.assertEqual(saved.captures[b.DISPATCH_TEST], self.current_test)
+        self.assertEqual((self.root / b.DISPATCH_TEST).read_bytes(), self.current_test)
+        self.assertEqual(saved._projected[b.DISPATCH_TEST], self.prior_test)
+        self.assertEqual(saved._legacy.captures[b.DISPATCH_TEST], self.prior_test)
+        review = saved.review()
+        self.assertEqual(review['dispatch_test_fixture']['physical'], b.CURRENT_DISPATCH_TEST)
+        self.assertEqual(review['dispatch_test_fixture']['retained'], b.PRIOR_DISPATCH_TEST)
+        self.assertFalse(review['dispatch_test_fixture']['current_test_execution_qualified'])
+        self.assertFalse(review['physical_capture_rewritten'])
+        self.assertFalse(review['current_product_execution_qualified'])
+        b.verify_unchanged(saved)
+
+    def test_complete_retained_fixture_remains_supported_as_physical_input(self):
+        b = self.binding
+        (self.root / b.DISPATCH_TEST).write_bytes(self.prior_test)
+        _, saved = self.prepare()
+        self.assertEqual(saved.captures[b.DISPATCH_TEST], self.prior_test)
+        self.assertEqual(saved._projected[b.DISPATCH_TEST], self.prior_test)
+        b.verify_unchanged(saved)
+
+    def test_partial_repairs_truncation_extra_bytes_and_changed_assertions_refuse(self):
+        b = self.binding
+        variants = [self.current_test[:-1], self.current_test + b'\n',
+                    self.current_test.replace(b'self.assertEqual', b'self.assertNotEqual', 1)]
+        for before, after, _ in b.TEST_FIXTURE_EDITS:
+            variants.append(self.current_test.replace(after, before))
+        for raw in variants:
+            with self.subTest(bytes=len(raw)):
+                with self.assertRaises(ValueError):
+                    b.restore_dispatch_test_fixture(raw)
+        with self.assertRaises(ValueError):
+            b.restore_dispatch_test_fixture(bytearray(self.current_test))
+
+    def test_physical_fixture_cannot_be_replaced_by_old_callback_bytes(self):
+        b = self.binding
+        def forged(path):
+            return self.prior_test if path == self.root / b.DISPATCH_TEST else path.read_bytes()
+        with self.assertRaises(ValueError):
+            self.prepare(take=forged)
+
+    def test_missing_physical_fixture_refuses_before_projection(self):
+        b = self.binding
+        (self.root / b.DISPATCH_TEST).unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.prepare()
+
+    def test_late_physical_fixture_bytes_and_mode_are_rechecked(self):
+        b = self.binding
+        path = self.root / b.DISPATCH_TEST
+        for change in ('bytes', 'mode'):
+            with self.subTest(change=change):
+                _, saved = self.prepare()
+                try:
+                    if change == 'bytes':
+                        path.write_bytes(self.current_test + b'\n')
+                    else:
+                        path.chmod(0o600)
+                    with self.assertRaises(ValueError):
+                        b.verify_unchanged(saved)
+                finally:
+                    path.write_bytes(self.inputs[b.DISPATCH_TEST][0])
+                    path.chmod(self.inputs[b.DISPATCH_TEST][1])
+
+    def test_private_predecessor_mutation_is_not_relabelled_current(self):
+        b = self.binding
+        _, saved = self.prepare()
+        path = saved._projection_root / b.DISPATCH_TEST
+        path.write_bytes(self.prior_test + b'\n')
+        with self.assertRaises(ValueError):
+            b.verify_unchanged(saved)
+
+    def test_retained_fixture_state_cannot_be_replaced_after_capture(self):
+        b = self.binding
+        _, saved = self.prepare()
+        saved._retained_test_fixture = self.current_test
+        with self.assertRaises(ValueError):
+            b.verify_unchanged(saved)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -17,6 +17,14 @@ FIXTURE = 'tests/fixtures/hia_source8_dispatch_runtime_binding_v1.json'
 FIXTURE_PIN = {'bytes': 1239, 'sha256': 'e262e7e4a1da8f35a13bd96e6b393709c87c53222321c5c4dca2ebf71872d1bc'}
 DISPATCH = 'hepta/hia_program_runtime_dispatch.py'
 RUNTIME = 'hepta/hia_program_runtime.py'
+DISPATCH_TEST = 'tests/test_hia_program_runtime_dispatch.py'
+PRIOR_DISPATCH_TEST = {'bytes': 23751, 'sha256': '870af530d2188d10ed6887a8ccf428b5dd0d3961986caeeeb7bdad5aa2358db3'}
+CURRENT_DISPATCH_TEST = {'bytes': 23890, 'sha256': 'be4fed7c5f6f7d956e5509184f7dce9a1143f1d3c04923f8ee39eae371f76367'}
+TEST_FIXTURE_EDITS = (
+    (b"        from tests import hia_runtime_dispatch_source_history as history\n        root = Path(__file__).resolve().parents[1]\n", b"        from tests import hia_runtime_dispatch_source_history as history\n        from tests import hia_bootstrap_observer_recovery_history as recovery\n        root = Path(__file__).resolve().parents[1]\n", 1),
+    (b"with history.observer_source_view(", b"with recovery.observer_source_view(", 3),
+    (b"            for name in (history.SELF, history.OBSERVER, history.FIXTURE):\n", b"            for name in (history.SELF, history.OBSERVER, history.FIXTURE,\n                         recovery.SELF, recovery.FIXTURE):\n", 1),
+)
 CURRENT_DISPATCH = {'bytes': 23556, 'sha256': 'e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264'}
 PRIOR_DISPATCH = {'bytes': 23556, 'sha256': '73c06c1a92e2028df69fe111b01b52263741ecb0bb2b4e20611292ab41cc39f4'}
 RUNTIME_PIN = {'bytes': 52550, 'sha256': '639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca'}
@@ -137,6 +145,30 @@ def restore_dispatch(raw, runtime, frozen):
     return prior
 
 
+def restore_dispatch_test_fixture(raw):
+    """Recover only the complete retained fixture; never weaken its assertions."""
+    actual = pin(raw)
+    if actual == PRIOR_DISPATCH_TEST:
+        return raw
+    if actual != CURRENT_DISPATCH_TEST:
+        raise ValueError('dispatch test fixture is mixed or unreviewed')
+    prior = raw
+    for before, after, count in reversed(TEST_FIXTURE_EDITS):
+        if prior.count(after) != count:
+            raise ValueError('dispatch test fixture exact inverse multiplicity differs')
+        prior = prior.replace(after, before)
+    if pin(prior) != PRIOR_DISPATCH_TEST:
+        raise ValueError('dispatch test fixture complete predecessor differs')
+    replay = prior
+    for before, after, count in TEST_FIXTURE_EDITS:
+        if replay.count(before) != count:
+            raise ValueError('dispatch test fixture exact forward multiplicity differs')
+        replay = replay.replace(before, after)
+    if replay != raw:
+        raise ValueError('dispatch test fixture complete forward replay differs')
+    return prior
+
+
 class BindingHistory:
     def __init__(self, root, take):
         self.root = Path(root).resolve(strict=True)
@@ -151,6 +183,7 @@ class BindingHistory:
         self._projection_root = None
         self._projected = {}
         self._retained_dispatch = None
+        self._retained_test_fixture = None
 
     def capture(self, path):
         path, name = _name(self.root, path)
@@ -189,6 +222,10 @@ class BindingHistory:
             'retained_introduced_inputs': dict(retained.INTRODUCED_INPUTS),
             'dispatch_binding': {'current': CURRENT_DISPATCH, 'prior': PRIOR_DISPATCH,
                                  'runtime': RUNTIME_PIN, 'fixture': {'path': FIXTURE, **FIXTURE_PIN}},
+            'dispatch_test_fixture': {'physical': pin(self.captures[DISPATCH_TEST]),
+                                      'retained': PRIOR_DISPATCH_TEST,
+                                      'exact_inverse_and_forward': True,
+                                      'current_test_execution_qualified': False},
             'complete_physical_sources': {name: {**pin(raw), 'mode': mode}
                 for name, (raw, mode) in sorted(self._initial.items())},
             'full_inverse_and_forward_replay': True,
@@ -213,7 +250,8 @@ def prepare(root, supplied, *, take=Path.read_bytes):
     from tools import hia_source8_builder_history as retained
     if (Path(retained.__file__).read_bytes() != raw or retained._EXECUTED_SOURCE != raw
             or retained.SELF != READER or retained.BUILDER != BUILDER
-            or retained.CURRENT != BUILDER_PIN or retained.INTRODUCED_INPUTS.get(DISPATCH) != PRIOR_DISPATCH):
+            or retained.CURRENT != BUILDER_PIN or retained.INTRODUCED_INPUTS.get(DISPATCH) != PRIOR_DISPATCH
+            or retained.INTRODUCED_INPUTS.get(DISPATCH_TEST) != PRIOR_DISPATCH_TEST):
         raise ValueError('dispatch binding imported another retained reader')
     frozen = history.capture(history.root / FIXTURE)
     runtime = history.capture(history.root / RUNTIME)
@@ -225,7 +263,10 @@ def prepare(root, supplied, *, take=Path.read_bytes):
     if history.captures[BUILDER] != supplied[BUILDER]:
         raise ValueError('dispatch binding argument is not its complete physical capture')
     history._retained_dispatch = previous
-    history._projected = {name: previous if name == DISPATCH else history.captures[name] for name in names}
+    history._retained_test_fixture = restore_dispatch_test_fixture(history.captures[DISPATCH_TEST])
+    history._projected = {name: (previous if name == DISPATCH else
+        history._retained_test_fixture if name == DISPATCH_TEST else history.captures[name])
+        for name in names}
     history._projection = TemporaryDirectory(prefix='hia-source8-dispatch-prior-')
     stage = Path(history._projection.name).resolve(strict=True)
     history._projection_root = stage
@@ -267,8 +308,11 @@ def _structure(history):
             or retained._EXECUTED_SOURCE != history.captures[READER]):
         raise ValueError('dispatch binding complete current/prior custody differs')
     previous = restore_dispatch(history.captures[DISPATCH], history.captures[RUNTIME], history.captures[FIXTURE])
-    if (previous != history._retained_dispatch or history._projected != {
-            name: previous if name == DISPATCH else history.captures[name]
+    retained_test = restore_dispatch_test_fixture(history.captures[DISPATCH_TEST])
+    if (previous != history._retained_dispatch or retained_test != history._retained_test_fixture
+            or history._projected != {
+            name: (previous if name == DISPATCH else retained_test if name == DISPATCH_TEST
+                   else history.captures[name])
             for name in (retained.SELF, retained.FIXTURE, retained.ENGINE, BUILDER, *retained.INTRODUCED_INPUTS)}
             or history._legacy.captures != history._projected):
         raise ValueError('dispatch binding predecessor projection was changed or relabeled')
