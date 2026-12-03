@@ -134,6 +134,47 @@ class InstalledWorkspaceObserverTests(unittest.TestCase):
         finally:
             guard.enabled = False
 
+    def test_host_guard_allows_actual_fifo_ipc_but_refuses_regular_write_descriptors(self):
+        evidence, staging, releases = (self.root / name for name in ("evidence", "staging", "releases"))
+        for path in (evidence, staging, releases):
+            path.mkdir()
+        path = releases / "unchanged"
+        path.write_bytes(b"preserved original file")
+        descriptor = os.open(path, os.O_WRONLY)
+        guard = observer.HostWriteGuard(evidence, staging)
+        sys.addaudithook(guard)
+        try:
+            result = subprocess.run([sys.executable, "-I", "-S", "-c",
+                "import sys;sys.stdout.buffer.write(sys.stdin.buffer.read())"],
+                input=b"actual anonymous pipe bytes", capture_output=True, timeout=5)
+            self.assertEqual((result.returncode, result.stdout, result.stderr),
+                             (0, b"actual anonymous pipe bytes", b""))
+            with self.assertRaisesRegex(ValueError, "descriptor filesystem mutation"):
+                os.fdopen(descriptor, "wb", closefd=False)
+            self.assertEqual(path.read_bytes(), b"preserved original file")
+        finally:
+            guard.enabled = False
+            os.close(descriptor)
+
+    def test_real_replay_audit_allows_pipe_transport_and_rejects_host_file_writes(self):
+        prefix = observer.REPLAY_CHILD.split("cfg=json.loads", 1)[0]
+        self.assertIn("sys.addaudithook(denied)", prefix)
+        suffix = r'''
+result=subprocess.run([sys.executable,"-I","-S","-c","import sys;sys.stdout.buffer.write(sys.stdin.buffer.read())"],
+    input=b"real replay pipe",capture_output=True,timeout=5)
+assert (result.returncode,result.stdout,result.stderr)==(0,b"real replay pipe",b"")
+try:open(sys.argv[1],"wb")
+except AssertionError:pass
+else:raise AssertionError("host file mutation accepted")
+print("REAL_PIPE_AND_WRITE_REFUSAL_PASS")
+'''
+        target = self.root / "must-not-exist"
+        result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", prefix + suffix, str(target)],
+            capture_output=True, timeout=5)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (0, b"REAL_PIPE_AND_WRITE_REFUSAL_PASS\n", b""))
+        self.assertFalse(target.exists())
+
     def test_isolated_replay_rejects_wrong_sealed_image_before_any_native_exec(self):
         caller = observer.seal(b"non-executable identity fixture", "wrong-pin-caller")
         image = observer.seal(b"non-executable image fixture", "wrong-pin-image")

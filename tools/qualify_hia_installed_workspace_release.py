@@ -295,6 +295,10 @@ class HostWriteGuard:
 
     def check(self, path):
         if isinstance(path, int):
+            # subprocess wraps its anonymous stdin pipe with io.open(fd, "wb").
+            # Permit only actual FIFO descriptors, never a regular-file handle.
+            if stat.S_ISFIFO(os.fstat(path).st_mode):
+                return
             raise ValueError("host descriptor filesystem mutation is forbidden")
         try:
             target = absolute(os.fsdecode(path))
@@ -321,7 +325,7 @@ class HostWriteGuard:
 
 
 REPLAY_CHILD = r'''
-import fcntl,hashlib,json,os,resource,selectors,signal,struct,subprocess,sys,time
+import fcntl,hashlib,json,os,resource,selectors,signal,stat,struct,subprocess,sys,time
 def require(ok,message):
     if not ok:raise ValueError(message)
 def denied(event,args):
@@ -330,7 +334,8 @@ def denied(event,args):
     if event.startswith("ctypes.") or event=="mmap.__new__":
         raise AssertionError("host machine-code loading forbidden")
     if event=="open" and args[2]&(os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_APPEND):
-        raise AssertionError("replay host filesystem write forbidden")
+        if not (type(args[0]) is int and stat.S_ISFIFO(os.fstat(args[0]).st_mode)):
+            raise AssertionError("replay host filesystem write forbidden")
     if event in ("os.remove","os.mkdir","os.rmdir","os.rename","os.chmod","os.chown","os.utime","os.truncate","os.link","os.symlink"):
         raise AssertionError("replay host filesystem mutation forbidden")
 sys.addaudithook(denied)
