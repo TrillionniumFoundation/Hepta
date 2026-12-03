@@ -157,7 +157,7 @@ def response_frame(connection, session, sequence, request_sha, deadline):
     return value, header + payload + signature
 
 
-def verify_business(result, key, identity, prepared_bundle, manifest_sha, final_image, final_image_sha):
+def verify_business(result, key, identity, prepared_bundle, manifest_sha, final_image, final_image_sha, target):
     require(type(result) is dict and result.get("request_key") == key, "journal request key")
     require(result.get("identity_sha256") == hashlib.sha256(canonical(identity)).hexdigest(),
             "complete original request identity")
@@ -183,6 +183,8 @@ def verify_business(result, key, identity, prepared_bundle, manifest_sha, final_
     manifest_raw = ordinary(bundle / "manifest.json", 16 * 1024 * 1024)
     require(hashlib.sha256(manifest_raw).hexdigest() == manifest_sha, "prepared manifest pin")
     manifest = json.loads(manifest_raw)
+    require(manifest.get("schema") in ("hepta.hia.direct-apple-prepared.v1", "hepta.hia.direct-apple-prepared.v2"),
+            "explicit prepared Apple schema")
     helper_raw = ordinary(bundle / "run_darwin.py", 4 * 1024 * 1024)
     require(pin(helper_raw) == {"bytes": manifest["files"]["run_darwin.py"]["bytes"],
                                "sha256": manifest["files"]["run_darwin.py"]["sha256"]},
@@ -191,14 +193,18 @@ def verify_business(result, key, identity, prepared_bundle, manifest_sha, final_
     helper.__file__ = str(bundle / "run_darwin.py")
     exec(compile(helper_raw, helper.__file__, "exec"), helper.__dict__)
     manifest, files = helper.read_bundle(bundle, manifest_sha)
-    choices = [item for item in manifest["objects"] if str(item["version"]) == identity["version"]]
-    require(len(choices) == 1, "one original business object per requested version")
+    require(target in ("arm64-apple-macos13.0", "arm64-apple-ios16.0"), "explicit Apple platform profile")
+    choices = [item for item in manifest["objects"]
+               if str(item["version"]) == identity["version"] and item["target"] == target]
+    require(len(choices) == 1, "one original business object per requested version and target")
     metadata = choices[0]
     require(metadata["core_sha256"] == identity["core_sha256"], "original core identity")
     original = files[metadata["name"]]
     binary = ordinary(final_image, 128 * 1024 * 1024)
     require(type(final_image_sha) is str and HEX64.fullmatch(final_image_sha)
             and hashlib.sha256(binary).hexdigest() == final_image_sha, "independent expected final-image pin")
+    require(manifest["schema"] == "hepta.hia.direct-apple-prepared.v2",
+            "formal LAN profile requires the complete prepared v2 reader/client inventory")
     for name in ("apple_receipt.py", "apple_lan_client.py"):
         require(name in files and name in manifest["files"], "explicit prepared portable-reader/client closure")
         expected = manifest["files"][name]
@@ -212,7 +218,7 @@ def verify_business(result, key, identity, prepared_bundle, manifest_sha, final_
     validation = adapter.portable_receipt(helper, binary, original, metadata, observed, identity)
     return {"status": "PORTABLE_PAYLOAD_BYTES_VERIFIED", "native_receipt": pin(raw),
             "final_image": pin(binary), "original_object": pin(original),
-            "prepared_manifest": pin(manifest_raw), "validation": validation,
+            "prepared_manifest": pin(manifest_raw), "target": target, "validation": validation,
             "journal_receipt_sha256_observed": result["receipt_sha256"],
             "journal_envelope_independently_verified": False,
             "remote_stat_independently_verified": False,
@@ -221,7 +227,7 @@ def verify_business(result, key, identity, prepared_bundle, manifest_sha, final_
 
 
 def exchange(session, sequence, operation, output, *, key=None, identity=None,
-             discard_after_ack=False, prepared_bundle=None, manifest_sha=None, final_image=None, final_image_sha=None):
+             discard_after_ack=False, prepared_bundle=None, manifest_sha=None, final_image=None, final_image_sha=None, target=None):
     output = Path(output)
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     frame = request_frame(session, sequence, operation, key, identity)
@@ -264,7 +270,7 @@ def exchange(session, sequence, operation, output, *, key=None, identity=None,
             report["status"] = "AUTHENTICATED_STATUS_RECEIVED"
         else:
             report["business_validation"] = verify_business(result["result"], key, identity,
-                                                            prepared_bundle, manifest_sha, final_image, final_image_sha)
+                                                            prepared_bundle, manifest_sha, final_image, final_image_sha, target)
             report["status"] = "PORTABLE_PAYLOAD_BYTES_VERIFIED"
         return report
     except Exception as error:
@@ -291,19 +297,20 @@ def main(argv=None):
     parser.add_argument("--manifest-sha256")
     parser.add_argument("--final-image", type=Path)
     parser.add_argument("--final-image-sha256")
+    parser.add_argument("--target", choices=("arm64-apple-macos13.0", "arm64-apple-ios16.0"))
     parser.add_argument("--discard-after-ack", action="store_true",
                         help="actual reset control; leaves business outcome UNKNOWN")
     args = parser.parse_args(argv)
     identity = None
     if args.operation != "status":
         require(all((args.request_key, args.request_json, args.prepared_bundle,
-                     args.manifest_sha256, args.final_image, args.final_image_sha256)), "run/receipt require complete original identity and reader inputs")
+                     args.manifest_sha256, args.final_image, args.final_image_sha256, args.target)), "run/receipt require complete original identity and reader inputs")
         identity = read_identity(args.request_json)
     session = read_session(args.session_file)
     report = exchange(session, args.sequence, args.operation, args.output, key=args.request_key,
                       identity=identity, discard_after_ack=args.discard_after_ack,
                       prepared_bundle=args.prepared_bundle, manifest_sha=args.manifest_sha256,
-                      final_image=args.final_image, final_image_sha=args.final_image_sha256)
+                      final_image=args.final_image, final_image_sha=args.final_image_sha256, target=args.target)
     print(json.dumps({"status": report["status"], "report": str(args.output / "REPORT.json"),
                       "transport_ack_received": report["transport_ack_received"],
                       "business_result_received": report["business_result_received"],

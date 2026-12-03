@@ -72,11 +72,13 @@ Never publish session.json or include it in uploaded artifacts.
 tools/hia_apple_lan_client.py requires an owned mode-0600 session file and an
 explicit new sequence. For run/receipt it also requires the complete six-field
 original request identity, the prepared bundle and expected manifest SHA-256,
+an explicit arm64-apple-macos13.0 or arm64-apple-ios16.0 platform profile,
 and the exported final Mach-O image with an independent expected SHA-256.
 
 The client independently checks the response MAC, exact request/sequence
 binding, original native receipt base64 and hash, full request identity, and
-the prepared helper's bytes before loading it. The prepared bundle must
+the prepared helper's bytes before loading it. The formal LAN profile requires the complete prepared v2 inventory; a v1
+bundle remains unchanged and is refused for this profile. The bundle must
 explicitly include apple_receipt.py and apple_lan_client.py, with complete
 manifest byte/hash pins. The executing client must match those prepared bytes.
 No mutable adjacent repository helper is implicitly imported.
@@ -99,7 +101,8 @@ Example status call:
       --sequence 1 --operation status --output /absolute/new/status-evidence
 
 A run or receipt additionally takes --request-key, --request-json,
---prepared-bundle, --manifest-sha256, --final-image and --final-image-sha256.
+--prepared-bundle, --manifest-sha256, --target, --final-image and
+--final-image-sha256.
 --discard-after-ack is an explicit connection-reset control and returns
 UNKNOWN with no fabricated business result.
 
