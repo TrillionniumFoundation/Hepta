@@ -26,7 +26,7 @@ jobs:
           printf '%s\n' \
             '803cb94f1351baae4df203ce9d14bc1741cb94c7d2833a456336ceb35ef886ae  .github/scripts/four_get_native_v3.py' \
             '8b989ba1ddeb9343d46411e0a5f53dc7ff97497def2c8c3e70a8b0cd3bb6c2a6  .github/scripts/four_get_owner_controls_v2.py' \
-            '93f45f8290180e8113f47e818ace8b34d7d7999b004615a493426b0f98991edb  .github/scripts/four_get_restore_v2.py' \
+            '0269f00282f7d9776151223ae901e07df1a80ece00215ac2f7023e4733b7f97e  .github/scripts/four_get_restore_v2.py' \
             'ca861f4745dc44fa547ce0e96ec86f641a78be14d2d0aa7906a63b17bc98fb58  .github/scripts/four_get_outcomes_v1.py' \
             | sha256sum --check --strict
           mkdir "$RUNNER_TEMP/four-get-native-component-v1"
@@ -42,7 +42,7 @@ jobs:
           timeout --signal=INT --kill-after=3s 300s \
             python -I -B .github/scripts/four_get_restore_v2.py \
             --output "$CUSTODY/restore" \
-            --self-sha256 93f45f8290180e8113f47e818ace8b34d7d7999b004615a493426b0f98991edb \
+            --self-sha256 0269f00282f7d9776151223ae901e07df1a80ece00215ac2f7023e4733b7f97e \
             > "$CUSTODY/restore.stdout" 2> "$CUSTODY/restore.stderr"
           result=$?
           set -e
@@ -107,7 +107,7 @@ jobs:
           printf '%s\n' \
             '803cb94f1351baae4df203ce9d14bc1741cb94c7d2833a456336ceb35ef886ae  .github/scripts/four_get_native_v3.py' \
             '8b989ba1ddeb9343d46411e0a5f53dc7ff97497def2c8c3e70a8b0cd3bb6c2a6  .github/scripts/four_get_owner_controls_v2.py' \
-            '93f45f8290180e8113f47e818ace8b34d7d7999b004615a493426b0f98991edb  .github/scripts/four_get_restore_v2.py' \
+            '0269f00282f7d9776151223ae901e07df1a80ece00215ac2f7023e4733b7f97e  .github/scripts/four_get_restore_v2.py' \
             'ca861f4745dc44fa547ce0e96ec86f641a78be14d2d0aa7906a63b17bc98fb58  .github/scripts/four_get_outcomes_v1.py' \
             | sha256sum --check --strict
           timeout --signal=TERM --kill-after=3s 45s \

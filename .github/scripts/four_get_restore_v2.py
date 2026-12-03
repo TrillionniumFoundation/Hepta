@@ -150,13 +150,17 @@ def main():
         zip_raw=(root/"original/actual-cases/actual-inputs-results.zip").read_bytes()
         assert pin(zip_raw)==cases["archive"]=={"bytes":9001504,"sha256":"74e21c3a08f8d7ba25b731599dd32e5cb09c4da698fc44a454bb30a09ae80aeb"}
         with zipfile.ZipFile(io.BytesIO(zip_raw)) as z:
-            assert z.namelist()==[r["path"] for r in cases["members"]] and len(z.namelist())==806
+            expected_names={"original-B3.flat"} | {case[key] for case in cases["cases"] for key in ("source_member","original_result_member")}
+            assert len(expected_names)==807 and len(cases["members"])==807
+            assert z.namelist()==[r["path"] for r in cases["members"]] and len(z.namelist())==807
+            assert len(set(z.namelist()))==807 and set(z.namelist())==expected_names
+            assert z.read("original-B3.flat")==(root/"original/native/original-B3.flat").read_bytes()
             for row in cases["members"]:
                 check();assert pin(z.read(row["path"]))=={k:row[k] for k in ("bytes","sha256")}
         assert held(Path(__file__).absolute())==self_before
         report.update(passed=True,self=pin(self_before[0]),original_index_git=INDEX,candidate_carrier_git=CANDIDATE,
             original_input_archive=pin(archive),candidate_input_archive=pin(raw),
-            actual_cases=403,full_original_case_members=806,elapsed_seconds=time.monotonic()-START)
+            actual_cases=403,full_original_case_members=807,elapsed_seconds=time.monotonic()-START)
         save(root,"restoration-report.json",(json.dumps(report,sort_keys=True,indent=2)+"\n").encode())
         check();print("FOUR_GET_INPUT_RESTORATION_PASS "+json.dumps({"parts":49,"original_members":31,"candidate_members":8,"actual_cases":403,"elapsed_seconds":time.monotonic()-START}),flush=True);check()
     except BaseException as error:
