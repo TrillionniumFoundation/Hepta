@@ -1710,6 +1710,86 @@ def _native_cold_ci_predecessor_sources(history, names):
     }
 
 
+# These two new test modules remain current physical inputs. Only the explicit
+# original393 view restores their complete, fixed 4681a60 predecessors.
+ORIGINAL393_TEST_FIXTURE = 'tests/fixtures/hia_original393_current_test_predecessors_v1.json'
+ORIGINAL393_TEST_FIXTURE_PIN = {'bytes': 52366, 'sha256': 'c93faa86cc3a136ab11ee7f6ec1085b3658646ff067b9ddffeb4ac713635f552'}
+ORIGINAL393_TEST_PREDECESSORS = {
+    'tests/test_hia_core_workspace_pipeline.py': {
+        'current': {'bytes': 46933, 'sha256': '7bfcc0c892e6bba2aea81cc8436c8f7a2591de17f5f28acb9b103c0e2130acb8'},
+        'original': {'bytes': 23407, 'sha256': '056cc080e82bc10949e119a4922b92748871313df1ed803f9377a855e51c9ab2'}},
+    'tests/test_hia_release_install.py': {
+        'current': {'bytes': 35523, 'sha256': '0d8ad9bd439a8adf157bdce32a2458de968b818acdbf137adedbc0983cd3a798'},
+        'original': {'bytes': 35511, 'sha256': 'e9066cee6b34ebdf59e68f12a1493c45c57a611860b09c7d18a507b78811a240'}},
+}
+
+
+def _original393_current_test_predecessors(history, names):
+    """Admit both complete current tests before deriving their fixed old view."""
+    required = {SELF, ENGINE, ORIGINAL393_TEST_FIXTURE, *ORIGINAL393_TEST_PREDECESSORS}
+    if not required <= set(names):
+        raise ValueError('original393 current-test view omitted a complete declared input')
+    if (history.capture(history.root / SELF) != _EXECUTED_SOURCE
+            or _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE):
+        raise ValueError('original393 current-test view imported another current reader')
+    raw = history.capture(history.root / ORIGINAL393_TEST_FIXTURE)
+    if pin(raw) != ORIGINAL393_TEST_FIXTURE_PIN:
+        raise ValueError('original393 current-test fixed relation changed')
+    value = json.loads(raw, object_pairs_hook=_pairs)
+    fields = {'schema', 'historical_source_commit', 'current_source_commit',
+              'original_fixed_131_authority_modified', 'current_test_controls_removed',
+              'native_product_execution_claimed', 'files', 'git_blobs'}
+    if (type(value) is not dict or set(value) != fields
+            or value['schema'] != 'hepta.hia.original393-current-test-predecessors.v1'
+            or value['historical_source_commit'] != '4681a60bba48409749160e49cd7d3a5a6018460d'
+            or value['current_source_commit'] != '93f1ad5bf6562147d1731af0567cad47cd9a2484'
+            or value['original_fixed_131_authority_modified'] is not False
+            or value['current_test_controls_removed'] is not False
+            or value['native_product_execution_claimed'] is not False
+            or type(value['files']) is not dict
+            or set(value['files']) != set(ORIGINAL393_TEST_PREDECESSORS)
+            or type(value['git_blobs']) is not dict
+            or set(value['git_blobs']) != set(ORIGINAL393_TEST_PREDECESSORS)):
+        raise ValueError('original393 current-test fixed relation domain differs')
+    from tools import hia_frozen_component_sources as engine
+    engine_raw = history.capture(history.root / ENGINE)
+    if (sha256(engine_raw).hexdigest() != ENGINE_SHA256
+            or Path(engine.__file__).read_bytes() != engine_raw):
+        raise ValueError('original393 current-test immutable inverse engine differs')
+    physical = {name: history.capture(history.root / name)
+                for name in ORIGINAL393_TEST_PREDECESSORS}
+    for name, expected in ORIGINAL393_TEST_PREDECESSORS.items():
+        if pin(physical[name]) != expected['current']:
+            raise ValueError('original393 current-test physical source is unreviewed: ' + name)
+    restored = {}
+    from hashlib import sha1
+    def blob(source):
+        return sha1(b'blob ' + str(len(source)).encode() + b'\0' + source).hexdigest()
+    for name, expected in ORIGINAL393_TEST_PREDECESSORS.items():
+        restored[name] = engine.history_inverse(physical[name], value['files'][name],
+                                                expected['original'])
+        if value['git_blobs'][name] != {
+                'current': blob(physical[name]), 'original': blob(restored[name])}:
+            raise ValueError('original393 current-test complete Git blob identities differ')
+    return restored, {
+        'schema': 'hepta.hia.original393-current-test-predecessors-review.v1',
+        'scope': 'EXPLICIT_RETAINED_393_SOURCE_CONTROL_DOMAIN',
+        'reader': {'path': SELF, **pin(_EXECUTED_SOURCE)},
+        'inverse_engine': {'path': ENGINE, **pin(engine_raw)},
+        'relation': {'path': ORIGINAL393_TEST_FIXTURE, **pin(raw)},
+        'historical_source_commit': value['historical_source_commit'],
+        'current_source_commit': value['current_source_commit'],
+        'complete_physical_sources': {name: pin(source) for name, source in physical.items()},
+        'complete_original_sources': {name: pin(source) for name, source in restored.items()},
+        'git_blobs': value['git_blobs'],
+        'complete_inverse_and_forward_replay_verified': True,
+        'original_fixed_131_authority_modified': False,
+        'current_test_modules_rewritten': False,
+        'current_test_controls_executed_by_historical_view': False,
+        'native_product_execution_claimed': False,
+    }
+
+
 def _caller_class_sources(history, names):
     from tests import hia_caller_original_preparation as entry
     entry.verify_executed_source(history.root)
@@ -1843,9 +1923,12 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         class_sources, class_review = _caller_class_sources(history, names)
     class_review_before = json.dumps(class_review, sort_keys=True)
     native_ci_sources, native_ci_review = ({}, None)
+    current_test_sources, current_test_review = ({}, None)
     if project_native_cold_ci:
         native_ci_sources, native_ci_review = _native_cold_ci_predecessor_sources(history, names)
+        current_test_sources, current_test_review = _original393_current_test_predecessors(history, names)
     native_ci_review_before = json.dumps(native_ci_review, sort_keys=True)
+    current_test_review_before = json.dumps(current_test_review, sort_keys=True)
     destination = Path(destination).absolute()
     destination.mkdir(mode=0o700, exist_ok=False)
     expected = {}
@@ -1898,6 +1981,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             if raw not in (actual, native_ci_sources[name]):
                 raise ValueError('original393 native-CI and another source projection differ')
             raw = native_ci_sources[name]
+        if name in current_test_sources:
+            if raw not in (actual, current_test_sources[name]):
+                raise ValueError('original393 current-test and another source projection differ')
+            raw = current_test_sources[name]
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -1925,6 +2012,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['caller_qualifier_source_history'] = qualifier_review
     record['original_caller_class_source_history'] = class_review
     record['original_native_cold_ci_source_history'] = native_ci_review
+    record['original393_current_test_predecessors'] = current_test_review
     record['historical_view'] = str(destination)
     record['store_registration_source_history'] = (
         registration_history['review'] if registration_history is not None else None)
@@ -1965,7 +2053,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         if (store_test_history is not None or unified_review is not None or component_history is not None
                 or scoped_review is not None or bootstrap_review is not None
                 or cold_support_review is not None or proof_review is not None
-                or release_review is not None):
+                or release_review is not None or current_test_review is not None):
             _terminal_physical(history)
         if json.dumps(record.get('retained_original_component_reader_history'), sort_keys=True) != component_review_before:
             raise ValueError('unified original393 component reader review changed')
@@ -2001,6 +2089,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
                     raise ValueError('original caller class physical source changed at terminal: ' + name)
         if json.dumps(record.get('original_native_cold_ci_source_history'), sort_keys=True) != native_ci_review_before:
             raise ValueError('original393 native-CI source relation changed during its fixed controls')
+        if json.dumps(record.get('original393_current_test_predecessors'), sort_keys=True) != current_test_review_before:
+            raise ValueError('original393 current-test source relation changed during its fixed controls')
         if json.dumps(record.get('caller_qualifier_source_history'), sort_keys=True) != qualifier_review_before:
             raise ValueError('qualifier caller source review changed during its fixed controls')
         if json.dumps(record.get('retained_store_source_history'), sort_keys=True) != store_review_before:

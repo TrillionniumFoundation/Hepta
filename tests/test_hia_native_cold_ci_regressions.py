@@ -48,6 +48,19 @@ class NativeTransportCampaignRegressionTests(unittest.TestCase):
             self.assertFalse((output / "native-transport-build").exists())
 
 
+
+def _metadata_contract_control(root, declared):
+    """Complete only the isolated metadata fixture; no native admission claim."""
+    from tools.hia_selfhost_contract import CONTRACT_PATH
+    value = {"scope": "synthetic metadata fixture, not cold qualification",
+             "source_identity": {"files": {
+                 name: sha256((root / name).read_bytes()).hexdigest() for name in declared}}}
+    path = root / CONTRACT_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value) + "\n")
+    return value
+
+
 class NativeSourceSnapshotMetadataTests(unittest.TestCase):
     def test_actual_setuptools_metadata_uses_discovered_package_build_helper(self):
         from tools import hia_native_sdist as snapshot
@@ -64,6 +77,7 @@ class NativeSourceSnapshotMetadataTests(unittest.TestCase):
                 target = authoring / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((root / name).read_bytes())
+            fixture_contract = _metadata_contract_control(authoring, declared)
             for args in (("init", "-q"), ("add", "."),
                          ("-c", "user.name=Control", "-c", "user.email=control@example.invalid",
                           "commit", "-qm", "Source metadata control, no native qualification")):
@@ -73,7 +87,9 @@ class NativeSourceSnapshotMetadataTests(unittest.TestCase):
             # domain. The helper must be discovered as package source, not
             # supplied by the static contract or the native frontend whitelist.
             with patch.object(contract, "SOURCE_FILES", declared), \
-                    patch.object(snapshot, "REQUIRED", declared):
+                    patch.object(snapshot, "REQUIRED", declared), \
+                    patch("tools.hia_release_contract.validate_release_contract",
+                          return_value=fixture_contract):
                 record = snapshot.stage_source_snapshot(staged, authoring)
             result = subprocess.run(
                 [sys.executable, "-I", "-B", "-c",
@@ -107,8 +123,11 @@ class NativeSourceSnapshotMetadataTests(unittest.TestCase):
                     target.symlink_to(outside)
                 else:
                     os.mkfifo(target)
+                fixture_contract = _metadata_contract_control(root, ())
                 with patch.object(contract, "SOURCE_FILES", ()), \
-                        patch.object(snapshot, "REQUIRED", ()):
+                        patch.object(snapshot, "REQUIRED", ()), \
+                        patch("tools.hia_release_contract.validate_release_contract",
+                              return_value=fixture_contract):
                     with self.assertRaisesRegex(ValueError, "redirected|not a file"):
                         snapshot.stage_source_snapshot(staged, root)
                 self.assertFalse((staged / snapshot.MARKER).exists())

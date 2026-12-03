@@ -8,7 +8,8 @@ from hashlib import sha256
 import argparse, json, subprocess, sys
 ROOT = Path(__file__).resolve().parents[1]
 AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
-AUTHORITY_MODULES = ('tools.generate_hia_worker_install_identity',
+AUTHORITY_MODULES = ('tools.generate_hia_artifact_page_manifest',
+                     'tools.generate_hia_worker_install_identity',
                      'tools.generate_hia_worker_protocol_sources')
 MODULES = ('tools.generate_hia_core_host_custody',
            'tools.generate_hia_core_companion_manifest',
@@ -32,7 +33,18 @@ def main():
     from tools.hia_native_worker_source_authority import load_native_source_authority
     paths = load_native_source_authority(path)
     for module in MODULES:
+        if module == 'tools.generate_hia_artifact_page_manifest':
+            # Preserve the complete historical 64 KiB files while the explicit
+            # current files bind the complete authority's exact scheduler extent.
+            legacy = [sys.executable, '-m', module, '--profile', 'legacy-scheduler-64k-v1']
+            if args.check:
+                legacy.append('--check')
+            subprocess.run(legacy, cwd=ROOT, check=True)
+            if path.read_bytes() != before:
+                raise RuntimeError('native authority changed during legacy Page regeneration')
         command = [sys.executable, '-m', module]
+        if module == 'tools.generate_hia_artifact_page_manifest':
+            command.extend(('--profile', 'native-source-authority-v1'))
         if module in AUTHORITY_MODULES:
             command.extend(('--native-source-authority', str(path)))
         if args.check:

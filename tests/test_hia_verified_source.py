@@ -11,6 +11,7 @@ import textwrap
 import unittest
 
 from tests.hia_verified_fixture_sources import copy_selected_machine_proof_sources
+from tests.hia_verified_isolated_package import copy_verified_native_resources
 
 ROOT = Path(__file__).resolve().parents[1]
 SOLVER_ROOT = Path(importlib.util.find_spec("z3").origin).resolve().parent.parent
@@ -71,6 +72,8 @@ class VerifiedSourceBindingTests(unittest.TestCase):
         cls.root = Path(cls.temporary.name)
         shutil.copytree(ROOT / 'hepta', cls.root / 'hepta',
                         ignore=shutil.ignore_patterns('__pycache__'))
+        copy_selected_machine_proof_sources(ROOT, cls.root / 'hepta')
+        copy_verified_native_resources(ROOT, cls.root)
         copy_selected_machine_proof_sources(ROOT, cls.root / 'hepta')
         shutil.copyfile(ROOT / 'examples/hia_verified_kernels/multiply_add.hepta',
                         cls.root / 'multiply_add.hepta')

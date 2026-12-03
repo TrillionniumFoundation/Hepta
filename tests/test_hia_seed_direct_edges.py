@@ -100,5 +100,10 @@ class DirectEdgeTests(unittest.TestCase):
                     direct_edge_program(source, profile=selected)
 
 
+# Authenticate the actual composition before this historical inverse.
+from tools.hia_seed_endian_test_bridge import bind_original_inverse
+bind_original_inverse(DirectEdgeTests, 'direct-edge')
+
+
 if __name__ == '__main__':
     unittest.main()

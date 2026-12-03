@@ -1,4 +1,4 @@
-"""Author the HIA linker for the direct emitter's single owned x86-64 object."""
+"""Author HIA shared linkage for separate direct and B3-owned x86-64 profiles."""
 
 import ast
 from pathlib import Path
@@ -382,9 +382,157 @@ def repeated_external(s:readbuf, w:mutbuf, current:u64, first:u64, count:u64) ->
 '''
 
 
+
+SELFHOST_LAYOUT_SOURCE = '''
+def shared_object_layout(s:readbuf, w:mutbuf) -> u64:
+    put(w, 240, 0)
+    if object_layout(s, w) != 0:
+        return 1
+    return selfhost_object_layout(s, w)
+
+def selfhost_section(s:readbuf, at:u64, kind:u64, flags:u64, offset:u64, size:u64, links:u64, alignment:u64, item:u64) -> u64:
+    if uint(s, at, 8) != kind or uint(s, at + 8, 8) != flags or uint(s, at + 16, 8) != 0:
+        return 0
+    if uint(s, at + 24, 8) != offset or uint(s, at + 32, 8) != size or uint(s, at + 40, 8) != links:
+        return 0
+    if uint(s, at + 48, 8) != alignment or uint(s, at + 56, 8) != item:
+        return 0
+    return 1
+
+def selfhost_object_layout(s:readbuf, w:mutbuf) -> u64:
+    size = length(s)
+    # This is the original B3 output envelope, not the direct 64-MiB profile.
+    if size < 512 or size > 1048576:
+        return 0
+    if uint(s, 0, 8) != 282584257676671 or uint(s, 8, 8) != 0:
+        return 0
+    if uint(s, 16, 8) != 4299030529 or uint(s, 24, 8) != 0 or uint(s, 32, 8) != 0:
+        return 0
+    if uint(s, 48, 8) != 274877906944 or uint(s, 56, 8) != 1125929975808000:
+        return 0
+    headers = uint(s, 40, 8)
+    if headers < 64 or headers != size - 448 or (headers & 7) != 0:
+        return 0
+    i = 0
+    while i < 64:
+        if uint(s, headers + i, 8) != 0:
+            return 0
+        i = i + 8
+    text_size = uint(s, headers + 96, 8)
+    symbols_at = uint(s, headers + 152, 8)
+    symbols_size = uint(s, headers + 160, 8)
+    strings = uint(s, headers + 216, 8)
+    strings_size = uint(s, headers + 224, 8)
+    names = uint(s, headers + 280, 8)
+    relocations = uint(s, headers + 408, 8)
+    relocation_size = uint(s, headers + 416, 8)
+    if text_size == 0 or within(headers, 64, text_size) == 0:
+        return 0
+    if symbols_size < 72 or symbols_size > 3168 or symbols_size % 24 != 0:
+        return 0
+    if symbols_at != aligned(64 + text_size, 8) or within(headers, symbols_at, symbols_size) == 0:
+        return 0
+    if strings != symbols_at + symbols_size or strings_size == 0 or within(headers, strings, strings_size) == 0:
+        return 0
+    if names != strings + strings_size or within(headers, names, 60) == 0:
+        return 0
+    if relocations != aligned(names + 60, 8) or within(headers, relocations, relocation_size) == 0:
+        return 0
+    if relocation_size % 24 != 0 or relocation_size / 24 > text_size / 5 or headers != relocations + relocation_size:
+        return 0
+    if selfhost_section(s, headers + 64, 4294967297, 6, 64, text_size, 0, 16, 0) == 0:
+        return 0
+    if selfhost_section(s, headers + 128, 8589934599, 0, symbols_at, symbols_size, 8589934595, 8, 24) == 0:
+        return 0
+    if selfhost_section(s, headers + 192, 12884901903, 0, strings, strings_size, 0, 1, 0) == 0:
+        return 0
+    if selfhost_section(s, headers + 256, 12884901911, 0, names, 60, 0, 1, 0) == 0:
+        return 0
+    if selfhost_section(s, headers + 320, 4294967329, 0, names + 60, 0, 0, 1, 0) == 0:
+        return 0
+    if selfhost_section(s, headers + 384, 17179869233, 0, relocations, relocation_size, 4294967298, 8, 24) == 0:
+        return 0
+@SELFHOST_SECTION_NAME_CHECKS@
+    i = 64 + text_size
+    while i < symbols_at:
+        if byte(s, i) != 0:
+            return 0
+        i = i + 1
+    i = names + 60
+    while i < relocations:
+        if byte(s, i) != 0:
+            return 0
+        i = i + 1
+    if byte(s, strings) != 0:
+        return 0
+    if uint(s, symbols_at, 8) != 0 or uint(s, symbols_at + 8, 8) != 0 or uint(s, symbols_at + 16, 8) != 0:
+        return 0
+    if uint(s, symbols_at + 24, 8) != 281487861612544 or uint(s, symbols_at + 32, 8) != 0 or uint(s, symbols_at + 40, 8) != 0:
+        return 0
+    put(w, 0, 64)
+    put(w, 8, text_size)
+    put(w, 16, relocations)
+    put(w, 24, relocation_size / 24)
+    put(w, 32, symbols_at)
+    put(w, 40, symbols_size / 24)
+    put(w, 48, 2)
+    put(w, 56, strings)
+    put(w, 64, strings_size)
+    put(w, 240, 1)
+    return 1
+
+def shared_symbols(s:readbuf, w:mutbuf) -> u64:
+    if get(w, 240) == 0:
+        return symbols(s, w)
+    return selfhost_symbols(s, w)
+
+def shared_calls(s:readbuf, w:mutbuf) -> u64:
+    if check_calls(s, w) == 0:
+        return 0
+    if get(w, 240) != 0:
+        i = 0
+        while i < get(w, 24):
+            if uint(s, get(w, 16) + i * 24 + 12, 4) < get(w, 72) + 2:
+                return 0
+            i = i + 1
+    return 1
+'''
+
+
+def selfhost_profile_source():
+    # SOURCE remains the exact original direct policy. The independently
+    # verified one-abort linker imports its original functions from SOURCE.
+    # Extend only the ordinary shared linker, never those retained bindings.
+    symbols = '\ndef selfhost_symbols(' + SOURCE.split('\ndef symbols(', 1)[1].split('\ndef name_length(', 1)[0]
+    original = 'if tag != 16 or value != 0 or extent != 0:'
+    assert symbols.count(original) == 1
+    symbols = symbols.replace(original, 'if tag != 18 or value != 0 or extent != 0:')
+    original = '            if import_name == 0 or (import_name & imported_names) != 0:'
+    assert symbols.count(original) == 1
+    symbols = symbols.replace(original,
+        '            if (imports == 0 and import_name != 2) or (imports == 1 and import_name != 8) or imports > 1:\n'
+        '                return 0\n' + original)
+    original = '    if exports == 0:\n        return 0\n'
+    assert symbols.count(original) == 1
+    symbols = symbols.replace(original, original +
+        '    if imports != 0 and imported_names != 10:\n        return 0\n'
+        '    if (imports == 0) != (get(w, 24) == 0):\n        return 0\n')
+    names = b'\0.text\0.symtab\0.strtab\0.shstrtab\0.note.GNU-stack\0.rela.text\0'
+    assert len(names) == 60
+    checks = []
+    for offset in range(0, len(names), 8):
+        word = names[offset:offset + 8]
+        checks.append(f'    if uint(s, names + {offset}, {len(word)}) != {int.from_bytes(word, "little")}:\n        return 0')
+    return SELFHOST_LAYOUT_SOURCE.replace('@SELFHOST_SECTION_NAME_CHECKS@', '\n'.join(checks)) + symbols
+
+
+
 def source_program():
     sections = bytearray(b'\0')
-    source = SOURCE
+    source = SOURCE.replace('if object_layout(s, w) == 0:', 'if shared_object_layout(s, w) == 0:', 1)
+    source = source.replace('if symbols(s, w) == 0 or check_calls(s, w) == 0:',
+                            'if shared_symbols(s, w) == 0 or shared_calls(s, w) == 0:', 1)
+    source += selfhost_profile_source()
     for name in SECTION_NAMES:
         source = source.replace('@' + name[1:].upper().replace('.', '_') + '@', str(len(sections)))
         sections.extend(name.encode('ascii') + b'\0')
