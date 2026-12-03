@@ -1,0 +1,105 @@
+name: Qualification assembly six-case phase diagnostic
+on:
+  push:
+    branches:
+      - 'codex/evidence-qualification-phase-wrapper-20261203-a0c846c577cc-v1'
+permissions:
+  contents: read
+jobs:
+  explicit-instrumented-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out only the independent diagnostic observer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out exact unchanged D93 source
+        uses: actions/checkout@v4
+        with:
+          ref: 93dc38752bc4300664d57aee58086a7c6d92fda8
+          path: frozen-source
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check out the fixed original full-byte input custody
+        uses: actions/checkout@v4
+        with:
+          ref: 44a78068e1ab9e81ec955a5853a8d0c4fb619983
+          path: original-data
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select the private diagnostic directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "CUSTODY=$RUNNER_TEMP/qualification-wrapper-diagnostic-v1" >> "$GITHUB_ENV"
+      - name: Preserve all eight original owner controls and the explicit argv control
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/four_get_owner_controls_v2.py \
+            --component "$GITHUB_WORKSPACE/observer/.github/scripts/opcode_process_owner.py" --component-sha256 7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130 \
+            --output "$CUSTODY-owner-controls"
+          timeout --signal=TERM --kill-after=3s 60s python3 -I -B observer/.github/scripts/explicit_argv_owner_controls.py \
+            --component "$GITHUB_WORKSPACE/observer/.github/scripts/opcode_process_owner.py" --sha256 7b5280e8fa697fdf73699dcfa314cc7dcfd8498b37756228327b6f5147b3b130 \
+            --controls "$CUSTODY-owner-controls" --output "$CUSTODY-argv-controls"
+      - name: Restore all original source inputs and run sixteen source/frame controls within 300 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/wrapper_experiment.py --mode restore \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 c790d105e3be7496ecc3f28c667fdf4a4e56d6fecd2bc58b8ea6394097d93613 \
+            --pins-sha256 5c65b5bc6b9d068955463a39e4040e0aef78319a348fb191d8d3b294a3886f0f
+          code=$?
+          set -e
+          if [ -f "$CUSTODY/restore.stdout" ]; then cat "$CUSTODY/restore.stdout"; fi
+          if [ -f "$CUSTODY/restore.stderr" ]; then cat "$CUSTODY/restore.stderr"; fi
+          exit "$code"
+      - name: Rebuild the exact original ELF and run two real probe controls within 180 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/wrapper_experiment.py --mode construct \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 c790d105e3be7496ecc3f28c667fdf4a4e56d6fecd2bc58b8ea6394097d93613 \
+            --pins-sha256 5c65b5bc6b9d068955463a39e4040e0aef78319a348fb191d8d3b294a3886f0f
+          code=$?
+          set -e
+          if [ -f "$CUSTODY/construct.stdout" ]; then cat "$CUSTODY/construct.stdout"; fi
+          if [ -f "$CUSTODY/construct.stderr" ]; then cat "$CUSTODY/construct.stderr"; fi
+          exit "$code"
+      - name: Run exactly six fixed original cases once per baseline and diagnostic within 180 seconds
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          python3 -I -B observer/.github/scripts/wrapper_experiment.py --mode diagnose \
+            --root "$CUSTODY" --source "$GITHUB_WORKSPACE/frozen-source" --data "$GITHUB_WORKSPACE/original-data" \
+            --observer "$GITHUB_WORKSPACE/observer" --self-sha256 c790d105e3be7496ecc3f28c667fdf4a4e56d6fecd2bc58b8ea6394097d93613 \
+            --pins-sha256 5c65b5bc6b9d068955463a39e4040e0aef78319a348fb191d8d3b294a3886f0f
+          code=$?
+          set -e
+          if [ -f "$CUSTODY/diagnose.stdout" ]; then cat "$CUSTODY/diagnose.stdout"; fi
+          if [ -f "$CUSTODY/diagnose.stderr" ]; then cat "$CUSTODY/diagnose.stderr"; fi
+          exit "$code"
+      - name: Preserve every raw diagnostic exchange and terminal result even on failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualification-wrapper-explicit-diagnostic-complete
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 3
+          path: |
+            ${{ env.CUSTODY }}
+            ${{ env.CUSTODY }}-owner-controls
+            ${{ env.CUSTODY }}-argv-controls

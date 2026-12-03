@@ -1,0 +1,112 @@
+{
+  "schema": "hepta.qualification-assembly-stage-diagnostic-plan.v1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "source": {
+    "path": "tools/hia_core_edit_import_assembly.S",
+    "bytes": 18406,
+    "sha256": "ddfd54db9dd14f63447a2c568670b13a49294037903c6253a05a64971a27b25e",
+    "git_blob": "09ceec8083094e31cc572d1ffa6e8c15d5f31dc8",
+    "D": "93dc38752bc4300664d57aee58086a7c6d92fda8"
+  },
+  "diagnostic": {
+    "bytes": 20978,
+    "sha256": "16ab224da4f1a6cc3e6cb686a2006779408402f9c6c167e06b3fbf61b28393a6",
+    "private_page": [
+      135286784,
+      135290880
+    ],
+    "prior_ranges_unchanged": true,
+    "initial_stack_bytes_reserved": 16,
+    "stack_alignment_unchanged": true,
+    "old_argv_pointer_saved_before_reservation": true,
+    "raw_frame_bytes": 832,
+    "raw_record_bytes": 64,
+    "records": 12,
+    "all_GPRs_and_flags_preserved_in_probe": true
+  },
+  "original_nine_sections": [
+    {
+      "bytes": 117264,
+      "sha256": "57309e4de86aed7b3674e44bf86b32d89604a7d49ec5103d6e3d3ca59ba581dd"
+    },
+    {
+      "bytes": 285141,
+      "sha256": "4439789672dfb6fb4b8f24ad02fb87094f1591a357b51e02b54d19fe53d72226"
+    },
+    {
+      "bytes": 59902,
+      "sha256": "fd58a1f007243405c64eae716098b4fbd17594e51d5e8bca48ebc12c037f0f45"
+    },
+    {
+      "bytes": 280946,
+      "sha256": "e954d0cbb5eb9f750a5a352022c416e32a080c8389d7b0208991ee9228550426"
+    },
+    {
+      "bytes": 17776,
+      "sha256": "5c859cd8818710caff470d97f3b4f343a2469ea5c837557268b819707100115d"
+    },
+    {
+      "bytes": 10696,
+      "sha256": "8092c7f402a25f61cacdd743a6c7e0c895098136d2d32353edb401a8b7a82f82"
+    },
+    {
+      "bytes": 155749,
+      "sha256": "9a1d88e4003ae004855bc6e3de1ab884e028282cfd1aa79cb424df20e9cb8735"
+    },
+    {
+      "bytes": 177947,
+      "sha256": "e04cd428153415f9e1761ff9c595a9ba302c891ee78883c935f426db4fa12fe6"
+    },
+    {
+      "bytes": 62579,
+      "sha256": "cf3afb9c699bc59d43ad94977dc9b7154d4972f79e477fcc69b3a699ef5fa94d"
+    }
+  ],
+  "baseline_ELF": {
+    "bytes": 1172649,
+    "sha256": "0f1533c963f8a71840ab0afc8e3182c6ac682d221d5c5509404d147b861c8ae0"
+  },
+  "boundaries": [
+    "source preflight inner+0 before parsing",
+    "syntax_call_hole",
+    "core_call_hole",
+    "canonical_call_hole",
+    "presentation inner+0 after admission, including original source/canonical hashing",
+    "diagnostic formatter inner+16 only on original report branch"
+  ],
+  "selected_original_cases": [
+    43,
+    44,
+    45,
+    48,
+    55,
+    152
+  ],
+  "planned_actual_calls": {
+    "baseline": 6,
+    "diagnostic": 6,
+    "helper_preservation_harness": 2,
+    "total": 14,
+    "per_call_seconds": 20
+  },
+  "budgets": {
+    "restoration_seconds": 300,
+    "construct_seconds": 180,
+    "diagnostic_seconds": 180,
+    "cleanup_seconds": 3,
+    "assembler_tool_seconds": 10
+  },
+  "scope": [
+    "No HIA native body is edited or recompiled.",
+    "First reconstruct the original wrapper/native envelope byte-for-byte using actual original image and fixed 9 native sections; only diagnostic stub/relocations/header file length change.",
+    "All 170 original case bytes remain fully checked; only the fixed six representative cases execute once per baseline/profile.",
+    "Original stdout/stderr-prefix/exit compared completely; diagnostic stderr suffix separately fixed and decoded. This is an explicit instrumented fixture, not original native qualification.",
+    "RUSAGE_SELF snapshots include instrumentation overhead. No confidence interval, speedup or adoption claim.",
+    "A private 4096-byte page and 16-byte aligned stack reservation are measured diagnostic overhead, not source optimization."
+  ],
+  "linux_abi_sources": [
+    "https://raw.githubusercontent.com/torvalds/linux/v6.12/arch/x86/entry/syscalls/syscall_64.tbl",
+    "https://raw.githubusercontent.com/torvalds/linux/v6.12/include/uapi/linux/resource.h",
+    "https://raw.githubusercontent.com/torvalds/linux/v6.12/include/uapi/linux/time_types.h"
+  ]
+}
