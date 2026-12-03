@@ -1,0 +1,56 @@
+{
+  "schema": "hia.bootstrap-store-session.full-worker-abba-plan.v1",
+  "source_commit": "11c9ddb3cb57cc339a2252a766077cb2efcd8618",
+  "source_tree": "c9cbf502cec10483409ce6d8a6c27c5b7919a879",
+  "source_base": "f514e5c4853e053d7de3ff363dff80f39d0a05b8",
+  "scope": "Four original full Worker existing-state calls; component evidence, not source-derived/common-install qualification.",
+  "host": "rog",
+  "order": [
+    "A",
+    "B",
+    "B",
+    "A"
+  ],
+  "samples_per_arm": 2,
+  "automatic_retry": false,
+  "warmups": 0,
+  "metric": "Original owned observer work_seconds including full native startup and call; aggregate preparation/validation costs separately retained.",
+  "baseline": {
+    "entry_sha256": "fb92e449688348aef1382e5cc7a368c1186e422a6df4b55affd3d121ed4fcbf0",
+    "entry_bytes": 726500,
+    "role_count": 168,
+    "role_bytes": 79056748
+  },
+  "candidate": {
+    "entry_sha256": "e1af9bd6672e74461a4ea40cd93f8fe930b79f9defdefca53a7c9964ac6ebd84",
+    "entry_bytes": 726500,
+    "role_count": 168,
+    "role_bytes": 79159794
+  },
+  "authority_delta": [
+    "hia-agent-discovery-carrier",
+    "hia-agent-discovery-bootstrap-carrier"
+  ],
+  "work_limit_seconds": 120,
+  "cleanup_limit_seconds": 3,
+  "aggregate_observation_limit_seconds": 600,
+  "input_sha256": "95c3383952588c748a7d1efda2136fdb0128c257a43feb228b286774f1aa4dec",
+  "input_bytes": 350,
+  "state_template": "full-entry-native-session-v2/private-state",
+  "state_template_regular_files": 69,
+  "output_sha256": "26650fe006a7500b1aacc60b0605ff4b8a7767e3744d3c5d181ddb1889cf70c3",
+  "output_bytes": 1616,
+  "native_roles_reauthenticated_every_call": true,
+  "every_native_begin_revalidates_namespace_wal_anchor": true,
+  "state_clones": "Four independent full byte/mode copies of the same completed namespace; no original state is written.",
+  "validator_git_blob": "b55fb35ec0124a89d81ed447dfd9b2de413eb3b9",
+  "owned_observer_sha256": "51166edccbec513783dbcbf3611761634edd2c4f2d72e4e70779810f5f635c1b",
+  "stop_rule": "No retries, replacement samples or reordered calls. Any authority, result, cleanup or input-custody violation leaves HOLD and stops the remaining timed sequence.",
+  "qualification": {
+    "normal_author": false,
+    "seven_stage": false,
+    "common_campaign": false,
+    "mcp_context_600000ms": false,
+    "cold_180_plus_3": false
+  }
+}
