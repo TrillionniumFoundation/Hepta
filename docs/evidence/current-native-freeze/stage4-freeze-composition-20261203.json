@@ -1,0 +1,232 @@
+{
+  "authority": {
+    "added": 104,
+    "cold": {
+      "bytes": 81572,
+      "sha256": "ee2e2cd5513b745384366676314ddced6324f82c68f3e200f0c135a700beaeb5"
+    },
+    "paths": 1382,
+    "source": {
+      "bytes": 81594,
+      "sha256": "8b5f2c53c629874c40f69f1523d4875bd61921ba6818c6658e5411334ce3e100"
+    }
+  },
+  "candidate_patch": {
+    "bytes": 392909,
+    "sha256": "73e9c8fa50c0a9ae8dc8d3413b11fa19f0a6ec17a0e1f168330d4116b6de24b1"
+  },
+  "candidate_preparation_pass": true,
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "init",
+        "--quiet"
+      ],
+      "exit": 0,
+      "name": "init",
+      "seconds": 0.002192026935517788,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "git",
+        "fetch",
+        "--depth=1",
+        "--no-tags",
+        "https://github.com/TrillionniumFoundation/Hepta.git",
+        "0c40e8ceb1c71b0a000f7cac0753f22a26369a01"
+      ],
+      "exit": 0,
+      "name": "fetch",
+      "seconds": 22.5389855382964,
+      "stderr": {
+        "bytes": 129,
+        "sha256": "89c70a50eb725179ecd25d0a6ac720cbf01fcb1f82712c8e8ddc141ed699bdd5"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "git",
+        "checkout",
+        "--detach",
+        "0c40e8ceb1c71b0a000f7cac0753f22a26369a01"
+      ],
+      "exit": 0,
+      "name": "checkout",
+      "seconds": 1.0901316558010876,
+      "stderr": {
+        "bytes": 95,
+        "sha256": "8d3f149a820f990e7f9bb11784599045ab85ce0a4a7072764e5bcbb8441748c9"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "exit": 0,
+      "name": "identity",
+      "seconds": 0.0027855737134814262,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 82,
+        "sha256": "fd1b9e7f9a09f4ebb013dd1b213d9c46e989eb719e731e604fc9546a8609b618"
+      }
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit": 0,
+      "name": "initial-status",
+      "seconds": 0.6101941149681807,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_hia_native_release_dependencies"
+      ],
+      "exit": 0,
+      "name": "authority-test",
+      "seconds": 0.28932318091392517,
+      "stderr": {
+        "bytes": 747,
+        "sha256": "582bed0d580fdeade659309c9f6a4a21cd1ce1a0e31b63543b3364530c16e57d"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hia-current-freeze-preflight-20261203-v1/prepare_native_current_v2.py",
+        "--source",
+        "/home/qq/hia-stage4-freeze-compose-20261203-v1/repo",
+        "--base",
+        "0c40e8ceb1c71b0a000f7cac0753f22a26369a01",
+        "--preseed",
+        "/home/qq/hia-current-freeze-preflight-20261203-v1/current-preseed",
+        "--output",
+        "/home/qq/hia-stage4-freeze-compose-20261203-v1/preparation"
+      ],
+      "exit": 0,
+      "name": "preparation",
+      "seconds": 9.057901812251657,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 931,
+        "sha256": "afae2625c2616715a8a3f72cf834c1a86533f66bdd8d9a5ab667f91863377960"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_hia_native_release_dependencies"
+      ],
+      "exit": 0,
+      "name": "post-authority-test",
+      "seconds": 0.29708625422790647,
+      "stderr": {
+        "bytes": 747,
+        "sha256": "f80c80755ed1f89e12a0ec2006c2769b59d1955fea5b461e163cfd70ecd52743"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--binary",
+        "--full-index"
+      ],
+      "exit": 0,
+      "name": "patch",
+      "seconds": 1.4489603769034147,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 392909,
+        "sha256": "73e9c8fa50c0a9ae8dc8d3413b11fa19f0a6ec17a0e1f168330d4116b6de24b1"
+      }
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "name": "diff-check",
+      "seconds": 0.036480053793638945,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "preparation": {
+    "bytes": 8944,
+    "sha256": "d154e4b935561d8dbf7af642473a35628c80e998e91e9a7d3e175306125305a9"
+  },
+  "production_activated": false,
+  "scope": "DEVELOPMENT_ONLY",
+  "source": "0c40e8ceb1c71b0a000f7cac0753f22a26369a01",
+  "source_count": 1382,
+  "tree": "97178d7abe008dfd6357e4e31f08d10167663250",
+  "whole": false
+}
