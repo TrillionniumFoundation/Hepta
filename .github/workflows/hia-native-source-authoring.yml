@@ -141,8 +141,10 @@ jobs:
           seeds = json.loads((root / 'preseed/report.json').read_bytes())
           prep = json.loads((root / 'preparation/report.json').read_bytes())
           assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
-          assert prep['passed'] and prep['changed_sources'] == ['docs/HIA_SELFHOST_CORE_SUPPORT.json']
-          assert prep['source_count'] == 1881 and prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
+          assert prep['passed'] and prep['changed_sources']
+          assert prep['source_count'] == 1882 and prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
+          assert prep['plan_regeneration_twice_exact'] and prep['development_authoring']
+          assert prep['whole_cold_qualified'] is False and prep['whole_native_delivery_qualified'] is False
           contract_name = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
           native = (root / 'preparation/native-contract-producer.stdout').read_bytes()
           assert native == (source / contract_name).read_bytes()
@@ -151,21 +153,62 @@ jobs:
           assert pin(manifest) == prep['source_manifest']
           before = json.loads(subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + contract_name], cwd=source))
           after = json.loads(native)
-          changed = ('examples/hia_bootstrap/elf_shared_linker.hepta',)
+          old_files = before['source_identity']['files']
+          new_files = after['source_identity']['files']
+          added = {'examples/hia_bootstrap/proof_cold_sha256_nonalias.hepta'}
+          assert set(new_files) - set(old_files) == added and not set(old_files) - set(new_files)
           expected = json.loads(json.dumps(before))
-          assert set(before['source_identity']['files']) == set(after['source_identity']['files'])
-          for name in changed:
-              assert before['source_identity']['files'][name] != after['source_identity']['files'][name]
-              expected['source_identity']['files'][name] = after['source_identity']['files'][name]
-          assert expected == after
-          status = subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'], cwd=source, text=True)
-          assert status == ' M ' + contract_name + '\n', status
+          expected['source_identity']['files'] = new_files
+          assert expected == after, 'native contract metadata or original acceptance changed'
+          for name, digest in new_files.items():
+              assert sha256((source / name).read_bytes()).hexdigest() == digest, name
+          assert new_files['examples/hia_bootstrap/cold_sha256_nonalias.hepta'] == old_files['examples/hia_bootstrap/cold_sha256_nonalias.hepta']
+          assert pin((source / next(iter(added))).read_bytes()) == {
+              'bytes': 54403, 'sha256': '3c46f59b647de5998f71e995c0496b110bf9138a50f6ade926f445a1345d4ce0'}
+          source_list = 'docs/HIA_COLD_NATIVE_SOURCE_FILES.json'
+          files = json.loads((source / source_list).read_bytes())
+          assert files == {'schema': 'hepta.hia.native-source-files.v1', 'mode': 'native_only',
+                           'files': sorted(new_files)}
+          modified = set(prep['changed_sources']) | set(prep['changed_development_artifacts'])
+          original_list = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + source_list], cwd=source)
+          if original_list != (source / source_list).read_bytes():
+              modified.add(source_list)
+          assert contract_name in modified and 1 <= len(modified) <= 64
+          status = subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'],
+                                           cwd=source, text=True)
+          assert set(status.splitlines()) == {' M ' + name for name in modified}, status
           identity = json.loads((root / 'source-identity.json').read_bytes())
           assert subprocess.check_output(['/usr/bin/git', 'rev-parse', 'HEAD'], cwd=source, text=True).strip() == identity['head'] == os.environ['HIA_EXPECTED_HEAD']
-          result = {'schema': 'hepta.hia.native-source-authoring.v1', 'passed': True,
+          # Development authoring exports every changed output. These bytes
+          # are reviewed and frozen before the independent original derivation;
+          # this job never confers cold, installation or release qualification.
+          import stat, tarfile
+          authored = root / 'authored'
+          authored.mkdir(mode=0o700)
+          rows = {}
+          for name in sorted(modified):
+              path = source / name
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              raw = path.read_bytes()
+              original = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
+              assert raw != original
+              target = authored / name
+              target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+              with target.open('xb') as stream:
+                  stream.write(raw)
+              target.chmod(stat.S_IMODE(info.st_mode))
+              assert target.read_bytes() == raw
+              rows[name] = {**pin(raw),
+                            'git_blob': sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest(),
+                            'git_mode': '100755' if info.st_mode & 0o100 else '100644',
+                            'before': pin(original)}
+          result = {'schema': 'hepta.hia.native-source-authoring.v2', 'passed': True,
                     'source': identity, 'changed_sources': prep['changed_sources'],
+                    'changed_development_artifacts': prep['changed_development_artifacts'],
+                    'authored_files': rows,
                     'contract': {**pin(native), 'git_blob': sha1(b'blob ' + str(len(native)).encode() + b'\0' + native).hexdigest()},
-                    'source_manifest': pin(manifest), 'source_count': 1881, 'phase_count': 60,
+                    'source_manifest': pin(manifest), 'source_count': 1882, 'phase_count': 60,
                     'qualification_nodes': 479882, 'qualification_granted': False,
                     'whole_cold_qualified': False, 'whole_native_delivery_qualified': False,
                     'historical_qualification_reused': False,
@@ -174,6 +217,9 @@ jobs:
                     'github_run_id': os.environ['GITHUB_RUN_ID'],
                     'github_run_attempt': os.environ['GITHUB_RUN_ATTEMPT']}
           (root / 'native-source-authoring.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+          with tarfile.open(root / 'authored-source.tar', 'w') as archive:
+              for name in sorted(rows):
+                  archive.add(authored / name, arcname=name, recursive=False)
           print('HIA_NATIVE_AUTHORING_RESULT ' + json.dumps(result, sort_keys=True))
           # Retain the complete original native producer bytes in authenticated
           # job logs as well as the artifact. This supports readback during a
