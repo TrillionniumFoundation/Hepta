@@ -1,0 +1,514 @@
+{
+  "dag_count": 28,
+  "dags": [
+    {
+      "checks_requiring_native_execution": 4,
+      "direct_checks_resolved": 0,
+      "direct_mismatches": [],
+      "name": "safe",
+      "nodes": 187,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_safe.hiastd",
+      "recipe_sha256": "f88f8b0dcc1d7054851f56a0be002b1126df7b754f3ca11b35d98ba66fa4b653"
+    },
+    {
+      "checks_requiring_native_execution": 4,
+      "direct_checks_resolved": 0,
+      "direct_mismatches": [],
+      "name": "constructor",
+      "nodes": 160,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_constructor.hiastd",
+      "recipe_sha256": "866b0535c3d5a733e874b08d834ee407251f6a8102826c13601c9253db5cc264"
+    },
+    {
+      "checks_requiring_native_execution": 13,
+      "direct_checks_resolved": 0,
+      "direct_mismatches": [],
+      "name": "core",
+      "nodes": 1349,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_core.hiastd",
+      "recipe_sha256": "2f5532dac7a35e87757d4b1174a6fbc40cd14300f197bbebbb57cedd93f69910"
+    },
+    {
+      "checks_requiring_native_execution": 18,
+      "direct_checks_resolved": 2,
+      "direct_mismatches": [],
+      "name": "additional",
+      "nodes": 686,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_additional.hiastd",
+      "recipe_sha256": "bc51cd8b185305927e27abb28ac5f3102b8c5efe62937aea7fdda9146bf28770"
+    },
+    {
+      "checks_requiring_native_execution": 6,
+      "direct_checks_resolved": 0,
+      "direct_mismatches": [],
+      "name": "helper_extensions",
+      "nodes": 91,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_helper_extensions.hiastd",
+      "recipe_sha256": "9d1bad3c86dbb8df83fa60c7e0a2b7d50ba98a577da7e3da36d302450ba034c4"
+    },
+    {
+      "checks_requiring_native_execution": 6,
+      "direct_checks_resolved": 0,
+      "direct_mismatches": [],
+      "name": "agent_helpers",
+      "nodes": 91,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_agent_helpers.hiastd",
+      "recipe_sha256": "3c2bcb31528b5b2c28db61cd185f940203e840132bf66b1f7cca6670a56c54a4"
+    },
+    {
+      "checks_requiring_native_execution": 6,
+      "direct_checks_resolved": 0,
+      "direct_mismatches": [],
+      "name": "core_companions",
+      "nodes": 115,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_core_companions.hiastd",
+      "recipe_sha256": "f9faf33695861d3cc8f856ae1bd5f76f60f4d23918e6e053edc69f3d0e2a2a4c"
+    },
+    {
+      "checks_requiring_native_execution": 133,
+      "direct_checks_resolved": 119,
+      "direct_mismatches": [],
+      "name": "controller",
+      "nodes": 967,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_controller.hiastd",
+      "recipe_sha256": "ca322eb6b99d8cb39c3cf2c4b99aaa5bed11e221b32539681951d5fecbcb4aea"
+    },
+    {
+      "checks_requiring_native_execution": 34,
+      "direct_checks_resolved": 37,
+      "direct_mismatches": [],
+      "name": "runtime",
+      "nodes": 224,
+      "receipt_checks": [
+        {
+          "count": 11,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_NDU_EVALUATOR_BUILD.json",
+          "schema": "hepta.hia.ndu-native-build.v1"
+        },
+        {
+          "count": 10,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_NDU_EVALUATOR_QUALIFICATION.json",
+          "schema": "hepta.hia.ndu-native-qualification.v1"
+        },
+        {
+          "count": 9,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_NDU_EVALUATOR_RECIPE.json",
+          "schema": "hepta.hia.ndu-native-recipe.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_runtime.hiastd",
+      "recipe_sha256": "7533cc9c57f41179cd5d81636ab6bfa55306db8553e58d542e47f0a446c5a4cd"
+    },
+    {
+      "checks_requiring_native_execution": 76,
+      "direct_checks_resolved": 111,
+      "direct_mismatches": [],
+      "name": "value",
+      "nodes": 501,
+      "receipt_checks": [
+        {
+          "count": 22,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_VALUE_RELEASE_BUILD.json",
+          "schema": "hepta.hia.value-native-release-build.v2"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_value.hiastd",
+      "recipe_sha256": "cc0c1a478573cfe08565069a6596ac1d942eceffce6c1482c77062665f6e7260"
+    },
+    {
+      "checks_requiring_native_execution": 101,
+      "direct_checks_resolved": 138,
+      "direct_mismatches": [],
+      "name": "value_extension",
+      "nodes": 650,
+      "receipt_checks": [
+        {
+          "count": 28,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_VALUE_EXTENSION_RELEASE_BUILD.json",
+          "schema": "hepta.hia.value-extension-native-release-build.v2"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_value_extension.hiastd",
+      "recipe_sha256": "079c56dc26856c182c603428a4d0c683ce0168f4686e44ff102a020890125c69"
+    },
+    {
+      "checks_requiring_native_execution": 72,
+      "direct_checks_resolved": 96,
+      "direct_mismatches": [],
+      "name": "llvm_engine",
+      "nodes": 458,
+      "receipt_checks": [
+        {
+          "count": 19,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_LLVM_ENGINE_RELEASE_BUILD.json",
+          "schema": "hepta.hia.llvm-engine-native-release-build.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_llvm_engine.hiastd",
+      "recipe_sha256": "87e2fed5e3e1c0303b6a86608be44bf9cd55b598bc43a6e96a0699812eb98ac2"
+    },
+    {
+      "checks_requiring_native_execution": 68,
+      "direct_checks_resolved": 83,
+      "direct_mismatches": [],
+      "name": "llvm_budget",
+      "nodes": 427,
+      "receipt_checks": [
+        {
+          "count": 17,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_PROGRAM_LLVM_BUDGET_RELEASE_BUILD.json",
+          "schema": "hepta.hia.program-llvm-budget-native-release-build.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_llvm_budget.hiastd",
+      "recipe_sha256": "b61e03c25851d2568d183bfcb9732fef83c06e11447572ac1c4fa5c9154f48b4"
+    },
+    {
+      "checks_requiring_native_execution": 234,
+      "direct_checks_resolved": 279,
+      "direct_mismatches": [],
+      "name": "llvm_public",
+      "nodes": 1650,
+      "receipt_checks": [
+        {
+          "count": 103,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_PROGRAM_LLVM_PUBLIC_DEPOT_RELEASE_BUILD.json",
+          "schema": "hepta.hia.program-llvm-public-depot-native-release-build.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_llvm_public.hiastd",
+      "recipe_sha256": "e667acc1648f50e7207e8849e69f0013769b7f687f548e377fabaaaa0e312984"
+    },
+    {
+      "checks_requiring_native_execution": 147,
+      "direct_checks_resolved": 197,
+      "direct_mismatches": [
+        {
+          "last_publication": null,
+          "left": {
+            "bytes": 8,
+            "hex": "98e4000000000000"
+          },
+          "node": 332,
+          "operation": 8,
+          "paths": [
+            "examples/hia_bootstrap/cold_sha256_nonalias.hepta"
+          ],
+          "right": {
+            "bytes": 8,
+            "hex": "83d4000000000000"
+          }
+        },
+        {
+          "last_publication": null,
+          "left": {
+            "bytes": 32,
+            "hex": "086c7c224d856336556d0815399f602bed148f807991272f67a0d26caf9570e8"
+          },
+          "node": 335,
+          "operation": 8,
+          "paths": [
+            "examples/hia_bootstrap/cold_sha256_nonalias.hepta"
+          ],
+          "right": {
+            "bytes": 32,
+            "hex": "3c46f59b647de5998f71e995c0496b110bf9138a50f6ade926f445a1345d4ce0"
+          }
+        },
+        {
+          "last_publication": null,
+          "left": {
+            "bytes": 8,
+            "hex": "98e4000000000000"
+          },
+          "node": 704,
+          "operation": 8,
+          "paths": [
+            "examples/hia_bootstrap/cold_sha256_nonalias.hepta"
+          ],
+          "right": {
+            "bytes": 8,
+            "hex": "83d4000000000000"
+          }
+        },
+        {
+          "last_publication": null,
+          "left": {
+            "bytes": 32,
+            "hex": "086c7c224d856336556d0815399f602bed148f807991272f67a0d26caf9570e8"
+          },
+          "node": 705,
+          "operation": 8,
+          "paths": [
+            "examples/hia_bootstrap/cold_sha256_nonalias.hepta"
+          ],
+          "right": {
+            "bytes": 32,
+            "hex": "3c46f59b647de5998f71e995c0496b110bf9138a50f6ade926f445a1345d4ce0"
+          }
+        }
+      ],
+      "name": "proof",
+      "nodes": 935,
+      "receipt_checks": [
+        {
+          "count": 40,
+          "mismatches": [
+            {
+              "actual": {
+                "bytes": 58520,
+                "sha256": "086c7c224d856336556d0815399f602bed148f807991272f67a0d26caf9570e8"
+              },
+              "expected": {
+                "bytes": 54403,
+                "sha256": "3c46f59b647de5998f71e995c0496b110bf9138a50f6ade926f445a1345d4ce0"
+              },
+              "path": "examples/hia_bootstrap/cold_sha256_nonalias.hepta"
+            }
+          ],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_BACKGROUND_NATIVE_PROOF_QUALIFICATION.json",
+          "schema": "hepta.hia.current-proof-native-release.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_proof.hiastd",
+      "recipe_sha256": "da9a259c8adfef18fae8a3f3512a88f144830c92b0a7492dd5bebea39e9bc2fd"
+    },
+    {
+      "checks_requiring_native_execution": 569,
+      "direct_checks_resolved": 548,
+      "direct_mismatches": [],
+      "name": "background_core",
+      "nodes": 3135,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_background_core.hiastd",
+      "recipe_sha256": "e1b5e10bff9ae929f220e197716ad19c847a0f2d3c09b69e1b4eaab0ab13bff9"
+    },
+    {
+      "checks_requiring_native_execution": 145,
+      "direct_checks_resolved": 197,
+      "direct_mismatches": [],
+      "name": "background_rank",
+      "nodes": 936,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_background_rank.hiastd",
+      "recipe_sha256": "e965ef45158ca5d9417bdaa035bd0cce187508da8cc0072bee60cfa22dac976b"
+    },
+    {
+      "checks_requiring_native_execution": 249,
+      "direct_checks_resolved": 143,
+      "direct_mismatches": [],
+      "name": "generation_sidecar",
+      "nodes": 1250,
+      "receipt_checks": [
+        {
+          "count": 46,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_GENERATION_CANONICAL_SIDECAR_RELEASE_BUILD.json",
+          "schema": "hia.generation.canonical-sidecar.native-release-build.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_generation_sidecar.hiastd",
+      "recipe_sha256": "e0e5d77934c9dcddfe55245bf918c9b09a8096603fc2e64f07ceff64cc5b38a5"
+    },
+    {
+      "checks_requiring_native_execution": 147,
+      "direct_checks_resolved": 86,
+      "direct_mismatches": [],
+      "name": "generation_frontend",
+      "nodes": 755,
+      "receipt_checks": [
+        {
+          "count": 28,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_GENERATION_FRONTEND_RELEASE_BUILD.json",
+          "schema": "hia.generation.frontend.native-release-build.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_generation_frontend.hiastd",
+      "recipe_sha256": "5c1c07bb105d31ad9175f4666e2547bfa325941b25d61ec521743708a432167b"
+    },
+    {
+      "checks_requiring_native_execution": 130,
+      "direct_checks_resolved": 116,
+      "direct_mismatches": [],
+      "name": "generation_prepare",
+      "nodes": 768,
+      "receipt_checks": [
+        {
+          "count": 38,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_GENERATION_PREPARE_RELEASE_BUILD.json",
+          "schema": "hia.generation.prepare.native-release-build.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_generation_prepare.hiastd",
+      "recipe_sha256": "cd9ff459339b454309c14c93c1e610ec1afc6803e42d88b9faaadb9635f58022"
+    },
+    {
+      "checks_requiring_native_execution": 332,
+      "direct_checks_resolved": 246,
+      "direct_mismatches": [],
+      "name": "generation_root",
+      "nodes": 1867,
+      "receipt_checks": [
+        {
+          "count": 87,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_GENERATION_ROOT_RELEASE_BUILD.json",
+          "schema": "hia.generation.root.native-release-build.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_generation_root.hiastd",
+      "recipe_sha256": "4ba8a91569b165127654278c21e9763058eb97bae708ee5b42f2475cd43b1abb"
+    },
+    {
+      "checks_requiring_native_execution": 96,
+      "direct_checks_resolved": 63,
+      "direct_mismatches": [],
+      "name": "service_slot_lease",
+      "nodes": 521,
+      "receipt_checks": [
+        {
+          "count": 24,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_SERVICE_SLOT_LEASE_RELEASE_BUILD.json",
+          "schema": "hepta.hia.service-slot-lease.native-release-build.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_service_slot_lease.hiastd",
+      "recipe_sha256": "5cec5d8ed7bcc45c2396dd785e07bed5c1f96320af6c355a818f0a74b1638ee7"
+    },
+    {
+      "checks_requiring_native_execution": 73,
+      "direct_checks_resolved": 44,
+      "direct_mismatches": [],
+      "name": "service_slot_lease_entry",
+      "nodes": 371,
+      "receipt_checks": [
+        {
+          "count": 14,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_SERVICE_SLOT_LEASE_ENTRY_RELEASE_BUILD.json",
+          "schema": "hepta.hia.service-slot-lease-entry.native-release-build.v1"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_service_slot_lease_entry.hiastd",
+      "recipe_sha256": "3d590268884596e4bc7726e4bcb8378394027aaa01e2e2d57131f6cfc149b495"
+    },
+    {
+      "checks_requiring_native_execution": 43,
+      "direct_checks_resolved": 276,
+      "direct_mismatches": [],
+      "name": "ndu_evaluator",
+      "nodes": 1211,
+      "receipt_checks": [
+        {
+          "count": 11,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_NDU_EVALUATOR_BUILD.json",
+          "schema": "hepta.hia.ndu-native-build.v1"
+        },
+        {
+          "count": 10,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_NDU_EVALUATOR_QUALIFICATION.json",
+          "schema": "hepta.hia.ndu-native-qualification.v1"
+        },
+        {
+          "count": 9,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_NDU_EVALUATOR_RECIPE.json",
+          "schema": "hepta.hia.ndu-native-recipe.v1"
+        },
+        {
+          "count": 89,
+          "mismatches": [],
+          "note": "receipt contents only; active DAG direct checks recorded separately",
+          "path": "docs/HIA_NATIVE_NDU_RANK_BUILD.json",
+          "schema": "hepta.hia.ndu-rank-native-construction-records.v4"
+        }
+      ],
+      "recipe": "examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd",
+      "recipe_sha256": "7e357ec3879db90a911685367db44996a1400b5bc0e6b01e1a942571eab9c0c5"
+    },
+    {
+      "checks_requiring_native_execution": 3,
+      "direct_checks_resolved": 2,
+      "direct_mismatches": [],
+      "name": "carrier_policies",
+      "nodes": 41,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_carrier_policies.hiastd",
+      "recipe_sha256": "ba5a41ac144dd7729e6954b4bce76be22abbf5a1c6245f7fcf91186903901bca"
+    },
+    {
+      "checks_requiring_native_execution": 67,
+      "direct_checks_resolved": 125,
+      "direct_mismatches": [],
+      "name": "worker_compat",
+      "nodes": 958,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_worker_compat.hiastd",
+      "recipe_sha256": "4e6731f01d2b4ed6aa1a334b46affc0bcd3abd36eaca75dba45673862cc9c292"
+    },
+    {
+      "checks_requiring_native_execution": 34,
+      "direct_checks_resolved": 52,
+      "direct_mismatches": [],
+      "name": "collection",
+      "nodes": 329,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_collection.hiastd",
+      "recipe_sha256": "23e3b8d4c602776085e7dc2e4eba9397e230cf6b6a86b23105f372d7bedaf0b1"
+    },
+    {
+      "checks_requiring_native_execution": 43,
+      "direct_checks_resolved": 59,
+      "direct_mismatches": [],
+      "name": "native_wheel",
+      "nodes": 384,
+      "receipt_checks": [],
+      "recipe": "examples/hia_bootstrap/release_stage_native_wheel.hiastd",
+      "recipe_sha256": "aeb017f67dbb90742a019bd33854589d6d509413fcc5a3fe09391445c08c311e"
+    }
+  ],
+  "files_hashed": 830,
+  "schema": "hepta.diagnostic.actual-release-source-pins.v1",
+  "scope": "read-only direct source/literal DAG checks; does not execute, emulate, or qualify native release",
+  "source_head": "93f1ad5bf6562147d1731af0567cad47cd9a2484",
+  "source_tree_clean": true
+}
