@@ -1,0 +1,63 @@
+name: Apple LAN transport component
+on:
+  push:
+    branches:
+      - codex/hia-apple-lan-transport-20261203-2c4ada
+    paths:
+      - tools/hia_apple_lan_transport.h
+      - tools/hia_apple_lan_transport.m
+      - tools/hia_apple_lan_client.py
+      - tools/qualify_hia_apple_lan_transport.py
+      - tests/fixtures/hia_apple_lan_transport_control.m
+      - .github/workflows/hia-apple-lan-transport.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-mac-tcp-and-ios-sdk:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Compile and execute actual authenticated TCP controls
+        run: >-
+          python3 -I -B tools/qualify_hia_apple_lan_transport.py
+          --source "$GITHUB_WORKSPACE"
+          --expected-source "$GITHUB_SHA"
+          --output "$RUNNER_TEMP/apple-lan-controls"
+      - name: Retain public evidence without session keys
+        if: always()
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'apple-lan-controls'
+          public = pathlib.Path(os.environ['RUNNER_TEMP']) / 'apple-lan-public-evidence'
+          public.mkdir(exist_ok=False)
+          files = []
+          if root.exists():
+              for p in root.iterdir():
+                  if p.is_file() and (p.name == 'REPORT.json' or p.suffix in ('.stdout', '.stderr', '.bin') or p.name.endswith('.command.json')):
+                      data = p.read_bytes()
+                      (public / p.name).write_bytes(data)
+                      files.append({'name': p.name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+              for folder in ('initial-custody', 'short-custody', 'cap-custody', 'formal-client-status'):
+                  source = root / folder
+                  if source.exists():
+                      (public / folder).mkdir()
+                      for name in ('events.jsonl', 'ready.json', 'stopped.json', 'REPORT.json', 'request.bin', 'ack.bin', 'result.bin'):
+                          p = source / name
+                          if p.is_file():
+                              data = p.read_bytes()
+                              (public / folder / name).write_bytes(data)
+                              files.append({'name': folder + '/' + name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+          (public / 'INDEX.json').write_text(json.dumps({'source': os.environ['GITHUB_SHA'], 'files': files, 'private_session_files_published': False, 'ios_device_qualified': False}, sort_keys=True, indent=2) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-apple-lan-transport-${{ github.sha }}
+          path: ${{ runner.temp }}/apple-lan-public-evidence
+          if-no-files-found: error
+          retention-days: 14
