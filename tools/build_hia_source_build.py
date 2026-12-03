@@ -318,8 +318,20 @@ def _build_captured(output: Path, compiler: Path, cold_report: Path, *, package_
     source_bytes = {name: (ROOT / name).read_bytes() for name in SOURCES}
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
     package_binding = None
+    cold_inputs, component_custody, development_inputs = None, None, {}
     if package_custody is None:
-        if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
+        from tools.hia_native_cold_admission import SCHEMA, read_json
+        if read_json(cold_bytes).get('schema') == SCHEMA:
+            from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS, read_cold_build_inputs
+            cold_inputs = read_cold_build_inputs(cold_report)
+            if (cold_inputs.compiler_bytes != compiler_bytes or cold_inputs.sources != admitted
+                    or cold_inputs.report_bytes != cold_bytes):
+                raise ValueError('source builder compiler or source differs from admitted cold inputs')
+            development_inputs = {name: (ROOT / name).read_bytes()
+                                  for name in NATIVE_CUSTODY_INPUTS}
+            component_custody = cold_inputs.capture_custody(
+                {**source_bytes, **development_inputs}, root=ROOT)
+        elif any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
             raise ValueError('source builder source missing from matching cold contract')
     else:
         from tools.hia_native_package_custody import verify_package_build_inputs
@@ -372,6 +384,11 @@ def _build_captured(output: Path, compiler: Path, cold_report: Path, *, package_
                 cold_bytes=cold_bytes, sources=admitted,
                 captured=source_bytes) != package_binding:
             raise ValueError('source builder package custody changed')
+    if cold_inputs is not None:
+        from tools.hia_component_input_custody import verify_component_custody
+        verify_component_custody(component_custody, compiler_bytes, cold_bytes, admitted,
+                                 {**source_bytes, **development_inputs}, root=ROOT)
+        cold_inputs.unchanged()
     executable = output / 'hia-source-build'
     report = {
         'schema': 'hepta.hia.source-build-bootstrap.v1',
@@ -397,6 +414,10 @@ def _build_captured(output: Path, compiler: Path, cold_report: Path, *, package_
     }
     if package_binding is not None:
         report['package_input_custody'] = package_binding
+    if component_custody is not None:
+        report['component_input_custody'] = component_custody
+        report['development_inputs'] = {name: sha256(raw).hexdigest()
+                                        for name, raw in development_inputs.items()}
     _publish_captured(output, native_executable, report, sourcekit=native_kit)
     if package_custody is not None:
         if verify_package_build_inputs(
@@ -404,6 +425,10 @@ def _build_captured(output: Path, compiler: Path, cold_report: Path, *, package_
                 cold_bytes=cold_bytes, sources=admitted,
                 captured=source_bytes) != package_binding:
             raise ValueError('source builder package custody changed at publication')
+    if cold_inputs is not None:
+        verify_component_custody(component_custody, compiler_bytes, cold_bytes, admitted,
+                                 {**source_bytes, **development_inputs}, root=ROOT)
+        cold_inputs.unchanged()
     return executable, native_executable
 
 

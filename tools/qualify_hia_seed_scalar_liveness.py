@@ -24,6 +24,7 @@ from tools.generate_hia_cold_sha_alias import document as sha_document
 from tools.generate_hia_seed_cold_endian_shift_backend import word_read_program as parent_program
 from tools.hia_seed_scalar_liveness import scalar_liveness_direct_edge_program, PARENT, LAYOUT
 from tools.hia_seed_direct_edges import direct_edge_program
+from tools.hia_seed_composed_backend import composed_seed_program, private_edge_program
 from tools.hia_seed_scalar_liveness_controls import cases
 from tools.hia_native_seed_test_support import PINS
 from tools.qualify_hia_seed_cold_backend import call
@@ -37,13 +38,14 @@ def pin(raw):
     return {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
 
 
-def qualify(bootstrap, output, corpus_root=None):
+def qualify(bootstrap, output, corpus_root=None, *, original_component=False):
     output = Path(output).resolve()
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     seeds = Recorder(ROOT, bootstrap, output / "construction")
     report = {
         "schema": "hepta.hia.scalar-liveness.component.v1",
         "scope": __doc__, "passed": False, "whole_cold_qualified": False,
+        "profile": "original-liveness-direct" if original_component else "complete-composed-backend",
         "installed_release_qualified": False, "qualification_budgets_changed": False,
         "four_root_pins": PINS, "target_or_successor_compiler_used_for_B1": False,
         "original_limits": {"workspace_bytes": SIZE, "output_bytes": SIZE,
@@ -118,19 +120,25 @@ def qualify(bootstrap, output, corpus_root=None):
             "tools/qualify_hia_seed_scalar_liveness.py", "tools/hia_native_seed_test_support.py",
             "tools/qualify_hia_seed_cold_backend.py", "tools/qualify_hia_seed_constant_access.py",
             "tools/generate_hia_seed_cold_endian_shift_backend.py",
+            "tools/hia_seed_composed_backend.py", "tools/hia_seed_private_literals.py",
         ):
             source(name)
         common = parent_program()
         assert sha256(common.encode()).hexdigest() == PARENT
-        original = direct_edge_program(common, profile="endian-shift")
-        current = scalar_liveness_direct_edge_program(common)
+        original = direct_edge_program(common, profile="endian-shift") if original_component else private_edge_program(common)
+        current = scalar_liveness_direct_edge_program(common) if original_component else composed_seed_program(common)
         assemblies = {
             name: render_assembly(document(text, "seed_cold_endian_shift_backend")).encode()
             for name, text in (("original", original), ("current", current))
         }
         for name, raw in assemblies.items():
             publish(name+".hepta", raw)
-        assert assemblies["current"] == source("examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta")
+        final_source = source("examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta")
+        if not original_component:
+            assert assemblies["current"] == final_source
+        else:
+            assert assemblies["current"] == render_assembly(document(scalar_liveness_direct_edge_program(common), "seed_cold_endian_shift_backend")).encode()
+        report["current_component_source"] = pin(assemblies["current"])
         publish("current.py", current.encode())
         parent = seeds.compile(assemblies["original"], "v1")
         wire = project(assemblies["current"])
@@ -339,5 +347,6 @@ if __name__=="__main__":
     parser.add_argument("--bootstrap",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--corpus-root",type=Path)
+    parser.add_argument("--original-component",action="store_true")
     args=parser.parse_args()
-    qualify(args.bootstrap,args.output,args.corpus_root)
+    qualify(args.bootstrap,args.output,args.corpus_root,original_component=args.original_component)

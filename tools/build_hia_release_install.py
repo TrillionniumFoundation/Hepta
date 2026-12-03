@@ -49,7 +49,17 @@ def build(output: Path, compiler: Path, cold_report: Path, *, kind='installer'):
     }[kind]
     source_bytes = {name: (ROOT/name).read_bytes() for name in sources}
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
-    if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
+    cold_inputs, custody, development_inputs = None, None, {}
+    from tools.hia_native_cold_admission import SCHEMA, read_json
+    if read_json(cold_bytes).get('schema') == SCHEMA:
+        from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS, read_cold_build_inputs
+        cold_inputs = read_cold_build_inputs(cold_report)
+        if (cold_inputs.compiler_bytes != compiler_bytes or cold_inputs.sources != admitted
+                or cold_inputs.report_bytes != cold_bytes):
+            raise ValueError('release compiler or source differs from the admitted cold inputs')
+        development_inputs = {name: (ROOT / name).read_bytes() for name in NATIVE_CUSTODY_INPUTS}
+        custody = cold_inputs.capture_custody({**source_bytes, **development_inputs}, root=ROOT)
+    elif any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
         raise ValueError('release tool source missing from matching cold contract')
     output.mkdir(mode=0o700)
     images, receipts = {}, {}
@@ -66,6 +76,11 @@ def build(output: Path, compiler: Path, cold_report: Path, *, kind='installer'):
             or any(path.read_bytes() != data for path, data in images.values())
             or current_sources() != admitted):
         raise ValueError('release installer inputs changed before publication')
+    if cold_inputs is not None:
+        from tools.hia_component_input_custody import verify_component_custody
+        verify_component_custody(custody, compiler_bytes, cold_bytes, admitted,
+                                 {**source_bytes, **development_inputs}, root=ROOT)
+        cold_inputs.unchanged()
     executable = output/executable_name
     with executable.open('xb') as stream:
         stream.write(raw)
@@ -93,6 +108,10 @@ def build(output: Path, compiler: Path, cold_report: Path, *, kind='installer'):
     if kind == 'directory':
         report['schema'] = 'hepta.hia.release-directory-build.v1'
         report['status'] = 'NATIVE_RELEASE_DIRECTORY_BUILDER_BUILT'
+    if custody is not None:
+        report['component_input_custody'] = custody
+        report['development_inputs'] = {name: sha256(raw).hexdigest()
+                                        for name, raw in development_inputs.items()}
     with (output/'build.json').open('x') as stream:
         json.dump(report, stream, indent=2, sort_keys=True)
         stream.write('\n')

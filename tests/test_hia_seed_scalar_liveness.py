@@ -11,6 +11,7 @@ from tools import generate_hia_seed_cold_endian_shift_backend as author
 from tools.generate_hia_worker_config_json import document
 from tools.hia_seed_scalar_liveness import HELPERS, LAYOUT, PARENT, scalar_liveness_program, scalar_liveness_direct_edge_program
 from tools.hia_seed_direct_edges import direct_edge_program
+from tools.hia_seed_composed_backend import PRIVATE_LAYOUT
 from tools.hia_seed_scalar_liveness_controls import cfg_cases
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,7 +95,7 @@ class ScalarLivenessSourceTests(unittest.TestCase):
         old = {node.name: node for node in ast.parse(parent).body}
         live = ast.parse(scalar_liveness_program(parent))
         edges = ast.parse(direct_edge_program(parent, profile="endian-shift"))
-        current = ast.parse(author.program())
+        current = ast.parse(author.liveness_direct_edge_program())
         helpers = {node.name for node in ast.parse(HELPERS).body}
         self.assertEqual(len({node.name for node in current.body}), len(current.body))
         for selected, removed, expected in (
@@ -107,7 +108,7 @@ class ScalarLivenessSourceTests(unittest.TestCase):
             self.assertEqual(ast.dump(inverse), ast.dump(expected))
 
     def test_every_analysis_range_is_disjoint_and_inside_original_workspace(self):
-        intervals = list(LAYOUT.values())
+        intervals = list(LAYOUT.values()) + list(PRIVATE_LAYOUT.values())
         self.assertEqual(intervals[0][0], 700000+16384*8)
         for (left, right), (next_left, next_right) in zip(intervals, intervals[1:]):
             self.assertLess(left, right)

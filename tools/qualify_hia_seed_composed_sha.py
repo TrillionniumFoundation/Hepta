@@ -1,4 +1,4 @@
-"""Compare rolling SHA emitted by the direct-edge and composed HIA backends.
+"""Compare rolling SHA emitted by the private/edge and complete HIA backends.
 
 The accepted component supplies independently constructed compiler images.
 Both SHA bodies are freshly projected from the same complete rolling source,
@@ -28,12 +28,15 @@ def pin(raw):
 
 def qualify(bootstrap, component, output):
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    report = json.loads((component / "qualification.json").read_bytes())
+    component_raw = (component / "qualification.json").read_bytes()
+    report = json.loads(component_raw)
+    assert report["profile"] == "complete-composed-backend"
     assert report["passed"] and report["cases"] == 921
     assert report["alias_controls"] == 439 and report["refusals"] == 10
     assert report["fixedpoint"]["B2_equal_B3"] is True
     source = "examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta"
     assert pin((ROOT/source).read_bytes()) == report["source_pins"][source]
+    assert report["current_component_source"] == pin((ROOT/source).read_bytes())
     seeds = Recorder(ROOT, bootstrap, output/"construction")
     products = {}
     def image(name):
@@ -94,11 +97,13 @@ def qualify(bootstrap, component, output):
         if index%200 == 0: print("COMPOSED_ROLLING_SHA",index+1,flush=True)
     assert support.read_bytes()==support_raw and (ROOT/name).read_bytes()==raw
     for row in rows: assert pin((ROOT/row["path"]).read_bytes()) == {k:row[k] for k in ("bytes","sha256")}
+    assert (component / "qualification.json").read_bytes() == component_raw
     seeds.save()
     result = dict(schema="hepta.hia.composed-rolling-sha.v1",passed=True,
       native_inputs=rows,files=len(rows),bytes=sum(row["bytes"] for row in rows),
       comparisons=comparisons,cpu_ns=cpu,products=products,
       rolling_source=pin(raw),support=pin(support_raw),
+      component_receipt=pin(component_raw), component_profile=report["profile"],
       current_rebuilt_emission_equal=True,whole_cold_qualified=False)
     (output/"qualification.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
     print(json.dumps({k:v for k,v in result.items() if k not in ("native_inputs","products")}),flush=True)

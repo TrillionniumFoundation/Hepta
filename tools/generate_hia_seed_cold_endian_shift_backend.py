@@ -14,6 +14,8 @@ from tools.hia_seed_constant_access import constant_access_program
 from tools.hia_seed_word_reads import guarded_word_read_program
 from tools.hia_seed_direct_edges import direct_edge_program
 from tools.hia_seed_scalar_liveness import scalar_liveness_direct_edge_program
+from tools.hia_seed_private_literals import private_literal_program
+from tools.hia_seed_composed_backend import composed_seed_program
 
 
 MARK = '''
@@ -183,8 +185,16 @@ def direct_edge_only_program():
     return direct_edge_program(word_read_program(), profile='endian-shift')
 
 
-def program():
+def liveness_direct_edge_program():
     return scalar_liveness_direct_edge_program(word_read_program())
+
+
+def private_literal_only_program():
+    return private_literal_program(word_read_program())
+
+
+def program():
+    return composed_seed_program(word_read_program())
 
 
 def main():

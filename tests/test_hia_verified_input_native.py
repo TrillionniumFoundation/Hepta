@@ -133,7 +133,7 @@ class NativeInputIdentityTests(unittest.TestCase):
                 finally:
                     setattr(selected, field, original)
 
-    def test_public_source_admission_rejects_rebinding_before_scope_completion(self):
+    def test_public_source_binding_refuses_rebinding_before_scope_completion(self):
         self.select()
         with input_execution_scope() as scope:
             self.assertEqual(payload_sha256(PAYLOAD), DIGEST)
@@ -142,7 +142,7 @@ class NativeInputIdentityTests(unittest.TestCase):
             with self.assertRaisesRegex(AttributeError, "read-only"):
                 selected.admitted_source_sha256 = "0" * 64
             self.assertEqual(selected.admitted_source_sha256, original)
-            selected.admitted_source_sha256 = original
+            self.assertEqual(payload_sha256(PAYLOAD), DIGEST)
             report = scope.finish()
         self.assertEqual(report["native_helpers"][0]["source_sha256"], original)
 

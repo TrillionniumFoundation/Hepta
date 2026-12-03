@@ -1013,6 +1013,26 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    # Common-source controls retain both independently developed branches.
+    'tests/hia_verified_isolated_package.py',
+    'tests/test_hia_core_release_cold_domains.py',
+    'tests/test_hia_exec_release_cold_inputs.py',
+    'tests/test_hia_native_source_manifest.py',
+    'tests/test_hia_public_builder_cold_domains.py',
+    'tests/test_hia_release_native_inputs.py',
+    'tests/test_hia_safe_core_constant_branch.py',
+    'tests/test_hia_seed_composed_backend.py',
+    'tests/test_hia_seed_direct_edges.py',
+    'tests/test_hia_seed_private_literals.py',
+    'tests/test_hia_selfhost_shared_linker.py',
+    'tests/test_hia_source_snapshot_authority.py',
+    'tools/capture_hia_native_source_manifest.py',
+    'tools/hia_seed_composed_backend.py',
+    'tools/hia_seed_direct_edges.py',
+    'tools/hia_seed_private_literal_controls.py',
+    'tools/hia_seed_private_literals.py',
+    'tools/qualify_hia_seed_direct_edges.py',
+    'tools/qualify_hia_seed_private_literals.py',
     'docs/HIA_JOB_CONTROL_V1.md',
     'docs/HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json',
     'docs/HIA_JOB_CONTROL_V1_RELEASE.md',
