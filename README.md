@@ -1,1 +1,1 @@
-Read-only complete original six-domain artifact validation on the exact four-file D93 source candidate. No product code is executed and no native qualification is claimed.
+Independent complete original combined-source artifact readback. Fresh actual Git tree, all six domains, original controls and complete portable QA snapshot are checked without rerunning any product gate.
