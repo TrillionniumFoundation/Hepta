@@ -1,6 +1,7 @@
 """Current test custody for the explicitly historical original393 source view."""
 from copy import deepcopy
 from hashlib import sha1
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -133,7 +134,7 @@ class Original393CurrentTestPredecessorTests(unittest.TestCase):
                     project_native_cold_ci=enabled) as (view, report, _):
                 for name, expected in generation.ORIGINAL393_TEST_PREDECESSORS.items():
                     self.assertEqual(generation.pin((view / name).read_bytes()),
-                                     expected['original' if enabled else 'current'])
+                                     expected['original'] if enabled else generation.pin(self.sources[name]))
                     self.assertEqual((self.root / name).read_bytes(), self.sources[name])
                 self.assertEqual(report['original393_current_test_predecessors'] is not None, enabled)
                 self.assertFalse(report['terminal_reread_identical'])
@@ -157,6 +158,76 @@ class Original393CurrentTestPredecessorTests(unittest.TestCase):
                 review = report['original393_current_test_predecessors']
                 review['complete_physical_sources'] = deepcopy(review['complete_original_sources'])
         self.assertFalse(report['terminal_reread_identical'])
+
+
+    def test_reviewed_installer_successor_composes_both_complete_fixed_relations(self):
+        name = generation.RELEASE_INSTALL_SOURCE
+        restored, review, history = self.prepare()
+        relation = review['physical_successor_relations'][name]
+        expected = generation.ORIGINAL393_TEST_PREDECESSORS[name]
+        self.assertEqual(relation['physical_current'], generation.pin(self.sources[name]))
+        self.assertEqual(relation['complete_predecessor'], expected['original'])
+        self.assertEqual(review['fixed_fixture_current_sources'][name], expected['current'])
+        self.assertNotEqual(review['fixed_fixture_current_sources'][name],
+                            review['complete_physical_sources'][name])
+        prior, retained = generation._retained_release_install_source(history, self.sources)
+        self.assertEqual(prior[name], restored[name])
+        self.assertEqual(retained, relation)
+        self.assertTrue(relation['complete_inverse_and_forward_replay_verified'])
+        self.assertFalse(relation['physical_capture_rewritten'])
+        self.assertFalse(relation['current_product_execution_qualified'])
+        self.assertEqual(history.captures[name], self.sources[name])
+        generation._terminal_physical(history)
+
+    def test_original_fixed_current_endpoint_remains_an_exact_separate_admission(self):
+        name = generation.RELEASE_INSTALL_SOURCE
+        restored, _, _ = self.prepare()
+        relation = json.loads(self.sources[generation.ORIGINAL393_TEST_FIXTURE])['files'][name]
+        from tools import hia_frozen_component_sources as engine
+        original_current = generation._forward_source_relation(restored[name], relation, engine)
+        self.assertEqual(generation.pin(original_current),
+                         generation.ORIGINAL393_TEST_PREDECESSORS[name]['current'])
+        path = self.root / name
+        path.write_bytes(original_current)
+        recovered, review, history = self.prepare()
+        self.assertEqual(recovered, restored)
+        self.assertEqual(review['physical_successor_relations'], {})
+        self.assertEqual(review['fixed_fixture_current_sources'],
+                         review['complete_physical_sources'])
+        self.assertEqual(history.captures[name], original_current)
+        generation._terminal_physical(history)
+
+    def test_each_partial_installer_successor_splice_is_still_unreviewed(self):
+        name = generation.RELEASE_INSTALL_SOURCE
+        original = self.sources[name]
+        path = self.root / name
+        for index, hunk in enumerate(generation.RELEASE_INSTALL_SOURCE_RELATION['hunks']):
+            old, new = bytes.fromhex(hunk['old_hex']), bytes.fromhex(hunk['new_hex'])
+            offset = hunk['new_offset']
+            self.assertEqual(original[offset:offset + len(new)], new)
+            changed = original[:offset] + old + original[offset + len(new):]
+            self.assertNotEqual(changed, original)
+            with self.subTest(hunk=index):
+                path.write_bytes(changed)
+                try:
+                    with self.assertRaisesRegex(ValueError, 'physical source is unreviewed'):
+                        self.prepare()
+                finally:
+                    path.write_bytes(original)
+                    path.chmod(0o644)
+
+    def test_late_composition_review_changes_do_not_pass_terminal_custody(self):
+        for field in ('fixed_fixture_current_sources', 'physical_successor_relations'):
+            with self.subTest(field=field):
+                destination = self.base / field
+                with self.assertRaisesRegex(ValueError, 'current-test source relation changed'):
+                    with generation.original_source_view(
+                            self.root, destination, sorted(self.sources),
+                            project_native_cold_ci=True) as (_, report, _):
+                        review = report['original393_current_test_predecessors']
+                        self.assertTrue(review['physical_successor_relations'])
+                        review[field] = {}
+                self.assertFalse(report['terminal_reread_identical'])
 
 
 if __name__ == '__main__':
