@@ -36,6 +36,8 @@ SOURCE_FILES = (
     "tools/generate_hia_cli_discovery_json.py", "tools/hia_selfhost_bulk.py",
     "tools/hia_direct_apple_harness.c", "tools/qualify_hia_direct_aarch64_darwin.py",
     "tools/build_hia_direct_ios_app.py", "tests/test_hia_program_aarch64_darwin.py",
+    "tools/hia_apple_lan_transport.h", "tools/hia_apple_lan_transport.m",
+    "tools/qualify_hia_direct_ios_caller.py", "tools/hia_apple_lan_client.py",
 )
 REQUESTS = tuple({"id": "sha-" + str(n), "byte": (19 * n + 97) & 255, "size": n}
                  for n in (0, 3, 55, 56, 64, 119, 120, 127, 128, 129, 1024))
@@ -92,13 +94,17 @@ def prepare(output):
     for name, source_name in (
             ("harness.c", "tools/hia_direct_apple_harness.c"),
             ("run_darwin.py", "tools/qualify_hia_direct_aarch64_darwin.py"),
-            ("build_ios_app.py", "tools/build_hia_direct_ios_app.py")):
+            ("build_ios_app.py", "tools/build_hia_direct_ios_app.py"),
+            ("hia_apple_lan_transport.h", "tools/hia_apple_lan_transport.h"),
+            ("hia_apple_lan_transport.m", "tools/hia_apple_lan_transport.m"),
+            ("apple_receipt.py", "tools/qualify_hia_direct_ios_caller.py"),
+            ("apple_lan_client.py", "tools/hia_apple_lan_client.py")):
         put(name, inputs[source_name])
     if source["commit"] != _git("rev-parse", "HEAD") or _git("status", "--porcelain", "--untracked-files=all"):
         raise ValueError("Git source changed during preparation")
     if any((ROOT / name).read_bytes() != raw for name, raw in inputs.items()):
         raise ValueError("source bytes changed during object emission")
-    manifest = {"schema": "hepta.hia.direct-apple-prepared.v1", "source": source,
+    manifest = {"schema": "hepta.hia.direct-apple-prepared.v2", "source": source,
                 "source_sha256": {name: digest(raw) for name, raw in inputs.items()},
                 "files": files, "objects": objects, "clean_before": True, "clean_after": True,
                 "target_emission": {"llvm": False, "assembler": False, "external_linker": False,
@@ -115,9 +121,11 @@ def read_bundle(bundle, expected):
     if len(expected) != 64 or digest(raw) != expected:
         raise ValueError("the exact prepared manifest pin differs")
     manifest = json.loads(raw)
-    if manifest["schema"] != "hepta.hia.direct-apple-prepared.v1":
+    if manifest["schema"] != "hepta.hia.direct-apple-prepared.v2":
         raise ValueError("unreviewed prepared schema")
-    required = {"requests.json", "harness.c", "run_darwin.py", "build_ios_app.py"}
+    required = {"requests.json", "harness.c", "run_darwin.py", "build_ios_app.py",
+                "hia_apple_lan_transport.h", "hia_apple_lan_transport.m",
+                "apple_receipt.py", "apple_lan_client.py"}
     required |= {"core-v" + str(v) + ".json" for v in (8, 9)}
     required |= {"workspace-v" + str(v) + ".json" for v in (8, 9)}
     names = {"sha-v" + str(v) + "-" + p + ".o" for v in (8, 9) for p in ("macos", "ios")}

@@ -314,35 +314,11 @@ static NSDictionary *HIANativeReceipt(NSData *payload, NSDictionary *identity) {
 
 '''
 
-APP_SOURCE = REQUEST_STORE_SOURCE + r'''
-
-#import <UIKit/UIKit.h>
-#import <CoreFoundation/CoreFoundation.h>
-#include <sys/sysctl.h>
-
-extern int hia_apple_cli_main(int, char **);
+REQUEST_DISPATCH_SOURCE = r'''extern int hia_apple_cli_main(int, char **);
 
 static void need(BOOL ok, NSString *why) { HIAStoreNeed(ok, why); }
-static NSDictionary *HIAAppContext(void) {
-    static NSDictionary *context;
-    @synchronized (NSBundle.class) {
-        if (context != nil) return context;
-        NSBundle *bundle = NSBundle.mainBundle;
-        NSString *documents = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
-        need(documents != nil, @"Documents directory");
-        NSError *error = nil;
-        need([NSFileManager.defaultManager createDirectoryAtPath:documents withIntermediateDirectories:YES
-             attributes:nil error:&error] && error == nil, @"Documents directory exists");
-        NSString *version = [bundle objectForInfoDictionaryKey:@"CFBundleVersion"];
-        NSString *core = [bundle objectForInfoDictionaryKey:@"HIACoreSHA256"];
-        NSString *manifest = [bundle objectForInfoDictionaryKey:@"HIAPreparedManifestSHA256"];
-        need(([version isEqual:@"8"] || [version isEqual:@"9"]) && HIAHex(core, 64) && HIAHex(manifest, 64),
-             @"current frozen application identity");
-        context = @{@"documents":documents, @"store":[documents stringByAppendingPathComponent:@"hia-request-ledger-v1"],
-            @"version":version, @"core_sha256":core, @"prepared_manifest_sha256":manifest};
-    }
-    return context;
-}
+static NSDictionary *HIAAppContext(void);
+
 NSDictionary *HIARequestStatus(void) {
     NSDictionary *context = HIAAppContext();
     return @{@"status":@"READY", @"version":context[@"version"], @"core_sha256":context[@"core_sha256"],
@@ -451,6 +427,36 @@ NSDictionary *HIARequestReceiptForKey(NSString *key) {
     } @finally { HIAStoreClose(&store); }
 }
 
+
+'''
+
+APP_SOURCE = REQUEST_STORE_SOURCE + r'''
+
+#import <UIKit/UIKit.h>
+#import <CoreFoundation/CoreFoundation.h>
+#include <sys/sysctl.h>
+
+
+''' + REQUEST_DISPATCH_SOURCE + r'''static NSDictionary *HIAAppContext(void) {
+    static NSDictionary *context;
+    @synchronized (NSBundle.class) {
+        if (context != nil) return context;
+        NSBundle *bundle = NSBundle.mainBundle;
+        NSString *documents = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
+        need(documents != nil, @"Documents directory");
+        NSError *error = nil;
+        need([NSFileManager.defaultManager createDirectoryAtPath:documents withIntermediateDirectories:YES
+             attributes:nil error:&error] && error == nil, @"Documents directory exists");
+        NSString *version = [bundle objectForInfoDictionaryKey:@"CFBundleVersion"];
+        NSString *core = [bundle objectForInfoDictionaryKey:@"HIACoreSHA256"];
+        NSString *manifest = [bundle objectForInfoDictionaryKey:@"HIAPreparedManifestSHA256"];
+        need(([version isEqual:@"8"] || [version isEqual:@"9"]) && HIAHex(core, 64) && HIAHex(manifest, 64),
+             @"current frozen application identity");
+        context = @{@"documents":documents, @"store":[documents stringByAppendingPathComponent:@"hia-request-ledger-v1"],
+            @"version":version, @"core_sha256":core, @"prepared_manifest_sha256":manifest};
+    }
+    return context;
+}
 static NSDictionary *run_requests(void) {
     NSDictionary *context = HIAAppContext();
     NSBundle *bundle = NSBundle.mainBundle;
@@ -514,29 +520,222 @@ static NSDictionary *run_requests(void) {
     return report;
 }
 
+
+#import "hia_apple_lan_transport.h"
+#include <arpa/inet.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <stdatomic.h>
+#include <stdbool.h>
+
+static atomic_bool HIAForegroundAdmission;
+
+static NSString *HIAForegroundWiFiAddress(void) {
+    struct ifaddrs *interfaces = NULL;
+    need(getifaddrs(&interfaces) == 0, @"Wi-Fi interface inventory");
+    NSString *selected = nil; BOOL ambiguous = NO;
+    for (struct ifaddrs *row = interfaces; row; row = row->ifa_next) {
+        if (!row->ifa_addr || row->ifa_addr->sa_family != AF_INET ||
+            strcmp(row->ifa_name, "en0") != 0 || !(row->ifa_flags & IFF_UP) ||
+            (row->ifa_flags & IFF_LOOPBACK)) continue;
+        const struct sockaddr_in *address = (const struct sockaddr_in *)row->ifa_addr;
+        uint32_t value = ntohl(address->sin_addr.s_addr);
+        if (!((value >> 24) == 10 || (value >> 20) == 0xac1 || (value >> 16) == 0xc0a8)) continue;
+        char text[INET_ADDRSTRLEN];
+        if (inet_ntop(AF_INET, &address->sin_addr, text, sizeof(text)) == NULL) continue;
+        NSString *candidate = [NSString stringWithUTF8String:text];
+        if (selected != nil && ![selected isEqual:candidate]) ambiguous = YES;
+        selected = candidate;
+    }
+    freeifaddrs(interfaces);
+    need(!ambiguous, @"one active private Wi-Fi address");
+    need(selected != nil, @"connect Wi-Fi to a private LAN before enabling this session");
+    return selected;
+}
+static NSString *HIALanHistoryRoot(void) {
+    return [HIAAppContext()[@"documents"] stringByAppendingPathComponent:@"hia-lan-sessions-v1"];
+}
+static NSString *HIALanLatestDirectory(void) {
+    NSString *root = HIALanHistoryRoot();
+    HIARequestStore store = {.directory=-1, .lock=-1};
+    @try {
+        HIAStoreOpen(&store, root);
+        NSError *error = nil;
+        NSArray<NSString *> *names = [NSFileManager.defaultManager contentsOfDirectoryAtPath:root error:&error];
+        need(names != nil && error == nil && names.count <= 4096, @"bounded retained LAN session inventory");
+        NSDictionary *latest = nil;
+        for (NSString *name in names) {
+            if (![name hasPrefix:@"lan-entry-"] || ![name hasSuffix:@".json"]) continue;
+            NSDictionary *entry = HIAStoreObject(HIAStoreRead(&store, name));
+            need(entry.count == 4 && [entry[@"schema"] isEqual:@"hepta.hia.ios-lan-history.v1"] &&
+                [entry[@"directory_name"] isKindOfClass:NSString.class] &&
+                [[NSUUID alloc] initWithUUIDString:entry[@"directory_name"]] != nil &&
+                [entry[@"session"] isKindOfClass:NSString.class] && HIAHex(entry[@"session"], 32) &&
+                HIAUnsigned(entry[@"created_ns"], INT64_MAX), @"retained LAN history identity");
+            if (latest == nil || [entry[@"created_ns"] unsignedLongLongValue] >
+                                   [latest[@"created_ns"] unsignedLongLongValue]) latest = entry;
+        }
+        need(latest != nil, @"no retained LAN session; create a new session explicitly");
+        return [root stringByAppendingPathComponent:latest[@"directory_name"]];
+    } @finally { HIAStoreClose(&store); }
+}
+static NSDictionary *HIALanPrivatePairing(NSString *directory) {
+    HIARequestStore store = {.directory=-1, .lock=-1};
+    @try {
+        HIAStoreOpen(&store, directory);
+        NSData *raw = HIAStoreRead(&store, @"session.json");
+        NSDictionary *session = HIAStoreObject(raw);
+        need([session[@"schema"] isEqual:@"hepta.hia.apple-lan-session.v1"] &&
+             HIAHex(session[@"key"], 64) && HIAHex(session[@"session"], 32),
+             @"private retained session pairing");
+        return session;
+    } @finally { HIAStoreClose(&store); }
+}
+
 @interface HIAAppDelegate : UIResponder <UIApplicationDelegate>
 @property(strong, nonatomic) UIWindow *window;
+@property(strong, nonatomic) UILabel *resultLabel;
+@property(strong, nonatomic) UITextView *pairingView;
+@property(strong, nonatomic) UIButton *enableSessionButton;
+@property(strong, nonatomic) UIButton *resumeSessionButton;
+@property(strong, nonatomic) UIButton *stopSessionButton;
+@property(strong, nonatomic) HIALanTransport *lanTransport;
 @end
 @implementation HIAAppDelegate
+- (UIButton *)buttonWithTitle:(NSString *)title y:(CGFloat)y action:(SEL)action {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.frame = CGRectMake(20, y, self.window.bounds.size.width - 40, 40);
+    [button setTitle:title forState:UIControlStateNormal];
+    [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    button.enabled = NO;
+    return button;
+}
+- (void)showHOLD:(NSException *)exception {
+    self.resultLabel.text = [@"HOLD: " stringByAppendingString:exception.reason ?: @"unknown request outcome"];
+}
+- (void)startSessionAtDirectory:(NSString *)directory pairing:(NSDictionary *)pairing {
+    need(self.lanTransport == nil && UIApplication.sharedApplication.applicationState == UIApplicationStateActive,
+         @"LAN session requires this app in the foreground and no active listener");
+    HIALanTransport *transport = [[HIALanTransport alloc] initWithDirectory:directory
+        run:^NSDictionary *(NSString *key, NSDictionary *identity) {
+            need(atomic_load(&HIAForegroundAdmission), @"foreground admission required");
+            return HIARequestDispatch(key, identity);
+        }
+        receipt:^NSDictionary *(NSString *key) {
+            need(atomic_load(&HIAForegroundAdmission), @"foreground admission required");
+            return HIARequestReceiptForKey(key);
+        }
+        status:^NSDictionary *{
+            need(atomic_load(&HIAForegroundAdmission), @"foreground admission required");
+            return HIARequestStatus();
+        }
+        event:nil];
+    NSMutableDictionary *information = [[transport connectionInformation] mutableCopy];
+    need([information[@"session"] isEqual:pairing[@"session"]], @"same original pairing session");
+    information[@"key"] = pairing[@"key"];
+    NSError *error = nil;
+    NSData *localPairing = [NSJSONSerialization dataWithJSONObject:information
+        options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:&error];
+    need(localPairing != nil && error == nil, @"local pairing display");
+    self.pairingView.text = [[NSString alloc] initWithData:localPairing encoding:NSUTF8StringEncoding];
+    self.lanTransport = transport;
+    self.enableSessionButton.enabled = NO; self.resumeSessionButton.enabled = NO; self.stopSessionButton.enabled = YES;
+    self.resultLabel.text = @"LAN session active while this app stays in the foreground. Keep the pairing key private.";
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSString *ending;
+        @try {
+            NSDictionary *stopped = [transport serve];
+            ending = [NSString stringWithFormat:@"LAN session stopped after %@ connection(s). Its original deadline and request records are retained.",
+                      stopped[@"connections_served"]];
+        } @catch (NSException *exception) {
+            ending = [@"LAN HOLD: " stringByAppendingString:exception.reason ?: @"transport stopped"];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (self.lanTransport == transport) {
+                self.lanTransport = nil;
+                self.enableSessionButton.enabled = YES; self.resumeSessionButton.enabled = YES; self.stopSessionButton.enabled = NO;
+                self.resultLabel.text = ending;
+            }
+        });
+    });
+}
+- (void)enableNewSession:(id)sender {
+    @try {
+        need(self.lanTransport == nil, @"stop the active session first");
+        NSString *root = HIALanHistoryRoot();
+        HIARequestStore store = {.directory=-1, .lock=-1};
+        NSString *name = NSUUID.UUID.UUIDString;
+        NSString *directory = [root stringByAppendingPathComponent:name];
+        NSDictionary *pairing;
+        @try {
+            HIAStoreOpen(&store, root);
+            pairing = [HIALanTransport createSessionAtDirectory:directory
+                bindIPv4:HIAForegroundWiFiAddress() port:0 lifetimeSeconds:300 connectionLimit:96];
+            NSDictionary *entry = @{@"schema":@"hepta.hia.ios-lan-history.v1", @"directory_name":name,
+                @"session":pairing[@"session"], @"created_ns":@(HIAStoreNow())};
+            HIAStoreCreate(&store, [NSString stringWithFormat:@"lan-entry-%@.json", name], HIAStoreJSON(entry));
+        } @finally { HIAStoreClose(&store); }
+        [self startSessionAtDirectory:directory pairing:pairing];
+    } @catch (NSException *exception) { [self showHOLD:exception]; }
+}
+- (void)resumeSession:(id)sender {
+    @try {
+        need(self.lanTransport == nil, @"stop the active session first");
+        NSString *directory = HIALanLatestDirectory();
+        NSDictionary *pairing = HIALanPrivatePairing(directory);
+        [self startSessionAtDirectory:directory pairing:pairing];
+    } @catch (NSException *exception) { [self showHOLD:exception]; }
+}
+- (void)stopSession:(id)sender {
+    [self.lanTransport requestStop];
+    self.stopSessionButton.enabled = NO;
+    self.resultLabel.text = @"Stopping this session. Existing request receipts and the original deadline remain unchanged.";
+}
+- (void)applicationWillResignActive:(UIApplication *)application {
+    atomic_store(&HIAForegroundAdmission, false);
+    [self.lanTransport requestStop];
+}
+- (void)applicationDidBecomeActive:(UIApplication *)application {
+    atomic_store(&HIAForegroundAdmission, true);
+}
+- (void)applicationDidEnterBackground:(UIApplication *)application {
+    atomic_store(&HIAForegroundAdmission, false);
+    [self.lanTransport requestStop];
+}
+- (void)applicationWillTerminate:(UIApplication *)application {
+    [self.lanTransport requestStop];
+}
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {
+    atomic_init(&HIAForegroundAdmission, true);
     self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     UIViewController *view = [UIViewController new];
     view.view.backgroundColor = UIColor.systemBackgroundColor;
-    UILabel *label = [[UILabel alloc] initWithFrame:CGRectInset(self.window.bounds, 24, 60)];
-    label.numberOfLines = 0; label.text = @"Checking retained SHA requests...";
-    [view.view addSubview:label]; self.window.rootViewController = view; [self.window makeKeyAndVisible];
+    self.resultLabel = [[UILabel alloc] initWithFrame:CGRectMake(20, 60, self.window.bounds.size.width - 40, 140)];
+    self.resultLabel.numberOfLines = 0; self.resultLabel.text = @"Checking retained SHA requests...";
+    self.enableSessionButton = [self buttonWithTitle:@"Enable a new LAN session" y:200 action:@selector(enableNewSession:)];
+    self.resumeSessionButton = [self buttonWithTitle:@"Resume the retained LAN session" y:245 action:@selector(resumeSession:)];
+    self.stopSessionButton = [self buttonWithTitle:@"Stop this LAN session" y:290 action:@selector(stopSession:)];
+    self.pairingView = [[UITextView alloc] initWithFrame:CGRectMake(20, 340, self.window.bounds.size.width - 40,
+                                                                  MAX(100, self.window.bounds.size.height - 370))];
+    self.pairingView.editable = NO; self.pairingView.selectable = YES;
+    self.pairingView.text = @"Pairing details appear here after you enable or resume a session.";
+    for (UIView *item in @[self.resultLabel,self.enableSessionButton,self.resumeSessionButton,
+                           self.stopSessionButton,self.pairingView]) [view.view addSubview:item];
+    self.window.rootViewController = view; [self.window makeKeyAndVisible];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         @try {
             NSDictionary *report = run_requests();
             dispatch_async(dispatch_get_main_queue(), ^{
-                label.text = [NSString stringWithFormat:@"SHA requests verified\nExecuted %@ / replayed %@ / recovered %@\nVersion %@",
+                self.resultLabel.text = [NSString stringWithFormat:@"SHA requests verified\nExecuted %@ / replayed %@ / recovered %@\nVersion %@",
                     report[@"executed_now"], report[@"replayed_without_execution"],
                     report[@"recovered_without_execution"], report[@"build_version"]];
+                self.enableSessionButton.enabled = YES; self.resumeSessionButton.enabled = YES;
             });
         } @catch (NSException *exception) {
             fprintf(stderr, "HIA_IOS_HOLD: %s\n", exception.reason.UTF8String);
             dispatch_async(dispatch_get_main_queue(), ^{
-                label.text = [@"HOLD: " stringByAppendingString:exception.reason ?: @"unknown request outcome"];
+                [self showHOLD:exception];
+                self.enableSessionButton.enabled = YES; self.resumeSessionButton.enabled = YES;
             });
         }
     });
@@ -574,14 +773,17 @@ def build(bundle, expected, output):
     module.__file__ = str(bundle / "run_darwin.py")
     exec(compile(helper, module.__file__, "exec"), module.__dict__)
     manifest, files = module.read_bundle(bundle, expected)
+    if manifest["schema"] != "hepta.hia.direct-apple-prepared.v2":
+        raise ValueError("foreground LAN packaging requires the explicit v2 prepared closure")
     if files["build_ios_app.py"] != Path(__file__).read_bytes():
         raise ValueError("executing iOS packager differs from the prepared source")
     output.mkdir(parents=True, exist_ok=False)
-    report = {"schema": "hepta.hia.direct-ios-unsigned-build.v1", "status": "FAIL",
+    report = {"schema": "hepta.hia.direct-ios-unsigned-build.v2", "status": "FAIL",
               "prepared_manifest_sha256": expected, "source": manifest["source"], "apps": [],
               "claims": {"signed": False, "provisioned": False, "installed": False, "executed": False,
                          "loaded_bytes_verified": False, "network_recovery_qualified": False,
-                         "llvm_business_codegen_used": False, "apple_container_toolchain_used": True}}
+                         "llvm_business_codegen_used": False, "apple_container_toolchain_used": True,
+                         "foreground_lan_transport_compiled": False, "hard_ios_resource_limits_qualified": False}}
     def command(label, argv):
         result = subprocess.run(argv, cwd=output, capture_output=True, timeout=60)
         (output / (label + ".stdout")).write_bytes(result.stdout)
@@ -598,11 +800,15 @@ def build(bundle, expected, output):
         report["compiler"] = command("compiler", ["/usr/bin/xcrun", "--sdk", "iphoneos", "clang", "--version"]).decode()
         (output / "caller.c").write_bytes(files["harness.c"])
         (output / "app.m").write_text(APP_SOURCE)
+        for name in ("hia_apple_lan_transport.h", "hia_apple_lan_transport.m"):
+            (output / name).write_bytes(files[name])
         clang = ["/usr/bin/xcrun", "--sdk", "iphoneos", "clang", "-target", "arm64-apple-ios16.0",
                  "-isysroot", sdk, "-O2"]
         command("caller", clang + ["-std=c11", "-D_DARWIN_C_SOURCE", "-Dmain=hia_apple_cli_main",
                                   "-c", str(output / "caller.c"), "-o", str(output / "caller.o")])
         command("app-shell", clang + ["-fobjc-arc", "-c", str(output / "app.m"), "-o", str(output / "app.o")])
+        command("lan-transport", clang + ["-fobjc-arc", "-Wall", "-Wextra", "-Werror",
+            "-c", str(output / "hia_apple_lan_transport.m"), "-o", str(output / "lan-transport.o")])
         oracle = {"inspection_digest": sha256(b"aaa").hexdigest(),
                   "digests": {r["id"]: sha256(bytes([r["byte"]]) * r["size"]).hexdigest()
                               for r in json.loads(files["requests.json"])}}
@@ -612,7 +818,7 @@ def build(bundle, expected, output):
             app = output / ("HiaDirectSHA-v" + str(version) + ".app"); app.mkdir()
             obj = output / metadata["name"]; obj.write_bytes(files[metadata["name"]])
             executable = app / "HiaDirectSHA"
-            command("link-v" + str(version), clang + [str(output / "caller.o"), str(output / "app.o"),
+            command("link-v" + str(version), clang + [str(output / "caller.o"), str(output / "app.o"), str(output / "lan-transport.o"),
                 str(obj), "-framework", "UIKit", "-framework", "Foundation", "-framework", "CoreGraphics",
                 "-Wl,-no_adhoc_codesign", "-o", str(executable)])
             raw = executable.read_bytes()
@@ -636,6 +842,7 @@ def build(bundle, expected, output):
                     "UIDeviceFamily": [1, 2], "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
                     "UILaunchScreen": {}, "UIFileSharingEnabled": True,
                     "LSSupportsOpeningDocumentsInPlace": True,
+                    "NSLocalNetworkUsageDescription": "Connect this foreground app to your chosen computer for verified SHA requests and retained receipts.",
                     "HIACoreSHA256": metadata["core_sha256"], "HIAPreparedManifestSHA256": expected}
             (app / "Info.plist").write_bytes(plistlib.dumps(info, sort_keys=True))
             (app / "requests.json").write_bytes(files["requests.json"])
@@ -647,6 +854,7 @@ def build(bundle, expected, output):
                           for p in sorted(app.iterdir())}})
         if len(report["apps"]) != 2: raise ValueError("both v8/v9 device packages are required")
         module.read_bundle(bundle, expected)
+        report["claims"]["foreground_lan_transport_compiled"] = True
         report["status"] = "UNSIGNED_DEVICE_PACKAGES_PREPARED_NOT_EXECUTED"
     except Exception as error:
         report["error"] = type(error).__name__ + ": " + str(error)

@@ -87,7 +87,8 @@ def qualify(source, bundle, expected, output):
     exec(compile(helper, module.__file__, "exec"), module.__dict__)
     _, files = module.read_bundle(bundle, expected)
     names = ("tools/build_hia_direct_ios_app.py", "tools/hia_direct_apple_harness.c",
-             "tools/qualify_hia_direct_ios_caller.py")
+             "tools/qualify_hia_direct_ios_caller.py",
+             "tools/hia_apple_lan_transport.h", "tools/hia_apple_lan_transport.m")
     captured = {name: (source / name).read_bytes() for name in names}
     builder = types.ModuleType("hia_current_ios_builder")
     builder.__file__ = str(source / names[0])
@@ -116,6 +117,8 @@ def qualify(source, bundle, expected, output):
     try:
         (output / "caller.c").write_bytes(captured[names[1]])
         (output / "app.m").write_text(builder.APP_SOURCE)
+        for name in ("hia_apple_lan_transport.h", "hia_apple_lan_transport.m"):
+            (output / name).write_bytes(captured["tools/" + name])
         ios_sdk = command("ios-sdk", ["/usr/bin/xcrun", "--sdk", "iphoneos", "--show-sdk-path"]).decode().strip()
         report["ios_sdk"] = ios_sdk
         report["compiler"] = command("compiler", ["/usr/bin/xcrun", "--sdk", "iphoneos", "clang", "--version"]).decode()
@@ -124,6 +127,8 @@ def qualify(source, bundle, expected, output):
         command("ios-caller", ios_clang + ["-std=c11", "-Dmain=hia_apple_cli_main", "-c", str(output / "caller.c"),
                                           "-o", str(output / "ios-caller.o")])
         command("ios-app", ios_clang + ["-fobjc-arc", "-c", str(output / "app.m"), "-o", str(output / "ios-app.o")])
+        command("ios-lan", ios_clang + ["-fobjc-arc", "-c", str(output / "hia_apple_lan_transport.m"),
+                                      "-o", str(output / "ios-lan.o")])
         mac_clang = ["/usr/bin/xcrun", "--sdk", "macosx", "clang", "-target", "arm64-apple-macos13.0",
                      "-O2", "-D_DARWIN_C_SOURCE"]
         command("mac-caller", mac_clang + ["-std=c11", "-c", str(output / "caller.c"), "-o", str(output / "mac-caller.o")])
@@ -135,7 +140,7 @@ def qualify(source, bundle, expected, output):
             if metadata["target"] == "arm64-apple-ios16.0":
                 image = output / ("ios-v" + str(version))
                 command("link-ios-v" + str(version), ios_clang + [str(output / "ios-caller.o"),
-                    str(output / "ios-app.o"), str(obj), "-framework", "UIKit", "-framework", "Foundation",
+                    str(output / "ios-app.o"), str(output / "ios-lan.o"), str(obj), "-framework", "UIKit", "-framework", "Foundation",
                     "-framework", "CoreGraphics", "-Wl,-no_adhoc_codesign", "-o", str(image)])
                 binary = image.read_bytes()
                 cursor, signatures, platforms = 32, 0, []
