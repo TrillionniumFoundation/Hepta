@@ -130,6 +130,42 @@ jobs:
             > "$HIA_DERIVATION/full-sha-source-tests.stdout" \
             2> "$HIA_DERIVATION/full-sha-source-tests.stderr"
           cat "$HIA_DERIVATION/full-sha-source-tests.stderr"
+      - name: Reproduce both private codec actors with their normal source authors
+        id: codec-source-authoring
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          import json, os, subprocess, sys
+          source = Path(os.environ['GITHUB_WORKSPACE'])
+          root = Path(os.environ['HIA_DERIVATION'])
+          sys.path.insert(0, str(source))
+          from tools.generate_hia_cold_master_archive import main as archive_main
+          from tools.generate_hia_cold_qualification_driver import main as driver_main
+          names = ('cold_master_archive', 'cold_master_archive_packer',
+                   'cold_qualification_driver', 'cold_qualification_driver_packer')
+          paths = ['examples/hia_bootstrap/' + name + '.hepta' for name in names]
+          before = {name: (source / name).read_bytes() for name in paths}
+          assert all(raw == subprocess.check_output(
+              ['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
+              for name, raw in before.items())
+          archive_main()
+          driver_main()
+          assert all((source / name).read_bytes() == raw for name, raw in before.items())
+          assert not subprocess.check_output(
+              ['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'], cwd=source)
+          report = {'schema': 'hepta.hia.normal-private-codec-authoring.v1', 'passed': True,
+                    'source_head': os.environ['HIA_EXPECTED_HEAD'],
+                    'native_calls': 0, 'target_or_successor_compiler_used': False,
+                    'files': {name: {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+                              for name, raw in before.items()},
+                    'qualification_granted': False}
+          (root / 'codec-source-authoring.json').write_text(
+              json.dumps(report, indent=2, sort_keys=True) + '\n')
+          print(json.dumps(report, sort_keys=True))
+          PY
       - name: Check integrated source authors and strict compiler profiles
         id: integrated-source-controls
         shell: bash
@@ -141,6 +177,9 @@ jobs:
           sys.argv = ['unittest', '-v',
               'tests.test_hia_cold_source_bindings',
               'tests.test_hia_release_compiler_bindings',
+              'tests.test_hia_release_extension_catalog',
+              'tests.test_hia_cold_codec_loops',
+              'tests.test_hia_cold_decoder_inline',
               'tests.test_hia_proof_source_domain',
               'tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests',
               'tests.test_hia_selfhost_compiler_profiles',
@@ -194,10 +233,20 @@ jobs:
           after = json.loads(native)
           old_files = before['source_identity']['files']
           new_files = after['source_identity']['files']
-          # Preserve the current Worker, Store, compiler and cold source
-          # profile. Only these fourteen retained release DAGs adopt its
-          # actual constructed compiler/kit and embedded sidecar identities.
+          # The parent already binds all fourteen release DAGs to the actual
+          # compiler/kit and embedded sidecar identities. Preserve that domain.
+          # Only the two private codec actor sources change in this author.
           native_patch = {
+              "examples/hia_bootstrap/cold_master_archive.hepta": {
+                  "bytes": 201418,
+                  "sha256": "031bd0e843e763f289e3b6570350331c8b27cb3e1f8916bb7c13731e497ab9dc"
+              },
+              "examples/hia_bootstrap/cold_qualification_driver.hepta": {
+                  "bytes": 363191,
+                  "sha256": "ab4fab184e2794c3e7b34bd09bd694284d945de1e423472a84435a9142732bb4"
+              }
+          }
+          release_patch = {
               "examples/hia_bootstrap/release_stage_background_core.hiastd": {
                   "bytes": 176889,
                   "sha256": "1a721c91af49f2d628b378055652bf44a27412fedf060c3aeb96a79fff85658b"
@@ -289,7 +338,7 @@ jobs:
           sys.path.insert(0, sys_path)
           from tools.hia_release_compiler_bindings import render_all, metadata as release_metadata
           release_outputs, release_records = render_all(source)
-          assert set(release_outputs) == set(native_patch)
+          assert set(release_outputs) == set(release_patch)
           assert sum(row['nodes'] for row in release_records.values()) == 14224
           assert sum(row['publications'] for row in release_records.values()) == 28
           assert all(row['original_complete_inverse'] for row in release_records.values())
@@ -298,6 +347,11 @@ jobs:
           assert release_doc == release_metadata(release_records)
           assert release_doc == subprocess.check_output(
               ['/usr/bin/git', 'show', 'HEAD:docs/HIA_NATIVE_RELEASE_COMPILER_BINDINGS.json'], cwd=source)
+          assert not set(release_patch).intersection(native_patch)
+          for name, expected_pin in release_patch.items():
+              original = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
+              assert pin(original) == pin((source / name).read_bytes()) == expected_pin, name
+              assert old_files[name] == new_files[name] == expected_pin['sha256'], name
           for name, digest in new_files.items():
               assert sha256((source / name).read_bytes()).hexdigest() == digest, name
           for name, expected_pin in native_patch.items():

@@ -98,6 +98,41 @@ def equality_groups(function):
     return ast.parse(text.replace(before, grouped + before)).body[0]
 
 
+def decoder_forward_copy(function):
+    """Inline the proven LZ copy at its only private, admitted call site.
+
+    The caller has already checked 0 < distance <= out, 8 <= amount <=
+    size - out, and 0 < size <= 65504 inside its exact 4 MiB workspace.
+    Therefore 940000 + out and every copied byte remain inside that view.
+    The first copy has length <= distance; every following copy has length
+    <= the already written prefix. Each move is disjoint, in the original
+    order, and copies exactly the bytes the original helper copies.
+
+    Keep copy_forward itself unchanged: its general fallback and trapping
+    behavior still apply to every other caller.
+    """
+    text = ast.unparse(function)
+    before = 'copy_forward(w, 940000 + out, 940000 + out - distance, amount, distance)'
+    names = {'cold_forward_to', 'cold_forward_from', 'cold_forward_written',
+             'cold_forward_amount'}
+    if text.count(before) != 1 or any(
+            isinstance(node, ast.Name) and node.id in names
+            for node in ast.walk(function)):
+        raise ValueError('private LZ forward-copy call shape differs')
+    replacement = '''cold_forward_to = 940000 + out
+            cold_forward_from = cold_forward_to - distance
+            cold_forward_written = choose(distance < amount, distance, amount)
+            move_within(w, cold_forward_to, cold_forward_from, cold_forward_written)
+            while cold_forward_written < amount:
+                cold_forward_amount = choose(
+                    cold_forward_written < amount - cold_forward_written,
+                    cold_forward_written, amount - cold_forward_written)
+                move_within(w, cold_forward_to + cold_forward_written,
+                            cold_forward_to, cold_forward_amount)
+                cold_forward_written = cold_forward_written + cold_forward_amount'''
+    return ast.parse(text.replace(before, replacement)).body[0]
+
+
 def specialize(source, *, packing=False):
     tree = ast.parse(source)
     entry = tree.body[0]
@@ -122,6 +157,7 @@ def specialize(source, *, packing=False):
             # RLE decoding remains unchanged. LZ literal ranges are disjoint.
             function = decoder_words(function)
             DisjointCopies().visit(function)
+            function = decoder_forward_copy(function)
             changed.add(name)
         elif name == 'copy_forward':
             guarded = function.body[0]
