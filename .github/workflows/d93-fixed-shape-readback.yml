@@ -1,0 +1,31 @@
+name: Read actual D93 fixed-shape ABBA artifact
+on:
+  push:
+    branches:
+      - evidence/hia-d93-fixed-shape-abba-readback-20261203-a0c846c577cc-v1
+permissions:
+  contents: write
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.14.10"
+      - name: Read every original ZIP member and both complete report packets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I -B diagnostic/read_fixed_shape_artifact.py "$RUNNER_TEMP/fixed-shape-actual-readback"
+      - name: Preserve actual readback and original full report bytes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fixed-shape-actual-readback-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/fixed-shape-actual-readback/*.json
+            ${{ runner.temp }}/fixed-shape-actual-readback/*.stderr
+          if-no-files-found: error
+          compression-level: 1
