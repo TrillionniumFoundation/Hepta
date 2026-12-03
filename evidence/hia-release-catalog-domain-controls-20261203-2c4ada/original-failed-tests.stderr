@@ -1,0 +1,32 @@
+test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved (exact_b584_catalog_baseline.CurrentReleaseCatalogControls.test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved) ... FAIL
+test_current_unrecognized_stage_cannot_be_discarded (exact_b584_catalog_baseline.CurrentReleaseCatalogControls.test_current_unrecognized_stage_cannot_be_discarded) ... FAIL
+
+======================================================================
+FAIL: test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved (exact_b584_catalog_baseline.CurrentReleaseCatalogControls.test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-common-native-release-compiler-profile-20261203-2c4ada-v1/catalog-baseline-two-controls-v1/exact-b584-data/tests/test_hia_release_extension_catalog.py", line 54, in test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved
+    self.assertEqual(report['catalog_profile'], 'current-twenty-six')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'current-native-wheel-thirty-four' != 'current-twenty-six'
+- current-native-wheel-thirty-four
++ current-twenty-six
+
+
+======================================================================
+FAIL: test_current_unrecognized_stage_cannot_be_discarded (exact_b584_catalog_baseline.CurrentReleaseCatalogControls.test_current_unrecognized_stage_cannot_be_discarded)
+----------------------------------------------------------------------
+ValueError: native release source table stage out of range
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-common-native-release-compiler-profile-20261203-2c4ada-v1/catalog-baseline-two-controls-v1/exact-b584-data/tests/test_hia_release_extension_catalog.py", line 99, in test_current_unrecognized_stage_cannot_be_discarded
+    with self.assertRaisesRegex(ValueError, 'unrecognized stage'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "unrecognized stage" does not match "native release source table stage out of range"
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.055s
+
+FAILED (failures=2)

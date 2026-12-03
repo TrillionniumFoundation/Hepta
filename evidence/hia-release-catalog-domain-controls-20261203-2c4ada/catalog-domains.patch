@@ -1,0 +1,170 @@
+--- a/tests/test_hia_release_extension_catalog.py
++++ b/tests/test_hia_release_extension_catalog.py
+@@ -21,6 +21,36 @@
+ 
+ CURRENT_BASELINE = 'tests/fixtures/hia_release_stage_current_9cd_sources.tsv.txt'
+ CURRENT_BASELINE_SHA = '2934e32002f481a5e1ba17da72d908695be36d28cc5ee0838a28e4dcc976f719'
++
++# Exact pre-collection/wheel registration; this remains a separate test domain.
++CURRENT_BASELINE_DAGS = (
++    'safe',
++    'constructor',
++    'core',
++    'additional',
++    'helper_extensions',
++    'agent_helpers',
++    'core_companions',
++    'controller',
++    'runtime',
++    'value',
++    'value_extension',
++    'llvm_engine',
++    'llvm_budget',
++    'llvm_public',
++    'proof',
++    'background_core',
++    'background_rank',
++    'generation_sidecar',
++    'generation_frontend',
++    'generation_prepare',
++    'generation_root',
++    'service_slot_lease',
++    'service_slot_lease_entry',
++    'ndu_evaluator',
++    'carrier_policies',
++    'worker_compat',
++)
+ 
+ 
+ @contextmanager
+@@ -46,33 +76,91 @@
+     def test_all_twenty_six_parent_groups_and_fixed_extensions_are_preserved(self):
+         original = (ROOT / CURRENT_BASELINE).read_bytes()
+         self.assertEqual(sha256(original).hexdigest(), CURRENT_BASELINE_SHA)
+-        current, report = generated_table(ROOT, source_table=original)
++        tracked = (ROOT / TABLE).read_bytes()
++        read_source_table(tracked)
+         old_rows = original.decode('ascii').splitlines()
+-        kept = [row for row in current.decode('ascii').splitlines()[1:]
+-                if int(row.split('\t')[1]) <= 26]
+-        self.assertEqual(('\n'.join([old_rows[0], *kept]) + '\n').encode('ascii'), original)
+-        self.assertEqual(report['catalog_profile'], 'current-twenty-six')
+-        self.assertEqual(report['preserved_stage_groups'], list(range(1, 27)))
+-        self.assertEqual(report['extension_stages'], {
++        previous_extensions = {
+             'helper_extensions': 27, 'agent_helpers': 28, 'core_companions': 29,
+             'ndu_evaluator': 30, 'carrier_policies': 31, 'worker_compat': 32,
+-        })
+-        self.assertEqual((report['stages'], report['publications']), (32, 140))
+-        # Controller authoring adds exactly B7's two audit sources and upgrades
+-        # that packer magic. Its complete non-stage-11 rows remain unchanged.
+-        expected = current.decode('ascii').splitlines()
+-        for previous, added in (
+-                ('mcp_request_audit_archive.hepta', 'mcp_request_audit_archive_query.hepta'),
+-                ('mcp_request_audit_files.hepta', 'mcp_request_audit_history.hepta')):
+-            row = 'compile\t11\tcontrollers\t' + previous + '\t' + previous
+-            self.assertEqual(expected.count(row), 1)
+-            expected.insert(expected.index(row) + 1,
+-                            'compile\t11\tcontrollers\t' + added + '\t' + added)
+-        old_magic = 'framing\t11\t2\tHIARAU01\tindependent-prefix-and-all-source-images'
+-        self.assertEqual(expected.count(old_magic), 1)
+-        expected[expected.index(old_magic)] = old_magic.replace('HIARAU01', 'HIARAU03')
+-        self.assertEqual(('\n'.join(expected) + '\n').encode('ascii'),
+-                         (ROOT / TABLE).read_bytes())
++        }
++        names = registered_dags(ROOT)
++        self.assertEqual(names, (*CURRENT_BASELINE_DAGS, 'collection', 'native_wheel'))
++        legacy_rows = [row for row in tracked.decode('ascii').splitlines()[1:]
++                       if int(row.split('\t')[1]) <= 32]
++        legacy_count = sum(row.startswith('output\t') for row in legacy_rows)
++        legacy_projection = (
++            '\n'.join([f'stage\t32\t{legacy_count}', *legacy_rows]) + '\n'
++        ).encode('ascii')
++        domains = (
++            (CURRENT_BASELINE_DAGS, 'current-twenty-six',
++             previous_extensions, (32, 140), legacy_projection),
++            (names, 'current-native-wheel-thirty-four',
++             {**previous_extensions, 'collection': 33, 'native_wheel': 34},
++             (34, 147), tracked),
++        )
++        for domain_names, profile, extensions, counts, expected_tracked in domains:
++            with self.subTest(profile=profile), captured_catalog(domain_names, original) as root:
++                current, report = generated_table(root)
++                kept = [row for row in current.decode('ascii').splitlines()[1:]
++                        if int(row.split('\t')[1]) <= 26]
++                self.assertEqual(
++                    ('\n'.join([old_rows[0], *kept]) + '\n').encode('ascii'), original)
++                self.assertEqual(report['registered_dags'], list(domain_names))
++                self.assertEqual(report['catalog_profile'], profile)
++                self.assertEqual(report['preserved_stage_groups'], list(range(1, 27)))
++                self.assertEqual(report['extension_stages'], extensions)
++                self.assertEqual((report['stages'], report['publications']), counts)
++                # Retain the earlier B7 transition from this frozen fixture.
++                expected = current.decode('ascii').splitlines()
++                for previous, added in (
++                        ('mcp_request_audit_archive.hepta', 'mcp_request_audit_archive_query.hepta'),
++                        ('mcp_request_audit_files.hepta', 'mcp_request_audit_history.hepta')):
++                    row = 'compile\t11\tcontrollers\t' + previous + '\t' + previous
++                    self.assertEqual(expected.count(row), 1)
++                    expected.insert(expected.index(row) + 1,
++                                    'compile\t11\tcontrollers\t' + added + '\t' + added)
++                old_magic = 'framing\t11\t2\tHIARAU01\tindependent-prefix-and-all-source-images'
++                self.assertEqual(expected.count(old_magic), 1)
++                expected[expected.index(old_magic)] = old_magic.replace('HIARAU01', 'HIARAU03')
++                # The current audit author adds batch/index/index_tree and uses
++                # HIARAU05. Check each complete inserted row, without borrowing
++                # the tracked table as the expected source-domain transition.
++                for previous, added in (
++                        ('mcp_request_audit_archive_query.hepta', 'mcp_request_audit_batch.hepta'),
++                        ('mcp_request_audit_history.hepta', 'mcp_request_audit_index.hepta'),
++                        ('mcp_request_audit_index.hepta', 'mcp_request_audit_index_tree.hepta')):
++                    row = 'compile\t11\tcontrollers\t' + previous + '\t' + previous
++                    added_row = 'compile\t11\tcontrollers\t' + added + '\t' + added
++                    self.assertEqual(expected.count(row), 1)
++                    self.assertNotIn(added_row, expected)
++                    expected.insert(expected.index(row) + 1, added_row)
++                audit_magic = old_magic.replace('HIARAU01', 'HIARAU03')
++                self.assertEqual(expected.count(audit_magic), 1)
++                expected[expected.index(audit_magic)] = audit_magic.replace('HIARAU03', 'HIARAU05')
++                # The runtime author captures its three source-builder roles.
++                runtime_anchor = ('compile\t12\truntime-0\tndu_evaluator_transport.hepta'
++                                  '\tndu_evaluator_transport.hepta')
++                self.assertEqual(expected.count(runtime_anchor), 1)
++                runtime_rows = [
++                    'compile\t12\truntime-0\t' + name + '\t' + name
++                    for name in ('selfhost.hepta', 'source_build_packer.hepta',
++                                 'source_build_policy.hepta')
++                ]
++                for row in runtime_rows:
++                    self.assertNotIn(row, expected)
++                offset = expected.index(runtime_anchor) + 1
++                expected[offset:offset] = runtime_rows
++                # The ordinary proof SHA source has its own domain name; the
++                # cold bootstrap source and every other base row stay intact.
++                proof_row = ('compile\t18\tproof-0\tcold_sha256_nonalias.hepta'
++                             '\tcold_sha256_nonalias.hepta')
++                self.assertEqual(expected.count(proof_row), 1)
++                proof_current = proof_row.replace(
++                    'cold_sha256_nonalias.hepta', 'proof_cold_sha256_nonalias.hepta')
++                self.assertNotIn(proof_current, expected)
++                expected[expected.index(proof_row)] = proof_current
++                self.assertEqual(('\n'.join(expected) + '\n').encode('ascii'),
++                                 expected_tracked)
+ 
+     def test_retired_pinned_families_cannot_mix_into_current_registration(self):
+         names = registered_dags(ROOT)
+@@ -94,8 +182,12 @@
+ 
+     def test_current_unrecognized_stage_cannot_be_discarded(self):
+         lines = (ROOT / TABLE).read_text('ascii').splitlines()
+-        lines[0] = 'stage\t33\t140'
+-        malformed = ('\n'.join([*lines, 'stage\t33\tuser-owned-stage']) + '\n').encode('ascii')
++        _, stages, publications = lines[0].split('\t')
++        unknown_stage = int(stages) + 1
++        lines[0] = f'stage\t{unknown_stage}\t{publications}'
++        malformed = (
++            '\n'.join([*lines, f'stage\t{unknown_stage}\tuser-owned-stage']) + '\n'
++        ).encode('ascii')
+         with self.assertRaisesRegex(ValueError, 'unrecognized stage'):
+             generated_table(ROOT, source_table=malformed)
+ 
