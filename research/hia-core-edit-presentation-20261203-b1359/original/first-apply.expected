@@ -1,0 +1,147 @@
+{
+  "after_sha256": "a5af9e6dd597934fe4358440d15fda9fab7c2f571e1af6321c857af6bee6791d",
+  "before_sha256": "44c15566b22bfd28689a66845791a3a2aca32ca7ad48bd7783472ff2a47c469b",
+  "claims": {
+    "behavior_equivalence_proved": false,
+    "native_executed": false,
+    "whole_module_rechecked": true
+  },
+  "edit_domain": "independently_verified_normalized_core",
+  "edit_query": {
+    "context_reconstructed": true,
+    "entire_module_reverified": true,
+    "query_sha256": "f2ba2f60fd3bda6d4c7f23bc8ade133a30c3c7b9aa2e418dbe6817311c74140f",
+    "response_bytes": 21,
+    "response_sha256": "469063373664e1a07718b2bc3e5421f3b9cc484e606d13c3c2bde9d1e08516c3",
+    "schema": "hepta.hia.edit-query.v2",
+    "selector": {
+      "block": "entry",
+      "function": "calculate",
+      "output": "y"
+    }
+  },
+  "edits": 1,
+  "interface_changes": [],
+  "ok": true,
+  "original_input_sha256": "44c15566b22bfd28689a66845791a3a2aca32ca7ad48bd7783472ff2a47c469b",
+  "program": {
+    "functions": [
+      {
+        "blocks": [
+          {
+            "id": "entry",
+            "ops": [
+              {
+                "args": [],
+                "attrs": {
+                  "value": 1
+                },
+                "op": "const",
+                "out": [
+                  {
+                    "name": "one",
+                    "type": "u32"
+                  }
+                ]
+              },
+              {
+                "args": [
+                  "x",
+                  "one"
+                ],
+                "attrs": {},
+                "op": "int.sub.wrap",
+                "out": [
+                  {
+                    "name": "y",
+                    "type": "u32"
+                  }
+                ]
+              }
+            ],
+            "params": [
+              {
+                "name": "x",
+                "type": "u32"
+              }
+            ],
+            "term": {
+              "op": "ret",
+              "values": [
+                "y"
+              ]
+            }
+          }
+        ],
+        "effects": [
+          "trap"
+        ],
+        "entry": "entry",
+        "name": "calculate",
+        "params": [
+          {
+            "name": "x",
+            "type": "u32"
+          }
+        ],
+        "returns": [
+          "u32"
+        ]
+      },
+      {
+        "blocks": [
+          {
+            "id": "entry",
+            "ops": [
+              {
+                "args": [
+                  "input"
+                ],
+                "attrs": {
+                  "function": "calculate"
+                },
+                "op": "call",
+                "out": [
+                  {
+                    "name": "answer",
+                    "type": "u32"
+                  }
+                ]
+              }
+            ],
+            "params": [
+              {
+                "name": "input",
+                "type": "u32"
+              }
+            ],
+            "term": {
+              "op": "ret",
+              "values": [
+                "answer"
+              ]
+            }
+          }
+        ],
+        "effects": [
+          "trap"
+        ],
+        "entry": "entry",
+        "name": "caller",
+        "params": [
+          {
+            "name": "input",
+            "type": "u32"
+          }
+        ],
+        "returns": [
+          "u32"
+        ]
+      }
+    ],
+    "module": "query",
+    "schema": "hepta.hia.program.v6"
+  },
+  "schema": "hepta.hia.patch-result.v1",
+  "status": "verified_unpublished"
+}
