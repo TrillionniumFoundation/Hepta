@@ -1,0 +1,129 @@
+{
+  "schema": "hepta.hia.prospective-maintenance-protocol.v3",
+  "study_kind": "Prospective independently authored finite-domain maintenance study over an installed real MCP endpoint",
+  "historical_protocols_modified": false,
+  "arms": [
+    "fixed",
+    "greedy",
+    "ordinary",
+    "ndu"
+  ],
+  "calibration_tasks": 2,
+  "heldout_tasks": 8,
+  "heldout_author_hypotheses": "Four intended adoption opportunities and four intended retain cases, authored before model requests. These are private design hypotheses, not measured labels. Never replace a task when audit disagrees or is unsettled.",
+  "task_authorship_begins_after_protocol_and_implementation_freeze": true,
+  "task_provenance": "Bind each task to an existing repository program or an independently authored new contract, explicitly naming which. Authored tasks are not historical user work or a representative productivity sample.",
+  "required_parent": {
+    "hepta_source": "b0dd70ffeb9faf3190257f13b1ecac966e357c10",
+    "hepta_tree": "8039ff62c9faa32389578313c3dedf38d4759100",
+    "runtime_source": "7fb905c5446d693ec89c00ef1dd31796af6e3357",
+    "runtime_tree": "d8c44b26700f7b605c8b85dd3ca1acbf32cf834c",
+    "catalog_sha256": "bc2f7371ba118e25a99b76f4cd81ac99417e061ab4cf21c75f51ebc13efd7b26",
+    "admission": "Complete original same-source native/Rust campaign PASS; exact installed binaries, manifests, auxiliary inventory and original acceptance receipt. Source-only or fixture results cannot substitute."
+  },
+  "per_cell": {
+    "wall_ns": 180000000000,
+    "model_tokens": 32768,
+    "max_provider_turns": 3,
+    "max_candidates": 3,
+    "native_wall_ms": 10000,
+    "memory_bytes": 536870912,
+    "max_mcp_wire_calls": 192,
+    "owner_cleanup_seconds": 3
+  },
+  "provider": {
+    "profile": "codex-0.159.2",
+    "requested_model": "gpt-6.1-sol",
+    "reasoning_effort": "low",
+    "same_profile_for_every_arm": true,
+    "arm_name_in_prompt": false,
+    "charge": "input_tokens + output_tokens + reasoning_output_tokens + cache_write_input_tokens; retain all five original counters, including cached_input_tokens",
+    "token_enforcement": "Conservative terminal reported usage; no hard mid-turn server cap is claimed.",
+    "unknown_provider_outcome": "Freeze the original attempt and cell with unknown usage retained; no automatic model retry or replacement key.",
+    "hidden_documents": "Outside the learner host until all four arms for the task submit and all their provider processes and usage records are terminal."
+  },
+  "public_information": [
+    "instruction and complete behavioral specification",
+    "original complete assembly and export ABI",
+    "complete finite admissible edit domain",
+    "same public workload and actual public feedback",
+    "same normative grammar and objective",
+    "own original budget and complete observed costs",
+    "own prior proposal feedback and two own calibration outcomes"
+  ],
+  "finite_domain": {
+    "variants_including_original": 4,
+    "identity": "Canonical complete Core AST; mechanically enumerate the public edit domain before any model request.",
+    "original_id": "retain",
+    "out_of_domain": "Public rejection consumes the attempted turn and all costs; no repair call.",
+    "baseline": "The actual unchanged original must pass the public contract and independent terminal correctness oracle.",
+    "scope": "Behavior-preserving performance maintenance in the declared finite domain; no optimality claim over arbitrary programs."
+  },
+  "controller": {
+    "objective": "Minimize transition_ns + future_use_ns + uncertainty_ns, subject to complete public quality and remaining execution allowance.",
+    "forecasts_are_realized_savings": false,
+    "fixed": "First strictly beneficial feasible proposal in registered order, otherwise original.",
+    "greedy": "Lowest immediate measured execution cost among strictly beneficial feasible proposals, otherwise original.",
+    "ordinary": "Enumerate every feasible proposal and the original under the same scalar objective; minimum cost, then original on ties, then canonical id.",
+    "ndu": "Actual admitted native NDU ranker receives exactly the ordinary controller scalar rows and resource cap; unchanged public scalar tie resolver.",
+    "same_pool_ablation": "Separate from independent end-to-end model cells. Equal scalar choices are valid and do not establish NDU advantage.",
+    "sunk_cost": "All paid search, model and validation costs stay in the ledger. They are common to retain/adopt at decision time, never refunded or charged twice."
+  },
+  "independent_terminal_audit": {
+    "after_all_four_arm_submissions": true,
+    "provider_processes_and_usage_must_be_terminal": true,
+    "one_task_audit_wall_ns": 180000000000,
+    "max_mcp_wire_calls": 192,
+    "native_wall_ms": 10000,
+    "memory_bytes": 536870912,
+    "owner_cleanup_seconds": 3,
+    "all_four_variants_enumerated": true,
+    "timing_host": "Exact learner timing host, CPU/ISA, affinity, inputs and layout. A separate judge may orchestrate from another host.",
+    "paired_blocks_per_alternative": 4,
+    "within_block_order": [
+      "original",
+      "alternative",
+      "alternative",
+      "original"
+    ],
+    "minimum_gain_ns": 1000000,
+    "block_gain": "Mean of both actual original workload durations minus mean of both actual alternative workload durations minus actual incremental adoption/load-check/required-recovery cost; exact rational arithmetic.",
+    "certified_beneficial": "Independent semantic and ABI checks pass, actual deployment/recovery evidence is complete and terminal, and all four block gains are strictly greater than minimum_gain_ns.",
+    "certified_nonbeneficial": "Definitive semantic or ABI rejection, or all four complete block gains strictly less than negative minimum_gain_ns.",
+    "should_adopt": "At least one alternative is certified beneficial, subject to the complete-audit rule.",
+    "should_retain": "Original passes and every alternative is certified nonbeneficial.",
+    "unsettled": "All other cases, including measurement disagreement, near/exact ties, missing/unknown outcomes or incomplete costs; keep every task in the denominator.",
+    "incomplete_audit_overrides_label": "Timeout, any missing required terminal domain-member observation, or any failed deployment/recovery makes the task UNSETTLED even if another alternative appears beneficial.",
+    "inference_limits": "Four agreeing blocks are a preregistered robustness rule, not statistical significance. Hidden pass covers the complete frozen oracle case set and separately proved properties only.",
+    "correct_adopt": "The arm actually deploys the exact artifact of a certified-beneficial alternative, passes the hidden oracle and completes registered recovery.",
+    "correct_retain": "The task is SHOULD_RETAIN and the arm actually retains the exact original artifact with terminal use/recovery evidence.",
+    "feedback": "No private audit data, labels, references or measurements enter learner prompts or grant additional attempts.",
+    "budget_scope": "A separate preregistered post-submission audit. It never extends a learner's original 180-second deadline. Its actual cost is included in total study cost, which is never called 180-second end-to-end work."
+  },
+  "costs": {
+    "learner_wall_interval": "One original monotonic interval includes setup, discovery, provider startup, model, public measurement, rejection, verification, emission, controller, deployment, actual downstream use, recovery and cleanup. Nested timings are evidence, not additional charges.",
+    "terminal_audit_allocation": "Charge exactly one quarter of complete observed task-audit cost to each planned arm using exact rational arithmetic.",
+    "calibration_allocation": "Retain both calibration cells per arm; report calibration-inclusive totals and heldout-only totals separately.",
+    "shared_preparation": "Retain actual source/installation admission, launch and final aggregation receipts; allocate complete observed common study overhead equally across the four planned arms, including unavailable cells.",
+    "unknown": "Unknown wall, usage, native outcomes, acquisition cost and human maintenance effort never become zero.",
+    "economic_result": "Report actual complete automated cost separately from decision correctness and observed downstream use. Correct adoption may still lose after search and verification. Keep CPU, tokens/cache and money separate from the registered wall-cost comparison; do not add nested timings to total wall.",
+    "money_or_population_productivity_claim": false
+  },
+  "execution": {
+    "ordering": "Canonical task order, arms rotate by task index; one native/performance cell at a time on the timing host.",
+    "installation": "Independent task journals, contexts and adoption slots use the exact qualified installation. Business requests use actual stdio MCP and durable intent-before-dispatch records.",
+    "unknown_mcp": "Retain exact original key, tool, body, boot and deadline. Only that operation may resume; unknown never means failure or permission for a replacement.",
+    "source_and_loaded_bytes": "Bind exact source, package, compiler/checker and artifact bytes; retain independent loaded-byte and ABI verification from the same adopted image.",
+    "no_native_service_fallback": true,
+    "failures": "Retain every planned cell, timeout, refusal, infrastructure error, unknown operation and incomplete audit; no additional rounds or winner-only reporting."
+  },
+  "claims_before_execution": {
+    "actual_model_turns_completed": false,
+    "heldout_tasks_created": false,
+    "all_same_source_parent_gates_passed": false,
+    "real_mcp_cohort_passed": false,
+    "ndu_advantage_established": false,
+    "p1_closed": false
+  },
+  "preparation_status": "DRAFT_NOT_FROZEN; reconstructed after ephemeral executor loss, with state isolation clarified as contexts and slots. No task or model outcome exists."
+}
