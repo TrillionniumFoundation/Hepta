@@ -1,0 +1,97 @@
+name: HIA independent frontend read-call inlining
+
+on:
+  push:
+    branches:
+      - codex/hia-front-inline-reads-20261203-b1359
+    paths:
+      - '.github/workflows/hia-front-inline-reads-native.yml'
+      - 'tools/hia_front_inline_reads.py'
+      - 'tools/generate_hia_front_inline_reads.py'
+      - 'tools/build_hia_front_inline_reads_native.py'
+      - 'tools/qualify_hia_front_inline_reads_native.py'
+      - 'examples/hia_bootstrap/seed_front_inline_reads/**'
+      - 'tests/test_hia_front_inline_reads.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-frontend-component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HIA_EXPECTED_HEAD: ${{ github.sha }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Check all original sources and complete inverse transforms
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_front_inline_reads \
+            2>&1 | tee "$RUNNER_TEMP/hia-front-inline-source.log"
+          python -B tools/generate_hia_front_inline_reads.py --check
+      - name: Rebuild both complete original frontend ELFs before constructing candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 240s \
+            python -I -B tools/build_hia_front_inline_reads_native.py \
+              --bootstrap native/bootstrap/linux-x86_64/bin \
+              --expected-head "$HIA_EXPECTED_HEAD" \
+              --output "$RUNNER_TEMP/hia-front-inline-construction" \
+              2>&1 | tee "$RUNNER_TEMP/hia-front-inline-construction.log"
+      - name: Execute both native versions across all boundary and alias cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 240s \
+            python -I -B tools/qualify_hia_front_inline_reads_native.py \
+              --construction "$RUNNER_TEMP/hia-front-inline-construction" \
+              --expected-head "$HIA_EXPECTED_HEAD" \
+              --output "$RUNNER_TEMP/hia-front-inline-boundaries" \
+              2>&1 | tee "$RUNNER_TEMP/hia-front-inline-boundaries.log"
+      - name: Retain the exact source and hardware observations
+        if: always()
+        shell: bash
+        run: |
+          python -I -B - <<'PY'
+          from pathlib import Path
+          import json, os, platform, subprocess
+          root = Path(os.environ['RUNNER_TEMP'])
+          record = {'head': subprocess.check_output(['git', 'rev-parse', 'HEAD']).decode().strip(),
+                    'tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}']).decode().strip(),
+                    'tracked_status': subprocess.check_output(['git', 'status', '--porcelain=v1', '--untracked-files=no']).decode(),
+                    'machine': platform.machine(), 'cpu_count': os.cpu_count(),
+                    'affinity': sorted(os.sched_getaffinity(0)),
+                    'cpu_models': sorted({line.split(':', 1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name')})}
+          (root / 'hia-front-inline-source-hardware.json').write_text(json.dumps(record, indent=2) + '\n')
+          for directory, names in (
+              ('hia-front-inline-construction', ('FROZEN-PLAN.json', 'CONSTRUCTION.json')),
+              ('hia-front-inline-boundaries', ('FROZEN-PLAN.json', 'QUALIFICATION.json')),
+          ):
+              for name in names:
+                  path = root / directory / name
+                  if path.is_file():
+                      print('FRONTEND_COMPONENT_METADATA', directory + '/' + name, path.read_text())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-front-inline-native-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/hia-front-inline-source.log
+            ${{ runner.temp }}/hia-front-inline-source-hardware.json
+            ${{ runner.temp }}/hia-front-inline-construction/
+            ${{ runner.temp }}/hia-front-inline-construction.log
+            ${{ runner.temp }}/hia-front-inline-boundaries/
+            ${{ runner.temp }}/hia-front-inline-boundaries.log
+          if-no-files-found: error
+          compression-level: 1
