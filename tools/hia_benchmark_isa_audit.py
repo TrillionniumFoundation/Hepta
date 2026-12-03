@@ -97,8 +97,9 @@ def elf(data):
             target, info, addend = struct.unpack_from("<QQq", raw, at)
             kind, symbol = info & 0xffffffff, info >> 32
             if kind in (6, 7):  # GLOB_DAT and JUMP_SLOT: actual RTLD_NOW pointer
-                require(target not in relocations and addend == 0, "ambiguous imported pointer")
-                relocations[target] = {"name": symbol_name(section[6], symbol), "kind": kind}
+                require(target not in relocations, "ambiguous imported pointer")
+                relocations[target] = {"name": symbol_name(section[6], symbol),
+                                       "kind": kind, "addend": addend}
     return loads, relocations
 
 
@@ -316,6 +317,7 @@ def audit_loaded_symbols(path, symbols, *, observer=None, assembler=None):
                     slot = next_offset + disp
                     require(slot in image.relocations, "indirect transfer is not a declared ELF import")
                     imported = image.relocations[slot]
+                    require(imported["addend"] == 0, "imported call has an unregistered addend")
                     name = imported["name"]
                     address, = struct.unpack("<Q", image.bytes_at(slot, 8, False))
                     imported_key, imported_offset = locate(address)
