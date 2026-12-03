@@ -3,7 +3,7 @@ import hashlib,json,os,pathlib,stat,subprocess,sys
 ROOT=pathlib.Path(sys.argv[2]).resolve(strict=True)
 OUT=pathlib.Path(os.environ["RUNNER_TEMP"])/"bootstrap-proof-source-custody"
 OUT.mkdir(mode=0o700,exist_ok=True)
-BASE="951a1f8f10463a194e7121ff7fea082eb69cccc1"
+BASE="1459543db05885e62075aa5b57fc7fa7b5a982d8"
 OVERRIDES={}
 def run(*args):
  return subprocess.check_output(["git","-C",str(ROOT),*args],timeout=30)

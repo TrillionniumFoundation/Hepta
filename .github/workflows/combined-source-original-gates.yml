@@ -1,4 +1,4 @@
-name: Unified twelve-path original source and integration gates
+name: Unified source and exact Source8 fixture history
 on:
   push:
     branches:
@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 1
       - uses: actions/checkout@v4
         with:
-          ref: 951a1f8f10463a194e7121ff7fea082eb69cccc1
+          ref: 1459543db05885e62075aa5b57fc7fa7b5a982d8
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -162,7 +162,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 951a1f8f10463a194e7121ff7fea082eb69cccc1
+          ref: 1459543db05885e62075aa5b57fc7fa7b5a982d8
           path: product
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -173,7 +173,7 @@ jobs:
       - name: Independent complete Git execution copy for the original source-mutation control
         run: |
           git clone --no-hardlinks --no-checkout "$GITHUB_WORKSPACE/product" "$RUNNER_TEMP/dispatch-execution"
-          git -C "$RUNNER_TEMP/dispatch-execution" checkout --detach 951a1f8f10463a194e7121ff7fea082eb69cccc1
+          git -C "$RUNNER_TEMP/dispatch-execution" checkout --detach 1459543db05885e62075aa5b57fc7fa7b5a982d8
           python -I -B observer/.github/scripts/capture_dispatch_source.py before "$RUNNER_TEMP/dispatch-execution" execution
       - name: Original dispatch and complete current observer recovery controls
         working-directory: ${{ runner.temp }}/dispatch-execution
@@ -213,7 +213,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 951a1f8f10463a194e7121ff7fea082eb69cccc1
+          ref: 1459543db05885e62075aa5b57fc7fa7b5a982d8
           path: product
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -227,7 +227,7 @@ jobs:
         run: |
           python -I -B observer/.github/scripts/capture_prerequisite_source.py before "$GITHUB_WORKSPACE/product"
           git clone --no-hardlinks --no-checkout "$GITHUB_WORKSPACE/product" "$GITHUB_WORKSPACE/source-prerequisite-execution"
-          git -C "$GITHUB_WORKSPACE/source-prerequisite-execution" checkout --detach 951a1f8f10463a194e7121ff7fea082eb69cccc1
+          git -C "$GITHUB_WORKSPACE/source-prerequisite-execution" checkout --detach 1459543db05885e62075aa5b57fc7fa7b5a982d8
           python -I -B observer/.github/scripts/capture_prerequisite_source.py before "$GITHUB_WORKSPACE/source-prerequisite-execution" execution
       - name: Regenerate actual HIA sources
         run: |
