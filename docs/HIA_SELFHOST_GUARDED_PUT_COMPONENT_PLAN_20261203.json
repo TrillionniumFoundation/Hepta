@@ -1,0 +1,95 @@
+{
+  "authoring_cost": "unknown; not zero",
+  "baseline_source_commit": "c981ee2e9a51406803735c230177321c5cdf59b4",
+  "baseline_source_tree": "77e7e208f67ed5cfd6369548164e316feaf8cc17",
+  "blocks": 8,
+  "candidate_source_files": {
+    "examples/hia_bootstrap/selfhost.hepta": {
+      "bytes": 475265,
+      "sha256": "3cd8a65c5a56de29c1f5fe9a329e45486f94eff1606a9c0cdc3dccb8381d67a3"
+    },
+    "tests/test_hia_selfhost_word_io.py": {
+      "bytes": 8725,
+      "sha256": "c01c912af6435f658340bb4d8ebafdec057695c1008eea94f14ddc4a46ed80b9"
+    },
+    "tools/generate_hia_selfhost.py": {
+      "bytes": 91827,
+      "sha256": "3565c809b0f29277d86e73b191ed6965a9c1d37a1b6fc1d5d1ce0f0f3ee56e90"
+    }
+  },
+  "correctness": "Every emitted image must equal its fixed whole-file bytes/SHA, and B0-to-B1-to-B2 must reach the registered fixed point for each arm.",
+  "deployment": "not-executed",
+  "driver": {
+    "bytes": 8648,
+    "sha256": "2bf6f995295061c39ac7cb07cbb3454d4782fa98472378dc19b37974eaf446fa"
+  },
+  "host_policy": "Same Linux x86-64 host, Python, input bytes, flat ABI and output/workspace capacities. Collect actual CPU model/affinity/cgroup and load; do not infer physical host identity from container uname.",
+  "input_order": [
+    "baseline-source",
+    "candidate-source"
+  ],
+  "inputs": {
+    "baseline-source": {
+      "expected_image": {
+        "bytes": 641344,
+        "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+      },
+      "source": {
+        "bytes": 474960,
+        "sha256": "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359"
+      }
+    },
+    "candidate-source": {
+      "expected_image": {
+        "bytes": 642294,
+        "sha256": "07d5a3523746aaf33f8a427a61eb092f893a5c416b7f5304447e41dd5f0ba9bf"
+      },
+      "source": {
+        "bytes": 475265,
+        "sha256": "3cd8a65c5a56de29c1f5fe9a329e45486f94eff1606a9c0cdc3dccb8381d67a3"
+      }
+    }
+  },
+  "integration_decision": "Component results alone do not qualify a release or close the hosted original 180+3 full cold gate. Normal source authoring, derivation and matching cold remain required.",
+  "measurement": "Original native_elapsed_ns surrounds the actual native ABI entry. Child wall, complete call wall, preparation and total wall recorded separately. No rows removed or retried.",
+  "model": "not-executed",
+  "new_component_outer_cleanup_seconds": 3,
+  "new_component_outer_observation_seconds": 240,
+  "order": [
+    "baseline",
+    "candidate",
+    "candidate",
+    "baseline"
+  ],
+  "original_child_limits": {
+    "address_bytes": 268435456,
+    "core_dumpable": false,
+    "cpu_seconds": 10,
+    "output_capacity": 1048576,
+    "stack_bytes": 8388608,
+    "workspace_bytes": 1048576
+  },
+  "original_parent_per_call_seconds": 20,
+  "samples": 64,
+  "samples_per_arm_per_input": 16,
+  "schema": "hia.selfhost.guarded-put.component-plan.v1",
+  "scope": "Isolated real selfhost compiler component; no source manifest or cold qualification is inherited.",
+  "source_files": [
+    "tools/generate_hia_selfhost.py",
+    "examples/hia_bootstrap/selfhost.hepta",
+    "tests/test_hia_selfhost_word_io.py",
+    "tools/qualify_hia_selfhost.py",
+    "tools/hia_selfhost_child.py",
+    "benchmarks/hia_selfhost_guarded_put/component.py"
+  ],
+  "unchanged_observers": {
+    "tools/hia_selfhost_child.py": {
+      "bytes": 7375,
+      "sha256": "da86d7cb653761cc308feee8581e9e9536db8beb990bab32ecf3e51ce92f3b10"
+    },
+    "tools/qualify_hia_selfhost.py": {
+      "bytes": 78866,
+      "sha256": "8c9e40d2e7b4471a6e5aa621a3fdc00ff8d4d3a6936b5e300f23d8d12b3d6efb"
+    }
+  }
+}

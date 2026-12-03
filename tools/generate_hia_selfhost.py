@@ -1152,20 +1152,41 @@ def fail(w:mutbuf, code:u64) -> u64:
     return 0
 
 def put(w:mutbuf, at:u64, value:u64) -> u64:
+    # A whole checked store is valid only after this overflow-safe guard.
+    # Otherwise retain each ordered byte write before its original bounds
+    # failure. Advancing the two local scalars shares constants 1 and 8,
+    # keeping this compiler inside the existing instruction limit.
+    if at <= length(w) and length(w) - at >= 8:
+        word_store(w, at, value)
+        return 0
     store(w, at, value & 255)
-    store(w, at + 1, (value >> 8) & 255)
-    store(w, at + 2, (value >> 16) & 255)
-    store(w, at + 3, (value >> 24) & 255)
-    store(w, at + 4, (value >> 32) & 255)
-    store(w, at + 5, (value >> 40) & 255)
-    store(w, at + 6, (value >> 48) & 255)
-    store(w, at + 7, (value >> 56) & 255)
+    at = at + 1
+    value = value >> 8
+    store(w, at, value & 255)
+    at = at + 1
+    value = value >> 8
+    store(w, at, value & 255)
+    at = at + 1
+    value = value >> 8
+    store(w, at, value & 255)
+    at = at + 1
+    value = value >> 8
+    store(w, at, value & 255)
+    at = at + 1
+    value = value >> 8
+    store(w, at, value & 255)
+    at = at + 1
+    value = value >> 8
+    store(w, at, value & 255)
+    at = at + 1
+    value = value >> 8
+    store(w, at, value & 255)
     return 0
 
 def get(w:mutbuf, at:u64) -> u64:
     # A read has no prefix writes; the whole checked word preserves the same
-    # little-endian scalar and bounds failure. Generic put retains its exact
-    # original byte-prefix write/trap semantics.
+    # little-endian scalar and bounds failure. Generic put retains its
+    # original byte-prefix write/trap semantics for short ranges.
     return word_load(w, at)
 
 def state_put32(w:mutbuf, at:u64, value:u64) -> u64:
@@ -1979,6 +2000,7 @@ class Builder:
             if name=='length': return self.cast(self.op('buffer.len',args,'usize'),'u64')
             if name=='byte': return self.cast(self.op('buffer.load',[args[0],self.cast(args[1],'usize')],'u8'),'u64')
             if name=='word_load': return self.op('buffer.load.u64.le',[args[0],self.cast(args[1],'usize')],'u64')
+            if name=='word_store': return self.op('buffer.store.u64.le',[args[0],self.cast(args[1],'usize'),self.cast(args[2],'u64')])
             if name=='store': return self.op('buffer.store',[args[0],self.cast(args[1],'usize'),self.cast(args[2],'u8')])
             if name=='fill_range': return self.op('buffer.fill_range',[args[0],self.cast(args[1],'usize'),self.cast(args[2],'usize'),self.cast(args[3],'u8')])
             if name=='choose':
