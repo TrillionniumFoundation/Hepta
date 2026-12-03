@@ -1,0 +1,34 @@
+{
+  "schema": "hepta.hia.reference-word-local-observer-holds.v1",
+  "source_head": "4821f9b8c6c0541c13276521e58c056c30078897",
+  "observer_sha256": "64d0208dfb5a4f4efbc9cd3576e44935c126660bb4d4b6a849996ee7ab2dd019",
+  "attempts": [
+    {
+      "attempt": "local-primary-python",
+      "host_cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "python_version": "3.12.16",
+      "result": "HOLD",
+      "reason": "Host primary Python fcntl module does not expose F_ADD_SEALS",
+      "failure_before_fork": true,
+      "target_ELF_executions": 0,
+      "mapped_controls_completed": 0,
+      "timed_calls_completed": 0,
+      "affinity_restored": true
+    },
+    {
+      "attempt": "local-system-python",
+      "host_cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "python_version": "3.13.5",
+      "result": "HOLD",
+      "reason": "PTRACE_TRACEME rejected with EPERM before target exec",
+      "sealed_stdin_verified": true,
+      "python_observer_child_reaped": true,
+      "target_ELF_executions": 0,
+      "mapped_controls_completed": 0,
+      "timed_calls_completed": 0,
+      "affinity_restored": true
+    }
+  ],
+  "mapping_requirement_not_bypassed": true,
+  "no_local_speed_claim": true
+}
