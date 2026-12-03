@@ -2,9 +2,9 @@
 from pathlib import Path
 import argparse,hashlib,io,json,os,re,stat,subprocess,sys,tarfile,time,traceback
 
-BASE='e6891d9f071e4b2aec7e4c258032ab3b7885d47b'
-BASE_TREE='486001e9da0d0d381c2d123c3a80f386e3618a7c'
-OVERLAY_TREE='f631443f0f1aa38969afca412cc0073febd0f603'
+BASE='7bf01686d70bf33a8b573bc88cfc08ab7de711d8'
+BASE_TREE='7b7aae76c35346444daba504eb092c4b535d2f87'
+OVERLAY_TREE='5f906055103a35df9122b1bc8e6364d67ce69072'
 ROOT_COMMIT='10d5d035788cf61cad9db5cb83063d4d0e777fa7'
 ROOT_PARENT='5622dafbcfa10ad0c6f99214994ee7dcf71523e0'
 ROOT_PARENT_TREE='3987d656b5baf0138abe2ad8500f798a72bd45f5'
@@ -123,7 +123,7 @@ def main():
    meta,name=record.split(b'\t',1);mode,kind,blob=meta.decode().split();name=name.decode()
    require(kind=='blob' and mode in ('100644','100755') and name not in rows and not name.startswith('/') and '..' not in Path(name).parts,'source tree shape')
    rows[name]={'git_mode':mode,'git_blob':blob}
-  require(len(rows)==8595,'full U14 source count')
+  require(len(rows)==8595,'full U15 source count')
   return rows
  def inventory(tracked):
   rows={}
@@ -134,7 +134,7 @@ def main():
   return rows
  def same_bytes(a,b):return all(a[n]['git_blob']==b[n]['git_blob'] and a[n]['git_mode']==b[n]['git_mode'] for n in a) and set(a)==set(b)
  try:
-  require(git('rev-parse','HEAD').decode().strip()==BASE and git('rev-parse','HEAD^{tree}').decode().strip()==BASE_TREE,'exact U14 checkout')
+  require(git('rev-parse','HEAD').decode().strip()==BASE and git('rev-parse','HEAD^{tree}').decode().strip()==BASE_TREE,'exact U15 checkout')
   require(not git('status','--porcelain=v1'),'clean initial source')
   tracked=tree_rows();before=inventory(tracked)
   require(all(before[n]['git_blob']==tracked[n]['git_blob'] for n in tracked),'all 8595 original Git bytes')
@@ -148,11 +148,11 @@ def main():
    require(pin(raw)==row['after'] and before[name]['git_blob']==row['before_git'],'full overlay bytes '+name)
    target=source/name;target.write_bytes(raw);target.chmod(0o755 if before[name]['git_mode']=='100755' else 0o644)
    require(read(target)[0]==raw,'actual overlay readback');overlay_paths.append(name)
-  require(len(overlay_paths)==len(set(overlay_paths))==5,'exact five overlays')
+  require(len(overlay_paths)==len(set(overlay_paths))==1,'exact one source-history author overlay')
   git('add','--',*overlay_paths)
   require(git('write-tree').decode().strip()==OVERLAY_TREE,'exact reviewed overlay Git tree')
   overlay=inventory(tracked);report['overlay_inventory']=write(out/'overlay-source-inventory.json',wire(overlay))
-  require({n for n in tracked if before[n]['git_blob']!=overlay[n]['git_blob']}==set(overlay_paths),'only five source overlays')
+  require({n for n in tracked if before[n]['git_blob']!=overlay[n]['git_blob']}==set(overlay_paths),'only one source-history author overlay')
   run('normal-seed-front-author',[sys.executable,'-B','-m','tools.generate_hia_seed_front_bulk'])
   regenerated=inventory(tracked)
   report['normal_generator_inventory']=write(out/'normal-generator-source-inventory.json',wire(regenerated))
@@ -163,7 +163,7 @@ def main():
   match=re.search(r'      - name: Regenerate actual HIA sources\n        run: \|\n((?:          [^\n]*\n)+)',workflow.decode())
   require(match is not None,'one original generation loop')
   body=''.join(line[10:] for line in match.group(1).splitlines(keepends=True));components=body.split('for component in ',1)[1].split('; do',1)[0].split()
-  require(len(components)==127 and len(set(components))==127,'127 original unique U14 generators')
+  require(len(components)==127 and len(set(components))==127,'127 original unique U15 generators')
   script=out/'original-core-generation.sh';report['original_generator_script']=write(script,body.encode(),0o500)
   run('original-127-generators-before-native-prepare',['/bin/bash',str(script)])
   require(same_bytes(overlay,inventory(tracked)),'original 127 source authoring changed reviewed overlay')

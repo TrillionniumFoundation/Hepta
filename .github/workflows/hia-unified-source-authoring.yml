@@ -1,8 +1,8 @@
-name: Explicit U14 unified source authoring
+name: Explicit U15 source-history native authoring
 on:
   push:
     branches:
-      - 'codex/evidence-unified-source-u15-20261203-a0c846c577cc-v3'
+      - 'codex/evidence-unified-source-u16-20261203-a0c846c577cc-v1'
 permissions:
   contents: read
 jobs:
@@ -19,10 +19,10 @@ jobs:
           path: observer
           fetch-depth: 1
           persist-credentials: false
-      - name: Check out exact U14 with all cumulative source fixes
+      - name: Check out exact U15 with all cumulative source fixes
         uses: actions/checkout@v4
         with:
-          ref: e6891d9f071e4b2aec7e4c258032ab3b7885d47b
+          ref: 7bf01686d70bf33a8b573bc88cfc08ab7de711d8
           path: source
           fetch-depth: 2
           persist-credentials: false
@@ -56,14 +56,14 @@ jobs:
             --observer "$GITHUB_WORKSPACE/observer" \
             --roots "$GITHUB_WORKSPACE/original-root-custody" \
             --native-python "${{ steps.native_python.outputs.python-path }}" \
-            --output "$RUNNER_TEMP/unified-source-u15-authoring"
+            --output "$RUNNER_TEMP/unified-source-u16-authoring"
       - name: Preserve all original authoring inputs outputs and failures
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: unified-source-u15-authoring-complete
+          name: unified-source-u16-authoring-complete
           if-no-files-found: warn
           compression-level: 3
           retention-days: 30
-          path: ${{ runner.temp }}/unified-source-u15-authoring
+          path: ${{ runner.temp }}/unified-source-u16-authoring
 
