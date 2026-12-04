@@ -1,0 +1,25 @@
+--- before/prepare_clean_d30.py
++++ after/prepare_clean_d30_v2.py
+@@ -16,7 +16,7 @@
+ 
+ BASE = Path('/home/alex/HeptaRuntimeTasks/hia-d30-cold-private-dictionary-source-a0c846c577cc-v1')
+ REFERENCE = BASE / 'reference'
+-OUT = BASE / 'prepare-evidence'
++OUT = BASE / 'prepare-evidence-v2'
+ HEAD = 'cebadcf62caa95c50ba989751963c5edc82b42de'
+ TREE = 'a9d166a94f1398bee7841a74c4b65b53fece69af'
+ BRANCH = 'codex/hia-unified-native-delivery-d30-20261204-a0c846c577cc'
+@@ -130,11 +130,11 @@
+         command = ['/usr/bin/gh', 'repo', 'clone', 'TrillionniumFoundation/Hepta', str(REFERENCE), '--',
+                    '--depth=1', '--single-branch', '--no-tags', '--branch', BRANCH]
+         report['argv'] = command
+-        report['clone_data_budget_seconds'] = 300
++        report['clone_data_budget_seconds'] = 180
+         report['clone_cleanup_seconds'] = 3
+         result = module.run_owned(command, cwd=str(BASE), env=env,
+                                   stdout_path=OUT / 'clone.stdout', stderr_path=OUT / 'clone.stderr',
+-                                  receipt_path=OUT / 'clone.owner.json', qualification_seconds=300, cleanup_seconds=3)
++                                  receipt_path=OUT / 'clone.owner.json', qualification_seconds=180, cleanup_seconds=3)
+         report['clone'] = result
+         assert result['status'] == 'OWNED_PROCESS_COMPLETED' and result['returncode'] == 0 and not result['timed_out']
+         cleanup = result['cleanup']
