@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/replay_hia_native_cold.py", line 33, in <module>
+    main()
+    ~~~~^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/replay_hia_native_cold.py", line 26, in main
+    report = replay(args.output)
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/replay_hia_native_cold.py", line 19, in replay
+    return replay_native_cold(output)
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/build_hia_native_distribution.py", line 681, in replay_native_cold
+    receipt, sources, captured, observer = _invoke_distribution(
+                                           ~~~~~~~~~~~~~~~~~~~~^
+        requested.with_suffix(".native-cold"), cold_only=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/build_hia_native_distribution.py", line 600, in _invoke_distribution
+    stdout = _native_call(control, "native-owner", command, timeout, observer)
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/build_hia_native_distribution.py", line 141, in _native_call
+    _require(child.returncode == 0 and stderr_raw == b"",
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             "native product construction failed: " + label)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/build_hia_native_distribution.py", line 43, in _require
+    raise ValueError(message)
+ValueError: native product construction failed: native-owner

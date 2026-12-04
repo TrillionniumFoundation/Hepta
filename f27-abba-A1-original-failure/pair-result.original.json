@@ -1,0 +1,72 @@
+{
+  "all_four_original_cold_gates_passed": false,
+  "cases": [
+    {
+      "completed_ns": 1796405978347693044,
+      "label": "A1",
+      "original_command_elapsed_ns": 396489526512,
+      "reader_or_custody_error": "Traceback (most recent call last):\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/inputs/run_pair.py\", line 160, in main\n    result['readback']=validate_case(out,source,request['heads'][key],variants[key],expected_phases,child.returncode)\n                       ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/inputs/run_pair.py\", line 52, in validate_case\n    owners[stage]=owner(raw)\n                  ~~~~~^^^^^\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/inputs/pair_common.py\", line 150, in owner\n    assert w[4] <= w[19] <= w[23] <= w[20]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+      "returncode": 1,
+      "rusage_children_after": {
+        "ru_inblock": 1809512,
+        "ru_maxrss": 75008,
+        "ru_nivcsw": 13234,
+        "ru_nvcsw": 942651,
+        "ru_oublock": 1895880,
+        "ru_stime": 12.780501,
+        "ru_utime": 168.232326
+      },
+      "rusage_children_before": {
+        "ru_inblock": 752760,
+        "ru_maxrss": 48288,
+        "ru_nivcsw": 23,
+        "ru_nvcsw": 8334,
+        "ru_oublock": 0,
+        "ru_stime": 0.166651,
+        "ru_utime": 0.562755
+      },
+      "rusage_maxrss_is_cumulative_process_children_high_water_not_per_case_peak": true,
+      "source_head": "4cbb60195bc18eb7c9d82d08a5813b2e6b3de64f",
+      "source_tree": "58c0fd66fe006cba4925273971bec23b716a371f",
+      "status": "STOPPED_READER_OR_CUSTODY_FAILURE",
+      "stderr": {
+        "bytes": 1851,
+        "git_blob": "14834acf890273c527a825a115fa37d8aa3efb00",
+        "sha256": "b14ef71a16221a6fc60d79e604cc19b6e65a21f01ce2359c3806b13b0b78afef"
+      },
+      "stdout": {
+        "bytes": 630,
+        "git_blob": "4b8d8a238a42bb276ed5fb970ad546da54bd4742",
+        "sha256": "73f306afbbbc078cbeaa8545cfb6a7e2cc6fe1a60aba3e364e9b47fa4ec010c2"
+      }
+    },
+    {
+      "label": "B1",
+      "status": "NOT_STARTED_PREDECESSOR_CUSTODY_OR_READER_FAILURE"
+    },
+    {
+      "label": "B2",
+      "status": "NOT_STARTED_PREDECESSOR_CUSTODY_OR_READER_FAILURE"
+    },
+    {
+      "label": "A2",
+      "status": "NOT_STARTED_PREDECESSOR_CUSTODY_OR_READER_FAILURE"
+    }
+  ],
+  "cpu_or_rss_peak_not_inferred_from_cumulative_fields": true,
+  "elapsed_ns": 399398560641,
+  "halted_before_next_case": true,
+  "historical_failures_reclassified": false,
+  "installed_image_qualified": false,
+  "materialization_elapsed_ns": 26681567274,
+  "native_authoring_and_original_delivery_costs_retained_separately": true,
+  "order": [
+    "A1",
+    "B1",
+    "B2",
+    "A2"
+  ],
+  "performance_gain_claimed": false,
+  "schema": "hepta.original-cold-abba-result.v1",
+  "whole_ci_qualified": false
+}

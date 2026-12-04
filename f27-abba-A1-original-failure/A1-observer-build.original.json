@@ -1,0 +1,43 @@
+{
+  "calls": [
+    {
+      "argv": [
+        "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/native/frontend/linux-x86_64/bin/hia-native-distribution",
+        "--source",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1",
+        "--bootstrap",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/native/bootstrap/linux-x86_64/bin",
+        "--frontend",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/native/frontend/linux-x86_64/bin",
+        "--output",
+        "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/results/A1/runtime/hia-cold.native-cold",
+        "--cold-only"
+      ],
+      "elapsed_ns": 394816509743,
+      "label": "native-owner",
+      "native_descendants_only": false,
+      "pid": 2308291,
+      "returncode": 74,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal": true,
+      "timeout_seconds": 756
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/build_hia_native_distribution.py\", line 600, in _invoke_distribution\n    stdout = _native_call(control, \"native-owner\", command, timeout, observer)\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/build_hia_native_distribution.py\", line 141, in _native_call\n    _require(child.returncode == 0 and stderr_raw == b\"\",\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             \"native product construction failed: \" + label)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/tools/build_hia_native_distribution.py\", line 43, in _require\n    raise ValueError(message)\nValueError: native product construction failed: native-owner\n",
+  "frontend_manifest": {
+    "bytes": 7090,
+    "path": "/home/qian-qi/HeptaRuntimeTasks/hia-f27-paired-cold-a0c846c577cc-v1/worktrees/A1/native/frontend/linux-x86_64/manifest.json",
+    "sha256": "3535e494fd6d9b621e47d7da1c74063eb13286254dd48a4b0261866aa3ffde49"
+  },
+  "passed": false,
+  "qualification_granted_by_bridge": false,
+  "schema": "hepta.hia.native-distribution-pep-observer.v1",
+  "source_head": "4cbb60195bc18eb7c9d82d08a5813b2e6b3de64f"
+}
