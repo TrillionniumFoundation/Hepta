@@ -1141,7 +1141,7 @@ def with_raw_index_bypass(source):
     return source.replace(before, after).replace(store_before, store_after) + '\n' + RAW_INDEX_ENABLED
 
 
-def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None):
+def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_word_reductions=None):
     if type(digest_memo) is not bool:
         raise ValueError("digest_memo must be an explicit boolean")
     # Retained frame/word controls select their complete historical author
@@ -1152,6 +1152,10 @@ def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None):
         raw_index_bypass = digest_memo
     if type(raw_index_bypass) is not bool:
         raise ValueError("raw_index_bypass must be an explicit boolean")
+    if codec_word_reductions is None:
+        codec_word_reductions = digest_memo
+    if type(codec_word_reductions) is not bool:
+        raise ValueError("codec_word_reductions must be an explicit boolean")
     from tools.hia_cold_chunk_digest_memo import add_digest_memo
     body = add_digest_memo(SOURCE) if digest_memo else SOURCE
     if raw_index_bypass:
@@ -1192,7 +1196,8 @@ def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None):
                     raise ValueError('unexpected get call shape')
                 node.func = ast.copy_location(ast.Name(id='word_load', ctx=ast.Load()), node.func)
             return node
-    text = specialize(ast.unparse(ast.fix_missing_locations(InlineWordReads().visit(tree))), packing=True)
+    text = specialize(ast.unparse(ast.fix_missing_locations(InlineWordReads().visit(tree))),
+                      packing=True, word_reductions=codec_word_reductions)
     return guarded_driver_frame(text) if word else text
 
 

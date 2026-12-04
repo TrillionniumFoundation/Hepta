@@ -22,6 +22,8 @@ from hepta.hia_slot_operations_protocol import (
 from tools.generate_hia_selfhost import compact_authoring_cfg, total_scalar_functions
 from tools.generate_hia_service_context import ContextBuilder
 
+SOURCE_PROFILE = 'hepta.hia.slot-complete-ranges.v1'
+
 
 PROTOCOL = r'''
 def slot_operations(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -870,6 +872,143 @@ def _bind_initial_word_arguments(fn):
     return fn
 
 
+def _complete_checksum(text):
+    """Execute all twenty-three words directly when the complete state fits.
+
+    This is a new HIA source profile. The remaining short-buffer path is the
+    complete original checksum loop and still invokes the retained word helper.
+    Every operation in either generated path has its actual interpreter tick.
+    """
+    start = text.index('def checksum(w:mutbuf) -> u64:\n')
+    end = text.index('\ndef seal(', start)
+    original = text[start:end]
+    header, body = original.split('\n', 1)
+    expected = PROTOCOL[PROTOCOL.index('def checksum(w:mutbuf) -> u64:\n'):PROTOCOL.index('\ndef seal(')]
+    if original != expected:
+        raise ValueError('complete original checksum source changed')
+    complete = [header, '    if length(w) >= 192:',
+                '        value = 1469598103934665603']
+    for index in range(24):
+        if index != 10:
+            complete.append('        value = ((value << 7) | (value >> 57)) ^ word_load(w, ' + str(index * 8) + ')')
+    complete.append('        return value')
+    return text[:start] + '\n'.join(complete) + '\n' + body + text[end:]
+
+
+def _complete_zero_scans(text):
+    """Keep short scans while reading complete, fixed ranges as actual words."""
+    scans = (
+        ('    i = 0\n    while i < 192:\n'
+         '        if byte(w, i) != 0:\n'
+         '            return 4294967293\n'
+         '        i = i + 1\n', range(24), 4294967293),
+        ('    i = 13\n    while i < 24:\n'
+         '        if get(w, i) != 0:\n'
+         '            return 0\n'
+         '        i = i + 1\n', range(13, 24), 0),
+    )
+    for original, indices, refused in scans:
+        if text.count(original) != 1:
+            raise ValueError('complete original zero-scan source changed')
+        complete = ['    if length(w) >= 192:']
+        for index in indices:
+            complete.extend((
+                '        if word_load(w, ' + str(index * 8) + ') != 0:',
+                '            return ' + str(refused)))
+        complete.append('    else:')
+        complete.extend('    ' + line for line in original.splitlines())
+        text = text.replace(original, '\n'.join(complete) + '\n')
+    return text
+
+
+def _complete_reserved_request(text):
+    """Read only the eight words after the existing exact request-size check."""
+    prefix = ('def slot_operations(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n'
+              '    if length(s) != 128 or length(o) != 96 or length(w) != 192:\n'
+              '        return 4294967293\n')
+    original = ('    i = 64\n    while i < 128:\n'
+                '        if read_word(s, i) != 0:\n'
+                '            return 4294967293\n'
+                '        i = i + 8\n')
+    if text.count(prefix) != 1 or text.count(original) != 1:
+        raise ValueError('complete request range proof changed')
+    replacement = []
+    for offset in range(64, 128, 8):
+        replacement.extend(('    if word_load(s, ' + str(offset) + ') != 0:',
+                            '        return 4294967293'))
+    return text.replace(original, '\n'.join(replacement) + '\n')
+
+
+def _complete_state_reader(text):
+    """Keep the original validator for short states, with literal full reads."""
+    start = text.index('def valid_state(w:mutbuf) -> u64:\n')
+    end = text.index('\ndef advance(', start)
+    original = text[start:end]
+    node = ast.parse(original).body[0]
+    class CompleteReads(ast.NodeTransformer):
+        count = 0
+        def visit_Call(self, call):
+            if (isinstance(call.func, ast.Name) and call.func.id == 'get'
+                    and len(call.args) == 2 and not call.keywords
+                    and isinstance(call.args[0], ast.Name) and call.args[0].id == 'w'
+                    and isinstance(call.args[1], ast.Constant)
+                    and type(call.args[1].value) is int):
+                index = call.args[1].value
+                if not 0 <= index < 24:
+                    raise ValueError('complete state literal read escaped its range')
+                self.count += 1
+                return ast.Call(func=ast.Name(id='word_load', ctx=ast.Load()),
+                    args=[call.args[0], ast.Constant(value=index * 8)], keywords=[])
+            return self.generic_visit(call)
+    transform = CompleteReads()
+    node = transform.visit(node)
+    if transform.count != 20:
+        raise ValueError('complete state literal-read inventory changed')
+    current = ast.unparse(ast.fix_missing_locations(node))
+    header, body = original.split('\n', 1)
+    _, complete_body = current.split('\n', 1)
+    replacement = (header + '\n    if length(w) >= 192:\n'
+        + '\n'.join('    ' + line for line in complete_body.splitlines())
+        + '\n' + body)
+    return text[:start] + replacement + text[end:]
+
+
+def _complete_entry_readers(text):
+    """Lower literal reads only after the entry's unchanged exact-size guard."""
+    start = text.index('def slot_operations(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n')
+    end = text.index('\ndef initialize(', start)
+    node = ast.parse(text[start:end]).body[0]
+    expected = ast.parse(
+        'if length(s) != 128 or length(o) != 96 or length(w) != 192:\n'
+        '    return 4294967293\n').body[0]
+    if ast.dump(node.body[0], include_attributes=False) != ast.dump(expected, include_attributes=False):
+        raise ValueError('complete entry buffer extent proof changed')
+    class CompleteReads(ast.NodeTransformer):
+        count = 0
+        def visit_Call(self, call):
+            if (isinstance(call.func, ast.Name) and call.func.id in ('get', 'read_word')
+                    and len(call.args) == 2 and not call.keywords
+                    and isinstance(call.args[0], ast.Name)
+                    and isinstance(call.args[1], ast.Constant)
+                    and type(call.args[1].value) is int):
+                helper, buffer, index = call.func.id, call.args[0].id, call.args[1].value
+                offset = index * 8 if helper == 'get' else index
+                if (helper, buffer) not in (('get', 'w'), ('read_word', 's')):
+                    raise ValueError('complete entry read uses an unproved buffer')
+                extent = 192 if buffer == 'w' else 128
+                if not 0 <= offset <= extent - 8:
+                    raise ValueError('complete entry literal read escaped its range')
+                self.count += 1
+                return ast.Call(func=ast.Name(id='word_load', ctx=ast.Load()),
+                    args=[call.args[0], ast.Constant(value=offset)], keywords=[])
+            return self.generic_visit(call)
+    transform = CompleteReads()
+    node.body[1:] = [transform.visit(statement) for statement in node.body[1:]]
+    if transform.count != 22:
+        raise ValueError('complete entry literal-read inventory changed')
+    return text[:start] + ast.unparse(ast.fix_missing_locations(node)) + '\n' + text[end:]
+
+
 def source_program(*, word_memory=True):
     if type(word_memory) is not bool:
         raise ValueError('Slot word-memory authoring selection must be an exact bool')
@@ -882,7 +1021,8 @@ def source_program(*, word_memory=True):
     values = {**PORT, 'REQUEST_MAGIC': REQUEST_MAGIC, 'RESULT_MAGIC': RESULT_MAGIC,
               'STATE_MAGIC': STATE_MAGIC, 'MAX_PORT': len(PORTS)}
     source = re.sub(r'@([A-Za-z_][A-Za-z_0-9]*)@', lambda match: str(values[match[1]]), text)
-    return _straight_word_helpers(source) if word_memory else source
+    return _complete_entry_readers(_complete_state_reader(_complete_reserved_request(
+        _complete_zero_scans(_complete_checksum(_straight_word_helpers(source)))))) if word_memory else source
 
 
 class SlotBuilder(ContextBuilder):

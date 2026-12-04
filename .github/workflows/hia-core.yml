@@ -37,8 +37,6 @@ jobs:
             tests.test_hia_word_memory.WordMemoryTests \
             tests.test_hia_selfhost_immediates.ImmediateSourceTests \
             tests.test_hia_static_budget_word_memory.StaticBudgetWordMemorySourceTests \
-            tests.test_hia_slot_word_memory.SlotWordMemorySourceTests \
-            tests.test_hia_slot_straight_words.SlotStraightWordSourceTests \
             tests.test_hia_store_file_capture_word_memory.StoreFileCaptureWordMemorySourceTests
       - name: Versioned Slot snapshot capture and source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
@@ -47,14 +45,15 @@ jobs:
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_slot_observer_capture.SnapshotCaptureTests \
             tests.test_hia_slot_public_observations_v4
-      - name: Slot fixed-word original and complete packet Source controls
+      - name: Slot complete ranges and retained original Source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30
         env:
           HEPTA_HIA_SLOT_FIXED_WORD_EVIDENCE: ${{ runner.temp }}/hia-slot-fixed-word-source
+          HEPTA_HIA_SLOT_COMPLETE_RANGE_EVIDENCE: ${{ runner.temp }}/hia-slot-complete-range-source
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_slot_fixed_words.SlotFixedWordSourceTests \
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_slot_complete_ranges.SlotCompleteRangeSourceTests \
             2>&1 | tee "$RUNNER_TEMP/hia-slot-fixed-word-source.log"
       - name: Complete original executable-capture Source three methods
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
@@ -85,6 +84,7 @@ jobs:
           path: |
             ${{ runner.temp }}/hia-slot-fixed-word-source/
             ${{ runner.temp }}/hia-slot-fixed-word-source.log
+            ${{ runner.temp }}/hia-slot-complete-range-source/
             ${{ runner.temp }}/hia-executable-capture-source/
             ${{ runner.temp }}/hia-executable-capture-source.log
             ${{ runner.temp }}/hia-executable-capture-receipt-source/
@@ -1406,7 +1406,8 @@ jobs:
           print('installed worker admission: exact digest input, full 8 MiB, invalid inputs suppressed')
           PYWR
           HIA_TEST_WORKER_PREPARE_EXE="$installed/hia-worker-prepare" \
-            python -B -m unittest tests.test_hia_worker_prepare
+          HIA_TEST_ADMISSION_EVIDENCE_DIR="$RUNNER_TEMP/hia-provider-admission" \
+            python -B -m unittest tests.test_hia_worker_prepare tests.test_hia_worker_admission -v
           HIA_TEST_CORE_TOTALITY_EXE="$installed/hia-totality-core" \
             python -B -m unittest tests.test_hia_core_admission_cli.CoreTotalityExecutableTests
           env -i PATH= "$installed/hia-native" assemble < examples/hia_bootstrap/mcp_connection.hepta \
@@ -3490,6 +3491,7 @@ jobs:
             ${{ runner.temp }}/workspace-pipeline/
             ${{ runner.temp }}/patch-result/
             ${{ runner.temp }}/worker-prepare/
+            ${{ runner.temp }}/hia-provider-admission/
             ${{ runner.temp }}/worker-request/
             ${{ runner.temp }}/json-wire-cache-fixture/
             ${{ runner.temp }}/json-wire-entry-fixture/

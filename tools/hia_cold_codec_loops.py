@@ -65,7 +65,7 @@ def decoder_words(function):
     return ast.parse(text).body[0]
 
 
-def repeat_groups(function):
+def repeat_groups(function, *, word_reductions=False):
     """Group only long RLE runs; the first mismatch and old tail stay exact."""
     text = ast.unparse(function)
     before = '''            while pos + count * 8 + 8 <= size and word_load(w, 700000 + pos + count * 8) == value:
@@ -78,10 +78,19 @@ def repeat_groups(function):
         f' and word_load(w, 700000 + pos + (count + {i}) * 8) == value'
         for i in range(8))
     grouped += ':\n                count = count + 8\n'
+    if word_reductions:
+        # The loop admits every word in this complete 64-byte raw range.
+        # XOR/OR is zero exactly when all words equal the original value;
+        # the retained scalar tail still finds the first differing word.
+        grouped = '            while pos + count * 8 + 64 <= size and ('
+        grouped += ' | '.join(
+            f'(word_load(w, 700000 + pos + (count + {i}) * 8) ^ value)'
+            for i in range(8))
+        grouped += ') == 0:\n                count = count + 8\n'
     return ast.parse(text.replace(before, grouped + before)).body[0]
 
 
-def equality_groups(function):
+def equality_groups(function, *, word_reductions=False):
     """Compare every original word in the original order, then the old tail."""
     text = ast.unparse(function)
     before = '''    while i + 8 <= size:
@@ -95,10 +104,22 @@ def equality_groups(function):
         f'word_load(w, 700000 + i + {i * 8}) != word_load(w, 940000 + i + {i * 8})'
         for i in range(8))
     grouped += ':\n            return 0\n        i = i + 64\n'
+    if word_reductions:
+        # All eight pairs are within the same proven complete raw/decoded
+        # ranges. XOR/OR changes only branch structure, never the bytes tested.
+        grouped = '    while i + 64 <= size:\n        if ('
+        grouped += ' | '.join(
+            f'(word_load(w, 700000 + i + {j * 8}) ^ word_load(w, 940000 + i + {j * 8}))'
+            for j in range(8))
+        grouped += ') != 0:\n            return 0\n        i = i + 64\n'
     return ast.parse(text.replace(before, grouped + before)).body[0]
 
 
-def specialize(source, *, packing=False):
+def specialize(source, *, packing=False, word_reductions=False):
+    if type(word_reductions) is not bool:
+        raise ValueError('private codec word reductions must be explicit boolean')
+    if word_reductions and not packing:
+        raise ValueError('word reductions require the private packing actor')
     tree = ast.parse(source)
     entry = tree.body[0]
     if (not isinstance(entry, ast.FunctionDef) or entry.name != 'advance'
@@ -135,7 +156,7 @@ def specialize(source, *, packing=False):
             DisjointCopies().visit(guarded)
             changed.add(name)
         elif packing and name == 'pack_chunk_rle':
-            function = repeat_groups(function)
+            function = repeat_groups(function, word_reductions=word_reductions)
             DisjointCopies().visit(function)
             changed.add(name)
         elif packing and name in ('pack_lz', 'pack_chunk'):
@@ -144,7 +165,7 @@ def specialize(source, *, packing=False):
             DisjointCopies().visit(function)
             changed.add(name)
         elif packing and name == 'chunk_equal':
-            function = equality_groups(function)
+            function = equality_groups(function, word_reductions=word_reductions)
             changed.add(name)
         tree.body[index] = function
     expected = {'unpack_chunk', 'copy_forward'}

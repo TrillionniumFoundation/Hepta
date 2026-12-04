@@ -56,8 +56,8 @@ def call(program, raw, size, *, workspace=WORK, source_size=8, output_size=8):
 class ColdJournalRawBypassTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.old = driver.policy_source(raw_index_bypass=False)
-        cls.new = driver.policy_source()
+        cls.old = driver.policy_source(raw_index_bypass=False, codec_word_reductions=False)
+        cls.new = driver.policy_source(codec_word_reductions=False)
         cls.probe = driver.document(ENTRY + driver.RAW_INDEX_ENABLED, 'raw_index_bypass_probe')
 
     def test_frozen_u21_and_current_normal_authors_and_packer_are_exact(self):

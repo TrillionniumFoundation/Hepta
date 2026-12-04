@@ -7,6 +7,7 @@ on:
       - 'tools/build_hia_*.py'
       - 'tools/hia_native_sdist.py'
       - 'tests/test_hia_native_sdist_declared_sources.py'
+      - 'tests/test_hia_worker_prepare_component.py'
       - 'tests/test_hia_release_install.py'
       - 'tools/author_hia_native_distribution_frontend.py'
       - 'tools/export_hia_native_cold_bootstrap.py'
@@ -195,10 +196,14 @@ jobs:
       - name: Qualify digest memo sources and the complete current native frame
         id: digest_memo
         shell: bash
+        env:
+          HIA_TEST_NATIVE_COMPONENT_ROOT_RECEIPT: ${{ env.HIA_DERIVATION }}/original-roots/original-roots.json
         run: |
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
-            tests.test_hia_cold_chunk_digest_memo tests.test_hia_cold_driver_frame \
+            tests.test_hia_cold_chunk_digest_memo tests.test_hia_cold_codec_word_reductions \
+            tests.test_hia_worker_prepare_component \
+            tests.test_hia_cold_driver_frame \
             tests.test_hia_cold_bulk_word tests.test_hia_cold_driver_frame_current \
             2>&1 | tee "$HIA_DERIVATION/digest-memo-source-tests.log"
           mkdir "$HIA_DERIVATION/digest-memo-empty-cache"
