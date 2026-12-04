@@ -1,6 +1,6 @@
 # 审计证据索引
 
-最新结果：[2026-12-04 16:35 EST 快照](checkpoint-20261204-2135.md)。#384 和 9e 完整 Rust 门已通过，7ae 完整来源门通过并发布 #385，集合安装器正常 SHA 绑定修复发布 #1180；产品冷启动、完整安装、Agent 证明桥与平台资格继续分别验收。
+最新结果：[2026-12-04 18:28 EST 快照](checkpoint-20261204-2328.md)。F8b完整cold、6ed完整来源门、7ae三套Rust和原历史native整工作流通过；原common轨迹HOLD、首次MCP启动exit65/UNKNOWN、冻结证明线和平台资格继续分别处理。
 
 最新已核结果见 [2026-12-04 15:55 EST 更新](checkpoint-20261204-2055.md)。[15:21 EST 记录](checkpoint-20261204-2021.md)作为较早快照保留；后续结果按各自提交与原任务解释。
 
@@ -106,3 +106,35 @@ SSH 退出窗口修复的精确三个已发布源码、静态 REA no-op 与原 U
 | [d67-original-master-timing-decoded.json](d67-original-master-timing-decoded.json) | D67既有成功master收据完整身份、计划与归档校核 |
 | [archive-getter-original-report.json](archive-getter-original-report.json) | 同一baseline旧getter内联波动结果；不重复宣称稳定加速 |
 | [agent-proof-native-failure-and-review-stop.json](agent-proof-native-failure-and-review-stop.json) | b4a7第一个native anchor失败、来源模型解释与平台审查冻结范围 |
+
+## 18:28 EST 新增原件与范围
+
+| 文件 | 内容与边界 |
+| --- | --- |
+| [source8b-cold-root-readback.json](source8b-cold-root-readback.json) | F8b独立完整60阶段cold与原权威终态；仅compiler cold |
+| [source8b-cold-original-evidence.tar.gz](source8b-cold-original-evidence.tar.gz) | 14份原报告、owner、master与读取记录无损保存 |
+| [source8b-master-timing-comparison.md](source8b-master-timing-comparison.md) | 三份实际master时间边界、重叠与不能归因于SHA改动的原因 |
+| [source8b-master-timing-comparison.json](source8b-master-timing-comparison.json) | 时序比较的完整机读数据 |
+| [source8b-master-timing-readonly.py](source8b-master-timing-readonly.py) | 只读原收据比较脚本；不执行产品 |
+| [delivery8b-publication.json](delivery8b-publication.json) | 正常四文件D8b提交的真实parent/tree/完整回读 |
+| [delivery8b-normal-construction-peer.json](delivery8b-normal-construction-peer.json) | 原正常构造产物与全文件域的独立比对 |
+| [delivery8b-original-formal-cold-failure.json](delivery8b-original-formal-cold-failure.json) | 原构造PASS而后cold内部180秒失败，完整owner解码 |
+| [runtime7ae-complete-rust-ci.json](runtime7ae-complete-rust-ci.json) | 三份原Rust整终态2706/2664与所有后续门 |
+| [runtime7ae-historical-native-terminal.json](runtime7ae-historical-native-terminal.json) | 原historical_public58整workflow/23jobs成功；最终原小收据读回未完成 |
+| [runtime7ae-final-reader-publication.json](runtime7ae-final-reader-publication.json) | 只读固定4GB原归档和14小收据的实际reader发布；不重执行产品 |
+| [runtime7ae-final-reader-original-size-refusal.json](runtime7ae-final-reader-original-size-refusal.json) | 原reader核过完整ZIP后按16MiB成员界拒绝；保留失败，不冒充报告读回完成 |
+| [runtime7ae-final-original-artifact-metadata.json](runtime7ae-final-original-artifact-metadata.json) | 固定原最终4GB归档metadata、完整摘要和原工作流身份 |
+| [runtime6ed-publication.json](runtime6ed-publication.json) | 6ed发布时的身份；后续来源资格另列 |
+| [runtime6ed-complete-source.json](runtime6ed-complete-source.json) | 213来源控制、完整正常物化、两身份与末次全源/ECHILD |
+| [runtime6ed-source-root-readback.json](runtime6ed-source-root-readback.json) | 根独立权威终态、全小原件及原域核对 |
+| [runtime6ed-source-original-evidence.tar.gz](runtime6ed-source-original-evidence.tar.gz) | 16份完整来源报告、stderr、stdout与原身份无损包 |
+| [runtime6ed-source-original-evidence-index.json](runtime6ed-source-original-evidence-index.json) | 来源包逐成员完整SHA与字节数 |
+| [runtime6ed-common-cold-trace-scope.json](runtime6ed-common-cold-trace-scope.json) | 完整compiler cold PASS与外trace HOLD的不同边界 |
+| [runtime6ed-six-original-fault-associations.json](runtime6ed-six-original-fault-associations.json) | 六opaque exec的原PID、CLI计划和fault owner直接关联 |
+| [runtime6ed-common-original-evidence.tar.gz](runtime6ed-common-original-evidence.tar.gz) | 完整原trace、cold/master/owner及全来源读回报告 |
+| [runtime6ed-common-original-evidence-index.json](runtime6ed-common-original-evidence-index.json) | 上述原件无损包逐成员SHA与大小 |
+| [runtime9e-installed-original-scope.json](runtime9e-installed-original-scope.json) | 原cold、双路线安装重建、19角色与首次MCP UNKNOWN |
+| [runtime9e-seven-original-diagnostics-readback.json](runtime9e-seven-original-diagnostics-readback.json) | 原50全同、7追加诊断全SHA/CRC及独立服务exit65时序 |
+| [runtime9e-launch-source-reconstruction.json](runtime9e-launch-source-reconstruction.json) | 89-byte原launch的严格来源派生重建；不是新读取或终态见证 |
+| [cold-observer-call-cost.md](cold-observer-call-cost.md) | 原配对call/owner成本；不误当全wall或CPU |
+| [cold-top17-source-provenance.md](cold-top17-source-provenance.md) | 17条compiler调用的来源与查找候选，保留8188/8192边界 |

@@ -1,0 +1,316 @@
+{
+  "artifact_id": 15897737041,
+  "audit_harness_attempts": [
+    {
+      "attempt": 1,
+      "reason": "SyntaxError unmatched closing parenthesis",
+      "status": "FAILED_BEFORE_ORIGINAL_READ",
+      "stderr": {
+        "bytes": 257,
+        "sha256": "3d5f8d3a544c06cf5e70398ffc68429098ab179283ff0ecde9c709261307fb42"
+      }
+    },
+    {
+      "attempt": 2,
+      "reason": "Wrong audit assumption that every retained archive has one member; original master contains complete phase-specific counts.",
+      "status": "FAILED_IN_DATA_READBACK",
+      "stderr": {
+        "bytes": 479,
+        "sha256": "b7bf433d1f6cf642b6697dfdcb4e0e0fb9f5d5fc34a4edda772e5b1c5812a2a0"
+      }
+    },
+    {
+      "attempt": 3,
+      "scope": "READ_ONLY_ORIGINAL_DATA",
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 365,
+        "sha256": "69c3450f24cf01265dde007f2df38d1ee76d4192b640cca32b9231ae3bf035f3"
+      }
+    }
+  ],
+  "checks": {
+    "all_19_families_both_compilers": true,
+    "all_independent_references_before_B0": true,
+    "export_manifest_matches_qualification": true,
+    "fresh_home_and_tmp": true,
+    "lossless_phase_archives_verified": true,
+    "native_hia_toolchain_only": true,
+    "nested_full_qualification_pass": true,
+    "nested_process_exit_zero": true,
+    "no_ancestor_git_identity": true,
+    "no_bytecode_cache_created": true,
+    "no_inherited_target_or_successor_images": true,
+    "origin_hashes_preserved": true,
+    "owned_process_tree_cleanup_confirmed": true,
+    "source_export_hashes_preserved": true
+  },
+  "compiler_cold_only": {
+    "complete_60_original_plans_and_nodes": true,
+    "original_final_result": {
+      "bytes": 263423,
+      "sha256": "82e2be83f4b948424e288535523c06936386078d2125ffcfeba2c5a90d2c3dd6"
+    },
+    "original_owner_result": {
+      "bytes": 464,
+      "sha256": "e23ead4472e777569fb3e982bf03020230713a309ea3e7b7cfd2be537f159f5e"
+    },
+    "original_product_execution_repeated": false,
+    "qualification_scope": "NATIVE_COLD_COMPILER_ONLY",
+    "status": "PASS"
+  },
+  "complete_report": {
+    "bytes": 448550,
+    "path": "audit-runtime/runtime6ed-common-trace-review/original-cold-and-trace-readback.json",
+    "sha256": "df9fed83a2ecda92db0fd04f2a01ad7c76c30c39fe5fd17db38cfac99f909409"
+  },
+  "current_candidate_qualified": false,
+  "distribution": "8b488d3330972ddd950abfa4eea0c8e38b08bbcd",
+  "external_trace": {
+    "call_counts": {
+      "execve": 1,
+      "execveat": 50312
+    },
+    "descriptor_path_empty_proven_for_pointer_only_rows": false,
+    "entry_pid": 20638,
+    "executed_processes": 50307,
+    "guard_weakened": false,
+    "line_count": 158932,
+    "observer_source": {
+      "bytes": 16024,
+      "sha256": "f44cb510253ba5c7491ece4fcc8efee0649cfa235435de723866177e9f99fd90"
+    },
+    "original_error": {
+      "message": "native descendants must execute through empty-path descriptors",
+      "type": "RuntimeError"
+    },
+    "original_observer_elapsed_ns": 150164739213,
+    "original_observer_status_preserved": true,
+    "original_trace": {
+      "bytes": 12548043,
+      "sha256": "588d58dc84529099dc616159e596e64209db0c93776f8e1c4e8d36e041ecb08c"
+    },
+    "product_or_observer_modified": false,
+    "six_unreadable_path_rows": [
+      {
+        "body": "execveat(25, 0x7fbc0ba50860, 0x7fbc0ba5044c, 0x7fbc0ba5045c, AT_EMPTY_PATH) = 0",
+        "line": 122085,
+        "original_lines": [
+          122085
+        ],
+        "pid": 59136,
+        "terminal_status": 4
+      },
+      {
+        "body": "execveat(25, 0x7fe368303860, 0x7fe36830344c, 0x7fe36830345c, AT_EMPTY_PATH) = 0",
+        "line": 122098,
+        "original_lines": [
+          122098
+        ],
+        "pid": 59140,
+        "terminal_status": 4
+      },
+      {
+        "body": "execveat(25, 0x7f140372d860, 0x7f140372d44c, 0x7f140372d45c, AT_EMPTY_PATH) = 0",
+        "line": 122111,
+        "original_lines": [
+          122111
+        ],
+        "pid": 59144,
+        "terminal_status": 4
+      },
+      {
+        "body": "execveat(26, 0x7f71f1ac7860, 0x7f71f1ac744c, 0x7f71f1ac745c, AT_EMPTY_PATH) = 0",
+        "line": 124204,
+        "original_lines": [
+          124204
+        ],
+        "pid": 59834,
+        "terminal_status": 4
+      },
+      {
+        "body": "execveat(26, 0x7fe8723cd860, 0x7fe8723cd44c, 0x7fe8723cd45c, AT_EMPTY_PATH) = 0",
+        "line": 124231,
+        "original_lines": [
+          124231
+        ],
+        "pid": 59844,
+        "terminal_status": 4
+      },
+      {
+        "body": "execveat(26, 0x7f4aa3daa860, 0x7f4aa3daa44c, 0x7f4aa3daa45c, AT_EMPTY_PATH) = 0",
+        "line": 124266,
+        "original_lines": [
+          124266
+        ],
+        "pid": 59854,
+        "terminal_status": 4
+      }
+    ],
+    "status": "HOLD",
+    "terminal_processes": 50307,
+    "unmatched_split_calls": 0
+  },
+  "families": {
+    "bulk": {
+      "modified": true,
+      "original": true
+    },
+    "capacity": {
+      "modified": true,
+      "original": true
+    },
+    "cfg": {
+      "modified": true,
+      "original": true
+    },
+    "chain": {
+      "modified": true,
+      "original": true
+    },
+    "cli": {
+      "modified": true,
+      "original": true
+    },
+    "effects": {
+      "modified": true,
+      "original": true
+    },
+    "elf": {
+      "modified": true,
+      "original": true
+    },
+    "explicit-traps": {
+      "modified": true,
+      "original": true
+    },
+    "exports": {
+      "modified": true,
+      "original": true
+    },
+    "keyword": {
+      "modified": true,
+      "original": true
+    },
+    "loan": {
+      "modified": true,
+      "original": true
+    },
+    "multi": {
+      "modified": true,
+      "original": true
+    },
+    "names": {
+      "modified": true,
+      "original": true
+    },
+    "owned": {
+      "modified": true,
+      "original": true
+    },
+    "resource": {
+      "modified": true,
+      "original": true
+    },
+    "scalar-casts": {
+      "modified": true,
+      "original": true
+    },
+    "select": {
+      "modified": true,
+      "original": true
+    },
+    "signed": {
+      "modified": true,
+      "original": true
+    },
+    "tail": {
+      "modified": true,
+      "original": true
+    }
+  },
+  "frontend": "8b284fb584bf9c414b509a1511430e924aed9137",
+  "generations": {
+    "B0": {
+      "bytes": 579903,
+      "sha256": "a587e546c73adae16615bfeb41a08d2b4564746c708ce89978cd6495d14cfdeb"
+    },
+    "B1": {
+      "bytes": 641344,
+      "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    },
+    "B2": {
+      "bytes": 641344,
+      "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    },
+    "B3": {
+      "bytes": 641344,
+      "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    },
+    "M1": {
+      "bytes": 641344,
+      "sha256": "9fe8cd566bf8cf5d149e267bdc49939840306e3cd8c9220c45ef84d212a993f1"
+    },
+    "M2": {
+      "bytes": 641344,
+      "sha256": "4d83281194cd33ccfe047576e2475576dc277d7f1b6280f0aca285bfa2368228"
+    },
+    "M3": {
+      "bytes": 641344,
+      "sha256": "4d83281194cd33ccfe047576e2475576dc277d7f1b6280f0aca285bfa2368228"
+    }
+  },
+  "installed_mcp_qualified": false,
+  "native_owner": {
+    "cleanup_ns": 4091355,
+    "echild": true,
+    "nested_wall_ns": 132755414211,
+    "original_budgets_seconds": [
+      180,
+      3
+    ],
+    "remaining_children": 0
+  },
+  "nodes": 479882,
+  "original_job": 145417349350,
+  "original_run": 47440697199,
+  "phase_count": 60,
+  "production_activated": false,
+  "qualification_limits": [
+    "Original common workflow remains failed/HOLD; no candidate, installed MCP, release or production grant.",
+    "The six opaque path pointers are not proven empty by AT_EMPTY_PATH or successful execveat.",
+    "This read-only audit did not execute or modify any product, observer, native program, author, proof bridge or loader.",
+    "Exact journal-to-case attribution remains in progress and is separate from this bounded conclusion.",
+    "Original previous 7ae cold timeout remains unchanged and does not describe this 6ed run."
+  ],
+  "readback_script": {
+    "bytes": 16441,
+    "sha256": "7f0a820472a5e4852ad47c2d9deef60eabf1c364907dca6fd3b24ec6aba3d172"
+  },
+  "runtime": "6ed1d5d18417efc51512a98f1b23ae02999072cf",
+  "scheduler": {
+    "archive_workers": 1,
+    "max_pending_archives": 2,
+    "max_unsealed_phases": 4,
+    "peak_archive_workers": 1,
+    "peak_pending_archives": 2,
+    "peak_phase_workers": 2,
+    "peak_unsealed_phases": 4,
+    "phase_workers": 2
+  },
+  "schema": "hia.audit.runtime6ed-original-cold-and-external-trace.v1",
+  "scope": "READ_ONLY_ORIGINAL_ZIP_SOURCE_AND_RECEIPT_VERIFICATION",
+  "source_complete_reread": {
+    "all_full_sha256_match": true,
+    "bytes": 346767305,
+    "files": 1910
+  },
+  "whole_zip_identity": {
+    "bytes": 415385339,
+    "sha256": "4456625ec5df913924de3fb47066165bd08fb861fa20df1fd219df6c4e0d44bd"
+  }
+}

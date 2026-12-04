@@ -1,6 +1,6 @@
 # HIA 全仓架构、闭环与安全审计（2026-12-04）
 
-> 最新核验快照见 [2026-12-04 16:35 EST 更新](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2135.md)：SSH 修复与 9e 完整 Rust 门已通过，URI 后继完成全来源门并发布 #385，安装器 SHA 绑定修复已发布 #1180；新原生冷启动失败及 Agent 证明桥的平台拦截均如实保留。此前 [15:55 EST 快照](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2055.md)继续保留原时间范围。
+> 最新核验快照见 [2026-12-04 18:28 EST 更新](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2328.md)：F8b自身完整cold通过；D8b与Runtime6ed已发布，6ed完整来源门通过；7ae三套Rust和原历史native整工作流成功。当前common的轨迹HOLD、原9e首次MCP UNKNOWN及所有未闭合边界继续保留。[16:35 EST快照](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2135.md)按原时间范围保留。
 
 ## 结论
 
@@ -13,6 +13,16 @@ HIA 已经是一门具有独立语法、类型、Core 语义和直接机器码�
 本次工作已经提交具体代码修复，且仍在推进原始失败的诊断、原生部件实验和完整 Rust 门禁。**本报告不是所有 blocker 已闭合的声明。**
 
 可复查的摘要、原始报告身份、逐项证明边界及机读能力矩阵见[证据索引](evidence/hia-architecture-audit-20261204/README.md)。
+
+## 2026-12-04 18:28 EST：新的闭合与精确失败范围
+
+[Hepta #1180](https://github.com/TrillionniumFoundation/Hepta/pull/1180) 的实际F8b自身完整cold已通过：83.519818671秒、60阶段/479882节点/14检查/19家族双编译器，原180+3秒内完整回收。[#1182](https://github.com/TrillionniumFoundation/Hepta/pull/1182) 正常生成F8b的四文件交付子提交；它自己的原formal cold仍触发180秒期限，不能借F8b成功宣称整包合格。此次cold停止在安装器SHA变更作用阶段之前，83.5秒不能作为该补丁的加速比。
+
+[Runtime #385](https://github.com/TrillionniumFoundation/hepta-runtime/pull/385) 三份完整Rust门各2706/2664通过，后续步骤全部成功；原historical_public58 native工作流23个jobs也全部成功，包括11分区和8组81个原参考配方。该历史支持域仍与当前安装/MCP分开，最后原aggregate的小收据继续独立回收。[#387](https://github.com/TrillionniumFoundation/hepta-runtime/pull/387) 的实际6ed完成213项控制、29892文件完整来源核对、正常materialize与两套身份；其原common内部完整cold132.755秒通过，但外部轨迹6条opaque路径未获空字符串证据，workflow仍HOLD/失败。自己的Rust、安装和MCP资格继续分别验收。
+
+原9e+D67安装已从完整原件确认：自身cold、两路线构建/安装/源码自重建及19个worker角色都通过。第一次`hia_describe`原服务实际启动后191.187毫秒exit65/DATAERR，缺可信Runtime终态，故仍UNKNOWN；随后取消exit65是另一事件。89-byte launch已按实际submit源码重建并全SHA相同，它本来是systemd提交元数据，不能误判为空身份的损坏文件。正在定位具体拒绝分支，不重放原请求。
+
+性能审查已把最重17条调用绑定到真实compiler与完整输入；线性函数名查找是具体候选，但当前8188/8192条指令只余4条，须先审等价压缩再实现有完整名称验证和回退的快路径。源码计数没有冒充性能实测。所有原报告、无损回执/trace包及资格边界见[最新完整快照](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2328.md)。本报告仍不宣称所有blocker闭合。
 
 ## 2026-12-04 16:35 EST：已推进的闭合与剩余门
 
