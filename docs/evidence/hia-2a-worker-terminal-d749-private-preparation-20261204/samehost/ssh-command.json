@@ -1,0 +1,39 @@
+{
+  "argv": [
+    "/usr/bin/ssh",
+    "-T",
+    "-oBatchMode=yes",
+    "-oStrictHostKeyChecking=yes",
+    "-oUpdateHostKeys=no",
+    "-oIdentitiesOnly=yes",
+    "-oForwardAgent=no",
+    "-oClearAllForwardings=yes",
+    "-oControlMaster=no",
+    "-oControlPath=none",
+    "-oConnectTimeout=5",
+    "hia-common-ai395-loopback-v1",
+    "/usr/bin/python3 -I -B -c 'from pathlib import Path\nfrom hashlib import sha256\nimport os,stat,json,sys\np=Path(sys.argv[1])\nassert p.parent.resolve(strict=True)==p.parent\nfd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\ndef stamp(s):return [s.st_dev,s.st_ino,s.st_mode,s.st_uid,s.st_gid,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns]\ntry:\n s=os.fstat(fd)\n assert stat.S_ISREG(s.st_mode) and s.st_nlink==1 and s.st_uid==os.geteuid() and s.st_size==48 and stat.S_IMODE(s.st_mode)==0o400\n raw=os.read(fd,49)\n assert len(raw)==48 and os.read(fd,1)==b'\"'\"''\"'\"'\n assert stamp(s)==stamp(os.fstat(fd))==stamp(p.lstat())\n print(json.dumps({'\"'\"'uid'\"'\"':os.geteuid(),'\"'\"'gid'\"'\"':os.getegid(),'\"'\"'boot_id'\"'\"':Path('\"'\"'/proc/sys/kernel/random/boot_id'\"'\"').read_text().strip(),'\"'\"'nonce_hex'\"'\"':raw.hex(),'\"'\"'nonce'\"'\"':{'\"'\"'bytes'\"'\"':len(raw),'\"'\"'sha256'\"'\"':sha256(raw).hexdigest()},'\"'\"'physical'\"'\"':stamp(s)},sort_keys=True))\nfinally:os.close(fd)\n' /home/qq/HeptaRuntimeTasks/hia-current-d749-2a-samehost-preflight-20261204-b1359-v1/nonce.bin"
+  ],
+  "local_expected": {
+    "boot_id": "b1620269-aaef-43e7-bf47-bc6eb1c1a447",
+    "gid": 1000,
+    "nonce": {
+      "bytes": 48,
+      "sha256": "9334111f1c233ab59ed7ea8207be3c766eb992b234c31f8ca39eb111eaf590bd"
+    },
+    "nonce_hex": "453f1e4817451db29c6963e27a476fbd4c7b69378e6cb3efe6d4ae84e7afce1b89a35189d139abf5eb6b4ede4dbe66a8",
+    "physical": [
+      66306,
+      83505132,
+      33024,
+      1000,
+      1000,
+      1,
+      48,
+      1796380309272659440,
+      1796380309272659440
+    ],
+    "uid": 1000
+  },
+  "timeout_seconds": 15
+}

@@ -1,0 +1,9 @@
+# Original Worker terminal and new private preparation
+
+Hepta remains 2a03549ad6e9a6bf616a182b3888d10bdb2e134b, Runtime remains d7498afe6257cdd4f70a0eaf382f8f442e77d526. Product sources and original budgets are unchanged.
+
+The original AI395 Worker observer job 1a24090f26c-e37d-8f6c is FAILED exit 1, not timed out. Its native installer returned 0 in 1348.105371469 seconds, with complete ECHILD cleanup, matching nineteen roles and four service aliases, and a successful installed identity query. The complete observer rejected the original Python 3.14 image after its physical link count changed from 1 to 2. The original failed result is retained; these completed substeps do not grant whole Worker, real SSH, MCP, or fresh-Agent qualification.
+
+The one existing-alias SSH probe 1a2409c33b8-e37d-9023 returned 0 for the exact same-host nonce/uid/gid/boot/inode check. Its enclosing observer is FAILED because the subsequent Python image check encountered the same link-count change. The separate read-only environment observer 1a240a2ba45-e37d-907c returned 0 and confirms that system Python is 3.14.4 and lacks the required versions of two dependencies. No SSH request was replayed, no private-key content was read, and no keys, host trust, or daemons were created or changed.
+
+The new request frozen here prepares only a copied private Python 3.12.14 venv, four exact dependency versions, and new independent exact-source checkouts. It uses its own output namespace, 1200-second setup limit plus 3 seconds cleanup, 20% CPU quota, nice 15, and 1 GiB memory. The complete source/dependency inventory and fresh source-bound release admission remain mandatory before the original 330-minute common campaign. This commit precedes the preparation START; it reports no preparation or campaign success.
