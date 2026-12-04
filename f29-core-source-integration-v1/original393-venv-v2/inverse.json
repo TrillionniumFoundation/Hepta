@@ -1,0 +1,39 @@
+{
+  "old_blob": "48af214a1ffaae79d4cffea2ff6aeba8725467be",
+  "substitutions": [
+    [
+      "OUT=BASE/'original393-venv-v1'\nVENV=OUT/'venv'\nWHEELS=OUT/'wheelhouse'",
+      "OUT=BASE/'original393-venv-v2'\nPRIOR=BASE/'original393-venv-v1'\nVENV=PRIOR/'venv'\nWHEELS=PRIOR/'wheelhouse'"
+    ],
+    [
+      "OUT.mkdir(exist_ok=False);WHEELS.mkdir()",
+      "OUT.mkdir(exist_ok=False)\n    need(VENV.is_dir() and WHEELS.is_dir(),'original completed download domain is absent')"
+    ],
+    [
+      "deadline=start+2400000000000",
+      "deadline=start+600000000000"
+    ],
+    [
+      "'hepta.original393.exact-private-host-dependencies.v1'",
+      "'hepta.original393.exact-private-host-dependencies.v2'"
+    ],
+    [
+      "command(['/usr/bin/python3','-m','venv',str(VENV)],60)\n        python=str(VENV/'bin/python')\n        pins=[name+'=='+version for name,version in EXPECTED.items()]\n        command([python,'-m','pip','download','--index-url','https://pypi.org/simple','--dest',str(WHEELS),*pins],2250)",
+      "prior_raw=(PRIOR/'report.json').read_bytes()\n        need(pin(prior_raw)=={'bytes':2152,'sha256':'99fc89a531332f0fb5e20dd4b3219f2337766a69b0d9105d18fb928f072b2862','git_blob':'0c72ec3c3ac70b8021b79674773841490a867d6b'},'original setup failure report changed')\n        prior=json.loads(prior_raw)\n        need(prior['status']=='NOT_COMPLETE' and len(prior['commands'])==2 and all(r['returncode']==0 for r in prior['commands']),'original completed download state differs')\n        need(prior['error']=={'type':'ValueError','text':'wheel metadata domain differs'},'original metadata failure differs')\n        report['predecessor_failure']=save('predecessor-report.json',prior_raw)\n        python=str(VENV/'bin/python')\n        pins=[name+'=='+version for name,version in EXPECTED.items()]"
+    ],
+    [
+      "names=[n for n in z.namelist() if n.endswith('.dist-info/METADATA')]\n                need(len(names)==1,'wheel metadata domain differs')",
+      "all_metadata=[n for n in z.namelist() if n.endswith('.dist-info/METADATA')]\n                names=[n for n in all_metadata if len(n.split('/'))==2]\n                need(len(names)==1,'top-level wheel metadata domain differs')"
+    ],
+    [
+      "wheels.append({'filename':path.name,'package':package",
+      "wheels.append({'filename':path.name,'all_metadata_members':all_metadata,'selected_distribution_metadata':names[0],'package':package"
+    ],
+    [
+      "report['wheels']=wheels\n        command",
+      "report['wheels']=wheels\n        need(any(len(r['all_metadata_members'])>1 for r in wheels),'original broad metadata failure was not reproduced from the actual wheels')\n        command"
+    ]
+  ],
+  "inverse_full_text_equal": true,
+  "qualification_budget_unchanged": true
+}
