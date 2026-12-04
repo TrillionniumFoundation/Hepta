@@ -1,0 +1,739 @@
+{
+  "schema": "hepta.hia.core-presentation-static-review.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "reviewed_source": {
+    "commit": "4f50c998f1f8495327e412fc7722f8fb7cdc7943",
+    "tree": "ade2c874124a6720b7156908e053112d8cb516df",
+    "parent": "06d283ded5e8ac1335bc2050bd36be59db607186",
+    "assembly_identity": "F18 changes only 14 Python builders and one Python test; F19 changes only exec-release Python/test/doc files. All reviewed assembly and Hepta blobs equal exact F17 tree."
+  },
+  "scope": "Read-only source review and static data decoding. No native source or artifact execution, no product/test modification, no CI rerun, no release acceptance inferred.",
+  "finding": "A global hash-only presentation override drops reachable syntax and diagnostic modes. Revert that one override for all 12 nominal kinds.",
+  "minimum_repair": {
+    "path": "tools/build_hia_core_edit.py",
+    "delete_line": "    'public-presentation': BOOTSTRAP + 'core_nominal_build_hash.hepta',",
+    "inherited_full_component": "examples/hia_bootstrap/core_nominal_report_json.hepta",
+    "logical_order": "The override replaces an already-existing key and does not add a key. Removing it preserves NOMINAL_BUILD_SOURCES role order/count; common is iterated through unchanged NOMINAL_IMAGE_LABELS + NOMINAL_BUILD_IMAGES order.",
+    "shared_consumers": [
+      "tools/build_hia_core_edit_link.py:35-36",
+      "tools/generate_hia_release_core_recipe.py:172-174"
+    ],
+    "preserve": [
+      "all adapters and labels",
+      "all native source-header, image, ELF, zero-writable-tail and placement checks",
+      "all budgets, capacities and original test assertions"
+    ],
+    "do_not_change": [
+      "source_core_edit_link policy",
+      "adapter templates/pins (adapter bytes and HIA_NOMINAL_BUILD define unchanged)",
+      "standalone constructor already-full presentation",
+      "hash-only source file merely because it is unused by this component"
+    ]
+  },
+  "modes": {
+    "nominal_hash": {
+      "value": "3544412407914907976",
+      "hex": "0x3130484e4f414948",
+      "roles": "All 12 nominal kinds",
+      "call": "hia_nominal_constructor.S:1532-1534"
+    },
+    "edit_syntax": {
+      "value": "3544424515427715400",
+      "hex": "0x313053514f414948",
+      "roles": [
+        "apply",
+        "publish_edit",
+        "batch_apply",
+        "publish_batch"
+      ],
+      "calls": "edit_response_syntax or edit_batch_input_syntax"
+    },
+    "driver_error": {
+      "hex": "0x313052444f414948",
+      "roles": "All 12 nominal kinds have the shared HIA_NOMINAL_BUILD refusal path",
+      "calls": "public_constructor_refusal (784-803), public_outer_refusal (1244-1254), stdio_refusal (2018-2030) reach public_driver_refusal (1739-1757). HIA_NOMINAL_BUILD removes the standalone handoff<=6 short circuit, leaving DRIVER_ERROR live."
+    },
+    "hash_only_mismatch": "f0 returns 0xfffffffd for every mode other than NOMINAL_HASH.",
+    "observed_failure_relevance": "Root's original apply-edit exit4 after response mprotect is consistent with EDIT_SYNTAX -> 0xfffffffd -> DRIVER_TEXT_LIMIT overflow -> io_failure. This review independently establishes that source chain, not a new execution.",
+    "original_rejection_counterexample": "tests/test_hia_core_edit_runtime.py:289-294 changes the last function's entry to absent and asserts build exit2 and no object. Hash-only refusal formatting can turn this into exit4. Original assertion must remain."
+  },
+  "role_call_map": [
+    {
+      "role": "build_object",
+      "path": "tools/hia_core_edit_build_object.S",
+      "sha": "8230da924855ccb537e0c08b71f6fabb69651dea",
+      "calls": [
+        {
+          "line": 2871,
+          "text": "call nominal_lower_for_core"
+        }
+      ]
+    },
+    {
+      "role": "query",
+      "path": "tools/hia_core_edit_query.S",
+      "sha": "42f9d2151e52ea4b30abfe3ec285fe56b687de1f",
+      "calls": [
+        {
+          "line": 435,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "publish_query",
+      "path": "tools/hia_core_edit_publish_query.S",
+      "sha": "2f475ecf9188df87582a87e2a2ea275870d7fbfb",
+      "calls": [
+        {
+          "line": 754,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "patch_core_json",
+      "path": "tools/hia_core_edit_patch_core_json.S",
+      "sha": "827d39ff8ce7157342e502bc08418c3935566a50",
+      "calls": [
+        {
+          "line": 298,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "publish_patch",
+      "path": "tools/hia_core_edit_publish_patch.S",
+      "sha": "5f01a5863f7a46c3ac443709628759974bf6dbde",
+      "calls": [
+        {
+          "line": 610,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "impact",
+      "path": "tools/hia_core_edit_impact.S",
+      "sha": "f4b690c3bd2fe784310abfa4c97edce85674da39",
+      "calls": [
+        {
+          "line": 426,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "batch_query",
+      "path": "tools/hia_core_edit_batch_query.S",
+      "sha": "9783e0bbb1af6489777a172263e7fb73906daca5",
+      "calls": [
+        {
+          "line": 435,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "publish_batch_query",
+      "path": "tools/hia_core_edit_publish_batch_query.S",
+      "sha": "28c5ea19494e05d8a5663bfa56af107f51356bf6",
+      "calls": [
+        {
+          "line": 777,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "apply",
+      "path": "tools/hia_core_edit_apply.S",
+      "sha": "e60181e2da5aa00f5caee97911a05938872c6402",
+      "calls": [
+        {
+          "line": 244,
+          "text": "call edit_response_syntax"
+        },
+        {
+          "line": 628,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "publish_edit",
+      "path": "tools/hia_core_edit_publish_edit.S",
+      "sha": "f5de3ebcc4e763a9258357414f6169b52957ef48",
+      "calls": [
+        {
+          "line": 283,
+          "text": "call edit_response_syntax"
+        },
+        {
+          "line": 920,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "batch_apply",
+      "path": "tools/hia_core_edit_batch_apply.S",
+      "sha": "90c4e0fedb6baa357d7c71186fedca9d097b4b08",
+      "calls": [
+        {
+          "line": 175,
+          "text": "call check_batch_input_syntax"
+        },
+        {
+          "line": 419,
+          "text": "call check_batch_input_syntax"
+        },
+        {
+          "line": 829,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    },
+    {
+      "role": "publish_batch",
+      "path": "tools/hia_core_edit_publish_batch.S",
+      "sha": "c9e87857b274fd722e7cb783b46dd5aebed30297",
+      "calls": [
+        {
+          "line": 223,
+          "text": "call check_batch_input_syntax"
+        },
+        {
+          "line": 360,
+          "text": "call check_batch_input_syntax"
+        },
+        {
+          "line": 987,
+          "text": "call nominal_edit_envelope"
+        }
+      ]
+    }
+  ],
+  "assembly_scan": [
+    {
+      "path": "tools/hia_core_edit_apply.S",
+      "sha": "e60181e2da5aa00f5caee97911a05938872c6402",
+      "bytes": 11107,
+      "matches": [
+        {
+          "line": 244,
+          "text": " call edit_response_syntax",
+          "context": " mov esi,16384\n mov edx,1\n mov eax,10\n syscall\n test rax,rax\n jnz io_failure\n lea rdi,[r12+WORK_AT+58720256]\n mov rsi,[r13+CTRL+384]\n lea rdx,[r12+TEMP_AT]\n call edit_response_syntax\n test eax,eax\n jz response_admitted\n cmp eax,DRIVER_TEXT_LIMIT\n ja io_failure\n lea rsi,[r12+TEMP_AT]\n mov edx,eax\n jmp write_refusal\nresponse_admitted:\n lea rdi,[r12+TEMP_AT]\n mov ecx,TEMP_N/8\n xor eax,eax"
+        }
+      ]
+    },
+    {
+      "path": "tools/hia_core_edit_batch_apply.S",
+      "sha": "90c4e0fedb6baa357d7c71186fedca9d097b4b08",
+      "bytes": 14831,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_batch_capture.S",
+      "sha": "53dd9b771c9018b0aa1725bdce6bfa20c219952b",
+      "bytes": 936,
+      "matches": [
+        {
+          "line": 6,
+          "text": ".equ EDIT_SYNTAX, 0x313053514f414948",
+          "context": "/* Fixed ABI transport; capture decoding and syntax policy are HIA images. */\n.intel_syntax noprefix\n.text\n.equ BATCH_CHECK_OUTPUT, 8<<20\n.equ BATCH_CHECK_WORK, 12288\n.equ EDIT_SYNTAX, 0x313053514f414948\n\n.global decode_batch_capture\n.type decode_batch_capture,@function\ndecode_batch_capture:\n xor r8d,r8d\n xor r9d,r9d\n jmp edit_batch_capture_start\n.size decode_batch_capture,.-decode_batch_capture\n\n.global edit_batch_input_syntax\n.type edit_batch_input_syntax,@function"
+        },
+        {
+          "line": 30,
+          "text": " movabs rax,EDIT_SYNTAX",
+          "context": " mov rdi,rdx\n mov ecx,(BATCH_CHECK_OUTPUT+BATCH_CHECK_WORK)/8\n xor eax,eax\n cld\n rep stosq\n mov rdi,r10\n mov ecx,BATCH_CHECK_OUTPUT\n lea r8,[rdx+rcx]\n mov r9d,BATCH_CHECK_WORK\n movabs rax,EDIT_SYNTAX\n mov [r8+BATCH_CHECK_WORK-8],rax\n jmp public_presentation_start\n.size edit_batch_input_syntax,.-edit_batch_input_syntax\n\n.section .note.GNU-stack,\"\",@progbits\n"
+        },
+        {
+          "line": 32,
+          "text": " jmp public_presentation_start",
+          "context": " xor eax,eax\n cld\n rep stosq\n mov rdi,r10\n mov ecx,BATCH_CHECK_OUTPUT\n lea r8,[rdx+rcx]\n mov r9d,BATCH_CHECK_WORK\n movabs rax,EDIT_SYNTAX\n mov [r8+BATCH_CHECK_WORK-8],rax\n jmp public_presentation_start\n.size edit_batch_input_syntax,.-edit_batch_input_syntax\n\n.section .note.GNU-stack,\"\",@progbits\n"
+        }
+      ]
+    },
+    {
+      "path": "tools/hia_core_edit_batch_query.S",
+      "sha": "9783e0bbb1af6489777a172263e7fb73906daca5",
+      "bytes": 7565,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_build_object.S",
+      "sha": "8230da924855ccb537e0c08b71f6fabb69651dea",
+      "bytes": 60461,
+      "matches": [
+        {
+          "line": 14,
+          "text": ".equ NOMINAL_HASH,1800",
+          "context": ".equ CORE_N,67108864\n.equ SOURCE_N,41943040\n.equ RAW_N,8388608\n.equ EVT_N,34880\n.equ EVT_MAP,36864\n.equ CODE_N,16777280\n.equ ART_N,67108864\n.equ WRITE_W,33554432\n.equ C,67092480\n.equ NOMINAL_HASH,1800\n.equ NOMINAL_PRESENT,1832\n.equ LOWERED_CORE,1840\n.equ LOWERED_EXTENT,1848\n.equ SHARED_MODE,1856\n.equ SHARED_ARTIFACT,1864\n.equ SHARED_EXTENT,1872\n.equ SHARED_FRAME,1880\n.equ SHARED_FRAME_EXTENT,1888\n.equ SHARED_EXPORT_WORK,1896\n.equ SHARED_SYMBOLS,1904\n.equ SHARED_SYMBOL_EXTENT,1912"
+        },
+        {
+          "line": 867,
+          "text": " lea rsi,[rbp+NOMINAL_HASH]",
+          "context": " mov r9d,1184\n call build_frontend_start\n cmp rax,320\n jne native_status\n cmp QWORD PTR [rbp+NOMINAL_PRESENT],0\n je freeze_hashes\n mov rdi,[r15-24]\n mov QWORD PTR [rdi+152],1\n add rdi,288\n lea rsi,[rbp+NOMINAL_HASH]\n push 4\n pop rcx\n cld\n rep movsq\nfreeze_hashes:\n mov rdi,[r15-24]\n mov esi,4096\n call protect_readonly\n mov rdi,[r15+104]\n mov rsi,[r15+112]\n call release"
+        },
+        {
+          "line": 2879,
+          "text": " lea rdi,[rbp+NOMINAL_HASH]",
+          "context": " mov rsi,[rbp+88]\n call nominal_lower_for_core\n test rdx,rdx\n jz io_failure\n cmp rdx,RAW_N\n ja capacity\n mov [rbp+LOWERED_CORE],rax\n mov [rbp+LOWERED_EXTENT],rdx\n mov rsi,rcx\n lea rdi,[rbp+NOMINAL_HASH]\n lea rbx,[rsi+64]\n cld\ncopy_digest:\n # The HIA report owner returns eight SHA-256 words in 64-bit slots.\n lodsq\n mov rdx,rax\n shr rdx,32\n jnz io_failure\n bswap eax\n stosd\n cmp rsi,rbx"
+        }
+      ]
+    },
+    {
+      "path": "tools/hia_core_edit_capabilities.S",
+      "sha": "255ad0d1b55e477efb7edeee6fbf2d10efddf4dd",
+      "bytes": 1062,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_catalog.S",
+      "sha": "bfa8c9ca4ac32de0b28bbf73699cde8faa3459dd",
+      "bytes": 1704,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_dispatch.S",
+      "sha": "abd795b58e12d930430b34e1472e9f94a493f83e",
+      "bytes": 9932,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_emit_object.S",
+      "sha": "d7a07c4c00d6b3cb851d417fe40722fe0af82c50",
+      "bytes": 16633,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_impact.S",
+      "sha": "f4b690c3bd2fe784310abfa4c97edce85674da39",
+      "bytes": 8941,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_import_assembly.S",
+      "sha": "09ceec8083094e31cc572d1ffa6e8c15d5f31dc8",
+      "bytes": 18406,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_inspect_core_json.S",
+      "sha": "bc542e1f8f639ac5530f0e211efa96852247378c",
+      "bytes": 3580,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_nominal_envelope.S",
+      "sha": "785b208a9e35434b80fefab9c6de764f1e0d0d49",
+      "bytes": 2244,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_normalize_core.S",
+      "sha": "581d878fe0cae467ec87b5f6cba93c690543d0b2",
+      "bytes": 2920,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_packed_exec.S",
+      "sha": "e1672cc819b7d4f09f737f1a76cb5e38cfd26253",
+      "bytes": 3785,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_patch_core_json.S",
+      "sha": "827d39ff8ce7157342e502bc08418c3935566a50",
+      "bytes": 6590,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_publish_assembly.S",
+      "sha": "5b745f04cd054aa682d7cd7ea022d04a986f0cdd",
+      "bytes": 14182,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_publish_batch.S",
+      "sha": "c9e87857b274fd722e7cb783b46dd5aebed30297",
+      "bytes": 21568,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_publish_batch_query.S",
+      "sha": "28c5ea19494e05d8a5663bfa56af107f51356bf6",
+      "bytes": 13442,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_publish_edit.S",
+      "sha": "f5de3ebcc4e763a9258357414f6169b52957ef48",
+      "bytes": 16181,
+      "matches": [
+        {
+          "line": 283,
+          "text": " call edit_response_syntax",
+          "context": " call scalar_status\n cmp rax,16384\n ja io_failure\n lea rdi,[r12+WORK_AT+58720256]\n mov esi,16384\n call readonly\n lea rdi,[r12+WORK_AT+58720256]\n mov rsi,[r13+CTRL+384]\n lea rdx,[r12+TEMP_AT]\n call edit_response_syntax\n test eax,eax\n jz response_admitted\n cmp eax,DRIVER_TEXT_LIMIT\n ja io_failure\n lea rsi,[r12+TEMP_AT]\n mov edx,eax\n jmp write_refusal\nresponse_admitted:\n lea rdi,[r12+TEMP_AT]\n mov ecx,TEMP_N/8\n xor eax,eax"
+        }
+      ]
+    },
+    {
+      "path": "tools/hia_core_edit_publish_patch.S",
+      "sha": "5f01a5863f7a46c3ac443709628759974bf6dbde",
+      "bytes": 14187,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_publish_program.S",
+      "sha": "d79fbab0f441ddecfdac3a2b059972e07232507d",
+      "bytes": 10113,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_publish_query.S",
+      "sha": "2f475ecf9188df87582a87e2a2ea275870d7fbfb",
+      "bytes": 13023,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_query.S",
+      "sha": "42f9d2151e52ea4b30abfe3ec285fe56b687de1f",
+      "bytes": 8699,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_register_relay.inc",
+      "sha": "cce416d950ab1e649accb5498627c677f53ef545",
+      "bytes": 3524,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_render_assembly.S",
+      "sha": "9bdbb2dbede59962af80f901448e6bc265c3034a",
+      "bytes": 4778,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_response.S",
+      "sha": "6dbf4415c71634e220ca2d4990eba8c1976f9d01",
+      "bytes": 691,
+      "matches": [
+        {
+          "line": 3,
+          "text": ".global edit_response_syntax",
+          "context": ".intel_syntax noprefix\n.text\n.global edit_response_syntax\n.type edit_response_syntax,@function\n.equ RESPONSE_CHECK_OUTPUT, 128<<10\n.equ RESPONSE_CHECK_WORK, 12288\n.equ EDIT_SYNTAX, 0x313053514f414948\n\n/* rdi/rsi: the original, read-only response bytes and extent.\n   rdx: caller-owned temporary output and syntax workspace.\n   The HIA image returns zero or the exact refusal report extent. */\nedit_response_syntax:\n mov ecx,RESPONSE_CHECK_OUTPUT\n lea r8,[rdx+RESPONSE_CHECK_OUTPUT]"
+        },
+        {
+          "line": 4,
+          "text": ".type edit_response_syntax,@function",
+          "context": ".intel_syntax noprefix\n.text\n.global edit_response_syntax\n.type edit_response_syntax,@function\n.equ RESPONSE_CHECK_OUTPUT, 128<<10\n.equ RESPONSE_CHECK_WORK, 12288\n.equ EDIT_SYNTAX, 0x313053514f414948\n\n/* rdi/rsi: the original, read-only response bytes and extent.\n   rdx: caller-owned temporary output and syntax workspace.\n   The HIA image returns zero or the exact refusal report extent. */\nedit_response_syntax:\n mov ecx,RESPONSE_CHECK_OUTPUT\n lea r8,[rdx+RESPONSE_CHECK_OUTPUT]\n mov r9d,RESPONSE_CHECK_WORK"
+        },
+        {
+          "line": 7,
+          "text": ".equ EDIT_SYNTAX, 0x313053514f414948",
+          "context": ".intel_syntax noprefix\n.text\n.global edit_response_syntax\n.type edit_response_syntax,@function\n.equ RESPONSE_CHECK_OUTPUT, 128<<10\n.equ RESPONSE_CHECK_WORK, 12288\n.equ EDIT_SYNTAX, 0x313053514f414948\n\n/* rdi/rsi: the original, read-only response bytes and extent.\n   rdx: caller-owned temporary output and syntax workspace.\n   The HIA image returns zero or the exact refusal report extent. */\nedit_response_syntax:\n mov ecx,RESPONSE_CHECK_OUTPUT\n lea r8,[rdx+RESPONSE_CHECK_OUTPUT]\n mov r9d,RESPONSE_CHECK_WORK\n movabs rax,EDIT_SYNTAX\n mov [r8+RESPONSE_CHECK_WORK-8],rax\n jmp public_presentation_start"
+        },
+        {
+          "line": 12,
+          "text": "edit_response_syntax:",
+          "context": ".global edit_response_syntax\n.type edit_response_syntax,@function\n.equ RESPONSE_CHECK_OUTPUT, 128<<10\n.equ RESPONSE_CHECK_WORK, 12288\n.equ EDIT_SYNTAX, 0x313053514f414948\n\n/* rdi/rsi: the original, read-only response bytes and extent.\n   rdx: caller-owned temporary output and syntax workspace.\n   The HIA image returns zero or the exact refusal report extent. */\nedit_response_syntax:\n mov ecx,RESPONSE_CHECK_OUTPUT\n lea r8,[rdx+RESPONSE_CHECK_OUTPUT]\n mov r9d,RESPONSE_CHECK_WORK\n movabs rax,EDIT_SYNTAX\n mov [r8+RESPONSE_CHECK_WORK-8],rax\n jmp public_presentation_start\n.size edit_response_syntax,.-edit_response_syntax\n\n.section .note.GNU-stack,\"\",@progbits\n"
+        },
+        {
+          "line": 16,
+          "text": " movabs rax,EDIT_SYNTAX",
+          "context": ".equ EDIT_SYNTAX, 0x313053514f414948\n\n/* rdi/rsi: the original, read-only response bytes and extent.\n   rdx: caller-owned temporary output and syntax workspace.\n   The HIA image returns zero or the exact refusal report extent. */\nedit_response_syntax:\n mov ecx,RESPONSE_CHECK_OUTPUT\n lea r8,[rdx+RESPONSE_CHECK_OUTPUT]\n mov r9d,RESPONSE_CHECK_WORK\n movabs rax,EDIT_SYNTAX\n mov [r8+RESPONSE_CHECK_WORK-8],rax\n jmp public_presentation_start\n.size edit_response_syntax,.-edit_response_syntax\n\n.section .note.GNU-stack,\"\",@progbits\n"
+        },
+        {
+          "line": 18,
+          "text": " jmp public_presentation_start",
+          "context": "/* rdi/rsi: the original, read-only response bytes and extent.\n   rdx: caller-owned temporary output and syntax workspace.\n   The HIA image returns zero or the exact refusal report extent. */\nedit_response_syntax:\n mov ecx,RESPONSE_CHECK_OUTPUT\n lea r8,[rdx+RESPONSE_CHECK_OUTPUT]\n mov r9d,RESPONSE_CHECK_WORK\n movabs rax,EDIT_SYNTAX\n mov [r8+RESPONSE_CHECK_WORK-8],rax\n jmp public_presentation_start\n.size edit_response_syntax,.-edit_response_syntax\n\n.section .note.GNU-stack,\"\",@progbits\n"
+        },
+        {
+          "line": 19,
+          "text": ".size edit_response_syntax,.-edit_response_syntax",
+          "context": "   rdx: caller-owned temporary output and syntax workspace.\n   The HIA image returns zero or the exact refusal report extent. */\nedit_response_syntax:\n mov ecx,RESPONSE_CHECK_OUTPUT\n lea r8,[rdx+RESPONSE_CHECK_OUTPUT]\n mov r9d,RESPONSE_CHECK_WORK\n movabs rax,EDIT_SYNTAX\n mov [r8+RESPONSE_CHECK_WORK-8],rax\n jmp public_presentation_start\n.size edit_response_syntax,.-edit_response_syntax\n\n.section .note.GNU-stack,\"\",@progbits\n"
+        }
+      ]
+    },
+    {
+      "path": "tools/hia_core_edit_selfhost_component.S",
+      "sha": "5fd72ecdc766f52cce87e435c9d0f6377ab25439",
+      "bytes": 10411,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_core_edit_verify_core_json.S",
+      "sha": "4ffe701c9e2b389b6bc53e3160b4b1ccfb2c9dd3",
+      "bytes": 3369,
+      "matches": []
+    },
+    {
+      "path": "tools/hia_nominal_constructor.S",
+      "sha": "c26f2491c2798f795552c7a69db256f7e7210a7f",
+      "bytes": 45551,
+      "matches": [
+        {
+          "line": 1389,
+          "text": " call public_presentation_start",
+          "context": " mov rdx,[rip+presentation_output]\n mov ecx,PRESENTATION_BYTES\n mov r8,[rip+public_core_arena]\n mov r9d,PUBLIC_CORE_ARENA\n mov rax,PRESENTATION_SCHEMA\n mov r10,PRESENTATION_ASSEMBLY_SCHEMA\n cmp QWORD PTR [rip+handoff_role],RENDER_ASSEMBLY\n cmove rax,r10\n mov [r8+PUBLIC_CORE_ARENA-8],rax\n call public_presentation_start\n mov edi,1\n cmp eax,0xfffffffc\n jae verified_refusal\n cmp eax,5\n jne classify_nominal\n cmp QWORD PTR [rip+handoff_role],RENDER_ASSEMBLY\n jne io_failure\n mov QWORD PTR [rip+legacy_assembly_profile],1\n jmp verify_primitive_stdin\nclassify_nominal:\n cmp eax,4"
+        },
+        {
+          "line": 1534,
+          "text": " call public_presentation_start",
+          "context": " call discard\n mov rdi,[rip+original_canonical]\n mov rsi,[rip+original_extent]\n mov rdx,[rip+presentation_output]\n mov ecx,PRESENTATION_BYTES\n mov r8,[rip+public_core_arena]\n mov r9d,PUBLIC_CORE_ARENA\n mov rax,PRESENTATION_HASH\n mov [r8+PUBLIC_CORE_ARENA-8],rax\n call public_presentation_start\n cmp eax,64\n jne io_failure\n mov rax,[rip+json]\n mov rdx,[rip+compact_core_extent]\n mov rcx,[rip+presentation_output]\n add rsp,8\n pop r15\n pop r14\n pop r13\n pop r12\n pop rbx"
+        },
+        {
+          "line": 1636,
+          "text": " call public_presentation_start",
+          "context": " je select_report\n mov rdi,[rip+original_canonical]\n mov rsi,[rip+original_extent]\n mov rdx,[rip+presentation_output]\n mov ecx,PRESENTATION_BYTES\n mov r8,[rip+public_core_arena]\n mov r9d,PUBLIC_CORE_ARENA\n mov rax,PRESENTATION_HASH\n mov [r8+PUBLIC_CORE_ARENA-8],rax\n call public_presentation_start\n cmp eax,64\n jne io_failure\n mov r8,[rip+public_core_arena]\n lea rdi,[r8+PUBLIC_CORE_ARENA-PRESENTATION_TAIL]\n mov rax,PRESENTATION_CONTEXT\n mov [rdi],rax\n mov rax,[rip+input_profile]\n mov [rdi+8],rax\n add rdi,16\n mov rsi,[rip+presentation_output]\n mov ecx,8"
+        },
+        {
+          "line": 1667,
+          "text": " call public_presentation_start",
+          "context": " mov rax,PRESENTATION_NORMALIZED\npresent_core:\n mov rdi,[rip+type_output]\n mov rsi,[rip+verified_core_extent]\n mov rdx,[rip+presentation_output]\n mov ecx,PRESENTATION_BYTES\n mov r8,[rip+public_core_arena]\n mov r9d,PUBLIC_CORE_ARENA\n mov [r8+PUBLIC_CORE_ARENA-8],rax\n call public_presentation_start\n mov edi,5\n cmp eax,0xfffffffc\n jae verified_refusal\n test eax,eax\n je io_failure\n cmp eax,PRESENTATION_BYTES\n ja io_failure\n mov edx,eax\n mov rsi,[rip+presentation_output]\n mov edi,1\n call write_exact"
+        },
+        {
+          "line": 1722,
+          "text": " call public_presentation_start",
+          "context": "check_query_syntax:\n mov rdi,r12\n mov rsi,r15\n mov rdx,[rip+presentation_output]\n mov ecx,PRESENTATION_BYTES\n mov r8,[rip+public_core_arena]\n mov r9d,PUBLIC_CORE_ARENA\n mov rax,PRESENTATION_EDIT_QUERY_SYNTAX\n mov [r8+PUBLIC_CORE_ARENA-8],rax\n call public_presentation_start\n test eax,eax\n jz emit_input_refusal\n cmp eax,PRESENTATION_BYTES\n ja io_failure\n mov edx,eax\n mov rsi,[rip+presentation_output]\n mov edi,1\n call write_exact\n mov edi,2\n jmp exit\n"
+        },
+        {
+          "line": 1757,
+          "text": " call public_presentation_start",
+          "context": " mov rax,[rip+driver_status]\n mov [r8+PUBLIC_CORE_ARENA-16],rax\n mov rax,PRESENTATION_DRIVER_ERROR\n mov [r8+PUBLIC_CORE_ARENA-8],rax\ndriver_render:\n mov rdx,[rip+presentation_output]\n mov ecx,PRESENTATION_BYTES\n mov r9d,PUBLIC_CORE_ARENA\n and rsp,-16\n call public_presentation_start\n test eax,eax\n je io_failure\n cmp eax,PRESENTATION_BYTES\n ja io_failure\n mov edx,eax\n mov rsi,[rip+presentation_output]\n mov edi,1\n call write_exact\n mov edi,2\n jmp exit\n"
+        }
+      ]
+    }
+  ],
+  "native_header_static_check": {
+    "schema": "hepta.hia.presentation-header-static-review.v1",
+    "expected_role": 29,
+    "policy_lines": [
+      3471,
+      3535
+    ],
+    "policy_constant_words": [
+      "3345456959416527208",
+      "7022361299818393974",
+      "8030604430060120110",
+      "2321735549685166695",
+      "7885642828551974755",
+      "8099005259061489257",
+      "7957705967292150383",
+      "10"
+    ],
+    "decoded_header": "hia-asm.v1 hepta.hia.program.v8 core_nominal_report_json\n",
+    "source_header": "hia-asm.v1 hepta.hia.program.v8 core_nominal_report_json\n",
+    "full_and_hash_headers_equal": true,
+    "policy_header_equals_full": true,
+    "full_source_bytes": 470016,
+    "source_part_limit": 1048576,
+    "full_source_fits_part_limit": true,
+    "analysis": "Static constant decoding only; no policy or native artifact execution."
+  },
+  "capacities": [
+    {
+      "what": "raw source part",
+      "limit_bytes": 1048576,
+      "source": "source_core_edit_link.hepta admit:554-573",
+      "status": "Full source is 470016 bytes, so this particular size predicate is satisfied. Role0 final prover is a separate 16MiB exception and does not affect presentation."
+    },
+    {
+      "what": "compiled image payload",
+      "limit_bytes": 1048576,
+      "source": "source_core_edit_link.hepta:285-307",
+      "status": "Requires actual compiled image. No size inferred from source length."
+    },
+    {
+      "what": "embedded object including headers/labels",
+      "limit_bytes": 1048576,
+      "source": "source_core_edit_link.hepta embed_object",
+      "status": "Requires actual linked object; image alone below 1MiB is not sufficient."
+    },
+    {
+      "what": "inner ordinary CLI ELF",
+      "limit_bytes": 8388608,
+      "source": "generate_hia_elf_linker.py OUTPUT_LIMIT; build_hia_nominal_constructor.py ORDINARY_CLI_IMAGE_CAPACITY; build_hia_core_static.py:217",
+      "status": "Requires actual new output."
+    },
+    {
+      "what": "packed Core frame output view",
+      "limit_bytes": 4198400,
+      "source": "build_hia_core_edit.py CAPACITY; build_hia_core_static.py:200; CoreRecipe.product:123",
+      "status": "Requires actual new compressed/packed output."
+    },
+    {
+      "what": "compression block input/output",
+      "input_block_bytes": 524288,
+      "output_limit_bytes": 1048576,
+      "source": "EXEC_CHUNK and build_hia_core_static.py:221-225",
+      "status": "Existing exact-byte re-inflate and complete framing checks must stay active."
+    }
+  ],
+  "source_capture": {
+    "core_builder": "source_files includes SELFHOST_CORE_SOURCES, which already captures full presentation, and NOMINAL_BUILD_SOURCES.values(). The one-line reversion removes the now-unused hash-only input from this component's dynamic source union; it adds no new full path.",
+    "stage_table": {
+      "path": "examples/hia_bootstrap/release_stage_sources.tsv",
+      "full_rows": [
+        {
+          "line": 46,
+          "stage": 2,
+          "group": "constructor"
+        },
+        {
+          "line": 100,
+          "stage": 3,
+          "group": "applications"
+        },
+        {
+          "line": 143,
+          "stage": 3,
+          "group": "nominal-3",
+          "alias": "unit-1.hepta"
+        },
+        {
+          "line": 159,
+          "stage": 3,
+          "group": "dispatch-unbound"
+        }
+      ],
+      "hash_only_rows": 0,
+      "conclusion": "No new source-path inventory entry is required by this reversion. Do not rewrite the immutable historical original-stage fixture."
+    },
+    "core_recipe": "Regenerate examples/hia_bootstrap/release_stage_core.hiastd through its existing generator. CoreRecipe.compile_paths caches by path; static_products(dispatch) already compiles full presentation, so linked_implementations reuses it and no longer requests the separate hash-only source.",
+    "native_contract": "Regenerate via the existing native source producer/preseed/prepare chain and bind fresh generated recipe bytes in new cold/admission evidence. Prior cold success does not accept changed recipe/contract bytes.",
+    "unrelated_generated_files": "Constructor/additional recipes and nominal adapter templates do not change merely from removing this map override; check actual generator outputs rather than editing them speculatively."
+  },
+  "acceptance_still_required": [
+    "Original full package and installed Core-edit/publication methods, including all four syntax roles and original malformed nominal rejection assertions.",
+    "Exact native CoreRecipe-generated products, original source admission, embedded image presence, final ELF extent/placement, archive exhaustiveness and zero writable tail.",
+    "Actual component/inner ELF/packed image/install sizes and original build durations. Report increased costs; do not enlarge limits or hide them as VM/native optimization.",
+    "Original five-method installed/rebuild checks and current source/contract tuple; no inherited PASS."
+  ],
+  "original_control_note": "tests/test_hia_release_stage_recipes.py covers constructor/additional recipes, not by itself the CoreRecipe changed binary. Preserve native test_hia_release_core_checks modes7/8/9 and actual Core recipe/product checks.",
+  "sources": [
+    {
+      "path": "tools/build_hia_core_edit.py",
+      "git_blob": "636505917cc88b646eaffd16dfb069e13a6fbfdc",
+      "bytes": 23314,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tools/build_hia_core_edit.py",
+      "sha256": "9107de69e1600e7d8f4b934ee728393c46606a1b7473552184cbd94351209739"
+    },
+    {
+      "path": "tools/build_hia_core_edit_link.py",
+      "git_blob": "69baad64cce1c2c0ca46844192c1dd335f2066d9",
+      "bytes": 5784,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tools/build_hia_core_edit_link.py",
+      "sha256": "963ceb2c15900fe7d6abb7c73b900068f63f65aa237888cd646790604720b199"
+    },
+    {
+      "path": "tools/generate_hia_release_core_recipe.py",
+      "git_blob": "915caeac6ecbbe5a0841a54154b526beb7f5cfbe",
+      "bytes": 14050,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tools/generate_hia_release_core_recipe.py",
+      "sha256": "e395909da01eec57d6b8c3730c64f8451e23f4aaa1ff6e1887f02be3c0572a57"
+    },
+    {
+      "path": "tools/build_hia_nominal_constructor.py",
+      "git_blob": "64ae7ac098e7369221611977584cbb256b18f323",
+      "bytes": 7820,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tools/build_hia_nominal_constructor.py",
+      "sha256": "3ac300aaba12c45de5c42c9e7e97d3e1056edb3a69a2616f1fceb5ce2d1429de"
+    },
+    {
+      "path": "tools/build_hia_core_static.py",
+      "git_blob": "93856681432d44b9e73aee38dc0d9c706da58b89",
+      "bytes": 13907,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tools/build_hia_core_static.py",
+      "sha256": "04e127889a20dea99f8b4971a2e9526502a8efcc140af93df8637654826ae1b1"
+    },
+    {
+      "path": "tools/generate_hia_release_stage_recipes.py",
+      "git_blob": "7aaeffd8bebfe42d34cf72069ec4c77820a47025",
+      "bytes": 19269,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tools/generate_hia_release_stage_recipes.py",
+      "sha256": "e802d1a4270670377699b7db8fd9f7885d6df5753a32e71c0614e15973b6ba86"
+    },
+    {
+      "path": "tools/generate_hia_core_edit_templates.py",
+      "git_blob": "258b44d63d436d60f257e3b077e935118113fed5",
+      "bytes": 4589,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tools/generate_hia_core_edit_templates.py",
+      "sha256": "35e307bff0401ea0f036cccc02533e074d7fed53470a7c54712becffc79c596f"
+    },
+    {
+      "path": "tools/generate_hia_elf_linker.py",
+      "git_blob": "d25407efea6d90c781a4873f13d89a410b8e2892",
+      "bytes": 17342,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tools/generate_hia_elf_linker.py",
+      "sha256": "444e2073055450d3a60812cbc32f8a779e4b4226162a661c61ccecaff8753785"
+    },
+    {
+      "path": "examples/hia_bootstrap/core_nominal_build_hash.hepta",
+      "git_blob": "c23a54e3b77c500cb5e1eb1247618530210427a2",
+      "bytes": 25863,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/examples/hia_bootstrap/core_nominal_build_hash.hepta",
+      "sha256": "a73abc2d64882785ebf08523d6d553c43f29a17508e08db0eb7d0af20f763e9f"
+    },
+    {
+      "path": "examples/hia_bootstrap/core_nominal_report_json.hepta",
+      "git_blob": "3503853f78812e808c1f91ccb9a0cc986f2aae54",
+      "bytes": 470016,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/examples/hia_bootstrap/core_nominal_report_json.hepta",
+      "sha256": "a48c6c69b5db9a874454542d2bb4f918eb1cbb7e1bd4f08563088296375bdbee"
+    },
+    {
+      "path": "examples/hia_bootstrap/source_core_edit_link.hepta",
+      "git_blob": "87d420eaf9aef3c9ed0825d827d27f50837ceb93",
+      "bytes": 356937,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/examples/hia_bootstrap/source_core_edit_link.hepta",
+      "sha256": "9c840729b3838aaadd2c3e8c8e4c1b3af8e28163f70a1749029a8b25cd4bf427"
+    },
+    {
+      "path": "examples/hia_bootstrap/release_stage_sources.tsv",
+      "git_blob": "019010fb314f5e8fcce6e309f5d2845753c1cdf8",
+      "bytes": 121216,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/examples/hia_bootstrap/release_stage_sources.tsv",
+      "sha256": "7e4d628d099d168772caebce6eb7a0717ea7edc1d294d70ea1cb297c0dbbb56d"
+    },
+    {
+      "path": "tests/test_hia_core_edit_runtime.py",
+      "git_blob": "d56448333f5a58a08ab85d646998aab242464daa",
+      "bytes": 17682,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tests/test_hia_core_edit_runtime.py",
+      "sha256": "a7ef804673216cc48356a859d7591cc38dae41e81c2f55dbab3c44a1feca2830"
+    },
+    {
+      "path": "tests/test_hia_release_core_checks.py",
+      "git_blob": "d671e2b4472359b58a12fea5904b0c7077827b26",
+      "bytes": 7813,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tests/test_hia_release_core_checks.py",
+      "sha256": "45307ff641944116c18a05a20b6bce09402f4cbe80d82d406527b5c1ff16d483"
+    },
+    {
+      "path": "tests/test_hia_release_stage_recipes.py",
+      "git_blob": "faa1c44fb4306624c4a97c3bcb715640c313ba50",
+      "bytes": 9249,
+      "read": "complete exact F19 UTF-8 source",
+      "display_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4f50c998f1f8495327e412fc7722f8fb7cdc7943/tests/test_hia_release_stage_recipes.py",
+      "sha256": "1d308235d983161b9d8e7cc984bc53deed435020ba6138525af598af02661c9b"
+    }
+  ]
+}
