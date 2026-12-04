@@ -91,6 +91,10 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
             command.add_argument("--target-isa", choices=["native", "sse2", "avx2", "avx512"],
                                  help="ISA for verified shared builds (default: native)")
+            command.add_argument("--simd-unroll", choices=["1", "4"],
+                                 help="Explicit SSE2 unroll; requires --simd-tail byte")
+            command.add_argument("--simd-tail", choices=["byte"],
+                                 help="Explicit byte tail; requires --simd-unroll")
         if action in {"patch", "impact"}: command.add_argument("--request", required=True)
         if action=="edit-query":
             command.add_argument("--function", required=True)
@@ -115,6 +119,10 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
                 args.target_isa = "native"
         elif args.target_isa is not None:
             parser.error("--target-isa requires --backend auto --kind shared")
+        if args.simd_unroll is not None or args.simd_tail is not None:
+            if (args.simd_unroll is None or args.simd_tail is None
+                    or args.backend != "auto" or args.kind != "shared" or args.target_isa != "sse2"):
+                parser.error("--simd-unroll and --simd-tail require each other and --backend auto --kind shared --target-isa sse2")
     try:
         if args.hia_action=="capabilities":
             from .hia_cli_discovery_selection import selected_json
@@ -214,8 +222,12 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
                     kind=args.kind, target=args.target)
             elif args.backend == 'auto' and args.kind == 'shared':
                 from .hia_verified_kernel import build_verified_kernel
-                result = build_verified_kernel(program, args.output, strategy='auto',
-                                               simd_isa=args.target_isa)
+                options = {"strategy": "auto"}
+                if args.simd_unroll is not None:
+                    options = {"strategy": "simd", "simd_unroll": int(args.simd_unroll),
+                               "simd_copy_tail": "byte", "simd_reduce_tail": "byte"}
+                result = build_verified_kernel(program, args.output,
+                                               simd_isa=args.target_isa, **options)
             else:
                 from .hia_program_native import build_program_machine
                 result = build_program_machine(program, args.output, kind=args.kind, linker='cc')

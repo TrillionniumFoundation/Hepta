@@ -563,7 +563,61 @@ def fixed_shared_isa(s:readbuf, w:mutbuf) -> bool:
         return read_word(s, at, 8) == UTF_AV and read_word(s, at + 8, 8) == UTF_X5 and read_word(s, at + 16, 8) == UTF_12
     return False
 
+def selected_simd_unroll(s:readbuf, w:mutbuf) -> u64:
+    unroll = 256 + UNROLL_FIELD * 32
+    tail = 256 + TAIL_FIELD * 32
+    unroll_kind = read_workspace(w, unroll, 8)
+    tail_kind = read_workspace(w, tail, 8)
+    if unroll_kind <= 1 and tail_kind <= 1:
+        return 0
+    if read_workspace(w, 16, 8) != 9 or unroll_kind != 2 or tail_kind != 2 or fixed_shared_isa(s, w) == False:
+        return BAD
+    isa = 256 + ISA_FIELD * 32
+    at = read_workspace(w, isa + 8, 8)
+    if read_workspace(w, isa + 16, 8) != 4 or read_word(s, at, 8) != UTF_SS or read_word(s, at + 8, 8) != UTF_E2:
+        return BAD
+    backend = 256 + 4 * 32
+    at = read_workspace(w, backend + 8, 8)
+    if read_workspace(w, backend + 16, 8) != 4:
+        return BAD
+    if read_workspace(w, backend, 8) == 2:
+        if at > length(s) or length(s) - at < 16:
+            return BAD
+        if read_word(s, at, 8) != AUTO_FIRST or read_word(s, at + 8, 8) != AUTO_LAST:
+            return BAD
+    else:
+        if read_workspace(w, backend, 8) != 3 or at > length(w) or length(w) - at < 4:
+            return BAD
+        if read_workspace(w, at, 4) != AUTO_ASCII:
+            return BAD
+    at = read_workspace(w, unroll + 8, 8)
+    if read_workspace(w, unroll + 16, 8) != 1 or at > length(s) or length(s) - at < 4:
+        return BAD
+    value = read_word(s, at, 4)
+    if value != 49 and value != 52:
+        return BAD
+    at = read_workspace(w, tail + 8, 8)
+    if read_workspace(w, tail + 16, 8) != 4 or at > length(s) or length(s) - at < 16:
+        return BAD
+    if read_word(s, at, 8) != UTF_BY or read_word(s, at + 8, 8) != UTF_TE:
+        return BAD
+    return value - 48
+
 def command_word(s:readbuf, o:mutbuf, w:mutbuf, field:u64, entry:u64, target:u64) -> u64:
+    selected = selected_simd_unroll(s, w)
+    if selected == BAD:
+        return BAD
+    if field == KIND_FIELD and selected != 0:
+        if target > length(o) or length(o) - target < 12 or entry > length(o) or length(o) - entry < 16:
+            return BAD
+        first = SELECTED_U4_FIRST
+        if selected == 1:
+            first = SELECTED_U1_FIRST
+        write_word(o, target, 8, first)
+        write_word(o, target + 8, 4, SELECTED_LAST)
+        write_word(o, entry, 8, target)
+        write_word(o, entry + 8, 8, 12)
+        return target + 12
     if field == KIND_FIELD and fixed_shared_isa(s, w):
         field = ISA_FIELD
     at = 256 + field * 32
@@ -580,6 +634,10 @@ def command_word(s:readbuf, o:mutbuf, w:mutbuf, field:u64, entry:u64, target:u64
 
 def command_option(s:readbuf, w:mutbuf, field:u64) -> bool:
     at = 256 + field * 32
+    # The selected profile has one exact private kind token. Never forward a
+    # second selector channel that the native dispatcher could ignore.
+    if field == UNROLL_FIELD or field == TAIL_FIELD:
+        return False
     if field == 15 or field == 16 or read_workspace(w, at, 8) != 2:
         return False
     # The independent executable's existing default is the object backend.
@@ -602,6 +660,8 @@ def command_option(s:readbuf, w:mutbuf, field:u64) -> bool:
 
 def command_frame(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     if read_workspace(w, 8, 8) != 0 or read_workspace(w, 104, 8) != length(s):
+        return BAD
+    if selected_simd_unroll(s, w) == BAD:
         return BAD
     scope = read_workspace(w, 16, 8)
     if scope == 0 or scope > 15:
@@ -684,6 +744,8 @@ def source_program():
         'FIELD_COUNT': len(FIELDS),
         'ISA_FIELD': FIELDS.index('target_isa'),
         'KIND_FIELD': FIELDS.index('kind'),
+        'UNROLL_FIELD': FIELDS.index('simd_unroll'),
+        'TAIL_FIELD': FIELDS.index('simd_tail'),
         'UTF_SH': int.from_bytes('sh'.encode('utf-32-le'), 'little'),
         'UTF_AR': int.from_bytes('ar'.encode('utf-32-le'), 'little'),
         'UTF_ED': int.from_bytes('ed'.encode('utf-32-le'), 'little'),
@@ -693,6 +755,12 @@ def source_program():
         'UTF_X2': int.from_bytes('x2'.encode('utf-32-le'), 'little'),
         'UTF_X5': int.from_bytes('x5'.encode('utf-32-le'), 'little'),
         'UTF_12': int.from_bytes('12'.encode('utf-32-le'), 'little'),
+        'UTF_BY': int.from_bytes('by'.encode('utf-32-le'), 'little'),
+        'UTF_TE': int.from_bytes('te'.encode('utf-32-le'), 'little'),
+        'AUTO_ASCII': int.from_bytes(b'auto', 'little'),
+        'SELECTED_U1_FIRST': int.from_bytes(b'sse2-u1-', 'little'),
+        'SELECTED_U4_FIRST': int.from_bytes(b'sse2-u4-', 'little'),
+        'SELECTED_LAST': int.from_bytes(b'byte', 'little'),
         'NATIVE_NA': int.from_bytes('na'.encode('utf-32-le'), 'little'),
         'NATIVE_TI': int.from_bytes('ti'.encode('utf-32-le'), 'little'),
         'NATIVE_VE': int.from_bytes('ve'.encode('utf-32-le'), 'little'),

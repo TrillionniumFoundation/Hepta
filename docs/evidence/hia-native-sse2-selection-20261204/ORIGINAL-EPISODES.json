@@ -1,0 +1,161 @@
+{
+  "schema": "hepta.hia.native-sse2-selector-original-episodes.v1",
+  "evidence_policy": "Complete captured raw files are retained unchanged. Observed summaries with missing complete logs are explicitly identified and never reconstructed as original reports.",
+  "original_package77": {
+    "scope": "independent 379b original package validation, not this selector candidate",
+    "status": "FAILED",
+    "exit_code": 2,
+    "attempted_validation_cases": 0,
+    "registered_validation_cases": 77,
+    "job_id": "1a2411491a7-e37d-99ec",
+    "package_sha256": "379b6828bbd73513ad420a99e108cb75ab9eb578d4611f6cd1a7a3a3dbd19bc0",
+    "reference_pr": 1164,
+    "original_terminal_archive_git_blob": "436ddb3280508840b48fc90175b03bffc9abec02",
+    "complete_economic_cost": null
+  },
+  "abi_revision_stage": {
+    "scope": "separate PR 1164 source staging only",
+    "job_id": "1a241357aad-e37d-9c20",
+    "status": "UNKNOWN",
+    "original_observation_git_blob": "06d3af289e43d46200a945a9e3d2ba704b59a346",
+    "native77_started": false,
+    "replayed": false
+  },
+  "authoring": [
+    {
+      "id": "failure-1",
+      "status": "FAILED",
+      "full_raw": "original/AUTHOR-FAILURE-1.json",
+      "reason": "a required original source dependency was absent from the reduced local tree"
+    },
+    {
+      "id": "failure-2",
+      "status": "FAILED",
+      "full_raw": null,
+      "summary_source": "retained tool observation only",
+      "reason": "a further original source dependency was absent; its complete original report was not retained"
+    },
+    {
+      "id": "failure-3",
+      "status": "FAILED",
+      "full_raw": "original/AUTHOR-FAILURE-3.json",
+      "reason": "the original author's macro substitution treated uppercase SSE2 in a comment as a constant"
+    },
+    {
+      "id": "failure-4",
+      "status": "FAILED",
+      "full_raw": null,
+      "summary_source": "retained tool observation only",
+      "reason": "uppercase ISA in a comment hit the same author macro boundary; complete original report was not retained"
+    },
+    {
+      "id": "failure-5",
+      "status": "FAILED",
+      "full_raw": "original/AUTHOR-FAILURE-5.json",
+      "reason": "the original author did not support unary not in the selected condition"
+    },
+    {
+      "id": "final-authoring",
+      "status": "observed exit 0",
+      "full_raw": null,
+      "summary_source": "retained original tool observation and complete generated output bytes, not a recovered full execution report",
+      "observed_wall_seconds": 10.249656426,
+      "observed_generated_outputs": 9,
+      "observed_source_before_after_equal": true,
+      "generated_files_preserved": true,
+      "missing": [
+        "complete original final JSON report",
+        "complete original final stdout/stderr"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "development-first",
+      "status": "FAILED",
+      "exit_code": 1,
+      "tests": 22,
+      "failures": 1,
+      "errors": 6,
+      "passes": 15,
+      "wall_seconds_reported_by_unittest": 22.839,
+      "full_stderr": "original/DEVELOPMENT-FIRST.stderr",
+      "test_source": "original/DEVELOPMENT-FIRST-test_hia_native_simd_selector.py",
+      "source_git_blob": "181b9765adb47bae0e64b7575a98c21982fad243",
+      "before_after_source_pins": null
+    },
+    {
+      "id": "focused-six",
+      "status": "FAILED",
+      "tests": 6,
+      "failures": 1,
+      "errors": 0,
+      "passes": 5,
+      "wall_seconds_reported_by_unittest": 2.786,
+      "full_stderr": null,
+      "summary_source": "retained tool observation only",
+      "reason": "fixture used the returned observation cap for a callee whose actual arena contract requires binder.OUTPUT_LIMIT"
+    },
+    {
+      "id": "focused-three",
+      "status": "observed PASS",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "wall_seconds_reported_by_unittest": 10.658,
+      "full_stderr": null,
+      "summary_source": "retained tool observation only",
+      "methods": [
+        "test_selected_machine_query_keeps_exact_profile_and_actual_text",
+        "test_machine_query_refuses_omitted_roles_and_unknown_selector_bits",
+        "test_hosted_effect_forwards_explicit_selection_without_fallback"
+      ],
+      "before_after_source_pins": null
+    },
+    {
+      "id": "retained-cli-first",
+      "status": "ERROR",
+      "tests": 1,
+      "errors": 1,
+      "wall_seconds_reported_by_unittest": 0.015,
+      "full_stderr": null,
+      "summary_source": "retained tool observation only",
+      "reason": "the argument-only hosted fixture did not stub output_json and therefore reached an unrelated unavailable discovery dependency"
+    },
+    {
+      "id": "original-final-local",
+      "session_id": 7341,
+      "status": "UNKNOWN",
+      "expected_tests": 23,
+      "initial_observation": {
+        "chunk_id": "4f0be3",
+        "session_id": 7341,
+        "wall_time_seconds": 1.001784322
+      },
+      "runner": "original/SESSION-7341-RUNNER.py",
+      "runner_git_blob": "01501803380ad5fba2252db0effb58b86e18af26",
+      "original_resume_error": "Unified exec process failed: exec-server transport disconnected; failed to resume exec-server session: recovery timed out after 45s",
+      "same_id_later_tool_result": {
+        "status": "rejected",
+        "reason": "write_stdin failed: Unknown process id 7341"
+      },
+      "report": null,
+      "stdout": null,
+      "stderr": null,
+      "terminal_exit_code": null,
+      "source_before_after_pins": null,
+      "replayed": false,
+      "complete_original_start_tool_response_available": false
+    }
+  ],
+  "new_candidate_ci": {
+    "status": "not yet observed",
+    "identity": null,
+    "rule": "Only this new immutable commit's first source CI is registered. Its result must remain distinct from session 7341 and every historical development episode."
+  },
+  "authority": {
+    "these_records_authorize_execution": false,
+    "whole_native_pipeline_qualified": false,
+    "complete_economic_cost": null
+  }
+}

@@ -50,7 +50,11 @@ def semantic_instruction(row):
     raise ValueError('unsupported SIMD data instruction ' + str(row))
 
 
-def stages(isa, kind):
+def stages(isa, kind, unroll=4):
+    if type(unroll) is not int or unroll not in (1, 4) or (unroll == 1 and isa != 1):
+        raise ValueError('only the original profiles or explicit SSE2 unroll 1 are admitted')
+    if unroll == 1:
+        return {43: 'vector', **({47: 'horizontal'} if kind != 3 else {}), 52: 'scalar'}
     if kind == 3:
         return {42: 'bulk', 43: 'vector', **({52: 'scalar'} if isa == 1 else {})}
     if isa == 1:
@@ -61,10 +65,12 @@ def stages(isa, kind):
             **{48 + i: 'word_' + str(1 << i) for i in range(4)}}
 
 
-def blocks():
+def blocks(*, include_one=False):
     from hepta.hia_verified_simd import emit_verified_simd, simd_kernel_program
     from hepta.hia_verified_simd_check import decode_simd, _structure
 
+    if type(include_one) is not bool:
+        raise ValueError('explicit authoring profile selection required')
     vocabulary, profiles = {}, {}
     for kind, name in enumerate(('sum_u8', 'all_zero_u8', 'copy_u8'), 1):
         for isa, target in enumerate(('sse2', 'avx2', 'avx512'), 1):
@@ -86,14 +92,33 @@ def blocks():
                 index = vocabulary.setdefault(identity, len(vocabulary) + 1)
                 forms[role] = (selected[0].pc, index)
             profiles[isa, kind] = forms
+    if include_one:
+        # Append the separately decoded one-vector blocks after all original
+        # profiles. Existing block identities and profile iteration stay fixed.
+        for kind, name in enumerate(('sum_u8', 'all_zero_u8', 'copy_u8'), 1):
+            text = emit_verified_simd(simd_kernel_program(name), isa='sse2', unroll=1).text_bytes
+            rows = decode_simd(text)
+            call, = (r for r in rows if r.op == 'call')
+            _, parts = _structure(rows, name, {'calls': {call.pc: 'abort'}})
+            forms = {}
+            for role, stage in stages(1, kind, 1).items():
+                selected = parts[stage]
+                if any(a.pc + a.size != b.pc for a, b in zip(selected, selected[1:])):
+                    raise ValueError('a selected SIMD data block is not contiguous')
+                raw = text[selected[0].pc:selected[-1].pc + selected[-1].size]
+                program = tuple(semantic_instruction(r) for r in selected)
+                index = vocabulary.setdefault((raw, program), len(vocabulary) + 1)
+                forms[role] = (selected[0].pc, index)
+            profiles[1, kind, 1] = forms
     return vocabulary, profiles
 
 
 def block_source():
-    vocabulary, profiles = blocks()
-    out = ['def simd_data_program(w:mutbuf, isa:u64, shape:u64, role:u64) -> u64:']
-    for (isa, kind), rows in profiles.items():
-        out.append(f'    if isa == {isa} and shape == {kind}:')
+    vocabulary, profiles = blocks(include_one=True)
+    out = ['def simd_data_program(w:mutbuf, isa:u64, shape:u64, role:u64, unroll:u64) -> u64:']
+    for identity, rows in profiles.items():
+        isa, kind, unroll = (*identity, 4) if len(identity) == 2 else identity
+        out.append(f'    if isa == {isa} and shape == {kind} and unroll == {unroll}:')
         for role, (pc, index) in rows.items():
             out.extend((f'        if role == {role}:', f'            return block{index}(w, {pc})'))
         out.append('        return 0')

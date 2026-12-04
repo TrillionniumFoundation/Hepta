@@ -90,7 +90,7 @@ def shared_report(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if length(w) == 8 and word_load(w, 0) == REGISTER_OBJECT_INPUT:
             return register_object(s, o)
         return linked_import_mask(s, w)
-    if magic == SIMD_PROOF_INPUT_MAGIC:
+    if magic == SIMD_PROOF_INPUT_MAGIC or magic == SIMD_SELECTED_PROOF_INPUT_MAGIC:
         return simd_build_report(s, o, w)
     if magic == PROOF_INPUT_MAGIC:
         return admit_proof(s, w)
@@ -601,6 +601,14 @@ def simd_build_report(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return 0
     isa = word_load(s, 16)
     kind = word_load(s, 24)
+    selected = word_load(s, 0) == SIMD_SELECTED_PROOF_INPUT_MAGIC
+    unroll = word_load(s, 40)
+    if selected:
+        if isa != 1 or (unroll != 1 and unroll != 4) or word_load(w, 4288) != unroll:
+            return 0
+    else:
+        if word_load(s, 0) != SIMD_PROOF_INPUT_MAGIC or unroll != 4 or word_load(w, 4288) != 0:
+            return 0
     n = word_load(s, 64)
     path = word_load(w, 120)
     size = word_load(w, 64)
@@ -608,7 +616,7 @@ def simd_build_report(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     span = word_load(s, 56)
     if word_load(s, 8) != 1 or isa < 1 or isa > 3 or kind < 1 or kind > 3 or n < 1 or n > 128 or path > 4095:
         return 0
-    if word_load(w, 72) != kind or word_load(w, 80) != isa or word_load(s, 32) != (8 << isa) or word_load(s, 40) != 4:
+    if word_load(w, 72) != kind or word_load(w, 80) != isa or word_load(s, 32) != (8 << isa):
         return 0
     if word_load(s, 72) != 0 or span == 0 or offset > size or span > size - offset:
         return 0
@@ -643,9 +651,14 @@ def simd_build_report(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             store(o, at, ch)
             at = at + 1
         i = i + 1
-    LIT('","schema":"hepta.hia.verified-simd-build.v1","selected_strategy":"simd","simd_isa":"')
+    if selected:
+        LIT('","schema":"hepta.hia.verified-simd-build.v2","selected_strategy":"simd","simd_isa":"')
+    else:
+        LIT('","schema":"hepta.hia.verified-simd-build.v1","selected_strategy":"simd","simd_isa":"')
     at = simd_isa(o, at, isa)
-    LIT('","simd_unroll":4,')
+    LIT('","simd_unroll":')
+    at = decimal(o, at, unroll)
+    LIT(',')
     if kind == 3:
         if isa == 1:
             LIT('"simd_copy_tail":"byte","simd_reduce_tail":null,')
@@ -697,7 +710,15 @@ def simd_observed_fields(w:mutbuf, o:mutbuf, at:u64, kind:u64, isa:u64) -> u64:
     count = word_load(w, 4224)
     duration = word_load(w, 4232)
     reason = word_load(w, 4240)
-    if count < 1 or count > 1024 or duration == 0 or reason < 1 or reason > 12:
+    selected = word_load(w, 4288)
+    if selected != 0 and selected != 1 and selected != 4:
+        return 0
+    if selected != 0:
+        if reason != 13 or isa != 1:
+            return 0
+    elif reason < 1 or reason > 12:
+        return 0
+    if count < 1 or count > 1024 or duration == 0:
         return 0
     if length(o) < 32768 + count * 200:
         return 0
@@ -725,7 +746,12 @@ def simd_observed_fields(w:mutbuf, o:mutbuf, at:u64, kind:u64, isa:u64) -> u64:
     at = simd_cpu_admission(w, o, at, count, common, xcr0)
     LIT(',"elapsed_seconds":')
     at = simd_seconds(o, at, duration)
-    LIT(',"selection_refusals":[{"strategy":"scalar","reason":"E_HIA_VERIFIED_SCALAR: E_HIA_SAFE_CORE: borrowed range requires an exact extent and the u32 packed-result ABI"}],"artifact_bytes":')
+    if selected == 0:
+        LIT(',"selection_refusals":[{"strategy":"scalar","reason":"E_HIA_VERIFIED_SCALAR: E_HIA_SAFE_CORE: borrowed range requires an exact extent and the u32 packed-result ABI"}],"artifact_bytes":')
+    else:
+        LIT(',"selection_refusals":[],"selection_requested":{"isa":"sse2","unroll":')
+        at = decimal(o, at, selected)
+        LIT(',"tail":"byte"},"artifact_bytes":')
     return at
 
 def simd_cpu_features(w:mutbuf, row:u64) -> u64:
@@ -926,6 +952,7 @@ def source_program():
               .replace('REGISTER_OBJECT_INPUT', str(int.from_bytes(register.OBJECT_REQUEST, 'little')))
               .replace('CHECKED_INPUT_MAGIC', str(int.from_bytes(CHECKED_MAGIC, 'little')))
               .replace('SIMD_PROOF_INPUT_MAGIC', str(int.from_bytes(b'HIASIMR1', 'little')))
+              .replace('SIMD_SELECTED_PROOF_INPUT_MAGIC', str(int.from_bytes(b'HIASIMR3', 'little')))
               .replace('REPORT_MAGIC', str(int.from_bytes(MAGIC, 'little')))
               .replace('DESCRIPTOR_INPUT_MAGIC', str(int.from_bytes(b'HIAFD001', 'little')))
               .replace('SOURCE_IO_MAGIC', str(int.from_bytes(INPUT_ERROR_MAGIC, 'little')))

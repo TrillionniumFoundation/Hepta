@@ -21,7 +21,7 @@ ACTIONS = (
 )
 FIELDS = ("help", "version", "schema", "output", "backend", "kind", "target",
           "request", "function", "block", "value", "fields", "selections",
-          "query", "response", "input", "hia_action", "selfhost_manifest", "selfhost_manifest_sha256", "target_isa")
+          "query", "response", "input", "hia_action", "selfhost_manifest", "selfhost_manifest_sha256", "target_isa", "simd_unroll", "simd_tail")
 OUTPUT_ACTIONS = frozenset((3, 4, 8, 9, 10, 12, 13, 14, 15))
 TOKENS = (
     ("-h", 0), ("--help", 0), ("--version", 1), ("--schema", 2),
@@ -30,11 +30,12 @@ TOKENS = (
     ("--value", 10), ("--fields", 11), ("--selections", 12),
     ("--query", 13), ("--response", 14),
     ("--selfhost-manifest", 17), ("--selfhost-manifest-sha256", 18),
-    ("--target-isa", 19),
+    ("--target-isa", 19), ("--simd-unroll", 20), ("--simd-tail", 21),
 )
 SCHEMAS = tuple("hepta.hia.program.v" + str(n) for n in range(1, 10))
 CHOICES = {2: SCHEMAS, 4: ("auto", "native", "selfhost"), 5: ("object", "shared"),
-           6: ("x86_64-unknown-linux-gnu",), 19: ("native", "sse2", "avx2", "avx512")}
+           6: ("x86_64-unknown-linux-gnu",), 19: ("native", "sse2", "avx2", "avx512"),
+           20: ("1", "4"), 21: ("byte",)}
 DEFAULTS = {2: SCHEMAS[-1], 4: "auto", 5: "object",
             6: "x86_64-unknown-linux-gnu"}
 LITERALS = tuple(dict.fromkeys(
@@ -148,6 +149,13 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                         if get(w, FIELD_BASE + 19 * FIELD_STRIDE) > 1:
                             put(w, 24, 0)
                             refusal(w, 11, 0, 0, 0, 0)
+                    if get(w, 8) == 0:
+                        selected_unroll = get(w, FIELD_BASE + 20 * FIELD_STRIDE) > 1
+                        selected_tail = get(w, FIELD_BASE + 21 * FIELD_STRIDE) > 1
+                        if selected_unroll or selected_tail:
+                            if selected_unroll == False or selected_tail == False or backend != 2 or field_equal(s, w, 19, SSE2_LITERAL) != 1:
+                                put(w, 24, 0)
+                                refusal(w, 12, 0, 0, 0, 0)
         if get(w, 8) == 0:
             control_seed(w, get(w, 16), field_truth(w, 3), backend)
     index = 0
@@ -558,7 +566,7 @@ def allowed_fields(scope):
     if scope in OUTPUT_ACTIONS:
         result.append(3)
     if scope == 9:
-        result += [4, 5, 6, 17, 18, 19]
+        result += [4, 5, 6, 17, 18, 19, 20, 21]
     if scope in (10, 11):
         result.append(7)
     if scope == 12:
@@ -681,6 +689,7 @@ def source_program(*, argument_only=False):
     values["AUTO_LITERAL"] = LITERAL_IDS["auto"]
     values["SHARED_LITERAL"] = LITERAL_IDS["shared"]
     values["NATIVE_LITERAL"] = LITERAL_IDS["native"]
+    values["SSE2_LITERAL"] = LITERAL_IDS["sse2"]
     values.update(PHASE_SYMBOLS)
     class Replace(ast.NodeTransformer):
         def visit_Name(self, node):

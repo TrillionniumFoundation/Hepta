@@ -85,6 +85,8 @@
 .equ REGISTER_PROFILE,4000
 .equ REGISTER_HOT_BYTES,4008
 .equ DRIVER_ERROR_BUF,4016
+.equ SIMD_SELECTED_UNROLL,4032
+.equ SIMD_REPORT_SELECTED_UNROLL,4288
 # These slots are free once the successful build report reaches publication.
 .equ PUBLICATION_ENTRY_STATUS,DRIVER_ERROR_BUF
 .equ PUBLICATION_LINK_STATUS,REGISTER_OBJECT_INFO
@@ -119,9 +121,23 @@ _start:
  sub eax,'1'
  cmp eax,2
  ja usage
- cmp BYTE PTR [rsi+1],0
- jne usage
  inc eax
+ cmp BYTE PTR [rsi+1],0
+ je verified_target_ready
+ # Explicit byte-tail selectors use a separate exact argv0 ABI. The
+ # original suffixes and their default artifact bytes remain unchanged.
+ cmp eax,1
+ jne usage
+ cmp BYTE PTR [rsi+2],0
+ jne usage
+ cmp BYTE PTR [rsi+1],'a'
+ je verified_selected_one
+ cmp BYTE PTR [rsi+1],'d'
+ jne usage
+ mov QWORD PTR [rbp+SIMD_SELECTED_UNROLL],4
+ jmp verified_target_ready
+verified_selected_one:
+ mov QWORD PTR [rbp+SIMD_SELECTED_UNROLL],1
 verified_target_ready:
  mov [rbp+VERIFIED_TARGET_ISA],rax
  mov rax,[rsp]
@@ -385,12 +401,17 @@ core_acceptance_ready:
  call require_native_zero
  cmp QWORD PTR [rbp+SHARED_MODE],2
  jne scalar_build_plan
+ cmp QWORD PTR [rbp+SIMD_SELECTED_UNROLL],0
+ jne explicit_simd_build
  call try_verified_register
  test rax,rax
  jnz publish_artifact
+explicit_simd_build:
  call try_verified_simd
  test rax,rax
  jnz publish_artifact
+ cmp QWORD PTR [rbp+SIMD_SELECTED_UNROLL],0
+ jne invalid
  call try_checked_driver_error
 scalar_build_plan:
  movabs rax,0x3330515645414948    # HIAEVQ03
@@ -1673,6 +1694,15 @@ prove_shared_artifact:
  je proof_request_selected
  movabs rax,0x3130305053414948    # HIASP001
  mov rcx,[rbp+VERIFIED_TARGET_ISA]
+ cmp QWORD PTR [rbp+SIMD_SELECTED_UNROLL],0
+ je legacy_simd_proof_request
+ cmp rcx,1
+ jne invalid
+ movabs rax,0x3330305053414948    # HIASP003
+ mov rcx,[rbp+SIMD_SELECTED_UNROLL]
+ shl rcx,8
+ or rcx,65537
+legacy_simd_proof_request:
  mov [rsi+8],rcx
 proof_request_selected:
  mov [rsi],rax
@@ -2248,6 +2278,17 @@ try_verified_simd:
  mov rcx,[rbp+VERIFIED_TARGET_ISA]
  mov [rbx+rax],rcx
  add QWORD PTR [rbp+SIMD_SUBJECT_BYTES],8
+ cmp QWORD PTR [rbp+SIMD_SELECTED_UNROLL],0
+ je simd_object_frame_ready
+ cmp rcx,1
+ jne invalid
+ movabs rdx,0x32434d4953414948    # HIASIMC2
+ mov [rbx],rdx
+ mov rdx,[rbp+SIMD_SELECTED_UNROLL]
+ mov [rbx+rax+8],rdx
+ mov QWORD PTR [rbx+rax+16],1     # exact byte tail
+ add QWORD PTR [rbp+SIMD_SUBJECT_BYTES],16
+simd_object_frame_ready:
  mov rcx,[rbx+8]
  mov [rbp+SIMD_SHAPE],rcx
  mov rdi,rbx
@@ -2534,7 +2575,13 @@ native_keep_requested_isa:
  mov rcx,[rsp+3080]
  mov [rdi+SIMD_CPU_COUNT],rcx
  mov rcx,[rbp+CHECKED_SCALAR_REFUSAL]
+ cmp QWORD PTR [rbp+SIMD_SELECTED_UNROLL],0
+ je actual_scalar_selection_reason
+ mov ecx,13                       # explicitly selected SIMD; scalar not attempted
+actual_scalar_selection_reason:
  mov [rdi+SIMD_SCALAR_REASON],rcx
+ mov rcx,[rbp+SIMD_SELECTED_UNROLL]
+ mov [rdi+SIMD_REPORT_SELECTED_UNROLL],rcx
  lea r12,[rip+select_verified_native_target]
  lea r13,[rip+native_target_probe_end]
  sub r13,r12
