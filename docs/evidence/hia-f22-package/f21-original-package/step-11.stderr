@@ -1,0 +1,40 @@
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 1.026s
+
+OK
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.019s
+
+OK
+test_actual_connection_keeps_phase_and_ids_across_split_and_burst_frames (tests.test_hia_mcp_connection_native.McpConnectionExecutableTests.test_actual_connection_keeps_phase_and_ids_across_split_and_burst_frames) ... ok
+test_exact_limit_and_eof_do_not_publish_an_incomplete_message (tests.test_hia_mcp_connection_native.McpConnectionExecutableTests.test_exact_limit_and_eof_do_not_publish_an_incomplete_message) ... ok
+test_inline_discovery_does_not_consume_or_inherit_legacy_session_state (tests.test_hia_mcp_connection_native.McpConnectionExecutableTests.test_inline_discovery_does_not_consume_or_inherit_legacy_session_state) ... ok
+test_fixed_path_is_generated_from_the_shared_mcp_classifier (tests.test_hia_mcp_connection_native.McpConnectionSourceTests.test_fixed_path_is_generated_from_the_shared_mcp_classifier) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.891s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.016s
+
+OK
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f21-core-package-a0c846c577cc-v1/frozen-source/tests/test_hia_core_publication_runtime.py", line 919, in <module>
+    print(f'{check_release(args.release.resolve(), Path(root))} native CLI, publication and diagnostic checks passed')
+             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f21-core-package-a0c846c577cc-v1/frozen-source/tests/test_hia_core_publication_runtime.py", line 832, in check_release
+    checked_actions += check_verified_shared_build(release, directory / 'verified-shared')
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f21-core-package-a0c846c577cc-v1/frozen-source/tests/test_hia_core_publication_runtime.py", line 251, in check_verified_shared_build
+    assert struct.unpack_from('<Q', payload, companion + len(marker))[0] == (release / 'hia-safe-core-prove').stat().st_size
+                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 655, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/qian-qi/HeptaRuntimeTasks/hia-f21-core-package-a0c846c577cc-v1/original-five-steps-v1/runtime/agent-store-package/reinstalled/7e48450eff18fe8a767ce89bc5f02628ef0394866bc4baa6e31f28965d0b7be9/hia-safe-core-prove'
