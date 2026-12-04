@@ -17,6 +17,13 @@ import subprocess
 import sys
 
 MAXIMUM_SOURCE_BYTES = 67108864
+# Complete sorted path set from F2 510183899726a93c5a6cd219533228d476ca9433.
+# The digest covers every ASCII path followed by one newline, including the last.
+ORIGINAL_SOURCE_PATHS_SHA256 = '4154048cf53580c7d542672cbb0b1e1cf814595a37164816b4d34da6002b238d'
+SEALED_CONFIG_SOURCE_PATHS = (
+    'docs/HIA_MCP_SEALED_CONFIG_BOOTSTRAP_V1.json',
+    'examples/hia_bootstrap/mcp_service_sealed_config_bootstrap_v1.hepta',
+)
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 
@@ -42,6 +49,23 @@ def relative_parts(name):
     require(all(part not in ('', '.', '..', '.git', '__pycache__') for part in parts),
             'invalid source path component')
     return parts
+
+
+def validate_source_paths(paths):
+    """Admit the complete original domain or its two explicit sealed-config inputs."""
+    require(type(paths) is list and len(paths) in (1897, 1899)
+            and all(type(name) is str for name in paths)
+            and paths == sorted(set(paths)), 'complete source path authority differs')
+    for name in paths:
+        relative_parts(name)
+    additions = set(paths).intersection(SEALED_CONFIG_SOURCE_PATHS)
+    require(not additions or additions == set(SEALED_CONFIG_SOURCE_PATHS),
+            'sealed configuration source successor must contain both declared inputs')
+    original = [name for name in paths if name not in SEALED_CONFIG_SOURCE_PATHS]
+    require(len(original) == 1897
+            and sha256(''.join(name + '\n' for name in original).encode('ascii')).hexdigest()
+                == ORIGINAL_SOURCE_PATHS_SHA256,
+            'original complete source path authority differs')
 
 
 class SourceTree:
@@ -217,8 +241,7 @@ def capture(source, expected_head, expected_tree, output):
         require(type(authority) is dict and set(authority) == {'schema', 'paths'}
                 and authority['schema'] == 'hepta.hia.native-source-authority.v1', 'source authority schema differs')
         paths = authority['paths']
-        require(type(paths) is list and len(paths) == 1897 and all(type(name) is str for name in paths)
-                and paths == sorted(set(paths)), 'original complete source path authority differs')
+        validate_source_paths(paths)
         for name in paths:
             raw, info = reader.read(name)
             mode, kind, blob = tracked[name]

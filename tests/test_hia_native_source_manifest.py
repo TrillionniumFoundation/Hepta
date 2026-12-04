@@ -158,5 +158,112 @@ class FrontendPreseedIdentityTests(unittest.TestCase):
                     compile_source.assert_not_called()
 
 
+class NativeSourceAuthorityDomainTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from tools.capture_hia_native_source_manifest import SEALED_CONFIG_SOURCE_PATHS
+        root = Path(__file__).resolve().parents[1]
+        cls.current = json.loads((root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes())['paths']
+        cls.additions = list(SEALED_CONFIG_SOURCE_PATHS)
+        cls.original = [name for name in cls.current if name not in cls.additions]
+
+    def test_complete_original_and_current_domains_are_admitted(self):
+        from hashlib import sha256
+        from tools.capture_hia_native_source_manifest import validate_source_paths
+        self.assertEqual(self.additions, [
+            'docs/HIA_MCP_SEALED_CONFIG_BOOTSTRAP_V1.json',
+            'examples/hia_bootstrap/mcp_service_sealed_config_bootstrap_v1.hepta'])
+        for paths, count, expected in (
+            (self.original, 1897, '4154048cf53580c7d542672cbb0b1e1cf814595a37164816b4d34da6002b238d'),
+            (self.current, 1899, 'aa4c9957184d47267641d500141d803c949ee65199a92989004c15734b24d325'),
+        ):
+            with self.subTest(count=count):
+                self.assertEqual(len(paths), count)
+                self.assertEqual(sha256(''.join(name + '\n' for name in paths).encode('ascii')).hexdigest(), expected)
+                validate_source_paths(paths)
+
+    def test_every_original_path_is_required_at_the_same_current_count(self):
+        from tools.capture_hia_native_source_manifest import validate_source_paths
+        for number, name in enumerate(self.original):
+            changed = sorted([path for path in self.current if path != name]
+                             + ['unreviewed/replacement-' + str(number) + '.hepta'])
+            with self.subTest(path=name):
+                self.assertEqual(len(changed), 1899)
+                with self.assertRaisesRegex(ValueError, 'original complete source path authority differs'):
+                    validate_source_paths(changed)
+
+    def test_predecessor_domain_rejects_same_count_replacements(self):
+        from tools.capture_hia_native_source_manifest import validate_source_paths
+        for number in (0, len(self.original) // 2, len(self.original) - 1):
+            changed = list(self.original)
+            changed[number] = 'unreviewed/predecessor-replacement.hepta'
+            with self.subTest(index=number), self.assertRaises(ValueError):
+                validate_source_paths(sorted(changed))
+
+    def test_successor_requires_both_exact_additional_paths(self):
+        from tools.capture_hia_native_source_manifest import validate_source_paths
+        for added in self.additions:
+            with self.subTest(missing=added), self.assertRaises(ValueError):
+                validate_source_paths([name for name in self.current if name != added])
+            changed = sorted(name + '.unreviewed' if name == added else name for name in self.current)
+            with self.subTest(replaced=added), self.assertRaises(ValueError):
+                validate_source_paths(changed)
+        with self.assertRaises(ValueError):
+            validate_source_paths(sorted(self.original + ['unreviewed/a.hepta', 'unreviewed/b.hepta']))
+
+    def test_extra_missing_duplicate_unsorted_and_malformed_domains_are_rejected(self):
+        from tools.capture_hia_native_source_manifest import validate_source_paths
+        duplicate = list(self.current)
+        duplicate[-1] = duplicate[0]
+        for paths in (
+            self.current + ['unreviewed/extra.hepta'], self.original[1:],
+            sorted(duplicate), list(reversed(self.current)), tuple(self.current),
+            {'paths': self.current}, None, [], [1] * 1897,
+            sorted(self.original[:-1] + ['../unreviewed.hepta']),
+        ):
+            with self.subTest(type=type(paths).__name__), self.assertRaises(ValueError):
+                validate_source_paths(paths)
+
+    def test_complete_actual_git_and_descriptor_capture_for_both_domains(self):
+        import json
+        import struct
+        import subprocess
+        from tools.capture_hia_native_source_manifest import capture
+        for paths in (self.original, self.current):
+            with self.subTest(count=len(paths)), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                source = root / 'source'
+                source.mkdir()
+                for name in paths:
+                    target = source / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(('complete committed fixture: ' + name + '\n').encode('ascii'))
+                    target.chmod(0o644)
+                authority = source / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
+                authority.write_text(json.dumps({
+                    'schema': 'hepta.hia.native-source-authority.v1', 'paths': paths}, sort_keys=True) + '\n')
+                def git(*args):
+                    return subprocess.check_output(['/usr/bin/git', '--no-replace-objects',
+                        '-C', str(source), *args], stderr=subprocess.STDOUT)
+                git('init', '-q')
+                git('add', '--all')
+                git('-c', 'user.name=Native source capture test',
+                    '-c', 'user.email=native-source-capture@example.invalid',
+                    '-c', 'commit.gpgsign=false', 'commit', '-qm', 'complete source-domain fixture')
+                head = git('rev-parse', 'HEAD').decode().strip()
+                tree = git('rev-parse', 'HEAD^{tree}').decode().strip()
+                with mock.patch('builtins.print'):
+                    report = capture(source, head, tree, root / 'capture')
+                self.assertEqual([row['path'] for row in report['files']], paths)
+                self.assertTrue(report['all_git_blob_and_descriptor_bytes_verified'])
+                self.assertEqual(report['source_before'], report['source_after'])
+                self.assertFalse(report['whole_cold_qualified'])
+                raw = (root / 'capture/source-manifest.hiasxm').read_bytes()
+                self.assertEqual(raw[:8], b'HIASXM01')
+                self.assertEqual(struct.unpack_from('<Q', raw, 8)[0], len(paths))
+                self.assertEqual(git('status', '--porcelain=v1'), b'')
+
+
 if __name__ == '__main__':
     unittest.main()

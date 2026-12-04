@@ -1153,7 +1153,9 @@ def resource_signatures():
                      for value, codes in terms.items())
 
 
-def document(*, prefix='', module='scalar_reference'):
+def source_program(*, prefix='', word_memory=False):
+    if type(word_memory) is not bool:
+        raise ValueError('reference word memory must be an explicit boolean')
     constants = {'MAGIC': MAGIC, 'BYTE_MAGIC': BYTE_MAGIC, 'ALLOCATION_MAGIC': ALLOCATION_MAGIC,
                  'DOMAIN_MAGIC': DOMAIN_MAGIC, 'OBSERVATION_MAGIC': OBSERVATION_MAGIC,
                  'LOAN_MAGIC': LOAN_MAGIC,
@@ -1168,8 +1170,15 @@ def document(*, prefix='', module='scalar_reference'):
     source = (prefix + SOURCE).replace('@RESOURCE_SIGNATURES@', resource_signatures())
     for name, number in constants.items():
         source = source.replace(f'@{name}@', str(number))
-    support = STATIC_SOURCE.split('\ndef within(', 1)[1]
-    nodes = ast.parse(source + '\ndef within(' + support).body
+    support = '\ndef within(' + STATIC_SOURCE.split('\ndef within(', 1)[1]
+    if word_memory:
+        from tools.hia_reference_word_memory import guarded_support
+        support = guarded_support(support)
+    return source + support
+
+
+def document(*, prefix='', module='scalar_reference', word_memory=False):
+    nodes = ast.parse(source_program(prefix=prefix, word_memory=word_memory)).body
     names = {node.name: f'f{index}' for index, node in enumerate(nodes)}
     signatures = {node.name: ([arg.annotation.id for arg in node.args.args], node.returns.id) for node in nodes}
     total = total_scalar_functions(nodes)
