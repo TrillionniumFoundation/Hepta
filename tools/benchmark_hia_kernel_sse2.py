@@ -58,8 +58,12 @@ def known_costs(report, operations):
                     else "ordinary_reference_compilation" if role.startswith("sse2-reference-build:")
                     else "preparation_and_readonly_tool_observation")
         categories.setdefault(category, []).append(deepcopy(interval))
+    journal = report.get("projection_write_operations_before_finalization", [])
+    if journal:
+        categories["projection_serialization_and_io"] = deepcopy(journal)
     return {"union": total, "categories": {k: original.interval_union(v) for k, v in categories.items()},
             "category_values_are_not_added_to_enclosing_union": True,
+            "category_intervals_can_overlap": True,
             "unknown_commands_retained": [x["index"] for x in report["commands"] if x["status"] == "UNKNOWN"],
             "complete_economic_cost": None, "model_cost_outside_no_provider_episode": None,
             "deployment_cost_before_episode": None, "independent_proof_only_cost": None}
@@ -82,34 +86,70 @@ class _Comparison(original._Campaign):
         self.report["source_preparation_interval"] = {"start_ns": episode_start_ns, "end_ns": time.monotonic_ns(),
             "scope": "actual preparation prefix before remaining host/source checks", "no_renewed_business_allowance": True}
         self._saved_lists = {}
+        self._active_case_index = None
+        self._dirty_case_indices = set()
+        self._journal_operations = []
 
-    def save(self):
+    def save(self, *, full=False):
         # Append changes to all original lists individually. Never rewrite a
-        # prior projection or repeatedly copy a growing receipt archive.
+        # prior projection. The frozen parent mutates only its last command;
+        # receipt/runtime inventories append. This subclass marks current or
+        # batch-changed cases explicitly. A final full scan still reconciles
+        # every historical value before writing the final result.
+        started = time.monotonic_ns()
+        sequence, complete = self._journal_sequence, False
         lists = ("cases", "commands", "receipt_archive", "runtime_observations")
-        changes = {}
-        for key in lists:
-            saved = self._saved_lists.setdefault(key, {})
-            require(len(self.report[key]) >= len(saved), "original journal list shrank")
-            rows = []
-            for index, value in enumerate(self.report[key]):
+        try:
+            require(type(full) is bool, "explicit full projection flag required")
+            case_count = len(self.report["cases"])
+            active = self._active_case_index
+            require(active is None or type(active) is int and 0 <= active < case_count,
+                    "current original case index differs")
+            require(type(self._dirty_case_indices) is set and all(type(i) is int and 0 <= i < case_count
+                    for i in self._dirty_case_indices), "changed original case indices differ")
+            changes, updates = {}, {}
+            for key in lists:
+                saved = self._saved_lists.get(key, {})
+                require(len(self.report[key]) >= len(saved), "original journal list shrank")
+                indices = set(range(len(saved), len(self.report[key])))
+                if full:
+                    indices.update(range(len(self.report[key])))
+                elif key == "cases":
+                    indices.update(self._dirty_case_indices)
+                    if active is not None:
+                        indices.add(active)
+                elif key == "commands" and self.report[key]:
+                    indices.add(len(self.report[key]) - 1)
+                rows, updates[key] = [], {}
+                for index in sorted(indices):
+                    value = self.report[key][index]
+                    digest = sha256(original.canonical(value)).hexdigest()
+                    if saved.get(index) != digest:
+                        rows.append({"index": index, "value": deepcopy(value)})
+                        updates[key][index] = digest
+                changes[key] = rows
+            fields, field_updates = {}, {}
+            for key, value in self.report.items():
+                if key in lists:
+                    continue
                 digest = sha256(original.canonical(value)).hexdigest()
-                if saved.get(index) != digest:
-                    rows.append({"index": index, "value": deepcopy(value)})
-                    saved[index] = digest
-            changes[key] = rows
-        fields = {}
-        for key, value in self.report.items():
-            if key in lists:
-                continue
-            digest = sha256(original.canonical(value)).hexdigest()
-            if self._saved_fields.get(key) != digest:
-                fields[key] = deepcopy(value)
-                self._saved_fields[key] = digest
-        value = {"schema": profile.SCHEMA + ".journal", "sequence": self._journal_sequence,
-                 "request_sha256": sha256(self.raw).hexdigest(), "fields": fields, "list_changes": changes}
-        original._create(self.output / f"projection-{self._journal_sequence:05d}.json", package.wire(value))
-        self._journal_sequence += 1
+                if self._saved_fields.get(key) != digest:
+                    fields[key] = deepcopy(value)
+                    field_updates[key] = digest
+            value = {"schema": profile.SCHEMA + ".journal", "sequence": sequence,
+                     "request_sha256": sha256(self.raw).hexdigest(), "fields": fields, "list_changes": changes}
+            original._create(self.output / f"projection-{sequence:05d}.json", package.wire(value))
+            # A failed append cannot advance the in-memory committed prefix.
+            for key, changed in updates.items():
+                self._saved_lists.setdefault(key, {}).update(changed)
+            self._saved_fields.update(field_updates)
+            self._dirty_case_indices.clear()
+            self._journal_sequence += 1
+            complete = True
+        finally:
+            self._journal_operations.append({"operation": "projection_serialization_and_io",
+                "sequence": sequence, "start_ns": started, "end_ns": time.monotonic_ns(),
+                "complete": complete, "full_reconciliation": full})
 
     def execute(self, command, role, *, seconds=120):
         allowance = command_allowance(self.episode_deadline_ns, time.monotonic_ns(), seconds)
@@ -216,8 +256,9 @@ class _Comparison(original._Campaign):
                                   "sse2-native-build:" + mode)
             self.report["builds"]["hia:" + mode] = {"command_index": result.document["index"], "status": result.document["status"]}
             if not result.completed:
-                for case in self.report["cases"][2489:]:
+                for case_index, case in enumerate(self.report["cases"][2489:], 2489):
                     if case["arm"] == "hia-sse2" and case["mode"] == mode:
+                        self._dirty_case_indices.add(case_index)
                         case.update(status="BUILD_FAILED", attempt={"command_index": result.document["index"]})
                 self.save()
                 raise original.CampaignError("original same-ISA native build failed")
@@ -241,6 +282,7 @@ class _Comparison(original._Campaign):
         self.save()
         binding_cache = {}
         for index, row in enumerate(self.report["cases"][2489:], 2489):
+            self._active_case_index = index
             key = (row["mode"], "hia-sse2") if row["arm"] == "hia-sse2" else ("reference", row["arm"])
             library = libraries[key]
             symbol = (original.NATIVE_SYMBOLS[row["mode"]] if row["arm"] == "hia-sse2"
@@ -274,6 +316,7 @@ class _Comparison(original._Campaign):
                 costs={"original_command_index": command.document["index"],
                        "untimed_checks_and_observation_in_outer_cost_not_kernel_sample": True})
             self.save()
+        self._active_case_index = None
         after = self.runtime(probe, all_libraries, "sse2-after-timing")
         require(after["document"] == before["document"] and after["loaded_file_inventory"] == before["loaded_file_inventory"],
                 "actual CPU/libc/IFUNC/runtime file identity changed across original episode")
@@ -291,6 +334,8 @@ class _Comparison(original._Campaign):
         if error is not None:
             self.report["status"] = "UNKNOWN" if isinstance(error, original.UnknownCommand) else "UNSETTLED"
             self.report["error"] = {"type": type(error).__name__, "message": str(error)[:4096]}
+        self.report["projection_write_operations_before_finalization"] = deepcopy(self._journal_operations)
+        self.report["final_projection_and_result_serialization_not_included_in_projection_subcost"] = True
         operations = [deepcopy(c["actual_outer_interval"]) for c in self.report["commands"]
                       if c["actual_outer_interval"]["end_ns"] is not None]
         operations += deepcopy(self.physical.operations) + deepcopy(self.package.costs["read_only_operations"])
@@ -314,7 +359,7 @@ class _Comparison(original._Campaign):
             complete=False, qualified=False, complete_economic_cost=None)
         require(self.report["all_failed_unknown_unsupported_rows_retained"] and self.report["old_package_rows_unchanged"],
                 "fixed original denominator changed")
-        self.save()
+        self.save(full=True)
         original._create(self.output / "RESULT.json", package.wire(self.report))
         return deepcopy(self.report)
 
