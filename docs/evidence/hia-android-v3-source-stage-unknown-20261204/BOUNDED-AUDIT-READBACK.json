@@ -1,0 +1,72 @@
+{
+  "schema": "hepta.android.original-stage-audit-readback.v1",
+  "intent_git_blob": "f7b96aeb55113b7d0135b7f4ab6a6b5dc5dc6982",
+  "original_start": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"-c\",\n      \"import hashlib,json,os,stat,time\\nPATH=\\\"/Users/qianqi/.local/state/hepta-runtime-mac/audit/events.jsonl\\\"\\nJOB=\\\"1a2436b480f-e37d-c17a\\\"\\nEND=278372407\\nSTART=max(0,END-(2<<20))\\nstarted=time.monotonic_ns()\\nfd=os.open(PATH,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)\\ntry:\\n before=os.fstat(fd)\\n if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or (before.st_dev,before.st_ino)!=(16777233,586249760) or before.st_size<END:raise ValueError(\\\"original append log identity/range\\\")\\n def capture():\\n  blocks=[];offset=START\\n  while offset<END:\\n   data=os.pread(fd,min(65536,END-offset),offset)\\n   if not data:raise ValueError(\\\"complete bounded original log interval\\\")\\n   blocks.append(data);offset+=len(data)\\n  return b\\\"\\\".join(blocks)\\n raw=capture();again=capture();after=os.fstat(fd);current=os.lstat(PATH)\\n if raw!=again or any(getattr(before,k)!=getattr(after,k) or getattr(before,k)!=getattr(current,k) for k in (\\\"st_dev\\\",\\\"st_ino\\\",\\\"st_mode\\\",\\\"st_uid\\\",\\\"st_gid\\\",\\\"st_nlink\\\")) or after.st_size<END:raise ValueError(\\\"selected original interval changed\\\")\\nfinally:os.close(fd)\\noffset=START;matches=[];first=True;complete=0\\nfor line in raw.splitlines(keepends=True):\\n next_offset=offset+len(line)\\n if first and START>0:\\n  first=False;offset=next_offset;continue\\n first=False\\n if not line.endswith(b\\\"\\\\n\\\"):break\\n complete+=1\\n if JOB.encode() in line:\\n  item=json.loads(line)\\n  if item.get(\\\"subject\\\")==JOB and item.get(\\\"host\\\")==\\\"ai395\\\":\\n   if set(item)!={\\\"at_unix_ms\\\",\\\"action\\\",\\\"host\\\",\\\"subject\\\",\\\"outcome\\\"} or item[\\\"action\\\"] not in {\\\"process_start_intent\\\",\\\"process_start\\\",\\\"process_status\\\",\\\"process_read\\\",\\\"process_wait\\\"}:raise ValueError(\\\"unexpected original audit shape\\\")\\n   matches.append({\\\"offset\\\":offset,\\\"bytes\\\":len(line),\\\"sha256\\\":hashlib.sha256(line).hexdigest(),\\\"original_text\\\":line.decode()})\\n offset=next_offset\\nreport={\\\"schema\\\":\\\"hepta.android.original-stage-audit-selected-window.v1\\\",\\\"path\\\":PATH,\\\"original_job\\\":JOB,\\\"range\\\":{\\\"start\\\":START,\\\"end\\\":END,\\\"bytes\\\":len(raw),\\\"sha256\\\":hashlib.sha256(raw).hexdigest(),\\\"double_read_equal\\\":True,\\\"complete_lines\\\":complete},\\\"physical\\\":{\\\"device\\\":before.st_dev,\\\"inode\\\":before.st_ino,\\\"mode\\\":before.st_mode,\\\"size_before\\\":before.st_size,\\\"size_after\\\":after.st_size},\\\"matching_original_records\\\":matches,\\\"unread_prefix_bytes\\\":START,\\\"unread_suffix_bytes\\\":after.st_size-END,\\\"absence_outside_range_not_inferred\\\":True,\\\"controller_stderr_log_opened\\\":False,\\\"other_request_records_opened\\\":False,\\\"original_outcome\\\":\\\"UNKNOWN\\\",\\\"replayed\\\":False,\\\"started_ns\\\":started,\\\"ended_ns\\\":time.monotonic_ns()}\\nprint(json.dumps(report,sort_keys=True,separators=(\\\",\\\",\\\":\\\")))\\n\"\n    ],\n    \"created_unix_ms\": 1796428449734,\n    \"cwd\": \"/tmp\",\n    \"env_keys\": [],\n    \"executable\": \"/opt/homebrew/bin/python3.14\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"mac\",\n    \"id\": \"1a2437ac7c6-e37d-c2cd\",\n    \"idempotency_key\": \"hia-android-original-c17a-audit-bounded-window-20261204-b1359-v1\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/Users/qianqi/.local/state/hepta-runtime-mac-worker/jobs/1a2437ac7c6-e37d-c2cd\",\n    \"request_digest\": \"c1323f5e246ec65aed1243d2e6fdec425f8c8ed32c1de8413aa6a6e9b5e4ed2c\",\n    \"request_fingerprint\": 13921259071726339674,\n    \"ssh_target\": \"hepta-mac-local\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a2437ac7c6-e37d-c2cd\"\n  },\n  \"launch\": {\n    \"backend\": \"detached\",\n    \"launcher_pid\": 16374,\n    \"ok\": true,\n    \"systemd_error\": \"systemd user units unavailable on this platform\",\n    \"unit\": \"hepta-runtime-job-1a2437ac7c6-e37d-c2cd\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "original_status": {
+    "at_unix_ms": 1796428450003,
+    "audit_recorded": true,
+    "automatic_retry": false,
+    "cancelled": false,
+    "exit_code": 0,
+    "job_id": "1a2437ac7c6-e37d-c2cd",
+    "launch_nonce": "83ede599a795971b31b21d117daae31e",
+    "log_bytes": {
+      "stderr": {
+        "seen": 0,
+        "stored": 0
+      },
+      "stdout": {
+        "seen": 1424,
+        "stored": 1424
+      }
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    },
+    "log_synced": {
+      "stderr": true,
+      "stdout": true
+    },
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "output_complete": true,
+    "output_durable": true,
+    "state": "succeeded",
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "timed_out": false
+  },
+  "original_stdout": {
+    "bytes_hex": "7b22616273656e63655f6f7574736964655f72616e67655f6e6f745f696e666572726564223a747275652c22636f6e74726f6c6c65725f7374646572725f6c6f675f6f70656e6564223a66616c73652c22656e6465645f6e73223a313839313639383537323133383337352c226d61746368696e675f6f726967696e616c5f7265636f726473223a5b7b226279746573223a3137342c226f6666736574223a3237383132343238322c226f726967696e616c5f74657874223a227b5c22616374696f6e5c223a5c2270726f636573735f73746172745f696e74656e745c222c5c2261745f756e69785f6d735c223a313739363432373433333939392c5c22686f73745c223a5c2261693339355c222c5c226f7574636f6d655c223a7b5c2270686173655c223a5c22696e74656e745c222c5c2272656d6f74655f6f7065726174696f6e5f7375626d69747465645c223a66616c73657d2c5c227375626a6563745c223a5c2231613234333662343830662d653337642d633137615c227d5c6e222c22736861323536223a2262366666393135373638343939363332363631623431376665323433333936333463616538343737643361663331313432343135363764353662333562303331227d2c7b226279746573223a3136342c226f6666736574223a3237383132343630322c226f726967696e616c5f74657874223a227b5c22616374696f6e5c223a5c2270726f636573735f73746172745c222c5c2261745f756e69785f6d735c223a313739363432373433343535392c5c22686f73745c223a5c2261693339355c222c5c226f7574636f6d655c223a7b5c226c61756e63685f73746174655c223a5c226c61756e63685f756e6b6e6f776e5c222c5c2270686173655c223a5c22726573756c745c227d2c5c227375626a6563745c223a5c2231613234333662343830662d653337642d633137615c227d5c6e222c22736861323536223a2235633138643135663763333765393231616530626439663039383165633663323736323135633737623562373764343035353439653534626666653439313737227d5d2c226f726967696e616c5f6a6f62223a2231613234333662343830662d653337642d63313761222c226f726967696e616c5f6f7574636f6d65223a22554e4b4e4f574e222c226f746865725f726571756573745f7265636f7264735f6f70656e6564223a66616c73652c2270617468223a222f55736572732f7169616e71692f2e6c6f63616c2f73746174652f68657074612d72756e74696d652d6d61632f61756469742f6576656e74732e6a736f6e6c222c22706879736963616c223a7b22646576696365223a31363737373233332c22696e6f6465223a3538363234393736302c226d6f6465223a33333135322c2273697a655f6166746572223a3237383338393336382c2273697a655f6265666f7265223a3237383338393336387d2c2272616e6765223a7b226279746573223a323039373135322c22636f6d706c6574655f6c696e6573223a31323334312c22646f75626c655f726561645f657175616c223a747275652c22656e64223a3237383337323430372c22736861323536223a2262356631326539613831343731346337653738626561623434373033333134613433646434396263373263616164393939343236663638633265353332373932222c227374617274223a3237363237353235357d2c227265706c61796564223a66616c73652c22736368656d61223a2268657074612e616e64726f69642e6f726967696e616c2d73746167652d61756469742d73656c65637465642d77696e646f772e7631222c22737461727465645f6e73223a313839313639383536363533393730382c22756e726561645f7072656669785f6279746573223a3237363237353235352c22756e726561645f7375666669785f6279746573223a31363936317d0a",
+    "eof": true,
+    "next_offset": 1424,
+    "offset": 0,
+    "size": 1424,
+    "text": "{\"absence_outside_range_not_inferred\":true,\"controller_stderr_log_opened\":false,\"ended_ns\":1891698572138375,\"matching_original_records\":[{\"bytes\":174,\"offset\":278124282,\"original_text\":\"{\\\"action\\\":\\\"process_start_intent\\\",\\\"at_unix_ms\\\":1796427433999,\\\"host\\\":\\\"ai395\\\",\\\"outcome\\\":{\\\"phase\\\":\\\"intent\\\",\\\"remote_operation_submitted\\\":false},\\\"subject\\\":\\\"1a2436b480f-e37d-c17a\\\"}\\n\",\"sha256\":\"b6ff915768499632661b417fe24339634cae8477d3af3114241567d56b35b031\"},{\"bytes\":164,\"offset\":278124602,\"original_text\":\"{\\\"action\\\":\\\"process_start\\\",\\\"at_unix_ms\\\":1796427434559,\\\"host\\\":\\\"ai395\\\",\\\"outcome\\\":{\\\"launch_state\\\":\\\"launch_unknown\\\",\\\"phase\\\":\\\"result\\\"},\\\"subject\\\":\\\"1a2436b480f-e37d-c17a\\\"}\\n\",\"sha256\":\"5c18d15f7c37e921ae0bd9f0981ec6c276215c77b5b77d405549e54bffe49177\"}],\"original_job\":\"1a2436b480f-e37d-c17a\",\"original_outcome\":\"UNKNOWN\",\"other_request_records_opened\":false,\"path\":\"/Users/qianqi/.local/state/hepta-runtime-mac/audit/events.jsonl\",\"physical\":{\"device\":16777233,\"inode\":586249760,\"mode\":33152,\"size_after\":278389368,\"size_before\":278389368},\"range\":{\"bytes\":2097152,\"complete_lines\":12341,\"double_read_equal\":true,\"end\":278372407,\"sha256\":\"b5f12e9a814714c7e78beab44703314a43dd49bc72caad999426f68c2e532792\",\"start\":276275255},\"replayed\":false,\"schema\":\"hepta.android.original-stage-audit-selected-window.v1\",\"started_ns\":1891698566539708,\"unread_prefix_bytes\":276275255,\"unread_suffix_bytes\":16961}\n"
+  },
+  "original_stderr": {
+    "bytes_hex": "",
+    "eof": true,
+    "next_offset": 0,
+    "offset": 0,
+    "size": 0,
+    "text": ""
+  },
+  "claims": {
+    "original_stage": "UNKNOWN",
+    "original_stage_replayed": false,
+    "device_gate_started": false
+  }
+}

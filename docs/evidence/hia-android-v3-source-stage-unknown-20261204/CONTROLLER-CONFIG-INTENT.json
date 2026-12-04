@@ -1,0 +1,18 @@
+{
+  "schema": "hepta.android.controller-diagnostic-intent.v1",
+  "request": {
+    "host": "mac",
+    "executable": "/opt/homebrew/bin/python3.14",
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "import hashlib,json,os,stat,time\nfrom pathlib import Path\nCONFIG=Path(\"/Users/qianqi/.config/hepta-runtime-mac/runtime.json\")\nFIELDS=(\"st_dev\",\"st_ino\",\"st_mode\",\"st_nlink\",\"st_uid\",\"st_gid\",\"st_size\",\"st_mtime_ns\",\"st_ctime_ns\")\nDIR_KEYS={\"state_root\",\"state_dir\",\"state_directory\",\"state_path\",\"registry_root\",\"registry_dir\",\"registry_directory\",\"registry_path\",\"jobs_root\",\"job_root\",\"jobs_dir\",\"job_dir\",\"jobs_directory\",\"job_directory\",\"job_registry\",\"job_registry_path\",\"process_state_root\",\"process_state_dir\",\"process_registry\",\"process_registry_path\",\"runtime_state_root\",\"runtime_state_dir\"}\nSKIP={\"env\",\"environment\",\"headers\",\"credentials\",\"authentication\",\"auth\",\"secrets\",\"tokens\",\"private_keys\",\"ssh_keys\"}\nstarted=time.monotonic_ns()\nfd=os.open(CONFIG,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)\ntry:\n a=os.fstat(fd)\n if not stat.S_ISREG(a.st_mode) or a.st_nlink!=1 or not 0<a.st_size<=1048576:raise ValueError(\"ordinary bounded original config\")\n chunks=[];size=0\n while True:\n  b=os.read(fd,min(65536,1048577-size))\n  if not b:break\n  chunks.append(b);size+=len(b)\n  if size>1048576:raise ValueError(\"config bound\")\n raw=b\"\".join(chunks);end=os.fstat(fd);path=os.lstat(CONFIG)\n if size!=a.st_size or any(getattr(a,k)!=getattr(end,k) or getattr(a,k)!=getattr(path,k) for k in FIELDS):raise ValueError(\"original config changed\")\nfinally:os.close(fd)\ndef unique(items):\n d={}\n for k,v in items:\n  if k in d:raise ValueError(\"duplicate config key\")\n  d[k]=v\n return d\ndata=json.loads(raw,object_pairs_hook=unique)\nif type(data)is not dict:raise ValueError(\"config root\")\nfound=[]\ndef visit(value,parts=()):\n if type(value)is dict:\n  for key,item in value.items():\n   if type(key)is not str:raise ValueError(\"key\")\n   lowered=key.lower()\n   if lowered in SKIP or any(word in lowered for word in (\"credential\",\"password\",\"secret\",\"token\",\"private_key\",\"authentication\")):continue\n   if lowered in DIR_KEYS:\n    if type(item)is str and item.startswith(\"/\") and \"\\x00\" not in item and \"\\n\" not in item and \"\\r\" not in item:\n     found.append({\"json_path\":list(parts+(key,)),\"path\":item})\n   if type(item)is dict:visit(item,parts+(key,))\nvisit(data)\nreport={\"schema\":\"hepta.android.original-controller-config-directory-projection.v1\",\"config\":str(CONFIG),\"config_bytes\":len(raw),\"config_sha256\":hashlib.sha256(raw).hexdigest(),\"config_physical\":{k:getattr(a,k) for k in FIELDS},\"directory_fields\":found,\"started_ns\":started,\"ended_ns\":time.monotonic_ns(),\"read_only\":True,\"authentication_or_environment_values_disclosed\":False,\"directories_opened\":False,\"jobs_dispatched\":0,\"original_stage\":\"1a2436b480f-e37d-c17a\",\"original_stage_outcome\":\"UNKNOWN\"}\nprint(json.dumps(report,sort_keys=True,separators=(\",\",\":\")))\n"
+    ],
+    "cwd": "/tmp",
+    "timeout_seconds": 15,
+    "idempotency_key": "hia-android-original-stage-c17a-controller-config-projection-20261204-b1359-v1"
+  },
+  "scope": "Only read the already-known current Mac controller config and disclose explicitly named directory fields; no authentication/environment values, no inferred paths, no writes, no target or job replay.",
+  "original_stage": "1a2436b480f-e37d-c17a"
+}

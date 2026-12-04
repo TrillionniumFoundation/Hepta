@@ -1,0 +1,18 @@
+{
+  "schema": "hepta.android.controller-state-metadata-intent.v1",
+  "request": {
+    "host": "mac",
+    "executable": "/opt/homebrew/bin/python3.14",
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "import hashlib,json,os,stat,time\nfrom pathlib import Path\nroot=Path(\"/Users/qianqi/.local/state/hepta-runtime-mac\")\nstarted=time.monotonic_ns()\nfd=os.open(root,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\ntry:\n before=os.fstat(fd)\n if not stat.S_ISDIR(before.st_mode):raise ValueError(\"configured state directory\")\n names=os.listdir(fd)\n if len(names)>4096:raise ValueError(\"bounded one-level state metadata\")\n found=[]\n for name in sorted(names):\n  lowered=name.lower()\n  if not any(x in lowered for x in (\"job\",\"process\",\"registry\",\"audit\",\"log\")):continue\n  if any(x in lowered for x in (\"token\",\"secret\",\"credential\",\"auth\",\"key\")):continue\n  row=os.stat(name,dir_fd=fd,follow_symlinks=False)\n  found.append({\"name\":name,\"type\":\"directory\" if stat.S_ISDIR(row.st_mode) else \"regular\" if stat.S_ISREG(row.st_mode) else \"other\",\"inode\":row.st_ino,\"mode\":row.st_mode,\"bytes\":row.st_size})\n after=os.fstat(fd);path=os.lstat(root)\n if any(getattr(before,k)!=getattr(after,k) or getattr(before,k)!=getattr(path,k) for k in (\"st_dev\",\"st_ino\",\"st_mode\",\"st_uid\",\"st_gid\")):raise ValueError(\"state directory identity changed\")\nfinally:os.close(fd)\nprint(json.dumps({\"schema\":\"hepta.android.configured-controller-state-metadata.v1\",\"root\":str(root),\"root_identity\":{\"device\":before.st_dev,\"inode\":before.st_ino,\"mode\":before.st_mode},\"one_level_entries_count\":len(names),\"selected_entry_metadata\":found,\"started_ns\":started,\"ended_ns\":time.monotonic_ns(),\"original_stage\":\"1a2436b480f-e37d-c17a\",\"outcome\":\"UNKNOWN\",\"job_files_opened\":0,\"private_config_values_read\":False,\"mutated\":False},sort_keys=True,separators=(\",\",\":\")))\n"
+    ],
+    "cwd": "/tmp",
+    "timeout_seconds": 15,
+    "idempotency_key": "hia-android-original-stage-c17a-state-metadata-20261204-b1359-v1"
+  },
+  "authority_projection_evidence": "46f9cf3f8dd528a9100cb8878c3d22601cf04862",
+  "scope": "One-level metadata of explicitly configured state_dir; no recursive scan, no other job file opened, no writes."
+}

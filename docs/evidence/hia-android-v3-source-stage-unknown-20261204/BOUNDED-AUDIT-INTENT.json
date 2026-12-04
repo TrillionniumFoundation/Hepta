@@ -1,0 +1,26 @@
+{
+  "schema": "hepta.android.original-audit-window-intent.v1",
+  "request": {
+    "host": "mac",
+    "executable": "/opt/homebrew/bin/python3.14",
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "import hashlib,json,os,stat,time\nPATH=\"/Users/qianqi/.local/state/hepta-runtime-mac/audit/events.jsonl\"\nJOB=\"1a2436b480f-e37d-c17a\"\nEND=278372407\nSTART=max(0,END-(2<<20))\nstarted=time.monotonic_ns()\nfd=os.open(PATH,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)\ntry:\n before=os.fstat(fd)\n if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or (before.st_dev,before.st_ino)!=(16777233,586249760) or before.st_size<END:raise ValueError(\"original append log identity/range\")\n def capture():\n  blocks=[];offset=START\n  while offset<END:\n   data=os.pread(fd,min(65536,END-offset),offset)\n   if not data:raise ValueError(\"complete bounded original log interval\")\n   blocks.append(data);offset+=len(data)\n  return b\"\".join(blocks)\n raw=capture();again=capture();after=os.fstat(fd);current=os.lstat(PATH)\n if raw!=again or any(getattr(before,k)!=getattr(after,k) or getattr(before,k)!=getattr(current,k) for k in (\"st_dev\",\"st_ino\",\"st_mode\",\"st_uid\",\"st_gid\",\"st_nlink\")) or after.st_size<END:raise ValueError(\"selected original interval changed\")\nfinally:os.close(fd)\noffset=START;matches=[];first=True;complete=0\nfor line in raw.splitlines(keepends=True):\n next_offset=offset+len(line)\n if first and START>0:\n  first=False;offset=next_offset;continue\n first=False\n if not line.endswith(b\"\\n\"):break\n complete+=1\n if JOB.encode() in line:\n  item=json.loads(line)\n  if item.get(\"subject\")==JOB and item.get(\"host\")==\"ai395\":\n   if set(item)!={\"at_unix_ms\",\"action\",\"host\",\"subject\",\"outcome\"} or item[\"action\"] not in {\"process_start_intent\",\"process_start\",\"process_status\",\"process_read\",\"process_wait\"}:raise ValueError(\"unexpected original audit shape\")\n   matches.append({\"offset\":offset,\"bytes\":len(line),\"sha256\":hashlib.sha256(line).hexdigest(),\"original_text\":line.decode()})\n offset=next_offset\nreport={\"schema\":\"hepta.android.original-stage-audit-selected-window.v1\",\"path\":PATH,\"original_job\":JOB,\"range\":{\"start\":START,\"end\":END,\"bytes\":len(raw),\"sha256\":hashlib.sha256(raw).hexdigest(),\"double_read_equal\":True,\"complete_lines\":complete},\"physical\":{\"device\":before.st_dev,\"inode\":before.st_ino,\"mode\":before.st_mode,\"size_before\":before.st_size,\"size_after\":after.st_size},\"matching_original_records\":matches,\"unread_prefix_bytes\":START,\"unread_suffix_bytes\":after.st_size-END,\"absence_outside_range_not_inferred\":True,\"controller_stderr_log_opened\":False,\"other_request_records_opened\":False,\"original_outcome\":\"UNKNOWN\",\"replayed\":False,\"started_ns\":started,\"ended_ns\":time.monotonic_ns()}\nprint(json.dumps(report,sort_keys=True,separators=(\",\",\":\")))\n"
+    ],
+    "cwd": "/tmp",
+    "timeout_seconds": 15,
+    "idempotency_key": "hia-android-original-c17a-audit-bounded-window-20261204-b1359-v1"
+  },
+  "source_formula": {
+    "repo": "TrillionniumFoundation/hepta-runtime",
+    "commit": "0d6496483b0119bc8a55ee08779ac4e4d4ec0366",
+    "path": "src/mcp/runtime/jobs.rs",
+    "definition": "runtime_config()?.state_dir.join(\"audit/events.jsonl\")",
+    "outcome_error_detail_not_preserved_in_source": true
+  },
+  "bound_bytes": 2097152,
+  "original_stage": "1a2436b480f-e37d-c17a",
+  "scope": "One fixed bounded append-log interval, double-read, emit only exact original job event records. No 3.8GB controller stderr access, no other job/request file opened, no writes or business replay."
+}
