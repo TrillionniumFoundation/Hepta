@@ -1,0 +1,30 @@
+{
+  "failures": [
+    {
+      "command_chunk": "a1a8ae",
+      "exit_code": 1,
+      "observed_elapsed_seconds": "0.379367275",
+      "reader_git_blob": "6b1dc8d564c4ae4a0351b24540f0eb258d40531d",
+      "reason": "Original F24 reader expected all after content as UTF-8; newly changed hiacases explicitly encodes base64. Corrected declared encoding decoding; exact content pin comparison retained."
+    },
+    {
+      "command_chunk": "6d6b88",
+      "exit_code": 1,
+      "observed_elapsed_seconds": "0.631787811",
+      "reader_git_blob": "5ea3a8d491503c153a6d094b301581f18091fdd1",
+      "reason": "Payload stores source leaf names; actual report stores complete nested contract paths. Corrected both exact expected representations independently."
+    }
+  ],
+  "final": {
+    "command_chunk": "06ca70",
+    "exit_code": 0,
+    "observed_elapsed_seconds": "0.665857339",
+    "result": {
+      "bytes": 29133,
+      "git_blob": "08aea0b5e0fe5ae21f14fb42168d7e7b8f1801ec",
+      "sha256": "f190f2f6b7d4d9aabc7b40a5c2332ed3d9f47e85fc63b68118cfda814007e5a1"
+    }
+  },
+  "product_or_native_executed": false,
+  "schema": "hepta.f25-reader-development-observed-results.v1"
+}
