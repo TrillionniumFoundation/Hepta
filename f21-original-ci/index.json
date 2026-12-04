@@ -1,0 +1,210 @@
+{
+  "schema": "hepta.hia.f21.original-ci-evidence.v1",
+  "head_sha": "398a5507e1b141028d8df4c5348bc968c4817dc9",
+  "tree_sha": "d5d80a0821b2810da429534f9119903db543b58e",
+  "scope": "Read existing exact-head original CI logs and selected complete artifact members. No rerun, product execution, native execution, budget change or test mutation.",
+  "formal": {
+    "run_id": 47273325475,
+    "job_id": 144840973662,
+    "actual_conclusion": "failure",
+    "failure_step": 7,
+    "dependent_skipped_steps": [
+      8,
+      9
+    ],
+    "complete_log": {
+      "path": "f21-original-ci/formal/job.log",
+      "bytes": 37131,
+      "sha256": "d5481dd58e28dfe218996b7ba1572b29ef225b6c0d853dbd0f360b226d3d819f"
+    },
+    "artifact_id": 15812885469,
+    "official_archive_bytes": 230319934,
+    "official_archive_sha256": "43dfda3b43dc9685e75ae5cca1e0e8eea5ad972a5b0998470def8ace6b1ebd6e",
+    "whole_archive_independent_hash": false,
+    "inventory_members": 2114,
+    "selected_complete_members": 3
+  },
+  "verified": {
+    "run_id": 47273325541,
+    "job_id": 144840973863,
+    "actual_conclusion": "cancelled",
+    "actual_cold_step7": "success",
+    "actual_build_step8": "success",
+    "actual_final_control_step9": "cancelled",
+    "complete_log": {
+      "path": "f21-original-ci/verified/job.log",
+      "bytes": 158368,
+      "sha256": "2d1228ed0c073bafa6a5e89db17a5392a54b4bc842a630f6d76ec2678d4dc1c8"
+    },
+    "original_workflow_timeout_minutes": 10,
+    "cancellation_observation": "2026-12-04T05:32:14.2982820Z ##[error]The operation was canceled.",
+    "cancellation_cause": "Not asserted. Original annotation endpoint unavailable through allowed connector operations.",
+    "artifact_id": 15812865893,
+    "official_archive_bytes": 410087248,
+    "official_archive_sha256": "cc86a544b0ee50bf2608a0e95896d03b5e0b6d44134d4d4170bbd850efcf2498",
+    "whole_archive_independent_hash": false,
+    "inventory_members": 2201,
+    "selected_complete_members": 3
+  },
+  "official_owner_source": {
+    "path": "tools/generate_hia_cold_replay_owner.py",
+    "git_blob": "37283df71cac4ed842bd8545f56c7ee159452094",
+    "sha256": "15cc60850ab6514f7123c0e3fda7fe762ca46415a0da3f026d0b8f1b00152954",
+    "bytes": 27799,
+    "exact_current_F21_file_full_comparison": true
+  },
+  "owner_data_decode": {
+    "report": {
+      "bytes": 458917,
+      "git_blob": "580b151817d0051dc1e51cb80f2abf3daaf329a9",
+      "sha256": "786739f60af195a4421f59347a3f1d67005112c5b7112798ada5a3237058c544"
+    },
+    "receipts": [
+      {
+        "cleanup_wall_ns": 47359483,
+        "lane": "formal",
+        "leader_returncode_signed": 124,
+        "original_request_success": false,
+        "original_request_timeout": true,
+        "path": "formal/selected/hia-formal-cold.native-cold/cold/process-owner.receipt",
+        "request_wall_ns": 180000962723
+      },
+      {
+        "cleanup_wall_ns": 10039197,
+        "lane": "formal",
+        "leader_returncode_signed": 0,
+        "original_request_success": true,
+        "original_request_timeout": false,
+        "path": "formal/selected/hia-formal-cold.native-cold/toolchain/process-owner.receipt",
+        "request_wall_ns": 109351388728
+      },
+      {
+        "cleanup_wall_ns": 4044487,
+        "lane": "verified",
+        "leader_returncode_signed": 0,
+        "original_request_success": true,
+        "original_request_timeout": false,
+        "path": "verified/selected/verified-native-cold.native-cold/cold/process-owner.receipt",
+        "request_wall_ns": 164409157284
+      },
+      {
+        "cleanup_wall_ns": 4310629,
+        "lane": "verified",
+        "leader_returncode_signed": 0,
+        "original_request_success": true,
+        "original_request_timeout": false,
+        "path": "verified/selected/verified-native-cold.native-cold/toolchain/process-owner.receipt",
+        "request_wall_ns": 43154349134
+      }
+    ],
+    "all_child_event_PID_starttime_pairs_verified": true,
+    "all4_original_cleanup_within3_seconds": true,
+    "header_word1_is_status_not_version": true
+  },
+  "outer_observers": [
+    {
+      "calls": [
+        {
+          "argv": [
+            "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/bin/hia-native-distribution",
+            "--source",
+            "/home/runner/work/Hepta/Hepta",
+            "--bootstrap",
+            "/home/runner/work/Hepta/Hepta/native/bootstrap/linux-x86_64/bin",
+            "--frontend",
+            "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/bin",
+            "--output",
+            "/home/runner/work/_temp/hia-formal-cold.native-cold",
+            "--cold-only"
+          ],
+          "elapsed_ns": 373194537726,
+          "label": "native-owner",
+          "native_descendants_only": false,
+          "pid": 2916,
+          "returncode": 74,
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "terminal": true,
+          "timeout_seconds": 756
+        }
+      ],
+      "lane": "formal",
+      "native_receipt": null,
+      "passed": false,
+      "physical_input_count": 0,
+      "source_head": "398a5507e1b141028d8df4c5348bc968c4817dc9"
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/bin/hia-native-distribution",
+            "--source",
+            "/home/runner/work/Hepta/Hepta",
+            "--bootstrap",
+            "/home/runner/work/Hepta/Hepta/native/bootstrap/linux-x86_64/bin",
+            "--frontend",
+            "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/bin",
+            "--output",
+            "/home/runner/work/_temp/verified-native-cold.native-cold",
+            "--cold-only"
+          ],
+          "elapsed_ns": 257894374127,
+          "execve": 1,
+          "execveat": 51199,
+          "label": "native-owner",
+          "native_descendants_only": true,
+          "pid": 2815,
+          "returncode": 0,
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "bytes": 5726,
+            "sha256": "34e0b6b80afb6533468993f68e88e20f819e10b3906b091dead7a304c436995d"
+          },
+          "terminal": true,
+          "timeout_seconds": 756,
+          "trace": {
+            "bytes": 11211068,
+            "sha256": "0588c8ab01b3c7aff6cff8a671608958097567119913c3848178dd6f274864f4"
+          }
+        }
+      ],
+      "lane": "verified",
+      "native_receipt": {
+        "bytes": 5726,
+        "path": "/home/runner/work/_temp/verified-native-cold.native-cold/distribution.json",
+        "sha256": "34e0b6b80afb6533468993f68e88e20f819e10b3906b091dead7a304c436995d"
+      },
+      "passed": true,
+      "physical_input_count": 1923,
+      "source_head": "398a5507e1b141028d8df4c5348bc968c4817dc9"
+    }
+  ],
+  "data_custody": {
+    "index": "f21-original-ci/custody/index.json",
+    "decoded_members": 33,
+    "decoded_bytes": 1973875,
+    "all_complete_carrier_roundtrip_bytes_verified": true,
+    "includes_full_six_selected_members": true,
+    "includes_both_full_central_inventories": true,
+    "includes_official_source_and_complete_decoder": true,
+    "includes_complete_458917_byte_decoded_report": true,
+    "reader": "f21-original-ci/read_data_carriers.py",
+    "artifact_executed": false
+  },
+  "limits": [
+    "No claim of full original ZIP SHA256 independent read: official archive digests are artifact metadata.",
+    "No inference that the cancelled verified whole job passed.",
+    "No hardware causality inference from same-head timing variation.",
+    "No trace members executed or decoded."
+  ]
+}

@@ -1,0 +1,1062 @@
+﻿2026-12-04T05:22:02.2795668Z Current runner version: '2.338.2'
+2026-12-04T05:22:02.2819337Z ##[group]Runner Image Provisioner
+2026-12-04T05:22:02.2820093Z Hosted Compute Agent
+2026-12-04T05:22:02.2820575Z Version: 20261111.635
+2026-12-04T05:22:02.2821124Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T05:22:02.2821771Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T05:22:02.2822329Z Worker ID: {3bbe9913-dc71-4e65-a65e-2fa7ed6bfad0}
+2026-12-04T05:22:02.2822960Z Region: centralus
+2026-12-04T05:22:02.2823423Z Cloud: Azure
+2026-12-04T05:22:02.2823901Z ##[endgroup]
+2026-12-04T05:22:02.2825009Z ##[group]Operating System
+2026-12-04T05:22:02.2825495Z Ubuntu
+2026-12-04T05:22:02.2826398Z 24.04.5
+2026-12-04T05:22:02.2826898Z LTS
+2026-12-04T05:22:02.2827321Z ##[endgroup]
+2026-12-04T05:22:02.2827800Z ##[group]Runner Image
+2026-12-04T05:22:02.2828307Z Image: ubuntu-24.04
+2026-12-04T05:22:02.2828786Z Version: 20261129.29.1
+2026-12-04T05:22:02.2829906Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T05:22:02.2831299Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T05:22:02.2832132Z ##[endgroup]
+2026-12-04T05:22:02.2833072Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T05:22:02.2835080Z Contents: read
+2026-12-04T05:22:02.2835568Z Metadata: read
+2026-12-04T05:22:02.2836340Z ##[endgroup]
+2026-12-04T05:22:02.2838157Z Secret source: Actions
+2026-12-04T05:22:02.2838915Z Cache mode: write
+2026-12-04T05:22:02.2839458Z Prepare workflow directory
+2026-12-04T05:22:02.3148794Z Prepare all required actions
+2026-12-04T05:22:02.3206284Z Getting action download info
+2026-12-04T05:22:02.5620407Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T05:22:02.6665052Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-04T05:22:02.7777727Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T05:22:03.0264316Z Complete job name: final-machine-validation
+2026-12-04T05:22:03.0970055Z ##[group]Run actions/checkout@v4
+2026-12-04T05:22:03.0970763Z with:
+2026-12-04T05:22:03.0971247Z   ref: 398a5507e1b141028d8df4c5348bc968c4817dc9
+2026-12-04T05:22:03.0971881Z   repository: TrillionniumFoundation/Hepta
+2026-12-04T05:22:03.0975448Z   token: ***
+2026-12-04T05:22:03.0976135Z   ssh-strict: true
+2026-12-04T05:22:03.0976652Z   ssh-user: git
+2026-12-04T05:22:03.0977103Z   persist-credentials: true
+2026-12-04T05:22:03.0977592Z   clean: true
+2026-12-04T05:22:03.0978025Z   sparse-checkout-cone-mode: true
+2026-12-04T05:22:03.0978513Z   fetch-depth: 1
+2026-12-04T05:22:03.0978960Z   fetch-tags: false
+2026-12-04T05:22:03.0979444Z   show-progress: true
+2026-12-04T05:22:03.0979882Z   lfs: false
+2026-12-04T05:22:03.0980286Z   submodules: false
+2026-12-04T05:22:03.0980705Z   set-safe-directory: true
+2026-12-04T05:22:03.0981222Z   allow-unsafe-pr-checkout: false
+2026-12-04T05:22:03.0981909Z ##[endgroup]
+2026-12-04T05:22:03.3609876Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-04T05:22:03.3611725Z ##[group]Getting Git version info
+2026-12-04T05:22:03.3612552Z Working directory is '/home/runner/work/Hepta/Hepta'
+2026-12-04T05:22:03.3613848Z [command]/usr/bin/git version
+2026-12-04T05:22:03.3714952Z git version 2.56.1
+2026-12-04T05:22:03.3734461Z ##[endgroup]
+2026-12-04T05:22:03.3747676Z Temporarily overriding HOME='/home/runner/work/_temp/6c311382-fdc5-443b-91ea-fb0e63969038' before making global git config changes
+2026-12-04T05:22:03.3750029Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T05:22:03.3751737Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-04T05:22:03.3817464Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2026-12-04T05:22:03.3819134Z ##[group]Initializing the repository
+2026-12-04T05:22:03.3819908Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2026-12-04T05:22:03.3923284Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T05:22:03.3924688Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T05:22:03.3925755Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T05:22:03.3926835Z hint: call:
+2026-12-04T05:22:03.3927405Z hint:
+2026-12-04T05:22:03.3928134Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T05:22:03.3928779Z hint:
+2026-12-04T05:22:03.3929345Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T05:22:03.3930384Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T05:22:03.3931389Z hint:
+2026-12-04T05:22:03.3931947Z hint: 	git branch -m <name>
+2026-12-04T05:22:03.3932678Z hint:
+2026-12-04T05:22:03.3933288Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T05:22:03.3941371Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2026-12-04T05:22:03.3944163Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-04T05:22:03.4001346Z ##[endgroup]
+2026-12-04T05:22:03.4003011Z ##[group]Disabling automatic garbage collection
+2026-12-04T05:22:03.4004579Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T05:22:03.4031034Z ##[endgroup]
+2026-12-04T05:22:03.4039583Z ##[group]Setting up auth
+2026-12-04T05:22:03.4040663Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T05:22:03.4083761Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T05:22:03.4416997Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T05:22:03.4456579Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T05:22:03.4635129Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T05:22:03.4663864Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T05:22:03.4827260Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T05:22:03.4860976Z ##[endgroup]
+2026-12-04T05:22:03.4862121Z ##[group]Fetching the repository
+2026-12-04T05:22:03.4872548Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 398a5507e1b141028d8df4c5348bc968c4817dc9
+2026-12-04T05:22:16.6054367Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-04T05:22:16.6056926Z  * branch            398a5507e1b141028d8df4c5348bc968c4817dc9 -> FETCH_HEAD
+2026-12-04T05:22:16.6061429Z ##[endgroup]
+2026-12-04T05:22:16.6063321Z ##[group]Determining the checkout info
+2026-12-04T05:22:16.6065263Z ##[endgroup]
+2026-12-04T05:22:16.6066602Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T05:22:16.6147267Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T05:22:16.6178270Z ##[group]Checking out the ref
+2026-12-04T05:22:16.6180379Z [command]/usr/bin/git checkout --progress --force 398a5507e1b141028d8df4c5348bc968c4817dc9
+2026-12-04T05:22:17.6653979Z Updating files:  31% (2671/8597)
+2026-12-04T05:22:17.6962545Z Updating files:  32% (2752/8597)
+2026-12-04T05:22:17.7301045Z Updating files:  33% (2838/8597)
+2026-12-04T05:22:17.7648939Z Updating files:  34% (2923/8597)
+2026-12-04T05:22:17.8084995Z Updating files:  35% (3009/8597)
+2026-12-04T05:22:17.8424499Z Updating files:  36% (3095/8597)
+2026-12-04T05:22:17.8566637Z Updating files:  37% (3181/8597)
+2026-12-04T05:22:17.8686569Z Updating files:  38% (3267/8597)
+2026-12-04T05:22:17.8763397Z Updating files:  39% (3353/8597)
+2026-12-04T05:22:17.8811571Z Updating files:  40% (3439/8597)
+2026-12-04T05:22:17.8853608Z Updating files:  41% (3525/8597)
+2026-12-04T05:22:17.8895883Z Updating files:  42% (3611/8597)
+2026-12-04T05:22:17.8951152Z Updating files:  43% (3697/8597)
+2026-12-04T05:22:17.9016624Z Updating files:  44% (3783/8597)
+2026-12-04T05:22:17.9093258Z Updating files:  45% (3869/8597)
+2026-12-04T05:22:17.9258557Z Updating files:  46% (3955/8597)
+2026-12-04T05:22:17.9342259Z Updating files:  47% (4041/8597)
+2026-12-04T05:22:17.9427477Z Updating files:  48% (4127/8597)
+2026-12-04T05:22:17.9632875Z Updating files:  49% (4213/8597)
+2026-12-04T05:22:17.9838471Z Updating files:  50% (4299/8597)
+2026-12-04T05:22:17.9933442Z Updating files:  51% (4385/8597)
+2026-12-04T05:22:18.0003150Z Updating files:  52% (4471/8597)
+2026-12-04T05:22:18.0090468Z Updating files:  53% (4557/8597)
+2026-12-04T05:22:18.0221661Z Updating files:  54% (4643/8597)
+2026-12-04T05:22:18.0290275Z Updating files:  55% (4729/8597)
+2026-12-04T05:22:18.0357639Z Updating files:  56% (4815/8597)
+2026-12-04T05:22:18.0440763Z Updating files:  57% (4901/8597)
+2026-12-04T05:22:18.0509668Z Updating files:  58% (4987/8597)
+2026-12-04T05:22:18.0576158Z Updating files:  59% (5073/8597)
+2026-12-04T05:22:18.0631490Z Updating files:  60% (5159/8597)
+2026-12-04T05:22:18.0676169Z Updating files:  61% (5245/8597)
+2026-12-04T05:22:18.0729160Z Updating files:  62% (5331/8597)
+2026-12-04T05:22:18.0785582Z Updating files:  63% (5417/8597)
+2026-12-04T05:22:18.0844812Z Updating files:  64% (5503/8597)
+2026-12-04T05:22:18.0913984Z Updating files:  65% (5589/8597)
+2026-12-04T05:22:18.0973346Z Updating files:  66% (5675/8597)
+2026-12-04T05:22:18.1025625Z Updating files:  67% (5760/8597)
+2026-12-04T05:22:18.1062030Z Updating files:  68% (5846/8597)
+2026-12-04T05:22:18.1105682Z Updating files:  69% (5932/8597)
+2026-12-04T05:22:18.1165749Z Updating files:  70% (6018/8597)
+2026-12-04T05:22:18.1215379Z Updating files:  71% (6104/8597)
+2026-12-04T05:22:18.1255733Z Updating files:  72% (6190/8597)
+2026-12-04T05:22:18.1332248Z Updating files:  73% (6276/8597)
+2026-12-04T05:22:18.1386633Z Updating files:  74% (6362/8597)
+2026-12-04T05:22:18.1427262Z Updating files:  75% (6448/8597)
+2026-12-04T05:22:18.1475719Z Updating files:  76% (6534/8597)
+2026-12-04T05:22:18.1522585Z Updating files:  77% (6620/8597)
+2026-12-04T05:22:18.1574829Z Updating files:  78% (6706/8597)
+2026-12-04T05:22:18.1636125Z Updating files:  79% (6792/8597)
+2026-12-04T05:22:18.1702016Z Updating files:  80% (6878/8597)
+2026-12-04T05:22:18.1787484Z Updating files:  81% (6964/8597)
+2026-12-04T05:22:18.1867483Z Updating files:  82% (7050/8597)
+2026-12-04T05:22:18.1950808Z Updating files:  83% (7136/8597)
+2026-12-04T05:22:18.2007771Z Updating files:  84% (7222/8597)
+2026-12-04T05:22:18.2068890Z Updating files:  85% (7308/8597)
+2026-12-04T05:22:18.2118554Z Updating files:  86% (7394/8597)
+2026-12-04T05:22:18.2153330Z Updating files:  87% (7480/8597)
+2026-12-04T05:22:18.2188666Z Updating files:  88% (7566/8597)
+2026-12-04T05:22:18.2234029Z Updating files:  89% (7652/8597)
+2026-12-04T05:22:18.2291249Z Updating files:  90% (7738/8597)
+2026-12-04T05:22:18.2346282Z Updating files:  91% (7824/8597)
+2026-12-04T05:22:18.2397249Z Updating files:  92% (7910/8597)
+2026-12-04T05:22:18.2461362Z Updating files:  93% (7996/8597)
+2026-12-04T05:22:18.2522240Z Updating files:  94% (8082/8597)
+2026-12-04T05:22:18.2563488Z Updating files:  95% (8168/8597)
+2026-12-04T05:22:18.2617177Z Updating files:  96% (8254/8597)
+2026-12-04T05:22:18.2669965Z Updating files:  97% (8340/8597)
+2026-12-04T05:22:18.2728743Z Updating files:  98% (8426/8597)
+2026-12-04T05:22:18.2798640Z Updating files:  99% (8512/8597)
+2026-12-04T05:22:18.2799302Z Updating files: 100% (8597/8597)
+2026-12-04T05:22:18.2799781Z Updating files: 100% (8597/8597), done.
+2026-12-04T05:22:18.2862776Z Note: switching to '398a5507e1b141028d8df4c5348bc968c4817dc9'.
+2026-12-04T05:22:18.2863180Z 
+2026-12-04T05:22:18.2863438Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T05:22:18.2864460Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T05:22:18.2864966Z state without impacting any branches by switching back to a branch.
+2026-12-04T05:22:18.2865378Z 
+2026-12-04T05:22:18.2865710Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T05:22:18.2866474Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T05:22:18.2866842Z 
+2026-12-04T05:22:18.2867004Z   git switch -c <new-branch-name>
+2026-12-04T05:22:18.2867208Z 
+2026-12-04T05:22:18.2867318Z Or undo this operation with:
+2026-12-04T05:22:18.2867507Z 
+2026-12-04T05:22:18.2867606Z   git switch -
+2026-12-04T05:22:18.2867767Z 
+2026-12-04T05:22:18.2868002Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T05:22:18.2868249Z 
+2026-12-04T05:22:18.2868513Z HEAD is now at 398a550 Retain complete public presentation semantics in nominal Core builds
+2026-12-04T05:22:18.2919330Z ##[endgroup]
+2026-12-04T05:22:18.2968933Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T05:22:18.2990689Z 398a5507e1b141028d8df4c5348bc968c4817dc9
+2026-12-04T05:22:18.3209967Z ##[group]Run actions/setup-python@v5
+2026-12-04T05:22:18.3210297Z with:
+2026-12-04T05:22:18.3210589Z   python-version: 3.12.14
+2026-12-04T05:22:18.3210882Z   check-latest: false
+2026-12-04T05:22:18.3212854Z   token: ***
+2026-12-04T05:22:18.3213108Z   update-environment: true
+2026-12-04T05:22:18.3213396Z   allow-prereleases: false
+2026-12-04T05:22:18.3213699Z   freethreaded: false
+2026-12-04T05:22:18.3213952Z ##[endgroup]
+2026-12-04T05:22:18.4375238Z ##[group]Installed versions
+2026-12-04T05:22:18.4390826Z Version 3.12.14 was not found in the local cache
+2026-12-04T05:22:18.4552205Z (node:2133) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T05:22:18.4553147Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T05:22:19.3267329Z Version 3.12.14 is available for downloading
+2026-12-04T05:22:19.3268505Z Download from "https://github.com/actions/python-versions/releases/download/3.12.14-31661455385/python-3.12.14-linux-24.04-x64.tar.gz"
+2026-12-04T05:22:19.9966823Z Extract downloaded archive
+2026-12-04T05:22:20.0071844Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/daf0a376-a120-433e-a218-2d9ef31da8fe -f /home/runner/work/_temp/45adb6b4-bb18-407a-a02a-65bb705da7e0
+2026-12-04T05:22:21.8214103Z Execute installation script
+2026-12-04T05:22:21.8295307Z Check if Python hostedtoolcache folder exist...
+2026-12-04T05:22:21.8296326Z Create Python 3.12.14 folder
+2026-12-04T05:22:21.8305519Z Copy Python binaries to hostedtoolcache folder
+2026-12-04T05:22:22.0593384Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-04T05:22:22.0622040Z Upgrading pip...
+2026-12-04T05:22:23.4889241Z Collecting pip
+2026-12-04T05:22:23.5543225Z Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+2026-12-04T05:22:23.5733741Z Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+2026-12-04T05:22:23.6565698Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 37.9 MB/s eta 0:00:00
+2026-12-04T05:22:23.6566375Z 
+2026-12-04T05:22:23.6725922Z Installing collected packages: pip
+2026-12-04T05:22:23.6727166Z Attempting uninstall: pip
+2026-12-04T05:22:23.6742076Z Found existing installation: pip 25.0.1
+2026-12-04T05:22:23.6939830Z Uninstalling pip-25.0.1:
+2026-12-04T05:22:23.6974863Z Successfully uninstalled pip-25.0.1
+2026-12-04T05:22:24.4335407Z Successfully installed pip-26.3
+2026-12-04T05:22:24.4879146Z Create complete file
+2026-12-04T05:22:24.4911194Z Successfully set up CPython (3.12.14)
+2026-12-04T05:22:24.4912056Z ##[endgroup]
+2026-12-04T05:22:24.5058360Z ##[group]Run python -m pip install z3-solver==4.15.4.0
+2026-12-04T05:22:24.5058819Z [36;1mpython -m pip install z3-solver==4.15.4.0[0m
+2026-12-04T05:22:24.5089737Z shell: /usr/bin/bash -e {0}
+2026-12-04T05:22:24.5090049Z env:
+2026-12-04T05:22:24.5090668Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:24.5091160Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib/pkgconfig
+2026-12-04T05:22:24.5091598Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:24.5091983Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:24.5092348Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:24.5092769Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib
+2026-12-04T05:22:24.5093130Z ##[endgroup]
+2026-12-04T05:22:24.8963379Z Collecting z3-solver==4.15.4.0
+2026-12-04T05:22:24.9732261Z   Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (602 bytes)
+2026-12-04T05:22:24.9918059Z Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (29.3 MB)
+2026-12-04T05:22:25.3474355Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.3/29.3 MB 92.9 MB/s  0:00:00
+2026-12-04T05:22:25.3986123Z Installing collected packages: z3-solver
+2026-12-04T05:22:25.8372845Z Successfully installed z3-solver-4.15.4.0
+2026-12-04T05:22:25.8889232Z ##[group]Run set -euo pipefail
+2026-12-04T05:22:25.8889637Z [36;1mset -euo pipefail[0m
+2026-12-04T05:22:25.8889942Z [36;1mpython -B - <<'PY'[0m
+2026-12-04T05:22:25.8890288Z [36;1mimport json, os, re, subprocess[0m
+2026-12-04T05:22:25.8890593Z [36;1mfrom pathlib import Path[0m
+2026-12-04T05:22:25.8890915Z [36;1mexpected = os.environ["HIA_EXPECTED_HEAD"][0m
+2026-12-04T05:22:25.8891296Z [36;1mif re.fullmatch(r"[0-9a-f]{40}", expected) is None:[0m
+2026-12-04T05:22:25.8891736Z [36;1m    raise SystemExit("the expected source head must be a complete commit SHA")[0m
+2026-12-04T05:22:25.8892315Z [36;1mhead = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()[0m
+2026-12-04T05:22:25.8892837Z [36;1mtree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()[0m
+2026-12-04T05:22:25.8893264Z [36;1mstatus = subprocess.check_output([0m
+2026-12-04T05:22:25.8893749Z [36;1m    ["git", "status", "--porcelain", "--untracked-files=no"], text=True)[0m
+2026-12-04T05:22:25.8894134Z [36;1midentity = {[0m
+2026-12-04T05:22:25.8894446Z [36;1m    "schema": "hepta.hia.verified-kernel-source.v1",[0m
+2026-12-04T05:22:25.8894872Z [36;1m    "expected_head": expected, "source_head": head, "source_tree": tree,[0m
+2026-12-04T05:22:25.8895374Z [36;1m    "tracked_worktree_clean": status == "", "head_matches_event": head == expected,[0m
+2026-12-04T05:22:25.8896292Z [36;1m}[0m
+2026-12-04T05:22:25.8896704Z [36;1m(Path(os.environ["RUNNER_TEMP"]) / "verified-source-identity.json").write_text([0m
+2026-12-04T05:22:25.8897173Z [36;1m    json.dumps(identity, indent=2, sort_keys=True) + "\n")[0m
+2026-12-04T05:22:25.8897517Z [36;1mif head != expected or status:[0m
+2026-12-04T05:22:25.8897942Z [36;1m    raise SystemExit("verified-kernel checkout differs from the clean exact event head")[0m
+2026-12-04T05:22:25.8898380Z [36;1mprint(json.dumps(identity, sort_keys=True))[0m
+2026-12-04T05:22:25.8898713Z [36;1mPY[0m
+2026-12-04T05:22:25.8899080Z [36;1mpython -B tools/generate_hia_selfhost_contract.py --check[0m
+2026-12-04T05:22:25.8925883Z shell: /usr/bin/bash -e {0}
+2026-12-04T05:22:25.8926218Z env:
+2026-12-04T05:22:25.8926535Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:25.8926966Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib/pkgconfig
+2026-12-04T05:22:25.8927374Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:25.8927758Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:25.8928141Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:25.8928547Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib
+2026-12-04T05:22:25.8928929Z   HIA_EXPECTED_HEAD: 398a5507e1b141028d8df4c5348bc968c4817dc9
+2026-12-04T05:22:25.8929254Z ##[endgroup]
+2026-12-04T05:22:26.1449077Z {"expected_head": "398a5507e1b141028d8df4c5348bc968c4817dc9", "head_matches_event": true, "schema": "hepta.hia.verified-kernel-source.v1", "source_head": "398a5507e1b141028d8df4c5348bc968c4817dc9", "source_tree": "d5d80a0821b2810da429534f9119903db543b58e", "tracked_worktree_clean": true}
+2026-12-04T05:22:26.7021558Z {"mode": "checked", "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json", "profile": "selfhost-core-linux-x86_64-v95-bounded-recursion", "source_domain": "native", "source_files": 1896}
+2026-12-04T05:22:26.7168560Z ##[group]Run python -B tools/run_hia_unittest_gate.py tests.test_hia_native_cold_component tests.test_hia_component_input_custody tests.test_hia_cold_compiler tests.test_hia_component_cold_readback tests.test_hia_cold_sha_literal_schedule tests.test_hia_cold_sha_rolling_schedule tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest tests.test_hia_general_cnf_source_closure tests.test_hia_cold_chunk_digest_memo
+2026-12-04T05:22:26.7170734Z [36;1mpython -B tools/run_hia_unittest_gate.py tests.test_hia_native_cold_component tests.test_hia_component_input_custody tests.test_hia_cold_compiler tests.test_hia_component_cold_readback tests.test_hia_cold_sha_literal_schedule tests.test_hia_cold_sha_rolling_schedule tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest tests.test_hia_general_cnf_source_closure tests.test_hia_cold_chunk_digest_memo[0m
+2026-12-04T05:22:26.7196945Z shell: /usr/bin/bash -e {0}
+2026-12-04T05:22:26.7197265Z env:
+2026-12-04T05:22:26.7197711Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:26.7198192Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib/pkgconfig
+2026-12-04T05:22:26.7198621Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:26.7199023Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:26.7199410Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:26.7199783Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib
+2026-12-04T05:22:26.7200191Z ##[endgroup]
+2026-12-04T05:22:27.0857173Z test_default_json_reader_keeps_hosted_negative_zero_compatibility (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_default_json_reader_keeps_hosted_negative_zero_compatibility) ... ok
+2026-12-04T05:22:27.0866056Z test_duplicate_keys_and_non_json_numbers_are_rejected (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_duplicate_keys_and_non_json_numbers_are_rejected) ... ok
+2026-12-04T05:22:27.0880683Z test_exact_native_contract_accepts_control_record (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_exact_native_contract_accepts_control_record) ... ok
+2026-12-04T05:22:27.0918345Z test_hosted_source_domain_cannot_select_native_report (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_hosted_source_domain_cannot_select_native_report) ... ok
+2026-12-04T05:22:27.0988825Z test_legacy_and_lookalike_conclusions_are_rejected (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_legacy_and_lookalike_conclusions_are_rejected) ... ok
+2026-12-04T05:22:27.1147317Z test_missing_fields_false_checks_and_partial_families_are_rejected (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_missing_fields_false_checks_and_partial_families_are_rejected) ... ok
+2026-12-04T05:22:27.1170410Z test_native_source_domain_cannot_use_hosted_report_checks (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_native_source_domain_cannot_use_hosted_report_checks) ... ok
+2026-12-04T05:22:27.1237109Z test_native_top_level_exit_retains_hia_zero_integer_compatibility (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_native_top_level_exit_retains_hia_zero_integer_compatibility) ... ok
+2026-12-04T05:22:27.1736276Z test_negative_zero_is_rejected_in_native_unsigned_integer_fields (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_negative_zero_is_rejected_in_native_unsigned_integer_fields) ... ok
+2026-12-04T05:22:27.1815198Z test_phase_omission_duplicates_node_loss_and_order_are_rejected (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_phase_omission_duplicates_node_loss_and_order_are_rejected) ... ok
+2026-12-04T05:22:27.1918651Z test_time_and_scheduler_bounds_are_exact_integer_controls (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_time_and_scheduler_bounds_are_exact_integer_controls) ... ok
+2026-12-04T05:22:27.1948738Z test_unknown_source_domain_cannot_enter_either_report_gate (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_unknown_source_domain_cannot_enter_either_report_gate) ... ok
+2026-12-04T05:22:27.1993345Z test_unused_native_extensions_keep_json_number_compatibility (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_unused_native_extensions_keep_json_number_compatibility) ... ok
+2026-12-04T05:22:27.2916288Z test_zero_native_identities_are_rejected_at_every_receipt_position (tests.test_hia_native_cold_component.NativeColdAdmissionTests.test_zero_native_identities_are_rejected_at_every_receipt_position) ... ok
+2026-12-04T05:22:27.3160387Z test_assume_unchanged_cannot_hide_different_physical_bytes (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_assume_unchanged_cannot_hide_different_physical_bytes) ... ok
+2026-12-04T05:22:27.3383435Z test_changed_physical_mode_is_rejected_even_when_git_ignores_modes (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_changed_physical_mode_is_rejected_even_when_git_ignores_modes) ... ok
+2026-12-04T05:22:27.3567513Z test_corrupt_head_commit_body_is_rejected_even_with_unchanged_tree (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_corrupt_head_commit_body_is_rejected_even_with_unchanged_tree) ... ok
+2026-12-04T05:22:27.3753368Z test_corrupt_intermediate_tree_cannot_borrow_a_valid_parent_link (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_corrupt_intermediate_tree_cannot_borrow_a_valid_parent_link) ... ok
+2026-12-04T05:22:27.3972921Z test_corrupt_loose_blob_cannot_borrow_its_original_object_name (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_corrupt_loose_blob_cannot_borrow_its_original_object_name) ... ok
+2026-12-04T05:22:27.4130317Z test_corrupt_root_tree_body_is_rejected_with_identical_logical_entries (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_corrupt_root_tree_body_is_rejected_with_identical_logical_entries) ... ok
+2026-12-04T05:22:27.4362370Z test_dirty_or_staged_authoring_cannot_borrow_native_qualification (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_dirty_or_staged_authoring_cannot_borrow_native_qualification) ... ok
+2026-12-04T05:22:27.4639683Z test_exact_real_git_blobs_separate_native_and_authoring_domains (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_exact_real_git_blobs_separate_native_and_authoring_domains) ... ok
+2026-12-04T05:22:27.4820522Z test_legacy_source_domain_keeps_the_original_all_inputs_requirement (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_legacy_source_domain_keeps_the_original_all_inputs_requirement) ... ok
+2026-12-04T05:22:27.4920221Z test_native_bytes_and_compiler_must_match_the_already_admitted_report (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_native_bytes_and_compiler_must_match_the_already_admitted_report) ... ok
+2026-12-04T05:22:27.5020613Z test_native_source_cannot_be_relabelled_as_host_authoring (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_native_source_cannot_be_relabelled_as_host_authoring) ... ok
+2026-12-04T05:22:27.5324155Z test_post_compile_commit_drift_is_rejected_even_with_identical_input_bytes (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_post_compile_commit_drift_is_rejected_even_with_identical_input_bytes) ... ok
+2026-12-04T05:22:27.6552273Z test_receipt_fields_blobs_and_false_authority_claims_are_independently_rederived (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_receipt_fields_blobs_and_false_authority_claims_are_independently_rederived) ... ok
+2026-12-04T05:22:27.6658923Z test_unsafe_paths_and_duplicate_report_fields_are_rejected (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_unsafe_paths_and_duplicate_report_fields_are_rejected) ... ok
+2026-12-04T05:22:27.6976863Z test_untracked_input_and_committed_symlink_are_rejected (tests.test_hia_component_input_custody.ComponentInputCustodyTests.test_untracked_input_and_committed_symlink_are_rejected) ... ok
+2026-12-04T05:22:27.6995631Z test_admitted_view_retains_original_native_and_hosted_domains (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_admitted_view_retains_original_native_and_hosted_domains) ... ok
+2026-12-04T05:22:27.6999571Z test_duplicate_json_keys_cannot_override_failed_bindings (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_duplicate_json_keys_cannot_override_failed_bindings) ... ok
+2026-12-04T05:22:27.7116376Z test_every_original_input_is_reread_after_admission_and_at_use (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_every_original_input_is_reread_after_admission_and_at_use) ... ok
+2026-12-04T05:22:27.7127319Z test_generation_omission_order_aliases_and_type_confusion_are_rejected (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_generation_omission_order_aliases_and_type_confusion_are_rejected) ... ok
+2026-12-04T05:22:27.7136385Z test_index_cannot_qualify_an_unadmitted_report (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_index_cannot_qualify_an_unadmitted_report) ... ok
+2026-12-04T05:22:27.7148321Z test_missing_or_false_authority_fields_are_rejected (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_missing_or_false_authority_fields_are_rejected) ... ok
+2026-12-04T05:22:27.7158164Z test_old_nested_report_hash_is_checked_before_admission (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_old_nested_report_hash_is_checked_before_admission) ... ok
+2026-12-04T05:22:27.7227428Z test_physical_tamper_and_symlink_are_rejected_despite_index_claims (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_physical_tamper_and_symlink_are_rejected_despite_index_claims) ... ok
+2026-12-04T05:22:27.7233115Z test_report_byte_binding_and_exact_path_are_required (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_report_byte_binding_and_exact_path_are_required) ... ok
+2026-12-04T05:22:27.7238641Z test_three_original_images_are_read_with_no_hosted_report_synthesis (tests.test_hia_cold_compiler.ColdCompilerLocationTests.test_three_original_images_are_read_with_no_hosted_report_synthesis) ... ok
+2026-12-04T05:22:27.7590857Z test_admitted_context_retains_original_report_index_and_all_generations (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_admitted_context_retains_original_report_index_and_all_generations) ... ok
+2026-12-04T05:22:27.7984020Z test_all_three_physical_images_and_exact_b3_location_are_required (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_all_three_physical_images_and_exact_b3_location_are_required) ... ok
+2026-12-04T05:22:27.8465135Z test_complete_control_record_keeps_native_and_git_domains_separate (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_complete_control_record_keeps_native_and_git_domains_separate) ... ok
+2026-12-04T05:22:27.9178643Z test_full_cold_gate_cannot_be_replaced_by_a_location_or_partial_pass (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_full_cold_gate_cannot_be_replaced_by_a_location_or_partial_pass) ... ok
+2026-12-04T05:22:28.0072935Z test_independent_native_reader_imports_no_product_generator_builder_or_oracle (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_independent_native_reader_imports_no_product_generator_builder_or_oracle) ... ok
+2026-12-04T05:22:28.0361591Z test_legacy_and_development_inputs_keep_their_distinct_original_requirements (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_legacy_and_development_inputs_keep_their_distinct_original_requirements) ... ok
+2026-12-04T05:22:28.0812157Z test_missing_forged_or_physically_changed_authoring_custody_is_refused (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_missing_forged_or_physically_changed_authoring_custody_is_refused) ... ok
+2026-12-04T05:22:28.1410555Z test_optional_development_inputs_have_a_fixed_separate_git_whitelist (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_optional_development_inputs_have_a_fixed_separate_git_whitelist) ... ok
+2026-12-04T05:22:28.1966933Z test_source_catalog_metadata_and_observer_are_independent_authorities (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_source_catalog_metadata_and_observer_are_independent_authorities) ... ok
+2026-12-04T05:22:28.2239131Z test_symlink_and_fifo_inputs_are_refused_without_blocking_reads (tests.test_hia_component_cold_readback.ComponentColdReadbackTests.test_symlink_and_fifo_inputs_are_refused_without_blocking_reads) ... ok
+2026-12-04T05:22:29.5408368Z test_changed_arithmetic_read_and_shift_literal_are_rejected (tests.test_hia_cold_sha_literal_schedule.ColdShaLiteralScheduleTests.test_changed_arithmetic_read_and_shift_literal_are_rejected) ... ok
+2026-12-04T05:22:30.0916391Z test_original_shared_source_and_builder_stay_byte_exact (tests.test_hia_cold_sha_literal_schedule.ColdShaLiteralScheduleTests.test_original_shared_source_and_builder_stay_byte_exact) ... ok
+2026-12-04T05:22:30.4011555Z test_retained_source_matches_qualified_component_and_original_semantics (tests.test_hia_cold_sha_literal_schedule.ColdShaLiteralScheduleTests.test_retained_source_matches_qualified_component_and_original_semantics) ... ok
+2026-12-04T05:22:31.2987169Z test_address_subtraction_rejects_symbolic_or_underflowing_operands (tests.test_hia_cold_sha_rolling_schedule.ColdShaRollingScheduleTests.test_address_subtraction_rejects_symbolic_or_underflowing_operands) ... ok
+2026-12-04T05:22:31.5421511Z test_both_profiles_fit_the_existing_source_compiler_argument_limit (tests.test_hia_cold_sha_rolling_schedule.ColdShaRollingScheduleTests.test_both_profiles_fit_the_existing_source_compiler_argument_limit) ... ok
+2026-12-04T05:22:31.5423549Z test_changed_source_parent_is_refused (tests.test_hia_cold_sha_rolling_schedule.ColdShaRollingScheduleTests.test_changed_source_parent_is_refused) ... ok
+2026-12-04T05:22:31.5543288Z test_complete_full_u64_state_and_schedule_trace_are_equal (tests.test_hia_cold_sha_rolling_schedule.ColdShaRollingScheduleTests.test_complete_full_u64_state_and_schedule_trace_are_equal) ... ok
+2026-12-04T05:22:31.7658011Z test_generated_source_is_the_qualified_component (tests.test_hia_cold_sha_rolling_schedule.ColdShaRollingScheduleTests.test_generated_source_is_the_qualified_component) ... ok
+2026-12-04T05:22:31.9877663Z test_proof_profile_keeps_the_original_source_and_assembly (tests.test_hia_cold_sha_rolling_schedule.ColdShaRollingScheduleTests.test_proof_profile_keeps_the_original_source_and_assembly) ... ok
+2026-12-04T05:22:31.9910887Z test_stream_and_other_functions_keep_their_original_ast (tests.test_hia_cold_sha_rolling_schedule.ColdShaRollingScheduleTests.test_stream_and_other_functions_keep_their_original_ast) ... ok
+2026-12-04T05:22:32.0779461Z test_wrong_recurrence_constant_rotation_full_width_and_write_are_rejected (tests.test_hia_cold_sha_rolling_schedule.ColdShaRollingScheduleTests.test_wrong_recurrence_constant_rotation_full_width_and_write_are_rejected) ... ok
+2026-12-04T05:22:33.7013618Z test_changed_parent_unknown_profile_and_reapplication_refuse (tests.test_hia_seed_direct_edges.DirectEdgeTests.test_changed_parent_unknown_profile_and_reapplication_refuse) ... ok
+2026-12-04T05:22:39.8823706Z test_checked_in_profiles_and_complete_original_inverse (tests.test_hia_seed_direct_edges.DirectEdgeTests.test_checked_in_profiles_and_complete_original_inverse) ... ok
+2026-12-04T05:22:39.9146798Z test_complete_64_bit_visit_masks_and_external_sharing (tests.test_hia_seed_direct_edges.DirectEdgeTests.test_complete_64_bit_visit_masks_and_external_sharing) ... ok
+2026-12-04T05:22:47.9123316Z test_exhaustive_small_parallel_assignments (tests.test_hia_seed_direct_edges.DirectEdgeTests.test_exhaustive_small_parallel_assignments) ... ok
+2026-12-04T05:22:47.9170113Z test_internal_fanout_refuses_before_emitting_any_move (tests.test_hia_seed_direct_edges.DirectEdgeTests.test_internal_fanout_refuses_before_emitting_any_move) ... ok
+2026-12-04T05:22:47.9235359Z test_changed_preseed_bytes_are_refused_before_python_execution (tests.test_hia_native_source_manifest.FrontendPreseedIdentityTests.test_changed_preseed_bytes_are_refused_before_python_execution) ... ok
+2026-12-04T05:22:47.9264078Z test_frontend_loads_the_complete_current_preseed_source (tests.test_hia_native_source_manifest.FrontendPreseedIdentityTests.test_frontend_loads_the_complete_current_preseed_source) ... ok
+2026-12-04T05:22:47.9303840Z test_complete_actual_fd_read_and_path_bounds (tests.test_hia_native_source_manifest.NativeSourceManifestTests.test_complete_actual_fd_read_and_path_bounds) ... ok
+2026-12-04T05:22:47.9308854Z test_hard_linked_source_file_is_rejected (tests.test_hia_native_source_manifest.NativeSourceManifestTests.test_hard_linked_source_file_is_rejected) ... ok
+2026-12-04T05:22:47.9337022Z test_in_place_mutation_and_byte_restoration_during_read_are_rejected (tests.test_hia_native_source_manifest.NativeSourceManifestTests.test_in_place_mutation_and_byte_restoration_during_read_are_rejected) ... ok
+2026-12-04T05:22:47.9344667Z test_path_swap_restored_before_returning_opened_fd_is_rejected (tests.test_hia_native_source_manifest.NativeSourceManifestTests.test_path_swap_restored_before_returning_opened_fd_is_rejected) ... ok
+2026-12-04T05:22:47.9352633Z test_symlink_parent_and_symlink_source_root_are_rejected (tests.test_hia_native_source_manifest.NativeSourceManifestTests.test_symlink_parent_and_symlink_source_root_are_rejected) ... ok
+2026-12-04T05:22:54.0992549Z test_both_complete_authors_regenerate_the_checked_in_hia (tests.test_hia_general_cnf_source_closure.GeneralCnfSourceClosureTests.test_both_complete_authors_regenerate_the_checked_in_hia) ... ok
+2026-12-04T05:22:54.7093023Z test_both_original_profiles_preserve_the_complete_relocated_full_width_state (tests.test_hia_general_cnf_source_closure.GeneralCnfSourceClosureTests.test_both_original_profiles_preserve_the_complete_relocated_full_width_state) ... ok
+2026-12-04T05:22:54.7207064Z test_initialization_preserves_the_exact_sha_window_and_surrounding_bytes (tests.test_hia_general_cnf_source_closure.GeneralCnfSourceClosureTests.test_initialization_preserves_the_exact_sha_window_and_surrounding_bytes) ... ok
+2026-12-04T05:22:54.7223965Z test_changed_missing_repeated_and_reapplied_layers_refuse (tests.test_hia_cold_chunk_digest_memo.DigestMemoAuthorTests.test_changed_missing_repeated_and_reapplied_layers_refuse) ... ok
+2026-12-04T05:22:54.7230307Z test_complete_source_and_exact_inverse (tests.test_hia_cold_chunk_digest_memo.DigestMemoAuthorTests.test_complete_source_and_exact_inverse) ... ok
+2026-12-04T05:22:54.7386011Z test_full_fingerprint_and_every_payload_byte_are_required (tests.test_hia_cold_chunk_digest_memo.DigestMemoByteStateTests.test_full_fingerprint_and_every_payload_byte_are_required) ... ok
+2026-12-04T05:22:54.7590023Z test_metadata_reuse_refuses_stale_selector (tests.test_hia_cold_chunk_digest_memo.DigestMemoByteStateTests.test_metadata_reuse_refuses_stale_selector) ... ok
+2026-12-04T05:22:54.7624816Z test_payload_wrap_gap_and_eviction_refuse_old_bytes (tests.test_hia_cold_chunk_digest_memo.DigestMemoByteStateTests.test_payload_wrap_gap_and_eviction_refuse_old_bytes) ... ok
+2026-12-04T05:22:54.9133385Z test_repeated_fifo_collisions_match_independent_complete_sha (tests.test_hia_cold_chunk_digest_memo.DigestMemoByteStateTests.test_repeated_fifo_collisions_match_independent_complete_sha) ... ok
+2026-12-04T05:22:54.9287403Z test_stream_state_and_all_six_original_failure_guards (tests.test_hia_cold_chunk_digest_memo.DigestMemoByteStateTests.test_stream_state_and_all_six_original_failure_guards) ... ok
+2026-12-04T05:22:54.9301232Z test_u64_cursor_boundary_resets_before_overflow (tests.test_hia_cold_chunk_digest_memo.DigestMemoByteStateTests.test_u64_cursor_boundary_resets_before_overflow) ... ok
+2026-12-04T05:22:54.9355119Z test_unsupported_lengths_do_not_read_or_change_private_cache (tests.test_hia_cold_chunk_digest_memo.DigestMemoByteStateTests.test_unsupported_lengths_do_not_read_or_change_private_cache) ... ok
+2026-12-04T05:22:54.9355741Z 
+2026-12-04T05:22:54.9356190Z ----------------------------------------------------------------------
+2026-12-04T05:22:54.9356721Z Ran 84 tests in 27.851s
+2026-12-04T05:22:54.9356913Z 
+2026-12-04T05:22:54.9357053Z OK
+2026-12-04T05:22:55.0786234Z ##[group]Run set -euo pipefail
+2026-12-04T05:22:55.0786790Z [36;1mset -euo pipefail[0m
+2026-12-04T05:22:55.0787164Z [36;1mcommand -v strace[0m
+2026-12-04T05:22:55.0789149Z [36;1mpython -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'[0m
+2026-12-04T05:22:55.0791409Z [36;1mpython -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/verified-native-cold.json"[0m
+2026-12-04T05:22:55.0820961Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:22:55.0821446Z env:
+2026-12-04T05:22:55.0821893Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:55.0822321Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib/pkgconfig
+2026-12-04T05:22:55.0822754Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:55.0823177Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:55.0823579Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:22:55.0823968Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib
+2026-12-04T05:22:55.0824315Z ##[endgroup]
+2026-12-04T05:22:55.1998489Z /usr/bin/strace
+2026-12-04T05:22:55.2190557Z {"cgroup": {"cpu.pressure": "some avg10=0.00 avg60=0.43 avg300=0.25 total=1252796\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n", "cpu.stat": "usage_usec 59030000\nuser_usec 49593000\nsystem_usec 9437000\nnice_usec 19000\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "cpu_affinity": [0, 1, 2, 3], "cpu_count": 4, "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C", "load_average": [1.2705078125, 0.49462890625, 0.181640625]}
+2026-12-04T05:27:15.3631491Z {"generation_sha256": ["acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9", "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9", "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"], "output": "/home/runner/work/_temp/verified-native-cold.json", "phase_count": 60, "status": "NATIVE_COLD_SELFHOST_REPLAY_PASS"}
+2026-12-04T05:27:15.3750086Z ##[group]Run set -euo pipefail
+2026-12-04T05:27:15.3750462Z [36;1mset -euo pipefail[0m
+2026-12-04T05:27:15.3750792Z [36;1mpython -B - <<'PY'[0m
+2026-12-04T05:27:15.3751094Z [36;1mimport os[0m
+2026-12-04T05:27:15.3751366Z [36;1mfrom pathlib import Path[0m
+2026-12-04T05:27:15.3751726Z [36;1mfrom tools.build_hia_json_preflight import build[0m
+2026-12-04T05:27:15.3752145Z [36;1mfrom tools.hia_cold_compiler import compiler_from_cold_report[0m
+2026-12-04T05:27:15.3752527Z [36;1mparent = Path(os.environ['RUNNER_TEMP'])[0m
+2026-12-04T05:27:15.3752938Z [36;1mreport = parent / 'verified-native-cold.json'[0m
+2026-12-04T05:27:15.3753304Z [36;1mcompiler = compiler_from_cold_report(report)[0m
+2026-12-04T05:27:15.3753670Z [36;1mmanifests = {[0m
+2026-12-04T05:27:15.3754183Z [36;1m    'HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST': build(parent / 'verified-decoder', compiler, report, candidate='safe-core-x64-decode'),[0m
+2026-12-04T05:27:15.3754985Z [36;1m    'HEPTA_HIA_CNF_MANIFEST': build(parent / 'verified-cnf', compiler, report, candidate='cnf'),[0m
+2026-12-04T05:27:15.3755546Z [36;1m}[0m
+2026-12-04T05:27:15.3755987Z [36;1mwith Path(os.environ['GITHUB_ENV']).open('a') as stream:[0m
+2026-12-04T05:27:15.3756540Z [36;1m    for key, path in manifests.items():[0m
+2026-12-04T05:27:15.3756891Z [36;1m        stream.write(key + '=' + str(path) + '\n')[0m
+2026-12-04T05:27:15.3757242Z [36;1mPY[0m
+2026-12-04T05:27:15.3782002Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:27:15.3782376Z env:
+2026-12-04T05:27:15.3782725Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:27:15.3783178Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib/pkgconfig
+2026-12-04T05:27:15.3783615Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:27:15.3783997Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:27:15.3784416Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:27:15.3784841Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib
+2026-12-04T05:27:15.3785247Z ##[endgroup]
+2026-12-04T05:27:19.7557966Z ##[group]Run set -euo pipefail
+2026-12-04T05:27:19.7558365Z [36;1mset -euo pipefail[0m
+2026-12-04T05:27:19.7558679Z [36;1mpython -B tools/run_hia_unittest_gate.py \[0m
+2026-12-04T05:27:19.7559027Z [36;1m  tests.test_hia_safe_core \[0m
+2026-12-04T05:27:19.7559416Z [36;1m  tests.test_hia_safe_core_artifact \[0m
+2026-12-04T05:27:19.7559741Z [36;1m  tests.test_hia_safe_core_cmovne \[0m
+2026-12-04T05:27:19.7560088Z [36;1m  tests.test_hia_safe_core_unsigned_casts \[0m
+2026-12-04T05:27:19.7560454Z [36;1m  tests.test_hia_safe_core_unsigned_shifts \[0m
+2026-12-04T05:27:19.7560789Z [36;1m  tests.test_hia_safe_core_unsigned_multiply \[0m
+2026-12-04T05:27:19.7561159Z [36;1m  tests.test_hia_safe_core_unsigned_division \[0m
+2026-12-04T05:27:19.7561487Z [36;1m  tests.test_hia_safe_core_signed \[0m
+2026-12-04T05:27:19.7561812Z [36;1m  tests.test_hia_safe_core_loader_contract \[0m
+2026-12-04T05:27:19.7562203Z [36;1m  tests.test_hia_verified_scalar \[0m
+2026-12-04T05:27:19.7562591Z [36;1m  tests.test_hia_verified_scalar_checked \[0m
+2026-12-04T05:27:19.7562962Z [36;1m  tests.test_hia_verified_scalar_shifts \[0m
+2026-12-04T05:27:19.7563290Z [36;1m  tests.test_hia_verified_scalar_multiply \[0m
+2026-12-04T05:27:19.7563663Z [36;1m  tests.test_hia_verified_scalar_division \[0m
+2026-12-04T05:27:19.7564026Z [36;1m  tests.test_hia_verified_scalar_signed \[0m
+2026-12-04T05:27:19.7564359Z [36;1m  tests.test_hia_verified_image \[0m
+2026-12-04T05:27:19.7564663Z [36;1m  tests.test_hia_verified_source \[0m
+2026-12-04T05:27:19.7564976Z [36;1m  tests.test_hia_verified_input_identity \[0m
+2026-12-04T05:27:19.7565335Z [36;1m  tests.test_hia_verified_input_native \[0m
+2026-12-04T05:27:19.7565680Z [36;1m  tests.test_hia_verified_solver_identity \[0m
+2026-12-04T05:27:19.7566157Z [36;1m  tests.test_hia_verified_simd \[0m
+2026-12-04T05:27:19.7566483Z [36;1m  tests.test_hia_verified_simd_alpha \[0m
+2026-12-04T05:27:19.7566820Z [36;1m  tests.test_hia_verified_simd_unroll_check \[0m
+2026-12-04T05:27:19.7567160Z [36;1m  tests.test_hia_verified_simd_unroll \[0m
+2026-12-04T05:27:19.7567520Z [36;1m  tests.test_hia_verified_simd_build_limits \[0m
+2026-12-04T05:27:19.7567839Z [36;1m  tests.test_hia_verified_simd_wide_check \[0m
+2026-12-04T05:27:19.7568212Z [36;1m  tests.test_hia_verified_simd_wide \[0m
+2026-12-04T05:27:19.7568542Z [36;1m  tests.test_hia_verified_simd_copy_tail_check \[0m
+2026-12-04T05:27:19.7568909Z [36;1m  tests.test_hia_verified_simd_copy_tail \[0m
+2026-12-04T05:27:19.7569273Z [36;1m  tests.test_hia_verified_simd_bounded_tail_check \[0m
+2026-12-04T05:27:19.7569594Z [36;1m  tests.test_hia_verified_simd_refined \[0m
+2026-12-04T05:27:19.7569943Z [36;1m  tests.test_hia_verified_simd_single_byte \[0m
+2026-12-04T05:27:19.7570285Z [36;1m  tests.test_hia_verified_kernel_layout_protocol \[0m
+2026-12-04T05:27:19.7570702Z [36;1m  tests.test_hia_verified_kernel_layout_receipts \[0m
+2026-12-04T05:27:19.7571184Z [36;1m  tests.test_hia_verified_signed_benchmark \[0m
+2026-12-04T05:27:19.7571513Z [36;1m  tests.test_hia_verified_signed_source \[0m
+2026-12-04T05:27:19.7571848Z [36;1m  tests.test_hia_verified_cpu \[0m
+2026-12-04T05:27:19.7572152Z [36;1m  tests.test_hia_verified_kernel_load \[0m
+2026-12-04T05:27:19.7572494Z [36;1m  tests.test_hia_verified_scalar_load \[0m
+2026-12-04T05:27:19.7572808Z [36;1m  tests.test_hia_verified_cli \[0m
+2026-12-04T05:27:19.7573098Z [36;1m  tests.test_hia_agent_entry \[0m
+2026-12-04T05:27:19.7573460Z [36;1m  tests.test_hia_cli_native.CliSourceTests \[0m
+2026-12-04T05:27:19.7573968Z [36;1m  tests.test_hia_program_native.DirectObjectTests.test_route_inventory_names_explicit_direct_machine_selection \[0m
+2026-12-04T05:27:19.7574564Z [36;1m  tests.test_hia_verified_kernel 2>&1 | tee verified-kernel-tests.log[0m
+2026-12-04T05:27:19.7600001Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:27:19.7600404Z env:
+2026-12-04T05:27:19.7600733Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:27:19.7601362Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib/pkgconfig
+2026-12-04T05:27:19.7601802Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:27:19.7602161Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:27:19.7602558Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:27:19.7602963Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib
+2026-12-04T05:27:19.7603436Z   HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST: /home/runner/work/_temp/verified-decoder/manifest.json
+2026-12-04T05:27:19.7603952Z   HEPTA_HIA_CNF_MANIFEST: /home/runner/work/_temp/verified-cnf/manifest.json
+2026-12-04T05:27:19.7604321Z ##[endgroup]
+2026-12-04T05:27:20.2871602Z test_unsupported_opcode_and_branch_into_an_immediate_are_rejected (tests.test_hia_safe_core.SafeCoreDecoderTests.test_unsupported_opcode_and_branch_into_an_immediate_are_rejected) ... ok
+2026-12-04T05:27:20.5862740Z test_abort_symbol_version_cannot_be_rebound (tests.test_hia_safe_core.SafeCoreTests.test_abort_symbol_version_cannot_be_rebound) ... ok
+2026-12-04T05:27:20.5864286Z test_all_input_obligations_and_exact_final_bytes_are_bound (tests.test_hia_safe_core.SafeCoreTests.test_all_input_obligations_and_exact_final_bytes_are_bound) ... ok
+2026-12-04T05:27:21.1424076Z test_all_unsigned_conditions_are_checked_on_actual_final_images (tests.test_hia_safe_core.SafeCoreTests.test_all_unsigned_conditions_are_checked_on_actual_final_images) ... ok
+2026-12-04T05:27:23.7036677Z test_borrowed_guarded_update_preserves_all_other_bytes_and_abi_rejections (tests.test_hia_safe_core.SafeCoreTests.test_borrowed_guarded_update_preserves_all_other_bytes_and_abi_rejections) ... ok
+2026-12-04T05:27:24.4501769Z test_checked_add_and_sub_are_proved_at_every_admitted_integer_width (tests.test_hia_safe_core.SafeCoreTests.test_checked_add_and_sub_are_proved_at_every_admitted_integer_width) ... ok
+2026-12-04T05:27:24.5290507Z test_faulty_add_producer_cannot_revalidate_its_own_wrong_machine_code (tests.test_hia_safe_core.SafeCoreTests.test_faulty_add_producer_cannot_revalidate_its_own_wrong_machine_code) ... ok
+2026-12-04T05:27:24.6989177Z test_faulty_callee_saved_register_clobber_is_detected (tests.test_hia_safe_core.SafeCoreTests.test_faulty_callee_saved_register_clobber_is_detected) ... ok
+2026-12-04T05:27:24.8175722Z test_faulty_equal_extent_guard_produces_a_real_memory_bound_counterexample (tests.test_hia_safe_core.SafeCoreTests.test_faulty_equal_extent_guard_produces_a_real_memory_bound_counterexample) ... ok
+2026-12-04T05:27:25.6564854Z test_faulty_wide_foreign_store_is_not_a_byte_store (tests.test_hia_safe_core.SafeCoreTests.test_faulty_wide_foreign_store_is_not_a_byte_store) ... ok
+2026-12-04T05:27:25.6759617Z test_final_instruction_byte_change_cannot_reuse_source_or_a_receipt (tests.test_hia_safe_core.SafeCoreTests.test_final_instruction_byte_change_cannot_reuse_source_or_a_receipt) ... ok
+2026-12-04T05:27:25.6775736Z test_final_relocation_target_must_match_exact_symbol_and_plt (tests.test_hia_safe_core.SafeCoreTests.test_final_relocation_target_must_match_exact_symbol_and_plt) ... ok
+2026-12-04T05:27:25.6797269Z test_gnu_hash_bloom_bucket_and_chain_must_resolve_the_export (tests.test_hia_safe_core.SafeCoreTests.test_gnu_hash_bloom_bucket_and_chain_must_resolve_the_export) ... ok
+2026-12-04T05:27:25.6806583Z test_load_alignment_and_permissions_cannot_be_promoted (tests.test_hia_safe_core.SafeCoreTests.test_load_alignment_and_permissions_cannot_be_promoted) ... ok
+2026-12-04T05:27:25.6843758Z test_loader_metadata_cannot_be_read_from_an_unloaded_benign_copy (tests.test_hia_safe_core.SafeCoreTests.test_loader_metadata_cannot_be_read_from_an_unloaded_benign_copy) ... ok
+2026-12-04T05:27:25.6880758Z test_loader_metadata_cannot_disable_its_load_binding (tests.test_hia_safe_core.SafeCoreTests.test_loader_metadata_cannot_disable_its_load_binding) ... ok
+2026-12-04T05:27:25.6974603Z test_loop_call_allocation_and_unsupported_types_are_outside_profile (tests.test_hia_safe_core.SafeCoreTests.test_loop_call_allocation_and_unsupported_types_are_outside_profile) ... ok
+2026-12-04T05:27:25.7575552Z test_missing_solver_never_publishes_a_candidate (tests.test_hia_safe_core.SafeCoreTests.test_missing_solver_never_publishes_a_candidate) ... ok
+2026-12-04T05:27:25.8512032Z test_native_wrapping_boundaries_match_independent_math (tests.test_hia_safe_core.SafeCoreTests.test_native_wrapping_boundaries_match_independent_math) ... ok
+2026-12-04T05:27:25.9441138Z test_nonreturning_abort_call_cannot_push_beyond_the_declared_stack (tests.test_hia_safe_core.SafeCoreTests.test_nonreturning_abort_call_cannot_push_beyond_the_declared_stack) ... ok
+2026-12-04T05:27:27.9272655Z test_nonreturning_abort_call_must_still_write_to_the_admitted_stack (tests.test_hia_safe_core.SafeCoreTests.test_nonreturning_abort_call_must_still_write_to_the_admitted_stack) ... ok
+2026-12-04T05:27:27.9278904Z test_partial_page_overlay_cannot_evade_whole_section_mapping_checks (tests.test_hia_safe_core.SafeCoreTests.test_partial_page_overlay_cannot_evade_whole_section_mapping_checks) ... ok
+2026-12-04T05:27:27.9286878Z test_plt_indirection_cannot_redirect_to_another_got_slot (tests.test_hia_safe_core.SafeCoreTests.test_plt_indirection_cannot_redirect_to_another_got_slot) ... ok
+2026-12-04T05:27:28.0496897Z test_readonly_bounds_abort_matches_native_model_without_assuming_in_bounds_inputs (tests.test_hia_safe_core.SafeCoreTests.test_readonly_bounds_abort_matches_native_model_without_assuming_in_bounds_inputs) ... ok
+2026-12-04T05:27:28.0506330Z test_relro_cannot_remove_execution_from_the_checked_text (tests.test_hia_safe_core.SafeCoreTests.test_relro_cannot_remove_execution_from_the_checked_text) ... ok
+2026-12-04T05:27:28.0524619Z test_relro_must_keep_its_reviewed_writable_mapping (tests.test_hia_safe_core.SafeCoreTests.test_relro_must_keep_its_reviewed_writable_mapping) ... ok
+2026-12-04T05:27:28.1528125Z test_saved_smt_queries_replay_with_the_bound_solver (tests.test_hia_safe_core.SafeCoreTests.test_saved_smt_queries_replay_with_the_bound_solver) ... ok
+2026-12-04T05:27:28.2749486Z test_solver_unknown_never_publishes_a_candidate (tests.test_hia_safe_core.SafeCoreTests.test_solver_unknown_never_publishes_a_candidate) ... ok
+2026-12-04T05:27:28.2758252Z test_sysv_hash_cycles_or_missing_symbols_are_rejected (tests.test_hia_safe_core.SafeCoreTests.test_sysv_hash_cycles_or_missing_symbols_are_rejected) ... ok
+2026-12-04T05:27:28.2766635Z test_unrelated_second_relro_authority_cannot_hide_from_got_filter (tests.test_hia_safe_core.SafeCoreTests.test_unrelated_second_relro_authority_cannot_hide_from_got_filter) ... ok
+2026-12-04T05:27:28.3783487Z test_unsigned_scalar_boolean_bitwise_cast_and_select_models (tests.test_hia_safe_core.SafeCoreTests.test_unsigned_scalar_boolean_bitwise_cast_and_select_models) ... ok
+2026-12-04T05:27:28.4458772Z test_alternate_core_is_not_qualified_by_matching_producer_metadata (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_alternate_core_is_not_qualified_by_matching_producer_metadata) ... ok
+2026-12-04T05:27:28.4780660Z test_emission_and_linking_can_be_disabled_during_consumer_validation (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_emission_and_linking_can_be_disabled_during_consumer_validation) ... ok
+2026-12-04T05:27:28.5437778Z test_equivalent_noncanonical_instruction_bytes_are_independently_accepted (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_equivalent_noncanonical_instruction_bytes_are_independently_accepted) ... ok
+2026-12-04T05:27:28.5744030Z test_exact_supplied_bytes_and_scoped_checker_identity_are_bound (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_exact_supplied_bytes_and_scoped_checker_identity_are_bound) ... ok
+2026-12-04T05:27:28.5866503Z test_final_bytes_cannot_disagree_with_the_supplied_object (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_final_bytes_cannot_disagree_with_the_supplied_object) ... ok
+2026-12-04T05:27:28.9016437Z test_fresh_consumer_does_not_import_native_producers (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_fresh_consumer_does_not_import_native_producers) ... ok
+2026-12-04T05:27:29.1476389Z test_imul_carry_matches_signed_not_unsigned_truncation (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_imul_carry_matches_signed_not_unsigned_truncation) ... ok
+2026-12-04T05:27:29.2138494Z test_imul_zero_flag_is_arbitrary_after_a_known_zero_flag (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_imul_zero_flag_is_arbitrary_after_a_known_zero_flag) ... ok
+2026-12-04T05:27:29.2461945Z test_joint_object_and_final_arithmetic_mutation_produces_a_counterexample (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_joint_object_and_final_arithmetic_mutation_produces_a_counterexample) ... ok
+2026-12-04T05:27:29.3542255Z test_joint_product_to_sum_mutation_is_refuted (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_joint_product_to_sum_mutation_is_refuted) ... ok
+2026-12-04T05:27:29.4422192Z test_last_identity_check_cannot_publish_a_proof_after_the_deadline (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_last_identity_check_cannot_publish_a_proof_after_the_deadline) ... ok
+2026-12-04T05:27:29.6944482Z test_native_borrowed_byte_proves_bounds_abort_and_the_exact_return (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_borrowed_byte_proves_bounds_abort_and_the_exact_return) ... ok
+2026-12-04T05:27:29.8280356Z test_native_borrowed_index_is_proved_for_all_abi_words (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_borrowed_index_is_proved_for_all_abi_words) ... ok
+2026-12-04T05:27:29.9335391Z test_native_borrowed_length_proves_the_exact_packed_extent_guard (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_borrowed_length_proves_the_exact_packed_extent_guard) ... ok
+2026-12-04T05:27:30.6832887Z test_native_borrowed_pair_proves_independent_caller_bytes (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_borrowed_pair_proves_independent_caller_bytes) ... ok
+2026-12-04T05:27:31.1554648Z test_native_borrowed_write_proves_effects_on_all_terminal_paths (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_borrowed_write_proves_effects_on_all_terminal_paths) ... ok
+2026-12-04T05:27:31.4171006Z test_native_machine_defines_arithmetic_flags_for_checked_add_and_subtract (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_machine_defines_arithmetic_flags_for_checked_add_and_subtract) ... ok
+2026-12-04T05:27:31.5014316Z test_native_machine_partition_replays_distinct_nested_prefixes (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_machine_partition_replays_distinct_nested_prefixes) ... ok
+2026-12-04T05:27:31.5705308Z test_native_machine_proof_follows_a_core_diamond_and_exact_join_parameters (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_machine_proof_follows_a_core_diamond_and_exact_join_parameters) ... ok
+2026-12-04T05:27:31.6667541Z test_native_machine_proof_joins_abort_and_return_without_a_host_solver (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_machine_proof_joins_abort_and_return_without_a_host_solver) ... ok
+2026-12-04T05:27:31.7975185Z test_native_machine_proves_checked_product_overflow_at_full_width (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_machine_proves_checked_product_overflow_at_full_width) ... ok
+2026-12-04T05:27:32.5082952Z test_native_read_after_write_distinguishes_pre_and_post_store_memory (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_read_after_write_distinguishes_pre_and_post_store_memory) ... ok
+2026-12-04T05:27:33.4699596Z test_native_word_model_proves_signed_unsigned_comparisons_and_conditional_moves (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_word_model_proves_signed_unsigned_comparisons_and_conditional_moves) ... ok
+2026-12-04T05:27:33.8752959Z test_native_write_and_return_length_check_both_observations (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_native_write_and_return_length_check_both_observations) ... ok
+2026-12-04T05:27:33.8759706Z test_pinned_input_mismatch_rejects_before_any_solver_query (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_pinned_input_mismatch_rejects_before_any_solver_query) ... ok
+2026-12-04T05:27:33.9114035Z test_rejected_command_retains_original_bytes_queries_and_counterexample (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_rejected_command_retains_original_bytes_queries_and_counterexample) ... ok
+2026-12-04T05:27:34.3697309Z test_selected_scalar_elf_proof_checks_actual_bytes_without_host_solver (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_selected_scalar_elf_proof_checks_actual_bytes_without_host_solver) ... ok
+2026-12-04T05:27:34.6350612Z test_wrapping_multiplication_is_proved_and_executed_at_all_unsigned_widths (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_wrapping_multiplication_is_proved_and_executed_at_all_unsigned_widths) ... ok
+2026-12-04T05:27:34.7257183Z test_imul_register_fields_and_unreviewed_encodings (tests.test_hia_safe_core_artifact.SafeCoreImmutableInputTests.test_imul_register_fields_and_unreviewed_encodings) ... ok
+2026-12-04T05:27:34.7361000Z test_mutable_buffers_and_bytes_subclasses_are_rejected_before_parsing (tests.test_hia_safe_core_artifact.SafeCoreImmutableInputTests.test_mutable_buffers_and_bytes_subclasses_are_rejected_before_parsing) ... ok
+2026-12-04T05:27:34.7384395Z test_native_cnf_proof_wire_preserves_exact_independent_replay (tests.test_hia_safe_core_artifact.SafeCoreImmutableInputTests.test_native_cnf_proof_wire_preserves_exact_independent_replay) ... ok
+2026-12-04T05:27:38.1139059Z test_actual_subject_proofs_refutations_and_native_witnesses (tests.test_hia_safe_core_cmovne.CmovneLeafTests.test_actual_subject_proofs_refutations_and_native_witnesses) ... ok
+2026-12-04T05:27:38.1995644Z test_all_register_fields_include_rex_extensions_and_aliases (tests.test_hia_safe_core_cmovne.CmovneLeafTests.test_all_register_fields_include_rex_extensions_and_aliases) ... ok
+2026-12-04T05:27:38.2000733Z test_branch_cannot_enter_a_cmov_operand (tests.test_hia_safe_core_cmovne.CmovneLeafTests.test_branch_cannot_enter_a_cmov_operand) ... ok
+2026-12-04T05:27:38.2057530Z test_unreviewed_forms_fail_even_when_unreachable (tests.test_hia_safe_core_cmovne.CmovneLeafTests.test_unreviewed_forms_fail_even_when_unreachable) ... ok
+2026-12-04T05:27:38.3015538Z test_default_scope_and_strict_version (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_default_scope_and_strict_version) ... ok
+2026-12-04T05:27:38.4048609Z test_reference_matches_integer_math_at_every_cast_boundary (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_reference_matches_integer_math_at_every_cast_boundary) ... ok
+2026-12-04T05:27:38.5427683Z test_retained_tools_bind_the_explicit_version (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_retained_tools_bind_the_explicit_version) ... ok
+2026-12-04T05:27:39.0063068Z test_u16_arithmetic_and_dirty_abi (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_u16_arithmetic_and_dirty_abi) ... ok
+2026-12-04T05:27:39.7749038Z test_u16_bits_comparisons_select_and_typed_cfg (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_u16_bits_comparisons_select_and_typed_cfg) ... ok
+2026-12-04T05:27:39.8380473Z test_wrapping_and_checked_casts_are_distinct (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_wrapping_and_checked_casts_are_distinct) ... ok
+2026-12-04T05:27:40.8415410Z test_all_fifteen_ordinary_wrappers_are_proved_and_execute_dirty_valid_arguments (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_all_fifteen_ordinary_wrappers_are_proved_and_execute_dirty_valid_arguments) ... ok
+2026-12-04T05:27:41.5196300Z test_borrowed_memory_effect_before_checked_shift_is_preserved_on_abort (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_borrowed_memory_effect_before_checked_shift_is_preserved_on_abort) ... ok
+2026-12-04T05:27:41.6199361Z test_canonical_build_retains_the_explicit_v3_profile (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_canonical_build_retains_the_explicit_v3_profile) ... ok
+2026-12-04T05:27:44.4065054Z test_checked_abort_has_real_native_sigabrt_witnesses (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_checked_abort_has_real_native_sigabrt_witnesses) ... ok
+2026-12-04T05:27:46.9310882Z test_effective_zero_preserves_destination_cf_and_zf (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_effective_zero_preserves_destination_cf_and_zf) ... ok
+2026-12-04T05:27:46.9439045Z test_final_only_shift_change_cannot_reuse_object_identity (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_final_only_shift_change_cannot_reuse_object_identity) ... ok
+2026-12-04T05:27:47.2522677Z test_fresh_v3_consumer_imports_no_native_producer (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_fresh_v3_consumer_imports_no_native_producer) ... ok
+2026-12-04T05:27:47.4074182Z test_full_counts_64_and_256_must_abort_even_when_hardware_effective_count_is_zero (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_full_counts_64_and_256_must_abort_even_when_hardware_effective_count_is_zero) ... ok
+2026-12-04T05:27:47.5293970Z test_independent_reference_matches_unsigned_integer_boundaries (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_independent_reference_matches_unsigned_integer_boundaries) ... ok
+2026-12-04T05:27:47.6875083Z test_left_shift_discards_value_bits_and_does_not_add_an_overflow_trap (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_left_shift_discards_value_bits_and_does_not_add_an_overflow_trap) ... ok
+2026-12-04T05:27:47.8212588Z test_narrow_left_shift_must_truncate_the_result (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_narrow_left_shift_must_truncate_the_result) ... ok
+2026-12-04T05:27:47.8517711Z test_new_core_domain_is_explicit_and_does_not_expand_v1_or_v2 (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_new_core_domain_is_explicit_and_does_not_expand_v1_or_v2) ... ok
+2026-12-04T05:27:49.3903712Z test_nonzero_shift_flags_use_last_shifted_bit_and_full_result (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_nonzero_shift_flags_use_last_shifted_bit_and_full_result) ... ok
+2026-12-04T05:27:49.4724364Z test_rcx_destination_reads_its_original_cl_before_overwriting_it (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_rcx_destination_reads_its_original_cl_before_overwriting_it) ... ok
+2026-12-04T05:27:49.8479157Z test_removing_count_guards_is_refuted_at_every_unsigned_width (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_removing_count_guards_is_refuted_at_every_unsigned_width) ... ok
+2026-12-04T05:27:50.0011686Z test_unsigned_negation_cannot_return_nonzero_inputs (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_unsigned_negation_cannot_return_nonzero_inputs) ... ok
+2026-12-04T05:27:50.0773246Z test_v1_and_v2_artifact_decoders_still_refuse_variable_shifts_for_old_core (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_v1_and_v2_artifact_decoders_still_refuse_variable_shifts_for_old_core) ... ok
+2026-12-04T05:27:50.2476133Z test_wrong_shift_direction_has_a_concrete_valid_count_counterexample (tests.test_hia_safe_core_unsigned_shifts.UnsignedShiftProfileTests.test_wrong_shift_direction_has_a_concrete_valid_count_counterexample) ... ok
+2026-12-04T05:27:50.2797174Z test_all_register_fields_require_explicit_v3_machine_admission (tests.test_hia_safe_core_unsigned_shifts.VariableShiftDecoderTests.test_all_register_fields_require_explicit_v3_machine_admission) ... ok
+2026-12-04T05:27:50.2859397Z test_narrow_memory_prefix_and_unreviewed_group_forms_fail_closed (tests.test_hia_safe_core_unsigned_shifts.VariableShiftDecoderTests.test_narrow_memory_prefix_and_unreviewed_group_forms_fail_closed) ... ok
+2026-12-04T05:27:50.3064089Z test_every_register_operand_requires_explicit_v4_admission (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyDecoderTests.test_every_register_operand_requires_explicit_v4_admission) ... ok
+2026-12-04T05:27:50.3126303Z test_narrow_memory_other_groups_and_nonboolean_admission_fail_closed (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyDecoderTests.test_narrow_memory_other_groups_and_nonboolean_admission_fail_closed) ... ok
+2026-12-04T05:27:51.3892437Z test_all_five_ordinary_wrappers_prove_and_execute_with_high_half_abort (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyProfileTests.test_all_five_ordinary_wrappers_prove_and_execute_with_high_half_abort) ... ok
+2026-12-04T05:27:51.5975611Z test_canonical_build_keeps_v4_and_previous_artifact_profiles_refuse_mul_bytes (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyProfileTests.test_canonical_build_keeps_v4_and_previous_artifact_profiles_refuse_mul_bytes) ... ok
+2026-12-04T05:27:51.7633437Z test_carry_reports_unsigned_high_half_not_signed_imul_overflow (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyProfileTests.test_carry_reports_unsigned_high_half_not_signed_imul_overflow) ... ok
+2026-12-04T05:27:51.7795485Z test_checked_multiply_is_separately_versioned_without_broadening_v1_v2_v3 (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyProfileTests.test_checked_multiply_is_separately_versioned_without_broadening_v1_v2_v3) ... ok
+2026-12-04T05:27:52.0719318Z test_full_product_reads_old_rax_and_rdx_before_writing_either (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyProfileTests.test_full_product_reads_old_rax_and_rdx_before_writing_either) ... ok
+2026-12-04T05:27:52.1004131Z test_gnu_as_independently_encodes_every_admitted_register_operand (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyProfileTests.test_gnu_as_independently_encodes_every_admitted_register_operand) ... ok
+2026-12-04T05:27:52.5180669Z test_independent_core_products_match_big_integer_and_vm_boundaries (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyProfileTests.test_independent_core_products_match_big_integer_and_vm_boundaries) ... ok
+2026-12-04T05:27:52.6588530Z test_undefined_zero_flag_cannot_be_preserved_or_inferred_from_product (tests.test_hia_safe_core_unsigned_multiply.UnsignedMultiplyProfileTests.test_undefined_zero_flag_cannot_be_preserved_or_inferred_from_product) ... ok
+2026-12-04T05:27:54.4749089Z test_exact_product_growth_and_conditional_values (tests.test_hia_safe_core_unsigned_multiply.UnsignedProductObligationTests.test_exact_product_growth_and_conditional_values) ... ok
+2026-12-04T05:27:54.4954935Z test_every_register_divisor_requires_explicit_v5_admission (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionDecoderTests.test_every_register_divisor_requires_explicit_v5_admission) ... ok
+2026-12-04T05:27:54.5008964Z test_only_reviewed_64_bit_unsigned_register_division_is_admitted (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionDecoderTests.test_only_reviewed_64_bit_unsigned_register_division_is_admitted) ... ok
+2026-12-04T05:27:55.0187946Z test_core_quotient_remainder_and_zero_traps_match_vm_and_integer_math (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionModelTests.test_core_quotient_remainder_and_zero_traps_match_vm_and_integer_math) ... ok
+2026-12-04T05:27:55.8184287Z test_dividend_reduction_and_overflow_criterion_have_all_integer_proofs (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionModelTests.test_dividend_reduction_and_overflow_criterion_have_all_integer_proofs) ... ok
+2026-12-04T05:27:55.8540444Z test_full_128_bit_dividend_matches_big_integer_boundaries (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionModelTests.test_full_128_bit_dividend_matches_big_integer_boundaries) ... ok
+2026-12-04T05:27:56.4512542Z test_actual_nonzero_high_dividend_and_rax_alias_are_preserved (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionProfileTests.test_actual_nonzero_high_dividend_and_rax_alias_are_preserved) ... ok
+2026-12-04T05:27:57.9324225Z test_all_ten_ordinary_wrappers_prove_execute_and_abort_on_normalized_zero (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionProfileTests.test_all_ten_ordinary_wrappers_prove_execute_and_abort_on_normalized_zero) ... ok
+2026-12-04T05:27:59.9717713Z test_borrowed_write_before_division_by_zero_is_preserved (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionProfileTests.test_borrowed_write_before_division_by_zero_is_preserved) ... ok
+2026-12-04T05:28:00.3121504Z test_both_division_flags_are_arbitrary_and_cannot_preserve_prior_values (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionProfileTests.test_both_division_flags_are_arbitrary_and_cannot_preserve_prior_values) ... ok
+2026-12-04T05:28:01.3797182Z test_cli_build_check_and_fresh_consumer_retain_explicit_v5 (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionProfileTests.test_cli_build_check_and_fresh_consumer_retain_explicit_v5) ... ok
+2026-12-04T05:28:01.7521278Z test_divide_error_and_rdx_alias_are_never_treated_as_core_abort (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionProfileTests.test_divide_error_and_rdx_alias_are_never_treated_as_core_abort) ... ok
+2026-12-04T05:28:01.7574553Z test_gnu_as_independently_encodes_every_register_divisor (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionProfileTests.test_gnu_as_independently_encodes_every_register_divisor) ... ok
+2026-12-04T05:28:01.7967911Z test_v5_is_explicit_and_all_old_core_domains_remain_closed (tests.test_hia_safe_core_unsigned_division.UnsignedDivisionProfileTests.test_v5_is_explicit_and_all_old_core_domains_remain_closed) ... ok
+2026-12-04T05:28:02.5952621Z test_all_signed_and_unsigned_cast_pairs_use_mathematical_bounds (tests.test_hia_safe_core_signed.SignedCoreModelTests.test_all_signed_and_unsigned_cast_pairs_use_mathematical_bounds) ... ok
+2026-12-04T05:28:02.9402974Z test_comparison_bitwise_and_negative_constants_preserve_signed_meaning (tests.test_hia_safe_core_signed.SignedCoreModelTests.test_comparison_bitwise_and_negative_constants_preserve_signed_meaning) ... ok
+2026-12-04T05:28:02.9986192Z test_full_signed_128_bit_dividend_matches_integer_boundaries (tests.test_hia_safe_core_signed.SignedCoreModelTests.test_full_signed_128_bit_dividend_matches_integer_boundaries) ... ok
+2026-12-04T05:28:03.0825648Z test_new_profile_preserves_all_five_old_type_and_operation_domains (tests.test_hia_safe_core_signed.SignedCoreModelTests.test_new_profile_preserves_all_five_old_type_and_operation_domains) ... ok
+2026-12-04T05:28:04.0862665Z test_signed_model_arithmetic_matches_integer_math_and_existing_vm (tests.test_hia_safe_core_signed.SignedCoreModelTests.test_signed_model_arithmetic_matches_integer_math_and_existing_vm) ... ok
+2026-12-04T05:28:04.0923929Z test_narrow_memory_prefix_unknown_forms_and_nonboolean_flags_fail_closed (tests.test_hia_safe_core_signed.SignedDecoderTests.test_narrow_memory_prefix_unknown_forms_and_nonboolean_flags_fail_closed) ... ok
+2026-12-04T05:28:04.1032876Z test_signed_conditions_are_explicit_and_parity_stays_closed (tests.test_hia_safe_core_signed.SignedDecoderTests.test_signed_conditions_are_explicit_and_parity_stays_closed) ... ok
+2026-12-04T05:28:04.1799418Z test_signed_register_forms_require_explicit_v6_admission (tests.test_hia_safe_core_signed.SignedDecoderTests.test_signed_register_forms_require_explicit_v6_admission) ... ok
+2026-12-04T05:28:05.0163510Z test_arithmetic_shift_zero_count_preserves_flags_and_multibit_of_is_arbitrary (tests.test_hia_safe_core_signed.SignedFinalArtifactTests.test_arithmetic_shift_zero_count_preserves_flags_and_multibit_of_is_arbitrary) ... ok
+2026-12-04T05:28:18.0929926Z test_borrowed_write_before_signed_overflow_and_division_is_preserved (tests.test_hia_safe_core_signed.SignedFinalArtifactTests.test_borrowed_write_before_signed_overflow_and_division_is_preserved) ... ok
+2026-12-04T05:28:18.4335045Z test_fresh_signed_consumer_has_no_native_producer_import (tests.test_hia_safe_core_signed.SignedFinalArtifactTests.test_fresh_signed_consumer_has_no_native_producer_import) ... ok
+2026-12-04T05:28:19.1006690Z test_full_imul_and_idiv_preserve_actual_rdx_rax_aliases (tests.test_hia_safe_core_signed.SignedFinalArtifactTests.test_full_imul_and_idiv_preserve_actual_rdx_rax_aliases) ... ok
+2026-12-04T05:28:19.1048574Z test_gnu_as_independently_encodes_all_new_register_operations (tests.test_hia_safe_core_signed.SignedFinalArtifactTests.test_gnu_as_independently_encodes_all_new_register_operations) ... ok
+2026-12-04T05:28:38.0567794Z test_ordinary_signed_arithmetic_wrappers_prove_all_input_refinement (tests.test_hia_safe_core_signed.SignedFinalArtifactTests.test_ordinary_signed_arithmetic_wrappers_prove_all_input_refinement) ... ok
+2026-12-04T05:28:38.2308099Z test_two_operand_imul_overflow_flags_are_exact (tests.test_hia_safe_core_signed.SignedFinalArtifactTests.test_two_operand_imul_overflow_flags_are_exact) ... ok
+2026-12-04T05:28:38.3833286Z test_unchecked_signed_division_faults_cannot_become_successful_returns (tests.test_hia_safe_core_signed.SignedFinalArtifactTests.test_unchecked_signed_division_faults_cannot_become_successful_returns) ... ok
+2026-12-04T05:28:39.2427097Z test_undefined_multiply_and_divide_signed_flags_are_not_reused (tests.test_hia_safe_core_signed.SignedFinalArtifactTests.test_undefined_multiply_and_divide_signed_flags_are_not_reused) ... ok
+2026-12-04T05:28:39.2573955Z test_non_load_headers_can_change_order_without_changing_the_image (tests.test_hia_safe_core_loader_contract.SafeCoreLoaderContractTests.test_non_load_headers_can_change_order_without_changing_the_image) ... ok
+2026-12-04T05:28:39.3276320Z test_real_direct_linker_pins_both_lookup_tables (tests.test_hia_safe_core_loader_contract.SafeCoreLoaderContractTests.test_real_direct_linker_pins_both_lookup_tables) ... ok
+2026-12-04T05:28:39.3541916Z test_unsorted_load_headers_reject_before_solver_identity (tests.test_hia_safe_core_loader_contract.SafeCoreLoaderContractTests.test_unsorted_load_headers_reject_before_solver_identity) ... ok
+2026-12-04T05:28:39.3559216Z test_loader_hook_name_is_rejected_before_linkage (tests.test_hia_verified_scalar.RegisterProducerTests.test_loader_hook_name_is_rejected_before_linkage) ... ok
+2026-12-04T05:28:39.3634250Z test_pressure_refuses_instead_of_silently_spilling (tests.test_hia_verified_scalar.RegisterProducerTests.test_pressure_refuses_instead_of_silently_spilling) ... ok
+2026-12-04T05:28:39.3678422Z test_signed_checked_multiplication_selects_v6_without_broadening_old_profiles (tests.test_hia_verified_scalar.RegisterProducerTests.test_signed_checked_multiplication_selects_v6_without_broadening_old_profiles) ... ok
+2026-12-04T05:28:39.3731401Z test_u64_multiply_add_has_four_hot_instructions_and_no_stack_or_calls (tests.test_hia_verified_scalar.RegisterProducerTests.test_u64_multiply_add_has_four_hot_instructions_and_no_stack_or_calls) ... ok
+2026-12-04T05:28:39.5217866Z test_add_to_sub_mutation_yields_a_counterexample_and_no_publication (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_add_to_sub_mutation_yields_a_counterexample_and_no_publication) ... ok
+2026-12-04T05:28:39.9116346Z test_all_input_multiply_add_at_every_supported_unsigned_width (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_all_input_multiply_add_at_every_supported_unsigned_width) ... ok
+2026-12-04T05:28:39.9904815Z test_bitwise_cast_boolean_comparison_and_select (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_bitwise_cast_boolean_comparison_and_select) ... ok
+2026-12-04T05:28:40.0584202Z test_changed_checker_after_publication_withdraws_the_owned_output (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_changed_checker_after_publication_withdraws_the_owned_output) ... ok
+2026-12-04T05:28:40.1226581Z test_changed_checker_is_rejected_before_publication (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_changed_checker_is_rejected_before_publication) ... ok
+2026-12-04T05:28:40.1981853Z test_direct_export_extent_and_relocation_are_bound (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_direct_export_extent_and_relocation_are_bound) ... ok
+2026-12-04T05:28:40.2243571Z test_incomplete_consumer_result_never_publishes (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_incomplete_consumer_result_never_publishes) ... ok
+2026-12-04T05:28:40.2987722Z test_noncommutative_right_operand_cannot_be_reused_early (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_noncommutative_right_operand_cannot_be_reused_early) ... ok
+2026-12-04T05:28:40.4076591Z test_proof_consumer_does_not_call_the_register_producer (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_proof_consumer_does_not_call_the_register_producer) ... ok
+2026-12-04T05:28:40.5355299Z test_saved_register_clobber_is_refuted_before_publication (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_saved_register_clobber_is_refuted_before_publication) ... ok
+2026-12-04T05:28:40.6076182Z test_selected_immutable_image_is_not_emitted_again (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_selected_immutable_image_is_not_emitted_again) ... ok
+2026-12-04T05:28:40.6118287Z test_selected_text_must_equal_the_exact_object_text (tests.test_hia_verified_scalar.VerifiedRegisterKernelTests.test_selected_text_must_equal_the_exact_object_text) ... ok
+2026-12-04T05:28:42.0981003Z test_all_unsigned_widths_preserve_return_and_abort_with_dirty_high_bits (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_all_unsigned_widths_preserve_return_and_abort_with_dirty_high_bits) ... ok
+2026-12-04T05:28:44.6720645Z test_checked_casts_cover_all_unsigned_source_target_width_pairs (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_checked_casts_cover_all_unsigned_source_target_width_pairs) ... ok
+2026-12-04T05:28:44.8172023Z test_checked_subtraction_does_not_reuse_live_left_via_dying_right (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_checked_subtraction_does_not_reuse_live_left_via_dying_right) ... ok
+2026-12-04T05:28:44.9754234Z test_full_register_pressure_refuses_instead_of_clobber_or_spill (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_full_register_pressure_refuses_instead_of_clobber_or_spill) ... ok
+2026-12-04T05:28:45.0859515Z test_independent_consumer_does_not_reemit_checked_register_code (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_independent_consumer_does_not_reemit_checked_register_code) ... ok
+2026-12-04T05:28:45.3656033Z test_inverted_carry_and_misaligned_abort_are_refuted (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_inverted_carry_and_misaligned_abort_are_refuted) ... ok
+2026-12-04T05:28:46.4354876Z test_removed_overflow_and_checked_cast_guards_have_sat_counterexamples (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_removed_overflow_and_checked_cast_guards_have_sat_counterexamples) ... ok
+2026-12-04T05:28:46.5868621Z test_repeated_operand_alias_and_dead_checked_result_still_trap (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_repeated_operand_alias_and_dead_checked_result_still_trap) ... ok
+2026-12-04T05:28:46.6368921Z test_scalar_linker_fifo_or_symlink_is_rejected_before_solver (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_scalar_linker_fifo_or_symlink_is_rejected_before_solver) ... ok
+2026-12-04T05:28:46.6974837Z test_truncation_before_range_check_is_refuted (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_truncation_before_range_check_is_refuted) ... ok
+2026-12-04T05:28:48.8884208Z test_u32_guard_scratch_preserves_all_other_live_values (tests.test_hia_verified_scalar_checked.CheckedRegisterTests.test_u32_guard_scratch_preserves_all_other_live_values) ... ok
+2026-12-04T05:28:49.2632627Z test_cl_assignment_preserves_live_fourth_argument_and_operand_aliases (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_cl_assignment_preserves_live_fourth_argument_and_operand_aliases) ... ok
+2026-12-04T05:28:51.0061042Z test_cl_relocation_cannot_clobber_the_live_fourth_argument (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_cl_relocation_cannot_clobber_the_live_fourth_argument) ... ok
+2026-12-04T05:28:51.1444056Z test_consecutive_shifts_preserve_a_live_count_after_cl_reassignment (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_consecutive_shifts_preserve_a_live_count_after_cl_reassignment) ... ok
+2026-12-04T05:28:51.4418162Z test_dead_shift_and_negation_results_still_enforce_their_traps (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_dead_shift_and_negation_results_still_enforce_their_traps) ... ok
+2026-12-04T05:28:51.6374612Z test_full_register_pressure_refuses_before_proof_and_checked_v3_fallback_works (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_full_register_pressure_refuses_before_proof_and_checked_v3_fallback_works) ... ok
+2026-12-04T05:28:51.7269981Z test_image_profile_version_cannot_be_forged_and_legacy_profile_stays_v2 (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_image_profile_version_cannot_be_forged_and_legacy_profile_stays_v2) ... ok
+2026-12-04T05:28:52.0319728Z test_missing_or_masked_count_guard_and_wrong_shift_are_refuted (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_missing_or_masked_count_guard_and_wrong_shift_are_refuted) ... ok
+2026-12-04T05:28:52.0940294Z test_negation_guard_cannot_be_removed (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_negation_guard_cannot_be_removed) ... ok
+2026-12-04T05:28:52.3644158Z test_sealed_loader_selects_v3_fresh_and_rechecks_cached_callables (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_sealed_loader_selects_v3_fresh_and_rechecks_cached_callables) ... ok
+2026-12-04T05:28:56.4308668Z test_shifts_cover_every_valid_count_and_dirty_parameter_bits_at_each_width (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_shifts_cover_every_valid_count_and_dirty_parameter_bits_at_each_width) ... ok
+2026-12-04T05:28:56.5509224Z test_standard_retained_attempt_selects_and_records_profile_v3 (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_standard_retained_attempt_selects_and_records_profile_v3) ... ok
+2026-12-04T05:28:57.7510654Z test_unsigned_negation_only_returns_zero_after_input_normalization (tests.test_hia_verified_scalar_shifts.CheckedShiftRegisterTests.test_unsigned_negation_only_returns_zero_after_input_normalization) ... ok
+2026-12-04T05:28:58.9698181Z test_checked_multiply_then_shift_uses_v4_without_losing_v3_count_traps (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_checked_multiply_then_shift_uses_v4_without_losing_v3_count_traps) ... ok
+2026-12-04T05:28:59.1545696Z test_dead_checked_product_still_traps_even_when_low_word_is_zero (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_dead_checked_product_still_traps_even_when_low_word_is_zero) ... ok
+2026-12-04T05:28:59.4582928Z test_dying_rax_and_rdx_operands_are_read_before_the_multiply_clobbers_them (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_dying_rax_and_rdx_operands_are_read_before_the_multiply_clobbers_them) ... ok
+2026-12-04T05:29:01.4578265Z test_every_width_preserves_canonical_returns_dirty_high_bits_and_overflow_abort (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_every_width_preserves_canonical_returns_dirty_high_bits_and_overflow_abort) ... ok
+2026-12-04T05:29:01.6827176Z test_full_register_pressure_refuses_before_proof_and_checked_v4_fallback_works (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_full_register_pressure_refuses_before_proof_and_checked_v4_fallback_works) ... ok
+2026-12-04T05:29:28.3382135Z test_full_symbolic_hard_mutants_reject_without_publishing_incomplete_proofs (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_full_symbolic_hard_mutants_reject_without_publishing_incomplete_proofs) ... ok
+2026-12-04T05:29:29.0336894Z test_implicit_outputs_preserve_all_live_arguments_and_rax_rdx_operand_aliases (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_implicit_outputs_preserve_all_live_arguments_and_rax_rdx_operand_aliases) ... ok
+2026-12-04T05:29:29.1552682Z test_independent_consumer_never_reemits_and_old_scalar_profiles_keep_their_bytes (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_independent_consumer_never_reemits_and_old_scalar_profiles_keep_their_bytes) ... ok
+2026-12-04T05:29:34.3946944Z test_live_implicit_register_saves_and_abort_alignment_are_proved (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_live_implicit_register_saves_and_abort_alignment_are_proved) ... ok
+2026-12-04T05:29:47.5867777Z test_missing_inverted_or_destroyed_carry_checks_are_refuted (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_missing_inverted_or_destroyed_carry_checks_are_refuted) ... ok
+2026-12-04T05:29:47.6531379Z test_narrow_product_cannot_be_truncated_before_its_range_check (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_narrow_product_cannot_be_truncated_before_its_range_check) ... ok
+2026-12-04T05:29:49.3582248Z test_sealed_loader_and_retained_attempt_select_and_freshly_validate_v4 (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_sealed_loader_and_retained_attempt_select_and_freshly_validate_v4) ... ok
+2026-12-04T05:29:49.4780856Z test_signed_and_wrong_operand_mutants_have_independent_constant_counterexamples (tests.test_hia_verified_scalar_multiply.CheckedMultiplyRegisterTests.test_signed_and_wrong_operand_mutants_have_independent_constant_counterexamples) ... ok
+2026-12-04T05:29:52.0630573Z test_all_widths_cover_canonical_values_dirty_inputs_and_native_zero_abort (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_all_widths_cover_canonical_values_dirty_inputs_and_native_zero_abort) ... ok
+2026-12-04T05:29:52.3856600Z test_dead_results_still_abort_on_zero_divisors (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_dead_results_still_abort_on_zero_divisors) ... ok
+2026-12-04T05:29:53.3088980Z test_dying_divisors_in_implicit_registers_are_moved_before_clobber (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_dying_divisors_in_implicit_registers_are_moved_before_clobber) ... ok
+2026-12-04T05:29:53.7223321Z test_full_register_pressure_refuses_before_proof_and_checked_v5_fallback_proves (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_full_register_pressure_refuses_before_proof_and_checked_v5_fallback_proves) ... ok
+2026-12-04T05:29:55.1211904Z test_live_rax_rdx_and_all_six_arguments_survive_every_operand_alias (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_live_rax_rdx_and_all_six_arguments_survive_every_operand_alias) ... ok
+2026-12-04T05:29:55.9410451Z test_live_register_saves_and_abort_alignment_are_independently_proved (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_live_register_saves_and_abort_alignment_are_independently_proved) ... ok
+2026-12-04T05:29:56.5687651Z test_loader_revalidates_both_operations_and_attempt_records_v5 (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_loader_revalidates_both_operations_and_attempt_records_v5) ... ok
+2026-12-04T05:29:57.3161668Z test_missing_inverted_and_wrong_zero_guards_have_counterexamples (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_missing_inverted_and_wrong_zero_guards_have_counterexamples) ... ok
+2026-12-04T05:29:57.9490051Z test_missing_or_poisoned_high_word_cannot_be_assumed_zero (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_missing_or_poisoned_high_word_cannot_be_assumed_zero) ... ok
+2026-12-04T05:29:58.0782565Z test_old_profiles_keep_their_bytes_and_v5_consumption_does_not_reemit (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_old_profiles_keep_their_bytes_and_v5_consumption_does_not_reemit) ... ok
+2026-12-04T05:29:59.5130844Z test_v5_composes_division_remainder_multiply_and_variable_shift (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_v5_composes_division_remainder_multiply_and_variable_shift) ... ok
+2026-12-04T05:30:00.0130954Z test_wrong_divisor_result_register_and_nonzero_high_word_are_refuted (tests.test_hia_verified_scalar_division.CheckedDivisionRegisterTests.test_wrong_divisor_result_register_and_nonzero_high_word_are_refuted) ... ok
+2026-12-04T05:30:00.2069103Z test_auto_selection_and_sealed_loading_preserve_signed_raw_abi (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_auto_selection_and_sealed_loading_preserve_signed_raw_abi) ... ok
+2026-12-04T05:30:03.7276115Z test_checked_add_subtract_cover_signed_min_max_and_native_abort (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_checked_add_subtract_cover_signed_min_max_and_native_abort) ... ok
+2026-12-04T05:30:15.4545744Z test_checked_and_wrapping_casts_cover_signedness_and_width_crossings (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_checked_and_wrapping_casts_cover_signedness_and_width_crossings) ... ok
+2026-12-04T05:30:31.8044863Z test_checked_multiply_keeps_signed_high_half_and_each_width_boundary (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_checked_multiply_keeps_signed_high_half_and_each_width_boundary) ... ok
+2026-12-04T05:30:33.0346565Z test_dead_checked_results_retain_overflow_and_shift_traps (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_dead_checked_results_retain_overflow_and_shift_traps) ... ok
+2026-12-04T05:30:35.6175216Z test_division_and_remainder_truncate_toward_zero_and_trap_min_over_minus_one (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_division_and_remainder_truncate_toward_zero_and_trap_min_over_minus_one) ... ok
+2026-12-04T05:30:35.7200651Z test_independent_wrong_signed_comparison_and_zero_extension_are_refuted (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_independent_wrong_signed_comparison_and_zero_extension_are_refuted) ... ok
+2026-12-04T05:30:38.8017840Z test_live_rcx_rax_rdx_and_repeated_operands_are_preserved (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_live_rcx_rax_rdx_and_repeated_operands_are_preserved) ... ok
+2026-12-04T05:30:38.9155007Z test_logical_right_shift_and_unguarded_negation_have_counterexamples (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_logical_right_shift_and_unguarded_negation_have_counterexamples) ... ok
+2026-12-04T05:30:39.2775353Z test_missing_signed_guards_and_abort_stack_damage_publish_nothing (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_missing_signed_guards_and_abort_stack_damage_publish_nothing) ... ok
+2026-12-04T05:30:44.4198447Z test_negation_and_arithmetic_shift_cover_negative_values_and_all_counts (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_negation_and_arithmetic_shift_cover_negative_values_and_all_counts) ... ok
+2026-12-04T05:30:44.5056474Z test_noncanonical_handwritten_signed_leaf_is_proved_without_reemission (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_noncanonical_handwritten_signed_leaf_is_proved_without_reemission) ... ok
+2026-12-04T05:30:44.8555757Z test_saved_register_mutation_is_rejected_even_when_arithmetic_matches (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_saved_register_mutation_is_rejected_even_when_arithmetic_matches) ... ok
+2026-12-04T05:30:45.2690918Z test_select_preserves_sign_extension_and_normalizes_dirty_boolean_words (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_select_preserves_sign_extension_and_normalizes_dirty_boolean_words) ... ok
+2026-12-04T05:30:49.4072643Z test_signed_comparisons_and_bitwise_operations_keep_bool_and_integer_abis (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_signed_comparisons_and_bitwise_operations_keep_bool_and_integer_abis) ... ok
+2026-12-04T05:30:49.7188773Z test_signed_division_uses_actual_sign_extension_and_reports_hardware_fault_paths (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_signed_division_uses_actual_sign_extension_and_reports_hardware_fault_paths) ... ok
+2026-12-04T05:30:51.3627908Z test_signed_profile_composes_unsigned_arithmetic_with_checked_boundary_casts (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_signed_profile_composes_unsigned_arithmetic_with_checked_boundary_casts) ... ok
+2026-12-04T05:30:52.6265029Z test_wrapping_add_sub_multiply_use_signed_results_at_all_widths (tests.test_hia_verified_scalar_signed.SignedRegisterTests.test_wrapping_add_sub_multiply_use_signed_results_at_all_widths) ... ok
+2026-12-04T05:30:52.7972614Z test_safe_core_incomplete_or_failed_consumer_report_never_publishes (tests.test_hia_verified_image.VerifiedImageBuilderTests.test_safe_core_incomplete_or_failed_consumer_report_never_publishes) ... ok
+2026-12-04T05:30:52.8904110Z test_safe_core_reader_identity_drift_after_publication_withdraws_own_output (tests.test_hia_verified_image.VerifiedImageBuilderTests.test_safe_core_reader_identity_drift_after_publication_withdraws_own_output) ... ok
+2026-12-04T05:30:52.9280004Z test_safe_core_reader_identity_drift_never_reaches_proof (tests.test_hia_verified_image.VerifiedImageBuilderTests.test_safe_core_reader_identity_drift_never_reaches_proof) ... ok
+2026-12-04T05:30:53.0462489Z test_safe_core_rejects_special_or_oversized_post_link_candidate_before_proof (tests.test_hia_verified_image.VerifiedImageBuilderTests.test_safe_core_rejects_special_or_oversized_post_link_candidate_before_proof) ... ok
+2026-12-04T05:30:53.1557460Z test_safe_core_success_binds_reader_and_never_uses_unbounded_candidate_read (tests.test_hia_verified_image.VerifiedImageBuilderTests.test_safe_core_success_binds_reader_and_never_uses_unbounded_candidate_read) ... ok
+2026-12-04T05:30:53.3574907Z test_simd_reader_identity_drift_never_publishes (tests.test_hia_verified_image.VerifiedImageBuilderTests.test_simd_reader_identity_drift_never_publishes) ... ok
+2026-12-04T05:30:53.3580586Z test_descriptor_is_closed_when_stream_creation_fails (tests.test_hia_verified_image.VerifiedImageReadTests.test_descriptor_is_closed_when_stream_creation_fails) ... ok
+2026-12-04T05:30:53.3860614Z test_exact_regular_bytes_include_both_size_boundaries (tests.test_hia_verified_image.VerifiedImageReadTests.test_exact_regular_bytes_include_both_size_boundaries) ... ok
+2026-12-04T05:30:53.4154414Z test_fifo_refusal_has_an_external_deadline (tests.test_hia_verified_image.VerifiedImageReadTests.test_fifo_refusal_has_an_external_deadline) ... ok
+2026-12-04T05:30:53.4172519Z test_growth_after_initial_stat_cannot_exceed_capture_budget (tests.test_hia_verified_image.VerifiedImageReadTests.test_growth_after_initial_stat_cannot_exceed_capture_budget) ... ok
+2026-12-04T05:30:53.4187640Z test_same_size_write_replacement_and_symlink_swap_are_refused (tests.test_hia_verified_image.VerifiedImageReadTests.test_same_size_write_replacement_and_symlink_swap_are_refused) ... ok
+2026-12-04T05:30:53.4197227Z test_short_and_oversized_sparse_files_never_enter_stream_read (tests.test_hia_verified_image.VerifiedImageReadTests.test_short_and_oversized_sparse_files_never_enter_stream_read) ... ok
+2026-12-04T05:30:53.4200850Z test_symlink_directory_and_missing_file_are_typed_refusals (tests.test_hia_verified_image.VerifiedImageReadTests.test_symlink_directory_and_missing_file_are_typed_refusals) ... ok
+2026-12-04T05:30:53.6066344Z test_actual_cpu_admission_rejects_drift_before_probe_subprocess (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_actual_cpu_admission_rejects_drift_before_probe_subprocess) ... ok
+2026-12-04T05:30:54.3368716Z test_actual_loader_rejects_source_drift_before_any_mapping (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_actual_loader_rejects_source_drift_before_any_mapping) ... ok
+2026-12-04T05:30:54.5903710Z test_actual_producer_rejects_source_drift_before_linkage (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_actual_producer_rejects_source_drift_before_linkage) ... ok
+2026-12-04T05:30:55.0858055Z test_actual_scalar_proof_rejects_checker_change_after_import (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_actual_scalar_proof_rejects_checker_change_after_import) ... ok
+2026-12-04T05:30:55.8139730Z test_actual_simd_consumer_rejects_replaced_dependency_module (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_actual_simd_consumer_rejects_replaced_dependency_module) ... ok
+2026-12-04T05:30:56.5465462Z test_actual_simd_proof_rejects_checker_change_after_import (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_actual_simd_proof_rejects_checker_change_after_import) ... ok
+2026-12-04T05:30:56.6974773Z test_binding_implementation_itself_must_still_match_loaded_source (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_binding_implementation_itself_must_still_match_loaded_source) ... ok
+2026-12-04T05:30:56.8534937Z test_fresh_module_reports_executed_source_and_binding_implementation (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_fresh_module_reports_executed_source_and_binding_implementation) ... ok
+2026-12-04T05:30:57.0056885Z test_matching_timestamp_pyc_remains_accepted (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_matching_timestamp_pyc_remains_accepted) ... ok
+2026-12-04T05:30:57.1572644Z test_missing_registered_source_fails_closed (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_missing_registered_source_fails_closed) ... ok
+2026-12-04T05:30:57.4134755Z test_ordinary_object_emission_does_not_run_source_proof_comparison (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_ordinary_object_emission_does_not_run_source_proof_comparison) ... ok
+2026-12-04T05:30:57.5661594Z test_post_import_source_change_is_not_relabelled_as_current_execution (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_post_import_source_change_is_not_relabelled_as_current_execution) ... ok
+2026-12-04T05:30:57.7179868Z test_reload_taints_binding_even_when_source_bytes_are_unchanged (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_reload_taints_binding_even_when_source_bytes_are_unchanged) ... ok
+2026-12-04T05:30:57.8695183Z test_same_path_module_substitution_rejects_cached_original_alias (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_same_path_module_substitution_rejects_cached_original_alias) ... ok
+2026-12-04T05:30:57.8697344Z test_slice_constants_in_nested_code_and_collections_remain_distinct (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_slice_constants_in_nested_code_and_collections_remain_distinct) ... ok
+2026-12-04T05:30:57.8698981Z test_slice_constants_keep_all_components_and_exact_types (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_slice_constants_keep_all_components_and_exact_types) ... ok
+2026-12-04T05:30:57.8703304Z test_source_reader_refuses_intermediate_symlink (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_source_reader_refuses_intermediate_symlink) ... ok
+2026-12-04T05:30:57.8705756Z test_source_reader_rejects_noncanonical_traversal (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_source_reader_rejects_noncanonical_traversal) ... ok
+2026-12-04T05:30:58.3356416Z test_stale_timestamp_pyc_cannot_bind_changed_top_level_or_nested_code (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_stale_timestamp_pyc_cannot_bind_changed_top_level_or_nested_code) ... ok
+2026-12-04T05:30:58.4884180Z test_unregistered_legacy_module_cannot_acquire_a_binding_later (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_unregistered_legacy_module_cannot_acquire_a_binding_later) ... ok
+2026-12-04T05:30:58.4886225Z test_unreviewed_slice_components_do_not_invoke_equality_or_repr (tests.test_hia_verified_source.VerifiedSourceBindingTests.test_unreviewed_slice_components_do_not_invoke_equality_or_repr) ... ok
+2026-12-04T05:31:00.2247347Z test_each_executed_input_entry_source_is_rechecked_after_import (tests.test_hia_verified_input_identity.VerifiedInputIdentityTests.test_each_executed_input_entry_source_is_rechecked_after_import) ... ok
+2026-12-04T05:31:00.7483659Z test_fresh_scalar_input_forms_bind_decoder_execution_and_actual_source_hash (tests.test_hia_verified_input_identity.VerifiedInputIdentityTests.test_fresh_scalar_input_forms_bind_decoder_execution_and_actual_source_hash) ... ok
+2026-12-04T05:31:01.3759183Z test_fresh_simd_consumer_reports_the_same_executed_input_closure (tests.test_hia_verified_input_identity.VerifiedInputIdentityTests.test_fresh_simd_consumer_reports_the_same_executed_input_closure) ... ok
+2026-12-04T05:31:02.0232594Z test_independent_consumer_also_rejects_the_stale_decoder_without_emitting_code (tests.test_hia_verified_input_identity.VerifiedInputIdentityTests.test_independent_consumer_also_rejects_the_stale_decoder_without_emitting_code) ... ok
+2026-12-04T05:31:02.4236423Z test_matching_timestamp_decoder_cache_is_still_accepted (tests.test_hia_verified_input_identity.VerifiedInputIdentityTests.test_matching_timestamp_decoder_cache_is_still_accepted) ... ok
+2026-12-04T05:31:03.1595703Z test_stale_canonical_decoder_cannot_relabel_subtraction_with_the_original_add_hash (tests.test_hia_verified_input_identity.VerifiedInputIdentityTests.test_stale_canonical_decoder_cannot_relabel_subtraction_with_the_original_add_hash) ... ok
+2026-12-04T05:31:03.4052332Z test_stale_payload_hasher_cannot_issue_a_successful_report_with_a_false_subject_hash (tests.test_hia_verified_input_identity.VerifiedInputIdentityTests.test_stale_payload_hasher_cannot_issue_a_successful_report_with_a_false_subject_hash) ... ok
+2026-12-04T05:31:03.4234524Z test_actual_executed_mapping_is_recorded_instead_of_changed_disk_bytes (tests.test_hia_verified_input_native.NativeInputIdentityTests.test_actual_executed_mapping_is_recorded_instead_of_changed_disk_bytes) ... ok
+2026-12-04T05:31:03.4577494Z test_end_of_scope_rechecks_actual_callable_and_admitted_source (tests.test_hia_verified_input_native.NativeInputIdentityTests.test_end_of_scope_rechecks_actual_callable_and_admitted_source) ... ok
+2026-12-04T05:31:03.4748521Z test_operator_pinned_bundle_records_the_actual_legacy_helper_mapping (tests.test_hia_verified_input_native.NativeInputIdentityTests.test_operator_pinned_bundle_records_the_actual_legacy_helper_mapping) ... ok
+2026-12-04T05:31:03.5281685Z test_proof_keeps_one_mapping_after_shared_loader_eviction (tests.test_hia_verified_input_native.NativeInputIdentityTests.test_proof_keeps_one_mapping_after_shared_loader_eviction) ... ok
+2026-12-04T05:31:03.5414173Z test_public_source_admission_rejects_rebinding_before_scope_completion (tests.test_hia_verified_input_native.NativeInputIdentityTests.test_public_source_admission_rejects_rebinding_before_scope_completion) ... ok
+2026-12-04T05:31:03.5944451Z test_same_cached_callable_abi_changes_are_refused_before_selection (tests.test_hia_verified_input_native.NativeInputIdentityTests.test_same_cached_callable_abi_changes_are_refused_before_selection) ... ok
+2026-12-04T05:31:03.6372664Z test_same_rx_callable_abi_changes_are_refused_at_scope_completion (tests.test_hia_verified_input_native.NativeInputIdentityTests.test_same_rx_callable_abi_changes_are_refused_at_scope_completion) ... ok
+2026-12-04T05:31:03.6462835Z test_same_selected_manifest_cannot_change_its_loaded_instance_mid_proof (tests.test_hia_verified_input_native.NativeInputIdentityTests.test_same_selected_manifest_cannot_change_its_loaded_instance_mid_proof) ... ok
+2026-12-04T05:31:03.6526602Z test_selection_changes_are_rejected_before_new_native_invocation (tests.test_hia_verified_input_native.NativeInputIdentityTests.test_selection_changes_are_rejected_before_new_native_invocation) ... ok
+2026-12-04T05:31:04.5316936Z test_atomic_library_replacement_before_first_proof_is_rejected (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_atomic_library_replacement_before_first_proof_is_rejected) ... ok
+2026-12-04T05:31:05.4901847Z test_fresh_actual_proof_binds_all_executed_sources_and_native_mapping (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_fresh_actual_proof_binds_all_executed_sources_and_native_mapping) ... ok
+2026-12-04T05:31:06.4312848Z test_library_change_after_success_cannot_authorize_another_proof (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_library_change_after_success_cannot_authorize_another_proof) ... ok
+2026-12-04T05:31:07.5349509Z test_library_change_between_audit_capture_and_dlopen_is_rejected (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_library_change_between_audit_capture_and_dlopen_is_rejected) ... ok
+2026-12-04T05:31:08.4747775Z test_preloaded_native_library_cannot_receive_a_first_load_capture (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_preloaded_native_library_cannot_receive_a_first_load_capture) ... ok
+2026-12-04T05:31:08.8482391Z test_preloaded_python_solver_cannot_be_registered_retroactively (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_preloaded_python_solver_cannot_be_registered_retroactively) ... ok
+2026-12-04T05:31:10.4387424Z test_reloads_and_replacement_module_objects_cannot_keep_old_authority (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_reloads_and_replacement_module_objects_cannot_keep_old_authority) ... ok
+2026-12-04T05:31:11.3170522Z test_same_inode_library_append_before_first_proof_is_rejected (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_same_inode_library_append_before_first_proof_is_rejected) ... ok
+2026-12-04T05:31:12.1867267Z test_same_inode_same_size_library_write_with_restored_mtime_is_rejected (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_same_inode_same_size_library_write_with_restored_mtime_is_rejected) ... ok
+2026-12-04T05:31:13.0508974Z test_solver_source_drift_during_real_queries_withdraws_publication (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_solver_source_drift_during_real_queries_withdraws_publication) ... ok
+2026-12-04T05:31:13.4831352Z test_source_change_after_get_code_cannot_execute_a_second_snapshot (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_source_change_after_get_code_cannot_execute_a_second_snapshot) ... ok
+2026-12-04T05:31:18.2757029Z test_source_change_before_first_proof_never_receives_loaded_identity (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_source_change_before_first_proof_never_receives_loaded_identity) ... ok
+2026-12-04T05:31:19.1458866Z test_timestamp_valid_stale_solver_constants_and_nested_code_are_rejected (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_timestamp_valid_stale_solver_constants_and_nested_code_are_rejected) ... ok
+2026-12-04T05:31:20.7362148Z test_unexecuted_extra_source_and_missing_loaded_source_fail_closed (tests.test_hia_verified_solver_identity.VerifiedSolverIdentityTests.test_unexecuted_extra_source_and_missing_loaded_source_fail_closed) ... ok
+2026-12-04T05:31:21.3339657Z test_checker_does_not_reemit_the_producer (tests.test_hia_verified_simd.VerifiedSIMDTests.test_checker_does_not_reemit_the_producer) ... ok
+2026-12-04T05:31:21.5327673Z test_copy_wrong_tail_register_is_refuted (tests.test_hia_verified_simd.VerifiedSIMDTests.test_copy_wrong_tail_register_is_refuted) ... ok
+2026-12-04T05:31:21.7281767Z test_copy_wrong_vector_register_is_refuted (tests.test_hia_verified_simd.VerifiedSIMDTests.test_copy_wrong_vector_register_is_refuted) ... ok
+2026-12-04T05:31:21.7464647Z test_core_changed_recurrence_effect_or_preflight_is_rejected (tests.test_hia_verified_simd.VerifiedSIMDTests.test_core_changed_recurrence_effect_or_preflight_is_rejected) ... ok
+2026-12-04T05:31:21.7551908Z test_final_only_mutation_cannot_reuse_object_identity (tests.test_hia_verified_simd.VerifiedSIMDTests.test_final_only_mutation_cannot_reuse_object_identity) ... ok
+2026-12-04T05:31:21.8306457Z test_horizontal_shift_mutation_is_refuted (tests.test_hia_verified_simd.VerifiedSIMDTests.test_horizontal_shift_mutation_is_refuted) ... ok
+2026-12-04T05:31:21.8339976Z test_immutable_bytes_and_complete_decoder_are_required (tests.test_hia_verified_simd.VerifiedSIMDTests.test_immutable_bytes_and_complete_decoder_are_required) ... ok
+2026-12-04T05:31:22.9455678Z test_invalid_native_ranges_abort_before_touching_memory (tests.test_hia_verified_simd.VerifiedSIMDTests.test_invalid_native_ranges_abort_before_touching_memory) ... ok
+2026-12-04T05:31:22.9838388Z test_native_all_tail_lengths_and_large_buffers (tests.test_hia_verified_simd.VerifiedSIMDTests.test_native_all_tail_lengths_and_large_buffers) ... ok
+2026-12-04T05:31:23.3273971Z test_parallel_validations_use_independent_solver_contexts (tests.test_hia_verified_simd.VerifiedSIMDTests.test_parallel_validations_use_independent_solver_contexts) ... ok
+2026-12-04T05:31:23.5738533Z test_persistent_zero_register_is_part_of_induction (tests.test_hia_verified_simd.VerifiedSIMDTests.test_persistent_zero_register_is_part_of_induction) ... ok
+2026-12-04T05:31:23.8050440Z test_query_archive_contains_executed_obligations (tests.test_hia_verified_simd.VerifiedSIMDTests.test_query_archive_contains_executed_obligations) ... ok
+2026-12-04T05:31:23.9771616Z test_real_guard_pages_cover_every_vector_tail (tests.test_hia_verified_simd.VerifiedSIMDTests.test_real_guard_pages_cover_every_vector_tail) ... ok
+2026-12-04T05:31:23.9865744Z test_saved_register_clobber_is_rejected (tests.test_hia_verified_simd.VerifiedSIMDTests.test_saved_register_clobber_is_rejected) ... ok
+2026-12-04T05:31:24.0696930Z test_scalar_tail_subtraction_is_refuted (tests.test_hia_verified_simd.VerifiedSIMDTests.test_scalar_tail_subtraction_is_refuted) ... ok
+2026-12-04T05:31:24.0787822Z test_second_vector_memory_access_is_rejected (tests.test_hia_verified_simd.VerifiedSIMDTests.test_second_vector_memory_access_is_rejected) ... ok
+2026-12-04T05:31:24.1058216Z test_stride_and_memory_width_controls_are_rejected (tests.test_hia_verified_simd.VerifiedSIMDTests.test_stride_and_memory_width_controls_are_rejected) ... ok
+2026-12-04T05:31:24.1961661Z test_sum_vector_arithmetic_mutation_is_refuted (tests.test_hia_verified_simd.VerifiedSIMDTests.test_sum_vector_arithmetic_mutation_is_refuted) ... ok
+2026-12-04T05:31:24.2041873Z test_three_complete_cores_bind_direct_final_images (tests.test_hia_verified_simd.VerifiedSIMDTests.test_three_complete_cores_bind_direct_final_images) ... ok
+2026-12-04T05:31:24.2797757Z test_zero_scan_xor_cancellation_is_refuted (tests.test_hia_verified_simd.VerifiedSIMDTests.test_zero_scan_xor_cancellation_is_refuted) ... ok
+2026-12-04T05:31:28.1697115Z test_all_machine_profiles_retain_identical_original_isa_obligations (tests.test_hia_verified_simd_alpha.SIMDAlphaFinalByteTests.test_all_machine_profiles_retain_identical_original_isa_obligations) ... ok
+2026-12-04T05:31:28.2575666Z test_machine_arithmetic_mutant_still_has_a_counterexample_after_renaming (tests.test_hia_verified_simd_alpha.SIMDAlphaFinalByteTests.test_machine_arithmetic_mutant_still_has_a_counterexample_after_renaming) ... ok
+2026-12-04T05:31:28.9956132Z test_ordinary_shared_cli_admits_all_three_user_named_recurrences (tests.test_hia_verified_simd_alpha.SIMDAlphaFinalByteTests.test_ordinary_shared_cli_admits_all_three_user_named_recurrences) ... ok
+2026-12-04T05:31:29.1172761Z test_supplied_bytes_and_alpha_maps_never_call_any_producer (tests.test_hia_verified_simd_alpha.SIMDAlphaFinalByteTests.test_supplied_bytes_and_alpha_maps_never_call_any_producer) ... ok
+2026-12-04T05:31:29.1547985Z test_all_three_kernels_allow_complete_renaming_and_crossed_existing_names (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_all_three_kernels_allow_complete_renaming_and_crossed_existing_names) ... ok
+2026-12-04T05:31:29.1662586Z test_copy_requires_both_extents_and_the_original_result (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_copy_requires_both_extents_and_the_original_result) ... ok
+2026-12-04T05:31:29.2668442Z test_guards_offsets_initial_values_and_stride_are_not_alpha_renaming (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_guards_offsets_initial_values_and_stride_are_not_alpha_renaming) ... ok
+2026-12-04T05:31:29.2776436Z test_identity_renaming_keeps_the_original_normal_form (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_identity_renaming_keeps_the_original_normal_form) ... ok
+2026-12-04T05:31:29.2811140Z test_inverse_roundtrip_is_an_executed_gate (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_inverse_roundtrip_is_an_executed_gate) ... ok
+2026-12-04T05:31:29.2865383Z test_nonbijective_or_undefined_source_names_fail_before_admission (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_nonbijective_or_undefined_source_names_fail_before_admission) ... ok
+2026-12-04T05:31:29.2909917Z test_original_core_and_export_identity_are_preserved (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_original_core_and_export_identity_are_preserved) ... ok
+2026-12-04T05:31:29.3065166Z test_reduction_operation_and_boolean_result_are_not_rewritten (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_reduction_operation_and_boolean_result_are_not_rewritten) ... ok
+2026-12-04T05:31:29.3734465Z test_same_type_edge_argument_substitutions_are_rejected (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_same_type_edge_argument_substitutions_are_rejected) ... ok
+2026-12-04T05:31:29.4238645Z test_single_entry_rename_and_every_block_at_first_declaration_position (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_single_entry_rename_and_every_block_at_first_declaration_position) ... ok
+2026-12-04T05:31:29.4414743Z test_wrong_control_flow_extra_operations_and_metadata_stay_outside_scope (tests.test_hia_verified_simd_alpha.SIMDAlphaRecognitionTests.test_wrong_control_flow_extra_operations_and_metadata_stay_outside_scope) ... ok
+2026-12-04T05:31:29.4416829Z test_displacements_are_signed_and_preserve_memory_roles (tests.test_hia_verified_simd_unroll_check.DisplacedVectorDecoderTests.test_displacements_are_signed_and_preserve_memory_roles) ... ok
+2026-12-04T05:31:29.4418521Z test_truncated_indexed_rip_and_register_forms_stay_outside_profile (tests.test_hia_verified_simd_unroll_check.DisplacedVectorDecoderTests.test_truncated_indexed_rip_and_register_forms_stay_outside_profile) ... ok
+2026-12-04T05:31:29.9477459Z test_all_four_symbolic_chunks_are_proved_before_vector_and_scalar_tails (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_all_four_symbolic_chunks_are_proved_before_vector_and_scalar_tails) ... ok
+2026-12-04T05:31:29.9767998Z test_bulk_backedge_cannot_skip_the_remaining_superblocks (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_bulk_backedge_cannot_skip_the_remaining_superblocks) ... ok
+2026-12-04T05:31:30.0412275Z test_bulk_pointer_and_remaining_strides_are_exact (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_bulk_pointer_and_remaining_strides_are_exact) ... ok
+2026-12-04T05:31:30.1530681Z test_consumer_uses_supplied_bytes_without_reemitting (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_consumer_uses_supplied_bytes_without_reemitting) ... ok
+2026-12-04T05:31:30.1810648Z test_copy_destination_offsets_cannot_duplicate_or_escape (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_copy_destination_offsets_cannot_duplicate_or_escape) ... ok
+2026-12-04T05:31:30.3791556Z test_fourth_copy_chunk_cannot_store_an_arbitrary_caller_register (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_fourth_copy_chunk_cannot_store_an_arbitrary_caller_register) ... ok
+2026-12-04T05:31:30.6228438Z test_last_sum_chunk_must_restore_the_zero_register_for_following_loops (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_last_sum_chunk_must_restore_the_zero_register_for_following_loops) ... ok
+2026-12-04T05:31:30.7179924Z test_later_sum_chunk_subtraction_has_a_concrete_counterexample (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_later_sum_chunk_subtraction_has_a_concrete_counterexample) ... ok
+2026-12-04T05:31:30.7464546Z test_parallel_zero_accumulators_are_all_initialized (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_parallel_zero_accumulators_are_all_initialized) ... ok
+2026-12-04T05:31:30.7560959Z test_parallel_zero_bulk_exit_cannot_bypass_the_merge (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_parallel_zero_bulk_exit_cannot_bypass_the_merge) ... ok
+2026-12-04T05:31:30.7657042Z test_parallel_zero_chunks_must_use_all_four_declared_accumulators (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_parallel_zero_chunks_must_use_all_four_declared_accumulators) ... ok
+2026-12-04T05:31:31.0164637Z test_parallel_zero_merge_cannot_omit_any_partial_accumulator (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_parallel_zero_merge_cannot_omit_any_partial_accumulator) ... ok
+2026-12-04T05:31:31.0263743Z test_parallel_zero_merge_cannot_poison_the_following_loop_zero_register (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_parallel_zero_merge_cannot_poison_the_following_loop_zero_register) ... ok
+2026-12-04T05:31:31.1104740Z test_parallel_zero_merge_xor_cancellation_is_refuted (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_parallel_zero_merge_xor_cancellation_is_refuted) ... ok
+2026-12-04T05:31:31.1895669Z test_parallel_zero_partial_state_cannot_be_erased_between_iterations (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_parallel_zero_partial_state_cannot_be_erased_between_iterations) ... ok
+2026-12-04T05:31:31.3084867Z test_published_single_accumulator_v2_object_remains_checkable (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_published_single_accumulator_v2_object_remains_checkable) ... ok
+2026-12-04T05:31:31.3908176Z test_second_load_cannot_repeat_precede_or_exceed_the_guarded_range (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_second_load_cannot_repeat_precede_or_exceed_the_guarded_range) ... ok
+2026-12-04T05:31:31.4190681Z test_short_bulk_guard_cannot_authorize_four_vector_loads (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_short_bulk_guard_cannot_authorize_four_vector_loads) ... ok
+2026-12-04T05:31:31.4995168Z test_zero_scan_cancellation_in_the_fourth_chunk_is_refuted (tests.test_hia_verified_simd_unroll_check.UnrolledSIMDCheckerTests.test_zero_scan_cancellation_in_the_fourth_chunk_is_refuted) ... ok
+2026-12-04T05:31:32.1950456Z test_default_build_proves_both_vector_loops_before_publication (tests.test_hia_verified_simd_unroll.VerifiedSIMDUnrolledNativeTests.test_default_build_proves_both_vector_loops_before_publication) ... ok
+2026-12-04T05:31:32.8753553Z test_explicit_legacy_build_remains_independently_checkable (tests.test_hia_verified_simd_unroll.VerifiedSIMDUnrolledNativeTests.test_explicit_legacy_build_remains_independently_checkable) ... ok
+2026-12-04T05:31:34.0514022Z test_invalid_native_ranges_abort_before_touching_memory (tests.test_hia_verified_simd_unroll.VerifiedSIMDUnrolledNativeTests.test_invalid_native_ranges_abort_before_touching_memory) ... ok
+2026-12-04T05:31:34.1056567Z test_native_all_tail_lengths_and_large_buffers (tests.test_hia_verified_simd_unroll.VerifiedSIMDUnrolledNativeTests.test_native_all_tail_lengths_and_large_buffers) ... ok
+2026-12-04T05:31:34.1674965Z test_real_guard_pages_cover_every_vector_tail (tests.test_hia_verified_simd_unroll.VerifiedSIMDUnrolledNativeTests.test_real_guard_pages_cover_every_vector_tail) ... ok
+2026-12-04T05:31:34.1677044Z test_unreviewed_unroll_factors_are_refused (tests.test_hia_verified_simd_unroll.VerifiedSIMDUnrolledNativeTests.test_unreviewed_unroll_factors_are_refused) ... ok
+2026-12-04T05:31:34.1688403Z test_zero_scan_observes_each_byte_and_respects_count (tests.test_hia_verified_simd_unroll.VerifiedSIMDUnrolledNativeTests.test_zero_scan_observes_each_byte_and_respects_count) ... ok
+2026-12-04T05:31:34.4073364Z test_linker_change_at_publication_withdraws_only_this_output (tests.test_hia_verified_simd_build_limits.VerifiedSIMDBuildLimitsTests.test_linker_change_at_publication_withdraws_only_this_output) ... ok
+2026-12-04T05:31:34.6371434Z test_linker_change_during_build_rejects_valid_final_image_before_publication (tests.test_hia_verified_simd_build_limits.VerifiedSIMDBuildLimitsTests.test_linker_change_during_build_rejects_valid_final_image_before_publication) ... ok
+2026-12-04T05:31:34.7743993Z test_linker_fifo_or_symlink_image_cannot_wait_or_publish (tests.test_hia_verified_simd_build_limits.VerifiedSIMDBuildLimitsTests.test_linker_fifo_or_symlink_image_cannot_wait_or_publish) ... ok
+2026-12-04T05:31:34.9223866Z test_linker_version_and_link_output_are_bounded (tests.test_hia_verified_simd_build_limits.VerifiedSIMDBuildLimitsTests.test_linker_version_and_link_output_are_bounded) ... ok
+2026-12-04T05:31:34.9915264Z test_oversized_sparse_image_is_rejected_before_read_or_verification (tests.test_hia_verified_simd_build_limits.VerifiedSIMDBuildLimitsTests.test_oversized_sparse_image_is_rejected_before_read_or_verification) ... ok
+2026-12-04T05:31:35.0085140Z test_producer_change_after_emission_never_reaches_linking (tests.test_hia_verified_simd_build_limits.VerifiedSIMDBuildLimitsTests.test_producer_change_after_emission_never_reaches_linking) ... ok
+2026-12-04T05:31:35.2011868Z test_success_binds_final_bytes_linker_and_producer (tests.test_hia_verified_simd_build_limits.VerifiedSIMDBuildLimitsTests.test_success_binds_final_bytes_linker_and_producer) ... ok
+2026-12-04T05:31:35.2026058Z test_unroll_option_rejects_bool_unknown_and_noninteger_values (tests.test_hia_verified_simd_build_limits.VerifiedSIMDBuildLimitsTests.test_unroll_option_rejects_bool_unknown_and_noninteger_values) ... ok
+2026-12-04T05:31:35.2029887Z test_independent_prefix_operand_and_feature_decoding (tests.test_hia_verified_simd_wide_check.WideDecoderTests.test_independent_prefix_operand_and_feature_decoding) ... ok
+2026-12-04T05:31:35.2031512Z test_signed_disp8_tuple_scale_and_unscaled_disp32 (tests.test_hia_verified_simd_wide_check.WideDecoderTests.test_signed_disp8_tuple_scale_and_unscaled_disp32) ... ok
+2026-12-04T05:31:35.2037679Z test_unreviewed_prefixes_masks_registers_and_addressing_fail_closed (tests.test_hia_verified_simd_wide_check.WideDecoderTests.test_unreviewed_prefixes_masks_registers_and_addressing_fail_closed) ... ok
+2026-12-04T05:31:36.6503829Z test_all_four_copy_chunks_and_exact_stored_register_are_required (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_all_four_copy_chunks_and_exact_stored_register_are_required) ... ok
+2026-12-04T05:31:36.6505627Z test_all_six_profiles_have_complete_induction_and_exact_features (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_all_six_profiles_have_complete_induction_and_exact_features) ... ok
+2026-12-04T05:31:37.1555767Z test_consumer_never_reemits_and_accepts_equivalent_supplied_merge_order (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_consumer_never_reemits_and_accepts_equivalent_supplied_merge_order) ... ok
+2026-12-04T05:31:37.3409854Z test_every_accumulator_and_persistent_zero_are_initialized (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_every_accumulator_and_persistent_zero_are_initialized) ... ok
+2026-12-04T05:31:37.3587039Z test_final_only_change_cannot_reuse_verified_object (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_final_only_change_cannot_reuse_verified_object) ... ok
+2026-12-04T05:31:37.4698518Z test_folded_reads_use_real_signed_tuple_scaled_offsets (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_folded_reads_use_real_signed_tuple_scaled_offsets) ... ok
+2026-12-04T05:31:37.6907045Z test_horizontal_shift_and_gpr_frame_are_checked (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_horizontal_shift_and_gpr_frame_are_checked) ... ok
+2026-12-04T05:31:38.1232034Z test_merge_is_semantically_checked_and_cannot_be_bypassed (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_merge_is_semantically_checked_and_cannot_be_bypassed) ... ok
+2026-12-04T05:31:38.8994966Z test_narrowing_zeroes_upper_bits_and_horizontal_extract_is_semantic (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_narrowing_zeroes_upper_bits_and_horizontal_extract_is_semantic) ... ok
+2026-12-04T05:31:39.1946458Z test_sum_wrong_accumulation_produces_universal_counterexample (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_sum_wrong_accumulation_produces_universal_counterexample) ... ok
+2026-12-04T05:31:39.3621051Z test_vector_cleanup_and_tail_cannot_skip_their_guards (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_vector_cleanup_and_tail_cannot_skip_their_guards) ... ok
+2026-12-04T05:31:39.7141256Z test_zero_xor_and_and_do_not_preserve_the_all_zero_predicate (tests.test_hia_verified_simd_wide_check.WideSIMDCheckerTests.test_zero_xor_and_and_do_not_preserve_the_all_zero_predicate) ... ok
+2026-12-04T05:31:41.2475253Z test_decoded_isa_requirements_are_met_for_every_published_image (tests.test_hia_verified_simd_wide.VerifiedWideNativeTests.test_decoded_isa_requirements_are_met_for_every_published_image) ... ok
+2026-12-04T05:31:41.3697690Z test_exact_end_guard_pages_or_explicit_isa_refusal (tests.test_hia_verified_simd_wide.VerifiedWideNativeTests.test_exact_end_guard_pages_or_explicit_isa_refusal) ... ok
+2026-12-04T05:31:41.5755056Z test_failed_fresh_cpu_admission_publishes_no_image (tests.test_hia_verified_simd_wide.VerifiedWideNativeTests.test_failed_fresh_cpu_admission_publishes_no_image) ... ok
+2026-12-04T05:31:43.8198201Z test_invalid_ranges_abort_before_memory_access_or_explicit_isa_refusal (tests.test_hia_verified_simd_wide.VerifiedWideNativeTests.test_invalid_ranges_abort_before_memory_access_or_explicit_isa_refusal) ... ok
+2026-12-04T05:31:43.9203468Z test_native_tail_lengths_large_buffers_or_explicit_isa_refusal (tests.test_hia_verified_simd_wide.VerifiedWideNativeTests.test_native_tail_lengths_large_buffers_or_explicit_isa_refusal) ... ok
+2026-12-04T05:31:45.2487962Z test_sealed_loader_executes_each_admitted_wide_image (tests.test_hia_verified_simd_wide.VerifiedWideNativeTests.test_sealed_loader_executes_each_admitted_wide_image) ... ok
+2026-12-04T05:31:45.2500332Z test_unknown_isa_and_unreviewed_wide_unroll_are_refused (tests.test_hia_verified_simd_wide.VerifiedWideNativeTests.test_unknown_isa_and_unreviewed_wide_unroll_are_refused) ... ok
+2026-12-04T05:31:46.9268298Z test_batched_bulk_store_of_the_wrong_chunk_is_refuted (tests.test_hia_verified_simd_copy_tail_check.EndpointCopyCheckerTests.test_batched_bulk_store_of_the_wrong_chunk_is_refuted) ... ok
+2026-12-04T05:31:47.2325098Z test_delta_off_by_one_negative_and_pointer_mixups_are_rejected (tests.test_hia_verified_simd_copy_tail_check.EndpointCopyCheckerTests.test_delta_off_by_one_negative_and_pointer_mixups_are_rejected) ... ok
+2026-12-04T05:31:47.3842807Z test_level_guards_cannot_admit_short_accesses_or_skip_valid_levels (tests.test_hia_verified_simd_copy_tail_check.EndpointCopyCheckerTests.test_level_guards_cannot_admit_short_accesses_or_skip_valid_levels) ... ok
+2026-12-04T05:31:48.1533850Z test_narrow_load_store_width_and_frame_mutations_are_rejected (tests.test_hia_verified_simd_copy_tail_check.EndpointCopyCheckerTests.test_narrow_load_store_width_and_frame_mutations_are_rejected) ... ok
+2026-12-04T05:31:48.1620370Z test_new_profiles_prove_all_suffix_bytes_and_retain_old_byte_profile (tests.test_hia_verified_simd_copy_tail_check.EndpointCopyCheckerTests.test_new_profiles_prove_all_suffix_bytes_and_retain_old_byte_profile) ... ok
+2026-12-04T05:31:50.9536763Z test_overlapping_endpoint_writes_must_use_the_correct_source_byte (tests.test_hia_verified_simd_copy_tail_check.EndpointCopyCheckerTests.test_overlapping_endpoint_writes_must_use_the_correct_source_byte) ... ok
+2026-12-04T05:31:51.4030686Z test_supplied_final_bytes_are_checked_without_producer_authority (tests.test_hia_verified_simd_copy_tail_check.EndpointCopyCheckerTests.test_supplied_final_bytes_are_checked_without_producer_authority) ... ok
+2026-12-04T05:31:51.4602076Z test_zero_and_endpoint_branches_must_reach_the_common_vzeroupper (tests.test_hia_verified_simd_copy_tail_check.EndpointCopyCheckerTests.test_zero_and_endpoint_branches_must_reach_the_common_vzeroupper) ... ok
+2026-12-04T05:31:51.4607558Z test_exact_scalar_widths_and_vex128_are_independently_decoded (tests.test_hia_verified_simd_copy_tail_check.EndpointDecoderTests.test_exact_scalar_widths_and_vex128_are_independently_decoded) ... ok
+2026-12-04T05:31:51.4610255Z test_reserved_prefix_address_and_operand_forms_still_fail_closed (tests.test_hia_verified_simd_copy_tail_check.EndpointDecoderTests.test_reserved_prefix_address_and_operand_forms_still_fail_closed) ... ok
+2026-12-04T05:31:53.2925524Z test_adjacent_nonoverlapping_ranges_work_in_both_address_orders (tests.test_hia_verified_simd_copy_tail.VerifiedCopyEndpointNativeTests.test_adjacent_nonoverlapping_ranges_work_in_both_address_orders) ... ok
+2026-12-04T05:31:53.3916623Z test_all_short_suffixes_and_asymmetric_alignments_preserve_exact_effects (tests.test_hia_verified_simd_copy_tail.VerifiedCopyEndpointNativeTests.test_all_short_suffixes_and_asymmetric_alignments_preserve_exact_effects) ... ok
+2026-12-04T05:31:53.3949656Z test_endpoint_instruction_bytes_match_the_independent_system_assembler (tests.test_hia_verified_simd_copy_tail.VerifiedCopyEndpointNativeTests.test_endpoint_instruction_bytes_match_the_independent_system_assembler) ... ok
+2026-12-04T05:31:53.4118998Z test_explicit_byte_tail_retains_exact_historical_objects (tests.test_hia_verified_simd_copy_tail.VerifiedCopyEndpointNativeTests.test_explicit_byte_tail_retains_exact_historical_objects) ... ok
+2026-12-04T05:31:53.4120683Z test_explicit_endpoint_copy_is_proved_and_bound_before_native_execution (tests.test_hia_verified_simd_copy_tail.VerifiedCopyEndpointNativeTests.test_explicit_endpoint_copy_is_proved_and_bound_before_native_execution) ... ok
+2026-12-04T05:31:53.6434875Z test_guard_pages_cover_both_ends_of_every_short_and_vector_range (tests.test_hia_verified_simd_copy_tail.VerifiedCopyEndpointNativeTests.test_guard_pages_cover_both_ends_of_every_short_and_vector_range) ... ok
+2026-12-04T05:31:54.8465678Z test_invalid_ranges_abort_before_any_endpoint_memory_access (tests.test_hia_verified_simd_copy_tail.VerifiedCopyEndpointNativeTests.test_invalid_ranges_abort_before_any_endpoint_memory_access) ... ok
+2026-12-04T05:31:54.8747610Z test_tail_selection_rejects_unreviewed_values_and_nonwide_targets (tests.test_hia_verified_simd_copy_tail.VerifiedCopyEndpointNativeTests.test_tail_selection_rejects_unreviewed_values_and_nonwide_targets) ... ok
+2026-12-04T05:31:56.8902245Z test_correct_fold_value_cannot_pollute_the_persistent_zero_register (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_correct_fold_value_cannot_pollute_the_persistent_zero_register) ... ok
+2026-12-04T05:31:57.1647498Z test_correct_word_sum_cannot_pollute_the_next_word_zero_register (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_correct_word_sum_cannot_pollute_the_next_word_zero_register) ... ok
+2026-12-04T05:31:57.2231169Z test_fast_single_byte_branch_cannot_admit_a_larger_endpoint (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_fast_single_byte_branch_cannot_admit_a_larger_endpoint) ... ok
+2026-12-04T05:31:57.7194317Z test_narrow_cleanup_wrong_data_operation_is_refuted (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_narrow_cleanup_wrong_data_operation_is_refuted) ... ok
+2026-12-04T05:31:58.2140727Z test_narrow_horizontal_correct_result_cannot_destroy_word_tail_zero (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_narrow_horizontal_correct_result_cannot_destroy_word_tail_zero) ... ok
+2026-12-04T05:31:58.2142901Z test_new_profiles_have_all_cross_stage_and_nonoverlap_obligations (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_new_profiles_have_all_cross_stage_and_nonoverlap_obligations) ... ok
+2026-12-04T05:31:59.0060711Z test_new_profiles_validate_supplied_bytes_without_producer_authority (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_new_profiles_validate_supplied_bytes_without_producer_authority) ... ok
+2026-12-04T05:31:59.1201036Z test_short_bypass_must_initialize_both_accumulators_and_enter_at_the_guard (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_short_bypass_must_initialize_both_accumulators_and_enter_at_the_guard) ... ok
+2026-12-04T05:31:59.8023268Z test_single_byte_remainder_still_checks_actual_data_and_frame (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_single_byte_remainder_still_checks_actual_data_and_frame) ... ok
+2026-12-04T05:32:00.2932697Z test_wide_fold_cannot_duplicate_a_half (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_wide_fold_cannot_duplicate_a_half) ... ok
+2026-12-04T05:32:02.5205713Z test_word_accumulator_mutations_have_real_smt_counterexamples (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_word_accumulator_mutations_have_real_smt_counterexamples) ... ok
+2026-12-04T05:32:02.9456329Z test_word_guards_widths_and_stride_changes_cannot_overread_or_overlap (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_word_guards_widths_and_stride_changes_cannot_overread_or_overlap) ... ok
+2026-12-04T05:32:03.4941228Z test_word_transfer_uses_actual_source_register_and_return_frame (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionCheckerTests.test_word_transfer_uses_actual_source_register_and_return_frame) ... ok
+2026-12-04T05:32:03.4945353Z test_gpr_to_xmm_move_decodes_direction_width_and_required_avx (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionDecoderTests.test_gpr_to_xmm_move_decodes_direction_width_and_required_avx) ... ok
+2026-12-04T05:32:03.4948622Z test_reserved_vmovq_and_memory_forms_fail_closed (tests.test_hia_verified_simd_bounded_tail_check.BoundedReductionDecoderTests.test_reserved_vmovq_and_memory_forms_fail_closed) ... ok
+2026-12-04T05:32:07.3500032Z test_all_fourteen_historical_profiles_retain_their_complete_bytes (tests.test_hia_verified_simd_refined.VerifiedRefinedNativeTests.test_all_fourteen_historical_profiles_retain_their_complete_bytes) ... ok
+2026-12-04T05:32:07.5134551Z test_bounded_reductions_cover_all_short_lengths_offsets_and_large_ranges (tests.test_hia_verified_simd_refined.VerifiedRefinedNativeTests.test_bounded_reductions_cover_all_short_lengths_offsets_and_large_ranges) ... ok
+2026-12-04T05:32:07.6247556Z test_bounded_word_reads_respect_start_and_end_guard_pages (tests.test_hia_verified_simd_refined.VerifiedRefinedNativeTests.test_bounded_word_reads_respect_start_and_end_guard_pages) ... ok
+2026-12-04T05:32:07.7522222Z test_every_byte_position_contributes_to_sum_and_zero_in_short_ranges (tests.test_hia_verified_simd_refined.VerifiedRefinedNativeTests.test_every_byte_position_contributes_to_sum_and_zero_in_short_ranges) ... ok
+2026-12-04T05:32:08.0838666Z test_fast_copy_effects_adjacent_ranges_and_both_guard_ends (tests.test_hia_verified_simd_refined.VerifiedRefinedNativeTests.test_fast_copy_effects_adjacent_ranges_and_both_guard_ends) ... ok
+2026-12-04T05:32:10.3948038Z test_invalid_ranges_abort_before_access_in_every_new_default (tests.test_hia_verified_simd_refined.VerifiedRefinedNativeTests.test_invalid_ranges_abort_before_access_in_every_new_default) ... ok
+2026-12-04T05:32:10.4438241Z test_invalid_refinements_and_nonwide_bounded_targets_are_rejected (tests.test_hia_verified_simd_refined.VerifiedRefinedNativeTests.test_invalid_refinements_and_nonwide_bounded_targets_are_rejected) ... ok
+2026-12-04T05:32:10.4441028Z test_new_defaults_are_proved_bound_and_admitted_before_execution (tests.test_hia_verified_simd_refined.VerifiedRefinedNativeTests.test_new_defaults_are_proved_bound_and_admitted_before_execution) ... ok
+2026-12-04T05:32:10.4473029Z test_new_instruction_bytes_match_independent_system_assembler (tests.test_hia_verified_simd_refined.VerifiedRefinedNativeTests.test_new_instruction_bytes_match_independent_system_assembler) ... ok
+2026-12-04T05:32:11.9319656Z test_final_image_binding_and_independence_still_hold (tests.test_hia_verified_simd_single_byte.SingleByteReductionCheckerTests.test_final_image_binding_and_independence_still_hold) ... ok
+2026-12-04T05:32:11.9565911Z test_nonwide_or_copy_single_byte_selection_is_refused (tests.test_hia_verified_simd_single_byte.SingleByteReductionCheckerTests.test_nonwide_or_copy_single_byte_selection_is_refused) ... ok
+2026-12-04T05:32:11.9928132Z test_previous_bounded_objects_and_default_selection_are_unchanged (tests.test_hia_verified_simd_single_byte.SingleByteReductionCheckerTests.test_previous_bounded_objects_and_default_selection_are_unchanged) ... ok
+2026-12-04T05:32:11.9930401Z test_profiles_keep_original_obligations_and_prove_all_new_entry_effects (tests.test_hia_verified_simd_single_byte.SingleByteReductionCheckerTests.test_profiles_keep_original_obligations_and_prove_all_new_entry_effects) ... ok
+2026-12-04T05:32:12.2555704Z test_single_entry_guard_requires_exactly_one_admitted_byte (tests.test_hia_verified_simd_single_byte.SingleByteReductionCheckerTests.test_single_entry_guard_requires_exactly_one_admitted_byte) ... ok
+2026-12-04T05:32:12.4080341Z test_single_entry_never_bypasses_range_null_or_wrap_guards (tests.test_hia_verified_simd_single_byte.SingleByteReductionCheckerTests.test_single_entry_never_bypasses_range_null_or_wrap_guards) ... ok
+2026-12-04T05:32:12.5216545Z test_single_entry_rejects_changed_address_width_and_return_target (tests.test_hia_verified_simd_single_byte.SingleByteReductionCheckerTests.test_single_entry_rejects_changed_address_width_and_return_target) ... ok
+2026-12-04T05:32:13.9608110Z test_wrong_byte_destination_produces_functional_and_frame_counterexamples (tests.test_hia_verified_simd_single_byte.SingleByteReductionCheckerTests.test_wrong_byte_destination_produces_functional_and_frame_counterexamples) ... ok
+2026-12-04T05:32:13.9612710Z test_no_displacement_form_rejects_other_addressing_and_prefixes (tests.test_hia_verified_simd_single_byte.SingleByteReductionDecoderTests.test_no_displacement_form_rejects_other_addressing_and_prefixes) ... ok
+2026-12-04T05:32:13.9614268Z test_plain_rdi_byte_load_decodes_width_base_and_destination (tests.test_hia_verified_simd_single_byte.SingleByteReductionDecoderTests.test_plain_rdi_byte_load_decodes_width_base_and_destination) ... ok
+2026-12-04T05:32:14.2982820Z ##[error]The operation was canceled.
+2026-12-04T05:32:14.3052606Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T05:32:14.3052926Z with:
+2026-12-04T05:32:14.3053169Z   name: verified-kernel-tests
+2026-12-04T05:32:14.3053471Z   path: verified-kernel-tests.log
+2026-12-04T05:32:14.3053777Z   if-no-files-found: warn
+2026-12-04T05:32:14.3054058Z   compression-level: 6
+2026-12-04T05:32:14.3054322Z   overwrite: false
+2026-12-04T05:32:14.3054568Z   include-hidden-files: false
+2026-12-04T05:32:14.3054814Z env:
+2026-12-04T05:32:14.3055140Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:32:14.3055566Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib/pkgconfig
+2026-12-04T05:32:14.3168601Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:32:14.3169080Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:32:14.3169407Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:32:14.3169954Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib
+2026-12-04T05:32:14.3170437Z   HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST: /home/runner/work/_temp/verified-decoder/manifest.json
+2026-12-04T05:32:14.3170932Z   HEPTA_HIA_CNF_MANIFEST: /home/runner/work/_temp/verified-cnf/manifest.json
+2026-12-04T05:32:14.3171260Z ##[endgroup]
+2026-12-04T05:32:14.4574635Z (node:62065) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T05:32:14.4575745Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T05:32:14.4641093Z With the provided path, there will be 1 file uploaded
+2026-12-04T05:32:14.4642250Z Artifact name is valid!
+2026-12-04T05:32:14.4642837Z Root directory input is valid!
+2026-12-04T05:32:14.8040524Z Beginning upload of artifact content to blob storage
+2026-12-04T05:32:14.8234580Z (node:62065) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T05:32:14.9995424Z Uploaded bytes 11941
+2026-12-04T05:32:15.0521385Z Finished uploading artifact content to blob storage!
+2026-12-04T05:32:15.0522594Z SHA256 digest of uploaded artifact zip is 1f553ccec0d96d4a7035c348b94662d5bb474bce627f2d2ccb3aef751e1f99ba
+2026-12-04T05:32:15.0523415Z Finalizing artifact upload
+2026-12-04T05:32:15.4134382Z Artifact verified-kernel-tests.zip successfully finalized. Artifact ID 15811644401
+2026-12-04T05:32:15.4135389Z Artifact verified-kernel-tests has been successfully uploaded! Final size is 11941 bytes. Artifact ID is 15811644401
+2026-12-04T05:32:15.4136621Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47273325541/artifacts/15811644401
+2026-12-04T05:32:15.4320517Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T05:32:15.4320900Z with:
+2026-12-04T05:32:15.4321195Z   name: verified-native-cold-evidence
+2026-12-04T05:32:15.4325560Z   path: /home/runner/work/_temp/verified-source-identity.json
+/home/runner/work/_temp/verified-native-cold.json
+/home/runner/work/_temp/verified-native-cold.generations.json
+/home/runner/work/_temp/verified-native-cold.native-cold/
+/home/runner/work/_temp/verified-native-cold.native-cold.observer/
+/home/runner/work/_temp/verified-native-cold.native-cold/campaign.json
+/home/runner/work/_temp/verified-native-cold.native-cold/*.stdout
+/home/runner/work/_temp/verified-native-cold.native-cold/*.stderr
+/home/runner/work/_temp/verified-native-cold.native-cold/preseed/report.json
+/home/runner/work/_temp/verified-native-cold.native-cold/preparation/
+/home/runner/work/_temp/verified-native-cold.native-cold/build/qualification.json
+/home/runner/work/_temp/verified-native-cold.native-cold/export/qualification.json
+/home/runner/work/_temp/verified-native-cold.native-cold/chain/
+/home/runner/work/_temp/verified-decoder/
+/home/runner/work/_temp/verified-cnf/
+
+2026-12-04T05:32:15.4330003Z   if-no-files-found: warn
+2026-12-04T05:32:15.4330365Z   compression-level: 6
+2026-12-04T05:32:15.4330671Z   overwrite: false
+2026-12-04T05:32:15.4330964Z   include-hidden-files: false
+2026-12-04T05:32:15.4331283Z env:
+2026-12-04T05:32:15.4331632Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:32:15.4332207Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib/pkgconfig
+2026-12-04T05:32:15.4332765Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:32:15.4333265Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:32:15.4333760Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.14/x64
+2026-12-04T05:32:15.4334283Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.14/x64/lib
+2026-12-04T05:32:15.4334986Z   HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST: /home/runner/work/_temp/verified-decoder/manifest.json
+2026-12-04T05:32:15.4335747Z   HEPTA_HIA_CNF_MANIFEST: /home/runner/work/_temp/verified-cnf/manifest.json
+2026-12-04T05:32:15.4336355Z ##[endgroup]
+2026-12-04T05:32:15.5801229Z (node:62088) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T05:32:15.5802233Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T05:32:15.8739499Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T05:32:15.8741961Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T05:32:15.8742831Z With the provided path, there will be 2201 files uploaded
+2026-12-04T05:32:15.8743567Z Artifact name is valid!
+2026-12-04T05:32:15.8743933Z Root directory input is valid!
+2026-12-04T05:32:16.2025356Z Beginning upload of artifact content to blob storage
+2026-12-04T05:32:17.4370082Z (node:62088) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T05:32:18.1927266Z Uploaded bytes 8388608
+2026-12-04T05:32:19.0017040Z Uploaded bytes 16777216
+2026-12-04T05:32:20.1555217Z Uploaded bytes 25165824
+2026-12-04T05:32:21.0598843Z Uploaded bytes 33554432
+2026-12-04T05:32:21.8993228Z Uploaded bytes 41943040
+2026-12-04T05:32:22.8894348Z Uploaded bytes 50331648
+2026-12-04T05:32:24.0101265Z Uploaded bytes 58720256
+2026-12-04T05:32:24.5855144Z Uploaded bytes 67108864
+2026-12-04T05:32:25.5093680Z Uploaded bytes 75497472
+2026-12-04T05:32:26.5663329Z Uploaded bytes 83886080
+2026-12-04T05:32:27.5350793Z Uploaded bytes 92274688
+2026-12-04T05:32:28.5674436Z Uploaded bytes 100663296
+2026-12-04T05:32:29.4512539Z Uploaded bytes 109051904
+2026-12-04T05:32:30.3588049Z Uploaded bytes 117440512
+2026-12-04T05:32:31.3228805Z Uploaded bytes 125829120
+2026-12-04T05:32:32.2798841Z Uploaded bytes 134217728
+2026-12-04T05:32:33.1778448Z Uploaded bytes 142606336
+2026-12-04T05:32:34.2201496Z Uploaded bytes 150994944
+2026-12-04T05:32:35.0663141Z Uploaded bytes 159383552
+2026-12-04T05:32:35.9953601Z Uploaded bytes 167772160
+2026-12-04T05:32:36.7263629Z Uploaded bytes 176160768
+2026-12-04T05:32:37.6449852Z Uploaded bytes 184549376
+2026-12-04T05:32:38.6289211Z Uploaded bytes 192937984
+2026-12-04T05:32:39.5630510Z Uploaded bytes 201326592
+2026-12-04T05:32:40.3784988Z Uploaded bytes 209715200
+2026-12-04T05:32:41.1236739Z Uploaded bytes 218103808
+2026-12-04T05:32:41.8996842Z Uploaded bytes 226492416
+2026-12-04T05:32:42.6544245Z Uploaded bytes 234881024
+2026-12-04T05:32:43.6102435Z Uploaded bytes 243269632
+2026-12-04T05:32:44.5156973Z Uploaded bytes 251658240
+2026-12-04T05:32:45.3324680Z Uploaded bytes 260046848
+2026-12-04T05:32:46.2236062Z Uploaded bytes 268435456
+2026-12-04T05:32:47.0060284Z Uploaded bytes 276824064
+2026-12-04T05:32:47.9000321Z Uploaded bytes 285212672
+2026-12-04T05:32:48.8827658Z Uploaded bytes 293601280
+2026-12-04T05:32:49.6293440Z Uploaded bytes 301989888
+2026-12-04T05:32:50.5144778Z Uploaded bytes 310378496
+2026-12-04T05:32:51.2914230Z Uploaded bytes 318767104
+2026-12-04T05:32:52.4116154Z Uploaded bytes 327155712
+2026-12-04T05:32:53.1496901Z Uploaded bytes 335544320
+2026-12-04T05:32:55.2667743Z Uploaded bytes 343932928
+2026-12-04T05:32:57.6151475Z Uploaded bytes 352321536
+2026-12-04T05:32:58.5670970Z Uploaded bytes 360710144
+2026-12-04T05:32:59.6056295Z Uploaded bytes 369098752
+2026-12-04T05:33:00.9493478Z Uploaded bytes 377487360
+2026-12-04T05:33:01.9771299Z Uploaded bytes 385875968
+2026-12-04T05:33:02.9506508Z Uploaded bytes 394264576
+2026-12-04T05:33:03.8665233Z Uploaded bytes 402653184
+2026-12-04T05:33:04.7190132Z Uploaded bytes 410087248
+2026-12-04T05:33:04.7803399Z Finished uploading artifact content to blob storage!
+2026-12-04T05:33:04.7807181Z SHA256 digest of uploaded artifact zip is cc86a544b0ee50bf2608a0e95896d03b5e0b6d44134d4d4170bbd850efcf2498
+2026-12-04T05:33:04.7809480Z Finalizing artifact upload
+2026-12-04T05:33:05.2722366Z Artifact verified-native-cold-evidence.zip successfully finalized. Artifact ID 15812865893
+2026-12-04T05:33:05.2723788Z Artifact verified-native-cold-evidence has been successfully uploaded! Final size is 410087248 bytes. Artifact ID is 15812865893
+2026-12-04T05:33:05.2732886Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47273325541/artifacts/15812865893
+2026-12-04T05:33:05.3025600Z Post job cleanup.
+2026-12-04T05:33:05.3836376Z [command]/usr/bin/git version
+2026-12-04T05:33:05.3887810Z git version 2.56.1
+2026-12-04T05:33:05.3920376Z Temporarily overriding HOME='/home/runner/work/_temp/7a6462ad-a3ee-42c1-b1bb-b44f99c001d2' before making global git config changes
+2026-12-04T05:33:05.3923141Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T05:33:05.3925716Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-04T05:33:05.3966968Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T05:33:05.4005001Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T05:33:05.4264768Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T05:33:05.4318522Z http.https://github.com/.extraheader
+2026-12-04T05:33:05.4329377Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T05:33:05.4385006Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T05:33:05.4676482Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T05:33:05.4677874Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T05:33:05.5067364Z Cleaning up orphan processes
+2026-12-04T05:33:05.5233275Z Terminate orphan process: pid (54162) (python)
+2026-12-04T05:33:05.5252368Z Terminate orphan process: pid (54163) (tee)
+2026-12-04T05:33:05.5339350Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
