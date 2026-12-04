@@ -1,0 +1,14 @@
+{
+  "host": "rog",
+  "executable": "/usr/bin/python3",
+  "args": [
+    "-I",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport hashlib,json\nroot=Path(\"/home/qian-qi/HeptaRuntimeTasks/hia-source71-data-a0c846c577cc-v1/f17\")\nindex=json.loads((root/\"carrier-index.json\").read_text())\nrows=[]\nfor item in index:\n p=Path(item[\"path\"]); raw=p.read_bytes()\n assert len(raw)==item[\"bytes\"] and hashlib.sha256(raw).hexdigest()==item[\"sha256\"]\n assert p.stat().st_nlink==1 and p.is_file()\n rows.append({**item,\"git_blob\":hashlib.sha1(b\"blob \"+str(len(raw)).encode()+b\"\\0\"+raw).hexdigest()})\nreport={\"schema\":\"hepta.hia.source71-existing-carrier-identities.v1\",\"artifact_executed\":False,\"rows\":rows}\nraw=(json.dumps(report,sort_keys=True,indent=2)+\"\\n\").encode()\nout=root/\"git-carrier-identity.json\"\nif out.exists():\n assert out.read_bytes()==raw\nelse:\n with out.open(\"xb\") as stream:stream.write(raw)\nprint(json.dumps(report,sort_keys=True),flush=True)\n"
+  ],
+  "cwd": "/home/qian-qi/HeptaRuntimeTasks",
+  "idempotency_key": "hia-source71-f17-carrier-identities-a0c846c577cc-v1",
+  "rows": 24,
+  "cols": 120
+}
