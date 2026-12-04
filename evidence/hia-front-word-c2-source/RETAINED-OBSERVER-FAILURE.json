@@ -1,0 +1,7 @@
+{
+  "error": "AssertionError in inventory: before == after compared the complete stat_result including access time",
+  "fix": "v3 compares complete identity, mode, link count, size, mtime and ctime; access time is not source identity",
+  "original_traceback": "Traceback (most recent call last):\n  File \"run_source_controls_v2.py\", line 32, in <module>\n    before = inventory()\n  File \"run_source_controls_v2.py\", line 27, in inventory\n    assert before == after\nAssertionError\n",
+  "returncode": 1,
+  "scope": "development source observer setup; no unittest/native/Git fixture executed"
+}
