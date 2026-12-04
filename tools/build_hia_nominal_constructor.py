@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_nominal_json import admit_compile_receipt
 from tools.build_hia_sqlite_pager import (
     EMBED_SOURCE, ROOT, build_embedder, digest, embed, link, load_static_object, verify_executable, write_new,
@@ -71,8 +72,8 @@ def build(output: Path, compiler: Path, cold: Path) -> Path:
     admitted = admit_cold_build(compiler_body, cold_body)
     inputs = {name: (ROOT / name).read_bytes()
               for name in (*COMPONENTS.values(), EMBED_SOURCE, *TRANSPORT_TEMPLATES.values(), *TRANSPORT_ROLES, DRIVER)}
-    if any(admitted.get(name) != digest(raw) for name, raw in inputs.items()):
-        raise ValueError('constructor source differs from admitted cold build')
+    binding_inputs = capture_builder_inputs(
+        compiler, cold, compiler_body, cold_body, admitted, inputs, root=ROOT)
 
     output.mkdir(mode=0o700)
     images, checks = {}, {}
@@ -102,12 +103,14 @@ def build(output: Path, compiler: Path, cold: Path) -> Path:
             or any((ROOT / path).read_bytes() != raw for path, raw in inputs.items())
             or any(path.read_bytes() != raw for path, raw in checks.items())):
         raise ValueError('constructor inputs or images changed during build')
+    binding_inputs.unchanged()
 
     executable = output / 'hia-nominal-constructor'
     with executable.open('xb') as stream:
         stream.write(binary)
         os.fchmod(stream.fileno(), 0o500)
     report = {'schema': 'hepta.hia.nominal-constructor-build.v1',
+              **binding_inputs.report_fields(),
               'executable_sha256': digest(binary), 'executable_bytes': len(binary),
               'compiler_sha256': digest(compiler_body), 'cold_report_sha256': digest(cold_body),
               'source_sha256': {name: digest(raw) for name, raw in inputs.items()},

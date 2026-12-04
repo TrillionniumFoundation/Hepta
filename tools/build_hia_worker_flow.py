@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_source_build import _check_pack_output
 from tools.generate_hia_native_filter import elf_header, read_adapter_binding, verify_adapter
 from tools.generate_hia_readonly_worker_capsule import FULL_SOURCE, INTAKE_SOURCE, NATIVE_SOURCE, REPLAY_SOURCE
@@ -62,8 +63,8 @@ def build(output, compiler, cold_report, *, kind='describe'):
     names += SECTIONS.get(kind, ())
     sources = {name: (ROOT / name).read_bytes() for name in names}
     source_pins = {name: sha256(raw).hexdigest() for name, raw in sources.items()}
-    if any(admitted.get(name) != wanted for name, wanted in source_pins.items()):
-        raise ValueError('Worker descriptor flow differs from its exact cold-admitted source')
+    binding_inputs = capture_builder_inputs(
+        compiler, cold_report, compiler_bytes, report_bytes, admitted, sources, root=ROOT)
     binding = _adapter_binding(sources, kind, packer_source)
     output.mkdir(mode=0o700)
     policy, policy_receipt = compile_stage(output, kind + '-policy', compiler, sources[policy_source])
@@ -108,6 +109,7 @@ def build(output, compiler, cold_report, *, kind='describe'):
             or cold_report.read_bytes() != report_bytes
             or any(path.read_bytes() != raw for path, raw in images.items())):
         raise ValueError('Worker descriptor flow source or build image changed before publication')
+    binding_inputs.unchanged()
     suffix = '' if kind in ('input', 'discovery', 'discovery-bootstrap') else '-worker'
     filename = f'hia-agent-{kind}' if kind in LAUNCHER_KINDS else f'hia-agent-{kind}{suffix}-carrier'
     target = output / filename
@@ -117,6 +119,7 @@ def build(output, compiler, cold_report, *, kind='describe'):
     (output / 'build.json').write_text(json.dumps({
         'schema': 'hepta.hia.agent-' + kind + '-worker-carrier-stdio-build.v2',
         'source_sha256': source_pins,
+        **binding_inputs.report_fields(),
         'platform_sha256': binding[0].hex(),
         'executable_sha256': sha256(executable).hexdigest(),
         'policy_compilation': policy_receipt, 'packer_compilation': packer_receipt,

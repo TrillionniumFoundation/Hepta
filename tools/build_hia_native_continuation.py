@@ -125,6 +125,7 @@ def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='ex
     family=families[kind];selection=import_module('hepta.hia_'+family+'_selection')
     ABI_SOURCE,checked_abi=(selection.ABI_SOURCE_V2,selection.checked_abi_v2) if core_v2 else (selection.ABI_SOURCE,selection.checked_abi)
     from tools.build_hia_json_preflight import admit_cold_build,current_sources
+    from tools.hia_sqlite_build_inputs import capture_builder_inputs
     build_policy=import_module('tools.build_hia_'+family).build
     from tools.qualify_hia_selfhost import compile_stage
     from tools.replay_hia_selfhost_cold import cold_compiler_observer
@@ -142,8 +143,8 @@ def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='ex
         'hepta/hia_native_continuation.py','hepta/hia_native_continuation_selection.py',
         'hepta/hia_native_continuation_inprocess.py','hepta/hia_native_helpers.py','hepta/hia_core_lowering_native.py')
     inputs={name:(ROOT/name).read_bytes() for name in needed}
-    for name,raw in inputs.items():
-        if sources.get(name)!=sha256(raw).hexdigest():raise ValueError('continuation source differs from admitted cold: '+name)
+    binding_inputs = capture_builder_inputs(
+        compiler, cold_report, compiler_raw, cold_raw, sources, inputs, root=ROOT)
     binding=read_adapter_binding(inputs['examples/hia_bootstrap/continuation_guarded_packer.hepta'],
         inputs['tools/hia_continuation_guard_syscalls.S'],calls=2)
     output.mkdir(mode=0o700)
@@ -184,6 +185,7 @@ def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='ex
                 or any((ROOT/name).read_bytes()!=value for name,value in inputs.items())
                 or any(path.read_bytes()!=value for path,value in (*pins,*generated.values()))
                 or source.read_bytes()!=raw):raise ValueError('continuation build inputs changed')
+        binding_inputs.unchanged()
         target=output/target_name
         with target.open('xb') as f:f.write(executable)
         target.chmod(0o400 if transport=='inprocess' else 0o500)
@@ -196,7 +198,8 @@ def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='ex
         path=output/('inprocess-manifest.json' if transport=='inprocess' else 'manifest.json')
         with path.open('xb') as f:f.write((json.dumps(manifest,sort_keys=True,indent=2)+'\n').encode())
         manifests[transport]=path;pack_receipts.append(dict(transport=transport,receipt=receipt,link_receipt=link_receipt))
-    with (output/'build.json').open('xb') as f:f.write((json.dumps(dict(status='NATIVE_CONTINUATION_BUILT',source_manifest=sources,cold_report_sha256=sha256(cold_raw).hexdigest(),native_compile_receipts=receipts,native_pack_receipts=pack_receipts,whole_native_delivery_qualified=False),sort_keys=True,indent=2)+'\n').encode())
+    binding_inputs.unchanged()
+    with (output/'build.json').open('xb') as f:f.write((json.dumps(dict(status='NATIVE_CONTINUATION_BUILT',**binding_inputs.report_fields(),cold_report_sha256=sha256(cold_raw).hexdigest(),native_compile_receipts=receipts,native_pack_receipts=pack_receipts,whole_native_delivery_qualified=False),sort_keys=True,indent=2)+'\n').encode())
     return manifests['inprocess' if in_process else 'subprocess']
 
 

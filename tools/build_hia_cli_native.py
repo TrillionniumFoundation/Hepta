@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 from tools.build_hia_json_preflight import ROOT, admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.qualify_hia_selfhost import compile_stage
 
 SOURCES = {
@@ -40,9 +41,14 @@ def _build(output, compiler, *, cold_report=None, package_custody=None):
     before = owner_sources()
     inputs = {name: (ROOT / path).read_bytes() for name, path in SOURCES.items()}
     package_binding = None
+    binding_inputs = None
     if package_custody is None:
-        if sources is not None and any(sources.get(name) != digest for name, digest in before.items()):
-            raise ValueError("CLI bundle inputs are outside the matching current cold closure")
+        if sources is not None:
+            captured = {name: (ROOT / name).read_bytes() for name in OWNER_FILES}
+            if {name: sha256(raw).hexdigest() for name, raw in captured.items()} != before:
+                raise ValueError("CLI bundle sources changed during capture")
+            binding_inputs = capture_builder_inputs(
+                compiler, cold_report, compiler_raw, cold_raw, sources, captured, root=ROOT)
     else:
         from tools.hia_native_package_custody import verify_package_build_inputs
         captured = {name: (ROOT / name).read_bytes() for name in OWNER_FILES}
@@ -72,6 +78,8 @@ def _build(output, compiler, *, cold_report=None, package_custody=None):
             or (cold_report is not None
                 and (cold_report.read_bytes() != cold_raw or current_sources() != sources))):
         raise ValueError("CLI bundle build inputs changed")
+    if binding_inputs is not None:
+        binding_inputs.unchanged()
     if package_custody is not None:
         if verify_package_build_inputs(
                 package_custody, root=ROOT, compiler_bytes=compiler_raw,
@@ -84,6 +92,7 @@ def _build(output, compiler, *, cold_report=None, package_custody=None):
         "schema": "hepta.hia.cli-native-build.v1",
         "scope": "MATCHING_SOURCE_COLD_BUILD" if cold_raw is not None else "DEVELOPMENT_ONLY_NOT_MATCHING_SOURCE_COLD",
         "source_manifest": sources, "owner_sources_before": before, "owner_sources_after": after,
+        **({} if binding_inputs is None else binding_inputs.report_fields()),
         **({} if package_binding is None else {"package_input_custody": package_binding}),
         "compiler_sha256": sha256(compiler_raw).hexdigest(),
         "cold_report_sha256": sha256(cold_raw).hexdigest() if cold_raw is not None else None,
@@ -100,6 +109,8 @@ def _build(output, compiler, *, cold_report=None, package_custody=None):
                 cold_bytes=cold_raw, sources=sources,
                 captured=captured) != package_binding:
             raise ValueError("CLI package custody changed at publication")
+    if binding_inputs is not None:
+        binding_inputs.unchanged()
     return target
 
 

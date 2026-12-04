@@ -7,6 +7,7 @@ import struct
 
 from tools.build_hia_agent_batch_commit import verify_placement
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_source_build import _check_pack_output
 from tools.build_hia_worker_flow import build as build_flow
 from tools.generate_hia_native_filter import elf_header, read_adapter_binding
@@ -24,8 +25,8 @@ def build(output, compiler, cold_report):
     admitted = admit_cold_build(seed, report)
     sources = {path: (ROOT / path).read_bytes() for path in (DRIVER, AUTHOR, ADAPTER, SOURCE)}
     pins = {path: sha256(raw).hexdigest() for path, raw in sources.items()}
-    if any(admitted.get(path) != pin for path, pin in pins.items()):
-        raise ValueError('Read carrier release differs from the cold-admitted sources')
+    binding_inputs = capture_builder_inputs(
+        compiler, cold_report, seed, report, admitted, sources, root=ROOT)
     binding = read_adapter_binding(sources[SOURCE], sources[ADAPTER], calls=len(ENTRIES))
     output.mkdir(mode=0o700)
     members = {role: build_flow(output / role, compiler, cold_report, kind=role) for role in ENTRIES}
@@ -51,6 +52,7 @@ def build(output, compiler, cold_report):
             or image.read_bytes() != packer
             or any(path.read_bytes() != snapshots[role] for role, path in members.items())):
         raise ValueError('Read release source or native role changed before publication')
+    binding_inputs.unchanged()
     target = output / 'hia-agent-read-carrier'
     with target.open('xb') as stream:
         stream.write(executable)
@@ -58,6 +60,7 @@ def build(output, compiler, cold_report):
     (output / 'build.json').write_text(json.dumps({
         'schema': 'hepta.hia.agent-read-carrier-stdio-build.v2',
         'source_sha256': pins,
+        **binding_inputs.report_fields(),
         'executable_sha256': sha256(executable).hexdigest(),
         'members': {role: reports[role]['executable_sha256'] for role in ENTRIES},
         'packer_compilation': compile_receipt, 'native_link': receipt, 'elf': inspect_executable(executable),

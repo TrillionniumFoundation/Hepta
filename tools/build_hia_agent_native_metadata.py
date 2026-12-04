@@ -11,6 +11,7 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.hia_selfhost_contract import PROFILE
 
 SOURCES = (
@@ -27,9 +28,8 @@ def build(output: Path, compiler: Path, cold_report: Path) -> Path:
     cold_bytes = cold_report.read_bytes()
     sources = admit_cold_build(compiler_bytes, cold_bytes)
     captured = {name: (ROOT / name).read_bytes() for name in SOURCES}
-    for name, raw in captured.items():
-        if sources.get(name) != sha256(raw).hexdigest():
-            raise ValueError('HIA metadata input differs from admitted cold source: ' + name)
+    binding_inputs = capture_builder_inputs(
+        compiler, cold_report, compiler_bytes, cold_bytes, sources, captured, root=ROOT)
     output.mkdir(mode=0o700)
     image, receipt = compile_stage(output, 'agent-native-metadata', compiler, captured[SOURCES[0]])
     image_bytes = image.read_bytes()
@@ -41,6 +41,7 @@ def build(output: Path, compiler: Path, cold_report: Path) -> Path:
             or current_sources() != sources
             or image.read_bytes() != image_bytes):
         raise ValueError('HIA metadata build inputs changed')
+    binding_inputs.unchanged()
     manifest = {
         'schema': 'hepta.hia.agent-native-metadata.v2',
         'source_sha256': sha256(captured[SOURCES[0]]).hexdigest(),
@@ -53,6 +54,7 @@ def build(output: Path, compiler: Path, cold_report: Path) -> Path:
         'schema': 'hepta.hia.agent-native-metadata-build.v1',
         'status': 'NATIVE_CANDIDATE_BUILT', 'profile': PROFILE,
         'source_manifest': sources, 'manifest': manifest,
+        **binding_inputs.report_fields(),
         'cold_report_sha256': sha256(cold_bytes).hexdigest(),
         'native_compile_receipt': receipt,
         'metadata_policy_image_built': True,

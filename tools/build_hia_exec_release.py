@@ -19,6 +19,7 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_source_build import _check_compile_receipt, _check_pack_output
 from tools.generate_hia_exec_release import MAGIC, LIMIT, MAPPING_BYTES
 from tools.qualify_hia_selfhost import compile_stage, invoke
@@ -83,9 +84,11 @@ def build(output: Path, compiler: Path, cold_report: Path | None, *,
         development=development, expected_compiler_sha256=expected_compiler_sha256)
     source_raw = {name: (ROOT / name).read_bytes() for name in SOURCES}
     if (not 0 < len(compiler_raw) <= LIMIT
-            or any(admitted.get(name) != sha256(raw).hexdigest()
-                   for name, raw in source_raw.items())):
+            or (development and any(admitted.get(name) != sha256(raw).hexdigest()
+                                    for name, raw in source_raw.items()))):
         raise ValueError('complete exec-release source closure differs from the admitted contract')
+    binding_inputs = None if development else capture_builder_inputs(
+        compiler, cold_report, compiler_raw, cold_raw, admitted, source_raw, root=ROOT)
     # Admission precedes output creation. No cold failure reaches a DEV branch.
     output.mkdir(mode=0o700)
     pinned = exact_file(output / 'captured-compiler.image.bin', compiler_raw, 0o400)
@@ -128,11 +131,14 @@ def build(output: Path, compiler: Path, cold_report: Path | None, *,
             or any(path.read_bytes() != raw for path, raw in consumed.items())
             or current_sources() != admitted):
         raise ValueError('source, compiler, actual native artifact or receipt changed')
+    if binding_inputs is not None:
+        binding_inputs.unchanged()
     executable = exact_file(output / 'hia-exec-release', executable_raw, 0o500)
     report = {
         'schema': SCHEMA, 'status': 'NATIVE_EXEC_RELEASE_BUILT',
         'authority': authority, 'development_only': development,
         'source_manifest': admitted,
+        **({} if binding_inputs is None else binding_inputs.report_fields()),
         'source_sha256': {name: sha256(raw).hexdigest() for name, raw in source_raw.items()},
         'compiler_sha256': sha256(compiler_raw).hexdigest(),
         'cold_report_sha256': None if cold_raw is None else sha256(cold_raw).hexdigest(),
@@ -163,6 +169,8 @@ def build(output: Path, compiler: Path, cold_report: Path | None, *,
             or any((ROOT / name).read_bytes() != raw for name, raw in source_raw.items())
             or current_sources() != admitted):
         raise ValueError('exec-release bootstrap final readback changed')
+    if binding_inputs is not None:
+        binding_inputs.unchanged()
     return executable
 
 

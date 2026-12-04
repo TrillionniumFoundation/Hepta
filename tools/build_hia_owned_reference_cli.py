@@ -8,6 +8,7 @@ from pathlib import Path
 import struct
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.generate_hia_native_filter import elf_header, read_adapter_binding, verify_adapter
 from tools.generate_hia_owned_reference import (
     ADAPTER_PATH, PACKER_MAGIC, PACKER_PATH, ROOT, RUN_FUNCTION, SOURCE_PATH,
@@ -130,8 +131,8 @@ def build(output, compiler, cold_report):
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
     paths = (SOURCE_PATH, ADAPTER_PATH, PACKER_PATH, DRIVER, 'tools/generate_hia_native_filter.py')
     sources = {name: (ROOT / name).read_bytes() for name in paths}
-    if any(admitted.get(name) != digest(raw) for name, raw in sources.items()):
-        raise ValueError('standalone HIA owned reference needs matching cold source')
+    binding_inputs = capture_builder_inputs(
+        compiler, cold_report, compiler_bytes, cold_bytes, admitted, sources, root=ROOT)
     binding = read_adapter_binding(sources[PACKER_PATH], sources[ADAPTER_PATH], calls=2)
     with release_compiler_calls(cold_bytes):
         output.mkdir(mode=0o700)
@@ -139,11 +140,13 @@ def build(output, compiler, cold_report):
     if (current_sources() != admitted or compiler.read_bytes() != compiler_bytes
             or cold_report.read_bytes() != cold_bytes):
         raise ValueError('owned reference inputs changed before publication')
+    binding_inputs.unchanged()
     executable = output / 'hia-owned-reference-wire'
     with executable.open('xb') as stream:
         stream.write(binary)
     executable.chmod(0o500)
     report.update({'schema': 'hepta.hia.owned-reference-wire-build.v1',
+                   **binding_inputs.report_fields(),
                    'source_sha256': {name: digest(raw) for name, raw in sources.items()},
                    'compiler_sha256': digest(compiler_bytes), 'cold_report_sha256': digest(cold_bytes),
                    'executable_path': executable.name, 'executable_sha256': digest(binary)})

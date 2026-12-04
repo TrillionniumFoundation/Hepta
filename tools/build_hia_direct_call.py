@@ -8,6 +8,7 @@ from pathlib import Path
 import struct
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.generate_hia_direct_load_plan import (
     ADAPTER_PATH, PACKER_MAGIC, PACKER_PATH, ROOT, SOURCE_PATH,
 )
@@ -61,19 +62,21 @@ def build(output, compiler, cold_report, *, role='direct-call'):
     source, packer, adapter, _, _ = ROLES[role]
     paths = (source, packer, adapter, DRIVER, 'tools/generate_hia_native_filter.py')
     sources = {name: (ROOT / name).read_bytes() for name in paths}
-    if any(admitted.get(name) != digest(raw) for name, raw in sources.items()):
-        raise ValueError(f'standalone {role} needs matching cold source')
+    binding_inputs = capture_builder_inputs(
+        compiler, cold_report, compiler_bytes, cold_bytes, admitted, sources, root=ROOT)
     binding = read_adapter_binding(sources[packer], sources[adapter], calls=1)
     output.mkdir(mode=0o700)
     binary, report = assemble(output, compiler, sources, binding, role=role)
     if (current_sources() != admitted or compiler.read_bytes() != compiler_bytes
             or cold_report.read_bytes() != cold_bytes):
         raise ValueError(f'{role} inputs changed before publication')
+    binding_inputs.unchanged()
     executable = output / ('hia-' + role)
     with executable.open('xb') as stream:
         stream.write(binary)
     executable.chmod(0o500)
     report.update({'schema': f'hepta.hia.{role}-build.v1',
+                   **binding_inputs.report_fields(),
                    'source_sha256': {name: digest(raw) for name, raw in sources.items()},
                    'compiler_sha256': digest(compiler_bytes), 'cold_report_sha256': digest(cold_bytes),
                    'executable_path': executable.name, 'executable_sha256': digest(binary)})

@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 from hepta.hia_agent_store import wire
 from hepta.hia_native_helpers import _read
 from tools.build_hia_json_preflight import ROOT, admit_cold_build, current_sources
+from tools.hia_sqlite_build_inputs import capture_builder_inputs
 from tools.build_hia_source_build import _check_pack_output
 from tools.generate_hia_installed_worker_entry import SOURCE, PACKER, ADAPTER, MAGIC, CONFIG_MAGIC
 from tools.generate_hia_native_filter import read_adapter_binding, verify_adapter
@@ -64,8 +65,8 @@ def build(target, scratch, compiler, cold_report, *, profile, release, capsule, 
     sources={p:(ROOT/p).read_bytes() for p in
              (SOURCE,PACKER,ADAPTER,'tools/generate_hia_installed_worker_entry.py',
               'tools/build_hia_installed_worker_entry.py')}
-    if any(admitted.get(p)!=sha256(raw).hexdigest() for p,raw in sources.items()):
-        raise ValueError('installed Worker source differs from cold replay')
+    binding_inputs = capture_builder_inputs(
+        compiler, cold_report, compiler_bytes, report_bytes, admitted, sources, root=ROOT)
     binding=read_adapter_binding(sources[PACKER],sources[ADAPTER],calls=3)
     launcher=_read(release/'hia-agent-evaluate-full-launcher',LAUNCHER_LIMIT).raw
     if launcher!=expected_launcher.read_bytes():
@@ -87,6 +88,7 @@ def build(target, scratch, compiler, cold_report, *, profile, release, capsule, 
         raise ValueError('installed Worker cold authority changed during build')
     if configuration(profile,release,capsule,capsule_pin,_read(release/'hia-agent-evaluate-full-launcher',LAUNCHER_LIMIT).raw,identities,artifact_roots,target.parent)!=config:
         raise ValueError('installed Worker authority changed before publication')
+    binding_inputs.unchanged()
     with NamedTemporaryFile(dir=target.parent, prefix='.hia-worker-entry-') as out:
         out.write(executable)
         out.flush()
