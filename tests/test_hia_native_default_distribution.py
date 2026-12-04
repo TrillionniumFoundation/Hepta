@@ -2,6 +2,7 @@
 from hashlib import sha256
 import ast
 import base64
+import copy
 import csv
 import io
 import json
@@ -171,6 +172,62 @@ class NativeFrontendSourceControls(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 source_distribution._safe(name)
 
+
+
+class NativeFrontendContinuationControls(unittest.TestCase):
+    def records(self):
+        return json.loads((ROOT / successor.FIXTURE).read_bytes())
+
+    def test_complete_original_authority_is_preserved(self):
+        records = self.records()
+        previous, transition = successor._continuation(records)
+        records["files"][successor.CONTINUATION_PATH] = previous
+        raw = (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "ff8981475efd85f0863a032a491831de689dc1c31237ad241fd4f4051b5c0184")
+        self.assertEqual(transition["original"], previous["current"])
+
+    def test_direct_and_continued_relations_restore_actual_git_bytes(self):
+        from hashlib import sha1
+        from tests.hia_reference_profile_history import restore
+        record = self.records()["files"][successor.CONTINUATION_PATH]
+        step = record["continuation"]
+        actual = (ROOT / successor.CONTINUATION_PATH).read_bytes()
+        intermediate = restore(actual, step["transition"])
+        original = restore(intermediate, step["previous_record"])
+        # The complete Git blobs were read from 507e8e30 and 4db6007.
+        for raw, length, git_blob in (
+            (intermediate, 5955, "05623596ef288779fe6a8bdacdb1e6d120b501d0"),
+            (original, 4661, "48e460f37ee58b6ad591e2950a3a03168cf7618b"),
+        ):
+            self.assertEqual(len(raw), length)
+            self.assertEqual(sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(), git_blob)
+        self.assertEqual(restore(actual, record), original)
+        self.assertEqual(successor.predecessor(ROOT, successor.CONTINUATION_PATH, actual), original)
+
+    def test_changed_intermediate_authority_and_splice_are_rejected(self):
+        from tests.hia_reference_profile_history import restore
+        records = self.records()
+        for field in ("schema", "predecessor_commit", "successor_commit"):
+            changed = copy.deepcopy(records)
+            changed["files"][successor.CONTINUATION_PATH]["continuation"][field] += "x"
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                successor._continuation(changed)
+        changed = copy.deepcopy(records)
+        step = changed["files"][successor.CONTINUATION_PATH]["continuation"]
+        step["previous_record"]["current"]["sha256"] = "0" * 64
+        step["transition"]["original"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "original default source authority"):
+            successor._continuation(changed)
+        record = records["files"][successor.CONTINUATION_PATH]
+        step = copy.deepcopy(record["continuation"])
+        step["transition"]["splices"][0]["after"] += "x"
+        actual = (ROOT / successor.CONTINUATION_PATH).read_bytes()
+        with self.assertRaises(ValueError):
+            restore(actual, step["transition"])
+        for data in (actual + b"\n", b"x" + actual[1:]):
+            with self.subTest(bytes=len(data)), self.assertRaises(ValueError):
+                restore(data, record)
 
 
 if __name__ == "__main__":

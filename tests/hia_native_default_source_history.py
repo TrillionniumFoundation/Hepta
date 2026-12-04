@@ -12,16 +12,45 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "tests/hia_native_default_source_history.py"
 EXECUTED_SOURCE = Path(__file__).read_bytes()
 FIXTURE = "tests/fixtures/hia_native_default_source_predecessors.json"
-FIXTURE_SHA256 = "ff8981475efd85f0863a032a491831de689dc1c31237ad241fd4f4051b5c0184"
+FIXTURE_SHA256 = "2056fba68a1dec35fa2e58b83f692c60b47c129e7e9339c20bcdaa672d90c6df"
 BASE_COMMIT = "4db6007fd56edd8645c5b6b0de01dedf7b7b5920"
 HELPER = "tests/hia_reference_profile_history.py"
 HELPER_PIN = {"bytes": 2472, "sha256": "afd75b65a9ebaacc2c2cef918d43445b42829b66cdbce11b2c5a16e8e982d9e3"}
+PREVIOUS_FIXTURE_SHA256 = "ff8981475efd85f0863a032a491831de689dc1c31237ad241fd4f4051b5c0184"
+CONTINUATION_PATH = "tools/hia_wheel_backend.py"
 
 
 def pin(raw):
     if type(raw) is not bytes:
         raise ValueError("default source history needs immutable bytes")
     return {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+
+
+def _continuation(records):
+    """Retain the original whole authority and the actual host-binding edge."""
+    record = records["files"][CONTINUATION_PATH]
+    step = record.get("continuation")
+    if (type(step) is not dict
+            or set(step) != {"schema", "predecessor_commit", "successor_commit",
+                             "previous_record", "transition"}
+            or step["schema"] != "hepta.hia.native-default-source-continuation.v1"
+            or step["predecessor_commit"] != "507e8e30e7842fd71f93a18fa8eefe8c082564f0"
+            or step["successor_commit"] != "c01c5d583bf596c110c0d53e2de5d38fe729105a"):
+        raise ValueError("default source continuation has another historical domain")
+    previous, transition = step["previous_record"], step["transition"]
+    if (type(previous) is not dict or type(transition) is not dict
+            or set(previous) != {"original", "current", "splices"}
+            or set(transition) != {"original", "current", "splices"}
+            or previous.get("original") != record["original"]
+            or transition.get("original") != previous.get("current")
+            or transition.get("current") != record["current"]):
+        raise ValueError("default source continuation does not join its complete predecessors")
+    original_authority = {**records, "files": {**records["files"],
+                                               CONTINUATION_PATH: previous}}
+    original_raw = (json.dumps(original_authority, indent=2, sort_keys=True) + "\n").encode()
+    if sha256(original_raw).hexdigest() != PREVIOUS_FIXTURE_SHA256:
+        raise ValueError("the complete original default source authority differs")
+    return previous, transition
 
 
 def predecessor(root, name, data, *, take=Path.read_bytes):
@@ -53,12 +82,18 @@ def predecessor(root, name, data, *, take=Path.read_bytes):
                 or records.get("base_commit") != BASE_COMMIT
                 or type(records.get("files")) is not dict):
             raise ValueError("default source history complete domain differs")
+        previous, transition = _continuation(records)
         if name not in records["files"]:
             return data
         record = records["files"][name]
         if pin(data) == record["original"]:
             return data
-        return history.restore(data, record)
+        restored = history.restore(data, record)
+        if name == CONTINUATION_PATH:
+            intermediate = history.restore(data, transition)
+            if history.restore(intermediate, previous) != restored:
+                raise ValueError("default source direct and continued predecessors differ")
+        return restored
     finally:
         for relative, expected in tuple(captured.items()):
             if capture(relative) != expected:
