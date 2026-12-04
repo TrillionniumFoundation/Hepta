@@ -284,5 +284,11 @@ class IndependentDispatchGenerationTests(unittest.TestCase):
             generation.verify_unchanged(saved)
 
 
+def load_tests(loader, tests, pattern):
+    """Preserve the original15 controls in their explicit retained source domain."""
+    from tests.test_hia_source8_dispatch_identity_history import retained_independent_suite
+    return retained_independent_suite(ROOT, loader=loader, original=tests)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -22,7 +22,7 @@ verification an empty after span is still passed through original validation;
 it is not an absent required canonical document or a malformed private frame.
 The canonical primitive child retains its nonempty input requirement. The
 32 exact empty-input/timeout/claimed-receipt comparisons are recorded in
-`HIA_PUBLIC_PROOF_RAW_INPUTS.json`.
+[HIA_PUBLIC_PROOF_RAW_INPUTS.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_PUBLIC_PROOF_RAW_INPUTS.json).
 
 The response is a complete `HIAMVR01` header and JSON receipt. A component
 failure cannot create a proof; incomplete child output is never accepted.

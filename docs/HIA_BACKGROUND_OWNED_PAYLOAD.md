@@ -81,7 +81,7 @@ futex atomics, malloc/free and HIA-selected byte copies. Development GNU
 assembly independently checks its complete fixed template; it is not a
 production construction dependency.
 
-HIA_BACKGROUND_OWNED_PAYLOAD.json records the exact source/build/image pins.
+[HIA_BACKGROUND_OWNED_PAYLOAD.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_BACKGROUND_OWNED_PAYLOAD.json) records the exact source/build/image pins.
 The current native image is 94,992 bytes with SHA-256
 2f754946320efa6061cb29948f12c5ae4104617edb5e581a464bc6399ae961eb.
 

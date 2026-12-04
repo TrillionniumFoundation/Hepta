@@ -10,7 +10,7 @@ shares the identical LLVM and shared-ELF bodies. The single-shot and streaming
 SHA interfaces remain separate because their actual bodies and protocols differ.
 
 The v4 native product and the 17-case qualification are recorded in
-HIA_NATIVE_GENERATION_CLANG_PREPARE_QUALIFICATION.json. Original compiler
+[HIA_NATIVE_GENERATION_CLANG_PREPARE_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_GENERATION_CLANG_PREPARE_QUALIFICATION.json). Original compiler
 function, block, operation, per-role and total text bounds are unchanged.
 The native object and flat outputs equal their independent mechanical oracles;
 the object was linked by the existing HIA native linker.

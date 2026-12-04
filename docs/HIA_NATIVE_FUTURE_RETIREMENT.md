@@ -25,7 +25,7 @@ The public image is 3,481,833 bytes with SHA256
 Its embedded Value image is 1,943,959 bytes with SHA256
 6aa48162de9636fd9a3a4552efce0cfa789e007db36aa261a1f3291134ea27b4.
 Every actual source and compiled role is bound in
-HIA_NATIVE_FUTURE_RETIREMENT_QUALIFICATION.json.
+[HIA_NATIVE_FUTURE_RETIREMENT_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_FUTURE_RETIREMENT_QUALIFICATION.json).
 
 All five retained offline producer probes also pass against the merged author
 policies. Those probes remain explicitly modeled source evidence; the native

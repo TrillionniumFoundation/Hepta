@@ -37,7 +37,7 @@ numeric limit is expanded. The packers and mechanical ABI remain unchanged.
 
 ## Current qualification
 
-The [qualification record](HIA_SEED_FRONT_BULK_QUALIFICATION.json) binds actual
+The [qualification record](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_SEED_FRONT_BULK_QUALIFICATION.json) binds actual
 sources, image pins and evidence. All 1,599 original source fixtures across
 thirteen cold families compare live against the previous qualified frontend.
 All 965 original reference calls are represented. The 2,090 function projections

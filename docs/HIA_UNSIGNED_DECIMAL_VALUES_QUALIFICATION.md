@@ -17,7 +17,7 @@ The resulting 34,929-byte flat image has SHA-256 `f07aca774bdf703fda1db510d99cd5
 - 390 refused calls verified atomic output preservation. Every call checked immutable source bytes, unused work bytes, and unchanged output tail canaries.
 - No fixed-width value saturation, wrapping, or counter reset was introduced.
 
-The complete machine-readable case record is [HIA_UNSIGNED_DECIMAL_VALUES_QUALIFICATION.json](HIA_UNSIGNED_DECIMAL_VALUES_QUALIFICATION.json). It records each input hash and length, returned status, result hash and digit count, output capacity, and measured execution time. Oversized case payloads are reproducibly specified by the coverage above rather than checked into the source tree.
+The complete machine-readable case record is [HIA_UNSIGNED_DECIMAL_VALUES_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_UNSIGNED_DECIMAL_VALUES_QUALIFICATION.json). It records each input hash and length, returned status, result hash and digit count, output capacity, and measured execution time. Oversized case payloads are reproducibly specified by the coverage above rather than checked into the source tree.
 
 ## Evidence identity
 

@@ -159,7 +159,7 @@ the original 16777216-byte bound. Both native object and flat modes are compared
 byte-for-byte with an independent development serializer. The native linker
 creates the actual ELF shared image.
 
-HIA_NATIVE_CLANG_VALUE_ADAPTER_COMPONENT.json binds the actual double-compiled
+[HIA_NATIVE_CLANG_VALUE_ADAPTER_COMPONENT.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_CLANG_VALUE_ADAPTER_COMPONENT.json) binds the actual double-compiled
 sources, native products, compiler, unchanged legacy roles, 31 protocol cases,
 16 advanced cases, 13 sealed-origin/retirement cases, and 82 negative packer
 controls. Failed fixtures and the disk-exhaustion interrupted campaign are

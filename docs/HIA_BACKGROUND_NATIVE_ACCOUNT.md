@@ -6,7 +6,7 @@ This component performs the existing accounting path using the actual accepted J
 
 The HIA policy and HIA object packer are built with the independently captured native source compiler. The HIA packer constructs the ET_REL object and the existing HIA shared linker produces the shared image. The readable assembly file describes only view checks, raw syscall forwarding, allocation/free, byte copying, and six-word fixed calls. Its development assembly is used to verify the packer's literal mechanical template; production packing and linking are HIA.
 
-The compiled policy was produced twice with identical bytes. The qualified component image is 230,160 bytes, SHA256 \`614da156ffe0ae6d0ab46afb2955d8720c72a9832d1eeab8895cd451251cf695\`. The full source, dependency and evidence identities are in HIA_BACKGROUND_NATIVE_ACCOUNT_QUALIFICATION.json.
+The compiled policy was produced twice with identical bytes. The qualified component image is 230,160 bytes, SHA256 \`614da156ffe0ae6d0ab46afb2955d8720c72a9832d1eeab8895cd451251cf695\`. The full source, dependency and evidence identities are in [HIA_BACKGROUND_NATIVE_ACCOUNT_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_BACKGROUND_NATIVE_ACCOUNT_QUALIFICATION.json).
 
 ## Fixed entry and custody
 

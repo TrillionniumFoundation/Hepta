@@ -20,7 +20,7 @@ The class/MRO component passes 273 actual groups including C3 acceptance/refusal
 
 ## Construction and evidence
 
-[HIA_NATIVE_VALUE_CLASSES_QUALIFICATION.json](HIA_NATIVE_VALUE_CLASSES_QUALIFICATION.json) contains exact source/image pins, both core compilations, the native packaging receipt, original reports, failure provenance and the remaining open boundaries. The production path does not invoke the Python development authors or test harnesses.
+[HIA_NATIVE_VALUE_CLASSES_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_VALUE_CLASSES_QUALIFICATION.json) contains exact source/image pins, both core compilations, the native packaging receipt, original reports, failure provenance and the remaining open boundaries. The production path does not invoke the Python development authors or test harnesses.
 
 ## Final assembly integration qualification
 
@@ -28,4 +28,4 @@ The class branch `cbe9038b66fff35bf09ccb04a9bc84a61d197a4d` is integrated with a
 
 All fourteen class/value and PosixPath factory roles were compiled twice with the captured native compiler, then packaged by the native HIA packers as both flat images and ELF objects. Both constructions reproduce the previously qualified value and factory images byte for byte. Actual native classes, dictionary iterators, Q02 cleanup, native objects, fixed PosixPath construction and packers pass again with the target CPython 3.14.4 oracle. All six complete original value campaigns pass without assertion or budget changes, including the 96 MiB decimal and 262,144 owned children.
 
-[HIA_NATIVE_VALUE_ASSEMBLY_QUALIFICATION.json](HIA_NATIVE_VALUE_ASSEMBLY_QUALIFICATION.json) binds the merged source tree, complete build records, commands, original harness hashes, report hashes and unchanged-source check. This component result does not qualify the Future release after its four shared value sources changed; that family requires fresh construction and qualification before its release recipe can change.
+[HIA_NATIVE_VALUE_ASSEMBLY_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_VALUE_ASSEMBLY_QUALIFICATION.json) binds the merged source tree, complete build records, commands, original harness hashes, report hashes and unchanged-source check. This component result does not qualify the Future release after its four shared value sources changed; that family requires fresh construction and qualification before its release recipe can change.

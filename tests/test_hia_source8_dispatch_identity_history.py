@@ -38,6 +38,114 @@ def install(root, sources):
         path.chmod(mode)
 
 
+
+_LEGACY_CONTROL = 'tests/test_hia_source8_independent_dispatch_history.py'
+_LEGACY_MAIN = b"\n\nif __name__ == '__main__':\n    unittest.main()\n"
+_CONTROL_GATE_INSERTION = b'\n\ndef load_tests(loader, tests, pattern):\n    """Preserve the original15 controls in their explicit retained source domain."""\n    from tests.test_hia_source8_dispatch_identity_history import retained_independent_suite\n    return retained_independent_suite(ROOT, loader=loader, original=tests)\n'
+_CURRENT_CONTROL_GATE_PIN = {'bytes': 13961, 'sha256': 'c49c4835486d6e9480c6f671a615e1d18272cf9a2b0ecb71651250e197372236'}
+
+
+def retained_control_source(raw):
+    """Recover the exact original control module through one fixed insertion."""
+    original_pin = CONTROL_PINS[_LEGACY_CONTROL]
+    if history.pin(raw) == original_pin:
+        return raw
+    if history.pin(raw) != _CURRENT_CONTROL_GATE_PIN:
+        raise ValueError('independent control module left its complete fixed source domain')
+    suffix = _CONTROL_GATE_INSERTION + _LEGACY_MAIN
+    if not raw.endswith(suffix):
+        raise ValueError('independent control entrypoint insertion differs')
+    original = raw[:-len(suffix)] + _LEGACY_MAIN
+    if (history.pin(original) != original_pin
+            or original[:-len(_LEGACY_MAIN)] + suffix != raw):
+        raise ValueError('independent control whole-source inverse or replay differs')
+    return original
+
+
+class _RetainedIndependentSuite(unittest.TestSuite):
+    """Run all original controls before releasing their explicit source domain."""
+
+    def __init__(self, tests, saved, directory, controls, projected_controls, root):
+        super().__init__(tests)
+        self.saved = saved
+        self.directory = directory
+        self.controls = controls
+        self.projected_controls = projected_controls
+        self.root = root
+        self.executed_original_tests = 0
+
+    def verify_current(self):
+        generation.verify_unchanged(self.saved)
+        projection = Path(self.directory.name)
+        for name, row in self.controls.items():
+            if retained._physical(self.root, self.root / name) != row:
+                raise ValueError('current control input changed during retained execution: ' + name)
+            if retained._physical(projection, projection / name) != self.projected_controls[name]:
+                raise ValueError('retained control input changed in its data projection: ' + name)
+
+    def run(self, result, debug=False):
+        before = result.testsRun
+        try:
+            self.verify_current()
+            returned = super().run(result, debug)
+            self.executed_original_tests = result.testsRun - before
+            self.verify_current()
+            return returned
+        finally:
+            close_history(self.saved.source8_builder_history)
+            self.directory.cleanup()
+
+
+def retained_independent_suite(root, *, loader=None, original=None):
+    """Select the complete original15 domain without changing any original assertion."""
+    root = Path(root).resolve(strict=True)
+    if history.pin((root / history.DISPATCH).read_bytes()) != history.CURRENT[history.DISPATCH]:
+        if original is not None:
+            return original
+        raise ValueError('current independent control adapter requires its exact current dispatch')
+    loader = unittest.defaultTestLoader if loader is None else loader
+    _, saved = generation.prepare(root)
+    directory = tempfile.TemporaryDirectory(prefix='hia-original-independent-controls-')
+    projection = Path(directory.name).resolve(strict=True)
+    try:
+        if type(saved.source8_builder_history) is not history.DispatchIdentityHistory:
+            raise ValueError('current independent controls selected another source history')
+        controls = {name: retained._physical(root, root / name) for name in CONTROL_PINS}
+        projected_controls = dict(controls)
+        raw, mode = controls[_LEGACY_CONTROL]
+        projected_controls[_LEGACY_CONTROL] = retained_control_source(raw), mode
+        for name, (raw, _) in projected_controls.items():
+            if history.pin(raw) != CONTROL_PINS[name]:
+                raise ValueError('retained independent control authority differs: ' + name)
+        predecessor = dict(saved._initial)
+        for name, raw in saved.source8_builder_history._restored.items():
+            predecessor[name] = raw, predecessor[name][1]
+        # The unchanged mode controls replay the fixed Git mode 100644 domain.
+        # They use chmod(0600) as a mutation; current physical modes stay intact.
+        for name in (retained.SELF, retained.FIXTURE, *retained.AUTHORITIES, *retained.CURRENT):
+            predecessor[name] = predecessor[name][0], 0o644
+        install(projection, predecessor | projected_controls)
+        module = types.ModuleType('retained_source8_independent_controls')
+        module.__file__ = str(projection / _LEGACY_CONTROL)
+        exec(compile(projected_controls[_LEGACY_CONTROL][0], module.__file__, 'exec',
+                     dont_inherit=True), module.__dict__)
+        module.ROOT = projection
+        tests = [
+            loader.loadTestsFromTestCase(module.IndependentDispatchHistoryTests),
+            loader.loadTestsFromTestCase(module.IndependentDispatchGenerationTests),
+        ]
+        suite = _RetainedIndependentSuite(tests, saved, directory, controls,
+                                         projected_controls, root)
+        if suite.countTestCases() != 15:
+            raise ValueError('complete original independent control selection differs')
+        suite.verify_current()
+        return suite
+    except BaseException:
+        close_history(saved.source8_builder_history)
+        directory.cleanup()
+        raise
+
+
 class DispatchIdentityHistoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -307,43 +415,22 @@ class DispatchIdentityGenerationTests(unittest.TestCase):
             generation.verify_unchanged(saved)
 
     def test_all_fifteen_unchanged_independent_controls_run_in_complete_predecessor_projection(self):
-        _, saved = self.prepare()
-        controls = {name: retained._physical(ROOT, ROOT / name) for name in CONTROL_PINS}
-        for name, (raw, _) in controls.items():
-            self.assertEqual(history.pin(raw), CONTROL_PINS[name])
-        directory = tempfile.TemporaryDirectory(prefix='hia-original-independent-controls-')
-        self.addCleanup(directory.cleanup)
-        projection = Path(directory.name).resolve(strict=True)
-        predecessor = dict(saved._initial)
-        for name, raw in self.restored.items():
-            predecessor[name] = (raw, predecessor[name][1])
-        # Every retained reader input was Git100644 at the fixed e7f source.
-        # Recreate that historical mode domain explicitly: the unchanged tests
-        # use chmod(0600) as their mutation, including under a host umask of077.
-        # Current physical source modes remain captured and checked separately.
-        for name in (retained.SELF, retained.FIXTURE, *retained.AUTHORITIES, *retained.CURRENT):
-            predecessor[name] = (predecessor[name][0], 0o644)
-        install(projection, predecessor | controls)
-        name = 'tests/test_hia_source8_independent_dispatch_history.py'
-        module = types.ModuleType('retained_source8_independent_controls')
-        module.__file__ = str(projection / name)
-        exec(compile(controls[name][0], str(projection / name), 'exec', dont_inherit=True),
-             module.__dict__)
-        module.ROOT = projection
-        suite = unittest.TestSuite([
-            unittest.defaultTestLoader.loadTestsFromTestCase(module.IndependentDispatchHistoryTests),
-            unittest.defaultTestLoader.loadTestsFromTestCase(module.IndependentDispatchGenerationTests),
-        ])
+        current = (ROOT / _LEGACY_CONTROL).read_bytes()
+        original = retained_control_source(current)
+        self.assertEqual(history.pin(original), CONTROL_PINS[_LEGACY_CONTROL])
+        self.assertEqual(retained_control_source(original), original)
+        for changed in (current[:-1], current + b'\n',
+                        current.replace(b'def load_tests(', b'def lost_tests(', 1)):
+            with self.subTest(pin=history.pin(changed)), self.assertRaises(ValueError):
+                retained_control_source(changed)
+        suite = retained_independent_suite(ROOT)
         self.assertEqual(suite.countTestCases(), 15)
         stream = io.StringIO()
         result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
         self.assertEqual(result.testsRun, 15)
+        self.assertEqual(suite.executed_original_tests, 15)
         self.assertEqual(result.skipped, [])
         self.assertTrue(result.wasSuccessful(), stream.getvalue())
-        generation.verify_unchanged(saved)
-        for name, row in controls.items():
-            self.assertEqual(retained._physical(ROOT, ROOT / name), row)
-            self.assertEqual(retained._physical(projection, projection / name), row)
 
 
 if __name__ == '__main__':

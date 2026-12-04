@@ -125,4 +125,4 @@ Development commands, with a new output directory for each invocation:
 
 The source and binary pins, original fixture identity, concrete evidence paths
 and outstanding integration boundaries are in
-HIA_NATIVE_CLANG_CAPTURE_QUALIFICATION.json.
+[HIA_NATIVE_CLANG_CAPTURE_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_CLANG_CAPTURE_QUALIFICATION.json).

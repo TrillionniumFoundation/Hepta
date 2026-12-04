@@ -48,6 +48,9 @@ on:
       - 'tools/hia_current_source_generation.py'
       - 'tools/hia_source8_independent_dispatch_history.py'
       - 'tests/test_hia_source8_independent_dispatch_history.py'
+      - 'tools/hia_source8_dispatch_identity_history.py'
+      - 'tests/fixtures/hia_source8_dispatch_identity_history_v1.json'
+      - 'tests/test_hia_source8_dispatch_identity_history.py'
       - 'tests/fixtures/hia_source8_independent_dispatch_history_v1.json'
       - 'tools/qualify_hia_service_bootstrap_callers.py'
       - 'tools/read_hia_service_bootstrap.py'
@@ -75,7 +78,10 @@ jobs:
         with:
           python-version: '3.12.14'
       - name: Verify independent dispatch and retained Source8 source custody
-        run: python -B -m unittest tests.test_hia_source8_independent_dispatch_history -v
+        run: |
+          set -euo pipefail
+          python -B -m unittest tests.test_hia_source8_independent_dispatch_history -v
+          python -B -m unittest tests.test_hia_source8_dispatch_identity_history -v
       - name: Bind the clean exact source and original construction roots
         id: inputs
         shell: bash

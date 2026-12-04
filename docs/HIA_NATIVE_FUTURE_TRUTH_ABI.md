@@ -55,7 +55,7 @@ Its sole Value body is the independently qualified fifteen-role product.
 Only Value, Future owner and the logical cleanup slot replace the frozen
 managed-binder inputs. Original 4 MiB role and 16 MiB text limits remain
 unchanged; exact compiler, body, native packer, linker and source pins are in
-HIA_NATIVE_FUTURE_TRUTH_COMPONENT.json.
+[HIA_NATIVE_FUTURE_TRUTH_COMPONENT.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_FUTURE_TRUTH_COMPONENT.json).
 
 ## Actual qualification
 

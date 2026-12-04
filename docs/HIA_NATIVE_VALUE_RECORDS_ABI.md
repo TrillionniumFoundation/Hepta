@@ -31,4 +31,4 @@ A successful `HIABVR01` reply has the selected ABI function index at 56, payload
 
 Operation 47 returns the count at reply offset 48. An enclosing owner must prevent concurrent admission before using it for destruction. Q02 anchor consumption does not prove all references have gone; final cleanup still uses its attested consumed/known/pending protocol and operation 31.
 
-[HIA_NATIVE_VALUE_RECORDS_QUALIFICATION.json](HIA_NATIVE_VALUE_RECORDS_QUALIFICATION.json) records the actual native construction and primitive comparison checkpoint. Final original campaigns and enclosing call integration remain explicit pending gates.
+[HIA_NATIVE_VALUE_RECORDS_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_VALUE_RECORDS_QUALIFICATION.json) records the actual native construction and primitive comparison checkpoint. Final original campaigns and enclosing call integration remain explicit pending gates.

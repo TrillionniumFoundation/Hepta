@@ -180,7 +180,7 @@ and requires an actual observation mismatch before publishing its model.
 ## Construction and qualification
 
 The final native source is 375940 bytes; the flat is 444161 bytes. Exact hashes
-and evidence digests are in `HIA_GENERAL_CNF_NATIVE.json`. Actual construction
+and evidence digests are in [HIA_GENERAL_CNF_NATIVE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_GENERAL_CNF_NATIVE.json). Actual construction
 ran the qualified HIA assembly frontend, HIA reference-wire projector, and
 independent HIA endian seed backend as three sealed native executables with an
 empty PATH. All Core, wire, and final flat bytes matched the separately built

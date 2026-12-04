@@ -141,7 +141,7 @@ qualification reports; it does not activate this checkpoint.
   graphs, 31 refusals and 487 sources / 1463 exact selection-only records.
 
 The general component's additional original, randomized, capacity and native
-construction evidence is in `HIA_GENERAL_CNF_NATIVE.json`. These results do not
+construction evidence is in [HIA_GENERAL_CNF_NATIVE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_GENERAL_CNF_NATIVE.json). These results do not
 guarantee that every admitted query completes within a given time/allocation
 budget. No test is described as a complete public native runtime, cold release
 gate or final publication. Failed development reports remain

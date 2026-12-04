@@ -112,7 +112,7 @@ profile limit or workspace requirement changed.
 The shared admission and reference projector received matching scan
 improvements. Their current source pins, original semantic checks, private
 collision and minimum-workspace comparisons are in
-`HIA_NATIVE_PROOF_LOOKUP.json`. Python authored source and ran independent
+[HIA_NATIVE_PROOF_LOOKUP.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_PROOF_LOOKUP.json). Python authored source and ran independent
 development comparisons; the emitted HIA components execute without Python.
 Earlier failed development fixtures and build reports remain external
 evidence until final closeout.

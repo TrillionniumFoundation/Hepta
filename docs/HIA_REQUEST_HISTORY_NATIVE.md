@@ -149,7 +149,7 @@ original lock checksums. The reference project, complete inputs and observations
 are retained under `tests/fixtures/hia_request_history_oracle`; they are not
 installed native runtime components.
 
-See `HIA_REQUEST_HISTORY_NATIVE_QUALIFICATION.json` and
+See [HIA_REQUEST_HISTORY_NATIVE_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_REQUEST_HISTORY_NATIVE_QUALIFICATION.json) and
 `evidence/hia-request-history/` for actual product pins and per-scope results.
 
 ## Integration boundary

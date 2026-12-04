@@ -30,4 +30,4 @@ The exports author now exposes publish_reference_bundle and qualify_exports_from
 
 ## Evidence scope
 
-HIA_COLD_OBSERVERS_NATIVE_QUALIFICATION.json records report paths, hashes and exact phase timings. Original and failed development evidence remains preserved. These checks close the observer/reference and strict-owned inspection components; final nineteen-family orchestration, source-only cold export, final installation and repository retirement remain separate gates.
+[HIA_COLD_OBSERVERS_NATIVE_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_COLD_OBSERVERS_NATIVE_QUALIFICATION.json) records report paths, hashes and exact phase timings. Original and failed development evidence remains preserved. These checks close the observer/reference and strict-owned inspection components; final nineteen-family orchestration, source-only cold export, final installation and repository retirement remain separate gates.

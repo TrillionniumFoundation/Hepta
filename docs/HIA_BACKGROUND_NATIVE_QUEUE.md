@@ -3,7 +3,7 @@
 This checkpoint qualifies the queue kernel. It does not claim that the complete
 BackgroundOptimizer, native pthread worker, job/accounting owner or rank/runtime
 integration is complete. The original semantic/test map remains in
-HIA_BACKGROUND_NATIVE_PLAN.json.
+[HIA_BACKGROUND_NATIVE_PLAN.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_BACKGROUND_NATIVE_PLAN.json).
 
 The actual HIA component owns a capacity of one through eight pending jobs,
 including the active job. Cancellation never releases that capacity itself.

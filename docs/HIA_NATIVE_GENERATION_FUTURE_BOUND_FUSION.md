@@ -43,7 +43,7 @@ their Value entry equals the Runtime entry, and their Value arena is the
 owner's actual arena at offset 512. These checks do not substitute for the
 pending full public Runtime, Future or background API gates.
 
-See `HIA_NATIVE_GENERATION_FUTURE_BOUND_FUSION_QUALIFICATION.json` for exact
+See [HIA_NATIVE_GENERATION_FUTURE_BOUND_FUSION_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_GENERATION_FUTURE_BOUND_FUSION_QUALIFICATION.json) for exact
 source and product hashes, captured build provenance and retained evidence.
 
 ## Reproduction

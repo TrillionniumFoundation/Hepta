@@ -78,7 +78,7 @@ unknown outcomes remained isolated without duplicate effects. These controls
 are not claimed as kernel fault tests.
 
 The exact evidence and preserved unsuccessful development-runner attempts are
-recorded in HIA_NATIVE_VERIFIER_RETIREMENT_QUALIFICATION.json. Existing native
+recorded in [HIA_NATIVE_VERIFIER_RETIREMENT_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_VERIFIER_RETIREMENT_QUALIFICATION.json). Existing native
 source, original assertions, compiler limits, and original test domains were
 not changed to accommodate those runner failures.
 

@@ -277,7 +277,7 @@ capsule from actual HIA, then cover:
   exact new response profiles.
 
 Development source verification is recorded separately in
-`HIA_BACKGROUND_NATIVE_FUTURE_DROP_OFFLINE.json`; it is not any of the live
+[HIA_BACKGROUND_NATIVE_FUTURE_DROP_OFFLINE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_BACKGROUND_NATIVE_FUTURE_DROP_OFFLINE.json); it is not any of the live
 gates above. The offline author-transition matrix checks the new wire and
 continuation facts without executing allocation, memory effects, syscalls,
 callee policies, or native code. It does not establish actual concurrency or

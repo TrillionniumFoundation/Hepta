@@ -11,7 +11,7 @@ matching complete eleven-role Value image under CPython 3.14.4: all 5397
 original boundary comparisons and the empty-cleanup case passed, for 5398
 policy calls and 11655 actual Value calls. The 24 original native packer cases
 also passed. These results are recorded in
-HIA_BACKGROUND_NATIVE_COMPONENT_CONSTRUCTION.json.
+[HIA_BACKGROUND_NATIVE_COMPONENT_CONSTRUCTION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_BACKGROUND_NATIVE_COMPONENT_CONSTRUCTION.json).
 
 This qualifies the options boundary through the first Path call. The original
 runtime type fixture is used only to reach that boundary; it does not establish

@@ -27,7 +27,7 @@ The actual counterfactual gate delayed provider allocation by 200 ms under a 100
 | Actual entry-time counterfactual | 2 cases using a real delayed malloc effect |
 | Legacy effects on the same new policy | 17 original actual-effect groups |
 
-The image is 8,020,752 bytes, SHA256 `64a092a0b4bd028d37c9c815e08cb892a59c458b08e2c67351bcf565f06991a0`. Its 48 role pins, actual native packing and linking receipts, complete individual reports and development qualification programs are preserved in [HIA_MULTIVERSION_BACKGROUND_RUNTIME.json](HIA_MULTIVERSION_BACKGROUND_RUNTIME.json).
+The image is 8,020,752 bytes, SHA256 `64a092a0b4bd028d37c9c815e08cb892a59c458b08e2c67351bcf565f06991a0`. Its 48 role pins, actual native packing and linking receipts, complete individual reports and development qualification programs are preserved in [HIA_MULTIVERSION_BACKGROUND_RUNTIME.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_MULTIVERSION_BACKGROUND_RUNTIME.json).
 
 ## Errors and remaining obligations
 

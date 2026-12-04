@@ -83,7 +83,7 @@ Public front-end requirements: same immutable raw inputs, same captured/sealed n
 
 ## Qualification and limitations
 
-The sealed 494833 compiler built the current receipt source (442692 bytes) within the unchanged 65-function / 1289-block / 7816-operation profile. Exact source, compiler, product, and original-oracle report identities are recorded in HIA_PUBLIC_PROOF_RECEIPT_QUALIFICATION.json.
+The sealed 494833 compiler built the current receipt source (442692 bytes) within the unchanged 65-function / 1289-block / 7816-operation profile. Exact source, compiler, product, and original-oracle report identities are recorded in [HIA_PUBLIC_PROOF_RECEIPT_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_PUBLIC_PROOF_RECEIPT_QUALIFICATION.json).
 
 The original ASCII private selector remains bounded at 128 bytes, with zero length meaning None. The outer typed owner must use the common public_proof_typed/public_proof_values components to preserve empty strings, non-string values, exact timeout types and their original validation order. The older action3 ASCII selector alone is not a substitute for that typed selection sequence. The complete original normalizer diagnostic bound and immutable deadline behavior are documented below and in HIA_PUBLIC_PROOF_DEADLINE.md. Final unified public/MV integration and release activation are separate gates.
 

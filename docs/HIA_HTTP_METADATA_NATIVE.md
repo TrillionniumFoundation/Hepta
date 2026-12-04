@@ -56,7 +56,7 @@ original HTTP empty-event tombstone behavior.
 
 ## Construction and evidence
 
-`HIA_HTTP_METADATA_NATIVE_QUALIFICATION.json` pins the exact source inputs,
+[HIA_HTTP_METADATA_NATIVE_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_HTTP_METADATA_NATIVE_QUALIFICATION.json) pins the exact source inputs,
 native products, full original Rust observations, and component control reports.
 The builder takes explicit bootstrap, controller bundle, and audit executable
 paths. It checks the copied controller manifest, the prior controller source

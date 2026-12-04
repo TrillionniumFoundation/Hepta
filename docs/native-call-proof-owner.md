@@ -7,7 +7,7 @@ The sealed HIA-native direct-call owner is qualified for its private framed ABI.
 - Image: 3272019 bytes, SHA-256 4073a3a1092cc33ca724544347d68f0a960e3312455a525e324c65c2fa5ce917.
 - The native source compiler compiled the ten embedded HIA roles and HIA packer. The native packer output was byte-for-byte equal to independent mechanical layout.
 - Execution used an anonymous sealed captured ELF and empty PATH. Original Python/Z3/Core VM were independent development oracles, never native runtime dependencies.
-- The role inventory and exact source/evidence digests are in native-call-proof-owner.json.
+- The role inventory and exact source/evidence digests are in [native-call-proof-owner.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/native-call-proof-owner.json).
 
 ## Semantics and limits
 

@@ -64,7 +64,7 @@ another partial request. Original raw Rust observations are retained.
 
 ## Evidence and limits
 
-See `HIA_USAGE_NATIVE_QUALIFICATION.json` for exact source/product pins and
+See [HIA_USAGE_NATIVE_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_USAGE_NATIVE_QUALIFICATION.json) for exact source/product pins and
 committed construction, raw observations and control reports. The four fixed
 native bootstrap roots assemble, project, emit and pack all test executables.
 The component does not borrow a prior full-cold qualification.

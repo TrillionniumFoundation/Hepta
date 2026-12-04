@@ -54,5 +54,5 @@ The prior candidate/observation and post-freeze option behavior is unchanged.
 fragments, including 291 before-freeze checks.
 
 Exact source and flat hashes and external evidence hashes are recorded in
-HIA_NDU_RANK_OWNER_SUPPORT_QUALIFICATION.json. The original 128-function,
+[HIA_NDU_RANK_OWNER_SUPPORT_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NDU_RANK_OWNER_SUPPORT_QUALIFICATION.json). The original 128-function,
 1536-block, 8192-operation and 16-block-parameter source limits were not widened.

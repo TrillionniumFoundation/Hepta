@@ -103,7 +103,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python tools/qualify_hia_generation_lease
   --output /absolute/path/to/new-qualification-directory
 ```
 
-The output directory must be new. The driver verifies the compiler pin and records every input source and flat pin, both carrier builds, executable image pins, baseline failure, original-class comparisons, negative controls, native calls, finalizer state, and limits of the claim in `qualification.json`. Its committed record is `docs/HIA_GENERATION_LEASE_PUBLIC_LIFECYCLE.json`.
+The output directory must be new. The driver verifies the compiler pin and records every input source and flat pin, both carrier builds, executable image pins, baseline failure, original-class comparisons, negative controls, native calls, finalizer state, and limits of the claim in `qualification.json`. Its committed record is [docs/HIA_GENERATION_LEASE_PUBLIC_LIFECYCLE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_GENERATION_LEASE_PUBLIC_LIFECYCLE.json).
 
 ## Native packing and integration requirements
 

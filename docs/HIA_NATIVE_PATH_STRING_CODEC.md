@@ -44,7 +44,7 @@ a lexical path longer than 4096 bytes, loops, surrogateescape, adjacent lone
 surrogates, embedded NUL, and descriptor retirement. The input to the resolver
 uses this codec's actual WTF-8 output so adjacent lone surrogates retain their
 original identity. Construction and terminal job evidence are recorded in
-HIA_NATIVE_PATH_INTEGRATION_QUALIFICATION.json. Shared-library linking is an
+[HIA_NATIVE_PATH_INTEGRATION_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_PATH_INTEGRATION_QUALIFICATION.json). Shared-library linking is an
 external qualification step; production construction uses the HIA packer.
 
 These results qualify the codec and resolver packaging components. Public

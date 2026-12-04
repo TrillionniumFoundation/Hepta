@@ -104,4 +104,4 @@ and exact allocation/free balance, including 1,001 simultaneous references.
 Twenty-four native packaging cases verify exact ET_REL/shared ELF bytes,
 mechanical provenance, private framing, short outputs, transactional refusal
 and the original role capacities. All passed; complete reports and source pins
-are embedded in `HIA_MULTIVERSION_VALUES_NATIVE.json`.
+are embedded in [HIA_MULTIVERSION_VALUES_NATIVE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_MULTIVERSION_VALUES_NATIVE.json).

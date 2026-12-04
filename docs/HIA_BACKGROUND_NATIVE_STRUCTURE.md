@@ -107,7 +107,7 @@ decoded string representation from JSON text syntax: the syntax decoder
 refuses lone surrogate escapes, while the structure leaf preserves the
 original surrogate-versus-byte-budget order for an owned decoded span.
 
-HIA_BACKGROUND_NATIVE_STRUCTURE.json records complete actual source,
+[HIA_BACKGROUND_NATIVE_STRUCTURE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_BACKGROUND_NATIVE_STRUCTURE.json) records complete actual source,
 construction, output and report pins. Earlier author-only syntax failures
 are retained in the external v1/v2 construction directories. No limit,
 original test, syntax check or source-capture requirement was weakened.

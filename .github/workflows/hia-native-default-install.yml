@@ -28,6 +28,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
+      - name: Install pinned qualification prerequisites
+        run: python -B -m pip install setuptools==78.1.1 wheel==0.46.3 jsonschema==4.26.0
       - name: Prepare isolated source and evidence directories
         shell: bash
         run: |
@@ -53,7 +55,6 @@ jobs:
             --build-default --reuse-cold-for-false \
             2>&1 | tee "$RUNNER_TEMP/hia-native-default-install.log"
       - name: Require both complete native installation outcomes
-        if: ${{ !cancelled() }}
         shell: bash
         run: |
           python -I -B - <<'PY'

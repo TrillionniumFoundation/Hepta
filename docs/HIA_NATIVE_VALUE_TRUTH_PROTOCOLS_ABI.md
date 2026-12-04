@@ -3,7 +3,7 @@
 This checkpoint retains the fifteen-role HIABVP08 layout, original compiler,
 4 MiB role bound and 16 MiB enclosing text bound. Its complete construction,
 source pins and unchanged regression evidence are recorded in
-HIA_NATIVE_VALUE_TRUTH_PROTOCOLS_COMPONENT.json. The canonical current Value
+[HIA_NATIVE_VALUE_TRUTH_PROTOCOLS_COMPONENT.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_VALUE_TRUTH_PROTOCOLS_COMPONENT.json). The canonical current Value
 product is HIA_NATIVE_VALUE_RESOURCE_QUALIFICATION.json.
 
 ## Last external reference and descendant cycles

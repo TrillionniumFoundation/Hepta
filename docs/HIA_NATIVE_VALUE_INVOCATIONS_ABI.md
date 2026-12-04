@@ -7,7 +7,7 @@ owner to compile HIA function bodies, create real function and bound-method
 objects, execute generic Value calls, propagate actual exception objects, and
 retire code, continuations, temporary capabilities, and call mappings.
 The corresponding exact construction and gate evidence is in
-HIA_NATIVE_VALUE_INVOCATIONS_COMPONENT.json. The canonical current Value
+[HIA_NATIVE_VALUE_INVOCATIONS_COMPONENT.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_VALUE_INVOCATIONS_COMPONENT.json). The canonical current Value
 construction is HIA_NATIVE_VALUE_RESOURCE_QUALIFICATION.json.
 
 The component gate invokes the entry captured by the actual native sidecar

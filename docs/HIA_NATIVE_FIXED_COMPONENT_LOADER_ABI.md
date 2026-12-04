@@ -2,7 +2,7 @@
 
 ## Qualification and scope
 
-This component implements actual HIA policy for admission, native dynamic loading, borrowed image custody and observed image retirement. Its five-role standalone image has passed the 16 actual kernel/filesystem/concurrency groups recorded in HIA_NATIVE_FIXED_COMPONENT_LOADER_QUALIFICATION.json. Both native packer profiles have passed their original compiler and bounded packer gates.
+This component implements actual HIA policy for admission, native dynamic loading, borrowed image custody and observed image retirement. Its five-role standalone image has passed the 16 actual kernel/filesystem/concurrency groups recorded in [HIA_NATIVE_FIXED_COMPONENT_LOADER_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_FIXED_COMPONENT_LOADER_QUALIFICATION.json). Both native packer profiles have passed their original compiler and bounded packer gates.
 
 The qualification fixture loads an actual previously qualified native recursive-directory cleanup DSO from a generated fixed catalog and invokes its real native export. It does not register Python callbacks or fabricate syscall, loader, mapping, borrow or retirement replies.
 

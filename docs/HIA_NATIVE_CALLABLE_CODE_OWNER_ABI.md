@@ -15,7 +15,7 @@ callable driver. They are not claimed by this component.
 
 The qualified flat product is 911408 bytes, SHA-256
 5c697d03e0f9308b3ca92052646b5dd7ec542610bcb1b7ff301c239da3b4dc64.
-HIA_NATIVE_CALLABLE_CODE_OWNER_COMPONENT.json binds construction sources,
+[HIA_NATIVE_CALLABLE_CODE_OWNER_COMPONENT.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_CALLABLE_CODE_OWNER_COMPONENT.json) binds construction sources,
 all compiled roles, both packed products, and all 25 qualification groups.
 
 ## Entry and construction

@@ -81,7 +81,7 @@ One absolute deadline is checked throughout capture, retry, polling, and final s
 
 ## Qualification
 
-The exact qualified product, native source/flat pins, report hashes, and case names are in `HIA_MULTIVERSION_PREPARE_PROCESS_NATIVE_QUALIFICATION.json`.
+The exact qualified product, native source/flat pins, report hashes, and case names are in [HIA_MULTIVERSION_PREPARE_PROCESS_NATIVE_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_MULTIVERSION_PREPARE_PROCESS_NATIVE_QUALIFICATION.json).
 
 The four-role image passed 57 actual-process cases, 52 private boundary controls, 36 fault/short-write controls, and 16 native packaging controls. The actual cases include all four fixed argv values, the exact environment, both streams through 64 MiB, real seven-byte pipe writes, nonzero exit and signals, stream-cap overflow, cancellation, absolute deadlines, closed streams with a live child, process-group descendants, real normalizer/diagnostic/proof/builder images, and eight concurrent workspaces.
 

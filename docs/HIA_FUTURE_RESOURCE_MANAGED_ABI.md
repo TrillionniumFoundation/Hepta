@@ -2,7 +2,7 @@
 
 This checkpoint binds the HIA Future implementation to one native Value arena.
 It proves the component behaviors in
-`HIA_NATIVE_FUTURE_RESOURCE_OWNER_MANAGED.json`. It does not mark the whole
+[HIA_NATIVE_FUTURE_RESOURCE_OWNER_MANAGED.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_FUTURE_RESOURCE_OWNER_MANAGED.json). It does not mark the whole
 public Future, background optimizer, trusted production initializer, or native
 callable dispatcher as complete.
 

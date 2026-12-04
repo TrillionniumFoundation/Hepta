@@ -2,7 +2,7 @@
 
 This component qualification covers real HIA policies, fixed mechanical bridges,
 native packing/linking, and the actual operating system behavior recorded in
-HIA_NATIVE_GENERATION_LEASE_PATH_TEMPDIR_QUALIFICATION.json. It does not qualify the
+[HIA_NATIVE_GENERATION_LEASE_PATH_TEMPDIR_QUALIFICATION.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_GENERATION_LEASE_PATH_TEMPDIR_QUALIFICATION.json). It does not qualify the
 public ScalarMultiversionRuntime constructor, arbitrary __fspath__ methods, or
 native exception object construction. Those enclosing interfaces must retain
 these components until their actual cleanup acknowledgements.

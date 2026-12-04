@@ -64,7 +64,7 @@ component runs reused already qualified independent reference inputs for
 performance measurement and are not the complete fresh cold replay.
 
 The machine-readable source/product identities and these qualification pins
-are in `HIA_COLD_ARCHIVE_BACKREF_NATIVE.json`. Independent malformed-reference,
+are in [HIA_COLD_ARCHIVE_BACKREF_NATIVE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_COLD_ARCHIVE_BACKREF_NATIVE.json). Independent malformed-reference,
 selector-collision and live snapshot ABA controls are separate qualification
 steps; neither these component receipts nor a format-only test replaces the
 complete 60-phase admission.

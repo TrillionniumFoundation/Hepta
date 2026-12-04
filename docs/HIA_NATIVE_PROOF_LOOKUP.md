@@ -36,7 +36,7 @@ contracts remain valid, including the previous minimum accepted extent.
 ## Current evidence
 
 Exact source, image, compiler and report hashes are recorded in
-`HIA_NATIVE_PROOF_LOOKUP.json`. A once-captured, sealed native source compiler
+[HIA_NATIVE_PROOF_LOOKUP.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_PROOF_LOOKUP.json). A once-captured, sealed native source compiler
 rebuilt all three emitted HIA sources with an empty PATH; every result matched
 the separately compiled image byte for byte.
 

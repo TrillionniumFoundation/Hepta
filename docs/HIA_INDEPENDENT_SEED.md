@@ -8,7 +8,7 @@ replay certificate has become a native certificate.
 The initial seed backend was compiled once by the independent general Core
 backend. The checked Core digest, machine text, object, linked image, toolchain,
 and loaded implementation digests are recorded in
-`HIA_INDEPENDENT_SEED_PROVENANCE.json`. The HIA seed backend then rebuilt itself
+[HIA_INDEPENDENT_SEED_PROVENANCE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_INDEPENDENT_SEED_PROVENANCE.json). The HIA seed backend then rebuilt itself
 with identical native bytes. It compiled all HIA assembly frontend, admission,
 canonicalization, reference projection, and packing kernels. No target compiler
 was used to build this source-to-B0 toolchain.
@@ -29,7 +29,7 @@ register and control-flow lowering, machine encoding, capacity accounting, and
 relocation in HIA. The original numeric machine encoding owner is embedded in
 its HIA source; it is independent of the selfhost compiler's emitter.
 
-`HIA_INDEPENDENT_SEED_PROFILE.json` describes the finite accepted profile and
+[HIA_INDEPENDENT_SEED_PROFILE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_INDEPENDENT_SEED_PROFILE.json) describes the finite accepted profile and
 fixed limits. This bootstrap backend handles unsigned scalars, single-result
 functions, branches, calls, and borrowed byte views. It deliberately refuses
 owned allocation, loans, chains, signed operations, checked arithmetic, and

@@ -30,6 +30,6 @@ Resolution errors are evaluated in the original order. In particular, cwd resolu
 
 ## Qualification and scope
 
-The fixed source and flat pins, compiler identity, and three actual reports are recorded in HIA_NATIVE_PATH_RESOLVE.json. The current component passed 223 filesystem comparisons against CPython 3.14, 124 actual native borrowed-view and lifetime controls, and 207 Unicode diagnostic comparisons, including adjacent lone surrogates, supplementary scalars, surrogateescape bytes, long cwd, and partial cancellation. These reports cover this component only. They do not claim a complete rank caller, background optimizer, or final production installation.
+The fixed source and flat pins, compiler identity, and three actual reports are recorded in [HIA_NATIVE_PATH_RESOLVE.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/HIA_NATIVE_PATH_RESOLVE.json). The current component passed 223 filesystem comparisons against CPython 3.14, 124 actual native borrowed-view and lifetime controls, and 207 Unicode diagnostic comparisons, including adjacent lone surrogates, supplementary scalars, surrogateescape bytes, long cwd, and partial cancellation. These reports cover this component only. They do not claim a complete rank caller, background optimizer, or final production installation.
 
 The retained Python author is a development author. Production construction compiles examples/hia_bootstrap/native_path_resolve.hepta; runtime resolution requires no Python process.
