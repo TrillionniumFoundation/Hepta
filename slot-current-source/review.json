@@ -1,0 +1,240 @@
+{
+  "schema": "hepta.hia.slot-current-source-relation-candidate-review.v1",
+  "basis_commit": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9",
+  "basis_tree": "59f4552d0794d6c2a206624d8858bc62b90de410",
+  "scope": "SOURCE_AND_DATA_ONLY",
+  "status": "CANDIDATE_SOURCE_CONTROLS_PASS_PENDING_INTEGRATION_AND_ORIGINAL_NATIVE4",
+  "source_subset_files": 27,
+  "original_failure": {
+    "commit": "398a5507e1b141028d8df4c5348bc968c4817dc9",
+    "workflow_run": 47273325570,
+    "job": 144840974897,
+    "step": 190,
+    "original_error": "ValueError: current Slot terminal caller differs",
+    "method": "test_03_actual_wheel_original_worker_v5_source_and_unknown_replay",
+    "child_seconds": 0.126708009,
+    "original_child_budget_seconds": 1800,
+    "original_cleanup_budget_seconds": 5,
+    "historical_failure_relabelled": false
+  },
+  "changes": {
+    "all_eight_declared_terminal_sources_unchanged": true,
+    "basis_commit": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9",
+    "changes": [
+      {
+        "after": {
+          "bytes": 16183,
+          "git_blob": "fcabef691ed173f5dc04d2654cd79f64b2c1f577",
+          "sha256": "7539547663963a6ace7e1aef6f7df84dcb149f4611495fc9ddb6251763c60a6a"
+        },
+        "before": null,
+        "diff": {
+          "bytes": 16570,
+          "git_blob": "06e62789b5c4f8ac8fd3f1b8c42b772e5fe9dee8",
+          "sha256": "421c8ebfe56c7fcb744efe9f931ad475dbbceac7016d1aeb9bdd0fb2735542d9"
+        },
+        "path": "tests/fixtures/hia_slot_terminal_source_fixture_v2.json"
+      },
+      {
+        "after": {
+          "bytes": 9293,
+          "git_blob": "911dbe89ec697582e59f50234904bf4f5978da94",
+          "sha256": "13149e93e832bb5c7810dbe034b7a39b621d96e7df35a0c3bce810df50811523"
+        },
+        "before": {
+          "bytes": 8997,
+          "git_blob": "fae0ea1a95fc2615dcafad54454ae7762c3f70e2",
+          "sha256": "a356d933f72898d11021ceae6b6e2f66673e63d8bd116f92a40d5898a6a43660"
+        },
+        "diff": {
+          "bytes": 2217,
+          "git_blob": "17e76345205306d46b23eb4c0bbc5858890b5a65",
+          "sha256": "77b210e67e4245a8e168e11f0a693e7fb68732ad75d4826b84ba432dbd035cda"
+        },
+        "path": "tests/hia_slot_terminal_source_fixture.py"
+      },
+      {
+        "after": {
+          "bytes": 23454,
+          "git_blob": "b26ca6ea41ff1f34e2b091d3bf36dac2eb0f99e6",
+          "sha256": "6388bf2e99ccad26c0603f28275ae7ad88c6b8e301d27b0340535b7f88f6381b"
+        },
+        "before": {
+          "bytes": 13669,
+          "git_blob": "d22f6dec1a71799ed62e89e332a26ee2e950c525",
+          "sha256": "07f42bfece653bfc77f319083d1ad0e5765aeca27a71210afca4b52910c56c53"
+        },
+        "diff": {
+          "bytes": 11209,
+          "git_blob": "d011b756e533bf3dd6f96a33a3419d4cce6873d1",
+          "sha256": "2e6354071c7cd91d720f1feefe76ad547551d40a8e39caa10f08bd944e092e1a"
+        },
+        "path": "tests/hia_slot_worker_terminal.py"
+      },
+      {
+        "after": {
+          "bytes": 18055,
+          "git_blob": "2e9f0016b0099ad2f8148ad3c6e79f6e7bf71fbb",
+          "sha256": "2c2680a13b52274edf70440c774f8ae97d760aeabfa95b499bc192594dd10e30"
+        },
+        "before": {
+          "bytes": 8574,
+          "git_blob": "4d341b0dfb82dd2b0df738a95f526d76a9e9a8be",
+          "sha256": "591fcdd83606152ebe8f9c5d615029b87587e01c27bedd1771b9ad797585e752"
+        },
+        "diff": {
+          "bytes": 10924,
+          "git_blob": "382f31a51a1f4170671321b9c388ed5f9beda872",
+          "sha256": "cc240b8bfcb6f4e722fc8ddec287fe5b11d0fd39da1a7e922b86585c99c97266"
+        },
+        "path": "tools/read_hia_slot_worker_terminal.py"
+      }
+    ],
+    "current_relations": {
+      "bytes": 6679,
+      "git_blob": "326c1d6fce8156222d4fd8dfa09153a0b90aa2b0",
+      "sha256": "903fa26083c34c7c07286eebd786c409f6e16179336b43c0783b4405c7e73d16"
+    },
+    "original_retained_fixture_v1_unchanged": true,
+    "original_source4_test_file_unchanged": true,
+    "original_terminal_authority_unchanged": true,
+    "product_or_native_executed": false,
+    "schema": "hepta.hia.slot-current-source-relation-candidate.v1",
+    "source_subset_only": true
+  },
+  "validation": {
+    "original_source4_before": {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-I",
+        "-B",
+        "/tmp/hia-slot-current-source-a0c846c577cc-v1/before-source/tools/run_hia_unittest_gate.py",
+        "tests.test_hia_slot_worker_terminal.SlotWorkerTerminalSourceTests"
+      ],
+      "cwd": "/tmp/hia-slot-current-source-a0c846c577cc-v1/before-source",
+      "elapsed_seconds": 0.12207367799965141,
+      "native_or_product_executed": false,
+      "original_source_methods_changed": false,
+      "returncode": 1,
+      "stderr": {
+        "bytes": 1551,
+        "sha256": "2678c94fd6d02379d367d62b16eaec14128e56d3bc466e8be121426eefb7384f"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "original_source4_after": {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-I",
+        "-B",
+        "/tmp/hia-slot-current-source-a0c846c577cc-v1/after-source/tools/run_hia_unittest_gate.py",
+        "tests.test_hia_slot_worker_terminal.SlotWorkerTerminalSourceTests"
+      ],
+      "cwd": "/tmp/hia-slot-current-source-a0c846c577cc-v1/after-source",
+      "elapsed_seconds": 0.20393215600051917,
+      "native_or_product_executed": false,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 960,
+        "sha256": "0168ec2e813ac6f95047615f52510a8e7037b015972bfe8cba43c863efeaf59a"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "actual_current_root8": {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-I",
+        "-B",
+        "/tmp/hia-slot-current-source-a0c846c577cc-v1/read_current_source_authority.py",
+        "/tmp/hia-slot-current-source-a0c846c577cc-v1/after-source",
+        "/tmp/hia-slot-current-source-a0c846c577cc-v1/current-source-after"
+      ],
+      "cwd": "/tmp/hia-slot-current-source-a0c846c577cc-v1/after-source",
+      "elapsed_seconds": 0.0903093720007746,
+      "native_or_product_executed": false,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 320,
+        "sha256": "edbc640039df3bff62591da64e6fbe85829e9e36b263daec6d43057ba9085acb"
+      }
+    },
+    "current_source_data_controls": {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/tmp/hia-slot-current-source-a0c846c577cc-v1/test_current_source_data_controls.py"
+      ],
+      "control_source": {
+        "bytes": 11544,
+        "git_blob": "b9966dd6c8f04432353545e3ca60960d4b2423af",
+        "sha256": "38952817dd747107ad2525609ad6382fd31329d7f1c464bc5a0b537f2a3ab4be"
+      },
+      "cwd": "/tmp/hia-slot-current-source-a0c846c577cc-v1",
+      "diagnostic_budget_seconds": 60,
+      "original_gate_budget_modified": false,
+      "product_or_native_executed": false,
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 1534,
+        "git_blob": "2b72ab22d9b5f00270c0ab73c7b119187ac2cfd5",
+        "sha256": "ff7a0ab350fbb730d883b0c6b6842f1c06d1da7136d72e974b20eab15096bbc9"
+      },
+      "stdout": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "wall_seconds": 0.5206459700002597
+    },
+    "original_four_method_bodies_and_file_unchanged": true,
+    "eight_authoritative_source_bodies_unchanged": true,
+    "two_complete_middle_endpoints_recovered_by_both_original_inverse_algorithms": true,
+    "all_eight_original_complete_sources_preserved": true,
+    "retained_comparison_stage_used_for_current_root8": false,
+    "producer_and_reader_complete_results_equal": true,
+    "captured_inputs_each_reader": 14,
+    "early_and_late_mutation_refusal_each_input_each_reader": true,
+    "selected_root_history_capture_checked": true,
+    "producer_and_reader_inverse_independence_checked": true,
+    "malformed_relations_each_original_inverse_checked": true,
+    "retained_controls_bind_both_executing_readers": true
+  },
+  "boundaries": {
+    "product_or_native_executed": false,
+    "worker_or_installed_artifact_executed": false,
+    "original_native4_or_native6_replaced": false,
+    "original_budget_changed": false,
+    "workflow_changed": false,
+    "historical_source_fixtures_modified": false,
+    "source_checkout_is_complete_repository": false,
+    "production_native_performance_claim": false,
+    "full_native_admission_closed": false
+  },
+  "complete_custody": {
+    "files": 89,
+    "logical_bytes": 1916430,
+    "all_local_file_sha256_verified": true,
+    "original_stdout_stderr_preserved_exactly": true,
+    "after_changes_files": 4,
+    "modified_existing_files": 3,
+    "new_fixture_files": 1
+  },
+  "rationale": [
+    "Two actual complete current caller files are missing from the terminal source predecessor chain. Both current full-file pins and both retained terminal endpoints remain explicit.",
+    "Each reader embeds the same fixed complete relation bytes among its already captured source inputs, uses its own unchanged inverse implementation, then executes the original terminal relation for all eight sources.",
+    "The installed/component predecessor helpers receive the selected root and captured reader so their full original fixtures are included in late stability checks.",
+    "The original retained Source4 controls use a new exact F22 physical fixture; the prior fixture remains byte-identical and every original test method is preserved.",
+    "Passing source/data admission does not establish the original actual installed Native4 method. Historical F21 Native4 and dependent lifetime HOLD remain original outcomes."
+  ]
+}
