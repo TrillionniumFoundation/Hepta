@@ -371,7 +371,10 @@ static NSDictionary *HIAValidateResult(id result, NSDictionary *request, NSStrin
             HIARequire(support != nil,@"private application support unavailable");
             int supportFD = open(support.path.fileSystemRepresentation,O_RDONLY|O_DIRECTORY|O_CLOEXEC|O_NOFOLLOW);
             HIARequire(supportFD >= 0,@"private application support descriptor unavailable");
-            @try { self.rootFD = HIAOpenPrivateDirectory(supportFD,"HIAFinite",YES); }
+            @try {
+                self.rootFD = HIAOpenPrivateDirectory(supportFD,"HIAFinite",YES);
+                HIARequire(fsync(supportFD) == 0,@"private root parent fsync failed");
+            }
             @finally { close(supportFD); }
             self.requestsFD = HIAOpenPrivateDirectory(self.rootFD,"requests",YES);
             HIARequire(fsync(self.rootFD) == 0,@"private root fsync failed");
