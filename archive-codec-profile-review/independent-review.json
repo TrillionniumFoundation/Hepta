@@ -1,0 +1,71 @@
+{
+  "schema": "hepta.hia.original-cold-codec-author-profile-independent-review.v1",
+  "reviewer": "original_gate_outcomes",
+  "scope": "READ_ONLY_SOURCE_AND_EXACT_PATCH_REVIEW",
+  "basis_commit": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9",
+  "result": "SUPPORTED_MINIMAL_DEVELOPMENT_TEST_PROFILE_FIX",
+  "sources": [
+    {
+      "path": "tests/test_hia_cold_codec_loops.py",
+      "git_blob": "3d67cee897aeacb7dcc0f90d3f570ff6f84dd83d",
+      "bytes": 3941,
+      "sha256": "b9feea508854935215719243a64dc87b45ef24c60c76d391c69d5e54d7bf2809"
+    },
+    {
+      "path": "tools/generate_hia_cold_master_archive.py",
+      "git_blob": "991a617a949744a648a3f1def9033f0aaf2f55ea",
+      "bytes": 21211,
+      "sha256": "0e1c7d4becd82716689417959aea0e9e0c5795035c8bb20e569598a765f8c333"
+    },
+    {
+      "path": "tools/generate_hia_cold_document.py",
+      "git_blob": "3ee08cf9d19269d0b00f673e1bb90dc074d0c871",
+      "bytes": 2511,
+      "sha256": "0d71402410aa43d67de14f1267799f278f7513a12d75b6695dc77b3291d5bca6"
+    }
+  ],
+  "candidate": {
+    "git_blob": "84a3e5d7cb41a148acfea934e9b39aa6168ed949",
+    "bytes": 3951,
+    "sha256": "6446a8191798acc826f8f42966c11de60b4a4ccb8c8d0b8445b86956d4d87b40",
+    "complete_fresh_readback": true,
+    "exact_two_identifier_replacements": true,
+    "exact_inverse_restores_all_original_bytes": true
+  },
+  "findings": [
+    {
+      "source": "tools/generate_hia_cold_master_archive.py",
+      "lines": [
+        5,
+        561,
+        565
+      ],
+      "fact": "The original author imports bulk_word_document as document, calls specialize(accelerate(text, bulk=True, word=True)), then renders its complete generated archive source with that same document function."
+    },
+    {
+      "source": "tools/generate_hia_cold_document.py",
+      "lines": [
+        25,
+        38,
+        42,
+        55
+      ],
+      "fact": "BulkBuilder adds only move_within to the original Builder; BulkWordBuilder adds word_store -> buffer.store.u64.le and delegates every other expression to its parent. bulk_word_document selects the existing BulkWordBuilder."
+    },
+    {
+      "source": "tests/test_hia_cold_codec_loops.py",
+      "fact": "The original reproducibility test incorrectly passes archive.source() to bulk_document. The candidate changes only the import identifier and the archive tuple profile to bulk_word_document. All four complete generated-versus-tracked source byte equalities remain, and the other two methods remain byte-identical."
+    }
+  ],
+  "boundaries": {
+    "native_execution_performed": false,
+    "product_source_modified": false,
+    "new_archive_buffer_or_address_layout_reviewed": false,
+    "tests_rerun_by_this_reviewer": false,
+    "old_ci_failure_relabelled": false,
+    "original_test_methods": 3,
+    "complete_source_equality_outputs": 4,
+    "other_two_methods_byte_identical": true
+  },
+  "validation_attribution": "runtime_live_metadata separately reported the actual original F22 baseline 2 OK / 1 KeyError word_store (2.324s), corrected original three-method PASS (4.952s), and corrected combined 23-method PASS (14.712s/60). Those executions were not repeated or independently executed by this reviewer."
+}
