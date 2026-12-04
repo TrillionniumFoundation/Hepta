@@ -1,0 +1,32 @@
+{
+  "cases": [],
+  "error": "Traceback (most recent call last):\n  File \"/home/qq/HeptaRuntimeTasks/hia-common-d749-2a-original-campaign-20261204-b1359-v1/hepta/tools/qualify_hia_native_default_distribution.py\", line 314, in build_defaults\n    installed = capture(case, \"ordinary-native-install\",\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/HeptaRuntimeTasks/hia-common-d749-2a-original-campaign-20261204-b1359-v1/hepta/tools/qualify_hia_native_default_distribution.py\", line 67, in capture\n    child.wait(timeout=timeout)\n  File \"/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/managed-python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/managed-python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/usr/bin/strace', '-f', '-qq', '-s', '512', '-e', 'trace=execve,execveat', '-o', '/home/qq/HeptaRuntimeTasks/hia-common-d749-2a-original-campaign-20261204-b1359-v1/campaign/native/acceptance/default-distribution/omitted/ordinary-native-install.exec.trace', '--', '/home/qq/HeptaRuntimeTasks/hia-common-d749-2a-original-campaign-20261204-b1359-v1/campaign/native/acceptance/default-distribution/omitted/work-0/release/source-bootstrap/hia-release-set', 'install', '/home/qq/HeptaRuntimeTasks/hia-common-d749-2a-original-campaign-20261204-b1359-v1/campaign/native/acceptance/default-distribution/omitted/ordinary-depot', 'e0e7c2bd9a73e5b78b5df3017f39cf5f53c46af7e96fef258334a9d3e4e51bd8']' timed out after 60 seconds\n",
+  "passed": false,
+  "schema": "hepta.hia.native-default-pep517-install-qualification.v1",
+  "scope": "ACTUAL_PUBLIC_PEP517_DEFAULT_AND_FALSE_NATIVE_BUILDS",
+  "source_head": "2a03549ad6e9a6bf616a182b3888d10bdb2e134b",
+  "source_inputs": {
+    "tools/build_hia_native_command_wheel.py": {
+      "bytes": 22050,
+      "sha256": "9a2e787f70018d023c0d64ac670981f269a2c744613df238a09d16720cd4cd1a"
+    },
+    "tools/build_hia_native_distribution.py": {
+      "bytes": 42626,
+      "sha256": "3dd26364d3ffddf3e1675754d3d352827707329679d9e6e234ad4da2cd8f6844"
+    },
+    "tools/hia_native_sdist.py": {
+      "bytes": 32513,
+      "sha256": "75ca787fa749c548c903f28b73af0c711a6199ac6d45d3adce5f41441805399d"
+    },
+    "tools/hia_wheel_backend.py": {
+      "bytes": 7681,
+      "sha256": "7ba327fb309efe0cb20a1779789512e83b80dbf6abb48f9b9f06610814d37212"
+    },
+    "tools/qualify_hia_native_default_distribution.py": {
+      "bytes": 21674,
+      "sha256": "1c860e072c6ba03a0fce000cd2d082ae96ddd486e5469e08c296bccefbe44486"
+    }
+  },
+  "whole_native_delivery_qualified": false,
+  "worker_business_qualified": false
+}
