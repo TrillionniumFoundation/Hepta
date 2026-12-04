@@ -771,5 +771,227 @@ class RetainedFiniteControls(unittest.TestCase):
         self.actual_wiring(False)
 
 
+class RetainedActivityControls(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        DeviceReceiptControls.setUpClass.__func__(cls)
+
+    def fixture(self, directory, *, old_change=None, effect_change=None, latest_change=None,
+                old_owner_change=None, effect_owner_change=None):
+        # Full ordinary file relationships with explicitly synthetic owner
+        # records. These cannot satisfy the immutable real production pins.
+        f = RetainedFiniteControls.fixture(self, directory)
+        args = f['args']; root = args.retained_finite; owner = args.retained_finite_owner
+        old = reader.document((root / 'RESULT.json').read_bytes())
+        last = root / 'commands/010-original-36-finite-cases'
+        finite_raw = (last / 'stdout').read_bytes()
+        checked = reader.native_records(finite_raw, self.built['image'], byte_value=0, size=0, finite=True)
+        finite = {'fixture': 'closed neutral finite source control', 'finite': checked}
+        last.rename(root / 'commands/010-activity-status'); last = root / 'commands/010-activity-status'
+        (last / 'stdout').write_bytes(b'')
+        (last / 'stderr').write_bytes(b"terminate called after throwing an instance of 'std::system_error'\n  what():  Resource temporarily unavailable\n")
+        prefix = ['/proc/123456/exe', '-H', 'localhost', '-P', '5037']; selected = prefix + ['-s', 'neutral']
+        old['commands'][10].update(argv=selected + ['shell', 'am', 'start', '-W', '-n', runner.PACKAGE + '/.MainActivity',
+            '--es', 'operation', 'status'], returncode=-6,
+            stdout=runner.read_file(last / 'stdout', 2 << 20)[1], stderr=runner.read_file(last / 'stderr', 2 << 20)[1])
+        old.update(status='UNKNOWN', error='UnknownOutcome: original mutating ADB result unconfirmed: activity-status',
+                   checks={'finite': checked}, retained_finite=deepcopy(finite))
+        if old_change:old_change(old)
+        for i, (name, record) in enumerate(zip(runner.ACTIVITY_LABELS, old['commands'])):
+            p = root / 'commands' / f'{i:03}-{name}'
+            (p / 'INTENT.json').write_bytes(raw({k: record[k] for k in runner.INTENT_FIELDS}))
+            (p / 'RESULT.json').write_bytes(raw(record))
+        (root / 'RESULT.json').write_bytes(raw(old))
+        args.retained_activity = root; args.retained_activity_owner = owner
+        args.retained_finite = Path(directory) / 'completed-finite'; args.retained_finite_owner = Path(directory) / 'completed-finite-owner'
+        request = reader.document((owner / 'request.json').read_bytes())
+        request['args'] += ['--retained-finite', str(args.retained_finite), '--retained-finite-owner', str(args.retained_finite_owner)]
+
+        def write_owner(folder, req, outer, code, change):
+            started = dict(job_id=req['job_id'], launch_nonce=req['launch_nonce'])
+            out = raw(outer); err = b'neutral original failure\n' if code else b''
+            ended = dict(job_id=req['job_id'], launch_nonce=req['launch_nonce'], exit_code=code, cancelled=False,
+                timed_out=False, output_complete=True, output_durable=True,
+                log_errors={'stdout':None,'stderr':None}, log_synced={'stdout':True,'stderr':True},
+                log_truncated={'stdout':False,'stderr':False},
+                log_bytes={s:{'seen':len(b),'stored':len(b)} for s,b in [('stdout',out),('stderr',err)]})
+            if change:change(ended)
+            rows={'request.json':raw(req),'owner-intent.json':raw(started),'started.json':raw(started),
+                'child.json':raw({'fixture':'never started'}),'launch.json':raw({'fixture':'never launched'}),
+                'exit.json':raw(ended),'exit.witness.json':raw(dict(job_id=req['job_id'],launch_nonce=req['launch_nonce'],
+                    exit_sha256=sha256(raw(ended)).hexdigest())),'stdout.log':out,'stderr.log':err}
+            for name,data in rows.items():(folder/name).write_bytes(data)
+            return {n:(len(d),sha256(d).hexdigest()) for n,d in rows.items()}
+        owner_pins = write_owner(owner,request,dict(status='UNKNOWN',claims=old['claims'],command_count=11,
+            lan_connection_count=0,report=str(root/'RESULT.json')),1,old_owner_change)
+        effect_root=Path(directory)/'effect';effect_root.mkdir();(effect_root/'commands').mkdir()
+        effect_owner=Path(directory)/'effect-owner';effect_owner.mkdir()
+        args.activity_effect=effect_root;args.activity_effect_owner=effect_owner
+        latest=dict(operation='status',status='READY',bundle_sha256=sha256(self.built['app_raw']).hexdigest(),
+            version=9,generation=0,completed_requests=0)
+        if latest_change:latest_change(latest)
+        state=dict(bundle_sha256=sha256(self.built['app_raw']).hexdigest(),version=9,generation=0,requests={})
+        data=[b'neutral version\n',b'333\n',raw(latest),raw(state),b'cat: files/lan-session.json: No such file or directory\n',
+            b'cat: files/lan-session-private.json: No such file or directory\n']
+        argvs=[prefix+['version'],selected+['exec-out','pidof',runner.PACKAGE]]
+        argvs += [selected+['exec-out','run-as',runner.PACKAGE,'cat','files/'+n] for n in
+            ('latest.json','state.json','lan-session.json','lan-session-private.json')]
+        effect=dict(schema='hepta.android.original-activity-effect-readback.v1',scope='read_only_original_effect_no_business_replay',
+            status='PASS_READ_ONLY_EFFECT_CAPTURE',entry_ns=6000,ended_ns=9000,original_work_ns=12000000000,
+            original_deadline_ns=6000+12000000000,cleanup_ns=runner.CLEANUP_NS,original_unknown_job=request['job_id'],
+            original_unknown_report=runner.read_file(root/'RESULT.json',2<<20)[1],prior_original_deadline_ns=old['original_deadline_ns'],
+            source_before=deepcopy(old['source']),adb_server=deepcopy(f['gate'].server),adb_binary=deepcopy(f['gate'].adb_binary),
+            claims=deepcopy(old['claims']),checks={},lan_exchanges=[],mutation_calls=0,finite_calls=0,lan_calls=0,commands=[])
+        for i,(name,argv,out) in enumerate(zip(runner.EFFECT_LABELS,argvs,data)):
+            p=effect_root/'commands'/f'{i:03}-{name}';p.mkdir();(p/'stdout').write_bytes(out);(p/'stderr').write_bytes(b'')
+            start=6100+i*100
+            effect['commands'].append(dict(argv=argv,cwd=str(effect_root),started_ns=start,ended_ns=start+10,
+                deadline_ns=start+3000000000,elapsed_ns=10,max_seconds=3,cleanup_seconds=3,mutation=False,client_fork_limit=0,
+                returncode=0,pid=2000+i,timed_out=False,terminal_echild=True,process_group_empty=True,error=None,
+                cleanup_started_ns=None,cleanup_deadline_ns=None,stdout=runner.read_file(p/'stdout',2<<20)[1],
+                stderr=runner.read_file(p/'stderr',2<<20)[1]))
+        if effect_change:effect_change(effect)
+        for i,(name,record) in enumerate(zip(runner.EFFECT_LABELS,effect['commands'])):
+            p=effect_root/'commands'/f'{i:03}-{name}'
+            (p/'INTENT.json').write_bytes(raw({k:record[k] for k in runner.INTENT_FIELDS}));(p/'RESULT.json').write_bytes(raw(record))
+        encoded=raw(effect);(effect_root/'RESULT.json').write_bytes(encoded)
+        effect_pins=write_owner(effect_owner,dict(job_id='neutral-read-only',launch_nonce='neutral-effect',args=['neutral-not-executed']),
+            dict(status=effect['status'],commands=6,mutations=0,report_bytes=len(encoded),report_sha256=sha256(encoded).hexdigest()),
+            0,effect_owner_change)
+        f.update(finite=finite,activity_pin=runner.pin(raw(old)),activity_owner_pins=owner_pins,
+                 effect_pin=runner.pin(encoded),effect_owner_pins=effect_pins)
+        return f
+
+    def admit(self,f):
+        with mock.patch.object(runner,'RETAINED_ACTIVITY_RESULT',f['activity_pin']), \
+             mock.patch.object(runner,'RETAINED_ACTIVITY_OWNER_FILES',f['activity_owner_pins']), \
+             mock.patch.object(runner,'ACTIVITY_EFFECT_RESULT',f['effect_pin']), \
+             mock.patch.object(runner,'ACTIVITY_EFFECT_OWNER_FILES',f['effect_owner_pins']), \
+             mock.patch.object(runner.subprocess,'Popen',side_effect=AssertionError('zero device dispatch')):
+            return runner.retained_activity(**{k:f[k] for k in ('args','gate','built','reader','installation','finite','inventory_pin','artifact_pins')})
+
+    def test_neutral_complete_effect_retains_unknown_without_business_or_new_deadline(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=self.fixture(d);r=self.admit(f);self.assertEqual(r,self.admit(f))
+            self.assertTrue(r['original_unknown_preserved']);self.assertFalse(r['activity_reissued'])
+            self.assertTrue(r['lan_session_previously_absent']);self.assertGreater(len(r['files']),80)
+            self.assertEqual(r['original_deadline_ns'],100+runner.WORK_NS)
+            self.assertEqual(r['observed_pid_stdout_hex'],b'333\n'.hex())
+
+    def test_neutral_activity_never_satisfies_fixed_production_pins(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=self.fixture(d)
+            with self.assertRaises(ValueError):runner.retained_activity(**{k:f[k] for k in
+                ('args','gate','built','reader','installation','finite','inventory_pin','artifact_pins')})
+
+    def test_wrong_unknown_or_started_lan_or_changed_finite_is_refused(self):
+        for change in (lambda r:r.update(status='PASS'),lambda r:r.update(error='different unknown'),
+                       lambda r:r.update(lan_exchanges=[{}]),lambda r:r.update(checks={}),
+                       lambda r:r.update(retained_finite={}),lambda r:r.update(original_deadline_ns=runner.WORK_NS)):
+            with tempfile.TemporaryDirectory() as d:
+                with self.assertRaises(ValueError):self.admit(self.fixture(d,old_change=change))
+
+    def test_original_and_effect_owner_must_both_be_terminal_not_boolean_success(self):
+        for which,fields in [('old_owner_change',[('exit_code',0),('exit_code',True),('output_durable',False)]),
+                             ('effect_owner_change',[('exit_code',False),('timed_out',True),('output_complete',False)])]:
+            for field,value in fields:
+                with self.subTest(which=which,field=field),tempfile.TemporaryDirectory() as d:
+                    with self.assertRaises(ValueError):self.admit(self.fixture(d,**{which:lambda r,k=field,v=value:r.update({k:v})}))
+
+    def test_effect_clock_source_identity_and_zero_mutation_are_strict(self):
+        changes=[lambda r:r.update(original_unknown_job='other'),lambda r:r.update(original_unknown_report={}),
+            lambda r:r.update(source_before={}),lambda r:r.update(prior_original_deadline_ns=1),
+            lambda r:r.update(original_work_ns=12000000000.0),lambda r:r.update(mutation_calls=False),
+            lambda r:r.update(lan_calls=1),lambda r:r.update(finite_calls=1),
+            lambda r:r.update(ended_ns=r['original_deadline_ns']+1)]
+        for change in changes:
+            with tempfile.TemporaryDirectory() as d:
+                with self.assertRaises(ValueError):self.admit(self.fixture(d,effect_change=change))
+
+    def test_effect_ready_is_not_unknown_pending_or_boolean_generation(self):
+        for field,value in [('status','UNKNOWN'),('operation','lan_start'),('generation',False),
+                            ('completed_requests',1),('completed_requests',False),('bundle_sha256','0'*64)]:
+            with self.subTest(field=field),tempfile.TemporaryDirectory() as d:
+                with self.assertRaises(ValueError):self.admit(self.fixture(d,latest_change=lambda r,k=field,v=value:r.update({k:v})))
+
+    def test_effect_command_cannot_hide_shell_thread_mutation_or_incomplete_cleanup(self):
+        for field,value in [('returncode',False),('returncode',-6),('mutation',True),('client_fork_limit',1),
+                            ('terminal_echild',False),('process_group_empty',False),('max_seconds',4),('elapsed_ns',10.0)]:
+            with self.subTest(field=field),tempfile.TemporaryDirectory() as d:
+                with self.assertRaises(ValueError):self.admit(self.fixture(d,effect_change=
+                    lambda r,k=field,v=value:r['commands'][1].update({k:v})))
+
+    def test_effect_full_bytes_inode_missing_and_extra_directory_members_are_refused(self):
+        for mode in ('byte','inode','missing','symlink','extra'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
+                f=self.fixture(d);p=f['args'].activity_effect/'commands/002-original-effect-latest.json/stdout'
+                if mode=='byte':p.write_bytes(p.read_bytes()+b' ')
+                elif mode=='missing':p.unlink()
+                elif mode=='extra':(p.parent/'unrecorded').write_bytes(b'')
+                else:
+                    q=Path(d)/'same';q.write_bytes(p.read_bytes())
+                    if mode=='inode':q.replace(p)
+                    else:p.unlink();p.symlink_to(q)
+                with self.assertRaises((ValueError,OSError)):self.admit(f)
+
+    def wiring(self,continuation):
+        tree=ast.parse(Path(runner.__file__).read_bytes());run=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='run')
+        body=next(n.body for n in run.body if isinstance(n,ast.Try))
+        initial=next(n for n in body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name)
+                     and n.targets[0].id=='retained_activity_receipt')
+        branch=next(n for n in body if isinstance(n,ast.If) and isinstance(n.test,ast.Compare)
+                    and isinstance(n.test.left,ast.Attribute) and n.test.left.attr=='retained_activity')
+        terminal=next(n for n in body if isinstance(n,ast.If) and isinstance(n.test,ast.Compare)
+                      and isinstance(n.test.left,ast.Name) and n.test.left.id=='retained_activity_receipt')
+        retained={'fixture':'closed prior READY'};readback=mock.Mock(return_value=retained)
+        current=mock.Mock(return_value={'fixture':'current readonly READY'})
+        gate=types.SimpleNamespace(report={'input_files':{}},save=lambda:None,activity=mock.Mock(),latest=mock.Mock(return_value=({},b'')))
+        ns=dict(args=types.SimpleNamespace(retained_activity=Path('/neutral') if continuation else None),
+            gate=gate,built={},reader=object(),retained_installation_receipt={},retained_finite_receipt={},serial_pin={},
+            retained_activity=readback,current_retained_activity=current,need=runner.need)
+        exec(compile(ast.fix_missing_locations(ast.Module(body=deepcopy([initial,branch,terminal]),type_ignores=[])),
+                     '<actual startup branch>', 'exec'),ns)
+        self.assertEqual(gate.activity.call_count,0 if continuation else 1)
+        self.assertEqual(readback.call_count,2 if continuation else 0)
+        self.assertEqual(current.call_count,1 if continuation else 0)
+
+    def test_retained_startup_actual_wiring_never_reissues_activity(self):self.wiring(True)
+    def test_fresh_startup_actual_wiring_issues_exactly_one_activity(self):self.wiring(False)
+
+    def test_current_ready_requires_same_pid_full_state_and_both_session_absences(self):
+        retained={'observed_pid_stdout_hex':b'333\n'.hex(),'latest_stdout_hex':b'{}\n'.hex(),'state_stdout_hex':b'{"neutral":true}\n'.hex()}
+        for mode in ('good','pid','latest','state','session'):
+            with self.subTest(mode=mode):
+                def adb(label,argv,**kw):
+                    if label=='retained-ready-pid':return (b'444\n' if mode=='pid' else b'333\n',b'',{})
+                    name=argv[-1]
+                    return (b'{}\n' if mode=='session' else ('cat: '+name+': No such file or directory\n').encode(),b'',{})
+                gate=types.SimpleNamespace(adb=mock.Mock(side_effect=adb),file=lambda name:
+                    (b'{"changed":1}\n' if mode==name.split('.')[0] else bytes.fromhex(retained[name.split('.')[0]+'_stdout_hex'])))
+                if mode=='good':self.assertEqual(runner.current_retained_activity(gate,retained,reader),{})
+                else:
+                    with self.assertRaises(ValueError):runner.current_retained_activity(gate,retained,reader)
+                for call in gate.adb.call_args_list:
+                    self.assertEqual(call.args[1][0],'exec-out');self.assertFalse(call.kwargs.get('mutation',False))
+
+    def test_activity_and_stop_use_exec_out_without_relaxing_client_limits(self):
+        fake=types.SimpleNamespace(adb=mock.Mock())
+        runner.Gate.activity(fake,'lan_start',['--ei','port','0'])
+        self.assertEqual(fake.adb.call_args.args[1][:3],['exec-out','am','start'])
+        self.assertTrue(fake.adb.call_args.kwargs['mutation'])
+        with mock.patch.object(runner.resource,'setrlimit') as limits:
+            runner.client_limits()
+        self.assertIn(mock.call(runner.resource.RLIMIT_NPROC,(0,0)),limits.call_args_list)
+        self.assertEqual(limits.call_count,4)
+        tree=ast.parse(Path(runner.__file__).read_bytes())
+        calls=[n for n in ast.walk(tree) if isinstance(n,ast.Call) and n.args and isinstance(n.args[0],ast.Constant)
+               and n.args[0].value=='stop-own-app']
+        self.assertEqual(len(calls),1)
+        ns={'gate':fake,'PACKAGE':runner.PACKAGE}
+        exec(compile(ast.fix_missing_locations(ast.Module(body=[ast.Expr(value=deepcopy(calls[0]))],type_ignores=[])),
+                     '<actual stop argv>','exec'),ns)
+        self.assertEqual(fake.adb.call_args.args[1],['exec-out','am','force-stop',runner.PACKAGE])
+
+
 if __name__ == '__main__':
     unittest.main()

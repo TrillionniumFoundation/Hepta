@@ -430,6 +430,222 @@ def load_helpers(texts):
     return modules
 
 
+RETAINED_ACTIVITY_RESULT = {'bytes': 420123,
+    'sha256': 'b0483f554291cba7f0461013a93515094e34682ab5a3d6dc34d8be8d50e460f4'}
+ACTIVITY_EFFECT_RESULT = {'bytes': 11996,
+    'sha256': '54d2dfa9bd1a8c52e265b0b770a2110e113cf945b2d3fa819acfd53a2dd9419b'}
+RETAINED_ACTIVITY_OWNER_FILES = {
+    'request.json': (3571, '8c75f146e35134e9d2035c3925fa4906662e0cbcbbeddd84a8a19212fd36d30e'),
+    'owner-intent.json': (332, '688c0b2ba86bf61a0b91a5e6990610c64b804d6bbf60da6c1e51b9ed64dfea76'),
+    'child.json': (118, '986b9f9c6daf7d801bfad2193242a0efdb99bae008d4111de34ce33f9bf5546e'),
+    'started.json': (332, '688c0b2ba86bf61a0b91a5e6990610c64b804d6bbf60da6c1e51b9ed64dfea76'),
+    'exit.json': (504, 'aee82db8c7caa7821a9f7a818d6143fa74be9dc86628c556aedcce25835de1d9'),
+    'exit.witness.json': (207, 'ee949db676269f6ea525703c033fcef7c3d6332eb59b351d775b5f49651b2a6a'),
+    'launch.json': (96, '82ed3df5692b53a8e6447779810c124943767e6ce642d0f3c74f203bcabe4eb7'),
+    'stdout.log': (506, '54efae32c4f94fc1d7e7d68a12e21b2614ceccc3d17b76478206147cc01caf85'),
+    'stderr.log': (1779, '552ffb3b2c90cd0c3f483901f895a1efa916cd3a5fed57a0fb5435f80fcca805'),
+}
+ACTIVITY_EFFECT_OWNER_FILES = {
+    'request.json': (4401, '0b228acf9ebab711e91a8176e638ce6ff719354988ea15ae01346467f125d254'),
+    'exit.json': (498, '3648c4453c6166a9292e06c956d9b41ee2ea21697cf7d88165c209064bce357a'),
+    'started.json': (332, '614bea3a3ba4e0d5f79d2be4b110e2bd144df3e33ebe055922bee6f61d1994eb'),
+    'owner-intent.json': (332, '614bea3a3ba4e0d5f79d2be4b110e2bd144df3e33ebe055922bee6f61d1994eb'),
+    'child.json': (118, 'a8bdee5b66e0f0700624fd6d5465106bb7b29c122425b215f74cc99f48c2e236'),
+    'launch.json': (96, '0be8d33ccfc58de2bb6c708247ee39ba9d99be2bf5d8d9fa6f08f5beee381b09'),
+    'exit.witness.json': (207, '1e5ee972a74cf704418a4b39705521e622bc84e724f33deb3c9168bd39636d06'),
+    'stdout.log': (183, '5266669be2bedd829105ef458e092b130b0efd2ebcb5fa9e7e5280912125995c'),
+    'stderr.log': (0, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'),
+}
+ACTIVITY_LABELS = FINITE_LABELS[:10] + ('activity-status',)
+EFFECT_LABELS = ('existing-client-version', 'original-package-pid',
+    'original-effect-latest.json', 'original-effect-state.json',
+    'original-effect-lan-session.json', 'original-effect-lan-session-private.json')
+
+
+def retained_activity(args, gate, built, reader, installation, finite, inventory_pin, artifact_pins):
+    """Read the fixed UNKNOWN launch and its separate read-only READY observation.
+
+    This does not turn the old observer into PASS or extend its deadline. The
+    subsequent, separately charged observer may begin only the never-started
+    LAN portion, after checking that the current app still has no LAN session.
+    """
+    root = args.retained_activity; owner_root = args.retained_activity_owner
+    effect_root = args.activity_effect; effect_owner = args.activity_effect_owner
+    need(installation is not None and finite is not None, 'retained startup requires both completed prefixes')
+    for p in (root, owner_root, effect_root, effect_owner):
+        need(p is not None and p.is_absolute() and p.resolve(strict=True) == p,
+             'literal original activity and read-only effect directories')
+    captures = {}; directories = {}
+    def directory(path, names):
+        st = path.lstat()
+        need(stat.S_ISDIR(st.st_mode) and sorted(os.listdir(path)) == sorted(names), 'complete activity directory inventory')
+        directories[str(path)] = {'physical': {k: getattr(st, k) for k in FIELDS}, 'names': sorted(names)}
+    def capture(path, expected=None):
+        data, reference = read_file(path, 2 << 20)
+        need(reference['physical']['st_nlink'] == 1, 'one original activity file link')
+        if expected is not None:need(pin(data) == expected, 'fixed complete activity original bytes')
+        captures[str(path)] = reference
+        return data
+    def owner(path, pins, code):
+        need(set(pins) == set(RETAINED_OWNER_FILES), 'complete original activity owner inventory')
+        rows = {name: capture(path / name, {'bytes': size, 'sha256': digest}) for name, (size, digest) in pins.items()}
+        req = reader.document(rows['request.json']); end = reader.document(rows['exit.json'])
+        start = reader.document(rows['started.json']); witness = reader.document(rows['exit.witness.json'])
+        need(start == reader.document(rows['owner-intent.json'])
+             and req['job_id'] == start['job_id'] == end['job_id'] == witness['job_id']
+             and req['launch_nonce'] == start['launch_nonce'] == end['launch_nonce'] == witness['launch_nonce']
+             and type(end['exit_code']) is int and end['exit_code'] == code
+             and end['cancelled'] is False and end['timed_out'] is False
+             and end['output_complete'] is True and end['output_durable'] is True
+             and witness['exit_sha256'] == sha256(rows['exit.json']).hexdigest(),
+             'original activity owner terminal and witness')
+        for stream in ('stdout', 'stderr'):
+            need(end['log_errors'][stream] is None and end['log_synced'][stream] is True
+                 and end['log_truncated'][stream] is False
+                 and end['log_bytes'][stream] == {'seen': len(rows[stream + '.log']), 'stored': len(rows[stream + '.log'])},
+                 'complete original activity owner streams')
+        return req, rows, reader.document(rows['stdout.log'])
+    directory(root, ('RESULT.json', 'commands')); directory(root / 'commands', [f'{i:03}-{n}' for i, n in enumerate(ACTIVITY_LABELS)])
+    old_raw = capture(root / 'RESULT.json', RETAINED_ACTIVITY_RESULT); old = reader.document(old_raw)
+    for name in ('entry_ns', 'ended_ns', 'original_deadline_ns', 'original_work_ns', 'cleanup_ns'):
+        reader.integer(old[name])
+    need(old['status'] == 'UNKNOWN'
+         and old['error'] == 'UnknownOutcome: original mutating ADB result unconfirmed: activity-status'
+         and old['schema'] == 'hepta.hia.android-aarch64-device-observation.v1'
+         and old['lan_exchanges'] == [] and old['checks'] == {'finite': finite['finite']}
+         and old['claims'] == gate.report['claims'] and all(v is False for v in old['claims'].values())
+         and len(old['commands']) == 11, 'only the fixed startup UNKNOWN with no LAN may continue')
+    need(old['original_work_ns'] == WORK_NS and old['cleanup_ns'] == CLEANUP_NS
+         and old['original_deadline_ns'] == old['entry_ns'] + WORK_NS
+         and old['entry_ns'] <= old['ended_ns'] <= old['original_deadline_ns'], 'preserve original UNKNOWN deadline and cost')
+    need(old['adb_server'] == gate.server and old['adb_binary'] == gate.adb_binary
+         and old['device_inventory'] == inventory_pin and old['device'] == gate.report['device']
+         and old['input_files'] == artifact_pins and old['build_binding'] == built['binding']
+         and old['installed'] == gate.report['installed'] and old['retained_installation'] == installation
+         and old['retained_finite'] == finite, 'same physical device, sources, installation and completed finite prefix')
+    request, owner_raw, outer = owner(owner_root, RETAINED_ACTIVITY_OWNER_FILES, 1)
+    need(outer == {'status': 'UNKNOWN', 'claims': old['claims'], 'command_count': 11,
+                  'lan_connection_count': 0, 'report': str(root / 'RESULT.json')}, 'original UNKNOWN outer report')
+    argv = request['args']
+    def argument(name):
+        need(argv.count(name) == 1, 'one original activity argument')
+        return argv[argv.index(name) + 1]
+    for name, value in (('--output', root), ('--episode', args.episode), ('--device-inventory', args.device_inventory),
+            ('--adb-server-pid', args.adb_server_pid), ('--adb-server-start', args.adb_server_start),
+            ('--build-archive', args.build_archive), ('--linux-artifact', args.linux_artifact),
+            ('--retained-installation', args.retained_installation), ('--retained-installation-owner', args.retained_installation_owner),
+            ('--retained-finite', args.retained_finite), ('--retained-finite-owner', args.retained_finite_owner)):
+        need(argument(name) == str(value), 'original activity exact request identity')
+    need('--retained-activity' not in argv and '--activity-effect' not in argv, 'no recursive startup retention')
+    old_source = Path(request['cwd']); manifest = Path(argument('--source-manifest'))
+    source, _ = source_inputs(old_source, manifest, argument('--source-manifest-sha256'))
+    need(source == old['source'], 'complete original startup source readback')
+    captures[str(manifest)] = source['manifest']; captures.update({str(old_source / n): r for n, r in source['files'].items()})
+    prefix = [f'/proc/{args.adb_server_pid}/exe', '-H', 'localhost', '-P', '5037']; selected = prefix + ['-s', gate.serial]
+    expected = [prefix + ['devices', '-l']]
+    for prop in ('ro.product.cpu.abi', 'ro.product.model', 'ro.product.device', 'ro.build.version.sdk', 'ro.kernel.qemu'):
+        expected.append(selected + ['exec-out', 'getprop', prop])
+    apk, elf = installed_package_paths(bytes.fromhex(installation['installed_path_stdout_hex']))
+    expected += [selected + ['exec-out', 'getenforce'], selected + ['exec-out', 'pm', 'path', PACKAGE],
+        selected + ['exec-out', 'cat', apk], selected + ['exec-out', 'run-as', PACKAGE, 'cat', elf],
+        selected + ['shell', 'am', 'start', '-W', '-n', PACKAGE + '/.MainActivity', '--es', 'operation', 'status']]
+    def commands(parent, report, labels, argvs, effect=False):
+        need(len(report['commands']) == len(labels) == len(argvs), 'complete original command denominator')
+        outputs = []
+        for index, (label, record, command) in enumerate(zip(labels, report['commands'], argvs)):
+            folder = parent / 'commands' / f'{index:03}-{label}'; directory(folder, ('INTENT.json', 'RESULT.json', 'stdout', 'stderr'))
+            need(capture(folder / 'RESULT.json') == canonical(record)
+                 and capture(folder / 'INTENT.json') == canonical({k: record[k] for k in INTENT_FIELDS}), 'full original activity intent/result')
+            expected_code = 0 if effect or index != 10 else -6
+            for name in ('started_ns', 'ended_ns', 'deadline_ns', 'elapsed_ns', 'max_seconds',
+                         'cleanup_seconds', 'client_fork_limit', 'pid'):
+                reader.integer(record[name])
+            need(record['argv'] == command and record['cwd'] == str(parent)
+                 and type(record['returncode']) is int and record['returncode'] == expected_code
+                 and record['timed_out'] is False and record['error'] is None
+                 and record['terminal_echild'] is True and record['process_group_empty'] is True
+                 and record['mutation'] is (not effect and index == 10) and record['client_fork_limit'] == 0
+                 and record['cleanup_seconds'] == 3 and record['max_seconds'] == (3 if effect else 15)
+                 and record['cleanup_started_ns'] is None and record['cleanup_deadline_ns'] is None
+                 and report['entry_ns'] <= record['started_ns'] <= record['ended_ns'] <= record['deadline_ns'] <= report['original_deadline_ns']
+                 and record['elapsed_ns'] == record['ended_ns'] - record['started_ns'], 'original closed command and unchanged limits')
+            for stream in ('stdout', 'stderr'):
+                data = capture(folder / stream)
+                need(captures[str(folder / stream)] == record[stream], 'full original activity stream physical identity')
+                if stream == 'stdout':outputs.append(data)
+                elif effect or index != 10:need(data == b'', 'empty original command stderr')
+                else:need(data == b"terminate called after throwing an instance of 'std::system_error'\n  what():  Resource temporarily unavailable\n", 'preserved original client thread failure')
+        return outputs
+    original_outputs = commands(root, old, ACTIVITY_LABELS, expected)
+    need(original_outputs[7].hex() == installation['installed_path_stdout_hex']
+         and original_outputs[8] == built['apk'] and original_outputs[9] == built['elf']
+         and original_outputs[10] == b'', 'full old installed bytes and missing original response')
+    directory(effect_root, ('RESULT.json', 'commands')); directory(effect_root / 'commands', [f'{i:03}-{n}' for i, n in enumerate(EFFECT_LABELS)])
+    effect_raw = capture(effect_root / 'RESULT.json', ACTIVITY_EFFECT_RESULT); effect = reader.document(effect_raw)
+    for name in ('entry_ns', 'ended_ns', 'original_deadline_ns', 'original_work_ns', 'cleanup_ns', 'prior_original_deadline_ns'):
+        reader.integer(effect[name])
+    effect_request, effect_owner_raw, effect_outer = owner(effect_owner, ACTIVITY_EFFECT_OWNER_FILES, 0)
+    need(effect['schema'] == 'hepta.android.original-activity-effect-readback.v1'
+         and effect['scope'] == 'read_only_original_effect_no_business_replay'
+         and effect['status'] == 'PASS_READ_ONLY_EFFECT_CAPTURE'
+         and effect['original_unknown_job'] == request['job_id']
+         and effect['original_unknown_report'] == captures[str(root / 'RESULT.json')]
+         and effect['prior_original_deadline_ns'] == old['original_deadline_ns']
+         and effect['source_before'] == source and effect['adb_server'] == gate.server and effect['adb_binary'] == gate.adb_binary
+         and effect['claims'] == old['claims'] and effect['checks'] == {} and effect['lan_exchanges'] == []
+         and all(type(effect[n]) is int and effect[n] == 0 for n in ('mutation_calls', 'finite_calls', 'lan_calls')),
+         'separate read-only observed effect bound to original UNKNOWN')
+    need(effect['original_work_ns'] == 12000000000 and effect['cleanup_ns'] == CLEANUP_NS
+         and effect['original_deadline_ns'] == effect['entry_ns'] + 12000000000
+         and effect['entry_ns'] <= effect['ended_ns'] <= effect['original_deadline_ns']
+         and effect['entry_ns'] >= old['ended_ns'], 'original read-only effect interval; no old work renewal')
+    need(effect_outer == {'status': effect['status'], 'commands': 6, 'mutations': 0,
+        'report_bytes': len(effect_raw), 'report_sha256': sha256(effect_raw).hexdigest()}, 'original read-only owner full report binding')
+    files = ('latest.json', 'state.json', 'lan-session.json', 'lan-session-private.json')
+    effect_args = [prefix + ['version'], selected + ['exec-out', 'pidof', PACKAGE]]
+    effect_args += [selected + ['exec-out', 'run-as', PACKAGE, 'cat', 'files/' + name] for name in files]
+    outputs = commands(effect_root, effect, EFFECT_LABELS, effect_args, effect=True)
+    need(re.fullmatch(rb'[1-9][0-9]{0,9}\n', outputs[1]) is not None, 'one observed original package process')
+    latest = reader.document(outputs[2])
+    for name in ('version', 'generation', 'completed_requests'):
+        reader.integer(latest[name])
+    need(latest == {'operation': 'status', 'status': 'READY', 'bundle_sha256': sha256(built['app_raw']).hexdigest(),
+                   'version': 9, 'generation': 0, 'completed_requests': 0}, 'exact original observed READY effect')
+    reader.state(outputs[3], built['app_raw'], {}, generation=0)
+    for name, data in zip(files[2:], outputs[4:]):
+        need(data == ('cat: files/' + name + ': No such file or directory\n').encode(), 'original LAN session explicitly absent')
+    for name, reference in captures.items():
+        need(read_file(Path(name), 2 << 20)[1] == reference, 'original startup/effect bytes changed during reread')
+    for name, record in directories.items():
+        need(all(getattr(Path(name).lstat(), k) == v for k, v in record['physical'].items())
+             and sorted(os.listdir(name)) == record['names'], 'original startup/effect directory changed during reread')
+    for name, stamp in source['directories'].items():
+        need(all(getattr(Path(name).lstat(), k) == v for k, v in stamp.items()), 'original startup source directory changed during reread')
+    return {'original_result': pin(old_raw), 'owner_request': pin(owner_raw['request.json']),
+        'effect_result': pin(effect_raw), 'effect_owner_request': pin(effect_owner_raw['request.json']),
+        'files': captures, 'directories': directories, 'original_source': source,
+        'original_entry_ns': old['entry_ns'], 'original_ended_ns': old['ended_ns'], 'original_deadline_ns': old['original_deadline_ns'],
+        'read_only_entry_ns': effect['entry_ns'], 'read_only_ended_ns': effect['ended_ns'], 'read_only_deadline_ns': effect['original_deadline_ns'],
+        'observed_pid_stdout_hex': outputs[1].hex(), 'latest_stdout_hex': outputs[2].hex(), 'state_stdout_hex': outputs[3].hex(),
+        'activity_reissued': False, 'original_unknown_preserved': True, 'lan_session_previously_absent': True,
+        'scope': 'retained observed READY only; subsequent never-started LAN work is a separate charged observation'}
+
+
+def current_retained_activity(gate, retained, reader):
+    """Before any new LAN effect, recheck the observed app and empty state."""
+    pid, err, _ = gate.adb('retained-ready-pid', ['exec-out', 'pidof', PACKAGE])
+    need(err == b'' and pid.hex() == retained['observed_pid_stdout_hex'], 'same already-started app process')
+    latest_raw = gate.file('latest.json'); state_raw = gate.file('state.json')
+    need(latest_raw.hex() == retained['latest_stdout_hex'] and state_raw.hex() == retained['state_stdout_hex'],
+         'unchanged observed READY and empty original state')
+    for name in ('lan-session.json', 'lan-session-private.json'):
+        out, err, _ = gate.adb('retained-absent-' + name,
+            ['exec-out', 'run-as', PACKAGE, 'cat', 'files/' + name])
+        need(err == b'' and out == ('cat: files/' + name + ': No such file or directory\n').encode(),
+             'no prior session may be renewed or replaced')
+    return reader.document(latest_raw)
+
+
 def server_identity(pid, expected_start):
     need(type(pid) is int and pid > 0 and type(expected_start) is int and expected_start > 0, 'registered existing ADB owner')
     proc = Path('/proc') / str(pid); raw = (proc / 'stat').read_bytes(); close = raw.rfind(b')')
@@ -564,7 +780,7 @@ class Gate:
         need(err == b'', 'complete own app file stdout'); return out
 
     def activity(self, operation, extra=()):
-        self.adb('activity-' + operation, ['shell', 'am', 'start', '-W', '-n', PACKAGE + '/.MainActivity',
+        self.adb('activity-' + operation, ['exec-out', 'am', 'start', '-W', '-n', PACKAGE + '/.MainActivity',
                   '--es', 'operation', operation, *extra], mutation=True)
 
     def latest(self, operation, status, reader):
@@ -611,6 +827,10 @@ def run(args):
     need((args.retained_finite is None) == (args.retained_finite_owner is None)
          and (args.retained_finite is None or args.retained_installation is not None),
          'finite continuation requires both original directories and retained installation')
+    activity_inputs = (args.retained_activity, args.retained_activity_owner,
+                       args.activity_effect, args.activity_effect_owner)
+    need(all(p is None for p in activity_inputs) or (all(p is not None for p in activity_inputs)
+         and args.retained_finite is not None), 'complete observed-activity continuation inputs')
     root = Path(__file__).resolve().parents[1]
     os.umask(0o077); args.output.mkdir(mode=0o700, parents=False, exist_ok=False)
     # Direct children and any unexpected client descendants remain owned.
@@ -683,7 +903,14 @@ def run(args):
             finite, err, _ = gate.adb('original-36-finite-cases', ['exec-out', 'run-as', PACKAGE, binary_remote, '--finite'], mutation=True)
             need(err == b'', 'finite native stderr')
             gate.report['checks']['finite'] = reader.native_records(finite, built['image'], byte_value=0, size=0, finite=True)
-        gate.activity('status'); latest, _ = gate.latest('status', 'READY', reader)
+        retained_activity_receipt = None
+        if args.retained_activity is not None:
+            retained_activity_receipt = retained_activity(args, gate, built, reader,
+                retained_installation_receipt, retained_finite_receipt, serial_pin, gate.report['input_files'])
+            gate.report['retained_activity'] = retained_activity_receipt; gate.save()
+            latest = current_retained_activity(gate, retained_activity_receipt, reader)
+        else:
+            gate.activity('status'); latest, _ = gate.latest('status', 'READY', reader)
         need(reader.integer(latest['version']) == 9 and reader.integer(latest['generation']) == 0
              and reader.integer(latest['completed_requests']) == 0,
              'fresh app state')
@@ -723,7 +950,7 @@ def run(args):
         gate.exchange(lan, session, session_pin, ['run', ids[0], '1', '0'], known_conflict=True)
         need(gate.file('state.json') == stable, 'old-ID conflicting body does not mutate original state')
         config_before = gate.file('lan-session-private.json')
-        gate.adb('stop-own-app', ['shell', 'am', 'force-stop', PACKAGE], mutation=True)
+        gate.adb('stop-own-app', ['exec-out', 'am', 'force-stop', PACKAGE], mutation=True)
         stopped, err, _ = gate.adb('stopped-own-pid', ['exec-out', 'pidof', PACKAGE], allowed=(0, 1))
         need(not stopped.strip() and not err, 'old app process actually stopped')
         gate.activity('status'); gate.latest('status', 'READY', reader)
@@ -783,6 +1010,10 @@ def run(args):
             need(retained_finite(args, gate, built, reader, retained_installation_receipt,
                                  serial_pin, gate.report['input_files']) == retained_finite_receipt,
                  'terminal complete original finite prefix')
+        if retained_activity_receipt is not None:
+            need(retained_activity(args, gate, built, reader, retained_installation_receipt,
+                 retained_finite_receipt, serial_pin, gate.report['input_files']) == retained_activity_receipt,
+                 'terminal complete original UNKNOWN and separately observed READY custody')
         gate.remaining()
         gate.report['status'] = 'PASS_ANDROID_FINITE_LAN_APP_RESTART'
         for key in ['physical_android_execution', 'installed_same_apk', 'original_36_cases', 'all_nine_input_sha',
@@ -820,6 +1051,10 @@ def main(argv=None):
     parser.add_argument('--retained-installation-owner', type=Path)
     parser.add_argument('--retained-finite', type=Path)
     parser.add_argument('--retained-finite-owner', type=Path)
+    parser.add_argument('--retained-activity', type=Path)
+    parser.add_argument('--retained-activity-owner', type=Path)
+    parser.add_argument('--activity-effect', type=Path)
+    parser.add_argument('--activity-effect-owner', type=Path)
     run(parser.parse_args(argv))
 
 
