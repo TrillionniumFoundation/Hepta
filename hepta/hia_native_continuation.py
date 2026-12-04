@@ -91,9 +91,9 @@ class NativeContinuation:
                 if written<=0:raise OSError('native continuation immutable capture write failed')
                 offset+=written
             os.fchmod(executable_fd,0o500)
-            seals=fcntl.F_SEAL_WRITE|fcntl.F_SEAL_GROW|fcntl.F_SEAL_SHRINK|fcntl.F_SEAL_SEAL
-            fcntl.fcntl(executable_fd,fcntl.F_ADD_SEALS,seals)
-            if (fcntl.fcntl(executable_fd,fcntl.F_GET_SEALS)&seals!=seals
+            seals=getattr(fcntl, 'F_SEAL_WRITE', 0x0008)|getattr(fcntl, 'F_SEAL_GROW', 0x0004)|getattr(fcntl, 'F_SEAL_SHRINK', 0x0002)|getattr(fcntl, 'F_SEAL_SEAL', 0x0001)
+            fcntl.fcntl(executable_fd,getattr(fcntl, 'F_ADD_SEALS', 1033),seals)
+            if (fcntl.fcntl(executable_fd,getattr(fcntl, 'F_GET_SEALS', 1034))&seals!=seals
                     or os.fstat(executable_fd).st_size!=len(raw)
                     or os.pread(executable_fd,len(raw)+1,0)!=raw):
                 raise ValueError('native continuation immutable executable capture differs')

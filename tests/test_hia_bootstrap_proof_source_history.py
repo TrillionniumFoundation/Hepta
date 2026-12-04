@@ -377,6 +377,7 @@ class PackagingSourceHistoryTests(unittest.TestCase):
             "sha256": "4e200feddf33e250d3d53d30e71a491c53ef081044f10905f85e375cfab622df"}
     ENDS = {
         'source8_history_archive_closure': {'bytes': 107136, 'sha256': '9cf73e9dfdf5b8b576567bcb0d52a54a2ccfa44e5b82681907673050d8fa344f'},
+        'sealed_loader_seal_symbols_archive_closure': {'bytes': 107231, 'sha256': 'e4b43399dec8a59faa3eb28936be6f2c33d37df92af3806baa7435b76c822b29'},
         "compiler_fixtures": {"bytes": 104894,
             "sha256": "de65604bc35ae568e183a51cd330908e24bbf0c70fcc12384e56addf5b5071ae"},
         "complete_qa_closure": {"bytes": 105397,

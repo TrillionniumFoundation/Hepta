@@ -234,13 +234,13 @@ def _load_sealed(captured):
             if written <= 0:
                 raise OSError("short mechanical executable descriptor write")
             position += written
-        seals = (fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW
-                 | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL)
-        fcntl.fcntl(fd, fcntl.F_ADD_SEALS, seals)
+        seals = (getattr(fcntl, 'F_SEAL_WRITE', 0x0008) | getattr(fcntl, 'F_SEAL_GROW', 0x0004)
+                 | getattr(fcntl, 'F_SEAL_SHRINK', 0x0002) | getattr(fcntl, 'F_SEAL_SEAL', 0x0001))
+        fcntl.fcntl(fd, getattr(fcntl, 'F_ADD_SEALS', 1033), seals)
         path = "/proc/self/fd/" + str(fd)
         loader = importlib.machinery.ExtensionFileLoader(name, path)
         spec = importlib.util.spec_from_file_location(name, path, loader=loader)
-        if (spec is None or fcntl.fcntl(fd, fcntl.F_GET_SEALS) != seals
+        if (spec is None or fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) != seals
                 or _os.pread(fd, len(raw) + 1, 0) != raw):
             raise ValueError("mechanical executable descriptor differs before linker load")
         _require_authority(captured)  # final fresh complete check before any C code
@@ -249,7 +249,7 @@ def _load_sealed(captured):
         sys.modules[name] = loaded
         loader.exec_module(loaded)
         if (loaded.__loader__ is not loader or loaded.__spec__ is not spec
-                or loaded.__file__ != path or fcntl.fcntl(fd, fcntl.F_GET_SEALS) != seals
+                or loaded.__file__ != path or fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) != seals
                 or _os.pread(fd, len(raw) + 1, 0) != raw):
             raise ValueError("mechanical executed descriptor differs")
         owner[1], owner[3] = seals, "LINKED"
@@ -273,7 +273,7 @@ def extension():
             if captured != _CAPTURED:
                 raise ValueError("selected Cell frame mechanical authority changed")
             fd, seals = _SEALED
-            if (fcntl.fcntl(fd, fcntl.F_GET_SEALS) != seals
+            if (fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) != seals
                     or _os.pread(fd, len(captured["binary"]) + 1, 0) != captured["binary"]):
                 raise ValueError("loaded mechanical executable custody changed")
             _check_exports(_EXTENSION)
