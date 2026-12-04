@@ -85,6 +85,23 @@ files / 2,583,144 bytes, is retained under
 A revised source must create its own immutable prepared bundle and actual
 native receipt; the original failed run is never relabeled or overwritten.
 
+The next original native attempt at `7a6cb89` passed both complete ABI
+scenarios: 54 returned values through real Mach-O execution. Its third target
+was the intentionally wrong-sum program. The process correctly returned 11
+and emitted `HIA_DIRECT_AARCH64 case 0 113`, matching the unchanged Linux
+negative contract. The Apple stream observer had mistakenly expected 112.
+That observer typo is corrected to 113; correct-sum output 112 must be refused
+for this negative control.
+
+The complete failed observation remains preserved under
+`docs/evidence/hia-apple-native-uuid-observer-failure-20261204/`:
+55 original files / 2,814,672 bytes, including all 12 completed commands and
+their ECHILD receipts. Independent full-byte/mode/CRC readback confirmed all
+three actual final images have a valid nonzero UUID. Five file-only regressions
+using those exact originals reproduced one failure and one error in the old
+observer, then passed in 1.426 seconds with zero skips after the one-byte fix.
+They make no new target-process or full native qualification claim.
+
 The target observer runs on an actual Darwin arm64 host with the existing
 Darwin process-group guardian. It verifies the complete immutable prepared
 bundle, compiles only the finite C caller, links the exact direct object and

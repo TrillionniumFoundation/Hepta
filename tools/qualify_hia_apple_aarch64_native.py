@@ -141,7 +141,7 @@ def check_output(spec, output):
     else:
         expected=[(i,int(row["expected"])&((1<<64)-1)) for i,row in enumerate(rows)]
         if code==11:
-            expected=[(0,112)]
+            expected=[(0,113)]
             if counters:raise ValueError("wrong-sum control unexpectedly completed")
         if cases!=expected:raise ValueError("actual target scalar results differ")
         wanted=[4,0,4,1] if code==38 else spec["counters"]

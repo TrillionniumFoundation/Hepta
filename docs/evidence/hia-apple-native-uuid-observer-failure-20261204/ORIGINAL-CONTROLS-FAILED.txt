@@ -1,0 +1,32 @@
+test_actual_wrong_sum_is_the_retained_expected_negative (tests.hia_apple_native_observer_controls.OriginalNativeObserverControls.test_actual_wrong_sum_is_the_retained_expected_negative) ... ERROR
+test_both_original_successful_ABI_streams_remain_accepted (tests.hia_apple_native_observer_controls.OriginalNativeObserverControls.test_both_original_successful_ABI_streams_remain_accepted) ... ok
+test_first_actual_dyld_failure_is_rejected_before_execution (tests.hia_apple_native_observer_controls.OriginalNativeObserverControls.test_first_actual_dyld_failure_is_rejected_before_execution) ... ok
+test_good_sum_duplicate_or_extra_output_cannot_pass_the_negative (tests.hia_apple_native_observer_controls.OriginalNativeObserverControls.test_good_sum_duplicate_or_extra_output_cannot_pass_the_negative) ... 
+  test_good_sum_duplicate_or_extra_output_cannot_pass_the_negative (tests.hia_apple_native_observer_controls.OriginalNativeObserverControls.test_good_sum_duplicate_or_extra_output_cannot_pass_the_negative) (output=b'HIA_DIRECT_AARCH64 case 0 112\n') ... FAIL
+test_three_actual_repaired_images_have_UUID_and_correct_platform (tests.hia_apple_native_observer_controls.OriginalNativeObserverControls.test_three_actual_repaired_images_have_UUID_and_correct_platform) ... ok
+
+======================================================================
+ERROR: test_actual_wrong_sum_is_the_retained_expected_negative (tests.hia_apple_native_observer_controls.OriginalNativeObserverControls.test_actual_wrong_sum_is_the_retained_expected_negative)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/hia-apple-native-observer-b1359-v5/source/tests/hia_apple_native_observer_controls.py", line 67, in test_actual_wrong_sum_is_the_retained_expected_negative
+    result=check_output(self.specs["wrong-sum-rejected"],raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/hia-apple-native-observer-b1359-v5/source/tools/qualify_hia_apple_aarch64_native.py", line 146, in check_output
+    if cases!=expected:raise ValueError("actual target scalar results differ")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: actual target scalar results differ
+
+======================================================================
+FAIL: test_good_sum_duplicate_or_extra_output_cannot_pass_the_negative (tests.hia_apple_native_observer_controls.OriginalNativeObserverControls.test_good_sum_duplicate_or_extra_output_cannot_pass_the_negative) (output=b'HIA_DIRECT_AARCH64 case 0 112\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/hia-apple-native-observer-b1359-v5/source/tests/hia_apple_native_observer_controls.py", line 76, in test_good_sum_duplicate_or_extra_output_cannot_pass_the_negative
+    with self.subTest(output=bad),self.assertRaises(ValueError):
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.469s
+
+FAILED (failures=1, errors=1)

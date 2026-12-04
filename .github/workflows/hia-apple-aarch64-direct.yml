@@ -9,6 +9,7 @@ on:
       - 'tools/prepare_hia_apple_aarch64.py'
       - 'tools/qualify_hia_apple_aarch64_native.py'
       - 'tests/hia_apple_aarch64_controls.py'
+      - 'tests/hia_apple_native_observer_controls.py'
   pull_request:
     paths:
       - '.github/workflows/hia-apple-aarch64-direct.yml'
@@ -17,6 +18,7 @@ on:
       - 'tools/prepare_hia_apple_aarch64.py'
       - 'tools/qualify_hia_apple_aarch64_native.py'
       - 'tests/hia_apple_aarch64_controls.py'
+      - 'tests/hia_apple_native_observer_controls.py'
   workflow_dispatch:
 
 permissions:
@@ -38,7 +40,7 @@ jobs:
           python -m pip install --only-binary=:all: unicorn==2.1.4 capstone==5.0.6 z3-solver==4.15.4.0
       - name: Execute independent Mach-O and packed ABI controls
         run: |
-          python -B -m unittest -v tests.hia_apple_aarch64_controls
+          python -B -m unittest -v tests.hia_apple_aarch64_controls tests.hia_apple_native_observer_controls
       - name: Prepare both exact platform objects and finite callers
         run: |
           python -B tools/prepare_hia_apple_aarch64.py --output "$RUNNER_TEMP/hia-apple-aarch64-prepared"
@@ -52,4 +54,3 @@ jobs:
           name: hia-apple-aarch64-prepared
           path: ${{ runner.temp }}/hia-apple-aarch64-prepared.tar.gz
           if-no-files-found: error
-
