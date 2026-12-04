@@ -1,4 +1,9 @@
-"""Native stopped-phase archive: complete journal replay, file custody and sealing."""
+"""Native stopped-phase archive: complete journal replay, file custody and sealing.
+
+Only sequential reads of the sealed, fully hashed journal share a 64 KiB window.
+The existing copy scratch at 3866624 is reused after admission finishes; prior
+back-reference reads, per-chunk deadlines and every validation remain direct.
+"""
 from pathlib import Path
 from hashlib import sha256
 from hepta.hia_agent_assembly import render_assembly
@@ -144,6 +149,8 @@ def admission(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
         put(w,2040,0)
         put(w,2048,0)
         put(w,2056,0)
+        put(w,2304,0)
+        put(w,2312,0)
         return resume(s,o,w,500)
     if p == 190:
         if get(w,1400)*1000000000 + get(w,1408) >= uint(s,16,8):
@@ -172,17 +179,17 @@ def journal_scan(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
             return finish(o,w,74)
         return deadline(s,o,w,501)
     if p == 501:
-        return reading(o,w,get(w,2008),800000,32,get(w,2032),502)
+        return journal_window_read(s,o,w,800000,32,get(w,2032),502)
     if p == 502:
         size = get(w,800016)
         if get(w,800000) == @BACKREF@:
             if size != 8 or get(w,800024) != 3 or get(w,800008) == 0 or get(w,800008) > 65504 or get(w,10024)-get(w,2032) < 40:
                 return finish(o,w,74)
             put(w,2256,get(w,800008))
-            return reading(o,w,get(w,2008),800032,8,get(w,2032)+32,505)
+            return journal_window_read(s,o,w,800032,8,get(w,2032)+32,505)
         if size == 0 or size > 65504 or size > get(w,10024)-get(w,2032)-32:
             return finish(o,w,74)
-        return reading(o,w,get(w,2008),800032,size,get(w,2032)+32,503)
+        return journal_window_read(s,o,w,800032,size,get(w,2032)+32,503)
     if p == 503:
         encoded = get(w,800016)+32
         size = unpack_chunk(w,encoded)
@@ -220,7 +227,28 @@ def journal_scan(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
             return finish(o,w,74)
         put(w,2032,get(w,2032)+40)
         return resume(s,o,w,500)
+    if p == 510:
+        put(w,2304,get(w,2320))
+        put(w,2312,get(w,2328))
+        return journal_window_read(s,o,w,get(w,2336),get(w,2344),get(w,2352),get(w,2360))
     return finish(o,w,65)
+
+def journal_window_read(s:readbuf,o:mutbuf,w:mutbuf,buffer:u64,count:u64,offset:u64,after:u64) -> u32:
+    if count == 0 or count > 65536 or buffer < 800000 or buffer > 865536 or count > 865536-buffer:
+        return finish(o,w,74)
+    if offset > get(w,10024) or count > get(w,10024)-offset:
+        return finish(o,w,74)
+    if offset >= get(w,2304) and offset-get(w,2304) <= get(w,2312) and count <= get(w,2312)-(offset-get(w,2304)):
+        copyw(w,buffer,3866624+offset-get(w,2304),count)
+        return resume(s,o,w,after)
+    put(w,2312,0)
+    put(w,2320,offset)
+    put(w,2328,minimum(65536,get(w,10024)-offset))
+    put(w,2336,buffer)
+    put(w,2344,count)
+    put(w,2352,offset)
+    put(w,2360,after)
+    return reading(o,w,get(w,2008),3866624,get(w,2328),offset,510)
 
 def journal_bytes(w:mutbuf,size:u64) -> u64:
     at = 0
