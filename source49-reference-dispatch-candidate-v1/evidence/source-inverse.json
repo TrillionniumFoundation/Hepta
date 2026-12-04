@@ -1,0 +1,136 @@
+{
+  "files": [
+    {
+      "after": {
+        "bytes": 35043,
+        "git_blob": "8ea15a14956ad41aa17608e92a508c4d4dd3d378",
+        "sha256": "0d69896945b436e81fec04eea224ae4cabdbb0fc3b62ccaba34293584c523e5e"
+      },
+      "before": {
+        "bytes": 24719,
+        "git_blob": "85c47991146bc4b2d7a4d582f53684a4e8bf9496",
+        "sha256": "1ff2f5dab56aa5df9cd1dcb150d7d9a536a08969ecaa264a806c1d041e90a32e"
+      },
+      "changes": [
+        {
+          "after": "def _reference_handler_relation(original, actual, prefix, kept, native, package,\n                                branch, tail, preamble_length):\n    \"\"\"Invert the complete reference handler to the actual admitted operation.\n\n    Only immutable instruction-field reads and static opcode selection differ.\n    The selected semantic statements, native/package path and every output\n    validation statement are retained as complete ASTs, with no scalar fold.\n    \"\"\"\n    restored = copy.deepcopy(actual)\n    selected = restored.body[preamble_length + len(kept)]\n    if (not isinstance(selected, ast.If)\n            or len(selected.orelse) != 1\n            or not isinstance(selected.orelse[0], ast.If)):\n        raise ValueError(\"reference handler dispatch structure changed\")\n    selected_package = selected.orelse[0]\n    if (_ast_bytes(restored.body[preamble_length:preamble_length + len(kept)])\n            != _ast_bytes(kept)\n            or ast.dump(selected.test, include_attributes=False)\n                != ast.dump(native.test, include_attributes=False)\n            or _ast_bytes(selected.body) != _ast_bytes(native.body)\n            or ast.dump(selected_package.test, include_attributes=False)\n                != ast.dump(package.test, include_attributes=False)\n            or _ast_bytes(selected_package.body) != _ast_bytes(package.body)\n            or _ast_bytes(selected_package.orelse) != _ast_bytes(branch)\n            or _ast_bytes(restored.body[preamble_length + len(kept) + 1:])\n                != _ast_bytes(tail)):\n        raise ValueError(\"reference handler changed an original semantic statement\")\n    selected_package.orelse = copy.deepcopy(package.orelse)\n    # The removed reads address immutable fields of this exact instruction.\n    # Reinsert only these five original assignment targets; retained reads,\n    # result initialization and native/package selection come from actual.\n    replaced = {\"(op, attrs)\", \"names\", \"outputs\", \"typ\", \"scalar_op\"}\n    pending = iter(restored.body[preamble_length:preamble_length + len(kept)])\n    restored_prefix = []\n    for node in prefix:\n        if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) in replaced:\n            restored_prefix.append(copy.deepcopy(node))\n        else:\n            restored_prefix.append(next(pending))\n    if next(pending, None) is not None:\n        raise ValueError(\"reference handler retained an extra prefix statement\")\n    # The constructor added only the known metadata parameter and explicit\n    # fixed-method guard defaults. These are never implicit call arguments.\n    if (len(restored.args.args) != len(original.args.args) + 5\n            or len(restored.args.defaults) != len(original.args.defaults) + 5\n            or restored.args.args[1].arg != \"prepared\"\n            or any(not isinstance(value, ast.Constant) or value.value is not None\n                   for value in restored.args.defaults[-5:])\n            or any(arg.annotation is not None or arg.type_comment is not None\n                   for arg in restored.args.args[-5:])\n            or [arg.arg for arg in restored.args.args[-5:]] != [\n                \"_expected_operation\", \"_expected_code\", \"_expected_bound_type\",\n                \"_expected_loads\", \"_expected_stores\"]):\n        raise ValueError(\"reference handler signature changed\")\n    restored.name = original.name\n    restored.args.args[1].arg = original.args.args[1].arg\n    del restored.args.args[-5:]\n    del restored.args.defaults[-5:]\n    restored.body = restored_prefix + [selected] + copy.deepcopy(\n        restored.body[preamble_length + len(kept) + 1:])\n    if _ast_bytes([restored]) != _ast_bytes([original]):\n        raise ValueError(\"reference handler does not invert to the complete original operation\")\n    return {\n        \"mode\": \"original-operation-reference.v1\",\n        \"whole_original_operation_sha256\": sha256(_ast_bytes([original])).hexdigest(),\n        \"whole_reference_handler_sha256\": sha256(_ast_bytes([actual])).hexdigest(),\n        \"original_prefix_sha256\": sha256(_ast_bytes(prefix)).hexdigest(),\n        \"original_native_body_sha256\": sha256(_ast_bytes(native.body)).hexdigest(),\n        \"original_package_body_sha256\": sha256(_ast_bytes(package.body)).hexdigest(),\n        \"original_selected_body_sha256\": sha256(_ast_bytes(branch)).hexdigest(),\n        \"original_result_tail_sha256\": sha256(_ast_bytes(tail)).hexdigest(),\n        \"scalar_specializations\": False,\n    }\n\n\ndef _handler(parts, ordinal, branch, opcode=None, *, reference=False):\n",
+          "before": "def _handler(parts, ordinal, branch, opcode=None):\n",
+          "label": "reference whole-body inverse and keyword"
+        },
+        {
+          "after": "    if reference and opcode is not None:\n        raise ValueError(\"reference handlers cannot specialize scalar expressions\")\n    tree, native, package, prefix, tail, unused, fallback = parts\n",
+          "before": "    tree, native, package, prefix, tail, unused, fallback = parts\n",
+          "label": "reject reference scalar specialization"
+        },
+        {
+          "after": "        + (\"if (0 .__class__.__class__(current) is not _expected_bound_type\\n\"\n           if reference else \"if (type(current) is not _expected_bound_type\\n\")\n        +\n",
+          "before": "        \"if (type(current) is not _expected_bound_type\\n\"\n",
+          "label": "reference guard uses actual builtin type"
+        },
+        {
+          "after": "    if reference:\n        relation[\"reference\"] = _reference_handler_relation(\n            tree, function, prefix, kept, native, package, branch, tail, len(preamble))\n    local = {}\n    module = ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[]))\n",
+          "before": "    local = {}\n    module = ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[]))\n",
+          "label": "check reference complete AST before compilation"
+        },
+        {
+          "after": "class _ReferenceInstructions(ast.NodeTransformer):\n    \"\"\"Only select immutable operation metadata; keep live ticks and fallback.\n\n    Records bind each compiled function's complete code/default identities.\n    A changed reference function falls back to the current original operation;\n    it never executes the changed derived body as a trusted reference.\n    \"\"\"\n    def __init__(self, records):\n        self.records = records\n        self.loops = self.calls = 0\n\n    def visit_For(self, node):\n        if isinstance(node.target, ast.Name) and node.target.id == \"ins\":\n            if ast.unparse(node.iter) != \"block['ops']\":\n                raise ValueError(\"the reference instruction loop changed\")\n            self.loops += 1\n            node.target = ast.parse(\n                \"_ref_handler, _ref_code, _ref_defaults, _ref_keywords, ins\",\n                mode=\"eval\").body\n            node.target.ctx = ast.Store()\n            for item in node.target.elts:\n                item.ctx = ast.Store()\n            node.iter = ast.parse(self.records, mode=\"eval\").body\n        return self.generic_visit(node)\n\n    def visit_Expr(self, node):\n        if (isinstance(node.value, ast.Call)\n                and isinstance(node.value.func, ast.Attribute)\n                and isinstance(node.value.func.value, ast.Name)\n                and node.value.func.value.id == \"self\"\n                and node.value.func.attr == \"operation\"):\n            if ast.unparse(node.value) != \"self.operation(ins, env, depth)\":\n                raise ValueError(\"the reference operation call changed\")\n            self.calls += 1\n            return ast.parse(\n                \"if (_ref_handler.__code__ is _ref_code\\n\"\n                \"        and _ref_handler.__defaults__ is _ref_defaults\\n\"\n                \"        and _ref_handler.__kwdefaults__ is _ref_keywords):\\n\"\n                \"    _ref_handler(self, ins, env, depth)\\n\"\n                \"else:\\n\"\n                \"    self.operation(ins[0], env, depth)\\n\"\n            ).body[0]\n        return self.generic_visit(node)\n\n    def restore(self, function):\n        \"\"\"Undo only the two recorded edits, refusing any changed guard/call.\"\"\"\n        expected = _ReferenceInstructions(self.records).visit_Expr(\n            ast.parse(\"self.operation(ins, env, depth)\").body[0])\n        expected_ast = ast.dump(expected, include_attributes=False)\n        expected_records = ast.dump(ast.parse(self.records, mode=\"eval\").body,\n                                    include_attributes=False)\n        expected_target = ast.parse(\n            \"_ref_handler, _ref_code, _ref_defaults, _ref_keywords, ins\",\n            mode=\"eval\").body\n        expected_target.ctx = ast.Store()\n        for item in expected_target.elts:\n            item.ctx = ast.Store()\n        expected_target = ast.dump(expected_target, include_attributes=False)\n        class Restore(ast.NodeTransformer):\n            loops = calls = 0\n            def visit_For(inner, node):\n                if ast.dump(node.target, include_attributes=False) == expected_target:\n                    if ast.dump(node.iter, include_attributes=False) != expected_records:\n                        raise ValueError(\"reference instruction metadata source changed\")\n                    inner.loops += 1\n                    node.target = ast.Name(id=\"ins\", ctx=ast.Store())\n                    node.iter = ast.parse(\"block['ops']\", mode=\"eval\").body\n                return inner.generic_visit(node)\n            def visit_If(inner, node):\n                if ast.dump(node, include_attributes=False) == expected_ast:\n                    inner.calls += 1\n                    return ast.parse(\"self.operation(ins, env, depth)\").body[0]\n                return inner.generic_visit(node)\n        inverse = Restore()\n        restored = inverse.visit(copy.deepcopy(function))\n        if (inverse.loops, inverse.calls) != (1, 1):\n            raise ValueError(\"reference invocation has no unique complete inverse\")\n        return restored\n\n\nclass _Invocation(ast.NodeTransformer):\n",
+          "before": "class _Invocation(ast.NodeTransformer):\n",
+          "label": "guarded reference instruction loop author"
+        },
+        {
+          "after": "def _invocation(*, reference=False):\n    original = ast.parse(_TREES[\"invoke\"]).body[0]\n    if reference:\n        transform = _ReferenceInstructions(\"self._dispatch_functions[fn['name']][1][block['id']]\")\n        function = transform.visit(copy.deepcopy(original))\n        if ((transform.loops, transform.calls) != (1, 1)\n                or _ast_bytes([transform.restore(function)]) != _ast_bytes([original])):\n            raise ValueError(\"reference invocation changed original statements\")\n        assignments = [node for node in function.body if isinstance(node, ast.Assign)\n                       and ast.unparse(node.targets[0]) == \"blocks\"]\n        if len(assignments) != 1 or not isinstance(assignments[0].value, ast.DictComp):\n            raise ValueError(\"reference invocation block metadata changed\")\n        assignments[0].value = ast.parse(\n            \"self._dispatch_functions[fn['name']][0]\", mode=\"eval\").body\n    else:\n        transform = _Invocation()\n        function = transform.visit(original)\n        if (transform.blocks, transform.loops, transform.calls) != (1, 1, 1):\n            raise ValueError(\"the fixed invocation relation changed\")\n",
+          "before": "def _invocation():\n    transform = _Invocation()\n    function = transform.visit(ast.parse(_TREES[\"invoke\"]).body[0])\n    if (transform.blocks, transform.loops, transform.calls) != (1, 1, 1):\n        raise ValueError(\"the fixed invocation relation changed\")\n",
+          "label": "ordinary or reference invocation preserving defaults"
+        },
+        {
+          "after": "                 \"function_objects\", \"relations\", \"instruction_count\", \"_invoke\", \"reference\")\n",
+          "before": "                 \"function_objects\", \"relations\", \"instruction_count\", \"_invoke\")\n",
+          "label": "record explicit reference metadata policy"
+        },
+        {
+          "after": "    def __init__(self, program, *, reference=False):\n        if reference is not True and reference is not False:\n            raise ValueError(\"reference mode must be an actual boolean\")\n        document = program.as_dict()\n",
+          "before": "    def __init__(self, program):\n        document = program.as_dict()\n",
+          "label": "explicit reference constructor option"
+        },
+        {
+          "after": "                    comparison = (op if not reference and (\n                        ordinal == comparison_branch or op in _STATIC_ARITHMETIC) else None)\n",
+          "before": "                    comparison = op if ordinal == comparison_branch or op in _STATIC_ARITHMETIC else None\n",
+          "label": "disable all reference comparison and arithmetic folds"
+        },
+        {
+          "after": "                        handlers[handler_key], relation = _handler(\n                            parts, ordinal, body, comparison, reference=reference)\n",
+          "before": "                        handlers[handler_key], relation = _handler(parts, ordinal, body, comparison)\n",
+          "label": "bind reference mode at original handler author"
+        },
+        {
+          "after": "                    handler = handlers[handler_key]\n                    prepared.append((handler, handler.__code__, handler.__defaults__,\n                                     handler.__kwdefaults__, metadata) if reference else\n                                    (handler, metadata))\n",
+          "before": "                    prepared.append((handlers[handler_key], metadata))\n",
+          "label": "bind complete reference handler code and defaults"
+        },
+        {
+          "after": "            _invoke=_invocation(reference=reference), reference=reference,\n",
+          "before": "            _invoke=_invocation(),\n",
+          "label": "reference invocation identity"
+        },
+        {
+          "after": "def prepare_runtime_dispatch(program, *, reference=False):\n",
+          "before": "def prepare_runtime_dispatch(program):\n",
+          "label": "explicit public reference plan option"
+        },
+        {
+          "after": "    dispatch = RuntimeDispatch(program, reference=reference)\n",
+          "before": "    dispatch = RuntimeDispatch(program)\n",
+          "label": "pass reference policy only at explicit preparation"
+        }
+      ],
+      "complete_inverse_equal": true,
+      "path": "hepta/hia_program_runtime_dispatch.py"
+    },
+    {
+      "after": {
+        "bytes": 8169,
+        "git_blob": "759ea63872479767b3a0070b8d4d39ac553b595b",
+        "sha256": "b4930df47d2fa54b8af6616dee3f823937a38ec2acdd7084bc1dd8f9913fee1d"
+      },
+      "before": {
+        "bytes": 7593,
+        "git_blob": "cf8e64763797347090011b2ee19dcc8958beb6ec",
+        "sha256": "c32c0ada051583acfd82673739c5cb379569ca4eb620b263dab99a343ea98aee"
+      },
+      "changes": [
+        {
+          "after": "def _block_invocation(dispatch, *, reference=False):\n    \"\"\"Derive immutable metadata lookup; retain every original semantic body.\"\"\"\n",
+          "before": "def _block_invocation(dispatch):\n    \"\"\"Derive only the immutable block lookup from the admitted original body.\"\"\"\n",
+          "label": "independent explicit reference loop option"
+        },
+        {
+          "after": "    if reference:\n        transform = dispatch._ReferenceInstructions(\n            \"_entry.operations.functions[fn['name']][1][block['id']]\")\n        derived = transform.visit(derived)\n        if (transform.loops, transform.calls) != (1, 1):\n            raise ValueError(\"independent reference instruction relation changed\")\n        restored = transform.restore(derived)\n    else:\n        restored = copy.deepcopy(derived)\n    restored_lookup = next(node for node in restored.body\n",
+          "before": "    restored = copy.deepcopy(derived)\n    restored_lookup = next(node for node in restored.body\n",
+          "label": "complete independent invocation inverse before compilation"
+        },
+        {
+          "after": "                 'blocks', 'function_objects', 'invoke', 'dispatch', 'omitted', 'operations')\n",
+          "before": "                 'blocks', 'function_objects', 'invoke', 'dispatch', 'omitted')\n",
+          "label": "retain one immutable original-operation plan"
+        },
+        {
+          "after": "        document = program.as_dict()\n        operations = dispatch.prepare_runtime_dispatch(program, reference=True)\n        values = {'program': program, 'canonical': program._canonical,\n",
+          "before": "        document = program.as_dict()\n        values = {'program': program, 'canonical': program._canonical,\n",
+          "label": "prepare reference operation metadata once"
+        },
+        {
+          "after": "                  'operations': operations,\n                  'invoke': _block_invocation(dispatch, reference=operations is not None)}\n",
+          "before": "                  'invoke': _block_invocation(dispatch)}\n",
+          "label": "original block-only fallback if reference preparation is unavailable"
+        }
+      ],
+      "complete_inverse_equal": true,
+      "path": "tests/hia_independent_vm.py"
+    }
+  ],
+  "native_execution": false,
+  "original49_qualified": false,
+  "original72_qualified": false,
+  "schema": "hepta.current.reference-dispatch.source-candidate.v1",
+  "source_execution": false
+}

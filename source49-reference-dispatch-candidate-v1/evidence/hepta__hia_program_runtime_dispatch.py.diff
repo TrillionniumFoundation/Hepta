@@ -1,0 +1,296 @@
+--- before/hepta/hia_program_runtime_dispatch.py
++++ after/hepta/hia_program_runtime_dispatch.py
+@@ -244,7 +244,84 @@
+     return body, transform.count
+ 
+ 
+-def _handler(parts, ordinal, branch, opcode=None):
++def _reference_handler_relation(original, actual, prefix, kept, native, package,
++                                branch, tail, preamble_length):
++    """Invert the complete reference handler to the actual admitted operation.
++
++    Only immutable instruction-field reads and static opcode selection differ.
++    The selected semantic statements, native/package path and every output
++    validation statement are retained as complete ASTs, with no scalar fold.
++    """
++    restored = copy.deepcopy(actual)
++    selected = restored.body[preamble_length + len(kept)]
++    if (not isinstance(selected, ast.If)
++            or len(selected.orelse) != 1
++            or not isinstance(selected.orelse[0], ast.If)):
++        raise ValueError("reference handler dispatch structure changed")
++    selected_package = selected.orelse[0]
++    if (_ast_bytes(restored.body[preamble_length:preamble_length + len(kept)])
++            != _ast_bytes(kept)
++            or ast.dump(selected.test, include_attributes=False)
++                != ast.dump(native.test, include_attributes=False)
++            or _ast_bytes(selected.body) != _ast_bytes(native.body)
++            or ast.dump(selected_package.test, include_attributes=False)
++                != ast.dump(package.test, include_attributes=False)
++            or _ast_bytes(selected_package.body) != _ast_bytes(package.body)
++            or _ast_bytes(selected_package.orelse) != _ast_bytes(branch)
++            or _ast_bytes(restored.body[preamble_length + len(kept) + 1:])
++                != _ast_bytes(tail)):
++        raise ValueError("reference handler changed an original semantic statement")
++    selected_package.orelse = copy.deepcopy(package.orelse)
++    # The removed reads address immutable fields of this exact instruction.
++    # Reinsert only these five original assignment targets; retained reads,
++    # result initialization and native/package selection come from actual.
++    replaced = {"(op, attrs)", "names", "outputs", "typ", "scalar_op"}
++    pending = iter(restored.body[preamble_length:preamble_length + len(kept)])
++    restored_prefix = []
++    for node in prefix:
++        if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) in replaced:
++            restored_prefix.append(copy.deepcopy(node))
++        else:
++            restored_prefix.append(next(pending))
++    if next(pending, None) is not None:
++        raise ValueError("reference handler retained an extra prefix statement")
++    # The constructor added only the known metadata parameter and explicit
++    # fixed-method guard defaults. These are never implicit call arguments.
++    if (len(restored.args.args) != len(original.args.args) + 5
++            or len(restored.args.defaults) != len(original.args.defaults) + 5
++            or restored.args.args[1].arg != "prepared"
++            or any(not isinstance(value, ast.Constant) or value.value is not None
++                   for value in restored.args.defaults[-5:])
++            or any(arg.annotation is not None or arg.type_comment is not None
++                   for arg in restored.args.args[-5:])
++            or [arg.arg for arg in restored.args.args[-5:]] != [
++                "_expected_operation", "_expected_code", "_expected_bound_type",
++                "_expected_loads", "_expected_stores"]):
++        raise ValueError("reference handler signature changed")
++    restored.name = original.name
++    restored.args.args[1].arg = original.args.args[1].arg
++    del restored.args.args[-5:]
++    del restored.args.defaults[-5:]
++    restored.body = restored_prefix + [selected] + copy.deepcopy(
++        restored.body[preamble_length + len(kept) + 1:])
++    if _ast_bytes([restored]) != _ast_bytes([original]):
++        raise ValueError("reference handler does not invert to the complete original operation")
++    return {
++        "mode": "original-operation-reference.v1",
++        "whole_original_operation_sha256": sha256(_ast_bytes([original])).hexdigest(),
++        "whole_reference_handler_sha256": sha256(_ast_bytes([actual])).hexdigest(),
++        "original_prefix_sha256": sha256(_ast_bytes(prefix)).hexdigest(),
++        "original_native_body_sha256": sha256(_ast_bytes(native.body)).hexdigest(),
++        "original_package_body_sha256": sha256(_ast_bytes(package.body)).hexdigest(),
++        "original_selected_body_sha256": sha256(_ast_bytes(branch)).hexdigest(),
++        "original_result_tail_sha256": sha256(_ast_bytes(tail)).hexdigest(),
++        "scalar_specializations": False,
++    }
++
++
++def _handler(parts, ordinal, branch, opcode=None, *, reference=False):
++    if reference and opcode is not None:
++        raise ValueError("reference handlers cannot specialize scalar expressions")
+     tree, native, package, prefix, tail, unused, fallback = parts
+     function = copy.deepcopy(tree)
+     function.name = "_operation_metadata_" + str(ordinal)
+@@ -265,7 +342,9 @@
+     preamble = ast.parse(
+         "original, op, attrs, names, outputs, typ, scalar_op = prepared\n"
+         "current = self.operation\n"
+-        "if (type(current) is not _expected_bound_type\n"
++        + ("if (0 .__class__.__class__(current) is not _expected_bound_type\n"
++           if reference else "if (type(current) is not _expected_bound_type\n")
++        +
+         "        or current.__func__ is not _expected_operation\n"
+         "        or current.__self__ is not self\n"
+         "        or _expected_operation.__code__ is not _expected_code"
+@@ -314,6 +393,9 @@
+     if (_ast_bytes(second.orelse) != _ast_bytes(reviewed_body)
+             or _ast_bytes(function.body[-len(tail):]) != _ast_bytes(tail)):
+         raise ValueError("operation body or result validation was changed")
++    if reference:
++        relation["reference"] = _reference_handler_relation(
++            tree, function, prefix, kept, native, package, branch, tail, len(preamble))
+     local = {}
+     module = ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[]))
+     exec(compile(module, "<explicit-prepared-vm-operation>", "exec"),
+@@ -323,6 +405,86 @@
+     if comparison:
+         actual.__defaults__ += (type, int)
+     return actual, MappingProxyType(relation)
++
++
++class _ReferenceInstructions(ast.NodeTransformer):
++    """Only select immutable operation metadata; keep live ticks and fallback.
++
++    Records bind each compiled function's complete code/default identities.
++    A changed reference function falls back to the current original operation;
++    it never executes the changed derived body as a trusted reference.
++    """
++    def __init__(self, records):
++        self.records = records
++        self.loops = self.calls = 0
++
++    def visit_For(self, node):
++        if isinstance(node.target, ast.Name) and node.target.id == "ins":
++            if ast.unparse(node.iter) != "block['ops']":
++                raise ValueError("the reference instruction loop changed")
++            self.loops += 1
++            node.target = ast.parse(
++                "_ref_handler, _ref_code, _ref_defaults, _ref_keywords, ins",
++                mode="eval").body
++            node.target.ctx = ast.Store()
++            for item in node.target.elts:
++                item.ctx = ast.Store()
++            node.iter = ast.parse(self.records, mode="eval").body
++        return self.generic_visit(node)
++
++    def visit_Expr(self, node):
++        if (isinstance(node.value, ast.Call)
++                and isinstance(node.value.func, ast.Attribute)
++                and isinstance(node.value.func.value, ast.Name)
++                and node.value.func.value.id == "self"
++                and node.value.func.attr == "operation"):
++            if ast.unparse(node.value) != "self.operation(ins, env, depth)":
++                raise ValueError("the reference operation call changed")
++            self.calls += 1
++            return ast.parse(
++                "if (_ref_handler.__code__ is _ref_code\n"
++                "        and _ref_handler.__defaults__ is _ref_defaults\n"
++                "        and _ref_handler.__kwdefaults__ is _ref_keywords):\n"
++                "    _ref_handler(self, ins, env, depth)\n"
++                "else:\n"
++                "    self.operation(ins[0], env, depth)\n"
++            ).body[0]
++        return self.generic_visit(node)
++
++    def restore(self, function):
++        """Undo only the two recorded edits, refusing any changed guard/call."""
++        expected = _ReferenceInstructions(self.records).visit_Expr(
++            ast.parse("self.operation(ins, env, depth)").body[0])
++        expected_ast = ast.dump(expected, include_attributes=False)
++        expected_records = ast.dump(ast.parse(self.records, mode="eval").body,
++                                    include_attributes=False)
++        expected_target = ast.parse(
++            "_ref_handler, _ref_code, _ref_defaults, _ref_keywords, ins",
++            mode="eval").body
++        expected_target.ctx = ast.Store()
++        for item in expected_target.elts:
++            item.ctx = ast.Store()
++        expected_target = ast.dump(expected_target, include_attributes=False)
++        class Restore(ast.NodeTransformer):
++            loops = calls = 0
++            def visit_For(inner, node):
++                if ast.dump(node.target, include_attributes=False) == expected_target:
++                    if ast.dump(node.iter, include_attributes=False) != expected_records:
++                        raise ValueError("reference instruction metadata source changed")
++                    inner.loops += 1
++                    node.target = ast.Name(id="ins", ctx=ast.Store())
++                    node.iter = ast.parse("block['ops']", mode="eval").body
++                return inner.generic_visit(node)
++            def visit_If(inner, node):
++                if ast.dump(node, include_attributes=False) == expected_ast:
++                    inner.calls += 1
++                    return ast.parse("self.operation(ins, env, depth)").body[0]
++                return inner.generic_visit(node)
++        inverse = Restore()
++        restored = inverse.visit(copy.deepcopy(function))
++        if (inverse.loops, inverse.calls) != (1, 1):
++            raise ValueError("reference invocation has no unique complete inverse")
++        return restored
+ 
+ 
+ class _Invocation(ast.NodeTransformer):
+@@ -364,11 +526,25 @@
+         return self.generic_visit(node)
+ 
+ 
+-def _invocation():
+-    transform = _Invocation()
+-    function = transform.visit(ast.parse(_TREES["invoke"]).body[0])
+-    if (transform.blocks, transform.loops, transform.calls) != (1, 1, 1):
+-        raise ValueError("the fixed invocation relation changed")
++def _invocation(*, reference=False):
++    original = ast.parse(_TREES["invoke"]).body[0]
++    if reference:
++        transform = _ReferenceInstructions("self._dispatch_functions[fn['name']][1][block['id']]")
++        function = transform.visit(copy.deepcopy(original))
++        if ((transform.loops, transform.calls) != (1, 1)
++                or _ast_bytes([transform.restore(function)]) != _ast_bytes([original])):
++            raise ValueError("reference invocation changed original statements")
++        assignments = [node for node in function.body if isinstance(node, ast.Assign)
++                       and ast.unparse(node.targets[0]) == "blocks"]
++        if len(assignments) != 1 or not isinstance(assignments[0].value, ast.DictComp):
++            raise ValueError("reference invocation block metadata changed")
++        assignments[0].value = ast.parse(
++            "self._dispatch_functions[fn['name']][0]", mode="eval").body
++    else:
++        transform = _Invocation()
++        function = transform.visit(original)
++        if (transform.blocks, transform.loops, transform.calls) != (1, 1, 1):
++            raise ValueError("the fixed invocation relation changed")
+     function.body = ast.parse(
+         "if not self._dispatch_plan._active(self, fn):\n"
+         "    return self._dispatch_plan._original_invoke(self, fn, arguments, depth)\n"
+@@ -393,7 +569,7 @@
+ class RuntimeDispatch:
+     """One immutable program's metadata; every machine still starts empty."""
+     __slots__ = ("program", "document", "canonical", "structured", "functions",
+-                 "function_objects", "relations", "instruction_count", "_invoke")
++                 "function_objects", "relations", "instruction_count", "_invoke", "reference")
+ 
+     def __setattr__(self, name, value):
+         raise AttributeError("runtime dispatch metadata is read-only")
+@@ -401,7 +577,9 @@
+     def __delattr__(self, name):
+         raise AttributeError("runtime dispatch metadata is read-only")
+ 
+-    def __init__(self, program):
++    def __init__(self, program, *, reference=False):
++        if reference is not True and reference is not False:
++            raise ValueError("reference mode must be an actual boolean")
+         document = program.as_dict()
+         values = {
+             "program": program, "document": document,
+@@ -431,15 +609,20 @@
+                             selected = ordinal, body
+                             break
+                     ordinal, body = selected
+-                    comparison = op if ordinal == comparison_branch or op in _STATIC_ARITHMETIC else None
++                    comparison = (op if not reference and (
++                        ordinal == comparison_branch or op in _STATIC_ARITHMETIC) else None)
+                     handler_key = ordinal, comparison
+                     if handler_key not in handlers:
+-                        handlers[handler_key], relation = _handler(parts, ordinal, body, comparison)
++                        handlers[handler_key], relation = _handler(
++                            parts, ordinal, body, comparison, reference=reference)
+                         relations.append(relation)
+                     metadata = (instruction, op, attrs, instruction["args"], outputs,
+                                 outputs[0]["type"] if outputs else None,
+                                 "cast." + attrs["mode"] if op == "int.cast" else op)
+-                    prepared.append((handlers[handler_key], metadata))
++                    handler = handlers[handler_key]
++                    prepared.append((handler, handler.__code__, handler.__defaults__,
++                                     handler.__kwdefaults__, metadata) if reference else
++                                    (handler, metadata))
+                     instructions += 1
+                 records[block["id"]] = tuple(prepared)
+             functions[function["name"]] = blocks, MappingProxyType(records)
+@@ -448,7 +631,7 @@
+             functions=MappingProxyType(functions),
+             function_objects=MappingProxyType(originals),
+             relations=tuple(relations), instruction_count=instructions,
+-            _invoke=_invocation(),
++            _invoke=_invocation(reference=reference), reference=reference,
+         )
+         for name, value in values.items():
+             object.__setattr__(self, name, value)
+@@ -488,13 +671,13 @@
+         return machine
+ 
+ 
+-def prepare_runtime_dispatch(program):
++def prepare_runtime_dispatch(program, *, reference=False):
+     """Opt in only for exact ordinary immutable prepared program metadata."""
+     if not _ordinary_program(program):
+         return None
+     if _RUNTIME_PATH.read_bytes() != _RUNTIME_BYTES:
+         return None
+-    dispatch = RuntimeDispatch(program)
++    dispatch = RuntimeDispatch(program, reference=reference)
+     if not dispatch._valid(program) or _RUNTIME_PATH.read_bytes() != _RUNTIME_BYTES:
+         return None
+     return dispatch

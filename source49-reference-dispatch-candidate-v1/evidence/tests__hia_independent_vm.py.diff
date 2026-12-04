@@ -1,0 +1,57 @@
+--- before/tests/hia_independent_vm.py
++++ after/tests/hia_independent_vm.py
+@@ -15,8 +15,8 @@
+ _INDEPENDENT_NAMESPACE = vars(IndependentMachine)
+ 
+ 
+-def _block_invocation(dispatch):
+-    """Derive only the immutable block lookup from the admitted original body."""
++def _block_invocation(dispatch, *, reference=False):
++    """Derive immutable metadata lookup; retain every original semantic body."""
+     import ast
+     import copy
+ 
+@@ -29,7 +29,15 @@
+         raise ValueError('the original independent block lookup changed')
+     previous = copy.deepcopy(matches[0].value)
+     matches[0].value = ast.parse("_entry.blocks[fn['name']]", mode='eval').body
+-    restored = copy.deepcopy(derived)
++    if reference:
++        transform = dispatch._ReferenceInstructions(
++            "_entry.operations.functions[fn['name']][1][block['id']]")
++        derived = transform.visit(derived)
++        if (transform.loops, transform.calls) != (1, 1):
++            raise ValueError("independent reference instruction relation changed")
++        restored = transform.restore(derived)
++    else:
++        restored = copy.deepcopy(derived)
+     restored_lookup = next(node for node in restored.body
+                            if isinstance(node, ast.Assign)
+                            and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+@@ -73,7 +81,7 @@
+ class _IndependentBlocks:
+     """Immutable block metadata; each entry uses fresh independent VM state."""
+     __slots__ = ('program', 'canonical', 'structured', 'document', 'functions',
+-                 'blocks', 'function_objects', 'invoke', 'dispatch', 'omitted')
++                 'blocks', 'function_objects', 'invoke', 'dispatch', 'omitted', 'operations')
+ 
+     def __setattr__(self, name, value):
+         raise AttributeError('independent block metadata is read-only')
+@@ -85,6 +93,7 @@
+         from types import MappingProxyType
+ 
+         document = program.as_dict()
++        operations = dispatch.prepare_runtime_dispatch(program, reference=True)
+         values = {'program': program, 'canonical': program._canonical,
+                   'structured': program._structured, 'document': document,
+                   'dispatch': dispatch, 'omitted': _OMITTED,
+@@ -93,7 +102,8 @@
+                   'blocks': MappingProxyType({
+                       fn['name']: MappingProxyType({block['id']: block for block in fn['blocks']})
+                       for fn in document['functions']}),
+-                  'invoke': _block_invocation(dispatch)}
++                  'operations': operations,
++                  'invoke': _block_invocation(dispatch, reference=operations is not None)}
+         for name, value in values.items():
+             object.__setattr__(self, name, value)
+ 
