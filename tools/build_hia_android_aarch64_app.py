@@ -215,7 +215,7 @@ def main(argv=None):
             "original_object":pin(selected["core.o"]),"generated_sources":report["generated"],
             "claims":report["claims"]}
         app_raw=canonical(application);(assets/"android-manifest.json").write_bytes(app_raw)
-        gate.run("javac",[tools["javac"],"-source","8","-target","8","-bootclasspath",jar,
+        gate.run("javac",[tools["javac"],"-source","8","-target","8","-encoding","UTF-8","-classpath",jar,
                           "-d",classes,output/"MainActivity.java"])
         class_files=sorted(classes.rglob("*.class"));need(1<=len(class_files)<=32,"complete Java class count")
         gate.run("d8",[tools["d8"],"--min-api","26","--lib",jar,"--output",dex,*class_files])
