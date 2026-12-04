@@ -180,6 +180,7 @@ jobs:
               'tests.test_hia_release_extension_catalog',
               'tests.test_hia_cold_codec_loops',
               'tests.test_hia_cold_decoder_inline',
+              'tests.test_hia_cold_journal_raw_bypass',
               'tests.test_hia_proof_source_domain',
               'tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests',
               'tests.test_hia_selfhost_compiler_profiles',
@@ -235,15 +236,18 @@ jobs:
           new_files = after['source_identity']['files']
           # The parent already binds all fourteen release DAGs to the actual
           # compiler/kit and embedded sidecar identities. Preserve that domain.
-          # Only the two private codec actor sources change in this author.
+          # Only the optional raw-index predicate changes one existing actor.
+          # Keep the already admitted archive actor byte-identical.
           native_patch = {
+              "examples/hia_bootstrap/cold_qualification_driver.hepta": {
+                  "bytes": 368145,
+                  "sha256": "2552f00ca135b575c0cd318a266799a66291116b31102a66c68f6f0893a5816f"
+              }
+          }
+          preserved_codec = {
               "examples/hia_bootstrap/cold_master_archive.hepta": {
                   "bytes": 201418,
                   "sha256": "031bd0e843e763f289e3b6570350331c8b27cb3e1f8916bb7c13731e497ab9dc"
-              },
-              "examples/hia_bootstrap/cold_qualification_driver.hepta": {
-                  "bytes": 363191,
-                  "sha256": "ab4fab184e2794c3e7b34bd09bd694284d945de1e423472a84435a9142732bb4"
               }
           }
           release_patch = {
@@ -349,6 +353,10 @@ jobs:
               ['/usr/bin/git', 'show', 'HEAD:docs/HIA_NATIVE_RELEASE_COMPILER_BINDINGS.json'], cwd=source)
           assert not set(release_patch).intersection(native_patch)
           for name, expected_pin in release_patch.items():
+              original = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
+              assert pin(original) == pin((source / name).read_bytes()) == expected_pin, name
+              assert old_files[name] == new_files[name] == expected_pin['sha256'], name
+          for name, expected_pin in preserved_codec.items():
               original = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
               assert pin(original) == pin((source / name).read_bytes()) == expected_pin, name
               assert old_files[name] == new_files[name] == expected_pin['sha256'], name
