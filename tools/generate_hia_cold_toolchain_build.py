@@ -39,6 +39,7 @@ PROFILE_SOURCE = {
     "cold-bulk": "seed_cold_bulk_backend", "cold-endian": "seed_cold_endian_backend",
     "cold-endian-shift": "seed_cold_endian_shift_backend",
     "cold-sha": "seed_cold_sha_backend",
+    "cold-direct": "seed_cold_direct_backend",
     "cold-bulk-word": "seed_cold_bulk_word_backend",
     "owned": "seed_owned_backend",
     "vm": "seed_vm_backend",
@@ -617,7 +618,8 @@ def cold_sha(s):
     fallback = s.flat("cold_sha256_stream", "word")
     # Preserve the complete original independent construction as a control.
     original_fast = s.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")
-    fast = s.flat("cold_sha256_nonalias_rolling", "cold-sha")
+    previous_fast = s.flat("cold_sha256_nonalias_rolling", "cold-sha")
+    fast = s.flat("cold_sha256_nonalias_rolling", "cold-direct")
     image = s.framed(s.tool("cold_sha256_alias_packer", "word"),
                     b"HIASHA01", [fallback, fast],
                     "cold-SHA-exact-alias-dispatch-and-independent-policies")

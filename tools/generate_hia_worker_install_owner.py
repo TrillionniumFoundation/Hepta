@@ -207,6 +207,60 @@ def compact_owner_constants(source):
     return source + '\n\ndef worker_constant_pair(w:mutbuf, at:u64, first:u64, second:u64) -> u64:\n    put(w, at, first)\n    put(w, at + 8, second)\n    return 0\n'
 
 
+def compact_worker_publication_lookups(source):
+    nodes = ast.parse(source).body
+    functions = {node.name: node for node in nodes if isinstance(node, ast.FunctionDef)}
+    if 'worker_publication_row' in functions:
+        raise ValueError('Worker publication lookup helper already exists')
+    originals = {name: ast.get_source_segment(source, functions[name])
+                 for name in ('worker_path', 'worker_register', 'worker_product')}
+    scan = '''    while i < get(w, 1599904):
+        row = 1600000 + i * 160
+        if get(w, row + 16) == size and same(w, row + 32, name, size) == 1:
+'''
+    reject = scan + '''            return 0
+        i = i + 1
+'''
+    accept = scan + '''            put(w, 1800400, get(w, row))
+            put(w, 1800408, get(w, row + 8))
+            return 1
+        i = i + 1
+'''
+    rejected = '''    if worker_publication_row(w, name, size, i) != 0:
+        return 0
+'''
+    accepted = '''    row = worker_publication_row(w, name, size, i)
+    if row != 0:
+        put(w, 1800400, get(w, row))
+        put(w, 1800408, get(w, row + 8))
+        return 1
+'''
+    for name, before, after, count in (
+        ('worker_path', reject, rejected, 1),
+        ('worker_register', reject, rejected, 1),
+        ('worker_product', accept, accepted, 2),
+    ):
+        original = originals[name]
+        # ast segments exclude the last newline; these loops have a successor.
+        if original.count(before) != count:
+            raise ValueError('Worker publication scan differs: ' + name)
+        replacement = original.replace(before, after)
+        if source.count(original) != 1:
+            raise ValueError('Worker publication function is not unique: ' + name)
+        source = source.replace(original, replacement)
+    helper = '''
+def worker_publication_row(w:mutbuf, name:u64, size:u64, first:u64) -> u64:
+    i = first
+    while i < get(w, 1599904):
+        row = 1600000 + i * 160
+        if get(w, row + 16) == size and same(w, row + 32, name, size) == 1:
+            return row
+        i = i + 1
+    return 0
+'''
+    return source + '\n' + helper
+
+
 def worker_publication_domain(policy, dag):
     """Keep Store aliases and Worker-root publications in their actual domains.
 
@@ -268,6 +322,8 @@ def policy_source(*,stage=False,protocol="03"):
                 if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id in functions and node.func.id not in needed:
                     needed.add(node.func.id);pending.append(node.func.id)
         source='\n\n'.join(ast.get_source_segment(source,n) for n in nodes if n.name in needed)+'\n'
+    if stage and protocol == "03":
+        source=compact_worker_publication_lookups(source)
     return source
 
 def packer_source():

@@ -160,5 +160,11 @@ class ColdToolchainProfileCacheTests(unittest.TestCase):
         self.assertIn("hia-source-bootstrap", build.by_publication)
 
 
+
+def load_tests(loader, tests, pattern):
+    # Execute all ten original tests unchanged in their complete source domain.
+    from tools.hia_cold_direct_profile_history import predecessor_suite
+    return predecessor_suite(loader, ROOT)
+
 if __name__ == "__main__":
     unittest.main()

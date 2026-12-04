@@ -13,7 +13,28 @@ ORIGINAL_AUTHOR_SHA256="6d9105bfc9b697078ddb2841a163b27ad6a9cb2e27c5ce4520c43bcc
 SOURCE="tools/generate_hia_worker_install_owner.py"
 ANCHOR="    policy,dag=raw_policies();words,constants=constant_source(protocol);old=(base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER'])"
 SUCCESSOR="    policy,dag=raw_policies()\n    if protocol == \"03\":\n        policy,dag=worker_publication_domain(policy,dag)\n    words,constants=constant_source(protocol);old=(base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER'])"
+def preceding_author(raw):
+    """Recover the complete publication-domain author before CFG sharing."""
+    expected="2f581d02a0e58fcc9f487b6fae9dc981e8abdb320299360c16375e072768b907"
+    if hashlib.sha256(raw).hexdigest()==expected:
+        return raw
+    text=raw.decode();tree=ast.parse(text)
+    matches=[node for node in tree.body if isinstance(node,ast.FunctionDef)
+             and node.name=="compact_worker_publication_lookups"]
+    call='    if stage and protocol == "03":\n        source=compact_worker_publication_lookups(source)\n'
+    if len(matches)!=1 or text.count(call)!=1:
+        raise ValueError("Worker CFG successor anchors differ")
+    segment=ast.get_source_segment(text,matches[0])+"\n\n\n"
+    if text.count(segment)!=1:
+        raise ValueError("Worker CFG sharing author is not unique")
+    restored=text.replace(segment,"").replace(call,"").encode()
+    if hashlib.sha256(restored).hexdigest()!=expected:
+        raise ValueError("complete publication-domain Worker predecessor differs")
+    return restored
+
+
 def original_author(raw):
+    raw=preceding_author(raw)
     text=raw.decode();tree=ast.parse(text)
     helper=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=="worker_publication_domain")
     segment=ast.get_source_segment(text,helper)+"\n\n"

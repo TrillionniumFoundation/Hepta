@@ -25,6 +25,7 @@ SEALED_CONFIG_SOURCE_PATHS = (
     'examples/hia_bootstrap/mcp_service_sealed_config_bootstrap_v1.hepta',
 )
 PRIVATE_COLD_SHA_SOURCE_PATHS = ('examples/hia_bootstrap/seed_cold_sha_backend.hepta',)
+DIRECT_COLD_SHA_SOURCE_PATHS = ('examples/hia_bootstrap/seed_cold_direct_backend.hepta',)
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 
@@ -54,7 +55,7 @@ def relative_parts(name):
 
 def validate_source_paths(paths):
     """Admit complete original, sealed-config and explicit private SHA source domains."""
-    require(type(paths) is list and len(paths) in (1897, 1899, 1900)
+    require(type(paths) is list and len(paths) in (1897, 1899, 1900, 1901)
             and all(type(name) is str for name in paths)
             and paths == sorted(set(paths)), 'complete source path authority differs')
     for name in paths:
@@ -66,8 +67,14 @@ def validate_source_paths(paths):
     require(not private or (private == set(PRIVATE_COLD_SHA_SOURCE_PATHS)
             and additions == set(SEALED_CONFIG_SOURCE_PATHS)),
             'private SHA source successor requires its exact sealed-config predecessor')
+    direct = set(paths).intersection(DIRECT_COLD_SHA_SOURCE_PATHS)
+    require(not direct or (direct == set(DIRECT_COLD_SHA_SOURCE_PATHS)
+            and private == set(PRIVATE_COLD_SHA_SOURCE_PATHS)),
+            'direct-register source successor requires its complete private SHA predecessor')
     original = [name for name in paths
-                if name not in SEALED_CONFIG_SOURCE_PATHS and name not in PRIVATE_COLD_SHA_SOURCE_PATHS]
+                if name not in SEALED_CONFIG_SOURCE_PATHS
+                and name not in PRIVATE_COLD_SHA_SOURCE_PATHS
+                and name not in DIRECT_COLD_SHA_SOURCE_PATHS]
     require(len(original) == 1897
             and sha256(''.join(name + '\n' for name in original).encode('ascii')).hexdigest()
                 == ORIGINAL_SOURCE_PATHS_SHA256,

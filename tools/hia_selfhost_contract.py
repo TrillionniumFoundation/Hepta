@@ -3966,6 +3966,9 @@ SOURCE_FILES = (
     'docs/HIA_INDEPENDENT_VM_DISPATCH_V1.md',
 )
 
+# Explicit direct-register compiler source and complete retained controls.
+SOURCE_FILES += ('tools/generate_hia_seed_cold_direct_backend.py', 'tools/qualify_hia_seed_cold_direct_backend.py', 'tools/hia_cold_direct_profile_history.py', 'tests/test_hia_seed_cold_direct_backend.py', 'tests/fixtures/hia_cold_direct_profile_history_v1.json', 'examples/hia_bootstrap/seed_cold_direct_backend.hepta')
+
 
 def file_digests(root=ROOT):
     root = Path(root)

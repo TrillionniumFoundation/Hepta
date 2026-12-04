@@ -1006,6 +1006,7 @@ SDIST_SUPPORT_FILES=tuple(dict.fromkeys(SDIST_SUPPORT_FILES))
 
 # Explicit successors; every prior resource and assertion remains present.
 SDIST_SUPPORT_FILES += (
+    'tests/fixtures/hia_cold_toolchain_profile_cache_history_v1.json',
     'docs/HIA_MCP_SEALED_CONFIG_BOOTSTRAP_V1.json',
     'examples/hia_bootstrap/mcp_service_sealed_config_bootstrap_v1.hepta',
     'examples/hia_bootstrap/seed_cold_sha_backend.hepta',
@@ -1027,6 +1028,8 @@ SDIST_SUPPORT_FILES += (
     'tools/qualify_hia_seed_cold_sha_backend.py',
     'tools/qualify_hia_worker_install_publication_domain.py',
 )
+SDIST_SUPPORT_FILES += ('tools/generate_hia_seed_cold_direct_backend.py', 'tools/qualify_hia_seed_cold_direct_backend.py', 'tools/hia_cold_direct_profile_history.py', 'tests/test_hia_seed_cold_direct_backend.py', 'tests/fixtures/hia_cold_direct_profile_history_v1.json', 'examples/hia_bootstrap/seed_cold_direct_backend.hepta')
+
 WHEEL_PACKAGE_FILES=(
     'hepta/hia_agent_store_transport_native.py',
     'hepta/native/slot_mechanical.c',

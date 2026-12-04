@@ -26,6 +26,7 @@ PROFILE_SOURCE = {
     "cold-bulk": "seed_cold_bulk_backend", "cold-endian": "seed_cold_endian_backend",
     "cold-endian-shift": "seed_cold_endian_shift_backend",
     "cold-sha": "seed_cold_sha_backend",
+    "cold-direct": "seed_cold_direct_backend",
     "cold-bulk-word": "seed_cold_bulk_word_backend",
     "owned": "seed_owned_backend", "vm": "seed_vm_backend",
 }
@@ -187,7 +188,8 @@ class Builder:
         fallback = self.flat("cold_sha256_stream", "word")
         # Preserve the complete original independent construction as a control.
         original_fast = self.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")
-        fast = self.flat("cold_sha256_nonalias_rolling", "cold-sha")
+        previous_fast = self.flat("cold_sha256_nonalias_rolling", "cold-sha")
+        fast = self.flat("cold_sha256_nonalias_rolling", "cold-direct")
         sha = self.framed(self.tool("cold_sha256_alias_packer", "word"),
                           "cold-sha-dispatch", b"HIASHA01", [fallback, fast])
         self.publish("tmp-cold-sha256-flat", sha, executable=False)
