@@ -1,0 +1,20 @@
+{
+  "schema": "hepta.c2-formal-readonly-observer-development-failure.v1",
+  "original_ci_result_changed": false,
+  "native_images_executed": 0,
+  "reason": "new inspector initially read build-receipt version slot as stage-count; corrected against original HIATBOK1 header",
+  "original_execution": {
+    "chunk_id": "3beb1b",
+    "wall_time_seconds": 1.001686922,
+    "session_id": 40340,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "terminal": {
+    "chunk_id": "866a6f",
+    "wall_time_seconds": 0.000027055,
+    "exit_code": 1,
+    "original_token_count": 184,
+    "output": "Traceback (most recent call last):\n  File \"/tmp/hia-root-b1359-20261204/c2-formal/inspect_c2_formal_first_cause.py\", line 249, in <module>\n    main()\n  File \"/tmp/hia-root-b1359-20261204/c2-formal/inspect_c2_formal_first_cause.py\", line 236, in main\n    report = inspect(args.artifact, args.source_root, args.inventory)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/hia-root-b1359-20261204/c2-formal/inspect_c2_formal_first_cause.py\", line 162, in inspect\n    require(len(build) == 128 and build[:8] == b\"HIATBOK1\"\n  File \"/tmp/hia-root-b1359-20261204/c2-formal/inspect_c2_formal_first_cause.py\", line 26, in require\n    raise ValueError(message)\nValueError: native seven-stage source construction\n"
+  }
+}
