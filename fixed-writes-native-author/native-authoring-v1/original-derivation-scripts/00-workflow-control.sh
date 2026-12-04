@@ -1,0 +1,1 @@
+echo "HIA_DERIVATION=${RUNNER_TEMP}/hia-native-source-derivation" >> "$GITHUB_ENV"
