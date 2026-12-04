@@ -1,0 +1,15 @@
+--- v1
++++ v2
+@@ -107,9 +107,10 @@
+  assert len(allrows)==214 and sum(r["bytes"] for r in allrows)==52646049
+  with zipfile.ZipFile(zip_path) as z:assert z.read("INDEX.json")==index_raw
+  result=[r for r in allrows if r["git_blob"]=="88ea7347d3af3670f8bdc5a1dbc504871ddd8078"]
+- assert len(result)==1 and result[0]["bytes"]==5226493 and result[0]["sha256"]=="f6ceda854332adb236dc82f0480644dbc0d6fa7a5c298c7405cb7a12ec5baff3"
++ assert {r["path"] for r in result}=={"original393-v1/original-result.json","original393-v1/runtime/hia-retained-original393-source/result.json"} and len(result)==2
++ assert all(r["bytes"]==5226493 and r["sha256"]=="f6ceda854332adb236dc82f0480644dbc0d6fa7a5c298c7405cb7a12ec5baff3" for r in result)
+  independent=[r for r in allrows if r["git_blob"]=="c28d80e6aa850b177a3d9cf65c59c4cef3c4dde4"];assert len(independent)==1
+- return {"schema":"hepta.f30.original393.complete-custody-readback.v1","status":"PASS_COMPLETE_DATA_ONLY_READBACK","archive":expected,"carrier_index":pin((root/"CARRIERS.json").read_bytes()),"original_index":pin(index_raw),"members":allrows,"all_original_members":214,"all_original_decoded_bytes":52646049,"all_carriers_full_fresh_git":41,"carriers":carriers,"original393_complete_result":result[0],"independent393_result":independent[0],"no_artifact_code_executed":True,"no_tests_reexecuted":True,"original_failed_wrapper_outcomes_preserved":True,"whole_8603_source_view_raw_included":index["whole_8603_source_view_raw_included"],"source_view_boundary":index["source_view_boundary"]}
++ return {"schema":"hepta.f30.original393.complete-custody-readback.v1","status":"PASS_COMPLETE_DATA_ONLY_READBACK","archive":expected,"carrier_index":pin((root/"CARRIERS.json").read_bytes()),"original_index":pin(index_raw),"members":allrows,"all_original_members":214,"all_original_decoded_bytes":52646049,"all_carriers_full_fresh_git":41,"carriers":carriers,"original393_complete_result_copies":result,"independent393_result":independent[0],"no_artifact_code_executed":True,"no_tests_reexecuted":True,"original_failed_wrapper_outcomes_preserved":True,"whole_8603_source_view_raw_included":index["whole_8603_source_view_raw_included"],"source_view_boundary":index["source_view_boundary"]}
+ def main():
+  ap=argparse.ArgumentParser();ap.add_argument("kind",choices=["d30","source"]);ap.add_argument("root",type=pathlib.Path);ap.add_argument("output",type=pathlib.Path);a=ap.parse_args()
+  a.output.mkdir(exist_ok=False,parents=True);t=time.monotonic_ns();report=(read_d30 if a.kind=="d30" else read_source)(a.root,a.output);report["elapsed_ns"]=time.monotonic_ns()-t

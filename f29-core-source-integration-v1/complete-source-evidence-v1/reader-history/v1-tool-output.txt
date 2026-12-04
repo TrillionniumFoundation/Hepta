@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/hia-custody-tools-v2/read_complete_carriers.py", line 117, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/tmp/hia-custody-tools-v2/read_complete_carriers.py", line 115, in main
+    a.output.mkdir(exist_ok=False,parents=True);t=time.monotonic_ns();report=(read_d30 if a.kind=="d30" else read_source)(a.root,a.output);report["elapsed_ns"]=time.monotonic_ns()-t
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-custody-tools-v2/read_complete_carriers.py", line 110, in read_source
+    assert len(result)==1 and result[0]["bytes"]==5226493 and result[0]["sha256"]=="f6ceda854332adb236dc82f0480644dbc0d6fa7a5c298c7405cb7a12ec5baff3"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
