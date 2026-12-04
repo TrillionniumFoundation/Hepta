@@ -114,16 +114,16 @@ def stream(answer, usage=None, extra=()):
 
 
 class ProviderControls(unittest.TestCase):
-    def test_original_five_counters_and_cache_write_are_charged(self):
+    def test_original_five_counters_with_inclusive_input_and_output(self):
         result = provider.parse_stream(stream({"assembly": None, "reason": "retain"}))
-        self.assertEqual(result["charged_model_tokens"], 22)
+        self.assertEqual(result["charged_model_tokens"], 17)
         self.assertTrue(result["stream_valid"])
         self.assertIsNone(result["answer"]["assembly"])
 
     def test_malformed_answer_retains_settled_actual_usage(self):
         result = provider.parse_stream(stream({"assembly": ""}))
         self.assertTrue(result["content_rejected_with_known_usage"])
-        self.assertEqual(result["charged_model_tokens"], 22)
+        self.assertEqual(result["charged_model_tokens"], 17)
 
     def test_unknown_usage_is_never_zero(self):
         result = provider.parse_stream(stream({"assembly": None, "reason": ""}, usage={}))
@@ -143,7 +143,7 @@ class ProviderControls(unittest.TestCase):
             "id": "tool", "type": "command_execution", "command": "false", "status": "completed"}}
         result = provider.parse_stream(stream({"assembly": None, "reason": ""}, extra=[tool]))
         self.assertFalse(result["stream_valid"])
-        self.assertEqual(result["charged_model_tokens"], 22)
+        self.assertEqual(result["charged_model_tokens"], 17)
 
     def test_public_allowlist_excludes_hidden_labels_and_arm(self):
         public = {key: {} for key in provider.PUBLIC_FIELDS}

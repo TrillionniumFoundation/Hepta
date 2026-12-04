@@ -162,6 +162,30 @@ class Controls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original cell budget"):
             self.validate(changed)
 
+    def test_source_bound_protocol_refuses_double_counting_or_ambiguous_zero_allowance(self):
+        original = json.loads((ROOT / runner.PROTOCOL).read_bytes())
+        selected = original["required_parent"]
+        reader = types.SimpleNamespace(SOURCES={
+            "runtime": {"commit": selected["runtime_source"], "tree": selected["runtime_tree"]},
+            "hepta": {"commit": selected["hepta_source"], "tree": selected["hepta_tree"]}},
+            CATALOG_SHA256=selected["catalog_sha256"])
+        plan = {"provider": {"model": original["provider"]["requested_model"]}}
+        path = self.root / runner.PROTOCOL
+        path.parent.mkdir(parents=True)
+        def admit(value):
+            raw = runner.encoded(value)
+            path.write_bytes(raw); path.chmod(0o644)
+            study = types.SimpleNamespace(root=self.root, files={runner.PROTOCOL: source_row(raw)})
+            return runner.protocol_admission(study, plan, reader)
+        self.assertEqual(admit(original)["sha256"], sha256(runner.encoded(original)).hexdigest())
+        for field, value in (("charged_fields", ["input_tokens", "output_tokens", "reasoning_output_tokens"]),
+                             ("detail_fields_included_in_totals", {}),
+                             ("zero_counter_usage_is_unknown", False),
+                             ("zero_counter_usage_is_unknown", 1)):
+            changed = deepcopy(original); changed["provider"][field] = value
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, "provider selector"):
+                admit(changed)
+
     def test_more_than_two_or_duplicate_calibrations_refused(self):
         plan = self.plan(); ref = "task.0.fixed"
         plan["cells"][8]["calibration"] = [ref] * 3
@@ -527,11 +551,11 @@ class Controls(unittest.TestCase):
         actual = {"schema": provider.SCHEMA, "provider": {"cli_identity": identity, "model": plan["provider"]["model"],
                    "version_observation": version, "client_profile": "codex-0.159.2"},
                   "request_sha256": request_key, "provider_process_and_usage_settled": True,
-                  "within_original_remaining_allowance": tokens >= 22,
+                  "within_original_remaining_allowance": tokens >= 17,
                   "process": process, "argv": command, "cli_identity_after": identity,
-                  "raw": raw_rows, "usage": usage, "charged_model_tokens": 22,
+                  "raw": raw_rows, "usage": usage, "charged_model_tokens": 17,
                   "remaining_wall_ns": 1000, "remaining_tokens": tokens,
-                  "status": "completed" if tokens >= 22 else "failed"}
+                  "status": "completed" if tokens >= 17 else "failed"}
         turn = {"index": 1, "receipt": actual, "receipt_sha256": object_raw(runner.encoded(actual))}
         return root, turn, public, grammar, plan, provider, object_raw
 
@@ -546,7 +570,7 @@ class Controls(unittest.TestCase):
     def test_calibration_reads_real_process_files_and_five_counter_parser(self):
         fixture = self.calibration_provider_fixture()
         value, refs = self.check_calibration_fixture(fixture)
-        self.assertEqual(value, 22)
+        self.assertEqual(value, 17)
         self.assertTrue(refs.empty_rows)
         self.assertTrue(any(name.endswith("PROCESS.json") for name in refs.rows))
         self.assertTrue(any(name.endswith("stdin.raw") for name in refs.rows))
@@ -555,7 +579,7 @@ class Controls(unittest.TestCase):
         feedback = [{"fixture_only": "settled calibration one"}, {"fixture_only": "settled calibration two"}]
         fixture = self.calibration_provider_fixture(calibration=feedback)
         value, _ = self.check_calibration_fixture(fixture, expected_calibration=feedback)
-        self.assertEqual(value, 22)
+        self.assertEqual(value, 17)
         for wrong in ((), feedback[:1], list(reversed(feedback)),
                       [feedback[0], {"fixture_only": "unrelated calibration"}]):
             with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "foreign task, feedback"):
@@ -570,7 +594,7 @@ class Controls(unittest.TestCase):
         fixture = self.calibration_provider_fixture()
         _, turn, _, _, _, _, object_raw = fixture
         turn["receipt"]["usage"]["cache_write_input_tokens"] = 0
-        turn["receipt"]["charged_model_tokens"] = 19
+        turn["receipt"]["charged_model_tokens"] = 17
         turn["receipt_sha256"] = object_raw(runner.encoded(turn["receipt"]))
         with self.assertRaisesRegex(ValueError, "usage cannot be inferred"):
             self.check_calibration_fixture(fixture)
@@ -593,7 +617,7 @@ class Controls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original failure accounting"):
             self.check_calibration_fixture(fixture)
         value, _ = self.check_calibration_fixture(fixture, settled_failure=True)
-        self.assertEqual(value, 22)
+        self.assertEqual(value, 17)
         self.assertEqual(fixture[1]["receipt"]["status"], "failed")
         self.assertFalse(fixture[1]["receipt"]["within_original_remaining_allowance"])
 

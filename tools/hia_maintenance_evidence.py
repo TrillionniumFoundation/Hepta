@@ -15,6 +15,8 @@ import re
 import stat
 import time
 
+from tools.hia_maintenance_judge import model_usage_tokens
+
 PHASES = frozenset(("setup", "discovery", "model", "search", "verification",
                     "emission", "evaluation", "controller", "adoption",
                     "downstream_use", "recovery", "cleanup"))
@@ -218,6 +220,9 @@ class CellJournal:
                 require(type(value) is dict, "provider receipt required")
                 tokens = value.get("charged_model_tokens")
                 require(tokens is None or type(tokens) is int and tokens >= 0, "exact provider usage")
+                if tokens is not None:
+                    require(tokens == model_usage_tokens(value.get("usage")),
+                            "provider charge must equal complete original inclusive input and output totals")
                 if value.get("provider_process_and_usage_settled") is not True:
                     status = "unknown"
                 elif value.get("status") != "completed":
@@ -240,7 +245,7 @@ class CellJournal:
         self.entries.append({key: event[key] for key in ("id", "phase", "status", "wall_ns", "model_tokens")}
                             | {"receipt_sha256": receipt})
         self.cursor_ns, self.pending = endpoint, None
-        self.unknown_usage |= tokens is None
+        self.unknown_usage |= tokens is None or (model and status == "unknown")
         if error is not None:
             raise error
         return value

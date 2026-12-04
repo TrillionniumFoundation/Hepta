@@ -172,6 +172,8 @@ class MaintenanceEvidenceTests(unittest.TestCase):
     def test_known_rejected_model_content_keeps_its_complete_charge(self):
         journal = self.journal()
         receipt = {"charged_model_tokens": 321, "provider_process_and_usage_settled": True,
+                   "usage": {"input_tokens": 300, "output_tokens": 21, "cached_input_tokens": 50,
+                             "cache_write_input_tokens": 40, "reasoning_output_tokens": 5},
                    "status": "failed", "recoverable_content_rejection": True}
         journal.run("model", "known content rejection", lambda: receipt, model=True)
         self.assertEqual(journal.entries[0]["status"], "rejected")
@@ -183,6 +185,53 @@ class MaintenanceEvidenceTests(unittest.TestCase):
         journal.run("model", "missing usage", lambda: {"status": "failed"}, model=True)
         self.assertIsNone(journal.entries[0]["model_tokens"])
         self.assertEqual(journal.entries[0]["status"], "unknown")
+
+    def test_attempted_default_zero_stream_keeps_original_usage_and_blocks_next_model(self):
+        from tools.hia_maintenance_provider import parse_stream
+        from tests.test_hia_maintenance_v3 import stream
+        usage = {"input_tokens": 0, "output_tokens": 0, "cached_input_tokens": 0,
+                 "cache_write_input_tokens": 0, "reasoning_output_tokens": 0}
+        parsed = parse_stream(stream({"assembly": None, "reason": "unit fixture"}, usage=usage))
+        journal = self.journal()
+        receipt = {**parsed, "status": "failed", "provider_process_and_usage_settled": False}
+        journal.run("model", "original zero-default usage", lambda: receipt, model=True)
+        self.assertIsNone(journal.entries[0]["model_tokens"])
+        self.assertEqual(journal.entries[0]["status"], "unknown")
+        event = json.loads(self.evidence.get(journal.entries[0]["receipt_sha256"]))
+        self.assertEqual(event["output"]["usage"], usage)
+        self.assertFalse(journal.costs()["model_usage_complete"])
+        self.assertIsNone(journal.costs()["remaining_tokens"])
+        invoked = []
+        with self.assertRaisesRegex(ValueError, "unknown or exhausted"):
+            journal.run("model", "forbidden replacement", lambda: invoked.append(True), model=True)
+        self.assertEqual(invoked, [])
+
+    def test_known_inclusive_usage_does_not_close_an_unsettled_provider(self):
+        journal = self.journal()
+        usage = {"input_tokens": 100, "cached_input_tokens": 40, "cache_write_input_tokens": 60,
+                 "output_tokens": 10, "reasoning_output_tokens": 5}
+        receipt = {"status": "unknown", "charged_model_tokens": 110, "usage": usage,
+                   "provider_process_and_usage_settled": False}
+        journal.run("model", "unsettled original process with reported usage", lambda: receipt, model=True)
+        self.assertEqual(journal.costs()["observed_known_model_tokens"], 110)
+        self.assertFalse(journal.costs()["model_usage_complete"])
+        self.assertIsNone(journal.costs()["remaining_tokens"])
+        invoked = []
+        with self.assertRaisesRegex(ValueError, "unknown or exhausted"):
+            journal.run("model", "replacement is forbidden", lambda: invoked.append(True), model=True)
+        self.assertEqual(invoked, [])
+
+    def test_declared_charge_cannot_replace_original_inclusive_counters(self):
+        journal = self.journal()
+        receipt = {"status": "completed", "charged_model_tokens": 175,
+            "usage": {"input_tokens": 100, "cached_input_tokens": 40, "cache_write_input_tokens": 60,
+                      "output_tokens": 10, "reasoning_output_tokens": 5},
+            "provider_process_and_usage_settled": True}
+        with self.assertRaisesRegex(ValueError, "inclusive input and output totals"):
+            journal.run("model", "original mismatched charge", lambda: receipt, model=True)
+        self.assertIsNone(journal.entries[0]["model_tokens"])
+        self.assertFalse(journal.costs()["model_usage_complete"])
+        self.assertIsNone(journal.costs()["remaining_tokens"])
         self.assertFalse(journal.costs()["model_usage_complete"])
 
     def test_cleanup_flag_cannot_authorize_a_new_model_or_business_phase(self):

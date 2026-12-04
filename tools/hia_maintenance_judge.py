@@ -85,6 +85,22 @@ def integer(value, where, low=0, high=(1 << 63) - 1):
     return value
 
 
+def model_usage_tokens(usage):
+    """Codex 0.159.2 input/output totals already include their detail fields.
+
+    Preserve all five original counters. Cache hits, cache writes and reasoning
+    are detail observations, not additional tokens on top of input and output.
+    This token allowance is not a money or CPU-cost estimate.
+    """
+    shape(usage, USAGE_FIELDS, "all five original usage counters")
+    for name in USAGE_FIELDS:
+        integer(usage[name], name)
+    require(usage["cached_input_tokens"] <= usage["input_tokens"], "cache hit exceeds input")
+    require(usage["cache_write_input_tokens"] <= usage["input_tokens"], "cache write exceeds input")
+    require(usage["reasoning_output_tokens"] <= usage["output_tokens"], "reasoning detail exceeds output")
+    return integer(usage["input_tokens"] + usage["output_tokens"], "inclusive model token total")
+
+
 def hexadecimal(value, where, width=64):
     require(type(value) is str and re.fullmatch("[0-9a-f]{" + str(width) + "}", value)
             is not None and value != "0" * width, "complete digest: " + where)
@@ -357,11 +373,7 @@ class _Judge:
             if usage is None:
                 complete_usage = False
             else:
-                shape(usage, USAGE_FIELDS, "all five original usage counters")
-                for name in USAGE_FIELDS:
-                    integer(usage[name], name)
-                require(usage["cached_input_tokens"] <= usage["input_tokens"], "cache hit exceeds input")
-                charged += sum(usage[name] for name in USAGE_FIELDS if name != "cached_input_tokens")
+                charged += model_usage_tokens(usage)
             if turn["status"] == "unknown":
                 complete_usage = False
         audit_allowed = terminal and complete_usage

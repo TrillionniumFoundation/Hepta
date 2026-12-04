@@ -26,6 +26,7 @@ from types import SimpleNamespace
 
 from tools import hia_maintenance_runner as runner
 from tools import hia_maintenance_provider as provider
+from tools import hia_maintenance_judge as judge
 from tools import hia_maintenance_mcp as mcp
 from tools import hia_maintenance_parent as parent_reader
 from tools import hia_maintenance_support as support_reader
@@ -69,6 +70,7 @@ class Readback:
         self.deadline_ns = deadline_ns
         self.rows = {}
         self.directories = {}
+        self._streamed = set()
 
     def before(self):
         require(time.monotonic_ns() < self.deadline_ns,
@@ -95,6 +97,42 @@ class Readback:
         self.before()
         return raw, deepcopy(reference)
 
+    def verify_file(self, reference):
+        """Full bounded streaming read under the same original observer clock.
+
+        Native provider files use the pre-existing file_reference 512 MiB
+        bound, not read_regular's default document size. Every byte is hashed;
+        only transient 1 MiB chunks are retained. No executable is invoked.
+        """
+        self.before()
+        runner.file_reference(reference)
+        path = Path(reference["path"])
+        require(path.parent.resolve(strict=True) == path.parent, "nofollow provider input ancestry")
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            before = os.fstat(fd)
+            require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                and before.st_uid in {0, os.geteuid()} and not before.st_mode & 0o022
+                and stat.S_IMODE(before.st_mode) == reference["mode"]
+                and before.st_size == reference["bytes"], "ordinary complete provider binary identity")
+            digest, remaining = sha256(), before.st_size
+            while remaining:
+                self.before()
+                chunk = os.read(fd, min(remaining, 1 << 20))
+                require(bool(chunk), "short complete provider binary")
+                digest.update(chunk); remaining -= len(chunk)
+            require(not os.read(fd, 1) and runner.identity(before) == runner.identity(os.fstat(fd))
+                == runner.identity(path.lstat()) and digest.hexdigest() == reference["sha256"],
+                "complete provider binary bytes or physical identity changed")
+            row = {"reference": deepcopy(reference), "physical": runner.identity(before)}
+            require(self.rows.get(str(path), row) == row, "one original provider file was rebound")
+            self.rows[str(path)] = row
+            self._streamed.add(str(path))
+        finally:
+            os.close(fd)
+        self.before()
+        return deepcopy(reference)
+
     def empty(self, path, physical):
         raw, reference = self.observed(path, maximum=0, mode=stat.S_IMODE(physical[2]))
         require(raw == b"" and self.rows[str(path)]["physical"] == physical,
@@ -117,6 +155,9 @@ class Readback:
 
     def terminal(self):
         for path, captured in tuple(self.rows.items()):
+            if path in self._streamed:
+                self.verify_file(captured["reference"])
+                continue
             raw, unused = self.observed(path, maximum=max(1, captured["reference"]["bytes"]),
                                         mode=captured["reference"]["mode"])
             require(runner.pin(raw) == {key: captured["reference"][key] for key in ("bytes", "sha256")},
@@ -542,6 +583,7 @@ def _native_outputs(root, names, objects, origin, combined, cell, study_root, pu
 
 
 def _provider_turns(row, plan, cell, events, objects, origin, owner_end_ns):
+    objects.readback.verify_file(plan["provider"]["binary"])
     turns = cell.get("provider_turns")
     require(type(turns) is list and len(turns) <= 3, "original provider attempt count changed")
     model_events = [event for event in events if event["phase"] == "model"]
@@ -840,6 +882,7 @@ def read_submissions(plan_path, expected_plan_sha256, task_id, *, admission, sup
         readback.before()
         for module, name in ((sys.modules[__name__], SELF), (runner, runner.SELF),
                              (provider, "tools/hia_maintenance_provider.py"),
+                             (judge, "tools/hia_maintenance_judge.py"),
                              (mcp, "tools/hia_maintenance_mcp.py"),
                              (parent_reader, "tools/hia_maintenance_parent.py"),
                              (support_reader, "tools/hia_maintenance_support.py")):
@@ -863,6 +906,7 @@ def read_submissions(plan_path, expected_plan_sha256, task_id, *, admission, sup
                 "actual observer support is not from this same qualified parent")
         combined = runner.CombinedAdmission(admission, support, plan["study"])
         public, rows = _public_rows(plan, task_id, readback)
+        readback.verify_file(plan["provider"]["binary"])
         # Public input is read internally to identify the fixed task. Nothing
         # is returned to a private audit until all four original arms close.
         arms = {arm: _arm(rows[arm], plan, study, combined, public, readback) for arm in runner.ARMS}

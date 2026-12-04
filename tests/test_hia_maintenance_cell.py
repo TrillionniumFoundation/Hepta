@@ -68,7 +68,7 @@ class FixtureProvider:
         value = self.answers[len(self.calls) - 1]
         if isinstance(value, BaseException): raise value
         base = {"status": "completed", "provider_process_and_usage_settled": True,
-                "within_original_remaining_allowance": True, "charged_model_tokens": 10,
+                "within_original_remaining_allowance": True, "charged_model_tokens": 8,
                 "usage": {"input_tokens": 6, "cached_input_tokens": 2, "cache_write_input_tokens": 1,
                           "output_tokens": 2, "reasoning_output_tokens": 1},
                 "recoverable_content_rejection": False, "answer": {"assembly": value, "reason": "fixture"},
@@ -243,7 +243,7 @@ class CellControls(unittest.TestCase):
         self.assertEqual(result["selected_variant_id"], "candidate.1")
         self.assertEqual(backend.accepted, ["candidate.3", "candidate.1"])
         self.assertEqual(len(provider.calls), 3)
-        self.assertEqual(result["costs"]["known_model_tokens"], 30)
+        self.assertEqual(result["costs"]["known_model_tokens"], 24)
         self.assertFalse(result["whole_study_qualified"])
 
     def test_only_candidate_three_is_not_relabelled_candidate_one(self):
@@ -257,7 +257,7 @@ class CellControls(unittest.TestCase):
         result, provider, backend = self.run_fixture(["candidate.3", "candidate.3", None])
         self.assertEqual(result["status"], "completed", result)
         self.assertEqual(len(provider.calls), 3)
-        self.assertEqual(result["costs"]["known_model_tokens"], 30)
+        self.assertEqual(result["costs"]["known_model_tokens"], 24)
         self.assertEqual([x["id"] for x in result["decision"]["pool"]], ["retain", "candidate.3"])
         self.assertEqual([p["status"] for p in result["proposals"] if "status" in p], ["rejected"])
 
@@ -267,7 +267,7 @@ class CellControls(unittest.TestCase):
         self.assertEqual([x["id"] for x in result["decision"]["pool"]], ["retain"])
         self.assertEqual(result["selected_variant_id"], "retain")
         self.assertEqual(backend.adopted, [])
-        self.assertEqual(result["costs"]["known_model_tokens"], 20)
+        self.assertEqual(result["costs"]["known_model_tokens"], 16)
 
     def test_explicit_stop_ends_proposals_but_preserves_registered_selection(self):
         result, provider, backend = self.run_fixture(["candidate.2", None])
@@ -280,7 +280,7 @@ class CellControls(unittest.TestCase):
         result, provider, backend = self.run_fixture(["candidate.1", "candidate.2", "candidate.3"])
         self.assertEqual(result["status"], "completed", result)
         self.assertEqual(len(provider.calls), 3)
-        self.assertEqual(result["costs"]["known_model_tokens"], 30)
+        self.assertEqual(result["costs"]["known_model_tokens"], 24)
         self.assertTrue(all(c["allowance"]["remaining_tokens"] <= 32768 for c in provider.calls))
         self.assertTrue(all(c["allowance"]["remaining_wall_ns"] <= 180_000_000_000 for c in provider.calls))
         self.assertEqual(sum(e["wall_ns"] for e in result["costs"]["entries"]), result["costs"]["measured_wall_ns"])
@@ -291,7 +291,7 @@ class CellControls(unittest.TestCase):
         result, provider, backend = self.run_fixture([rejected, None])
         self.assertEqual(result["status"], "completed", result)
         self.assertEqual(len(provider.calls), 2)
-        self.assertEqual(result["costs"]["known_model_tokens"], 20)
+        self.assertEqual(result["costs"]["known_model_tokens"], 16)
         self.assertEqual(backend.attempted, [])
 
     def test_unknown_provider_with_partial_known_usage_is_not_terminal_failure(self):
@@ -300,7 +300,7 @@ class CellControls(unittest.TestCase):
         result, provider, backend = self.run_fixture([unknown])
         self.assertEqual(result["status"], "unknown", result)
         self.assertEqual(len(provider.calls), 1)
-        self.assertEqual(result["costs"]["known_model_tokens"], 10)
+        self.assertEqual(result["costs"]["known_model_tokens"], 8)
         self.assertIsNone(result["decision"])
 
     def test_unknown_usage_is_not_zero_or_a_new_provider_attempt(self):
@@ -321,7 +321,7 @@ class CellControls(unittest.TestCase):
         self.assertEqual(len(provider.calls), 3)
         self.assertEqual(backend.accepted, ["candidate.2"])
         self.assertEqual(result["proposals"][0]["response"]["original_completed_result"], original)
-        self.assertEqual(result["costs"]["known_model_tokens"], 30)
+        self.assertEqual(result["costs"]["known_model_tokens"], 24)
         self.assertEqual(result["selected_variant_id"], "candidate.2")
 
     def test_unknown_public_operation_stops_without_a_second_model_turn(self):
@@ -330,7 +330,7 @@ class CellControls(unittest.TestCase):
         self.assertEqual(result["status"], "unknown", result)
         self.assertEqual(len(provider.calls), 1)
         self.assertEqual(backend.accepted, [])
-        self.assertEqual(result["costs"]["known_model_tokens"], 10)
+        self.assertEqual(result["costs"]["known_model_tokens"], 8)
         self.assertIsNone(result["decision"])
 
     def test_pending_mcp_remains_unknown_after_original_deadline_expires(self):

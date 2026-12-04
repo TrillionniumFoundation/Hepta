@@ -162,6 +162,8 @@ class PhaseControls(FixtureBase):
         def finite_model_outcome():
             now[0] += 1
             return {"status": "completed", "charged_model_tokens": 1,
+                    "usage": {"input_tokens": 1, "output_tokens": 0, "cached_input_tokens": 0,
+                              "cache_write_input_tokens": 0, "reasoning_output_tokens": 0},
                     "provider_process_and_usage_settled": True,
                     "fixture_only_not_a_provider_result": True}
         journal.run("model", "finite ledger component fixture", finite_model_outcome, model=True)
@@ -396,8 +398,8 @@ class ProviderReadbackControls(FixtureBase):
         (root / "provider.1/transport/PROCESS.json").write_bytes(runner.encoded(actual["process"]) + b"\n")
         turn["receipt_sha256"] = put(runner.encoded(actual)); turn["timing_host_observed_end_ns"] = 201
         event = {"phase": "model", "start_offset_ns": 0, "operation_start_offset_ns": 30,
-            "end_offset_ns": 100, "model_tokens": 22, "output": actual, "error": None, "status": "completed"}
-        cell = {"status": "failed", "provider_turns": [turn], "costs": {"known_model_tokens": 22}}
+            "end_offset_ns": 100, "model_tokens": 17, "output": actual, "error": None, "status": "completed"}
+        cell = {"status": "failed", "provider_turns": [turn], "costs": {"known_model_tokens": 17}}
         row = {"phase": "calibration", "arm": "ordinary", "calibration": [], "public": public_reference}
         return root, row, plan, cell, [event], origin, put
 
@@ -411,7 +413,7 @@ class ProviderReadbackControls(FixtureBase):
     def test_known_failed_cell_retains_complete_real_parser_five_counter_cost(self):
         fixture = self.fixture()
         (turns, calibration), binding = self.verify(fixture)
-        self.assertEqual([row["charged_model_tokens"] for row in turns], [22])
+        self.assertEqual([row["charged_model_tokens"] for row in turns], [17])
         self.assertEqual(calibration, [])
         self.assertEqual(fixture[3]["status"], "failed")
         self.assertTrue(any(path.endswith("PROCESS.json") for path in binding["files"]))

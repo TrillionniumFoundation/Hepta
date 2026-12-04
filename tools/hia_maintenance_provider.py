@@ -11,7 +11,8 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
-from tools.hia_agent_codex_transport import checked_usage, identity, run_owned, strict_json
+from tools.hia_agent_codex_transport import identity, run_owned, strict_json
+from tools.hia_maintenance_judge import model_usage_tokens
 from tools.hia_macro_codex_provider import MacroEvents, store_raw
 
 SCHEMA = "hepta.hia.maintenance-provider.v3"
@@ -59,6 +60,11 @@ def require(ok, message):
         raise ValueError("E_HIA_MAINTENANCE_PROVIDER: " + message)
 
 
+def checked_usage(value):
+    model_usage_tokens(value)
+    return deepcopy(value)
+
+
 def request_document(public, history, costs, grammar, *, calibration=()):
     require(type(public) is dict and all(key in public for key in PUBLIC_FIELDS), "public task fields")
     require(len(history) <= 2 and len(calibration) <= 2, "original history and calibration bounds")
@@ -100,6 +106,13 @@ def parse_stream(raw):
         except (ValueError, TypeError, UnicodeError, RecursionError) as error:
             failure = failure or str(error)
     usage = usage_rows[0] if len(usage_rows) == 1 else None
+    # Codex 0.159.2 emits Usage::default() when no original token-usage
+    # event arrived. An attempted turn's five zero counters therefore do not
+    # establish a known zero cost. Retain them and the original stream, but
+    # do not let this ambiguity fund another proposal.
+    usage_known = usage is not None and model_usage_tokens(usage) > 0
+    if usage is not None and not usage_known:
+        failure = failure or "E_HIA_MAINTENANCE_PROVIDER: default zero counters do not establish original provider usage"
     answer, content_error = None, None
     if failure is None:
         try:
@@ -117,8 +130,7 @@ def parse_stream(raw):
                         "bounded exact proposal or explicit retain response")
             except (ValueError, TypeError, UnicodeError, RecursionError) as error:
                 answer, content_error = None, str(error)
-    charge = None if usage is None else sum(usage[key] for key in (
-        "input_tokens", "output_tokens", "reasoning_output_tokens", "cache_write_input_tokens"))
+    charge = model_usage_tokens(usage) if usage_known else None
     return {
         "usage": usage, "charged_model_tokens": charge, "stream_valid": failure is None,
         "protocol_error": failure, "answer": answer, "content_error": content_error,
@@ -171,9 +183,10 @@ class MaintenanceProvider:
             "upstream_protocol_blobs": [
                 "06565c097b28d3bf2ad592943cc30c776b45e236",
                 "73e0c9d911c82aae67c44e6b1a4ce54c7092b6be",
+                "c01b13f1fe63d5065babac0d96cf1d74e4a4dbb4",
             ],
             "reasoning_effort": "low",
-            "token_convention": "input+output+reasoning+cache_write; overlap unknown, never deducted",
+            "token_convention": "input+output; all five original counters retained; included cache and reasoning details are not added again",
             "token_limit_enforcement": "terminal measured budget; no claimed hard mid-turn cap",
             "complete_capability_isolation_attested": False,
             "hidden_judge_host_must_differ": True,

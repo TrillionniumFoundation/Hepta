@@ -442,7 +442,7 @@ class JudgeControls(unittest.TestCase):
             self.assertEqual(row["task_automated_wall_ns"], j.fraction(Fraction(original["end_ns"] - original["start_ns"]) + Fraction(audit_wall, 4)))
             self.assertFalse(row["nested_timings_added_again"])
             self.assertFalse(row["shared_study_overhead_included"])
-            self.assertEqual(row["model_tokens"], 128)
+            self.assertEqual(row["model_tokens"], 120)
 
     def test_known_failed_arm_does_not_invalidate_independent_task_label(self):
         r, e = fixture()
@@ -487,7 +487,7 @@ class JudgeControls(unittest.TestCase):
         e["cells"][0]["status"] = "failed"
         result = evaluate(r, e)
         self.assertEqual(result["task_label"], "SHOULD_ADOPT", result)
-        self.assertEqual(result["arms"]["fixed"]["model_tokens"], 128)
+        self.assertEqual(result["arms"]["fixed"]["model_tokens"], 120)
         self.assertEqual(result["arms"]["fixed"]["correctness"], "INCORRECT")
 
     def test_missing_arm_and_audit_before_all_submissions_keep_denominator(self):
@@ -542,7 +542,7 @@ class JudgeControls(unittest.TestCase):
         e["cells"][0]["provider_turns"][0]["usage"]["input_tokens"] = 32768
         result = evaluate(r, e)
         self.assertEqual(result["task_label"], "SHOULD_ADOPT", result)
-        self.assertEqual(result["arms"]["fixed"]["model_tokens"], 32796)
+        self.assertEqual(result["arms"]["fixed"]["model_tokens"], 32788)
         self.assertEqual(result["arms"]["fixed"]["correctness"], "INCORRECT")
 
     def test_cached_counter_cannot_exceed_total_input(self):

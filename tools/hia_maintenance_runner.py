@@ -670,7 +670,12 @@ def protocol_admission(study, plan, reader):
     provider = value.get("provider", {})
     require(provider.get("profile") == "codex-0.159.2" and provider.get("reasoning_effort") == "low"
             and provider.get("requested_model") == plan["provider"]["model"]
-            and provider.get("same_profile_for_every_arm") is True,
+            and provider.get("same_profile_for_every_arm") is True
+            and provider.get("zero_counter_usage_is_unknown") is True
+            and provider.get("charged_fields") == ["input_tokens", "output_tokens"]
+            and provider.get("detail_fields_included_in_totals") == {
+                "cached_input_tokens": "input_tokens", "cache_write_input_tokens": "input_tokens",
+                "reasoning_output_tokens": "output_tokens"},
             "actual provider selector differs from the frozen complete protocol")
     selected = value.get("required_parent", {})
     require(selected.get("runtime_source") == reader.SOURCES["runtime"]["commit"]
