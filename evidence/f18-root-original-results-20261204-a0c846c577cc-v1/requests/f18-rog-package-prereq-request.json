@@ -1,0 +1,12 @@
+{
+  "host": "rog",
+  "executable": "/usr/bin/python3",
+  "args": [
+    "-B",
+    "-c",
+    "import hashlib,json,pathlib,subprocess,sys,time,venv\nbase=pathlib.Path(\"/home/qian-qi/HeptaRuntimeTasks/hia-f18-builder-domain-a0c846c577cc-v1\")\nout=base/\"package-prerequisites-v1\";out.mkdir(mode=0o700)\nenv=base/\"package-venv-v1\";assert not env.exists()\nspecs=[\"setuptools==78.1.1\",\"wheel==0.46.3\",\"z3-solver==4.15.4.0\",\"jsonschema==4.26.0\"]\nrequest={\"schema\":\"hia.f18.original-package-prerequisites.request.v1\",\"python\":sys.version,\"venv\":str(env),\"packages\":specs,\"started_ns\":time.time_ns()}\n(out/\"request.json\").write_text(json.dumps(request,sort_keys=True,indent=2)+\"\\n\")\nvenv.EnvBuilder(with_pip=True).create(env)\ncommand=[str(env/\"bin/python\"),\"-m\",\"pip\",\"install\",\"--disable-pip-version-check\",*specs]\nwith (out/\"pip.stdout\").open(\"xb\") as stdout,(out/\"pip.stderr\").open(\"xb\") as stderr:\n    completed=subprocess.run(command,stdout=stdout,stderr=stderr,timeout=300,check=False)\nassert completed.returncode==0,completed.returncode\nprobe=\"import importlib.metadata,json,sys;print(json.dumps({'python':sys.version,'executable':sys.executable,'packages':{n:importlib.metadata.version(n) for n in ('setuptools','wheel','z3-solver','jsonschema')}},sort_keys=True))\"\nraw=subprocess.check_output([str(env/\"bin/python\"),\"-I\",\"-B\",\"-c\",probe],timeout=30)\nresult=json.loads(raw);result.update(schema=\"hia.f18.original-package-prerequisites.result.v1\",completed_ns=time.time_ns())\nfor name in (\"pip.stdout\",\"pip.stderr\"):\n    data=(out/name).read_bytes();result[name]={\"bytes\":len(data),\"sha256\":hashlib.sha256(data).hexdigest()}\n(out/\"result.json\").write_text(json.dumps(result,sort_keys=True,indent=2)+\"\\n\")\nprint(json.dumps(result,sort_keys=True),flush=True)\n"
+  ],
+  "cwd": "/home/qian-qi/HeptaRuntimeTasks/hia-f18-builder-domain-a0c846c577cc-v1",
+  "timeout_seconds": 420,
+  "idempotency_key": "hia-f18-original-package-prerequisites-20261204-a0c846c577cc-v1"
+}

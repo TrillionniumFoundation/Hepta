@@ -1,0 +1,100 @@
+{
+  "schema": "hepta.f18.root.original-results.status.v1",
+  "product": "06d283ded5e8ac1335bc2050bd36be59db607186",
+  "root_reviewed": {
+    "commit": "06d283ded5e8ac1335bc2050bd36be59db607186",
+    "tree": "3c2deafac88fea9310b8d7f6770bb3120deaf3c6",
+    "parent": "779ca2d40da86b7e80e5cd73951fae31b859c6d7",
+    "changed": [
+      "tests/test_hia_sqlite_build_inputs.py",
+      "tools/build_hia_agent_native_metadata.py",
+      "tools/build_hia_agent_read_page.py",
+      "tools/build_hia_cli_native.py",
+      "tools/build_hia_direct_call.py",
+      "tools/build_hia_exec_release.py",
+      "tools/build_hia_installed_worker_entry.py",
+      "tools/build_hia_native_continuation.py",
+      "tools/build_hia_nominal_constructor.py",
+      "tools/build_hia_owned_reference_cli.py",
+      "tools/build_hia_scalar_reference_cli.py",
+      "tools/build_hia_source_capture.py",
+      "tools/build_hia_supplied_safe_core_proof.py",
+      "tools/build_hia_worker_flow.py",
+      "tools/build_hia_worker_read_release.py"
+    ],
+    "files": 8595,
+    "bytes": 563250548,
+    "native_sources_unchanged": true,
+    "workflows_unchanged": true,
+    "delivery_unchanged": true
+  },
+  "rog": {
+    "host": "rog",
+    "python": "3.14.4",
+    "cold": {
+      "status": "PASS_FOR_THIS_ORIGINAL_RUN",
+      "report_sha256": "90af006aa6c021b2185945c09e3f93d9e3e1184e7373cd6c731742f78c04cc25",
+      "wall_elapsed_ns": 92218087194,
+      "budget_ns": 180000000000,
+      "cleanup_elapsed_ns": 13730513,
+      "cleanup_budget_ns": 3000000000,
+      "phases": 60,
+      "nodes": 479882,
+      "checks": 14,
+      "compiler_sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    },
+    "source_controls": {
+      "tests": 32,
+      "seconds": 1.029,
+      "status": "PASS"
+    },
+    "exec_original_five": {
+      "status": "FAILURE",
+      "tests": 5,
+      "seconds": 5.042,
+      "root_cause": "qualifier passed captured-cold.json without original generations index to installer; F19 exact candidate prepared"
+    },
+    "package": {
+      "original_steps_8_9_10": "PASS",
+      "original_step_11": "FAILURE",
+      "step_11_seconds": 353.782695035,
+      "root_cause": "original installed Core edit fixture hia-apply-edit expected0 actual4 with empty stdout/stderr",
+      "later_checks": "NOT_EXECUTED_AFTER_FAILURE"
+    },
+    "production_activated": false
+  },
+  "ci": {
+    "formal": {
+      "run_id": 47252560529,
+      "job_id": 144771706986,
+      "status": "FAILURE",
+      "cold_elapsed_ns": 180003874315,
+      "cold_budget_ns": 180000000000,
+      "cleanup_elapsed_ns": 43297446
+    },
+    "verified": {
+      "run_id": 47252560567,
+      "job_id": 144771707531,
+      "status": "FAILURE",
+      "cold_elapsed_ns": 180002774034,
+      "cold_budget_ns": 180000000000,
+      "cleanup_elapsed_ns": 34027777
+    },
+    "native_derivation": {
+      "run_id": 47252560667,
+      "job_id": 144771707973,
+      "status": "SUCCESS",
+      "delivery_integrated": false
+    },
+    "all_original_later_skips_retained": true
+  },
+  "limits": [
+    "ROG success is scoped to the actual source, host and original command recorded here; CI180s failures remain",
+    "Original local full ZIP inventories and local negative-control raw logs were read before exec transport disconnected, but their raw files are not in this checkpoint",
+    "No full original cold ZIP is represented as archived by this checkpoint",
+    "ROG journal/archive full physical independent re-read remains pending",
+    "F19 requires its own native cold and original Native5; no F18 authority transfer",
+    "Checker/ISA/final loaded-image chain, whole native Worker and P1 broad objectives remain open"
+  ],
+  "all_blockers_closed": false
+}
