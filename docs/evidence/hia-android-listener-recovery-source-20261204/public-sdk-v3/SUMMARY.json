@@ -1,0 +1,76 @@
+{
+  "schema": "hepta.hia.android-listener-public-sdk-repair.v1",
+  "parent_source": "5544d937b3afe09e03edf0791188a3b4c53ce23f",
+  "original_failure": {
+    "job_id": "1a242e32352-e37d-b4fb",
+    "source": "5544d937b3afe09e03edf0791188a3b4c53ce23f",
+    "report": {
+      "git_blob": "5bcbf04b0c28c5e8c684697b57b7c4f249fca40c",
+      "bytes": 196023,
+      "sha256": "f456b4e9497b8c1cd0ac361e616c9eb8489574de2e918a33c295ee3e175555a6"
+    },
+    "first_six_commands_exit_zero": true,
+    "javac_returncode": 1,
+    "javac_public_api_errors": 3,
+    "original_commands": 7,
+    "all_original_echild": true,
+    "apk_created": false,
+    "apk_signed": false,
+    "device_calls": 0,
+    "target_calls": 0
+  },
+  "product_deltas": [
+    [
+      "android.system.Os.unlink(temp.getAbsolutePath())",
+      "android.system.Os.remove(temp.getAbsolutePath())",
+      2
+    ],
+    [
+      "android.system.OsConstants.O_RDONLY|android.system.OsConstants.O_DIRECTORY|\n",
+      "android.system.OsConstants.O_RDONLY|android.system.OsConstants.O_NONBLOCK|\n",
+      1
+    ],
+    [
+      "            try { android.system.Os.fsync(directory); } finally { android.system.Os.close(directory); }\n",
+      "            try {\n                require(android.system.OsConstants.S_ISDIR(android.system.Os.fstat(directory).st_mode),\n                        \"listener record parent descriptor is a directory\");\n                android.system.Os.fsync(directory);\n            } finally { android.system.Os.close(directory); }\n",
+      1
+    ]
+  ],
+  "current_source": {
+    "bytes": 45389,
+    "git_blob": "01532ac99a96858ff2288e94888cbd354a695ed5",
+    "mode": 420,
+    "sha256": "34f14aab0cc408d8bc257c58c595a6dbbdd4815c021e0076ced07729f2b1184b"
+  },
+  "current_manifest": {
+    "bytes": 2528,
+    "git_blob": "840a98af3a00670b616d38fd660167dd3a719a7c",
+    "mode": 420,
+    "sha256": "18877c0bab14473baa8ff876099ec38498378f54d7070c4cbfba04ad2332b6b1"
+  },
+  "source_relation": {
+    "git_blob": "562f5ac8e878a7c740e67afa7032cc6aab167108",
+    "bytes": 10319,
+    "sha256": "c176ffbb61b1349abdb8523ad95117c81e411d81d3ad81e72a83520b666760c4",
+    "original_35_rerun": false,
+    "two_executed_jvm_resource_fragments_unchanged": true
+  },
+  "public_api_sources": [
+    "https://developer.android.com/reference/android/system/Os#remove(java.lang.String)",
+    "https://developer.android.com/reference/android/system/OsConstants#S_ISDIR(int)"
+  ],
+  "unchanged": {
+    "builder_git_blob": "8a275834e229465d34df0acf2ff9a33003f0c292",
+    "listener_state_git_blob": "097a0cddb746a88728962d04cdc7d62b8f4335b5",
+    "existing_owner_close": true,
+    "active_reference_guard": true,
+    "atomic_no_replace": true,
+    "parent_sync": true,
+    "old_numeric_limits": true,
+    "historical_authority": true,
+    "original_native_body": true,
+    "original_signer_requirement": true
+  },
+  "new_build_status": "NOT_STARTED",
+  "old_sequence_24": "UNKNOWN"
+}

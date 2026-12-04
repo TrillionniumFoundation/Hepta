@@ -1,0 +1,44 @@
+{
+  "schema": "hepta.hia.android-listener-independent-source-review.v3",
+  "scope": "Independent complete source/byte and original-result review; no builder, JVM, native, Android, ADB, LAN or model execution by reviewer.",
+  "inputs": {
+    "module": "138000af9897ddb47d713dc8655034b8f1d56664",
+    "builder": "8a275834e229465d34df0acf2ff9a33003f0c292",
+    "state": "097a0cddb746a88728962d04cdc7d62b8f4335b5",
+    "original_java": "4bc408a2f6725adf8b5fea172b519dd670ba3217",
+    "actual_generated_java": "e5be0fe4ec0a3c1c3e93cf1f2264873c44389f66",
+    "actual_35_control_result": "2f24a9c10632cdda20526c6d445690866d19aad0",
+    "normal_build_intent": "72fb76528c8c015fcfe95c8f2d962851d5a85698"
+  },
+  "findings": [
+    {
+      "status": "fixed_in_reviewed_source",
+      "description": "Original finally unconditionally erased the active Socket even when close raised and isClosed remained false, losing the reference needed for honest terminal closure. New finally clears only when socket.isClosed(); a still-open reference remains available to closeSockets and the terminal check.",
+      "evidence": "Independent source finding; author actual three JVM controls first FAILED and same controls plus original 32 later PASS. Reviewer did not rerun."
+    },
+    {
+      "status": "fixed_in_reviewed_source",
+      "description": "The helper explicitly closes the FileDescriptor it obtains from Os.open in a same-level finally. Failure during write/sync/close prevents atomic publication from being accepted.",
+      "evidence": "71-byte aggregate resource delta; complete 11 JAVA_CHANGES applied to the original 39315-byte generated source and inverted exactly by the reviewer."
+    }
+  ],
+  "reviewed_properties": [
+    "New observer authority remains separate from exact historical 13463-byte business authority and original native ELF.",
+    "Normal NDK builds the whole original 67992-byte ELF and compares complete bytes/image before signing; no newly compiled business behavior is silently substituted.",
+    "Existing explicitly supplied private key is required; both original APK and new APK go through full signature verification against fixed original certificate.",
+    "Version code 2 and closed original recovery inventory preserve all nine committed receipt identities. Missing original state/receipt or unknown request ID refuses before original native execution.",
+    "SESSION_NS=600000000000, CONNECTION_NS=8000000000, CONNECTIONS=96 remain. Original sequence 24 stays UNKNOWN and no original deadline is renewed.",
+    "Atomic origin/stop/terminal records use exclusive temporary files, original parent sync, no-overwrite hard-link publication and complete reread. Missing terminal publication remains unresolved.",
+    "Socket closure is checked before recording terminal; thread-return/process-exit/delivery qualification fields are explicitly false. The source self-report grants no physical terminal capability.",
+    "Whole builder forward/inverse was computed against original 16869-byte source; updated builder retains the original normal tool command sequence and adds specific original artifact/source/key/full-native equality binding.",
+    "Read complete original 35-control result and source-admission result; their actual execution belongs to integration_audit, not this reviewer.",
+    "Normal build intent pins exact 11 sources and manifest; original command 120+3 and Mac aggregate 600 limits remain, no target or ADB request."
+  ],
+  "conclusion": "No additional blocking finding in the reviewed resource fix and recovery/source-binding logic. This is source review, not an Android SDK/API compilation or device qualification.",
+  "limitations": [
+    "No complete APK or device qualification is inferred from pure controls or byte inverses.",
+    "After source review, the author's first normal build reported javac rejection of non-public Os.unlink and OsConstants.O_DIRECTORY. That original failure remains, and any later public-API fix requires its own exact delta review; this report does not qualify or silently replace it.",
+    "Original historical/failed/UNKNOWN episodes and all elapsed costs remain separate.",
+    "The review script initially incorrectly expected two unified-diff context hunks; the actual two logical resource changes share one context hunk. This local analysis assertion was corrected without changing product sources or rerunning author controls."
+  ]
+}

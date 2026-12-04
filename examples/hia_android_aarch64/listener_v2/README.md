@@ -55,3 +55,9 @@ This was ordinary Python/JVM source and data validation. It ran no ADB, APK, tar
 - `APP_SOURCE_PINS.json`: exact 11-file current source inventory.
 - `tests/test_hia_android_listener_recovery.py`: original 32 finite source/data/JVM controls.
 - `tests/test_hia_android_listener_resource_closure.py`: three actual captured-statement JVM resource controls, with the original failures retained.
+
+## First actual SDK build and public API repair
+
+The first normal build of source `5544d937b3afe09e03edf0791188a3b4c53ce23f` completed its six original NDK/readelf commands and the complete original ELF/image equality check. Its seventh command, the real Android SDK 34 `javac`, failed because `Os.unlink` and `OsConstants.O_DIRECTORY` are not public SDK APIs. The complete 196,023-byte failed report and original compiler stderr are retained; it produced no new signed APK or device result.
+
+This source child uses public `Os.remove` for the exclusive temporary file. It opens the parent with `O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC`, then requires `S_ISDIR(Os.fstat(directory).st_mode)` inside the existing close-finally scope before syncing. The nonblocking flag preserves bounded refusal for an incorrect file type. Full module and generated-Java inverse checks prove that these are the only changes. Both captured JVM resource-control fragments and all 35 previous test methods remain byte-identical; those controls were not rerun or relabeled. The next normal SDK build is a new attempt with the same command budgets, original key, native ELF and historical authority requirements.
