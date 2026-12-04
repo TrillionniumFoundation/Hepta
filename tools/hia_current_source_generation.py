@@ -30,8 +30,9 @@ SOURCE8_BUILDER_READER = 'tools/hia_source8_builder_history.py'
 SOURCE8_BUILDER_READER_SHA256 = '917d3cec041891638f71f48ac931bbf3a7476ff297a062070d1dbc5d3afc185f'
 SOURCE8_DISPATCH = 'hepta/hia_program_runtime_dispatch.py'
 SOURCE8_DISPATCH_CURRENT = {'bytes': 23556, 'sha256': 'e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264'}
+SOURCE8_DISPATCH_EXACT_COMPARISON = {'bytes': 24719, 'sha256': '1ff2f5dab56aa5df9cd1dcb150d7d9a536a08969ecaa264a806c1d041e90a32e'}
 SOURCE8_DISPATCH_BINDING_READER = 'tools/hia_source8_dispatch_binding_history.py'
-SOURCE8_DISPATCH_BINDING_READER_PIN = {'bytes': 17986, 'sha256': '05ae792931ef8ce76bdc4e6233871e79333e49046ea219f7f21bf2288e5d801f'}
+SOURCE8_DISPATCH_BINDING_READER_PIN = {'bytes': 23698, 'sha256': '986acf554b10492de726175f78b67ee630455f96cbf8f2ae946877638a35c4e5'}
 STORE_REGISTRATION_READER = 'tools/hia_store_registration_source_history.py'
 STORE_REGISTRATION_READER_SHA256 = 'f7b11b7c81e256304da56adda48b6ba1f0087654662653e45a64f6be84ed2cb2'
 REGISTERED_STORE_READER_CURRENT = {'bytes': 48443, 'sha256': '8d667378649fd825414026a5dacff11d001be9e497d6da4b362e15612f1c5426'}
@@ -222,7 +223,7 @@ def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
             if Path(source8.__file__).read_bytes() != reader_raw:
                 raise ValueError('source generation imported another Source8 builder reader')
             dispatch_raw = h.capture(h.root / SOURCE8_DISPATCH)
-            if pin(dispatch_raw) == SOURCE8_DISPATCH_CURRENT:
+            if pin(dispatch_raw) in (SOURCE8_DISPATCH_CURRENT, SOURCE8_DISPATCH_EXACT_COMPARISON):
                 binding_raw = h.capture(h.root / SOURCE8_DISPATCH_BINDING_READER)
                 if pin(binding_raw) != SOURCE8_DISPATCH_BINDING_READER_PIN:
                     raise ValueError('source generation dispatch binding reader differs')

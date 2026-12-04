@@ -35,6 +35,14 @@ BUILDER_PIN = {'bytes': 31169, 'sha256': 'f2ebc4b904ad8b34ff4dac8cb9268edfcb7cf7
 _SCHEMA = 'hepta.hia.source8-dispatch-runtime-binding.v1'
 _SCOPE = 'EXPLICIT_SOURCE8_DISPATCH_BINDING_SOURCE_HISTORY_ONLY'
 _SOURCE_PARENT = '481fd661409a3c2f028315511aa2224c5c0d1af1'
+
+# Exact general comparison source successor, before the retained fixed relation.
+EXACT_COMPARISON_DISPATCH = {'bytes': 24719, 'sha256': '1ff2f5dab56aa5df9cd1dcb150d7d9a536a08969ecaa264a806c1d041e90a32e'}
+EXACT_COMPARISON_RUNTIME = {'bytes': 53379, 'sha256': 'b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097'}
+_COMPARISON_RUNTIME_OLD = b'            result = [{"compare.eq": a == b, "compare.ne": a != b,\n                       "compare.lt": a < b, "compare.le": a <= b,\n                       "compare.gt": a > b, "compare.ge": a >= b}[op]]\n'
+_COMPARISON_RUNTIME_NEW = b'            # Builtin type from a literal never reads a caller\'s __class__ or\n            # mutable type/int/str globals. Foreign values retain every original\n            # comparison, including exceptions from a nonselected operator.\n            result = [\n                (a == b if op == "compare.eq" else a != b if op == "compare.ne"\n                 else a < b if op == "compare.lt" else a <= b if op == "compare.le"\n                 else a > b if op == "compare.gt" else a >= b)\n                if ((0).__class__.__class__(op) is "".__class__\n                    and (0).__class__.__class__(a) is (0).__class__\n                    and (0).__class__.__class__(b) is (0).__class__\n                    and op in {"compare.eq", "compare.ne", "compare.lt",\n                               "compare.le", "compare.gt", "compare.ge"})\n                else {"compare.eq": a == b, "compare.ne": a != b,\n                      "compare.lt": a < b, "compare.le": a <= b,\n                      "compare.gt": a > b, "compare.ge": a >= b}[op]]\n'
+_COMPARISON_DISPATCH_EDITS = ((b'639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca', b'b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097'), (b'    value = branch[1].value\n    if (not isinstance(value, ast.List) or len(value.elts) != 1\n            or not isinstance(value.elts[0], ast.Subscript)\n            or ast.unparse(value.elts[0].slice) != "op"\n            or not isinstance(value.elts[0].value, ast.Dict)):\n        raise ValueError("the fixed comparison lookup changed")\n    table = value.elts[0].value\n', b'    value = branch[1].value\n    if not isinstance(value, ast.List) or len(value.elts) != 1:\n        raise ValueError("the fixed comparison lookup changed")\n    selection = value.elts[0]\n    if isinstance(selection, ast.IfExp):\n        # The current whole-source pin admits this one exact builtin-only\n        # successor. Retain the complete current assignment as the fallback;\n        # a selected prepared instruction may fold only its immutable opcode.\n        expected = ast.parse("(a == b if op == \'compare.eq\' else a != b if op == \'compare.ne\' else a < b if op == \'compare.lt\' else a <= b if op == \'compare.le\' else a > b if op == \'compare.gt\' else a >= b) if 0 .__class__.__class__(op) is \'\'.__class__ and 0 .__class__.__class__(a) is 0 .__class__ and (0 .__class__.__class__(b) is 0 .__class__) and (op in {\'compare.eq\', \'compare.ne\', \'compare.lt\', \'compare.le\', \'compare.gt\', \'compare.ge\'}) else {\'compare.eq\': a == b, \'compare.ne\': a != b, \'compare.lt\': a < b, \'compare.le\': a <= b, \'compare.gt\': a > b, \'compare.ge\': a >= b}[op]", mode="eval").body\n        if ast.dump(selection, include_attributes=False) != ast.dump(expected, include_attributes=False):\n            raise ValueError("the fixed builtin comparison guard changed")\n        selection = selection.orelse\n    if (not isinstance(selection, ast.Subscript)\n            or ast.unparse(selection.slice) != "op"\n            or not isinstance(selection.value, ast.Dict)):\n        raise ValueError("the fixed comparison lookup changed")\n    table = selection.value\n'))
+
 _EXECUTED_PATH = Path(__file__).resolve(strict=True)
 _EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()
 
@@ -102,8 +110,37 @@ def _physical(root, path):
         os.close(descriptor)
 
 
+def restore_exact_comparison(raw, runtime):
+    """Recover both complete preceding sources; execute neither VM."""
+    if pin(raw) != EXACT_COMPARISON_DISPATCH or pin(runtime) != EXACT_COMPARISON_RUNTIME:
+        raise ValueError('exact comparison dispatch/runtime sources are mixed or unreviewed')
+    if runtime.count(_COMPARISON_RUNTIME_NEW) != 1:
+        raise ValueError('exact comparison runtime inverse is not unique')
+    prior_runtime = runtime.replace(_COMPARISON_RUNTIME_NEW, _COMPARISON_RUNTIME_OLD, 1)
+    prior_dispatch = raw
+    for before, after in reversed(_COMPARISON_DISPATCH_EDITS):
+        if prior_dispatch.count(after) != 1:
+            raise ValueError('exact comparison dispatcher inverse is not unique')
+        prior_dispatch = prior_dispatch.replace(after, before, 1)
+    if pin(prior_runtime) != RUNTIME_PIN or pin(prior_dispatch) != CURRENT_DISPATCH:
+        raise ValueError('exact comparison complete predecessors differ')
+    if (prior_runtime.count(_COMPARISON_RUNTIME_OLD) != 1
+            or prior_runtime.replace(_COMPARISON_RUNTIME_OLD, _COMPARISON_RUNTIME_NEW, 1) != runtime):
+        raise ValueError('exact comparison complete runtime forward replay differs')
+    replay = prior_dispatch
+    for before, after in _COMPARISON_DISPATCH_EDITS:
+        if replay.count(before) != 1:
+            raise ValueError('exact comparison dispatcher forward replay is not unique')
+        replay = replay.replace(before, after, 1)
+    if replay != raw:
+        raise ValueError('exact comparison complete dispatcher forward replay differs')
+    return prior_dispatch, prior_runtime
+
+
 def restore_dispatch(raw, runtime, frozen):
     """Invert the sole reviewed hash literal and replay all original bytes."""
+    if pin(raw) == EXACT_COMPARISON_DISPATCH or pin(runtime) == EXACT_COMPARISON_RUNTIME:
+        raw, runtime = restore_exact_comparison(raw, runtime)
     if (pin(raw) != CURRENT_DISPATCH or pin(runtime) != RUNTIME_PIN
             or pin(frozen) != FIXTURE_PIN):
         raise ValueError('dispatch/runtime binding is mixed or unreviewed')
@@ -220,8 +257,10 @@ class BindingHistory:
             'explicit_prior_builder': pin(self._prior[BUILDER]),
             'introduced_inputs': {name: pin(self.captures[name]) for name in retained.INTRODUCED_INPUTS},
             'retained_introduced_inputs': dict(retained.INTRODUCED_INPUTS),
-            'dispatch_binding': {'current': CURRENT_DISPATCH, 'prior': PRIOR_DISPATCH,
-                                 'runtime': RUNTIME_PIN, 'fixture': {'path': FIXTURE, **FIXTURE_PIN}},
+            'dispatch_binding': {'current': pin(self.captures[DISPATCH]), 'prior': PRIOR_DISPATCH,
+                                 'runtime': pin(self.captures[RUNTIME]),
+                                 'retained_current': CURRENT_DISPATCH, 'retained_runtime': RUNTIME_PIN,
+                                 'fixture': {'path': FIXTURE, **FIXTURE_PIN}},
             'dispatch_test_fixture': {'physical': pin(self.captures[DISPATCH_TEST]),
                                       'retained': PRIOR_DISPATCH_TEST,
                                       'exact_inverse_and_forward': True,
