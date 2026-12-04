@@ -1,0 +1,13 @@
+{
+  "host": "rog",
+  "executable": "/usr/bin/python3",
+  "args": [
+    "-I",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport json,os,stat\nroot=Path(\"/home/qian-qi/HeptaRuntimeTasks/hia-f26-static-core-policy-a0c846c577cc-v1\")\nassert root.parent.resolve(strict=True)==root.parent\nassert not root.exists() and not root.is_symlink()\nroot.mkdir(mode=0o700)\nrequest=root/'request'\nrequest.mkdir(mode=0o700)\nassert root.resolve(strict=True)==root and request.resolve(strict=True)==request\nprint(json.dumps({'schema':'hepta.f26-source-authoring.owned-directories.v1','root':str(root),'request':str(request),'uid':root.stat().st_uid,'mode':stat.S_IMODE(root.stat().st_mode),'native_started':False},sort_keys=True))\n"
+  ],
+  "cwd": "/home/qian-qi/HeptaRuntimeTasks",
+  "timeout_seconds": 60,
+  "idempotency_key": "hia-f26-static-core-policy-directories-a0c846c577cc-v1"
+}
