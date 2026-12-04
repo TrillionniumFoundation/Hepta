@@ -1,0 +1,143 @@
+--- before/tests/test_hia_cold_construction_front.py
++++ after/tests/test_hia_cold_construction_front.py
+@@ -10,7 +10,7 @@
+ )
+ 
+ 
+-# Independent complete source pins for the two admitted predecessor lanes.
++# Independent complete source pins for the admitted predecessor lanes.
+ # All other frontend roles retain the original shared-current-wire contract.
+ HISTORICAL_FRONTENDS = {
+     "seed_front_bulk/core_admission": (
+@@ -22,6 +22,11 @@
+         113194, "5911f2842c10822306f30c27b1b279d28510d736b3a382f0c2b27473dad7f82e",
+         113768, "531e090f776f9b39a722fe64269e947672f334c0a20efeff217ae3b4fa83439d",
+         49615, 27364,
++    ),
++    "core_edit/publication_policy": (
++        91825, "2277004df79b156ee3c328cce3807626916bf4098406b9ab87123a606520a111",
++        90735, "bbe10409699e464d715a34fa72dacbfdad17a197ce252aa1c700ae5818a6e97a",
++        71, 47410,
+     ),
+ }
+ 
+@@ -133,9 +138,10 @@
+             call(core_call, self.stage.A, (b"hia-seed-assembly", b"--agent-compact"))
+             return producer(row(core_call)["args"][1], core_call), core_call, projected
+ 
+-        old_emit = named(role + ":independent-word-machine-emission")
++        profile = "word" if role.startswith("seed_front_bulk/") else "v1"
++        old_emit = named(role + ":independent-" + profile + "-machine-emission")
+         new_emit = named(role + ":derived-current-frontend-machine-emission")
+-        old_source, old_core, old_projected = source_of_emission(old_emit, self.stage.seeds["word"])
++        old_source, old_core, old_projected = source_of_emission(old_emit, self.stage.seeds[profile])
+         current_source, new_core, new_projected = source_of_emission(new_emit, self.stage.seeds["cold-bulk-word"])
+         self.assertNotEqual(old_projected, new_projected)
+         self.assertEqual(row(old_core)["label"], role + ":historical-source-to-Core")
+@@ -212,6 +218,106 @@
+                 with self.subTest(role=role, corruption=kind), self.assertRaises(AssertionError):
+                     self._assert_historical_lane(role, nodes)
+ 
++    def test_publication_policy_predecessor_rejects_complete_source_drift(self):
++        from tools.generate_hia_cold_toolchain_build import frontend_source_predecessor
++        role = "core_edit/publication_policy"
++        current = (ROOT / ("examples/hia_bootstrap/" + role + ".hepta")).read_bytes()
++        old, function = frontend_source_predecessor(current, role)
++        self.assertEqual((len(old), sha256(old).hexdigest()),
++                         (90735, "bbe10409699e464d715a34fa72dacbfdad17a197ce252aa1c700ae5818a6e97a"))
++        self.assertEqual((len(function), sha256(function).hexdigest()),
++                         (46320, "426c2cfca8475facfd26dbb773ad7262d9416f8f27d6bda9d619bfb617d27d73"))
++        self.assertEqual(current[:71] + function + current[47481:], old)
++        self.assertEqual(old[:71] + current[71:47481] + old[46391:], current)
++        self.assertIn(b'public_collision:bool = bool.and(collision,enabled)', current)
++        self.assertNotIn(b'public_collision:bool = bool.and(collision,enabled)', old)
++        for offset in (0, 71, 47480, 47481, len(current) - 1):
++            changed = bytearray(current)
++            changed[offset] ^= 1
++            with self.subTest(offset=offset), self.assertRaises(ValueError):
++                frontend_source_predecessor(bytes(changed), role)
++        with self.assertRaises(ValueError):
++            frontend_source_predecessor(current + b"\n", role)
++
++    def _assert_policy_publication_lanes(self, nodes):
++        """Trace complete packed publication operands with handle lifetimes."""
++        decoded = []
++        for raw, description in nodes:
++            op, handle, argc, size = struct.unpack_from("<4Q", raw)
++            args = list(struct.unpack_from("<" + "Q" * argc, raw, 32))
++            payload = raw[32 + argc * 8:]
++            self.assertEqual((op, handle, args, len(payload)),
++                             (description["operation"], description["id"], description["args"], size))
++            decoded.append((op, handle, args, payload, description["label"]))
++
++        def named(label):
++            matches = [i for i, row in enumerate(decoded) if row[4] == label]
++            self.assertEqual(len(matches), 1, label)
++            return matches[0]
++
++        def producer(handle, before):
++            for index in range(before - 1, -1, -1):
++                op, output, args, _, _ = decoded[index]
++                if op == 11 and handle in args:
++                    self.fail("publication follows a dropped handle")
++                if output == handle:
++                    return index
++            self.fail("publication follows an undefined handle")
++
++        def invocation(output, before):
++            result = producer(output, before)
++            self.assertEqual(decoded[result][0], 14)
++            self.assertEqual(decoded[result][2][1], 1)
++            call = producer(decoded[result][2][0], result)
++            self.assertEqual(decoded[call][0], 5)
++            return call
++
++        old_emit = named("core_edit/publication_policy:independent-v1-machine-emission")
++        new_emit = named("core_edit/publication_policy:derived-current-frontend-machine-emission")
++        result = {}
++        for publication, expected_call, label in (
++                (BOOTSTRAP[0], old_emit, "self-rebuild-assembly"),
++                (COLD_ASSEMBLY, new_emit, "derive-cached-construction-assembly")):
++            matches = [i for i, row in enumerate(decoded)
++                       if row[0] == 12 and row[3] == publication.encode("ascii")]
++            self.assertEqual(len(matches), 1, publication)
++            publish = matches[0]
++            pack = invocation(decoded[publish][2][0], publish)
++            self.assertEqual(decoded[pack][4], label)
++            wire = producer(decoded[pack][2][1], pack)
++            self.assertEqual(decoded[wire][0], 4)
++            parts = decoded[wire][2]
++            self.assertEqual(len(parts), 9)  # magic, four lengths, four complete sections
++            magic = producer(parts[0], wire)
++            self.assertEqual(decoded[magic][0], 2)
++            self.assertEqual(decoded[magic][3], b"HIASBA01")
++            inner = producer(parts[-1], wire)
++            self.assertEqual(decoded[inner][0], 4)
++            self.assertEqual(len(decoded[inner][2]), 12)  # six offsets, six full policies
++            self.assertEqual(invocation(decoded[inner][2][-1], inner), expected_call)
++            result[publication] = inner
++        self.assertNotEqual(result[BOOTSTRAP[0]], result[COLD_ASSEMBLY])
++        return result
++
++    def test_publication_root_and_current_derived_keep_separate_complete_policies(self):
++        self._assert_policy_publication_lanes(self.stage.p.nodes)
++
++    def test_publication_lane_controls_reject_swapping_old_and_current_policy(self):
++        selected = self._assert_policy_publication_lanes(self.stage.p.nodes)
++        for wrong, other in ((BOOTSTRAP[0], COLD_ASSEMBLY), (COLD_ASSEMBLY, BOOTSTRAP[0])):
++            nodes = copy.deepcopy(self.stage.p.nodes)
++            index = selected[wrong]
++            raw, description = nodes[index]
++            args = list(description["args"])
++            args[-1] = nodes[selected[other]][1]["args"][-1]
++            payload = raw[32 + len(args) * 8:]
++            description["args"] = args
++            replacement = struct.pack("<4Q", description["operation"], description["id"], len(args), len(payload))
++            replacement += struct.pack("<" + "Q" * len(args), *args) + payload
++            nodes[index] = replacement, description
++            with self.subTest(publication=wrong), self.assertRaises(AssertionError):
++                self._assert_policy_publication_lanes(nodes)
++
+     def test_later_construction_uses_the_derived_temporary_publication(self):
+         stage = self.build.stage("test-following-stage").semantic_roots()
+         row = next(row for row in stage.bindings if row["alias"] == COLD_ASSEMBLY)

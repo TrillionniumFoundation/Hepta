@@ -1,0 +1,87 @@
+{
+  "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+  "cleanup": {
+    "attempted": true,
+    "complete": true,
+    "deadline_exceeded": false,
+    "elapsed_ns": 491525,
+    "errors": [],
+    "leader_reaped": true,
+    "observed_echild": true,
+    "remaining_direct_children": [],
+    "started_ns": 25562324803282
+  },
+  "cleanup_seconds": 3,
+  "direct_and_adopted_children": [
+    {
+      "pgid": 5,
+      "pid": 6,
+      "ppid": 5,
+      "sid": 5,
+      "start_ticks": 2556216
+    }
+  ],
+  "event_overflow": false,
+  "events": [
+    {
+      "kind": "qualification_started",
+      "monotonic_ns": 25562163253680,
+      "pid": 6
+    },
+    {
+      "kind": "owned_child_observed",
+      "monotonic_ns": 25562163291205,
+      "pgid": 5,
+      "pid": 6,
+      "ppid": 5,
+      "sid": 5,
+      "start_ticks": 2556216
+    },
+    {
+      "kind": "qualification_exit_observed",
+      "monotonic_ns": 25562324800157,
+      "pid": 6,
+      "si_code": 1,
+      "si_status": 0
+    },
+    {
+      "kind": "owned_child_reaped",
+      "monotonic_ns": 25562325166678,
+      "pid": 6,
+      "returncode": 0,
+      "start_ticks": 2556216
+    }
+  ],
+  "exit_observed_before_deadline": true,
+  "expected_returncode": 0,
+  "historical_descendant_inventory_complete": false,
+  "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+  "interrupted_signals": [],
+  "outer_observed_elapsed_ns": 217050861,
+  "parent_pid": 2,
+  "platform": "linux",
+  "qualification_pid": 6,
+  "qualification_seconds": 60,
+  "qualification_started": true,
+  "receipt_sha256": "7912bf66036d271b8834283918e715fbac36214e6798c2e91fd150e87d8ce266",
+  "request_sha256": "df2882873bbd1a9f8f1745ba5e6139721e21f9145d9ea95645c0d73d2106cdbd",
+  "returncode": 0,
+  "schema": "hepta.hia.selfhost-process-owner.v1",
+  "status": "OWNED_PROCESS_COMPLETED",
+  "streams": {
+    "test.stderr": {
+      "bytes": 2173,
+      "git_blob": "383875bbb3c38a7a8acfd32e9465fb474a5e4e4a",
+      "sha256": "dee43b96dd436de56dbc086935594589844a91e7286e617db4078a3ce6070e22"
+    },
+    "test.stdout": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "subreaper_enabled": true,
+  "supervisor_pid": 5,
+  "supervisor_returncode": 0,
+  "timed_out": false
+}

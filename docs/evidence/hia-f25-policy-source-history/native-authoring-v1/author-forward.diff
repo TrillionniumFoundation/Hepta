@@ -1,0 +1,420 @@
+--- original-b113/native_source_author.py
++++ candidate/native_source_author.py
+@@ -1,4 +1,4 @@
+-"""Author the F24 nominal source candidate from exact F23; no qualification is inherited."""
++"""Author the policy source-history candidate from exact F24; no qualification is inherited."""
+ import argparse
+ import ast
+ import base64
+@@ -14,35 +14,24 @@
+ import traceback
+ import zlib
+ 
+-HEAD = "9bc700ad066756e89f02071f6796804fd7fb21d9"
+-TREE = "3bec677c931562458f2351f4bb98c9ef02bd0c32"
++HEAD = '19770161b2589ff80457482f96f8006b3da81693'
++TREE = '2de877afbc69f2f5dd81028499aec3d63f68014c'
+ REFERENCE_SOURCE = Path("/home/qian-qi/HeptaRuntimeTasks/hia-f23-core-package-a0c846c577cc-v2/frozen-source")
+-TASK_ROOT = Path("/home/qian-qi/HeptaRuntimeTasks/hia-f24-nominal-publication-a0c846c577cc-v1")
++TASK_ROOT = Path('/home/qian-qi/HeptaRuntimeTasks/hia-f25-cold-policy-history-a0c846c577cc-v1')
+ ROOT_NAMES = ("hia-seed-assembly", "hia-seed-projector", "hia-seed-backend",
+               "hia-seed-filter-pack", "hia-cold-qualification-driver",
+               "hia-independent-subprocess", "hia-cold-process-owner")
+ EXTRAS = ("examples/hia_bootstrap/cold_build_plans/build-plan.json",
+           "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json")
+ CONTRACT = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+-NEW_TEST = "tests/test_hia_core_publication_policy.py"
+-OVERLAY_PATHS = {
+-    "examples/hia_bootstrap/core_edit/publication_program.hepta",
+-    "examples/hia_bootstrap/core_edit/publication_policy.hepta",
+-    "tools/hia_core_edit_publish_program.S",
+-    "tests/test_hia_core_publication_runtime.py",
+-    "examples/hia_bootstrap/core_edit/adapter_templates_b.hepta",
+-    "examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta",
+-    NEW_TEST,
+-    "tools/hia_selfhost_contract.py",
+-}
+-ALLOWED = OVERLAY_PATHS | {CONTRACT}
+-NATIVE_LEAVES = {
+-    "examples/hia_bootstrap/core_edit/publication_program.hepta",
+-    "examples/hia_bootstrap/core_edit/publication_policy.hepta",
+-    "tools/hia_core_edit_publish_program.S",
+-    "examples/hia_bootstrap/core_edit/adapter_templates_b.hepta",
+-    "examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta",
+-}
++PLAN = 'examples/hia_bootstrap/cold_build_plans/00-semantic-roots.hiacases'
++REFERENCE_HEAD = '9bc700ad066756e89f02071f6796804fd7fb21d9'
++REFERENCE_TREE = '3bec677c931562458f2351f4bb98c9ef02bd0c32'
++AUTHORED_SOURCE = Path('/home/qian-qi/HeptaRuntimeTasks/hia-f24-nominal-publication-a0c846c577cc-v1/source')
++NEW_TEST = None
++OVERLAY_PATHS = {'tests/test_hia_cold_construction_front.py', 'tools/generate_hia_cold_toolchain_build.py'}
++ALLOWED = OVERLAY_PATHS | {CONTRACT, PLAN}
++NATIVE_LEAVES = {PLAN}
+ REFERENCE_BLOBS = {
+     "tools/hia_native_cold_preseed.py": "2a72f0c92743235d63f1ce045e3074cfc42d16bb",
+     "tools/hia_native_cold_prepare.py": "7dda23ae8fcf0b851824c547a359d4e3db29d2c9",
+@@ -52,14 +41,10 @@
+     "docs/HIA_NATIVE_SELFHOST_METADATA.json": "8ac8cb06da978720e72bab5517159e95f23d7678",
+     "examples/hia_bootstrap/cold_master_archive.hepta": "f52413159b6a34a965bab49b504e515ede2e40d1",
+ }
+-PAYLOAD_PIN = {'bytes': 1576799, 'sha256': '4bea4b0eea218208a552a2cfbf07037b35410343dbf777557d0114decdcf792f', 'git_blob': '0a6dc5c1ff21fc656e5dbd8acaf3761eb0a0640c'}
+-COMPRESSED_PIN = {'bytes': 369582, 'sha256': 'b9a2a6d2edc15668b916605ca83dc8fb385fdeee3c69db452c080f6044297045', 'git_blob': '8a909409a1bbad5ad1ac3585af2c72828f747aff'}
+-CARRIER_PIN = {'bytes': 493246, 'sha256': '9ab1ac0c1ae1c90f622364c73dcc6e3827c46281f92756f1f3552a9adbf74a66', 'git_blob': 'c46f470ea10db60c46d3d5e822ca807d2ba09ab5'}
+-EXPECTED_CONTRACT_PIN = {
+-    "bytes": 371448,
+-    "sha256": "cdba1c39ee3a28932c7616194bcd1d0d35f59d8b52a60e8e0cd1c0f96ff3a388",
+-    "git_blob": "9c067466f69dcd79786e6462b083aecc7571e387",
+-}
++PAYLOAD_PIN = {'bytes': 985747, 'sha256': 'cda05ebec3b72b7120c6cedb702c252b585f86e0e2176e692e652bce17968567', 'git_blob': 'bd6918430abb80bf49a18dcd0d52a3268331deac'}
++COMPRESSED_PIN = {'bytes': 404187, 'sha256': '0be731546d8e9fc0b398ecae87e79daf9a699d5c078fa2854cb229b4b0241cff', 'git_blob': '07bdcc6b4a1bee51a4e795348d197f1ceb2fc580'}
++CARRIER_PIN = {'bytes': 539385, 'sha256': '6ddee6e88588dd1ec1fc18bbafc25dfee2ac38d28a15363db35c0b40b37f3b5d', 'git_blob': 'e50f98bee655a852f6591d1f6a89dd5ef7c74021'}
++EXPECTED_CONTRACT_PIN = {'bytes': 371448, 'git_blob': 'd269d277757c62752839e5fbfbfdcb6cb55ea95d', 'sha256': '9d952070037f96adca603322821d43d366f8ef855204e3faee35d98ea20225f5'}
+ 
+ 
+ def pin(raw):
+@@ -108,7 +93,7 @@
+     assert pin(carrier_raw) == CARRIER_PIN, "carrier identity"
+     carrier = data_json(carrier_raw)
+     assert set(carrier) == {"schema", "compression", "payload", "compressed", "base64"}
+-    assert carrier["schema"] == "hepta.f24-source-authoring.data-carrier.v1"
++    assert carrier["schema"] == "hepta.f25-source-authoring.data-carrier.v1"
+     assert carrier["compression"] == "gzip"
+     assert carrier["payload"] == PAYLOAD_PIN and carrier["compressed"] == COMPRESSED_PIN
+     compressed = base64.b64decode(carrier["base64"], validate=True)
+@@ -118,15 +103,15 @@
+     assert decompressor.eof and not decompressor.unused_data and not decompressor.unconsumed_tail
+     assert pin(raw) == PAYLOAD_PIN, "complete decoded identity"
+     payload = data_json(raw)
+-    assert payload["schema"] == "hepta.f24-nominal-source-authoring.payload.v1"
++    assert payload["schema"] == "hepta.f25-policy-history-source-authoring.payload.v1"
+     assert payload["base_commit"] == HEAD and payload["base_tree"] == TREE
+-    assert payload["before_files"] == 8599 and payload["before_bytes"] == 563683947
++    assert payload["before_files"] == 8600 and payload["before_bytes"] == 563788399
+     assert payload["after_files"] == 8600
+     rows = payload["overlays"]
+-    assert len(rows) == 8 and {r["path"] for r in rows} == OVERLAY_PATHS
++    assert len(rows) == 2 and {r["path"] for r in rows} == OVERLAY_PATHS
+     assert len({r["path"] for r in rows}) == len(rows)
+     assert CONTRACT not in {r["path"] for r in rows}
+-    assert [r["path"] for r in rows if r["before"] is None] == [NEW_TEST]
++    assert all(r["before"] is not None for r in rows)
+     for row in rows:
+         assert row["mode"] == "100644"
+         assert pin(row["content"].encode("utf-8")) == row["candidate"]
+@@ -135,6 +120,10 @@
+     assert pin(comparison["content"].encode("utf-8")) == EXPECTED_CONTRACT_PIN
+     assert comparison["write_to_source_permitted"] is False
+     assert set(payload["contract_changed_leaves"]) == NATIVE_LEAVES
++    plan = payload["expected_plan_comparison_only"]
++    assert plan["path"] == PLAN and plan["write_to_source_permitted"] is False
++    assert plan["encoding"] == "base64" and pin(comparison_bytes(plan)) == plan["candidate"]
++    assert {CONTRACT, PLAN}.isdisjoint(OVERLAY_PATHS)
+     return raw, payload
+ 
+ 
+@@ -156,6 +145,128 @@
+         assert len(before) == len(after), path
+         return [p for index, value in enumerate(before) for p in leaves(value, after[index], path + (str(index),))]
+     return [] if before == after else [list(path)]
++
++
++def complete_tree(rows):
++    top = {}
++    for row in rows:
++        node = top
++        pieces = row["path"].split("/")
++        assert not row["path"].startswith("/") and all(part not in ("", ".", "..") for part in pieces)
++        for part in pieces[:-1]:
++            node = node.setdefault(part, {})
++        assert pieces[-1] not in node
++        assert row["mode"] in ("100644", "100755")
++        node[pieces[-1]] = row["mode"], row["git_blob"]
++    def encode(node):
++        records = []
++        for name, value in node.items():
++            if isinstance(value, dict):
++                records.append((name.encode() + b"/", b"40000 " + name.encode() + b"\0" + bytes.fromhex(encode(value))))
++            else:
++                mode, oid = value
++                records.append((name.encode(), mode.encode() + b" " + name.encode() + b"\0" + bytes.fromhex(oid)))
++        raw = b"".join(value for _, value in sorted(records))
++        return hashlib.sha1(b"tree " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
++    return encode(top)
++
++
++def comparison_bytes(row):
++    assert row["encoding"] in ("utf-8", "base64")
++    raw = row["content"].encode("utf-8") if row["encoding"] == "utf-8" else base64.b64decode(row["content"], validate=True)
++    assert pin(raw) == row["candidate"]
++    return raw
++
++
++def materialize_f24_objects(payload, output, env, reference_git):
++    """Import only exact F24 tree/commit data and nine actual prior source blobs."""
++    transfer = payload["f24_base_transfer"]
++    assert transfer["head"] == HEAD and transfer["tree"] == TREE
++    assert transfer["parent"] == REFERENCE_HEAD
++    assert transfer["authored_source"] == str(AUTHORED_SOURCE)
++    directory = output / "base-materialization"
++    directory.mkdir(mode=0o700, exist_ok=False)
++    captures = {}
++    for label in ("source_before", "source_after", "actual_report"):
++        row = transfer[label]
++        path = Path(row["path"])
++        assert path.parent == AUTHORED_SOURCE.parent / "source-authoring-v1" / "evidence"
++        raw, _ = physical(path)
++        assert pin(raw) == row["pin"], label
++        write_exact(directory / (label + ".json"), raw)
++        captures[label] = data_json(raw)
++    before, after, prior = captures["source_before"], captures["source_after"], captures["actual_report"]
++    assert len(before) == 8599 and complete_tree(before) == REFERENCE_TREE
++    assert len(after) == 8600 and complete_tree(after) == TREE
++    assert sum(row["bytes"] for row in after) == 563788399
++    assert prior["passed"] is True and prior["base_commit"] == REFERENCE_HEAD and prior["base_tree"] == REFERENCE_TREE
++    assert prior["source_before"] == transfer["source_before"]["pin"]
++    assert prior["source_after"] == transfer["source_after"]["pin"]
++    old_by_path = {row["path"]: row for row in before}
++    new_by_path = {row["path"]: row for row in after}
++    changed = {name for name in new_by_path if new_by_path[name] != old_by_path.get(name)}
++    assert changed == {row["path"] for row in transfer["source_blobs"]} and len(changed) == 9
++    assert {row["path"] for row in prior["changed"]} == changed
++    imports = []
++    for row in transfer["source_blobs"]:
++        name = row["path"]
++        assert row == new_by_path[name]
++        raw, _ = physical(AUTHORED_SOURCE / name)
++        assert pin(raw) == {key: row[key] for key in ("bytes", "sha256", "git_blob")}
++        result = subprocess.run(["/usr/bin/git", "-C", str(REFERENCE_SOURCE), "hash-object", "-w", "--stdin"],
++                                input=raw, env=env, capture_output=True, timeout=60)
++        prefix = directory / ("blob-%02d" % len(imports))
++        write_exact(prefix.with_suffix(".stdout"), result.stdout)
++        write_exact(prefix.with_suffix(".stderr"), result.stderr)
++        assert result.returncode == 0 and result.stdout == (row["git_blob"] + "\n").encode() and not result.stderr
++        assert physical(AUTHORED_SOURCE / name)[0] == raw
++        imports.append({"path": name, **pin(raw), "returncode": result.returncode})
++    packed = base64.b64decode(transfer["pack_base64"], validate=True)
++    assert pin(packed) == transfer["pack_pin"]
++    assert packed[:8] == b"PACK\x00\x00\x00\x02" and hashlib.sha1(packed[:-20]).digest() == packed[-20:]
++    count = int.from_bytes(packed[8:12], "big")
++    cursor = 12
++    objects = []
++    for _ in range(count):
++        value = packed[cursor]
++        cursor += 1
++        kind, size, shift = (value >> 4) & 7, value & 15, 4
++        while value & 128:
++            value = packed[cursor]
++            cursor += 1
++            size |= (value & 127) << shift
++            shift += 7
++            assert shift <= 64
++        assert kind in (1, 2), "F24 carrier contains only complete commit and tree objects"
++        decoder = zlib.decompressobj()
++        raw = decoder.decompress(packed[cursor:-20], size + 1)
++        assert decoder.eof and not decoder.unconsumed_tail and len(raw) == size
++        cursor += len(packed[cursor:-20]) - len(decoder.unused_data)
++        typename = b"commit" if kind == 1 else b"tree"
++        oid = hashlib.sha1(typename + b" " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
++        objects.append({"kind": kind, "git_sha": oid, "bytes": size})
++        if kind == 1:
++            assert oid == HEAD and hashlib.sha256(raw).hexdigest() == transfer["commit_raw_sha256"]
++            assert raw.startswith(("tree " + TREE + "\nparent " + REFERENCE_HEAD + "\n").encode())
++    assert cursor == len(packed) - 20
++    assert [row["git_sha"] for row in objects if row["kind"] == 1] == [HEAD]
++    write_exact(directory / "f24-trees-and-commit.pack", packed)
++    result = subprocess.run(["/usr/bin/git", "-C", str(REFERENCE_SOURCE), "index-pack", "--strict", "--stdin"],
++                            input=packed, env=env, capture_output=True, timeout=60)
++    write_exact(directory / "index-pack.stdout", result.stdout)
++    write_exact(directory / "index-pack.stderr", result.stderr)
++    assert result.returncode == 0 and not result.stderr
++    raw = reference_git("cat-file", "commit", HEAD)
++    assert hashlib.sha1(b"commit " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == HEAD
++    assert hashlib.sha256(raw).hexdigest() == transfer["commit_raw_sha256"]
++    assert reference_git("rev-parse", HEAD + "^{tree}").decode().strip() == TREE
++    assert reference_git("rev-parse", HEAD + "^").decode().strip() == REFERENCE_HEAD
++    write_exact(directory / "f24-commit.raw", raw)
++    report = {"schema": "hepta.hia.f24-exact-object-materialization.v1", "head": HEAD, "tree": TREE,
++              "parent": REFERENCE_HEAD, "actual_source_blobs": imports, "pack": pin(packed),
++              "objects": objects, "native_execution": False, "refs_updated": False}
++    save(directory / "report.json", report)
++    return report
+ 
+ 
+ def main():
+@@ -201,13 +312,14 @@
+             result.append(item)
+         return result
+ 
+-    report = {"schema": "hepta.nominal-publication.actual-native-source-authoring.v1",
++    report = {"schema": "hepta.policy-history.actual-native-source-authoring.v1",
+               "passed": False, "base_commit": HEAD, "base_tree": TREE,
+               "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
+               "installed_package_qualified": False, "target_or_successor_compiler_used": False,
+               "authoring_only": True, "stages": [],
+               "author_script": pin(Path(__file__).read_bytes()), "python_version": sys.version,
+-              "original_author_git_blob": "4e81d8601efec121a6f4b861a58f5768cb357a69"}
++              "original_author_git_blob": "4e81d8601efec121a6f4b861a58f5768cb357a69",
++              "direct_reference_author_git_blob": "b1136b88d2966884d48cbfb4ff4a121671ba01da"}
+     try:
+         host_tmp.mkdir(mode=0o700, exist_ok=False)
+         def storage_snapshot(paths):
+@@ -242,7 +354,11 @@
+             "tree": reference_git("rev-parse", "HEAD^{tree}").decode().strip(),
+             "status": reference_git("status", "--porcelain", "--untracked-files=all").decode(),
+         }
+-        assert reference_before == {"head": HEAD, "tree": TREE, "status": ""}
++        assert reference_before == {"head": REFERENCE_HEAD, "tree": REFERENCE_TREE, "status": ""}
++        report["f24_base_materialization"] = materialize_f24_objects(payload, output, env, reference_git)
++        assert reference_git("rev-parse", "HEAD").decode().strip() == REFERENCE_HEAD
++        assert reference_git("rev-parse", "HEAD^{tree}").decode().strip() == REFERENCE_TREE
++        assert reference_git("status", "--porcelain", "--untracked-files=all") == b""
+         command = ["/usr/bin/git", "-C", str(REFERENCE_SOURCE), "worktree", "add", "--detach", str(source), HEAD]
+         started = time.monotonic_ns()
+         with (output / "worktree.stdout").open("xb") as stdout, (output / "worktree.stderr").open("xb") as stderr:
+@@ -266,7 +382,8 @@
+             assert kind == "blob"
+             entries.append({"path": path.decode("utf-8"), "mode": mode, "git_blob": oid})
+         before = inventory(entries, True)
+-        assert len(before) == 8599 and sum(r["bytes"] for r in before) == 563683947
++        assert len(before) == 8600 and sum(r["bytes"] for r in before) == 563788399
++        assert complete_tree(before) == TREE
+         report["source_before"] = save(output / "source-before.json", before)
+         report["before_files"] = len(before)
+         by_name = {row["path"]: row for row in before}
+@@ -276,11 +393,14 @@
+         authority = data_json(authority_raw)
+         native_paths = authority["paths"]
+         assert native_paths == sorted(set(native_paths)) and len(native_paths) == 1897
+-        assert CONTRACT in native_paths and set(native_paths) & OVERLAY_PATHS == NATIVE_LEAVES
++        assert {CONTRACT, PLAN} <= set(native_paths) and not set(native_paths) & OVERLAY_PATHS
+         assert not set(EXTRAS) & set(native_paths)
+         assert "tools/hia_selfhost_contract.py" not in native_paths
+         old_contract_raw = physical(source / CONTRACT)[0]
+         comparison = payload["expected_contract_comparison_only"]
++        plan_comparison = payload["expected_plan_comparison_only"]
++        old_plan_raw = physical(source / PLAN)[0]
++        assert pin(old_plan_raw) == plan_comparison["before"]
+         assert pin(old_contract_raw) == comparison["before"]
+         assert by_name[CONTRACT]["git_blob"] == comparison["before"]["git_blob"]
+         for row in payload["overlays"]:
+@@ -340,7 +460,7 @@
+                      "wrapper_elapsed_ns": time.monotonic_ns() - start, "result": result}
+             report["stages"].append(stage)
+             save(output / (label + ".stage.json"), stage)
+-            print("NOMINAL_SOURCE_AUTHORING_STAGE", label, result["status"], result["returncode"], flush=True)
++            print("POLICY_SOURCE_AUTHORING_STAGE", label, result["status"], result["returncode"], flush=True)
+             assert result["status"] == "OWNED_PROCESS_COMPLETED" and result["returncode"] == 0
+             assert not result["timed_out"] and result["qualification_seconds"] == seconds
+             cleanup = result["cleanup"]
+@@ -348,7 +468,7 @@
+             assert not cleanup["deadline_exceeded"] and cleanup["remaining_direct_children"] == []
+             assert cleanup["errors"] == [] and cleanup["elapsed_ns"] <= 3_000_000_000
+ 
+-        module("nominal-source-controls", "unittest", ["tests.test_hia_core_publication_policy", "-v"])
++        module("policy-history-source-controls", "unittest", ["tests.test_hia_cold_construction_front", "-v"])
+         assert physical(source / CONTRACT)[0] == old_contract_raw
+         for row in payload["overlays"]:
+             assert physical(source / row["path"])[0] == row["content"].encode("utf-8")
+@@ -359,6 +479,8 @@
+         assert preseed["passed"] and preseed["target_or_successor_compiler_used"] is False
+         assert physical(source / CONTRACT)[0] == old_contract_raw
+         report["original_contract_preserved_until_native_prepare"] = True
++        assert physical(source / PLAN)[0] == old_plan_raw
++        report["original_plan_preserved_until_native_prepare"] = True
+         module("native-source-prepare", "tools.hia_native_cold_prepare",
+                ["--source", str(source), "--base", HEAD, "--preseed", str(output / "preseed"),
+                 "--output", str(output / "preparation")], 180)
+@@ -379,7 +501,10 @@
+         assert actual_contract_raw == comparison["content"].encode("utf-8")
+         assert (output / "preparation/native-contract-producer.stdout").read_bytes() == actual_contract_raw
+         assert prepared["native_contract"] == {k: EXPECTED_CONTRACT_PIN[k] for k in ("bytes", "sha256")}
+-        assert prepared["changed_sources"] == [CONTRACT]
++        assert prepared["changed_sources"] == [CONTRACT, PLAN]
++        actual_plan_raw = physical(source / PLAN)[0]
++        assert actual_plan_raw == comparison_bytes(plan_comparison)
++        report["actual_generated_plan"] = pin(actual_plan_raw)
+         assert set(prepared["changed_development_artifacts"]) == set(EXTRAS)
+         assert prepared["plan_regeneration_twice_exact"] is True
+         producer = preseed["products"]["hia-source-contract"]
+@@ -389,7 +514,7 @@
+         report["actual_native_contract_producer"] = {"path": producer["path"], **pin(physical(Path(producer["path"]))[0])}
+         report["native_contract_generated_and_full_bytes_compared"] = True
+         untracked = set(git("ls-files", "--others", "--exclude-standard").decode().splitlines())
+-        assert untracked == set(EXTRAS) | {NEW_TEST}, untracked
++        assert untracked == set(EXTRAS), untracked
+         relocations = []
+         assert set(prepared["development_plan_artifacts"]) == set(EXTRAS)
+         for name in EXTRAS:
+@@ -407,12 +532,13 @@
+             assert physical(dest)[0] == raw and not path.exists()
+             relocations.append({"from": name, "to": str(dest), "prepare_preserved_path": str(preserved), **pin(raw)})
+         report["development_metadata_relocations"] = relocations
+-        all_entries = entries + [{"path": NEW_TEST, "mode": "100644", "git_blob": None}]
++        all_entries = entries
+         after = sorted(inventory(all_entries, False), key=lambda r: r["path"])
+         assert len(after) == 8600 and sum(r["bytes"] for r in after) == payload["after_bytes"]
+         changed = []
+         expected = {r["path"]: r for r in payload["overlays"]}
+         expected[CONTRACT] = comparison
++        expected[PLAN] = plan_comparison
+         for row in after:
+             old = by_name.get(row["path"])
+             if old == row:
+@@ -423,12 +549,18 @@
+             if old is not None:
+                 assert pin(oldraw) == {k: old[k] for k in ("bytes", "sha256", "git_blob")}
+             assert pin(newraw) == expected[row["path"]]["candidate"]
+-            assert newraw == expected[row["path"]]["content"].encode("utf-8")
++            assert newraw == comparison_bytes(expected[row["path"]])
+             changed.append({"path": row["path"], "mode": row["mode"],
+                             "before": old, "after": row,
+                             "before_base64": None if old is None else base64.b64encode(oldraw).decode(),
+                             "after_base64": base64.b64encode(newraw).decode()})
+         assert {r["path"] for r in changed} == ALLOWED
++        assert complete_tree(after) == payload["after_tree"]
++        after_by_name = {row["path"]: row for row in after}
++        for name in payload["preserved_f24_nominal_paths"]:
++            assert after_by_name[name] == by_name[name]
++        report["f24_nominal_source_pins_preserved"] = {name: after_by_name[name] for name in payload["preserved_f24_nominal_paths"]}
++        report["actual_complete_source_tree"] = complete_tree(after)
+         old_contract = data_json(old_contract_raw)
+         new_contract = data_json(actual_contract_raw)
+         expected_leaves = [["source_identity", "files", name] for name in sorted(NATIVE_LEAVES)]
+@@ -443,8 +575,8 @@
+             assert pin(physical(source / name)[0])["git_blob"] == oid
+         assert git("rev-parse", "HEAD").decode().strip() == HEAD
+         status = git("status", "--porcelain", "--untracked-files=all").decode()
+-        assert set(git("diff", "--name-only").decode().splitlines()) == ALLOWED - {NEW_TEST}
+-        assert git("ls-files", "--others", "--exclude-standard").decode().splitlines() == [NEW_TEST]
++        assert set(git("diff", "--name-only").decode().splitlines()) == ALLOWED
++        assert git("ls-files", "--others", "--exclude-standard").decode().splitlines() == []
+         reference_after = {
+             "head": reference_git("rev-parse", "HEAD").decode().strip(),
+             "tree": reference_git("rev-parse", "HEAD^{tree}").decode().strip(),
+@@ -454,7 +586,7 @@
+         report["reference_checkout_before"] = reference_before
+         report["reference_checkout_after"] = reference_after
+         report["source_after"] = save(output / "source-after.json", after)
+-        packet = {"schema": "hepta.nominal-publication.complete-authoring-before-after.v1",
++        packet = {"schema": "hepta.policy-history.complete-authoring-before-after.v1",
+                   "base_commit": HEAD, "base_tree": TREE,
+                   "all_tracked_source_before_after": True,
+                   "before_inventory": report["source_before"], "after_inventory": report["source_after"],
+@@ -466,7 +598,7 @@
+                       after_bytes=sum(r["bytes"] for r in after),
+                       changed=[{"path": r["path"], "before": r["before"], "after": r["after"]} for r in changed],
+                       source_git_status=status, preparation=prepared)
+-        print("NOMINAL_NATIVE_SOURCE_AUTHORING_PASS",
++        print("POLICY_NATIVE_SOURCE_AUTHORING_PASS",
+               json.dumps({"changes": len(changed), "contract": pin(actual_contract_raw),
+                           "whole_cold_qualified": False}, sort_keys=True), flush=True)
+     except BaseException:
+@@ -482,7 +614,7 @@
+             raw, info = physical(path)
+             records.append({"path": str(path.relative_to(output)), "mode": stat.S_IMODE(info.st_mode), **pin(raw)})
+         save(output / "evidence-index.json", {
+-            "schema": "hepta.f24-source-authoring.complete-evidence-inventory.v1",
++            "schema": "hepta.f25-source-authoring.complete-evidence-inventory.v1",
+             "index_excludes_only_itself": True, "files": records,
+             "file_count": len(records), "bytes": sum(r["bytes"] for r in records),
+             "source_authoring_report_passed": report["passed"],

@@ -1,0 +1,134 @@
+{
+  "counterexamples": [
+    "Replacing current source with old policy globally would remove the new current public diagnostics and is not this fix.",
+    "Replacing the initial seed assembly root with the enlarged current assembler would change the original root identity and avoid the original equality rather than close it.",
+    "Adding producer history without the independently pinned test row causes original Source10 tests to fail; changing only labels would lose actual source-edge checking.",
+    "Checking only the f0 blob hash without both full current and predecessor file hashes would not establish unchanged prefix/suffix or the whole-source relation."
+  ],
+  "files": {
+    "generate_hia_cold_source_bootstrap.py": {
+      "bytes": 15130,
+      "git_blob": "f41732344be107a9b6426a1e1b804b46cbd1c5fa",
+      "sha256": "1f0cf89dd52d7940b4ec1b591ba88c8af63c23de33faf155ceb67f72b2acb1bf"
+    },
+    "policy-after.hepta": {
+      "bytes": 91825,
+      "git_blob": "aebeb6e0919d6637590187845bf2956a45e9ccbf",
+      "sha256": "2277004df79b156ee3c328cce3807626916bf4098406b9ab87123a606520a111"
+    },
+    "policy-before.hepta": {
+      "bytes": 90735,
+      "git_blob": "a20cae8f5a78e79b10e00ecdc5f86cf92eb5186c",
+      "sha256": "bbe10409699e464d715a34fa72dacbfdad17a197ce252aa1c700ae5818a6e97a"
+    },
+    "policy-functions.json": {
+      "bytes": 1009,
+      "git_blob": "75fccf0c508b00f23c90fe65d2a26664f3421ff8",
+      "sha256": "31a863bd272b52c5557d487492f6b90c2ccb1e7b95d8eea197ab72392fe1d0bd"
+    },
+    "source/generate_hia_cold_toolchain_build.py": {
+      "bytes": 62377,
+      "git_blob": "c3df44a2d3cab50bdb23c586ec7ee2b1000e33ac",
+      "sha256": "ddc8cc239da153ddf5cb0c1fe74061fba7d16408727ddf34b60efcf8f937d686"
+    },
+    "source/hia_native_cold_preseed.py": {
+      "bytes": 13455,
+      "git_blob": "2a72f0c92743235d63f1ce045e3074cfc42d16bb",
+      "sha256": "542021d6abccaf5cdaaec7bbadaf765ec016dc8f1b0ebadd53dc24f8af84015c"
+    },
+    "source/test_hia_cold_construction_front.py": {
+      "bytes": 13716,
+      "git_blob": "65dc9d480ec4c336d621afd9ccb7a50f43e69f03",
+      "sha256": "ce1d044116fbdbdd8af4b8da243c568c0633841ecc974b7817c6e1f838cdf05a"
+    },
+    "source/test_hia_cold_qualification_helpers.py": {
+      "bytes": 6026,
+      "git_blob": "486e465a7dbd41b8c5b110005e73828623fa2419",
+      "sha256": "71957d50064137e82af5101d26ce8894fe66c63a430dfa6078fce2e217245658"
+    }
+  },
+  "findings": [
+    {
+      "claim": "Add only core_edit/publication_policy to FRONTEND_SOURCE_HISTORY using the full f0 predecessor. Existing generic frontend_history_pair captures and hashes current whole source, splices the old whole f0, checks predecessor whole SHA, compiles that for historical root; independently captures current source again for current derived compilation.",
+      "locations": [
+        "generate_hia_cold_toolchain_build.py:132-153 frontend_source_predecessor",
+        "generate_hia_cold_toolchain_build.py:435-471 frontend_history_pair"
+      ],
+      "verdict": "Supported with precise test-pin addition"
+    },
+    {
+      "claim": "stage_semantic uses pair[0] only for original assembler rebuilt root and its unchanged whole-image equality. pair[1] feeds tmp-cold-assembly and root53 qualification_assembly. Later stages use prior(COLD_ASSEMBLY); Stage.__init__ has a fresh flats dict, so self.flats[role]=historical cannot leak from stage0 into later current role compilation.",
+      "locations": [
+        "generate_hia_cold_toolchain_build.py:323-337 Stage.__init__",
+        "generate_hia_cold_toolchain_build.py:367-379 semantic_roots",
+        "generate_hia_cold_toolchain_build.py:569-614 stage_semantic"
+      ],
+      "verdict": "Current public lane not rolled back by this topology"
+    },
+    {
+      "claim": "hia_native_cold_preseed.Builder.construct rebuilds the qualification driver with current tools and copies all other six exact bootstrap roots; it does not construct FRONT, rebuild seed assembly, or call frontend_pair. Keep the original root receipt and original whole-byte checks; do not replace its seed-assembly with a current-policy image. The post-cold source bootstrap generator imports Build but only uses semantic_roots with fresh stage caches and actual current B3 admission; no duplicate policy predecessor table exists in that file.",
+      "locations": [
+        "hia_native_cold_preseed.py:186-249 construct",
+        "generate_hia_cold_source_bootstrap.py:13-15 Build import",
+        "generate_hia_cold_source_bootstrap.py:49-57 independent_roots"
+      ],
+      "verdict": "Native preseed source needs no history-row duplication for this fix"
+    },
+    {
+      "claim": "test_hia_cold_construction_front.py has independently pinned HISTORICAL_FRONTENDS with two roles and equality of its keys to the producer table. Add policy as the third full independent row (91825/currentSHA,90735/oldSHA,71,47410). Keep all original methods, original current-wire equality for all remaining roles, four original root equality checks, and existing mutation controls. Their loop will then enforce source-to-Core-to-projection-to-emission and tampered function/current hash/derived emission/current Core controls for all three roles. test_hia_cold_qualification_helpers.py uses generic root/phase and projector assertions and requires no relaxation.",
+      "locations": [
+        "test_hia_cold_construction_front.py:15-26 HISTORICAL_FRONTENDS",
+        "test_hia_cold_construction_front.py:49-63 role selection",
+        "test_hia_cold_construction_front.py:186-207 history assertions and mutations"
+      ],
+      "verdict": "Required strict original-source test extension"
+    }
+  ],
+  "next_original_checks": [
+    "Regenerate original cold toolchain plans/metadata from the corrected serializer; do not edit final image equality or budgets.",
+    "Run original cold construction/front plus qualification-helper source tests with the independently pinned policy row.",
+    "Actual native preparation and whole original cold/root equality remains root-owned and unexecuted here."
+  ],
+  "policy_full_file_relation": {
+    "after": {
+      "bytes": 91825,
+      "git_blob": "aebeb6e0919d6637590187845bf2956a45e9ccbf",
+      "sha256": "2277004df79b156ee3c328cce3807626916bf4098406b9ab87123a606520a111"
+    },
+    "all_functions": 25,
+    "before": {
+      "bytes": 90735,
+      "git_blob": "a20cae8f5a78e79b10e00ecdc5f86cf92eb5186c",
+      "sha256": "bbe10409699e464d715a34fa72dacbfdad17a197ce252aa1c700ae5818a6e97a"
+    },
+    "changed_functions": [
+      "f0"
+    ],
+    "complete_inverse_equal": true,
+    "current_end": 47481,
+    "current_function": {
+      "bytes": 47410,
+      "git_blob": "79862211b6e8f761d99de42aba9b4412a3801ab2",
+      "sha256": "7e74c1e505769952477f8cd0db041fd655d62b80e592cad5e273ae6a74a19188"
+    },
+    "current_start": 71,
+    "function": "f0",
+    "historical_end": 46391,
+    "historical_function": {
+      "bytes": 46320,
+      "git_blob": "ecb306db1579dcfaad5f11ca589291eda3e0b44f",
+      "sha256": "426c2cfca8475facfd26dbb773ad7262d9416f8f27d6bda9d619bfb617d27d73"
+    },
+    "historical_start": 71,
+    "prefix_equal": true,
+    "suffix_equal": true
+  },
+  "schema": "hia.f24.publication-policy-history.independent-source-review.v1",
+  "scope_boundaries": {
+    "actual_original_failure_still_fail": true,
+    "current_diagnostic_behavior_verified_by_this_review": false,
+    "full_native_cold_qualified": false,
+    "native_source_count_or_budgets_changed_by_this_review": false
+  },
+  "source_scope": "Read-only exact F23 predecessor / F24 current files. No native, artifact or product code executed, no source modified."
+}

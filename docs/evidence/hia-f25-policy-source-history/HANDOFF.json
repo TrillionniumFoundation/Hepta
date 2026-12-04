@@ -1,0 +1,95 @@
+{
+  "schema": "hepta.f25-policy-source-history.handoff.v1",
+  "status": "SOURCE_AND_ORIGINAL_SOURCE_CONTROLS_PASS_NATIVE_AUTHORING_NOT_RUN",
+  "repository": "TrillionniumFoundation/Hepta",
+  "base_commit": "19770161b2589ff80457482f96f8006b3da81693",
+  "base_tree": "2de877afbc69f2f5dd81028499aec3d63f68014c",
+  "complete_packet_index_git_blob": "a65b54a93e1935018a55fcbfa206379e918a3def",
+  "cause": {
+    "original_failed_node": {
+      "sequence": 1102,
+      "operation": 6,
+      "args": [
+        94,
+        3,
+        0
+      ]
+    },
+    "actual_elf_byte_difference": 668,
+    "actual_elf_difference_reader": "78a8476f2ced96f2db74fc63b855464b20e13f4c",
+    "actual_elf_difference_report": "a6df647f1e28504784b61274af191412fea75dd7",
+    "explanation": "The original bootstrap root remains the pinned predecessor. The previously shared publication-policy source lane compiled the F24 successor for that original-root comparison. The complete observed image prefix differs only in ELF length fields; all remaining difference is in the final publication-policy flat."
+  },
+  "repair": {
+    "generator": {
+      "before": "c3df44a2d3cab50bdb23c586ec7ee2b1000e33ac",
+      "after": "4a2636650a3ecebb18883bc1e6c5809c762aa77c",
+      "delta": "One complete-source predecessor row; every existing function and original row unchanged."
+    },
+    "tests": {
+      "before": "65dc9d480ec4c336d621afd9ccb7a50f43e69f03",
+      "after": "7aebe158ea54b8ccbd271f5eef432f9fd8c2c990",
+      "original_methods": 7,
+      "new_methods": 3,
+      "original_method_bodies_exact": true,
+      "original_helper_delta": "Select the already declared v1 profile for non-bulk FRONT roles instead of assuming word for every historical source."
+    },
+    "current_nominal_source_changed": false,
+    "bootstrap_original_comparators_removed": false,
+    "native_preseed_and_prepare_unchanged": true
+  },
+  "actual_source_controls": {
+    "report": "fcf2031079bdda6f18c6df57c7294c4a01c72cc7",
+    "missing_history_counterexample": "cb0ce69c94383f628d54f9219716089ea9b69b3a",
+    "counterexample_result": "1 original expanded source method FAIL, 0 errors",
+    "candidate_stdout": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "candidate_stderr": "383875bbb3c38a7a8acfd32e9465fb474a5e4e4a",
+    "candidate_result": "10 source methods PASS",
+    "original_owner_budgets": {
+      "qualification_seconds": 60,
+      "cleanup_seconds": 3
+    },
+    "native_execution": false
+  },
+  "independent_reviews": {
+    "root_reader": "55fb094bfd2542bbd147a73fca56c59686f6263a",
+    "root_report": "fce66cc97f7abb3407190197e4c97989cad51ef8",
+    "peer_report": "1504cd576a5fc527684704db1e74edaa14409bdf"
+  },
+  "pending_native_authoring": {
+    "request": "bfd634ca212b0a0706353f7bbfbdf2585e114d82",
+    "driver": "dff464bea3d66955b933e84541322ab252c9d770",
+    "complete_payload_carrier": "e50f98bee655a852f6591d1f6a89dd5ef7c74021",
+    "full_inverse": "d8e0c7f8c78846f4999c7c02c54aeebaab90178d",
+    "data_preflight": "82e05c6b4f3c3e8d20616a27f891b948061c0caa",
+    "native_stages_seconds": [
+      180,
+      180
+    ],
+    "cleanup_seconds": 3,
+    "per_native_call_seconds": 30,
+    "original_prepare_calls": 9,
+    "original_root_count": 7,
+    "whole_source_before_after_files": [
+      8600,
+      8600
+    ],
+    "comparison_only_expected_tree": "298381dd3d654ec436f9527eabde6d0d75fcec6b",
+    "generated_files_comparison_only": {
+      "plan": "d29dc6c62164e2a22aa4296cfc437cdf08cd29f6",
+      "contract": "d269d277757c62752839e5fbfbfdcb6cb55ea95d"
+    },
+    "expected_files_not_prewritten": true,
+    "launch_requires_root_review": true,
+    "launched": false
+  },
+  "original_five_gate_recipe": "Prepared separately; remains on hold until a newly frozen source passes the necessary authoring and gets root launch instruction.",
+  "limits": {
+    "whole_native_cold": false,
+    "installed": false,
+    "old_CI_failures_retained": true,
+    "qualification_nodes": 479882,
+    "qualification_phases": 60,
+    "native_source_count": 1897
+  }
+}
