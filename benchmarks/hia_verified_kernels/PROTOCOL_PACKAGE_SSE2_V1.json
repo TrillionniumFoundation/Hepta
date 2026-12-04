@@ -1,0 +1,273 @@
+{
+  "budgets": {
+    "cleanup_seconds": 3,
+    "command_dispatch_rule": "min(original requested seconds, floor((original episode deadline-current monotonic_ns)/1e9)-3-60), refusing if below1",
+    "episode_includes_source_package_preparation": true,
+    "final_readback_reserve_seconds": 60,
+    "native_internal_proof_milliseconds": 10000,
+    "new_episode_seconds": 600,
+    "no_deadline_as_terminal": true,
+    "old_maintenance_budgets_changed": false,
+    "original_command_max_seconds": 120,
+    "tool_identity_max_seconds": 10
+  },
+  "frozen_source_inputs": {
+    "benchmarks/hia_verified_kernels/PROTOCOL.json": {
+      "bytes": 3939,
+      "sha256": "08e0cfb3c5790120ad24dc22fe93e9426fe22a6432b4637bf1673da043b6be1f"
+    },
+    "benchmarks/hia_verified_kernels/PROTOCOL_LAYOUT_V7.json": {
+      "bytes": 3718,
+      "sha256": "f867238fe16e488b0b05797a913583130163dfaacf2ac6190446b176e0f118d2"
+    },
+    "benchmarks/hia_verified_kernels/driver.c": {
+      "bytes": 5386,
+      "sha256": "d3a19775fe32845e3cd2eeaee52a8346415835d4adb796b06ac8fe99006a6626"
+    },
+    "benchmarks/hia_verified_kernels/driver_layout.c": {
+      "bytes": 8840,
+      "sha256": "f93e8d411b38bae2093d5a6e93c834adb2c7d97dc70dd1106f6affe7117af146"
+    },
+    "benchmarks/hia_verified_kernels/driver_layout_sse2.c": {
+      "bytes": 487,
+      "sha256": "04206b685d6f2dac6a74902d9342f1d59b388d6a7397e4a2439eeea4baa29855"
+    },
+    "benchmarks/hia_verified_kernels/driver_sse2.c": {
+      "bytes": 487,
+      "sha256": "4a50e3c57ad90592ed3da85c43259fb613f27912716a8971621b36d7033ca11d"
+    },
+    "benchmarks/hia_verified_kernels/reference.c": {
+      "bytes": 1132,
+      "sha256": "4f119998bb7521ad882033d3d7666e10cce028c84084145aa2039fa9bdbcdf7a"
+    },
+    "benchmarks/hia_verified_kernels/reference.rs": {
+      "bytes": 1305,
+      "sha256": "06eca3fbe13a46757d1e5ef9782acab4f30e0d1abb6e8e2693d07021eae6b699"
+    },
+    "benchmarks/hia_verified_kernels/reference_package.cpp": {
+      "bytes": 2083,
+      "sha256": "75ca6a83107bdb453e37047019840346d33e56ad8dff7c53c55e93420c93ba1c"
+    },
+    "benchmarks/hia_verified_kernels/runtime_package_identity.c": {
+      "bytes": 3544,
+      "sha256": "3c188492ae959907f36a340d8481829f2364562952d68d628f1019d2ae8cb3f1"
+    },
+    "benchmarks/hia_verified_kernels/runtime_sse2_observer.h": {
+      "bytes": 10420,
+      "sha256": "6ab22e55c89f8eee165872d8c0f5183727df998437b8d78a40043c161d4901bd"
+    },
+    "examples/hia_verified_kernels/all_zero_u8.hepta": {
+      "bytes": 8106,
+      "sha256": "b7f22938fbec1a9ccfd5994f0612f59b741478e3a4714f04ea13c1fd94c2d972"
+    },
+    "examples/hia_verified_kernels/copy_u8.hepta": {
+      "bytes": 7679,
+      "sha256": "0fdbd906aff925579463c3a8659878ce323e307461e91ba5aaa3b431ccc15c4a"
+    },
+    "examples/hia_verified_kernels/multiply_add.hepta": {
+      "bytes": 1608,
+      "sha256": "7a3f4e7bb43708c7fba016670f4a9b8885e5b48ef63560be4dc6f140ccfc1422"
+    },
+    "examples/hia_verified_kernels/sum_u8.hepta": {
+      "bytes": 6815,
+      "sha256": "635b9dd19c63b89bca7fe252845ef321b3010b09eb46908ae8cfeb54922ce3b8"
+    },
+    "tools/benchmark_hia_kernel_package.py": {
+      "bytes": 72304,
+      "sha256": "0991321668ce024330894c71bfe837e2bd8cc530c6f29e04478a58ccdfd204f1"
+    },
+    "tools/hia_kernel_command_archive.py": {
+      "bytes": 10335,
+      "sha256": "54222dbaeb7a13f300238d2d9c522a2cdaf8ecb57e973add57348095665f7adf"
+    },
+    "tools/hia_kernel_package_profile.py": {
+      "bytes": 32368,
+      "sha256": "f339d5025b58d963562827bd7683fb7248a11b0f76fd96681cb72dd5c0fdace1"
+    },
+    "tools/hia_selfhost_process_owner.py": {
+      "bytes": 17601,
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+    }
+  },
+  "inventory": {
+    "calls": "original fixed scalar 10000000; spans 100000 through length257, 10000 through4097, else1000",
+    "lengths": [
+      0,
+      1,
+      7,
+      15,
+      16,
+      17,
+      31,
+      32,
+      33,
+      63,
+      64,
+      65,
+      127,
+      128,
+      129,
+      255,
+      256,
+      257,
+      4095,
+      4096,
+      4097,
+      65535,
+      65536
+    ],
+    "new_rows": 624,
+    "new_samples": 13104,
+    "old_rows_retained_unchanged": 2489,
+    "old_unsupported_rows_retained": 1242,
+    "primary_scalar_rows": 3,
+    "replacement_retry_or_removal": false,
+    "samples_per_case": 21,
+    "secondary_legacy_malloc_rows": 207,
+    "strict_primary_controlled_layout_spans": 414,
+    "strict_primary_rows": 417,
+    "total_denominator": 3113,
+    "warmup_batches": 3
+  },
+  "limitations": {
+    "hardware_or_libc_correctness_proved": false,
+    "host_exclusivity_proved": false,
+    "native_internal_objects_and_queries_externally_complete": false,
+    "old77_validation_replayed": false,
+    "ordinary_compiler_correctness_proved": false,
+    "parent_admission_granted": false,
+    "private_tasks_read": 0,
+    "provider_calls": 0,
+    "serialized_report_grants_authority": false,
+    "whole_matrix_qualified": false,
+    "whole_study_qualified": false
+  },
+  "ordering": {
+    "arms": [
+      "cpp-sse2",
+      "rust-sse2",
+      "hia-sse2"
+    ],
+    "freeze_before_measurement": true,
+    "keys": "[sse2-v1,original_phase,mode,new_arm,length,layout]",
+    "no_timing_based_selection": true,
+    "rule": "Take all208 original Rust rows in the exact existing profile order. For group g, dispatch ARMS[(g+position)%3] at position0,1,2. Append these624 new keys after all2489 old rows, which remain unattempted/unsupported."
+  },
+  "ordinary_compilers": {
+    "cpp_and_driver_system_headers": "actual complete preprocessed source from owned preprocessing is retained and compiled as .ii/.i",
+    "cpp_flags": [
+      "-O3",
+      "-march=x86-64",
+      "-fPIC",
+      "-shared",
+      "-std=c++17"
+    ],
+    "identity": "original compiler/frontend/Rustdriver/LLVM/objdump and complete loaded runtime files remain physically bound",
+    "optimizations": "O3 retained; no replacement memcpy, no forced volatile loop, no disabled ERMS/FSRM preferences",
+    "rust_flags": [
+      "--crate-type",
+      "cdylib",
+      "--edition=2021",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=x86-64",
+      "-C",
+      "panic=abort"
+    ],
+    "scope": "Compiler target contract and same-process libc implementation-family evidence. No proof of CPU/ISA refinement or identical instruction sequence.",
+    "unchanged_reference_sources": [
+      "reference_package.cpp",
+      "reference.rs"
+    ]
+  },
+  "ownership_and_costs": {
+    "complete_economic_cost": null,
+    "cost_categories": [
+      "preparation_and_readonly_tool_observation",
+      "ordinary_reference_compilation",
+      "native_compilation_including_internal_proof",
+      "measurement_with_untimed_checks_and_process_observation"
+    ],
+    "failed_unknown_unsupported_rows_retained": true,
+    "known_cost": "actual same-clock interval union; originals, nested owner/build/proof and observer spans retained without double counting",
+    "missing": [
+      "external original caller final accounting/serialization/true terminal",
+      "preparation and deployment before the original captured episode",
+      "separate internal proof-only cost",
+      "model work outside this no-provider episode, if any"
+    ],
+    "outside_episode_model_cost": null,
+    "prior_deployment_cost": null,
+    "proof_only_cost_inside_build": null,
+    "unknown_stops_dispatch": true
+  },
+  "package": {
+    "bytes": 314617743,
+    "different_same_source_packages_not_substitutable": true,
+    "members": 369,
+    "sha256": "379b6828bbd73513ad420a99e108cb75ab9eb578d4611f6cd1a7a3a3dbd19bc0"
+  },
+  "package_source_commit": "2a03549ad6e9a6bf616a182b3888d10bdb2e134b",
+  "package_source_tree": "b18e30cf14f211b24b94ae4122ca40c3ac5132d8",
+  "primary_comparison": {
+    "arms": [
+      "cpp-sse2",
+      "rust-sse2",
+      "hia-sse2"
+    ],
+    "cpp_flags": [
+      "-O3",
+      "-march=x86-64",
+      "-fPIC",
+      "-shared",
+      "-std=c++17"
+    ],
+    "erms_and_fsrm_preferences_not_disabled": true,
+    "glibc_tunables": "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX512DQ,-AVX512CD,-AVX512ER,-AVX512PF,-AVX_Fast_Unaligned_Load,-SSSE3,-SSE4_1,-SSE4_2,-FMA,-FMA4,-BMI1,-BMI2,-LZCNT,-MOVBE,-POPCNT,-RTM",
+    "glibc_version": "2.43",
+    "legacy_malloc_rows": "all 207 retained and measured as controls, not strict-layout superiority evidence",
+    "measured_input_groups": 208,
+    "new_keys_only": true,
+    "old_native_ceiling_domain_retained_as_unattempted": true,
+    "optimized_ordinary_reference_sources_unchanged": true,
+    "ordering": "original Rust row order; group g uses ARMS[(g+position)%3]",
+    "policy": "fixed x86-64/SSE2 compiler target and actual SSE2-or-REP-MOVSB libc dispatch",
+    "primary_fixed_layout_groups": 138,
+    "primary_rule": "controlled-layout spans plus the separately identified scalar group",
+    "primary_scalar_groups": 1,
+    "rust_flags": [
+      "--crate-type",
+      "cdylib",
+      "--edition=2021",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=x86-64",
+      "-C",
+      "panic=abort"
+    ]
+  },
+  "same_process_binding": {
+    "absence_or_inconsistency": "stop dispatch; preserve all allocated rows and original bytes; no fallback implementation",
+    "allowed_memcpy_memmove_suffixes": [
+      "_erms",
+      "_sse2_unaligned",
+      "_sse2_unaligned_erms"
+    ],
+    "hooks": "Original driver files are included unchanged. Hooks run in the actual measured process after its original dlsym and before its original dlclose, outside all timed batches. Original controlled arena allocation and receipt still precede dlopen.",
+    "libc_complete_sha256": "pinned in the original request from prior actual readback, rechecked physically",
+    "libc_version": "2.43",
+    "required": [
+      "original active CPU features with exact booleans",
+      "actual resolved memcpy and memmove addresses matched against the actual same-libc __libc_ifunc_impl_list entries",
+      "actual target symbol and GOT slots joined to complete original ELF dynamic export and RELA tables",
+      "before and after complete /proc/self/maps joined to anchored complete original files",
+      "original typed PackageReadback and OwnedCommand with actual original wait/ECHILD/EOF"
+    ],
+    "strict_env": "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX512DQ,-AVX512CD,-AVX512ER,-AVX512PF,-AVX_Fast_Unaligned_Load,-SSSE3,-SSE4_1,-SSE4_2,-FMA,-FMA4,-BMI1,-BMI2,-LZCNT,-MOVBE,-POPCNT,-RTM"
+  },
+  "schema": "hepta.hia.kernel-sse2-comparison.protocol.v1",
+  "source_base": "b439b364b4cf75f1b236ce5702cc4d3bbeb685c1",
+  "status": "PREREGISTERED_SOURCE_NOT_ACTUAL_MEASUREMENT"
+}
