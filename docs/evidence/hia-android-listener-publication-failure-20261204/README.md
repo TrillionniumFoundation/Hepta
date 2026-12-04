@@ -1,0 +1,9 @@
+# Original listener publication failure
+
+This directory preserves one actual Android recovery qualification failure and subsequent read-only reconciliation. It changes no product source and grants no device, LAN, restart or whole Runtime qualification.
+
+The original device request is `1a243194c53-e37d-b908`: outer FAILED (exit 1), internal UNKNOWN, no timeout, complete durable streams. Its 48 ADB commands all closed with ECHILD and an empty process group. The same-signer version 2 APK upgrade completed; the complete installed APK and native ELF matched the frozen build, and all nine original receipts and business state remained byte-identical before and after upgrade. The first listener start reported `Os.link` EACCES. No TCP connection or new native execution occurred. The older sequence 24 remains UNKNOWN.
+
+A separate 12-second read-only observation (`1a24339c63e-e37d-bc83`) completed seven ADB reads and then failed in its summary projection because an actual public HOLD document has no session field. That failure and its full costs are retained. A pure file reader (`1a2433bc328-e37d-bca9`) then read all original command and owner bytes without dispatching ADB. The actual private configuration is new, with zero connections and last sequence -1; no listener origin, stop or terminal file exists. The original business state is unchanged. These later observations do not extend or reclassify either original request.
+
+Complete private inventories and archives remain in their original private host namespaces. Public reports retain their byte counts and full hashes; device identifiers, addresses and session secrets are not published. The original FAILED gate archive contains 217 captured files and 7,618,379 bytes, and the original 369-file predecessor was re-read completely. The effects reader captured 42 files and 126,530 bytes. All three original intervals remain distinct.
