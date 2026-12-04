@@ -1,0 +1,42 @@
+test_all_four_native_sources_are_reproducible (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_all_four_native_sources_are_reproducible) ... ok
+test_changed_workspace_or_decoder_domain_is_not_silently_specialized (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_changed_workspace_or_decoder_domain_is_not_silently_specialized) ... ERROR
+test_other_actor_logic_and_all_original_decoder_tests_stay_equal (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_other_actor_logic_and_all_original_decoder_tests_stay_equal) ... ERROR
+
+======================================================================
+ERROR: test_changed_workspace_or_decoder_domain_is_not_silently_specialized (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_changed_workspace_or_decoder_domain_is_not_silently_specialized)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-cold-fixed-writes-codec-controls-a0c846c577cc-v1/source/tests/test_hia_cold_codec_loops.py", line 38, in test_changed_workspace_or_decoder_domain_is_not_silently_specialized
+    baseline = original(driver, driver.policy_source)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-cold-fixed-writes-codec-controls-a0c846c577cc-v1/source/tests/test_hia_cold_codec_loops.py", line 20, in original
+    return function()
+           ^^^^^^^^^^
+  File "/tmp/hia-cold-fixed-writes-codec-controls-a0c846c577cc-v1/source/tools/generate_hia_cold_qualification_driver.py", line 1118, in policy_source
+    text, _groups = guarded_literal_write_groups(text)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-cold-fixed-writes-codec-controls-a0c846c577cc-v1/source/tools/hia_cold_fixed_write_groups.py", line 130, in guarded_literal_write_groups
+    raise ValueError('complete original cold policy differs')
+ValueError: complete original cold policy differs
+
+======================================================================
+ERROR: test_other_actor_logic_and_all_original_decoder_tests_stay_equal (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_other_actor_logic_and_all_original_decoder_tests_stay_equal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-cold-fixed-writes-codec-controls-a0c846c577cc-v1/source/tests/test_hia_cold_codec_loops.py", line 60, in test_other_actor_logic_and_all_original_decoder_tests_stay_equal
+    before = functions(original(author, function))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-cold-fixed-writes-codec-controls-a0c846c577cc-v1/source/tests/test_hia_cold_codec_loops.py", line 20, in original
+    return function()
+           ^^^^^^^^^^
+  File "/tmp/hia-cold-fixed-writes-codec-controls-a0c846c577cc-v1/source/tools/generate_hia_cold_qualification_driver.py", line 1118, in policy_source
+    text, _groups = guarded_literal_write_groups(text)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-cold-fixed-writes-codec-controls-a0c846c577cc-v1/source/tools/hia_cold_fixed_write_groups.py", line 130, in guarded_literal_write_groups
+    raise ValueError('complete original cold policy differs')
+ValueError: complete original cold policy differs
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.902s
+
+FAILED (errors=2)

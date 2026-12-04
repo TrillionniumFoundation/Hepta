@@ -1,0 +1,26 @@
+test_all_four_exact_boolean_lanes (__main__.CurrentLaneTests.test_all_four_exact_boolean_lanes) ... ok
+test_changed_complete_policy_fails_closed_only_at_selected_hook (__main__.CurrentLaneTests.test_changed_complete_policy_fails_closed_only_at_selected_hook) ... ERROR
+test_invalid_digest_memo_rejection_is_unchanged (__main__.CurrentLaneTests.test_invalid_digest_memo_rejection_is_unchanged) ... ok
+test_old_non_boolean_word_inputs_keep_complete_original_output (__main__.CurrentLaneTests.test_old_non_boolean_word_inputs_keep_complete_original_output) ... ok
+
+======================================================================
+ERROR: test_changed_complete_policy_fails_closed_only_at_selected_hook (__main__.CurrentLaneTests.test_changed_complete_policy_fails_closed_only_at_selected_hook)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/a0c846c577cc/cold-fixed-writes-current-v1/check_current_lane.py", line 163, in test_changed_complete_policy_fails_closed_only_at_selected_hook
+    old, _, _ = evaluate('before', mutate_source=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a0c846c577cc/cold-fixed-writes-current-v1/check_current_lane.py", line 118, in evaluate
+    result = namespace['policy_source'](word=word, digest_memo=digest_memo)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<actual-pinned-policy-source>", line 1077, in policy_source
+  File "/workspace/scratch/a0c846c577cc/f25-original-ci-root/official-source/hia_cold_chunk_digest_memo.py", line 36, in add_digest_memo
+    require_source(original, ORIGINAL_SOURCE_SHA256)
+  File "/workspace/scratch/a0c846c577cc/f25-original-ci-root/official-source/hia_cold_chunk_digest_memo.py", line 17, in require_source
+    raise ValueError('complete digest-memo author source differs')
+ValueError: complete digest-memo author source differs
+
+----------------------------------------------------------------------
+Ran 4 tests in 11.475s
+
+FAILED (errors=1)

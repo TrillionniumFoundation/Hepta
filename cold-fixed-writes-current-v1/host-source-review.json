@@ -1,0 +1,60 @@
+{
+  "codec_test": {
+    "after": {
+      "bytes": 4942,
+      "git_blob": "34e97615de1f6c6fa9ab3d55ff2dec2b80409067",
+      "sha256": "52de0c6f6448fa7f20119c41ac2e80c1b1f8eebd7cfb429439f929ac65eb5e60"
+    },
+    "all3_original_methods_retained": true,
+    "all_original_assertions_retained": true,
+    "before": {
+      "bytes": 3951,
+      "git_blob": "84a3e5d7cb41a148acfea934e9b39aa6168ed949",
+      "sha256": "6446a8191798acc826f8f42966c11de60b4a4ccb8c8d0b8445b86956d4d87b40"
+    },
+    "complete_text_inverse": true,
+    "first2_methods_ast_exact": true,
+    "inverse_edits": [
+      {
+        "after": "import ast\nfrom hashlib import sha256\n",
+        "before": "import ast\n"
+      },
+      {
+        "after": "from tools.hia_cold_codec_loops import specialize\nfrom tools import hia_cold_fixed_write_groups as fixed_writes\n",
+        "before": "from tools.hia_cold_codec_loops import specialize\n"
+      },
+      {
+        "after": "def original(author, function):\n    with patch.object(author, 'specialize', lambda source, **kwargs: source):\n        if author is driver:\n            # This source-only codec view predates the separately checked\n            # fixed-write layer. Its complete original bytes remain pinned.\n            with patch.object(fixed_writes, 'guarded_literal_write_groups',\n                              lambda source: (source, ())):\n                source = function()\n            if sha256(source.encode()).hexdigest() != '3f37c6d525d5f96ae7bdb675aa982438d5e95c0183a2f055948ebbf0a6a67036':\n                raise ValueError('complete historical unspecialized codec view differs')\n            return source\n        return function()\n\n\ndef specialized(author, function):\n    source = function()\n    # The native-document assertion below consumes the complete current text.\n    # Only codec shape assertions use the full, source-pinned inverse here.\n    return fixed_writes.original_source(source) if author is driver else source\n",
+        "before": "def original(author, function):\n    with patch.object(author, 'specialize', lambda source, **kwargs: source):\n        return function()\n"
+      },
+      {
+        "after": "            after = functions(specialized(author, function))\n",
+        "before": "            after = functions(function())\n"
+      }
+    ],
+    "original_test_unmodified_claimed": false,
+    "third_method_only_intermediate_view_call_changed": true
+  },
+  "frozen_baseline_commit": "3e09c2e943706e049a8bfdc65a85aaa705ce9e6b",
+  "frozen_baseline_tree": "a1e9a0546f6a5a4c5932a4d1535f991f50087266",
+  "host_source_files": {
+    "added_path": "tools/hia_cold_fixed_write_groups.py",
+    "after": {
+      "bytes": 352278,
+      "git_blob": "b2c5006a547fc8ed4fccf7c9d896fe85cb690564",
+      "sha256": "b1ca930a02432287eef1c90296f6f8372b3f45cda52d06bf922b3ddaf1dd9d3d"
+    },
+    "before": {
+      "bytes": 352234,
+      "git_blob": "d4a5426ff6944b4528dcb584411bee31f484901b",
+      "sha256": "fb034ebbd8dbf7b8f4ca729fe66e21d4d8c7f4268c1194b0c1915d2aa8b0d2f5"
+    },
+    "complete_text_inverse": true,
+    "entire_AST_inverse": true,
+    "f26_static_helper_and_test_entries_preserved": true
+  },
+  "native_or_hia_program_executed": false,
+  "passed": true,
+  "schema": "hepta.cold-fixed-write.host-source-candidate-review.v1",
+  "whole_cold_qualified": false
+}
