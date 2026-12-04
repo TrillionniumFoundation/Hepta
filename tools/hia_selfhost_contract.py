@@ -3356,6 +3356,7 @@ SOURCE_FILES = (
     'tests/hia_slot_operations_transport_controls.py',
     'tests/test_hia_slot_operation_series_native.py',
     'tests/test_hia_slot_operations_native.py',
+    'tests/test_hia_slot_vm_oracle_independence.py',
     'tests/test_hia_slot_word_memory.py',
     'tests/fixtures/slot_operations_word_memory_v8.json',
     'tests/test_hia_program_runtime_prepared.py',
