@@ -6,6 +6,7 @@ group, and Linux parent-death SIGKILL. No native program runs in the worker.
 """
 from __future__ import annotations
 
+from contextlib import ExitStack, contextmanager
 import ctypes
 from hashlib import sha256
 import json
@@ -189,6 +190,44 @@ def run_reference_batch(program, cases, *, timeout_ms, memory_bytes, foreign_buf
                             memory_bytes=memory_bytes, _mode="reference", foreign_buffer_exports=foreign_buffer_exports)
 
 
+@contextmanager
+def _sealed_native_functions(data, signatures):
+    """Keep the checked bytes and their actual loader entries under one owner."""
+    import _ctypes
+
+    from .hia_program_selfhost import _sealed_executable
+    from .native_mapping_identity import NativeMappingRejected, verify_loaded_symbols
+
+    with ExitStack() as custody:
+        fd, _seals = _sealed_executable(data)
+        custody.callback(os.close, fd)
+        if os.pread(fd, len(data) + 1, 0) != data:
+            raise NativeMappingRejected("E_NATIVE_MAPPING: sealed runner image bytes differ")
+        library = ctypes.CDLL("/proc/self/fd/" + str(fd), mode=os.RTLD_LOCAL | os.RTLD_NOW)
+        # Release the loader reference before its numeric descriptor can be
+        # reused. ExitStack also closes the descriptor if dlclose itself fails.
+        custody.callback(_ctypes.dlclose, library._handle)
+        functions = {}
+        try:
+            for name, sig in signatures.items():
+                fn = getattr(library, name)
+                fn.argtypes = [ctype for typ in sig["params"] for ctype in
+                               ([ctypes.c_void_p, ctypes.c_uint64] if typ in LOANS else [_CTYPES[typ]])]
+                fn.restype = (ctypes.c_uint64 if sig.get("abi") == BUFFER_PROFILE else
+                              _CTYPES[sig["returns"][0]] if sig["returns"] and sig["returns"] != ["unit"] else None)
+                functions[name] = fn
+            # A new /proc/self/fd/N pathname may resolve through an old dlopen
+            # cache entry. Bind the actual functions to this sealed inode and
+            # its nonwritable executable mapping before the first invocation.
+            verify_loaded_symbols(fd, functions)
+            yield functions
+        finally:
+            functions.clear()
+            for name in signatures:
+                if isinstance(vars(library).get(name), ctypes._CFuncPtr):
+                    delattr(library, name)
+
+
 def main():
     if len(sys.argv) != 4:
         return 2
@@ -225,21 +264,9 @@ def main():
     if request.get("mode") != "native":
         return 2
     validate_cases(request["signatures"], request["cases"])
-    # Load the exact opened inode via procfs, not a pathname that can be
-    # replaced between hashing and dlopen. The fd stays live until process exit.
-    fd = os.open(artifact, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
-    with os.fdopen(fd, "rb") as stream:
-        if sha256(stream.read()).hexdigest() != request["artifact_sha256"]:
-            return 3
-        library = ctypes.CDLL("/proc/self/fd/" + str(stream.fileno()), mode=os.RTLD_LOCAL | os.RTLD_NOW)
-        functions = {}
-        for name, sig in request["signatures"].items():
-            fn = getattr(library, name)
-            fn.argtypes = [ctype for typ in sig["params"] for ctype in
-                           ([ctypes.c_void_p, ctypes.c_uint64] if typ in LOANS else [_CTYPES[typ]])]
-            fn.restype = (ctypes.c_uint64 if sig.get("abi") == BUFFER_PROFILE else
-                          _CTYPES[sig["returns"][0]] if sig["returns"] and sig["returns"] != ["unit"] else None)
-            functions[name] = fn
+    # An open ordinary inode can still be overwritten after its last hash.
+    # Seal the already checked data; never reopen the publication path to run it.
+    with _sealed_native_functions(data, request["signatures"]) as functions:
         observations, total_ns, calls = [], 0, 0
         for case_index, case in enumerate(request["cases"]):
             fn = functions[case["function"]]
