@@ -99,10 +99,57 @@ def put(w:mutbuf, index:u64, value:u64) -> u64:
 '''
 
 
-def source_program(*, word_memory=False):
+def _inline_word_sha256(source):
+    """Remove calls to small pure helpers only in the checked-word SHA body.
+
+    This does not change the SHA rounds, input domain, guard order, padding or
+    memory operations.  The helpers remain available to other functions in a
+    composed authority.  Unsupported authoring forms fail instead of being
+    partially rewritten.
+    """
+    tree = ast.parse(source)
+    if len(tree.body) != 1 or not isinstance(tree.body[0], ast.FunctionDef) or tree.body[0].name != 'sha256':
+        raise ValueError('one authored SHA-256 body required')
+
+    class Inline(ast.NodeTransformer):
+        def visit_Expr(self, node):
+            call = node.value
+            if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == 'put':
+                if len(call.args) != 3 or call.keywords or not isinstance(call.args[0], ast.Name) or call.args[0].id != 'w':
+                    raise ValueError('SHA word store must use the checked workspace')
+                return ast.copy_location(ast.Expr(value=ast.Call(func=ast.Name(id='word_store', ctx=ast.Load()),
+                    args=[self.visit(arg) for arg in call.args], keywords=[])), node)
+            return self.generic_visit(node)
+
+        def visit_Call(self, node):
+            if isinstance(node.func, ast.Name) and node.func.id == 'get':
+                if len(node.args) != 2 or node.keywords or not isinstance(node.args[0], ast.Name) or node.args[0].id != 'w':
+                    raise ValueError('SHA word load must use the checked workspace')
+                return ast.copy_location(ast.Call(func=ast.Name(id='word_load', ctx=ast.Load()),
+                    args=[self.visit(arg) for arg in node.args], keywords=[]), node)
+            if isinstance(node.func, ast.Name) and node.func.id == 'put':
+                raise ValueError('SHA store result must not be observed')
+            if isinstance(node.func, ast.Name) and node.func.id == 'rotate':
+                if (len(node.args) != 2 or node.keywords or not isinstance(node.args[0], ast.Name)
+                    or node.args[0].id not in ('x', 'y', 'a', 'e') or not isinstance(node.args[1], ast.Constant)
+                    or type(node.args[1].value) is not int or not 0 < node.args[1].value < 32):
+                    raise ValueError('SHA rotation must use a pure scalar and a fixed shift')
+                value, shift = node.args[0].id, node.args[1].value
+                expression = ast.parse(f'({value} >> {shift}) | (({value} << {32-shift}) & 4294967295)', mode='eval').body
+                return ast.copy_location(expression, node)
+            return self.generic_visit(node)
+
+    result = Inline().visit(tree)
+    ast.fix_missing_locations(result)
+    return ast.unparse(result) + '\n'
+
+
+def source_program(*, word_memory=False, inline_helpers=False):
     # All word accesses in SHA-256 target the validated 1088-byte schedule and
     # chaining state. The public Worker also reads three complete control words
     # from its separately checked 88-byte output record.
+    if type(inline_helpers) is not bool or inline_helpers and not word_memory:
+        raise ValueError('inline SHA helpers require the checked-word profile')
     source = 'def sha256(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n'
     source += '    if length(s) > 8388608 or length(o) < 32 or length(w) < 1088:\n        return 4294967293\n'
     for i, value in enumerate(ROUND):
@@ -131,7 +178,7 @@ def put(w:mutbuf, index:u64, value:u64) -> u64:
     word_store(w, index, value)
     return 0
 """
-        return source + helpers
+        return (_inline_word_sha256(source) if inline_helpers else source) + helpers
     return source + HELPERS
 
 
