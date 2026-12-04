@@ -1,0 +1,70 @@
+{
+  "schema": "hepta.archive-payload-integration-review.v1",
+  "reviewed_base": {
+    "commit": "b971eb9dba36d52337882dabab3b06465c35c182",
+    "tree": "aba0d9ee65e949fa523ef34258cb4a1bae194c59",
+    "native_source_parent": "a2801356f4bf1c05caeee0ef88179992b725cd8f"
+  },
+  "product_scope": "Archive-only elimination of decoded-buffer writes for chunks wholly covered by the original remaining-payload counter; preserve original validation and parser.",
+  "production_blobs": {
+    "author": "67ad953e58ef2e85e289d2f0c26dc2ad948f7ab4",
+    "transform": "210edef908a0b2f2d1e8bfaf563b5927fa94d823",
+    "normal_authored_hia": "d79788c68c73dafba46a13b0136a4a47c82daa6a"
+  },
+  "independent_review": {
+    "production_transform_and_author_full_source_read": true,
+    "complete_source_control_and_test_bodies_read": true,
+    "source_driven_rejection_and_boundary_controls_reviewed": true,
+    "all_35_embedded_original_files_length_sha256_git_sha1_recomputed": true,
+    "original_file_bytes": 104220,
+    "original_packet_blob": "6f13ea8bc6450c2e1ebe0298280d0a326774db70",
+    "retained_original_failures": [
+      "original decoded-write test failed 65504 != 0",
+      "first normal author failed before main on missing import"
+    ],
+    "finite_candidate": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "unittest_seconds": 1.393,
+      "owner_interval_ns": 1519114265,
+      "original_limit_seconds": 60,
+      "cleanup_seconds": 3
+    },
+    "normal_author": {
+      "owner_interval_ns": 1423342114,
+      "original_limit_seconds": 120,
+      "cleanup_seconds": 3,
+      "complete_source_before_after_equal": true,
+      "complete_original_packer_equal": true
+    },
+    "four_original_owners": {
+      "timed_out": false,
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "cleanup_errors": []
+    }
+  },
+  "qualification_limits": {
+    "cold_seconds": 180,
+    "cleanup_seconds": 3,
+    "phase_workers": 2,
+    "archive_workers": 1,
+    "phases": 60,
+    "nodes": 479882,
+    "workspace_bytes": 4194304,
+    "additional_product_fds": 0,
+    "original_general_decoder_preserved": true,
+    "original_driver_preserved": true
+  },
+  "next_original_authoring": {
+    "workflow_blob": "d43bc9e4c0969c4024f5faa38ee01d7b88aefd86",
+    "relation_blob": "dc6a96512d8fb99feee2bc8a9f4030f43dd8f56f",
+    "original_20_minute_gate_and_53_preseeds_retained": true,
+    "native_contract_to_be_obtained_from_actual_native_producer": true
+  },
+  "native_cold_executed_for_this_candidate": false,
+  "whole_native_delivery_qualified": false
+}
