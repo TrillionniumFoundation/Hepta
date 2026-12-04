@@ -29,6 +29,7 @@ import types
 SCHEMA = "hepta.hia.maintenance-audit-runner.v3"
 SELF = "tools/hia_maintenance_audit_runner.py"
 RUNNER = "tools/hia_maintenance_runner.py"
+PUBLICATION_OWNER = "tools/hia_maintenance_publication_owner.py"
 LIMIT = 64 << 20
 WORK_NS = 180_000_000_000
 _PUBLICATION = object()
@@ -188,14 +189,15 @@ def private_reference(runner, plan, task_id, commitment_reference, output, publi
     return {"path": str(output / "private" / "INPUT.json"), **selected[0], "mode": 0o400}
 
 
-def bootstrap(raw, packet, source_path):
+def bootstrap(raw, packet, source_path, *, entry="child_main"):
+    require(entry in {"child_main", "publication_child_main"}, "fixed original owned entry required")
     return ("import base64,sys,types\n"
             "m=types.ModuleType('_hia_original_owned_audit_runner')\n"
             "m.__file__=" + repr(str(source_path)) + "\n"
             "sys.modules[m.__name__]=m\n"
             "exec(compile(base64.b64decode(" + repr(base64.b64encode(raw).decode())
             + "),m.__file__,'exec'),m.__dict__)\n"
-            "raise SystemExit(m.child_main(" + repr(packet) + "))\n")
+            "raise SystemExit(m." + entry + "(" + repr(packet) + "))\n")
 
 
 def original_command(launch, launch_raw, self_raw):
@@ -608,7 +610,71 @@ def publication_timing(started, ended, interval):
         "final_receipt_serialization_is_outside_endpoint": True}
 
 
-def publish_private(plan_path, expected_plan_sha256, task_id, launch_sha256, *, descriptor=0):
+def publication_helper(runner, plan):
+    manifest, _, _ = runner.study_manifest(plan["study"])
+    require(PUBLICATION_OWNER in manifest["files"], "publication adapter must be in the original complete study freeze")
+    return runner.load_frozen(Path(plan["study"]["root"]), PUBLICATION_OWNER,
+        manifest["files"][PUBLICATION_OWNER], "_hia_original_publication_adapter")
+
+
+def publication_command(launch, publication_raw, self_raw):
+    packet = {"plan": launch["plan"]["path"], "plan_sha256": launch["plan"]["sha256"],
+        "task_id": launch["task_id"], "output": launch["output"],
+        "launch_sha256": launch["audit_launch_sha256"], "publication_launch_sha256": sha256(publication_raw).hexdigest()}
+    return [sys.executable, "-I", "-B", "-c", bootstrap(self_raw, packet,
+        Path(launch["study"]["root"]) / SELF, entry="publication_child_main")]
+
+
+def owned_publication(runner, helper, plan, launch, launch_raw, command, interval, packet, self_raw):
+    output = Path(launch["output"])
+    publication_raw, _ = runner.read_regular(output / "PUBLISHER-LAUNCH.json", LIMIT, 0o400)
+    publication = runner.canonical(publication_raw, packet["publication_launch_sha256"], "original publication launch")
+    staged = {**launch["private_reference"], "path": str(output / "publisher-owner" / "INPUT.json")}
+    require(publication.get("schema") == SCHEMA and publication.get("task_id") == launch["task_id"]
+            and publication.get("output") == launch["output"] and publication.get("study") == plan["study"]
+            and publication.get("plan") == launch["plan"]
+            and publication.get("audit_launch_sha256") == sha256(launch_raw).hexdigest()
+            and encoded(publication.get("original_audit_interval")) == encoded(interval)
+            and publication.get("staged_input") == staged
+            and publication.get("child_environment") == runner.ENVIRONMENT
+            and publication.get("audit_runner_source") == pin(self_raw),
+            "original publisher changed its source, staged bytes, task or audit interval")
+    request_path = output / "publisher-owner" / "owner.json.request.json"
+    request_raw, _ = runner.read_regular(request_path, 262144, 0o600)
+    request = runner.strict_json(request_raw)
+    owned = helper.request_interval(request, interval)
+    expected = publication_command(publication, publication_raw, self_raw)
+    require(request.get("command") == expected == list(sys.orig_argv)
+            and request.get("cwd") == plan["study"]["root"] and request.get("env") == runner.ENVIRONMENT
+            and request.get("parent_pid") == publication["launcher"]["pid"]
+            and request.get("stdout_path") == str(output / "publisher-owner" / "stdout")
+            and request.get("stderr_path") == str(output / "publisher-owner" / "stderr")
+            and request.get("receipt_path") == str(output / "publisher-owner" / "owner.json")
+            and publication["created_ns"] <= request["started_ns"] <= time.monotonic_ns() < interval["deadline_ns"],
+            "actual publication worker is not covered by its original exact-deadline request")
+    supervisor = runner.process_identity(os.getppid())
+    launcher = runner.process_identity(publication["launcher"]["pid"])
+    require(encoded(launcher) == encoded(publication["launcher"])
+            and supervisor["ppid"] == launcher["pid"], "original publication launcher/supervisor identity changed")
+    owner_command = [sys.executable, "-I", "-S", "-B", str(Path(plan["study"]["root"]) / runner.OWNER),
+        "--request", str(request_path), "--request-sha256", sha256(request_raw).hexdigest()]
+    actual = (Path("/proc") / str(supervisor["pid"]) / "cmdline").read_bytes()
+    require(actual == b"\0".join(item.encode() for item in owner_command) + b"\0",
+            "publication worker did not enter the unchanged source-bound supervisor")
+    return publication, staged, {"publication_launch_sha256": packet["publication_launch_sha256"],
+        "request": pin(request_raw), "owner_interval": owned, "supervisor": supervisor,
+        "worker": runner.process_identity(os.getpid())}
+
+
+def publication_child_main(packet):
+    require(type(packet) is dict and set(packet) == {"plan", "plan_sha256", "task_id", "output",
+            "launch_sha256", "publication_launch_sha256"}, "original owned publication packet required")
+    result = publish_private(packet["plan"], packet["plan_sha256"], packet["task_id"],
+        packet["launch_sha256"], publication_packet=packet)
+    return 0 if result["status"] == "completed" else 2
+
+
+def publish_private(plan_path, expected_plan_sha256, task_id, launch_sha256, *, publication_packet):
     publication_started = time.monotonic_ns()
     runner, plan, plan_raw, _, captured = common(plan_path, expected_plan_sha256)
     output = output_path(runner, plan, task_id)
@@ -616,13 +682,17 @@ def publish_private(plan_path, expected_plan_sha256, task_id, launch_sha256, *, 
               "output": str(output), "launch_sha256": launch_sha256}
     launch, launch_raw, command = checked_launch(runner, plan, packet, captured[SELF][0])
     interval, request_raw, start_raw = live_owner(runner, launch, launch_raw, command)
+    helper = publication_helper(runner, plan)
+    publication, staged_reference, owned = owned_publication(runner, helper, plan, launch, launch_raw,
+        command, interval, publication_packet, captured[SELF][0])
     attempt = {"schema": SCHEMA, "task_id": task_id, "launch_sha256": launch_sha256,
         "owner_request": pin(request_raw), "child_start": pin(start_raw), "interval": interval,
         "publisher": runner.process_identity(os.getpid()), "started_ns": publication_started,
         "publisher_source": pin(captured[SELF][0]), "common_runner_source": pin(captured[RUNNER][0]),
-        "one_permanent_attempt": True, "reads_private_stdin_only_after_physical_submission_admission": True}
+        "owned_publication": owned, "staged_input": staged_reference,
+        "one_permanent_attempt": True, "reads_committed_input_only_after_physical_submission_admission": True}
     runner.create(output / "PUBLISHER-ATTEMPT.json", encoded(attempt))
-    result = {**attempt, "status": "unknown", "private_stdin_read": False, "private_input_published": False,
+    result = {**attempt, "status": "unknown", "committed_input_read": False, "private_input_published": False,
         "model_calls": 0, "evidence_authenticated": False, "whole_study_qualified": False}
     try:
         references = runner.References()
@@ -632,10 +702,12 @@ def publish_private(plan_path, expected_plan_sha256, task_id, launch_sha256, *, 
         with captured_admission(runner, plan, interval, references) as (parent, support, study, _):
             admission = publication_admission(runner, plan, launch, launch_raw, command, interval, parent, support)
             result["physical_submissions_sha256"] = sha256(encoded(admission.closed.binding)).hexdigest()
-            result["private_stdin_read_started_ns"] = time.monotonic_ns()
-            result["private_stdin_read"] = None
-            raw = read_stream(descriptor, launch["private_reference"], interval["deadline_ns"])
-            result["private_stdin_read"] = True
+            require(publication["physical_submissions_sha256"] == result["physical_submissions_sha256"],
+                    "owned publisher's independent full read differs from original external preparation")
+            result["committed_input_read_started_ns"] = time.monotonic_ns()
+            result["committed_input_read"] = None
+            raw = references.read(staged_reference)
+            result["committed_input_read"] = True
             result["complete_private_input"] = pin(raw)
             admission.check()
             admission.used = True
@@ -657,6 +729,120 @@ def publish_private(plan_path, expected_plan_sha256, task_id, launch_sha256, *, 
     return result
 
 
+def launch_publication(plan_path, expected_plan_sha256, task_id, launch_sha256, *, descriptor=0):
+    """Own publication to its real exit, keeping the original audit deadline."""
+    outer_started = time.monotonic_ns()
+    runner, plan, plan_raw, _, captured = common(plan_path, expected_plan_sha256)
+    output = output_path(runner, plan, task_id)
+    packet = {"plan": str(plan_path), "plan_sha256": expected_plan_sha256, "task_id": task_id,
+        "output": str(output), "launch_sha256": launch_sha256}
+    launch, launch_raw, command = checked_launch(runner, plan, packet, captured[SELF][0])
+    interval, request_raw, start_raw = live_owner(runner, launch, launch_raw, command)
+    owner_output = output / "publisher-owner"
+    private_directory(owner_output, create=True)  # No replacement publication after any failure.
+    helper = publication_helper(runner, plan)
+    helper_raw, _ = runner.source_bytes(Path(plan["study"]["root"]), PUBLICATION_OWNER,
+        runner.study_manifest(plan["study"])[0]["files"][PUBLICATION_OWNER])
+    preparation = {"schema": SCHEMA, "task_id": task_id, "audit_launch_sha256": launch_sha256,
+        "plan": launch["plan"], "study": plan["study"], "output": str(output),
+        "owner_request": pin(request_raw), "child_start": pin(start_raw), "original_audit_interval": interval,
+        "launcher": runner.process_identity(os.getpid()), "started_ns": outer_started,
+        "audit_runner_source": pin(captured[SELF][0]), "common_runner_source": pin(captured[RUNNER][0]),
+        "publication_owner_source": pin(helper_raw), "private_stdin_read": False}
+    runner.create(output / "PUBLISHER-PREPARATION.json", encoded(preparation))
+    result = {**deepcopy(preparation), "status": "unknown", "private_input_published": False,
+        "original_owner_return": None, "originals": {}, "evidence_authenticated": False,
+        "whole_study_qualified": False, "automatically_retry_unknown": False}
+    response = publication = publication_raw = None
+    try:
+        references = runner.References()
+        require(references.read(launch["plan"]) == plan_raw, "original publication plan changed")
+        references.read(launch["commitment_reference"]); references.read(launch["public_task"])
+        with captured_admission(runner, plan, interval, references) as (parent, support, study, _):
+            admitted = publication_admission(runner, plan, launch, launch_raw, command, interval, parent, support)
+            result["physical_submissions_sha256"] = sha256(encoded(admitted.closed.binding)).hexdigest()
+            result["ready_record"] = pin(admitted.ready_raw)
+            result["private_stdin_read_started_ns"] = time.monotonic_ns()
+            result["private_stdin_read"] = None
+            raw = read_stream(descriptor, launch["private_reference"], interval["deadline_ns"])
+            result["private_stdin_read"] = True
+            result["complete_private_input"] = pin(raw)
+            admitted.check()
+            admitted.used = True
+        # Preparing the exact input does not perform publication. The fresh
+        # owned worker independently repeats admission before reading it.
+        runner.before_deadline(interval)
+        staged_reference = {**launch["private_reference"], "path": str(owner_output / "INPUT.json")}
+        atomic_private(Path(staged_reference["path"]), raw)
+        require(runner.read_reference(staged_reference)[0] == raw, "complete staged private input changed")
+        publication = {"schema": SCHEMA, "task_id": task_id, "audit_launch_sha256": launch_sha256,
+            "plan": launch["plan"], "study": plan["study"], "output": str(output),
+            "original_audit_interval": interval, "staged_input": staged_reference,
+            "launcher": preparation["launcher"], "created_ns": time.monotonic_ns(),
+            "child_environment": deepcopy(runner.ENVIRONMENT), "audit_runner_source": pin(captured[SELF][0]),
+            "common_runner_source": pin(captured[RUNNER][0]), "publication_owner_source": pin(helper_raw),
+            "physical_submissions_sha256": result["physical_submissions_sha256"],
+            "ready_record": result["ready_record"], "private_stdin_read_started_ns": result["private_stdin_read_started_ns"],
+            "pre_owner_observed_wall_ns": time.monotonic_ns() - outer_started}
+        publication_raw = encoded(publication)
+        runner.create(output / "PUBLISHER-LAUNCH.json", publication_raw)
+        result["publication_launch_sha256"] = sha256(publication_raw).hexdigest()
+        child_command = publication_command(publication, publication_raw, captured[SELF][0])
+        response = helper.run_until(child_command, owner_source=Path(plan["study"]["root"]) / runner.OWNER,
+            cwd=Path(plan["study"]["root"]), env=runner.ENVIRONMENT, output=owner_output, audit_interval=interval)
+        result["original_owner_return"] = response
+        owner_raw, _ = runner.read_regular(owner_output / "owner.json", 4 << 20, 0o600)
+        owner_request, _ = runner.read_regular(owner_output / "owner.json.request.json", 262144, 0o600)
+        owner = runner.strict_json(owner_raw)
+        require(helper.complete_owner(owner, owner_request, interval)
+                and response.get("receipt_sha256") == sha256(owner_raw).hexdigest()
+                and {key: value for key, value in response.items() if key not in {"receipt_sha256", "supervisor_returncode"}} == owner
+                and type(response.get("supervisor_returncode")) is int,
+                "original publication supervisor is not completely terminal")
+        worker_raw, _ = runner.read_regular(output / "PUBLISHER-RESULT.json", LIMIT, 0o400)
+        worker = runner.strict_json(worker_raw)
+        require(worker.get("schema") == SCHEMA and worker.get("task_id") == task_id
+                and worker.get("launch_sha256") == launch_sha256
+                and worker.get("owned_publication", {}).get("publication_launch_sha256") == result["publication_launch_sha256"]
+                and worker["owned_publication"]["request"] == pin(owner_request)
+                and worker["owned_publication"]["supervisor"]["pid"] == owner["supervisor_pid"]
+                and worker["owned_publication"]["worker"]["pid"] == owner["qualification_pid"],
+                "publication terminal worker is not the child covered by the actual supervisor")
+        result["private_input_published"] = worker.get("private_input_published") is True
+        result["worker_result"] = pin(worker_raw)
+        if (owner.get("status") == "OWNED_PROCESS_COMPLETED" and type(owner.get("returncode")) is int
+                and owner["returncode"] == 0 and owner.get("exit_observed_before_deadline") is True
+                and owner.get("timed_out") is False and response["supervisor_returncode"] == 0
+                and worker.get("status") == "completed" and result["private_input_published"]
+                and worker.get("committed_input_read") is True):
+            result["status"] = "completed"
+        else:
+            result["status"] = "failed" if owner.get("status") == "QUALIFICATION_FAILED" else "unknown"
+        if result["private_input_published"]:
+            require(runner.read_reference(launch["private_reference"])[0] == raw, "complete published private bytes changed")
+    except BaseException as error:
+        result["status"] = "unknown"
+        result["error"] = {"type": type(error).__name__, "message": str(error)[:2048]}
+    finally:
+        for name in ("PUBLISHER-PREPARATION.json", "PUBLISHER-LAUNCH.json", "PUBLISHER-ATTEMPT.json", "PUBLISHER-RESULT.json",
+                     "publisher-owner/owner.json", "publisher-owner/owner.json.request.json",
+                     "publisher-owner/owner.json.stdout.log", "publisher-owner/owner.json.stderr.log",
+                     "publisher-owner/stdout", "publisher-owner/stderr", "publisher-owner/INPUT.json", "private/INPUT.json"):
+            try:
+                row, unused = runner.raw_evidence(output / name)
+                result["originals"][name] = row
+            except BaseException as error:
+                result["originals"][name] = {"path": str(output / name), "read_error": type(error).__name__}
+                result["status"] = "unknown"
+        result["endpoint_ns"] = time.monotonic_ns()
+        result["publication_timing"] = publication_timing(outer_started, result["endpoint_ns"], interval)
+        result["outer_observed_wall_ns"] = result["endpoint_ns"] - outer_started
+        result["original_absolute_deadline_not_renewed"] = True
+        result["final_receipt_serialization_is_outside_endpoint"] = True
+        runner.create(output / "PUBLISHER-OWNER-RESULT.json", encoded(result))
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("launch", "publish"))
@@ -675,7 +861,7 @@ def main():
     else:
         require(args.launch_sha256 is not None and args.commitment_reference is None,
                 "publication requires the original live launch digest")
-        result = publish_private(args.plan, args.plan_sha256, args.task_id, args.launch_sha256)
+        result = launch_publication(args.plan, args.plan_sha256, args.task_id, args.launch_sha256)
     print(json.dumps({key: result.get(key) for key in ("schema", "task_id", "status", "launch_error", "error",
         "private_input_published", "qualified_task_label", "whole_study_qualified")}, sort_keys=True))
     return 0 if result["status"] == "completed" else 1

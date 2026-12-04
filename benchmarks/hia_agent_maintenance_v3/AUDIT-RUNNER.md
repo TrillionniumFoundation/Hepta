@@ -59,17 +59,32 @@ request and checks the live launcher, supervisor and child through `/proc`,
 including their start identities, parent chain and complete captured argv.
 It re-admits the same source/parent/support and independently rereads the four
 submissions. Their complete binding must match the ready record exactly. It
-then accepts the exact bounded committed bytes and EOF. Linux
+then accepts the exact bounded committed bytes and EOF. Those complete bytes
+are staged only after admission. A separate worker repeats the source, parent,
+support and four-submission admission before reading that staged input. Linux
 `renameat2(RENAME_NOREPLACE)` exposes the complete immutable file atomically;
 an existing file or symlink is never overwritten.
 
-Publication has its own permanent attempt and complete result records. All
-readiness, transfer, readback and publication time is retained. Recorded
+The worker runs under the unchanged original process supervisor. Its integer
+deadline is the current audit's original absolute deadline; it receives only
+the time remaining and the original three-second cleanup allowance. The
+adapter never creates a new 180-second interval. `publisher-owner/` consumes
+the single publication attempt, including failure before worker dispatch.
+The retained original request, supervisor receipt, real supervisor wait result,
+worker identity and worker result must agree. A worker's result file alone is
+insufficient to establish terminal publication. `PUBLISHER-OWNER-RESULT.json`
+is written only after that reconciliation, and keeps unresolved effects
+unknown with no automatic retry.
+
+Publication retains its preparation, launch, worker and owner result records.
+All readiness, transfer, readback and publication time is retained. Recorded
 intersection with the original *allowed* work and cleanup windows does not
 assert intersection with the actual owner lifetime. A terminal reader must
 use the actual original owner endpoint and count any outside wall time without
-adding overlapping intervals twice. Receipt serialization is explicitly
-outside the publisher's internal endpoint.
+adding overlapping intervals twice. Worker serialization is covered by its
+actual supervisor. The outer launcher's final receipt serialization remains
+outside its internal endpoint and requires the original external caller's
+terminal receipt for complete economic accounting.
 
 ## Scope of the produced evidence
 
@@ -85,8 +100,9 @@ owner closed. It is not an independent certification. All producer and launcher
 outputs keep `evidence_authenticated=false`, `qualified_task_label=UNSETTLED`
 and `whole_study_qualified=false`. A separately source-bound terminal reader
 must check the complete retained publication and execution chains before a
-judge can authenticate a task result. That reader and full-cost aggregation
-are separate remaining integration work in this draft.
+judge can authenticate a task result. The terminal reader, judge conversion
+and full-cost aggregation are being integrated separately in this draft;
+their component controls do not establish a successful maintenance study.
 
 A generic `KnownRejection` can contain an unknown proof or inconclusive public
 measurement. The current producer conservatively leaves such an audit
@@ -94,6 +110,9 @@ unsettled. A later precise refusal adapter must establish an actual complete
 semantic or ABI counterexample; it cannot label every rejected operation
 nonbeneficial or fabricate a final image for a refused variant.
 
-The component controls use explicit neutral fixtures. The actual process
-control executes the original supervisor around a source admission refusal;
-it proves no successful parent, provider run, private task or model comparison.
+The component controls use explicit neutral fixtures. Audit entry controls
+execute the original supervisor around a source admission refusal. Publication
+owner controls execute harmless Python children to check a real successful
+exit, unchanged deadline, timeout, descendant cleanup, and refusal to replace
+an original attempt. They prove no successful parent, private publication,
+provider run, private task or model comparison.
