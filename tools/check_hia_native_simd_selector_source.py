@@ -23,7 +23,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_MANIFEST = ROOT / "docs/evidence/hia-native-sse2-selection-20261204/SOURCE-PINS.json"
-EXPECTED_TESTS = 23
+EXPECTED_TESTS = 26
 
 
 def pin(path):

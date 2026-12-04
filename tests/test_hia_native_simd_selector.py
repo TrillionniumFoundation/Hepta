@@ -400,11 +400,78 @@ class NativeSelectorVMControls(unittest.TestCase):
         self.assertEqual(report["schema"],"hepta.hia.verified-simd-build.v1")
         self.assertNotIn("selection_requested",report)
 
+
+    def test_embedded_nominal_adapter_binds_the_current_selector_assembly(self):
+        # Read and interpret the checked template; never execute its ELF object.
+        path = "examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta"
+        tree = ast.parse((ROOT / "tools/build_hia_core_edit.py").read_text())
+        images = next(node.value for node in tree.body if isinstance(node, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == "NOMINAL_CLI_IMAGES"
+                              for target in node.targets))
+        self.assertEqual(ast.literal_eval(images.keys[0]), "build_object")
+        source = (ROOT / "tools/hia_core_edit_build_object.S").read_bytes()
+        marker = b'.include "hia_core_edit_register_relay.inc"\n'
+        self.assertEqual(source.count(marker), 1)
+        source = source.replace(marker, (ROOT / "tools/hia_core_edit_register_relay.inc").read_bytes())
+        output = bytearray(72 + 65536)
+        count = vm(path).call([struct.pack("<Q", 0), output, bytearray(4096)])
+        self.assertGreater(count, 72)
+        self.assertLessEqual(count, len(output))
+        record = bytes(output[:count])
+        self.assertEqual(record[:32], sha256(source).digest())
+        self.assertEqual(record[32:64], sha256(record[72:]).digest())
+        self.assertEqual(q(record, 64), count - 72)
+        self.assertEqual(record[72:79], b"\x7fELF\x02\x01\x01")
+        self.assertEqual(struct.unpack_from("<HH", record, 72 + 16), (1, 62))
+        self.assertFalse(any(output[count:]))
+        self.assertEqual(vm(path).call([struct.pack("<Q", 1), bytearray(len(output)), bytearray(4096)]), 0)
+
+
+    def test_nominal_link_policy_requires_both_complete_current_hashes(self):
+        output = bytearray(72 + 65536)
+        count = vm("examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta").call(
+            [struct.pack("<Q", 0), output, bytearray(4096)])
+        self.assertGreater(count, 72)
+        policy = vm("examples/hia_bootstrap/source_core_edit_link.hepta")
+        old = (
+            bytes.fromhex("c1ca70ee089e371c99348fc9d2db3a144770327a907e0199e652a5e9bbc276f0"),
+            bytes.fromhex("a2bdb6446f9e27b82a81f465b2a2e1b8e6f4cf6afaa47bbe1bdfcddd993bc086"),
+        )
+        for kind in (0, 1):
+            digest = bytes(output[32 * kind:32 * (kind + 1)])
+            with self.subTest(kind=kind, case="actual complete digest"):
+                self.assertEqual(policy.call([bytearray(digest), 0, 0, kind], name="pin"), 1)
+            for index in range(32):
+                changed = bytearray(digest)
+                changed[index] ^= 1
+                with self.subTest(kind=kind, changed_byte=index):
+                    self.assertEqual(policy.call([changed, 0, 0, kind], name="pin"), 0)
+            with self.subTest(kind=kind, case="stale original digest"):
+                self.assertEqual(policy.call([bytearray(old[kind]), 0, 0, kind], name="pin"), 0)
+            self.assertEqual(policy.call([bytearray(digest), 0, 0, 2], name="pin"), 0)
+            self.assertEqual(policy.call([bytearray(digest), 0, 99, kind], name="pin"), 0)
+
+    def test_nominal_link_policy_changes_only_eight_role_zero_digest_words(self):
+        import re
+        policy = (ROOT / "examples/hia_bootstrap/source_core_edit_link.hepta").read_text()
+        start = policy.index("fn pin_0(")
+        end = policy.index("\nfn ", start + 1)
+        block = policy[start:end]
+        for name in ("v28", "v34", "v41", "v48", "v79", "v85", "v92", "v99"):
+            expression = r"(" + name + r':u64 = const\(\) \{"value":)\d+(\})'
+            block, count = re.subn(expression, lambda match: match[1] + "0" + match[2], block)
+            self.assertEqual(count, 1)
+        normalized = policy[:start] + block + policy[end:]
+        self.assertEqual(sha256(normalized.encode()).hexdigest(),
+                         "f9a8565b240e9afd9bad55cdf952893d4a6372fc5c506a4f0972786a2594d830")
+
     def test_generated_sources_fit_original_normal_compiler_bounds(self):
         from tools.hia_selfhost_limits import MAX_FUNCTIONS,MAX_BLOCKS,MAX_INSTRUCTIONS
         self.assertEqual((MAX_FUNCTIONS,MAX_BLOCKS,MAX_INSTRUCTIONS),(128,1536,8192))
         for path in (OBJECT,CHECKER,MACHINE,PROOF,REPORT,ARGUMENTS,TRANSPORT,DISPATCH,
-                     "examples/hia_bootstrap/cli_control.hepta","examples/hia_bootstrap/cli_format.hepta"):
+                     "examples/hia_bootstrap/cli_control.hepta","examples/hia_bootstrap/cli_format.hepta",
+                     "examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta",
+                     "examples/hia_bootstrap/source_core_edit_link.hepta"):
             functions=vm(path).program.as_dict()["functions"]
             with self.subTest(path=path):
                 self.assertLessEqual(len(functions),MAX_FUNCTIONS)

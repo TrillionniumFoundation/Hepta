@@ -1,5 +1,5 @@
 {
-  "schema": "hepta.hia.native-sse2-source-identity-authoring-profile.v1",
+  "schema": "hepta.hia.native-sse2-source-identity-authoring-profile.v2",
   "source_commit": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
   "evidence_parent_commit": "9287a42f4d61ea18bc87df5bc0af3ced61dbb362",
   "actual_base_source_commit": "2a03549ad6e9a6bf616a182b3888d10bdb2e134b",
@@ -74,11 +74,25 @@
       "old_sha256": "2bcca3c2ae9a1cf0ac3b25bf80999ef38a92f8fbd460a618854e62f2e33bee32"
     },
     {
+      "path": "examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta",
+      "bytes": 292196,
+      "sha256": "a34dafe5e3be2234f7223e759c4218c49ff673c506ce25f865ad36275f7e3eae",
+      "git_blob": "2447aa040d8677838003158fcadf2970b9df4cf6",
+      "old_sha256": "c4e8518190c702d11c5958e9d3fb50f2f3c6ed8f050b9949bfc0a08da29303b1"
+    },
+    {
       "path": "examples/hia_bootstrap/safe_core_machine_observe.hepta",
       "bytes": 255564,
       "sha256": "161797840059ec1bc7f0d3e2c165990847f5d2431df222795f03fffd326faaa3",
       "git_blob": "7cda39802a0fee521a4570156e0b48f3c1496b86",
       "old_sha256": "2ceffbe743ee6c92199c1f6eb06df8d2196a56e2686a97bb3ba822abad936b00"
+    },
+    {
+      "path": "examples/hia_bootstrap/source_core_edit_link.hepta",
+      "bytes": 356938,
+      "sha256": "67c75f76d8330694487873f66bbb6a34a3e9c6b1a0e603ccec8f34fedc2b4af6",
+      "git_blob": "e8298cdf78ecc0177eb2450121a6b5111ce218c0",
+      "old_sha256": "9c840729b3838aaadd2c3e8c8e4c1b3af8e28163f70a1749029a8b25cd4bf427"
     },
     {
       "path": "examples/hia_bootstrap/supplied_safe_core_proof.hepta",
@@ -132,5 +146,34 @@
     "selected_kernel_native_execution": false,
     "provider_or_model_dispatch": false,
     "complete_economic_cost": null
+  },
+  "candidate_parent_commit": "5c093756fd7a58daa368824e480ba89fe2356101",
+  "source_revision": 2,
+  "previous_original_authoring": {
+    "run_id": 47359528897,
+    "attempt": 1,
+    "source_commit": "5c093756fd7a58daa368824e480ba89fe2356101",
+    "status": "completed",
+    "conclusion": "success",
+    "contract_git_blob": "83cd07a267e9baeb3f01cc0ae988e26524abf17a",
+    "does_not_cover_this_additional_generated_input": true
+  },
+  "generated_source_repair": {
+    "path": "examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta",
+    "original_regeneration_job_id": 145112495577,
+    "original_regeneration_source_head": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+    "old_git_blob": "29b337234926cd65dfdeb691428c32e3e2c9da32",
+    "new_git_blob": "2447aa040d8677838003158fcadf2970b9df4cf6",
+    "provenance": "all 12 original diff hunks applied with exact old context and exact original Git output prefix; full new blob independently read back"
+  },
+  "role_zero_policy_repair": {
+    "path": "examples/hia_bootstrap/source_core_edit_link.hepta",
+    "old_git_blob": "87d420eaf9aef3c9ed0825d827d27f50837ceb93",
+    "new_git_blob": "e8298cdf78ecc0177eb2450121a6b5111ce218c0",
+    "author_path": "tools/generate_hia_core_edit_templates.py",
+    "author_git_blob": "8a7c7cb83b5edd5e51ccfdb344aba57e90c61ac6",
+    "change": "only the existing eight source/object digest constants in pin_0; original predicates and all other bytes preserved",
+    "independent_whole_inverse_review_blob": "256e042a9d99b5bbbb0ad93ac7f94f3f1a2d7a2d",
+    "normal_authoring_and_link_gate_required": true
   }
 }

@@ -1,0 +1,42 @@
+test_nominal_link_policy_requires_both_complete_current_hashes (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_nominal_link_policy_requires_both_complete_current_hashes) ... 
+  test_nominal_link_policy_requires_both_complete_current_hashes (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_nominal_link_policy_requires_both_complete_current_hashes) (kind=0, case='actual complete digest') ... FAIL
+  test_nominal_link_policy_requires_both_complete_current_hashes (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_nominal_link_policy_requires_both_complete_current_hashes) (kind=0, case='stale original digest') ... FAIL
+  test_nominal_link_policy_requires_both_complete_current_hashes (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_nominal_link_policy_requires_both_complete_current_hashes) (kind=1, case='actual complete digest') ... FAIL
+  test_nominal_link_policy_requires_both_complete_current_hashes (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_nominal_link_policy_requires_both_complete_current_hashes) (kind=1, case='stale original digest') ... FAIL
+
+======================================================================
+FAIL: test_nominal_link_policy_requires_both_complete_current_hashes (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_nominal_link_policy_requires_both_complete_current_hashes) (kind=0, case='actual complete digest')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/b1359c98bba6/hia-simd-selector-source-v2/tests/test_hia_native_simd_selector.py", line 443, in test_nominal_link_policy_requires_both_complete_current_hashes
+    self.assertEqual(policy.call([bytearray(digest), 0, 0, kind], name="pin"), 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_nominal_link_policy_requires_both_complete_current_hashes (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_nominal_link_policy_requires_both_complete_current_hashes) (kind=0, case='stale original digest')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/b1359c98bba6/hia-simd-selector-source-v2/tests/test_hia_native_simd_selector.py", line 450, in test_nominal_link_policy_requires_both_complete_current_hashes
+    self.assertEqual(policy.call([bytearray(old[kind]), 0, 0, kind], name="pin"), 0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_nominal_link_policy_requires_both_complete_current_hashes (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_nominal_link_policy_requires_both_complete_current_hashes) (kind=1, case='actual complete digest')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/b1359c98bba6/hia-simd-selector-source-v2/tests/test_hia_native_simd_selector.py", line 443, in test_nominal_link_policy_requires_both_complete_current_hashes
+    self.assertEqual(policy.call([bytearray(digest), 0, 0, kind], name="pin"), 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_nominal_link_policy_requires_both_complete_current_hashes (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_nominal_link_policy_requires_both_complete_current_hashes) (kind=1, case='stale original digest')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/b1359c98bba6/hia-simd-selector-source-v2/tests/test_hia_native_simd_selector.py", line 450, in test_nominal_link_policy_requires_both_complete_current_hashes
+    self.assertEqual(policy.call([bytearray(old[kind]), 0, 0, kind], name="pin"), 0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 2.453s
+
+FAILED (failures=4)
