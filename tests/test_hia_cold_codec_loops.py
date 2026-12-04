@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from hepta.hia_agent_assembly import render_assembly
-from tools.generate_hia_cold_document import bulk_document
+from tools.generate_hia_cold_document import bulk_word_document
 from tools import generate_hia_cold_master_archive as archive
 from tools import generate_hia_cold_qualification_driver as driver
 from tools import generate_hia_seed_bulk_backend as seed
@@ -26,7 +26,7 @@ def functions(source):
 
 class ColdCodecLoopScopeTests(unittest.TestCase):
     def test_all_four_native_sources_are_reproducible(self):
-        for name, source, document in [('cold_master_archive', archive.source(), bulk_document),
+        for name, source, document in [('cold_master_archive', archive.source(), bulk_word_document),
                                        ('cold_qualification_driver', driver.policy_source(), driver.document)]:
             self.assertEqual(render_assembly(document(source, name)).encode(),
                              (ROOT / 'examples/hia_bootstrap' / (name + '.hepta')).read_bytes())
