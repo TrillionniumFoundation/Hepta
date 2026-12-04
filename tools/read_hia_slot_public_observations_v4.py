@@ -40,6 +40,79 @@ V4_SOURCES = (
 )
 RAW_FILES = (*ORIGINAL_RAW_FILES, 'collector-witness.json',
              'public-observations.jsonl', 'contract.json')
+VM_DISPATCH_PROFILE = 'hepta.hia.independent-vm.prepared-dispatch.v1'
+VM_DISPATCH_SOURCES = (
+    "hepta/hia_program_runtime.py",
+    "hepta/hia_program_runtime_prepared.py",
+    "hepta/hia_program_runtime_dispatch.py",
+    "tests/hia_independent_vm.py",
+    "tests/hia_slot_operations_observer.py",
+    "tools/build_hia_slot_operations.py",
+    "tools/read_hia_slot_public_observations_v4.py",
+    "tests/test_hia_program_runtime_dispatch.py",
+    "tests/test_hia_independent_vm_dispatch.py",
+    "docs/HIA_INDEPENDENT_VM_DISPATCH_V1.md",
+    "MANIFEST.in",
+    "tests/hia_runtime_dispatch_source_history.py",
+    "tests/hia_bootstrap_observer_recovery_history.py",
+    "tests/fixtures/hia_runtime_dispatch_observer_successor_v1.json",
+    "tests/fixtures/hia_bootstrap_observer_metadata_successor_v1.json",
+    "tests/hia_service_bootstrap_observer.py",
+)
+
+
+def admit_vm_dispatch(admission, counts, product_pins):
+    """Pure-data admission of the explicitly bound independent VM successor."""
+    require(type(admission) is dict
+            and admission.get('kind') == 'INDEPENDENT_VM_COMPONENT_INJECTION'
+            and admission.get('native_mapping') is False
+            and admission.get('native_cold_qualification') is False,
+            'VM was misrepresented as native admission')
+    for key, expected in (('step_limit', 4_000_000), ('scratch_bytes', 16 << 20),
+                          ('call_depth', 128)):
+        checked_int(admission.get(key), expected)
+    require(typed_equal(admission.get('source'),
+                        product_pins['examples/hia_bootstrap/slot_operations.hepta']),
+            'VM controller source binding differs')
+    value = admission.get('dispatch')
+    require(type(value) is dict and set(value) == {
+        'profile', 'sources', 'canonical_program_sha256', 'structured_program_sha256',
+        'instructions', 'relations_sha256', 'preparation_scope',
+        'preparation_wall_ns', 'preparation_process_cpu_ns',
+        'fresh_machine_per_entry', 'native_fallback', 'package_fallback'},
+        'VM dispatch declaration is missing or has undeclared fields')
+    require(value['profile'] == VM_DISPATCH_PROFILE
+            and value['fresh_machine_per_entry'] is True
+            and value['native_fallback'] is False and value['package_fallback'] is False
+            and value['preparation_scope'] == 'assembly-verification-metadata-dispatch',
+            'VM dispatch profile, freshness or independence differs')
+    require(set(VM_DISPATCH_SOURCES) <= product_pins.keys()
+            and typed_equal(value['sources'],
+                            {name: product_pins[name] for name in VM_DISPATCH_SOURCES}),
+            'VM dispatch complete source closure differs')
+    require(typed_equal(value['sources']['tests/hia_independent_vm.py'],
+                        {'bytes': 331, 'sha256':
+                         'f51700bc8bb36f3eaacc1fdb092c19d9db2d498342e8fbd4f73f6b5b416cb3cb'}),
+            'the independent no-package interpreter was replaced')
+    for key in ('canonical_program_sha256', 'structured_program_sha256', 'relations_sha256'):
+        digest = value[key]
+        if key == 'structured_program_sha256' and digest is None:
+            continue
+        require(type(digest) is str and len(digest) == 64
+                and all(c in '0123456789abcdef' for c in digest),
+                'VM prepared bytes or relation digest differs')
+    for key in ('instructions', 'preparation_wall_ns', 'preparation_process_cpu_ns'):
+        checked_int(value[key])
+        require(value[key] > 0, 'VM preparation cost or instruction count is absent')
+    checked_int(counts.get('returned_entries'))
+    require(counts['returned_entries'] > 0, 'VM executed no complete entries')
+    checked_int(counts.get('dispatch_entries'), counts['returned_entries'])
+    checked_int(counts.get('fallback_entries'), 0)
+    checked_int(counts.get('steps_total'))
+    require(counts['returned_entries'] <= counts['steps_total']
+            <= counts['returned_entries'] * admission['step_limit'],
+            'VM actual tick accounting differs')
+    return value
 
 
 class Captures:
@@ -385,9 +458,7 @@ def child(directory, *, expected, input_pin, source_pins, product_pins, backend,
                     and manifest['source_sha256'] == admission['source']['sha256'],
                     'actual declared native image/source/compiler binding differs')
         else:
-            require(controller['admission']['kind'] == 'INDEPENDENT_VM_COMPONENT_INJECTION'
-                    and controller['admission']['native_mapping'] is False,
-                    'VM was misrepresented as native admission')
+            admit_vm_dispatch(controller['admission'], counts, product_pins)
     if backend != 'original':
         raw_pins['controller.json'] = captures.capture(observed / 'controller.json')
     contract = captures.json(observed / 'contract.json')
