@@ -1,10 +1,29 @@
 """The derived construction frontend does not replace any original trust root."""
+import copy
+from hashlib import sha256
 import struct
 import unittest
 
 from tools.generate_hia_cold_toolchain_build import (
-    ROOT, BOOTSTRAP, COLD_ASSEMBLY, FRONT, Build, stage_semantic,
+    ROOT, BOOTSTRAP, COLD_ASSEMBLY, FRONT, FRONTEND_SOURCE_HISTORY,
+    Build, stage_semantic,
 )
+
+
+# Independent complete source pins for the two admitted predecessor lanes.
+# All other frontend roles retain the original shared-current-wire contract.
+HISTORICAL_FRONTENDS = {
+    "seed_front_bulk/core_admission": (
+        463452, "79cc9309040f3d48e840b313bfed75673f4b082fd23cd95c3bb9c399ba4eb4e2",
+        464026, "68ea794f201e19ca118536085fe4261323fce1fd79783bd3a71a4eed39b1018c",
+        140281, 27364,
+    ),
+    "seed_front_bulk/json_canonical": (
+        113194, "5911f2842c10822306f30c27b1b279d28510d736b3a382f0c2b27473dad7f82e",
+        113768, "531e090f776f9b39a722fe64269e947672f334c0a20efeff217ae3b4fa83439d",
+        49615, 27364,
+    ),
+}
 
 
 class ColdConstructionFrontTests(unittest.TestCase):
@@ -33,8 +52,11 @@ class ColdConstructionFrontTests(unittest.TestCase):
         for role in FRONT:
             profile = "word" if role.startswith("seed_front_bulk/") else "v1"
             original = calls[role + ":independent-" + profile + "-machine-emission"]
-            derived = calls[role + ":derived-cold-frontend-machine-emission"]
-            self.assertEqual(original["args"][1], derived["args"][1])
+            if role in HISTORICAL_FRONTENDS:
+                derived = calls[role + ":derived-current-frontend-machine-emission"]
+            else:
+                derived = calls[role + ":derived-cold-frontend-machine-emission"]
+                self.assertEqual(original["args"][1], derived["args"][1])
             self.assertEqual(derived["args"][0], self.stage.seeds["cold-bulk-word"])
             self.assertIn(derived["label"] + ":exit-zero", labels)
             self.assertIn(derived["label"] + ":stderr-empty", labels)
@@ -46,6 +68,149 @@ class ColdConstructionFrontTests(unittest.TestCase):
                 words = struct.unpack_from("<4Q", raw)
                 payload = raw[32 + words[2] * 8:]
                 self.assertFalse(payload.startswith(b"\x7fELF"))
+
+    def _assert_historical_lane(self, role, nodes):
+        """Follow actual serialized handles, including reuse after drop."""
+        def row(index):
+            raw, description = nodes[index]
+            operation, identifier, count, size = struct.unpack_from("<4Q", raw)
+            self.assertEqual((operation, identifier, count, size),
+                             (description["operation"], description["id"],
+                              len(description["args"]), description["payload_bytes"]))
+            self.assertEqual(list(struct.unpack_from("<" + "Q" * count, raw, 32)),
+                             description["args"])
+            self.assertEqual(len(raw), 32 + count * 8 + size)
+            return description
+
+        def payload(index):
+            description = row(index)
+            return nodes[index][0][32 + len(description["args"]) * 8:]
+
+        def named(label):
+            matches = [i for i, (_, item) in enumerate(nodes) if item["label"] == label]
+            self.assertEqual(len(matches), 1, label)
+            return matches[0]
+
+        def producer(handle, before):
+            for index in range(before - 1, -1, -1):
+                item = row(index)
+                if item["operation"] == 11 and handle in item["args"]:
+                    self.fail("dropped handle used by a frontend lane")
+                if item["id"] == handle:
+                    return index
+            self.fail("undefined handle used by a frontend lane")
+
+        def call(index, image, argv):
+            item = row(index)
+            self.assertEqual(item["operation"], 5)
+            self.assertEqual(item["args"][0], image)
+            self.assertEqual(item["args"][2:], [20, 0, 0])
+            expected = struct.pack("<Q", len(argv))
+            expected += b"".join(struct.pack("<Q", len(arg)) + arg for arg in argv)
+            self.assertEqual(payload(index), expected)
+
+        def output_call(handle, before):
+            part = producer(handle, before)
+            self.assertEqual(row(part)["operation"], 14)
+            self.assertEqual(row(part)["args"][1], 1)
+            invocation = producer(row(part)["args"][0], part)
+            self.assertEqual(row(invocation)["operation"], 5)
+            return invocation
+
+        def source_of_emission(index, image):
+            call(index, image, (b"child",))
+            projected = output_call(row(index)["args"][1], index)
+            call(projected, self.stage.R, (b"child",))
+            wire = producer(row(projected)["args"][1], projected)
+            self.assertEqual(row(wire)["operation"], 4)
+            self.assertEqual(len(row(wire)["args"]), 3)
+            first, core, last = row(wire)["args"]
+            for handle, expected in ((first, b"["), (last, b',"f0",1]')):
+                literal = producer(handle, wire)
+                self.assertEqual(row(literal)["operation"], 2)
+                self.assertEqual(payload(literal), expected)
+            core_call = output_call(core, wire)
+            call(core_call, self.stage.A, (b"hia-seed-assembly", b"--agent-compact"))
+            return producer(row(core_call)["args"][1], core_call), core_call, projected
+
+        old_emit = named(role + ":independent-word-machine-emission")
+        new_emit = named(role + ":derived-current-frontend-machine-emission")
+        old_source, old_core, old_projected = source_of_emission(old_emit, self.stage.seeds["word"])
+        current_source, new_core, new_projected = source_of_emission(new_emit, self.stage.seeds["cold-bulk-word"])
+        self.assertNotEqual(old_projected, new_projected)
+        self.assertEqual(row(old_core)["label"], role + ":historical-source-to-Core")
+        self.assertEqual(row(new_core)["label"], role + ":actual-source-to-Core")
+        self.assertEqual(row(current_source)["operation"], 1)
+        bindings = [item for item in self.stage.bindings
+                    if item["alias"].encode("ascii") == payload(current_source)]
+        self.assertEqual(len(bindings), 1)
+        self.assertEqual(bindings[0]["kind"], 1)
+        source_path = "examples/hia_bootstrap/" + role + ".hepta"
+        self.assertEqual(bindings[0]["source"], source_path)
+        current = (ROOT / source_path).read_bytes()
+        current_size, current_sha, old_size, old_sha, start, changed_size = HISTORICAL_FRONTENDS[role]
+        self.assertEqual((len(current), sha256(current).hexdigest()), (current_size, current_sha))
+
+        predecessor = named(role + ":source-predecessor-from-current")
+        self.assertEqual(old_source, predecessor)
+        self.assertEqual(row(predecessor)["operation"], 4)
+        self.assertEqual(len(row(predecessor)["args"]), 3)
+        prefix, function, suffix = [producer(handle, predecessor) for handle in row(predecessor)["args"]]
+        end = start + changed_size
+        for index, offset, size in ((prefix, 0, start), (suffix, end, len(current) - end)):
+            self.assertEqual(row(index)["operation"], 3)
+            self.assertEqual(row(index)["args"][1:], [offset, size])
+            self.assertEqual(producer(row(index)["args"][0], index), current_source)
+        self.assertEqual(row(function)["operation"], 2)
+        self.assertEqual(row(function)["label"], role + ":historical-function-source")
+        historical = current[:start] + payload(function) + current[end:]
+        self.assertEqual((len(historical), sha256(historical).hexdigest()), (old_size, old_sha))
+
+        expected_literals = {}
+        for label, source, digest, consumer in (
+                ("current", current_source, current_sha, predecessor),
+                ("historical", predecessor, old_sha, old_core)):
+            comparison = named(role + ":complete-" + label + "-source-identity")
+            self.assertEqual(row(comparison)["operation"], 6)
+            self.assertEqual(row(comparison)["args"][2:], [0])
+            hashed, expected = [producer(handle, comparison) for handle in row(comparison)["args"][:2]]
+            self.assertEqual(row(hashed)["operation"], 13)
+            self.assertEqual(producer(row(hashed)["args"][0], hashed), source)
+            self.assertEqual(row(expected)["operation"], 2)
+            self.assertEqual(payload(expected), bytes.fromhex(digest))
+            self.assertLess(comparison, consumer)
+            expected_literals[label] = expected
+        return {"function": function, "current_expected": expected_literals["current"],
+                "derived": new_emit, "current_core": new_core}
+
+    def test_two_historical_frontends_bind_complete_separate_source_lanes(self):
+        self.assertEqual(set(FRONTEND_SOURCE_HISTORY), set(HISTORICAL_FRONTENDS))
+        for role in HISTORICAL_FRONTENDS:
+            with self.subTest(role=role):
+                self._assert_historical_lane(role, self.stage.p.nodes)
+
+    def test_historical_lane_controls_reject_source_identity_and_routing_changes(self):
+        for role in HISTORICAL_FRONTENDS:
+            selected = self._assert_historical_lane(role, self.stage.p.nodes)
+            for kind in ("function", "current_expected", "derived", "current_core"):
+                nodes = copy.deepcopy(self.stage.p.nodes)
+                index = selected[kind]
+                raw, description = nodes[index]
+                args = list(description["args"])
+                payload = raw[32 + len(args) * 8:]
+                if kind in ("function", "current_expected"):
+                    payload = bytes([payload[0] ^ 1]) + payload[1:]
+                elif kind == "derived":
+                    args[0] = self.stage.seeds["word"]
+                else:
+                    args[1] = self.stage.A
+                description["args"] = args
+                rebuilt = struct.pack("<4Q", description["operation"], description["id"],
+                                      len(args), len(payload))
+                rebuilt += struct.pack("<" + "Q" * len(args), *args) + payload
+                nodes[index] = rebuilt, description
+                with self.subTest(role=role, corruption=kind), self.assertRaises(AssertionError):
+                    self._assert_historical_lane(role, nodes)
 
     def test_later_construction_uses_the_derived_temporary_publication(self):
         stage = self.build.stage("test-following-stage").semantic_roots()
