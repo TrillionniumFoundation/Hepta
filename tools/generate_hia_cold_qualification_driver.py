@@ -1112,7 +1112,11 @@ def policy_source(*, word=True, digest_memo=True):
                 node.func = ast.copy_location(ast.Name(id='word_load', ctx=ast.Load()), node.func)
             return node
     text = specialize(ast.unparse(ast.fix_missing_locations(InlineWordReads().visit(tree))), packing=True)
-    return guarded_driver_frame(text) if word else text
+    text = guarded_driver_frame(text) if word else text
+    if word is True and digest_memo is True:
+        from tools.hia_cold_fixed_write_groups import guarded_literal_write_groups
+        text, _groups = guarded_literal_write_groups(text)
+    return text
 
 
 def template():

@@ -1108,6 +1108,7 @@ SOURCE_FILES = (
     'tools/generate_hia_cold_document.py',
     'tools/generate_hia_cold_report_admit.py',
     'tools/hia_cold_driver_frame.py',
+    'tools/hia_cold_fixed_write_groups.py',
     'tools/hia_cold_chunk_digest_memo.py',
     'tools/hia_cold_guarded_read.py',
     'tools/hia_cold_guarded_write.py',
