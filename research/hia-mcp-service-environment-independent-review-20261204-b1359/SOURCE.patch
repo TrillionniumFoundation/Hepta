@@ -1,0 +1,63 @@
+--- old_author
++++ new_author
+@@ -28,6 +28,7 @@
+     'native_jobs', 'entry', 'submit', 'observation', 'cancel', 'launcher', 'executable',
+     'sha256', 'allow_pty', 'controller_workspace_roots', 'checkpoint_binary',
+     'checkpoint_binary_sha256', 'privileged_actions', 'profile', 'aliases',
++    'hia_environment_profile',
+ )
+ FIELD = {key: i + 1 for i, key in enumerate(KEYS)}
+ 
+@@ -173,6 +174,14 @@
+         if key == 0 or (PROFILE_FIELDS >> key) & 1 == 0:
+             return False
+         child = get(w, row + 16)
++    environment = lookup(w, profile, K_HIA_ENVIRONMENT_PROFILE)
++    if environment != NONE:
++        if literal(w, environment, 9, 0) == False:
++            return False
++        if literal(w, lookup(w, host, K_EXECUTION_MODE), 2, 0) == False:
++            return False
++        if object(w, lookup(w, host, K_NATIVE_JOBS)) == False:
++            return False
+     selected = lookup(w, profile, K_CATALOG_SHA256)
+     if pin(w, selected) == False or same(w, get(w, selected + 24), get(w, catalog + 24), 64) == False:
+         return False
+@@ -541,10 +550,12 @@
+     values = {'INPUT_CAP': LIMIT, 'OUTPUT_CAP': OUTPUT_BYTES, 'WORKSPACE_CAP': WORKSPACE_BYTES,
+               'REFUSAL': 4294967280, 'NONE': (1 << 64) - 1,
+               'PROFILE_FIELDS': sum(1 << FIELD[key] for key, _ in profile)
+-                  | (1 << FIELD['native_helpers_manifest']) | (1 << FIELD['native_helpers_sha256']),
++                  | (1 << FIELD['native_helpers_manifest']) | (1 << FIELD['native_helpers_sha256'])
++                  | (1 << FIELD['hia_environment_profile']),
+               **{'K_' + key.upper(): index for key, index in FIELD.items()}}
+     parts = [POLICY, WIRE_HELPERS, object_renderer('render_profile', profile,
+-             ('native_helpers_manifest', 'native_helpers_sha256')), object_renderer('render_host', host)]
++             ('native_helpers_manifest', 'native_helpers_sha256', 'hia_environment_profile')),
++             object_renderer('render_host', host)]
+     source = '\n'.join(parts)
+     for key in sorted(values, key=len, reverse=True):
+         source = re.sub(r'\b' + key + r'\b', str(values[key]), source)
+@@ -553,7 +564,8 @@
+                          (3, b'"isolated"'), (4, b'120'), (5, b'1073741824'), (6, b'false')])
+     source += '\n' + key_table()
+     source += '\n' + comparison_table('value_id', ('linux', 'operator', 'isolated', 'hia-job-entry',
+-                           'hia-job-submit', 'hia-job-observation', 'hia-job-cancel', 'hia-job-launch'))
++                           'hia-job-submit', 'hia-job-observation', 'hia-job-cancel', 'hia-job-launch',
++                           'explicit-request-v1'))
+     json_source = decoder(wire_spans=True)
+     if json_source.count('length(s) > 8388608') != 2:
+         raise ValueError('configuration decoder private input bounds changed')
+--- old_workflow
++++ new_workflow
+@@ -157,8 +157,8 @@
+           after = json.loads(native)
+           old_files = before['source_identity']['files']
+           new_files = after['source_identity']['files']
+-          # Only the five reviewed native workload-environment source inputs changed.
+-          native_patch = {'examples/hia_bootstrap/job_launch.hepta': {'bytes': 347032, 'sha256': '9e5c9009ff4e4304e77a604477a095bbf954a0f17a0d0f5bf0f1620678419c14'}, 'examples/hia_bootstrap/job_submit.hepta': {'bytes': 289651, 'sha256': '1b023245ef925cc95ccc54b1070cc7c8ed44cc4181507f18b234920f4f0c3474'}, 'examples/hia_bootstrap/job_submit_launch.hepta': {'bytes': 257721, 'sha256': '274ad5c266fd692b161e41375aabc09915f6bcd7f9d7b1288de22fe41f7ac512'}, 'examples/hia_bootstrap/mcp_job_bridge_process.hepta': {'bytes': 146301, 'sha256': 'da60162fd0765b2e50c5f17e79c68fd20711010e4cdda1ba548ff547090c08a4'}, 'examples/hia_bootstrap/mcp_job_bridge_provider.hepta': {'bytes': 184926, 'sha256': '0b8e88954bbeea6e1bb45785873758e87a4e66a3cb2309892d45c78bec99f3ba'}}
++          # Only the six reviewed native workload-environment source inputs changed.
++          native_patch = {'examples/hia_bootstrap/job_launch.hepta': {'bytes': 347032, 'sha256': '9e5c9009ff4e4304e77a604477a095bbf954a0f17a0d0f5bf0f1620678419c14'}, 'examples/hia_bootstrap/job_submit.hepta': {'bytes': 289651, 'sha256': '1b023245ef925cc95ccc54b1070cc7c8ed44cc4181507f18b234920f4f0c3474'}, 'examples/hia_bootstrap/job_submit_launch.hepta': {'bytes': 257721, 'sha256': '274ad5c266fd692b161e41375aabc09915f6bcd7f9d7b1288de22fe41f7ac512'}, 'examples/hia_bootstrap/mcp_job_bridge_process.hepta': {'bytes': 146301, 'sha256': 'da60162fd0765b2e50c5f17e79c68fd20711010e4cdda1ba548ff547090c08a4'}, 'examples/hia_bootstrap/mcp_job_bridge_provider.hepta': {'bytes': 184926, 'sha256': '0b8e88954bbeea6e1bb45785873758e87a4e66a3cb2309892d45c78bec99f3ba'}, 'examples/hia_bootstrap/mcp_service_config.hepta': {'bytes': 266607, 'sha256': 'c9f8f9df7625ffbe4a5e8b24b451ffbe7ab3c04e7f743ac171d26a6933508ef8'}}
+           assert len(new_files) == len(old_files) == 1909 and set(new_files) == set(old_files)
+           expected = json.loads(json.dumps(before))
+           expected['source_identity']['files'] = new_files

@@ -1,0 +1,201 @@
+{
+  "actual_evidence": {
+    "cleanup_elapsed_ns": 1399266,
+    "cleanup_seconds": 3,
+    "historical_descendant_inventory_complete": false,
+    "owner_work_elapsed_to_exit_observation_ns": 74371683646,
+    "pins": {
+      "evidence/INTENT.json": {
+        "bytes": 4978,
+        "git_blob": "5a72cb27b6acfef620e1679e62cbefdb2270567d",
+        "sha256": "18e5a5a3118807f0880767daa6fa797802c35691e7ad261e0f3f74d8add807f1"
+      },
+      "evidence/OWNER.json": {
+        "bytes": 1390,
+        "git_blob": "83e8711d2cfaab94a66cd42fe7b0f3519963e340",
+        "sha256": "61131c431da5e36c13b5c4670b0909fc8fd41ca7682cf51733080e20f77d6d5b"
+      },
+      "evidence/OWNER.json.request.json": {
+        "bytes": 935,
+        "git_blob": "d8e4107b016cac0bb9c53981893ce925d038f14c",
+        "sha256": "1c1f08352a54314476c7dcfbe87c396cadfa60ba16c77304e7760999d2fbfea3"
+      },
+      "evidence/OWNER.json.stderr.log": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "evidence/OWNER.json.stdout.log": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "evidence/RESULT.json": {
+        "bytes": 11618,
+        "git_blob": "3b6887918ac5bec0082c7cb42e125ca9d7a8a925",
+        "sha256": "0edcc36804b16cc762f4e26a4515fee61da410be3b70a22c568f4585e3c4c5b7"
+      },
+      "evidence/stderr": {
+        "bytes": 1029,
+        "git_blob": "086f34ec0f0ebb350577cb49ec8781357ab51ab6",
+        "sha256": "2afef9186083c7711ec14e58e301f84fe95fc3177d0615922d29afc84e51006e"
+      },
+      "evidence/stdout": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "helper/hepta/hia_agent_assembly.py": {
+        "bytes": 20612,
+        "git_blob": "2abf20d39bad748500a1a0fab462761c9cd099c1",
+        "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab"
+      },
+      "helper/hepta/hia_program_runtime.py": {
+        "bytes": 52550,
+        "git_blob": "54a54bc2268877202063c9a063c7ede7f116dba7",
+        "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"
+      },
+      "helper/tools/generate_hia_json_decode.py": {
+        "bytes": 10900,
+        "git_blob": "44e29e44dfb674548edb4d62ac41293b9b7f71f3",
+        "sha256": "f5cd30229bc0cf205f62ed1fd3439b8263ed14817cdc120a365ccbdc48380313"
+      },
+      "helper/tools/generate_hia_json_preflight.py": {
+        "bytes": 13717,
+        "git_blob": "068b1477f62289c6e873509f95869b3f5cea6765",
+        "sha256": "ab47a55d755005f78277fc981062ff3512845a40a83fb5f5f52e8e5c602f20bc"
+      },
+      "helper/tools/generate_hia_mcp_request.py": {
+        "bytes": 8590,
+        "git_blob": "e41e29ca0833ded1c42fffdcff074e6351f9af98",
+        "sha256": "addd7de5d829329222777e5b860ff81996e04ab5be163d786e3d821625c71830"
+      },
+      "helper/tools/generate_hia_worker_config_json.py": {
+        "bytes": 30768,
+        "git_blob": "5dc20f3138956d55a85ef03beb56b4a216af589d",
+        "sha256": "df8cac19b22a667f7fe34adc9bdb0e3036465debf350ca861908b9fa17da16f5"
+      },
+      "helper/tools/hia_selfhost_process_owner.py": {
+        "bytes": 17601,
+        "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+        "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+      }
+    },
+    "qualification_seconds": 120,
+    "selected_sources_before_after_equal": true,
+    "whole_source_custody_claimed": false
+  },
+  "candidate_commit": "e431cb95b594d23c5ee02b0ba9db58bb988d61eb",
+  "candidate_tree": "c804a54b867dbd860e4e412e9441ff6795745225",
+  "conclusion": "No blocking source or original-control evidence finding in the reviewed delta.",
+  "findings": [
+    {
+      "detail": "The old 47 KEYS retain their complete order. hia_environment_profile is appended as key 48. explicit-request-v1 is appended as literal value 9; old value IDs 1 through 8 remain unchanged. Full author delta has four hunks; other function bodies are unchanged as full text and AST.",
+      "id": "stable-key-and-literal-identities",
+      "result": "confirmed"
+    },
+    {
+      "detail": "An absent field bypasses the added guard and optional renderer, preserving old behavior. A present value must be the exact explicit-request-v1 string and requires explicitly selected operator execution_mode plus a native_jobs object. Existing host_policy continues to constrain native role/path/pin fields and Linux operation. Linux may still be supplied by the existing absent-platform default; this change does not require an explicit platform key.",
+      "id": "strict-optional-environment",
+      "result": "confirmed"
+    },
+    {
+      "detail": "The added literal check rejects present null, bool, number, wrong string, object and array values. The original decoder/duplicate-key path is unchanged. Actual controls include duplicate fields and the escaped-key equivalent, malformed values, absent operator/native jobs and wrong platform.",
+      "id": "null-and-duplicate-fail-closed",
+      "result": "confirmed"
+    },
+    {
+      "detail": "The old fixture is entire-byte equal to the original author. Existing actual VM controls compare complete old/current normalized output bytes for five absence variants, not merely selected JSON fields. Input/output/workspace constants, duplicate handling and original decoder integration remain unchanged.",
+      "id": "old-absence-wire-compatibility",
+      "result": "confirmed"
+    },
+    {
+      "detail": "All eight original intent/result/request/owner/stream artifacts were read in full. stderr contains six named successful controls and Ran 6 tests in 74.184s / OK. Original 120+3 owner returned 0 before deadline, reaped its child, observed ECHILD and retained no remaining direct children or cleanup errors. The result before/after candidate four files and seven selected helper pins match full current bytes. No suite was rerun by this reviewer. The raw OWNER record is a subset of result.owner augmented only by exact receipt_sha256 and supervisor_returncode 0; both fields were independently joined.",
+      "id": "actual-six-controls",
+      "result": "confirmed"
+    },
+    {
+      "detail": "Whole forward and inverse byte replay confirms only the comment five to six and one native_patch dictionary entry. The new entry binds the exact 266607-byte generated mcp_service_config.hepta SHA c9f8f9df7625ffbe4a5e8b24b451ffbe7ab3c04e7f743ac171d26a6933508ef8. All previous five entries, seven roots, 53 calls, 1910/1909 inventory declarations, 20-minute bounds and original 180-second refusal statements remain byte-identical.",
+      "id": "workflow-exact-narrow-delta",
+      "result": "confirmed"
+    }
+  ],
+  "limitations": [
+    "This review covers the exact source/fixture/workflow and existing selected-source VM-control record. It does not claim complete transitive source custody beyond the recorded four candidate and seven helper files.",
+    "The original owner explicitly does not claim a complete historical descendant inventory; that flag remains false.",
+    "A new six-source normal author run must produce and bind the resulting source contract. Prior five-source generation does not qualify this candidate.",
+    "No direct-native build, cold acceptance, installation, MCP service effect, provider experiment, whole-study pass or complete economic cost is conferred."
+  ],
+  "reviewer": "/root/maintenance_economics",
+  "reviewer_analysis_error_retained": {
+    "corrected_attempt": {
+      "bytes": 420,
+      "git_blob": "fcb8fb078f4c6d45926f463f48347eae76d7512b",
+      "sha256": "96377a656926bc111c107391c604f383c7b2de2449ca3d30e07f7986756b4d4f"
+    },
+    "detail": "The first independent relation script assumed result.owner equals the raw owner JSON. The actual runner appends receipt_sha256 and supervisor_returncode. The original assertion failure and script bytes are retained; the corrected script checks exact raw-owner equality plus precisely those two joined fields. This was a reviewer projection error, not a product test failure or a VM rerun.",
+    "first_attempt": {
+      "bytes": 542,
+      "git_blob": "60813a44dd38000e61d310eaecaecc1aa9a2d615",
+      "sha256": "8b657afec44ca4f61827b27caeb44d73db8608c94b5bd7336bf7befabab863a4"
+    },
+    "original_script": {
+      "bytes": 11959,
+      "git_blob": "4751cf7c21e522c4f3a5e8621846d64137189aab",
+      "sha256": "961a2f5e54b4044489a30e0791778959bb56aeb89756296590fbe19ec6cc0f24"
+    }
+  },
+  "schema": "hepta.mcp-service-environment-independent-review.v1",
+  "scope": {
+    "existing_six_vm_control_originals_read": true,
+    "new_author_executions": 0,
+    "new_mcp_effects": 0,
+    "new_native_executions": 0,
+    "new_vm_executions": 0,
+    "product_modifications": 0,
+    "qualification_of_full_native_or_mcp_campaign": false,
+    "source_and_exact_byte_review": true
+  },
+  "source_pins": {
+    "generated": {
+      "bytes": 266607,
+      "git_blob": "8aea0532fe2a5fa2e46e9da56b277cc147e3b450",
+      "sha256": "c9f8f9df7625ffbe4a5e8b24b451ffbe7ab3c04e7f743ac171d26a6933508ef8"
+    },
+    "harness": {
+      "bytes": 3427,
+      "git_blob": "350cf1b08e7f162a01728b4e72e1ac27a5e56fce",
+      "sha256": "b3aaf8cef0094175bf052b2f3c1c1bdb81ae7b24281bb6efb5a4189674918d00"
+    },
+    "new_author": {
+      "bytes": 22824,
+      "git_blob": "30f2c09a3ecb80243f3c7fab6af3522422c1447b",
+      "sha256": "88cd9fe541bbefc3ccad1342a638d7c9d7f4769ea605d4ed00ca631f64496482"
+    },
+    "new_workflow": {
+      "bytes": 22443,
+      "git_blob": "1aeb20333330b79b1253bae296ae270054a01d95",
+      "sha256": "d448cdb3c69f7b0e844bf9ccc377634380458617bb5ec920ab5cc1998a2f7726"
+    },
+    "old_author": {
+      "bytes": 22289,
+      "git_blob": "08c8506499573c249f13032a58cdb37978b0bceb",
+      "sha256": "89aa85b67787e0ed8f91941a34391362b28f869807f3715f0f8135615289bdff"
+    },
+    "old_fixture": {
+      "bytes": 22289,
+      "git_blob": "08c8506499573c249f13032a58cdb37978b0bceb",
+      "sha256": "89aa85b67787e0ed8f91941a34391362b28f869807f3715f0f8135615289bdff"
+    },
+    "old_workflow": {
+      "bytes": 22296,
+      "git_blob": "e0e5e145c1343977288e68942042ca15eb7c4417",
+      "sha256": "30cc65922551b00d0e9aeeb5171421c7cec9ff8014a3aac1da4d6629896dc5f0"
+    },
+    "tests": {
+      "bytes": 8163,
+      "git_blob": "a9925b90162056e797ca75310b869437a60eb299",
+      "sha256": "e3c836203023c144536f51334b9032eec546874889b9d3a0527e745d43a2ebab"
+    }
+  }
+}
