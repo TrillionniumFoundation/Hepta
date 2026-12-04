@@ -1,0 +1,250 @@
+﻿2026-12-03T23:29:56.4717960Z Current runner version: '2.338.2'
+2026-12-03T23:29:56.4739751Z ##[group]Runner Image Provisioner
+2026-12-03T23:29:56.4740459Z Hosted Compute Agent
+2026-12-03T23:29:56.4740964Z Version: 20261111.635
+2026-12-03T23:29:56.4741546Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T23:29:56.4742140Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T23:29:56.4742718Z Worker ID: {8408b6c7-77bc-4100-a243-ad867d2501b0}
+2026-12-03T23:29:56.4743300Z Region: westus2
+2026-12-03T23:29:56.4743798Z Cloud: Azure
+2026-12-03T23:29:56.4744292Z ##[endgroup]
+2026-12-03T23:29:56.4745404Z ##[group]Operating System
+2026-12-03T23:29:56.4745948Z Ubuntu
+2026-12-03T23:29:56.4746390Z 26.04.1
+2026-12-03T23:29:56.4746848Z LTS
+2026-12-03T23:29:56.4747311Z ##[endgroup]
+2026-12-03T23:29:56.4747760Z ##[group]Runner Image
+2026-12-03T23:29:56.4748236Z Image: ubuntu-26.04
+2026-12-03T23:29:56.4748758Z Version: 20261129.15.1
+2026-12-03T23:29:56.4749941Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-03T23:29:56.4751230Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-03T23:29:56.4751988Z ##[endgroup]
+2026-12-03T23:29:56.4752959Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T23:29:56.4755073Z Contents: read
+2026-12-03T23:29:56.4755586Z Metadata: read
+2026-12-03T23:29:56.4756052Z ##[endgroup]
+2026-12-03T23:29:56.4757801Z Secret source: Actions
+2026-12-03T23:29:56.4758581Z Cache mode: write
+2026-12-03T23:29:56.4759411Z Prepare workflow directory
+2026-12-03T23:29:56.5013240Z Prepare all required actions
+2026-12-03T23:29:56.5067295Z Getting action download info
+2026-12-03T23:29:56.9567678Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-03T23:29:57.1113736Z Complete job name: x86-privilege-encoding
+2026-12-03T23:29:57.1886200Z ##[group]Run actions/checkout@v4
+2026-12-03T23:29:57.1886905Z with:
+2026-12-03T23:29:57.1887319Z   repository: TrillionniumFoundation/Hepta
+2026-12-03T23:29:57.1890714Z   token: ***
+2026-12-03T23:29:57.1891082Z   ssh-strict: true
+2026-12-03T23:29:57.1891453Z   ssh-user: git
+2026-12-03T23:29:57.1891924Z   persist-credentials: true
+2026-12-03T23:29:57.1892344Z   clean: true
+2026-12-03T23:29:57.1892721Z   sparse-checkout-cone-mode: true
+2026-12-03T23:29:57.1893150Z   fetch-depth: 1
+2026-12-03T23:29:57.1893513Z   fetch-tags: false
+2026-12-03T23:29:57.1893886Z   show-progress: true
+2026-12-03T23:29:57.1894257Z   lfs: false
+2026-12-03T23:29:57.1894615Z   submodules: false
+2026-12-03T23:29:57.1894988Z   set-safe-directory: true
+2026-12-03T23:29:57.1895403Z   allow-unsafe-pr-checkout: false
+2026-12-03T23:29:57.1896003Z ##[endgroup]
+2026-12-03T23:29:57.7916553Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-03T23:29:57.7918432Z ##[group]Getting Git version info
+2026-12-03T23:29:57.7919581Z Working directory is '/home/runner/work/Hepta/Hepta'
+2026-12-03T23:29:57.7921255Z [command]/usr/bin/git version
+2026-12-03T23:29:57.7932676Z git version 2.56.1
+2026-12-03T23:29:57.7951638Z ##[endgroup]
+2026-12-03T23:29:57.7964498Z Temporarily overriding HOME='/home/runner/work/_temp/7e3274a0-32f4-49dd-b1e6-1da0fe397832' before making global git config changes
+2026-12-03T23:29:57.7967208Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T23:29:57.7971012Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-03T23:29:57.8034363Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2026-12-03T23:29:57.8037481Z ##[group]Initializing the repository
+2026-12-03T23:29:57.8041731Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2026-12-03T23:29:57.8260446Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T23:29:57.8261821Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T23:29:57.8262811Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T23:29:57.8263605Z hint: call:
+2026-12-03T23:29:57.8264356Z hint:
+2026-12-03T23:29:57.8264947Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T23:29:57.8265635Z hint:
+2026-12-03T23:29:57.8266286Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T23:29:57.8267225Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T23:29:57.8268006Z hint:
+2026-12-03T23:29:57.8268471Z hint: 	git branch -m <name>
+2026-12-03T23:29:57.8269233Z hint:
+2026-12-03T23:29:57.8269987Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T23:29:57.8300327Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2026-12-03T23:29:57.8303266Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-03T23:29:57.8357448Z ##[endgroup]
+2026-12-03T23:29:57.8359220Z ##[group]Disabling automatic garbage collection
+2026-12-03T23:29:57.8360792Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T23:29:57.8409631Z ##[endgroup]
+2026-12-03T23:29:57.8411095Z ##[group]Setting up auth
+2026-12-03T23:29:57.8414847Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T23:29:57.8481930Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T23:29:58.0292906Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T23:29:58.0323104Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T23:29:58.0560643Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T23:29:58.0591140Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T23:29:58.0824793Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T23:29:58.0860203Z ##[endgroup]
+2026-12-03T23:29:58.0861576Z ##[group]Fetching the repository
+2026-12-03T23:29:58.0869433Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f407afdc6c19bc08ad8d87441ebac761e1fffa55:refs/remotes/origin/codex/hia-unified-native-source-u16-20261203-a0c846c577cc
+2026-12-03T23:30:15.9964321Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-03T23:30:15.9965764Z  * [new ref]         f407afdc6c19bc08ad8d87441ebac761e1fffa55 -> origin/codex/hia-unified-native-source-u16-20261203-a0c846c577cc
+2026-12-03T23:30:15.9968321Z ##[endgroup]
+2026-12-03T23:30:15.9970201Z ##[group]Determining the checkout info
+2026-12-03T23:30:15.9970805Z ##[endgroup]
+2026-12-03T23:30:15.9978304Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T23:30:16.0022670Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T23:30:16.0048572Z ##[group]Checking out the ref
+2026-12-03T23:30:16.0052719Z [command]/usr/bin/git checkout --progress --force -B codex/hia-unified-native-source-u16-20261203-a0c846c577cc refs/remotes/origin/codex/hia-unified-native-source-u16-20261203-a0c846c577cc
+2026-12-03T23:30:17.0455321Z Updating files:  35% (3020/8595)
+2026-12-03T23:30:17.0732969Z Updating files:  36% (3095/8595)
+2026-12-03T23:30:17.0863542Z Updating files:  37% (3181/8595)
+2026-12-03T23:30:17.0973948Z Updating files:  38% (3267/8595)
+2026-12-03T23:30:17.1046165Z Updating files:  39% (3353/8595)
+2026-12-03T23:30:17.1100623Z Updating files:  40% (3438/8595)
+2026-12-03T23:30:17.1148468Z Updating files:  41% (3524/8595)
+2026-12-03T23:30:17.1195928Z Updating files:  42% (3610/8595)
+2026-12-03T23:30:17.1254556Z Updating files:  43% (3696/8595)
+2026-12-03T23:30:17.1323156Z Updating files:  44% (3782/8595)
+2026-12-03T23:30:17.1402237Z Updating files:  45% (3868/8595)
+2026-12-03T23:30:17.1557263Z Updating files:  46% (3954/8595)
+2026-12-03T23:30:17.1639622Z Updating files:  47% (4040/8595)
+2026-12-03T23:30:17.1724508Z Updating files:  48% (4126/8595)
+2026-12-03T23:30:17.1898542Z Updating files:  49% (4212/8595)
+2026-12-03T23:30:17.2076776Z Updating files:  50% (4298/8595)
+2026-12-03T23:30:17.2161561Z Updating files:  51% (4384/8595)
+2026-12-03T23:30:17.2249953Z Updating files:  52% (4470/8595)
+2026-12-03T23:30:17.2339233Z Updating files:  53% (4556/8595)
+2026-12-03T23:30:17.2465353Z Updating files:  54% (4642/8595)
+2026-12-03T23:30:17.2536365Z Updating files:  55% (4728/8595)
+2026-12-03T23:30:17.2605288Z Updating files:  56% (4814/8595)
+2026-12-03T23:30:17.2673886Z Updating files:  57% (4900/8595)
+2026-12-03T23:30:17.2735222Z Updating files:  58% (4986/8595)
+2026-12-03T23:30:17.2801190Z Updating files:  59% (5072/8595)
+2026-12-03T23:30:17.2859415Z Updating files:  60% (5157/8595)
+2026-12-03T23:30:17.2908082Z Updating files:  61% (5243/8595)
+2026-12-03T23:30:17.2964448Z Updating files:  62% (5329/8595)
+2026-12-03T23:30:17.3024206Z Updating files:  63% (5415/8595)
+2026-12-03T23:30:17.3087067Z Updating files:  64% (5501/8595)
+2026-12-03T23:30:17.3156748Z Updating files:  65% (5587/8595)
+2026-12-03T23:30:17.3219789Z Updating files:  66% (5673/8595)
+2026-12-03T23:30:17.3275353Z Updating files:  67% (5759/8595)
+2026-12-03T23:30:17.3316046Z Updating files:  68% (5845/8595)
+2026-12-03T23:30:17.3366263Z Updating files:  69% (5931/8595)
+2026-12-03T23:30:17.3427468Z Updating files:  70% (6017/8595)
+2026-12-03T23:30:17.3482149Z Updating files:  71% (6103/8595)
+2026-12-03T23:30:17.3527475Z Updating files:  72% (6189/8595)
+2026-12-03T23:30:17.3594398Z Updating files:  73% (6275/8595)
+2026-12-03T23:30:17.3651234Z Updating files:  74% (6361/8595)
+2026-12-03T23:30:17.3697306Z Updating files:  75% (6447/8595)
+2026-12-03T23:30:17.3749830Z Updating files:  76% (6533/8595)
+2026-12-03T23:30:17.3801009Z Updating files:  77% (6619/8595)
+2026-12-03T23:30:17.3856069Z Updating files:  78% (6705/8595)
+2026-12-03T23:30:17.3906150Z Updating files:  79% (6791/8595)
+2026-12-03T23:30:17.3957326Z Updating files:  80% (6876/8595)
+2026-12-03T23:30:17.4021110Z Updating files:  81% (6962/8595)
+2026-12-03T23:30:17.4084958Z Updating files:  82% (7048/8595)
+2026-12-03T23:30:17.4146244Z Updating files:  83% (7134/8595)
+2026-12-03T23:30:17.4194022Z Updating files:  84% (7220/8595)
+2026-12-03T23:30:17.4243135Z Updating files:  85% (7306/8595)
+2026-12-03T23:30:17.4295713Z Updating files:  86% (7392/8595)
+2026-12-03T23:30:17.4336617Z Updating files:  87% (7478/8595)
+2026-12-03T23:30:17.4377272Z Updating files:  88% (7564/8595)
+2026-12-03T23:30:17.4426419Z Updating files:  89% (7650/8595)
+2026-12-03T23:30:17.4477587Z Updating files:  90% (7736/8595)
+2026-12-03T23:30:17.4537032Z Updating files:  91% (7822/8595)
+2026-12-03T23:30:17.4591735Z Updating files:  92% (7908/8595)
+2026-12-03T23:30:17.4658241Z Updating files:  93% (7994/8595)
+2026-12-03T23:30:17.4723041Z Updating files:  94% (8080/8595)
+2026-12-03T23:30:17.4769354Z Updating files:  95% (8166/8595)
+2026-12-03T23:30:17.4828186Z Updating files:  96% (8252/8595)
+2026-12-03T23:30:17.4885132Z Updating files:  97% (8338/8595)
+2026-12-03T23:30:17.4946282Z Updating files:  98% (8424/8595)
+2026-12-03T23:30:17.5016945Z Updating files:  99% (8510/8595)
+2026-12-03T23:30:17.5017548Z Updating files: 100% (8595/8595)
+2026-12-03T23:30:17.5017895Z Updating files: 100% (8595/8595), done.
+2026-12-03T23:30:17.5086561Z Switched to a new branch 'codex/hia-unified-native-source-u16-20261203-a0c846c577cc'
+2026-12-03T23:30:17.5092570Z branch 'codex/hia-unified-native-source-u16-20261203-a0c846c577cc' set up to track 'origin/codex/hia-unified-native-source-u16-20261203-a0c846c577cc'.
+2026-12-03T23:30:17.5171682Z ##[endgroup]
+2026-12-03T23:30:17.5217062Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T23:30:17.5238800Z f407afdc6c19bc08ad8d87441ebac761e1fffa55
+2026-12-03T23:30:17.5433961Z ##[group]Run command -v objdump && objdump --version
+2026-12-03T23:30:17.5434328Z [36;1mcommand -v objdump && objdump --version[0m
+2026-12-03T23:30:17.5467688Z shell: /usr/bin/bash -e {0}
+2026-12-03T23:30:17.5467913Z ##[endgroup]
+2026-12-03T23:30:17.5529971Z /usr/bin/objdump
+2026-12-03T23:30:17.8129403Z GNU objdump (GNU Binutils for Ubuntu) 2.46
+2026-12-03T23:30:17.8129838Z Copyright (C) 2026 Free Software Foundation, Inc.
+2026-12-03T23:30:17.8130192Z This program is free software; you may redistribute it under the terms of
+2026-12-03T23:30:17.8130591Z the GNU General Public License version 3 or (at your option) any later version.
+2026-12-03T23:30:17.8130960Z This program has absolutely no warranty.
+2026-12-03T23:30:17.8167041Z ##[group]Run python3 -B -c 'from tools.hia_selfhost_contract import validate_contract; validate_contract()'
+2026-12-03T23:30:17.8167620Z [36;1mpython3 -B -c 'from tools.hia_selfhost_contract import validate_contract; validate_contract()'[0m
+2026-12-03T23:30:17.8196155Z shell: /usr/bin/bash -e {0}
+2026-12-03T23:30:17.8196368Z ##[endgroup]
+2026-12-03T23:30:18.3545529Z ##[group]Run python3 -B -m unittest tests.test_hia_x86_kernel_privilege_staging tests.test_hia_x86_kernel_interrupt_staging tests.test_hia_x86_kernel_atomic_staging tests.test_hia_x86_kernel_control_io_staging tests.test_hia_x86_kernel_msr_interrupt_staging tests.test_hia_x86_kernel_syscall_smap_staging tests.test_hia_x86_kernel_tlb_effects_staging -v
+2026-12-03T23:30:18.3548153Z [36;1mpython3 -B -m unittest tests.test_hia_x86_kernel_privilege_staging tests.test_hia_x86_kernel_interrupt_staging tests.test_hia_x86_kernel_atomic_staging tests.test_hia_x86_kernel_control_io_staging tests.test_hia_x86_kernel_msr_interrupt_staging tests.test_hia_x86_kernel_syscall_smap_staging tests.test_hia_x86_kernel_tlb_effects_staging -v[0m
+2026-12-03T23:30:18.3579893Z shell: /usr/bin/bash -e {0}
+2026-12-03T23:30:18.3580112Z ##[endgroup]
+2026-12-03T23:30:18.4361241Z test_all_integer_registers_admitted_and_no_implicit_relocations (tests.test_hia_x86_kernel_privilege_staging.KernelEncodingTests.test_all_integer_registers_admitted_and_no_implicit_relocations) ... ok
+2026-12-03T23:30:18.4362510Z test_independent_exact_instruction_vectors (tests.test_hia_x86_kernel_privilege_staging.KernelEncodingTests.test_independent_exact_instruction_vectors) ... ok
+2026-12-03T23:30:18.4502473Z test_independent_objdump_decodes_every_privileged_instruction (tests.test_hia_x86_kernel_privilege_staging.KernelEncodingTests.test_independent_objdump_decodes_every_privileged_instruction) ... ok
+2026-12-03T23:30:18.4504998Z test_invalid_inputs_reject_atomically_without_emitting (tests.test_hia_x86_kernel_privilege_staging.KernelEncodingTests.test_invalid_inputs_reject_atomically_without_emitting) ... ok
+2026-12-03T23:30:18.4506327Z test_ordinary_code_class_remains_unmodified (tests.test_hia_x86_kernel_privilege_staging.KernelEncodingTests.test_ordinary_code_class_remains_unmodified) ... ok
+2026-12-03T23:30:18.4507255Z test_unprivileged_core_v8_still_refuses_kernel_instructions (tests.test_hia_x86_kernel_privilege_staging.KernelEncodingTests.test_unprivileged_core_v8_still_refuses_kernel_instructions) ... ok
+2026-12-03T23:30:18.4508557Z test_all_gprs_instruction_shapes (tests.test_hia_x86_kernel_interrupt_staging.KernelPrivilegeExtendedVectors.test_all_gprs_instruction_shapes) ... ok
+2026-12-03T23:30:18.4510912Z test_invalid_operands_preserve_bytes (tests.test_hia_x86_kernel_interrupt_staging.KernelPrivilegeExtendedVectors.test_invalid_operands_preserve_bytes) ... ok
+2026-12-03T23:30:18.4512096Z test_lgdt_remains_rejected_by_hia_core (tests.test_hia_x86_kernel_interrupt_staging.KernelPrivilegeExtendedVectors.test_lgdt_remains_rejected_by_hia_core) ... ok
+2026-12-03T23:30:18.4512943Z test_unmodified_unprivileged_code (tests.test_hia_x86_kernel_interrupt_staging.KernelPrivilegeExtendedVectors.test_unmodified_unprivileged_code) ... ok
+2026-12-03T23:30:18.4701670Z test_vectors_disassembled (tests.test_hia_x86_kernel_interrupt_staging.KernelPrivilegeExtendedVectors.test_vectors_disassembled) ... ok
+2026-12-03T23:30:18.4819511Z test_exact_bytes_and_independent_objdump (tests.test_hia_x86_kernel_atomic_staging.AtomicInstructionVectors.test_exact_bytes_and_independent_objdump) ... ok
+2026-12-03T23:30:18.4821666Z test_invalid_operands_preserve_existing_bytes (tests.test_hia_x86_kernel_atomic_staging.AtomicInstructionVectors.test_invalid_operands_preserve_existing_bytes) ... ok
+2026-12-03T23:30:18.4822804Z test_ordinary_code_still_excludes_kernel_only_methods (tests.test_hia_x86_kernel_atomic_staging.AtomicInstructionVectors.test_ordinary_code_still_excludes_kernel_only_methods) ... ok
+2026-12-03T23:30:18.4841161Z test_register_matrix_displacements (tests.test_hia_x86_kernel_atomic_staging.AtomicInstructionVectors.test_register_matrix_displacements) ... ok
+2026-12-03T23:30:18.4843271Z test_cmpxchg_success_and_stale_expected_refusal (tests.test_hia_x86_kernel_atomic_staging.AtomicNativeExecution.test_cmpxchg_success_and_stale_expected_refusal) ... ok
+2026-12-03T23:30:18.4896263Z test_lock_xadd_four_thread_contention (tests.test_hia_x86_kernel_atomic_staging.AtomicNativeExecution.test_lock_xadd_four_thread_contention) ... ok
+2026-12-03T23:30:18.5273602Z test_18_literal_vectors_and_independent_binutils (tests.test_hia_x86_kernel_control_io_staging.KernelControlAndIOVectors.test_18_literal_vectors_and_independent_binutils) ... ok
+2026-12-03T23:30:18.5278065Z test_all_reviewed_io_forms_and_immediate_boundaries (tests.test_hia_x86_kernel_control_io_staging.KernelControlAndIOVectors.test_all_reviewed_io_forms_and_immediate_boundaries) ... ok
+2026-12-03T23:30:18.5280567Z test_core_opcode_and_ordinary_machine_class_remain_closed (tests.test_hia_x86_kernel_control_io_staging.KernelControlAndIOVectors.test_core_opcode_and_ordinary_machine_class_remain_closed) ... ok
+2026-12-03T23:30:18.5287243Z test_cr0_cr2_cr4_all_16_gprs_and_implicit_operand_position (tests.test_hia_x86_kernel_control_io_staging.KernelControlAndIOVectors.test_cr0_cr2_cr4_all_16_gprs_and_implicit_operand_position) ... ok
+2026-12-03T23:30:18.5295689Z test_invalid_register_width_port_and_internal_controls_are_atomic (tests.test_hia_x86_kernel_control_io_staging.KernelControlAndIOVectors.test_invalid_register_width_port_and_internal_controls_are_atomic) ... ok
+2026-12-03T23:30:18.5297469Z test_composition_preserves_instruction_boundaries (tests.test_hia_x86_kernel_msr_interrupt_staging.KernelMsrInterruptStaging.test_composition_preserves_instruction_boundaries) ... ok
+2026-12-03T23:30:18.5298988Z test_exact_bytes_and_no_relocations (tests.test_hia_x86_kernel_msr_interrupt_staging.KernelMsrInterruptStaging.test_exact_bytes_and_no_relocations) ... ok
+2026-12-03T23:30:18.5424630Z test_independent_disassembly (tests.test_hia_x86_kernel_msr_interrupt_staging.KernelMsrInterruptStaging.test_independent_disassembly) ... ok
+2026-12-03T23:30:18.5426088Z test_ordinary_code_and_v8_opcodes_remain_closed (tests.test_hia_x86_kernel_msr_interrupt_staging.KernelMsrInterruptStaging.test_ordinary_code_and_v8_opcodes_remain_closed) ... ok
+2026-12-03T23:30:18.5427660Z test_composition_and_non_partial_refusal (tests.test_hia_x86_kernel_syscall_smap_staging.KernelSyscallSmapStaging.test_composition_and_non_partial_refusal) ... ok
+2026-12-03T23:30:18.5508733Z test_disassembly_exact_mnemonics_and_instruction_boundaries (tests.test_hia_x86_kernel_syscall_smap_staging.KernelSyscallSmapStaging.test_disassembly_exact_mnemonics_and_instruction_boundaries) ... ok
+2026-12-03T23:30:18.5510529Z test_literal_bytes_and_empty_relocations (tests.test_hia_x86_kernel_syscall_smap_staging.KernelSyscallSmapStaging.test_literal_bytes_and_empty_relocations) ... ok
+2026-12-03T23:30:18.5512181Z test_unprivileged_code_and_core_opcodes_remain_closed (tests.test_hia_x86_kernel_syscall_smap_staging.KernelSyscallSmapStaging.test_unprivileged_code_and_core_opcodes_remain_closed) ... ok
+2026-12-03T23:30:18.5513968Z test_alias_and_slot_relabeling_rejected_even_across_invalidation (tests.test_hia_x86_kernel_tlb_effects_staging.SingleCpuKernelTlbStaging.test_alias_and_slot_relabeling_rejected_even_across_invalidation) ... ok
+2026-12-03T23:30:18.5515639Z test_balanced_user_and_kernel_addresses (tests.test_hia_x86_kernel_tlb_effects_staging.SingleCpuKernelTlbStaging.test_balanced_user_and_kernel_addresses) ... ok
+2026-12-03T23:30:18.5517493Z test_fail_closed_on_extra_fields_and_unbounded_plans (tests.test_hia_x86_kernel_tlb_effects_staging.SingleCpuKernelTlbStaging.test_fail_closed_on_extra_fields_and_unbounded_plans) ... ok
+2026-12-03T23:30:18.5519248Z test_false_authority_and_unsupported_cpu_modes (tests.test_hia_x86_kernel_tlb_effects_staging.SingleCpuKernelTlbStaging.test_false_authority_and_unsupported_cpu_modes) ... ok
+2026-12-03T23:30:18.5520919Z test_multiple_distinct_pages_and_multiple_mask_windows (tests.test_hia_x86_kernel_tlb_effects_staging.SingleCpuKernelTlbStaging.test_multiple_distinct_pages_and_multiple_mask_windows) ... ok
+2026-12-03T23:30:18.5522445Z test_order_and_refusal_controls (tests.test_hia_x86_kernel_tlb_effects_staging.SingleCpuKernelTlbStaging.test_order_and_refusal_controls) ... ok
+2026-12-03T23:30:18.5524075Z test_repeated_page_requires_exact_plan_dataflow (tests.test_hia_x86_kernel_tlb_effects_staging.SingleCpuKernelTlbStaging.test_repeated_page_requires_exact_plan_dataflow) ... ok
+2026-12-03T23:30:18.5525538Z test_replayed_old_word_cannot_be_cured_by_forged_readback (tests.test_hia_x86_kernel_tlb_effects_staging.SingleCpuKernelTlbStaging.test_replayed_old_word_cannot_be_cured_by_forged_readback) ... ok
+2026-12-03T23:30:18.5527003Z test_stale_full_old_and_untrusted_fields (tests.test_hia_x86_kernel_tlb_effects_staging.SingleCpuKernelTlbStaging.test_stale_full_old_and_untrusted_fields) ... ok
+2026-12-03T23:30:18.5527738Z 
+2026-12-03T23:30:18.5527928Z ----------------------------------------------------------------------
+2026-12-03T23:30:18.5528359Z Ran 39 tests in 0.117s
+2026-12-03T23:30:18.5528516Z 
+2026-12-03T23:30:18.5528627Z OK
+2026-12-03T23:30:18.5740392Z Post job cleanup.
+2026-12-03T23:30:18.6427927Z [command]/usr/bin/git version
+2026-12-03T23:30:18.6464061Z git version 2.56.1
+2026-12-03T23:30:18.6496713Z Temporarily overriding HOME='/home/runner/work/_temp/bc4b4daf-7bda-4325-8c94-ca0a09beeb7a' before making global git config changes
+2026-12-03T23:30:18.6497727Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T23:30:18.6500731Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-03T23:30:18.6539680Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T23:30:18.6572061Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T23:30:18.6863589Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T23:30:18.6886867Z http.https://github.com/.extraheader
+2026-12-03T23:30:18.6905125Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-03T23:30:18.6937530Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T23:30:18.7235666Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T23:30:18.7272794Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T23:30:18.7663069Z Cleaning up orphan processes
+2026-12-03T23:30:18.7973742Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

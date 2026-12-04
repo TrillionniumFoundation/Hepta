@@ -1,0 +1,41 @@
+{
+  "schema": "hepta.fu16.source-helper-static-mismatch.v1",
+  "source": "f407afdc6c19bc08ad8d87441ebac761e1fffa55",
+  "run": 47227856710,
+  "job": 144686821556,
+  "step": 10,
+  "status": "STATIC_SOURCE_MISMATCH_CONFIRMED_ORIGINAL_JOB_LOG_PENDING",
+  "original_job_step_conclusion": "failure",
+  "original_job_still_running": true,
+  "original_job_log_available": false,
+  "original_job_log_retrieval_result": "404 BlobNotFound",
+  "workflow": {
+    "path": ".github/workflows/hia-core.yml",
+    "blob": "1f87493e01f73856efe7cc89de99f8f5554f287a",
+    "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_cold_construction_front tests.test_hia_cold_qualification_helpers"
+  },
+  "original_test": {
+    "path": "tests/test_hia_cold_construction_front.py",
+    "blob": "211a7b644f484b48bf47738af09958a5b9547411",
+    "bytes": 4737,
+    "method": "ColdConstructionFrontTests.test_each_extra_emission_uses_the_same_current_projected_wire",
+    "unconditional_lookup": "calls[role + ':derived-cold-frontend-machine-emission']",
+    "original_invariant": "all FRONT roles share one projected wire between original and derived emission"
+  },
+  "author": {
+    "path": "tools/generate_hia_cold_toolchain_build.py",
+    "blob": "c3df44a2d3cab50bdb23c586ec7ee2b1000e33ac",
+    "bytes": 62377,
+    "dispatch": "frontend_pair invokes frontend_history_pair for FRONTEND_SOURCE_HISTORY roles",
+    "historical_roles": [
+      "seed_front_bulk/core_admission",
+      "seed_front_bulk/json_canonical"
+    ],
+    "actual_derived_call_label": "role + ':derived-current-frontend-machine-emission'",
+    "current_and_historical_wires_separate_by_design": true
+  },
+  "predicted_error": "KeyError: seed_front_bulk/core_admission:derived-cold-frontend-machine-emission",
+  "observed_original_traceback": null,
+  "recommended_repair": "Retain unchanged-role original shared-wire assertions. For the two fully pinned historical-source roles, explicitly verify complete current and reconstructed predecessor identities, each source-to-Core/projector path, independent backend emissions, and all original full-image root equalities; do not drop the roles or loosen whole-byte assertions.",
+  "scope": "Read-only source/AST inspection; no project tests or produced native programs executed; not proof that this is the only failure in the pending original job."
+}
