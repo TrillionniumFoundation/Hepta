@@ -46,21 +46,25 @@ this is a source relation, not an inherited cold qualification.
 The ordinary protocol-03 native Worker installer still produces the real Worker
 entry, six worker profiles, original runtime configuration and original
 nineteen-role controller. At the end of its existing entry recipe it additionally
-publishes the sixteen-tool service as the installation's `hia-mcp-service`, and
-the original fourteen-tool service as `hia-mcp-service-legacy14`. Both are complete
+publishes the sixteen-tool service as `native-mcp/hia-mcp-service`, and the
+original fourteen-tool service as `native-mcp/hia-mcp-service-legacy14`. Both are complete
 native ELF files copied from the authenticated release registry, with their whole
 digests checked during publication. The Worker image construction preceding
 these publications is unchanged. Protocols 01 and 02 retain their complete
 original entry recipes.
 
-The installer also publishes the original new profile and catalog extension,
-plus `native-mcp-profile.json`. This native-produced selection descriptor pins
+The installer publishes the profile and catalog extension under `native-mcp/`,
+plus `native-mcp-profile.json` at the installation root. Installed publication
+names are distinct from the release products retained in the same native owner
+registry. The original duplicate-name refusal remains in force, and importing
+`hia-mcp-service` still retrieves the original fourteen-tool release bytes.
+This native-produced selection descriptor pins
 both installed entries and the two data files, declares protocol 03's default
 sixteen-tool profile and names the separate fourteen-tool compatibility entry.
 The installed default invocation is:
 
 ```text
-INSTALLATION/hia-mcp-service RUNTIME_CONFIG CONFIG_SHA256 CONTROLLER_MANIFEST MANIFEST_SHA256
+INSTALLATION/native-mcp/hia-mcp-service RUNTIME_CONFIG CONFIG_SHA256 CONTROLLER_MANIFEST MANIFEST_SHA256
 ```
 
 `tools/hia_mcp_job_control_v1_profile.py` is a read-only development and acceptance

@@ -266,7 +266,8 @@ class JobControlReleaseTests(unittest.TestCase):
     def test_native_default_selection_has_separate_compatibility_bytes(self):
         products = {installed.DEFAULT_ENTRY: self.products[author.PRODUCTS["hia-mcp-service"]],
                     installed.COMPATIBILITY_ENTRY: self.original["hia-mcp-service"],
-                    author.PROFILE: self.profile_raw, author.EXTENSION: self.products[author.EXTENSION]}
+                    installed.INSTALLED_PROFILE: self.profile_raw,
+                    installed.INSTALLED_EXTENSION: self.products[author.EXTENSION]}
         raw = installed.selection_document(ProfileProjection({}), products)
         admitted = admit_installed_selection(raw, self.profile, sha256(self.profile_raw).hexdigest())
         self.assertEqual(admitted["default_public_tool_count"], 16)
@@ -277,10 +278,34 @@ class JobControlReleaseTests(unittest.TestCase):
             altered[key] = value
             with self.subTest(field=key), self.assertRaises(ValueError):
                 admit_installed_selection(encoded(altered), self.profile, sha256(self.profile_raw).hexdigest())
+        for alias, release in ((installed.INSTALLED_PROFILE, author.PROFILE),
+                               (installed.INSTALLED_EXTENSION, author.EXTENSION)):
+            altered = copy.deepcopy(admitted)
+            altered["files"][release] = altered["files"].pop(alias)
+            with self.subTest(release=release), self.assertRaises(ValueError):
+                admit_installed_selection(encoded(altered), self.profile, sha256(self.profile_raw).hexdigest())
         altered = copy.deepcopy(admitted)
         altered["files"][installed.DEFAULT_ENTRY] = admitted["files"][installed.COMPATIBILITY_ENTRY]
         with self.assertRaises(ValueError):
             admit_installed_selection(encoded(altered), self.profile, sha256(self.profile_raw).hexdigest())
+
+    def test_installed_paths_cannot_shadow_release_products_or_compatibility_import(self):
+        from tools.generate_hia_worker_install_recipes import WorkerRecipe
+        recipe = WorkerRecipe("03")
+        installed.publish_default_mcp(recipe)
+        # The original release names remain live in the same native registry.
+        # Publishing under any of them fails before the entry can be installed.
+        release_names = set(author.PRODUCTS) | set(author.PRODUCTS.values()) | {
+            author.PROFILE, author.EXTENSION}
+        self.assertTrue(set(recipe.published).isdisjoint(release_names))
+        self.assertEqual([payload.decode("ascii") for op, _, _, payload in recipe.nodes if op == 11],
+                         [author.PRODUCTS["hia-mcp-service"], "hia-mcp-service",
+                          author.PROFILE, author.EXTENSION, "selfhost.image.bin"])
+        self.assertEqual(installed.selection_fields()["source_profile"], installed.INSTALLED_PROFILE)
+        self.assertEqual(installed.selection_fields()["catalog_extension"], installed.INSTALLED_EXTENSION)
+        for name in recipe.published:
+            self.assertLessEqual(len(name.encode("ascii")), 127)
+            self.assertFalse(any(part in ("", ".", "..") for part in name.split("/")))
 
     def test_compatibility_worker_entry_recipes_are_complete_original_bytes(self):
         from tools.generate_hia_worker_install_recipes import WorkerRecipe, entry
@@ -308,7 +333,8 @@ class JobControlReleaseTests(unittest.TestCase):
         self.assertEqual(new.nodes[:len(old.nodes)], old.nodes)
         self.assertEqual(new.published[:len(old.published)], old.published)
         self.assertEqual(new.published[len(old.published):], [installed.DEFAULT_ENTRY,
-            installed.COMPATIBILITY_ENTRY, author.PROFILE, author.EXTENSION, installed.INSTALLED_SELECTION])
+            installed.COMPATIBILITY_ENTRY, installed.INSTALLED_PROFILE,
+            installed.INSTALLED_EXTENSION, installed.INSTALLED_SELECTION])
         old.release_dead_views()
         original_recipe = original_entry_input(recipe_path("03", "entry"))
         self.assertEqual(old.binary(), original_recipe)

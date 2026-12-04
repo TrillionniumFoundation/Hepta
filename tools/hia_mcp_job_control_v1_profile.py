@@ -22,7 +22,8 @@ from tools.generate_hia_mcp_job_control_v1 import CONTRACT, NAMES
 from tools.generate_hia_worker_config_json import CONTROLLER_FILES
 from tools.generate_hia_controller_install import ROLE_LIMITS
 from tools.generate_hia_worker_install_mcp_profile import (
-    COMPATIBILITY_ENTRY, DEFAULT_ENTRY, INSTALLED_SELECTION, selection_fields,
+    COMPATIBILITY_ENTRY, DEFAULT_ENTRY, INSTALLED_EXTENSION, INSTALLED_PROFILE,
+    INSTALLED_SELECTION, selection_fields,
 )
 from tools.qualify_hia_mcp_job_control_v1_lifecycle import read_file
 
@@ -153,8 +154,8 @@ def admit_installed_selection(raw, profile, profile_sha256):
     expected = {**selection_fields(), "files": {
         DEFAULT_ENTRY: profile["files"][PRODUCTS["hia-mcp-service"]],
         COMPATIBILITY_ENTRY: profile["original_products"]["hia-mcp-service"],
-        PROFILE: profile_sha256,
-        EXTENSION: profile["files"][EXTENSION],
+        INSTALLED_PROFILE: profile_sha256,
+        INSTALLED_EXTENSION: profile["files"][EXTENSION],
     }}
     require(exact_value(value, expected), "installed default and compatibility selections differ")
     return value
