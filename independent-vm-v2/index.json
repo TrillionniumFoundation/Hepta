@@ -151,8 +151,8 @@
   },
   "whole_gate_status": {
     "Source48": "PASS_COMPLETE_ORIGINAL_GATE on ROG: same F19 base plus eight exact candidate after blobs; original 3 methods / 1189.763 seconds, outer 1189.8222058109823 / 1800 and cleanup5 unchanged",
-    "Source71": "RUNNING on durable ROG: unchanged original source suite, owned1800 / cleanup3, same eight candidate after pins",
-    "Source72": "DEPENDENCY_FAILURE in original F17; missing Source71 report",
+    "Source71": "PASS_COMPLETE_ORIGINAL_GATE on ROG: original suite source, all8 methods and15830 complete derived cases, same8 candidate source pins; owner1256.6026705009863/1800, cleanup3 unchanged",
+    "Source72": "PASS_COMPLETE_ORIGINAL_READER on same ROG producer evidence: original557-byte heredoc and unmodified134716-byte reader;44.90783293300774/1800s; fullVM andunselected15830+lazy",
     "lost_local_previous_candidate_Source3": "UNKNOWN_INFRASTRUCTURE_RESET; not resumed, not counted as product outcome"
   },
   "constraints": {
@@ -167,7 +167,7 @@
     "full_history_reverse_and_forward_controls": true,
     "full_worktree_diff_exactly_eight_files": true
   },
-  "pending": "Await complete original Source71 terminal, then execute its original independent reader. Finish transfer of the full Source48 archive as separately tracked. Frozen product-head CI remains pending.",
+  "pending": "Frozen unified product commit and its original CI remain required. Finish whole Source48 ZIP transfer and whole Source71 raw-stream custody; all original GitHub failures retain their actual outcomes.",
   "source48_run": {
     "session": "dpty-c607556964f57aa3e3737b3cc31e5a0a7120aab6c79edc110f452606d5297f18",
     "idempotency_key": "hia-independent-vm-source48-complete-a0c846c577cc-v2",
@@ -245,7 +245,7 @@
     "session": "dpty-2b9bdb8f7aa1857693f825c103d914026273906194fb750fb7b56df2f3f54315",
     "idempotency_key": "hia-independent-vm-source71-complete-a0c846c577cc-v2",
     "root": "/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2/source71-complete-v2",
-    "status": "RUNNING",
+    "status": "PASS_COMPLETE_ORIGINAL_GATE",
     "command": [
       "/usr/bin/python3",
       "-I",
@@ -261,6 +261,96 @@
     "launch_source": "independent-vm-v2/source71/launch.py",
     "request": "independent-vm-v2/source71/request.json",
     "start": "independent-vm-v2/source71/start.json",
-    "original_Source72_reader_not_yet_run": true
+    "original_Source72_reader_not_yet_run": false,
+    "exit_code": 0,
+    "unittest_tests": 8,
+    "unittest_seconds": 1256.405,
+    "owned_suite_elapsed_seconds": 1256.6026705009863,
+    "outer_elapsed_seconds": 1256.74822210602,
+    "source_stable": true,
+    "complete_terminal": "independent-vm-v2/source71/complete-terminal.json",
+    "complete_log": "independent-vm-v2/source71/complete.log",
+    "complete_events": "independent-vm-v2/source71/events.jsonl",
+    "report": "independent-vm-v2/source71/report.json",
+    "producer_report": "independent-vm-v2/source71/producer-report.json",
+    "suite_report": "independent-vm-v2/source71/suite-report.json",
+    "owner_result": "independent-vm-v2/source71/suite.result.json",
+    "selection_review": "independent-vm-v2/source71/selection-review.json",
+    "all_raw_streams_Git_custody": "PENDING; actual full original Source72 reader has read them in place",
+    "original_F17_GitHub_failure_unchanged": true
+  },
+  "source72_run": {
+    "status": "PASS_COMPLETE_ORIGINAL_READER",
+    "session": "dpty-9a3fa8420e5d790933e9e460074c296a6e8f20954f4a39acef2c9370152279c6",
+    "idempotency_key": "hia-independent-vm-source72-complete-a0c846c577cc-v2",
+    "exit_code": 0,
+    "elapsed_seconds": 44.90783293300774,
+    "original_timeout_minutes": 30,
+    "wrapper_cleanup_grace_seconds": 3,
+    "original_heredoc": {
+      "bytes": 557,
+      "git_blob": "c517c5144786ec0e5cafcda41a3a856cf7a179b4",
+      "sha256": "1ddfd82cf7bd719b693333372480cefbfd2ae56e70d878eae8b79d8441d9bec4"
+    },
+    "original_reader": {
+      "bytes": 134716,
+      "git_blob": "7c9d7cb74a8840ec82471dc5dfa5fed21e1bf65b",
+      "sha256": "4789a2208277664d9e3cbe568a991c1fb214881d015548aa53c5e307f802de36"
+    },
+    "producer_report": {
+      "bytes": 154659,
+      "git_blob": "38229b9665f00839672e5fed529828504305faa0",
+      "sha256": "2f9bf8d72ebb8a607b270565c6e917b8672f963f944754043d7ad773d2e4e233"
+    },
+    "producer_report_unchanged": true,
+    "source_stable": true,
+    "source_before": {
+      "tests/hia_bootstrap_observer_recovery_history.py": "5cd5b4b6b38fa33341f9f59f4e7a4b62083c49ce5041f861d8ed5893499ecb00",
+      "tests/hia_independent_vm.py": "c32c0ada051583acfd82673739c5cb379569ca4eb620b263dab99a343ea98aee",
+      "tests/hia_service_bootstrap_observer.py": "878e2bbaea75d68191535e4aad97cae98062cbed65e99176fa125dbb1e7dc884",
+      "tests/hia_service_bootstrap_support.py": "4ac2456767750fe837d79905d705763db31c2ae111426495c31a218c2a567dab",
+      "tests/hia_slot_operations_observer.py": "2ebde93fb80a04e0ab0456e5c1e00f937bafc4b844f8d39c4cfd0e9029a7568c",
+      "tests/test_hia_bootstrap_observer_exception_retention.py": "be1fa98719c13d9becd8ef0e37b3c330134db480da488a5026b649d9cbf3b82d",
+      "tests/test_hia_slot_vm_oracle_independence.py": "76b706fc85ff468602617dfe1f97e54ee30908a21db97dbf7842f3399cd8f871",
+      "tools/build_hia_slot_operations.py": "30aee808d6a1ab1f09ca86fae3cbf95ddf90dfd4c133af0e662f00c7086108b0"
+    },
+    "source_after": {
+      "tests/hia_bootstrap_observer_recovery_history.py": "5cd5b4b6b38fa33341f9f59f4e7a4b62083c49ce5041f861d8ed5893499ecb00",
+      "tests/hia_independent_vm.py": "c32c0ada051583acfd82673739c5cb379569ca4eb620b263dab99a343ea98aee",
+      "tests/hia_service_bootstrap_observer.py": "878e2bbaea75d68191535e4aad97cae98062cbed65e99176fa125dbb1e7dc884",
+      "tests/hia_service_bootstrap_support.py": "4ac2456767750fe837d79905d705763db31c2ae111426495c31a218c2a567dab",
+      "tests/hia_slot_operations_observer.py": "2ebde93fb80a04e0ab0456e5c1e00f937bafc4b844f8d39c4cfd0e9029a7568c",
+      "tests/test_hia_bootstrap_observer_exception_retention.py": "be1fa98719c13d9becd8ef0e37b3c330134db480da488a5026b649d9cbf3b82d",
+      "tests/test_hia_slot_vm_oracle_independence.py": "76b706fc85ff468602617dfe1f97e54ee30908a21db97dbf7842f3399cd8f871",
+      "tools/build_hia_slot_operations.py": "30aee808d6a1ab1f09ca86fae3cbf95ddf90dfd4c133af0e662f00c7086108b0"
+    },
+    "readback": {
+      "construction_scope": "SOURCE_AND_VM_ONLY",
+      "method_count": 8,
+      "ordered_ids": [
+        "tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests.test_complete_protocol_graph_and_effect_set",
+        "tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests.test_five_original_definitions_signatures_and_retained_prefix",
+        "tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests.test_historical_service_inverse_refuses_changed_physical_input",
+        "tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests.test_packaged_source_and_complete_original_caller_scope",
+        "tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests.test_reviewed_scope_proof_matches_physical_captures_and_independent_reader",
+        "tests.test_hia_service_bootstrap_qualification.ServiceBootstrapQualificationSourceTests.test_01_generated_complete_graph_original_sources_and_actual_profile_limits",
+        "tests.test_hia_service_bootstrap_qualification.ServiceBootstrapQualificationSourceTests.test_02_complete_prior_originals_and_all_derived_faults_through_VM",
+        "tests.test_hia_service_bootstrap_qualification.ServiceBootstrapQualificationSourceTests.test_03_complete_unselected_public_domain_and_lazy_empty_refusal"
+      ],
+      "pin": {
+        "bytes": 2006,
+        "git_blob": "048b99eb672c099333a4743cd6ace7d4e04fe190",
+        "sha256": "7fb40e5c6d24237e530d1e77363be6eb8bf7972dcd405c8a89de2f169b0d02c8"
+      },
+      "status": "PASS_READBACK_ONLY",
+      "suite": "source",
+      "whole_native_stack_qualified": false
+    },
+    "report": "independent-vm-v2/source72/report.json",
+    "complete_terminal": "independent-vm-v2/source72/complete-terminal.json",
+    "independent_readback": "independent-vm-v2/source72/independent-readback.json",
+    "scope": "SOURCE_AND_VM_ONLY",
+    "whole_native_stack_qualified": false,
+    "ROG_CPU_released": true
   }
 }
