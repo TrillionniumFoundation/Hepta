@@ -12,8 +12,14 @@ from tools.generate_hia_job_control_v1_release import EXTENSION, PRODUCTS, PROFI
 from tools.generate_hia_mcp_job_control_v1 import CONTRACT
 
 
-DEFAULT_ENTRY = "hia-mcp-service"
-COMPATIBILITY_ENTRY = "hia-mcp-service-legacy14"
+# Release products and installed publications share the native owner's registry.
+# An installed path must have its own name so publication cannot shadow the
+# original release entry later imported for compatibility.
+INSTALLED_DIRECTORY = "native-mcp"
+DEFAULT_ENTRY = INSTALLED_DIRECTORY + "/hia-mcp-service"
+COMPATIBILITY_ENTRY = INSTALLED_DIRECTORY + "/hia-mcp-service-legacy14"
+INSTALLED_PROFILE = INSTALLED_DIRECTORY + "/" + PROFILE
+INSTALLED_EXTENSION = INSTALLED_DIRECTORY + "/" + EXTENSION
 INSTALLED_SELECTION = "native-mcp-profile.json"
 INSTALLED_SCHEMA = "hepta.hia.installed-native-mcp-selection.v1"
 INSTALLED_ARGUMENTS = ["runtime_config", "runtime_config_sha256",
@@ -31,8 +37,8 @@ def selection_fields():
         "compatibility_executable": COMPATIBILITY_ENTRY,
         "compatibility_release_member": "hia-mcp-service",
         "compatibility_public_tool_count": 14,
-        "source_profile": PROFILE,
-        "catalog_extension": EXTENSION,
+        "source_profile": INSTALLED_PROFILE,
+        "catalog_extension": INSTALLED_EXTENSION,
         "runtime_config": "runtime-config.json",
         "runtime_arguments": INSTALLED_ARGUMENTS,
         "controller_schema": "hepta.hia.mcp.controller.v26",
@@ -58,8 +64,8 @@ def publish_default_mcp(recipe):
     sources = {
         DEFAULT_ENTRY: PRODUCTS["hia-mcp-service"],
         COMPATIBILITY_ENTRY: "hia-mcp-service",
-        PROFILE: PROFILE,
-        EXTENSION: EXTENSION,
+        INSTALLED_PROFILE: PROFILE,
+        INSTALLED_EXTENSION: EXTENSION,
     }
     products = {}
     for name, source in sources.items():
