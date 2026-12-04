@@ -1,0 +1,67 @@
+{
+  "schema": "hia.audit.agent-proof.original-native-failure-and-review-stop.v1",
+  "as_of_utc": "2026-12-04T21:35:00Z",
+  "original_job": "ai395:1a242d8dd9c-e37d-b4a7",
+  "original_result": "failed exit 1 before raw prover and unittest; first actual native v1 anchor BAD=4294967293, expected 1296",
+  "source_ref": "31d0243bb21602af401ed578d94c701997ed245c",
+  "normal_native_components_constructed": 8,
+  "raw_prover_and_unittest_reached": false,
+  "original_payload": {
+    "bytes": 32421,
+    "sha256": "f8130fb7cbf1499e929546d64f61f5819a0432f33c2773b164ff3988420e45a1",
+    "actual_core_offset": 31944,
+    "actual_core_bytes": 476,
+    "actual_core_sha256": "432cfc9d70ac001921c4c162c6fbce0ec72475580278bf95d80e77bf82e57a7d"
+  },
+  "original_fixture": {
+    "capacity_bytes": 4096,
+    "workspace_bytes": 33554432
+  },
+  "existing_production_roles": {
+    "machine": {
+      "mode": 44,
+      "mode_name": "REGISTER_LAYOUT_MODE",
+      "scratch_bytes": 16777216,
+      "workspace_bytes": 134217728
+    },
+    "proof_scope": {
+      "mode": 33,
+      "mode_name": "ARTIFACT_DIAGNOSTIC_MODE",
+      "scratch_bytes": 4194304,
+      "workspace_bytes": 23076928
+    }
+  },
+  "unchanged_existing_guards": {
+    "decoder_depth": 128,
+    "decoder_scratch_minimum": 6320,
+    "payload_key_bound": 8106,
+    "payload_hash_table_slots": 16384,
+    "payload_duplicate_key_scratch_minimum": 131072
+  },
+  "source_model_causal_analysis": "The original 4096-byte component fixture fails the existing decoder scratch guard before selector/Core digest logic. Existing production machine ABI allocates sufficient scratch/workspace. Source-model traces with the unchanged original payload support this explanation; no corrected native result exists.",
+  "corrected_native_result_qualified": false,
+  "whole_installed_hia_only_closure": false,
+  "automatic_review_stop": {
+    "status": "platform flagged subtask for possible cybersecurity risk",
+    "exact_triggering_tool_or_operation_provided": false,
+    "scope_frozen": "Two component fixture changes and subsequent native dispatch; do not transfer the blocked action to another agent for retry",
+    "last_known_native_job": "ai395:1a242d8dd9c-e37d-b4a7",
+    "all_39_frozen_files_unchanged": true,
+    "two_fixture_files_equal_original_frozen_bytes": true,
+    "local_absence_does_not_prove_global_absence_of_other_jobs": true,
+    "prior_separate_anonymous_loader_authoring_block_preserved": true
+  },
+  "original_readonly_reviews": [
+    {
+      "file": "review.json",
+      "bytes": 4744,
+      "sha256": "24b515a7af0358ffc64a809099ed6acf58b44d1f1fc7e6832cf97bf8cbbf0f22"
+    },
+    {
+      "file": "stop-existing-evidence.json",
+      "bytes": 19205,
+      "sha256": "d74fd7d20325d55a309403f8cac642228bbba919a4389547c58ce569b9c2bf1f"
+    }
+  ],
+  "all_blockers_closed": false
+}

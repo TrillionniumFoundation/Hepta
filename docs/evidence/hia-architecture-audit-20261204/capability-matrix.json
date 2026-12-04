@@ -1,6 +1,6 @@
 {
   "schema": "hepta.audit.capability-matrix.v1",
-  "as_of_utc": "2026-12-04T20:55:00Z",
+  "as_of_utc": "2026-12-04T21:35:00Z",
   "purpose": "Audit evidence index, not runtime discovery authority, execution authorization, or a qualification receipt.",
   "all_blockers_closed": false,
   "source_identities": {
@@ -17,8 +17,10 @@
     "runtime_main_repair": "0a894de999fbbe5c4da65d0bfdf54eee422fa9e5",
     "runtime_owned_child_exit_fix": "55ad305e243b6addca01004eff86ecc04874f3ff",
     "runtime_archive_source_e54": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
-    "runtime_current_native_candidate": "9e13ee817116668ecc5b6118bee7813ee188e78b",
-    "runtime_unreferenced_uri_successor": "7ae9cb7ff5e653318040bdfb627b1533877fd775"
+    "runtime_current_native_candidate": "7ae9cb7ff5e653318040bdfb627b1533877fd775",
+    "runtime_prior_native_candidate": "9e13ee817116668ecc5b6118bee7813ee188e78b",
+    "runtime_published_uri_successor": "7ae9cb7ff5e653318040bdfb627b1533877fd775",
+    "hepta_collection_sha_source_candidate": "8b284fb584bf9c414b509a1511430e924aed9137"
   },
   "language": {
     "independent_syntax_and_core": true,
@@ -60,7 +62,8 @@
       "elapsed_seconds": 61.166928350925446,
       "cases_completed": 0,
       "installed_MCP_reached": false,
-      "evidence": "delivery-d67ad-public-gate-failure.json"
+      "evidence": "delivery-d67ad-public-gate-failure.json",
+      "cleanup_seconds": 3
     },
     "runtime_9e_common_cold": {
       "status": "FAILED_INTERNAL_180_SECOND_DEADLINE",
@@ -95,6 +98,55 @@
       "job": 145319191252,
       "status_at_last_observation": "in_progress",
       "full_qualification": false
+    },
+    "runtime_7ae_common_cold": {
+      "status": "FAILED_ORIGINAL_60_PHASE_COLD_STEP",
+      "run": 47426049987,
+      "job": 145366722020,
+      "release_and_MCP_skipped": true,
+      "original_failure_details_under_readback": true,
+      "original_deadlines_unchanged": true,
+      "new_run_requested": false,
+      "evidence": "runtime7ae-publication-and-ci.json"
+    },
+    "runtime_7ae_historical_public58_preparation": {
+      "run": 47426050106,
+      "job": 145366724370,
+      "status": "SUCCESS",
+      "archive_status": "SUCCESS",
+      "original_partition_count": 11,
+      "original_partition_status_at_snapshot": "in_progress",
+      "whole_partition_qualification": false,
+      "current_installed_qualification": false,
+      "evidence": "runtime7ae-publication-and-ci.json"
+    },
+    "runtime_7ae_installed_qualification": {
+      "status": "NOT_ACCEPTED_FOR_THIS_HEAD",
+      "full_qualification": false,
+      "inherits_runtime_9e_installed_campaign": false,
+      "evidence": "runtime7ae-publication-and-ci.json"
+    },
+    "hepta_collection_sha_source_candidate": {
+      "source": "8b284fb584bf9c414b509a1511430e924aed9137",
+      "tree": "cbb035d88910457f1ad2f663ae0efc75ef462cf1",
+      "parent": "31d0243bb21602af401ed578d94c701997ed245c",
+      "automatic_source_derivation": {
+        "run": 47429743858,
+        "job": 145379579259,
+        "status_at_snapshot": "in_progress"
+      },
+      "formal_push": {
+        "run": 47429743915,
+        "native_owner_construction": "FAILED",
+        "original_evidence_read_in_progress": true,
+        "new_run_requested": false
+      },
+      "own_complete_cold_qualified": false,
+      "installed_qualified": false,
+      "evidence": [
+        "collection-sha-source-manifest.json",
+        "collection-sha-normal-author-original.json"
+      ]
     }
   },
   "proof_layers": [
@@ -169,8 +221,12 @@
       "whole_installed_hia_only_closure": false,
       "evidence": [
         "agent-proof-runtime-route-scope.json",
-        "agent-proof-installed-native-scope.json"
-      ]
+        "agent-proof-installed-native-scope.json",
+        "agent-proof-native-failure-and-review-stop.json"
+      ],
+      "new_host_consumer_bridge_original_native_job": "ai395:1a242d8dd9c-e37d-b4a7",
+      "new_host_consumer_bridge_original_native_status": "FAILED_FIRST_V1_ANCHOR",
+      "new_host_consumer_bridge_continuation_status": "FROZEN_AFTER_PLATFORM_REVIEW_STOP"
     }
   ],
   "claims_not_established": [
@@ -266,7 +322,9 @@
       "earlier_head": "a911119a803123967b7ca5f9784334a51c29c615",
       "actual_prospective_merge": "55b8936871a509ec6383b60eec825f4fa106cc82",
       "common_native_original_status": "failed",
-      "native_prepare_original_status": "failed_before_directory_packer_output"
+      "native_prepare_original_status": "failed_before_directory_packer_output",
+      "full_rust_push_head_and_prospective_merge_gate": "SUCCESS for exact9e original push47412410118/job145319153757 and PR47412421073/head145319190895/actual-merge145319191515. All-features2703/44skip and no-default2661/32skip on all three; original fmt/check/clippy/release/post-gates complete. No native/common/installed qualification is inferred.",
+      "rust_evidence": "runtime9e-complete-rust-ci.json"
     },
     {
       "repository": "hepta-runtime",
@@ -305,9 +363,65 @@
       "source_files": 3,
       "complete_Git_readback": true,
       "REA_ledger_byte_identical": true,
-      "full_exact_head_and_prospective_merge_gate": "Both nextest configurations succeeded on original push/head/merge; release and following gates still running at snapshot.",
+      "full_exact_head_and_prospective_merge_gate": "SUCCESS for exact55ad original PR47406715602/head145299122557 and actual-merge145299123077; original push47406669167 also SUCCESS. All-features2651/44skip and no-default2610/32skip; original fmt/check/clippy/release/post-gates complete.",
       "original_AB": "b050 UNKNOWN; not replayed",
-      "full_native_product_qualification": false
+      "full_native_product_qualification": false,
+      "actual_prospective_merge": "8da83d7a41b24b7e3cd25792eb7e07311d4de2e7",
+      "postspawn_cases_per_profile": 19,
+      "rust_evidence": "runtime55ad-complete-ci.json"
+    },
+    {
+      "repository": "hepta-runtime",
+      "PR": 385,
+      "head": "7ae9cb7ff5e653318040bdfb627b1533877fd775",
+      "tree": "1c927129ffca35fea5ee6b71eb3d220b536b60f3",
+      "parent": "9e13ee817116668ecc5b6118bee7813ee188e78b",
+      "scope": "Current URI repair plus exact complete two-file historical input relation; original frozen source domains retained",
+      "stacked_base_PR": 382,
+      "branch": "fix/hia-native-uri-source-contract-20261204-b97a4df5",
+      "published": true,
+      "source_files": 8,
+      "complete_Git_readback": true,
+      "prior_native_candidate_ref_changed": false,
+      "actual_prospective_merge": "a3f598906f0433d2851af8cb559e4e1b657b5813",
+      "complete_source_gate": "PASS for original b44e: 194 unique controls, normal materialization, two actual source identities and complete terminal source readback; source-only",
+      "rust_gate_at_snapshot": "IN_PROGRESS for original push47425999778 and PR47426050092; no inherited c210/55ad/9e pass",
+      "historical_public58_prepare_at_snapshot": "SUCCESS; 11 original partitions in progress",
+      "common_native_original_status": "FAILED_ORIGINAL_COLD_STEP",
+      "full_installed_qualification": false,
+      "whole_native_product_qualification": false,
+      "evidence": [
+        "runtime7ae-complete-source-original.json",
+        "runtime7ae-publication-and-ci.json"
+      ]
+    },
+    {
+      "repository": "Hepta",
+      "PR": 1180,
+      "head": "8b284fb584bf9c414b509a1511430e924aed9137",
+      "tree": "cbb035d88910457f1ad2f663ae0efc75ef462cf1",
+      "parent": "31d0243bb21602af401ed578d94c701997ed245c",
+      "scope": "Collection SHA source candidate with normal generated output and original controls; subsequent native construction remains separately qualified",
+      "normal_generated_files": 5,
+      "normal_source_author_complete": true,
+      "original_controls_passed": 11,
+      "automatic_source_derivation": {
+        "run": 47429743858,
+        "job": 145379579259,
+        "status_at_snapshot": "in_progress"
+      },
+      "formal_push": {
+        "run": 47429743915,
+        "native_owner_construction": "FAILED",
+        "original_evidence_read_in_progress": true,
+        "new_run_requested": false
+      },
+      "whole_cold_qualified": false,
+      "whole_installed_qualification": false,
+      "evidence": [
+        "collection-sha-source-manifest.json",
+        "collection-sha-normal-author-original.json"
+      ]
     }
   ],
   "earlier_ec98_private_release": {
@@ -329,7 +443,31 @@
       "hosted_compatibility_controls_passed": 26,
       "seven_new_normal_authors_complete": true,
       "new_native_bridge_component_qualified": false,
-      "whole_installed_hia_only_closure": false
+      "whole_installed_hia_only_closure": false,
+      "new_native_bridge_original_job": "ai395:1a242d8dd9c-e37d-b4a7",
+      "new_native_bridge_original_result": {
+        "status": "FAILED",
+        "exit_code": 1,
+        "timed_out": false,
+        "compiled_components": 8,
+        "first_case": "v1 hosted actual-Core anchor",
+        "returned_u32": 4294967293,
+        "expected_u32": 1296,
+        "planned_raw_prover_and_unittest_stages_reached": false
+      },
+      "new_native_bridge_source_model_explanation": "The original component fixture used 4096 bytes, below the unchanged decoder depth scratch minimum6320. Existing production machine role uses16MiB scratch/128MiB workspace; source model with original payload reaches1296 under that ABI. This is not a corrected native pass.",
+      "new_native_bridge_continuation": {
+        "status": "FROZEN_AFTER_PLATFORM_REVIEW_STOP",
+        "platform_message": "flagged for possible cybersecurity risk",
+        "triggering_tool_operation_details_provided": false,
+        "two_fixture_files_still_equal_original_frozen_source": true,
+        "all_39_frozen_files_unchanged": true,
+        "parent_or_other_agent_retry_authorized": false,
+        "new_continuation_known_from_retained_evidence": false,
+        "absence_of_unreported_remote_job_asserted": false,
+        "new_native_result_claimed": false
+      },
+      "evidence": "agent-proof-native-failure-and-review-stop.json"
     },
     "runtime_current_tuple_and_retained_owner": {
       "actual_tuple_commit": "4f73b6393b2ef9b691883f2b83d7fe01c5e151b9",
@@ -344,9 +482,15 @@
       "actual_errno": 2,
       "owned_pidfd_present": true,
       "try_wait_was_nonterminal": true,
-      "behavioral_fix_qualified": false,
-      "new_source_prepared": "Three source files reviewed; only typed /proc/exe ENOENT with original owned Child and pidfd may wait for real terminal under original deadline/cancel/stop. Original proof and cleanup bytes unchanged.",
-      "original_new_code_AB": "ai395:1a242731839-e37d-b050 UNKNOWN; no replay and no test PASS claimed"
+      "behavioral_fix_qualified": true,
+      "new_source_prepared": "Three source files published in exact55ad and separately ported to exact9e; only typed /proc/exe ENOENT with the original owned Child and pidfd may wait for real terminal under the original deadline/cancel/stop. Original proof and cleanup bytes unchanged.",
+      "original_new_code_AB": "ai395:1a242731839-e37d-b050 UNKNOWN; no replay and no test PASS claimed",
+      "qualification_scope": "Exact55ad and exact9e complete Rust CI gates, including all19 postspawn cases in each feature profile. This does not reclassify original b050 UNKNOWN or qualify an installed runtime.",
+      "installed_runtime_fix_verified": false,
+      "evidence": [
+        "runtime55ad-complete-ci.json",
+        "runtime9e-complete-rust-ci.json"
+      ]
     },
     "archive_owner_control_source": {
       "current_prepare_bytes": 85364,
@@ -368,13 +512,79 @@
       "head": "7ae9cb7ff5e653318040bdfb627b1533877fd775",
       "tree": "1c927129ffca35fea5ee6b71eb3d220b536b60f3",
       "parent": "9e13ee817116668ecc5b6118bee7813ee188e78b",
-      "refs_changed": false,
-      "source_controls_passed": 17,
+      "source_controls_passed": 194,
       "complete_source_job": "ai395:1a242d043b1-e37d-b44e",
-      "complete_source_status": "normal materialization running; no full terminal result recorded",
+      "complete_source_status": "PASS_COMPLETE_SOURCE_ONLY",
       "rust_qualified": false,
       "installed_qualified": false,
-      "evidence": "runtime7ae-uri-source-identity.json"
+      "evidence": [
+        "runtime7ae-complete-source-original.json",
+        "runtime7ae-publication-and-ci.json"
+      ],
+      "published": true,
+      "PR": 385,
+      "branch": "fix/hia-native-uri-source-contract-20261204-b97a4df5",
+      "prior_native_candidate_ref_changed": false,
+      "actual_prospective_merge": "a3f598906f0433d2851af8cb559e4e1b657b5813",
+      "standalone_original_source_controls_passed": 17,
+      "source_controls_by_original_CLI": {
+        "prepare": 140,
+        "transport": 16,
+        "partition": 38
+      },
+      "standalone_controls_not_added_to_194": true,
+      "complete_source_exit_code": 0,
+      "complete_source_elapsed_seconds": 662.2707136198878,
+      "normal_materialize_elapsed_seconds": 609.8082505380735,
+      "source_partition_identity_checks_passed": 2,
+      "source_partition_identity_seconds": 7.321486451197416,
+      "materialize_identity_terminal_stage_seconds": 619.9276556549594,
+      "original_source_phase_budgets_seconds": {
+        "controls_and_source": 300,
+        "materialize_and_identity": 900,
+        "cleanup": 3
+      },
+      "complete_source_files": 29891,
+      "complete_source_bytes": 1184849821,
+      "complete_source_terminal_readback_equal": true,
+      "final_echild": true,
+      "rust_original_runs": {
+        "push": 47425999778,
+        "pull_request": 47426050092,
+        "status_at_snapshot": "in_progress"
+      },
+      "historical_public58_preparation": {
+        "run": 47426050106,
+        "job": 145366724370,
+        "status": "SUCCESS",
+        "original_partitions": 11,
+        "partition_status_at_snapshot": "in_progress"
+      },
+      "common_original_cold": {
+        "run": 47426049987,
+        "job": 145366722020,
+        "status": "FAILED"
+      },
+      "whole_native_product_qualified": false,
+      "earlier_source_identity_evidence": "runtime7ae-uri-source-identity.json"
+    },
+    "collection_sha_normal_author": {
+      "source_commit": "8b284fb584bf9c414b509a1511430e924aed9137",
+      "source_tree": "cbb035d88910457f1ad2f663ae0efc75ef462cf1",
+      "source_parent": "31d0243bb21602af401ed578d94c701997ed245c",
+      "normal_generated_files": 5,
+      "original_controls_passed": 11,
+      "normal_author_complete": true,
+      "whole_cold_qualified": false,
+      "whole_installed_qualification": false,
+      "automatic_derivation_running": true,
+      "formal_native_owner_construction_failed": true,
+      "original_evidence_under_readback": true,
+      "evidence": [
+        "collection-sha-source-manifest.json",
+        "collection-sha-normal-author-original.json"
+      ]
     }
   }
 }
+

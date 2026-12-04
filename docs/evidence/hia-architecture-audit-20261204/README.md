@@ -1,5 +1,7 @@
 # 审计证据索引
 
+最新结果：[2026-12-04 16:35 EST 快照](checkpoint-20261204-2135.md)。#384 和 9e 完整 Rust 门已通过，7ae 完整来源门通过并发布 #385，集合安装器正常 SHA 绑定修复发布 #1180；产品冷启动、完整安装、Agent 证明桥与平台资格继续分别验收。
+
 最新已核结果见 [2026-12-04 15:55 EST 更新](checkpoint-20261204-2055.md)。[15:21 EST 记录](checkpoint-20261204-2021.md)作为较早快照保留；后续结果按各自提交与原任务解释。
 
 本目录配合 [HIA 全仓架构审计](../../HIA_ARCHITECTURE_AUDIT_20261204.md)。这些文件是保留原始身份与摘要的审计材料，不是运行时 discovery、执行授权或新的产品资格凭据。`pass` 必须按各文件写明的源码、运行和范围解释。
@@ -30,7 +32,7 @@
 
 D″ 的新冷构建原件另见 [delivery-d67ad-cold-original.json](delivery-d67ad-cold-original.json) 和含无损 owner receipt 的 [delivery-d67ad-cold-evidence.json](delivery-d67ad-cold-evidence.json)。自身 cold 与原生 03–07 阶段已通过；原 public gate 随后在普通安装超过原 60 秒，整体失败，后续 MCP 未验收。
 
-SSH 退出窗口修复的精确三个已发布源码、静态 REA no-op 与原 UNKNOWN 身份见 [runtime-ssh-exit-window-public-source.json](runtime-ssh-exit-window-public-source.json)；[Runtime #384](https://github.com/TrillionniumFoundation/hepta-runtime/pull/384) 的完整 Rust 门禁仍待自己的结果。
+SSH 退出窗口修复的精确三个已发布源码、静态 REA no-op 与原 UNKNOWN 身份见 [runtime-ssh-exit-window-public-source.json](runtime-ssh-exit-window-public-source.json)；[Runtime #384](https://github.com/TrillionniumFoundation/hepta-runtime/pull/384) 的精确 head 与实际 merge 完整 Rust 门现已全部通过，见[完整原记录](runtime55ad-complete-ci.json)。
 
 ## 新增完整原件与后继源码记录
 
@@ -80,3 +82,27 @@ SSH 退出窗口修复的精确三个已发布源码、静态 REA no-op 与原 U
 - [Runtime #383](https://github.com/TrillionniumFoundation/hepta-runtime/pull/383)：URI authority 与含 @ 的路径正确分离。
 
 原始超时、UNKNOWN、取消拒绝、负优化结果和前置环境失败均保留。新的代码、不同运行、其他分支上的 PASS 不会改变这些原记录的结果。
+
+## 16:35 EST 新增原件
+
+| 文件 | 内容与资格范围 |
+| --- | --- |
+| [runtime55ad-complete-ci.json](runtime55ad-complete-ci.json) | #384 精确 head/实际 merge 两套完整 Rust 门与原全日志身份 |
+| [runtime55ad-root-ci-readback.json](runtime55ad-root-ci-readback.json) | 根独立 Git 对象、原 jobs 全步骤与日志验证 |
+| [runtime9e-complete-rust-ci.json](runtime9e-complete-rust-ci.json) | 9e push/head/实际 merge 三套完整 Rust 门；不替代原生业务 |
+| [runtime7ae-complete-source-original.json](runtime7ae-complete-source-original.json) | 194 项原来源控制、正常 materialize、真实两套 root identity 与完整回收 |
+| [runtime7ae-publication-and-ci.json](runtime7ae-publication-and-ci.json) | #385 真实发布、来源门、historical58 preparation 与 common 失败的不同范围 |
+| [collection-sha-verify-ab-original.json](collection-sha-verify-ab-original.json) | 已有安装器同包 verify 原 A/B，约43.2%单次wall减少；不是新完整安装资格 |
+| [collection-sha-normal-author-original.json](collection-sha-normal-author-original.json) | 原正常来源作者全过程与五个生成变化 |
+| [collection-sha-source-controls-original.json](collection-sha-source-controls-original.json) | 原11项来源控制PASS、全部8700路径前后相同 |
+| [collection-sha-source-manifest.json](collection-sha-source-manifest.json) | 五个完整 before/after SHA、Git blob与原资格域 |
+| [collection-sha-root-byte-review.json](collection-sha-root-byte-review.json) | 根逐范围正逆、作者AST逆与contract双pin审查 |
+| [collection-sha-publication.json](collection-sha-publication.json) | #1180 实际新F/parent/tree/branch身份 |
+| [directory-copy-component-original.json](directory-copy-component-original.json) | 原预算旧/新都PASS、相同输出；约2.07%且未复现旧CI kill |
+| [directory-copy-component-review.json](directory-copy-component-review.json) | 独立只读f28/边界/预算审查，整线扩展停止 |
+| [cold-cost-review.md](cold-cost-review.md) | 原60计划、30日志、调度/归档/摘要路径及已有负优化的成本边界 |
+| [cold-cost-static-derived.json](cold-cost-static-derived.json) | 全60计划静态opcode与原保留前缀的完整派生数据 |
+| [f31d-original-master-timing-decoded.json](f31d-original-master-timing-decoded.json) | F31d既有成功master收据按exact source布局解码；不是CPU profile |
+| [d67-original-master-timing-decoded.json](d67-original-master-timing-decoded.json) | D67既有成功master收据完整身份、计划与归档校核 |
+| [archive-getter-original-report.json](archive-getter-original-report.json) | 同一baseline旧getter内联波动结果；不重复宣称稳定加速 |
+| [agent-proof-native-failure-and-review-stop.json](agent-proof-native-failure-and-review-stop.json) | b4a7第一个native anchor失败、来源模型解释与平台审查冻结范围 |

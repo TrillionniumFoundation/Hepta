@@ -1,6 +1,6 @@
 # HIA 全仓架构、闭环与安全审计（2026-12-04）
 
-> 最新已核结果见 [2026-12-04 15:55 EST 更新](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2055.md)：包括两组完整 Rust 门、D″ 原 public gate 失败、9e 原 cold 与目录打包失败的完整原件，以及正在验证的 URI 后继和纯 HIA Agent 证明链。各记录保留自己的源码和时间范围。
+> 最新核验快照见 [2026-12-04 16:35 EST 更新](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2135.md)：SSH 修复与 9e 完整 Rust 门已通过，URI 后继完成全来源门并发布 #385，安装器 SHA 绑定修复已发布 #1180；新原生冷启动失败及 Agent 证明桥的平台拦截均如实保留。此前 [15:55 EST 快照](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2055.md)继续保留原时间范围。
 
 ## 结论
 
@@ -13,6 +13,16 @@ HIA 已经是一门具有独立语法、类型、Core 语义和直接机器码�
 本次工作已经提交具体代码修复，且仍在推进原始失败的诊断、原生部件实验和完整 Rust 门禁。**本报告不是所有 blocker 已闭合的声明。**
 
 可复查的摘要、原始报告身份、逐项证明边界及机读能力矩阵见[证据索引](evidence/hia-architecture-audit-20261204/README.md)。
+
+## 2026-12-04 16:35 EST：已推进的闭合与剩余门
+
+[Runtime #384](https://github.com/TrillionniumFoundation/hepta-runtime/pull/384) 的 SSH 退出窗口修复已完成精确 head 与实际 merge 两套完整 Rust 检查，各自 2651/2610 个测试通过；[Runtime #382](https://github.com/TrillionniumFoundation/hepta-runtime/pull/382) 的 `9e` 在 push、head、实际 merge 三套完整 Rust 门中各自 2703/2661 通过。两组各自的 fmt/check/clippy/release 与后续检查均已成功。保留的 skip 数、完整日志与真实 parent/tree 见[本次快照](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2135.md)。原 UNKNOWN 和原生业务失败没有被这些结果覆盖。
+
+[Hepta #1180](https://github.com/TrillionniumFoundation/Hepta/pull/1180) 已将集合安装器的 SHA 选择改为已有的 `cold_sha256_stream`。原同包组件 A/B 返回相同 182-byte 校验结果，wall 从 41.798 秒变为 23.754 秒，约减少 43.2%；该测量仅适用于这次 verify 组件比较。新源码通过正常作者的九项检查、双次确定性生成和原十一项来源控制；五个发布文件完整回读一致。新提交 `8b284fb584bf9c414b509a1511430e924aed9137` 的原自动来源与七阶段工具构造已运行；该 workflow 明确不含完整 60-phase cold，缺失的 cold replay 需单独执行，新发行包安装与 MCP 也尚待资格。
+
+[Runtime #385](https://github.com/TrillionniumFoundation/hepta-runtime/pull/385) 将已经通过 main Rust 门的完整 URI parser 正常接入当前原生来源关系。它完成 194 项完整来源控制及原预算内的正常 materialize，全部 29891 来源文件前后相同；自己的完整 Rust 门仍独立运行。该分支的历史 public58 完整构建已通过，但目标 F31d/D67 common cold 再次失败，后继发布和 MCP 被跳过。两条链路分别保留。
+
+目录复制候选只显示约 2.07% 的单次组件改善，旧版同预算也通过，故未扩大为整线修改；同一 archive baseline 的 getter 内联旧实验也未显示稳定收益。纯 HIA Agent 证明桥在原 native 第一个 anchor 遇到 fixture scratch 边界错误，只有来源模型解释、没有更正后 native PASS；平台随后以 possible cybersecurity risk 拦截子任务，两个 fixture 的修改和后续 native 派发已冻结。继续推进的工作是安装器新实际提交的闭环、冷启动原件成本分析、现有原 CI 的完整结果与未闭合的平台能力。
 
 ## 1. 审计对象与方法
 
