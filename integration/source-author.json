@@ -1,0 +1,102 @@
+{
+  "all_original_carrier_function_and_class_definitions_unchanged": true,
+  "all_three_whole_source_inverse_exact": true,
+  "binding_exact_edits": [
+    [
+      "_EXECUTED_PATH = Path(__file__).resolve(strict=True)\n",
+      "\n# Exact general comparison source successor, before the retained fixed relation.\nEXACT_COMPARISON_DISPATCH = {'bytes': 24719, 'sha256': '1ff2f5dab56aa5df9cd1dcb150d7d9a536a08969ecaa264a806c1d041e90a32e'}\nEXACT_COMPARISON_RUNTIME = {'bytes': 53379, 'sha256': 'b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097'}\n_COMPARISON_RUNTIME_OLD = b'            result = [{\"compare.eq\": a == b, \"compare.ne\": a != b,\\n                       \"compare.lt\": a < b, \"compare.le\": a <= b,\\n                       \"compare.gt\": a > b, \"compare.ge\": a >= b}[op]]\\n'\n_COMPARISON_RUNTIME_NEW = b'            # Builtin type from a literal never reads a caller\\'s __class__ or\\n            # mutable type/int/str globals. Foreign values retain every original\\n            # comparison, including exceptions from a nonselected operator.\\n            result = [\\n                (a == b if op == \"compare.eq\" else a != b if op == \"compare.ne\"\\n                 else a < b if op == \"compare.lt\" else a <= b if op == \"compare.le\"\\n                 else a > b if op == \"compare.gt\" else a >= b)\\n                if ((0).__class__.__class__(op) is \"\".__class__\\n                    and (0).__class__.__class__(a) is (0).__class__\\n                    and (0).__class__.__class__(b) is (0).__class__\\n                    and op in {\"compare.eq\", \"compare.ne\", \"compare.lt\",\\n                               \"compare.le\", \"compare.gt\", \"compare.ge\"})\\n                else {\"compare.eq\": a == b, \"compare.ne\": a != b,\\n                      \"compare.lt\": a < b, \"compare.le\": a <= b,\\n                      \"compare.gt\": a > b, \"compare.ge\": a >= b}[op]]\\n'\n_COMPARISON_DISPATCH_EDITS = ((b'639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca', b'b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097'), (b'    value = branch[1].value\\n    if (not isinstance(value, ast.List) or len(value.elts) != 1\\n            or not isinstance(value.elts[0], ast.Subscript)\\n            or ast.unparse(value.elts[0].slice) != \"op\"\\n            or not isinstance(value.elts[0].value, ast.Dict)):\\n        raise ValueError(\"the fixed comparison lookup changed\")\\n    table = value.elts[0].value\\n', b'    value = branch[1].value\\n    if not isinstance(value, ast.List) or len(value.elts) != 1:\\n        raise ValueError(\"the fixed comparison lookup changed\")\\n    selection = value.elts[0]\\n    if isinstance(selection, ast.IfExp):\\n        # The current whole-source pin admits this one exact builtin-only\\n        # successor. Retain the complete current assignment as the fallback;\\n        # a selected prepared instruction may fold only its immutable opcode.\\n        expected = ast.parse(\"(a == b if op == \\'compare.eq\\' else a != b if op == \\'compare.ne\\' else a < b if op == \\'compare.lt\\' else a <= b if op == \\'compare.le\\' else a > b if op == \\'compare.gt\\' else a >= b) if 0 .__class__.__class__(op) is \\'\\'.__class__ and 0 .__class__.__class__(a) is 0 .__class__ and (0 .__class__.__class__(b) is 0 .__class__) and (op in {\\'compare.eq\\', \\'compare.ne\\', \\'compare.lt\\', \\'compare.le\\', \\'compare.gt\\', \\'compare.ge\\'}) else {\\'compare.eq\\': a == b, \\'compare.ne\\': a != b, \\'compare.lt\\': a < b, \\'compare.le\\': a <= b, \\'compare.gt\\': a > b, \\'compare.ge\\': a >= b}[op]\", mode=\"eval\").body\\n        if ast.dump(selection, include_attributes=False) != ast.dump(expected, include_attributes=False):\\n            raise ValueError(\"the fixed builtin comparison guard changed\")\\n        selection = selection.orelse\\n    if (not isinstance(selection, ast.Subscript)\\n            or ast.unparse(selection.slice) != \"op\"\\n            or not isinstance(selection.value, ast.Dict)):\\n        raise ValueError(\"the fixed comparison lookup changed\")\\n    table = selection.value\\n'))\n\n_EXECUTED_PATH = Path(__file__).resolve(strict=True)\n"
+    ],
+    [
+      "def restore_dispatch(raw, runtime, frozen):\n    \"\"\"Invert the sole reviewed hash literal and replay all original bytes.\"\"\"\n",
+      "def restore_exact_comparison(raw, runtime):\n    \"\"\"Recover both complete preceding sources; execute neither VM.\"\"\"\n    if pin(raw) != EXACT_COMPARISON_DISPATCH or pin(runtime) != EXACT_COMPARISON_RUNTIME:\n        raise ValueError('exact comparison dispatch/runtime sources are mixed or unreviewed')\n    if runtime.count(_COMPARISON_RUNTIME_NEW) != 1:\n        raise ValueError('exact comparison runtime inverse is not unique')\n    prior_runtime = runtime.replace(_COMPARISON_RUNTIME_NEW, _COMPARISON_RUNTIME_OLD, 1)\n    prior_dispatch = raw\n    for before, after in reversed(_COMPARISON_DISPATCH_EDITS):\n        if prior_dispatch.count(after) != 1:\n            raise ValueError('exact comparison dispatcher inverse is not unique')\n        prior_dispatch = prior_dispatch.replace(after, before, 1)\n    if pin(prior_runtime) != RUNTIME_PIN or pin(prior_dispatch) != CURRENT_DISPATCH:\n        raise ValueError('exact comparison complete predecessors differ')\n    if (prior_runtime.count(_COMPARISON_RUNTIME_OLD) != 1\n            or prior_runtime.replace(_COMPARISON_RUNTIME_OLD, _COMPARISON_RUNTIME_NEW, 1) != runtime):\n        raise ValueError('exact comparison complete runtime forward replay differs')\n    replay = prior_dispatch\n    for before, after in _COMPARISON_DISPATCH_EDITS:\n        if replay.count(before) != 1:\n            raise ValueError('exact comparison dispatcher forward replay is not unique')\n        replay = replay.replace(before, after, 1)\n    if replay != raw:\n        raise ValueError('exact comparison complete dispatcher forward replay differs')\n    return prior_dispatch, prior_runtime\n\n\ndef restore_dispatch(raw, runtime, frozen):\n    \"\"\"Invert the sole reviewed hash literal and replay all original bytes.\"\"\"\n    if pin(raw) == EXACT_COMPARISON_DISPATCH or pin(runtime) == EXACT_COMPARISON_RUNTIME:\n        raw, runtime = restore_exact_comparison(raw, runtime)\n"
+    ],
+    [
+      "'dispatch_binding': {'current': CURRENT_DISPATCH, 'prior': PRIOR_DISPATCH,\n                                 'runtime': RUNTIME_PIN, 'fixture': {'path': FIXTURE, **FIXTURE_PIN}},",
+      "'dispatch_binding': {'current': pin(self.captures[DISPATCH]), 'prior': PRIOR_DISPATCH,\n                                 'runtime': pin(self.captures[RUNTIME]),\n                                 'retained_current': CURRENT_DISPATCH, 'retained_runtime': RUNTIME_PIN,\n                                 'fixture': {'path': FIXTURE, **FIXTURE_PIN}},"
+    ]
+  ],
+  "carrier_current_constants": {
+    "RUNTIME_CURRENT": "{'bytes': 53379, 'sha256': 'b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097', 'git_blob': 'ef5847ef2b2f1dfcd8acb2e859686c7a3b390607'}",
+    "_RUNTIME_NEW": "b'        elif op in ({\"int.add.checked\", \"int.add.wrap\", \"int.sub.checked\",\\n                     \"int.sub.wrap\", \"int.mul.checked\", \"int.mul.wrap\"}\\n                    # Literal types avoid mutable type/str globals and opcode hooks.\\n                    if ().__class__.__class__(op) is \"\".__class__ else\\n                    {f\"int.{a}.{m}\" for a in (\"add\", \"sub\", \"mul\") for m in (\"checked\", \"wrap\")}):\\n            a, b = args\\n            kind = op.split(\".\")[1]\\n            value = a + b if kind == \"add\" else a - b if kind == \"sub\" else a * b\\n            result = [(_checked if op.endswith(\"checked\") else _wrap)(value, typ)]\\n        elif op in {\"int.div.checked\", \"int.rem.checked\"}:\\n            a, b = args\\n            if b == 0:\\n                raise HIAProgramTrap(\"division_by_zero\", \"integer divisor is zero\")\\n            lo, _ = integer_range(typ)\\n            if typ.startswith(\"i\") and a == lo and b == -1:\\n                raise HIAProgramTrap(\"overflow\", \"signed minimum divided by minus one\")\\n            quotient = abs(a) // abs(b)\\n            if (a < 0) != (b < 0):\\n                quotient = -quotient\\n            result = [quotient if op == \"int.div.checked\" else a - quotient * b]\\n        elif op in {\"int.shl.checked\", \"int.shr.checked\"}:\\n            a, b = args\\n            if not 0 <= b < WIDTHS[typ]:\\n                raise HIAProgramTrap(\"overflow\", \"shift count is outside the word width\")\\n            result = [_wrap(a << b, typ) if op == \"int.shl.checked\" else a >> b]\\n        elif op == \"int.neg.checked\":\\n            result = [_checked(-args[0], typ)]\\n        elif op in {\"bit.and\", \"bit.or\", \"bit.xor\"}:\\n            a, b = args\\n            value = a & b if op == \"bit.and\" else a | b if op == \"bit.or\" else a ^ b\\n            result = [_wrap(value, typ)]\\n        elif op == \"bit.not\":\\n            result = [_wrap(~args[0], typ)]\\n        elif op.startswith(\"compare.\"):\\n            a, b = args\\n            # Builtin type from a literal never reads a caller\\'s __class__ or\\n            # mutable type/int/str globals. Foreign values retain every original\\n            # comparison, including exceptions from a nonselected operator.\\n            result = [\\n                (a == b if op == \"compare.eq\" else a != b if op == \"compare.ne\"\\n                 else a < b if op == \"compare.lt\" else a <= b if op == \"compare.le\"\\n                 else a > b if op == \"compare.gt\" else a >= b)\\n                if ((0).__class__.__class__(op) is \"\".__class__\\n                    and (0).__class__.__class__(a) is (0).__class__\\n                    and (0).__class__.__class__(b) is (0).__class__\\n                    and op in {\"compare.eq\", \"compare.ne\", \"compare.lt\",\\n                               \"compare.le\", \"compare.gt\", \"compare.ge\"})\\n                else {\"compare.eq\": a == b, \"compare.ne\": a != b,\\n                      \"compare.lt\": a < b, \"compare.le\": a <= b,\\n                      \"compare.gt\": a > b, \"compare.ge\": a >= b}[op]]\\n'",
+    "_RUNTIME_OLD": "b'        elif op in {f\"int.{a}.{m}\" for a in (\"add\", \"sub\", \"mul\") for m in (\"checked\", \"wrap\")}:\\n            a, b = args\\n            kind = op.split(\".\")[1]\\n            value = a + b if kind == \"add\" else a - b if kind == \"sub\" else a * b\\n            result = [(_checked if op.endswith(\"checked\") else _wrap)(value, typ)]\\n        elif op in {\"int.div.checked\", \"int.rem.checked\"}:\\n            a, b = args\\n            if b == 0:\\n                raise HIAProgramTrap(\"division_by_zero\", \"integer divisor is zero\")\\n            lo, _ = integer_range(typ)\\n            if typ.startswith(\"i\") and a == lo and b == -1:\\n                raise HIAProgramTrap(\"overflow\", \"signed minimum divided by minus one\")\\n            quotient = abs(a) // abs(b)\\n            if (a < 0) != (b < 0):\\n                quotient = -quotient\\n            result = [quotient if op == \"int.div.checked\" else a - quotient * b]\\n        elif op in {\"int.shl.checked\", \"int.shr.checked\"}:\\n            a, b = args\\n            if not 0 <= b < WIDTHS[typ]:\\n                raise HIAProgramTrap(\"overflow\", \"shift count is outside the word width\")\\n            result = [_wrap(a << b, typ) if op == \"int.shl.checked\" else a >> b]\\n        elif op == \"int.neg.checked\":\\n            result = [_checked(-args[0], typ)]\\n        elif op in {\"bit.and\", \"bit.or\", \"bit.xor\"}:\\n            a, b = args\\n            value = a & b if op == \"bit.and\" else a | b if op == \"bit.or\" else a ^ b\\n            result = [_wrap(value, typ)]\\n        elif op == \"bit.not\":\\n            result = [_wrap(~args[0], typ)]\\n        elif op.startswith(\"compare.\"):\\n            a, b = args\\n            result = [{\"compare.eq\": a == b, \"compare.ne\": a != b,\\n                       \"compare.lt\": a < b, \"compare.le\": a <= b,\\n                       \"compare.gt\": a > b, \"compare.ge\": a >= b}[op]]\\n'"
+  },
+  "dispatch_current": {
+    "bytes": 24719,
+    "git_blob": "85c47991146bc4b2d7a4d582f53684a4e8bf9496",
+    "sha256": "1ff2f5dab56aa5df9cd1dcb150d7d9a536a08969ecaa264a806c1d041e90a32e"
+  },
+  "dispatch_previous": {
+    "bytes": 23556,
+    "git_blob": "462d83999d0366ab12b2d2f24dcdd17d954a1ad5",
+    "sha256": "e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264"
+  },
+  "fixed_history_fixtures_modified": false,
+  "generation_exact_nonpin_edits": [
+    [
+      "SOURCE8_DISPATCH_BINDING_READER = 'tools/hia_source8_dispatch_binding_history.py'\n",
+      "SOURCE8_DISPATCH_EXACT_COMPARISON = {'bytes': 24719, 'sha256': '1ff2f5dab56aa5df9cd1dcb150d7d9a536a08969ecaa264a806c1d041e90a32e'}\nSOURCE8_DISPATCH_BINDING_READER = 'tools/hia_source8_dispatch_binding_history.py'\n"
+    ],
+    [
+      "            if pin(dispatch_raw) == SOURCE8_DISPATCH_CURRENT:\n",
+      "            if pin(dispatch_raw) in (SOURCE8_DISPATCH_CURRENT, SOURCE8_DISPATCH_EXACT_COMPARISON):\n"
+    ]
+  ],
+  "native_or_product_executed": false,
+  "original_tests_or_budgets_modified": false,
+  "products": [
+    {
+      "after": {
+        "bytes": 28345,
+        "git_blob": "63545e9f4e7dbfc3c6cc41ddf77250edc7f39341",
+        "sha256": "6d6b3b6383e46739cedd78052c387839c18fcec730f73a3c4f6d366fc6091ec0"
+      },
+      "before": {
+        "bytes": 23997,
+        "git_blob": "593955b5bf87efffe19920c5c129a78bd4a2cb89",
+        "sha256": "8f0f9390cc648dd6dcbb0bd3e8787df93b8ab440e8d6c4f3697231bfee2debbb"
+      },
+      "path": "tools/hia_bootstrap_carrier_predecessor.py"
+    },
+    {
+      "after": {
+        "bytes": 23698,
+        "git_blob": "d54ca5adc52ca25b5ae1306ea2d9703e0b0ac35b",
+        "sha256": "986acf554b10492de726175f78b67ee630455f96cbf8f2ae946877638a35c4e5"
+      },
+      "before": {
+        "bytes": 17986,
+        "git_blob": "8c1501802ed8b80adcc53e55a7cd9f37fc042bff",
+        "sha256": "05ae792931ef8ce76bdc4e6233871e79333e49046ea219f7f21bf2288e5d801f"
+      },
+      "path": "tools/hia_source8_dispatch_binding_history.py"
+    },
+    {
+      "after": {
+        "bytes": 182659,
+        "git_blob": "ba6b640bd2059694acf05c4be400b773706de9ac",
+        "sha256": "bbac3975a5122e90f42548d5e1191b5b8b30db9b96649d1a198b95ea7f53e501"
+      },
+      "before": {
+        "bytes": 182491,
+        "git_blob": "62f41236bc2d70780ba1da2e177d5b1aafe72671",
+        "sha256": "a39fb119b56094bb5cdd3006d9b12c262b242438b1e769f67c7421ec53868640"
+      },
+      "path": "tools/hia_current_source_generation.py"
+    }
+  ],
+  "retained_Source8_reader_modified": false,
+  "runtime_current": {
+    "bytes": 53379,
+    "git_blob": "ef5847ef2b2f1dfcd8acb2e859686c7a3b390607",
+    "sha256": "b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097"
+  },
+  "runtime_prior": {
+    "bytes": 52245,
+    "git_blob": "ec1022db9b980ab86ee76295345741d3001cf49d",
+    "sha256": "76f184195ffc37dab2e327a2170e0999aa51349b9e1f62475084719d675686f4"
+  },
+  "schema": "hepta.f29.vm-comparison-source-history-author.v1",
+  "source_parent": "0054e4851ddaffe4cb8caa10de25a886d4f8bcb7",
+  "status": "PASS_EXACT_SOURCE_AUTHOR_ONLY",
+  "whole_native_or_source_gate_qualified": false
+}
