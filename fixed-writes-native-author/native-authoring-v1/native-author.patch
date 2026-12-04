@@ -1,0 +1,273 @@
+--- actual-f26-native-author.py
++++ fixed-write-native-author.py
+@@ -1,4 +1,4 @@
+-"""Author exact current Core record digests from F25; no qualification is inherited."""
++"""Author current-only fixed writes from exact F26; no cold qualification is inherited."""
+ import argparse
+ import ast
+ import base64
+@@ -14,21 +14,21 @@
+ import traceback
+ import zlib
+ 
+-HEAD = '524da27dc40a5f88911699710be27be7696259ab'
+-TREE = '298381dd3d654ec436f9527eabde6d0d75fcec6b'
+-REFERENCE_SOURCE = Path('/home/qian-qi/HeptaRuntimeTasks/hia-f25-core-package-a0c846c577cc-v1/frozen-source')
+-TASK_ROOT = Path('/home/qian-qi/HeptaRuntimeTasks/hia-f26-static-core-policy-a0c846c577cc-v1')
++HEAD = '3e09c2e943706e049a8bfdc65a85aaa705ce9e6b'
++TREE = 'a1e9a0546f6a5a4c5932a4d1535f991f50087266'
++REFERENCE_SOURCE = Path('/home/qian-qi/HeptaRuntimeTasks/hia-f26-core-package-a0c846c577cc-v1/frozen-source')
++TASK_ROOT = Path('/home/qian-qi/HeptaRuntimeTasks/hia-f26-cold-fixed-writes-a0c846c577cc-v1')
+ ROOT_NAMES = ("hia-seed-assembly", "hia-seed-projector", "hia-seed-backend",
+               "hia-seed-filter-pack", "hia-cold-qualification-driver",
+               "hia-independent-subprocess", "hia-cold-process-owner")
+ EXTRAS = ("examples/hia_bootstrap/cold_build_plans/build-plan.json",
+           "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json")
+ CONTRACT = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
+-POLICY = 'examples/hia_bootstrap/source_core_application.hepta'
++POLICY = 'examples/hia_bootstrap/cold_qualification_driver.hepta'
+ REFERENCE_HEAD = HEAD
+ REFERENCE_TREE = TREE
+-NEW_PATHS = {'tools/hia_core_static_policy.py', 'tests/test_hia_core_static_policy.py'}
+-OVERLAY_PATHS = {'tools/generate_hia_core_edit_templates.py', 'tools/hia_core_static_policy.py', 'tests/test_hia_core_static_policy.py', 'tools/hia_selfhost_contract.py'}
++NEW_PATHS = {'tools/hia_cold_fixed_write_groups.py'}
++OVERLAY_PATHS = {'tests/test_hia_cold_codec_loops.py', 'tools/generate_hia_cold_qualification_driver.py', 'tools/hia_cold_fixed_write_groups.py', 'tools/hia_selfhost_contract.py'}
+ ALLOWED = OVERLAY_PATHS | {CONTRACT, POLICY}
+ NATIVE_LEAVES = {POLICY}
+ REFERENCE_BLOBS = {
+@@ -41,10 +41,10 @@
+     "docs/HIA_NATIVE_SELFHOST_METADATA.json": "8ac8cb06da978720e72bab5517159e95f23d7678",
+     "examples/hia_bootstrap/cold_master_archive.hepta": "f52413159b6a34a965bab49b504e515ede2e40d1",
+ }
+-PAYLOAD_PIN = {'bytes': 1076080, 'sha256': '99d1f7da65b49c3f8047714c9df5304c8c1444894e72e1c38cfa9c1ca19bdbd8', 'git_blob': '76eaca274df403500aab5028a94264966e816827'}
+-COMPRESSED_PIN = {'bytes': 242849, 'sha256': '1a9c5e1c7192afb01618a9fe2c94e9a1b74387508be08163a97b482e6225c36c', 'git_blob': 'b13fa1f6b9c17afd6626daaf234baf7f581593a3'}
+-CARRIER_PIN = {'bytes': 324270, 'sha256': '19f294c4cb9081f536f4b83dbd4dc301b2d3e8354d23140a89afaeb59d39ad2e', 'git_blob': '372aae77df9dc075f9c450231a4b3e958989dc78'}
+-EXPECTED_CONTRACT_PIN = {'bytes': 371448, 'git_blob': '28a90515d3208c31697be71b426c9fb04d2935e6', 'sha256': '2cbec1387f96e1db9a2abd24445c48498426c9cbba35714a43cb9ae8a49ac940'}
++PAYLOAD_PIN = {'bytes': 1261973, 'sha256': 'ec774002f5136ed9dcd8df315d73f5e48877830b4a0b8d7597d45cece428b4ef', 'git_blob': 'a90eba1e7075925e4d2de43a62d9f3e05343ba7e'}
++COMPRESSED_PIN = {'bytes': 288733, 'sha256': '7ceeeafa886de3a00c48369c414ed7b6aa13feb96bee4f0a46e3dec02a1b138b', 'git_blob': 'eac63239978006879d1de836838fc80720b13645'}
++CARRIER_PIN = {'bytes': 385467, 'sha256': '98cb170d7c10c6597937c5347de95e44d747fd315fdaab961044099c6f50e936', 'git_blob': '1ea2c7db1dcee45e505a812bdbe4f3dcc500c2c3'}
++EXPECTED_CONTRACT_PIN = {'bytes': 371448, 'sha256': '225c46da8b55676d865bbd669cc2a5158427e60dab702ea81f1997a783811078', 'git_blob': 'ca8a76d4edfb7a5d49dfcdb8a67cfe43e4145de1'}
+ 
+ 
+ def pin(raw):
+@@ -93,7 +93,7 @@
+     assert pin(carrier_raw) == CARRIER_PIN, "carrier identity"
+     carrier = data_json(carrier_raw)
+     assert set(carrier) == {"schema", "compression", "payload", "compressed", "base64"}
+-    assert carrier["schema"] == "hepta.f26-source-authoring.data-carrier.v1"
++    assert carrier["schema"] == "hepta.f26-cold-fixed-write-source-authoring.data-carrier.v1"
+     assert carrier["compression"] == "gzip"
+     assert carrier["payload"] == PAYLOAD_PIN and carrier["compressed"] == COMPRESSED_PIN
+     compressed = base64.b64decode(carrier["base64"], validate=True)
+@@ -103,10 +103,10 @@
+     assert decompressor.eof and not decompressor.unused_data and not decompressor.unconsumed_tail
+     assert pin(raw) == PAYLOAD_PIN, "complete decoded identity"
+     payload = data_json(raw)
+-    assert payload["schema"] == "hepta.f26-static-core-policy-source-authoring.payload.v1"
++    assert payload["schema"] == "hepta.f26-cold-fixed-write-source-authoring.payload.v1"
+     assert payload["base_commit"] == HEAD and payload["base_tree"] == TREE
+-    assert payload["before_files"] == 8600 and payload["before_bytes"] == 563857282
+-    assert payload["after_files"] == 8602
++    assert payload["before_files"] == 8602 and payload["before_bytes"] == 563875787
++    assert payload["after_files"] == 8603
+     rows = payload["overlays"]
+     assert len(rows) == 4 and {r["path"] for r in rows} == OVERLAY_PATHS
+     assert len({r["path"] for r in rows}) == len(rows)
+@@ -222,14 +222,14 @@
+             result.append(item)
+         return result
+ 
+-    report = {"schema": "hepta.static-core-policy.actual-native-source-authoring.v1",
++    report = {"schema": "hepta.cold-fixed-write.actual-native-source-authoring.v1",
+               "passed": False, "base_commit": HEAD, "base_tree": TREE,
+               "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
+               "installed_package_qualified": False, "target_or_successor_compiler_used": False,
+               "authoring_only": True, "stages": [],
+               "author_script": pin(Path(__file__).read_bytes()), "python_version": sys.version,
+               "original_author_git_blob": "4e81d8601efec121a6f4b861a58f5768cb357a69",
+-              "direct_reference_author_git_blob": "dff464bea3d66955b933e84541322ab252c9d770"}
++              "direct_reference_author_git_blob": "d22b48e90a080203f30fc8c5f4d93c5d8dbbb6e4"}
+     try:
+         host_tmp.mkdir(mode=0o700, exist_ok=False)
+         def storage_snapshot(paths):
+@@ -283,7 +283,7 @@
+                                        "mode": info.st_mode, "uid": info.st_uid, "gid": info.st_gid,
+                                        "nlink": info.st_nlink, "size": info.st_size,
+                                        "mtime_ns": info.st_mtime_ns, "ctime_ns": info.st_ctime_ns}})
+-            assert len(rows) == 8600 and sum(row["bytes"] for row in rows) == 563857282
++            assert len(rows) == 8602 and sum(row["bytes"] for row in rows) == 563875787
+             assert complete_tree(rows) == TREE
+             return rows
+         reference_files_before = reference_snapshot()
+@@ -314,7 +314,7 @@
+             assert kind == "blob"
+             entries.append({"path": path.decode("utf-8"), "mode": mode, "git_blob": oid})
+         before = inventory(entries, True)
+-        assert len(before) == 8600 and sum(r["bytes"] for r in before) == 563857282
++        assert len(before) == 8602 and sum(r["bytes"] for r in before) == 563875787
+         assert complete_tree(before) == TREE
+         report["source_before"] = save(output / "source-before.json", before)
+         report["before_files"] = len(before)
+@@ -379,24 +379,10 @@
+         from tools.hia_selfhost_process_owner import run_owned
+         def module(label, name, arguments=(), seconds=60):
+             prelude = ""
+-            if label == "static-core-policy-source-controls":
+-                assert name == "unittest" and list(arguments) == ["tests.test_hia_core_static_policy", "-v"]
++            if label == "cold-fixed-write-source-controls":
++                assert name == "unittest" and list(arguments) == ["tests.test_hia_cold_codec_loops", "tests.test_hia_cold_driver_frame", "-v"]
+                 assert seconds == 60
+-                prelude = (";from tools.generate_hia_core_edit_templates import refresh_static_adapter_pins"
+-                           ";refresh_static_adapter_pins()"
+-                           ";from pathlib import Path;import json,os"
+-                           ";from tools.hia_selfhost_contract import file_digests"
+-                           ";from tests.hia_hosted_contract_source_fixture import _names"
+-                           ";_root=Path(" + repr(str(source)) + ")"
+-                           ";_files=file_digests(_root)"
+-                           ";_copy_names=_names(_root,{'source_identity':{'files':_files}})"
+-                           ";assert {'tools/hia_core_static_policy.py','tests/test_hia_core_static_policy.py'}<=set(_files)&_copy_names"
+-                           ";_export={'schema':'hepta.f26.actual-hosted-source-export.v1',"
+-                           "'source_identity':{'files':_files},'fixture_copy_names':sorted(_copy_names),"
+-                           "'hosted_contract_generated':False,'native_executed':False}"
+-                           ";_raw=(json.dumps(_export,indent=2,sort_keys=True)+chr(10)).encode()"
+-                           ";_path=Path(" + repr(str(output / "hosted-source-export.json")) + ")"
+-                           ";_stream=_path.open('xb');_stream.write(_raw);_stream.flush();os.fsync(_stream.fileno());_stream.close()")
++                prelude = ';from pathlib import Path;import json,os;_root=Path(\'/home/qian-qi/HeptaRuntimeTasks/hia-f26-cold-fixed-writes-a0c846c577cc-v1/source\');_packer=_root/"examples/hia_bootstrap/cold_qualification_driver_packer.hepta";_old_packer=_packer.read_bytes();from tools.generate_hia_cold_qualification_driver import main as _write_original_documents;_write_original_documents();assert _packer.read_bytes()==_old_packer;from tools.hia_selfhost_contract import file_digests;from tests.hia_hosted_contract_source_fixture import _names;_files=file_digests(_root);_copy_names=_names(_root,{"source_identity":{"files":_files}});assert {"tools/hia_cold_fixed_write_groups.py"}<=set(_files)&_copy_names;_export={"schema":"hepta.f26.fixed-write.actual-hosted-source-export.v1","source_identity":{"files":_files},"fixture_copy_names":sorted(_copy_names),"hosted_contract_generated":False,"native_executed":False,"ordinary_generator_main_used":True,"original_mechanical_adapter_tools_used":True,"packer_source_complete_bytes_unchanged":True};_raw=(json.dumps(_export,indent=2,sort_keys=True)+chr(10)).encode();_path=Path(\'/home/qian-qi/HeptaRuntimeTasks/hia-f26-cold-fixed-writes-a0c846c577cc-v1/source-authoring-v1/evidence/hosted-source-export.json\');_stream=_path.open("xb");_stream.write(_raw);_stream.flush();os.fsync(_stream.fileno());_stream.close()'
+             code = ("import sys,runpy;sys.path.insert(0," + repr(str(source))
+                     + ");sys.argv=[" + repr(name) + "]+" + repr(list(arguments))
+                     + prelude + ";runpy.run_module(" + repr(name) + ",run_name='__main__')")
+@@ -411,7 +397,7 @@
+                      "wrapper_elapsed_ns": time.monotonic_ns() - start, "result": result}
+             report["stages"].append(stage)
+             save(output / (label + ".stage.json"), stage)
+-            print("STATIC_CORE_SOURCE_AUTHORING_STAGE", label, result["status"], result["returncode"], flush=True)
++            print("COLD_FIXED_WRITE_SOURCE_AUTHORING_STAGE", label, result["status"], result["returncode"], flush=True)
+             assert result["status"] == "OWNED_PROCESS_COMPLETED" and result["returncode"] == 0
+             assert not result["timed_out"] and result["qualification_seconds"] == seconds
+             cleanup = result["cleanup"]
+@@ -420,14 +406,14 @@
+             assert cleanup["errors"] == [] and cleanup["elapsed_ns"] <= 3_000_000_000
+ 
+         assert physical(source / POLICY)[0] == old_policy_raw
+-        module("static-core-policy-source-controls", "unittest", ["tests.test_hia_core_static_policy", "-v"])
++        module("cold-fixed-write-source-controls", "unittest", ["tests.test_hia_cold_codec_loops", "tests.test_hia_cold_driver_frame", "-v"])
+         actual_policy_raw = physical(source / POLICY)[0]
+         assert actual_policy_raw == comparison_bytes(policy_comparison)
+         report["actual_generated_policy"] = pin(actual_policy_raw)
+-        report["policy_generated_from_current_complete_literal_records"] = True
++        report["driver_generated_by_original_current_document_author"] = True
+         export_raw = physical(output / "hosted-source-export.json")[0]
+         exported = data_json(export_raw)
+-        assert exported["schema"] == "hepta.f26.actual-hosted-source-export.v1"
++        assert exported["schema"] == "hepta.f26.fixed-write.actual-hosted-source-export.v1"
+         assert exported["hosted_contract_generated"] is False and exported["native_executed"] is False
+         stage_rows = dict(by_name)
+         for row in payload["overlays"]:
+@@ -438,7 +424,7 @@
+         for name, digest in exported["source_identity"]["files"].items():
+             assert digest == stage_rows[name]["sha256"], name
+         report["actual_hosted_source_export"] = pin(export_raw)
+-        report["new_helper_and_original12_controls_in_hosted_copy_set"] = True
++        report["new_helper_and_all_original_hosted_sources_bound"] = True
+         assert physical(source / CONTRACT)[0] == old_contract_raw
+         for row in payload["overlays"]:
+             assert physical(source / row["path"])[0] == row["content"].encode("utf-8")
+@@ -447,6 +433,50 @@
+                 "--root-receipt", str(root_receipt)], 180)
+         preseed = json.loads((output / "preseed/report.json").read_bytes())
+         assert preseed["passed"] and preseed["target_or_successor_compiler_used"] is False
++        assert len(preseed["sources"]) == 14 and len(preseed["invocations"]) == 53
++        derivations = preseed["current_root_derivations"]
++        assert set(derivations) == {"hia-cold-qualification-driver"}
++        driver_derivation = derivations["hia-cold-qualification-driver"]
++        assert driver_derivation["source_path"] == POLICY
++        assert driver_derivation["source"] == {k: pin(actual_policy_raw)[k] for k in ("bytes", "sha256")}
++        assert driver_derivation["independent_complete_byte_comparison"] is True
++        assert driver_derivation["whole_cold_qualification_claimed"] is False
++        historical_roots = preseed["historical_bootstrap_inputs"]
++        current_roots = preseed["initial_roots"]
++        assert [r["name"] for r in historical_roots] == list(ROOT_NAMES)
++        assert [r["name"] for r in current_roots] == list(ROOT_NAMES)
++        for old_root, current_root, published_root in zip(historical_roots, current_roots, roots):
++            old_raw = physical(Path(old_root["path"]))[0]
++            assert old_raw == physical(Path(published_root["path"]))[0]
++            current_raw = physical(Path(current_root["path"]))[0]
++            assert {k: pin(current_raw)[k] for k in ("bytes", "sha256")} == {k: current_root[k] for k in ("bytes", "sha256")}
++            if old_root["name"] != "hia-cold-qualification-driver":
++                assert current_raw == old_raw
++            else:
++                assert current_raw != old_raw
++                assert driver_derivation["product"] == {k: pin(current_raw)[k] for k in ("bytes", "sha256")}
++        selected_labels = {
++            "cold_qualification_driver-core", "cold_qualification_driver-project",
++            "cold_qualification_driver-flat-cold-bulk-word", "current-qualification-driver",
++            "cold_qualification_driver_packer-core", "cold_qualification_driver_packer-project",
++            "cold_qualification_driver_packer-flat-v1", "cold_qualification_driver_packer-v1-filter",
++        }
++        size_chain = []
++        for number, call in enumerate(preseed["invocations"]):
++            if call["label"] not in selected_labels:
++                continue
++            row = {"number": number, **call, "raw_files": {}}
++            for extension, field in (("stdin", "input"), ("stdout", "stdout"), ("stderr", "stderr")):
++                path = output / "preseed/calls" / ("%03d-" % number + call["label"] + "." + extension + ".bin")
++                raw = physical(path)[0]
++                assert {k: pin(raw)[k] for k in ("bytes", "sha256")} == call[field]
++                row["raw_files"][extension] = {"path": str(path), **pin(raw)}
++            size_chain.append(row)
++        assert {row["label"] for row in size_chain} == selected_labels
++        report["actual_native_driver_encoding_projection_codegen_packing"] = size_chain
++        report["original_native_size_predicates_unmodified"] = True
++        report["complete_native_current_driver_derivation"] = driver_derivation
++        report["all_six_unchanged_current_roots_full_bytes_equal"] = True
+         assert physical(source / CONTRACT)[0] == old_contract_raw
+         report["original_contract_preserved_until_native_prepare"] = True
+         assert physical(source / POLICY)[0] == actual_policy_raw
+@@ -503,7 +533,7 @@
+         report["development_metadata_relocations"] = relocations
+         all_entries = entries + [{"path": name, "mode": "100644"} for name in sorted(NEW_PATHS)]
+         after = sorted(inventory(all_entries, False), key=lambda r: r["path"])
+-        assert len(after) == 8602 and sum(r["bytes"] for r in after) == payload["after_bytes"]
++        assert len(after) == 8603 and sum(r["bytes"] for r in after) == payload["after_bytes"]
+         changed = []
+         expected = {r["path"]: r for r in payload["overlays"]}
+         expected[CONTRACT] = comparison
+@@ -526,9 +556,9 @@
+         assert {r["path"] for r in changed} == ALLOWED
+         assert complete_tree(after) == payload["after_tree"]
+         after_by_name = {row["path"]: row for row in after}
+-        for name in payload["preserved_f25_paths"]:
++        for name in payload["preserved_f26_paths"]:
+             assert after_by_name[name] == by_name[name]
+-        report["f25_nominal_and_history_source_pins_preserved"] = {name: after_by_name[name] for name in payload["preserved_f25_paths"]}
++        report["f26_nominal_and_history_source_pins_preserved"] = {name: after_by_name[name] for name in payload["preserved_f26_paths"]}
+         report["actual_complete_source_tree"] = complete_tree(after)
+         old_contract = data_json(old_contract_raw)
+         new_contract = data_json(actual_contract_raw)
+@@ -559,7 +589,7 @@
+         report["reference_checkout_before"] = reference_before
+         report["reference_checkout_after"] = reference_after
+         report["source_after"] = save(output / "source-after.json", after)
+-        packet = {"schema": "hepta.static-core-policy.complete-authoring-before-after.v1",
++        packet = {"schema": "hepta.cold-fixed-write.complete-authoring-before-after.v1",
+                   "base_commit": HEAD, "base_tree": TREE,
+                   "all_tracked_source_before_after": True,
+                   "before_inventory": report["source_before"], "after_inventory": report["source_after"],
+@@ -571,7 +601,7 @@
+                       after_bytes=sum(r["bytes"] for r in after),
+                       changed=[{"path": r["path"], "before": r["before"], "after": r["after"]} for r in changed],
+                       source_git_status=status, preparation=prepared)
+-        print("STATIC_CORE_NATIVE_SOURCE_AUTHORING_PASS",
++        print("COLD_FIXED_WRITE_NATIVE_SOURCE_AUTHORING_PASS",
+               json.dumps({"changes": len(changed), "contract": pin(actual_contract_raw),
+                           "whole_cold_qualified": False}, sort_keys=True), flush=True)
+     except BaseException:
+@@ -587,7 +617,7 @@
+             raw, info = physical(path)
+             records.append({"path": str(path.relative_to(output)), "mode": stat.S_IMODE(info.st_mode), **pin(raw)})
+         save(output / "evidence-index.json", {
+-            "schema": "hepta.f26-source-authoring.complete-evidence-inventory.v1",
++            "schema": "hepta.f26-fixed-write-source-authoring.complete-evidence-inventory.v1",
+             "index_excludes_only_itself": True, "files": records,
+             "file_count": len(records), "bytes": sum(r["bytes"] for r in records),
+             "source_authoring_report_passed": report["passed"],
