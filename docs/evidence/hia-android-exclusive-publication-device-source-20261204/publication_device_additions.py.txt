@@ -1,0 +1,149 @@
+def publication_reader(texts, root):
+ package=types.ModuleType('_hia_frozen_publication_capsule');package.__path__=[]
+ sys.modules[package.__name__]=package
+ for stem in ('hia_android_listener_recovery','hia_android_listener_publication'):
+  name='tools/'+stem+'.py';qualified=package.__name__+'.'+stem
+  module=types.ModuleType(qualified);module.__package__=package.__name__;module.__file__=str(root/name)
+  sys.modules[qualified]=module;setattr(package,stem,module)
+  exec(compile(texts[name],str(root/name),'exec'),module.__dict__)
+ return package.hia_android_listener_publication
+
+def captured_predecessor(prefix_raw, path, inventory_path, expected, count, byte_count, gate, name):
+ """Current full physical read of a fixed prior inventory, never an execution."""
+ started=time.monotonic_ns();deadline=min(gate.deadline,started+55_000_000_000)
+ need(started<deadline,'new gate read interval remains')
+ raw,reference=read_file(inventory_path,1<<20)
+ need((len(raw),sha256(raw).hexdigest())==expected,'exact original predecessor inventory')
+ inventory=document(raw)
+ need(type(inventory) is dict and set(inventory)=={'files','directories'} and
+      len(inventory['files'])==count and sum(r['bytes'] for r in inventory['files'].values())==byte_count,
+      'all original predecessor files and bytes')
+ p=captured_module(prefix_raw,name,path);p.START=started;p.END=deadline
+ for directory,row in inventory['directories'].items():
+  need(p.directory(Path(directory))==row['names'] and p.DIRS[directory]==row,
+       'complete original predecessor directory identity')
+ for label,row in inventory['files'].items():
+  p.capture(Path(row['original_path']),label,{k:row[k] for k in ('bytes','sha256')})
+  need(p.META[label]==row,'original complete predecessor physical file')
+ need(p.META==inventory['files'] and p.DIRS==inventory['directories'],'closed complete predecessor domain')
+ p.deadline()
+ return {'reader':p,'inventory_path':inventory_path,'inventory_raw':raw,'inventory_pin':reference,
+         'read_started_ns':started,'read_ended_ns':time.monotonic_ns(),'read_deadline_ns':deadline}
+
+def retained_publication_failure(prefix_raw, path, gate, recovery, originals):
+ base=Path('/home/qq/HeptaRuntimeTasks/hia-android-listener-device-recovery-fabdfa-20261204-b1359-v1')
+ failed=captured_predecessor(prefix_raw,path,
+  Path('/home/qq/HeptaRuntimeTasks/hia-android-listener-failed-prefix-readback-20261204-b1359-v1/PRIVATE-INVENTORY.json'),
+  FAILED_GATE_INVENTORY,217,7618379,gate,'_hia_retained_original_failed_publication')
+ p=failed['reader'];r=p.doc('gate/RESULT.json')
+ need(pin(p.DATA['gate/RESULT.json'])=={'bytes':81849,'sha256':'5701602fbefe3f6bd1fa74d327e9702b616bdf8708fe5be42fa9a8842b3891da'},
+      'whole original failed gate result')
+ need(r['status']=='UNKNOWN' and r['error']=='UnknownOutcome: new activity operation reported failure; no replay' and
+      len(r['commands'])==48 and r['lan_exchanges']==[] and r['old_sequence_24']=='UNKNOWN',
+      'only exact already failed publication prefix')
+ need(r['original_work_ns']==600_000_000_000 and r['cleanup_ns']==3_000_000_000 and
+      r['entry_ns']==3447824747140768 and r['ended_ns']==3447828416140607 and
+      r['original_deadline_ns']==3448424747140768,'old work interval never extended')
+ need(r['claims']['new_version_installed'] is True and sum(x is True for x in r['claims'].values())==1,
+      'only original completed upgrade is observed')
+ need(r['adb_server']==gate.server and r['adb_binary']==gate.adb_binary,
+      'same original existing ADB server and complete binary')
+ outputs=p.command_rows(r,'gate')
+ need([i for i,row in enumerate(r['commands']) if row['mutation']]==[22,37,44],
+      'one original upgrade and two prior activities')
+ need(outputs[22].splitlines()[-1:]==[b'Success'] and outputs[24]==p.DATA['gate/exact-recovery.apk'],
+      'original installed APK full bytes')
+ need(pin(outputs[24])=={'bytes':62144,'sha256':'6317ab0206d80dc253d15f328646b42160009521c81f2c3552b9004c02f1afca'} and
+      (len(outputs[25]),sha256(outputs[25]).hexdigest())==recovery.ORIGINAL_ELF,'same old APK and complete HIA ELF')
+ need(outputs[10]==outputs[26] and all(outputs[11+i]==outputs[27+i] for i in range(9)),
+      'original upgrade retained whole state and nine receipts')
+ for i,row in enumerate(recovery.recovery_inventory(p.DATA['source/examples/hia_android_aarch64/listener_v2/RECOVERY_INVENTORY.json'])['requests']):
+  need(outputs[11+i]==originals[row['request_id']],'same original known request receipts')
+ need(outputs[46]==PUBLICATION_FAILURE and outputs[43]!=outputs[45] and outputs[45]==outputs[47],
+      'original fresh exact EACCES response and physical delivery')
+ req=p.owner(Path('/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a243194c53-e37d-b908'),'owner',1)
+ need(req['job_id']=='1a243194c53-e37d-b908' and req['request_digest']=='19698ca9dbd1ab74e7bcc8f77e5985d2838ba07d640a57cd23c62feb6e57a557',
+      'exact original failed outer request identity')
+ legacy_path=base/'source/tools/qualify_hia_android_listener_recovery.py'
+ legacy_raw=p.DATA['source/tools/qualify_hia_android_listener_recovery.py']
+ need(git(legacy_raw)=='e6f76f0b72a8de614bbb9941b0b7f5a200a371f6','whole frozen original reader source')
+ legacy=captured_module(legacy_raw,'_hia_original_failed_listener_reader',legacy_path)
+ source,texts=legacy.source_inputs(base/'source',base/'source/examples/hia_android_aarch64/listener_v2/DEVICE_SOURCE_PINS.json',
+  '6ecdd21bcc17ea1c505616daa3e7e22ff9a9dba5d5c043361271ae6414a2e7e5')
+ need(source==r['source'],'whole original failed source physical binding')
+ old_built=legacy.build_inputs(p.DATA['inputs/original-builds.zip'],recovery.prior)
+ need(old_built['binding']==r['build_binding'] and old_built['apk']==outputs[24],
+      'whole original 20-command build/source/archive binding')
+ legacy.ready(document(outputs[39]));p.deadline();failed['read_ended_ns']=time.monotonic_ns()
+ effect=captured_predecessor(prefix_raw,path,
+  Path('/home/qq/HeptaRuntimeTasks/hia-android-listener-failed-effect-readback-20261204-b1359-v1/PRIVATE-INVENTORY.json'),
+  FAILED_EFFECT_INVENTORY,42,126530,gate,'_hia_retained_failed_publication_effect')
+ q=effect['reader'];e=q.doc('effect/RESULT.json');summary=q.doc('effect/SUMMARY.json')
+ need(pin(q.DATA['effect/RESULT.json'])=={'bytes':16105,'sha256':'78c99a09e71e72dfba32444dc4fe2956dca04a83a987b865b069b87420344e58'} and
+      len(e['commands'])==7 and e['new_business_dispatch'] is False and e['business_deadline_renewed'] is False and
+      summary['passed_read_only_capture'] is False,'retain actual read-only projection failure')
+ need(e['entry_ns']==3449951809562401 and e['ended_ns']==3449952146983702 and
+      e['original_deadline_ns']==3449963809562401 and e['original_work_ns']==12_000_000_000 and e['cleanup_ns']==3_000_000_000,
+      'original read-only interval unchanged')
+ need(e['adb_server']==gate.server and e['adb_binary']==gate.adb_binary,
+      'same actual existing-server read-only observation')
+ effects=q.command_rows(e,'effect');need(all(row['mutation'] is False for row in e['commands']),'seven old pure observations')
+ effect_request=q.owner(Path('/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a24339c63e-e37d-bc83'),'owner',1)
+ need(effect_request['job_id']=='1a24339c63e-e37d-bc83' and effect_request['request_digest']=='9412daca6ad1cd1bc9b6a9d3e3d97dbc7c007525244dafc3a7e39c59031c728f' and
+      pin(effect_request['args'][3].encode())=={'bytes':8486,'sha256':'4d96dcbdf484d00e3d8a6b4421cd741be9a50cec63e114eae3e334b8514b2510'} and
+      b"KeyError: 'session'" in q.DATA['owner/stderr.log'],'actual original failed read-only owner/source')
+ need(effects[2]==PUBLICATION_FAILURE and effects[3]==outputs[10] and
+      document(effects[5])=={'schema':'hepta.hia.android-lan-session.v1','status':'HOLD',
+       'error':'IOException: LAN session authority expired or changed'},'exact actual failure, state and public HOLD')
+ private=document(effects[4],8192)
+ need(pin(effects[4])=={'bytes':431,'sha256':'8b7a919105a8a29fb58e528236bcb87dd9ee5ab056341283cef9dacf7326a79a'} and
+      type(private['connections']) is int and private['connections']==0 and type(private['last_sequence']) is int and
+      private['last_sequence']==-1 and private['deadline_elapsed_ns']-private['started_elapsed_ns']==600_000_000_000,
+      'observed failed-session zero-connection identity')
+ need(not any(n.startswith('lan-listener-') for n in effects[6].decode('ascii').splitlines()),'no previously observed origin record')
+ q.deadline();gate.remaining();effect['read_ended_ns']=time.monotonic_ns()
+ binding={'old_gate_status':'UNKNOWN','old_gate_job':req['job_id'],'old_readonly_job':effect_request['job_id'],
+  'old_readonly_exit_code':1,'old_gate_result':pin(p.DATA['gate/RESULT.json']),
+  'old_effect_result':pin(q.DATA['effect/RESULT.json']),
+  'old_gate_interval':{k:r[k] for k in ('entry_ns','ended_ns','original_deadline_ns')},
+  'old_readonly_interval':{k:e[k] for k in ('entry_ns','ended_ns','original_deadline_ns')},
+  'old_gate_inventory':failed['inventory_pin'],'old_effect_inventory':effect['inventory_pin'],
+  'current_reader_intervals':[{k:c[k] for k in ('read_started_ns','read_ended_ns','read_deadline_ns')} for c in (failed,effect)],
+  'whole_original_build':old_built['binding'],'original_commands':r['commands'],'readonly_commands':e['commands'],
+  'previous_failed_session':pin(effects[4]),'all_original_costs_retained':True,
+  'original_business_reclassified':False,'original_sequence_24':'UNKNOWN'}
+ output=gate.output/'retained-v2-publication';output.mkdir(mode=0o700)
+ for name,raw in (('FAILED-INVENTORY.json',failed['inventory_raw']),('EFFECT-INVENTORY.json',effect['inventory_raw']),
+                  ('READBACK.json',canonical(binding))):
+  with (output/name).open('xb') as f:f.write(raw);f.flush();os.fsync(f.fileno())
+ return {'failed':failed,'effect':effect,'apk':old_built['apk'],'private_raw':effects[4],'state':effects[3],
+         'binding':binding,'original_gate':r,'original_effect':e}
+
+def check_predecessor(retained, deadline):
+ started=time.monotonic_ns();end=min(deadline,started+55_000_000_000)
+ need(started<end,'terminal predecessor read allowance remains')
+ files=total=0
+ for key in ('failed','effect'):
+  item=retained[key];p=item['reader'];p.END=end
+  raw,reference=read_file(item['inventory_path'],1<<20)
+  need(raw==item['inventory_raw'] and reference==item['inventory_pin'],'fixed predecessor inventory unchanged')
+  for label,row in p.META.items():
+   data,physical=p.read(Path(row['original_path']))
+   need(data==p.DATA[label] and physical==row['physical'],'whole original predecessor bytes/identity unchanged')
+   files+=1;total+=len(data)
+  for path,row in p.DIRS.items():need(p.directory(Path(path))==row['names'],'whole original predecessor directory unchanged')
+  p.deadline()
+ return {'started_ns':started,'ended_ns':time.monotonic_ns(),'deadline_ns':end,'files':files,'bytes':total,
+         'old_business_deadlines_renewed':False,'old_outcomes_reclassified':False,'device_dispatched':False}
+
+def record_observation(gate, old, recovery, name, raw, observer_pin, pid, boot):
+ """A distinct actual app read/sync receipt; a parsed marker alone grants nothing."""
+ need(RECORD.fullmatch(name) is not None and gate.file(name)==raw,'whole raw frame before current observation')
+ _,result=activity_result(gate,old,'listener_record_observe','LISTENER_RECORD_OBSERVED',['--es','record_name',name])
+ checked=recovery.read_record_observation(raw,result,record_name=name,observer_sha256=observer_pin['sha256'],
+                                         process_id=pid,boot_count=boot)
+ need(gate.file(name)==raw and physical_pid(gate)==pid,'same whole frame and actual process after current observation')
+ checked['actual_original_adb_receipt_chain_required']=True
+ gate.report.setdefault('listener_record_readbacks',[]).append(checked);gate.save()
+ return checked
+
