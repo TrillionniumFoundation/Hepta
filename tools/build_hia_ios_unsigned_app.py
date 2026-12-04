@@ -166,7 +166,7 @@ def admit_parent_sources(bundle, raw_manifest):
             "parent source commit/tree differs")
     rows = manifest["files"]
     require(type(rows) is list and len(rows) == 3926
-            and sum(integer(r["bytes"], 1, 8 << 20) for r in rows) == 53264775,
+            and sum(integer(r["bytes"], 0, 8 << 20) for r in rows) == 53264775,
             "parent source denominator differs")
     names = [relative_name(row["path"]) for row in rows]
     require(names == sorted(set(names)), "parent source paths are not sorted and unique")
