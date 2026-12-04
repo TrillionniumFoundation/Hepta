@@ -1013,6 +1013,7 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/test_hia_source_snapshot_authority.py',
     'docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json',
     'examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd',
     'examples/hia_bootstrap/source_artifact_page_manifest_current.hepta',

@@ -19,6 +19,7 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 # The two declared native package files also belong in the actual wheel;
 # all other support paths remain absent from its package root.
 SDIST_SUPPORT_FILES=(
+    'tests/test_hia_source_snapshot_authority.py',
     'tests/test_hia_agent_runner_sealed.py',
     'tests/test_hia_linux_seal_compatibility.py',
     'docs/HIA_INDEPENDENT_VM_DISPATCH_V1.md',
