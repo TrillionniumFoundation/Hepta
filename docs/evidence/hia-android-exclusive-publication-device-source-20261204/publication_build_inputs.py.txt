@@ -1,0 +1,81 @@
+def build_inputs(raw, recovery):
+ need((len(raw),sha256(raw).hexdigest())==BUILD_ARCHIVE,'exact original v3 normal build collection')
+ files=zip_members(raw,2<<20,256)
+ need(len(files)==110 and 'COLLECTION-MANIFEST.json' in files,'whole 110-member original collection')
+ inventory=document(files['COLLECTION-MANIFEST.json'])
+ need(canonical(inventory)==files['COLLECTION-MANIFEST.json'] and len(inventory['files'])==109 and
+      set(inventory['files'])==set(files)-{'COLLECTION-MANIFEST.json'} and inventory['total_bytes']==1509787 and
+      sum(r['bytes'] for r in inventory['files'].values())==1509787,'complete fixed original file domain')
+ need(inventory['source']==PRODUCT and inventory['tree']=='5c3ba6e9dd94e6c9d5e44392f1ca2e748b8bb47e' and
+      inventory['original_build_job']=='1a243567137-e37d-bf36','same actual original build source/job')
+ for name,row in inventory['files'].items():
+  need(pin(files[name])=={k:row[k] for k in ('bytes','sha256')} and git(files[name])==row['git_blob'] and
+       row['physical']['st_size']==len(files[name]) and row['physical']['st_nlink']==1 and
+       stat.S_IMODE(row['physical']['st_mode'])==row['mode'],'every complete original file/physical pin')
+ report=document(files['build-v1/REPORT.json'])
+ need(pin(files['build-v1/REPORT.json'])=={'bytes':206126,'sha256':'ce124fcac9a9c8014492b283b298cc41313d944d7eabc6a314746ae700d9d49a'} and
+      report['schema']=='hepta.hia.android-listener-publication-apk-build.v3' and report['status']=='PASS_BUILD' and
+      len(report['commands'])==13,'actual original 13-command build')
+ costs=[]
+ for i,command in enumerate(COMMAND_LABELS):
+  sub='build-v1/commands/'+str(i).zfill(3)+'-'+command+'/'
+  actual=document(files[sub+'RESULT.json']);intent=document(files[sub+'INTENT.json'])
+  need(actual==report['commands'][i] and {k:actual[k] for k in intent}==intent,'full original owner intent/result')
+  need(type(actual['seconds']) is int and actual['seconds']==120 and type(actual['cleanup_seconds']) is int and
+       actual['cleanup_seconds']==3 and type(actual['returncode']) is int and actual['returncode']==0 and
+       actual['terminal_echild'] is True and actual['timed_out'] is False and actual['cleanup_error'] is None,
+       'all original command budgets and owner closure')
+  need(integer(actual['elapsed_ns'],1)==actual['ended_ns']-actual['started_ns'] and actual['elapsed_ns']<=120_000_000_000,
+       'complete original command interval')
+  for stream in ('stdout','stderr'):need(pin(files[sub+stream])==actual[stream],'full original command stream')
+  costs.append({'source':PRODUCT,'ordinal':i,'record':pin(files[sub+'RESULT.json']),
+                'started_ns':actual['started_ns'],'ended_ns':actual['ended_ns'],'elapsed_ns':actual['elapsed_ns']})
+ manifest_raw=files['source/examples/hia_android_aarch64/listener_v3/APP_SOURCE_PINS.json']
+ manifest=document(manifest_raw)
+ need(sha256(manifest_raw).hexdigest()==SOURCE_MANIFEST and manifest==report['source_manifest'] and
+      len(manifest['files'])==13,'complete fixed current source manifest')
+ for name,row in manifest['files'].items():
+  data=files['source/'+name]
+  need(pin(data)=={k:row[k] for k in ('bytes','sha256')} and git(data)==row['git_blob'] and row['mode']==0o644 and
+       report['source']['files'][name]==inventory['files']['source/'+name],'all actual current source bytes/physical')
+ for name,row in report['generated'].items():need(pin(files['build-v1/'+name])==row,'complete generated source/object')
+ for flag in ('passed','built','debug_signed','sources_unchanged','tools_unchanged','complete_original_native_bytes_equal',
+              'original_certificate_equal','original_key_unchanged','original_nine_recovery_only'):
+  need(report[flag] is True,'actual original build qualification')
+ need(all(v is False for v in report['claims'].values()) and report['historical_authority_source_is_current'] is False,
+      'no inherited physical device qualification')
+ apk=files['build-v1/hia-android-listener-recovery-v3.apk'];elf=files['build-v1/libhia_sha_v9.so']
+ need((len(apk),sha256(apk).hexdigest())==NEW_APK and (len(elf),sha256(elf).hexdigest())==recovery.ORIGINAL_ELF,
+      'complete current APK and unchanged original ELF')
+ packaged=zip_members(apk,2<<20,64)
+ need({k:pin(v) for k,v in packaged.items()}==report['apk_members'] and
+      packaged['lib/arm64-v8a/libhia_sha_v9.so']==elf,'complete actual APK members/CRC')
+ for name in ('android-manifest.json','listener-observer.json','recovery-inventory.json'):
+  need(packaged['assets/'+name]==files['build-v1/assets/'+name],'whole original packaged asset')
+ app=packaged['assets/android-manifest.json'];observer_raw=packaged['assets/listener-observer.json']
+ need((len(app),sha256(app).hexdigest())==recovery.AUTHORITY,'whole historical authority unchanged')
+ observer=document(observer_raw)
+ need(observer['schema']=='hepta.hia.android-listener-observer.v3' and observer['android_version_code']==3 and
+      observer['current_source_manifest_sha256']==SOURCE_MANIFEST and observer['native_reexecution_enabled'] is False and
+      observer['original_sequence_24']=='UNKNOWN' and observer['record_publication_profile']==recovery.PROFILE and
+      observer['full_frame_is_durability_receipt'] is False and observer['partial_record_retry_permitted'] is False and
+      observer['separate_same_inode_sync_readback_required'] is True,'explicit separate v3 observer authority')
+ need(observer['current_main_activity']==pin(files['build-v1/MainActivity.java']) and
+      observer['current_listener_state']==pin(files['build-v1/HiaListenerState.java']) and
+      observer['current_publication_source']==pin(files['build-v1/HiaListenerPublication.java']),
+      'whole current three Java source declarations')
+ need(git(files['source/tools/hia_android_listener_publication.py'])=='8b70ba43ed24543ea5456c8e9c8ea5a10a8df0d6' and
+      git(files['build-v1/MainActivity.java'])=='b9cf309c9ba8ab0b9768338b900645da81801fad','exact published v3 implementation')
+ for i,label in ((10,'verify-original-apk'),(12,'verify-apk')):
+  need(recovery.signature(files['build-v1/commands/'+str(i).zfill(3)+'-'+label+'/stdout'])==recovery.CERTIFICATE_SHA256,
+       'actual original and current signer verification')
+ need(report['signature']['new_key_created'] is False and report['signature']['version_code']==3,'same original key, explicit version')
+ recovery_raw=packaged['assets/recovery-inventory.json'];declaration=recovery.recovery_inventory(recovery_raw)
+ return {'apk':apk,'elf':elf,'app_raw':app,'observer_raw':observer_raw,'observer':observer,
+         'recovery_raw':recovery_raw,'declaration':declaration,
+         'binding':{'archive':pin(raw),'apk':pin(apk),'elf':pin(elf),'historical_authority':pin(app),
+                    'listener_observer':pin(observer_raw),'product_source':PRODUCT,
+                    'certificate_sha256':recovery.CERTIFICATE_SHA256,'original_commands':costs,
+                    'actual_version_code':3,'record_publication_profile':recovery.PROFILE,
+                    'historical_failure_readback_required':True,'old_sequence_24':'UNKNOWN'}}
+

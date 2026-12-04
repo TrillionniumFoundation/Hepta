@@ -1,0 +1,94 @@
+{
+  "authoring_notes": [
+    "A subsequent parenthesized-with rewrite was rejected by compile() before any write because the last same-line test body was not handled. The final test-only change adds seven explicit line continuations across six with statements. Production source was unchanged."
+  ],
+  "command": [
+    "python3",
+    "-I",
+    "-B",
+    "/tmp/hia-android-exclusive-device-de3c-b1359-v1/source/tests/test_hia_android_listener_publication_device.py"
+  ],
+  "device_qualified": false,
+  "exit_code": 0,
+  "historical_outcomes": {
+    "original_deadlines_extended": false,
+    "original_outcomes_reclassified": false,
+    "sequence_24": "UNKNOWN",
+    "v2_publication_gate": "UNKNOWN; original owner FAILED1; no TCP"
+  },
+  "new_native_executions": 0,
+  "original_normal_build": {
+    "archive": {
+      "bytes": 550983,
+      "sha256": "b0ed7cfa6361a1fda60c0519fe96aed5380c167e81deb0bdc1fc6807fa21bad4"
+    },
+    "evidence_commit": "d6ae2afa65d72555bc38bee43e10a389338bc5ed",
+    "original_build_commands": 13,
+    "original_files": 109,
+    "source": "de3cfa8693fafba5dc14f3d48ff0e49f20b28c9f"
+  },
+  "outer_exec_wall_seconds": 0.177931886,
+  "prior_failures": [
+    {
+      "exit_code": 1,
+      "phase": "test module parse",
+      "reason": "multiline with statements lacked continuation; zero test methods ran",
+      "run": "v1"
+    },
+    {
+      "exit_code": 1,
+      "phase": "test module parse",
+      "reason": "first edit guard expected seven declarations but actual count was six, so original source remained and parse still failed",
+      "run": "v2"
+    }
+  ],
+  "production_gate": {
+    "bytes": 59982,
+    "git_blob": "4558c56961587c93f641d3712dfc76ff4708b8b7",
+    "sha256": "3e9c294af44c6d65b8e7ecef03c27723f2a7a0bf26887aa8f2cb2babff8ed863"
+  },
+  "schema": "hepta.android.exclusive-publication-device-controls.v1",
+  "scope": "finite file/data controls; complete original normal-build archive parsing; no ADB/TCP/target/native/compiler dispatch",
+  "skipped": 0,
+  "source_only": true,
+  "status": "PASS_FINITE_CONTROLS",
+  "streams": {
+    "controls-stderr-v1": {
+      "bytes": 401,
+      "git_blob": "5bbc494e1b5e9f16943f3b10d20a7665132151b3",
+      "sha256": "e366a9cd4fa1632e2737f8702fddea10a306e3a5a3eba7120504978faffae9c6"
+    },
+    "controls-stderr-v2": {
+      "bytes": 401,
+      "git_blob": "5bbc494e1b5e9f16943f3b10d20a7665132151b3",
+      "sha256": "e366a9cd4fa1632e2737f8702fddea10a306e3a5a3eba7120504978faffae9c6"
+    },
+    "controls-stderr-v3": {
+      "bytes": 3333,
+      "git_blob": "650cff0ff810860bb00cb9917d9f7271a109a5d5",
+      "sha256": "db8d00101d01003e11157bb0335205b17c177076a21e5211ceb26c9aa582b4bd"
+    },
+    "controls-stdout-v1": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "controls-stdout-v2": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "controls-stdout-v3": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "test_source": {
+    "bytes": 14939,
+    "git_blob": "b757313c1add4e49473430dbee8300c29f3f61fc",
+    "sha256": "998890a308d653731974c76efbbbb2812daa6be264d3e57debe7487f0fe06ba4"
+  },
+  "tests": 21,
+  "unittest_reported_seconds": 0.076
+}

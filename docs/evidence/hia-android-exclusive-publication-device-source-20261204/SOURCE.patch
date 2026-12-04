@@ -1,0 +1,490 @@
+--- original-v2-gate
++++ explicit-v3-gate
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""One new same-signer Android upgrade and existing-receipt recovery observation.
++"""Explicit v3 immutable publication and existing-receipt recovery observation.
+ 
+ All output is PRIVATE. Original session 24 remains UNKNOWN. This entry point
+ never invokes a finite/native test or creates a new business request. The nine
+@@ -27,10 +27,13 @@
+ ENTRY_NS = time.monotonic_ns()
+ WORK_NS, CLEANUP_NS = 600_000_000_000, 3_000_000_000
+ PACKAGE = "org.hepta.directarm64.v9"
+-PRODUCT = "7d8c1a077bc055b01d11e89507b6e7f0998d2487"
+-BUILD_ARCHIVE = (754695, "27c6450fd0d596550652cee92e7bfdc38dc5a097173a3daacddbec320e3da055")
+-NEW_APK = (62144, "6317ab0206d80dc253d15f328646b42160009521c81f2c3552b9004c02f1afca")
+-SOURCE_MANIFEST = "18877c0bab14473baa8ff876099ec38498378f54d7070c4cbfba04ad2332b6b1"
++PRODUCT = "de3cfa8693fafba5dc14f3d48ff0e49f20b28c9f"
++BUILD_ARCHIVE = (550983, "b0ed7cfa6361a1fda60c0519fe96aed5380c167e81deb0bdc1fc6807fa21bad4")
++NEW_APK = (66240, "8c53a3c28b7f53a428a01198286b8fc0f1085360ae0fa3a0f10d337558c30411")
++SOURCE_MANIFEST = "d82b0109ea3849c1b5f9499932761250237f1073b7e7b7dcecf4c9d4c86cd2e3"
++FAILED_GATE_INVENTORY = (169725,"748e7eff3394545271bae1e43b082c24240f26c804df5ad82857ce14d3df553d")
++FAILED_EFFECT_INVENTORY = (29930,"58da94d86ca2b57747ae8e065435bd93b304f36b6b7af667b69455ff50611a29")
++PUBLICATION_FAILURE = b'{"status":"FAIL","error":"ErrnoException: link failed: EACCES (Permission denied)"}\n' 
+ ORIGINAL_INVENTORY = (209039, "e7abad1335d2a2655728eaee625beb3f47a1e8febf84239e5d3f5cf77d8191e9")
+ ORIGINAL_INVENTORY_PATH = Path("/home/qq/HeptaRuntimeTasks/hia-android-original-lan-prefix-audit-20261204-b1359-v1/PRIVATE-INVENTORY.json")
+ FIELDS = ("st_dev","st_ino","st_mode","st_nlink","st_uid","st_gid","st_size","st_mtime_ns","st_ctime_ns")
+@@ -38,16 +41,18 @@
+  "tools/hia_android_aarch64_bridge.py", "tools/hia_android_lan_client.py",
+  "tools/hia_android_aarch64_device_receipts.py", "tools/qualify_hia_android_aarch64_device.py",
+  "tools/hia_android_listener_recovery.py", "tools/hia_android_original_lan_prefix.py",
+- "tools/qualify_hia_android_listener_recovery.py",
++ "tools/qualify_hia_android_listener_publication.py",
+  "examples/hia_android_aarch64/listener_v2/RECOVERY_INVENTORY.json",
+- "examples/hia_android_aarch64/listener_v2/RECOVERY_GATE.json")
++ "examples/hia_android_aarch64/listener_v3/RECOVERY_GATE.json",
++ "tools/hia_android_listener_publication.py")
+ ORIGINAL_HELPERS = {
+  "tools/hia_android_aarch64_bridge.py":"c152c2bfdebc22cc8db577a9fab71cdc25834a02",
+  "tools/hia_android_lan_client.py":"09b3874aa21cc7076ae3193392adbecee4bc587e",
+  "tools/hia_android_aarch64_device_receipts.py":"766d3ff1ee4496a3fc56b61f28afb305017cc4b1",
+  "tools/qualify_hia_android_aarch64_device.py":"0142cda631c84b66af77a5ca4db2629c73f5fada",
+  "tools/hia_android_original_lan_prefix.py":"591882a9830dcdfdce98a8e35ee60fae25537a2c",
+- "tools/hia_android_listener_recovery.py":"01532ac99a96858ff2288e94888cbd354a695ed5"}
++ "tools/hia_android_listener_recovery.py":"01532ac99a96858ff2288e94888cbd354a695ed5",
++ "tools/hia_android_listener_publication.py":"8b70ba43ed24543ea5456c8e9c8ea5a10a8df0d6"}
+ RECORD = re.compile(r"lan-listener-([0-9a-f]{32})-(origin|stop|terminal)\.json")
+ COMMAND_LABELS = ("preprocess-observer","compile-observer","preprocess-runtime","compile-runtime","link","readelf",
+                   "javac","d8","aapt2","zipalign","verify-original-apk","apksigner","verify-apk")
+@@ -103,10 +108,13 @@
+  need(type(expected_sha256) is str and re.fullmatch("[0-9a-f]{64}",expected_sha256) and
+       sha256(raw).hexdigest()==expected_sha256,"complete frozen device source manifest")
+  manifest=document(raw)
+- need(type(manifest) is dict and set(manifest)=={"schema","apk_product_source","original_device_observer","build_archive","files"} and
+-      manifest["schema"]=="hepta.hia.android-listener-recovery-device-source.v1" and
++ need(type(manifest) is dict and set(manifest)=={"schema","apk_product_source","original_device_observer","build_archive","files",
++         "retained_failed_gate","retained_failed_effect"} and
++      manifest["schema"]=="hepta.hia.android-listener-publication-device-source.v3" and
+       manifest["apk_product_source"]==PRODUCT and manifest["original_device_observer"]=="9ff5abc56614b7b12e81bf90bcd05a7806463a7e" and
+       manifest["build_archive"]==dict(zip(("bytes","sha256"),BUILD_ARCHIVE)) and
++      manifest["retained_failed_gate"]==dict(zip(("bytes","sha256"),FAILED_GATE_INVENTORY)) and
++      manifest["retained_failed_effect"]==dict(zip(("bytes","sha256"),FAILED_EFFECT_INVENTORY)) and
+       set(manifest["files"])==set(SOURCE_PATHS),"closed exact source/profile domain")
+  directories={str(root):stamp(root.lstat())};texts={};files={}
+  for name in SOURCE_PATHS:
+@@ -143,71 +151,236 @@
+   return result
+ 
+ def build_inputs(raw, recovery):
+- need((len(raw),sha256(raw).hexdigest())==BUILD_ARCHIVE,"exact original successful/failed build archive")
++ need((len(raw),sha256(raw).hexdigest())==BUILD_ARCHIVE,'exact original v3 normal build collection')
+  files=zip_members(raw,2<<20,256)
+- need(len(files)==161 and "COLLECTION-MANIFEST.json" in files,"whole original build collection")
+- inventory=document(files["COLLECTION-MANIFEST.json"])
+- need(canonical(inventory)==files["COLLECTION-MANIFEST.json"] and
+-      set(inventory["files"])==set(files)-{"COLLECTION-MANIFEST.json"} and len(inventory["files"])==160,
+-      "exact original file denominator")
+- for name,row in inventory["files"].items():
+-  need(pin(files[name])=={k:row[k] for k in ("bytes","sha256")} and git(files[name])==row["git_blob"],"whole original build member pin")
+- reports={};costs=[]
+- for label,count in (("failed-5544",7),("public-sdk-7d8",13)):
+-  prefix=label+"/build-v1/";report=document(files[prefix+"REPORT.json"])
+-  need(report["status"]==("FAIL" if count==7 else "PASS_BUILD") and len(report["commands"])==count,"retained failed/new build outcomes")
+-  for i,command in enumerate(COMMAND_LABELS[:count]):
+-   sub=prefix+"commands/"+str(i).zfill(3)+"-"+command+"/"
+-   actual=document(files[sub+"RESULT.json"]);intent=document(files[sub+"INTENT.json"])
+-   need(actual==report["commands"][i] and {k:actual[k] for k in intent}==intent,"full original owner intent/result")
+-   need(integer(actual["seconds"])==120 and integer(actual["cleanup_seconds"])==3 and
+-        actual["terminal_echild"] is True and actual["timed_out"] is False and actual["cleanup_error"] is None,
+-        "all original command bounds and closure")
+-   need(type(actual["returncode"]) is int and actual["returncode"]==(1 if count==7 and i==6 else 0),"retained original returncode")
+-   need(integer(actual["elapsed_ns"],1)==actual["ended_ns"]-actual["started_ns"] and actual["elapsed_ns"]<=120_000_000_000,
+-        "original full elapsed")
+-   for stream in ("stdout","stderr"):need(pin(files[sub+stream])==actual[stream],"complete original command stream")
+-   costs.append({"source":label,"ordinal":i,"record":pin(files[sub+"RESULT.json"]),
+-                "started_ns":actual["started_ns"],"ended_ns":actual["ended_ns"],"elapsed_ns":actual["elapsed_ns"]})
+-  source=document(files[label+"/source/examples/hia_android_aarch64/listener_v2/APP_SOURCE_PINS.json"])
+-  need(len(source["files"])==11,"complete builder source selection")
+-  for name,row in source["files"].items():
+-   data=files[label+"/source/"+name]
+-   need(pin(data)=={k:row[k] for k in ("bytes","sha256")} and git(data)==row["git_blob"] and row["mode"]==0o644,
+-        "normal builder complete source closure")
+-   need(report["source"]["files"][name]==inventory["files"][label+"/source/"+name],"source and original physical collection")
+-  reports[label]=report
+- prefix="public-sdk-7d8/build-v1/";report=reports["public-sdk-7d8"]
+- for flag in ("passed","built","debug_signed","sources_unchanged","tools_unchanged","complete_original_native_bytes_equal",
+-              "original_certificate_equal","original_key_unchanged","original_nine_recovery_only"):
+-  need(report[flag] is True,"actual completed normal build")
+- need(all(v is False for v in report["claims"].values()),"no inherited device qualification")
+- apk=files[prefix+"hia-android-listener-recovery-v2.apk"];elf=files[prefix+"libhia_sha_v9.so"]
++ need(len(files)==110 and 'COLLECTION-MANIFEST.json' in files,'whole 110-member original collection')
++ inventory=document(files['COLLECTION-MANIFEST.json'])
++ need(canonical(inventory)==files['COLLECTION-MANIFEST.json'] and len(inventory['files'])==109 and
++      set(inventory['files'])==set(files)-{'COLLECTION-MANIFEST.json'} and inventory['total_bytes']==1509787 and
++      sum(r['bytes'] for r in inventory['files'].values())==1509787,'complete fixed original file domain')
++ need(inventory['source']==PRODUCT and inventory['tree']=='5c3ba6e9dd94e6c9d5e44392f1ca2e748b8bb47e' and
++      inventory['original_build_job']=='1a243567137-e37d-bf36','same actual original build source/job')
++ for name,row in inventory['files'].items():
++  need(pin(files[name])=={k:row[k] for k in ('bytes','sha256')} and git(files[name])==row['git_blob'] and
++       row['physical']['st_size']==len(files[name]) and row['physical']['st_nlink']==1 and
++       stat.S_IMODE(row['physical']['st_mode'])==row['mode'],'every complete original file/physical pin')
++ report=document(files['build-v1/REPORT.json'])
++ need(pin(files['build-v1/REPORT.json'])=={'bytes':206126,'sha256':'ce124fcac9a9c8014492b283b298cc41313d944d7eabc6a314746ae700d9d49a'} and
++      report['schema']=='hepta.hia.android-listener-publication-apk-build.v3' and report['status']=='PASS_BUILD' and
++      len(report['commands'])==13,'actual original 13-command build')
++ costs=[]
++ for i,command in enumerate(COMMAND_LABELS):
++  sub='build-v1/commands/'+str(i).zfill(3)+'-'+command+'/'
++  actual=document(files[sub+'RESULT.json']);intent=document(files[sub+'INTENT.json'])
++  need(actual==report['commands'][i] and {k:actual[k] for k in intent}==intent,'full original owner intent/result')
++  need(type(actual['seconds']) is int and actual['seconds']==120 and type(actual['cleanup_seconds']) is int and
++       actual['cleanup_seconds']==3 and type(actual['returncode']) is int and actual['returncode']==0 and
++       actual['terminal_echild'] is True and actual['timed_out'] is False and actual['cleanup_error'] is None,
++       'all original command budgets and owner closure')
++  need(integer(actual['elapsed_ns'],1)==actual['ended_ns']-actual['started_ns'] and actual['elapsed_ns']<=120_000_000_000,
++       'complete original command interval')
++  for stream in ('stdout','stderr'):need(pin(files[sub+stream])==actual[stream],'full original command stream')
++  costs.append({'source':PRODUCT,'ordinal':i,'record':pin(files[sub+'RESULT.json']),
++                'started_ns':actual['started_ns'],'ended_ns':actual['ended_ns'],'elapsed_ns':actual['elapsed_ns']})
++ manifest_raw=files['source/examples/hia_android_aarch64/listener_v3/APP_SOURCE_PINS.json']
++ manifest=document(manifest_raw)
++ need(sha256(manifest_raw).hexdigest()==SOURCE_MANIFEST and manifest==report['source_manifest'] and
++      len(manifest['files'])==13,'complete fixed current source manifest')
++ for name,row in manifest['files'].items():
++  data=files['source/'+name]
++  need(pin(data)=={k:row[k] for k in ('bytes','sha256')} and git(data)==row['git_blob'] and row['mode']==0o644 and
++       report['source']['files'][name]==inventory['files']['source/'+name],'all actual current source bytes/physical')
++ for name,row in report['generated'].items():need(pin(files['build-v1/'+name])==row,'complete generated source/object')
++ for flag in ('passed','built','debug_signed','sources_unchanged','tools_unchanged','complete_original_native_bytes_equal',
++              'original_certificate_equal','original_key_unchanged','original_nine_recovery_only'):
++  need(report[flag] is True,'actual original build qualification')
++ need(all(v is False for v in report['claims'].values()) and report['historical_authority_source_is_current'] is False,
++      'no inherited physical device qualification')
++ apk=files['build-v1/hia-android-listener-recovery-v3.apk'];elf=files['build-v1/libhia_sha_v9.so']
+  need((len(apk),sha256(apk).hexdigest())==NEW_APK and (len(elf),sha256(elf).hexdigest())==recovery.ORIGINAL_ELF,
+-      "whole new APK and unchanged original native ELF")
++      'complete current APK and unchanged original ELF')
+  packaged=zip_members(apk,2<<20,64)
+- need({k:pin(v) for k,v in packaged.items()}==report["apk_members"] and
+-      packaged["lib/arm64-v8a/libhia_sha_v9.so"]==elf,"complete packaged native/member relation")
+- for name in ("android-manifest.json","listener-observer.json","recovery-inventory.json"):
+-  need(packaged["assets/"+name]==files[prefix+"assets/"+name],"complete original packaged asset")
+- app=packaged["assets/android-manifest.json"];observer_raw=packaged["assets/listener-observer.json"]
+- need((len(app),sha256(app).hexdigest())==recovery.AUTHORITY,"unchanged historical authority")
++ need({k:pin(v) for k,v in packaged.items()}==report['apk_members'] and
++      packaged['lib/arm64-v8a/libhia_sha_v9.so']==elf,'complete actual APK members/CRC')
++ for name in ('android-manifest.json','listener-observer.json','recovery-inventory.json'):
++  need(packaged['assets/'+name]==files['build-v1/assets/'+name],'whole original packaged asset')
++ app=packaged['assets/android-manifest.json'];observer_raw=packaged['assets/listener-observer.json']
++ need((len(app),sha256(app).hexdigest())==recovery.AUTHORITY,'whole historical authority unchanged')
+  observer=document(observer_raw)
+- need(observer["android_version_code"]==2 and observer["current_source_manifest_sha256"]==SOURCE_MANIFEST and
+-      observer["native_reexecution_enabled"] is False and observer["original_sequence_24"]=="UNKNOWN" and
+-      observer["current_main_activity"]==pin(files[prefix+"MainActivity.java"]) and
+-      observer["current_listener_state"]==pin(files[prefix+"HiaListenerState.java"]),"actual current listener authority")
+- for i,label in ((10,"verify-original-apk"),(12,"verify-apk")):
+-  need(recovery.signature(files[prefix+"commands/"+str(i).zfill(3)+"-"+label+"/stdout"])==recovery.CERTIFICATE_SHA256,
+-       "actual old/new signature verification")
+- recovery_raw=packaged["assets/recovery-inventory.json"]
+- declaration=recovery.recovery_inventory(recovery_raw)
+- return {"apk":apk,"elf":elf,"app_raw":app,"observer_raw":observer_raw,"observer":observer,
+-         "recovery_raw":recovery_raw,"declaration":declaration,
+-         "binding":{"archive":pin(raw),"apk":pin(apk),"elf":pin(elf),"historical_authority":pin(app),
+-                    "listener_observer":pin(observer_raw),"product_source":PRODUCT,
+-                    "certificate_sha256":recovery.CERTIFICATE_SHA256,"original_commands":costs,
+-                    "old_failed_build_retained":True,"old_sequence_24":"UNKNOWN"}}
++ need(observer['schema']=='hepta.hia.android-listener-observer.v3' and observer['android_version_code']==3 and
++      observer['current_source_manifest_sha256']==SOURCE_MANIFEST and observer['native_reexecution_enabled'] is False and
++      observer['original_sequence_24']=='UNKNOWN' and observer['record_publication_profile']==recovery.PROFILE and
++      observer['full_frame_is_durability_receipt'] is False and observer['partial_record_retry_permitted'] is False and
++      observer['separate_same_inode_sync_readback_required'] is True,'explicit separate v3 observer authority')
++ need(observer['current_main_activity']==pin(files['build-v1/MainActivity.java']) and
++      observer['current_listener_state']==pin(files['build-v1/HiaListenerState.java']) and
++      observer['current_publication_source']==pin(files['build-v1/HiaListenerPublication.java']),
++      'whole current three Java source declarations')
++ need(git(files['source/tools/hia_android_listener_publication.py'])=='8b70ba43ed24543ea5456c8e9c8ea5a10a8df0d6' and
++      git(files['build-v1/MainActivity.java'])=='b9cf309c9ba8ab0b9768338b900645da81801fad','exact published v3 implementation')
++ for i,label in ((10,'verify-original-apk'),(12,'verify-apk')):
++  need(recovery.signature(files['build-v1/commands/'+str(i).zfill(3)+'-'+label+'/stdout'])==recovery.CERTIFICATE_SHA256,
++       'actual original and current signer verification')
++ need(report['signature']['new_key_created'] is False and report['signature']['version_code']==3,'same original key, explicit version')
++ recovery_raw=packaged['assets/recovery-inventory.json'];declaration=recovery.recovery_inventory(recovery_raw)
++ return {'apk':apk,'elf':elf,'app_raw':app,'observer_raw':observer_raw,'observer':observer,
++         'recovery_raw':recovery_raw,'declaration':declaration,
++         'binding':{'archive':pin(raw),'apk':pin(apk),'elf':pin(elf),'historical_authority':pin(app),
++                    'listener_observer':pin(observer_raw),'product_source':PRODUCT,
++                    'certificate_sha256':recovery.CERTIFICATE_SHA256,'original_commands':costs,
++                    'actual_version_code':3,'record_publication_profile':recovery.PROFILE,
++                    'historical_failure_readback_required':True,'old_sequence_24':'UNKNOWN'}}
++
++
++def publication_reader(texts, root):
++ package=types.ModuleType('_hia_frozen_publication_capsule');package.__path__=[]
++ sys.modules[package.__name__]=package
++ for stem in ('hia_android_listener_recovery','hia_android_listener_publication'):
++  name='tools/'+stem+'.py';qualified=package.__name__+'.'+stem
++  module=types.ModuleType(qualified);module.__package__=package.__name__;module.__file__=str(root/name)
++  sys.modules[qualified]=module;setattr(package,stem,module)
++  exec(compile(texts[name],str(root/name),'exec'),module.__dict__)
++ return package.hia_android_listener_publication
++
++def captured_predecessor(prefix_raw, path, inventory_path, expected, count, byte_count, gate, name):
++ """Current full physical read of a fixed prior inventory, never an execution."""
++ started=time.monotonic_ns();deadline=min(gate.deadline,started+55_000_000_000)
++ need(started<deadline,'new gate read interval remains')
++ raw,reference=read_file(inventory_path,1<<20)
++ need((len(raw),sha256(raw).hexdigest())==expected,'exact original predecessor inventory')
++ inventory=document(raw)
++ need(type(inventory) is dict and set(inventory)=={'files','directories'} and
++      len(inventory['files'])==count and sum(r['bytes'] for r in inventory['files'].values())==byte_count,
++      'all original predecessor files and bytes')
++ p=captured_module(prefix_raw,name,path);p.START=started;p.END=deadline
++ for directory,row in inventory['directories'].items():
++  need(p.directory(Path(directory))==row['names'] and p.DIRS[directory]==row,
++       'complete original predecessor directory identity')
++ for label,row in inventory['files'].items():
++  p.capture(Path(row['original_path']),label,{k:row[k] for k in ('bytes','sha256')})
++  need(p.META[label]==row,'original complete predecessor physical file')
++ need(p.META==inventory['files'] and p.DIRS==inventory['directories'],'closed complete predecessor domain')
++ p.deadline()
++ return {'reader':p,'inventory_path':inventory_path,'inventory_raw':raw,'inventory_pin':reference,
++         'read_started_ns':started,'read_ended_ns':time.monotonic_ns(),'read_deadline_ns':deadline}
++
++def retained_publication_failure(prefix_raw, path, gate, recovery, originals):
++ base=Path('/home/qq/HeptaRuntimeTasks/hia-android-listener-device-recovery-fabdfa-20261204-b1359-v1')
++ failed=captured_predecessor(prefix_raw,path,
++  Path('/home/qq/HeptaRuntimeTasks/hia-android-listener-failed-prefix-readback-20261204-b1359-v1/PRIVATE-INVENTORY.json'),
++  FAILED_GATE_INVENTORY,217,7618379,gate,'_hia_retained_original_failed_publication')
++ p=failed['reader'];r=p.doc('gate/RESULT.json')
++ need(pin(p.DATA['gate/RESULT.json'])=={'bytes':81849,'sha256':'5701602fbefe3f6bd1fa74d327e9702b616bdf8708fe5be42fa9a8842b3891da'},
++      'whole original failed gate result')
++ need(r['status']=='UNKNOWN' and r['error']=='UnknownOutcome: new activity operation reported failure; no replay' and
++      len(r['commands'])==48 and r['lan_exchanges']==[] and r['old_sequence_24']=='UNKNOWN',
++      'only exact already failed publication prefix')
++ need(r['original_work_ns']==600_000_000_000 and r['cleanup_ns']==3_000_000_000 and
++      r['entry_ns']==3447824747140768 and r['ended_ns']==3447828416140607 and
++      r['original_deadline_ns']==3448424747140768,'old work interval never extended')
++ need(r['claims']['new_version_installed'] is True and sum(x is True for x in r['claims'].values())==1,
++      'only original completed upgrade is observed')
++ need(r['adb_server']==gate.server and r['adb_binary']==gate.adb_binary,
++      'same original existing ADB server and complete binary')
++ outputs=p.command_rows(r,'gate')
++ need([i for i,row in enumerate(r['commands']) if row['mutation']]==[22,37,44],
++      'one original upgrade and two prior activities')
++ need(outputs[22].splitlines()[-1:]==[b'Success'] and outputs[24]==p.DATA['gate/exact-recovery.apk'],
++      'original installed APK full bytes')
++ need(pin(outputs[24])=={'bytes':62144,'sha256':'6317ab0206d80dc253d15f328646b42160009521c81f2c3552b9004c02f1afca'} and
++      (len(outputs[25]),sha256(outputs[25]).hexdigest())==recovery.ORIGINAL_ELF,'same old APK and complete HIA ELF')
++ need(outputs[10]==outputs[26] and all(outputs[11+i]==outputs[27+i] for i in range(9)),
++      'original upgrade retained whole state and nine receipts')
++ for i,row in enumerate(recovery.recovery_inventory(p.DATA['source/examples/hia_android_aarch64/listener_v2/RECOVERY_INVENTORY.json'])['requests']):
++  need(outputs[11+i]==originals[row['request_id']],'same original known request receipts')
++ need(outputs[46]==PUBLICATION_FAILURE and outputs[43]!=outputs[45] and outputs[45]==outputs[47],
++      'original fresh exact EACCES response and physical delivery')
++ req=p.owner(Path('/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a243194c53-e37d-b908'),'owner',1)
++ need(req['job_id']=='1a243194c53-e37d-b908' and req['request_digest']=='19698ca9dbd1ab74e7bcc8f77e5985d2838ba07d640a57cd23c62feb6e57a557',
++      'exact original failed outer request identity')
++ legacy_path=base/'source/tools/qualify_hia_android_listener_recovery.py'
++ legacy_raw=p.DATA['source/tools/qualify_hia_android_listener_recovery.py']
++ need(git(legacy_raw)=='e6f76f0b72a8de614bbb9941b0b7f5a200a371f6','whole frozen original reader source')
++ legacy=captured_module(legacy_raw,'_hia_original_failed_listener_reader',legacy_path)
++ source,texts=legacy.source_inputs(base/'source',base/'source/examples/hia_android_aarch64/listener_v2/DEVICE_SOURCE_PINS.json',
++  '6ecdd21bcc17ea1c505616daa3e7e22ff9a9dba5d5c043361271ae6414a2e7e5')
++ need(source==r['source'],'whole original failed source physical binding')
++ old_built=legacy.build_inputs(p.DATA['inputs/original-builds.zip'],recovery.prior)
++ need(old_built['binding']==r['build_binding'] and old_built['apk']==outputs[24],
++      'whole original 20-command build/source/archive binding')
++ legacy.ready(document(outputs[39]));p.deadline();failed['read_ended_ns']=time.monotonic_ns()
++ effect=captured_predecessor(prefix_raw,path,
++  Path('/home/qq/HeptaRuntimeTasks/hia-android-listener-failed-effect-readback-20261204-b1359-v1/PRIVATE-INVENTORY.json'),
++  FAILED_EFFECT_INVENTORY,42,126530,gate,'_hia_retained_failed_publication_effect')
++ q=effect['reader'];e=q.doc('effect/RESULT.json');summary=q.doc('effect/SUMMARY.json')
++ need(pin(q.DATA['effect/RESULT.json'])=={'bytes':16105,'sha256':'78c99a09e71e72dfba32444dc4fe2956dca04a83a987b865b069b87420344e58'} and
++      len(e['commands'])==7 and e['new_business_dispatch'] is False and e['business_deadline_renewed'] is False and
++      summary['passed_read_only_capture'] is False,'retain actual read-only projection failure')
++ need(e['entry_ns']==3449951809562401 and e['ended_ns']==3449952146983702 and
++      e['original_deadline_ns']==3449963809562401 and e['original_work_ns']==12_000_000_000 and e['cleanup_ns']==3_000_000_000,
++      'original read-only interval unchanged')
++ need(e['adb_server']==gate.server and e['adb_binary']==gate.adb_binary,
++      'same actual existing-server read-only observation')
++ effects=q.command_rows(e,'effect');need(all(row['mutation'] is False for row in e['commands']),'seven old pure observations')
++ effect_request=q.owner(Path('/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a24339c63e-e37d-bc83'),'owner',1)
++ need(effect_request['job_id']=='1a24339c63e-e37d-bc83' and effect_request['request_digest']=='9412daca6ad1cd1bc9b6a9d3e3d97dbc7c007525244dafc3a7e39c59031c728f' and
++      pin(effect_request['args'][3].encode())=={'bytes':8486,'sha256':'4d96dcbdf484d00e3d8a6b4421cd741be9a50cec63e114eae3e334b8514b2510'} and
++      b"KeyError: 'session'" in q.DATA['owner/stderr.log'],'actual original failed read-only owner/source')
++ need(effects[2]==PUBLICATION_FAILURE and effects[3]==outputs[10] and
++      document(effects[5])=={'schema':'hepta.hia.android-lan-session.v1','status':'HOLD',
++       'error':'IOException: LAN session authority expired or changed'},'exact actual failure, state and public HOLD')
++ private=document(effects[4],8192)
++ need(pin(effects[4])=={'bytes':431,'sha256':'8b7a919105a8a29fb58e528236bcb87dd9ee5ab056341283cef9dacf7326a79a'} and
++      type(private['connections']) is int and private['connections']==0 and type(private['last_sequence']) is int and
++      private['last_sequence']==-1 and private['deadline_elapsed_ns']-private['started_elapsed_ns']==600_000_000_000,
++      'observed failed-session zero-connection identity')
++ need(not any(n.startswith('lan-listener-') for n in effects[6].decode('ascii').splitlines()),'no previously observed origin record')
++ q.deadline();gate.remaining();effect['read_ended_ns']=time.monotonic_ns()
++ binding={'old_gate_status':'UNKNOWN','old_gate_job':req['job_id'],'old_readonly_job':effect_request['job_id'],
++  'old_readonly_exit_code':1,'old_gate_result':pin(p.DATA['gate/RESULT.json']),
++  'old_effect_result':pin(q.DATA['effect/RESULT.json']),
++  'old_gate_interval':{k:r[k] for k in ('entry_ns','ended_ns','original_deadline_ns')},
++  'old_readonly_interval':{k:e[k] for k in ('entry_ns','ended_ns','original_deadline_ns')},
++  'old_gate_inventory':failed['inventory_pin'],'old_effect_inventory':effect['inventory_pin'],
++  'current_reader_intervals':[{k:c[k] for k in ('read_started_ns','read_ended_ns','read_deadline_ns')} for c in (failed,effect)],
++  'whole_original_build':old_built['binding'],'original_commands':r['commands'],'readonly_commands':e['commands'],
++  'previous_failed_session':pin(effects[4]),'all_original_costs_retained':True,
++  'original_business_reclassified':False,'original_sequence_24':'UNKNOWN'}
++ output=gate.output/'retained-v2-publication';output.mkdir(mode=0o700)
++ for name,raw in (('FAILED-INVENTORY.json',failed['inventory_raw']),('EFFECT-INVENTORY.json',effect['inventory_raw']),
++                  ('READBACK.json',canonical(binding))):
++  with (output/name).open('xb') as f:f.write(raw);f.flush();os.fsync(f.fileno())
++ return {'failed':failed,'effect':effect,'apk':old_built['apk'],'private_raw':effects[4],'state':effects[3],
++         'binding':binding,'original_gate':r,'original_effect':e}
++
++def check_predecessor(retained, deadline):
++ started=time.monotonic_ns();end=min(deadline,started+55_000_000_000)
++ need(started<end,'terminal predecessor read allowance remains')
++ files=total=0
++ for key in ('failed','effect'):
++  item=retained[key];p=item['reader'];p.END=end
++  raw,reference=read_file(item['inventory_path'],1<<20)
++  need(raw==item['inventory_raw'] and reference==item['inventory_pin'],'fixed predecessor inventory unchanged')
++  for label,row in p.META.items():
++   data,physical=p.read(Path(row['original_path']))
++   need(data==p.DATA[label] and physical==row['physical'],'whole original predecessor bytes/identity unchanged')
++   files+=1;total+=len(data)
++  for path,row in p.DIRS.items():need(p.directory(Path(path))==row['names'],'whole original predecessor directory unchanged')
++  p.deadline()
++ return {'started_ns':started,'ended_ns':time.monotonic_ns(),'deadline_ns':end,'files':files,'bytes':total,
++         'old_business_deadlines_renewed':False,'old_outcomes_reclassified':False,'device_dispatched':False}
++
++def record_observation(gate, old, recovery, name, raw, observer_pin, pid, boot):
++ """A distinct actual app read/sync receipt; a parsed marker alone grants nothing."""
++ need(RECORD.fullmatch(name) is not None and gate.file(name)==raw,'whole raw frame before current observation')
++ _,result=activity_result(gate,old,'listener_record_observe','LISTENER_RECORD_OBSERVED',['--es','record_name',name])
++ checked=recovery.read_record_observation(raw,result,record_name=name,observer_sha256=observer_pin['sha256'],
++                                         process_id=pid,boot_count=boot)
++ need(gate.file(name)==raw and physical_pid(gate)==pid,'same whole frame and actual process after current observation')
++ checked['actual_original_adb_receipt_chain_required']=True
++ gate.report.setdefault('listener_record_readbacks',[]).append(checked);gate.save()
++ return checked
++
+ 
+ def history_inputs(prefix, gate, reader, built):
+  # Original pure reader body is exact. Only its private output and observation
+@@ -374,11 +547,11 @@
+       session["started_elapsed_ns"]<=integer(value["origin_elapsed_ns"])<session["deadline_elapsed_ns"],"same original session window")
+  return value
+ 
+-def new_origin(gate, baseline, session, observer_pin, pid, count, sequence):
++def new_origin(gate, baseline, session, observer_pin, pid, count, sequence, recovery):
+  names=record_names(gate);new=names-baseline
+  need(len(new)==1 and next(iter(new)).endswith("-origin.json"),"one new live listener origin")
+  name=next(iter(new));match=RECORD.fullmatch(name);need(match is not None,"closed record file")
+- raw=gate.file(name);value=origin_record(raw,session,observer_pin,pid,count,sequence)
++ raw=gate.file(name);value=origin_record(recovery.record_payload(raw),session,observer_pin,pid,count,sequence)
+  need(value["instance"]==match[1],"record filename binds its exact instance")
+  return value,raw,names
+ 
+@@ -502,17 +675,17 @@
+  need(args.output.is_absolute() and args.output!=root and root not in args.output.parents,"independent private output")
+  os.umask(0o077);args.output.mkdir(mode=0o700,parents=False,exist_ok=False)
+  libc=ctypes.CDLL(None,use_errno=True);need(libc.prctl(36,1,0,0,0)==0,"one original child subreaper")
+- gate=old=history=None
++ gate=old=history=retained_failure=None
+  try:
+   source,texts=source_inputs(root,args.source_manifest,args.source_manifest_sha256)
+   old=captured_module(texts[SOURCE_PATHS[3]],"_hia_original_android_owner",root/SOURCE_PATHS[3])
+   # All admission/history costs belong to this entry's original interval.
+   old.ENTRY_NS=ENTRY_NS
+   bridge,lan,reader=old.load_helpers(texts)
+-  recovery=captured_module(texts[SOURCE_PATHS[4]],"_hia_listener_recovery_reader",root/SOURCE_PATHS[4])
++  recovery=publication_reader(texts,root)
+   prefix=captured_module(texts[SOURCE_PATHS[5]],"_hia_original_lan_readback",root/SOURCE_PATHS[5])
+   gate=old.Gate(args.output,ENTRY_NS+WORK_NS,args.adb_server_pid,args.adb_server_start)
+-  gate.report.update(schema="hepta.hia.android-listener-recovery-device-observation.v1",episode=args.episode,
++  gate.report.update(schema="hepta.hia.android-listener-publication-device-observation.v3",episode=args.episode,
+     source=source,product_source=PRODUCT,old_sequence_24="UNKNOWN",
+     claims={"new_version_installed":False,"all_nine_original_receipts":False,"app_restart_same_session":False,
+             "rst_original_receipt_recovered":False,"listener_terminal_observed":False,
+@@ -520,10 +693,13 @@
+             "device_os_reboot":False,"whole_runtime_pair":False})
+   gate.save()
+   raw,build_pin=read_file(args.build_archive,2<<20);built=build_inputs(raw,recovery)
+-  need(texts[SOURCE_PATHS[7]]==recovery.exact(texts[SOURCE_PATHS[7]],recovery.RECOVERY,"frozen recovery") and
++  need(texts[SOURCE_PATHS[7]]==recovery.exact(texts[SOURCE_PATHS[7]],recovery.prior.RECOVERY,"frozen recovery") and
+        texts[SOURCE_PATHS[7]]==built["recovery_raw"],"same actual packaged recovery inventory")
+   plan=document(texts[SOURCE_PATHS[8]])
+-  need(plan["transport_attempts"]==24 and plan["target_native_executions_permitted"]==0 and
++  need(plan["schema"]=="hepta.hia.android-listener-publication-gate-plan.v3" and
++       plan["new_listener_product"]==PRODUCT and plan["record_publication_profile"]==recovery.PROFILE and
++       plan["record_readbacks"]==["first-origin","restarted-origin","controlled-stop","controlled-terminal"] and
++       plan["transport_attempts"]==24 and plan["target_native_executions_permitted"]==0 and
+        plan["budgets"]=={"client_connection_seconds":10,"command_deadlines_never_restarted":True,
+        "gate_cleanup_seconds":3,"gate_work_seconds":600,"original_adb_nproc":0,
+        "server_connection_ns":8_000_000_000,"server_connections":96,"server_session_ns":600_000_000_000},
+@@ -531,16 +707,17 @@
+   gate.report["build_binding"]=built["binding"];gate.report["build_archive"]=build_pin;gate.save()
+   history=history_inputs(prefix,gate,reader,built)
+   gate.report["retained_originals"]=history["binding"];gate.save()
++  retained_failure=retained_publication_failure(texts[SOURCE_PATHS[5]],root/SOURCE_PATHS[5],gate,recovery,history["originals"])
++  gate.report["retained_publication_failure"]=retained_failure["binding"];gate.save()
+   selected_device(gate,history,reader)
+   originals=history["originals"]
+-  original_apk=recovery.original_build(prefix.DATA["inputs/original-builds-a0fc.zip"])[0]["hia-android-v9.apk"]
++  original_apk=retained_failure["apk"]
+   before=installed(gate,old,original_apk,built["elf"],"original")
+   stable=disk_originals(gate,recovery,reader,built,originals,"before_upgrade")
+   original_private=gate.file("lan-session-private.json")
+   original_session=document(original_private,8192)
+-  need(original_session["session"]==prefix.doc("gate/lan-session-private.json")["session"] and
+-       original_session["deadline_elapsed_ns"]==prefix.doc("gate/lan-session-private.json")["deadline_elapsed_ns"],
+-       "preserve the old actual expired session, never renew it")
++  need(original_private==retained_failure["private_raw"] and stable==retained_failure["state"],
++       "preserve the actual failed v2 session and whole old state; never renew it")
+   baseline_names=record_names(gate);need(not baseline_names,"first named current-version listener qualification")
+   apk_path=args.output/"exact-recovery.apk";old.save_new(apk_path,built["apk"])
+   installed_stdout,install_stderr,_=gate.adb("upgrade-exact-recovery-apk",["install","-r",str(apk_path)],seconds=60,mutation=True)
+@@ -562,8 +739,10 @@
+   need(session["session"]!=original_session["session"] and session["key_hex"]!=original_session["key_hex"] and
+        session["address"]==address and session["bundle_sha256"]==sha256(built["app_raw"]).hexdigest() and
+        integer(session["connections"])==0 and integer(session["last_sequence"],-1)==-1,"one distinct declared new session")
+-  origin1,raw_origin1,names1=new_origin(gate,baseline_names,session,pin(built["observer_raw"]),first_pid,0,-1)
++  origin1,raw_origin1,names1=new_origin(gate,baseline_names,session,pin(built["observer_raw"]),first_pid,0,-1,recovery)
+   gate.report["listener_origins"]=[{"record":pin(raw_origin1),"value":origin1}];gate.save()
++  record_observation(gate,old,recovery,"lan-listener-"+origin1["instance"]+"-origin.json",raw_origin1,
++                     pin(built["observer_raw"]),first_pid,session["boot_count"])
+   commands=fixed_commands(built["declaration"]);ready(gate.exchange(lan,session,session_pin,commands[0]))
+   gate.exchange(lan,session,session_pin,commands[1],drop=True)
+   first_retained=gate.exchange(lan,session,session_pin,commands[2]);row=built["declaration"]["requests"][0]
+@@ -588,9 +767,11 @@
+   after_private=gate.file("lan-session-private.json")
+   need(after_private==config_before,"same full new session key/deadline/counters before the next request")
+   reader.session_recovery(config_before,after_private,first_pid=first_pid,next_pid=next_pid,completed_connections=3)
+-  origin2,raw_origin2,names2=new_origin(gate,names_after_stop,session,pin(built["observer_raw"]),next_pid,3,2)
++  origin2,raw_origin2,names2=new_origin(gate,names_after_stop,session,pin(built["observer_raw"]),next_pid,3,2,recovery)
+   need(origin2["instance"]!=origin1["instance"],"distinct current listener instance")
+   gate.report["listener_origins"].append({"record":pin(raw_origin2),"value":origin2});gate.save()
++  record_observation(gate,old,recovery,"lan-listener-"+origin2["instance"]+"-origin.json",raw_origin2,
++                     pin(built["observer_raw"]),next_pid,session["boot_count"])
+   need(disk_originals(gate,recovery,reader,built,originals,"after_restart")==stable,"same whole state after restart")
+   ready(gate.exchange(lan,session,session_pin,commands[3]))
+   replayed=[]
+@@ -611,6 +792,11 @@
+   reader.session_recovery(config_before,before_stop,first_pid=first_pid,next_pid=next_pid,completed_connections=24)
+   activity_result(gate,old,"lan_stop","LAN_STOPPED")
+   terminal=stopped_record(gate,old,recovery,origin2,raw_origin2)
++  for suffix in ("stop","terminal"):
++   name="lan-listener-"+origin2["instance"]+"-"+suffix+".json";frame=gate.file(name)
++   need(pin(frame)==terminal[suffix],"same original stopped record frame")
++   record_observation(gate,old,recovery,name,frame,pin(built["observer_raw"]),next_pid,session["boot_count"])
++  need(len(gate.report["listener_record_readbacks"])==4,"all four distinct same-inode sync observations")
+   final_private=document(gate.file("lan-session-private.json"),8192)
+   want=document(before_stop,8192);want["enabled"]=False
+   need(final_private==want,"controlled stop only disables the same session")
+@@ -618,6 +804,7 @@
+   need(disk_originals(gate,recovery,reader,built,originals,"terminal")==stable,"all original state/receipts terminal unchanged")
+   final=installed(gate,old,built["apk"],built["elf"],"terminal");need(final==now,"same complete installed package")
+   gate.report["historical_terminal_read"]=check_history(history,gate.deadline)
++  gate.report["failed_publication_terminal_read"]=check_predecessor(retained_failure,gate.deadline)
+   need(source_inputs(root,args.source_manifest,args.source_manifest_sha256)[0]==source,"terminal full source custody")
+   need(read_file(args.build_archive,2<<20)[1]==build_pin and
+        old.server_identity(args.adb_server_pid,args.adb_server_start)==gate.server and
+@@ -629,7 +816,7 @@
+     "old_sequence_24":"UNKNOWN","historical_intervals_and_costs_retained":True}
+   for flag in ("all_nine_original_receipts","app_restart_same_session","rst_original_receipt_recovered","listener_terminal_observed"):
+    gate.report["claims"][flag]=True
+-  gate.report["status"]="PASS_NEW_ANDROID_RECOVERY_GATE"
++  gate.report["status"]="PASS_NEW_ANDROID_PUBLICATION_RECOVERY_GATE"
+  except BaseException as failure:
+   if gate is not None:
+    gate.report.update(status="UNKNOWN" if old is not None and isinstance(failure,old.UnknownOutcome) else "FAIL",
