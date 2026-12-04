@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/frozen-source/tools/build_hia_core_edit.py", line 456, in <module>
+    main()
+    ~~~~^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/frozen-source/tools/build_hia_core_edit.py", line 451, in main
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                release_only=args.release_only))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/frozen-source/tools/build_hia_core_edit.py", line 384, in build
+    implementations = core_link.build_implementations(native_tools, admitted, prover=prover_bytes, codec=compressor)
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/frozen-source/tools/build_hia_core_edit_link.py", line 97, in build_implementations
+    executable = call(linker, None, wire)
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/frozen-source/tools/build_hia_core_static.py", line 26, in call
+    raise ValueError(f'native Core application {operation} failed ({result.returncode})')
+ValueError: native Core application None failed (3)
