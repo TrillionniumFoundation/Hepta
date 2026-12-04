@@ -1,0 +1,503 @@
+{
+  "schema": "hepta.hia.native-source-bootstrap-build.v1",
+  "scope": "immutable construction topology; qualification is separate",
+  "bootstrap": [
+    "hia-seed-assembly",
+    "hia-seed-projector",
+    "hia-seed-backend",
+    "hia-seed-filter-pack",
+    "hia-cold-qualification-driver",
+    "hia-independent-subprocess",
+    "hia-cold-process-owner"
+  ],
+  "stages": [
+    {
+      "id": 0,
+      "name": "source-bootstrap",
+      "plan": "examples/hia_bootstrap/cold_source_bootstrap_plans/00-source-bootstrap.hiacases",
+      "plan_sha256": "8e799d4d54a8964dc288414cca5b76bc10403df8915a26b6462bc023c580f3e9",
+      "plan_bytes": 118063,
+      "nodes": 2133,
+      "bindings": [
+        {
+          "alias": "fast",
+          "kind": 0,
+          "index": 5
+        },
+        {
+          "alias": "cold",
+          "kind": 0,
+          "index": 6
+        },
+        {
+          "alias": "bootstrap-0",
+          "kind": 0,
+          "index": 0
+        },
+        {
+          "alias": "bootstrap-1",
+          "kind": 0,
+          "index": 1
+        },
+        {
+          "alias": "bootstrap-3",
+          "kind": 0,
+          "index": 3
+        },
+        {
+          "alias": "bootstrap-2",
+          "kind": 0,
+          "index": 2
+        },
+        {
+          "alias": "source-6",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/seed_bulk_backend.hepta"
+        },
+        {
+          "alias": "source-7",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/seed_backend_filter_packer.hepta"
+        },
+        {
+          "alias": "source-8",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/seed_word_backend.hepta"
+        },
+        {
+          "alias": "source-9",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/seed_endian_backend.hepta"
+        },
+        {
+          "alias": "source-10",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/seed_cold_bulk_backend.hepta"
+        },
+        {
+          "alias": "source-11",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/seed_cold_endian_backend.hepta"
+        },
+        {
+          "alias": "source-12",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta"
+        },
+        {
+          "alias": "source-13",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta"
+        },
+        {
+          "alias": "actual-current-B3",
+          "kind": 6,
+          "index": 0
+        },
+        {
+          "alias": "actual-current-cold-report",
+          "kind": 7,
+          "index": 0
+        },
+        {
+          "alias": "actual-source-manifest",
+          "kind": 3,
+          "index": 0
+        },
+        {
+          "alias": "source-17",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/source_contract_manifest.hepta"
+        },
+        {
+          "alias": "source-18",
+          "kind": 1,
+          "index": 0,
+          "source": "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+        },
+        {
+          "alias": "source-19",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_build_refusal.hepta"
+        },
+        {
+          "alias": "source-20",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/source_release_cold_admit.hepta"
+        },
+        {
+          "alias": "source-21",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/source_build_packer.hepta"
+        },
+        {
+          "alias": "source-22",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/native_observer_packer.hepta"
+        },
+        {
+          "alias": "source-23",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_qualification_flat.hepta"
+        },
+        {
+          "alias": "source-24",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_qualification_util.hepta"
+        },
+        {
+          "alias": "source-25",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/source_build_policy.hepta"
+        },
+        {
+          "alias": "source-26",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/selfhost.hepta"
+        },
+        {
+          "alias": "source-27",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/sha256_stream.hepta"
+        },
+        {
+          "alias": "source-28",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/subprocess.hepta"
+        },
+        {
+          "alias": "source-29",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/subprocess_packer.hepta"
+        },
+        {
+          "alias": "source-30",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/source_capture.hepta"
+        },
+        {
+          "alias": "source-31",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/source_capture_packer.hepta"
+        },
+        {
+          "alias": "source-32",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_owner.hepta"
+        },
+        {
+          "alias": "source-33",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_dag.hepta"
+        },
+        {
+          "alias": "source-34",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_owner_packer.hepta"
+        },
+        {
+          "alias": "source-35",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_build_entry.hepta"
+        },
+        {
+          "alias": "source-36",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_build_entry_packer.hepta"
+        },
+        {
+          "alias": "source-37",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_build_entry_bind.hepta"
+        },
+        {
+          "alias": "source-38",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_install_policy.hepta"
+        },
+        {
+          "alias": "source-39",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_install_packer.hepta"
+        },
+        {
+          "alias": "source-40",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_collection_install_policy.hepta"
+        },
+        {
+          "alias": "source-41",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/release_collection_install_packer.hepta"
+        },
+        {
+          "alias": "source-42",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_build_sources.hiadat"
+        },
+        {
+          "alias": "source-43",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_source_bootstrap_recipe.hiadat"
+        },
+        {
+          "alias": "bootstrap-4",
+          "kind": 0,
+          "index": 4
+        },
+        {
+          "alias": "source-45",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_source_bootstrap_entry.hepta"
+        },
+        {
+          "alias": "source-46",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_sha256_stream.hepta"
+        },
+        {
+          "alias": "source-47",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta"
+        },
+        {
+          "alias": "source-48",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_sha256_alias_packer.hepta"
+        },
+        {
+          "alias": "source-49",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_source_bootstrap_entry_packer.hepta"
+        },
+        {
+          "alias": "actual-current-bootstrap-entry",
+          "kind": 5,
+          "index": 0
+        }
+      ],
+      "publication_start": 0,
+      "publication_count": 9,
+      "publications": [
+        {
+          "name": "cold-inputs.receipt",
+          "path": "cold-inputs.receipt",
+          "mode": 256,
+          "flags": 1,
+          "max_bytes": 120
+        },
+        {
+          "name": "hia-source-build",
+          "path": "hia-source-build",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
+        },
+        {
+          "name": "hia-release-owner",
+          "path": "hia-release-owner",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
+        },
+        {
+          "name": "hia-subprocess",
+          "path": "hia-subprocess",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
+        },
+        {
+          "name": "hia-source-capture",
+          "path": "hia-source-capture",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
+        },
+        {
+          "name": "hia-release-build",
+          "path": "hia-release-build",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
+        },
+        {
+          "name": "hia-source-bootstrap",
+          "path": "hia-source-bootstrap",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
+        },
+        {
+          "name": "hia-release",
+          "path": "hia-release",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
+        },
+        {
+          "name": "hia-release-set",
+          "path": "hia-release-set",
+          "mode": 320,
+          "flags": 1,
+          "max_bytes": 67108864
+        }
+      ],
+      "peak_handle": 133
+    }
+  ],
+  "publications": [
+    {
+      "name": "cold-inputs.receipt",
+      "path": "cold-inputs.receipt",
+      "mode": 256,
+      "flags": 1,
+      "max_bytes": 120
+    },
+    {
+      "name": "hia-source-build",
+      "path": "hia-source-build",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    },
+    {
+      "name": "hia-release-owner",
+      "path": "hia-release-owner",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    },
+    {
+      "name": "hia-subprocess",
+      "path": "hia-subprocess",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    },
+    {
+      "name": "hia-source-capture",
+      "path": "hia-source-capture",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    },
+    {
+      "name": "hia-release-build",
+      "path": "hia-release-build",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    },
+    {
+      "name": "hia-source-bootstrap",
+      "path": "hia-source-bootstrap",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    },
+    {
+      "name": "hia-release",
+      "path": "hia-release",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    },
+    {
+      "name": "hia-release-set",
+      "path": "hia-release-set",
+      "mode": 320,
+      "flags": 1,
+      "max_bytes": 67108864
+    }
+  ],
+  "source_paths": [
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "examples/hia_bootstrap/cold_build_recipe.hiadat",
+    "examples/hia_bootstrap/cold_build_refusal.hepta",
+    "examples/hia_bootstrap/cold_build_sources.hiadat",
+    "examples/hia_bootstrap/cold_bundle_recipe.hiadat",
+    "examples/hia_bootstrap/cold_qualification_flat.hepta",
+    "examples/hia_bootstrap/cold_qualification_util.hepta",
+    "examples/hia_bootstrap/cold_sha256_alias_packer.hepta",
+    "examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta",
+    "examples/hia_bootstrap/cold_sha256_stream.hepta",
+    "examples/hia_bootstrap/cold_source_bootstrap_entry.hepta",
+    "examples/hia_bootstrap/cold_source_bootstrap_entry_packer.hepta",
+    "examples/hia_bootstrap/cold_source_bootstrap_plans/00-source-bootstrap.hiacases",
+    "examples/hia_bootstrap/cold_source_bootstrap_recipe.hiadat",
+    "examples/hia_bootstrap/native_observer_packer.hepta",
+    "examples/hia_bootstrap/release_build_entry.hepta",
+    "examples/hia_bootstrap/release_build_entry_bind.hepta",
+    "examples/hia_bootstrap/release_build_entry_packer.hepta",
+    "examples/hia_bootstrap/release_collection_install_packer.hepta",
+    "examples/hia_bootstrap/release_collection_install_policy.hepta",
+    "examples/hia_bootstrap/release_dag.hepta",
+    "examples/hia_bootstrap/release_install_packer.hepta",
+    "examples/hia_bootstrap/release_install_policy.hepta",
+    "examples/hia_bootstrap/release_owner.hepta",
+    "examples/hia_bootstrap/release_owner_packer.hepta",
+    "examples/hia_bootstrap/seed_backend_filter_packer.hepta",
+    "examples/hia_bootstrap/seed_bulk_backend.hepta",
+    "examples/hia_bootstrap/seed_cold_bulk_backend.hepta",
+    "examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta",
+    "examples/hia_bootstrap/seed_cold_endian_backend.hepta",
+    "examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta",
+    "examples/hia_bootstrap/seed_endian_backend.hepta",
+    "examples/hia_bootstrap/seed_word_backend.hepta",
+    "examples/hia_bootstrap/selfhost.hepta",
+    "examples/hia_bootstrap/sha256_stream.hepta",
+    "examples/hia_bootstrap/source_build_packer.hepta",
+    "examples/hia_bootstrap/source_build_policy.hepta",
+    "examples/hia_bootstrap/source_capture.hepta",
+    "examples/hia_bootstrap/source_capture_packer.hepta",
+    "examples/hia_bootstrap/source_contract_manifest.hepta",
+    "examples/hia_bootstrap/source_release_cold_admit.hepta",
+    "examples/hia_bootstrap/subprocess.hepta",
+    "examples/hia_bootstrap/subprocess_packer.hepta"
+  ],
+  "target_compiler_required": true,
+  "maximum_stage_imports": 51,
+  "total_nodes": 2133,
+  "release_format": "collection",
+  "target_compiler_authority": "current captured cold input, after strict native whole admission"
+}

@@ -4,6 +4,16 @@ on:
   push:
     paths:
       - '.github/workflows/hia-native-source-derivation.yml'
+      - 'tools/hia_front_inline_c2_profile.py'
+      - 'tools/hia_native_front_inline_c2_prepare.py'
+      - 'tools/capture_hia_front_inline_c2_source_manifest.py'
+      - 'tools/generate_hia_front_inline_c2_profile.py'
+      - 'examples/hia_bootstrap/seed_front_inline_reads/**'
+      - 'examples/hia_bootstrap/cold_front_inline_c2/**'
+      - 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
+      - 'tests/test_hia_front_inline_c2_derivation_workflow.py'
+      - 'tests/test_hia_front_inline_c2_source_capture.py'
+      - 'tests/hia_front_inline_c2_retained_scope.py'
       - 'tools/build_hia_*.py'
       - 'tools/hia_native_sdist.py'
       - 'tests/test_hia_native_sdist_declared_sources.py'
@@ -189,8 +199,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/capture_hia_native_source_manifest.py \
-            --authority-profile common-1898 \
+          python -I -B tools/capture_hia_front_inline_c2_source_manifest.py \
+            --authority-profile inline-read-c2-1907 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" \
             --output "$HIA_DERIVATION/source-input" \
@@ -226,7 +236,9 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
-            tests.test_hia_native_source_manifest_scope \
+            tests.test_hia_front_inline_c2_source_capture \
+            tests.test_hia_front_inline_c2_profile tests.test_hia_front_inline_reads \
+            tests.test_hia_front_inline_c2_derivation_workflow \
             tests.test_hia_seed_private_literals tests.test_hia_seed_endian_composition \
             tests.test_hia_artifact_page_native_source_profile \
             tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \
@@ -265,7 +277,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/hia_native_cold_prepare.py \
+          python -I -B tools/hia_native_front_inline_c2_prepare.py \
+            --frontend-profile inline-read-c2-v1 \
             --source "$GITHUB_WORKSPACE" --base "$HIA_EXPECTED_HEAD" \
             --preseed "$HIA_DERIVATION/preseed" --output "$HIA_DERIVATION/preparation" \
             2>&1 | tee "$HIA_DERIVATION/preparation.log"
@@ -276,8 +289,13 @@ jobs:
           root = Path(os.environ['HIA_DERIVATION'])
           seeds = json.loads((root / 'preseed/report.json').read_bytes())
           prep = json.loads((root / 'preparation/report.json').read_bytes())
+          captured_profile = json.loads((root / 'source-input/report.json').read_bytes())['authority_profile']
           assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
-          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1898
+          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1907
+          assert not prep['changed_development_artifacts']
+          assert prep['frontend_profile'] == 'inline-read-c2-v1'
+          assert captured_profile == {'name': 'inline-read-c2-1907', 'paths': 1907,
+          'complete_authority': {'bytes': 114858, 'sha256': '25d77c145eaac707b54b9c2da7cf28e4f6baf0f2c66a354d32c91e45a1f1a3a1'}}
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
           expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
           captured = json.loads((root / 'source-input/report.json').read_bytes())
