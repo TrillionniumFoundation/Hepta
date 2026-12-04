@@ -240,7 +240,7 @@ def construct_release_bootstrap(s, b3, *, release_format="legacy"):
     if release_format == "collection":
         result["installer_set"] = target.pack(
             "release_collection_install_packer", b"HIAINS01",
-            [target.flat("release_collection_install_policy"), sha],
+            [target.flat("release_collection_install_policy"), target.flat("cold_sha256_stream")],
             "release-collection-installer")
     return result
 

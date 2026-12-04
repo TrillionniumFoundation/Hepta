@@ -15,9 +15,9 @@
       "id": 0,
       "name": "source-bootstrap",
       "plan": "examples/hia_bootstrap/cold_source_bootstrap_plans/00-source-bootstrap.hiacases",
-      "plan_sha256": "8e799d4d54a8964dc288414cca5b76bc10403df8915a26b6462bc023c580f3e9",
-      "plan_bytes": 118063,
-      "nodes": 2133,
+      "plan_sha256": "66471723e5c2422d2c7242fe8d31e6c5f3686d333e7ca9e1fa202de7104bf30f",
+      "plan_bytes": 120009,
+      "nodes": 2168,
       "bindings": [
         {
           "alias": "fast",
@@ -260,16 +260,22 @@
           "alias": "source-41",
           "kind": 1,
           "index": 0,
-          "source": "examples/hia_bootstrap/release_collection_install_packer.hepta"
+          "source": "examples/hia_bootstrap/cold_sha256_stream.hepta"
         },
         {
           "alias": "source-42",
           "kind": 1,
           "index": 0,
-          "source": "examples/hia_bootstrap/cold_build_sources.hiadat"
+          "source": "examples/hia_bootstrap/release_collection_install_packer.hepta"
         },
         {
           "alias": "source-43",
+          "kind": 1,
+          "index": 0,
+          "source": "examples/hia_bootstrap/cold_build_sources.hiadat"
+        },
+        {
+          "alias": "source-44",
           "kind": 1,
           "index": 0,
           "source": "examples/hia_bootstrap/cold_source_bootstrap_recipe.hiadat"
@@ -280,16 +286,10 @@
           "index": 4
         },
         {
-          "alias": "source-45",
-          "kind": 1,
-          "index": 0,
-          "source": "examples/hia_bootstrap/cold_source_bootstrap_entry.hepta"
-        },
-        {
           "alias": "source-46",
           "kind": 1,
           "index": 0,
-          "source": "examples/hia_bootstrap/cold_sha256_stream.hepta"
+          "source": "examples/hia_bootstrap/cold_source_bootstrap_entry.hepta"
         },
         {
           "alias": "source-47",
@@ -382,7 +382,7 @@
           "max_bytes": 67108864
         }
       ],
-      "peak_handle": 133
+      "peak_handle": 134
     }
   ],
   "publications": [
@@ -497,7 +497,7 @@
   ],
   "target_compiler_required": true,
   "maximum_stage_imports": 51,
-  "total_nodes": 2133,
+  "total_nodes": 2168,
   "release_format": "collection",
   "target_compiler_authority": "current captured cold input, after strict native whole admission"
 }
