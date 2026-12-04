@@ -1,0 +1,259 @@
+{
+  "schema": "hepta.original-worker-store-capture-owner-evidence.v1",
+  "request": {
+    "host": "ai395",
+    "executable": "/usr/bin/python3",
+    "args": [
+      "-c",
+      "import os,sys,json,stat,hashlib,base64\nfrom pathlib import Path\nroot=Path('/home/qq/HeptaRuntimeTasks/hia-b0-worker-sha-ordinary-native-pair-20261204-b1359-v1')\nreport_path=Path('/home/qq/HeptaRuntimeTasks/hia-b0-worker-sha-ordinary-native-readback-20261204-b1359-v1/REPORT.json')\ndef stamp(s): return [s.st_dev,s.st_ino,s.st_mode,s.st_uid,s.st_gid,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns]\ndef read(path,expected=None):\n assert path.is_absolute() and path.parent.resolve(strict=True)==path.parent\n fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)\n try:\n  before=os.fstat(fd); assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and before.st_uid==os.geteuid() and not before.st_mode&0o022 and 0<=before.st_size<=1048576\n  chunks=[];left=before.st_size\n  while left:\n   raw=os.read(fd,min(left,65536)); assert raw;chunks.append(raw);left-=len(raw)\n  assert not os.read(fd,1) and stamp(before)==stamp(os.fstat(fd))==stamp(path.lstat())\n  raw=b''.join(chunks); actual={'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'physical':stamp(before)}\n  if expected is not None: assert actual==expected,(str(path),actual,expected)\n  return raw,actual\n finally: os.close(fd)\nraw,report_pin=read(report_path); assert len(raw)==73095 and hashlib.sha256(raw).hexdigest()=='390bbd5ff672aec95761fc799fb823a1d3344451fde7a6f17f013cb7c5ccdc84'\nreport=json.loads(raw); assert report['passed'] is True and report['native_products_executed']==0\nresult={'schema':'hepta.ordinary-worker-original-store-capture.v1','original_readback_report':report_pin,'native_images_executed':0,'original_business_requests_replayed':0,'files':{},'checked_state_files':{},'complete_original_state_physical_unchanged':False}\nfor case in ('A','B'):\n state=root/('ordinary-'+case)/'fresh-state'; inventory=report['state_inventories'][case]['files']; selected={};check={}\n actual_names={str(p.relative_to(state)) for p in state.rglob('*') if p.is_file() or p.is_symlink()}\n assert actual_names==set(inventory)\n manifest=report['comparison']['manifest_sha256'][case]\n for relative,expected in inventory.items():\n  assert not Path(relative).is_absolute() and '..' not in Path(relative).parts\n  data,pinned=read(state/relative,expected);check[relative]=pinned\n  if relative.startswith('store/') or relative=='artifacts/'+manifest:\n   selected[relative]={'original_pin':pinned,'base64':base64.b64encode(data).decode()}\n path=root/('ordinary-'+case)/'worker.stdout';data,pinned=read(path,report['pins'][str(path)])\n selected['worker.stdout']={'original_pin':pinned,'base64':base64.b64encode(data).decode()}\n for relative,expected in inventory.items(): read(state/relative,expected)\n result['files'][case]=selected;result['checked_state_files'][case]=check\nassert read(report_path)[1]==report_pin\nresult['complete_original_state_physical_unchanged']=True\nprint(json.dumps(result,sort_keys=True,separators=(',',':')))\n"
+    ],
+    "idempotency_key": "hia-worker-original-store-capture-20261204-b1359-v1",
+    "timeout_seconds": 20,
+    "cpu_quota_percent": 25,
+    "memory_max_bytes": 134217728,
+    "nice": 10
+  },
+  "start": {
+    "audit_recorded": true,
+    "job": {
+      "args": [
+        "-c",
+        "import os,sys,json,stat,hashlib,base64\nfrom pathlib import Path\nroot=Path('/home/qq/HeptaRuntimeTasks/hia-b0-worker-sha-ordinary-native-pair-20261204-b1359-v1')\nreport_path=Path('/home/qq/HeptaRuntimeTasks/hia-b0-worker-sha-ordinary-native-readback-20261204-b1359-v1/REPORT.json')\ndef stamp(s): return [s.st_dev,s.st_ino,s.st_mode,s.st_uid,s.st_gid,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns]\ndef read(path,expected=None):\n assert path.is_absolute() and path.parent.resolve(strict=True)==path.parent\n fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)\n try:\n  before=os.fstat(fd); assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and before.st_uid==os.geteuid() and not before.st_mode&0o022 and 0<=before.st_size<=1048576\n  chunks=[];left=before.st_size\n  while left:\n   raw=os.read(fd,min(left,65536)); assert raw;chunks.append(raw);left-=len(raw)\n  assert not os.read(fd,1) and stamp(before)==stamp(os.fstat(fd))==stamp(path.lstat())\n  raw=b''.join(chunks); actual={'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'physical':stamp(before)}\n  if expected is not None: assert actual==expected,(str(path),actual,expected)\n  return raw,actual\n finally: os.close(fd)\nraw,report_pin=read(report_path); assert len(raw)==73095 and hashlib.sha256(raw).hexdigest()=='390bbd5ff672aec95761fc799fb823a1d3344451fde7a6f17f013cb7c5ccdc84'\nreport=json.loads(raw); assert report['passed'] is True and report['native_products_executed']==0\nresult={'schema':'hepta.ordinary-worker-original-store-capture.v1','original_readback_report':report_pin,'native_images_executed':0,'original_business_requests_replayed':0,'files':{},'checked_state_files':{},'complete_original_state_physical_unchanged':False}\nfor case in ('A','B'):\n state=root/('ordinary-'+case)/'fresh-state'; inventory=report['state_inventories'][case]['files']; selected={};check={}\n actual_names={str(p.relative_to(state)) for p in state.rglob('*') if p.is_file() or p.is_symlink()}\n assert actual_names==set(inventory)\n manifest=report['comparison']['manifest_sha256'][case]\n for relative,expected in inventory.items():\n  assert not Path(relative).is_absolute() and '..' not in Path(relative).parts\n  data,pinned=read(state/relative,expected);check[relative]=pinned\n  if relative.startswith('store/') or relative=='artifacts/'+manifest:\n   selected[relative]={'original_pin':pinned,'base64':base64.b64encode(data).decode()}\n path=root/('ordinary-'+case)/'worker.stdout';data,pinned=read(path,report['pins'][str(path)])\n selected['worker.stdout']={'original_pin':pinned,'base64':base64.b64encode(data).decode()}\n for relative,expected in inventory.items(): read(state/relative,expected)\n result['files'][case]=selected;result['checked_state_files'][case]=check\nassert read(report_path)[1]==report_pin\nresult['complete_original_state_physical_unchanged']=True\nprint(json.dumps(result,sort_keys=True,separators=(',',':')))\n"
+      ],
+      "created_unix_ms": 1796373750069,
+      "cwd": null,
+      "env_keys": [],
+      "executable": "/usr/bin/python3",
+      "execution_mode": "operator",
+      "host": "ai395",
+      "id": "1a240382135-e37d-8908",
+      "idempotency_key": "hia-worker-original-store-capture-20261204-b1359-v1",
+      "launch_error": null,
+      "launch_state": "launched",
+      "remote_job_dir": "/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a240382135-e37d-8908",
+      "request_digest": "b20e4d571643b26c15c28826513a817ed339b04759a4576737ef7fa7a75b1165",
+      "request_fingerprint": 12830277424856150000,
+      "ssh_target": "ai395-lan",
+      "system_jobctl": false,
+      "unit": "hepta-runtime-job-1a240382135-e37d-8908"
+    },
+    "launch": {
+      "backend": "systemd",
+      "launcher_pid": null,
+      "ok": true,
+      "unit": "hepta-runtime-job-1a240382135-e37d-8908"
+    },
+    "local_record_pending": false,
+    "reused": false
+  },
+  "status": {
+    "at_unix_ms": 1796373750979,
+    "audit_recorded": true,
+    "automatic_retry": false,
+    "cancelled": false,
+    "exit_code": 0,
+    "job_id": "1a240382135-e37d-8908",
+    "launch_nonce": "eb2822aa3f652ffb9508e8f2042e46ee",
+    "log_bytes": {
+      "stderr": {
+        "seen": 0,
+        "stored": 0
+      },
+      "stdout": {
+        "seen": 159699,
+        "stored": 159699
+      }
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    },
+    "log_synced": {
+      "stderr": true,
+      "stdout": true
+    },
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "output_complete": true,
+    "output_durable": true,
+    "state": "succeeded",
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "timed_out": false
+  },
+  "reads": [
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 0,
+        "next_offset": 16384,
+        "size": 159699,
+        "eof": false
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    },
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 16384,
+        "next_offset": 32768,
+        "size": 159699,
+        "eof": false
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    },
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 32768,
+        "next_offset": 49152,
+        "size": 159699,
+        "eof": false
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    },
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 49152,
+        "next_offset": 65536,
+        "size": 159699,
+        "eof": false
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    },
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 65536,
+        "next_offset": 81920,
+        "size": 159699,
+        "eof": false
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    },
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 81920,
+        "next_offset": 98304,
+        "size": 159699,
+        "eof": false
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    },
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 98304,
+        "next_offset": 114688,
+        "size": 159699,
+        "eof": false
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    },
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 114688,
+        "next_offset": 131072,
+        "size": 159699,
+        "eof": false
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    },
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 131072,
+        "next_offset": 147456,
+        "size": 159699,
+        "eof": false
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    },
+    {
+      "job_id": "1a240382135-e37d-8908",
+      "audit_recorded": true,
+      "stdout": {
+        "offset": 147456,
+        "next_offset": 159699,
+        "size": 159699,
+        "eof": true
+      },
+      "stderr": {
+        "offset": 0,
+        "next_offset": 0,
+        "size": 0,
+        "eof": true
+      }
+    }
+  ],
+  "stdout": {
+    "file": "original-store-capture.json",
+    "bytes": 159699,
+    "sha256": "7957e4fad0ffe94ac8c6f50d47e9f05a432692e85107a2450d74d48741bce187"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "original_business_requests_replayed": 0,
+  "native_images_executed": 0
+}
