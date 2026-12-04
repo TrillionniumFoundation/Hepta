@@ -87,9 +87,36 @@ def refresh_nominal_constructor_pin():
     path.write_text(policy[:start] + block + policy[end:])
 
 
+
+def refresh_nominal_build_pin():
+    """Bind role zero to the same expanded source and complete object as its template.
+
+    Only the existing eight digest words change. The role, source-kind,
+    complete SHA comparisons and every other policy operation are preserved.
+    """
+    name = 'tools/hia_core_edit_build_object.S'
+    if NOMINAL_ADAPTER_ROLES[name] != (NOMINAL_BUILD_GROUP, 0):
+        raise ValueError('nominal object builder role or template changed')
+    path = ROOT / 'examples/hia_bootstrap/source_core_edit_link.hepta'
+    policy = path.read_text()
+    start = policy.index('fn pin_0(')
+    end = policy.index('\nfn ', start + 1)
+    block = policy[start:end]
+    source = read_adapter_source(name)
+    with TemporaryDirectory(prefix='hia-build-policy-pin-') as temporary:
+        raw = assemble(Path(temporary), name, source)
+    words = struct.unpack('<8Q', sha256(source).digest() + sha256(raw).digest())
+    for variable, word in zip(('v28', 'v34', 'v41', 'v48', 'v79', 'v85', 'v92', 'v99'), words):
+        expression = r'(' + variable + r':u64 = const\(\) \{"value":)\d+(\})'
+        block, count = re.subn(expression, lambda match: match[1] + str(word) + match[2], block)
+        if count != 1:
+            raise ValueError('nominal object builder digest word layout changed: ' + variable)
+    path.write_text(policy[:start] + block + policy[end:])
+
 if __name__ == '__main__':
     for group in STATIC_ADAPTERS:
         (ROOT / group).write_text(render(group))
     for group in NOMINAL_TEMPLATE_GROUPS:
         (ROOT / group).write_text(render_nominal(group))
+    refresh_nominal_build_pin()
     refresh_nominal_constructor_pin()

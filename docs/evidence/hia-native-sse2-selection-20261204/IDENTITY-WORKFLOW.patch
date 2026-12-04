@@ -1,0 +1,167 @@
+--- original/672b769afd38562772b802dd325ca6db15d8962b
++++ candidate/hia-sse2-native-source-authoring.yml
+@@ -1,11 +1,12 @@
+-name: HIA native source authoring
++name: HIA SSE2 native source identity
+ 
+ on:
+   push:
+     branches:
+-      - 'codex/hia-common-source-author-*'
++      - 'research/hia-native-sse2-source-identity-v1-20261204-b1359'
+     paths:
+-      - '.github/workflows/hia-native-source-authoring.yml'
++      - '.github/workflows/hia-sse2-native-source-authoring.yml'
++      - 'docs/evidence/hia-native-sse2-selection-20261204/IDENTITY-AUTHORING-PROFILE.json'
+   workflow_dispatch:
+ 
+ permissions:
+@@ -22,7 +23,7 @@
+     steps:
+       - name: Select the isolated development output
+         shell: bash
+-        run: echo "HIA_DERIVATION=${RUNNER_TEMP}/hia-native-source-authoring" >> "$GITHUB_ENV"
++        run: echo "HIA_DERIVATION=${RUNNER_TEMP}/hia-sse2-native-source-authoring" >> "$GITHUB_ENV"
+       - uses: actions/checkout@v4
+         with:
+           ref: ${{ github.sha }}
+@@ -97,6 +98,17 @@
+           }, indent=2) + '\n')
+           print(json.dumps({'source': identity, 'original_root_count': len(rows)}))
+           PY
++      - name: Capture the complete committed source inputs before preparation
++        id: source_capture
++        shell: bash
++        run: |
++          set -euo pipefail
++          python -I -B tools/capture_hia_native_source_manifest.py \
++            --authority-profile common-1898 \
++            --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
++            --expected-tree "$(git rev-parse HEAD^{tree})" \
++            --output "$HIA_DERIVATION/source-input" \
++            2>&1 | tee "$HIA_DERIVATION/source-input.log"
+       - name: Observe actual trace support
+         id: tracing
+         shell: bash
+@@ -142,7 +154,7 @@
+           prep = json.loads((root / 'preparation/report.json').read_bytes())
+           assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
+           assert prep['passed'] and prep['changed_sources']
+-          assert prep['source_count'] == 1882 and prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
++          assert prep['source_count'] == 1898 and prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
+           assert prep['plan_regeneration_twice_exact'] and prep['development_authoring']
+           assert prep['whole_cold_qualified'] is False and prep['whole_native_delivery_qualified'] is False
+           contract_name = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
+@@ -155,17 +167,54 @@
+           after = json.loads(native)
+           old_files = before['source_identity']['files']
+           new_files = after['source_identity']['files']
+-          # F8 combines the exercised Worker result and operator initial-cwd contracts.
+-          # The authority retains all 1882 paths and the original acceptance.
++          # This frozen candidate changes exactly eleven existing native inputs.
++          # All 1898 authority paths and all original acceptance metadata remain.
++          profile = json.loads((source / 'docs/evidence/hia-native-sse2-selection-20261204/IDENTITY-AUTHORING-PROFILE.json').read_bytes())
++          assert profile['schema'] == 'hepta.hia.native-sse2-source-identity-authoring-profile.v1'
++          assert profile['source_commit'] == '1653b57c808afc73c4f641a6aa2d3f9031dde049'
++          assert profile['evidence_parent_commit'] == '9287a42f4d61ea18bc87df5bc0af3ced61dbb362'
+           native_patch = {
+-              'examples/hia_bootstrap/source_worker_install_bind.hepta':
+-                  {'bytes': 335111, 'sha256': '72f7386373d22045018ccea644735849acadfae71b1a4e558f15c3cf13a3967c'},
+-              'examples/hia_bootstrap/source_worker_install_bind_v1.hepta':
+-                  {'bytes': 335066, 'sha256': '3da768ba7a068fab4e34e0ea6aa34a5f0393ddd8c6e9850cff1c84eced252159'},
+-              'examples/hia_bootstrap/mcp_service_config.hepta':
+-                  {'bytes': 260826, 'sha256': '8c2844764607d6c2bc90e0e83dc228822f84c91030b896b14f4b2169901c9eca'},
+-          }
+-          assert len(new_files) == len(old_files) == 1881 and set(new_files) == set(old_files)
++              "examples/hia_bootstrap/cli_control.hepta": {'bytes': 259609, 'sha256': "3bd37806846cc632ecbcbdf351288eda69a1de7a6c63becdb36ef3dd08511e6c"},
++              "examples/hia_bootstrap/cli_format.hepta": {'bytes': 332167, 'sha256': "ecf32310f7439cb63ee6fe5d28a229894ee9a53a0c425208c255c43833122410"},
++              "examples/hia_bootstrap/core_cli/argument_payload.hepta": {'bytes': 129848, 'sha256': "a51d7d8e3c1de6b4aa312f2f64d9c6126f1fc88a5659366ca8df3e973f09a3d8"},
++              "examples/hia_bootstrap/core_cli/arguments.hepta": {'bytes': 190597, 'sha256': "c707d0202c6809a3d4071ed3a5059ab7c6010bea2c96b9bdaf503d8c33b7b9ae"},
++              "examples/hia_bootstrap/core_cli/dispatch.hepta": {'bytes': 368023, 'sha256': "f86ed9ff96df68ce927a651c5dcab88dbcebdf8a13cd258ec3702056791a5941"},
++              "examples/hia_bootstrap/core_cli/shared_build_report.hepta": {'bytes': 441676, 'sha256': "293bdc896f7d6f6eea18d773cd344b93f2fb0ec74e913ee87a43e03a088d58ce"},
++              "examples/hia_bootstrap/safe_core_machine_observe.hepta": {'bytes': 255564, 'sha256': "161797840059ec1bc7f0d3e2c165990847f5d2431df222795f03fffd326faaa3"},
++              "examples/hia_bootstrap/supplied_safe_core_proof.hepta": {'bytes': 427878, 'sha256': "ab84d66474f750e256558ea6e8702dfc87b4b46ec4a75cbe0e654ab207e9c952"},
++              "examples/hia_bootstrap/verified_simd_sse2_check.hepta": {'bytes': 71906, 'sha256': "aa6fba751e76fc91a39f6227f368a70e0409d4391e9be2e3c4c5dd1a2e7b8c11"},
++              "examples/hia_bootstrap/verified_simd_sse2_object.hepta": {'bytes': 70404, 'sha256': "4113b88e49673e4504be3b3b86d94c1c45abbe80997da9745f45d18af080c769"},
++              "tools/hia_core_edit_build_object.S": {'bytes': 61953, 'sha256': "bdddf04b577ed50a5506198b2ee378b5c32173100998747e474256f91d00bff5"},
++          }
++          original_inputs = {
++              "examples/hia_bootstrap/cli_control.hepta": "85ff0fbb27606fc681babeaade5594e55e562024ba423a7b5d07d4e4d59c2942",
++              "examples/hia_bootstrap/cli_format.hepta": "8454bbf21646d4445c3e4d3aed9369d95f73e04604e0c427d1b51f32bb726b8a",
++              "examples/hia_bootstrap/core_cli/argument_payload.hepta": "836aa2a33fd5db5379b19e15e282ab046e7c60d7c4060a986c74be9e302a6cf4",
++              "examples/hia_bootstrap/core_cli/arguments.hepta": "9a8492650a61db2b8c49d12b376e5642f0819a6da4e0a4e55b966ed08d98c76b",
++              "examples/hia_bootstrap/core_cli/dispatch.hepta": "10482c8e9baeb8105e461c141fb459d008bbec13082fa8c246ee8b2cd9d25d5c",
++              "examples/hia_bootstrap/core_cli/shared_build_report.hepta": "2bcca3c2ae9a1cf0ac3b25bf80999ef38a92f8fbd460a618854e62f2e33bee32",
++              "examples/hia_bootstrap/safe_core_machine_observe.hepta": "2ceffbe743ee6c92199c1f6eb06df8d2196a56e2686a97bb3ba822abad936b00",
++              "examples/hia_bootstrap/supplied_safe_core_proof.hepta": "63b34549ea1c5a1125bc596fd5970c72c7391fb85c981f512c317f7d7c1e1d3b",
++              "examples/hia_bootstrap/verified_simd_sse2_check.hepta": "4c892415564b9ceb416ae2ce5fa377a8b2b7a295f891a1467359cf29cbf3dd6b",
++              "examples/hia_bootstrap/verified_simd_sse2_object.hepta": "138cbc5621d4317108dfd9365c36519f737d79f666bb695cf8fa5ce911b7c747",
++              "tools/hia_core_edit_build_object.S": "4162815817acec62157a5632a98604aafb1afcce6aac99aaaae21a01c7c4bb44",
++          }
++          assert len(profile['native_source_delta']) == len(native_patch) == 11
++          assert {row['path']: {key: row[key] for key in ('bytes', 'sha256')} for row in profile['native_source_delta']} == native_patch
++          assert {row['path']: row['old_sha256'] for row in profile['native_source_delta']} == original_inputs
++          assert all(old_files[name] == digest for name, digest in original_inputs.items())
++          captured = json.loads((root / 'source-input/report.json').read_bytes())
++          identity = json.loads((root / 'source-identity.json').read_bytes())
++          assert captured['source_before'] == captured['source_after'] == identity
++          assert captured['all_git_blob_and_descriptor_bytes_verified'] is True
++          captured_files = {row['path']: row for row in captured['files']}
++          assert len(captured_files) == 1898 and len(captured['files']) == 1898
++          captured_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
++          assert captured['manifest'] == pin(captured_manifest)
++          for name, expected_pin in native_patch.items():
++              assert {key: captured_files[name][key] for key in ('bytes', 'sha256')} == expected_pin
++          assert len(new_files) == len(old_files) == 1897 and set(new_files) == set(old_files)
++          assert set(captured_files) == set(new_files) | {contract_name}
+           expected = json.loads(json.dumps(before))
+           expected['source_identity']['files'] = new_files
+           assert expected == after, 'native contract metadata or original acceptance changed'
+@@ -177,14 +226,17 @@
+               assert new_files[name] == expected_pin['sha256'] and old_files[name] != new_files[name]
+           authority = (source / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes()
+           assert pin(authority) == {
+-              'bytes': 113059, 'sha256': '06a75099cc1e4da9394696304474b41220c7943987e894bd682b78caabc32228'}
+-          page_spec = json.loads((source / 'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json').read_bytes())
++              'bytes': 114089, 'sha256': '5f55bc5620576b2fc89d0016d4de31d7e1715c0555145e571038e3e2c4031e51'}
++          assert captured['authority'] == pin(authority)
++          page_spec = json.loads((source / 'docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json').read_bytes())
+           assert page_spec['native_scheduler_composition'] == {
+-              'complete_scheduler_bytes': 219034, 'historical_maximum_bytes': 65536,
++              'complete_scheduler_bytes': 220902, 'historical_maximum_bytes': 65536,
+               'historical_mode': 3, 'maximum_bytes': 1048576, 'mode': 4,
+               'source_authority_sha256': pin(authority)['sha256']}
+           assert (source / 'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json').read_bytes() == subprocess.check_output(
+               ['/usr/bin/git', 'show', 'HEAD:docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json'], cwd=source)
++          assert (source / 'docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json').read_bytes() == subprocess.check_output(
++              ['/usr/bin/git', 'show', 'HEAD:docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json'], cwd=source)
+           source_list = 'docs/HIA_COLD_NATIVE_SOURCE_FILES.json'
+           files = json.loads((source / source_list).read_bytes())
+           assert files == {'schema': 'hepta.hia.native-source-files.v1', 'mode': 'native_only',
+@@ -251,7 +303,7 @@
+                   ['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)}
+           modified = expected_native_changes | actual_companion_outputs
+           original_list = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + source_list], cwd=source)
+-          assert original_list == (source / source_list).read_bytes(), 'F8 may not change the native source path set'
++          assert original_list == (source / source_list).read_bytes(), 'SSE2 selection may not change the native source path set'
+           assert contract_name in modified and 1 <= len(modified) <= 64
+           status = subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'],
+                                            cwd=source, text=True)
+@@ -288,7 +340,7 @@
+                     'authored_files': rows,
+                     'development_artifacts': development_files,
+                     'contract': {**pin(native), 'git_blob': sha1(b'blob ' + str(len(native)).encode() + b'\0' + native).hexdigest()},
+-                    'source_manifest': pin(manifest), 'source_count': 1882, 'phase_count': 60,
++                    'source_manifest': pin(manifest), 'source_count': 1898, 'phase_count': 60,
+                     'qualification_nodes': 479882, 'qualification_granted': False,
+                     'whole_cold_qualified': False, 'whole_native_delivery_qualified': False,
+                     'historical_qualification_reused': False,
+@@ -332,7 +384,7 @@
+       - uses: actions/upload-artifact@v4
+         if: always()
+         with:
+-          name: hia-native-source-authoring-evidence
++          name: hia-sse2-native-source-identity-evidence
+           path: ${{ env.HIA_DERIVATION }}/
+           compression-level: 1
+           if-no-files-found: error
