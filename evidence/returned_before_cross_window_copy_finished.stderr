@@ -1,0 +1,44 @@
+test_header_straddles_forward_window_boundary (archive_forward_controls.ArchiveForwardReadTests.test_header_straddles_forward_window_boundary) ... 
+  test_header_straddles_forward_window_boundary (archive_forward_controls.ArchiveForwardReadTests.test_header_straddles_forward_window_boundary) (chunk_size=33) ... FAIL
+  test_header_straddles_forward_window_boundary (archive_forward_controls.ArchiveForwardReadTests.test_header_straddles_forward_window_boundary) (chunk_size=47) ... FAIL
+
+======================================================================
+FAIL: test_header_straddles_forward_window_boundary (archive_forward_controls.ArchiveForwardReadTests.test_header_straddles_forward_window_boundary) (chunk_size=33)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-forward-reader-v1/candidate/tests/test_hia_cold_archive_forward_read.py", line 264, in test_header_straddles_forward_window_boundary
+    old, new = self.compare(stream(records, size), len(records))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-forward-reader-v1/candidate/tests/test_hia_cold_archive_forward_read.py", line 227, in compare
+    self.assertEqual((old.completed, old.exit_code, old.clocks),
+AssertionError: Tuples differ: (True, None, 2328) != (False, 74, 2017)
+
+First differing element 0:
+True
+False
+
+- (True, None, 2328)
++ (False, 74, 2017)
+
+======================================================================
+FAIL: test_header_straddles_forward_window_boundary (archive_forward_controls.ArchiveForwardReadTests.test_header_straddles_forward_window_boundary) (chunk_size=47)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-forward-reader-v1/candidate/tests/test_hia_cold_archive_forward_read.py", line 264, in test_header_straddles_forward_window_boundary
+    old, new = self.compare(stream(records, size), len(records))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-forward-reader-v1/candidate/tests/test_hia_cold_archive_forward_read.py", line 227, in compare
+    self.assertEqual((old.completed, old.exit_code, old.clocks),
+AssertionError: Tuples differ: (True, None, 1635) != (False, 74, 831)
+
+First differing element 0:
+True
+False
+
+- (True, None, 1635)
++ (False, 74, 831)
+
+----------------------------------------------------------------------
+Ran 1 test in 3.317s
+
+FAILED (failures=2)

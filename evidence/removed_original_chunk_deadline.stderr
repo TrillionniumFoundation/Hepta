@@ -1,0 +1,24 @@
+test_each_original_chunk_deadline_remains_in_force (archive_forward_controls.ArchiveForwardReadTests.test_each_original_chunk_deadline_remains_in_force) ... FAIL
+
+======================================================================
+FAIL: test_each_original_chunk_deadline_remains_in_force (archive_forward_controls.ArchiveForwardReadTests.test_each_original_chunk_deadline_remains_in_force)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-forward-reader-v1/candidate/tests/test_hia_cold_archive_forward_read.py", line 302, in test_each_original_chunk_deadline_remains_in_force
+    old, new = self.compare(encoded, 100, fail_clock=3)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-forward-reader-v1/candidate/tests/test_hia_cold_archive_forward_read.py", line 227, in compare
+    self.assertEqual((old.completed, old.exit_code, old.clocks),
+AssertionError: Tuples differ: (False, 124, 3) != (True, None, 0)
+
+First differing element 0:
+False
+True
+
+- (False, 124, 3)
++ (True, None, 0)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.296s
+
+FAILED (failures=1)

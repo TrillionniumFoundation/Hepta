@@ -1,0 +1,14 @@
+test_scan_window_and_coded_destinations_stay_disjoint (archive_forward_controls.ArchiveForwardReadTests.test_scan_window_and_coded_destinations_stay_disjoint) ... FAIL
+
+======================================================================
+FAIL: test_scan_window_and_coded_destinations_stay_disjoint (archive_forward_controls.ArchiveForwardReadTests.test_scan_window_and_coded_destinations_stay_disjoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-forward-reader-v1/candidate/tests/test_hia_cold_archive_forward_read.py", line 379, in test_scan_window_and_coded_destinations_stay_disjoint
+    self.assertEqual(m.w[WINDOW + WINDOW_SIZE:WINDOW + WINDOW_SIZE + 8], sentinel)
+AssertionError: bytearray(b'\x00A#\xe7\x19\xa2\xc6]') != b'\x83A#\xe7\x19\xa2\xc6]'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.490s
+
+FAILED (failures=1)

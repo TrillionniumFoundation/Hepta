@@ -1,0 +1,35 @@
+name: Author complete F21 private presentation
+on:
+  push:
+    branches: ['evidence/hia-f21-nominal-presentation-authoring-20261204-a0c846c577cc-v1']
+permissions:
+  contents: read
+jobs:
+  native-source-authoring:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: driver
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7e7cbedc96730317de8a62b5d104f0a4651d8176
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Author exact candidate through original native producers
+        run: |
+          python -I -B driver/authoring/f21_author.py --source "$GITHUB_WORKSPACE/source" --output "$RUNNER_TEMP/f21-presentation-authoring" --overlays "$GITHUB_WORKSPACE/driver/authoring/overlays.json"
+      - name: Preserve complete source changes and actual process receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: f21-presentation-authoring-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/f21-presentation-authoring/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 90
