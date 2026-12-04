@@ -58,8 +58,9 @@ def apple_abi_scenarios():
     for name, types, first in inventories:
         params = [("a" + str(i), typ) for i, typ in enumerate(types)]
         functions = [function("pick_" + str(i), params, [typ], [], [
-            block("entry", params, [], ret(["a" + str(i)]))]) for i, typ in enumerate(types)]
-        document = {"schema": "hepta.hia.program.v1", "functions": functions,
+            block("entry", params, [], ret("a" + str(i)))]) for i, typ in enumerate(types)]
+        document = {"schema": "hepta.hia.program.v1", "module": name.replace("-", "_"),
+                    "functions": functions,
                     "exports": ["pick_" + str(i) for i in range(len(types))]}
         vectors = [first, [False if t == "bool" else 0 for t in types],
                    [True if t == "bool" else (-1 if t.startswith("i") else 1) for t in types]]
