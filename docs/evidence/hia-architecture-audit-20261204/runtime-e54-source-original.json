@@ -1,0 +1,2141 @@
+{
+  "budgets_seconds": {
+    "archive_shared": 300,
+    "normalize_shared": 300,
+    "outer": 1320,
+    "source_controls_shared": 300,
+    "source_preflight": 240,
+    "terminal_source_readback": 120
+  },
+  "cleanup": {
+    "complete": true,
+    "observed_echild": true,
+    "reaped": [],
+    "remaining": [],
+    "signals": []
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/git",
+        "clone",
+        "--no-checkout",
+        "--no-hardlinks",
+        "/home/qq/.cache/hia-audit/root-downstream-native382-b97a4df5-v2/native382",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source"
+      ],
+      "child_identity": {
+        "pgrp": 2325945,
+        "pid": 2325945,
+        "ppid": 2325938,
+        "start_ticks": 343784129,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 17.091880624648184,
+      "environment_overrides": {},
+      "name": "00-clone",
+      "returncode": 0,
+      "start_monotonic": 3437841.292550695,
+      "stderr": {
+        "bytes": 90,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/00-clone.stderr",
+        "sha256": "f22a67be4599da8427127d663dfc3c0cce25adc5fbf10c6fc0350b46c2284dac"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/00-clone.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 239.85356642492115
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source",
+        "fetch",
+        "--no-tags",
+        "https://github.com/TrillionniumFoundation/hepta-runtime.git",
+        "e54adf527f161f24d2a6e5a210d5fb9543f79d2e"
+      ],
+      "child_identity": {
+        "pgrp": 2326727,
+        "pid": 2326727,
+        "ppid": 2325938,
+        "start_ticks": 343785895,
+        "state": "D"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 25.95385800115764,
+      "environment_overrides": {},
+      "name": "01-fetch-exact",
+      "returncode": 0,
+      "start_monotonic": 3437858.689881547,
+      "stderr": {
+        "bytes": 139,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/01-fetch-exact.stderr",
+        "sha256": "4bc542ad485bfda8880167d8f45c4ac224abd98f87e4203d5c4d0ffeaba1205a"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/01-fetch-exact.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 222.45623582368717
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source",
+        "-c",
+        "core.autocrlf=false",
+        "checkout",
+        "--detach",
+        "e54adf527f161f24d2a6e5a210d5fb9543f79d2e"
+      ],
+      "child_identity": {
+        "pgrp": 2327469,
+        "pid": 2327469,
+        "ppid": 2325938,
+        "start_ticks": 343788484,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 25.54660322330892,
+      "environment_overrides": {},
+      "name": "02-checkout-exact",
+      "returncode": 0,
+      "start_monotonic": 3437884.84955354,
+      "stderr": {
+        "bytes": 206,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/02-checkout-exact.stderr",
+        "sha256": "f444715adc8bece9a1a0e73b688018ab5a181322380c44e28d80ee3ebd76806c"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/02-checkout-exact.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 196.29656426981091
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "clone",
+        "--no-checkout",
+        "--no-hardlinks",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source"
+      ],
+      "child_identity": {
+        "pgrp": 2330695,
+        "pid": 2330695,
+        "ppid": 2325938,
+        "start_ticks": 343796088,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 8.545625881757587,
+      "environment_overrides": {},
+      "name": "10-archive-clone",
+      "returncode": 0,
+      "start_monotonic": 3437960.88573997,
+      "stderr": {
+        "bytes": 98,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/10-archive-clone.stderr",
+        "sha256": "307995e969192d90e6d5620fa5fc3e89f2b83b5f6e604681f622fa81ce824ea8"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/10-archive-clone.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 299.99997232994065
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source",
+        "sparse-checkout",
+        "init",
+        "--cone"
+      ],
+      "child_identity": {
+        "pgrp": 2331231,
+        "pid": 2331231,
+        "ppid": 2325938,
+        "start_ticks": 343797030,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 0.06463511800393462,
+      "environment_overrides": {},
+      "name": "11-archive-sparse-init",
+      "returncode": 0,
+      "start_monotonic": 3437970.305643569,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/11-archive-sparse-init.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/11-archive-sparse-init.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 290.5800680811517
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source",
+        "sparse-checkout",
+        "set",
+        ".github/scripts",
+        "scripts",
+        "native",
+        "tests/hia_native",
+        "tests/oracles",
+        "tests/fixtures",
+        "src"
+      ],
+      "child_identity": {
+        "pgrp": 2331279,
+        "pid": 2331279,
+        "ppid": 2325938,
+        "start_ticks": 343797055,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 0.015882568899542093,
+      "environment_overrides": {},
+      "name": "12-archive-sparse-set",
+      "returncode": 0,
+      "start_monotonic": 3437970.553156134,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/12-archive-sparse-set.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/12-archive-sparse-set.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 290.33255579601973
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source",
+        "-c",
+        "core.autocrlf=false",
+        "checkout",
+        "--detach",
+        "e54adf527f161f24d2a6e5a210d5fb9543f79d2e"
+      ],
+      "child_identity": {
+        "pgrp": 2331283,
+        "pid": 2331283,
+        "ppid": 2325938,
+        "start_ticks": 343797060,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 4.134847920853645,
+      "environment_overrides": {},
+      "name": "13-archive-checkout",
+      "returncode": 0,
+      "start_monotonic": 3437970.603490148,
+      "stderr": {
+        "bytes": 98,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/13-archive-checkout.stderr",
+        "sha256": "1b4ac283752e9e8ffab0004698424a773e4c2f3c8685b9ce4583d29913e59906"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/13-archive-checkout.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 290.2822223319672
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source/.github/scripts/hia_native_prepare.py",
+        "owner-controls",
+        "--source",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source",
+        "--output",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-owner-controls"
+      ],
+      "child_identity": {
+        "pgrp": 2331543,
+        "pid": 2331543,
+        "ppid": 2325938,
+        "start_ticks": 343797947,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 27.56955488305539,
+      "environment_overrides": {},
+      "name": "14-owner-controls",
+      "returncode": 0,
+      "start_monotonic": 3437979.474055753,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/14-owner-controls.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6120446,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/14-owner-controls.stdout",
+        "sha256": "c9e89aab84db2c5e9934d50bd7860785d52fe33edc434a94eaea00309b711c37"
+      },
+      "timed_out": false,
+      "timeout_seconds": 281.41165594710037
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source/.github/scripts/test_hia_native_archive.py"
+      ],
+      "child_identity": {
+        "pgrp": 2333882,
+        "pid": 2333882,
+        "ppid": 2325938,
+        "start_ticks": 343800768,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 3.3716184170916677,
+      "environment_overrides": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1"
+      },
+      "name": "archive-01",
+      "returncode": 0,
+      "start_monotonic": 3438007.68597971,
+      "stderr": {
+        "bytes": 106,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-01.stderr",
+        "sha256": "ae2919c8801df397438ce3297109812bd3d8ea9041c3f19f097cb7bd8a835191"
+      },
+      "stdout": {
+        "bytes": 258,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-01.stdout",
+        "sha256": "e77f19f3f99b000fce40f33c0901cc59403bb9b5c2e62e685e82363fb0975f11"
+      },
+      "timed_out": false,
+      "timeout_seconds": 253.19973240979016,
+      "unittest_count": 8,
+      "unittest_seconds": 3.214
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source/.github/scripts/test_hia_native_archive_owner.py"
+      ],
+      "child_identity": {
+        "pgrp": 2334370,
+        "pid": 2334370,
+        "ppid": 2325938,
+        "start_ticks": 343801168,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 9.82745058182627,
+      "environment_overrides": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1"
+      },
+      "name": "archive-02",
+      "returncode": 0,
+      "start_monotonic": 3438011.683123312,
+      "stderr": {
+        "bytes": 1046,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-02.stderr",
+        "sha256": "02e0d0712107d75ee4ac6bfbbc78b40b986e2652422bfe51ac568245a2dbf19d"
+      },
+      "stdout": {
+        "bytes": 1275,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-02.stdout",
+        "sha256": "a56cbe4b367db39a57e07a1f21b6e60d9e8169c837ba8a868db1b7b9d2786dba"
+      },
+      "timed_out": false,
+      "timeout_seconds": 249.20258884783834,
+      "unittest_count": 7,
+      "unittest_seconds": 9.581
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source/.github/scripts/test_hia_native_complete_transport.py"
+      ],
+      "child_identity": {
+        "pgrp": 2334791,
+        "pid": 2334791,
+        "ppid": 2325938,
+        "start_ticks": 343802198,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 0.8653583177365363,
+      "environment_overrides": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1"
+      },
+      "name": "archive-03",
+      "returncode": 0,
+      "start_monotonic": 3438021.980318175,
+      "stderr": {
+        "bytes": 118,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-03.stderr",
+        "sha256": "bb048292744cd833dbf0fdda43776c2c57f6168b7004231670959700301f7b3c"
+      },
+      "stdout": {
+        "bytes": 220,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-03.stdout",
+        "sha256": "2c0d2c6c02267a5dd84242a0a1d1916e0ea82840f56a9edd5042125b836ed331"
+      },
+      "timed_out": false,
+      "timeout_seconds": 238.90539372479543,
+      "unittest_count": 19,
+      "unittest_seconds": 0.661
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source/.github/scripts/test_hia_native_partition.py"
+      ],
+      "child_identity": {
+        "pgrp": 2335031,
+        "pid": 2335031,
+        "ppid": 2325938,
+        "start_ticks": 343802344,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 7.87378877773881,
+      "environment_overrides": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1"
+      },
+      "name": "archive-04",
+      "returncode": 0,
+      "start_monotonic": 3438023.440140807,
+      "stderr": {
+        "bytes": 6864,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-04.stderr",
+        "sha256": "fa94bd3096d93d839d439da2d5456d0918c82a749e1848840df84891340f85c9"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-04.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 237.4455713829957,
+      "unittest_count": 38,
+      "unittest_seconds": 6.079
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source/.github/scripts/test_hia_native_toolchain.py"
+      ],
+      "child_identity": {
+        "pgrp": 2336640,
+        "pid": 2336640,
+        "ppid": 2325938,
+        "start_ticks": 343803139,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 0.26450686203315854,
+      "environment_overrides": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1"
+      },
+      "name": "archive-05",
+      "returncode": 0,
+      "start_monotonic": 3438031.38999159,
+      "stderr": {
+        "bytes": 1314,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-05.stderr",
+        "sha256": "8e32c4c2f808b13d87c2a97ba84823d70a7b09bab179a7ceed0890f890d166cd"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-05.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 229.49572055973113,
+      "unittest_count": 8,
+      "unittest_seconds": 0.204
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source/tests/hia_native/test_native_build_lanes.py"
+      ],
+      "child_identity": {
+        "pgrp": 2336770,
+        "pid": 2336770,
+        "ppid": 2325938,
+        "start_ticks": 343803167,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 7.525418306700885,
+      "environment_overrides": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1"
+      },
+      "name": "archive-06",
+      "returncode": 0,
+      "start_monotonic": 3438031.670402569,
+      "stderr": {
+        "bytes": 3181,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-06.stderr",
+        "sha256": "57fa102f9e27bc174fe4f7a1277abef2e214dac39e13dfa68dd026c5f9d3d3ef"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-06.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 229.215309870895,
+      "unittest_count": 22,
+      "unittest_seconds": 7.415
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-owner-controls/tests/hia_native/test_native_build_source.py"
+      ],
+      "child_identity": {
+        "pgrp": 2337503,
+        "pid": 2337503,
+        "ppid": 2325938,
+        "start_ticks": 343803921,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 8.028205121867359,
+      "environment_overrides": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1"
+      },
+      "name": "archive-07",
+      "returncode": 0,
+      "start_monotonic": 3438039.219448784,
+      "stderr": {
+        "bytes": 3545,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-07.stderr",
+        "sha256": "d6dd3517cff647c8bf07e8b61a8fc45c0a29cc266692b2c5e628cbe129053412"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-07.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 221.66626334609464,
+      "unittest_count": 25,
+      "unittest_seconds": 7.912
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-owner-controls/.github/scripts/test_hia_native_build_partition.py"
+      ],
+      "child_identity": {
+        "pgrp": 2338524,
+        "pid": 2338524,
+        "ppid": 2325938,
+        "start_ticks": 343804726,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 0.31443116907030344,
+      "environment_overrides": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1"
+      },
+      "name": "archive-08",
+      "returncode": 0,
+      "start_monotonic": 3438047.262528628,
+      "stderr": {
+        "bytes": 4662,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-08.stderr",
+        "sha256": "ac7180ddea73ed77cd35429498af880fe767881d4f8d039135cec8c3fd7f6e5e"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-08.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 213.62318368209526,
+      "unittest_count": 27,
+      "unittest_seconds": 0.199
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-owner-controls/tests/hia_native/test_native_original_current.py"
+      ],
+      "child_identity": {
+        "pgrp": 2338564,
+        "pid": 2338564,
+        "ppid": 2325938,
+        "start_ticks": 343804760,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 15.133964572101831,
+      "environment_overrides": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1"
+      },
+      "name": "archive-09",
+      "returncode": 0,
+      "start_monotonic": 3438047.603230273,
+      "stderr": {
+        "bytes": 3676,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-09.stderr",
+        "sha256": "c8b0bc9cac56269e4a1cd39ca60dfab11e97546801b8f7bd14a390f7b3e81f00"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-09.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 213.28248216677457,
+      "unittest_count": 22,
+      "unittest_seconds": 15.071
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source/.github/scripts/test_hia_native_prepare.py"
+      ],
+      "child_identity": {
+        "pgrp": 2340885,
+        "pid": 2340885,
+        "ppid": 2325938,
+        "start_ticks": 343809469,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 53.516534954775125,
+      "environment_overrides": {},
+      "name": "control-prepare",
+      "returncode": 0,
+      "start_monotonic": 3438094.695317821,
+      "stderr": {
+        "bytes": 221,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-prepare.stderr",
+        "sha256": "2f0b18888e5f05809fb9b753262a7cbe592db942e7a9c91860e59b1e2a4192bf"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-prepare.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 299.9999476708472,
+      "unittest_count": 120,
+      "unittest_seconds": 53.142
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source/tests/fixtures/test_hia_native_tuple_source.py"
+      ],
+      "child_identity": {
+        "pgrp": 2343289,
+        "pid": 2343289,
+        "ppid": 2325938,
+        "start_ticks": 343814824,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 0.41466435929760337,
+      "environment_overrides": {},
+      "name": "control-tuple",
+      "returncode": 0,
+      "start_monotonic": 3438148.245592667,
+      "stderr": {
+        "bytes": 123,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-tuple.stderr",
+        "sha256": "bcc149342cf29626c8ad1ff7b7d88c151109b5e676c7a7abdc606fd9ab860ee2"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-tuple.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 246.44967261468992,
+      "unittest_count": 24,
+      "unittest_seconds": 0.322
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source/tests/fixtures/test_hia_owner_controls_workflow.py"
+      ],
+      "child_identity": {
+        "pgrp": 2343365,
+        "pid": 2343365,
+        "ppid": 2325938,
+        "start_ticks": 343814868,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 0.11380411591380835,
+      "environment_overrides": {},
+      "name": "control-workflow",
+      "returncode": 0,
+      "start_monotonic": 3438148.68161385,
+      "stderr": {
+        "bytes": 112,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-workflow.stderr",
+        "sha256": "4c5588a567331b41c167e7b0322d345caf84ccc08f92fa683139b8ea52163487"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-workflow.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 246.01365163177252,
+      "unittest_count": 13,
+      "unittest_seconds": 0.029
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source/.github/scripts/test_hia_native_prepare_transport.py"
+      ],
+      "child_identity": {
+        "pgrp": 2343379,
+        "pid": 2343379,
+        "ppid": 2325938,
+        "start_ticks": 343814880,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 1.8666155799292028,
+      "environment_overrides": {},
+      "name": "control-transport",
+      "returncode": 0,
+      "start_monotonic": 3438148.809065269,
+      "stderr": {
+        "bytes": 115,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-transport.stderr",
+        "sha256": "3dedd4ac9f2d544b777e14aee0f6da95b827175b6ab7a368a8f055df0428d9f5"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-transport.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 245.88620049273595,
+      "unittest_count": 16,
+      "unittest_seconds": 1.764
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source/tests/test_hia_native_bootstrap_distribution.py"
+      ],
+      "child_identity": {
+        "pgrp": 2345147,
+        "pid": 2345147,
+        "ppid": 2325938,
+        "start_ticks": 343815070,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 1.516486865002662,
+      "environment_overrides": {},
+      "name": "control-bootstrap",
+      "returncode": 0,
+      "start_monotonic": 3438150.705566725,
+      "stderr": {
+        "bytes": 124,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-bootstrap.stderr",
+        "sha256": "63816e055619850dd50bc4a3ebbddbf6eb73956645c92332bfbe42536b396d2c"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/control-bootstrap.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 243.98969883704558,
+      "unittest_count": 25,
+      "unittest_seconds": 1.431
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/normalize-and-identities.py",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source",
+        "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy"
+      ],
+      "child_identity": {
+        "pgrp": 2346914,
+        "pid": 2346914,
+        "ppid": 2325938,
+        "start_ticks": 343815225,
+        "state": "R"
+      },
+      "cwd": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+      "elapsed_seconds": 73.05626430222765,
+      "environment_overrides": {},
+      "name": "30-normalize-identities",
+      "returncode": 1,
+      "start_monotonic": 3438152.252300264,
+      "stderr": {
+        "bytes": 1359,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/30-normalize-identities.stderr",
+        "sha256": "719e6979072ead3d4a52435392d3d0977e67c6469c279ee84672ef73e63fefd1"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/30-normalize-identities.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "timeout_seconds": 299.9999612807296
+    }
+  ],
+  "current_workflow_qualified": false,
+  "driver": {
+    "bytes": 22435,
+    "sha256": "892bb75fe873db5198b37b5efbf279559342fc767d11add0791e648e4556dc5e"
+  },
+  "elapsed_seconds": 406.8633406609297,
+  "errors": [
+    {
+      "error": "AssertionError('source controls failed; retained complete streams')",
+      "phase": "current_source_120_plus_transport16_bootstrap25"
+    },
+    {
+      "error": "RuntimeError('command failed: 30-normalize-identities returncode=1')",
+      "phase": "full_source_normalization_and_both_partition_identities"
+    }
+  ],
+  "native_or_rust_product_qualified": false,
+  "original_af87_replayed": false,
+  "original_afa0_replayed": false,
+  "phases": [
+    {
+      "elapsed_seconds": 119.41373470798135,
+      "name": "complete_exact_source_preflight",
+      "result": {
+        "actual_write_fsync_home_and_tmp": true,
+        "all_git_blobs_and_physical_modes_equal": true,
+        "bytes": 1184787058,
+        "disk_free_bytes": 307492057088,
+        "head": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+        "inventory": {
+          "bytes": 8082423,
+          "sha256": "828c8797e747d73462fac9809ed9d2f2a7e6618021409bf491ed563ae3f67cd0"
+        },
+        "materialized_files": 29889,
+        "owned_single_link_regular_sources": true,
+        "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+        "python_executable": "/usr/bin/python3",
+        "source": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source",
+        "source_git_status": "clean",
+        "sparse": false,
+        "tracked_tree_entries": 29889,
+        "tree": "e9aa0131ddbe0f65cbdb5bda8328ba28f0f0b71d",
+        "umask": "022",
+        "unix_socket_available": true,
+        "zstd": "*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***\n"
+      },
+      "start_elapsed_seconds": 0.047770845238119364,
+      "status": "PASS"
+    },
+    {
+      "elapsed_seconds": 133.566606300883,
+      "name": "actual_archive_sparse_owner_controls_and_nine_suites",
+      "result": {
+        "HIA_ARCHIVE_REQUIRE_SOCKET": "1",
+        "deadline_includes_sparse_clone": true,
+        "initial_source": {
+          "all_git_blobs_and_physical_modes_equal": true,
+          "bytes": 654672182,
+          "head": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+          "inventory": {
+            "bytes": 3331814,
+            "sha256": "887dadfc4990dd1f1968cbd5253e50b03d0e6c63ced4446fdb13bc63b6352843"
+          },
+          "materialized_files": 12681,
+          "owned_single_link_regular_sources": true,
+          "source": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source",
+          "source_git_status": "clean",
+          "sparse": true,
+          "tracked_tree_entries": 29889,
+          "tree": "e9aa0131ddbe0f65cbdb5bda8328ba28f0f0b71d"
+        },
+        "original_workflow_timeout_minutes": 5,
+        "owner_control_receipt": {
+          "bytes": 6120446,
+          "sha256": "c9e89aab84db2c5e9934d50bd7860785d52fe33edc434a94eaea00309b711c37"
+        },
+        "shared_budget_seconds": 300,
+        "source_identity_unchanged": true,
+        "sparse_cones": [
+          ".github/scripts",
+          "scripts",
+          "native",
+          "tests/hia_native",
+          "tests/oracles",
+          "tests/fixtures",
+          "src"
+        ],
+        "suite_count": 9,
+        "suites": [
+          {
+            "count": 8,
+            "source": "current",
+            "test": ".github/scripts/test_hia_native_archive.py"
+          },
+          {
+            "count": 7,
+            "source": "current",
+            "test": ".github/scripts/test_hia_native_archive_owner.py"
+          },
+          {
+            "count": 19,
+            "source": "current",
+            "test": ".github/scripts/test_hia_native_complete_transport.py"
+          },
+          {
+            "count": 38,
+            "source": "current",
+            "test": ".github/scripts/test_hia_native_partition.py"
+          },
+          {
+            "count": 8,
+            "source": "current",
+            "test": ".github/scripts/test_hia_native_toolchain.py"
+          },
+          {
+            "count": 22,
+            "source": "current",
+            "test": "tests/hia_native/test_native_build_lanes.py"
+          },
+          {
+            "count": 25,
+            "source": "owner",
+            "test": "tests/hia_native/test_native_build_source.py"
+          },
+          {
+            "count": 27,
+            "source": "owner",
+            "test": ".github/scripts/test_hia_native_build_partition.py"
+          },
+          {
+            "count": 22,
+            "source": "owner",
+            "test": "tests/hia_native/test_native_original_current.py"
+          }
+        ],
+        "terminal_source": {
+          "all_git_blobs_and_physical_modes_equal": true,
+          "bytes": 654672182,
+          "head": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+          "inventory": {
+            "bytes": 3331814,
+            "sha256": "887dadfc4990dd1f1968cbd5253e50b03d0e6c63ced4446fdb13bc63b6352843"
+          },
+          "materialized_files": 12681,
+          "owned_single_link_regular_sources": true,
+          "source": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/archive-source",
+          "source_git_status": "clean",
+          "sparse": true,
+          "tracked_tree_entries": 29889,
+          "tree": "e9aa0131ddbe0f65cbdb5bda8328ba28f0f0b71d"
+        }
+      },
+      "start_elapsed_seconds": 119.57208562921733,
+      "status": "PASS"
+    },
+    {
+      "cleanup": {
+        "complete": true,
+        "observed_echild": true,
+        "reaped": [
+          {
+            "pid": 2327467,
+            "wait_status": 0
+          },
+          {
+            "pid": 2343387,
+            "wait_status": 0
+          },
+          {
+            "pid": 2343669,
+            "wait_status": 0
+          },
+          {
+            "pid": 2344097,
+            "wait_status": 0
+          },
+          {
+            "pid": 2344613,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345015,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345113,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345172,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345200,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345205,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345213,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345234,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345244,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345249,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345258,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345266,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345288,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345300,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345305,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345313,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345404,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345414,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345419,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345430,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345436,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345459,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345465,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345486,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345492,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345503,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345512,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345520,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345546,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345557,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345563,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345572,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345579,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345607,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345620,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345625,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345637,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345644,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345672,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345682,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345687,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345697,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345703,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345725,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345735,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345740,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345748,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345754,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345774,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345784,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345789,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345799,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345807,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345829,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345848,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345859,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345864,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345872,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345878,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345898,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345904,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345925,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345931,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345953,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345959,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345971,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345979,
+            "wait_status": 0
+          },
+          {
+            "pid": 2345988,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346067,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346082,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346089,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346099,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346107,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346128,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346153,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346166,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346171,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346182,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346210,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346222,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346227,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346235,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346285,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346297,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346321,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346333,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346339,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346356,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346375,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346385,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346435,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346445,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346451,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346461,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346467,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346488,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346510,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346520,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346526,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346550,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346570,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346590,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346602,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346608,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346629,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346651,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346664,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346772,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346784,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346841,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346861,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346870,
+            "wait_status": 0
+          },
+          {
+            "pid": 2346891,
+            "wait_status": 0
+          }
+        ],
+        "remaining": [],
+        "signals": [
+          {
+            "pid": 2346891,
+            "signal": 15,
+            "start_ticks": 343815217
+          },
+          {
+            "pid": 2346870,
+            "signal": 15,
+            "start_ticks": 343815216
+          },
+          {
+            "pid": 2346861,
+            "signal": 15,
+            "start_ticks": 343815216
+          },
+          {
+            "pid": 2346841,
+            "signal": 15,
+            "start_ticks": 343815215
+          },
+          {
+            "pid": 2346784,
+            "signal": 15,
+            "start_ticks": 343815212
+          },
+          {
+            "pid": 2346772,
+            "signal": 15,
+            "start_ticks": 343815211
+          },
+          {
+            "pid": 2346664,
+            "signal": 15,
+            "start_ticks": 343815202
+          },
+          {
+            "pid": 2346651,
+            "signal": 15,
+            "start_ticks": 343815201
+          },
+          {
+            "pid": 2346629,
+            "signal": 15,
+            "start_ticks": 343815199
+          },
+          {
+            "pid": 2346608,
+            "signal": 15,
+            "start_ticks": 343815198
+          },
+          {
+            "pid": 2346602,
+            "signal": 15,
+            "start_ticks": 343815197
+          },
+          {
+            "pid": 2346590,
+            "signal": 15,
+            "start_ticks": 343815196
+          },
+          {
+            "pid": 2346570,
+            "signal": 15,
+            "start_ticks": 343815194
+          },
+          {
+            "pid": 2346550,
+            "signal": 15,
+            "start_ticks": 343815193
+          },
+          {
+            "pid": 2346526,
+            "signal": 15,
+            "start_ticks": 343815190
+          },
+          {
+            "pid": 2346520,
+            "signal": 15,
+            "start_ticks": 343815189
+          },
+          {
+            "pid": 2346510,
+            "signal": 15,
+            "start_ticks": 343815189
+          },
+          {
+            "pid": 2346488,
+            "signal": 15,
+            "start_ticks": 343815187
+          },
+          {
+            "pid": 2346467,
+            "signal": 15,
+            "start_ticks": 343815185
+          },
+          {
+            "pid": 2346461,
+            "signal": 15,
+            "start_ticks": 343815185
+          },
+          {
+            "pid": 2346451,
+            "signal": 15,
+            "start_ticks": 343815184
+          },
+          {
+            "pid": 2346445,
+            "signal": 15,
+            "start_ticks": 343815183
+          },
+          {
+            "pid": 2346435,
+            "signal": 15,
+            "start_ticks": 343815182
+          },
+          {
+            "pid": 2346385,
+            "signal": 15,
+            "start_ticks": 343815178
+          },
+          {
+            "pid": 2346375,
+            "signal": 15,
+            "start_ticks": 343815178
+          },
+          {
+            "pid": 2346356,
+            "signal": 15,
+            "start_ticks": 343815176
+          },
+          {
+            "pid": 2346339,
+            "signal": 15,
+            "start_ticks": 343815175
+          },
+          {
+            "pid": 2346333,
+            "signal": 15,
+            "start_ticks": 343815175
+          },
+          {
+            "pid": 2346321,
+            "signal": 15,
+            "start_ticks": 343815174
+          },
+          {
+            "pid": 2346297,
+            "signal": 15,
+            "start_ticks": 343815172
+          },
+          {
+            "pid": 2346285,
+            "signal": 15,
+            "start_ticks": 343815171
+          },
+          {
+            "pid": 2346235,
+            "signal": 15,
+            "start_ticks": 343815167
+          },
+          {
+            "pid": 2346227,
+            "signal": 15,
+            "start_ticks": 343815166
+          },
+          {
+            "pid": 2346222,
+            "signal": 15,
+            "start_ticks": 343815165
+          },
+          {
+            "pid": 2346210,
+            "signal": 15,
+            "start_ticks": 343815164
+          },
+          {
+            "pid": 2346182,
+            "signal": 15,
+            "start_ticks": 343815160
+          },
+          {
+            "pid": 2346171,
+            "signal": 15,
+            "start_ticks": 343815159
+          },
+          {
+            "pid": 2346166,
+            "signal": 15,
+            "start_ticks": 343815159
+          },
+          {
+            "pid": 2346153,
+            "signal": 15,
+            "start_ticks": 343815158
+          },
+          {
+            "pid": 2346128,
+            "signal": 15,
+            "start_ticks": 343815156
+          },
+          {
+            "pid": 2346107,
+            "signal": 15,
+            "start_ticks": 343815155
+          },
+          {
+            "pid": 2346099,
+            "signal": 15,
+            "start_ticks": 343815154
+          },
+          {
+            "pid": 2346089,
+            "signal": 15,
+            "start_ticks": 343815153
+          },
+          {
+            "pid": 2346082,
+            "signal": 15,
+            "start_ticks": 343815153
+          },
+          {
+            "pid": 2346067,
+            "signal": 15,
+            "start_ticks": 343815152
+          },
+          {
+            "pid": 2345988,
+            "signal": 15,
+            "start_ticks": 343815148
+          },
+          {
+            "pid": 2345979,
+            "signal": 15,
+            "start_ticks": 343815146
+          },
+          {
+            "pid": 2345971,
+            "signal": 15,
+            "start_ticks": 343815146
+          },
+          {
+            "pid": 2345959,
+            "signal": 15,
+            "start_ticks": 343815145
+          },
+          {
+            "pid": 2345953,
+            "signal": 15,
+            "start_ticks": 343815144
+          },
+          {
+            "pid": 2345931,
+            "signal": 15,
+            "start_ticks": 343815143
+          },
+          {
+            "pid": 2345925,
+            "signal": 15,
+            "start_ticks": 343815142
+          },
+          {
+            "pid": 2345904,
+            "signal": 15,
+            "start_ticks": 343815141
+          },
+          {
+            "pid": 2345898,
+            "signal": 15,
+            "start_ticks": 343815140
+          },
+          {
+            "pid": 2345878,
+            "signal": 15,
+            "start_ticks": 343815139
+          },
+          {
+            "pid": 2345872,
+            "signal": 15,
+            "start_ticks": 343815138
+          },
+          {
+            "pid": 2345864,
+            "signal": 15,
+            "start_ticks": 343815137
+          },
+          {
+            "pid": 2345859,
+            "signal": 15,
+            "start_ticks": 343815137
+          },
+          {
+            "pid": 2345848,
+            "signal": 15,
+            "start_ticks": 343815136
+          },
+          {
+            "pid": 2345829,
+            "signal": 15,
+            "start_ticks": 343815134
+          },
+          {
+            "pid": 2345807,
+            "signal": 15,
+            "start_ticks": 343815132
+          },
+          {
+            "pid": 2345799,
+            "signal": 15,
+            "start_ticks": 343815132
+          },
+          {
+            "pid": 2345789,
+            "signal": 15,
+            "start_ticks": 343815131
+          },
+          {
+            "pid": 2345784,
+            "signal": 15,
+            "start_ticks": 343815131
+          },
+          {
+            "pid": 2345774,
+            "signal": 15,
+            "start_ticks": 343815130
+          },
+          {
+            "pid": 2345754,
+            "signal": 15,
+            "start_ticks": 343815128
+          },
+          {
+            "pid": 2345748,
+            "signal": 15,
+            "start_ticks": 343815127
+          },
+          {
+            "pid": 2345740,
+            "signal": 15,
+            "start_ticks": 343815126
+          },
+          {
+            "pid": 2345735,
+            "signal": 15,
+            "start_ticks": 343815126
+          },
+          {
+            "pid": 2345725,
+            "signal": 15,
+            "start_ticks": 343815125
+          },
+          {
+            "pid": 2345703,
+            "signal": 15,
+            "start_ticks": 343815123
+          },
+          {
+            "pid": 2345697,
+            "signal": 15,
+            "start_ticks": 343815122
+          },
+          {
+            "pid": 2345687,
+            "signal": 15,
+            "start_ticks": 343815121
+          },
+          {
+            "pid": 2345682,
+            "signal": 15,
+            "start_ticks": 343815121
+          },
+          {
+            "pid": 2345672,
+            "signal": 15,
+            "start_ticks": 343815120
+          },
+          {
+            "pid": 2345644,
+            "signal": 15,
+            "start_ticks": 343815118
+          },
+          {
+            "pid": 2345637,
+            "signal": 15,
+            "start_ticks": 343815117
+          },
+          {
+            "pid": 2345625,
+            "signal": 15,
+            "start_ticks": 343815116
+          },
+          {
+            "pid": 2345620,
+            "signal": 15,
+            "start_ticks": 343815116
+          },
+          {
+            "pid": 2345607,
+            "signal": 15,
+            "start_ticks": 343815115
+          },
+          {
+            "pid": 2345579,
+            "signal": 15,
+            "start_ticks": 343815113
+          },
+          {
+            "pid": 2345572,
+            "signal": 15,
+            "start_ticks": 343815112
+          },
+          {
+            "pid": 2345563,
+            "signal": 15,
+            "start_ticks": 343815111
+          },
+          {
+            "pid": 2345557,
+            "signal": 15,
+            "start_ticks": 343815111
+          },
+          {
+            "pid": 2345546,
+            "signal": 15,
+            "start_ticks": 343815110
+          },
+          {
+            "pid": 2345520,
+            "signal": 15,
+            "start_ticks": 343815108
+          },
+          {
+            "pid": 2345512,
+            "signal": 15,
+            "start_ticks": 343815107
+          },
+          {
+            "pid": 2345503,
+            "signal": 15,
+            "start_ticks": 343815106
+          },
+          {
+            "pid": 2345492,
+            "signal": 15,
+            "start_ticks": 343815105
+          },
+          {
+            "pid": 2345486,
+            "signal": 15,
+            "start_ticks": 343815105
+          },
+          {
+            "pid": 2345465,
+            "signal": 15,
+            "start_ticks": 343815103
+          },
+          {
+            "pid": 2345459,
+            "signal": 15,
+            "start_ticks": 343815103
+          },
+          {
+            "pid": 2345436,
+            "signal": 15,
+            "start_ticks": 343815101
+          },
+          {
+            "pid": 2345430,
+            "signal": 15,
+            "start_ticks": 343815101
+          },
+          {
+            "pid": 2345419,
+            "signal": 15,
+            "start_ticks": 343815100
+          },
+          {
+            "pid": 2345414,
+            "signal": 15,
+            "start_ticks": 343815099
+          },
+          {
+            "pid": 2345404,
+            "signal": 15,
+            "start_ticks": 343815098
+          },
+          {
+            "pid": 2345313,
+            "signal": 15,
+            "start_ticks": 343815090
+          },
+          {
+            "pid": 2345305,
+            "signal": 15,
+            "start_ticks": 343815089
+          },
+          {
+            "pid": 2345300,
+            "signal": 15,
+            "start_ticks": 343815088
+          },
+          {
+            "pid": 2345288,
+            "signal": 15,
+            "start_ticks": 343815087
+          },
+          {
+            "pid": 2345266,
+            "signal": 15,
+            "start_ticks": 343815085
+          },
+          {
+            "pid": 2345258,
+            "signal": 15,
+            "start_ticks": 343815084
+          },
+          {
+            "pid": 2345249,
+            "signal": 15,
+            "start_ticks": 343815083
+          },
+          {
+            "pid": 2345244,
+            "signal": 15,
+            "start_ticks": 343815083
+          },
+          {
+            "pid": 2345234,
+            "signal": 15,
+            "start_ticks": 343815082
+          },
+          {
+            "pid": 2345213,
+            "signal": 15,
+            "start_ticks": 343815080
+          },
+          {
+            "pid": 2345205,
+            "signal": 15,
+            "start_ticks": 343815079
+          },
+          {
+            "pid": 2345200,
+            "signal": 15,
+            "start_ticks": 343815078
+          },
+          {
+            "pid": 2345172,
+            "signal": 15,
+            "start_ticks": 343815076
+          },
+          {
+            "pid": 2345113,
+            "signal": 15,
+            "start_ticks": 343815035
+          },
+          {
+            "pid": 2345015,
+            "signal": 15,
+            "start_ticks": 343815006
+          },
+          {
+            "pid": 2344613,
+            "signal": 15,
+            "start_ticks": 343814978
+          },
+          {
+            "pid": 2344097,
+            "signal": 15,
+            "start_ticks": 343814948
+          },
+          {
+            "pid": 2343669,
+            "signal": 15,
+            "start_ticks": 343814921
+          },
+          {
+            "pid": 2343387,
+            "signal": 15,
+            "start_ticks": 343814895
+          },
+          {
+            "pid": 2327467,
+            "signal": 15,
+            "start_ticks": 343788462
+          }
+        ]
+      },
+      "elapsed_seconds": 57.79473401699215,
+      "error": "AssertionError('source controls failed; retained complete streams')",
+      "name": "current_source_120_plus_transport16_bootstrap25",
+      "start_elapsed_seconds": 253.39287235913798,
+      "status": "FAIL",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qq/.cache/hia-audit/runtime-e54-independent-b97a4df5-driver.py\", line 286, in phase\n    row[\"result\"] = action()\n                    ~~~~~~^^\n  File \"/home/qq/.cache/hia-audit/runtime-e54-independent-b97a4df5-driver.py\", line 368, in source_controls\n    assert all(row[\"returncode\"] == 0 and row[\"actual_tests\"] == row[\"expected_tests\"]\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n               and not row[\"timed_out\"] for row in rows), \"source controls failed; retained complete streams\"\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: source controls failed; retained complete streams\n"
+    },
+    {
+      "cleanup": {
+        "complete": true,
+        "observed_echild": true,
+        "reaped": [],
+        "remaining": [],
+        "signals": []
+      },
+      "elapsed_seconds": 73.46338487230241,
+      "error": "RuntimeError('command failed: 30-normalize-identities returncode=1')",
+      "name": "full_source_normalization_and_both_partition_identities",
+      "start_elapsed_seconds": 311.19109639385715,
+      "status": "FAIL",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qq/.cache/hia-audit/runtime-e54-independent-b97a4df5-driver.py\", line 286, in phase\n    row[\"result\"] = action()\n                    ~~~~~~^^\n  File \"/home/qq/.cache/hia-audit/runtime-e54-independent-b97a4df5-driver.py\", line 417, in normalization\n    command(\"30-normalize-identities\", [sys.executable, \"-I\", \"-B\", str(script), str(full), str(root)], root, deadline)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/.cache/hia-audit/runtime-e54-independent-b97a4df5-driver.py\", line 200, in command\n    raise RuntimeError(\"command failed: \" + name + \" returncode=\" + str(row[\"returncode\"]))\nRuntimeError: command failed: 30-normalize-identities returncode=1\n"
+    },
+    {
+      "elapsed_seconds": 21.980287218932062,
+      "name": "terminal_complete_exact_source_readback",
+      "result": {
+        "all_git_blobs_and_physical_modes_equal": true,
+        "bytes": 1184787058,
+        "head": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+        "inventory": {
+          "bytes": 8082423,
+          "sha256": "828c8797e747d73462fac9809ed9d2f2a7e6618021409bf491ed563ae3f67cd0"
+        },
+        "materialized_files": 29889,
+        "owned_single_link_regular_sources": true,
+        "source": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source",
+        "source_git_status": "clean",
+        "sparse": false,
+        "tracked_tree_entries": 29889,
+        "tree": "e9aa0131ddbe0f65cbdb5bda8328ba28f0f0b71d"
+      },
+      "start_elapsed_seconds": 384.7295841970481,
+      "status": "PASS"
+    }
+  ],
+  "production_activated": false,
+  "remote_profile": "AI395 independent exact-source controls; not GitHub Actions qualification",
+  "resources": {
+    "cpu_quota_percent": 400,
+    "cpus": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "memory_max_bytes": 4294967296,
+    "nice": 10
+  },
+  "root": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy",
+  "schema": "hia.audit.runtime-e54-independent-source-controls.v1",
+  "seed": "/home/qq/.cache/hia-audit/root-downstream-native382-b97a4df5-v2/native382",
+  "seed_dirty_worktree_reused": false,
+  "source_head": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+  "source_tree": "e9aa0131ddbe0f65cbdb5bda8328ba28f0f0b71d",
+  "status": "FAIL",
+  "tmp": "/home/qq/.re54-25yatjm2",
+  "whole_runtime_replaced": false
+}

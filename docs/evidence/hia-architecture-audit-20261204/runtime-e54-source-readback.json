@@ -1,0 +1,296 @@
+{
+  "schema": "hia.audit.runtime-e54-source-and-materialization-readback.v1",
+  "scope": "INDEPENDENT_EXACT_SOURCE_ONLY",
+  "source_head": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+  "source_tree": "e9aa0131ddbe0f65cbdb5bda8328ba28f0f0b71d",
+  "original_job": "ai395:1a24280ef89-e37d-b0f4",
+  "original_status": "FAIL",
+  "original_failures_preserved": [
+    {
+      "error": "AssertionError('source controls failed; retained complete streams')",
+      "phase": "current_source_120_plus_transport16_bootstrap25"
+    },
+    {
+      "error": "RuntimeError('command failed: 30-normalize-identities returncode=1')",
+      "phase": "full_source_normalization_and_both_partition_identities"
+    }
+  ],
+  "original_reports": {
+    "runtime-e54-source-original.json": {
+      "bytes": 63011,
+      "sha256": "8122428cb38b45bccd7f7304dcf253a255e3c8b6f65ab54cd69572b33c21af2a"
+    },
+    "runtime-e54-materialize-original.json": {
+      "bytes": 10948,
+      "sha256": "67513901984e0b2b5f24efa6590d59c8934d27ef29bb3e689b23a5d6eb02a68f"
+    },
+    "runtime-e54-materialize-receipt-original.json": {
+      "bytes": 193549,
+      "sha256": "cfc0f72ef337bd30b6e5dfe19ba3aa31286680a29491b669f6e05ec864cae449"
+    }
+  },
+  "archive": {
+    "tests_passed": 176,
+    "suites": 9,
+    "shared_seconds": 133.566606300883,
+    "original_limit_seconds": 300,
+    "complete_original_streams": [
+      {
+        "command": "archive-01",
+        "tests": 8,
+        "exit_code": 0,
+        "timed_out": false,
+        "stdout": {
+          "bytes": 258,
+          "sha256": "e77f19f3f99b000fce40f33c0901cc59403bb9b5c2e62e685e82363fb0975f11",
+          "original_utf8": "HIA_FAILURE_EVIDENCE {\"archive_complete\": true, \"diagnostics_complete\": true, \"manifest\": \"/home/qq/.re54-25yatjm2/hia-complete-archive-fdaso0ch/output/manifest.json\", \"original_failure_reclassified_as_pass\": false, \"status\": \"COMPLETE\", \"tar_exit_code\": 0}\n"
+        },
+        "stderr": {
+          "bytes": 106,
+          "sha256": "ae2919c8801df397438ce3297109812bd3d8ea9041c3f19f097cb7bd8a835191",
+          "original_utf8": "........\n----------------------------------------------------------------------\nRan 8 tests in 3.214s\n\nOK\n"
+        }
+      },
+      {
+        "command": "archive-02",
+        "tests": 7,
+        "exit_code": 0,
+        "timed_out": false,
+        "stdout": {
+          "bytes": 1275,
+          "sha256": "a56cbe4b367db39a57e07a1f21b6e60d9e8169c837ba8a868db1b7b9d2786dba",
+          "original_utf8": "HIA_ZSTD_EVIDENCE {\"archive_complete\": true, \"diagnostics_complete\": true, \"manifest\": \"/home/qq/.re54-25yatjm2/hia-archive-controls-jpyhd5nk/packed/manifest.json\", \"original_failure_reclassified_as_pass\": false, \"status\": \"COMPLETE\"}\nHIA_ZSTD_EVIDENCE {\"archive_complete\": true, \"diagnostics_complete\": true, \"manifest\": \"/home/qq/.re54-25yatjm2/hia-archive-controls-dpga2m6x/packed/manifest.json\", \"original_failure_reclassified_as_pass\": false, \"status\": \"COMPLETE\"}\nHIA_ZSTD_EVIDENCE {\"archive_complete\": false, \"diagnostics_complete\": true, \"manifest\": \"/home/qq/.re54-25yatjm2/hia-archive-controls-ub7rzqgg/packed/manifest.json\", \"original_failure_reclassified_as_pass\": false, \"status\": \"INCOMPLETE\"}\nHIA_ARCHIVE_TIMEOUT_CONTROL {\"actual_reaped\": {\"2334664\": -9, \"2334665\": -9}, \"cleanup\": {\"cleanup_seconds\": 3, \"complete\": true, \"elapsed_seconds\": 0.29664176795631647, \"errors\": [], \"observed_echild\": true, \"remaining_children\": []}, \"deadline_seconds\": 0.3, \"descendant_ready\": {\"pid\": 2334665, \"ppid\": 2334664, \"sid\": 2334665}}\nHIA_ZSTD_EVIDENCE {\"archive_complete\": true, \"diagnostics_complete\": true, \"manifest\": \"/home/qq/.re54-25yatjm2/hia-archive-controls-7fr5t7zk/packed/manifest.json\", \"original_failure_reclassified_as_pass\": false, \"status\": \"COMPLETE\"}\n"
+        },
+        "stderr": {
+          "bytes": 1046,
+          "sha256": "02e0d0712107d75ee4ac6bfbbc78b40b986e2652422bfe51ac568245a2dbf19d",
+          "original_utf8": "test_complete_unix_members_and_full_payloads (__main__.ArchiveControls.test_complete_unix_members_and_full_payloads) ... ok\ntest_large_sparse_logical_bytes_are_retained (__main__.ArchiveControls.test_large_sparse_logical_bytes_are_retained) ... ok\ntest_socket_omission_remains_incomplete (__main__.ArchiveControls.test_socket_omission_remains_incomplete) ... ok\ntest_timeout_reaps_descendant_compressor_sessions (__main__.ArchiveControls.test_timeout_reaps_descendant_compressor_sessions) ... ok\ntest_truncated_frame_is_refused_by_real_reader (__main__.ArchiveControls.test_truncated_frame_is_refused_by_real_reader) ... ok\ntest_canonical_archive_complete_source_drift_is_refused (__main__.CanonicalArchiveIdentityControls.test_canonical_archive_complete_source_drift_is_refused) ... ok\ntest_canonical_writer_and_reader_share_original_budget (__main__.CanonicalArchiveIdentityControls.test_canonical_writer_and_reader_share_original_budget) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 9.581s\n\nOK\n"
+        }
+      },
+      {
+        "command": "archive-03",
+        "tests": 19,
+        "exit_code": 0,
+        "timed_out": false,
+        "stdout": {
+          "bytes": 220,
+          "sha256": "2c0d2c6c02267a5dd84242a0a1d1916e0ea82840f56a9edd5042125b836ed331",
+          "original_utf8": "HIA_ZSTD_EVIDENCE {\"archive_complete\": true, \"diagnostics_complete\": true, \"manifest\": \"/home/qq/.re54-25yatjm2/tmp049gy6ed/transport/manifest.json\", \"original_failure_reclassified_as_pass\": false, \"status\": \"COMPLETE\"}\n"
+        },
+        "stderr": {
+          "bytes": 118,
+          "sha256": "bb048292744cd833dbf0fdda43776c2c57f6168b7004231670959700301f7b3c",
+          "original_utf8": "...................\n----------------------------------------------------------------------\nRan 19 tests in 0.661s\n\nOK\n"
+        }
+      },
+      {
+        "command": "archive-04",
+        "tests": 38,
+        "exit_code": 0,
+        "timed_out": false,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "original_utf8": ""
+        },
+        "stderr": {
+          "bytes": 6864,
+          "sha256": "fa94bd3096d93d839d439da2d5456d0918c82a749e1848840df84891340f85c9",
+          "original_utf8": "test_initial_owner_receipt_cannot_be_substituted (__main__.AdmissionControls.test_initial_owner_receipt_cannot_be_substituted) ... ok\ntest_ownership_or_source_claims_cannot_replace_actual_wait (__main__.AdmissionControls.test_ownership_or_source_claims_cannot_replace_actual_wait) ... ok\ntest_schedule_or_private_receipt_cannot_be_replaced (__main__.AdmissionControls.test_schedule_or_private_receipt_cannot_be_replaced) ... ok\ntest_schema_baseline_still_requires_historical_collector (__main__.AdmissionControls.test_schema_baseline_still_requires_historical_collector) ... ok\ntest_actual_cancel_collects_new_session (__main__.OwnerControls.test_actual_cancel_collects_new_session) ... ok\ntest_actual_failed_worker_cannot_pass (__main__.OwnerControls.test_actual_failed_worker_cannot_pass) ... ok\ntest_actual_orphan_reaped_but_not_qualified (__main__.OwnerControls.test_actual_orphan_reaped_but_not_qualified) ... ok\ntest_actual_sigint_collects_new_session (__main__.OwnerControls.test_actual_sigint_collects_new_session) ... ok\ntest_actual_success_and_stream_binding (__main__.OwnerControls.test_actual_success_and_stream_binding) ... ok\ntest_observation_failure_keeps_direct_child_identity (__main__.OwnerControls.test_observation_failure_keeps_direct_child_identity) ... ok\ntest_terminal_source_change_rejected (__main__.OwnerControls.test_terminal_source_change_rejected) ... ok\ntest_current_leaf_symlink_is_rejected (__main__.PipelineSourceIdentityControls.test_current_leaf_symlink_is_rejected) ... ok\ntest_current_or_retained_pipeline_cannot_mix_another_qualifier (__main__.PipelineSourceIdentityControls.test_current_or_retained_pipeline_cannot_mix_another_qualifier) ... ok\ntest_current_owner_cannot_relabel_profile_or_borrow_old_identity (__main__.PipelineSourceIdentityControls.test_current_owner_cannot_relabel_profile_or_borrow_old_identity) ... ok\ntest_current_owner_mode_change_after_capture_is_rejected (__main__.PipelineSourceIdentityControls.test_current_owner_mode_change_after_capture_is_rejected) ... ok\ntest_current_owner_reader_rechecks_source_at_terminal (__main__.PipelineSourceIdentityControls.test_current_owner_reader_rechecks_source_at_terminal) ... ok\ntest_current_parent_symlink_is_rejected (__main__.PipelineSourceIdentityControls.test_current_parent_symlink_is_rejected) ... ok\ntest_current_whole_tuple_has_explicit_executed_identity (__main__.PipelineSourceIdentityControls.test_current_whole_tuple_has_explicit_executed_identity) ... ok\ntest_legitimate_read_only_transport_modes_are_bound_without_chmod (__main__.PipelineSourceIdentityControls.test_legitimate_read_only_transport_modes_are_bound_without_chmod) ... ok\ntest_loaded_pipeline_has_a_terminal_source_identity_check (__main__.PipelineSourceIdentityControls.test_loaded_pipeline_has_a_terminal_source_identity_check) ... ok\ntest_missing_source_is_not_admitted (__main__.PipelineSourceIdentityControls.test_missing_source_is_not_admitted) ... ok\ntest_mode_drift_after_initial_capture_is_rejected (__main__.PipelineSourceIdentityControls.test_mode_drift_after_initial_capture_is_rejected) ... ok\ntest_old_tuple_retains_exact_original_identity_shape (__main__.PipelineSourceIdentityControls.test_old_tuple_retains_exact_original_identity_shape) ... ok\ntest_relation_cannot_authorize_itself_by_changed_claims (__main__.PipelineSourceIdentityControls.test_relation_cannot_authorize_itself_by_changed_claims) ... ok\ntest_relation_is_reread_after_complete_source_replay (__main__.PipelineSourceIdentityControls.test_relation_is_reread_after_complete_source_replay) ... ok\ntest_same_bytes_rewrite_during_identity_is_rejected (__main__.PipelineSourceIdentityControls.test_same_bytes_rewrite_during_identity_is_rejected) ... ok\ntest_source_descriptor_cleanup_after_success_and_rejection (__main__.PipelineSourceIdentityControls.test_source_descriptor_cleanup_after_success_and_rejection) ... ok\ntest_unreviewed_third_pipeline_is_rejected (__main__.PipelineSourceIdentityControls.test_unreviewed_third_pipeline_is_rejected) ... ok\ntest_changed_source_mode_is_refused_before_import (__main__.PreparationSourceControls.test_changed_source_mode_is_refused_before_import) ... ok\ntest_current_selected_source_matches_one_complete_known_profile (__main__.PreparationSourceControls.test_current_selected_source_matches_one_complete_known_profile) ... ok\ntest_retained_complete_owner_import_preserves_its_original_bytes (__main__.PreparationSourceControls.test_retained_complete_owner_import_preserves_its_original_bytes) ... ok\ntest_source_change_during_import_is_refused (__main__.PreparationSourceControls.test_source_change_during_import_is_refused) ... ok\ntest_source_links_are_refused_before_import (__main__.PreparationSourceControls.test_source_links_are_refused_before_import) ... ok\ntest_unknown_bytes_cannot_select_either_known_profile (__main__.PreparationSourceControls.test_unknown_bytes_cannot_select_either_known_profile) ... ok\ntest_complete_domain_and_order_are_fixed (__main__.ScheduleControls.test_complete_domain_and_order_are_fixed) ... ok\ntest_failed_future_is_retained_and_drained (__main__.ScheduleControls.test_failed_future_is_retained_and_drained) ... HIA_NATIVE_SCHEDULE {\"event\": \"started\", \"name\": \"early.py\", \"timeout_seconds\": 180}\nHIA_NATIVE_SCHEDULE {\"event\": \"started\", \"name\": \"main.py\", \"timeout_seconds\": 180}\nHIA_NATIVE_SCHEDULE {\"elapsed_seconds\": 0.017887047957628965, \"event\": \"finished\", \"exit_code\": 0, \"name\": \"main.py\", \"timed_out\": false}\nHIA_NATIVE_SCHEDULE {\"elapsed_seconds\": 0.019560769200325012, \"event\": \"finished\", \"exit_code\": 9, \"name\": \"early.py\", \"timed_out\": false}\nok\ntest_private_receipt_replacement_is_rejected (__main__.ScheduleControls.test_private_receipt_replacement_is_rejected) ... HIA_NATIVE_SCHEDULE {\"event\": \"started\", \"name\": \"early.py\", \"timeout_seconds\": 180}\nHIA_NATIVE_SCHEDULE {\"event\": \"started\", \"name\": \"main.py\", \"timeout_seconds\": 180}\nHIA_NATIVE_SCHEDULE {\"elapsed_seconds\": 0.017029698006808758, \"event\": \"finished\", \"exit_code\": 0, \"name\": \"main.py\", \"timed_out\": false}\nHIA_NATIVE_SCHEDULE {\"elapsed_seconds\": 0.018607463221997023, \"event\": \"finished\", \"exit_code\": 0, \"name\": \"early.py\", \"timed_out\": false}\nok\ntest_real_overlap_private_receipts_and_original_order (__main__.ScheduleControls.test_real_overlap_private_receipts_and_original_order) ... HIA_NATIVE_SCHEDULE {\"event\": \"started\", \"name\": \"early.py\", \"timeout_seconds\": 180}\nHIA_NATIVE_SCHEDULE {\"event\": \"started\", \"name\": \"main.py\", \"timeout_seconds\": 180}\nHIA_NATIVE_SCHEDULE {\"elapsed_seconds\": 0.016918521840125322, \"event\": \"finished\", \"exit_code\": 0, \"name\": \"main.py\", \"timed_out\": false}\nHIA_NATIVE_SCHEDULE {\"elapsed_seconds\": 0.017607877030968666, \"event\": \"finished\", \"exit_code\": 0, \"name\": \"early.py\", \"timed_out\": false}\nok\n\n----------------------------------------------------------------------\nRan 38 tests in 6.079s\n\nOK\n"
+        }
+      },
+      {
+        "command": "archive-05",
+        "tests": 8,
+        "exit_code": 0,
+        "timed_out": false,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "original_utf8": ""
+        },
+        "stderr": {
+          "bytes": 1314,
+          "sha256": "8e32c4c2f808b13d87c2a97ba84823d70a7b09bab179a7ceed0890f890d166cd",
+          "original_utf8": "test_archive_metadata_is_independent_of_manifest_pin (__main__.ToolchainControls.test_archive_metadata_is_independent_of_manifest_pin) ... ok\ntest_coherently_relabelled_source_and_qualification_claim_are_refused (__main__.ToolchainControls.test_coherently_relabelled_source_and_qualification_claim_are_refused) ... ok\ntest_different_invocation_or_producer_digest_is_refused (__main__.ToolchainControls.test_different_invocation_or_producer_digest_is_refused) ... ok\ntest_duplicate_keys_and_unknown_package_or_tool_are_refused (__main__.ToolchainControls.test_duplicate_keys_and_unknown_package_or_tool_are_refused) ... ok\ntest_missing_extra_or_alias_member_is_refused (__main__.ToolchainControls.test_missing_extra_or_alias_member_is_refused) ... ok\ntest_operator_host_cannot_install_even_a_valid_archive (__main__.ToolchainControls.test_operator_host_cannot_install_even_a_valid_archive) ... ok\ntest_package_tamper_is_refused_before_any_privileged_process (__main__.ToolchainControls.test_package_tamper_is_refused_before_any_privileged_process) ... ok\ntest_real_complete_debian_archives_are_read_without_installing (__main__.ToolchainControls.test_real_complete_debian_archives_are_read_without_installing) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.204s\n\nOK\n"
+        }
+      },
+      {
+        "command": "archive-06",
+        "tests": 22,
+        "exit_code": 0,
+        "timed_out": false,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "original_utf8": ""
+        },
+        "stderr": {
+          "bytes": 3181,
+          "sha256": "57fa102f9e27bc174fe4f7a1277abef2e214dac39e13dfa68dd026c5f9d3d3ef",
+          "original_utf8": "test_bootstrap_mode_drift_after_collection_cannot_seal (__main__.LaneControls.test_bootstrap_mode_drift_after_collection_cannot_seal) ... ok\ntest_complete_manifest_bytes_and_mode_are_reread_at_terminal (__main__.LaneControls.test_complete_manifest_bytes_and_mode_are_reread_at_terminal) ... ok\ntest_declaration_drift_after_launch_fails_and_reaps_all_workers (__main__.LaneControls.test_declaration_drift_after_launch_fails_and_reaps_all_workers) ... ok\ntest_failed_worker_cleans_the_other_real_worker_inside_three_seconds (__main__.LaneControls.test_failed_worker_cleans_the_other_real_worker_inside_three_seconds) ... ok\ntest_interrupt_cleans_actual_running_workers_inside_original_cleanup (__main__.LaneControls.test_interrupt_cleans_actual_running_workers_inside_original_cleanup) ... ok\ntest_missing_or_duplicate_declaration_cannot_start (__main__.LaneControls.test_missing_or_duplicate_declaration_cannot_start) ... ok\ntest_missing_original_cold_does_not_start_any_process (__main__.LaneControls.test_missing_original_cold_does_not_start_any_process) ... ok\ntest_partial_collection_cannot_seal_a_completed_owner (__main__.LaneControls.test_partial_collection_cannot_seal_a_completed_owner) ... ok\ntest_plan_changed_after_collection_cannot_seal (__main__.LaneControls.test_plan_changed_after_collection_cannot_seal) ... ok\ntest_preexisting_private_namespace_is_never_reused (__main__.LaneControls.test_preexisting_private_namespace_is_never_reused) ... ok\ntest_preexisting_shared_module_prefix_is_never_reused (__main__.LaneControls.test_preexisting_shared_module_prefix_is_never_reused) ... ok\ntest_process_result_relabel_cannot_seal (__main__.LaneControls.test_process_result_relabel_cannot_seal) ... ok\ntest_qualified_flag_without_original_echild_cannot_start (__main__.LaneControls.test_qualified_flag_without_original_echild_cannot_start) ... ok\ntest_same_bytes_replaced_inode_is_refused_at_terminal (__main__.LaneControls.test_same_bytes_replaced_inode_is_refused_at_terminal) ... ok\ntest_source_byte_drift_after_collection_cannot_seal (__main__.LaneControls.test_source_byte_drift_after_collection_cannot_seal) ... ok\ntest_source_not_in_original_complete_closure_cannot_start (__main__.LaneControls.test_source_not_in_original_complete_closure_cannot_start) ... ok\ntest_source_order_cannot_be_self_reported_after_out_of_order_collection (__main__.LaneControls.test_source_order_cannot_be_self_reported_after_out_of_order_collection) ... ok\ntest_successful_worker_with_new_session_orphan_does_not_pass (__main__.LaneControls.test_successful_worker_with_new_session_orphan_does_not_pass) ... ok\ntest_symlink_manifest_is_refused (__main__.LaneControls.test_symlink_manifest_is_refused) ... ok\ntest_two_actual_workers_overlap_and_collect_original_order (__main__.LaneControls.test_two_actual_workers_overlap_and_collect_original_order) ... ok\ntest_unqualified_original_cold_cannot_start (__main__.LaneControls.test_unqualified_original_cold_cannot_start) ... ok\ntest_wrong_manifest_namespace_is_refused (__main__.LaneControls.test_wrong_manifest_namespace_is_refused) ... ok\n\n----------------------------------------------------------------------\nRan 22 tests in 7.415s\n\nOK\n"
+        }
+      },
+      {
+        "command": "archive-07",
+        "tests": 25,
+        "exit_code": 0,
+        "timed_out": false,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "original_utf8": ""
+        },
+        "stderr": {
+          "bytes": 3545,
+          "sha256": "d6dd3517cff647c8bf07e8b61a8fc45c0a29cc266692b2c5e628cbe129053412",
+          "original_utf8": "test_actual_loaded_current_module_and_direct_serial_source_are_separate (__main__.DerivationControls.test_actual_loaded_current_module_and_direct_serial_source_are_separate) ... ok\ntest_both_complete_physical_inputs_have_distinct_reversible_execution_identities (__main__.DerivationControls.test_both_complete_physical_inputs_have_distinct_reversible_execution_identities) ... ok\ntest_complete_execution_helper_is_fixed (__main__.DerivationControls.test_complete_execution_helper_is_fixed) ... ok\ntest_complete_original_process_owner_is_fixed (__main__.DerivationControls.test_complete_original_process_owner_is_fixed) ... ok\ntest_directory_alias_is_refused (__main__.DerivationControls.test_directory_alias_is_refused) ... ok\ntest_execution_pin_cannot_be_relabelled (__main__.DerivationControls.test_execution_pin_cannot_be_relabelled) ... ok\ntest_initial_read_only_mode_is_bound_without_mutation (__main__.DerivationControls.test_initial_read_only_mode_is_bound_without_mutation) ... ok\ntest_leaf_alias_is_refused (__main__.DerivationControls.test_leaf_alias_is_refused) ... ok\ntest_loaded_identity_rejects_later_loader_mode_change (__main__.DerivationControls.test_loaded_identity_rejects_later_loader_mode_change) ... ok\ntest_mode_drift_after_capture_is_refused (__main__.DerivationControls.test_mode_drift_after_capture_is_refused) ... ok\ntest_same_bytes_rewrite_is_refused (__main__.DerivationControls.test_same_bytes_rewrite_is_refused) ... ok\ntest_same_file_inodes_under_replaced_parent_are_refused (__main__.DerivationControls.test_same_file_inodes_under_replaced_parent_are_refused) ... ok\ntest_third_qualifier_input_is_refused (__main__.DerivationControls.test_third_qualifier_input_is_refused) ... ok\ntest_unregistered_module_cannot_claim_source_identity (__main__.DerivationControls.test_unregistered_module_cannot_claim_source_identity) ... ok\ntest_actual_normal_worker_receipt_is_independently_read (__main__.OwnerReadbackControls.test_actual_normal_worker_receipt_is_independently_read) ... ok\ntest_complete_manifest_mode_is_checked_again (__main__.OwnerReadbackControls.test_complete_manifest_mode_is_checked_again) ... ok\ntest_prepared_derived_source_cannot_be_relabelled (__main__.OwnerReadbackControls.test_prepared_derived_source_cannot_be_relabelled) ... ok\ntest_prepared_module_manifest_cannot_differ_from_actual_output (__main__.OwnerReadbackControls.test_prepared_module_manifest_cannot_differ_from_actual_output) ... ok\ntest_resigned_owner_cannot_change_actual_worker_command (__main__.OwnerReadbackControls.test_resigned_owner_cannot_change_actual_worker_command) ... ok\ntest_resigned_owner_cannot_change_derived_execution_identity (__main__.OwnerReadbackControls.test_resigned_owner_cannot_change_derived_execution_identity) ... ok\ntest_resigned_owner_cannot_drop_a_lane_result (__main__.OwnerReadbackControls.test_resigned_owner_cannot_drop_a_lane_result) ... ok\ntest_resigned_owner_cannot_expand_cleanup_time (__main__.OwnerReadbackControls.test_resigned_owner_cannot_expand_cleanup_time) ... ok\ntest_resigned_owner_cannot_expand_original_job_budget (__main__.OwnerReadbackControls.test_resigned_owner_cannot_expand_original_job_budget) ... ok\ntest_resigned_owner_cannot_omit_normal_echild (__main__.OwnerReadbackControls.test_resigned_owner_cannot_omit_normal_echild) ... ok\ntest_resigned_owner_cannot_relabel_actual_process (__main__.OwnerReadbackControls.test_resigned_owner_cannot_relabel_actual_process) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 7.912s\n\nOK\n"
+        }
+      },
+      {
+        "command": "archive-08",
+        "tests": 27,
+        "exit_code": 0,
+        "timed_out": false,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "original_utf8": ""
+        },
+        "stderr": {
+          "bytes": 4662,
+          "sha256": "ac7180ddea73ed77cd35429498af880fe767881d4f8d039135cec8c3fd7f6e5e",
+          "original_utf8": "test_complete_relation_cannot_self_describe_another_helper (__main__.BuildSourceIdentityControls.test_complete_relation_cannot_self_describe_another_helper) ... ok\ntest_coordinator_cache_is_in_the_same_current_import_custody (__main__.BuildSourceIdentityControls.test_coordinator_cache_is_in_the_same_current_import_custody) ... ok\ntest_current_execution_includes_whole_derived_qualifier_and_physical_inputs (__main__.BuildSourceIdentityControls.test_current_execution_includes_whole_derived_qualifier_and_physical_inputs) ... ok\ntest_current_original_entry_and_both_whole_readers_are_bound (__main__.BuildSourceIdentityControls.test_current_original_entry_and_both_whole_readers_are_bound) ... ok\ntest_dispatcher_or_either_complete_old_reader_cannot_self_select_changed_bytes (__main__.BuildSourceIdentityControls.test_dispatcher_or_either_complete_old_reader_cannot_self_select_changed_bytes) ... ok\ntest_execution_parent_symlink_is_refused (__main__.BuildSourceIdentityControls.test_execution_parent_symlink_is_refused) ... ok\ntest_import_directory_inventory_binds_new_names_and_create_remove_aba (__main__.BuildSourceIdentityControls.test_import_directory_inventory_binds_new_names_and_create_remove_aba) ... ok\ntest_import_directory_symlink_is_not_followed (__main__.BuildSourceIdentityControls.test_import_directory_symlink_is_not_followed) ... ok\ntest_initial_read_only_transport_modes_are_preserved (__main__.BuildSourceIdentityControls.test_initial_read_only_transport_modes_are_preserved) ... ok\ntest_loader_leaf_symlink_is_refused (__main__.BuildSourceIdentityControls.test_loader_leaf_symlink_is_refused) ... ok\ntest_loader_must_match_complete_reviewed_bytes (__main__.BuildSourceIdentityControls.test_loader_must_match_complete_reviewed_bytes) ... ok\ntest_missing_execution_source_cannot_use_previous_identity (__main__.BuildSourceIdentityControls.test_missing_execution_source_cannot_use_previous_identity) ... ok\ntest_mode_drift_after_actual_capture_is_refused (__main__.BuildSourceIdentityControls.test_mode_drift_after_actual_capture_is_refused) ... ok\ntest_new_pipeline_cannot_mix_current_repository_qualifier_with_historical_inputs (__main__.BuildSourceIdentityControls.test_new_pipeline_cannot_mix_current_repository_qualifier_with_historical_inputs) ... ok\ntest_original_owner_must_match_complete_reviewed_bytes (__main__.BuildSourceIdentityControls.test_original_owner_must_match_complete_reviewed_bytes) ... ok\ntest_parent_replacement_preserving_file_inodes_is_refused (__main__.BuildSourceIdentityControls.test_parent_replacement_preserving_file_inodes_is_refused) ... ok\ntest_retained_control_fixture_is_the_complete_old_pipeline (__main__.BuildSourceIdentityControls.test_retained_control_fixture_is_the_complete_old_pipeline) ... ok\ntest_same_bytes_rewrite_after_capture_is_refused (__main__.BuildSourceIdentityControls.test_same_bytes_rewrite_after_capture_is_refused) ... ok\ntest_scheduler_must_match_complete_reviewed_bytes (__main__.BuildSourceIdentityControls.test_scheduler_must_match_complete_reviewed_bytes) ... ok\ntest_v5_owner_keeps_producer_physical_custody_without_requiring_receiver_inode_equality (__main__.BuildSourceIdentityControls.test_v5_owner_keeps_producer_physical_custody_without_requiring_receiver_inode_equality) ... ok\ntest_v5_owner_refuses_changed_producer_physical_endpoint_or_logical_import_domain (__main__.BuildSourceIdentityControls.test_v5_owner_refuses_changed_producer_physical_endpoint_or_logical_import_domain) ... ok\ntest_valid_pipeline_and_qualifier_cache_are_refused_before_module_execution (__main__.BuildSourceIdentityControls.test_valid_pipeline_and_qualifier_cache_are_refused_before_module_execution) ... ok\ntest_acl_fixture_cannot_be_placed_under_immutable_source (__main__.InfoFixtureEnvironmentControls.test_acl_fixture_cannot_be_placed_under_immutable_source) ... ok\ntest_original_private_acl_temporary_directory_leaves_source_custody_unchanged (__main__.InfoFixtureEnvironmentControls.test_original_private_acl_temporary_directory_leaves_source_custody_unchanged) ... ok\ntest_output_symlink_cannot_redirect_the_real_acl_fixture (__main__.InfoFixtureEnvironmentControls.test_output_symlink_cannot_redirect_the_real_acl_fixture) ... ok\ntest_shared_writable_output_cannot_host_the_real_acl_fixture (__main__.InfoFixtureEnvironmentControls.test_shared_writable_output_cannot_host_the_real_acl_fixture) ... ok\ntest_unchanged_historical_pipeline_keeps_its_original_environment (__main__.InfoFixtureEnvironmentControls.test_unchanged_historical_pipeline_keeps_its_original_environment) ... ok\n\n----------------------------------------------------------------------\nRan 27 tests in 0.199s\n\nOK\n"
+        }
+      },
+      {
+        "command": "archive-09",
+        "tests": 22,
+        "exit_code": 0,
+        "timed_out": false,
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "original_utf8": ""
+        },
+        "stderr": {
+          "bytes": 3676,
+          "sha256": "c8b0bc9cac56269e4a1cd39ca60dfab11e97546801b8f7bd14a390f7b3e81f00",
+          "original_utf8": "test_actual_valid_timestamp_pyc_cannot_replace_partition_source_before_admission (__main__.FreshOriginalImportControls.test_actual_valid_timestamp_pyc_cannot_replace_partition_source_before_admission) ... ok\ntest_actual_valid_timestamp_pyc_cannot_replace_physical_qualifier_before_admission (__main__.FreshOriginalImportControls.test_actual_valid_timestamp_pyc_cannot_replace_physical_qualifier_before_admission) ... ok\ntest_actual_valid_timestamp_pyc_cannot_replace_pipeline_source_before_admission (__main__.FreshOriginalImportControls.test_actual_valid_timestamp_pyc_cannot_replace_pipeline_source_before_admission) ... ok\ntest_actual_valid_timestamp_pyc_cannot_replace_preparation_source_before_admission (__main__.FreshOriginalImportControls.test_actual_valid_timestamp_pyc_cannot_replace_preparation_source_before_admission) ... ok\ntest_another_pipeline_cannot_own_original_reader_imports (__main__.FreshOriginalImportControls.test_another_pipeline_cannot_own_original_reader_imports) ... ok\ntest_another_qualifier_cannot_own_original_reader_imports (__main__.FreshOriginalImportControls.test_another_qualifier_cannot_own_original_reader_imports) ... ok\ntest_complete_comparison_source_is_fixed (__main__.FreshOriginalImportControls.test_complete_comparison_source_is_fixed) ... ok\ntest_complete_pipeline_reader_source_is_fixed (__main__.FreshOriginalImportControls.test_complete_pipeline_reader_source_is_fixed) ... ok\ntest_current_selector_precedes_both_complete_original_imports (__main__.FreshOriginalImportControls.test_current_selector_precedes_both_complete_original_imports) ... ok\ntest_optimized_or_unisolated_entry_is_refused_before_reader_loading (__main__.FreshOriginalImportControls.test_optimized_or_unisolated_entry_is_refused_before_reader_loading) ... ok\ntest_original_cli_body_still_parses_all_three_phases (__main__.FreshOriginalImportControls.test_original_cli_body_still_parses_all_three_phases) ... ok\ntest_preimported_comparison_is_not_silently_replaced (__main__.FreshOriginalImportControls.test_preimported_comparison_is_not_silently_replaced) ... ok\ntest_read_only_physical_modes_are_admitted_and_preserved (__main__.FreshOriginalImportControls.test_read_only_physical_modes_are_admitted_and_preserved) ... ok\ntest_real_old_import_retains_the_wrong_q_even_after_pipeline_selection (__main__.FreshOriginalImportControls.test_real_old_import_retains_the_wrong_q_even_after_pipeline_selection) ... ok\ntest_terminal_comparison_function_alias_is_refused (__main__.FreshOriginalImportControls.test_terminal_comparison_function_alias_is_refused) ... ok\ntest_terminal_module_registry_replacement_is_refused (__main__.FreshOriginalImportControls.test_terminal_module_registry_replacement_is_refused) ... ok\ntest_terminal_parent_replacement_with_same_file_inodes_is_refused (__main__.FreshOriginalImportControls.test_terminal_parent_replacement_with_same_file_inodes_is_refused) ... ok\ntest_terminal_reader_byte_change_is_refused (__main__.FreshOriginalImportControls.test_terminal_reader_byte_change_is_refused) ... ok\ntest_terminal_reader_mode_change_is_refused (__main__.FreshOriginalImportControls.test_terminal_reader_mode_change_is_refused) ... ok\ntest_terminal_reader_pipeline_alias_is_refused (__main__.FreshOriginalImportControls.test_terminal_reader_pipeline_alias_is_refused) ... ok\ntest_terminal_reader_symlink_is_refused (__main__.FreshOriginalImportControls.test_terminal_reader_symlink_is_refused) ... ok\ntest_terminal_same_bytes_rewrite_is_refused (__main__.FreshOriginalImportControls.test_terminal_same_bytes_rewrite_is_refused) ... ok\n\n----------------------------------------------------------------------\nRan 22 tests in 15.071s\n\nOK\n"
+        }
+      }
+    ]
+  },
+  "distinct_extra_controls": {
+    "prepare": 120,
+    "transport": 16,
+    "bootstrap": 25,
+    "total": 161,
+    "standalone_tuple24_workflow13_are_duplicate_coverage": true
+  },
+  "normal_materialize_continuation": {
+    "job": "ai395:1a2428d0dd2-e37d-b17a",
+    "status": "PASS",
+    "seconds": 774.4441933287308,
+    "original_source_limit_seconds": 900,
+    "identities": {
+      "current_owner": {
+        "bytes": 85364,
+        "git_blob": "6f31e598a68c709a0b9c97f9e23cc62c017984ac",
+        "sha256": "6344e939ff3ba41a908983fc2e318ce928b1e7b89de4c108b925fef222236423"
+      },
+      "current_partition_source": {
+        "bytes": 53708,
+        "git_blob": "4178e1774a08a481618fbd42d0b275c094496e95",
+        "sha256": "eea7637234018b80941e6d9832654da7ecb7646f04484bdd9f9d41fa06a624db"
+      },
+      "current_product_qualified": false,
+      "current_profile": "current-coordinator",
+      "current_workflow_qualified": false,
+      "evidence": "/home/qq/.cache/hia-audit/runtime-e54-materialize-b97a4df5-ci9bl5mw/qualification.preparation-evidence",
+      "executed_qualifier": {
+        "bytes": 250617,
+        "git_blob": "5a5a1ec9e479a125c55df99abfb7e08cc267cf4d",
+        "sha256": "12c0841eff3743cb8b3a5527e1d5a7a3815fe894bbb21a587a5a36cb6cb3220f"
+      },
+      "execution_owner": {
+        "bytes": 57999,
+        "git_blob": "715ad252483b51612305d061a29d38859f2538f1",
+        "sha256": "386529ae8578858a57b10b74f2e75a8b52338ed2f05c065500afac6a822d5d3f"
+      },
+      "historical_input": "/home/qq/.cache/hia-audit/runtime-e54-materialize-b97a4df5-ci9bl5mw/qualification.preparation-input",
+      "historical_pass_relabelled": false,
+      "materialized_partition_source": {
+        "bytes": 53708,
+        "git_blob": "4178e1774a08a481618fbd42d0b275c094496e95",
+        "sha256": "eea7637234018b80941e6d9832654da7ecb7646f04484bdd9f9d41fa06a624db"
+      },
+      "native_or_rust_executed": false,
+      "qualification": "/home/qq/.cache/hia-audit/runtime-e54-materialize-b97a4df5-ci9bl5mw/qualification",
+      "retained_profile": "retained-historical-owner",
+      "source": "/home/qq/.cache/hia-audit/runtime-e54-controls-b97a4df5-ypc5ezcy/source",
+      "source_files": 25424,
+      "status": "PASS"
+    },
+    "complete_local_identity_readback": {
+      "current-partition-identity.json": {
+        "bytes": 47597,
+        "sha256": "7407e05258e555f1350e31fa666dd59b89d236af426cd235be3ba9ba854ce946"
+      },
+      "retained-partition-identity.json": {
+        "bytes": 25967,
+        "sha256": "0ebb23721826a7eafaa8e2e911abd721ac5cece3436f4e7094693b5e924adc6b"
+      },
+      "identity-summary.json": {
+        "bytes": 1701,
+        "sha256": "0503f62adc1d33e2a4385b0dd210adb066a1d86089e86b7948e9df4b3131e00f"
+      }
+    },
+    "cleanup": {
+      "complete": true,
+      "observed_echild": true,
+      "reaped": [],
+      "remaining": [],
+      "signals": []
+    },
+    "original_tests_reexecuted": false,
+    "complete_source_and_original_reports_unchanged": true
+  },
+  "successor": {
+    "schema": "hia.audit.runtime-native-successor-publication.v1",
+    "commit": "9e13ee817116668ecc5b6118bee7813ee188e78b",
+    "tree": "6c058e0af74edf843b44b741e9269ad5303d8e0d",
+    "parent": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+    "branch": "fix/hia-native-launch-and-source-pair-20261204-b97a4df5",
+    "previous_head": "a911119a803123967b7ca5f9784334a51c29c615",
+    "pull_request": 382,
+    "readback": [
+      {
+        "path": "src/mcp/runtime/ssh_observation_pool.rs",
+        "blob": "bdb0e9bfd3c99746c5a17b63073c7ff266032586",
+        "full_content_equal": true
+      },
+      {
+        "path": "src/mcp/runtime/ssh_observation_postspawn.rs",
+        "blob": "08ccb836a7c2689c00ab959d14054405ca6dcdeb",
+        "full_content_equal": true
+      },
+      {
+        "path": "src/mcp/runtime/ssh_observation_postspawn_tests.rs",
+        "blob": "d857bee17a1b3808ff8e3383ac39307a18da1bd2",
+        "full_content_equal": true
+      },
+      {
+        "path": "docs/qualification/hia-native-source-closure-20261204/review.json",
+        "blob": "b04273388353e9741eae20f5f00bf4c507e00265",
+        "full_content_equal": true
+      }
+    ],
+    "native_source_controls_scope_commit": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+    "new_commit_full_rust_and_installed_qualification": false,
+    "production_activated": false
+  },
+  "new_successor_inherits_e54_qualification": false,
+  "native_or_rust_business_qualified": false,
+  "production_activated": false
+}

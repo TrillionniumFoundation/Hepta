@@ -1,6 +1,6 @@
 {
   "schema": "hepta.audit.capability-matrix.v1",
-  "as_of_utc": "2026-12-04T19:17:13Z",
+  "as_of_utc": "2026-12-04T20:55:00Z",
   "purpose": "Audit evidence index, not runtime discovery authority, execution authorization, or a qualification receipt.",
   "all_blockers_closed": false,
   "source_identities": {
@@ -15,8 +15,10 @@
     "hepta_repaired_delivery_D_double_prime": "67addb8bf0b92e6620da7c7ec7b126ac6464c957",
     "runtime_real_tuple_object": "4f73b6393b2ef9b691883f2b83d7fe01c5e151b9",
     "runtime_main_repair": "0a894de999fbbe5c4da65d0bfdf54eee422fa9e5",
-    "runtime_unreferenced_archive_successor": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
-    "runtime_owned_child_exit_fix": "55ad305e243b6addca01004eff86ecc04874f3ff"
+    "runtime_owned_child_exit_fix": "55ad305e243b6addca01004eff86ecc04874f3ff",
+    "runtime_archive_source_e54": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+    "runtime_current_native_candidate": "9e13ee817116668ecc5b6118bee7813ee188e78b",
+    "runtime_unreferenced_uri_successor": "7ae9cb7ff5e653318040bdfb627b1533877fd775"
   },
   "language": {
     "independent_syntax_and_core": true,
@@ -40,9 +42,60 @@
     "native_D_two_other_original_cold_runs": "timeout_failures_preserved",
     "native_D_public_build_install_source_rebuild": "default and explicit-false passed; second route reused first qualified cold",
     "native_D_installed_eleven_tool_business": "hold_after_first_describe",
-    "new_HIA_lifecycle_source_delivery_pair": "F_prime, F_double_prime and D_double_prime each independently passed their own complete source cold. D_double_prime normal construction and clean source transport passed; original public build/install gate still running, installed MCP unqualified.",
+    "new_HIA_lifecycle_source_delivery_pair": "F_prime, F_double_prime and D_double_prime each passed their own complete source cold. D_double_prime normal construction, native release/rebuild and wheel stages passed; its original public gate subsequently failed at ordinary-native-install under the original 60-second deadline.",
     "original_D_additional_ec98_a911_installed_cold": "Both original 180-second cold timeouts retained; neither reached MCP in those runs.",
-    "D_double_prime_own_cold_work_ns": 86476263842
+    "D_double_prime_own_cold_work_ns": 86476263842,
+    "D_double_prime_public_gate": {
+      "status": "FAILED",
+      "original_job": "ai395:1a24264f5d6-e37d-afa0",
+      "successful_stages": [
+        "03-native-release",
+        "04-install",
+        "05-verify",
+        "06-installed-source-rebuild",
+        "07-wheel"
+      ],
+      "failed_stage": "ordinary-native-install",
+      "timeout_seconds": 60,
+      "elapsed_seconds": 61.166928350925446,
+      "cases_completed": 0,
+      "installed_MCP_reached": false,
+      "evidence": "delivery-d67ad-public-gate-failure.json"
+    },
+    "runtime_9e_common_cold": {
+      "status": "FAILED_INTERNAL_180_SECOND_DEADLINE",
+      "run": 47412421372,
+      "job": 145319190595,
+      "final_echild": true,
+      "elapsed_to_cleanup_ns": 180005474667,
+      "cleanup_ns": 43858372,
+      "completed_journal_node_domains": 28,
+      "all_phase_domains": 60,
+      "completed_domain_nodes": 276094,
+      "all_planned_nodes": 479882,
+      "final_original_chain_failure_74_same_deadline": true,
+      "evidence": "runtime9e-common-cold-failure-analysis.json"
+    },
+    "runtime_9e_historical_directory_lane": {
+      "run": 47412422068,
+      "job": 145319197132,
+      "outer_status": "cancelled",
+      "prepare_status": "failure",
+      "packer_child_exit": -9,
+      "parent_wall_timeout": false,
+      "elapsed_ns": 10287633361,
+      "cpu_limit_seconds": 10,
+      "wall_limit_seconds": 20,
+      "output_present": false,
+      "exact_kill_cause_proven": false,
+      "evidence": "runtime9e-directory-lane-original.json"
+    },
+    "runtime_9e_installed_current_campaign": {
+      "run": 47412421234,
+      "job": 145319191252,
+      "status_at_last_observation": "in_progress",
+      "full_qualification": false
+    }
   },
   "proof_layers": [
     {
@@ -96,18 +149,35 @@
       "fresh_semantic_CPU_and_loaded_byte_checks": true
     },
     {
-      "layer": "Agent independent native refinement",
-      "profile": "hia.agent.safe-core.scalar-supplied-elf.x86_64.v1",
+      "layer": "Agent independent native refinement routes",
       "shared_ELF": true,
       "foreign_exports": "empty",
-      "broader_loader_profiles_integrated": false
+      "native_fresh_profile_versions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "native_fresh_request_arity": 6,
+      "native_fresh_actual_version_reproved": true,
+      "legacy_hosted_safe_core_request_arity": 4,
+      "legacy_hosted_safe_core_profile_bound_to_v1": true,
+      "new_host_consumer_bridge_normal_authors_complete": true,
+      "new_host_consumer_bridge_native_component_qualified": false,
+      "whole_installed_hia_only_closure": false,
+      "evidence": [
+        "agent-proof-runtime-route-scope.json",
+        "agent-proof-installed-native-scope.json"
+      ]
     }
   ],
   "claims_not_established": [
     "Unconditional absolute safety for arbitrary programs, hardware and environments",
     "Whole HIA/backend/runtime/verifier formal correctness",
     "Every program strictly faster than every Rust/C++ implementation",
-    "One machine-code binary compatible with every LAN device",
+    "One portable HIA source has been qualified across every LAN device including phones",
     "Current installed MCP equals the new audited source candidate",
     "NDU has demonstrated repeatable net benefit for general Agent macro behavior"
   ],
@@ -179,7 +249,7 @@
       "PR": 380,
       "head": "0a894de999fbbe5c4da65d0bfdf54eee422fa9e5",
       "scope": "launch uncertainty and bound observation",
-      "full_exact_head_merge_gate": "Current exact-head and real prospective merge checks/clippy passed; full nextest/release in progress. Original AI395 timeout and SSH failures retained.",
+      "full_exact_head_merge_gate": "SUCCESS for original 0a894 and actual merge13d9a; both all-features2641/44skip and no-default2600/32skip; original fmt/check/clippy/release/post-gates complete. Does not qualify later source.",
       "earlier_head": "0e3f835b5a537da7cc5f3525e76ea91007f980d8",
       "source_ledger_only_refresh": true,
       "repository_hygiene_CI": "success"
@@ -187,12 +257,16 @@
     {
       "repository": "hepta-runtime",
       "PR": 382,
-      "head": "a911119a803123967b7ca5f9784334a51c29c615",
+      "head": "9e13ee817116668ecc5b6118bee7813ee188e78b",
       "scope": "native async uncertainty, bound observation, strict source relation, original-owner failure diagnostics",
-      "source_custody_gate": "830a exact-head and separate merge CI passed; a911 historical custody passed; new actual F/D tuple bridge and complete successor source gates remain separate.",
+      "source_custody_gate": "Exact e54 source archive controls and normal materialization completed; current 9e full native/common/installed product outcomes remain separate.",
       "full_installed_qualification": false,
       "historical_focused_controls_passed": 66,
-      "diagnostic_controls_passed": 50
+      "diagnostic_controls_passed": 50,
+      "earlier_head": "a911119a803123967b7ca5f9784334a51c29c615",
+      "actual_prospective_merge": "55b8936871a509ec6383b60eec825f4fa106cc82",
+      "common_native_original_status": "failed",
+      "native_prepare_original_status": "failed_before_directory_packer_output"
     },
     {
       "repository": "hepta-runtime",
@@ -209,7 +283,7 @@
       "scope": "SSH/SFTP authority versus path parsing",
       "focused_old_failures": 4,
       "focused_new_passes": 20,
-      "full_exact_head_gate": "pending"
+      "full_exact_head_gate": "SUCCESS for original c2100cf and actual merge a1e495; original run47381623473, all-features2637/44skip and no-default2596/32skip on both; fmt/check/clippy/release/post-gates complete."
     },
     {
       "repository": "Hepta",
@@ -231,7 +305,7 @@
       "source_files": 3,
       "complete_Git_readback": true,
       "REA_ledger_byte_identical": true,
-      "full_exact_head_and_prospective_merge_gate": "pending",
+      "full_exact_head_and_prospective_merge_gate": "Both nextest configurations succeeded on original push/head/merge; release and following gates still running at snapshot.",
       "original_AB": "b050 UNKNOWN; not replayed",
       "full_native_product_qualification": false
     }
@@ -250,7 +324,12 @@
       "actual_native_tests_passed": 40,
       "skipped": 0,
       "matching_source_cold_qualified": false,
-      "installed_release_qualified": false
+      "installed_release_qualified": false,
+      "Python_profile_raw_and_binding_effect_ports_present": true,
+      "hosted_compatibility_controls_passed": 26,
+      "seven_new_normal_authors_complete": true,
+      "new_native_bridge_component_qualified": false,
+      "whole_installed_hia_only_closure": false
     },
     "runtime_current_tuple_and_retained_owner": {
       "actual_tuple_commit": "4f73b6393b2ef9b691883f2b83d7fe01c5e151b9",
@@ -270,14 +349,32 @@
       "original_new_code_AB": "ai395:1a242731839-e37d-b050 UNKNOWN; no replay and no test PASS claimed"
     },
     "archive_owner_control_source": {
-      "actual_unreferenced_commit": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
       "current_prepare_bytes": 85364,
       "current_prepare_sha256": "6344e939ff3ba41a908983fc2e318ce928b1e7b89de4c108b925fef222236423",
       "static_test_method_count": 120,
       "own_runtime_tests_complete": false,
       "original_tests_or_budgets_relaxed": false,
-      "branch_updated": false,
-      "original_af87": "UNKNOWN; no replay"
+      "branch_updated": true,
+      "original_af87": "UNKNOWN; no replay",
+      "actual_commit": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+      "source_controls_and_materialization_complete": true,
+      "distinct_additional_source_controls_passed": 161,
+      "original_archive_suites_controls_passed": 176,
+      "normal_materialize_elapsed_seconds": 736.918,
+      "source_partition_identity_checks_passed": 2,
+      "evidence": "runtime-e54-source-readback.json"
+    },
+    "runtime_uri_successor": {
+      "head": "7ae9cb7ff5e653318040bdfb627b1533877fd775",
+      "tree": "1c927129ffca35fea5ee6b71eb3d220b536b60f3",
+      "parent": "9e13ee817116668ecc5b6118bee7813ee188e78b",
+      "refs_changed": false,
+      "source_controls_passed": 17,
+      "complete_source_job": "ai395:1a242d043b1-e37d-b44e",
+      "complete_source_status": "normal materialization running; no full terminal result recorded",
+      "rust_qualified": false,
+      "installed_qualified": false,
+      "evidence": "runtime7ae-uri-source-identity.json"
     }
   }
 }

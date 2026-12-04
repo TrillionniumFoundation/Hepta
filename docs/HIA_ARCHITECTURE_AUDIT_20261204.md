@@ -1,6 +1,6 @@
 # HIA 全仓架构、闭环与安全审计（2026-12-04）
 
-> 持续审计的后续结果见 [2026-12-04 15:21 EST 更新](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2021.md)。下文的原运行描述保留各自记录时点；后续成功或失败按新记录的精确源码与范围解释。
+> 最新已核结果见 [2026-12-04 15:55 EST 更新](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2055.md)：包括两组完整 Rust 门、D″ 原 public gate 失败、9e 原 cold 与目录打包失败的完整原件，以及正在验证的 URI 后继和纯 HIA Agent 证明链。各记录保留自己的源码和时间范围。
 
 ## 结论
 
@@ -8,7 +8,7 @@ HIA 已经是一门具有独立语法、类型、Core 语义和直接机器码�
 
 已经存在真实的、有边界的自举闭环。它不能推出“整个 HIA 语言、全部后端、运行时、证明器和所有平台都已经自行闭合”。当前主线、最新原生候选、发行包和正在提供服务的 MCP 是不同对象，必须分别验收。
 
-“任何程序的绝对安全”“任何负载都快于 Rust/C++”“一个机器码文件运行于局域网所有设备”都不是当前代码支持的结论。可实现且应作为交付目标的，是：明确语义和支持域、可检查的最终机器码、声明并收缩可信基础、每个平台的实际资格，以及包含全部成本的可复现实测收益。
+当前代码不能支持“任何程序的绝对安全”“任何负载都快于 Rust/C++”或“一套 HIA 源码已经兼容局域网内所有设备”的结论。同一套可移植 Core 可以按目标生成不同机器码；是否能在手机和其他设备运行，仍取决于各目标的后端、ABI、系统调用、运行时与安装资格。可实现且应作为交付目标的，是：明确语义和支持域、可检查的最终机器码、声明并收缩可信基础、每个平台的实际资格，以及包含全部成本的可复现实测收益。
 
 本次工作已经提交具体代码修复，且仍在推进原始失败的诊断、原生部件实验和完整 Rust 门禁。**本报告不是所有 blocker 已闭合的声明。**
 
@@ -25,7 +25,7 @@ HIA 已经是一门具有独立语法、类型、Core 语义和直接机器码�
 | Hepta 原生 delivery D | c3796719e1a57028d33ae3de28a67a39c14466d1 | 历史默认安装、原始失败及 fresh 成功原件、独立闭环边界审查 |
 | Hepta source F′ | eb8c0bf3faafbe3f795f2c357563552377eddbfe | owner 修复的独立完整 cold 105.844376522 秒 PASS；后续版本化 source author 校正保留为 F″ |
 | Hepta 当前 source F″ | 31d0243bb21602af401ed578d94c701997ed245c | 13 个正式 workflow cells、60-phase cold 独立完成；native work 143.317251645 秒 PASS |
-| Hepta 当前 delivery D″ | 67addb8bf0b92e6620da7c7ec7b126ac6464c957 | 正常四文件 sole-child 与 source transport 通过；自身完整 cold 86.476263842 秒 PASS；安装链仍在运行 |
+| Hepta 当前 delivery D″ | 67addb8bf0b92e6620da7c7ec7b126ac6464c957 | 正常四文件 sole-child、source transport、自身完整 cold 与原生重建通过；完整 public gate 后续安装超过原 60 秒，整体失败保留 |
 | Runtime main | 0d6496483b0119bc8a55ee08779ac4e4d4ec0366 | 全树清点、MCP owner 映射、实际已注册服务审查 |
 | Runtime 原生候选 R | 0a7727ea05da105dc13269b87c437d8f38c682f3 | #378 异步原生响应、source tuple、private release / installed campaign |
 
@@ -227,7 +227,9 @@ Raw Safe Core 的上界包括单 primitive function、16 blocks、64 operations�
 
 本轮还推进了 Agent 对既有 final-byte profiles v2–v6 的接入。开发树上的 26 项 host 控制和 40 项实际 current-native 控制已通过，40 项无 skip，75.125 秒；覆盖实际 v1–v6 retained ELF、跨 profile/未知版本拒绝、变更机器码、solver/deadline、九个 Core 方法、八个 import capsule 与 336 个故障入口。native mode 7 有 2,088 次记录，mode 8 有 2,494 次记录；discovery 的七个 profile/resource 保留原容量守卫。这组证据的精确范围是 **eb8c 基础上的修改后开发组件**，没有自己的新 source cold 或 installed release 资格；之后把源迁到 F″ 不能改写这份原运行身份。已发布 F″/D″ 的 discovery 仍不能据此标为已完成升级。见[开发组件完整控制记录](evidence/hia-architecture-audit-20261204/agent-proof-development-components.json)。
 
-这些是对接纳模型内所有输入的结论，不是随机采样到若干输入就叫证明；其限制在程序/机器模型与明确前提。反过来，完整 cold 的大量 concrete witnesses、装载测试和 benchmark 是执行证据，数量再多也不能自动替代通用语义定理。
+后续对实际调用链的复核进一步明确了这 40 项测试的边界：HIA 控制状态机实际执行，但 profile 选择、raw validator 调用和证据 profile 绑定仍经 Python `ServiceVerificationFrame` 的 effect ports。禁止回退到两份旧的完整 Python workflow，并不等于禁止全部 Python 端口。安装后的独立 Worker/MCP 另走 `hia-agent-verify-worker-carrier` 与 `worker-verify-*` ELF 路径。原纯 HIA Verify 生产链已按实际 Core 自动选择 numeric v2–v6，原六元素 native 消费链也会比对新鲜回执；不能把它们误称为只有 v1。真实 v1 限制位于另一条 hosted `SAFE_CORE_METHOD` 证明被安装 HIA 消费的四元素桥及其 property scope。新桥须把重新打开的实际 Core 全字节 SHA、raw/service/numeric 三元组、显式 prover version 和新鲜 final-byte 回执绑定。其初版超过原函数/块/操作数/块参数容量，已保留前置拒绝；压缩版保持完整字面匹配并回到原限额内，通过 host admission，实际 HIA 执行、后继来源关系和安装验收仍在推进。见[调用链边界](evidence/hia-architecture-audit-20261204/agent-proof-runtime-route-scope.json)、[既有纯 native 路线](evidence/hia-architecture-audit-20261204/agent-proof-installed-native-scope.json)和[26 项原 host 控制](evidence/hia-architecture-audit-20261204/agent-proof-host26-original.json)。
+
+明确前提下的 Lean 定理和对接纳程序实施的完整符号验证，才对相应模型中的所有输入作出结论；其范围受程序模型、机器模型与证明前提约束。上述 26/40 项控制、完整 cold 的 concrete witnesses、装载测试和 benchmark 都是执行证据，数量再多也不能自动替代通用语义定理。
 
 verified scalar loader 自动选择 v2–v6，接受 0–6 个 scalar integer/bool 参数和一个 scalar 返回值，拒绝 borrowed ranges。SIMD 的循环模型是 sum_u8、all_zero_u8、copy_u8 的特定 SSE2/AVX2/AVX-512 形状，不是任意循环证明。
 
@@ -310,7 +312,7 @@ Rust 的通常安全保证侧重在其模型、safe/unsafe 边界内防止内存
 | Runtime #380 | main 的 pending / launch_unknown / 非权威状态映射、后续 bound observation 修复 | 首轮旧 3 组失败、新 3 组通过；19 个输出过 schema；后续 15 组控制通过；新 head 的完整锁定依赖门在推进 |
 | Runtime #382 | native async path 与 bound observation；严格六文件源码逆关系；原任务失败控制入账和清理前有限诊断 | bound controls 15 组通过；源码逆关系完整 66/66 控制及 830a exact-head 历史 CI 通过；最终诊断 50/50 控制独立复审通过；新 head 的完整 release/安装仍需验收 |
 | Runtime #381 | 只读流式验证原 3 GB artifact 并提取完整小报告 | reader runs 47372019669、47378493443 均成功；第二版 10 个拒绝/正常控制通过；同一完整 ZIP hash、累计 22 个原 members；此成功是证据读取成功，不是原产品资格成功 |
-| Runtime #383 | SSH/SFTP URI 先分离 authority 与 path，再解析 user@host | 实际 cgroup 路径 user@1000.service 触发旧错误；20 个源函数控制旧 16 pass/4 fail、新 20 pass；端口、IPv6、路径字节与访问控制保留；完整 Rust 门未完成 |
+| Runtime #383 | SSH/SFTP URI 先分离 authority 与 path，再解析 user@host | 实际 cgroup 路径 user@1000.service 触发旧错误；20 个源函数控制旧 16 pass/4 fail、新 20 pass；端口、IPv6、路径字节与访问控制保留；c2100cf exact-head 与实际 a1e495 merge 的完整 Rust 门均已成功 |
 
 此记录下 #380 head 为 0a894de999fbbe5c4da65d0bfdf54eee422fa9e5；#382 已推进到 a911119a803123967b7ca5f9784334a51c29c615，tree 533b42f5a8fcded6701fd6e32d85afe26b52d6d3，sole parent 是已通过 exact-head 历史门的 830a7790289be5230ebf46b97f1e77f84df78385；#383 head 为 c2100cf5f87e9842cb245e493ce15f1a06522321。各次新增代码均从发布后的精确 GitHub head 独立全文读回，与已审字节一致。#382 当前仍选旧 F85a/Dc379；不能将它称作新 F′ 的已安装产品。
 
@@ -322,7 +324,9 @@ F′ 的首条正式链仍保留为 preparation 失败：私有 umask 使普通 
 
 D″ 已发布为 [Hepta #1178](https://github.com/TrillionniumFoundation/Hepta/pull/1178)，commit `67addb8bf0b92e6620da7c7ec7b126ac6464c957`、tree `07bfe4154e66185395dd182f2387c5fce5f21bde`，sole parent 为 F″。八个正常构造 cells 全部 exit 0；随后附加观察器把 13 个新生成输出误当成整个 Git 前缀，忽略六个原有历史证据文件，导致该外层脚本失败。原失败保留；仅做只读续查后，完整 19 文件域、13 个新输出、四个实际差异和其余 8,696 个 Git 文件均核对通过，六份历史证据没有被重贴为当前构造证据。源码与所有原始输出无删除、无重跑；完整原件归档为 750,445,915 bytes，14,192 个文件逐项校验。
 
-Runtime 的新 distribution reader保留旧发行格式的原门禁，另外接纳正常九字段 manifest、四文件更新关系、完整 1,910 项 source table、八个 bootstrap roots、frontend 九输入绑定和固定六个历史证据文件；终末再次读取实际源字节及 Git 身份。25 项控制通过，真实 clean F″/D″ 上的 `admit_distribution → stage_distribution → admit_staged_distribution` 三步也已通过。该步骤没有执行交付 binary，不是安装/MCP 资格。D″ 自己的正式 default/explicit-false 冷构建与安装 campaign 已单次启动。其自身新 cold 已通过：60 phases、479,882 nodes、1,910 sources、14 checks，native work **86.476263842 秒**、cleanup **17.785231 ms**，原 180+3 秒预算不变，B1=B2=B3 保持同一完整身份，ECHILD、剩余进程为零。263,423-byte 原始 final-cold 报告及 464-byte owner receipt 已完整回读；它不继承 F″ 的 cold。ordinary release/后续安装链仍在同一原任务中执行，尚无整门终态；explicit-false 仅可复用同一新 campaign 的 omitted cold。详情与完整报告见 [source/delivery 记录](evidence/hia-architecture-audit-20261204/native-source-delivery-closure.json)。
+Runtime 的新 distribution reader保留旧发行格式的原门禁，另外接纳正常九字段 manifest、四文件更新关系、完整 1,910 项 source table、八个 bootstrap roots、frontend 九输入绑定和固定六个历史证据文件；终末再次读取实际源字节及 Git 身份。25 项控制通过，真实 clean F″/D″ 上的 `admit_distribution → stage_distribution → admit_staged_distribution` 三步也已通过。该步骤没有执行交付 binary，不是安装/MCP 资格。D″ 自己的正式 default/explicit-false 冷构建与安装 campaign 已单次启动。其自身新 cold 已通过：60 phases、479,882 nodes、1,910 sources、14 checks，native work **86.476263842 秒**、cleanup **17.785231 ms**，原 180+3 秒预算不变，B1=B2=B3 保持同一完整身份，ECHILD、剩余进程为零。263,423-byte 原始 final-cold 报告及 464-byte owner receipt 已完整回读；它不继承 F″ 的 cold。同一原任务随后完成普通 release、原生安装、验证、安装后自行重建和 native wheel。首次与重建的完整 205-byte 结果相同，314,639,704-byte package 的 SHA 为 `5fae638c5c23ed5b47a96712783fcba15dfa4db9912ba323c161cf51e63fda54`；wheel 为 314,696,088 bytes，完整 ZIP 回读、1,910 源和 369 成员绑定通过。
+
+该原 public campaign 最终仍为 **FAILED**：之后 `ordinary-native-install` 的原 exec 跟踪命令超过 60 秒，含原清理实测 61.166928351 秒，`cases=[]`，尚未进入 artifact/七项 CLI 门或第二条 explicit-false 路径。整体任务 2,944.917843171 秒，末次清理 ECHILD、无遗留；03–07 各阶段的成功不改写此原终态。三路独立组件诊断随后分别为 untraced 49.251867352 秒、原 exec trace 50.947042899 秒、seccomp trace 50.488375099 秒，均返回与原安装相同的完整回执。因此没有根据把超时归因为 strace，也未为它改 qualifier。诊断使用同字节私有副本、新 depot、不同 cgroup 内存限制，且先前重 I/O 的物化任务已经结束；这些差异与一次结果不能构成稳定性能排名。详情见[原生阶段](evidence/hia-architecture-audit-20261204/delivery-d67ad-native-stages.json)、[完整原 wheel 报告](evidence/hia-architecture-audit-20261204/delivery-d67ad-wheel-original.json)、[原 public gate 失败](evidence/hia-architecture-audit-20261204/delivery-d67ad-public-gate-failure.json)和[source/delivery 记录](evidence/hia-architecture-audit-20261204/native-source-delivery-closure.json)。
 
 F′ 上的通用 verified-kernel 发行检查也保留为失败：[run 47387115327](https://github.com/TrillionniumFoundation/Hepta/actions/runs/47387115327) 前置 98 tests 通过，随后旧 bootstrap 子进程 exit 65，native-owner exit 74，约 7.53 秒，未进入 cold。原 2,985-byte ZIP 的八份文件已完整读回；实际 F′ native subtree 仍与旧 F 相同，其 bootstrap ELF offset 832 的 authority/recipe pins 对应更旧 c2af0a75，明确不同于新 F′ 源文件。源代码给出的首个拒绝条件是 embedded authority pin 不匹配；原 exec trace 只直接记录子进程与退出码，没有逐指令 PC。这份原失败不因 D″ 已形成而改判；新 D″ 的完整 tuple 需要自己的发行验收，不能重复运行旧 F′ 路径并继承别处的 PASS。
 
@@ -340,17 +344,30 @@ a911 的诊断仅观察已接纳的原 job：保留四份原发布文件的完�
 
 ### 当前 Runtime 源码与完整门禁的剩余链
 
-旧 0e3 的两次 GitHub exact-head all-feature 运行各为 2,641 PASS、44 skipped，之后被 REA source ledger 的旧 `native_observation.rs` 身份正确拒绝。新 0a894 通过原 generator 只更新这份 source mapping，所有非 source 内容、229 OPEN/0 QUALIFIED/37 interfaces 和未重新验证的原证据状态保持。29 个原控制、mapping check 与预期非合格 parity 输出通过；GitHub Repository Hygiene 已完整成功。新 exact-head 与真实 prospective-merge 两套 Rust fmt、双配置 check/clippy 均通过，完整 nextest/release 后续仍需原终态。
+旧 0e3 的两次 GitHub exact-head all-feature 运行各为 2,641 PASS、44 skipped，之后被 REA source ledger 的旧 `native_observation.rs` 身份正确拒绝。新 0a894 通过原 generator 只更新这份 source mapping，所有非 source 内容、229 OPEN/0 QUALIFIED/37 interfaces 和未重新验证的原证据状态保持。29 个原控制、mapping check 与预期非合格 parity 输出通过；GitHub Repository Hygiene 已完整成功。新 0a894 的 exact-head 与真实 prospective-merge 两套完整 Rust 门现均成功。每套 all-features 为 2,641 PASS / 44 skipped，no-default 为 2,600 PASS / 32 skipped；fmt、双配置 check/clippy、release 和后续恢复/安全控制均完成。实际 merge 是 `13d9a033f612c28fe17f9b70b97c2edcd3ecc838`。这是真实原提交资格，不继承为后续 55ad SSH 修复或 9e13 原生候选的 PASS。见[完整原门记录](evidence/hia-architecture-audit-20261204/runtime-0a-complete-ci.json)。
 
 对 AI395 SSH 失败另做固定四 case 因果实验：原未插桩 file pool 通过、many-hosts 原 case 仍失败；两份 strace case 都通过。插桩改变了时序，因此两份 passing trace 不能解释原失败的 errno。随后固定八对 baseline/仅错误诊断的实验已完整完成：两组各六次通过、两次失败。两份实际 diagnostic 失败均持有 pidfd，原 `/proc/<pid>/exe` metadata 返回 ENOENT(2)，紧接着的原 try_wait 尚非终态；最后 identity 为空、proof=false。它直接捕获了身份读取消失与退出可回收状态之间的观察窗口，具体内核 teardown 阶段仍是推断。原 proof 条件和清理逻辑未变，未增加次数挑选成功；后续修复须等该原 owned Child 的真实终态，不能把 ENOENT 当活进程身份。见[固定原实验](evidence/hia-architecture-audit-20261204/runtime-ssh-exit-window-original.json)。
 
 原 ec98、a911 的后续 installed campaign 也已准确定位：两者在 public distribution cold 分别于 180.001453250 与 180.007173064 秒到期，cleanup 均完整/ECHILD，尚未进入 MCP。这是与早先 fresh campaign“安装已过、首次 discovery accepted 卡住”不同的原失败，不能相互替代解释。
 
-新 R tuple 已先形成真实不可变 Git object `4f73b6393b2ef9b691883f2b83d7fe01c5e151b9`，sole parent 是 a911；两份 selector 完整字节绑定实际 F″/D″，未移动 branch 或 release alias。新的严格逆关系必须先把这整对 selector 恢复到精确 a911 前像，再经过原六文件和五文件 frozen 关系。当前协调器新增源码验收逻辑后，历史构建入口仍须拿到完整原 57,999-byte owner；修复只在历史执行副本中恢复这份固定原件，并逐字节核对双方六个进程管理定义一致，当前协调器保持原状。新旧整对源码、目录成员、模式、hardlink/symlink、终末替换与混合 profile 的控制正在整合。已有新 tuple 24/24 通过；第一轮完整 97 控制中的两个缓存正对照被外层 PYTHONPYCACHEPREFIX 设置扰动，原失败保留。仅移除外层脚本的该变量后，原源码、测试及守卫字节不变，完整 **97/97 PASS**，实际 6.391 秒；全部 proposed 源文件的终末完整读回相等。见[源码关系控制](evidence/hia-architecture-audit-20261204/runtime-native-tuple-input-controls.json)。完整 source/transport/partition 与新 commit CI 仍需各自验收；不能将 source-only 映射 PASS 记为已安装 Runtime PASS。
+新 R tuple 已先形成真实不可变 Git object `4f73b6393b2ef9b691883f2b83d7fe01c5e151b9`，sole parent 是 a911；两份 selector 完整字节绑定实际 F″/D″；该对象形成时未移动 branch 或 release alias。新的严格逆关系必须先把这整对 selector 恢复到精确 a911 前像，再经过原六文件和五文件 frozen 关系。当前协调器新增源码验收逻辑后，历史构建入口仍须拿到完整原 57,999-byte owner；修复只在历史执行副本中恢复这份固定原件，并逐字节核对双方六个进程管理定义一致，当前协调器保持原状。新旧整对源码、目录成员、模式、hardlink/symlink、终末替换与混合 profile 的控制正在整合。已有新 tuple 24/24 通过；第一轮完整 97 控制中的两个缓存正对照被外层 PYTHONPYCACHEPREFIX 设置扰动，原失败保留。仅移除外层脚本的该变量后，原源码、测试及守卫字节不变，完整 **97/97 PASS**，实际 6.391 秒；全部 proposed 源文件的终末完整读回相等。见[源码关系控制](evidence/hia-architecture-audit-20261204/runtime-native-tuple-input-controls.json)。完整 source/transport/partition 与新 commit CI 仍需各自验收；不能将 source-only 映射 PASS 记为已安装 Runtime PASS。
 
-发布前对新 Runtime 对象 `2f3f361f1acacf928b8b17d3096c39649354dd98` 的独立复审又发现真实来源问题：archive sparse checkout 漏掉旧 owner fixture；三组旧测试直接读取当前 owner，但旧 consumer 严格绑定的是原 57,999-byte 输入。修复分成实际 workflow-only 对象 `727d0270c546e9d3b3107d4c943b4f8ecc6e040c` 和合并源码对象 `e54adf527f161f24d2a6e5a210d5fb9543f79d2e`：完整复制已检出的来源，只有旧测试副本中的 owner 恢复原件，其他源码与原断言不变；新工作流的完整正逆关系再进入原冻结逆关系。新 reader、完整副本控制与工作流控制合计静态计数 120 项，实际新源码资格待运行。分支和 release alias 在此记录时仍未移动；原 af87 启动不确定保留 UNKNOWN，没有以新任务身份重放原请求。
+发布前对新 Runtime 对象 `2f3f361f1acacf928b8b17d3096c39649354dd98` 的独立复审又发现真实来源问题：archive sparse checkout 漏掉旧 owner fixture；三组旧测试直接读取当前 owner，但旧 consumer 严格绑定的是原 57,999-byte 输入。修复分成实际 workflow-only 对象 `727d0270c546e9d3b3107d4c943b4f8ecc6e040c` 和合并源码对象 `e54adf527f161f24d2a6e5a210d5fb9543f79d2e`：完整复制已检出的来源，只有旧测试副本中的 owner 恢复原件，其他源码与原断言不变；新工作流的完整正逆关系再进入原冻结逆关系。精确 e54 上的原 archive 九组、176 项全部通过，clone/checkout/完整旧 owner 副本与末次源码回读合计 133.566606301 秒，在原 300 秒限内。另五个原命令均 exit 0：prepare 120、tuple 24、workflow 13、transport 16、bootstrap 25；prepare 已通过 `load_tests` 包含 tuple/workflow，去重后另有 161 项控制。外层原 b0f4 仍保留 FAIL，因为其计数预期错写为 83，并曾将历史输入目录传给要求执行资格目录的 identity。
+
+随后独立 b17a 使用正式 `materialize` 入口，正确生成执行资格目录，再通过当前及保留历史 partition 的两套 identity；总计 774.444193329 秒，在原 prepare 900 秒内。完整 29,889 个源文件、模式及原失败证据末次回读不变，ECHILD、零遗留，未重跑上述 161 项控制。两次运行及完整原 materialize 收据见[源码验收记录](evidence/hia-architecture-audit-20261204/runtime-e54-source-readback.json)。
+
+这套来源修复与在 native 自有 pool 上移植的 SSH 修复已合为 `9e13ee817116668ecc5b6118bee7813ee188e78b`，tree `6c058e0af74edf843b44b741e9269ad5303d8e0d`，发布到 [Runtime #382](https://github.com/TrillionniumFoundation/hepta-runtime/pull/382)。只替换 native pool 的两个已审块，保留其原 `ObservationInput`、`capture_native`、`capture_input` 和 `write_to`；最终四个新文件全部从 GitHub 独立读回相等。实际 PR merge `55b8936871a509ec6383b60eec825f4fa106cc82` 的 tree 与 head 相同。新 archive、PR historical custody、Hygiene 已有各自 CI 成功；完整 Rust、native build、common integration 与 installed campaign 仍沿原新任务验收。release alias 未移动，生产未激活，原 af87/b050 UNKNOWN 未重放。
 
 SSH 退出窗口的三文件修复也已完成源码复审：只有精确 `/proc/<pid>/exe` metadata 的 ENOENT 带有专用类型，且必须持有原 owned Child 与 pidfd，才会在原 deadline/cancel/stop 下等待这个 Child 的实际终态；不会重读数字 PID 或凭缺失身份批准活进程。原 proof 条件、清理和旧 empty-argv helper 全字节保持，新添十个控制。原 A/B 启动 `ai395:1a242731839-e37d-b050` 状态不明，精确原目录只读查询无结果，故仍为 UNKNOWN，没有算作编译或测试通过。修复现已独立发布为 [Runtime #384](https://github.com/TrillionniumFoundation/hepta-runtime/pull/384)，head `55ad305e243b6addca01004eff86ecc04874f3ff`，sole parent 是 #380 的 0a894；保留原 #380 正在运行的完整 CI，不因移动同一分支而取消它。实际 REA 投影的 792,075-byte ledger 完整不变，373 项 mapped source 中没有这三个路径，229 OPEN/0 QUALIFIED 保持；这是静态来源控制，不能代替 Rust 门禁。新分支已进入自己的 head/预合并验证，完整资格仍待结果。见[已发布源码与原观察记录](evidence/hia-architecture-audit-20261204/runtime-ssh-exit-window-public-source.json)。
+
+### 15:55 EST 后续：原始失败与新来源资格
+
+URI #383 的原 c2100cf 与真实 a1e495 merge 已完成两套完整 Rust 门：每套 all-features 为 2,637 PASS / 44 skipped，no-default 为 2,596 PASS / 32 skipped，fmt/check/clippy/release 及后续控制均成功。[完整原记录](evidence/hia-architecture-audit-20261204/runtime-uri-383-complete-ci.json)保留全部步骤和原日志身份。这不自动证明新的 native 来源组合。
+
+实际 9e 的 common cold 原运行已失败。完整 owner 回执与全部 30 份 journal 的只读核对表明，原内部 180 秒期限已耗尽；最后 original-chain 的 failure 74 也对应同一个绝对期限与 SIGTERM，不另列为编译逻辑错误。28 个完整 journal 节点域不能代替 60 阶段整体资格。另一条历史 native build 的目录 packer 被 SIGKILL，未产生输出；10.287 秒与原 CPU10 限制相符，但完整原因还需实际对照。新的单函数复制候选保留 23 段 SHA、原 loader、原限额和完整最终 ELF 身份。两项原失败与待验证改动见[完整后续记录](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2055.md)。
+
+URI 后继现固定为 `7ae9cb7ff5e653318040bdfb627b1533877fd775`，parent 为 9e，tree `1c927129ffca35fea5ee6b71eb3d220b536b60f3`。八个源码文件从 Git 完整回读相等，17 项独立来源控制已实际成功；另一个完整来源任务已通过 194 项控制，正常 materialize 仍继续。实际产品保存修正后的 URI 语义，历史关系只供旧来源比较；原 53 路径和六个执行定义保持。分支尚未移到该对象，新 Rust/native/installed 资格均不继承旧结果。
+
 
 ## 10. 下一步按什么标准关闭 blocker
 

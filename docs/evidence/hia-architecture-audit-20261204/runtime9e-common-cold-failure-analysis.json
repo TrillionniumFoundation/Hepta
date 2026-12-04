@@ -1,0 +1,409 @@
+{
+  "schema": "hia.audit.runtime9e.common-cold.original-v1",
+  "scope": "READ_ONLY_ORIGINAL_FAILURE_ANALYSIS_NOT_NEW_QUALIFICATION",
+  "source_runtime": "9e13ee817116668ecc5b6118bee7813ee188e78b",
+  "source_hepta": "31d0243bb21602af401ed578d94c701997ed245c",
+  "original_run": 47412421372,
+  "original_job": 145319190595,
+  "artifact": {
+    "id": 15884005759,
+    "bytes": 281195624,
+    "sha256": "86d51583ebb527becbd892149e7d78886924dc11147423ae98d4edce5aef3260"
+  },
+  "reports": {
+    "original_readback": {
+      "path": "/home/qq/.cache/hia-audit/runtime9e-common-cold-read-1wsgs3v7/report.json",
+      "bytes": 31601,
+      "sha256": "61d77fd48046db4d49c1b9aea3d4be11d24c6bd3553d6415473b63ebc269544d"
+    },
+    "journals": {
+      "path": "/home/qq/.cache/hia-audit/runtime9e-common-journals-v3-qsdjjbo0/report.json",
+      "bytes": 62075,
+      "sha256": "bd8895e9d90f1effaa2d5a5b067f313fb5978ac83f535257818a79a0d710af89"
+    }
+  },
+  "decoder_sources": {
+    "owner": {
+      "path": "tools/generate_hia_cold_replay_owner.py",
+      "bytes": 27799,
+      "git_blob": "37283df71cac4ed842bd8545f56c7ee159452094"
+    },
+    "subprocess": {
+      "path": "tools/generate_hia_subprocess.py",
+      "bytes": 24405,
+      "git_blob": "0a62c83f75cd09333f9bb6ff453811253786df85"
+    },
+    "archive_git_blob": "991a617a949744a648a3f1def9033f0aaf2f55ea",
+    "backrefs_git_blob": "761ff13fb2517dc0598c4a43c9a81ba6780b91d2",
+    "codec_git_blob": "5ee1ef7bf39559a083ce61c1777e4104442356b9",
+    "driver_git_blob": "eda61b122aff1cfc5423c4971a4e6340ebc5f55f"
+  },
+  "owner_receipts": [
+    {
+      "source": "hia-common-toolchain/process-owner.receipt",
+      "bytes": 464,
+      "sha256": "5d9f038d68101d52bb09ff01dd0264508d52e901e32dce40e736f5ae07d9e8d1",
+      "original_receipt_hex": "484941434f5230310000000000000000b84d000000000000ac4d000000000000ccac962f65000000ccb46c188f000000b400000000000000005ed0b200000000b94d00000000000000000000000000000000000000000000010000000000000001000000000000000100000000000000000000000000000000000000000000000400000000000000000000000000000001000000000000009616c38f820000009674934283000000000000000000000001000000000000009c4750908200000000000000000000000010000000000000004000000000000000000100000000000100000000000000000000000000000000000000000000000000000000000000b94d000000000000c3a9000000000000ac4d000000000000ac4d000000000000b84d000000000000020000000000000001000000000000004257f62f65000000b94d0000000000000000000000000000000000000000000003000000000000000f01c38f82000000b94d0000000000000100000000000000000000000000000002000000000000001c23c38f82000000b94d000000000000c3a9000000000000ac4d00000000000005000000000000001c23c38f82000000b94d000000000000c3a90000000000000000000000000000",
+      "header": {
+        "result": 0,
+        "owner_pid": 19896,
+        "parent_pid": 19884,
+        "request_start_ns": "434590100684",
+        "deadline_ns": "614590100684",
+        "budget_seconds": 180,
+        "cleanup_budget_ns": "3000000000",
+        "leader_pid": 19897,
+        "leader_status": 0,
+        "timed_out": 0,
+        "leader_observed_terminal_before_cleanup": 1,
+        "clean": 1,
+        "echild": 1,
+        "internal_error": 0,
+        "interrupt_signal": 0,
+        "event_count": 4,
+        "event_overflow": 0,
+        "identity_count": 1,
+        "cleanup_start_ns": "560757675670",
+        "cleanup_deadline_ns": "563757675670",
+        "cleanup_timeout": 0,
+        "leader_reaped": 1,
+        "receipt_time_ns": "560766928796",
+        "remaining": 0,
+        "version": 1
+      },
+      "elapsed_to_cleanup_ns": "126167574986",
+      "cleanup_elapsed_ns": "9253126",
+      "total_to_receipt_ns": "126176828112",
+      "identityRows": [
+        {
+          "pid": 19897,
+          "start_ticks": "43459",
+          "process_group": 19884,
+          "session": 19884,
+          "parent_pid": 19896,
+          "flags": 2
+        }
+      ],
+      "eventRows": [
+        {
+          "kind": 1,
+          "monotonic_ns": "434596370242",
+          "pid": 19897,
+          "a": "0",
+          "b_unsigned": "0",
+          "b_signed": "0"
+        },
+        {
+          "kind": 3,
+          "monotonic_ns": "560757670159",
+          "pid": 19897,
+          "a": "1",
+          "b_unsigned": "0",
+          "b_signed": "0"
+        },
+        {
+          "kind": 2,
+          "monotonic_ns": "560757678876",
+          "pid": 19897,
+          "a": "43459",
+          "b_unsigned": "19884",
+          "b_signed": "19884"
+        },
+        {
+          "kind": 5,
+          "monotonic_ns": "560757678876",
+          "pid": 19897,
+          "a": "43459",
+          "b_unsigned": "0",
+          "b_signed": "0"
+        }
+      ],
+      "layout_size_matches": true
+    },
+    {
+      "source": "hia-common-cold/process-owner.receipt",
+      "bytes": 888,
+      "sha256": "5fd97bcd05e6903df2bb07b2c5ed19f2c5cd381d2810bd8ecbc529475e145ede",
+      "original_receipt_hex": "484941434f5230310200000000000000b451000000000000a85100000000000079d5b44b8c00000079dd8a34b6000000b400000000000000005ed0b200000000b5510000000000007c000000000000000100000000000000000000000000000001000000000000000100000000000000000000000000000000000000000000000b0000000000000000000000000000000400000000000000e466de34b6000000e4c4aee7b600000000000000000000000100000000000000a8a07b37b600000000000000000000000010000000000000004000000000000000000100000000000100000000000000000000000000000000000000000000000000000000000000b551000000000000a6ec000000000000a851000000000000a851000000000000b4510000000000000300000000000000f5c0000000000000f830010000000000a851000000000000a851000000000000b4510000000000000300000000000000f6c0000000000000f830010000000000a851000000000000a851000000000000b451000000000000020000000000000029c10000000000004231010000000000a851000000000000a851000000000000b45100000000000002000000000000000100000000000000a9c0b20d8d000000b5510000000000000000000000000000000000000000000002000000000000008479de34b6000000b551000000000000a6ec000000000000a85100000000000004000000000000008479de34b6000000b551000000000000a6ec00000000000009000000000000000200000000000000f80c0436b6000000f5c0000000000000f830010000000000a8510000000000000400000000000000f80c0436b6000000f5c0000000000000f83001000000000009000000000000000200000000000000f80c0436b6000000f6c0000000000000f830010000000000a8510000000000000200000000000000f80c0436b600000029c10000000000004231010000000000a8510000000000000500000000000000f80c0436b6000000b551000000000000a6ec0000000000007c000000000000000500000000000000f80c0436b6000000f6c0000000000000f8300100000000004a000000000000000500000000000000f80c0436b600000029c100000000000042310100000000007c0000000000000005000000000000008131ed36b6000000f5c0000000000000f830010000000000f1ffffffffffffff",
+      "header": {
+        "result": 2,
+        "owner_pid": 20916,
+        "parent_pid": 20904,
+        "request_start_ns": "602565563769",
+        "deadline_ns": "782565563769",
+        "budget_seconds": 180,
+        "cleanup_budget_ns": "3000000000",
+        "leader_pid": 20917,
+        "leader_status": 124,
+        "timed_out": 1,
+        "leader_observed_terminal_before_cleanup": 0,
+        "clean": 1,
+        "echild": 1,
+        "internal_error": 0,
+        "interrupt_signal": 0,
+        "event_count": 11,
+        "event_overflow": 0,
+        "identity_count": 4,
+        "cleanup_start_ns": "782571038436",
+        "cleanup_deadline_ns": "785571038436",
+        "cleanup_timeout": 0,
+        "leader_reaped": 1,
+        "receipt_time_ns": "782614896808",
+        "remaining": 0,
+        "version": 1
+      },
+      "elapsed_to_cleanup_ns": "180005474667",
+      "cleanup_elapsed_ns": "43858372",
+      "total_to_receipt_ns": "180049333039",
+      "identityRows": [
+        {
+          "pid": 20917,
+          "start_ticks": "60582",
+          "process_group": 20904,
+          "session": 20904,
+          "parent_pid": 20916,
+          "flags": 3
+        },
+        {
+          "pid": 49397,
+          "start_ticks": "78072",
+          "process_group": 20904,
+          "session": 20904,
+          "parent_pid": 20916,
+          "flags": 3
+        },
+        {
+          "pid": 49398,
+          "start_ticks": "78072",
+          "process_group": 20904,
+          "session": 20904,
+          "parent_pid": 20916,
+          "flags": 2
+        },
+        {
+          "pid": 49449,
+          "start_ticks": "78146",
+          "process_group": 20904,
+          "session": 20904,
+          "parent_pid": 20916,
+          "flags": 2
+        }
+      ],
+      "eventRows": [
+        {
+          "kind": 1,
+          "monotonic_ns": "605820207273",
+          "pid": 20917,
+          "a": "0",
+          "b_unsigned": "0",
+          "b_signed": "0"
+        },
+        {
+          "kind": 2,
+          "monotonic_ns": "782571043204",
+          "pid": 20917,
+          "a": "60582",
+          "b_unsigned": "20904",
+          "b_signed": "20904"
+        },
+        {
+          "kind": 4,
+          "monotonic_ns": "782571043204",
+          "pid": 20917,
+          "a": "60582",
+          "b_unsigned": "9",
+          "b_signed": "9"
+        },
+        {
+          "kind": 2,
+          "monotonic_ns": "782590283000",
+          "pid": 49397,
+          "a": "78072",
+          "b_unsigned": "20904",
+          "b_signed": "20904"
+        },
+        {
+          "kind": 4,
+          "monotonic_ns": "782590283000",
+          "pid": 49397,
+          "a": "78072",
+          "b_unsigned": "9",
+          "b_signed": "9"
+        },
+        {
+          "kind": 2,
+          "monotonic_ns": "782590283000",
+          "pid": 49398,
+          "a": "78072",
+          "b_unsigned": "20904",
+          "b_signed": "20904"
+        },
+        {
+          "kind": 2,
+          "monotonic_ns": "782590283000",
+          "pid": 49449,
+          "a": "78146",
+          "b_unsigned": "20904",
+          "b_signed": "20904"
+        },
+        {
+          "kind": 5,
+          "monotonic_ns": "782590283000",
+          "pid": 20917,
+          "a": "60582",
+          "b_unsigned": "124",
+          "b_signed": "124"
+        },
+        {
+          "kind": 5,
+          "monotonic_ns": "782590283000",
+          "pid": 49398,
+          "a": "78072",
+          "b_unsigned": "74",
+          "b_signed": "74"
+        },
+        {
+          "kind": 5,
+          "monotonic_ns": "782590283000",
+          "pid": 49449,
+          "a": "78146",
+          "b_unsigned": "124",
+          "b_signed": "124"
+        },
+        {
+          "kind": 5,
+          "monotonic_ns": "782605562241",
+          "pid": 49397,
+          "a": "78072",
+          "b_unsigned": "18446744073709551601",
+          "b_signed": "-15"
+        }
+      ],
+      "layout_size_matches": true
+    }
+  ],
+  "journal_boundary": {
+    "source_plans": 60,
+    "source_nodes": 479882,
+    "original_journals": 30,
+    "all_journal_chunks_decoded": true,
+    "all_complete_record_prefixes_match_exact_source": true,
+    "all_logical_bytes": "6859603882",
+    "full_node_domain_journals": 28,
+    "full_node_domain_records": 276094,
+    "all_recorded_complete_nodes": 280216,
+    "complete_domain_is_not_archive_seal_or_whole_qualification": true,
+    "nonzero_archive_members": 26,
+    "unsealed_complete_journals": [
+      {
+        "phase": "original-names",
+        "archive": "absent"
+      },
+      {
+        "phase": "modified-names",
+        "archive_bytes": 0
+      }
+    ],
+    "partial_journals": [
+      {
+        "phase": "original-chain",
+        "complete": 2695,
+        "planned": 21424,
+        "last_failure": 74
+      },
+      {
+        "phase": "modified-chain",
+        "complete": 1427,
+        "planned": 21424,
+        "last_failure": 0
+      }
+    ],
+    "unstarted_or_unretained_journal_domains": 30
+  },
+  "last_original_chain_result": {
+    "args": [
+      7,
+      24,
+      20,
+      0,
+      0
+    ],
+    "args_count": 5,
+    "failure": 74,
+    "id": 19,
+    "index": 2694,
+    "operation": 5,
+    "payload_bytes": 44,
+    "raw_record_hex": "484941514a4c3031860a0000000000000500000000000000130000000000000005000000000000002c00000000000000af010000000000004a0000000000000007000000000000001800000000000000140000000000000000000000000000000000000000000000020000000000000005000000000000006368696c640f000000000000002d2d6167656e742d636f6d70616374484941515252303100000000000000000000000000000000800000000000000000000000000000000000000000000000ef0000000000000000000000000000004849415342523031f1ffffffffffffff01000000000000000f00000000000000d9c20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000001000000000000008a0c0a000000000001000000000000004849415355423031f6c000000000000079dd8a34b60000003c00000000000000070000000000000008000000000000000c0000000000000058000000000000000e000000000000000200000000000000040000000000000000000001000000000000000100000000005ed0b2000000000000000000000000000000000000000005000000000000006368696c64000f000000000000002d2d6167656e742d636f6d70616374000500000000000000504154483d000c000000000000004c414e473d432e5554462d38000e000000000000004c435f414c4c3d432e5554462d38000600000000000000545a3d55544300",
+    "raw_record_sha256": "eae588427313562c9b3404ae66c5bb6db6cd127322242a7ae21909f041c7d73b",
+    "result_bytes": 431,
+    "result_hex": "484941515252303100000000000000000000000000000000800000000000000000000000000000000000000000000000ef0000000000000000000000000000004849415342523031f1ffffffffffffff01000000000000000f00000000000000d9c20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000001000000000000008a0c0a000000000001000000000000004849415355423031f6c000000000000079dd8a34b60000003c00000000000000070000000000000008000000000000000c0000000000000058000000000000000e000000000000000200000000000000040000000000000000000001000000000000000100000000005ed0b2000000000000000000000000000000000000000005000000000000006368696c64000f000000000000002d2d6167656e742d636f6d70616374000500000000000000504154483d000c000000000000004c414e473d432e5554462d38000e000000000000004c435f414c4c3d432e5554462d38000600000000000000545a3d55544300",
+    "result_sha256": "f6b696fb3d54683f6903dead0a0a18ed095f6040cc173dbc1751173cb6406268",
+    "source_payload_utf8": "\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0005\u0000\u0000\u0000\u0000\u0000\u0000\u0000child\u000f\u0000\u0000\u0000\u0000\u0000\u0000\u0000--agent-compact",
+    "decoded_result_header": {
+      "magic": "HIAQRR01",
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "receipt_bytes": 128,
+      "shared_bytes": 0,
+      "kind": 0,
+      "request_bytes": 239,
+      "reserved": 0
+    },
+    "decoded_subreceipt": {
+      "magic": "HIASBR01",
+      "return_code": -15,
+      "stop_reason": 1,
+      "stop_reason_meaning": "deadline",
+      "raw_wait_status": 15,
+      "child_pid": 49881,
+      "stdout_seen": 0,
+      "stdout_stored": 0,
+      "stderr_seen": 0,
+      "stderr_stored": 0,
+      "exec_errno": 0,
+      "outputs_complete": 1,
+      "elapsed_ns": "658570",
+      "direct_child_reaped": 1,
+      "outputs_fsynced": 1,
+      "stdout_io_errno": 0,
+      "stderr_io_errno": 0
+    },
+    "decoded_request": {
+      "magic": "HIASUB01",
+      "expected_parent_pid": 49398,
+      "deadline_ns": "782565563769",
+      "code_fd": 60,
+      "stdin_fd": 7,
+      "stdout_fd": 8,
+      "stderr_fd": 12,
+      "receipt_fd": 14,
+      "argv_count": 2,
+      "environment_count": 4,
+      "stdout_limit": 16777216,
+      "stderr_limit": 16777216,
+      "cleanup_budget_ns": "3000000000",
+      "argv": [
+        "child",
+        "--agent-compact"
+      ],
+      "environment": [
+        "PATH=",
+        "LANG=C.UTF-8",
+        "LC_ALL=C.UTF-8",
+        "TZ=UTC"
+      ],
+      "cwd_fd": 88,
+      "memory_limit_bytes": 0,
+      "optional_fd": 0
+    }
+  },
+  "conclusions": [
+    "Original outer observer elapsed 201.015235154 seconds with no 360-second observer timeout; original native owner exhausted its internal 180-second deadline.",
+    "The final original-chain subprocess request had the same exact deadline as the outer native owner. Stop reason 1 and SIGTERM receipt are the same deadline boundary, not an independent demonstrated compiler bug.",
+    "All remaining journaling and archive counts are custody/progress only. 60-phase whole cold qualification failed; no final-cold.json exists.",
+    "No per-node timing, syscall timing or causal strace/SHA hotspot evidence is provided by these artifacts. Retained B1=B2=B3 does not replace full source cold qualification."
+  ],
+  "whole_cold_qualified": false,
+  "new_native_executed": false
+}

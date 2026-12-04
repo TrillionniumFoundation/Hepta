@@ -1,6 +1,6 @@
 # 审计证据索引
 
-最新进度见 [2026-12-04 15:21 EST 更新](checkpoint-20261204-2021.md)：保留 D″ 原 public gate 失败、两项新 native CI 失败、完整 URI CI 成功及仍运行的安装任务。该更新按各自源码身份解释，不继承其他运行的通过。
+最新已核结果见 [2026-12-04 15:55 EST 更新](checkpoint-20261204-2055.md)。[15:21 EST 记录](checkpoint-20261204-2021.md)作为较早快照保留；后续结果按各自提交与原任务解释。
 
 本目录配合 [HIA 全仓架构审计](../../HIA_ARCHITECTURE_AUDIT_20261204.md)。这些文件是保留原始身份与摘要的审计材料，不是运行时 discovery、执行授权或新的产品资格凭据。`pass` 必须按各文件写明的源码、运行和范围解释。
 
@@ -23,14 +23,42 @@
 | [runtime-custody-and-diagnostics.json](runtime-custody-and-diagnostics.json) | 严格历史关系的 exact-head 与独立 merge CI、50 个失败诊断控制、原 ec98 release 的完整身份；各结果不跨 head 继承 |
 | [runtime-native-tuple-input-controls.json](runtime-native-tuple-input-controls.json) | 实际新 selector pair 与保留 owner 的 24/97 控制，原缓存环境失败完整保留；没有安装声明 |
 | [runtime-ssh-exit-window-original.json](runtime-ssh-exit-window-original.json) | 固定十六次原 SSH guard 实验、两份实际 ENOENT/未退出拒绝现场；不是修复或完整 Rust 门禁 PASS |
-| [agent-proof-development-components.json](agent-proof-development-components.json) | eb8c 修改后开发组件的四十项真实 native proof/discovery 控制；与 F″/D″ 的完整资格分开 |
+| [agent-proof-development-components.json](agent-proof-development-components.json) | eb8c 修改后开发组件的四十项 native proof/discovery 控制仍使用 Python effect ports；未证明安装链完全由 HIA 自行闭合 |
 | [ndu-scalar-original-summary.json](ndu-scalar-original-summary.json) | 原 64 对 scalar control 的完整 ZIP 身份与摘要逐字节 pin；128 次历史调用的中位成本、零真实用户任务和收益未成立保持；不是新的性能实验 |
 | [archive-window-negative-result.json](archive-window-negative-result.json) | 实际原生封包 A/B，正常与拒绝控制通过但 2/3 场景变慢，因此不合入、不宣称性能修复 |
 | [mac-platform-readonly.json](mac-platform-readonly.json) | Mac/SDK、零有效签名身份、已配对实体 iPhone 记录与 details 超时；无真机安装/执行资格，无设备姓名或标识 |
 
-D″ 的新冷构建原件另见 [delivery-d67ad-cold-original.json](delivery-d67ad-cold-original.json) 和含无损 owner receipt 的 [delivery-d67ad-cold-evidence.json](delivery-d67ad-cold-evidence.json)。其自身 cold 已通过；完整 public build/install/MCP 仍待原任务终态。
+D″ 的新冷构建原件另见 [delivery-d67ad-cold-original.json](delivery-d67ad-cold-original.json) 和含无损 owner receipt 的 [delivery-d67ad-cold-evidence.json](delivery-d67ad-cold-evidence.json)。自身 cold 与原生 03–07 阶段已通过；原 public gate 随后在普通安装超过原 60 秒，整体失败，后续 MCP 未验收。
 
 SSH 退出窗口修复的精确三个已发布源码、静态 REA no-op 与原 UNKNOWN 身份见 [runtime-ssh-exit-window-public-source.json](runtime-ssh-exit-window-public-source.json)；[Runtime #384](https://github.com/TrillionniumFoundation/hepta-runtime/pull/384) 的完整 Rust 门禁仍待自己的结果。
+
+## 新增完整原件与后继源码记录
+
+| 文件 | 内容与边界 |
+| --- | --- |
+| [delivery-d67ad-native-stages.json](delivery-d67ad-native-stages.json) | 03–07 实际阶段原 stdout/回执及各自身份，保留整体后续失败 |
+| [delivery-d67ad-wheel-original.json](delivery-d67ad-wheel-original.json) | 07 wheel 完整原报告，不能替代普通安装和 MCP 验收 |
+| [delivery-d67ad-public-gate-original.json](delivery-d67ad-public-gate-original.json) | 原 D″ campaign 最终失败原件 |
+| [delivery-d67ad-public-gate-failure.json](delivery-d67ad-public-gate-failure.json) | 完整原 wrapper、普通安装超时、终末回收及未执行范围 |
+| [runtime-e54-source-original.json](runtime-e54-source-original.json) | e54 原 archive/source controls 原报告，保留两个原 harness 错误 |
+| [runtime-e54-materialize-original.json](runtime-e54-materialize-original.json) | 后续正常 materialize 与真实 qualification root 两个 identity 检查原报告 |
+| [runtime-e54-materialize-receipt-original.json](runtime-e54-materialize-receipt-original.json) | 完整正常 materialize stdout/源码清单回执 |
+| [runtime-e54-source-readback.json](runtime-e54-source-readback.json) | 原九组176项、其他独立161项与正常 materialize 的完整取回；不继承业务资格 |
+| [runtime-0a-complete-ci.json](runtime-0a-complete-ci.json) | #380 原 exact-head/实际 merge 两套完整 Rust 门及全部原运行 |
+| [runtime-uri-383-complete-ci.json](runtime-uri-383-complete-ci.json) | #383 原 c210/a1e495 两套完整 Rust 门、全部步骤和完整原日志身份 |
+| [agent-proof-runtime-route-scope.json](agent-proof-runtime-route-scope.json) | 实际 Runtime→native bridge→worker 路径与17份来源身份 |
+| [agent-proof-installed-native-scope.json](agent-proof-installed-native-scope.json) | 实际六元素 fresh proof 路线与旧 hosted 四元素 consumer 的不同边界 |
+| [agent-proof-host26-original.json](agent-proof-host26-original.json) | 原26项 hosted 兼容控制的完整原记录，不能替代纯HIA安装链 |
+| [runtime9e-common-cold-original.json](runtime9e-common-cold-original.json) | 9e common 原 ZIP/回执/trace 的完整只读报告 |
+| [runtime9e-common-cold-journals-original.json](runtime9e-common-cold-journals-original.json) | 30份原 journal 全格式解码、60份固定源 plan 和B/M固定点原件 |
+| [runtime9e-common-cold-owner-decode.json](runtime9e-common-cold-owner-decode.json) | Root 按完整 exact author 对888B HIACOR01 的独立逐字段解码 |
+| [runtime9e-common-cold-failure-analysis.json](runtime9e-common-cold-failure-analysis.json) | 完整 deadline/子进程结果解码，原431B/579B字节及未完成阶段 |
+| [runtime9e-directory-lane-original.json](runtime9e-directory-lane-original.json) | 历史 native lane 1 的原 request、SIGKILL receipt、完整原来源与错误栈 |
+| [runtime9e-directory-copy-source-review.json](runtime9e-directory-copy-source-review.json) | 仅私有复制函数变化的完整候选与独立复核；不宣称实际性能通过 |
+| [runtime7ae-uri-source-controls-original.json](runtime7ae-uri-source-controls-original.json) | 新八文件来源关系的17项实际独立控制原报告 |
+| [runtime7ae-uri-source-controls.stderr](runtime7ae-uri-source-controls.stderr) | 上述17项完整原 stderr |
+| [runtime7ae-uri-source-identity.json](runtime7ae-uri-source-identity.json) | 真实7ae parent/tree、八文件Git完整回读及新完整来源任务身份 |
+
 
 ## 原运行链接
 

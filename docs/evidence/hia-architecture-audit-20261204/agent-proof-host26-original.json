@@ -1,0 +1,80 @@
+{
+  "schema": "hia.audit.original-host26-complete-readback.v1",
+  "custody": {
+    "schema": "hia.audit.original-host26-readback.v1",
+    "base": "eb8c0bf3faafbe3f795f2c357563552377eddbfe",
+    "argv": [
+      "/home/qq/.cache/hia-audit/agent-proof-eb8c-b97a4df5-19j59qlx/venv/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests",
+      "tests.test_hia_agent_native_machine_validation",
+      "-v"
+    ],
+    "scope": "HOST_AGENT_REAL_RETAINED_ELF_PROOFS",
+    "HIA_service_selector_present": false,
+    "tests": 26,
+    "unique_test_ids": 26,
+    "pass": 26,
+    "skip": 0,
+    "failure": 0,
+    "error": 0,
+    "class_counts": {
+      "AgentSafeCoreProfileMachineTests": 8,
+      "AgentNativeMachineValidationTests": 18
+    },
+    "files": {
+      "report.json": {
+        "bytes": 739,
+        "sha256": "8ff0fa80986cb9b5ef570339c3aa1d27acf371efb6df7677eead40a49817ffeb",
+        "version": "66306:52984608:739:1796407738690452366:1796407738690452366"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "66306:52984605:0:1796407711483436877:1796407711483436877"
+      },
+      "stderr": {
+        "bytes": 5664,
+        "sha256": "8ad4fa76e57b194e7492ef08a5c6bf037ae04c20fbc2d5872822df48f8548a6d",
+        "version": "66306:52984606:5664:1796407738638465199:1796407738638465199"
+      }
+    },
+    "test_ids": [
+      "test_restamping_all_profile_labels_cannot_reclassify_signed_core_as_v1 (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_restamping_all_profile_labels_cannot_reclassify_signed_core_as_v1) ... ok",
+      "test_unknown_profile_version_cannot_be_consumed_even_with_original_queries (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_unknown_profile_version_cannot_be_consumed_even_with_original_queries) ... ok",
+      "test_v1_actual_retained_machine_proof_is_preserved (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v1_actual_retained_machine_proof_is_preserved) ... ok",
+      "test_v2_actual_retained_checked_cast_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v2_actual_retained_checked_cast_proof) ... ok",
+      "test_v3_actual_retained_shift_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v3_actual_retained_shift_proof) ... ok",
+      "test_v4_actual_retained_multiply_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v4_actual_retained_multiply_proof) ... ok",
+      "test_v5_actual_retained_division_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v5_actual_retained_division_proof) ... ok",
+      "test_v6_actual_retained_signed_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v6_actual_retained_signed_proof) ... ok",
+      "test_a_proof_for_another_issued_native_artifact_does_not_satisfy_the_gate (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_a_proof_for_another_issued_native_artifact_does_not_satisfy_the_gate) ... ok",
+      "test_a_self_consistent_wrong_backend_passes_encoding_but_fails_native_semantics (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_a_self_consistent_wrong_backend_passes_encoding_but_fails_native_semantics) ... ok",
+      "test_changed_candidate_core_bytes_are_rejected_before_a_proof_is_issued (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_changed_candidate_core_bytes_are_rejected_before_a_proof_is_issued) ... ok",
+      "test_changed_final_image_bytes_are_rejected_before_a_proof_is_issued (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_changed_final_image_bytes_are_rejected_before_a_proof_is_issued) ... ok",
+      "test_changed_retained_object_bytes_are_not_replaced_by_reemission (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_changed_retained_object_bytes_are_not_replaced_by_reemission) ... ok",
+      "test_completed_queries_cannot_be_published_after_the_frozen_deadline (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_completed_queries_cannot_be_published_after_the_frozen_deadline) ... ok",
+      "test_incomplete_duplicate_or_wrong_solver_obligations_cannot_be_restamped (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_incomplete_duplicate_or_wrong_solver_obligations_cannot_be_restamped) ... ok",
+      "test_less_than_minimum_budget_does_not_start_a_machine_proof (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_less_than_minimum_budget_does_not_start_a_machine_proof) ... ok",
+      "test_missing_or_rebound_retained_object_identity_is_rejected (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_missing_or_rebound_retained_object_identity_is_rejected) ... ok",
+      "test_multiple_functions_remain_outside_the_native_proof_profile (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_multiple_functions_remain_outside_the_native_proof_profile) ... ok",
+      "test_native_proof_flows_through_evaluation_adoption_and_a_consumer_lease (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_native_proof_flows_through_evaluation_adoption_and_a_consumer_lease) ... ok",
+      "test_object_output_is_unsupported_by_the_shared_image_proof_profile (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_object_output_is_unsupported_by_the_shared_image_proof_profile) ... ok",
+      "test_raw_proof_artifact_binding_cannot_be_transplanted_or_weakened (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_raw_proof_artifact_binding_cannot_be_transplanted_or_weakened) ... ok",
+      "test_refuted_machine_evidence_cannot_be_relabelled_as_proved (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_refuted_machine_evidence_cannot_be_relabelled_as_proved) ... ok",
+      "test_restamped_consumer_source_digest_must_match_current_checker_files (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_restamped_consumer_source_digest_must_match_current_checker_files) ... ok",
+      "test_reverification_and_consumption_do_not_call_the_emitter_or_linker (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_reverification_and_consumption_do_not_call_the_emitter_or_linker) ... ok",
+      "test_shared_scalar_proof_binds_the_actual_core_object_final_and_solver (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_shared_scalar_proof_binds_the_actual_core_object_final_and_solver) ... ok",
+      "test_true_solver_version_with_false_library_or_bindings_is_not_a_checker_identity (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_true_solver_version_with_false_library_or_bindings_is_not_a_checker_identity) ... ok"
+    ],
+    "matching_source_cold_qualified": false,
+    "installed_release_qualified": false
+  },
+  "report_original_utf8": "{\n  \"schema\": \"hia.audit.agent-profile-real-elf-tests.v1\",\n  \"scope\": \"HOST_AGENT_REAL_RETAINED_ELF_PROOFS\",\n  \"base\": \"eb8c0bf3faafbe3f795f2c357563552377eddbfe\",\n  \"argv\": [\n    \"/home/qq/.cache/hia-audit/agent-proof-eb8c-b97a4df5-19j59qlx/venv/bin/python\",\n    \"-B\",\n    \"-m\",\n    \"unittest\",\n    \"tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests\",\n    \"tests.test_hia_agent_native_machine_validation\",\n    \"-v\"\n  ],\n  \"returncode\": 0,\n  \"HIA_service_selector_present\": false,\n  \"stdout\": {\n    \"bytes\": 0,\n    \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n  },\n  \"stderr\": {\n    \"bytes\": 5664,\n    \"sha256\": \"8ad4fa76e57b194e7492ef08a5c6bf037ae04c20fbc2d5872822df48f8548a6d\"\n  }\n}\n",
+  "stdout_original_utf8": "",
+  "stderr_original_utf8": "test_restamping_all_profile_labels_cannot_reclassify_signed_core_as_v1 (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_restamping_all_profile_labels_cannot_reclassify_signed_core_as_v1) ... ok\ntest_unknown_profile_version_cannot_be_consumed_even_with_original_queries (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_unknown_profile_version_cannot_be_consumed_even_with_original_queries) ... ok\ntest_v1_actual_retained_machine_proof_is_preserved (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v1_actual_retained_machine_proof_is_preserved) ... ok\ntest_v2_actual_retained_checked_cast_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v2_actual_retained_checked_cast_proof) ... ok\ntest_v3_actual_retained_shift_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v3_actual_retained_shift_proof) ... ok\ntest_v4_actual_retained_multiply_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v4_actual_retained_multiply_proof) ... ok\ntest_v5_actual_retained_division_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v5_actual_retained_division_proof) ... ok\ntest_v6_actual_retained_signed_proof (tests.test_hia_agent_safe_core_profiles.AgentSafeCoreProfileMachineTests.test_v6_actual_retained_signed_proof) ... ok\ntest_a_proof_for_another_issued_native_artifact_does_not_satisfy_the_gate (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_a_proof_for_another_issued_native_artifact_does_not_satisfy_the_gate) ... ok\ntest_a_self_consistent_wrong_backend_passes_encoding_but_fails_native_semantics (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_a_self_consistent_wrong_backend_passes_encoding_but_fails_native_semantics) ... ok\ntest_changed_candidate_core_bytes_are_rejected_before_a_proof_is_issued (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_changed_candidate_core_bytes_are_rejected_before_a_proof_is_issued) ... ok\ntest_changed_final_image_bytes_are_rejected_before_a_proof_is_issued (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_changed_final_image_bytes_are_rejected_before_a_proof_is_issued) ... ok\ntest_changed_retained_object_bytes_are_not_replaced_by_reemission (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_changed_retained_object_bytes_are_not_replaced_by_reemission) ... ok\ntest_completed_queries_cannot_be_published_after_the_frozen_deadline (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_completed_queries_cannot_be_published_after_the_frozen_deadline) ... ok\ntest_incomplete_duplicate_or_wrong_solver_obligations_cannot_be_restamped (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_incomplete_duplicate_or_wrong_solver_obligations_cannot_be_restamped) ... ok\ntest_less_than_minimum_budget_does_not_start_a_machine_proof (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_less_than_minimum_budget_does_not_start_a_machine_proof) ... ok\ntest_missing_or_rebound_retained_object_identity_is_rejected (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_missing_or_rebound_retained_object_identity_is_rejected) ... ok\ntest_multiple_functions_remain_outside_the_native_proof_profile (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_multiple_functions_remain_outside_the_native_proof_profile) ... ok\ntest_native_proof_flows_through_evaluation_adoption_and_a_consumer_lease (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_native_proof_flows_through_evaluation_adoption_and_a_consumer_lease) ... ok\ntest_object_output_is_unsupported_by_the_shared_image_proof_profile (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_object_output_is_unsupported_by_the_shared_image_proof_profile) ... ok\ntest_raw_proof_artifact_binding_cannot_be_transplanted_or_weakened (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_raw_proof_artifact_binding_cannot_be_transplanted_or_weakened) ... ok\ntest_refuted_machine_evidence_cannot_be_relabelled_as_proved (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_refuted_machine_evidence_cannot_be_relabelled_as_proved) ... ok\ntest_restamped_consumer_source_digest_must_match_current_checker_files (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_restamped_consumer_source_digest_must_match_current_checker_files) ... ok\ntest_reverification_and_consumption_do_not_call_the_emitter_or_linker (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_reverification_and_consumption_do_not_call_the_emitter_or_linker) ... ok\ntest_shared_scalar_proof_binds_the_actual_core_object_final_and_solver (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_shared_scalar_proof_binds_the_actual_core_object_final_and_solver) ... ok\ntest_true_solver_version_with_false_library_or_bindings_is_not_a_checker_identity (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_true_solver_version_with_false_library_or_bindings_is_not_a_checker_identity) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 26.986s\n\nOK\n",
+  "rerun_for_readback": false,
+  "root_all_three_files_sha256_verified": true
+}

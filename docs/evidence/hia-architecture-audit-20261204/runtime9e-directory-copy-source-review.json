@@ -1,0 +1,187 @@
+{
+  "schema": "hepta.audit.directory-packer-source-review.v1",
+  "source_proposal": {
+    "schema": "runtime9e.directory-packer-bulk-copy-source-proposal.v1",
+    "base": "9e13ee817116668ecc5b6118bee7813ee188e78b",
+    "base_tree": "6c058e0af74edf843b44b741e9269ad5303d8e0d",
+    "path": "native/directory_service_packer.hepta",
+    "before": {
+      "bytes": 110297,
+      "sha256": "f64ae07954fa2f278c65b005dd600232683a3f8b1ec7f1dcb92b23c6af2a8664"
+    },
+    "after": {
+      "bytes": 109758,
+      "sha256": "002ec19d6e2a19d305cfd66dc41dd655e075d6179e939ca812bdfdbeb1600fd7"
+    },
+    "function_before": {
+      "name": "f28",
+      "bytes": 896,
+      "sha256": "a79fbf28a548831817a9943652730357ea4a32198a3c46cda2d25b91d441db92"
+    },
+    "function_after": {
+      "name": "f28",
+      "bytes": 357,
+      "sha256": "34a72108aa06a993b1808d32263618cc8faebf1e64b994167630b447869be99b"
+    },
+    "diff": {
+      "bytes": 1487,
+      "sha256": "9f75e2812eb72d626d246aa1d35512b6b18b456ed4c677d2dbb18c7d9b4eee6d"
+    },
+    "unchanged_prefix_bytes": 86108,
+    "unchanged_suffix_bytes": 23293,
+    "function_count_before": 36,
+    "function_count_after": 36,
+    "original_f28_call_count": 1,
+    "candidate_f28_call_count": 1,
+    "original_exports_count": 0,
+    "fixed_call": {
+      "source_offset": 216,
+      "destination_offset": 0,
+      "count": 5945620,
+      "input_bytes": 5945836,
+      "minimum_output": 5945620,
+      "minimum_workspace": 4096
+    },
+    "kept_sha_import_functions": [
+      "f29",
+      "f30",
+      "f31",
+      "f32",
+      "f33",
+      "f34",
+      "f35"
+    ],
+    "compiler": {
+      "commit": "d3e2c90173cf733e42b299d0c4274df4b593a12f",
+      "b3_sha256": "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+      "primitive": "buffer.copy_range",
+      "native_sequence_hex": "fcf3a4",
+      "bounds": "destination offset <= extent; source offset <= extent; count <= both extent-offset; checked before derived pointer/write; distinct borrowed owners"
+    },
+    "source_analysis_only": true,
+    "normal_author_executed": false,
+    "new_native_image_built": false,
+    "new_native_image_sha256": null,
+    "native_ab_executed": false,
+    "new_component_qualified": false,
+    "final_elf_expected": {
+      "bytes": 5945620,
+      "sha256": "c63e5227877fea2adf286c34d66e787bd0f2b55e918f717dabd4055662e05cbb"
+    },
+    "remaining_identity_dependencies": [
+      "native/directory_service_profile.json packer_source_sha256 -> actual new HIA source hash",
+      "scripts/hia_native_directory_service_build.py PROFILE_SHA256 -> complete new profile hash",
+      "scripts/hia_native_directory_pack_child.py SOURCE -> actual new HIA source hash and PACKER -> actual fixed-B3 build hash; all other bytes must remain unchanged",
+      "strict complete current-to-retained source relation and path/mode/bytes/terminal controls; old frozen fixture bytes remain unchanged"
+    ],
+    "failure_scope": "The original SIGKILL record has no PC/phase or per-child CPU usage; this candidate is not asserted to fix the original timeout without an actual same-budget A/B.",
+    "author": {
+      "path": "scripts/author_directory_packer_bulk_copy.py",
+      "bytes": 9637,
+      "sha256": "ae5d747216cdb6b9961eb13a1abc681f24e75dafcc8407db69d26f7523ae70d8",
+      "executed": false,
+      "role": "New explicit retained-source author; not an anonymous loader author. Exact old HIA input, inverse, existing assembler/renderer, other 35 functions unchanged."
+    },
+    "complete_patch": {
+      "bytes": 11507,
+      "sha256": "9d90bff9f985f4493a331fa8c5c10548bbd6a5f2407a981c1d63222b71a0c8e4"
+    },
+    "actual_loader": {
+      "bytes": 12787,
+      "git_blob": "8170236df636079f177323e19bbda8f98a61f929",
+      "sha256": "58e2fe0492379340d7471a7857e1aa5de1a9a5d1e37a118852278b131bb1fe06",
+      "source": "historical_public58 admitted original physical plan; not current-head loader 12849 bytes/367d600d..."
+    },
+    "source_review_obligations": {
+      "range": "f0 first requires source length exactly 5945836, output length >=5945620 and workspace >=4096; then verifies all 23 lengths and SHA digests. Its sole f28 call has source 216, destination 0, count5945620. Both endpoint sums are exact in range and cannot overflow.",
+      "partial_writes": "The former generic byte-copy helper could partially write before a later out-of-range trap; the bulk primitive checks the complete range first. No such invocation is reachable through admitted f0 because all offsets/extents are fixed and checked before the sole call. No equivalence claim is made for arbitrary external calls to private f28.",
+      "alias": "The retained actual loader creates separate ctypes source, output and workspace allocations; source is private immutable bytes copied immediately before the ABI call. buffer.copy_range requires distinct source/destination owner loans.",
+      "df": "Pinned selfhost emitter emits little-endian 0xa4f3fc => fc f3 a4: CLD followed by REP MOVSB, forward copy. It clears DF explicitly. Actual ABI calls enter/return under the existing x86-64 calling convention; no custom DF=1 caller is admitted.",
+      "privacy": "HIA assembly has 36 functions, no exports declaration, first entry f0; only one direct call to f28 from f0. Flat loader calls the image entry, not helper offsets.",
+      "sha": "f1..f23 still verify all 23 complete pieces before copy. f29..f35 retain exact source bytes and unchanged relocation-only sha_import proof. No claim that f28 was reached before the original SIGKILL.",
+      "output": "The packer is a construction component, not one of the 21 embedded service images. All original frame pieces and relocation writes remain identical; the required final ELF stays 5945620 bytes / c63e5227... ."
+    },
+    "fixed_ab_plan": [
+      {
+        "step": 1,
+        "name": "retain_original",
+        "action": "Read original ZIP with exact 61e22e02... SHA, stable descriptor and per-member CRC; keep original failed receipt, source, image, fixed frame, profile, compiler manifests and streams unchanged. Use a new private output namespace and a full Git/bytes/mode/physical inventory of the exact source and compiler."
+      },
+      {
+        "step": 2,
+        "name": "ordinary_source_author",
+        "action": "Run the provided author with exact clean d3e2 compiler source, original packer full SHA f64ae079..., fresh output and receipt; require ordinary assemble/render equality, complete inverse, 35 complete unchanged functions and original seven-function SHA import. This step has not run."
+      },
+      {
+        "step": 3,
+        "name": "normal_fixed_B3_construction",
+        "action": "Use the ordinary original hia_native_build.py CLI with --transport image --buffer-profile standard against a fresh private copy of the admitted original bootstrap and exact d3e2 checkout. Verify B1=B2=B3 bfd603dd..., compile source109758 bytes/002ec19d..., preserve original 1MiB compiler bounds and full compile streams. Cross-check produced image from receipt, complete output prefix, manifest and independent full file SHA. No compiler/loader author is invoked."
+      },
+      {
+        "step": 4,
+        "name": "bind_new_identity",
+        "action": "Only after actual construction bind current profile packer_source_sha256, builder PROFILE_SHA256, and child SOURCE/PACKER complete hashes to the actual new source/image. Verify child inverse changes exactly these 2 constants and nothing else. Keep original child e6943058... and loader58e2fe... separate and unchanged; no future hash placeholder may be executed."
+      },
+      {
+        "step": 5,
+        "name": "old_new_same_limits",
+        "action": "One old and one new valid-frame component invocation, sequentially on the same assigned core with independent private paths and unchanged original child logic, CPU10, parent wall20, AS256MiB, stack8MiB, FSIZE16MiB, NOFILE32, input8MiB, output5945620, workspace4096. Record full stdout/stderr, exact subprocess identity/wait status, deadline/kill/reap, full returned buffers and monotonic times; an external parent may record per-child CPU usage without changing child logic. No original CI request is replayed or relabelled."
+      },
+      {
+        "step": 6,
+        "name": "required_success",
+        "action": "New side must actually return zero-extended-u32 5945620, ABI0, exact full output length/SHA c63e5227..., unchanged input, intact canaries, same final ELF inspection and all embedded image identities within both original limits. If it fails or times out, retain failure and stop; source-only equivalence is not a performance PASS."
+      },
+      {
+        "step": 7,
+        "name": "original_controls",
+        "action": "After a complete new ordinary directory bundle exists, run unchanged tests/hia_native/test_directory_service_build.py: 2 accepts and all17 exact evidence/custody refusals, including self-consistently rehashed image/ELF/frame, wrong/missing compiler, missing stdout, not-reaped/nonzero child, manifest and symlink cases. Preserve the separate31 evidence controls for later full qualification; do not fabricate their full service/original Rust inputs for a packer-only result."
+      },
+      {
+        "step": 8,
+        "name": "future_source_closure",
+        "action": "Publishable integration requires a new complete current-to-retained source relation over the whole changed source/profile/helper/author/test group with bytes, modes, paths and terminal physical readback; every old frozen fixture/root remains exact. A historical view that simply restores old f28 cannot qualify new f28. Source-only, new component, full cold and full native workflow results remain distinct."
+      }
+    ],
+    "normal_compile_cli_template": [
+      "python3",
+      "-I",
+      "-B",
+      "<admitted-original-runtime-source>/scripts/hia_native_build.py",
+      "--hepta",
+      "<clean-exact-d3e2-compiler>",
+      "--build-root",
+      "<fresh-private-build-root-with-bound-original-bootstrap>",
+      "--source",
+      "<authored-new-packer.hepta>",
+      "--name",
+      "directory-bulk-copy-component",
+      "--transport",
+      "image",
+      "--buffer-profile",
+      "standard"
+    ],
+    "plan_is_not_executed": true
+  },
+  "independent_complete_Git_source_and_inverse": {
+    "source_bytes": 110297,
+    "source_sha256": "f64ae07954fa2f278c65b005dd600232683a3f8b1ec7f1dcb92b23c6af2a8664",
+    "after_bytes": 109758,
+    "after_sha256": "002ec19d6e2a19d305cfd66dc41dd655e075d6179e939ca812bdfdbeb1600fd7",
+    "old_f28_sha256": "a79fbf28a548831817a9943652730357ea4a32198a3c46cda2d25b91d441db92",
+    "new_f28_sha256": "34a72108aa06a993b1808d32263618cc8faebf1e64b994167630b447869be99b",
+    "full_inverse": true,
+    "git_source_file": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/contents/native/directory_service_packer.hepta?ref=9e13ee817116668ecc5b6118bee7813ee188e78b"
+  },
+  "independent_emitter": {
+    "commit": "d3e2c90173cf733e42b299d0c4274df4b593a12f",
+    "path": "tools/generate_hia_selfhost.py",
+    "bytes": 86483,
+    "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+    "complete_range_guard_and_bulk_emitter_reviewed": true,
+    "explicit_cld_rep_movsb": true
+  },
+  "original_failure_report": "runtime9e-directory-lane-original.json",
+  "new_native_outcome_observed_by_reviewer": false,
+  "qualification_claim": false
+}

@@ -1,6 +1,6 @@
 {
   "schema": "hia.audit.native-source-delivery-closure.v1",
-  "as_of_utc": "2026-12-04T19:15:28Z",
+  "as_of_utc": "2026-12-04T20:01:43Z",
   "purpose": "Audit source and original-execution evidence; not runtime authorization or an installed-product qualification receipt.",
   "all_blockers_closed": false,
   "source": {
@@ -99,7 +99,7 @@
     "job": "ai395:1a24264f5d6-e37d-afa0",
     "request_digest": "d286667da059cc3e89ad886f1d190fd66b4fd1a160e542819e2669d700586f9b",
     "source": "67addb8bf0b92e6620da7c7ec7b126ac6464c957",
-    "state_at_record": "running: own fresh complete cold PASS; ordinary-release executing; public install/rebuild/MCP gate has no terminal result",
+    "state_at_record": "FAILED: cold and native stages03–07 passed; later ordinary-native-install exceeded original60 seconds; cases empty; second explicit-false and artifact/CLI gates not reached",
     "same_original_command": true,
     "aggregate_timeout_seconds": 20178,
     "native_cold_seconds": 180,
@@ -107,7 +107,13 @@
     "ordinary_install_capture_seconds": 60,
     "explicit_false_reuses_only_this_campaign_omitted_cold": true,
     "inherits_F_cold_qualification": false,
-    "final_result_not_observed": true
+    "final_result_not_observed": false,
+    "native_stage_evidence": "delivery-d67ad-native-stages.json",
+    "native_wheel_original": "delivery-d67ad-wheel-original.json",
+    "status": "FAILED",
+    "whole_campaign_seconds": 2944.917843171,
+    "final_echild": true,
+    "failure_evidence": "delivery-d67ad-public-gate-failure.json"
   },
   "complete_original_archive": {
     "affinity": [
@@ -148,7 +154,7 @@
     "parent": "727d0270c546e9d3b3107d4c943b4f8ecc6e040c",
     "preceding_review_commit": "2f3f361f1acacf928b8b17d3096c39649354dd98",
     "branch_updated": false,
-    "new_source_qualification": "pending",
+    "new_source_qualification": "Exact e54 independent archive/source controls and normal materialization passed within original limits; original b0f4 audit-driver errors remain FAIL.",
     "static_prepare_control_methods": 120,
     "complete_new_six_file_Git_readback": true,
     "original_af87_job": "ai395:1a242637283-e37d-af87",
@@ -159,6 +165,60 @@
       "provide complete independent old owner control source for three unchanged original suites",
       "bind actual workflow-only object and complete historical preimage before original frozen inverse"
     ],
-    "original_assertions_and_budgets_changed": false
+    "original_assertions_and_budgets_changed": false,
+    "independent_original_job": "ai395:1a24280ef89-e37d-b0f4",
+    "archive_original_tests_passed": 176,
+    "archive_original_seconds": 133.566606300883,
+    "archive_original_limit_seconds": 300,
+    "actual_prepare_control_tests": 120,
+    "distinct_additional_source_controls": 161,
+    "standalone_tuple_workflow_duplicate_coverage_not_added": true,
+    "normal_materialize_job": "ai395:1a2428d0dd2-e37d-b17a",
+    "normal_materialize_status": "PASS",
+    "normal_materialize_seconds": 774.4441933287308,
+    "normal_materialize_limit_seconds": 900,
+    "evidence": "runtime-e54-source-readback.json"
+  },
+  "runtime_published_successor": {
+    "schema": "hia.audit.runtime-native-successor-publication.v1",
+    "commit": "9e13ee817116668ecc5b6118bee7813ee188e78b",
+    "tree": "6c058e0af74edf843b44b741e9269ad5303d8e0d",
+    "parent": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+    "branch": "fix/hia-native-launch-and-source-pair-20261204-b97a4df5",
+    "previous_head": "a911119a803123967b7ca5f9784334a51c29c615",
+    "pull_request": 382,
+    "readback": [
+      {
+        "path": "src/mcp/runtime/ssh_observation_pool.rs",
+        "blob": "bdb0e9bfd3c99746c5a17b63073c7ff266032586",
+        "full_content_equal": true
+      },
+      {
+        "path": "src/mcp/runtime/ssh_observation_postspawn.rs",
+        "blob": "08ccb836a7c2689c00ab959d14054405ca6dcdeb",
+        "full_content_equal": true
+      },
+      {
+        "path": "src/mcp/runtime/ssh_observation_postspawn_tests.rs",
+        "blob": "d857bee17a1b3808ff8e3383ac39307a18da1bd2",
+        "full_content_equal": true
+      },
+      {
+        "path": "docs/qualification/hia-native-source-closure-20261204/review.json",
+        "blob": "b04273388353e9741eae20f5f00bf4c507e00265",
+        "full_content_equal": true
+      }
+    ],
+    "native_source_controls_scope_commit": "e54adf527f161f24d2a6e5a210d5fb9543f79d2e",
+    "new_commit_full_rust_and_installed_qualification": false,
+    "production_activated": false,
+    "actual_prospective_merge": {
+      "commit": "55b8936871a509ec6383b60eec825f4fa106cc82",
+      "tree": "6c058e0af74edf843b44b741e9269ad5303d8e0d",
+      "parents": [
+        "0a7727ea05da105dc13269b87c437d8f38c682f3",
+        "9e13ee817116668ecc5b6118bee7813ee188e78b"
+      ]
+    }
   }
 }
