@@ -1,0 +1,553 @@
+{
+  "schema": "hepta.hia.native-sse2-selector-source-publication.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "observed_at": "2026-12-04 14:26:24 UTC",
+  "source_only": true,
+  "branch": "research/hia-native-sse2-selection-v1-20261204-b1359",
+  "commit": {
+    "sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+    "node_id": "C_kwDOVVyclNoAKDE2NTNiNTdjODA4YWZjNzNjNGY2NDFhNmFhMmQzZjkwMzFkZGUwNDk",
+    "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/1653b57c808afc73c4f641a6aa2d3f9031dde049",
+    "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/1653b57c808afc73c4f641a6aa2d3f9031dde049",
+    "author": {
+      "name": "Qian QI",
+      "email": "102159240+ProfHepta@users.noreply.github.com",
+      "date": "2026-12-04T14:24:58Z"
+    },
+    "committer": {
+      "name": "Qian QI",
+      "email": "102159240+ProfHepta@users.noreply.github.com",
+      "date": "2026-12-04T14:24:58Z"
+    },
+    "tree": {
+      "sha": "538ecdab9c33563e9d3916a80739d9a94b77de78",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/538ecdab9c33563e9d3916a80739d9a94b77de78"
+    },
+    "message": "feat(hia): carry explicit SSE2 unroll selection through native sources\n\nAdd strict one/four-vector byte-tail selection across the original object, supplied-byte proof, query, report and CLI path. Preserve the original default and wide profiles.\n\nFreeze complete source-only controls and historical failures. Local session 7341 remains UNKNOWN. No installed package, native pipeline, study or performance qualification is granted.",
+    "parents": [
+      {
+        "sha": "2a03549ad6e9a6bf616a182b3888d10bdb2e134b",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/2a03549ad6e9a6bf616a182b3888d10bdb2e134b",
+        "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/2a03549ad6e9a6bf616a182b3888d10bdb2e134b"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "tree_verification": {
+    "base_tree": "b18e30cf14f211b24b94ae4122ca40c3ac5132d8",
+    "candidate_tree": "538ecdab9c33563e9d3916a80739d9a94b77de78",
+    "base_entries": 8941,
+    "candidate_entries": 8964,
+    "base_leaves": 8643,
+    "candidate_leaves": 8663,
+    "unchanged": 8620,
+    "modified": 23,
+    "added": 20,
+    "full_recursive_tree_readback": true,
+    "all_43_intended_leaves_equal": true,
+    "unlisted_changes": 0
+  },
+  "files": [
+    {
+      "path": "tools/generate_hia_verified_simd_sse2_object.py",
+      "bytes": 10169,
+      "sha256": "13cd4f3bd618a31d81ee9289e0134a71f2f56561e5bc5e5ba46126796f628faf",
+      "git_blob": "a1360ff5e58ff992ea254e37b00c07a068f691ae",
+      "base_git_blob": "c2d61ecf22c97ec44bb86876acc4cceae52616f9"
+    },
+    {
+      "path": "tools/generate_hia_verified_simd_sse2_check.py",
+      "bytes": 15973,
+      "sha256": "0f637a555df73e0df75a96dd0daa175d34dc415d7bdafcda1f7c0f7c25e2330d",
+      "git_blob": "8c636ce6b2b92f733ee44dfeb1692bdbc3811e1d",
+      "base_git_blob": "146b44fe87e00d16edde692d15178896b21f6f8e"
+    },
+    {
+      "path": "tools/generate_hia_supplied_safe_core_proof.py",
+      "bytes": 28004,
+      "sha256": "190f0ddb7a421483ca1c4c11d470e339d3b6f2356033fc6f5b7efe68dbf5f673",
+      "git_blob": "b367871f3262fcb89e2a5b2d8ff9fc6b87e39907",
+      "base_git_blob": "65fe85c71ca88a549efdcc5961ba33c6011a5204"
+    },
+    {
+      "path": "tools/hia_verified_simd_data_obligations.py",
+      "bytes": 9736,
+      "sha256": "eee83bd5da81ca7e4f556cb665510d574971cf2e4117629a6bf0021fa132c767",
+      "git_blob": "224419060505f81551d49c01ec74eb6dd36048ce",
+      "base_git_blob": "9112dd65ad1165e1966eab0efb6e1fcd323a5b20"
+    },
+    {
+      "path": "tools/generate_hia_safe_core_machine_observe.py",
+      "bytes": 5982,
+      "sha256": "9aa73bfcd93d6c612df5ba7eca477e4d72910728d8fa7482081abc280c20845d",
+      "git_blob": "cffb80afa28e4ce8dcf86a87b61977e216319c52",
+      "base_git_blob": "edf10ba13201b268801fd108a67f8b15047eac4b"
+    },
+    {
+      "path": "tools/hia_verified_simd_data_projection.py",
+      "bytes": 14949,
+      "sha256": "57540e8b7a7ec8ad1d9fae0912e79e699d211783cb9b91e72f4b491cd01cd599",
+      "git_blob": "1ed90180f02264a511c40ee10840ce577d7da2af",
+      "base_git_blob": "ff81fd0a98593c4b087840f5b47a4489c7ea72d1"
+    },
+    {
+      "path": "tools/hia_core_edit_build_object.S",
+      "bytes": 61953,
+      "sha256": "bdddf04b577ed50a5506198b2ee378b5c32173100998747e474256f91d00bff5",
+      "git_blob": "ca7a4f4cf509da40990a55a013050d05c165160f",
+      "base_git_blob": "8230da924855ccb537e0c08b71f6fabb69651dea"
+    },
+    {
+      "path": "tools/generate_hia_shared_build_report.py",
+      "bytes": 41711,
+      "sha256": "89c73864b5b83327577030f999b337e103f0c7ec7b9c0abe0ba1e1a61ae70fff",
+      "git_blob": "f039d393634c8f013d3cb9f38f9a1119048240c0",
+      "base_git_blob": "6ec8f6c4280439090a0587398896c46e894a7f82"
+    },
+    {
+      "path": "tools/generate_hia_cli_control.py",
+      "bytes": 28730,
+      "sha256": "b959eb188f29864cdefd9c64dd9e9253dcf4ac59d2c21c0e2a4a235ab97bed74",
+      "git_blob": "84d15a0d909ffb07f36696641865ef85195f543f",
+      "base_git_blob": "c784a22b9b639ffe9c45ab2e96e33a02333196cd"
+    },
+    {
+      "path": "tools/generate_hia_cli_format.py",
+      "bytes": 37960,
+      "sha256": "87eda4d0984a414c4ed2508f6c1b3f6ebd2cd819cebb14965a7795834fb5bd57",
+      "git_blob": "d581629258a8cf101adca03d246bdefb06d5fc2f",
+      "base_git_blob": "2d44dba19f7da4451cc06b3e674bfe9ce610dc0e"
+    },
+    {
+      "path": "tools/generate_hia_cli_argument_transport.py",
+      "bytes": 28797,
+      "sha256": "24cca4ba6e01aa5df94630a7d2983abddd1c5fa719389d9ca36a058de37ec3e6",
+      "git_blob": "e07602a147f4a9b541abc1f0ff83ed071334ffe6",
+      "base_git_blob": "5223ccfc40cbd31cac227e2f5970e97b16f4224a"
+    },
+    {
+      "path": "tools/generate_hia_cli_simd_dispatch.py",
+      "bytes": 4232,
+      "sha256": "c565bf06bcb37fc09321697ed105cac01ece0254e7ef745ee84602c28d0071dc",
+      "git_blob": "e0b0f9802ab35520f07bdb9dfd99a07609c1caf9",
+      "base_git_blob": null
+    },
+    {
+      "path": "examples/hia_bootstrap/core_cli/dispatch.hepta",
+      "bytes": 368023,
+      "sha256": "f86ed9ff96df68ce927a651c5dcab88dbcebdf8a13cd258ec3702056791a5941",
+      "git_blob": "e198f175e202d15d83393dd9ecefba2bce043854",
+      "functions": 89,
+      "blocks": 1477,
+      "max_function_blocks": 237,
+      "operations": 6615,
+      "base_git_blob": "7dc5c56e3521c1a53d939ec6eac6e3e02148cbd6"
+    },
+    {
+      "path": "examples/hia_bootstrap/verified_simd_sse2_object.hepta",
+      "bytes": 70404,
+      "sha256": "4113b88e49673e4504be3b3b86d94c1c45abbe80997da9745f45d18af080c769",
+      "git_blob": "00c34affad1f899571b12c28b05763de8e55ca68",
+      "functions": 37,
+      "blocks": 205,
+      "max_function_blocks": 47,
+      "operations": 1258,
+      "base_git_blob": "5b201b266d7d41cc8d06d6986bb23d57e484cdb6"
+    },
+    {
+      "path": "examples/hia_bootstrap/verified_simd_sse2_check.hepta",
+      "bytes": 71906,
+      "sha256": "aa6fba751e76fc91a39f6227f368a70e0409d4391e9be2e3c4c5dd1a2e7b8c11",
+      "git_blob": "e3dde7e6be5811854838d398c9ea256c70941f81",
+      "functions": 16,
+      "blocks": 198,
+      "max_function_blocks": 69,
+      "operations": 1288,
+      "base_git_blob": "c2c2ad1ec761cd8a14a944b66358b5d8b5c52579"
+    },
+    {
+      "path": "examples/hia_bootstrap/safe_core_machine_observe.hepta",
+      "bytes": 255564,
+      "sha256": "161797840059ec1bc7f0d3e2c165990847f5d2431df222795f03fffd326faaa3",
+      "git_blob": "7cda39802a0fee521a4570156e0b48f3c1496b86",
+      "functions": 94,
+      "blocks": 948,
+      "max_function_blocks": 169,
+      "operations": 4910,
+      "base_git_blob": "7e19b0e6038d2043db26f187f32e1138d7e0b923"
+    },
+    {
+      "path": "examples/hia_bootstrap/supplied_safe_core_proof.hepta",
+      "bytes": 427878,
+      "sha256": "ab84d66474f750e256558ea6e8702dfc87b4b46ec4a75cbe0e654ab207e9c952",
+      "git_blob": "0c11b2230c17990525452c198de6219ac0097e0a",
+      "functions": 100,
+      "blocks": 1367,
+      "max_function_blocks": 83,
+      "operations": 7732,
+      "base_git_blob": "2ecbe34a2474080a14ff983e790d617047e2f7e2"
+    },
+    {
+      "path": "examples/hia_bootstrap/core_cli/shared_build_report.hepta",
+      "bytes": 441676,
+      "sha256": "293bdc896f7d6f6eea18d773cd344b93f2fb0ec74e913ee87a43e03a088d58ce",
+      "git_blob": "66d7da36ea259f46189354b0409df92b09c7229c",
+      "functions": 106,
+      "blocks": 1467,
+      "max_function_blocks": 223,
+      "operations": 6870,
+      "base_git_blob": "4b351edff38de8e5169e4a4c88158e8715abf708"
+    },
+    {
+      "path": "examples/hia_bootstrap/cli_control.hepta",
+      "bytes": 259609,
+      "sha256": "3bd37806846cc632ecbcbdf351288eda69a1de7a6c63becdb36ef3dd08511e6c",
+      "git_blob": "23786d7ff559f3305cd83635cd606b4e1a3207f0",
+      "functions": 47,
+      "blocks": 1142,
+      "max_function_blocks": 141,
+      "operations": 4706,
+      "base_git_blob": "3e776a1e2d9e09ff5f2f023eea22c9d2595195c0"
+    },
+    {
+      "path": "examples/hia_bootstrap/core_cli/arguments.hepta",
+      "bytes": 190597,
+      "sha256": "c707d0202c6809a3d4071ed3a5059ab7c6010bea2c96b9bdaf503d8c33b7b9ae",
+      "git_blob": "247371dd01ba0f385311d47579f98937a983e4a3",
+      "functions": 37,
+      "blocks": 880,
+      "max_function_blocks": 141,
+      "operations": 3432,
+      "base_git_blob": "8c9cb894811c549b01fa672c3f11ff5ba3aab916"
+    },
+    {
+      "path": "examples/hia_bootstrap/cli_format.hepta",
+      "bytes": 332167,
+      "sha256": "ecf32310f7439cb63ee6fe5d28a229894ee9a53a0c425208c255c43833122410",
+      "git_blob": "f8f5027fc69f01f5f0b45ec34219af45d07460d3",
+      "functions": 66,
+      "blocks": 1017,
+      "max_function_blocks": 141,
+      "operations": 6346,
+      "base_git_blob": "47d7b21e175d8d18886825e6c678bcd9230a76ae"
+    },
+    {
+      "path": "examples/hia_bootstrap/core_cli/argument_payload.hepta",
+      "bytes": 129848,
+      "sha256": "a51d7d8e3c1de6b4aa312f2f64d9c6126f1fc88a5659366ca8df3e973f09a3d8",
+      "git_blob": "d3bfe8044296086f4d7ecc3b7421a824896f9ff3",
+      "functions": 37,
+      "blocks": 605,
+      "max_function_blocks": 52,
+      "operations": 2021,
+      "base_git_blob": "6fdf8513d13e57822530e2cc065f073b366fec90"
+    },
+    {
+      "path": "hepta/cli.py",
+      "bytes": 15934,
+      "sha256": "d25a3f493497aeead5dbf623c1c8f8878b104124cc1e69c67c30d18fdcadd464",
+      "git_blob": "6376e783384b2eb885e5871c6a09dc15e14ada4a",
+      "base_git_blob": "a548808b8d83bfcb745ebca7b3c2049171e7244a"
+    },
+    {
+      "path": "hepta/hia_cli_native.py",
+      "bytes": 30158,
+      "sha256": "01495df9b571b41d546c82dfaa858fc9fc2ee7ed9bac95420e3f26b395c78480",
+      "git_blob": "c3744086064945ef9484913bc6a379a6d93120bb",
+      "base_git_blob": "6f3b8d3712542c25af779a0104ee7fae139d48f9"
+    },
+    {
+      "path": "tests/test_hia_native_simd_selector.py",
+      "bytes": 24810,
+      "sha256": "ee00525fb4f3aad46aa488058dc0d02dd8faffb5100c94ad54d8e733d038a545",
+      "git_blob": "73f9ed7c2eaf51bc0d241ff99278f46fac990e5e",
+      "base_git_blob": null
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/original/AUTHOR-FAILURE-1.json",
+      "bytes": 33710,
+      "git_blob": "56cac59a66bd2a2e8b45af9b010c4820f1c87dee",
+      "sha256": "5adfaa9b2a8c6ad9ec395674cafc6c1c8c0c237594cafaeaa8c45c434061e2d0"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/original/AUTHOR-FAILURE-3.json",
+      "bytes": 34674,
+      "git_blob": "682e1f93ad116d43c997f74f65f8deaa0498698b",
+      "sha256": "2933f7c5cc0989f5df613f708d0c42cc091a77a474211dd15c24e900565e283e"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/original/AUTHOR-FAILURE-5.json",
+      "bytes": 35582,
+      "git_blob": "30f9829b5ea737840b06b6105ea5465bd9958810",
+      "sha256": "1246436f5e8e63d00309595a09fc74d1f5cdb3096d23c261e66bcc948baff06b"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/original/DEVELOPMENT-FIRST.stderr",
+      "bytes": 12568,
+      "git_blob": "899027a8755676a7b2c4cb51befca4de9ee6fdfb",
+      "sha256": "59a1b19a8de5024168508fd1aed7d3afae54e3259f2408bae150f3fb123d2306"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/original/DEVELOPMENT-FIRST-test_hia_native_simd_selector.py",
+      "bytes": 22759,
+      "git_blob": "181b9765adb47bae0e64b7575a98c21982fad243",
+      "sha256": "2a669f765d8e8a2eb75f95a752c118de341e5d06bbd79ee70e3d7e40bb55103f"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/original/AUTHOR-CHECKED-SOURCE.py",
+      "bytes": 4113,
+      "git_blob": "922f4a66f02f031ef255d1e87f40dba20e11ba82",
+      "sha256": "36bcbb1057906e1ec69e54cf8933af1a2863184c2f5844e1c40585fb8989544e"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/original/SESSION-7341-RUNNER.py",
+      "bytes": 3065,
+      "git_blob": "01501803380ad5fba2252db0effb58b86e18af26",
+      "sha256": "13816e5167f4a519208351407ed93033b6dc388654d60e2d5a56209113783dae"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/independent-review/PURE-REVIEW.json",
+      "bytes": 8475,
+      "git_blob": "a15e5fb84162d78723cadf3a812dc6260eff479f",
+      "sha256": "9fdc6e269374edfc7607f1e157106e745b696e5a7e98bf2100ebcdc6b9c1ce4d"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/independent-review/REVIEW.md",
+      "bytes": 3663,
+      "git_blob": "6183aa7b218218934f5b56a1287c470bcf234ca1",
+      "sha256": "801c8ff0982ae7c6b049180639b1bbc109886db037f6302ae22bdc5ed3c9ec71"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/independent-review/review_three_authors.py",
+      "bytes": 8745,
+      "git_blob": "6b68ca7c2eb1e2ba375152d823653acbe66d083b",
+      "sha256": "0cb19941c198be767d80e330f4b3aeebe1004d69fbea59cd1f0ec2acfd48e82a"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/independent-review/SOURCE.patch",
+      "bytes": 12105,
+      "git_blob": "d24d6da167bd2ba4456d60a4a49aa14c55eedfee",
+      "sha256": "9286ce140981be77a8030cd9497e8e3f7fc3fade7a91d1f1ab69ce76a40a5bad"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/independent-review/SOURCE-PINS.json",
+      "bytes": 700,
+      "git_blob": "dedf7e61327636b5d2b9edce21b78f807ca3d7df",
+      "sha256": "433ca3cd317858dc32375ab51b8f1201de64f4fe9cdf7ee3c01f2f22b3fcc5df"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/SOURCE-PINS.json",
+      "bytes": 10867,
+      "git_blob": "632a10c55139ae2d0c6fb285b056527b5268441a",
+      "sha256": "b764d8e2b1090117188fdb34d636a1489bdf8e66e379fffc827730cf1ac3ade0"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/ORIGINAL-EPISODES.json",
+      "bytes": 5969,
+      "git_blob": "d88577f6fe1999b75667896b7d3c1d56847c09b7",
+      "sha256": "b5b08c47a3f327721a4b73207d14c5e13e8db9ef9db31bd9bd12e03a76547418"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/README.md",
+      "bytes": 12426,
+      "git_blob": "080a5cf21e53ec53bf4e4e7a630c81003c3cd3e0",
+      "sha256": "6a3532ffc0057607895336ab8964416a873131ccb1641b1621c2e06023bcf7ee"
+    },
+    {
+      "path": "tools/check_hia_native_simd_selector_source.py",
+      "bytes": 8568,
+      "git_blob": "49f98e58ed87d142598b3f8dc60783d3b7cfd810",
+      "sha256": "c6745f339d0e4bd0e382b8d6b46243f49fe2880040525696a3628bc38df77ed6"
+    },
+    {
+      "path": ".github/workflows/hia-native-sse2-selection-source.yml",
+      "bytes": 2795,
+      "git_blob": "019f9e21993f91123e4e91ca240b7ed903ecbad0",
+      "sha256": "e0bca1ffe360ea0b39ead8fdcac6ca4717cc22c3f92e2927e1d9596451a202d4"
+    },
+    {
+      "path": "docs/evidence/hia-native-sse2-selection-20261204/EVIDENCE-INDEX.json",
+      "bytes": 13291,
+      "git_blob": "b3ee197d69bd98e61099f5640c7c84daf458ed74",
+      "sha256": "1efbb8aade100675bdc9882e3cf35855063dcf1ed365c6bc6b47612647f94d53"
+    }
+  ],
+  "complete_blob_readbacks_equal": true,
+  "branch_readback": {
+    "ref": "refs/heads/research/hia-native-sse2-selection-v1-20261204-b1359",
+    "node_id": "REF_kwDOVVyclNoAP3JlZnMvaGVhZHMvcmVzZWFyY2gvaGlhLW5hdGl2ZS1zc2UyLXNlbGVjdGlvbi12MS0yMDI2MTIwNC1iMTM1OQ",
+    "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/refs/heads/research/hia-native-sse2-selection-v1-20261204-b1359",
+    "object": {
+      "sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "type": "commit",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/1653b57c808afc73c4f641a6aa2d3f9031dde049"
+    }
+  },
+  "previous_branches_readback": [
+    {
+      "ref": "refs/heads/research/hia-kernel-package-profile-v1-20261204-b1359",
+      "node_id": "REF_kwDOVVyclNoAQHJlZnMvaGVhZHMvcmVzZWFyY2gvaGlhLWtlcm5lbC1wYWNrYWdlLXByb2ZpbGUtdjEtMjAyNjEyMDQtYjEzNTk",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/refs/heads/research/hia-kernel-package-profile-v1-20261204-b1359",
+      "object": {
+        "sha": "301eef2c908e30b038011c8b0f6626d862325d7a",
+        "type": "commit",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/301eef2c908e30b038011c8b0f6626d862325d7a"
+      }
+    },
+    {
+      "ref": "refs/heads/research/hia-kernel-package-abi-v2-20261204-b1359",
+      "node_id": "REF_kwDOVVyclNoAPHJlZnMvaGVhZHMvcmVzZWFyY2gvaGlhLWtlcm5lbC1wYWNrYWdlLWFiaS12Mi0yMDI2MTIwNC1iMTM1OQ",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/refs/heads/research/hia-kernel-package-abi-v2-20261204-b1359",
+      "object": {
+        "sha": "b439b364b4cf75f1b236ce5702cc4d3bbeb685c1",
+        "type": "commit",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/b439b364b4cf75f1b236ce5702cc4d3bbeb685c1"
+      }
+    }
+  ],
+  "pull_request": {
+    "number": 1166,
+    "url": "https://github.com/TrillionniumFoundation/Hepta/pull/1166",
+    "draft": true,
+    "base_ref": "codex/hia-worker-sha-native-delivery-20261204-b1359c98",
+    "base_sha": "2a03549ad6e9a6bf616a182b3888d10bdb2e134b",
+    "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+    "full_body": "## Why\n\nThe original installed native shared-build route exposes SSE2's fixed four-vector byte-tail profile. It cannot express the unroll-1 rows required by the public kernel matrix. This source candidate carries an explicit one/four-vector selection through the existing checked HIA and native driver rather than attributing a retained Python emitter to the native package.\n\n## Scope and resulting behavior\n\nThis is a **source-only draft** based directly on `2a03549ad6e9a6bf616a182b3888d10bdb2e134b` (PR #1157). The new commit is `1653b57c808afc73c4f641a6aa2d3f9031dde049`, tree `538ecdab9c33563e9d3916a80739d9a94b77de78`.\n\n- Admit `--simd-unroll {1,4} --simd-tail byte` only together with auto/shared/explicit SSE2.\n- Carry the same exact profile through the private kind, native argv0, C2 frame, supplied-byte checker, proof/query/receipt, original driver state and v2 build report. Selected refusal does not silently change profile or try scalar first.\n- Preserve the original default path, original nine ISA/shape profiles, wide-ISA policies and compiler/proof budgets. The checked HIA remains within the original 128-function, 1,536-block, 8,192-instruction limits.\n- Keep the two retained hosted CLI bridges explicitly as Python builder consumers; propagate the new pair instead of losing namespace fields.\n- Add 23 finite neutral Core-VM/byte controls and a separate first-CI workflow with 512 MiB, 120 CPU seconds, 120 wall seconds and 3-second cleanup. The test process rejects subprocess creation, target-library loading and network contact.\n\nThe complete 43-file publication contains 25 author/generated/hosted/test files plus the CI runner/workflow and original evidence. All 43 complete Git blobs were read back. The complete 8,964-entry tree has 23 modified and 20 added leaves; the other 8,620 original leaves retain their exact blobs and modes.\n\n## Actual observations and preserved failures\n\nThe original local final 23-control episode, session **7341**, is **UNKNOWN** after executor transport loss and reset. Its same-ID query now reports no process; its final report, stdout/stderr and source-stability result were not recovered. It was not replayed. This commit's first GitHub source CI is a separate original episode and will not amend that status.\n\nThe original first development run is retained in full: **22 tests, 15 passes, 1 failure, 6 errors**, exit 1. Three complete authoring failure reports, the exact development test source, the original unknown-run harness and the earlier independent three-author source review are also retained. Later focused observations whose complete logs were lost are explicitly labeled as summaries. The final generated HIA bytes are complete and independently pinned; a lost full authoring report is not reconstructed.\n\nThe independent review covers the original three author pins and finite grammars/role sequences. It does not establish a full review or execution of the later query/projection/report/CLI/native join. The original Safe Core caller/host/ISA assumptions and all five unproved/assumed obligations remain explicit.\n\n## Qualification still required\n\nNo new native compiler/producer/linker/prover execution, new installed package, whole proof, maintenance study or performance advantage is claimed. Complete economic cost remains null. Existing native-source delivery manifests are unchanged; this candidate still needs its own normal derivation and actual package acceptance.\n\nThe original 379b package, PR #1162/#1164, all 2,489 public matrix rows and 1,242 unsupported rows stay under their original identities. The original 77-case attempt remains FAILED exit 2 with 0/77 validation cases attempted. The separate ABI repair's staging job remains UNKNOWN and revised native 77 has not started.\n\nNo private heldout task, provider/model turn or AI395/ROG native workload was used for this source candidate. The existing repository workflows and gates are unchanged.\n\nSee [the complete source/evidence README](docs/evidence/hia-native-sse2-selection-20261204/README.md), [source pins](docs/evidence/hia-native-sse2-selection-20261204/SOURCE-PINS.json), and [original episodes](docs/evidence/hia-native-sse2-selection-20261204/ORIGINAL-EPISODES.json).\n",
+    "body_matches_submitted": true
+  },
+  "first_observed_workflow_runs": [
+    {
+      "id": 47353874453,
+      "name": "HIA Core-only",
+      "event": "pull_request",
+      "path": ".github/workflows/hia-core.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "queued",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353874453"
+    },
+    {
+      "id": 47353874316,
+      "name": "HIA verified kernels",
+      "event": "pull_request",
+      "path": ".github/workflows/hia-verified-kernels.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "completed",
+      "conclusion": "failure",
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353874316"
+    },
+    {
+      "id": 47353874511,
+      "name": "HIA NDU feedback mechanism gates (research)",
+      "event": "pull_request",
+      "path": ".github/workflows/hia-ndu-feedback.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "in_progress",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353874511"
+    },
+    {
+      "id": 47353874245,
+      "name": "HIA formal and final machine bytes",
+      "event": "pull_request",
+      "path": ".github/workflows/hia-formal.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "in_progress",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353874245"
+    },
+    {
+      "id": 47353874408,
+      "name": "HIA native record components",
+      "event": "pull_request",
+      "path": ".github/workflows/hia-native-record.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "in_progress",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353874408"
+    },
+    {
+      "id": 47353695604,
+      "name": "HIA verified kernels",
+      "event": "push",
+      "path": ".github/workflows/hia-verified-kernels.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "completed",
+      "conclusion": "failure",
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353695604"
+    },
+    {
+      "id": 47353695591,
+      "name": "HIA native record components",
+      "event": "push",
+      "path": ".github/workflows/hia-native-record.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "in_progress",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353695591"
+    },
+    {
+      "id": 47353695555,
+      "name": "HIA formal and final machine bytes",
+      "event": "push",
+      "path": ".github/workflows/hia-formal.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "in_progress",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353695555"
+    },
+    {
+      "id": 47353696063,
+      "name": "HIA explicit SSE2 source controls",
+      "event": "push",
+      "path": ".github/workflows/hia-native-sse2-selection-source.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "in_progress",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353696063"
+    },
+    {
+      "id": 47353695567,
+      "name": "HIA Core-only",
+      "event": "push",
+      "path": ".github/workflows/hia-core.yml",
+      "head_sha": "1653b57c808afc73c4f641a6aa2d3f9031dde049",
+      "status": "in_progress",
+      "conclusion": null,
+      "attempt": 1,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/47353695567"
+    }
+  ],
+  "original_session_7341": {
+    "status": "UNKNOWN",
+    "same_id_result": {
+      "status": "rejected",
+      "reason": "write_stdin failed: Unknown process id 7341"
+    },
+    "replayed": false,
+    "full_terminal_report": null
+  },
+  "scope": {
+    "whole_native_pipeline_qualified": false,
+    "installed_package_qualified": false,
+    "whole_maintenance_study_qualified": false,
+    "direct_remote_validation_or_provider_dispatched": false,
+    "complete_economic_cost": null,
+    "ordinary_workflow_results": "independent, retain their own original statuses; no passing result implied"
+  }
+}
