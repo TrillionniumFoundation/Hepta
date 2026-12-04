@@ -1,0 +1,1193 @@
+{
+  "actual_result": "FAIL",
+  "all_130_original_frozen_source_pins_match_f22_and_late_supervisor": true,
+  "archive_pin": {
+    "bytes": 8558931,
+    "git_blob": "ec0a99683114e714dec54f153e254e1049bf70de",
+    "sha256": "28dbfd876c14240b3ff8c6c7a6cc69b3169bb4c11ee163adfdef556a2457abfc"
+  },
+  "artifact_executed": false,
+  "artifact_id": 15820357474,
+  "causal_claim_from_hardware_or_python_difference": false,
+  "commit": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9",
+  "derived_vm_completed_and_pending_ids_equal_original_order_prefix": true,
+  "eight_integrated_vm_candidate_paths": [
+    {
+      "bytes": 7593,
+      "git_blob": "cf8e64763797347090011b2ee19dcc8958beb6ec",
+      "mode": "100644",
+      "path": "tests/hia_independent_vm.py",
+      "present_in_this_gate_freeze": true,
+      "sha256": "c32c0ada051583acfd82673739c5cb379569ca4eb620b263dab99a343ea98aee"
+    },
+    {
+      "bytes": 20382,
+      "git_blob": "33338dd7a547b8c3bdafd0ae479c624f148bd62b",
+      "mode": "100644",
+      "path": "tests/hia_slot_operations_observer.py",
+      "present_in_this_gate_freeze": true,
+      "sha256": "2ebde93fb80a04e0ab0456e5c1e00f937bafc4b844f8d39c4cfd0e9029a7568c"
+    },
+    {
+      "bytes": 12212,
+      "git_blob": "3c6a38f137a3d14187edcad344e9bf5a7c5a5f32",
+      "mode": "100644",
+      "path": "tools/build_hia_slot_operations.py",
+      "present_in_this_gate_freeze": true,
+      "sha256": "30aee808d6a1ab1f09ca86fae3cbf95ddf90dfd4c133af0e662f00c7086108b0"
+    },
+    {
+      "bytes": 11739,
+      "git_blob": "4bf77a702eff6d50527d3974fab96003a9efd95c",
+      "mode": "100644",
+      "path": "tests/test_hia_slot_vm_oracle_independence.py",
+      "present_in_this_gate_freeze": true,
+      "sha256": "76b706fc85ff468602617dfe1f97e54ee30908a21db97dbf7842f3399cd8f871"
+    },
+    {
+      "bytes": 41903,
+      "git_blob": "a9fe294a4298206dc8fcb864ff6e37c3efe5fe22",
+      "mode": "100644",
+      "path": "tests/hia_service_bootstrap_observer.py",
+      "present_in_this_gate_freeze": false,
+      "sha256": "878e2bbaea75d68191535e4aad97cae98062cbed65e99176fa125dbb1e7dc884"
+    },
+    {
+      "bytes": 13403,
+      "git_blob": "015073c9cf59333d95713442f59a91b0eae55145",
+      "mode": "100644",
+      "path": "tests/hia_bootstrap_observer_recovery_history.py",
+      "present_in_this_gate_freeze": false,
+      "sha256": "5cd5b4b6b38fa33341f9f59f4e7a4b62083c49ce5041f861d8ed5893499ecb00"
+    },
+    {
+      "bytes": 29766,
+      "git_blob": "ad8122a194ad4f2725f319bd06b6582294211aed",
+      "mode": "100644",
+      "path": "tests/hia_service_bootstrap_support.py",
+      "present_in_this_gate_freeze": false,
+      "sha256": "4ac2456767750fe837d79905d705763db31c2ae111426495c31a218c2a567dab"
+    },
+    {
+      "bytes": 14000,
+      "git_blob": "24b7e046c2b021017bdbba3aa237b18fa8cff1fe",
+      "mode": "100644",
+      "path": "tests/test_hia_bootstrap_observer_exception_retention.py",
+      "present_in_this_gate_freeze": false,
+      "sha256": "be1fa98719c13d9becd8ef0e37b3c330134db480da488a5026b649d9cbf3b82d"
+    }
+  ],
+  "frozen_source_pins": [
+    {
+      "bytes": 125751,
+      "git_blob": "5bc74cd824f2a5e2da67d82b7f19c2d31c497a35",
+      "path": "MANIFEST.in",
+      "sha256": "e4ed101bd8f022a9d43986cedddc0a025aa9f50289263f11489312a9e32575dd"
+    },
+    {
+      "bytes": 11719,
+      "git_blob": "95dfea024d024d68fad264fd7b36e495e137dba2",
+      "path": "docs/HIA_SLOT_MECHANICAL_BOUNDARY.md",
+      "sha256": "d0d66b9069c040a38476195cfbd5bb25a3b24f885abfb37f9a135ba057ecf7d1"
+    },
+    {
+      "bytes": 7376,
+      "git_blob": "778c3b7c3c2da6511c2bd9e774431d8c5470bc3d",
+      "path": "docs/HIA_SLOT_MECHANICAL_DUAL_ROUTE.md",
+      "sha256": "ff8b487928f77d06c7fe25d5c92b74ca5eecc037e92a828824bb02c9bbd71221"
+    },
+    {
+      "bytes": 11409,
+      "git_blob": "834d37fac140231f39e1d566e4cfc9154fc9b4bf",
+      "path": "docs/HIA_SLOT_MECHANICAL_V5.md",
+      "sha256": "d20c1c4b09f73a3a0d8167a7c701d991b74a725cc8b5b37fcb4e97f5646d467e"
+    },
+    {
+      "bytes": 4423,
+      "git_blob": "7e026eee7fc7f5e2e19c8eb7152832fc48b1f6d1",
+      "path": "docs/HIA_SLOT_PUBLIC_OBSERVATIONS_V4.md",
+      "sha256": "259b0f66c8ef5d865556463f4c9be3b98a97cc408fed2cc485f9d57339382afe"
+    },
+    {
+      "bytes": 113306,
+      "git_blob": "90db24e5f19ae1b81c89f716aa9280d1b5d5688c",
+      "path": "examples/hia_bootstrap/slot_operations.hepta",
+      "sha256": "d67c3102bc84c4cc266ade0106ab418876b70f7d85752908048517c91a4e4ee2"
+    },
+    {
+      "bytes": 20612,
+      "git_blob": "2abf20d39bad748500a1a0fab462761c9cd099c1",
+      "path": "hepta/hia_agent_assembly.py",
+      "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab"
+    },
+    {
+      "bytes": 16086,
+      "git_blob": "f02e2d0d0af6ce97fe7b21b56ba3983574b4a1d1",
+      "path": "hepta/hia_agent_worker.py",
+      "sha256": "d5f9f7ab7057e19c38aa263ae2acfa3494fec950f6f85299110f7522224dd172"
+    },
+    {
+      "bytes": 3645,
+      "git_blob": "75d88ff0c5b39d55b96a8d90741cd3667d739915",
+      "path": "hepta/hia_bounded_memory.py",
+      "sha256": "adc0474da1297ae0b823a69ee4283ebaba9d81713f9808863898d39804c91803"
+    },
+    {
+      "bytes": 35066,
+      "git_blob": "105edf31f790698e4e8dd2c33b10b03f925ae459",
+      "path": "hepta/hia_emission_native.py",
+      "sha256": "2dffce808cccef4f5632d10c63dbb22b523aeed867142d64a142e44b2d4a86ba"
+    },
+    {
+      "bytes": 2717,
+      "git_blob": "80413ffc357bd776d90429f32d70748a01fbce35",
+      "path": "hepta/hia_json_decode.py",
+      "sha256": "2377d06f3baf95e5b019e5e579d308bb49f8fa92ed37c262fcff39ec4a523460"
+    },
+    {
+      "bytes": 15185,
+      "git_blob": "852d94642d01662f48e09c172c328742a12a2a0f",
+      "path": "hepta/hia_json_preflight_native.py",
+      "sha256": "32934d14925ef84c68d883cd0dcb72c866f7f3f14a2ec0de1c45185f67dd8959"
+    },
+    {
+      "bytes": 13482,
+      "git_blob": "f61d0ae8b86a6225e1d1dad214cae03d08188fd8",
+      "path": "hepta/hia_mechanical_worker_bundle.py",
+      "sha256": "90eb5484208dfad971890f736ab9f8c3dbcb8ddfba0a12e435002948defb9a2d"
+    },
+    {
+      "bytes": 50071,
+      "git_blob": "4d2017ff795f1319c63aa91a055d8d12498905e4",
+      "path": "hepta/hia_native_delivery.py",
+      "sha256": "08687e1997e8d4c7cc5f9807398f6fd765767af3b49d3b3b4b449383ce0167aa"
+    },
+    {
+      "bytes": 35618,
+      "git_blob": "70667dbd0abc40d6154147d5253f42a2823396fa",
+      "path": "hepta/hia_native_helpers.py",
+      "sha256": "747c63098d9989971e40d737d7c1ffd96caa60b6095d8dc0d1015dcbe08cfb37"
+    },
+    {
+      "bytes": 1485,
+      "git_blob": "6ebe5dd825812652ebeeb9cd6da9070a2a2b6471",
+      "path": "hepta/hia_native_host_support.py",
+      "sha256": "7e15d70ed5dc543be9d153333cd87587e856247c553d4392cf8e93ab475a339b"
+    },
+    {
+      "bytes": 23584,
+      "git_blob": "d707bf40cd234920954d5adf9fa1ec8069e8c731",
+      "path": "hepta/hia_opcodes.py",
+      "sha256": "b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb"
+    },
+    {
+      "bytes": 49527,
+      "git_blob": "174667d98c5682b6a30fbd956b9b30b92bc965d6",
+      "path": "hepta/hia_program.py",
+      "sha256": "fe6c9ce9e3a7161f4889d6dec5e8562b1dbca5d6c74b6255480dcb02b8453127"
+    },
+    {
+      "bytes": 52550,
+      "git_blob": "54a54bc2268877202063c9a063c7ede7f116dba7",
+      "path": "hepta/hia_program_runtime.py",
+      "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"
+    },
+    {
+      "bytes": 20514,
+      "git_blob": "a2534b502d827c6da3acaca4bd99bc125573966b",
+      "path": "hepta/hia_program_runtime_arithmetic.py",
+      "sha256": "9d871394a29449e948b519c46f51ed392ffe19adce9e495ceb11fc673507f85e"
+    },
+    {
+      "bytes": 23556,
+      "git_blob": "462d83999d0366ab12b2d2f24dcdd17d954a1ad5",
+      "path": "hepta/hia_program_runtime_dispatch.py",
+      "sha256": "e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264"
+    },
+    {
+      "bytes": 8315,
+      "git_blob": "4417e7253ddd42eae77e67d689742ecc206e1a6e",
+      "path": "hepta/hia_program_runtime_prepared.py",
+      "sha256": "21a5d3f8dd32949448f0d3f05633e11b75abf849ed125414a858aa0f85fd8188"
+    },
+    {
+      "bytes": 6731,
+      "git_blob": "a8e23949c5db502fd77564915b95d19d0714bc8c",
+      "path": "hepta/hia_schema.py",
+      "sha256": "ffdc1cdaf89b9e14c7a4f82450f761e59b61b66cd0506f3d21f605b98a5e5d4f"
+    },
+    {
+      "bytes": 31166,
+      "git_blob": "8f4ad07c4ee34823553fab75de51bf4972d54453",
+      "path": "hepta/hia_slot_continuations.py",
+      "sha256": "8672b302bb00fc6b161ee11b2cc862021673bd36e213e68ffb46a73403ec3781"
+    },
+    {
+      "bytes": 28335,
+      "git_blob": "28e36ed990cd86b44d78a1f540ad173847ca80e1",
+      "path": "hepta/hia_slot_ledger_native.py",
+      "sha256": "2974e08092ba349ffe6c48b93ec4dcf66a08c50d298a0bb43319932dd0bff271"
+    },
+    {
+      "bytes": 19205,
+      "git_blob": "38ce3571fd9e75c325fb19579fdcdca2d10c53a0",
+      "path": "hepta/hia_slot_mechanical.py",
+      "sha256": "bb9a8c7977fec4e15a8758218069c8a7afb92155ee635cb12b958446cba27b95"
+    },
+    {
+      "bytes": 8391,
+      "git_blob": "2be8d2b6f42a4bb44266b4d5fc83a28c6d600400",
+      "path": "hepta/hia_slot_operation_series.py",
+      "sha256": "a981fd78fdef1ff50b4a4929c02d81b1fcc9c96542c8ee32bdb49eaaf63a5a89"
+    },
+    {
+      "bytes": 52425,
+      "git_blob": "2c7ac1bf35eb1bd1182054aa40526fe6764ed00a",
+      "path": "hepta/hia_slot_operations_native.py",
+      "sha256": "5ba359137e7f9cfc17c54d29229f4cf05d799797522a0322235ccbc25c26dd8b"
+    },
+    {
+      "bytes": 5213,
+      "git_blob": "e595bc8da9f43b10ed0094c5eadbb5865ecc60fa",
+      "path": "hepta/hia_slot_operations_protocol.py",
+      "sha256": "8c729e19cf14084a4d1a09be261550f98a859efa4a6106ca7bae942af32863e7"
+    },
+    {
+      "bytes": 15683,
+      "git_blob": "e2275f56a4c845036d11efd235e8dfdc857f03c8",
+      "path": "hepta/hia_slot_operations_selection.py",
+      "sha256": "560f2b457a6e6ea2f239f89aa58111467d905059f2b38b4e352824be4d801bb9"
+    },
+    {
+      "bytes": 22611,
+      "git_blob": "258454ef45a5c0075619040631fde94c96db3469",
+      "path": "hepta/hia_store_lifecycle_native.py",
+      "sha256": "88c797c9b0b096f9edd5960b278ef86ffb0abf5fd8b3b8cb1f8d85d58c67c5e8"
+    },
+    {
+      "bytes": 67157,
+      "git_blob": "50489ca17e0f3217f903f2fe5da76e90ad395d51",
+      "path": "hepta/native/slot_mechanical.c",
+      "sha256": "4aafaabe7a0c9e417e19b6fabac44ecece000753a446148ec0b25fb174b8d04c"
+    },
+    {
+      "bytes": 6975,
+      "git_blob": "e59f7df198a7b06c25777d6ae04ea8403fc9687a",
+      "path": "hepta/native/slot_mechanical_build.py",
+      "sha256": "f773008d5e3e4f3a7f9bd3922b1243a9d54359ccbdb80a70e3325c719418b87d"
+    },
+    {
+      "bytes": 403,
+      "git_blob": "8afddb26623e50b0979906db4b1280ea309047ef",
+      "path": "pyproject.toml",
+      "sha256": "9119869ebe8102e3eca929fa876a62043e4dc7b6a70d59cd67da7cab83fcdc7d"
+    },
+    {
+      "bytes": 8127,
+      "git_blob": "c251e3a0067bee40f0308a630863669b04455208",
+      "path": "setup.py",
+      "sha256": "02b0d85ab00ca090a20ba9891b884ffd3b03c1a966b290c6cc8269096ae1b030"
+    },
+    {
+      "bytes": 102672,
+      "git_blob": "caf35f8fa57dc1808c065668a8a489ccbba0a3ac",
+      "path": "tests/fixtures/hia_slot_operations_derived_r1/basis.json",
+      "sha256": "82f8908c8faaf95c8d9b2c3045e93c9f12f48a63e456b8785f214425890cf756"
+    },
+    {
+      "bytes": 1706521,
+      "git_blob": "4c7785037993e09c9cc91dd360b11281a960d360",
+      "path": "tests/fixtures/hia_slot_operations_derived_r1/inputs.json",
+      "sha256": "5f86f5c3f6af81694cbb24a597c27880b5cc5b27cfef5dcc647bdf6f4ee86cbf"
+    },
+    {
+      "bytes": 17123,
+      "git_blob": "9e85edbc78778ca7c6c3fa10c6ab842c0fe1ff59",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/DESIGN.md",
+      "sha256": "5882fb03c535fb10f601f421bbefff294c490c99b3ed8cc1c9aead6c11addd03"
+    },
+    {
+      "bytes": 5489,
+      "git_blob": "d2d3de9e499b5c0613b42a15cede2ea8b0f4f707",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/README.md",
+      "sha256": "0df6d839d09fd461a63fa88d895a22e1b41f0e6645fa708ab304bdc2d391e5c5"
+    },
+    {
+      "bytes": 148172,
+      "git_blob": "16cc39cd5994f0384d16f23d8ecd3fbdeabe8ccb",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/caller-plan.json",
+      "sha256": "a289a8c090123608bca41d4e12db0052895fec426088c427d880f74df05ef40b"
+    },
+    {
+      "bytes": 46899,
+      "git_blob": "dab2f09344060f3c628c57f2bfe2750d26c62a96",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/cases.json",
+      "sha256": "e468605ae03d4b3d06c2d526767231ca29c1d9fe3bb9fa2de73d9ef34a1b3a68"
+    },
+    {
+      "bytes": 5043,
+      "git_blob": "e862ef1ffcb4d2700ed41da622bd3c24e9ac030a",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/draft-history/pre-external-freeze-pin/README.md.txt",
+      "sha256": "2a7a21ebf7b321732f36e5399fd39427eeb4c67a3e117a8d2cac5bdfa05a0852"
+    },
+    {
+      "bytes": 40555,
+      "git_blob": "329bffce66d6b55594d3533b5d28d883fae0e78c",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/draft-history/pre-external-freeze-pin/observe_originals.py.txt",
+      "sha256": "390aff3d69988e619ad310941834044eebcb8cb9829ee0f33800cbd575582aac"
+    },
+    {
+      "bytes": 12091,
+      "git_blob": "4437a3b393d5f8d04ea16bc51ed502e9f44f68c2",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/draft-history/pre-external-freeze-pin/run_originals_twice.py.txt",
+      "sha256": "de727031a393eba9db6c0cbfa6f6136f51ca6b0789de483dff200ce0b8911d08"
+    },
+    {
+      "bytes": 5368,
+      "git_blob": "f534d9290eedc25889e69595ba5610413c1394de",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/method-inventory.json",
+      "sha256": "a594b1ab88564523b1ac7aac601619ba4547fade1e31428e631af1e38ea9cdd2"
+    },
+    {
+      "bytes": 40862,
+      "git_blob": "770fe98f76f6287ea07321f8cd933ec8a863e5d6",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/observe_originals.py",
+      "sha256": "b915a9636794e6ad80af094d64664e753fe149c8b70dc25f854ce70cf14ea444"
+    },
+    {
+      "bytes": 11402,
+      "git_blob": "4cd0eb797683a3c4b80dd577b5d78889df6f418d",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/NativeSlotLedgerStore.py.txt",
+      "sha256": "16172cd330522af44375633aa8e1c043957f00b917a493579c61320157275e3f"
+    },
+    {
+      "bytes": 301,
+      "git_blob": "5f4ecac8a9dd561d14459b5b814921573d256efe",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/_SelectedRendererFailure.py.txt",
+      "sha256": "a957f92db4f72c675dd266c696dd7c4e8fce75914b587d341715709ba90d2d31"
+    },
+    {
+      "bytes": 1199,
+      "git_blob": "89d4ca671d93a1fe3a26e70fdbc8840088cd2e11",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/_claimed_artifact_wire.py.txt",
+      "sha256": "10e022f8c54fd20a494577b1521ec6dda6f186eea37bf2d4b8da7889e83a97f7"
+    },
+    {
+      "bytes": 165,
+      "git_blob": "cb3cbdde8c28696211bc58f986c59dea21be41f6",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/_custody.py.txt",
+      "sha256": "7fd1421075cd452a88d60d53f8905beaa801d753c9cc14cd372605c8effb9e90"
+    },
+    {
+      "bytes": 163,
+      "git_blob": "5143919c318f945d62473c263d94af6a43d97c11",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/_decimal.py.txt",
+      "sha256": "8e567d4a13e16395a16f13a0aa45b199ff0b8c6a9186cd5e07961a3206d7fc09"
+    },
+    {
+      "bytes": 1932,
+      "git_blob": "0e404be8a8b791afaf9857b489cfce81c1b09b78",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/_raise.py.txt",
+      "sha256": "7ed1f4b2952cd3377c1ec8a2aec1965e067e1a2e02db0768b9793529fffa1f3b"
+    },
+    {
+      "bytes": 405,
+      "git_blob": "1ac542038a5fffcf4a77d4cbeff04a4d1f4ca126",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/_text.py.txt",
+      "sha256": "15b7310f4b41fd9bf7dd0401e0af6584eb30ef59633a293cad81081ae5d82a36"
+    },
+    {
+      "bytes": 258,
+      "git_blob": "c6f06bcb8b30c8c866eca0964c446b2d58475284",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/_untext.py.txt",
+      "sha256": "78df7db0facc8d3205f7e041f00e62bf80accd22c9ea4c4cf4492cd38846a62f"
+    },
+    {
+      "bytes": 32448,
+      "git_blob": "73e2730643dd058f40417610e102eeb748ace76f",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/hepta/hia_agent_store.py",
+      "sha256": "daeeca1b6a0e0e901a4958c115efeee877ba95fea3617b5226575f04482f2486"
+    },
+    {
+      "bytes": 23319,
+      "git_blob": "9e4e23db908cc9b5bca863c2e5193231bfb45ac0",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/hepta/hia_slot_ledger_native.py",
+      "sha256": "9595b61a527521ed4b8577cb8b2f681655715b09bd6fd053f98e893de9b27922"
+    },
+    {
+      "bytes": 579,
+      "git_blob": "ebc817f0b3d65ebceadb73ecdf7c6d791a476fd7",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/request_packet.py.txt",
+      "sha256": "395edc3d4debfbcb2a5b38386f5831ce985cf90bb4d91f889ecf6b10e8cf7db9"
+    },
+    {
+      "bytes": 32364,
+      "git_blob": "d39d74b8fcbb4a713472be3a26ca4dac3449715b",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/tests/test_hia_slot_ledger_native.py",
+      "sha256": "cfd2224fa96ef8c6a08a5aeb44f9d7576bf7fbaa611813ee0233edac7d5dcef8"
+    },
+    {
+      "bytes": 3012,
+      "git_blob": "5d8b0b2bfb5d6d3d014a0cc385a5689ceeaaaa5e",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/originals/tools/build_hia_slot_ledger.py",
+      "sha256": "c7e15d60f644526d82b0e29573067347bb69f078a0f67f8b8635f1f621a534a7"
+    },
+    {
+      "bytes": 19137,
+      "git_blob": "5c40293e45f1d563aedffae80b26c8bd3e04112a",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/port-map.json",
+      "sha256": "b931ef18b9bac2c2fb1e3bcb82cf68ae9c8f0f36f7f52b3b5c1fb7be543307fd"
+    },
+    {
+      "bytes": 93575,
+      "git_blob": "6ca5ed28057ea624a2d8d10bce6569935997ebdb",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/recovered-design/CALLER-GATES.json",
+      "sha256": "d1fea3385edf616ac6578698e54d8bd6e0784a625f90f92b01fb980291c98cdb"
+    },
+    {
+      "bytes": 9513,
+      "git_blob": "95c1c47170fc6ea971bd77c782e8fff10de79cf0",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/recovered-design/CONTROL-PLAN.json",
+      "sha256": "e0a4afd47b4bd89e9cb0f6e3e32cad93f8f7d48d092cfff157f4f4b56d5b8810"
+    },
+    {
+      "bytes": 10350,
+      "git_blob": "706001da64b0f8718aa750c046835b0e4795e3ab",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/recovered-design/DESIGN.md",
+      "sha256": "9790a48273caaa4242971688862691fcc25a998269df938fb4b08484a40dddd8"
+    },
+    {
+      "bytes": 6547,
+      "git_blob": "0f8a358e86a8a21975775dd348fcb9ced7d44352",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/recovered-design/HANDOFF.json",
+      "sha256": "de226d93994c5620fb164b8db58702fab1524022b17d4f405be51af9cc310554"
+    },
+    {
+      "bytes": 11695,
+      "git_blob": "7c781c74c4e3dbab01a278e348c7e6c62a96567b",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/recovered-design/RESOURCE-API-PROPOSAL.md",
+      "sha256": "68a306d48a8d12f0ca6bb40f4c925078bf25a02c0c9306a103685c67758975e8"
+    },
+    {
+      "bytes": 7590,
+      "git_blob": "9fa7f36d87df790c3b715dd76ba4a587b2ddfeef",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/recovered-design/SOURCE-FREEZE.json",
+      "sha256": "dc1fdb6bfc21e000519bbc2fffb0b26c59843dbc5949e4409d2b17b4def07a06"
+    },
+    {
+      "bytes": 29246,
+      "git_blob": "5ad9b1a6dfaf46cec127710ad4f49bb24f35005d",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/recovered-design/call-order.json",
+      "sha256": "d76eaae5082beabb93c4551123d5f1435e67c68b935c9fb15f888aa718cdb85b"
+    },
+    {
+      "bytes": 3563,
+      "git_blob": "a819124fc9453c61900146dec34a9fb86b804476",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/recovered-design/public-caller-map.json",
+      "sha256": "5bc035c98796e6feee46351ce3eb0cebbe8845a4086bc557053c71d3b54733de"
+    },
+    {
+      "bytes": 9289,
+      "git_blob": "3e1a0b6040f6b58d4f34462f951069e2cfd3060d",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/resource-controls.json",
+      "sha256": "e0937d3065bd20938f43b57d0dcc135ec39ddd11096ed68fed6dafd9b8f7dfa6"
+    },
+    {
+      "bytes": 12554,
+      "git_blob": "f8be16b635b147ca9e5590c9cac8da9d18dfab19",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/run_originals_twice.py",
+      "sha256": "71e1d6955eeaf5e7fc78fb1239e6fd3c740d7ee17df5f87a501a2e50b4577d3d"
+    },
+    {
+      "bytes": 5857,
+      "git_blob": "d1f6b89fe2e46d5212b5437e765d9ee28ce178fa",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/source-freeze.json",
+      "sha256": "b8e6a95992609dabf8ea87fe7974a123a9a5e5260c00b231b1f070eea36e0953"
+    },
+    {
+      "bytes": 3043,
+      "git_blob": "ac2202e7eccd6e3a1cfc91e6169d9e2ddba8a8c2",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/source-identity.json",
+      "sha256": "104b464373b471efd06e20f313a2e01163db03f5fd13159576e5b1655545f5a0"
+    },
+    {
+      "bytes": 12992,
+      "git_blob": "f4b49ede9801375329924e0710e576dff282c11f",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/sql-sites.json",
+      "sha256": "8602098d7e1348d1da58dd8cace18842834905a2aadecbdfb5e011ba26b07233"
+    },
+    {
+      "bytes": 8316,
+      "git_blob": "5baf18e180a6f1e00cfc26cdfe9c2f2a9403942f",
+      "path": "tests/fixtures/hia_slot_operations_original_r1/static_check.py",
+      "sha256": "644a7db328fb6b8d04023b17f9fd3c49ad362ddf3839cb696f14a36f20c7089f"
+    },
+    {
+      "bytes": 4825,
+      "git_blob": "139e40a4ffd955a00492322e7df972d84994200d",
+      "path": "tests/fixtures/hia_slot_operations_qualification/handled-traceback-inputs.json",
+      "sha256": "8d888c0c24eefa418ba758034045a4d6e0dfe7b8dfc144c9972f31b6bc0ec7cc"
+    },
+    {
+      "bytes": 26722,
+      "git_blob": "a7386d1f78edc3c4dd39573a6ce5905dbca377a3",
+      "path": "tests/fixtures/hia_slot_operations_qualification/public-inputs.json",
+      "sha256": "2d334c6e04f8d4f56c3fb95f1ab7b0990d55933a0e59353d5a5a74d91bfdfcb0"
+    },
+    {
+      "bytes": 672,
+      "git_blob": "2925d4caf2752dfa0280d4833431313230a7afc3",
+      "path": "tests/fixtures/slot_mechanical_dual_route_cases.json",
+      "sha256": "fa60016877cf9a2fa8337f3ddc43b58bcca6ef09df81c214e4057ed413436a97"
+    },
+    {
+      "bytes": 9096,
+      "git_blob": "49a26b36e2c02a0791ab233c6e3565b3a735de3c",
+      "path": "tests/fixtures/slot_mechanical_dual_route_originals.json",
+      "sha256": "8cf1f6d37fc7f80348f80c8a56b53bc5f45a4f82298475d7b5d90f718966d1bb"
+    },
+    {
+      "bytes": 21548,
+      "git_blob": "43f625c8ca95b6225255e227bfd2d63c0b0e1dbe",
+      "path": "tests/fixtures/slot_worker_terminal_v2.json",
+      "sha256": "1808488c0fe6c66bf9424eb64f9fe7bef4a2ce6028b1ab41b7d3cefc7b5df580"
+    },
+    {
+      "bytes": 8496,
+      "git_blob": "493aa2576df7d097ea2470d21b414b9b3bb94e47",
+      "path": "tests/fixtures/worker_unknown_original_r17b/hia_agent_worker.py.txt",
+      "sha256": "4e6a64b551e34805106fa1d4b888a48f9a2a138d2f82d4091b4412bf65862066"
+    },
+    {
+      "bytes": 7593,
+      "git_blob": "cf8e64763797347090011b2ee19dcc8958beb6ec",
+      "path": "tests/hia_independent_vm.py",
+      "sha256": "c32c0ada051583acfd82673739c5cb379569ca4eb620b263dab99a343ea98aee"
+    },
+    {
+      "bytes": 17003,
+      "git_blob": "e7fe5565bf4c520a724c48323cd46d9443667210",
+      "path": "tests/hia_slot_mechanical_admission_controls.py",
+      "sha256": "777d3a08d5cff076b09ce8d59cdab4af04e78a652173bc5724cf4c0cb4725ddf"
+    },
+    {
+      "bytes": 4865,
+      "git_blob": "fcd109c9584acafed101735a5f9d229e606ada2c",
+      "path": "tests/hia_slot_mechanical_capsule_observer.py",
+      "sha256": "e777cbb6ae78125966acad7a06522e9f00840a7385ea25b0d39318b881d103e0"
+    },
+    {
+      "bytes": 14929,
+      "git_blob": "fcb454926462fc8a138f7098cd5e546f9749ece9",
+      "path": "tests/hia_slot_mechanical_installed_probe.py",
+      "sha256": "c9f2ae72ffc53f51ce9105ac44ae11c08640f1103aabcef5953a81b321da42e4"
+    },
+    {
+      "bytes": 20143,
+      "git_blob": "82fa42cad0d7243c98f0238f047a596d46195398",
+      "path": "tests/hia_slot_mechanical_route_controls.py",
+      "sha256": "654106af832da691596c70f09e694dd647d2fb86ddbd18c96532c51c136496cf"
+    },
+    {
+      "bytes": 1849,
+      "git_blob": "357f8cc8e6cd98fb56c3ea061f0501c8d876aee5",
+      "path": "tests/hia_slot_mechanical_worker_probe.py",
+      "sha256": "a8d3ffc0e6eb32d7854d64e806175b420ab6b79006e982845ede75c245babae7"
+    },
+    {
+      "bytes": 5738,
+      "git_blob": "bc6398d3a7a8a6f672d32ed5abf05f708f3fc3c6",
+      "path": "tests/hia_slot_observer_capture.py",
+      "sha256": "be88912db7a987f1c41b8f4ce44cb10c1d354ec0fc3e36e67571e74f01dd3bbd"
+    },
+    {
+      "bytes": 8760,
+      "git_blob": "78b25f019b8f7ef971334b2a5c9c381316f6dc1f",
+      "path": "tests/hia_slot_operations_component_fixture.py",
+      "sha256": "44be6a9bf2798b8798e834737e34dacf869ebced7f32b6ed1b5f573e1ba3f24a"
+    },
+    {
+      "bytes": 6069,
+      "git_blob": "b2b3c0463733c57718f0237145f9c5be2ec5fdde",
+      "path": "tests/hia_slot_operations_installed_observer.py",
+      "sha256": "ad473deeb641eeb474bc595c855040abbba23712c40b03d5033e86a56d20c74a"
+    },
+    {
+      "bytes": 20382,
+      "git_blob": "33338dd7a547b8c3bdafd0ae479c624f148bd62b",
+      "path": "tests/hia_slot_operations_observer.py",
+      "sha256": "2ebde93fb80a04e0ab0456e5c1e00f937bafc4b844f8d39c4cfd0e9029a7568c"
+    },
+    {
+      "bytes": 21227,
+      "git_blob": "e48d108db9fecc7700d4aa7f5e3fc872c2f0f7c6",
+      "path": "tests/hia_slot_operations_public_observer.py",
+      "sha256": "8f4cd10995cc66983bd7c4ec5bb3dcba6897aa53cb34546389016ee1356b0811"
+    },
+    {
+      "bytes": 11125,
+      "git_blob": "c802de87a7fb66ffaff017f79c44d2bb5b32fe0b",
+      "path": "tests/hia_slot_operations_qualification_support.py",
+      "sha256": "e951f753df0ddfae9906c5870cd9cf8e71f1ab7cdde8344aa4a480f7a908d372"
+    },
+    {
+      "bytes": 22512,
+      "git_blob": "8b455b82b8430fdba6d9b71c9e4386de544e2111",
+      "path": "tests/hia_slot_operations_resource_controls.py",
+      "sha256": "5e0ee859cae4360efe47d20844d7ebe00fe2adbcaa04013c08ceca47d660075f"
+    },
+    {
+      "bytes": 21270,
+      "git_blob": "59e064f169a7e3f1122d00e1c355d610d57c30bb",
+      "path": "tests/hia_slot_operations_transport_controls.py",
+      "sha256": "4100851d729cd4858fd8cf726607115e933f49706e45b1018477986d0b78c08d"
+    },
+    {
+      "bytes": 10687,
+      "git_blob": "e0bcafab6123f8e55e4514bae01df433ac881d69",
+      "path": "tests/hia_slot_public_observer_v4.py",
+      "sha256": "af55fcc86b0720e133293055f685c4675b5a417f962278bfce00b68f129b61b8"
+    },
+    {
+      "bytes": 13669,
+      "git_blob": "d22f6dec1a71799ed62e89e332a26ee2e950c525",
+      "path": "tests/hia_slot_worker_terminal.py",
+      "sha256": "07f42bfece653bfc77f319083d1ad0e5765aeca27a71210afca4b52910c56c53"
+    },
+    {
+      "bytes": 21312,
+      "git_blob": "330acb605b18d62c0d936693e2b7b593e7638ee7",
+      "path": "tests/test_hia_program.py",
+      "sha256": "73de53638397a1d564b3580551c83fa0ecf936c79af3ba1c5334b929aad45d3c"
+    },
+    {
+      "bytes": 28186,
+      "git_blob": "1d10d93709a72156718a81b5164f73e7e5811a47",
+      "path": "tests/test_hia_program_runtime_arithmetic.py",
+      "sha256": "c7ce91bf59f06a13c60994ca0957719adf3efa8623113b70535fbe7e9319c113"
+    },
+    {
+      "bytes": 23362,
+      "git_blob": "ff58ba614a8a782412bbcc16f5ae70819c2bbdea",
+      "path": "tests/test_hia_program_runtime_prepared.py",
+      "sha256": "ce78a3faac842b6447c390fa2da9ebbceb635a1b60f54decc97d89eb9bb2110b"
+    },
+    {
+      "bytes": 32270,
+      "git_blob": "b454c1ca42155d6144e1c0a3ccb5e8f96e2e59fa",
+      "path": "tests/test_hia_slot_ledger_native.py",
+      "sha256": "1bdfc91035d8a31c72da7c4fb068a204602f06bb058d0e9b5c557b79cdd7319c"
+    },
+    {
+      "bytes": 6971,
+      "git_blob": "40f21caeb7d5ee5fa835cec75f602873b8cde794",
+      "path": "tests/test_hia_slot_mechanical_native.py",
+      "sha256": "d5d510fa0087a18cbf7a07c9ecfc0fafa0e5fdd781b02ccd274078d0125db7a9"
+    },
+    {
+      "bytes": 12165,
+      "git_blob": "7cb84e6825d1e30ac1ed059990df56c4bda14286",
+      "path": "tests/test_hia_slot_mechanical_routes.py",
+      "sha256": "ddc68924bce3253fd1c3103ec098f936bf7e841560a0ee6f8f522772f999ba1a"
+    },
+    {
+      "bytes": 13471,
+      "git_blob": "89380e8e7d40107a453887f2875790d40d6c0b0f",
+      "path": "tests/test_hia_slot_operation_series_native.py",
+      "sha256": "ad33b48304b0c91def0b6c87cf4d9c8cf9a18c91fed4e21f8d26be57879e969f"
+    },
+    {
+      "bytes": 27540,
+      "git_blob": "7fd11cf37b52f9e4a9f94f627ee9b4af4d25a2a9",
+      "path": "tests/test_hia_slot_operations_native.py",
+      "sha256": "a9041092c5862d8697c2d45dd29ea6f1052d486fd4011056c29719634e5264ab"
+    },
+    {
+      "bytes": 15349,
+      "git_blob": "ea5673e11f8c7f6b7c2d0cc2a23209238d1c6faf",
+      "path": "tests/test_hia_slot_public_observations_v4.py",
+      "sha256": "557e716dad8c9b4b65fca04b6fc6dad8d8fa5a3d380c345b0af7246781a28ee0"
+    },
+    {
+      "bytes": 11739,
+      "git_blob": "4bf77a702eff6d50527d3974fab96003a9efd95c",
+      "path": "tests/test_hia_slot_vm_oracle_independence.py",
+      "sha256": "76b706fc85ff468602617dfe1f97e54ee30908a21db97dbf7842f3399cd8f871"
+    },
+    {
+      "bytes": 13515,
+      "git_blob": "6e8b2c0ebc5f6ab0c2fb5c6403f5e587b32e7bed",
+      "path": "tests/test_hia_slot_worker_terminal.py",
+      "sha256": "d105c74242848577542c2a532ffce9a15658f9d12fc22d7e4b7f9fead6574437"
+    },
+    {
+      "bytes": 3198,
+      "git_blob": "c627902cd92499f435362c86a93265ec45c3f7bb",
+      "path": "tools/build_hia_slot_ledger.py",
+      "sha256": "7d967e5d335fa612f907148ff57a59a30d127e2c6394828b1f187e87761051bb"
+    },
+    {
+      "bytes": 4294,
+      "git_blob": "2ed93aaa3640e2c8d442843a677fd36bb17b9e60",
+      "path": "tools/build_hia_slot_mechanical.py",
+      "sha256": "b515fce8a473de2ce77dd6afc816a8060724c4081dc9c5625d370eff218b8dac"
+    },
+    {
+      "bytes": 8613,
+      "git_blob": "06288bcc1ed8619e3b1e7f4fd57b6e2a62afddb5",
+      "path": "tools/build_hia_slot_mechanical_bundle.py",
+      "sha256": "7b6da3b8adff64a959c474565b2acb86c2527a9781e08ec36c437a9b9a748a55"
+    },
+    {
+      "bytes": 12212,
+      "git_blob": "3c6a38f137a3d14187edcad344e9bf5a7c5a5f32",
+      "path": "tools/build_hia_slot_operations.py",
+      "sha256": "30aee808d6a1ab1f09ca86fae3cbf95ddf90dfd4c133af0e662f00c7086108b0"
+    },
+    {
+      "bytes": 91105,
+      "git_blob": "6c059ae0adf3b2df88851c0782c7c11b699477b4",
+      "path": "tools/generate_hia_selfhost.py",
+      "sha256": "87c9da8680311da05243e62e4652d006f6cbd89d862cf5b5319f0f5b4aff64d1"
+    },
+    {
+      "bytes": 9759,
+      "git_blob": "8818f74d9c2365f7e5d9e0f8e6ab61e2c8cf2ef9",
+      "path": "tools/generate_hia_service_context.py",
+      "sha256": "9850df6ce069bc33007a6df3604e13db63c9572bc6f5f4bac1612411c118ddbe"
+    },
+    {
+      "bytes": 34503,
+      "git_blob": "d94183ff1201c3812d0fa0ad1c69820fbbd78b9c",
+      "path": "tools/generate_hia_slot_operations.py",
+      "sha256": "7c03f943e85748e2d7d4f9adc99eda9962a99ea0cc974649dfb8eebc6e31450c"
+    },
+    {
+      "bytes": 12101,
+      "git_blob": "86a7a5150ca200f0d6a83d89e48e3ed81d9840af",
+      "path": "tools/hia_component_input_custody.py",
+      "sha256": "9c4d8a947bb55f731774c0e146bdacf3f7a8a69a23311802dec7706c89dda360"
+    },
+    {
+      "bytes": 5697,
+      "git_blob": "67a6b6b2711043aa9686026eed622b15c54e079d",
+      "path": "tools/qualify_hia_slot_mechanical_admission.py",
+      "sha256": "6d5115fb392fe010b961ae9c486bbc7f9fe58efabaf150516771bc1fed4aabb4"
+    },
+    {
+      "bytes": 13130,
+      "git_blob": "036d6ccac0885f3f49e75d0090e40bfdaaa42933",
+      "path": "tools/qualify_hia_slot_mechanical_installed.py",
+      "sha256": "b29604f53af4a0430bf22ae400107a0d76b8a70df4b228e3b04843032239f07d"
+    },
+    {
+      "bytes": 11473,
+      "git_blob": "3caa85946f8718cedf8ae4f92d9be29d148a6395",
+      "path": "tools/qualify_hia_slot_mechanical_observations.py",
+      "sha256": "4646fba5ee156b42a39d1dfb699d4b6beaf69788df0360a83d9ab1325ccdf323"
+    },
+    {
+      "bytes": 9209,
+      "git_blob": "ff1983f315d9a642fb22243c922337ebf764eb35",
+      "path": "tools/qualify_hia_slot_mechanical_public.py",
+      "sha256": "23ee2dc6ff846a3a60777abb8e193742f3555c14496a80cb3bc2d4c1e1bd4917"
+    },
+    {
+      "bytes": 14239,
+      "git_blob": "e42890367bf22df92a09bffca15d7afb743bae9e",
+      "path": "tools/qualify_hia_slot_operations_callers.py",
+      "sha256": "9df34e255caa814cef81b6dbc17f195bda560f9bf27c7ec81e50de7f0e2d386a"
+    },
+    {
+      "bytes": 10032,
+      "git_blob": "20a5ac039d06d9dc0ab16695b134b54c36ac3505",
+      "path": "tools/qualify_hia_slot_operations_observations.py",
+      "sha256": "89cd0d221810db0880d8c1b170000b2b0e1db126f55e2c569fcbe733782cce12"
+    },
+    {
+      "bytes": 11166,
+      "git_blob": "031aadc26c667911e5a18a0d53c33d9501573487",
+      "path": "tools/qualify_hia_slot_public_observations_v4.py",
+      "sha256": "a264b76311d67bf76dfc9c3933f0c0bdbcd7b372f1e43b39f4c1256d4d81c1d4"
+    },
+    {
+      "bytes": 65640,
+      "git_blob": "277e5d27a185c319954b7d119d162e83561acfec",
+      "path": "tools/read_hia_slot_definition_lifetime.py",
+      "sha256": "733503c5d35f6ab97295e17ff635ea5dd6a93d25c87171420be550a81997e456"
+    },
+    {
+      "bytes": 7977,
+      "git_blob": "7de4bebed33b7db1b975e649a677af1ccb1a88e6",
+      "path": "tools/read_hia_slot_mechanical_admission.py",
+      "sha256": "3121e129c4e4da7f167d05994998580c491071a2f94aeeb61c866d9921373ba8"
+    },
+    {
+      "bytes": 27544,
+      "git_blob": "7b8155d786a08d938f744f40ca8e2dc2eff9e4ed",
+      "path": "tools/read_hia_slot_mechanical_installed.py",
+      "sha256": "746bb74097b87a9f3451effa7643e7c2f31d473e15b225d0e86c043fe82e868a"
+    },
+    {
+      "bytes": 30299,
+      "git_blob": "651567167185aa7bfd36a5b8019ed71de4680409",
+      "path": "tools/read_hia_slot_mechanical_observations.py",
+      "sha256": "4aeb4c76eb55e203bc909eed9336ef7218b3c8fef526f48ff93100a7b65f22da"
+    },
+    {
+      "bytes": 11144,
+      "git_blob": "8cec12964a4469550528bc1ecaaed4878b7f19b9",
+      "path": "tools/read_hia_slot_mechanical_routes.py",
+      "sha256": "df489a3b4e2d4227bfc8d04db878ebcd188dbce4d91dfd84a766ab86edb192c8"
+    },
+    {
+      "bytes": 16925,
+      "git_blob": "a3e5d7826b9812eace9de12d6500d6ca6f3e5173",
+      "path": "tools/read_hia_slot_operations_observations.py",
+      "sha256": "96be5a369c47dc4866e2c13028ad788f19fe953ea47a44ec8a3871d0038f9dbe"
+    },
+    {
+      "bytes": 34015,
+      "git_blob": "86cf85dbc39e9540f60d81d9174367f3cc3b15ef",
+      "path": "tools/read_hia_slot_public_observations_v4.py",
+      "sha256": "59c8c1a61f74513d744af9028f69be3cdc36dd5dfa30d350e9d93b21a0739fc5"
+    },
+    {
+      "bytes": 8574,
+      "git_blob": "4d341b0dfb82dd2b0df738a95f526d76a9e9a8be",
+      "path": "tools/read_hia_slot_worker_terminal.py",
+      "sha256": "591fcdd83606152ebe8f9c5d615029b87587e01c27bedd1771b9ad797585e752"
+    }
+  ],
+  "full_artifact_readback_pin": {
+    "bytes": 58701,
+    "git_blob": "28bbe9779feca9952cb0d973dbc46607b0b0d377",
+    "sha256": "51c2678a0e01effaa4b90dc922e3791e2e04321259a1b1113aa5d8d1fcb5ef1c"
+  },
+  "full_crc_checked_members": 164,
+  "full_original_log_pin": {
+    "bytes": 1771,
+    "git_blob": "20d9246a5f69ef36fa8fa7b5546197f8c498658b",
+    "sha256": "e5a872ff012f997c1ca8cf579a0d2eb660ef7cf77d5a5e02708b81a5806247d6"
+  },
+  "historical_rog_candidate_pass_does_not_close_this_original_ci_failure": true,
+  "job_id": 144863207578,
+  "original_freeze_pin": {
+    "bytes": 18879,
+    "git_blob": "4188a61791b0fd7d2632a18501c6f1e0bd0de69d",
+    "sha256": "9b7b24474b9d434cc16be66b56501d4b1dcb2c14380e97b35b553b0adec5a43e"
+  },
+  "original_group_order_equal_across_all_three_observations": true,
+  "original_shared_matrix_budget_seconds": 1800,
+  "original_supervisor_failure": {
+    "message": "complete observation child did not naturally pass: derived7574-vm",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/Hepta/Hepta/tools/qualify_hia_slot_public_observations_v4.py\", line 133, in main\n    launch(group, backend, group + '-' + backend)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Hepta/Hepta/tools/qualify_hia_slot_public_observations_v4.py\", line 96, in launch\n    raise RuntimeError('complete observation child did not naturally pass: ' + name)\nRuntimeError: complete observation child did not naturally pass: derived7574-vm\n",
+    "type": "builtins.RuntimeError"
+  },
+  "original_supervisor_pin": {
+    "bytes": 31679,
+    "git_blob": "65b476ef8382821a18339e104c5f19e65ab76fb7",
+    "sha256": "e6452c0b1a98e0b64ec977365dfb98a5101b2cf3de1e14fbb94d08fa88a759c4"
+  },
+  "original_supervisor_wall_seconds": 1800.0761753390002,
+  "owners": [
+    {
+      "cleanup": {
+        "after": [],
+        "before": [],
+        "cleanup_elapsed_seconds": 0.021840398000222194,
+        "middle": [],
+        "reaped": true,
+        "signals": []
+      },
+      "cleanup_budget_seconds": 5,
+      "effective_timeout_seconds": 180,
+      "elapsed_seconds": 1.0460882319998746,
+      "exit_code": 0,
+      "group": "original248-original-1",
+      "interpreter": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14",
+      "requested_timeout_seconds": 180,
+      "result_pin": {
+        "bytes": 1970,
+        "git_blob": "60bcb29cc619cf49d4df549e3bc0f0ad01ee619b",
+        "sha256": "5eac06df47944e65c2939e00d93d88c75559f176b8ddcaaf773f1f95d53c81f9"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "cleanup": {
+        "after": [],
+        "before": [],
+        "cleanup_elapsed_seconds": 0.020264554000277712,
+        "middle": [],
+        "reaped": true,
+        "signals": []
+      },
+      "cleanup_budget_seconds": 5,
+      "effective_timeout_seconds": 180,
+      "elapsed_seconds": 0.994375226000102,
+      "exit_code": 0,
+      "group": "original248-original-2",
+      "interpreter": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14",
+      "requested_timeout_seconds": 180,
+      "result_pin": {
+        "bytes": 1969,
+        "git_blob": "ccf401dfacc62525cb2735ce9419008a0eee9af5",
+        "sha256": "215c11f12ba7b8212181f65465978ff5d2c73d75744737a0a00cd0a067a40dc1"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "cleanup": {
+        "after": [],
+        "before": [],
+        "cleanup_elapsed_seconds": 0.02015152500007389,
+        "middle": [],
+        "reaped": true,
+        "signals": []
+      },
+      "cleanup_budget_seconds": 5,
+      "effective_timeout_seconds": 180,
+      "elapsed_seconds": 21.34400621499981,
+      "exit_code": 0,
+      "group": "derived7574-original-1",
+      "interpreter": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14",
+      "requested_timeout_seconds": 180,
+      "result_pin": {
+        "bytes": 1968,
+        "git_blob": "a25e515ce5b7ed58d6ef33e6bd2371d1842b7958",
+        "sha256": "e7b4717047a7fe357228f0ba3e9bc9c16f865f5076d68bbf3322f421ac79ad89"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "cleanup": {
+        "after": [],
+        "before": [],
+        "cleanup_elapsed_seconds": 0.01985106000029191,
+        "middle": [],
+        "reaped": true,
+        "signals": []
+      },
+      "cleanup_budget_seconds": 5,
+      "effective_timeout_seconds": 180,
+      "elapsed_seconds": 21.242849051999656,
+      "exit_code": 0,
+      "group": "derived7574-original-2",
+      "interpreter": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14",
+      "requested_timeout_seconds": 180,
+      "result_pin": {
+        "bytes": 1969,
+        "git_blob": "982b04dd278a4ef96cc63736f1980364a9b4a6ee",
+        "sha256": "21fc3d5bc3d631a05c2b753959b6e9d60f0b774391feac4ad58174339fdf4012"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "cleanup": {
+        "after": [],
+        "before": [],
+        "cleanup_elapsed_seconds": 0.02018098300004567,
+        "middle": [],
+        "reaped": true,
+        "signals": []
+      },
+      "cleanup_budget_seconds": 5,
+      "effective_timeout_seconds": 1754.6299972189995,
+      "elapsed_seconds": 112.50073449299998,
+      "exit_code": 0,
+      "group": "original248-vm",
+      "interpreter": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14",
+      "requested_timeout_seconds": 1800,
+      "result_pin": {
+        "bytes": 1971,
+        "git_blob": "09643d82180731fb795e7bd095d07087f40e44f1",
+        "sha256": "a13a394d47362cbc9a18af6d371c63ca790446ecb3d77fab7c0e0d81b1beb60a"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "cleanup": {
+        "after": [],
+        "before": [
+          {
+            "pgid": 9307,
+            "pid": 9307,
+            "sid": 9307,
+            "start_ticks": 395633,
+            "state": "R"
+          }
+        ],
+        "cleanup_elapsed_seconds": 0.05979287399986788,
+        "middle": [],
+        "reaped": true,
+        "signals": [
+          "SIGTERM"
+        ]
+      },
+      "cleanup_budget_seconds": 5,
+      "effective_timeout_seconds": 1642.1171709199998,
+      "elapsed_seconds": 1642.1851991859999,
+      "exit_code": -15,
+      "group": "derived7574-vm",
+      "interpreter": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14",
+      "requested_timeout_seconds": 1800,
+      "result_pin": {
+        "bytes": 2049,
+        "git_blob": "afafb99a9a4f75effde102a97b66dc90762c2d8d",
+        "sha256": "502a0ef76016cb0a4ee83389e404b780b801296942506de203e619e687c40317"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": true
+    }
+  ],
+  "performance_blocker": "OPEN",
+  "progress": {
+    "derived7574-original-1": {
+      "events": 15148,
+      "first_started": "derived.base.execute-direct.outer0.event2.AttributeError",
+      "last_stopped": "derived.base.release-override.outer1.event13.SystemExit",
+      "pending": null,
+      "pin": {
+        "bytes": 1226420,
+        "git_blob": "54f69a845a36f8eae64d66e13cf988cbfb3e8e38",
+        "sha256": "a5bcfb77a682e6848de7acd438229fd7457f4c1a868292d27cc70bcd5f8e639e"
+      },
+      "started": 7574,
+      "stopped": 7574
+    },
+    "derived7574-original-2": {
+      "events": 15148,
+      "first_started": "derived.base.execute-direct.outer0.event2.AttributeError",
+      "last_stopped": "derived.base.release-override.outer1.event13.SystemExit",
+      "pending": null,
+      "pin": {
+        "bytes": 1226420,
+        "git_blob": "54f69a845a36f8eae64d66e13cf988cbfb3e8e38",
+        "sha256": "a5bcfb77a682e6848de7acd438229fd7457f4c1a868292d27cc70bcd5f8e639e"
+      },
+      "started": 7574,
+      "stopped": 7574
+    },
+    "derived7574-vm": {
+      "events": 7717,
+      "first_started": "derived.base.execute-direct.outer0.event2.AttributeError",
+      "last_stopped": "derived.base.adopt-active.outer1.event11.AttributeError",
+      "pending": "derived.base.adopt-active.outer1.event11.TypeError",
+      "pin": {
+        "bytes": 625460,
+        "git_blob": "730287f99a1e61a4dd43af94fb9af7ddabbf923f",
+        "sha256": "fd9078fe076059695258be1171431dfe545e1981614b9a9a440185a12328a2ec"
+      },
+      "started": 3859,
+      "stopped": 3858
+    },
+    "original248-original-1": {
+      "events": 496,
+      "first_started": "base.init.outer0",
+      "last_stopped": "fault.process.release-suffix-exit.outer1",
+      "pending": null,
+      "pin": {
+        "bytes": 31012,
+        "git_blob": "0df97218d503ce0c3c0f1eb2497d73b3be03c64c",
+        "sha256": "2100b4e01a281638eb67e29f28d0a7e05297a50b7d04f033115974ae17d4743d"
+      },
+      "started": 248,
+      "stopped": 248
+    },
+    "original248-original-2": {
+      "events": 496,
+      "first_started": "base.init.outer0",
+      "last_stopped": "fault.process.release-suffix-exit.outer1",
+      "pending": null,
+      "pin": {
+        "bytes": 31012,
+        "git_blob": "0df97218d503ce0c3c0f1eb2497d73b3be03c64c",
+        "sha256": "2100b4e01a281638eb67e29f28d0a7e05297a50b7d04f033115974ae17d4743d"
+      },
+      "started": 248,
+      "stopped": 248
+    },
+    "original248-vm": {
+      "events": 496,
+      "first_started": "base.init.outer0",
+      "last_stopped": "fault.process.release-suffix-exit.outer1",
+      "pending": null,
+      "pin": {
+        "bytes": 31012,
+        "git_blob": "0df97218d503ce0c3c0f1eb2497d73b3be03c64c",
+        "sha256": "2100b4e01a281638eb67e29f28d0a7e05297a50b7d04f033115974ae17d4743d"
+      },
+      "started": 248,
+      "stopped": 248
+    }
+  },
+  "run_id": 47280066275,
+  "schema": "hia-f22-original-source48-diagnostic-v1",
+  "source_gate_vm_scope": "Only the four Slot-related paths are admitted by this original gate; the other four bootstrap paths belong to separate gates.",
+  "source_inventory_pin": {
+    "bytes": 1898443,
+    "git_blob": "94ef3ae7bcfba959eb52a9a14db20c620ccc3ce2",
+    "sha256": "612bb883841f50f1d48adec93f094c5837087604195f2bc311511499c323a7f2"
+  },
+  "step_number": 48,
+  "strict_alternating_events_checked": true,
+  "suite": {
+    "assertion_source": "tests/test_hia_slot_operations_native.py:71",
+    "call_source": "tests/test_hia_slot_operations_native.py:185",
+    "failed_method": "test_01_complete_original248_and_derived7574_via_independent_VM",
+    "failed_methods": 1,
+    "original_assertion": "complete Slot original248/derived7574 comparison HOLD",
+    "original_methods": 3,
+    "passed_methods": 2,
+    "unittest_elapsed_seconds": 1803.236
+  },
+  "tree": "59f4552d0794d6c2a206624d8858bc62b90de410"
+}
