@@ -1,0 +1,10 @@
+      - name: Complete original393 Source domain with caller admission and independent readback
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        timeout-minutes: 30
+        env:
+          HEPTA_HIA_CALLER_TERMINAL_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-caller-terminal-source
+          HEPTA_HIA_CALLER_TERMINAL_READBACK_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-caller-terminal-readback-source
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_current_source_generation.py --source . --output "$RUNNER_TEMP/hia-retained-original393-source" \
+            2>&1 | tee "$RUNNER_TEMP/hia-retained-original393-source.log"
