@@ -1,0 +1,168 @@
+{
+  "schema": "hepta.hia.kernel-sse2-journal-source-revision.v2",
+  "status": "FROZEN_SOURCE_NOT_ACTUAL_MEASUREMENT",
+  "base_commit": "8ad983671d8fa3764d0d937524f3d1732b60c74f",
+  "original_protocol": {
+    "path": "benchmarks/hia_verified_kernels/PROTOCOL_PACKAGE_SSE2_V1.json",
+    "bytes": 10667,
+    "sha256": "8b947d45914637f0d6ba8df5f27ed4005c945e4307bf15cb58e2139a5b115489"
+  },
+  "changed_runtime_source": {
+    "path": "tools/benchmark_hia_kernel_sse2.py",
+    "bytes": 31598,
+    "sha256": "7daf593ce090e931e8bff53fc14fe8548001fad7421c19cc7d399e99febe3208",
+    "git_blob": "7a5e7a39f77466c3cf152b43d339b5d464cc05c5"
+  },
+  "profile_source_unchanged": {
+    "path": "tools/hia_kernel_sse2_profile.py",
+    "bytes": 19278,
+    "sha256": "bf9c6e9f5c7c9576322720bddb6c1486f7b719074042333983e30f80bc1501ce"
+  },
+  "original_failed_episode": {
+    "job_id": "1a24211bb7d-e37d-ab2e",
+    "source_commit": "60066e51a9b2eb1dd1107f0b167753b6d2333129",
+    "original_result_sha256": "a2d30919abeecf38f9e49b6a0d11f6a09f46a4b9e4855d7eb3635856733dae4a",
+    "completed": 479,
+    "unknown": 1,
+    "not_attempted": 144,
+    "denominator": 624,
+    "retained": true,
+    "reclassified": false
+  },
+  "revision_scope": "Append/dirty-row projection work and separately observed projection costs only. All full-byte, owner, package, runtime, IFUNC, input, layout and proof checks remain.",
+  "mutation_contract": {
+    "commands": "new append and the most recent command tail",
+    "cases": "current index or explicit batch dirty indices",
+    "receipt_archive": "append only",
+    "runtime_observations": "append only",
+    "final_save": "complete full scan of every list value",
+    "failed_write": "never advance committed hashes or sequence"
+  },
+  "budgets": {
+    "cleanup_seconds": 3,
+    "command_dispatch_rule": "min(original requested seconds, floor((original episode deadline-current monotonic_ns)/1e9)-3-60), refusing if below1",
+    "episode_includes_source_package_preparation": true,
+    "final_readback_reserve_seconds": 60,
+    "native_internal_proof_milliseconds": 10000,
+    "new_episode_seconds": 600,
+    "no_deadline_as_terminal": true,
+    "old_maintenance_budgets_changed": false,
+    "original_command_max_seconds": 120,
+    "tool_identity_max_seconds": 10
+  },
+  "inventory": {
+    "calls": "original fixed scalar 10000000; spans 100000 through length257, 10000 through4097, else1000",
+    "lengths": [
+      0,
+      1,
+      7,
+      15,
+      16,
+      17,
+      31,
+      32,
+      33,
+      63,
+      64,
+      65,
+      127,
+      128,
+      129,
+      255,
+      256,
+      257,
+      4095,
+      4096,
+      4097,
+      65535,
+      65536
+    ],
+    "new_rows": 624,
+    "new_samples": 13104,
+    "old_rows_retained_unchanged": 2489,
+    "old_unsupported_rows_retained": 1242,
+    "primary_scalar_rows": 3,
+    "replacement_retry_or_removal": false,
+    "samples_per_case": 21,
+    "secondary_legacy_malloc_rows": 207,
+    "strict_primary_controlled_layout_spans": 414,
+    "strict_primary_rows": 417,
+    "total_denominator": 3113,
+    "warmup_batches": 3
+  },
+  "ordering": {
+    "arms": [
+      "cpp-sse2",
+      "rust-sse2",
+      "hia-sse2"
+    ],
+    "freeze_before_measurement": true,
+    "keys": "[sse2-v1,original_phase,mode,new_arm,length,layout]",
+    "no_timing_based_selection": true,
+    "rule": "Take all208 original Rust rows in the exact existing profile order. For group g, dispatch ARMS[(g+position)%3] at position0,1,2. Append these624 new keys after all2489 old rows, which remain unattempted/unsupported."
+  },
+  "package": {
+    "bytes": 314617743,
+    "different_same_source_packages_not_substitutable": true,
+    "members": 369,
+    "sha256": "379b6828bbd73513ad420a99e108cb75ab9eb578d4611f6cd1a7a3a3dbd19bc0"
+  },
+  "primary_comparison": {
+    "arms": [
+      "cpp-sse2",
+      "rust-sse2",
+      "hia-sse2"
+    ],
+    "cpp_flags": [
+      "-O3",
+      "-march=x86-64",
+      "-fPIC",
+      "-shared",
+      "-std=c++17"
+    ],
+    "erms_and_fsrm_preferences_not_disabled": true,
+    "glibc_tunables": "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX512DQ,-AVX512CD,-AVX512ER,-AVX512PF,-AVX_Fast_Unaligned_Load,-SSSE3,-SSE4_1,-SSE4_2,-FMA,-FMA4,-BMI1,-BMI2,-LZCNT,-MOVBE,-POPCNT,-RTM",
+    "glibc_version": "2.43",
+    "legacy_malloc_rows": "all 207 retained and measured as controls, not strict-layout superiority evidence",
+    "measured_input_groups": 208,
+    "new_keys_only": true,
+    "old_native_ceiling_domain_retained_as_unattempted": true,
+    "optimized_ordinary_reference_sources_unchanged": true,
+    "ordering": "original Rust row order; group g uses ARMS[(g+position)%3]",
+    "policy": "fixed x86-64/SSE2 compiler target and actual SSE2-or-REP-MOVSB libc dispatch",
+    "primary_fixed_layout_groups": 138,
+    "primary_rule": "controlled-layout spans plus the separately identified scalar group",
+    "primary_scalar_groups": 1,
+    "rust_flags": [
+      "--crate-type",
+      "cdylib",
+      "--edition=2021",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=x86-64",
+      "-C",
+      "panic=abort"
+    ]
+  },
+  "cost_accounting": {
+    "new_category": "projection_serialization_and_io",
+    "actual_endpoints": true,
+    "category_intervals_may_overlap": true,
+    "interval_union_avoids_double_counting": true,
+    "final_projection_and_result_serialization_excluded_from_projection_subcost": true,
+    "complete_economic_cost": null
+  },
+  "new_episode_policy": {
+    "requires_separate_frozen_source_request": true,
+    "original_failed_episode_is_not_replayed": true,
+    "no_old_gap_filled_from_new_run": true,
+    "source_revisions_reported_separately": true,
+    "same_fixed_budget_and_domain": true,
+    "host_exclusivity_proved": false,
+    "provider_calls": 0,
+    "private_tasks_read": 0,
+    "whole_study_qualified": false
+  },
+  "root_source_review_git_blob": "f03f50ad00237f3686c7d6393fb652e541766017"
+}
