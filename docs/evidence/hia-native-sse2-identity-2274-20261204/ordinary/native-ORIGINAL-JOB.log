@@ -1,0 +1,2579 @@
+﻿2026-12-04T15:52:50.1408186Z Current runner version: '2.338.2'
+2026-12-04T15:52:50.1428100Z ##[group]Runner Image Provisioner
+2026-12-04T15:52:50.1428851Z Hosted Compute Agent
+2026-12-04T15:52:50.1429258Z Version: 20261111.635
+2026-12-04T15:52:50.1429703Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T15:52:50.1430208Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T15:52:50.1430678Z Worker ID: {e7da4413-771f-4559-ba52-db071efac6ea}
+2026-12-04T15:52:50.1431180Z Region: westus2
+2026-12-04T15:52:50.1431545Z Cloud: Azure
+2026-12-04T15:52:50.1431903Z ##[endgroup]
+2026-12-04T15:52:50.1432868Z ##[group]Operating System
+2026-12-04T15:52:50.1433283Z Ubuntu
+2026-12-04T15:52:50.1433635Z 26.04.1
+2026-12-04T15:52:50.1433975Z LTS
+2026-12-04T15:52:50.1434309Z ##[endgroup]
+2026-12-04T15:52:50.1434676Z ##[group]Runner Image
+2026-12-04T15:52:50.1435087Z Image: ubuntu-26.04
+2026-12-04T15:52:50.1435470Z Version: 20261129.15.1
+2026-12-04T15:52:50.1436339Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T15:52:50.1437382Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T15:52:50.1438050Z ##[endgroup]
+2026-12-04T15:52:50.1439030Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T15:52:50.1440381Z Contents: read
+2026-12-04T15:52:50.1440785Z Metadata: read
+2026-12-04T15:52:50.1441169Z Packages: read
+2026-12-04T15:52:50.1441536Z ##[endgroup]
+2026-12-04T15:52:50.1443034Z Secret source: Actions
+2026-12-04T15:52:50.1443661Z Cache mode: write
+2026-12-04T15:52:50.1444136Z Prepare workflow directory
+2026-12-04T15:52:50.1893897Z Prepare all required actions
+2026-12-04T15:52:50.1949528Z Getting action download info
+2026-12-04T15:52:50.5099143Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T15:52:51.0063749Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-04T15:52:51.0924131Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T15:52:51.7285899Z Complete job name: native
+2026-12-04T15:52:51.9362428Z ##[group]Run actions/checkout@v4
+2026-12-04T15:52:51.9363453Z with:
+2026-12-04T15:52:51.9364149Z   repository: TrillionniumFoundation/Hepta
+2026-12-04T15:52:51.9371457Z   token: ***
+2026-12-04T15:52:51.9372097Z   ssh-strict: true
+2026-12-04T15:52:51.9372755Z   ssh-user: git
+2026-12-04T15:52:51.9373429Z   persist-credentials: true
+2026-12-04T15:52:51.9374179Z   clean: true
+2026-12-04T15:52:51.9374853Z   sparse-checkout-cone-mode: true
+2026-12-04T15:52:51.9375642Z   fetch-depth: 1
+2026-12-04T15:52:51.9376287Z   fetch-tags: false
+2026-12-04T15:52:51.9376951Z   show-progress: true
+2026-12-04T15:52:51.9377634Z   lfs: false
+2026-12-04T15:52:51.9378263Z   submodules: false
+2026-12-04T15:52:51.9379031Z   set-safe-directory: true
+2026-12-04T15:52:51.9379804Z   allow-unsafe-pr-checkout: false
+2026-12-04T15:52:51.9380759Z env:
+2026-12-04T15:52:51.9381561Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:52:51.9382613Z ##[endgroup]
+2026-12-04T15:52:52.4021433Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-04T15:52:52.4024342Z ##[group]Getting Git version info
+2026-12-04T15:52:52.4025489Z Working directory is '/home/runner/work/Hepta/Hepta'
+2026-12-04T15:52:52.4026939Z [command]/usr/bin/git version
+2026-12-04T15:52:52.4038876Z git version 2.56.1
+2026-12-04T15:52:52.4060628Z ##[endgroup]
+2026-12-04T15:52:52.4076451Z Temporarily overriding HOME='/home/runner/work/_temp/0febf53e-026f-404d-8903-fdd79c6c2ad4' before making global git config changes
+2026-12-04T15:52:52.4079915Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T15:52:52.4082528Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-04T15:52:52.4151425Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2026-12-04T15:52:52.4154753Z ##[group]Initializing the repository
+2026-12-04T15:52:52.4158743Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2026-12-04T15:52:52.4266218Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T15:52:52.4267833Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T15:52:52.4269697Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T15:52:52.4270814Z hint: call:
+2026-12-04T15:52:52.4271482Z hint:
+2026-12-04T15:52:52.4272281Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T15:52:52.4273194Z hint:
+2026-12-04T15:52:52.4274289Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T15:52:52.4276342Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T15:52:52.4277964Z hint:
+2026-12-04T15:52:52.4283186Z hint: 	git branch -m <name>
+2026-12-04T15:52:52.4283939Z hint:
+2026-12-04T15:52:52.4284875Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T15:52:52.4286560Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2026-12-04T15:52:52.4290395Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-04T15:52:52.4363305Z ##[endgroup]
+2026-12-04T15:52:52.4364955Z ##[group]Disabling automatic garbage collection
+2026-12-04T15:52:52.4376040Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T15:52:52.4411502Z ##[endgroup]
+2026-12-04T15:52:52.4413349Z ##[group]Setting up auth
+2026-12-04T15:52:52.4421674Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T15:52:52.4470493Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T15:52:52.5372151Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T15:52:52.5411093Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T15:52:52.5661699Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T15:52:52.5693292Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T15:52:52.5934583Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T15:52:52.6080757Z ##[endgroup]
+2026-12-04T15:52:52.6082595Z ##[group]Fetching the repository
+2026-12-04T15:52:52.6091686Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2274ed711e8e9141dd4175b7dbe539c28f20eb28:refs/remotes/origin/research/hia-native-sse2-source-identity-v1-20261204-b1359
+2026-12-04T15:53:10.4262913Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-04T15:53:10.4269782Z  * [new ref]         2274ed711e8e9141dd4175b7dbe539c28f20eb28 -> origin/research/hia-native-sse2-source-identity-v1-20261204-b1359
+2026-12-04T15:53:10.4271677Z ##[endgroup]
+2026-12-04T15:53:10.4272181Z ##[group]Determining the checkout info
+2026-12-04T15:53:10.4272551Z ##[endgroup]
+2026-12-04T15:53:10.4276648Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T15:53:10.4328488Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T15:53:10.4360682Z ##[group]Checking out the ref
+2026-12-04T15:53:10.4370167Z [command]/usr/bin/git checkout --progress --force -B research/hia-native-sse2-source-identity-v1-20261204-b1359 refs/remotes/origin/research/hia-native-sse2-source-identity-v1-20261204-b1359
+2026-12-04T15:53:11.4578500Z Updating files:  33% (2939/8736)
+2026-12-04T15:53:11.4873786Z Updating files:  34% (2971/8736)
+2026-12-04T15:53:11.5212634Z Updating files:  35% (3058/8736)
+2026-12-04T15:53:11.5554914Z Updating files:  36% (3145/8736)
+2026-12-04T15:53:11.5770094Z Updating files:  37% (3233/8736)
+2026-12-04T15:53:11.5962994Z Updating files:  38% (3320/8736)
+2026-12-04T15:53:11.6032422Z Updating files:  39% (3408/8736)
+2026-12-04T15:53:11.6078683Z Updating files:  40% (3495/8736)
+2026-12-04T15:53:11.6140137Z Updating files:  41% (3582/8736)
+2026-12-04T15:53:11.6189462Z Updating files:  42% (3670/8736)
+2026-12-04T15:53:11.6247406Z Updating files:  43% (3757/8736)
+2026-12-04T15:53:11.6308463Z Updating files:  44% (3844/8736)
+2026-12-04T15:53:11.6385838Z Updating files:  45% (3932/8736)
+2026-12-04T15:53:11.6462239Z Updating files:  46% (4019/8736)
+2026-12-04T15:53:11.6679405Z Updating files:  47% (4106/8736)
+2026-12-04T15:53:11.6718972Z Updating files:  48% (4194/8736)
+2026-12-04T15:53:11.6852417Z Updating files:  49% (4281/8736)
+2026-12-04T15:53:11.7118940Z Updating files:  50% (4368/8736)
+2026-12-04T15:53:11.7194682Z Updating files:  51% (4456/8736)
+2026-12-04T15:53:11.7310002Z Updating files:  52% (4543/8736)
+2026-12-04T15:53:11.7383400Z Updating files:  53% (4631/8736)
+2026-12-04T15:53:11.7498211Z Updating files:  54% (4718/8736)
+2026-12-04T15:53:11.7588635Z Updating files:  55% (4805/8736)
+2026-12-04T15:53:11.7667386Z Updating files:  56% (4893/8736)
+2026-12-04T15:53:11.7734006Z Updating files:  57% (4980/8736)
+2026-12-04T15:53:11.7796934Z Updating files:  58% (5067/8736)
+2026-12-04T15:53:11.7865269Z Updating files:  59% (5155/8736)
+2026-12-04T15:53:11.7927661Z Updating files:  60% (5242/8736)
+2026-12-04T15:53:11.7982337Z Updating files:  61% (5329/8736)
+2026-12-04T15:53:11.8043274Z Updating files:  62% (5417/8736)
+2026-12-04T15:53:11.8100869Z Updating files:  63% (5504/8736)
+2026-12-04T15:53:11.8167409Z Updating files:  64% (5592/8736)
+2026-12-04T15:53:11.8234520Z Updating files:  65% (5679/8736)
+2026-12-04T15:53:11.8308968Z Updating files:  66% (5766/8736)
+2026-12-04T15:53:11.8365237Z Updating files:  67% (5854/8736)
+2026-12-04T15:53:11.8417055Z Updating files:  68% (5941/8736)
+2026-12-04T15:53:11.8470732Z Updating files:  69% (6028/8736)
+2026-12-04T15:53:11.8529491Z Updating files:  70% (6116/8736)
+2026-12-04T15:53:11.8588939Z Updating files:  71% (6203/8736)
+2026-12-04T15:53:11.8640037Z Updating files:  72% (6290/8736)
+2026-12-04T15:53:11.8693855Z Updating files:  73% (6378/8736)
+2026-12-04T15:53:11.8760765Z Updating files:  74% (6465/8736)
+2026-12-04T15:53:11.8812981Z Updating files:  75% (6552/8736)
+2026-12-04T15:53:11.8863442Z Updating files:  76% (6640/8736)
+2026-12-04T15:53:11.8915574Z Updating files:  77% (6727/8736)
+2026-12-04T15:53:11.8971196Z Updating files:  78% (6815/8736)
+2026-12-04T15:53:11.9028756Z Updating files:  79% (6902/8736)
+2026-12-04T15:53:11.9082416Z Updating files:  80% (6989/8736)
+2026-12-04T15:53:11.9144193Z Updating files:  81% (7077/8736)
+2026-12-04T15:53:11.9209847Z Updating files:  82% (7164/8736)
+2026-12-04T15:53:11.9273353Z Updating files:  83% (7251/8736)
+2026-12-04T15:53:11.9328869Z Updating files:  84% (7339/8736)
+2026-12-04T15:53:11.9371989Z Updating files:  85% (7426/8736)
+2026-12-04T15:53:11.9431109Z Updating files:  86% (7513/8736)
+2026-12-04T15:53:11.9473203Z Updating files:  87% (7601/8736)
+2026-12-04T15:53:11.9516331Z Updating files:  88% (7688/8736)
+2026-12-04T15:53:11.9557519Z Updating files:  89% (7776/8736)
+2026-12-04T15:53:11.9622834Z Updating files:  90% (7863/8736)
+2026-12-04T15:53:11.9681107Z Updating files:  91% (7950/8736)
+2026-12-04T15:53:11.9738782Z Updating files:  92% (8038/8736)
+2026-12-04T15:53:11.9806648Z Updating files:  93% (8125/8736)
+2026-12-04T15:53:11.9873411Z Updating files:  94% (8212/8736)
+2026-12-04T15:53:11.9921293Z Updating files:  95% (8300/8736)
+2026-12-04T15:53:11.9981303Z Updating files:  96% (8387/8736)
+2026-12-04T15:53:12.0039811Z Updating files:  97% (8474/8736)
+2026-12-04T15:53:12.0101531Z Updating files:  98% (8562/8736)
+2026-12-04T15:53:12.0175992Z Updating files:  99% (8649/8736)
+2026-12-04T15:53:12.0176334Z Updating files: 100% (8736/8736)
+2026-12-04T15:53:12.0176568Z Updating files: 100% (8736/8736), done.
+2026-12-04T15:53:12.0247169Z Switched to a new branch 'research/hia-native-sse2-source-identity-v1-20261204-b1359'
+2026-12-04T15:53:12.0252863Z branch 'research/hia-native-sse2-source-identity-v1-20261204-b1359' set up to track 'origin/research/hia-native-sse2-source-identity-v1-20261204-b1359'.
+2026-12-04T15:53:12.0332556Z ##[endgroup]
+2026-12-04T15:53:12.0378908Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T15:53:12.0400866Z 2274ed711e8e9141dd4175b7dbe539c28f20eb28
+2026-12-04T15:53:12.0626608Z ##[group]Run actions/setup-python@v5
+2026-12-04T15:53:12.0626835Z with:
+2026-12-04T15:53:12.0627021Z   python-version: 3.14
+2026-12-04T15:53:12.0627206Z   check-latest: false
+2026-12-04T15:53:12.0629340Z   token: ***
+2026-12-04T15:53:12.0629525Z   update-environment: true
+2026-12-04T15:53:12.0629727Z   allow-prereleases: false
+2026-12-04T15:53:12.0629913Z   freethreaded: false
+2026-12-04T15:53:12.0630096Z env:
+2026-12-04T15:53:12.0630320Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:53:12.0630592Z ##[endgroup]
+2026-12-04T15:53:12.1717733Z ##[group]Installed versions
+2026-12-04T15:53:12.1809078Z (node:2202) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:53:12.1809821Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:53:12.1820732Z Successfully set up CPython (3.14.10)
+2026-12-04T15:53:12.1822538Z ##[endgroup]
+2026-12-04T15:53:12.1957780Z ##[group]Run set -euo pipefail
+2026-12-04T15:53:12.1958131Z [36;1mset -euo pipefail[0m
+2026-12-04T15:53:12.1958843Z [36;1mcurl --fail --location --retry 3 --output "$RUNNER_TEMP/hia-llvm.asc" https://apt.llvm.org/llvm-snapshot.gpg.key[0m
+2026-12-04T15:53:12.1959599Z [36;1mfingerprint=$(gpg --show-keys --with-colons "$RUNNER_TEMP/hia-llvm.asc" | awk -F: '$1 == "fpr" { print $10; exit }')[0m
+2026-12-04T15:53:12.1960109Z [36;1mtest "$fingerprint" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421[0m
+2026-12-04T15:53:12.1960618Z [36;1msudo install -m 0644 "$RUNNER_TEMP/hia-llvm.asc" /usr/share/keyrings/hia-llvm.asc[0m
+2026-12-04T15:53:12.1961440Z [36;1mprintf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main' | sudo tee /etc/apt/sources.list.d/hia-llvm20.list[0m
+2026-12-04T15:53:12.1962108Z [36;1msudo apt-get update[0m
+2026-12-04T15:53:12.1962432Z [36;1msudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace[0m
+2026-12-04T15:53:12.1963004Z [36;1mprintf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"[0m
+2026-12-04T15:53:12.2080942Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:53:12.2081252Z env:
+2026-12-04T15:53:12.2081694Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:53:12.2082429Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:12.2083197Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:53:12.2083903Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:12.2084606Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:12.2085241Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:12.2085902Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:53:12.2086488Z ##[endgroup]
+2026-12-04T15:53:12.2283719Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+2026-12-04T15:53:12.2284668Z                                  Dload  Upload  Total   Spent   Left   Speed
+2026-12-04T15:53:12.2285065Z 
+2026-12-04T15:53:12.2627313Z   0      0   0      0   0      0      0      0                              0
+2026-12-04T15:53:12.2627961Z 100   3167 100   3167   0      0  90906      0                              0
+2026-12-04T15:53:12.2628663Z 100   3167 100   3167   0      0  90729      0                              0
+2026-12-04T15:53:12.2629270Z 100   3167 100   3167   0      0  90529      0                              0
+2026-12-04T15:53:12.3108581Z gpg: directory '/home/runner/.gnupg' created
+2026-12-04T15:53:12.3111819Z gpg: keybox '/home/runner/.gnupg/pubring.kbx' created
+2026-12-04T15:53:12.3315832Z gpg: /home/runner/.gnupg/trustdb.gpg: trustdb created
+2026-12-04T15:53:12.3510007Z deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main
+2026-12-04T15:53:12.6052368Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-04T15:53:12.7030831Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+2026-12-04T15:53:12.7051021Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+2026-12-04T15:53:12.7061681Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+2026-12-04T15:53:12.7084922Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+2026-12-04T15:53:12.7101775Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+2026-12-04T15:53:12.7314589Z Get:7 https://apt.llvm.org/noble llvm-toolchain-noble-20 InRelease [5554 B]
+2026-12-04T15:53:12.9396631Z Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [182 kB]
+2026-12-04T15:53:12.9536795Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [939 kB]
+2026-12-04T15:53:12.9568153Z Get:17 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [197 kB]
+2026-12-04T15:53:12.9584866Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [209 kB]
+2026-12-04T15:53:12.9599562Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [438 kB]
+2026-12-04T15:53:12.9651289Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [142 kB]
+2026-12-04T15:53:12.9655960Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [662 kB]
+2026-12-04T15:53:12.9677016Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [136 kB]
+2026-12-04T15:53:12.9684933Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [29.7 kB]
+2026-12-04T15:53:12.9692596Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [4468 B]
+2026-12-04T15:53:12.9700018Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [780 kB]
+2026-12-04T15:53:12.9732518Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [170 kB]
+2026-12-04T15:53:12.9756978Z Get:26 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 Packages [13.2 kB]
+2026-12-04T15:53:13.0159698Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [250 kB]
+2026-12-04T15:53:13.0173438Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [83.9 kB]
+2026-12-04T15:53:13.0480008Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [647 kB]
+2026-12-04T15:53:13.0509677Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [134 kB]
+2026-12-04T15:53:13.0522690Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+2026-12-04T15:53:13.0534454Z Get:25 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+2026-12-04T15:53:18.1241045Z Fetched 5471 kB in 1s (8199 kB/s)
+2026-12-04T15:53:18.6882321Z Reading package lists...
+2026-12-04T15:53:18.7169114Z Reading package lists...
+2026-12-04T15:53:18.8639464Z Building dependency tree...
+2026-12-04T15:53:18.8645580Z Reading state information...
+2026-12-04T15:53:18.8950884Z binutils is already the newest version (2.46-3ubuntu2.1).
+2026-12-04T15:53:18.8951646Z gcc is already the newest version (4:15.2.0-5ubuntu1).
+2026-12-04T15:53:18.8952173Z clang-20 is already the newest version (1:20.1.8-2ubuntu8).
+2026-12-04T15:53:18.8952763Z libclang-rt-20-dev is already the newest version (1:20.1.8-2ubuntu8).
+2026-12-04T15:53:18.8953761Z libclang-rt-20-dev set to manually installed.
+2026-12-04T15:53:18.8954293Z strace is already the newest version (6.19+ds-0ubuntu5).
+2026-12-04T15:53:18.8954815Z strace set to manually installed.
+2026-12-04T15:53:18.9509106Z Solving dependencies...
+2026-12-04T15:53:19.0747234Z 0 upgraded, 0 newly installed, 0 to remove and 62 not upgraded.
+2026-12-04T15:53:19.0803526Z ##[group]Run python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+2026-12-04T15:53:19.0804232Z [36;1mpython -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0[0m
+2026-12-04T15:53:19.0835356Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:53:19.0835736Z env:
+2026-12-04T15:53:19.0836135Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:53:19.0836581Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:19.0836999Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:53:19.0837497Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:19.0837957Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:19.0838602Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:19.0839004Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:53:19.0839503Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:53:19.0839798Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:53:19.0840108Z ##[endgroup]
+2026-12-04T15:53:22.3416093Z Collecting setuptools==78.1.1
+2026-12-04T15:53:22.3718546Z   Downloading setuptools-78.1.1-py3-none-any.whl.metadata (6.5 kB)
+2026-12-04T15:53:22.3949944Z Collecting wheel==0.46.3
+2026-12-04T15:53:22.4011310Z   Downloading wheel-0.46.3-py3-none-any.whl.metadata (2.4 kB)
+2026-12-04T15:53:22.4236565Z Collecting z3-solver==4.15.4.0
+2026-12-04T15:53:22.4301038Z   Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (602 bytes)
+2026-12-04T15:53:22.4644143Z Collecting jsonschema==4.26.0
+2026-12-04T15:53:22.4715020Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T15:53:22.4880669Z Collecting packaging>=24.0 (from wheel==0.46.3)
+2026-12-04T15:53:22.4948903Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T15:53:22.5116898Z Collecting attrs>=22.2.0 (from jsonschema==4.26.0)
+2026-12-04T15:53:22.5177920Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-12-04T15:53:22.5308756Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0)
+2026-12-04T15:53:22.5383717Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-04T15:53:22.5552987Z Collecting referencing>=0.28.4 (from jsonschema==4.26.0)
+2026-12-04T15:53:22.5615176Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T15:53:22.7345168Z Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+2026-12-04T15:53:22.7411980Z   Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+2026-12-04T15:53:22.7669842Z Downloading setuptools-78.1.1-py3-none-any.whl (1.3 MB)
+2026-12-04T15:53:22.8033819Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 79.5 MB/s  0:00:00
+2026-12-04T15:53:22.8109200Z Downloading wheel-0.46.3-py3-none-any.whl (30 kB)
+2026-12-04T15:53:22.8187233Z Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (29.3 MB)
+2026-12-04T15:53:23.1363663Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.3/29.3 MB 92.3 MB/s  0:00:00
+2026-12-04T15:53:23.1430056Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2026-12-04T15:53:23.1524223Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-04T15:53:23.1601401Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-04T15:53:23.1683520Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T15:53:23.1765440Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-04T15:53:23.2093701Z Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+2026-12-04T15:53:23.4341150Z Installing collected packages: z3-solver, setuptools, rpds-py, packaging, attrs, wheel, referencing, jsonschema-specifications, jsonschema
+2026-12-04T15:53:24.9133449Z 
+2026-12-04T15:53:24.9147084Z Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 packaging-26.4 referencing-0.37.0 rpds-py-2026.9.1 setuptools-78.1.1 wheel-0.46.3 z3-solver-4.15.4.0
+2026-12-04T15:53:24.9867381Z ##[group]Run set -euo pipefail
+2026-12-04T15:53:24.9867806Z [36;1mset -euo pipefail[0m
+2026-12-04T15:53:24.9868107Z [36;1mcargo --version[0m
+2026-12-04T15:53:24.9868609Z [36;1mrustc --version[0m
+2026-12-04T15:53:24.9869037Z [36;1msha256sum rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock > "$RUNNER_TEMP/hia-rust-caller-inputs.sha256"[0m
+2026-12-04T15:53:24.9869586Z [36;1mcargo fetch --locked --manifest-path rust/hia-core-shadow/Cargo.toml[0m
+2026-12-04T15:53:24.9869990Z [36;1msha256sum --check "$RUNNER_TEMP/hia-rust-caller-inputs.sha256"[0m
+2026-12-04T15:53:24.9870419Z [36;1mgit diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock[0m
+2026-12-04T15:53:24.9900543Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:53:24.9900744Z env:
+2026-12-04T15:53:24.9900967Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:53:24.9901302Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:24.9901673Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:53:24.9902002Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:24.9902291Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:24.9902577Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:24.9902864Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:53:24.9903131Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:53:24.9903326Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:53:24.9903518Z ##[endgroup]
+2026-12-04T15:53:25.0919952Z cargo 1.100.1 (3acc79c0c 2026-11-05)
+2026-12-04T15:53:25.1221740Z rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-04T15:53:25.1895537Z     Updating crates.io index
+2026-12-04T15:53:25.6713990Z  Downloading crates ...
+2026-12-04T15:53:25.7187264Z   Downloaded typenum v1.20.1
+2026-12-04T15:53:25.7226737Z   Downloaded digest v0.10.7
+2026-12-04T15:53:25.7242035Z   Downloaded crypto-common v0.1.7
+2026-12-04T15:53:25.7251998Z   Downloaded generic-array v0.14.7
+2026-12-04T15:53:25.7263215Z   Downloaded sha2 v0.10.9
+2026-12-04T15:53:25.7297721Z   Downloaded cpufeatures v0.2.17
+2026-12-04T15:53:25.7298166Z   Downloaded cfg-if v1.0.5
+2026-12-04T15:53:25.7307916Z   Downloaded version_check v0.9.5
+2026-12-04T15:53:25.7318571Z   Downloaded itoa v1.0.18
+2026-12-04T15:53:25.7339069Z   Downloaded quote v1.0.47
+2026-12-04T15:53:25.7356725Z   Downloaded zmij v1.0.23
+2026-12-04T15:53:25.7373184Z   Downloaded block-buffer v0.10.4
+2026-12-04T15:53:25.7381373Z   Downloaded memchr v2.8.3
+2026-12-04T15:53:25.7426853Z   Downloaded serde_derive v1.0.229
+2026-12-04T15:53:25.7450526Z   Downloaded unicode-ident v1.0.27
+2026-12-04T15:53:25.7472028Z   Downloaded serde v1.0.229
+2026-12-04T15:53:25.7499305Z   Downloaded serde_core v1.0.229
+2026-12-04T15:53:25.7520543Z   Downloaded proc-macro2 v1.0.107
+2026-12-04T15:53:25.7543233Z   Downloaded serde_json v1.0.154
+2026-12-04T15:53:25.7600933Z   Downloaded syn v3.0.9
+2026-12-04T15:53:25.7687090Z   Downloaded libc v0.2.191
+2026-12-04T15:53:25.8346276Z rust/hia-core-shadow/Cargo.toml: OK
+2026-12-04T15:53:25.8346819Z rust/hia-core-shadow/Cargo.lock: OK
+2026-12-04T15:53:25.8409050Z ##[group]Run set -euo pipefail
+2026-12-04T15:53:25.8409311Z [36;1mset -euo pipefail[0m
+2026-12-04T15:53:25.8410500Z [36;1mpython -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'[0m
+2026-12-04T15:53:25.8411986Z [36;1mpython -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-cold.json"[0m
+2026-12-04T15:53:25.8442294Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:53:25.8442499Z env:
+2026-12-04T15:53:25.8442736Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:53:25.8443071Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:25.8443442Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:53:25.8443772Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:25.8444071Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:25.8444365Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:53:25.8444662Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:53:25.8444924Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:53:25.8445116Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:53:25.8445310Z ##[endgroup]
+2026-12-04T15:53:25.8851671Z {"cgroup": {"cpu.pressure": "some avg10=0.18 avg60=0.94 avg300=0.38 total=1486251\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n", "cpu.stat": "usage_usec 33709000\nuser_usec 20490000\nsystem_usec 13219000\nnice_usec 1170000\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"}, "cpu_affinity": [0, 1, 2, 3], "cpu_count": 4, "cpu_model": "AMD EPYC 9V74 80-Core Processor", "load_average": [0.66845703125, 0.17236328125, 0.056640625]}
+2026-12-04T15:54:52.9230019Z Traceback (most recent call last):
+2026-12-04T15:54:52.9242267Z   File "/home/runner/work/Hepta/Hepta/tools/replay_hia_native_cold.py", line 33, in <module>
+2026-12-04T15:54:52.9242871Z     main()
+2026-12-04T15:54:52.9243147Z     ~~~~^^
+2026-12-04T15:54:52.9243659Z   File "/home/runner/work/Hepta/Hepta/tools/replay_hia_native_cold.py", line 26, in main
+2026-12-04T15:54:52.9244208Z     report = replay(args.output)
+2026-12-04T15:54:52.9244740Z   File "/home/runner/work/Hepta/Hepta/tools/replay_hia_native_cold.py", line 19, in replay
+2026-12-04T15:54:52.9245551Z     return replay_native_cold(output)
+2026-12-04T15:54:52.9246200Z   File "/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py", line 681, in replay_native_cold
+2026-12-04T15:54:52.9246902Z     receipt, sources, captured, observer = _invoke_distribution(
+2026-12-04T15:54:52.9247281Z                                            ~~~~~~~~~~~~~~~~~~~~^
+2026-12-04T15:54:52.9247555Z         requested.with_suffix(".native-cold"), cold_only=True)
+2026-12-04T15:54:52.9247839Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:52.9248286Z   File "/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py", line 600, in _invoke_distribution
+2026-12-04T15:54:52.9249004Z     stdout = _native_call(control, "native-owner", command, timeout, observer)
+2026-12-04T15:54:52.9249479Z   File "/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py", line 141, in _native_call
+2026-12-04T15:54:52.9249904Z     _require(child.returncode == 0 and stderr_raw == b"",
+2026-12-04T15:54:52.9250165Z     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:52.9250429Z              "native product construction failed: " + label)
+2026-12-04T15:54:52.9250686Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:52.9251307Z   File "/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py", line 43, in _require
+2026-12-04T15:54:52.9251692Z     raise ValueError(message)
+2026-12-04T15:54:52.9251953Z ValueError: native product construction failed: native-owner
+2026-12-04T15:54:52.9374741Z ##[error]Process completed with exit code 1.
+2026-12-04T15:54:52.9482904Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:54:52.9483299Z with:
+2026-12-04T15:54:52.9483550Z   name: hia-word-memory-v9-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:54:52.9483854Z   if-no-files-found: error
+2026-12-04T15:54:52.9484051Z   include-hidden-files: true
+2026-12-04T15:54:52.9484246Z   retention-days: 7
+2026-12-04T15:54:52.9484591Z   path: /home/runner/work/_temp/hia-word-memory-v9/
+/home/runner/work/_temp/hia-static-budget-word-memory/
+
+2026-12-04T15:54:52.9484967Z   compression-level: 6
+2026-12-04T15:54:52.9485150Z   overwrite: false
+2026-12-04T15:54:52.9485613Z env:
+2026-12-04T15:54:52.9485838Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:52.9486196Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:52.9486538Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:52.9486872Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:52.9487198Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:52.9487489Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:52.9487781Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:52.9488037Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:52.9488225Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:52.9488615Z ##[endgroup]
+2026-12-04T15:54:53.0867511Z (node:3380) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:54:53.0868234Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:54:53.0902684Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:54:53.0908420Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:54:53.0923465Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-word-memory-v9/
+/home/runner/work/_temp/hia-static-budget-word-memory/. No artifacts will be uploaded.
+2026-12-04T15:54:53.1060081Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:54:53.1060324Z with:
+2026-12-04T15:54:53.1060615Z   name: hia-vm-integer-divrem-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:54:53.1060956Z   if-no-files-found: error
+2026-12-04T15:54:53.1061155Z   include-hidden-files: true
+2026-12-04T15:54:53.1061347Z   retention-days: 7
+2026-12-04T15:54:53.1062153Z   path: /home/runner/work/_temp/hia-vm-integer-divrem/
+/home/runner/work/_temp/hia-vm-integer-divrem-native/
+/home/runner/work/_temp/hia-vm-integer-divrem-native.log
+/home/runner/work/_temp/hia-vm-integer-divrem-READBACK.json
+/home/runner/work/_temp/hia-vm-integer-divrem-readback.log
+
+2026-12-04T15:54:53.1062995Z   compression-level: 6
+2026-12-04T15:54:53.1063173Z   overwrite: false
+2026-12-04T15:54:53.1063335Z env:
+2026-12-04T15:54:53.1063546Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:53.1063865Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.1064232Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:53.1064556Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.1064945Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.1065233Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.1066164Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:53.1066449Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.1066643Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.1066836Z ##[endgroup]
+2026-12-04T15:54:53.2501927Z (node:3392) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:54:53.2502504Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:54:53.2544820Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:54:53.2572867Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:54:53.2578059Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-vm-integer-divrem/
+/home/runner/work/_temp/hia-vm-integer-divrem-native/
+/home/runner/work/_temp/hia-vm-integer-divrem-native.log
+/home/runner/work/_temp/hia-vm-integer-divrem-READBACK.json
+/home/runner/work/_temp/hia-vm-integer-divrem-readback.log. No artifacts will be uploaded.
+2026-12-04T15:54:53.2753691Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:54:53.2754060Z with:
+2026-12-04T15:54:53.2754534Z   name: hia-vm-integer-arithmetic-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:54:53.2755120Z   if-no-files-found: error
+2026-12-04T15:54:53.2755647Z   include-hidden-files: true
+2026-12-04T15:54:53.2755957Z   retention-days: 7
+2026-12-04T15:54:53.2757477Z   path: /home/runner/work/_temp/hia-vm-integer-arithmetic/
+/home/runner/work/_temp/hia-vm-integer-arithmetic-native/
+/home/runner/work/_temp/hia-vm-integer-arithmetic-native.log
+/home/runner/work/_temp/hia-vm-integer-arithmetic-READBACK.json
+/home/runner/work/_temp/hia-vm-integer-arithmetic-readback.log
+
+2026-12-04T15:54:53.2759292Z   compression-level: 6
+2026-12-04T15:54:53.2759578Z   overwrite: false
+2026-12-04T15:54:53.2759821Z env:
+2026-12-04T15:54:53.2760157Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:53.2760714Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.2761245Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:53.2761775Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.2762256Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.2762704Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.2763156Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:53.2763566Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.2763850Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.2764131Z ##[endgroup]
+2026-12-04T15:54:53.4444099Z (node:3404) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:54:53.4444999Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:54:53.4551740Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:54:53.4567229Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:54:53.4583924Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-vm-integer-arithmetic/
+/home/runner/work/_temp/hia-vm-integer-arithmetic-native/
+/home/runner/work/_temp/hia-vm-integer-arithmetic-native.log
+/home/runner/work/_temp/hia-vm-integer-arithmetic-READBACK.json
+/home/runner/work/_temp/hia-vm-integer-arithmetic-readback.log. No artifacts will be uploaded.
+2026-12-04T15:54:53.4842166Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:54:53.4842555Z with:
+2026-12-04T15:54:53.4843019Z   name: hia-vm-integer-scalar-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:54:53.4843582Z   if-no-files-found: error
+2026-12-04T15:54:53.4843890Z   include-hidden-files: true
+2026-12-04T15:54:53.4844267Z   retention-days: 7
+2026-12-04T15:54:53.4845707Z   path: /home/runner/work/_temp/hia-vm-integer-scalar/
+/home/runner/work/_temp/hia-vm-integer-scalar-native/
+/home/runner/work/_temp/hia-vm-integer-scalar-native.log
+/home/runner/work/_temp/hia-vm-integer-scalar-READBACK.json
+/home/runner/work/_temp/hia-vm-integer-scalar-readback.log
+
+2026-12-04T15:54:53.4847189Z   compression-level: 6
+2026-12-04T15:54:53.4847473Z   overwrite: false
+2026-12-04T15:54:53.4847726Z env:
+2026-12-04T15:54:53.4848064Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:53.4848729Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.4849570Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:53.4850122Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.4850600Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.4851067Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.4851551Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:53.4851975Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.4852274Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.4852591Z ##[endgroup]
+2026-12-04T15:54:53.6579821Z (node:3416) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:54:53.6580817Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:54:53.6633544Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:54:53.6642546Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:54:53.6648162Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-vm-integer-scalar/
+/home/runner/work/_temp/hia-vm-integer-scalar-native/
+/home/runner/work/_temp/hia-vm-integer-scalar-native.log
+/home/runner/work/_temp/hia-vm-integer-scalar-READBACK.json
+/home/runner/work/_temp/hia-vm-integer-scalar-readback.log. No artifacts will be uploaded.
+2026-12-04T15:54:53.6778271Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:54:53.6778702Z with:
+2026-12-04T15:54:53.6779000Z   name: hia-executable-capture-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:54:53.6779356Z   if-no-files-found: error
+2026-12-04T15:54:53.6779557Z   include-hidden-files: true
+2026-12-04T15:54:53.6779753Z   retention-days: 7
+2026-12-04T15:54:53.6780620Z   path: /home/runner/work/_temp/hia-executable-capture/
+/home/runner/work/_temp/hia-executable-capture-native/
+/home/runner/work/_temp/hia-executable-capture-receipt-native/
+/home/runner/work/_temp/hia-executable-capture-native.log
+/home/runner/work/_temp/hia-executable-capture-receipt-native.log
+
+2026-12-04T15:54:53.6781532Z   compression-level: 6
+2026-12-04T15:54:53.6781710Z   overwrite: false
+2026-12-04T15:54:53.6781873Z env:
+2026-12-04T15:54:53.6782087Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:53.6782412Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.6782756Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:53.6783081Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.6783375Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.6783663Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.6783959Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:53.6784213Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.6784409Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.6784599Z ##[endgroup]
+2026-12-04T15:54:53.8186063Z (node:3428) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:54:53.8187565Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:54:53.8257634Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:54:53.8266152Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:54:53.8270354Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-executable-capture/
+/home/runner/work/_temp/hia-executable-capture-native/
+/home/runner/work/_temp/hia-executable-capture-receipt-native/
+/home/runner/work/_temp/hia-executable-capture-native.log
+/home/runner/work/_temp/hia-executable-capture-receipt-native.log. No artifacts will be uploaded.
+2026-12-04T15:54:53.8623158Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:54:53.8623573Z with:
+2026-12-04T15:54:53.8623856Z   name: hia-native-admission-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:54:53.8624206Z   if-no-files-found: error
+2026-12-04T15:54:53.8624394Z   retention-days: 7
+2026-12-04T15:54:53.8624572Z   include-hidden-files: true
+2026-12-04T15:54:53.8624991Z   path: /home/runner/work/_temp/hia-native-admission-native/
+/home/runner/work/_temp/hia-native-admission-native.log
+
+2026-12-04T15:54:53.8625408Z   compression-level: 6
+2026-12-04T15:54:53.8625587Z   overwrite: false
+2026-12-04T15:54:53.8625751Z env:
+2026-12-04T15:54:53.8625969Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:53.8626289Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.8626618Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:53.8626973Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.8627268Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.8627561Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:53.8627848Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:53.8628108Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.8628302Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:53.8628743Z ##[endgroup]
+2026-12-04T15:54:54.0018178Z (node:3440) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:54:54.0019626Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:54:54.0065106Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:54:54.0067441Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:54:54.0070415Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-native-admission-native/
+/home/runner/work/_temp/hia-native-admission-native.log. No artifacts will be uploaded.
+2026-12-04T15:54:54.0259454Z ##[group]Run set -euo pipefail
+2026-12-04T15:54:54.0259737Z [36;1mset -euo pipefail[0m
+2026-12-04T15:54:54.0260429Z [36;1mpython -B tools/run_hia_unittest_gate.py tests.test_hia_service_verification_finalization_native.ServiceVerificationChildFinalizeNativeTests 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-child-finalize.log"[0m
+2026-12-04T15:54:54.0300559Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:54:54.0300857Z env:
+2026-12-04T15:54:54.0301202Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:54.0301675Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.0302023Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:54.0302466Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.0302770Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.0303090Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.0303441Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:54.0303738Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:54.0303937Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:54.0304240Z   HEPTA_HIA_SERVICE_VERIFICATION_COLD_REPORT: /home/runner/work/_temp/hia-cold.json
+2026-12-04T15:54:54.0304768Z   HEPTA_HIA_SERVICE_VERIFICATION_FINALIZE_EVIDENCE: /home/runner/work/_temp/hia-service-verification-child-finalize
+2026-12-04T15:54:54.0305257Z ##[endgroup]
+2026-12-04T15:54:54.8508612Z setUpClass (tests.test_hia_service_verification_finalization_native.ServiceVerificationChildFinalizeNativeTests) ... ERROR
+2026-12-04T15:54:54.8530144Z 
+2026-12-04T15:54:54.8530385Z ======================================================================
+2026-12-04T15:54:54.8531081Z ERROR: setUpClass (tests.test_hia_service_verification_finalization_native.ServiceVerificationChildFinalizeNativeTests)
+2026-12-04T15:54:54.8532144Z ----------------------------------------------------------------------
+2026-12-04T15:54:54.8532528Z Traceback (most recent call last):
+2026-12-04T15:54:54.8533285Z   File "/home/runner/work/Hepta/Hepta/tests/test_hia_service_verification_finalization_native.py", line 39, in setUpClass
+2026-12-04T15:54:54.8533909Z     cls.sources=current_sources()
+2026-12-04T15:54:54.8534186Z                 ~~~~~~~~~~~~~~~^^
+2026-12-04T15:54:54.8534825Z   File "/home/runner/work/Hepta/Hepta/tools/build_hia_json_preflight.py", line 23, in current_sources
+2026-12-04T15:54:54.8535373Z     contract = validate_release_contract(ROOT)
+2026-12-04T15:54:54.8535959Z   File "/home/runner/work/Hepta/Hepta/tools/hia_release_contract.py", line 48, in validate_release_contract
+2026-12-04T15:54:54.8552737Z ##[error]    raise ValueError('release source contract differs from the current source closure')
+2026-12-04T15:54:54.8553896Z ValueError: release source contract differs from the current source closure
+2026-12-04T15:54:54.8554259Z 
+2026-12-04T15:54:54.8554443Z ----------------------------------------------------------------------
+2026-12-04T15:54:54.8554825Z Ran 0 tests in 0.625s
+2026-12-04T15:54:54.8554977Z 
+2026-12-04T15:54:54.8555078Z FAILED (errors=1)
+2026-12-04T15:54:54.8699929Z ##[error]Process completed with exit code 1.
+2026-12-04T15:54:54.8732530Z ##[group]Run set -euo pipefail
+2026-12-04T15:54:54.8732801Z [36;1mset -euo pipefail[0m
+2026-12-04T15:54:54.8733117Z [36;1mpython -I -B - "$RUNNER_TEMP/hia-service-bootstrap-runtime-native" <<'PY'[0m
+2026-12-04T15:54:54.8733481Z [36;1mimport hashlib, pathlib, subprocess, sys[0m
+2026-12-04T15:54:54.8733751Z [36;1mroot = pathlib.Path(sys.argv[1])[0m
+2026-12-04T15:54:54.8733985Z [36;1mreport = root / "report.json"[0m
+2026-12-04T15:54:54.8734206Z [36;1mraw = report.read_bytes()[0m
+2026-12-04T15:54:54.8734517Z [36;1mcommand = [sys.executable, "-I", "-B", "tools/read_hia_service_bootstrap.py",[0m
+2026-12-04T15:54:54.8734901Z [36;1m           "--evidence", str(root), "--report-bytes", str(len(raw)),[0m
+2026-12-04T15:54:54.8735246Z [36;1m           "--report-sha256", hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T15:54:54.8735604Z [36;1m           "--output", str(root / "independent-readback.json"), "--require-cold"][0m
+2026-12-04T15:54:54.8735963Z [36;1msubprocess.run(command, check=True)[0m
+2026-12-04T15:54:54.8736197Z [36;1mif report.read_bytes() != raw:[0m
+2026-12-04T15:54:54.8736538Z [36;1m    raise ValueError("bootstrap producer report changed during independent readback")[0m
+2026-12-04T15:54:54.8736871Z [36;1mPY[0m
+2026-12-04T15:54:54.8766549Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:54:54.8766757Z env:
+2026-12-04T15:54:54.8766989Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:54.8767330Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.8767669Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:54.8767997Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.8768303Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.8768735Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.8769028Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:54.8769293Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:54.8769487Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:54.8769688Z ##[endgroup]
+2026-12-04T15:54:54.9372118Z Traceback (most recent call last):
+2026-12-04T15:54:54.9381370Z   File "<stdin>", line 4, in <module>
+2026-12-04T15:54:54.9382121Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+2026-12-04T15:54:54.9382736Z     with self.open(mode='rb', buffering=0) as f:
+2026-12-04T15:54:54.9383072Z          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:54.9383650Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 771, in open
+2026-12-04T15:54:54.9384799Z     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-04T15:54:54.9385244Z            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:54.9385909Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/hia-service-bootstrap-runtime-native/report.json'
+2026-12-04T15:54:54.9454571Z ##[error]Process completed with exit code 1.
+2026-12-04T15:54:54.9480922Z ##[group]Run set -euo pipefail
+2026-12-04T15:54:54.9481189Z [36;1mset -euo pipefail[0m
+2026-12-04T15:54:54.9481488Z [36;1mpython -I -B - "$RUNNER_TEMP/hia-budget-resource-retirement" <<'PY'[0m
+2026-12-04T15:54:54.9481821Z [36;1mimport hashlib, pathlib, subprocess, sys[0m
+2026-12-04T15:54:54.9482074Z [36;1mroot = pathlib.Path(sys.argv[1])[0m
+2026-12-04T15:54:54.9482304Z [36;1mreport = root / "report.json"[0m
+2026-12-04T15:54:54.9482522Z [36;1mraw = report.read_bytes()[0m
+2026-12-04T15:54:54.9482848Z [36;1mcommand = [sys.executable, "-I", "-B", "tools/read_hia_budget_resource_retirement.py",[0m
+2026-12-04T15:54:54.9483253Z [36;1m           "--evidence", str(root), "--report-bytes", str(len(raw)),[0m
+2026-12-04T15:54:54.9483573Z [36;1m           "--report-sha256", hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T15:54:54.9483880Z [36;1m           "--output", str(root / "independent-readback.json")][0m
+2026-12-04T15:54:54.9484188Z [36;1msubprocess.run(command, check=True)[0m
+2026-12-04T15:54:54.9484416Z [36;1mif report.read_bytes() != raw:[0m
+2026-12-04T15:54:54.9484710Z [36;1m    raise ValueError("Budget producer report changed during readback")[0m
+2026-12-04T15:54:54.9484997Z [36;1mPY[0m
+2026-12-04T15:54:54.9514396Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:54:54.9514597Z env:
+2026-12-04T15:54:54.9514833Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:54.9515157Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.9515487Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:54.9515826Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.9516116Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.9516407Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:54.9516696Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:54.9516954Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:54.9517154Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:54.9517343Z ##[endgroup]
+2026-12-04T15:54:54.9951090Z Traceback (most recent call last):
+2026-12-04T15:54:54.9954202Z   File "<stdin>", line 4, in <module>
+2026-12-04T15:54:54.9954868Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+2026-12-04T15:54:54.9955460Z     with self.open(mode='rb', buffering=0) as f:
+2026-12-04T15:54:54.9955706Z          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:54.9956102Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 771, in open
+2026-12-04T15:54:54.9956555Z     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-04T15:54:54.9956856Z            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:54.9957312Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/hia-budget-resource-retirement/report.json'
+2026-12-04T15:54:55.0019729Z ##[error]Process completed with exit code 1.
+2026-12-04T15:54:55.0056335Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:54:55.0056568Z with:
+2026-12-04T15:54:55.0056772Z   name: budget-resource-retirement-47367059466-1
+2026-12-04T15:54:55.0057024Z   include-hidden-files: true
+2026-12-04T15:54:55.0057230Z   if-no-files-found: error
+2026-12-04T15:54:55.0057483Z   path: /home/runner/work/_temp/hia-budget-resource-retirement/
+2026-12-04T15:54:55.0057760Z   compression-level: 6
+2026-12-04T15:54:55.0057934Z   overwrite: false
+2026-12-04T15:54:55.0058096Z env:
+2026-12-04T15:54:55.0058310Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:55.0058977Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.0059307Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:55.0059624Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.0059919Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.0060233Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.0060523Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:55.0060780Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.0060967Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.0061158Z ##[endgroup]
+2026-12-04T15:54:55.1464974Z (node:3459) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:54:55.1465680Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:54:55.1490800Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-budget-resource-retirement/. No artifacts will be uploaded.
+2026-12-04T15:54:55.1646396Z ##[group]Run set -euo pipefail
+2026-12-04T15:54:55.1646797Z [36;1mset -euo pipefail[0m
+2026-12-04T15:54:55.1647245Z [36;1mpython -I -B - "$RUNNER_TEMP/hia-service-bootstrap-ordinary" <<'PY'[0m
+2026-12-04T15:54:55.1647785Z [36;1mimport hashlib, pathlib, subprocess, sys[0m
+2026-12-04T15:54:55.1648187Z [36;1mroot = pathlib.Path(sys.argv[1])[0m
+2026-12-04T15:54:55.1648748Z [36;1mreport = root / "report.json"[0m
+2026-12-04T15:54:55.1649092Z [36;1mraw = report.read_bytes()[0m
+2026-12-04T15:54:55.1649589Z [36;1mcommand = [sys.executable, "-I", "-B", "tools/read_hia_service_bootstrap.py",[0m
+2026-12-04T15:54:55.1650214Z [36;1m           "--evidence", str(root), "--report-bytes", str(len(raw)),[0m
+2026-12-04T15:54:55.1650750Z [36;1m           "--report-sha256", hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T15:54:55.1651399Z [36;1m           "--output", str(root / "independent-readback.json"), "--require-cold", "--callers"][0m
+2026-12-04T15:54:55.1652022Z [36;1msubprocess.run(command, check=True)[0m
+2026-12-04T15:54:55.1652408Z [36;1mif report.read_bytes() != raw:[0m
+2026-12-04T15:54:55.1652968Z [36;1m    raise ValueError("bootstrap producer report changed during independent readback")[0m
+2026-12-04T15:54:55.1653514Z [36;1mPY[0m
+2026-12-04T15:54:55.1690662Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:54:55.1690992Z env:
+2026-12-04T15:54:55.1691349Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:55.1691875Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.1692400Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:55.1692924Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.1693391Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.1693859Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.1694349Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:55.1694778Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.1695079Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.1695375Z ##[endgroup]
+2026-12-04T15:54:55.2183641Z Traceback (most recent call last):
+2026-12-04T15:54:55.2186883Z   File "<stdin>", line 4, in <module>
+2026-12-04T15:54:55.2187507Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+2026-12-04T15:54:55.2187932Z     with self.open(mode='rb', buffering=0) as f:
+2026-12-04T15:54:55.2188180Z          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:55.2188736Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 771, in open
+2026-12-04T15:54:55.2189167Z     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-04T15:54:55.2189472Z            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:55.2190249Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/hia-service-bootstrap-ordinary/report.json'
+2026-12-04T15:54:55.2254849Z ##[error]Process completed with exit code 1.
+2026-12-04T15:54:55.2280881Z ##[group]Run set -euo pipefail
+2026-12-04T15:54:55.2281148Z [36;1mset -euo pipefail[0m
+2026-12-04T15:54:55.2281439Z [36;1mpython -I -B - "$RUNNER_TEMP/hia-service-bootstrap-journal" <<'PY'[0m
+2026-12-04T15:54:55.2281786Z [36;1mimport hashlib, pathlib, subprocess, sys[0m
+2026-12-04T15:54:55.2282043Z [36;1mroot = pathlib.Path(sys.argv[1])[0m
+2026-12-04T15:54:55.2282273Z [36;1mreport = root / "report.json"[0m
+2026-12-04T15:54:55.2282493Z [36;1mraw = report.read_bytes()[0m
+2026-12-04T15:54:55.2282802Z [36;1mcommand = [sys.executable, "-I", "-B", "tools/read_hia_service_bootstrap.py",[0m
+2026-12-04T15:54:55.2283179Z [36;1m           "--evidence", str(root), "--report-bytes", str(len(raw)),[0m
+2026-12-04T15:54:55.2283502Z [36;1m           "--report-sha256", hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T15:54:55.2283895Z [36;1m           "--output", str(root / "independent-readback.json"), "--require-cold", "--callers"][0m
+2026-12-04T15:54:55.2284277Z [36;1msubprocess.run(command, check=True)[0m
+2026-12-04T15:54:55.2284513Z [36;1mif report.read_bytes() != raw:[0m
+2026-12-04T15:54:55.2284851Z [36;1m    raise ValueError("bootstrap producer report changed during independent readback")[0m
+2026-12-04T15:54:55.2285180Z [36;1mPY[0m
+2026-12-04T15:54:55.2314858Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:54:55.2315062Z env:
+2026-12-04T15:54:55.2315293Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:55.2315626Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.2315955Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:55.2316276Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.2316573Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.2316877Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.2317173Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:55.2317438Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.2317632Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.2317825Z ##[endgroup]
+2026-12-04T15:54:55.2752342Z Traceback (most recent call last):
+2026-12-04T15:54:55.2754891Z   File "<stdin>", line 4, in <module>
+2026-12-04T15:54:55.2755642Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+2026-12-04T15:54:55.2756109Z     with self.open(mode='rb', buffering=0) as f:
+2026-12-04T15:54:55.2756359Z          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:55.2756773Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 771, in open
+2026-12-04T15:54:55.2757201Z     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-04T15:54:55.2757529Z            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:55.2758005Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/hia-service-bootstrap-journal/report.json'
+2026-12-04T15:54:55.2823565Z ##[error]Process completed with exit code 1.
+2026-12-04T15:54:55.2867659Z ##[group]Run set -euo pipefail
+2026-12-04T15:54:55.2867937Z [36;1mset -euo pipefail[0m
+2026-12-04T15:54:55.2868232Z [36;1mpython -I -B - "$RUNNER_TEMP/hia-service-bootstrap-context" <<'PY'[0m
+2026-12-04T15:54:55.2868837Z [36;1mimport hashlib, pathlib, subprocess, sys[0m
+2026-12-04T15:54:55.2869097Z [36;1mroot = pathlib.Path(sys.argv[1])[0m
+2026-12-04T15:54:55.2869326Z [36;1mreport = root / "report.json"[0m
+2026-12-04T15:54:55.2869541Z [36;1mraw = report.read_bytes()[0m
+2026-12-04T15:54:55.2869850Z [36;1mcommand = [sys.executable, "-I", "-B", "tools/read_hia_service_bootstrap.py",[0m
+2026-12-04T15:54:55.2870236Z [36;1m           "--evidence", str(root), "--report-bytes", str(len(raw)),[0m
+2026-12-04T15:54:55.2870751Z [36;1m           "--report-sha256", hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T15:54:55.2871137Z [36;1m           "--output", str(root / "independent-readback.json"), "--require-cold", "--callers"][0m
+2026-12-04T15:54:55.2871527Z [36;1msubprocess.run(command, check=True)[0m
+2026-12-04T15:54:55.2871763Z [36;1mif report.read_bytes() != raw:[0m
+2026-12-04T15:54:55.2872105Z [36;1m    raise ValueError("bootstrap producer report changed during independent readback")[0m
+2026-12-04T15:54:55.2872443Z [36;1mPY[0m
+2026-12-04T15:54:55.2902323Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:54:55.2902522Z env:
+2026-12-04T15:54:55.2902754Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:55.2903079Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.2903405Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:55.2903730Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.2904036Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.2904326Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.2904618Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:55.2904892Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.2905094Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.2905286Z ##[endgroup]
+2026-12-04T15:54:55.3353365Z Traceback (most recent call last):
+2026-12-04T15:54:55.3356453Z   File "<stdin>", line 4, in <module>
+2026-12-04T15:54:55.3357138Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+2026-12-04T15:54:55.3357775Z     with self.open(mode='rb', buffering=0) as f:
+2026-12-04T15:54:55.3358143Z          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:55.3358846Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 771, in open
+2026-12-04T15:54:55.3359543Z     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-04T15:54:55.3359887Z            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:55.3360354Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/hia-service-bootstrap-context/report.json'
+2026-12-04T15:54:55.3420761Z ##[error]Process completed with exit code 1.
+2026-12-04T15:54:55.3609453Z ##[group]Run set -euo pipefail
+2026-12-04T15:54:55.3609733Z [36;1mset -euo pipefail[0m
+2026-12-04T15:54:55.3610010Z [36;1mpython -B tools/build_hia_slot_mechanical.py --in-place \[0m
+2026-12-04T15:54:55.3610385Z [36;1m  --output "$RUNNER_TEMP/hia-slot-mechanical-native-build" \[0m
+2026-12-04T15:54:55.3610746Z [36;1m  2>&1 | tee "$RUNNER_TEMP/hia-slot-mechanical-native-build.log"[0m
+2026-12-04T15:54:55.3640533Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:54:55.3640739Z env:
+2026-12-04T15:54:55.3640975Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:55.3641322Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.3641654Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:55.3641973Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.3642266Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.3642574Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:55.3642868Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:55.3643131Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.3643323Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:55.3643514Z ##[endgroup]
+2026-12-04T15:54:55.6505150Z running build_ext
+2026-12-04T15:54:55.6533081Z building 'hepta._hia_slot_mechanical' extension
+2026-12-04T15:54:55.6535794Z creating /home/runner/work/_temp/hia-slot-mechanical-native-build/objects/hepta/native
+2026-12-04T15:54:55.6561992Z gcc -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall -fPIC -I/opt/hostedtoolcache/Python/3.14.10/x64/include/python3.14 -c hepta/native/slot_mechanical.c -o /home/runner/work/_temp/hia-slot-mechanical-native-build/objects/hepta/native/slot_mechanical.o -std=c11
+2026-12-04T15:54:56.9310884Z creating /home/runner/work/_temp/hia-slot-mechanical-native-build/lib/hepta
+2026-12-04T15:54:56.9328590Z gcc -shared -Wl,--rpath=/opt/hostedtoolcache/Python/3.14.10/x64/lib -Wl,--rpath=/opt/hostedtoolcache/Python/3.14.10/x64/lib /home/runner/work/_temp/hia-slot-mechanical-native-build/objects/hepta/native/slot_mechanical.o -L/opt/hostedtoolcache/Python/3.14.10/x64/lib -o /home/runner/work/_temp/hia-slot-mechanical-native-build/lib/hepta/_hia_slot_mechanical.cpython-314-x86_64-linux-gnu.so
+2026-12-04T15:54:56.9605155Z copying /home/runner/work/_temp/hia-slot-mechanical-native-build/lib/hepta/_hia_slot_mechanical.cpython-314-x86_64-linux-gnu.so -> hepta
+2026-12-04T15:54:57.0041179Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:54:57.0041416Z with:
+2026-12-04T15:54:57.0041737Z   name: hia-slot-mechanical-native-build-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:54:57.0042099Z   if-no-files-found: error
+2026-12-04T15:54:57.0042300Z   retention-days: 7
+2026-12-04T15:54:57.0042714Z   path: /home/runner/work/_temp/hia-slot-mechanical-native-build/
+/home/runner/work/_temp/hia-slot-mechanical-native-build.log
+
+2026-12-04T15:54:57.0043168Z   compression-level: 6
+2026-12-04T15:54:57.0043354Z   overwrite: false
+2026-12-04T15:54:57.0043531Z   include-hidden-files: false
+2026-12-04T15:54:57.0043724Z env:
+2026-12-04T15:54:57.0043943Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:57.0044262Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:57.0044600Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:57.0044948Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:57.0045254Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:57.0045547Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:57.0045835Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:57.0046096Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:57.0046287Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:57.0046479Z ##[endgroup]
+2026-12-04T15:54:57.1408279Z (node:3487) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:54:57.1409031Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:54:57.1487986Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:54:57.1489904Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:54:57.1490575Z With the provided path, there will be 6 files uploaded
+2026-12-04T15:54:57.1494778Z Artifact name is valid!
+2026-12-04T15:54:57.1495067Z Root directory input is valid!
+2026-12-04T15:54:57.5502717Z Beginning upload of artifact content to blob storage
+2026-12-04T15:54:57.5956945Z (node:3487) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T15:54:58.1456242Z Uploaded bytes 248146
+2026-12-04T15:54:58.2247140Z Finished uploading artifact content to blob storage!
+2026-12-04T15:54:58.2247874Z SHA256 digest of uploaded artifact zip is c83ed1bac18023444fb371ccecf8bd4eb8eb63150e0c7d485c30907dcd8a8ce9
+2026-12-04T15:54:58.2249759Z Finalizing artifact upload
+2026-12-04T15:54:58.6150865Z Artifact hia-slot-mechanical-native-build-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1.zip successfully finalized. Artifact ID 15858811915
+2026-12-04T15:54:58.6152371Z Artifact hia-slot-mechanical-native-build-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1 has been successfully uploaded! Final size is 248146 bytes. Artifact ID is 15858811915
+2026-12-04T15:54:58.6157630Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47367059466/artifacts/15858811915
+2026-12-04T15:54:58.6320405Z ##[group]Run set -euo pipefail
+2026-12-04T15:54:58.6320683Z [36;1mset -euo pipefail[0m
+2026-12-04T15:54:58.6320947Z [36;1mpython -B tools/run_hia_unittest_gate.py \[0m
+2026-12-04T15:54:58.6321325Z [36;1m  tests.test_hia_slot_mechanical_routes.SlotMechanicalDualRouteNativeTests \[0m
+2026-12-04T15:54:58.6321759Z [36;1m  2>&1 | tee "$RUNNER_TEMP/hia-slot-mechanical-routes-native.log"[0m
+2026-12-04T15:54:58.6351592Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:54:58.6351809Z env:
+2026-12-04T15:54:58.6352045Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:58.6352386Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:58.6352732Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:58.6353065Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:58.6353386Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:58.6353725Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:58.6354037Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:58.6354310Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:58.6354513Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:58.6354818Z   HEPTA_HIA_SLOT_OPERATIONS_COLD_REPORT: /home/runner/work/_temp/hia-cold.json
+2026-12-04T15:54:58.6355273Z   HEPTA_HIA_SLOT_OPERATIONS_EVIDENCE: /home/runner/work/_temp/hia-slot-mechanical-routes-native
+2026-12-04T15:54:58.6355663Z ##[endgroup]
+2026-12-04T15:54:58.9142962Z setUpClass (tests.test_hia_slot_mechanical_routes.SlotMechanicalDualRouteNativeTests) ... ERROR
+2026-12-04T15:54:58.9143681Z 
+2026-12-04T15:54:58.9144000Z ======================================================================
+2026-12-04T15:54:58.9144725Z ERROR: setUpClass (tests.test_hia_slot_mechanical_routes.SlotMechanicalDualRouteNativeTests)
+2026-12-04T15:54:58.9145486Z ----------------------------------------------------------------------
+2026-12-04T15:54:58.9146043Z Traceback (most recent call last):
+2026-12-04T15:54:58.9146838Z   File "/home/runner/work/Hepta/Hepta/tests/test_hia_slot_mechanical_routes.py", line 148, in setUpClass
+2026-12-04T15:54:58.9147563Z     super().setUpClass()
+2026-12-04T15:54:58.9147927Z     ~~~~~~~~~~~~~~~~~~^^
+2026-12-04T15:54:58.9148759Z   File "/home/runner/work/Hepta/Hepta/tests/hia_slot_operations_component_fixture.py", line 44, in setUpClass
+2026-12-04T15:54:58.9149565Z     cls.cold_path = Path(cold).resolve(strict=True) if cold else None
+2026-12-04T15:54:58.9150098Z                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+2026-12-04T15:54:58.9150809Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 938, in resolve
+2026-12-04T15:54:58.9151594Z     return self.with_segments(os.path.realpath(self, strict=strict))
+2026-12-04T15:54:58.9152144Z                               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:54:58.9152661Z   File "<frozen posixpath>", line 457, in realpath
+2026-12-04T15:54:58.9153295Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/hia-cold.json'
+2026-12-04T15:54:58.9153795Z 
+2026-12-04T15:54:58.9154069Z ----------------------------------------------------------------------
+2026-12-04T15:54:58.9154558Z Ran 0 tests in 0.184s
+2026-12-04T15:54:58.9154838Z 
+2026-12-04T15:54:58.9155057Z FAILED (errors=1)
+2026-12-04T15:54:58.9295695Z ##[error]Process completed with exit code 1.
+2026-12-04T15:54:58.9362297Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:54:58.9362665Z with:
+2026-12-04T15:54:58.9363157Z   name: hia-slot-mechanical-routes-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:54:58.9363755Z   if-no-files-found: error
+2026-12-04T15:54:58.9364064Z   retention-days: 7
+2026-12-04T15:54:58.9364347Z   include-hidden-files: true
+2026-12-04T15:54:58.9365312Z   path: /home/runner/work/_temp/hia-slot-mechanical-routes-native/
+/home/runner/work/_temp/hia-slot-mechanical-routes-native.log
+
+2026-12-04T15:54:58.9366046Z   compression-level: 6
+2026-12-04T15:54:58.9366322Z   overwrite: false
+2026-12-04T15:54:58.9366569Z env:
+2026-12-04T15:54:58.9366903Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:54:58.9367401Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:58.9367938Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:54:58.9368702Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:58.9369194Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:58.9369673Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:54:58.9370151Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:54:58.9370579Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:54:58.9370875Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:54:58.9371185Z ##[endgroup]
+2026-12-04T15:54:59.0716206Z (node:3502) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:54:59.0716922Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:54:59.0790860Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:54:59.0792924Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:54:59.0793982Z With the provided path, there will be 1 file uploaded
+2026-12-04T15:54:59.0795060Z Artifact name is valid!
+2026-12-04T15:54:59.0795709Z Root directory input is valid!
+2026-12-04T15:54:59.4348686Z Beginning upload of artifact content to blob storage
+2026-12-04T15:54:59.4485846Z (node:3502) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T15:54:59.7340838Z Uploaded bytes 681
+2026-12-04T15:54:59.8140747Z Finished uploading artifact content to blob storage!
+2026-12-04T15:54:59.8141719Z SHA256 digest of uploaded artifact zip is df180390f6f42bbd66ce69207de927f126cfbccc57574ceda32c5b0a56a74530
+2026-12-04T15:54:59.8142423Z Finalizing artifact upload
+2026-12-04T15:55:00.2122879Z Artifact hia-slot-mechanical-routes-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1.zip successfully finalized. Artifact ID 15858946945
+2026-12-04T15:55:00.2123870Z Artifact hia-slot-mechanical-routes-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1 has been successfully uploaded! Final size is 681 bytes. Artifact ID is 15858946945
+2026-12-04T15:55:00.2128810Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47367059466/artifacts/15858946945
+2026-12-04T15:55:00.2247087Z ##[group]Run set -euo pipefail
+2026-12-04T15:55:00.2247361Z [36;1mset -euo pipefail[0m
+2026-12-04T15:55:00.2247692Z [36;1m# The original complete Native4 still runs once with its 1800s class bound.[0m
+2026-12-04T15:55:00.2248140Z [36;1m# Keep this step's original timeout-minutes: 30; missing receipts remain HOLD.[0m
+2026-12-04T15:55:00.2248763Z [36;1mpython -I -B tools/run_hia_slot_definition_native4.py \[0m
+2026-12-04T15:55:00.2249172Z [36;1m  --evidence "$RUNNER_TEMP/hia-slot-mechanical-v5" --github-env "$GITHUB_ENV" \[0m
+2026-12-04T15:55:00.2249575Z [36;1m  2>&1 | tee "$RUNNER_TEMP/hia-slot-mechanical-v5.log"[0m
+2026-12-04T15:55:00.2279521Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:55:00.2279745Z env:
+2026-12-04T15:55:00.2279991Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:00.2280341Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:00.2280721Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:00.2281068Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:00.2281376Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:00.2281838Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:00.2282141Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:00.2282426Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:00.2282636Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:00.2282946Z   HEPTA_HIA_SLOT_OPERATIONS_COLD_REPORT: /home/runner/work/_temp/hia-cold.json
+2026-12-04T15:55:00.2283381Z   HEPTA_HIA_SLOT_OPERATIONS_EVIDENCE: /home/runner/work/_temp/hia-slot-mechanical-v5
+2026-12-04T15:55:00.2283714Z ##[endgroup]
+2026-12-04T15:55:02.0257828Z Traceback (most recent call last):
+2026-12-04T15:55:02.0263084Z   File "/home/runner/work/Hepta/Hepta/tools/run_hia_slot_definition_native4.py", line 403, in <module>
+2026-12-04T15:55:02.0263779Z     raise SystemExit(main())
+2026-12-04T15:55:02.0264125Z                      ~~~~^^
+2026-12-04T15:55:02.0264819Z   File "/home/runner/work/Hepta/Hepta/tools/run_hia_slot_definition_native4.py", line 399, in main
+2026-12-04T15:55:02.0265430Z     return run_original(args.evidence, args.github_env)
+2026-12-04T15:55:02.0266076Z   File "/home/runner/work/Hepta/Hepta/tools/run_hia_slot_definition_native4.py", line 347, in run_original
+2026-12-04T15:55:02.0266831Z     "development_origin_files": {} if not selected_cold else {selected_cold: pin(selected_cold)}}
+2026-12-04T15:55:02.0267403Z                                                                              ~~~^^^^^^^^^^^^^^^
+2026-12-04T15:55:02.0268058Z   File "/home/runner/work/Hepta/Hepta/tests/hia_slot_operations_qualification_support.py", line 71, in pin
+2026-12-04T15:55:02.0268782Z     raw = regular_bytes(path)
+2026-12-04T15:55:02.0269424Z   File "/home/runner/work/Hepta/Hepta/tests/hia_slot_operations_qualification_support.py", line 57, in regular_bytes
+2026-12-04T15:55:02.0270095Z     before = path.lstat()
+2026-12-04T15:55:02.0270589Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 661, in lstat
+2026-12-04T15:55:02.0271128Z     return os.lstat(self)
+2026-12-04T15:55:02.0271394Z            ~~~~~~~~^^^^^^
+2026-12-04T15:55:02.0271877Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/hia-cold.json'
+2026-12-04T15:55:02.0357596Z ##[error]Process completed with exit code 1.
+2026-12-04T15:55:02.0397525Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:55:02.0397778Z with:
+2026-12-04T15:55:02.0398053Z   name: hia-slot-mechanical-v5-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:55:02.0398614Z   if-no-files-found: error
+2026-12-04T15:55:02.0398866Z   retention-days: 7
+2026-12-04T15:55:02.0399064Z   include-hidden-files: true
+2026-12-04T15:55:02.0399450Z   path: /home/runner/work/_temp/hia-slot-mechanical-v5/
+/home/runner/work/_temp/hia-slot-mechanical-v5.log
+
+2026-12-04T15:55:02.0399852Z   compression-level: 6
+2026-12-04T15:55:02.0400046Z   overwrite: false
+2026-12-04T15:55:02.0400217Z env:
+2026-12-04T15:55:02.0400444Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:02.0400797Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:02.0401133Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:02.0401479Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:02.0401827Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:02.0402125Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:02.0402437Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:02.0402703Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:02.0402900Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:02.0403113Z ##[endgroup]
+2026-12-04T15:55:02.1763778Z (node:3522) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:55:02.1764696Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:55:02.1874877Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:55:02.1876391Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:55:02.1877030Z With the provided path, there will be 24 files uploaded
+2026-12-04T15:55:02.1877635Z Artifact name is valid!
+2026-12-04T15:55:02.1877845Z Root directory input is valid!
+2026-12-04T15:55:02.5544988Z Beginning upload of artifact content to blob storage
+2026-12-04T15:55:02.6309456Z (node:3522) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T15:55:03.2581195Z Uploaded bytes 735095
+2026-12-04T15:55:03.4102236Z Finished uploading artifact content to blob storage!
+2026-12-04T15:55:03.4102848Z SHA256 digest of uploaded artifact zip is b78720c1f8165eb203a4c84055cb783fbcd63b8ff98892b661676fb0f27719f4
+2026-12-04T15:55:03.4104060Z Finalizing artifact upload
+2026-12-04T15:55:03.8109423Z Artifact hia-slot-mechanical-v5-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1.zip successfully finalized. Artifact ID 15858702136
+2026-12-04T15:55:03.8110401Z Artifact hia-slot-mechanical-v5-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1 has been successfully uploaded! Final size is 735095 bytes. Artifact ID is 15858702136
+2026-12-04T15:55:03.8115144Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47367059466/artifacts/15858702136
+2026-12-04T15:55:03.8247500Z ##[group]Run set -euo pipefail
+2026-12-04T15:55:03.8247775Z [36;1mset -euo pipefail[0m
+2026-12-04T15:55:03.8248100Z [36;1m# External pins come only from the preceding real owned Native4 wrapper.[0m
+2026-12-04T15:55:03.8248786Z [36;1m# Absent/partial/HOLD prior evidence must fail the dependent controls.[0m
+2026-12-04T15:55:03.8249165Z [36;1mpython -I -B tools/run_hia_unittest_gate.py \[0m
+2026-12-04T15:55:03.8249551Z [36;1m  tests.test_hia_slot_definition_lifetime.SlotDefinitionLifetimeNativeTests \[0m
+2026-12-04T15:55:03.8249987Z [36;1m  2>&1 | tee "$RUNNER_TEMP/hia-slot-definition-native.log"[0m
+2026-12-04T15:55:03.8279874Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:55:03.8280106Z env:
+2026-12-04T15:55:03.8280356Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:03.8280721Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:03.8281078Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:03.8281472Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:03.8281795Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:03.8282116Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:03.8282433Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:03.8282710Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:03.8282922Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:03.8283249Z   HEPTA_HIA_SLOT_OPERATIONS_COLD_REPORT: /home/runner/work/_temp/hia-cold.json
+2026-12-04T15:55:03.8283688Z   HEPTA_HIA_SLOT_OPERATIONS_EVIDENCE: /home/runner/work/_temp/hia-slot-definition-lifetime
+2026-12-04T15:55:03.8284049Z ##[endgroup]
+2026-12-04T15:55:04.1294923Z setUpClass (tests.test_hia_slot_definition_lifetime.SlotDefinitionLifetimeNativeTests) ... ERROR
+2026-12-04T15:55:04.1295386Z 
+2026-12-04T15:55:04.1295720Z ======================================================================
+2026-12-04T15:55:04.1296421Z ERROR: setUpClass (tests.test_hia_slot_definition_lifetime.SlotDefinitionLifetimeNativeTests)
+2026-12-04T15:55:04.1297105Z ----------------------------------------------------------------------
+2026-12-04T15:55:04.1297536Z Traceback (most recent call last):
+2026-12-04T15:55:04.1298562Z   File "/home/runner/work/Hepta/Hepta/tests/test_hia_slot_definition_lifetime.py", line 122, in setUpClass
+2026-12-04T15:55:04.1299216Z     super().setUpClass()
+2026-12-04T15:55:04.1299426Z     ~~~~~~~~~~~~~~~~~~^^
+2026-12-04T15:55:04.1300065Z   File "/home/runner/work/Hepta/Hepta/tests/hia_slot_operations_component_fixture.py", line 44, in setUpClass
+2026-12-04T15:55:04.1300537Z     cls.cold_path = Path(cold).resolve(strict=True) if cold else None
+2026-12-04T15:55:04.1300861Z                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+2026-12-04T15:55:04.1301288Z   File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/pathlib/__init__.py", line 938, in resolve
+2026-12-04T15:55:04.1301757Z     return self.with_segments(os.path.realpath(self, strict=strict))
+2026-12-04T15:55:04.1302084Z                               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T15:55:04.1302382Z   File "<frozen posixpath>", line 457, in realpath
+2026-12-04T15:55:04.1302791Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/hia-cold.json'
+2026-12-04T15:55:04.1303078Z 
+2026-12-04T15:55:04.1303214Z ----------------------------------------------------------------------
+2026-12-04T15:55:04.1303491Z Ran 0 tests in 0.164s
+2026-12-04T15:55:04.1303613Z 
+2026-12-04T15:55:04.1303691Z FAILED (errors=1)
+2026-12-04T15:55:04.1444853Z ##[error]Process completed with exit code 1.
+2026-12-04T15:55:04.1497293Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:55:04.1497538Z with:
+2026-12-04T15:55:04.1497835Z   name: hia-slot-definition-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:55:04.1498196Z   if-no-files-found: error
+2026-12-04T15:55:04.1498602Z   retention-days: 7
+2026-12-04T15:55:04.1498805Z   include-hidden-files: true
+2026-12-04T15:55:04.1499239Z   path: /home/runner/work/_temp/hia-slot-definition-lifetime/
+/home/runner/work/_temp/hia-slot-definition-native.log
+
+2026-12-04T15:55:04.1499670Z   compression-level: 6
+2026-12-04T15:55:04.1499857Z   overwrite: false
+2026-12-04T15:55:04.1500040Z env:
+2026-12-04T15:55:04.1500272Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:04.1500617Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:04.1500971Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:04.1501338Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:04.1501654Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:04.1501965Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:04.1502274Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:04.1502552Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:04.1502754Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:04.1502967Z ##[endgroup]
+2026-12-04T15:55:04.2839643Z (node:3537) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:55:04.2840357Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:55:04.2900691Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:55:04.2907091Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:55:04.2907838Z With the provided path, there will be 1 file uploaded
+2026-12-04T15:55:04.2909011Z Artifact name is valid!
+2026-12-04T15:55:04.2909424Z Root directory input is valid!
+2026-12-04T15:55:04.6608875Z Beginning upload of artifact content to blob storage
+2026-12-04T15:55:04.6745161Z (node:3537) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T15:55:04.9581057Z Uploaded bytes 665
+2026-12-04T15:55:05.0370206Z Finished uploading artifact content to blob storage!
+2026-12-04T15:55:05.0371047Z SHA256 digest of uploaded artifact zip is 5226dd09a1072cdf7734c37c7eb8d4565856c497a8f839750396eeff0245b575
+2026-12-04T15:55:05.0372120Z Finalizing artifact upload
+2026-12-04T15:55:05.4130286Z Artifact hia-slot-definition-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1.zip successfully finalized. Artifact ID 15858811940
+2026-12-04T15:55:05.4131689Z Artifact hia-slot-definition-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1 has been successfully uploaded! Final size is 665 bytes. Artifact ID is 15858811940
+2026-12-04T15:55:05.4136052Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47367059466/artifacts/15858811940
+2026-12-04T15:55:05.4284116Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:55:05.4284376Z with:
+2026-12-04T15:55:05.4284637Z   name: hia-core-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:55:05.4284945Z   if-no-files-found: error
+2026-12-04T15:55:05.4285163Z   retention-days: 7
+2026-12-04T15:55:05.4285364Z   include-hidden-files: true
+2026-12-04T15:55:05.4309761Z   path: /home/runner/work/_temp/hia-service-slot-native/
+/home/runner/work/_temp/hia-service-slot-native.log
+/home/runner/work/_temp/hia-service-slot-companions.json
+/home/runner/work/_temp/hia-service-slot-original-fixture-environment.json
+/home/runner/work/_temp/hia-service-slot-companion-binding.json
+/home/runner/work/_temp/hia-service-slot-ordinary112/
+/home/runner/work/_temp/hia-service-slot-ordinary112.log
+/home/runner/work/_temp/hia-service-slot-separate128/
+/home/runner/work/_temp/hia-service-slot-separate128.log
+/home/runner/work/_temp/hia-service-inspection-native/
+/home/runner/work/_temp/hia-service-inspection-native.log
+/home/runner/work/_temp/hia-service-inspection-public-lifetime/
+/home/runner/work/_temp/hia-service-inspection-public-lifetime.log
+/home/runner/work/_temp/hia-service-inspection-callers/
+/home/runner/work/_temp/hia-service-inspection-callers.log
+/home/runner/work/_temp/hia-service-lease-native/
+/home/runner/work/_temp/hia-service-lease-native.log
+/home/runner/work/_temp/hia-service-lease-ordinary112/
+/home/runner/work/_temp/hia-service-lease-ordinary112.log
+/home/runner/work/_temp/hia-service-lease-direct76/
+/home/runner/work/_temp/hia-service-lease-direct76.log
+/home/runner/work/_temp/hia-store-file-capture-native/
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2.log
+/home/runner/work/_temp/hia-store-file-capture-native.log
+/home/runner/work/_temp/hia-store-file-capture-callers/
+/home/runner/work/_temp/hia-store-file-capture-callers.log
+/home/runner/work/_temp/hia-service-discovery-native/
+/home/runner/work/_temp/hia-service-discovery-native.log
+/home/runner/work/_temp/hia-service-discovery-ordinary/
+/home/runner/work/_temp/hia-service-discovery-ordinary.log
+/home/runner/work/_temp/hia-service-discovery-journal/
+/home/runner/work/_temp/hia-service-discovery-journal.log
+/home/runner/work/_temp/hia-service-discovery-context/
+/home/runner/work/_temp/hia-service-discovery-context.log
+/home/runner/work/_temp/hia-service-verification-native/
+/home/runner/work/_temp/hia-service-verification-native.log
+/home/runner/work/_temp/hia-service-verification-child-finalize/
+/home/runner/work/_temp/hia-service-verification-child-finalize.log
+/home/runner/work/_temp/hia-service-verification-ordinary/
+/home/runner/work/_temp/hia-service-verification-ordinary.log
+/home/runner/work/_temp/hia-service-verification-journal/
+/home/runner/work/_temp/hia-service-verification-journal.log
+/home/runner/work/_temp/hia-service-bootstrap-ordinary/
+/home/runner/work/_temp/hia-service-bootstrap-ordinary.log
+/home/runner/work/_temp/hia-service-bootstrap-journal/
+/home/runner/work/_temp/hia-service-bootstrap-journal.log
+/home/runner/work/_temp/hia-service-bootstrap-context/
+/home/runner/work/_temp/hia-service-bootstrap-context.log
+/home/runner/work/_temp/hia-service-bootstrap-runtime-native/
+/home/runner/work/_temp/hia-full-cost/
+/home/runner/work/_temp/hia-full-cost-callers/
+/home/runner/work/_temp/hia-patch-impact/
+/home/runner/work/_temp/hia-patch-impact-callers/
+/home/runner/work/_temp/hia-cli-discovery-json/
+/home/runner/work/_temp/hia-cli-discovery-callers/
+/home/runner/work/_temp/hia-default-release/
+/home/runner/work/_temp/hia-static-budget/
+/home/runner/work/_temp/hia-static-budget-callers/
+/home/runner/work/_temp/hia-store-lifecycle/
+/home/runner/work/_temp/hia-store-lifecycle-callers/
+/home/runner/work/_temp/hia-service-context/
+/home/runner/work/_temp/hia-service-context-callers/
+/home/runner/work/_temp/hia-cost-ledger/
+/home/runner/work/_temp/hia-cost-ledger-callers/
+/home/runner/work/_temp/hia-evaluation/
+/home/runner/work/_temp/hia-evaluation-callers/
+/home/runner/work/_temp/hia-evaluation-capture/
+/home/runner/work/_temp/hia-native-build-admission/
+/home/runner/work/_temp/hia-native-build-admission-callers/
+/home/runner/work/_temp/hia-native-transport/
+/home/runner/work/_temp/hia-store-native-delivery/
+/home/runner/work/_temp/hia-artifact-delivery/
+/home/runner/work/_temp/hia-artifact-delivery.log
+/home/runner/work/_temp/hia-store-transaction/
+/home/runner/work/_temp/hia-store-transaction-callers/
+/home/runner/work/_temp/hia-store-transaction-separate-callers/
+/home/runner/work/_temp/hia-native-delivery-focused/
+/home/runner/work/_temp/hia-native-delivery-components/
+/home/runner/work/_temp/hia-native-delivery-callers/
+/home/runner/work/_temp/byte-wrapper-callers/
+/home/runner/work/_temp/byte-wrapper-composed-callers/
+/home/runner/work/_temp/byte-wrapper-fixture/
+/home/runner/work/_temp/core-emitter-callers/
+/home/runner/work/_temp/core-emitter-fixture/
+/home/runner/work/_temp/core-emitter-function-callers/
+/home/runner/work/_temp/core-lowering-callers/
+/home/runner/work/_temp/core-lowering-fixture/
+/home/runner/work/_temp/execution-observation-callers/
+/home/runner/work/_temp/execution-observation-fixture/
+/home/runner/work/_temp/hia-candidate-budget/
+/home/runner/work/_temp/hia-cli-native/
+/home/runner/work/_temp/hia-cold.native-cold/
+/home/runner/work/_temp/hia-cold.native-cold.observer/
+/home/runner/work/_temp/hia-cold.generations.json
+/home/runner/work/_temp/core-verified-decoder/
+/home/runner/work/_temp/core-verified-cnf/
+/home/runner/work/_temp/hia-cold.json
+/home/runner/work/_temp/hia-execution-budget/
+/home/runner/work/_temp/hia-journal-callers.json
+/home/runner/work/_temp/hia-json-wire-callers/
+/home/runner/work/_temp/hia-json-wire-callers.json
+/home/runner/work/_temp/hia-language.assertions.json
+/home/runner/work/_temp/hia-language.evidence/
+/home/runner/work/_temp/hia-language.json
+/home/runner/work/_temp/hia-linked-observer/
+/home/runner/work/_temp/hia-native-mapping/
+/home/runner/work/_temp/hia-native-mapping-original-callers.log
+/home/runner/work/_temp/hia-publication-measurement/
+/home/runner/work/_temp/hia-publication-measurement.log
+/home/runner/work/_temp/hia-publication-measurement-callers/
+/home/runner/work/_temp/hia-scalar-profile/
+/home/runner/work/_temp/hia-scalar-profile.log
+/home/runner/work/_temp/hia-scalar-profile-callers/
+/home/runner/work/_temp/hia-generation-retention/
+/home/runner/work/_temp/hia-generation-retention.log
+/home/runner/work/_temp/hia-generation-retention-callers/
+/home/runner/work/_temp/hia-bounded-memory.log
+/home/runner/work/_temp/hia-bounded-memory-callers/
+/home/runner/work/_temp/hia-sha256-stream-differential/
+/home/runner/work/_temp/hia-sha256-stream-differential.log
+/home/runner/work/_temp/hia-llvm.asc
+/home/runner/work/_temp/hia-module-projects/
+/home/runner/work/_temp/hia-nominal-fixture/
+/home/runner/work/_temp/hia-nominal-json/
+/home/runner/work/_temp/hia-nominal-json-ingress/
+/home/runner/work/_temp/hia-release-install/
+/home/runner/work/_temp/hia-release-selection/
+/home/runner/work/_temp/hia-retirement-state/
+/home/runner/work/_temp/hia-slot-ledger/
+/home/runner/work/_temp/hia-source-build/
+/home/runner/work/_temp/workspace-pipeline/
+/home/runner/work/_temp/patch-result/
+/home/runner/work/_temp/worker-prepare/
+/home/runner/work/_temp/worker-request/
+/home/runner/work/_temp/json-wire-cache-fixture/
+/home/runner/work/_temp/json-wire-entry-fixture/
+/home/runner/work/_temp/json-wire-fixture/
+/home/runner/work/_temp/machine-encoding-callers/
+/home/runner/work/_temp/machine-encoding-fixture/
+/home/runner/work/_temp/machine-instructions-callers/
+/home/runner/work/_temp/machine-instructions-fixture/
+/home/runner/work/_temp/machine-object-callers/
+/home/runner/work/_temp/machine-object-composed-callers/
+/home/runner/work/_temp/machine-object-fixture/
+/home/runner/work/_temp/machine-plan-callers/
+/home/runner/work/_temp/machine-plan-callers.json
+/home/runner/work/_temp/machine-plan-fixture/
+/home/runner/work/_temp/machine-state-callers/
+/home/runner/work/_temp/machine-state-fixture/
+/home/runner/work/_temp/native-continuation-callers/
+/home/runner/work/_temp/native-inprocess-continuation-callers/
+/home/runner/work/_temp/native-no-child-continuation-callers/
+/home/runner/work/_temp/worker-report-fixture/
+/home/runner/work/_temp/worker-scheduling-fixture/
+/home/runner/work/_temp/hia-service-artifact/
+/home/runner/work/_temp/hia-service-artifact-source/
+/home/runner/work/_temp/hia-service-artifact-callers/
+/home/runner/work/_temp/hia-service-artifact.log
+/home/runner/work/_temp/hia-service-artifact-callers.log
+/home/runner/work/_temp/hia-service-read/
+/home/runner/work/_temp/hia-service-read-source-in-native/
+/home/runner/work/_temp/hia-service-read-callers/
+/home/runner/work/_temp/hia-service-read.log
+/home/runner/work/_temp/hia-service-read-callers.log
+/home/runner/work/_temp/hia-store-transaction-owner/
+/home/runner/work/_temp/hia-store-transaction-owner.log
+/home/runner/work/_temp/hia-transaction-journal-controls/
+/home/runner/work/_temp/hia-transaction-journal-controls.log
+/home/runner/work/_temp/hia-slot-operations-native/
+/home/runner/work/_temp/hia-slot-operations-native.log
+/home/runner/work/_temp/hia-slot-completed-activation-native/
+/home/runner/work/_temp/hia-slot-completed-activation-native.log
+/home/runner/work/_temp/hia-slot-operations-resource/
+/home/runner/work/_temp/hia-slot-operations-resource.log
+/home/runner/work/_temp/hia-slot-operations-callers/
+/home/runner/work/_temp/hia-slot-operations-callers.log
+
+2026-12-04T15:55:05.4334077Z   compression-level: 6
+2026-12-04T15:55:05.4334282Z   overwrite: false
+2026-12-04T15:55:05.4334482Z env:
+2026-12-04T15:55:05.4334731Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:05.4335082Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:05.4335442Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:05.4335802Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:05.4336122Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:05.4336437Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:05.4336752Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:05.4337028Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:05.4337244Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:05.4337464Z ##[endgroup]
+2026-12-04T15:55:05.5781057Z (node:3551) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:55:05.5781657Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:55:05.6515553Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:55:05.6589482Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:55:05.6590206Z With the provided path, there will be 66 files uploaded
+2026-12-04T15:55:05.6590843Z Artifact name is valid!
+2026-12-04T15:55:05.6591157Z Root directory input is valid!
+2026-12-04T15:55:06.0220085Z Beginning upload of artifact content to blob storage
+2026-12-04T15:55:06.7571305Z (node:3551) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T15:55:07.6899490Z Uploaded bytes 8388608
+2026-12-04T15:55:08.4697593Z Uploaded bytes 16777216
+2026-12-04T15:55:08.7361868Z Uploaded bytes 24828061
+2026-12-04T15:55:08.8184840Z Finished uploading artifact content to blob storage!
+2026-12-04T15:55:08.8186815Z SHA256 digest of uploaded artifact zip is 140bb457c6048a5afebc9938d2f8231465b7414571fefcec67b4d016b698e35a
+2026-12-04T15:55:08.8188803Z Finalizing artifact upload
+2026-12-04T15:55:09.2167580Z Artifact hia-core-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1.zip successfully finalized. Artifact ID 15858277614
+2026-12-04T15:55:09.2179841Z Artifact hia-core-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1 has been successfully uploaded! Final size is 24828061 bytes. Artifact ID is 15858277614
+2026-12-04T15:55:09.2181012Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47367059466/artifacts/15858277614
+2026-12-04T15:55:09.2361048Z ##[group]Run python -B - <<'PY'
+2026-12-04T15:55:09.2361846Z [36;1mpython -B - <<'PY'[0m
+2026-12-04T15:55:09.2362066Z [36;1mimport os[0m
+2026-12-04T15:55:09.2362266Z [36;1mimport uuid[0m
+2026-12-04T15:55:09.2362462Z [36;1m[0m
+2026-12-04T15:55:09.2362743Z [36;1m# Preserve the exact owned whitelist, including its original order.[0m
+2026-12-04T15:55:09.2363077Z [36;1mexact_files = ([0m
+2026-12-04T15:55:09.2363324Z [36;1m    'hia-bounded-memory.log',[0m
+2026-12-04T15:55:09.2363573Z [36;1m    'hia-cold.json',[0m
+2026-12-04T15:55:09.2363815Z [36;1m    'hia-cold.generations.json',[0m
+2026-12-04T15:55:09.2364091Z [36;1m    'hia-generation-retention.log',[0m
+2026-12-04T15:55:09.2364366Z [36;1m    'hia-journal-callers.json',[0m
+2026-12-04T15:55:09.2364621Z [36;1m    'hia-json-wire-callers.json',[0m
+2026-12-04T15:55:09.2364891Z [36;1m    'hia-language.assertions.json',[0m
+2026-12-04T15:55:09.2365150Z [36;1m    'hia-language.json',[0m
+2026-12-04T15:55:09.2365465Z [36;1m    'hia-native-mapping-original-callers.log',[0m
+2026-12-04T15:55:09.2365778Z [36;1m    'hia-publication-measurement.log',[0m
+2026-12-04T15:55:09.2366064Z [36;1m    'hia-rust-caller-inputs.sha256',[0m
+2026-12-04T15:55:09.2366330Z [36;1m    'hia-scalar-profile.log',[0m
+2026-12-04T15:55:09.2366606Z [36;1m    'hia-sha256-stream-differential.log',[0m
+2026-12-04T15:55:09.2366887Z [36;1m    'machine-plan-callers.json',[0m
+2026-12-04T15:55:09.2367127Z [36;1m)[0m
+2026-12-04T15:55:09.2367504Z [36;1mcommon_patterns = ('*.json', '**/report.json', '**/component-custody.json', '**/*.log', '**/*.stdout', '**/*.stderr')[0m
+2026-12-04T15:55:09.2368010Z [36;1mcold_patterns = (*common_patterns, '**/*.receipt', '**/*.exec.trace')[0m
+2026-12-04T15:55:09.2368693Z [36;1martifact_delivery_patterns = ('*.json', '**/*.json', '**/*.log', '**/*.stdout', '**/*.stderr')[0m
+2026-12-04T15:55:09.2369306Z [36;1mtransaction_patterns = ('**/*.json', '**/*.jsonl', '**/*.log', '**/*.stdout', '**/*.stderr', '**/*.txt')[0m
+2026-12-04T15:55:09.2369819Z [36;1mservice_read_patterns = ('**/*.json', '**/*.jsonl', '**/*.log', '**/*.stdout', '**/*.stderr', '**/*.txt')[0m
+2026-12-04T15:55:09.2370189Z [36;1mordered_groups = ([0m
+2026-12-04T15:55:09.2370478Z [36;1m    ('hia-native-admission-source', service_read_patterns),[0m
+2026-12-04T15:55:09.2370817Z [36;1m    ('hia-native-admission-source.log', None),[0m
+2026-12-04T15:55:09.2371159Z [36;1m    ('hia-native-admission-native', service_read_patterns),[0m
+2026-12-04T15:55:09.2371481Z [36;1m    ('hia-native-admission-native.log', None),[0m
+2026-12-04T15:55:09.2371788Z [36;1m    ('byte-wrapper-callers', common_patterns),[0m
+2026-12-04T15:55:09.2372105Z [36;1m    ('byte-wrapper-composed-callers', common_patterns),[0m
+2026-12-04T15:55:09.2372416Z [36;1m    ('byte-wrapper-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2372722Z [36;1m    ('core-emitter-callers', common_patterns),[0m
+2026-12-04T15:55:09.2373034Z [36;1m    ('core-emitter-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2373354Z [36;1m    ('core-emitter-function-callers', common_patterns),[0m
+2026-12-04T15:55:09.2373679Z [36;1m    ('core-lowering-callers', common_patterns),[0m
+2026-12-04T15:55:09.2373979Z [36;1m    ('core-lowering-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2374286Z [36;1m    ('execution-observation-callers', common_patterns),[0m
+2026-12-04T15:55:09.2374616Z [36;1m    ('execution-observation-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2375114Z [36;1m    ('hia-bounded-memory-callers', common_patterns),[0m
+2026-12-04T15:55:09.2375428Z [36;1m    ('hia-candidate-budget', common_patterns),[0m
+2026-12-04T15:55:09.2375735Z [36;1m    ('hia-cli-discovery-callers', common_patterns),[0m
+2026-12-04T15:55:09.2376048Z [36;1m    ('hia-cli-discovery-json', common_patterns),[0m
+2026-12-04T15:55:09.2376333Z [36;1m    ('hia-cli-native', common_patterns),[0m
+2026-12-04T15:55:09.2376620Z [36;1m    ('hia-cold.native-cold', cold_patterns),[0m
+2026-12-04T15:55:09.2377074Z [36;1m    ('hia-cold.native-cold.observer', cold_patterns),[0m
+2026-12-04T15:55:09.2377397Z [36;1m    ('core-verified-decoder', common_patterns),[0m
+2026-12-04T15:55:09.2377686Z [36;1m    ('core-verified-cnf', common_patterns),[0m
+2026-12-04T15:55:09.2377975Z [36;1m    ('hia-cost-ledger', common_patterns),[0m
+2026-12-04T15:55:09.2378531Z [36;1m    ('hia-cost-ledger-callers', common_patterns),[0m
+2026-12-04T15:55:09.2378952Z [36;1m    ('hia-default-release', common_patterns),[0m
+2026-12-04T15:55:09.2379242Z [36;1m    ('hia-emission', common_patterns),[0m
+2026-12-04T15:55:09.2379526Z [36;1m    ('hia-emission-callers', common_patterns),[0m
+2026-12-04T15:55:09.2379812Z [36;1m    ('hia-evaluation', common_patterns),[0m
+2026-12-04T15:55:09.2380117Z [36;1m    ('hia-evaluation-callers', common_patterns),[0m
+2026-12-04T15:55:09.2380450Z [36;1m    ('hia-evaluation-capture', common_patterns),[0m
+2026-12-04T15:55:09.2380745Z [36;1m    ('hia-execution-budget', common_patterns),[0m
+2026-12-04T15:55:09.2381033Z [36;1m    ('hia-full-cost', common_patterns),[0m
+2026-12-04T15:55:09.2381327Z [36;1m    ('hia-full-cost-callers', common_patterns),[0m
+2026-12-04T15:55:09.2381633Z [36;1m    ('hia-generation-retention', common_patterns),[0m
+2026-12-04T15:55:09.2381971Z [36;1m    ('hia-generation-retention-callers', common_patterns),[0m
+2026-12-04T15:55:09.2382294Z [36;1m    ('hia-json-wire-callers', common_patterns),[0m
+2026-12-04T15:55:09.2382589Z [36;1m    ('hia-language.evidence', common_patterns),[0m
+2026-12-04T15:55:09.2382878Z [36;1m    ('hia-linked-observer', common_patterns),[0m
+2026-12-04T15:55:09.2383162Z [36;1m    ('hia-module-projects', common_patterns),[0m
+2026-12-04T15:55:09.2383468Z [36;1m    ('hia-native-build-admission', common_patterns),[0m
+2026-12-04T15:55:09.2383817Z [36;1m    ('hia-native-build-admission-callers', common_patterns),[0m
+2026-12-04T15:55:09.2384163Z [36;1m    ('hia-native-build-dispatch', common_patterns),[0m
+2026-12-04T15:55:09.2384494Z [36;1m    ('hia-native-delivery-callers', common_patterns),[0m
+2026-12-04T15:55:09.2384832Z [36;1m    ('hia-native-delivery-components', common_patterns),[0m
+2026-12-04T15:55:09.2385156Z [36;1m    ('hia-native-delivery-focused', common_patterns),[0m
+2026-12-04T15:55:09.2385461Z [36;1m    ('hia-native-mapping', common_patterns),[0m
+2026-12-04T15:55:09.2385744Z [36;1m    ('hia-native-transport', common_patterns),[0m
+2026-12-04T15:55:09.2386041Z [36;1m    ('hia-nominal-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2386325Z [36;1m    ('hia-nominal-json', common_patterns),[0m
+2026-12-04T15:55:09.2386622Z [36;1m    ('hia-nominal-json-ingress', common_patterns),[0m
+2026-12-04T15:55:09.2386915Z [36;1m    ('hia-patch-impact', common_patterns),[0m
+2026-12-04T15:55:09.2387204Z [36;1m    ('hia-patch-impact-callers', common_patterns),[0m
+2026-12-04T15:55:09.2387514Z [36;1m    ('hia-publication-measurement', common_patterns),[0m
+2026-12-04T15:55:09.2387871Z [36;1m    ('hia-publication-measurement-callers', common_patterns),[0m
+2026-12-04T15:55:09.2388211Z [36;1m    ('hia-release-install', common_patterns),[0m
+2026-12-04T15:55:09.2388657Z [36;1m    ('hia-release-selection', common_patterns),[0m
+2026-12-04T15:55:09.2388954Z [36;1m    ('hia-retirement-state', common_patterns),[0m
+2026-12-04T15:55:09.2389247Z [36;1m    ('hia-scalar-profile', common_patterns),[0m
+2026-12-04T15:55:09.2389560Z [36;1m    ('hia-scalar-profile-callers', common_patterns),[0m
+2026-12-04T15:55:09.2390057Z [36;1m    ('hia-service-context', common_patterns),[0m
+2026-12-04T15:55:09.2390365Z [36;1m    ('hia-service-context-callers', common_patterns),[0m
+2026-12-04T15:55:09.2390699Z [36;1m    ('hia-sha256-stream-differential', common_patterns),[0m
+2026-12-04T15:55:09.2391003Z [36;1m    ('hia-slot-ledger', common_patterns),[0m
+2026-12-04T15:55:09.2391286Z [36;1m    ('hia-source-build', common_patterns),[0m
+2026-12-04T15:55:09.2391570Z [36;1m    ('hia-static-budget', common_patterns),[0m
+2026-12-04T15:55:09.2391978Z [36;1m    ('hia-static-budget-callers', common_patterns),[0m
+2026-12-04T15:55:09.2392300Z [36;1m    ('hia-store-artifact-profile', common_patterns),[0m
+2026-12-04T15:55:09.2392645Z [36;1m    ('hia-store-artifact-profile-callers', common_patterns),[0m
+2026-12-04T15:55:09.2393122Z [36;1m    ('hia-store-lifecycle', common_patterns),[0m
+2026-12-04T15:55:09.2393529Z [36;1m    ('hia-store-lifecycle-callers', common_patterns),[0m
+2026-12-04T15:55:09.2394130Z [36;1m    ('hia-store-native-delivery', common_patterns),[0m
+2026-12-04T15:55:09.2394637Z [36;1m    ('json-wire-cache-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2395282Z [36;1m    ('json-wire-entry-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2395573Z [36;1m    ('json-wire-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2395870Z [36;1m    ('machine-encoding-callers', common_patterns),[0m
+2026-12-04T15:55:09.2396169Z [36;1m    ('machine-encoding-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2396503Z [36;1m    ('machine-instructions-callers', common_patterns),[0m
+2026-12-04T15:55:09.2396835Z [36;1m    ('machine-instructions-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2397147Z [36;1m    ('machine-object-callers', common_patterns),[0m
+2026-12-04T15:55:09.2397482Z [36;1m    ('machine-object-composed-callers', common_patterns),[0m
+2026-12-04T15:55:09.2397813Z [36;1m    ('machine-object-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2398111Z [36;1m    ('machine-plan-callers', common_patterns),[0m
+2026-12-04T15:55:09.2398562Z [36;1m    ('machine-plan-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2398859Z [36;1m    ('machine-state-callers', common_patterns),[0m
+2026-12-04T15:55:09.2399156Z [36;1m    ('machine-state-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2399465Z [36;1m    ('native-continuation-callers', common_patterns),[0m
+2026-12-04T15:55:09.2399825Z [36;1m    ('native-inprocess-continuation-callers', common_patterns),[0m
+2026-12-04T15:55:09.2400219Z [36;1m    ('native-no-child-continuation-callers', common_patterns),[0m
+2026-12-04T15:55:09.2400572Z [36;1m    ('worker-report-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2400888Z [36;1m    ('worker-scheduling-fixture', common_patterns),[0m
+2026-12-04T15:55:09.2401242Z [36;1m    # This exact D5 log follows the original 83 directory groups.[0m
+2026-12-04T15:55:09.2401581Z [36;1m    ('hia-artifact-delivery.log', None),[0m
+2026-12-04T15:55:09.2401908Z [36;1m    ('hia-artifact-delivery', artifact_delivery_patterns),[0m
+2026-12-04T15:55:09.2402242Z [36;1m    ('hia-store-transaction', transaction_patterns),[0m
+2026-12-04T15:55:09.2402589Z [36;1m    ('hia-store-transaction-callers', transaction_patterns),[0m
+2026-12-04T15:55:09.2402983Z [36;1m    ('hia-store-transaction-separate-callers', transaction_patterns),[0m
+2026-12-04T15:55:09.2403341Z [36;1m    ('hia-service-artifact.log', None),[0m
+2026-12-04T15:55:09.2403635Z [36;1m    ('hia-service-artifact-callers.log', None),[0m
+2026-12-04T15:55:09.2403959Z [36;1m    ('hia-service-artifact', artifact_delivery_patterns),[0m
+2026-12-04T15:55:09.2404320Z [36;1m    ('hia-service-artifact-source', artifact_delivery_patterns),[0m
+2026-12-04T15:55:09.2404706Z [36;1m    ('hia-service-artifact-callers', artifact_delivery_patterns),[0m
+2026-12-04T15:55:09.2405030Z [36;1m    ('hia-service-read.log', None),[0m
+2026-12-04T15:55:09.2405307Z [36;1m    ('hia-service-read-callers.log', None),[0m
+2026-12-04T15:55:09.2405733Z [36;1m    ('hia-service-read', service_read_patterns),[0m
+2026-12-04T15:55:09.2406082Z [36;1m    ('hia-service-read-source-in-native', service_read_patterns),[0m
+2026-12-04T15:55:09.2406439Z [36;1m    ('hia-service-read-callers', service_read_patterns),[0m
+2026-12-04T15:55:09.2406769Z [36;1m    ('hia-store-transaction-owner.log', None),[0m
+2026-12-04T15:55:09.2407097Z [36;1m    ('hia-store-transaction-owner', transaction_patterns),[0m
+2026-12-04T15:55:09.2407441Z [36;1m    ('hia-transaction-journal-controls.log', None),[0m
+2026-12-04T15:55:09.2407895Z [36;1m    ('hia-transaction-journal-controls', transaction_patterns),[0m
+2026-12-04T15:55:09.2408262Z [36;1m    ('hia-slot-operations-native.log', None),[0m
+2026-12-04T15:55:09.2408733Z [36;1m    ('hia-slot-operations-native', transaction_patterns),[0m
+2026-12-04T15:55:09.2409085Z [36;1m    ('hia-slot-completed-activation-native.log', None),[0m
+2026-12-04T15:55:09.2409467Z [36;1m    ('hia-slot-completed-activation-native', transaction_patterns),[0m
+2026-12-04T15:55:09.2409835Z [36;1m    ('hia-slot-operations-resource.log', None),[0m
+2026-12-04T15:55:09.2410165Z [36;1m    ('hia-slot-operations-resource', transaction_patterns),[0m
+2026-12-04T15:55:09.2410492Z [36;1m    ('hia-slot-operations-callers.log', None),[0m
+2026-12-04T15:55:09.2410809Z [36;1m    ('hia-slot-operations-callers', transaction_patterns),[0m
+2026-12-04T15:55:09.2411157Z [36;1m    ('hia-service-slot-native', service_read_patterns),[0m
+2026-12-04T15:55:09.2411470Z [36;1m    ('hia-service-slot-native.log', None),[0m
+2026-12-04T15:55:09.2411778Z [36;1m    ('hia-service-slot-companions.json', None),[0m
+2026-12-04T15:55:09.2412133Z [36;1m    ('hia-service-slot-original-fixture-environment.json', None),[0m
+2026-12-04T15:55:09.2412514Z [36;1m    ('hia-service-slot-companion-binding.json', None),[0m
+2026-12-04T15:55:09.2412865Z [36;1m    ('hia-service-slot-ordinary112', service_read_patterns),[0m
+2026-12-04T15:55:09.2413194Z [36;1m    ('hia-service-slot-ordinary112.log', None),[0m
+2026-12-04T15:55:09.2413524Z [36;1m    ('hia-service-slot-separate128', service_read_patterns),[0m
+2026-12-04T15:55:09.2413855Z [36;1m    ('hia-service-slot-separate128.log', None),[0m
+2026-12-04T15:55:09.2414197Z [36;1m    ('hia-service-inspection-native', service_read_patterns),[0m
+2026-12-04T15:55:09.2414542Z [36;1m    ('hia-service-inspection-native.log', None),[0m
+2026-12-04T15:55:09.2414915Z [36;1m    ('hia-service-inspection-public-lifetime', service_read_patterns),[0m
+2026-12-04T15:55:09.2415319Z [36;1m    ('hia-service-inspection-public-lifetime.log', None),[0m
+2026-12-04T15:55:09.2415681Z [36;1m    ('hia-service-inspection-callers', service_read_patterns),[0m
+2026-12-04T15:55:09.2416034Z [36;1m    ('hia-service-inspection-callers.log', None),[0m
+2026-12-04T15:55:09.2416366Z [36;1m    ('hia-service-lease-native', service_read_patterns),[0m
+2026-12-04T15:55:09.2416690Z [36;1m    ('hia-service-lease-native.log', None),[0m
+2026-12-04T15:55:09.2417013Z [36;1m    ('hia-service-lease-ordinary112', service_read_patterns),[0m
+2026-12-04T15:55:09.2417347Z [36;1m    ('hia-service-lease-ordinary112.log', None),[0m
+2026-12-04T15:55:09.2417673Z [36;1m    ('hia-service-lease-direct76', service_read_patterns),[0m
+2026-12-04T15:55:09.2417996Z [36;1m    ('hia-service-lease-direct76.log', None),[0m
+2026-12-04T15:55:09.2418434Z [36;1m    ('hia-service-discovery-native', service_read_patterns),[0m
+2026-12-04T15:55:09.2418830Z [36;1m    ('hia-service-discovery-native.log', None),[0m
+2026-12-04T15:55:09.2419167Z [36;1m    ('hia-service-discovery-ordinary', service_read_patterns),[0m
+2026-12-04T15:55:09.2419515Z [36;1m    ('hia-service-discovery-ordinary.log', None),[0m
+2026-12-04T15:55:09.2419847Z [36;1m    ('hia-service-discovery-journal', service_read_patterns),[0m
+2026-12-04T15:55:09.2420182Z [36;1m    ('hia-service-discovery-journal.log', None),[0m
+2026-12-04T15:55:09.2420509Z [36;1m    ('hia-service-discovery-context', service_read_patterns),[0m
+2026-12-04T15:55:09.2420963Z [36;1m    ('hia-service-discovery-context.log', None),[0m
+2026-12-04T15:55:09.2421298Z [36;1m    ('hia-service-verification-native', service_read_patterns),[0m
+2026-12-04T15:55:09.2421655Z [36;1m    ('hia-service-verification-native.log', None),[0m
+2026-12-04T15:55:09.2422089Z [36;1m    ('hia-service-verification-child-finalize', service_read_patterns),[0m
+2026-12-04T15:55:09.2422490Z [36;1m    ('hia-service-verification-child-finalize.log', None),[0m
+2026-12-04T15:55:09.2422870Z [36;1m    ('hia-service-verification-ordinary', service_read_patterns),[0m
+2026-12-04T15:55:09.2423336Z [36;1m    ('hia-service-verification-ordinary.log', None),[0m
+2026-12-04T15:55:09.2423708Z [36;1m    ('hia-service-verification-journal', service_read_patterns),[0m
+2026-12-04T15:55:09.2424071Z [36;1m    ('hia-service-verification-journal.log', None),[0m
+2026-12-04T15:55:09.2424425Z [36;1m    ('hia-service-bootstrap-ordinary', service_read_patterns),[0m
+2026-12-04T15:55:09.2424784Z [36;1m    ('hia-service-bootstrap-ordinary.log', None),[0m
+2026-12-04T15:55:09.2425119Z [36;1m    ('hia-service-bootstrap-journal', service_read_patterns),[0m
+2026-12-04T15:55:09.2425451Z [36;1m    ('hia-service-bootstrap-journal.log', None),[0m
+2026-12-04T15:55:09.2425781Z [36;1m    ('hia-service-bootstrap-context', service_read_patterns),[0m
+2026-12-04T15:55:09.2426109Z [36;1m    ('hia-service-bootstrap-context.log', None),[0m
+2026-12-04T15:55:09.2426471Z [36;1m    ('hia-service-bootstrap-runtime-native', service_read_patterns),[0m
+2026-12-04T15:55:09.2426790Z [36;1m)[0m
+2026-12-04T15:55:09.2427016Z [36;1mtemporary = os.environ["RUNNER_TEMP"][0m
+2026-12-04T15:55:09.2427332Z [36;1mpaths = [temporary + "/" + name for name in exact_files][0m
+2026-12-04T15:55:09.2427634Z [36;1mfor name, patterns in ordered_groups:[0m
+2026-12-04T15:55:09.2427898Z [36;1m    if patterns is None:[0m
+2026-12-04T15:55:09.2428158Z [36;1m        paths.append(temporary + "/" + name)[0m
+2026-12-04T15:55:09.2428588Z [36;1m    else:[0m
+2026-12-04T15:55:09.2428901Z [36;1m        paths.extend(temporary + "/" + name + "/" + pattern for pattern in patterns)[0m
+2026-12-04T15:55:09.2429284Z [36;1mpaths = "".join(path + chr(10) for path in paths)[0m
+2026-12-04T15:55:09.2429620Z [36;1mdelimiter = "HEPTA_RAW_DIAGNOSTIC_PATHS_" + uuid.uuid4().hex[0m
+2026-12-04T15:55:09.2429959Z [36;1mwhile delimiter in paths.splitlines():[0m
+2026-12-04T15:55:09.2430287Z [36;1m    delimiter = "HEPTA_RAW_DIAGNOSTIC_PATHS_" + uuid.uuid4().hex[0m
+2026-12-04T15:55:09.2430722Z [36;1mwith open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline=chr(10)) as stream:[0m
+2026-12-04T15:55:09.2431199Z [36;1m    stream.write("paths<<" + delimiter + chr(10) + paths + delimiter + chr(10))[0m
+2026-12-04T15:55:09.2431536Z [36;1mPY[0m
+2026-12-04T15:55:09.2461870Z shell: /usr/bin/bash -e {0}
+2026-12-04T15:55:09.2462108Z env:
+2026-12-04T15:55:09.2462366Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:09.2462745Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:09.2463119Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:09.2463485Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:09.2463827Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:09.2464155Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:09.2464514Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:09.2464806Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:09.2465042Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:09.2465278Z ##[endgroup]
+2026-12-04T15:55:09.2884816Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:55:09.2885219Z with:
+2026-12-04T15:55:09.2885732Z   name: hia-core-native-raw-diagnostics-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:55:09.2886367Z   if-no-files-found: error
+2026-12-04T15:55:09.2886710Z   retention-days: 7
+2026-12-04T15:55:09.2887206Z   include-hidden-files: true
+2026-12-04T15:55:09.3076789Z   path: /home/runner/work/_temp/hia-bounded-memory.log
+/home/runner/work/_temp/hia-cold.json
+/home/runner/work/_temp/hia-cold.generations.json
+/home/runner/work/_temp/hia-generation-retention.log
+/home/runner/work/_temp/hia-journal-callers.json
+/home/runner/work/_temp/hia-json-wire-callers.json
+/home/runner/work/_temp/hia-language.assertions.json
+/home/runner/work/_temp/hia-language.json
+/home/runner/work/_temp/hia-native-mapping-original-callers.log
+/home/runner/work/_temp/hia-publication-measurement.log
+/home/runner/work/_temp/hia-rust-caller-inputs.sha256
+/home/runner/work/_temp/hia-scalar-profile.log
+/home/runner/work/_temp/hia-sha256-stream-differential.log
+/home/runner/work/_temp/machine-plan-callers.json
+/home/runner/work/_temp/hia-native-admission-source/**/*.json
+/home/runner/work/_temp/hia-native-admission-source/**/*.jsonl
+/home/runner/work/_temp/hia-native-admission-source/**/*.log
+/home/runner/work/_temp/hia-native-admission-source/**/*.stdout
+/home/runner/work/_temp/hia-native-admission-source/**/*.stderr
+/home/runner/work/_temp/hia-native-admission-source/**/*.txt
+/home/runner/work/_temp/hia-native-admission-source.log
+/home/runner/work/_temp/hia-native-admission-native/**/*.json
+/home/runner/work/_temp/hia-native-admission-native/**/*.jsonl
+/home/runner/work/_temp/hia-native-admission-native/**/*.log
+/home/runner/work/_temp/hia-native-admission-native/**/*.stdout
+/home/runner/work/_temp/hia-native-admission-native/**/*.stderr
+/home/runner/work/_temp/hia-native-admission-native/**/*.txt
+/home/runner/work/_temp/hia-native-admission-native.log
+/home/runner/work/_temp/byte-wrapper-callers/*.json
+/home/runner/work/_temp/byte-wrapper-callers/**/report.json
+/home/runner/work/_temp/byte-wrapper-callers/**/component-custody.json
+/home/runner/work/_temp/byte-wrapper-callers/**/*.log
+/home/runner/work/_temp/byte-wrapper-callers/**/*.stdout
+/home/runner/work/_temp/byte-wrapper-callers/**/*.stderr
+/home/runner/work/_temp/byte-wrapper-composed-callers/*.json
+/home/runner/work/_temp/byte-wrapper-composed-callers/**/report.json
+/home/runner/work/_temp/byte-wrapper-composed-callers/**/component-custody.json
+/home/runner/work/_temp/byte-wrapper-composed-callers/**/*.log
+/home/runner/work/_temp/byte-wrapper-composed-callers/**/*.stdout
+/home/runner/work/_temp/byte-wrapper-composed-callers/**/*.stderr
+/home/runner/work/_temp/byte-wrapper-fixture/*.json
+/home/runner/work/_temp/byte-wrapper-fixture/**/report.json
+/home/runner/work/_temp/byte-wrapper-fixture/**/component-custody.json
+/home/runner/work/_temp/byte-wrapper-fixture/**/*.log
+/home/runner/work/_temp/byte-wrapper-fixture/**/*.stdout
+/home/runner/work/_temp/byte-wrapper-fixture/**/*.stderr
+/home/runner/work/_temp/core-emitter-callers/*.json
+/home/runner/work/_temp/core-emitter-callers/**/report.json
+/home/runner/work/_temp/core-emitter-callers/**/component-custody.json
+/home/runner/work/_temp/core-emitter-callers/**/*.log
+/home/runner/work/_temp/core-emitter-callers/**/*.stdout
+/home/runner/work/_temp/core-emitter-callers/**/*.stderr
+/home/runner/work/_temp/core-emitter-fixture/*.json
+/home/runner/work/_temp/core-emitter-fixture/**/report.json
+/home/runner/work/_temp/core-emitter-fixture/**/component-custody.json
+/home/runner/work/_temp/core-emitter-fixture/**/*.log
+/home/runner/work/_temp/core-emitter-fixture/**/*.stdout
+/home/runner/work/_temp/core-emitter-fixture/**/*.stderr
+/home/runner/work/_temp/core-emitter-function-callers/*.json
+/home/runner/work/_temp/core-emitter-function-callers/**/report.json
+/home/runner/work/_temp/core-emitter-function-callers/**/component-custody.json
+/home/runner/work/_temp/core-emitter-function-callers/**/*.log
+/home/runner/work/_temp/core-emitter-function-callers/**/*.stdout
+/home/runner/work/_temp/core-emitter-function-callers/**/*.stderr
+/home/runner/work/_temp/core-lowering-callers/*.json
+/home/runner/work/_temp/core-lowering-callers/**/report.json
+/home/runner/work/_temp/core-lowering-callers/**/component-custody.json
+/home/runner/work/_temp/core-lowering-callers/**/*.log
+/home/runner/work/_temp/core-lowering-callers/**/*.stdout
+/home/runner/work/_temp/core-lowering-callers/**/*.stderr
+/home/runner/work/_temp/core-lowering-fixture/*.json
+/home/runner/work/_temp/core-lowering-fixture/**/report.json
+/home/runner/work/_temp/core-lowering-fixture/**/component-custody.json
+/home/runner/work/_temp/core-lowering-fixture/**/*.log
+/home/runner/work/_temp/core-lowering-fixture/**/*.stdout
+/home/runner/work/_temp/core-lowering-fixture/**/*.stderr
+/home/runner/work/_temp/execution-observation-callers/*.json
+/home/runner/work/_temp/execution-observation-callers/**/report.json
+/home/runner/work/_temp/execution-observation-callers/**/component-custody.json
+/home/runner/work/_temp/execution-observation-callers/**/*.log
+/home/runner/work/_temp/execution-observation-callers/**/*.stdout
+/home/runner/work/_temp/execution-observation-callers/**/*.stderr
+/home/runner/work/_temp/execution-observation-fixture/*.json
+/home/runner/work/_temp/execution-observation-fixture/**/report.json
+/home/runner/work/_temp/execution-observation-fixture/**/component-custody.json
+/home/runner/work/_temp/execution-observation-fixture/**/*.log
+/home/runner/work/_temp/execution-observation-fixture/**/*.stdout
+/home/runner/work/_temp/execution-observation-fixture/**/*.stderr
+/home/runner/work/_temp/hia-bounded-memory-callers/*.json
+/home/runner/work/_temp/hia-bounded-memory-callers/**/report.json
+/home/runner/work/_temp/hia-bounded-memory-callers/**/component-custody.json
+/home/runner/work/_temp/hia-bounded-memory-callers/**/*.log
+/home/runner/work/_temp/hia-bounded-memory-callers/**/*.stdout
+/home/runner/work/_temp/hia-bounded-memory-callers/**/*.stderr
+/home/runner/work/_temp/hia-candidate-budget/*.json
+/home/runner/work/_temp/hia-candidate-budget/**/report.json
+/home/runner/work/_temp/hia-candidate-budget/**/component-custody.json
+/home/runner/work/_temp/hia-candidate-budget/**/*.log
+/home/runner/work/_temp/hia-candidate-budget/**/*.stdout
+/home/runner/work/_temp/hia-candidate-budget/**/*.stderr
+/home/runner/work/_temp/hia-cli-discovery-callers/*.json
+/home/runner/work/_temp/hia-cli-discovery-callers/**/report.json
+/home/runner/work/_temp/hia-cli-discovery-callers/**/component-custody.json
+/home/runner/work/_temp/hia-cli-discovery-callers/**/*.log
+/home/runner/work/_temp/hia-cli-discovery-callers/**/*.stdout
+/home/runner/work/_temp/hia-cli-discovery-callers/**/*.stderr
+/home/runner/work/_temp/hia-cli-discovery-json/*.json
+/home/runner/work/_temp/hia-cli-discovery-json/**/report.json
+/home/runner/work/_temp/hia-cli-discovery-json/**/component-custody.json
+/home/runner/work/_temp/hia-cli-discovery-json/**/*.log
+/home/runner/work/_temp/hia-cli-discovery-json/**/*.stdout
+/home/runner/work/_temp/hia-cli-discovery-json/**/*.stderr
+/home/runner/work/_temp/hia-cli-native/*.json
+/home/runner/work/_temp/hia-cli-native/**/report.json
+/home/runner/work/_temp/hia-cli-native/**/component-custody.json
+/home/runner/work/_temp/hia-cli-native/**/*.log
+/home/runner/work/_temp/hia-cli-native/**/*.stdout
+/home/runner/work/_temp/hia-cli-native/**/*.stderr
+/home/runner/work/_temp/hia-cold.native-cold/*.json
+/home/runner/work/_temp/hia-cold.native-cold/**/report.json
+/home/runner/work/_temp/hia-cold.native-cold/**/component-custody.json
+/home/runner/work/_temp/hia-cold.native-cold/**/*.log
+/home/runner/work/_temp/hia-cold.native-cold/**/*.stdout
+/home/runner/work/_temp/hia-cold.native-cold/**/*.stderr
+/home/runner/work/_temp/hia-cold.native-cold/**/*.receipt
+/home/runner/work/_temp/hia-cold.native-cold/**/*.exec.trace
+/home/runner/work/_temp/hia-cold.native-cold.observer/*.json
+/home/runner/work/_temp/hia-cold.native-cold.observer/**/report.json
+/home/runner/work/_temp/hia-cold.native-cold.observer/**/component-custody.json
+/home/runner/work/_temp/hia-cold.native-cold.observer/**/*.log
+/home/runner/work/_temp/hia-cold.native-cold.observer/**/*.stdout
+/home/runner/work/_temp/hia-cold.native-cold.observer/**/*.stderr
+/home/runner/work/_temp/hia-cold.native-cold.observer/**/*.receipt
+/home/runner/work/_temp/hia-cold.native-cold.observer/**/*.exec.trace
+/home/runner/work/_temp/core-verified-decoder/*.json
+/home/runner/work/_temp/core-verified-decoder/**/report.json
+/home/runner/work/_temp/core-verified-decoder/**/component-custody.json
+/home/runner/work/_temp/core-verified-decoder/**/*.log
+/home/runner/work/_temp/core-verified-decoder/**/*.stdout
+/home/runner/work/_temp/core-verified-decoder/**/*.stderr
+/home/runner/work/_temp/core-verified-cnf/*.json
+/home/runner/work/_temp/core-verified-cnf/**/report.json
+/home/runner/work/_temp/core-verified-cnf/**/component-custody.json
+/home/runner/work/_temp/core-verified-cnf/**/*.log
+/home/runner/work/_temp/core-verified-cnf/**/*.stdout
+/home/runner/work/_temp/core-verified-cnf/**/*.stderr
+/home/runner/work/_temp/hia-cost-ledger/*.json
+/home/runner/work/_temp/hia-cost-ledger/**/report.json
+/home/runner/work/_temp/hia-cost-ledger/**/component-custody.json
+/home/runner/work/_temp/hia-cost-ledger/**/*.log
+/home/runner/work/_temp/hia-cost-ledger/**/*.stdout
+/home/runner/work/_temp/hia-cost-ledger/**/*.stderr
+/home/runner/work/_temp/hia-cost-ledger-callers/*.json
+/home/runner/work/_temp/hia-cost-ledger-callers/**/report.json
+/home/runner/work/_temp/hia-cost-ledger-callers/**/component-custody.json
+/home/runner/work/_temp/hia-cost-ledger-callers/**/*.log
+/home/runner/work/_temp/hia-cost-ledger-callers/**/*.stdout
+/home/runner/work/_temp/hia-cost-ledger-callers/**/*.stderr
+/home/runner/work/_temp/hia-default-release/*.json
+/home/runner/work/_temp/hia-default-release/**/report.json
+/home/runner/work/_temp/hia-default-release/**/component-custody.json
+/home/runner/work/_temp/hia-default-release/**/*.log
+/home/runner/work/_temp/hia-default-release/**/*.stdout
+/home/runner/work/_temp/hia-default-release/**/*.stderr
+/home/runner/work/_temp/hia-emission/*.json
+/home/runner/work/_temp/hia-emission/**/report.json
+/home/runner/work/_temp/hia-emission/**/component-custody.json
+/home/runner/work/_temp/hia-emission/**/*.log
+/home/runner/work/_temp/hia-emission/**/*.stdout
+/home/runner/work/_temp/hia-emission/**/*.stderr
+/home/runner/work/_temp/hia-emission-callers/*.json
+/home/runner/work/_temp/hia-emission-callers/**/report.json
+/home/runner/work/_temp/hia-emission-callers/**/component-custody.json
+/home/runner/work/_temp/hia-emission-callers/**/*.log
+/home/runner/work/_temp/hia-emission-callers/**/*.stdout
+/home/runner/work/_temp/hia-emission-callers/**/*.stderr
+/home/runner/work/_temp/hia-evaluation/*.json
+/home/runner/work/_temp/hia-evaluation/**/report.json
+/home/runner/work/_temp/hia-evaluation/**/component-custody.json
+/home/runner/work/_temp/hia-evaluation/**/*.log
+/home/runner/work/_temp/hia-evaluation/**/*.stdout
+/home/runner/work/_temp/hia-evaluation/**/*.stderr
+/home/runner/work/_temp/hia-evaluation-callers/*.json
+/home/runner/work/_temp/hia-evaluation-callers/**/report.json
+/home/runner/work/_temp/hia-evaluation-callers/**/component-custody.json
+/home/runner/work/_temp/hia-evaluation-callers/**/*.log
+/home/runner/work/_temp/hia-evaluation-callers/**/*.stdout
+/home/runner/work/_temp/hia-evaluation-callers/**/*.stderr
+/home/runner/work/_temp/hia-evaluation-capture/*.json
+/home/runner/work/_temp/hia-evaluation-capture/**/report.json
+/home/runner/work/_temp/hia-evaluation-capture/**/component-custody.json
+/home/runner/work/_temp/hia-evaluation-capture/**/*.log
+/home/runner/work/_temp/hia-evaluation-capture/**/*.stdout
+/home/runner/work/_temp/hia-evaluation-capture/**/*.stderr
+/home/runner/work/_temp/hia-execution-budget/*.json
+/home/runner/work/_temp/hia-execution-budget/**/report.json
+/home/runner/work/_temp/hia-execution-budget/**/component-custody.json
+/home/runner/work/_temp/hia-execution-budget/**/*.log
+/home/runner/work/_temp/hia-execution-budget/**/*.stdout
+/home/runner/work/_temp/hia-execution-budget/**/*.stderr
+/home/runner/work/_temp/hia-full-cost/*.json
+/home/runner/work/_temp/hia-full-cost/**/report.json
+/home/runner/work/_temp/hia-full-cost/**/component-custody.json
+/home/runner/work/_temp/hia-full-cost/**/*.log
+/home/runner/work/_temp/hia-full-cost/**/*.stdout
+/home/runner/work/_temp/hia-full-cost/**/*.stderr
+/home/runner/work/_temp/hia-full-cost-callers/*.json
+/home/runner/work/_temp/hia-full-cost-callers/**/report.json
+/home/runner/work/_temp/hia-full-cost-callers/**/component-custody.json
+/home/runner/work/_temp/hia-full-cost-callers/**/*.log
+/home/runner/work/_temp/hia-full-cost-callers/**/*.stdout
+/home/runner/work/_temp/hia-full-cost-callers/**/*.stderr
+/home/runner/work/_temp/hia-generation-retention/*.json
+/home/runner/work/_temp/hia-generation-retention/**/report.json
+/home/runner/work/_temp/hia-generation-retention/**/component-custody.json
+/home/runner/work/_temp/hia-generation-retention/**/*.log
+/home/runner/work/_temp/hia-generation-retention/**/*.stdout
+/home/runner/work/_temp/hia-generation-retention/**/*.stderr
+/home/runner/work/_temp/hia-generation-retention-callers/*.json
+/home/runner/work/_temp/hia-generation-retention-callers/**/report.json
+/home/runner/work/_temp/hia-generation-retention-callers/**/component-custody.json
+/home/runner/work/_temp/hia-generation-retention-callers/**/*.log
+/home/runner/work/_temp/hia-generation-retention-callers/**/*.stdout
+/home/runner/work/_temp/hia-generation-retention-callers/**/*.stderr
+/home/runner/work/_temp/hia-json-wire-callers/*.json
+/home/runner/work/_temp/hia-json-wire-callers/**/report.json
+/home/runner/work/_temp/hia-json-wire-callers/**/component-custody.json
+/home/runner/work/_temp/hia-json-wire-callers/**/*.log
+/home/runner/work/_temp/hia-json-wire-callers/**/*.stdout
+/home/runner/work/_temp/hia-json-wire-callers/**/*.stderr
+/home/runner/work/_temp/hia-language.evidence/*.json
+/home/runner/work/_temp/hia-language.evidence/**/report.json
+/home/runner/work/_temp/hia-language.evidence/**/component-custody.json
+/home/runner/work/_temp/hia-language.evidence/**/*.log
+/home/runner/work/_temp/hia-language.evidence/**/*.stdout
+/home/runner/work/_temp/hia-language.evidence/**/*.stderr
+/home/runner/work/_temp/hia-linked-observer/*.json
+/home/runner/work/_temp/hia-linked-observer/**/report.json
+/home/runner/work/_temp/hia-linked-observer/**/component-custody.json
+/home/runner/work/_temp/hia-linked-observer/**/*.log
+/home/runner/work/_temp/hia-linked-observer/**/*.stdout
+/home/runner/work/_temp/hia-linked-observer/**/*.stderr
+/home/runner/work/_temp/hia-module-projects/*.json
+/home/runner/work/_temp/hia-module-projects/**/report.json
+/home/runner/work/_temp/hia-module-projects/**/component-custody.json
+/home/runner/work/_temp/hia-module-projects/**/*.log
+/home/runner/work/_temp/hia-module-projects/**/*.stdout
+/home/runner/work/_temp/hia-module-projects/**/*.stderr
+/home/runner/work/_temp/hia-native-build-admission/*.json
+/home/runner/work/_temp/hia-native-build-admission/**/report.json
+/home/runner/work/_temp/hia-native-build-admission/**/component-custody.json
+/home/runner/work/_temp/hia-native-build-admission/**/*.log
+/home/runner/work/_temp/hia-native-build-admission/**/*.stdout
+/home/runner/work/_temp/hia-native-build-admission/**/*.stderr
+/home/runner/work/_temp/hia-native-build-admission-callers/*.json
+/home/runner/work/_temp/hia-native-build-admission-callers/**/report.json
+/home/runner/work/_temp/hia-native-build-admission-callers/**/component-custody.json
+/home/runner/work/_temp/hia-native-build-admission-callers/**/*.log
+/home/runner/work/_temp/hia-native-build-admission-callers/**/*.stdout
+/home/runner/work/_temp/hia-native-build-admission-callers/**/*.stderr
+/home/runner/work/_temp/hia-native-build-dispatch/*.json
+/home/runner/work/_temp/hia-native-build-dispatch/**/report.json
+/home/runner/work/_temp/hia-native-build-dispatch/**/component-custody.json
+/home/runner/work/_temp/hia-native-build-dispatch/**/*.log
+/home/runner/work/_temp/hia-native-build-dispatch/**/*.stdout
+/home/runner/work/_temp/hia-native-build-dispatch/**/*.stderr
+/home/runner/work/_temp/hia-native-delivery-callers/*.json
+/home/runner/work/_temp/hia-native-delivery-callers/**/report.json
+/home/runner/work/_temp/hia-native-delivery-callers/**/component-custody.json
+/home/runner/work/_temp/hia-native-delivery-callers/**/*.log
+/home/runner/work/_temp/hia-native-delivery-callers/**/*.stdout
+/home/runner/work/_temp/hia-native-delivery-callers/**/*.stderr
+/home/runner/work/_temp/hia-native-delivery-components/*.json
+/home/runner/work/_temp/hia-native-delivery-components/**/report.json
+/home/runner/work/_temp/hia-native-delivery-components/**/component-custody.json
+/home/runner/work/_temp/hia-native-delivery-components/**/*.log
+/home/runner/work/_temp/hia-native-delivery-components/**/*.stdout
+/home/runner/work/_temp/hia-native-delivery-components/**/*.stderr
+/home/runner/work/_temp/hia-native-delivery-focused/*.json
+/home/runner/work/_temp/hia-native-delivery-focused/**/report.json
+/home/runner/work/_temp/hia-native-delivery-focused/**/component-custody.json
+/home/runner/work/_temp/hia-native-delivery-focused/**/*.log
+/home/runner/work/_temp/hia-native-delivery-focused/**/*.stdout
+/home/runner/work/_temp/hia-native-delivery-focused/**/*.stderr
+/home/runner/work/_temp/hia-native-mapping/*.json
+/home/runner/work/_temp/hia-native-mapping/**/report.json
+/home/runner/work/_temp/hia-native-mapping/**/component-custody.json
+/home/runner/work/_temp/hia-native-mapping/**/*.log
+/home/runner/work/_temp/hia-native-mapping/**/*.stdout
+/home/runner/work/_temp/hia-native-mapping/**/*.stderr
+/home/runner/work/_temp/hia-native-transport/*.json
+/home/runner/work/_temp/hia-native-transport/**/report.json
+/home/runner/work/_temp/hia-native-transport/**/component-custody.json
+/home/runner/work/_temp/hia-native-transport/**/*.log
+/home/runner/work/_temp/hia-native-transport/**/*.stdout
+/home/runner/work/_temp/hia-native-transport/**/*.stderr
+/home/runner/work/_temp/hia-nominal-fixture/*.json
+/home/runner/work/_temp/hia-nominal-fixture/**/report.json
+/home/runner/work/_temp/hia-nominal-fixture/**/component-custody.json
+/home/runner/work/_temp/hia-nominal-fixture/**/*.log
+/home/runner/work/_temp/hia-nominal-fixture/**/*.stdout
+/home/runner/work/_temp/hia-nominal-fixture/**/*.stderr
+/home/runner/work/_temp/hia-nominal-json/*.json
+/home/runner/work/_temp/hia-nominal-json/**/report.json
+/home/runner/work/_temp/hia-nominal-json/**/component-custody.json
+/home/runner/work/_temp/hia-nominal-json/**/*.log
+/home/runner/work/_temp/hia-nominal-json/**/*.stdout
+/home/runner/work/_temp/hia-nominal-json/**/*.stderr
+/home/runner/work/_temp/hia-nominal-json-ingress/*.json
+/home/runner/work/_temp/hia-nominal-json-ingress/**/report.json
+/home/runner/work/_temp/hia-nominal-json-ingress/**/component-custody.json
+/home/runner/work/_temp/hia-nominal-json-ingress/**/*.log
+/home/runner/work/_temp/hia-nominal-json-ingress/**/*.stdout
+/home/runner/work/_temp/hia-nominal-json-ingress/**/*.stderr
+/home/runner/work/_temp/hia-patch-impact/*.json
+/home/runner/work/_temp/hia-patch-impact/**/report.json
+/home/runner/work/_temp/hia-patch-impact/**/component-custody.json
+/home/runner/work/_temp/hia-patch-impact/**/*.log
+/home/runner/work/_temp/hia-patch-impact/**/*.stdout
+/home/runner/work/_temp/hia-patch-impact/**/*.stderr
+/home/runner/work/_temp/hia-patch-impact-callers/*.json
+/home/runner/work/_temp/hia-patch-impact-callers/**/report.json
+/home/runner/work/_temp/hia-patch-impact-callers/**/component-custody.json
+/home/runner/work/_temp/hia-patch-impact-callers/**/*.log
+/home/runner/work/_temp/hia-patch-impact-callers/**/*.stdout
+/home/runner/work/_temp/hia-patch-impact-callers/**/*.stderr
+/home/runner/work/_temp/hia-publication-measurement/*.json
+/home/runner/work/_temp/hia-publication-measurement/**/report.json
+/home/runner/work/_temp/hia-publication-measurement/**/component-custody.json
+/home/runner/work/_temp/hia-publication-measurement/**/*.log
+/home/runner/work/_temp/hia-publication-measurement/**/*.stdout
+/home/runner/work/_temp/hia-publication-measurement/**/*.stderr
+/home/runner/work/_temp/hia-publication-measurement-callers/*.json
+/home/runner/work/_temp/hia-publication-measurement-callers/**/report.json
+/home/runner/work/_temp/hia-publication-measurement-callers/**/component-custody.json
+/home/runner/work/_temp/hia-publication-measurement-callers/**/*.log
+/home/runner/work/_temp/hia-publication-measurement-callers/**/*.stdout
+/home/runner/work/_temp/hia-publication-measurement-callers/**/*.stderr
+/home/runner/work/_temp/hia-release-install/*.json
+/home/runner/work/_temp/hia-release-install/**/report.json
+/home/runner/work/_temp/hia-release-install/**/component-custody.json
+/home/runner/work/_temp/hia-release-install/**/*.log
+/home/runner/work/_temp/hia-release-install/**/*.stdout
+/home/runner/work/_temp/hia-release-install/**/*.stderr
+/home/runner/work/_temp/hia-release-selection/*.json
+/home/runner/work/_temp/hia-release-selection/**/report.json
+/home/runner/work/_temp/hia-release-selection/**/component-custody.json
+/home/runner/work/_temp/hia-release-selection/**/*.log
+/home/runner/work/_temp/hia-release-selection/**/*.stdout
+/home/runner/work/_temp/hia-release-selection/**/*.stderr
+/home/runner/work/_temp/hia-retirement-state/*.json
+/home/runner/work/_temp/hia-retirement-state/**/report.json
+/home/runner/work/_temp/hia-retirement-state/**/component-custody.json
+/home/runner/work/_temp/hia-retirement-state/**/*.log
+/home/runner/work/_temp/hia-retirement-state/**/*.stdout
+/home/runner/work/_temp/hia-retirement-state/**/*.stderr
+/home/runner/work/_temp/hia-scalar-profile/*.json
+/home/runner/work/_temp/hia-scalar-profile/**/report.json
+/home/runner/work/_temp/hia-scalar-profile/**/component-custody.json
+/home/runner/work/_temp/hia-scalar-profile/**/*.log
+/home/runner/work/_temp/hia-scalar-profile/**/*.stdout
+/home/runner/work/_temp/hia-scalar-profile/**/*.stderr
+/home/runner/work/_temp/hia-scalar-profile-callers/*.json
+/home/runner/work/_temp/hia-scalar-profile-callers/**/report.json
+/home/runner/work/_temp/hia-scalar-profile-callers/**/component-custody.json
+/home/runner/work/_temp/hia-scalar-profile-callers/**/*.log
+/home/runner/work/_temp/hia-scalar-profile-callers/**/*.stdout
+/home/runner/work/_temp/hia-scalar-profile-callers/**/*.stderr
+/home/runner/work/_temp/hia-service-context/*.json
+/home/runner/work/_temp/hia-service-context/**/report.json
+/home/runner/work/_temp/hia-service-context/**/component-custody.json
+/home/runner/work/_temp/hia-service-context/**/*.log
+/home/runner/work/_temp/hia-service-context/**/*.stdout
+/home/runner/work/_temp/hia-service-context/**/*.stderr
+/home/runner/work/_temp/hia-service-context-callers/*.json
+/home/runner/work/_temp/hia-service-context-callers/**/report.json
+/home/runner/work/_temp/hia-service-context-callers/**/component-custody.json
+/home/runner/work/_temp/hia-service-context-callers/**/*.log
+/home/runner/work/_temp/hia-service-context-callers/**/*.stdout
+/home/runner/work/_temp/hia-service-context-callers/**/*.stderr
+/home/runner/work/_temp/hia-sha256-stream-differential/*.json
+/home/runner/work/_temp/hia-sha256-stream-differential/**/report.json
+/home/runner/work/_temp/hia-sha256-stream-differential/**/component-custody.json
+/home/runner/work/_temp/hia-sha256-stream-differential/**/*.log
+/home/runner/work/_temp/hia-sha256-stream-differential/**/*.stdout
+/home/runner/work/_temp/hia-sha256-stream-differential/**/*.stderr
+/home/runner/work/_temp/hia-slot-ledger/*.json
+/home/runner/work/_temp/hia-slot-ledger/**/report.json
+/home/runner/work/_temp/hia-slot-ledger/**/component-custody.json
+/home/runner/work/_temp/hia-slot-ledger/**/*.log
+/home/runner/work/_temp/hia-slot-ledger/**/*.stdout
+/home/runner/work/_temp/hia-slot-ledger/**/*.stderr
+/home/runner/work/_temp/hia-source-build/*.json
+/home/runner/work/_temp/hia-source-build/**/report.json
+/home/runner/work/_temp/hia-source-build/**/component-custody.json
+/home/runner/work/_temp/hia-source-build/**/*.log
+/home/runner/work/_temp/hia-source-build/**/*.stdout
+/home/runner/work/_temp/hia-source-build/**/*.stderr
+/home/runner/work/_temp/hia-static-budget/*.json
+/home/runner/work/_temp/hia-static-budget/**/report.json
+/home/runner/work/_temp/hia-static-budget/**/component-custody.json
+/home/runner/work/_temp/hia-static-budget/**/*.log
+/home/runner/work/_temp/hia-static-budget/**/*.stdout
+/home/runner/work/_temp/hia-static-budget/**/*.stderr
+/home/runner/work/_temp/hia-static-budget-callers/*.json
+/home/runner/work/_temp/hia-static-budget-callers/**/report.json
+/home/runner/work/_temp/hia-static-budget-callers/**/component-custody.json
+/home/runner/work/_temp/hia-static-budget-callers/**/*.log
+/home/runner/work/_temp/hia-static-budget-callers/**/*.stdout
+/home/runner/work/_temp/hia-static-budget-callers/**/*.stderr
+/home/runner/work/_temp/hia-store-artifact-profile/*.json
+/home/runner/work/_temp/hia-store-artifact-profile/**/report.json
+/home/runner/work/_temp/hia-store-artifact-profile/**/component-custody.json
+/home/runner/work/_temp/hia-store-artifact-profile/**/*.log
+/home/runner/work/_temp/hia-store-artifact-profile/**/*.stdout
+/home/runner/work/_temp/hia-store-artifact-profile/**/*.stderr
+/home/runner/work/_temp/hia-store-artifact-profile-callers/*.json
+/home/runner/work/_temp/hia-store-artifact-profile-callers/**/report.json
+/home/runner/work/_temp/hia-store-artifact-profile-callers/**/component-custody.json
+/home/runner/work/_temp/hia-store-artifact-profile-callers/**/*.log
+/home/runner/work/_temp/hia-store-artifact-profile-callers/**/*.stdout
+/home/runner/work/_temp/hia-store-artifact-profile-callers/**/*.stderr
+/home/runner/work/_temp/hia-store-lifecycle/*.json
+/home/runner/work/_temp/hia-store-lifecycle/**/report.json
+/home/runner/work/_temp/hia-store-lifecycle/**/component-custody.json
+/home/runner/work/_temp/hia-store-lifecycle/**/*.log
+/home/runner/work/_temp/hia-store-lifecycle/**/*.stdout
+/home/runner/work/_temp/hia-store-lifecycle/**/*.stderr
+/home/runner/work/_temp/hia-store-lifecycle-callers/*.json
+/home/runner/work/_temp/hia-store-lifecycle-callers/**/report.json
+/home/runner/work/_temp/hia-store-lifecycle-callers/**/component-custody.json
+/home/runner/work/_temp/hia-store-lifecycle-callers/**/*.log
+/home/runner/work/_temp/hia-store-lifecycle-callers/**/*.stdout
+/home/runner/work/_temp/hia-store-lifecycle-callers/**/*.stderr
+/home/runner/work/_temp/hia-store-native-delivery/*.json
+/home/runner/work/_temp/hia-store-native-delivery/**/report.json
+/home/runner/work/_temp/hia-store-native-delivery/**/component-custody.json
+/home/runner/work/_temp/hia-store-native-delivery/**/*.log
+/home/runner/work/_temp/hia-store-native-delivery/**/*.stdout
+/home/runner/work/_temp/hia-store-native-delivery/**/*.stderr
+/home/runner/work/_temp/json-wire-cache-fixture/*.json
+/home/runner/work/_temp/json-wire-cache-fixture/**/report.json
+/home/runner/work/_temp/json-wire-cache-fixture/**/component-custody.json
+/home/runner/work/_temp/json-wire-cache-fixture/**/*.log
+/home/runner/work/_temp/json-wire-cache-fixture/**/*.stdout
+/home/runner/work/_temp/json-wire-cache-fixture/**/*.stderr
+/home/runner/work/_temp/json-wire-entry-fixture/*.json
+/home/runner/work/_temp/json-wire-entry-fixture/**/report.json
+/home/runner/work/_temp/json-wire-entry-fixture/**/component-custody.json
+/home/runner/work/_temp/json-wire-entry-fixture/**/*.log
+/home/runner/work/_temp/json-wire-entry-fixture/**/*.stdout
+/home/runner/work/_temp/json-wire-entry-fixture/**/*.stderr
+/home/runner/work/_temp/json-wire-fixture/*.json
+/home/runner/work/_temp/json-wire-fixture/**/report.json
+/home/runner/work/_temp/json-wire-fixture/**/component-custody.json
+/home/runner/work/_temp/json-wire-fixture/**/*.log
+/home/runner/work/_temp/json-wire-fixture/**/*.stdout
+/home/runner/work/_temp/json-wire-fixture/**/*.stderr
+/home/runner/work/_temp/machine-encoding-callers/*.json
+/home/runner/work/_temp/machine-encoding-callers/**/report.json
+/home/runner/work/_temp/machine-encoding-callers/**/component-custody.json
+/home/runner/work/_temp/machine-encoding-callers/**/*.log
+/home/runner/work/_temp/machine-encoding-callers/**/*.stdout
+/home/runner/work/_temp/machine-encoding-callers/**/*.stderr
+/home/runner/work/_temp/machine-encoding-fixture/*.json
+/home/runner/work/_temp/machine-encoding-fixture/**/report.json
+/home/runner/work/_temp/machine-encoding-fixture/**/component-custody.json
+/home/runner/work/_temp/machine-encoding-fixture/**/*.log
+/home/runner/work/_temp/machine-encoding-fixture/**/*.stdout
+/home/runner/work/_temp/machine-encoding-fixture/**/*.stderr
+/home/runner/work/_temp/machine-instructions-callers/*.json
+/home/runner/work/_temp/machine-instructions-callers/**/report.json
+/home/runner/work/_temp/machine-instructions-callers/**/component-custody.json
+/home/runner/work/_temp/machine-instructions-callers/**/*.log
+/home/runner/work/_temp/machine-instructions-callers/**/*.stdout
+/home/runner/work/_temp/machine-instructions-callers/**/*.stderr
+/home/runner/work/_temp/machine-instructions-fixture/*.json
+/home/runner/work/_temp/machine-instructions-fixture/**/report.json
+/home/runner/work/_temp/machine-instructions-fixture/**/component-custody.json
+/home/runner/work/_temp/machine-instructions-fixture/**/*.log
+/home/runner/work/_temp/machine-instructions-fixture/**/*.stdout
+/home/runner/work/_temp/machine-instructions-fixture/**/*.stderr
+/home/runner/work/_temp/machine-object-callers/*.json
+/home/runner/work/_temp/machine-object-callers/**/report.json
+/home/runner/work/_temp/machine-object-callers/**/component-custody.json
+/home/runner/work/_temp/machine-object-callers/**/*.log
+/home/runner/work/_temp/machine-object-callers/**/*.stdout
+/home/runner/work/_temp/machine-object-callers/**/*.stderr
+/home/runner/work/_temp/machine-object-composed-callers/*.json
+/home/runner/work/_temp/machine-object-composed-callers/**/report.json
+/home/runner/work/_temp/machine-object-composed-callers/**/component-custody.json
+/home/runner/work/_temp/machine-object-composed-callers/**/*.log
+/home/runner/work/_temp/machine-object-composed-callers/**/*.stdout
+/home/runner/work/_temp/machine-object-composed-callers/**/*.stderr
+/home/runner/work/_temp/machine-object-fixture/*.json
+/home/runner/work/_temp/machine-object-fixture/**/report.json
+/home/runner/work/_temp/machine-object-fixture/**/component-custody.json
+/home/runner/work/_temp/machine-object-fixture/**/*.log
+/home/runner/work/_temp/machine-object-fixture/**/*.stdout
+/home/runner/work/_temp/machine-object-fixture/**/*.stderr
+/home/runner/work/_temp/machine-plan-callers/*.json
+/home/runner/work/_temp/machine-plan-callers/**/report.json
+/home/runner/work/_temp/machine-plan-callers/**/component-custody.json
+/home/runner/work/_temp/machine-plan-callers/**/*.log
+/home/runner/work/_temp/machine-plan-callers/**/*.stdout
+/home/runner/work/_temp/machine-plan-callers/**/*.stderr
+/home/runner/work/_temp/machine-plan-fixture/*.json
+/home/runner/work/_temp/machine-plan-fixture/**/report.json
+/home/runner/work/_temp/machine-plan-fixture/**/component-custody.json
+/home/runner/work/_temp/machine-plan-fixture/**/*.log
+/home/runner/work/_temp/machine-plan-fixture/**/*.stdout
+/home/runner/work/_temp/machine-plan-fixture/**/*.stderr
+/home/runner/work/_temp/machine-state-callers/*.json
+/home/runner/work/_temp/machine-state-callers/**/report.json
+/home/runner/work/_temp/machine-state-callers/**/component-custody.json
+/home/runner/work/_temp/machine-state-callers/**/*.log
+/home/runner/work/_temp/machine-state-callers/**/*.stdout
+/home/runner/work/_temp/machine-state-callers/**/*.stderr
+/home/runner/work/_temp/machine-state-fixture/*.json
+/home/runner/work/_temp/machine-state-fixture/**/report.json
+/home/runner/work/_temp/machine-state-fixture/**/component-custody.json
+/home/runner/work/_temp/machine-state-fixture/**/*.log
+/home/runner/work/_temp/machine-state-fixture/**/*.stdout
+/home/runner/work/_temp/machine-state-fixture/**/*.stderr
+/home/runner/work/_temp/native-continuation-callers/*.json
+/home/runner/work/_temp/native-continuation-callers/**/report.json
+/home/runner/work/_temp/native-continuation-callers/**/component-custody.json
+/home/runner/work/_temp/native-continuation-callers/**/*.log
+/home/runner/work/_temp/native-continuation-callers/**/*.stdout
+/home/runner/work/_temp/native-continuation-callers/**/*.stderr
+/home/runner/work/_temp/native-inprocess-continuation-callers/*.json
+/home/runner/work/_temp/native-inprocess-continuation-callers/**/report.json
+/home/runner/work/_temp/native-inprocess-continuation-callers/**/component-custody.json
+/home/runner/work/_temp/native-inprocess-continuation-callers/**/*.log
+/home/runner/work/_temp/native-inprocess-continuation-callers/**/*.stdout
+/home/runner/work/_temp/native-inprocess-continuation-callers/**/*.stderr
+/home/runner/work/_temp/native-no-child-continuation-callers/*.json
+/home/runner/work/_temp/native-no-child-continuation-callers/**/report.json
+/home/runner/work/_temp/native-no-child-continuation-callers/**/component-custody.json
+/home/runner/work/_temp/native-no-child-continuation-callers/**/*.log
+/home/runner/work/_temp/native-no-child-continuation-callers/**/*.stdout
+/home/runner/work/_temp/native-no-child-continuation-callers/**/*.stderr
+/home/runner/work/_temp/worker-report-fixture/*.json
+/home/runner/work/_temp/worker-report-fixture/**/report.json
+/home/runner/work/_temp/worker-report-fixture/**/component-custody.json
+/home/runner/work/_temp/worker-report-fixture/**/*.log
+/home/runner/work/_temp/worker-report-fixture/**/*.stdout
+/home/runner/work/_temp/worker-report-fixture/**/*.stderr
+/home/runner/work/_temp/worker-scheduling-fixture/*.json
+/home/runner/work/_temp/worker-scheduling-fixture/**/report.json
+/home/runner/work/_temp/worker-scheduling-fixture/**/component-custody.json
+/home/runner/work/_temp/worker-scheduling-fixture/**/*.log
+/home/runner/work/_temp/worker-scheduling-fixture/**/*.stdout
+/home/runner/work/_temp/worker-scheduling-fixture/**/*.stderr
+/home/runner/work/_temp/hia-artifact-delivery.log
+/home/runner/work/_temp/hia-artifact-delivery/*.json
+/home/runner/work/_temp/hia-artifact-delivery/**/*.json
+/home/runner/work/_temp/hia-artifact-delivery/**/*.log
+/home/runner/work/_temp/hia-artifact-delivery/**/*.stdout
+/home/runner/work/_temp/hia-artifact-delivery/**/*.stderr
+/home/runner/work/_temp/hia-store-transaction/**/*.json
+/home/runner/work/_temp/hia-store-transaction/**/*.jsonl
+/home/runner/work/_temp/hia-store-transaction/**/*.log
+/home/runner/work/_temp/hia-store-transaction/**/*.stdout
+/home/runner/work/_temp/hia-store-transaction/**/*.stderr
+/home/runner/work/_temp/hia-store-transaction/**/*.txt
+/home/runner/work/_temp/hia-store-transaction-callers/**/*.json
+/home/runner/work/_temp/hia-store-transaction-callers/**/*.jsonl
+/home/runner/work/_temp/hia-store-transaction-callers/**/*.log
+/home/runner/work/_temp/hia-store-transaction-callers/**/*.stdout
+/home/runner/work/_temp/hia-store-transaction-callers/**/*.stderr
+/home/runner/work/_temp/hia-store-transaction-callers/**/*.txt
+/home/runner/work/_temp/hia-store-transaction-separate-callers/**/*.json
+/home/runner/work/_temp/hia-store-transaction-separate-callers/**/*.jsonl
+/home/runner/work/_temp/hia-store-transaction-separate-callers/**/*.log
+/home/runner/work/_temp/hia-store-transaction-separate-callers/**/*.stdout
+/home/runner/work/_temp/hia-store-transaction-separate-callers/**/*.stderr
+/home/runner/work/_temp/hia-store-transaction-separate-callers/**/*.txt
+/home/runner/work/_temp/hia-service-artifact.log
+/home/runner/work/_temp/hia-service-artifact-callers.log
+/home/runner/work/_temp/hia-service-artifact/*.json
+/home/runner/work/_temp/hia-service-artifact/**/*.json
+/home/runner/work/_temp/hia-service-artifact/**/*.log
+/home/runner/work/_temp/hia-service-artifact/**/*.stdout
+/home/runner/work/_temp/hia-service-artifact/**/*.stderr
+/home/runner/work/_temp/hia-service-artifact-source/*.json
+/home/runner/work/_temp/hia-service-artifact-source/**/*.json
+/home/runner/work/_temp/hia-service-artifact-source/**/*.log
+/home/runner/work/_temp/hia-service-artifact-source/**/*.stdout
+/home/runner/work/_temp/hia-service-artifact-source/**/*.stderr
+/home/runner/work/_temp/hia-service-artifact-callers/*.json
+/home/runner/work/_temp/hia-service-artifact-callers/**/*.json
+/home/runner/work/_temp/hia-service-artifact-callers/**/*.log
+/home/runner/work/_temp/hia-service-artifact-callers/**/*.stdout
+/home/runner/work/_temp/hia-service-artifact-callers/**/*.stderr
+/home/runner/work/_temp/hia-service-read.log
+/home/runner/work/_temp/hia-service-read-callers.log
+/home/runner/work/_temp/hia-service-read/**/*.json
+/home/runner/work/_temp/hia-service-read/**/*.jsonl
+/home/runner/work/_temp/hia-service-read/**/*.log
+/home/runner/work/_temp/hia-service-read/**/*.stdout
+/home/runner/work/_temp/hia-service-read/**/*.stderr
+/home/runner/work/_temp/hia-service-read/**/*.txt
+/home/runner/work/_temp/hia-service-read-source-in-native/**/*.json
+/home/runner/work/_temp/hia-service-read-source-in-native/**/*.jsonl
+/home/runner/work/_temp/hia-service-read-source-in-native/**/*.log
+/home/runner/work/_temp/hia-service-read-source-in-native/**/*.stdout
+/home/runner/work/_temp/hia-service-read-source-in-native/**/*.stderr
+/home/runner/work/_temp/hia-service-read-source-in-native/**/*.txt
+/home/runner/work/_temp/hia-service-read-callers/**/*.json
+/home/runner/work/_temp/hia-service-read-callers/**/*.jsonl
+/home/runner/work/_temp/hia-service-read-callers/**/*.log
+/home/runner/work/_temp/hia-service-read-callers/**/*.stdout
+/home/runner/work/_temp/hia-service-read-callers/**/*.stderr
+/home/runner/work/_temp/hia-service-read-callers/**/*.txt
+/home/runner/work/_temp/hia-store-transaction-owner.log
+/home/runner/work/_temp/hia-store-transaction-owner/**/*.json
+/home/runner/work/_temp/hia-store-transaction-owner/**/*.jsonl
+/home/runner/work/_temp/hia-store-transaction-owner/**/*.log
+/home/runner/work/_temp/hia-store-transaction-owner/**/*.stdout
+/home/runner/work/_temp/hia-store-transaction-owner/**/*.stderr
+/home/runner/work/_temp/hia-store-transaction-owner/**/*.txt
+/home/runner/work/_temp/hia-transaction-journal-controls.log
+/home/runner/work/_temp/hia-transaction-journal-controls/**/*.json
+/home/runner/work/_temp/hia-transaction-journal-controls/**/*.jsonl
+/home/runner/work/_temp/hia-transaction-journal-controls/**/*.log
+/home/runner/work/_temp/hia-transaction-journal-controls/**/*.stdout
+/home/runner/work/_temp/hia-transaction-journal-controls/**/*.stderr
+/home/runner/work/_temp/hia-transaction-journal-controls/**/*.txt
+/home/runner/work/_temp/hia-slot-operations-native.log
+/home/runner/work/_temp/hia-slot-operations-native/**/*.json
+/home/runner/work/_temp/hia-slot-operations-native/**/*.jsonl
+/home/runner/work/_temp/hia-slot-operations-native/**/*.log
+/home/runner/work/_temp/hia-slot-operations-native/**/*.stdout
+/home/runner/work/_temp/hia-slot-operations-native/**/*.stderr
+/home/runner/work/_temp/hia-slot-operations-native/**/*.txt
+/home/runner/work/_temp/hia-slot-completed-activation-native.log
+/home/runner/work/_temp/hia-slot-completed-activation-native/**/*.json
+/home/runner/work/_temp/hia-slot-completed-activation-native/**/*.jsonl
+/home/runner/work/_temp/hia-slot-completed-activation-native/**/*.log
+/home/runner/work/_temp/hia-slot-completed-activation-native/**/*.stdout
+/home/runner/work/_temp/hia-slot-completed-activation-native/**/*.stderr
+/home/runner/work/_temp/hia-slot-completed-activation-native/**/*.txt
+/home/runner/work/_temp/hia-slot-operations-resource.log
+/home/runner/work/_temp/hia-slot-operations-resource/**/*.json
+/home/runner/work/_temp/hia-slot-operations-resource/**/*.jsonl
+/home/runner/work/_temp/hia-slot-operations-resource/**/*.log
+/home/runner/work/_temp/hia-slot-operations-resource/**/*.stdout
+/home/runner/work/_temp/hia-slot-operations-resource/**/*.stderr
+/home/runner/work/_temp/hia-slot-operations-resource/**/*.txt
+/home/runner/work/_temp/hia-slot-operations-callers.log
+/home/runner/work/_temp/hia-slot-operations-callers/**/*.json
+/home/runner/work/_temp/hia-slot-operations-callers/**/*.jsonl
+/home/runner/work/_temp/hia-slot-operations-callers/**/*.log
+/home/runner/work/_temp/hia-slot-operations-callers/**/*.stdout
+/home/runner/work/_temp/hia-slot-operations-callers/**/*.stderr
+/home/runner/work/_temp/hia-slot-operations-callers/**/*.txt
+/home/runner/work/_temp/hia-service-slot-native/**/*.json
+/home/runner/work/_temp/hia-service-slot-native/**/*.jsonl
+/home/runner/work/_temp/hia-service-slot-native/**/*.log
+/home/runner/work/_temp/hia-service-slot-native/**/*.stdout
+/home/runner/work/_temp/hia-service-slot-native/**/*.stderr
+/home/runner/work/_temp/hia-service-slot-native/**/*.txt
+/home/runner/work/_temp/hia-service-slot-native.log
+/home/runner/work/_temp/hia-service-slot-companions.json
+/home/runner/work/_temp/hia-service-slot-original-fixture-environment.json
+/home/runner/work/_temp/hia-service-slot-companion-binding.json
+/home/runner/work/_temp/hia-service-slot-ordinary112/**/*.json
+/home/runner/work/_temp/hia-service-slot-ordinary112/**/*.jsonl
+/home/runner/work/_temp/hia-service-slot-ordinary112/**/*.log
+/home/runner/work/_temp/hia-service-slot-ordinary112/**/*.stdout
+/home/runner/work/_temp/hia-service-slot-ordinary112/**/*.stderr
+/home/runner/work/_temp/hia-service-slot-ordinary112/**/*.txt
+/home/runner/work/_temp/hia-service-slot-ordinary112.log
+/home/runner/work/_temp/hia-service-slot-separate128/**/*.json
+/home/runner/work/_temp/hia-service-slot-separate128/**/*.jsonl
+/home/runner/work/_temp/hia-service-slot-separate128/**/*.log
+/home/runner/work/_temp/hia-service-slot-separate128/**/*.stdout
+/home/runner/work/_temp/hia-service-slot-separate128/**/*.stderr
+/home/runner/work/_temp/hia-service-slot-separate128/**/*.txt
+/home/runner/work/_temp/hia-service-slot-separate128.log
+/home/runner/work/_temp/hia-service-inspection-native/**/*.json
+/home/runner/work/_temp/hia-service-inspection-native/**/*.jsonl
+/home/runner/work/_temp/hia-service-inspection-native/**/*.log
+/home/runner/work/_temp/hia-service-inspection-native/**/*.stdout
+/home/runner/work/_temp/hia-service-inspection-native/**/*.stderr
+/home/runner/work/_temp/hia-service-inspection-native/**/*.txt
+/home/runner/work/_temp/hia-service-inspection-native.log
+/home/runner/work/_temp/hia-service-inspection-public-lifetime/**/*.json
+/home/runner/work/_temp/hia-service-inspection-public-lifetime/**/*.jsonl
+/home/runner/work/_temp/hia-service-inspection-public-lifetime/**/*.log
+/home/runner/work/_temp/hia-service-inspection-public-lifetime/**/*.stdout
+/home/runner/work/_temp/hia-service-inspection-public-lifetime/**/*.stderr
+/home/runner/work/_temp/hia-service-inspection-public-lifetime/**/*.txt
+/home/runner/work/_temp/hia-service-inspection-public-lifetime.log
+/home/runner/work/_temp/hia-service-inspection-callers/**/*.json
+/home/runner/work/_temp/hia-service-inspection-callers/**/*.jsonl
+/home/runner/work/_temp/hia-service-inspection-callers/**/*.log
+/home/runner/work/_temp/hia-service-inspection-callers/**/*.stdout
+/home/runner/work/_temp/hia-service-inspection-callers/**/*.stderr
+/home/runner/work/_temp/hia-service-inspection-callers/**/*.txt
+/home/runner/work/_temp/hia-service-inspection-callers.log
+/home/runner/work/_temp/hia-service-lease-native/**/*.json
+/home/runner/work/_temp/hia-service-lease-native/**/*.jsonl
+/home/runner/work/_temp/hia-service-lease-native/**/*.log
+/home/runner/work/_temp/hia-service-lease-native/**/*.stdout
+/home/runner/work/_temp/hia-service-lease-native/**/*.stderr
+/home/runner/work/_temp/hia-service-lease-native/**/*.txt
+/home/runner/work/_temp/hia-service-lease-native.log
+/home/runner/work/_temp/hia-service-lease-ordinary112/**/*.json
+/home/runner/work/_temp/hia-service-lease-ordinary112/**/*.jsonl
+/home/runner/work/_temp/hia-service-lease-ordinary112/**/*.log
+/home/runner/work/_temp/hia-service-lease-ordinary112/**/*.stdout
+/home/runner/work/_temp/hia-service-lease-ordinary112/**/*.stderr
+/home/runner/work/_temp/hia-service-lease-ordinary112/**/*.txt
+/home/runner/work/_temp/hia-service-lease-ordinary112.log
+/home/runner/work/_temp/hia-service-lease-direct76/**/*.json
+/home/runner/work/_temp/hia-service-lease-direct76/**/*.jsonl
+/home/runner/work/_temp/hia-service-lease-direct76/**/*.log
+/home/runner/work/_temp/hia-service-lease-direct76/**/*.stdout
+/home/runner/work/_temp/hia-service-lease-direct76/**/*.stderr
+/home/runner/work/_temp/hia-service-lease-direct76/**/*.txt
+/home/runner/work/_temp/hia-service-lease-direct76.log
+/home/runner/work/_temp/hia-service-discovery-native/**/*.json
+/home/runner/work/_temp/hia-service-discovery-native/**/*.jsonl
+/home/runner/work/_temp/hia-service-discovery-native/**/*.log
+/home/runner/work/_temp/hia-service-discovery-native/**/*.stdout
+/home/runner/work/_temp/hia-service-discovery-native/**/*.stderr
+/home/runner/work/_temp/hia-service-discovery-native/**/*.txt
+/home/runner/work/_temp/hia-service-discovery-native.log
+/home/runner/work/_temp/hia-service-discovery-ordinary/**/*.json
+/home/runner/work/_temp/hia-service-discovery-ordinary/**/*.jsonl
+/home/runner/work/_temp/hia-service-discovery-ordinary/**/*.log
+/home/runner/work/_temp/hia-service-discovery-ordinary/**/*.stdout
+/home/runner/work/_temp/hia-service-discovery-ordinary/**/*.stderr
+/home/runner/work/_temp/hia-service-discovery-ordinary/**/*.txt
+/home/runner/work/_temp/hia-service-discovery-ordinary.log
+/home/runner/work/_temp/hia-service-discovery-journal/**/*.json
+/home/runner/work/_temp/hia-service-discovery-journal/**/*.jsonl
+/home/runner/work/_temp/hia-service-discovery-journal/**/*.log
+/home/runner/work/_temp/hia-service-discovery-journal/**/*.stdout
+/home/runner/work/_temp/hia-service-discovery-journal/**/*.stderr
+/home/runner/work/_temp/hia-service-discovery-journal/**/*.txt
+/home/runner/work/_temp/hia-service-discovery-journal.log
+/home/runner/work/_temp/hia-service-discovery-context/**/*.json
+/home/runner/work/_temp/hia-service-discovery-context/**/*.jsonl
+/home/runner/work/_temp/hia-service-discovery-context/**/*.log
+/home/runner/work/_temp/hia-service-discovery-context/**/*.stdout
+/home/runner/work/_temp/hia-service-discovery-context/**/*.stderr
+/home/runner/work/_temp/hia-service-discovery-context/**/*.txt
+/home/runner/work/_temp/hia-service-discovery-context.log
+/home/runner/work/_temp/hia-service-verification-native/**/*.json
+/home/runner/work/_temp/hia-service-verification-native/**/*.jsonl
+/home/runner/work/_temp/hia-service-verification-native/**/*.log
+/home/runner/work/_temp/hia-service-verification-native/**/*.stdout
+/home/runner/work/_temp/hia-service-verification-native/**/*.stderr
+/home/runner/work/_temp/hia-service-verification-native/**/*.txt
+/home/runner/work/_temp/hia-service-verification-native.log
+/home/runner/work/_temp/hia-service-verification-child-finalize/**/*.json
+/home/runner/work/_temp/hia-service-verification-child-finalize/**/*.jsonl
+/home/runner/work/_temp/hia-service-verification-child-finalize/**/*.log
+/home/runner/work/_temp/hia-service-verification-child-finalize/**/*.stdout
+/home/runner/work/_temp/hia-service-verification-child-finalize/**/*.stderr
+/home/runner/work/_temp/hia-service-verification-child-finalize/**/*.txt
+/home/runner/work/_temp/hia-service-verification-child-finalize.log
+/home/runner/work/_temp/hia-service-verification-ordinary/**/*.json
+/home/runner/work/_temp/hia-service-verification-ordinary/**/*.jsonl
+/home/runner/work/_temp/hia-service-verification-ordinary/**/*.log
+/home/runner/work/_temp/hia-service-verification-ordinary/**/*.stdout
+/home/runner/work/_temp/hia-service-verification-ordinary/**/*.stderr
+/home/runner/work/_temp/hia-service-verification-ordinary/**/*.txt
+/home/runner/work/_temp/hia-service-verification-ordinary.log
+/home/runner/work/_temp/hia-service-verification-journal/**/*.json
+/home/runner/work/_temp/hia-service-verification-journal/**/*.jsonl
+/home/runner/work/_temp/hia-service-verification-journal/**/*.log
+/home/runner/work/_temp/hia-service-verification-journal/**/*.stdout
+/home/runner/work/_temp/hia-service-verification-journal/**/*.stderr
+/home/runner/work/_temp/hia-service-verification-journal/**/*.txt
+/home/runner/work/_temp/hia-service-verification-journal.log
+/home/runner/work/_temp/hia-service-bootstrap-ordinary/**/*.json
+/home/runner/work/_temp/hia-service-bootstrap-ordinary/**/*.jsonl
+/home/runner/work/_temp/hia-service-bootstrap-ordinary/**/*.log
+/home/runner/work/_temp/hia-service-bootstrap-ordinary/**/*.stdout
+/home/runner/work/_temp/hia-service-bootstrap-ordinary/**/*.stderr
+/home/runner/work/_temp/hia-service-bootstrap-ordinary/**/*.txt
+/home/runner/work/_temp/hia-service-bootstrap-ordinary.log
+/home/runner/work/_temp/hia-service-bootstrap-journal/**/*.json
+/home/runner/work/_temp/hia-service-bootstrap-journal/**/*.jsonl
+/home/runner/work/_temp/hia-service-bootstrap-journal/**/*.log
+/home/runner/work/_temp/hia-service-bootstrap-journal/**/*.stdout
+/home/runner/work/_temp/hia-service-bootstrap-journal/**/*.stderr
+/home/runner/work/_temp/hia-service-bootstrap-journal/**/*.txt
+/home/runner/work/_temp/hia-service-bootstrap-journal.log
+/home/runner/work/_temp/hia-service-bootstrap-context/**/*.json
+/home/runner/work/_temp/hia-service-bootstrap-context/**/*.jsonl
+/home/runner/work/_temp/hia-service-bootstrap-context/**/*.log
+/home/runner/work/_temp/hia-service-bootstrap-context/**/*.stdout
+/home/runner/work/_temp/hia-service-bootstrap-context/**/*.stderr
+/home/runner/work/_temp/hia-service-bootstrap-context/**/*.txt
+/home/runner/work/_temp/hia-service-bootstrap-context.log
+/home/runner/work/_temp/hia-service-bootstrap-runtime-native/**/*.json
+/home/runner/work/_temp/hia-service-bootstrap-runtime-native/**/*.jsonl
+/home/runner/work/_temp/hia-service-bootstrap-runtime-native/**/*.log
+/home/runner/work/_temp/hia-service-bootstrap-runtime-native/**/*.stdout
+/home/runner/work/_temp/hia-service-bootstrap-runtime-native/**/*.stderr
+/home/runner/work/_temp/hia-service-bootstrap-runtime-native/**/*.txt
+2026-12-04T15:55:09.3204799Z   compression-level: 6
+2026-12-04T15:55:09.3205014Z   overwrite: false
+2026-12-04T15:55:09.3205212Z env:
+2026-12-04T15:55:09.3205469Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:09.3205860Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:09.3206238Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:09.3206635Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:09.3206967Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:09.3207288Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:09.3207613Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:09.3207912Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:09.3208134Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:09.3208514Z ##[endgroup]
+2026-12-04T15:55:09.5120707Z (node:3565) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:55:09.5121697Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:55:09.6889211Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:55:09.6945284Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:55:09.6945742Z With the provided path, there will be 16 files uploaded
+2026-12-04T15:55:09.6946155Z Artifact name is valid!
+2026-12-04T15:55:09.6946369Z Root directory input is valid!
+2026-12-04T15:55:10.0461359Z Beginning upload of artifact content to blob storage
+2026-12-04T15:55:10.0770269Z (node:3565) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T15:55:10.4383569Z Uploaded bytes 17835
+2026-12-04T15:55:10.5177005Z Finished uploading artifact content to blob storage!
+2026-12-04T15:55:10.5177830Z SHA256 digest of uploaded artifact zip is f4eef964678e355536e44b50457a3cf4dd8b2cf0b709b47cbe0fb157ef1e2392
+2026-12-04T15:55:10.5179224Z Finalizing artifact upload
+2026-12-04T15:55:10.9774372Z Artifact hia-core-native-raw-diagnostics-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1.zip successfully finalized. Artifact ID 15857693474
+2026-12-04T15:55:10.9775883Z Artifact hia-core-native-raw-diagnostics-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1 has been successfully uploaded! Final size is 17835 bytes. Artifact ID is 15857693474
+2026-12-04T15:55:10.9780149Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47367059466/artifacts/15857693474
+2026-12-04T15:55:10.9939661Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:55:10.9939925Z with:
+2026-12-04T15:55:10.9940237Z   name: hia-store-file-capture-raw-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:55:10.9940608Z   if-no-files-found: error
+2026-12-04T15:55:10.9940831Z   retention-days: 7
+2026-12-04T15:55:10.9941048Z   include-hidden-files: true
+2026-12-04T15:55:10.9944637Z   path: /home/runner/work/_temp/hia-store-file-capture-native/**/*.json
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.jsonl
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.log
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.stdout
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.stderr
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.txt
+/home/runner/work/_temp/hia-store-file-capture-native.log
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.json
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.jsonl
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.log
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.stdout
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.stderr
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.txt
+/home/runner/work/_temp/hia-store-file-capture-callers.log
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.json
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.jsonl
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.log
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.stdout
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.stderr
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.txt
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2.log
+
+2026-12-04T15:55:10.9948781Z   compression-level: 6
+2026-12-04T15:55:10.9948999Z   overwrite: false
+2026-12-04T15:55:10.9949187Z env:
+2026-12-04T15:55:10.9949440Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:10.9949803Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:10.9950178Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:10.9950548Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:10.9950886Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:10.9951213Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:10.9951537Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:10.9951836Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:10.9952070Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:10.9952306Z ##[endgroup]
+2026-12-04T15:55:11.1276849Z (node:3581) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:55:11.1277462Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:55:11.1323239Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:55:11.1339748Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:55:11.1358123Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-store-file-capture-native/**/*.json
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.jsonl
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.log
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.stdout
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.stderr
+/home/runner/work/_temp/hia-store-file-capture-native/**/*.txt
+/home/runner/work/_temp/hia-store-file-capture-native.log
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.json
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.jsonl
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.log
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.stdout
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.stderr
+/home/runner/work/_temp/hia-store-file-capture-callers/**/*.txt
+/home/runner/work/_temp/hia-store-file-capture-callers.log
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.json
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.jsonl
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.log
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.stdout
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.stderr
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2/**/*.txt
+/home/runner/work/_temp/hia-store-file-capture-owned-fd-v2.log. No artifacts will be uploaded.
+2026-12-04T15:55:11.1497792Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:55:11.1498209Z with:
+2026-12-04T15:55:11.1498721Z   name: worker-unknown-native-47367059466-1
+2026-12-04T15:55:11.1499143Z   include-hidden-files: true
+2026-12-04T15:55:11.1499506Z   if-no-files-found: error
+2026-12-04T15:55:11.1500183Z   path: /home/runner/work/_temp/hia-worker-unknown-native
+/home/runner/work/_temp/hia-worker-unknown-native.log
+
+2026-12-04T15:55:11.1500901Z   compression-level: 6
+2026-12-04T15:55:11.1501215Z   overwrite: false
+2026-12-04T15:55:11.1501508Z env:
+2026-12-04T15:55:11.1501896Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:11.1502463Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.1503050Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:11.1503635Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.1504223Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.1504754Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.1505290Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:11.1505750Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:11.1506084Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:11.1506433Z ##[endgroup]
+2026-12-04T15:55:11.2964698Z (node:3593) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:55:11.2965436Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:55:11.2995600Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:55:11.2999247Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:55:11.3001635Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-worker-unknown-native
+/home/runner/work/_temp/hia-worker-unknown-native.log. No artifacts will be uploaded.
+2026-12-04T15:55:11.3178630Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:55:11.3179048Z with:
+2026-12-04T15:55:11.3179397Z   name: worker-manifest-pins-native-47367059466-1
+2026-12-04T15:55:11.3179844Z   include-hidden-files: true
+2026-12-04T15:55:11.3180201Z   if-no-files-found: error
+2026-12-04T15:55:11.3180955Z   path: /home/runner/work/_temp/hia-worker-manifest-pins-native
+/home/runner/work/_temp/hia-worker-manifest-pins-native.log
+
+2026-12-04T15:55:11.3181734Z   compression-level: 6
+2026-12-04T15:55:11.3182050Z   overwrite: false
+2026-12-04T15:55:11.3182344Z env:
+2026-12-04T15:55:11.3182726Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:11.3183297Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.3183885Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:11.3184492Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.3185063Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.3185594Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.3186130Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:11.3186597Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:11.3186931Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:11.3187274Z ##[endgroup]
+2026-12-04T15:55:11.4617701Z (node:3605) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:55:11.4618623Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:55:11.4651129Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:55:11.4652937Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:55:11.4655488Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-worker-manifest-pins-native
+/home/runner/work/_temp/hia-worker-manifest-pins-native.log. No artifacts will be uploaded.
+2026-12-04T15:55:11.4813129Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T15:55:11.4813553Z with:
+2026-12-04T15:55:11.4814025Z   name: hia-exec-release-native-2274ed711e8e9141dd4175b7dbe539c28f20eb28-1
+2026-12-04T15:55:11.4814600Z   if-no-files-found: error
+2026-12-04T15:55:11.4814955Z   include-hidden-files: true
+2026-12-04T15:55:11.4815309Z   retention-days: 7
+2026-12-04T15:55:11.4816469Z   path: /home/runner/work/_temp/hia-exec-release-native/
+/home/runner/work/_temp/hia-exec-release-native.log
+/home/runner/work/_temp/hia-exec-release-independent/
+/home/runner/work/_temp/hia-exec-release-independent.log
+
+2026-12-04T15:55:11.4817837Z   compression-level: 6
+2026-12-04T15:55:11.4818164Z   overwrite: false
+2026-12-04T15:55:11.4818872Z env:
+2026-12-04T15:55:11.4819172Z   CARGO_TARGET_DIR: /home/runner/work/Hepta/Hepta/../rust-target
+2026-12-04T15:55:11.4819575Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.4819982Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T15:55:11.4820369Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.4820705Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.4821189Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T15:55:11.4821531Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T15:55:11.4821828Z   CLANG: /usr/bin/clang-20
+2026-12-04T15:55:11.4822050Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-04T15:55:11.4822278Z ##[endgroup]
+2026-12-04T15:55:11.6222776Z (node:3617) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T15:55:11.6223400Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T15:55:11.6264378Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T15:55:11.6278040Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T15:55:11.6283100Z ##[error]No files were found with the provided path: /home/runner/work/_temp/hia-exec-release-native/
+/home/runner/work/_temp/hia-exec-release-native.log
+/home/runner/work/_temp/hia-exec-release-independent/
+/home/runner/work/_temp/hia-exec-release-independent.log. No artifacts will be uploaded.
+2026-12-04T15:55:11.6463642Z Post job cleanup.
+2026-12-04T15:55:11.7210009Z [command]/usr/bin/git version
+2026-12-04T15:55:11.7238197Z git version 2.56.1
+2026-12-04T15:55:11.7268781Z Temporarily overriding HOME='/home/runner/work/_temp/49ff28c9-ab89-46b3-85ba-4544a98f2825' before making global git config changes
+2026-12-04T15:55:11.7269835Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T15:55:11.7273544Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-04T15:55:11.7310812Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T15:55:11.7342995Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T15:55:11.7626832Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T15:55:11.7652404Z http.https://github.com/.extraheader
+2026-12-04T15:55:11.7661155Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T15:55:11.7701623Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T15:55:11.8037307Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T15:55:11.8071378Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T15:55:11.8461910Z Cleaning up orphan processes
+2026-12-04T15:55:11.8812356Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
