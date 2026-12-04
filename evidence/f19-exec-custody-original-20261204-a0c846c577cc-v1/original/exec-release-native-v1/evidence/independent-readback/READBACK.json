@@ -1,0 +1,223 @@
+{
+  "all_input_equivalence_proved": false,
+  "cold_or_gc_or_existing_resource_holds_resolved": false,
+  "development_only": false,
+  "errors": [],
+  "evidence_integrity": "PASS",
+  "groups": {
+    "copied-native-runtime": {
+      "commands": 6,
+      "status": "PASS"
+    },
+    "kernel-errors": {
+      "commands": 3,
+      "status": "PASS"
+    },
+    "no-replace-and-corruption": {
+      "commands": 4,
+      "status": "PASS"
+    },
+    "refusals": {
+      "commands": 11,
+      "status": "PASS"
+    },
+    "source-to-installed-exec": {
+      "commands": 18,
+      "installed_program_executions": 9,
+      "status": "PASS"
+    }
+  },
+  "observed": {
+    "actual_owned_commands": 44,
+    "complete_case_order": [
+      {
+        "group": "original",
+        "id": "original-first"
+      },
+      {
+        "group": "original",
+        "id": "original-second"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-echo-build"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-echo-install"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-echo-verify"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-echo-exec-00"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-echo-exec-49"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-echo-exec-ff"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-constant-build"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-constant-install"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-constant-verify"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-constant-exec-00"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-constant-exec-49"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "assembly-constant-exec-ff"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "core-json-echo-build"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "core-json-echo-install"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "core-json-echo-verify"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "core-json-echo-exec-00"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "core-json-echo-exec-49"
+      },
+      {
+        "group": "source-to-installed-exec",
+        "id": "core-json-echo-exec-ff"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-empty"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-bad-header"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-bad-utf8"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-flat-profile"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-invalid-json"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-source-digest-mismatch"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-upper-digest"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-unknown-syntax"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-extra-argument"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-assembly-input-overflow"
+      },
+      {
+        "group": "refusals",
+        "id": "refusal-json-input-overflow"
+      },
+      {
+        "group": "kernel-errors",
+        "id": "kernel-closed-stdin"
+      },
+      {
+        "group": "kernel-errors",
+        "id": "kernel-full-stdout"
+      },
+      {
+        "group": "kernel-errors",
+        "id": "kernel-mmap-failure"
+      },
+      {
+        "group": "no-replace-and-corruption",
+        "id": "existing-install"
+      },
+      {
+        "group": "no-replace-and-corruption",
+        "id": "existing-verify"
+      },
+      {
+        "group": "no-replace-and-corruption",
+        "id": "corrupt-verify"
+      },
+      {
+        "group": "no-replace-and-corruption",
+        "id": "restored-verify"
+      },
+      {
+        "group": "copied-native-runtime",
+        "id": "copied-build"
+      },
+      {
+        "group": "copied-native-runtime",
+        "id": "copied-install"
+      },
+      {
+        "group": "copied-native-runtime",
+        "id": "copied-verify"
+      },
+      {
+        "group": "copied-native-runtime",
+        "id": "copied-exec-00"
+      },
+      {
+        "group": "copied-native-runtime",
+        "id": "copied-exec-49"
+      },
+      {
+        "group": "copied-native-runtime",
+        "id": "copied-exec-ff"
+      }
+    ],
+    "native_installed_program_executions": 12,
+    "original_complete_records": 2
+  },
+  "ordinary_cli_default_changed": false,
+  "producer_report": {
+    "bytes": 463049,
+    "path": "/home/qian-qi/HeptaRuntimeTasks/hia-f19-exec-custody-a0c846c577cc-v1/exec-release-native-v1/evidence/report.json",
+    "sha256": "9cd0bb07b6f895aee2b1ee32f131953bd41f536c6339798132796c152c51fe35"
+  },
+  "public_vm_replaced": false,
+  "schema": "hepta.hia.exec-release-readback.v1",
+  "status": "PASS_READBACK_CURRENT_SOURCE_NATIVE_EXEC_RELEASE_FINITE",
+  "whole_native_delivery_qualified": false
+}

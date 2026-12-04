@@ -1,0 +1,20 @@
+{
+  "original_step": 11,
+  "first_failed_original": "tests.test_hia_core_edit_runtime.check_release line105",
+  "original_input_sha256": "3b9586e9ab9980424c5baeef252635691aa50f3f8e8431ff55ba8b339745a2ad",
+  "actual_returncode": 4,
+  "expected_returncode": 0,
+  "all_syscalls_before_exit_succeeded": true,
+  "last_syscall_before_exit": "mprotect response view16384 PROT_READ =0",
+  "response_adapter_blob": "6dbf4415c71634e220ca2d4990eba8c1976f9d01",
+  "requested_mode_decimal": "3544424515427715400",
+  "actual_common_source": "examples/hia_bootstrap/core_nominal_build_hash.hepta",
+  "actual_common_blob": "c23a54e3b77c500cb5e1eb1247618530210427a2",
+  "actual_entry_allows_only_mode_decimal": "3544412407914907976",
+  "actual_entry_other_mode_return": 4294967293,
+  "report_source_supports_requested_mode": true,
+  "report_source_blob": "3503853f78812e808c1f91ccb9a0cc986f2aae54",
+  "source_reasoning": "Every NOMINAL_CLI_IMAGES kind currently shares NOMINAL_BUILD_SOURCES override; apply/publish_edit additionally link edit_response_syntax, which requests a mode absent from hash-only source. io_failure4 follows returned0xfffffffd > DRIVER_TEXT_LIMIT504.",
+  "status": "CAUSAL_SOURCE_PATH_IDENTIFIED; FIX_NOT_BUILT_OR_QUALIFIED",
+  "independent_additional_findings": "batch_apply and publish_batch also request EDIT_SYNTAX via batch_capture; exact complete role review ongoing. No proposed fix qualified."
+}
