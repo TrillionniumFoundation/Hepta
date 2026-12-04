@@ -1,0 +1,19 @@
+{
+  "host": "pocket4",
+  "executable": "/usr/bin/python3",
+  "args": [
+    "-I",
+    "-B",
+    "-c",
+    "import importlib.metadata as m,json,sys,shutil\nfrom pathlib import Path\nb=Path('/home/alex/HeptaRuntimeTasks/hia-f29-core-source-integration-fix-a0c846c577cc-v1/original393-environment-v1');b.mkdir(exist_ok=False)\nr={'schema':'hepta.original393.environment-preflight.v1','python':{'executable':sys.executable,'version':sys.version},'python_command':shutil.which('python'),'packages':{}}\nfor name in ('jsonschema','setuptools','z3-solver'):\n try:r['packages'][name]={'version':m.version(name)}\n except m.PackageNotFoundError:r['packages'][name]={'version':None}\nraw=(json.dumps(r,indent=2,sort_keys=True)+'\\n').encode();(b/'report.json').write_bytes(raw);assert (b/'report.json').read_bytes()==raw;print(raw.decode(),end='')\n"
+  ],
+  "cwd": "/home/alex/HeptaRuntimeTasks/hia-f29-core-source-integration-fix-a0c846c577cc-v1/source",
+  "env": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PATH": "/usr/bin:/bin",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "idempotency_key": "hia-f29-original393-environment-preflight-a0c846c577cc-v1",
+  "timeout_seconds": 30
+}
