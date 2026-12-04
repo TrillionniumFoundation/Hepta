@@ -1,0 +1,93 @@
+{
+  "schema": "hepta.hia.ios-original-unsigned-build-request.v1",
+  "app_commit": "47441a6d4ebc3f06cdc049c10afafbb0d45a59ca",
+  "app_tree": "9d9e8bed1bc49f6a9765f5aaf0c80a7e805165aa",
+  "prepared_commit": "7a6cb89c4693261be7b1583f16c5b370b7bff7f3",
+  "prepared_tree": "c11de8b263622bc842b8a327bf3a513432c6c04b",
+  "prepared_source_files": 3926,
+  "prepared_source_bytes": 53264775,
+  "source_stage_job": "1a24189910a-e37d-a0b4",
+  "source_stage_receipt_sha256": "4bbf57a6c451f3324ba398d0e7f7f8f0b525bdd0d6d99b69354ad04b0716e1b0",
+  "exact_source_files": [
+    {
+      "bytes": 38928,
+      "git_blob": "d270a55bdea4f8965fce318c6ef6baddbd5375fc",
+      "mode": "100644",
+      "path": "examples/hia_apple/HIAFiniteApp.m",
+      "sha256": "6b215100f06d6bc34dd3972301d521cc91ee2acbad3fdf6759d5b4155cb9030b"
+    },
+    {
+      "path": "examples/hia_apple/IOS_APP_SOURCE_PINS.json",
+      "bytes": 1152,
+      "sha256": "c380ac6c75ff88d9f0310188834a57542ad727ef1331299d20164cfa82be62db",
+      "git_blob": "8e47078acb3922278e81bf1e3444207d7cb41198",
+      "mode": "100644"
+    },
+    {
+      "bytes": 705683,
+      "git_blob": "8925912d1644fff0c674179661b04f37ff65ad71",
+      "mode": "100644",
+      "path": "examples/hia_apple/IOS_PARENT_SOURCE_PINS.json",
+      "sha256": "3393d59d33a0f8b822b4cdabc1abc38eaa0e5f0591f848d3bcf1ca6c9558231b"
+    },
+    {
+      "bytes": 31870,
+      "git_blob": "fa832862855a61b1d63d13a71e4c3184afe65991",
+      "mode": "100644",
+      "path": "tools/build_hia_ios_unsigned_app.py",
+      "sha256": "c26d5816d48cdf3d5fa0b1a3cb148b4b45936595d04a70158cefcd0a9b21d6a6"
+    },
+    {
+      "bytes": 12063,
+      "git_blob": "f3d6e6be476f8c7005e3d6d2859d91d65bef789d",
+      "mode": "100644",
+      "path": "tools/hia_ios_app_protocol.py",
+      "sha256": "c4b78b042ed58abb8b9207fbc8e30ec44ce602ce8632038f686e35608f71914d"
+    }
+  ],
+  "case": "shipping-sha256-word",
+  "case_index": 33,
+  "business_compiler_calls": 0,
+  "clang_scope": "UIKit host and unchanged finite C caller only",
+  "original_main_calls_during_build": 0,
+  "signed": false,
+  "target_execution": false,
+  "physical_device_execution": false,
+  "actual_mapped_bytes_proved": false,
+  "child_seconds": {
+    "discovery": 30,
+    "caller_compile": 35,
+    "uikit_compile": 35,
+    "link": 45
+  },
+  "request": {
+    "host": "mac",
+    "executable": "/opt/homebrew/bin/python3.14",
+    "args": [
+      "-I",
+      "-B",
+      "/private/tmp/hia-ios-unsigned-app-20261204-b1359-v2/source/tools/build_hia_ios_unsigned_app.py",
+      "--bundle",
+      "/private/tmp/hia-apple-direct-20261204-b1359-v2/hia-apple-aarch64-prepared",
+      "--bundle-sha256",
+      "2dde8938f886b8aa0b0f142a439bdf6e8ac628613027e1e26cc4d348ccdc3f3e",
+      "--source-pins",
+      "/private/tmp/hia-ios-unsigned-app-20261204-b1359-v2/source/examples/hia_apple/IOS_APP_SOURCE_PINS.json",
+      "--source-pins-sha256",
+      "c380ac6c75ff88d9f0310188834a57542ad727ef1331299d20164cfa82be62db",
+      "--output",
+      "/private/tmp/hia-ios-unsigned-app-20261204-b1359-v2/unsigned-original"
+    ],
+    "timeout_seconds": 300,
+    "idempotency_key": "hia-ios-47441-original-unsigned-build-20261204-b1359-v2"
+  },
+  "previous_original_build": {
+    "job_id": "1a2418193f3-e37d-a015",
+    "state": "failed",
+    "exit_code": 1,
+    "stderr_git_blob": "d32c0ad9fe80a43647f5b4f81cd93d659c7bfe15",
+    "compiler_calls": 0,
+    "reason": "parent source admission incorrectly rejected original empty tests/__init__.py"
+  },
+  "source_delta": "one-byte original parent file-size lower bound 1 to 0; all complete inventories, Git blobs, modes, upper bounds and totals retained"
+}

@@ -1,0 +1,118 @@
+{
+  "schema": "hepta.hia.ios-first-original-build-failure.v1",
+  "job_id": "1a2418193f3-e37d-a015",
+  "state": "failed",
+  "exit_code": 1,
+  "timed_out": false,
+  "output_complete": true,
+  "output_durable": true,
+  "terminal_publication_confirmed": true,
+  "compiler_calls": 0,
+  "original_output_directory_created": false,
+  "source_commit": "d68b7db4693a89363ba3519668c7f30f048aab20",
+  "request": {
+    "schema": "hepta.hia.ios-original-unsigned-build-request.v1",
+    "app_commit": "d68b7db4693a89363ba3519668c7f30f048aab20",
+    "app_tree": "d60859aa641206f45f3b8ea39dba372d0b887353",
+    "prepared_commit": "7a6cb89c4693261be7b1583f16c5b370b7bff7f3",
+    "prepared_tree": "c11de8b263622bc842b8a327bf3a513432c6c04b",
+    "prepared_source_files": 3926,
+    "prepared_source_bytes": 53264775,
+    "source_stage_job": "1a241805baf-e37d-9fff",
+    "source_stage_receipt_sha256": "9ecac3ebfe623aa2d2b508904c5369f719bbef7edb6141499f579e616867cbf7",
+    "exact_source_files": [
+      {
+        "path": "examples/hia_apple/HIAFiniteApp.m",
+        "bytes": 38928,
+        "sha256": "6b215100f06d6bc34dd3972301d521cc91ee2acbad3fdf6759d5b4155cb9030b",
+        "git_blob": "d270a55bdea4f8965fce318c6ef6baddbd5375fc",
+        "mode": "100644"
+      },
+      {
+        "path": "examples/hia_apple/IOS_APP_SOURCE_PINS.json",
+        "bytes": 1152,
+        "sha256": "bc04713b9d30fe27428001eff3c61060ed69553f6ca12dff43335c27bebeab6a",
+        "git_blob": "a14c355f975e82b010e37923eb80830dfd17b218",
+        "mode": "100644"
+      },
+      {
+        "path": "examples/hia_apple/IOS_PARENT_SOURCE_PINS.json",
+        "bytes": 705683,
+        "sha256": "3393d59d33a0f8b822b4cdabc1abc38eaa0e5f0591f848d3bcf1ca6c9558231b",
+        "git_blob": "8925912d1644fff0c674179661b04f37ff65ad71",
+        "mode": "100644"
+      },
+      {
+        "path": "tools/build_hia_ios_unsigned_app.py",
+        "bytes": 31870,
+        "sha256": "504555e06376b30a55cba6bc67d140f2b55c1d29a55ec6c5fc010e62911d56d5",
+        "git_blob": "6903fd29559e49cae5b9a5d819cf76c2c302a8ef",
+        "mode": "100644"
+      },
+      {
+        "path": "tools/hia_ios_app_protocol.py",
+        "bytes": 12063,
+        "sha256": "c4b78b042ed58abb8b9207fbc8e30ec44ce602ce8632038f686e35608f71914d",
+        "git_blob": "f3d6e6be476f8c7005e3d6d2859d91d65bef789d",
+        "mode": "100644"
+      }
+    ],
+    "case": "shipping-sha256-word",
+    "case_index": 33,
+    "business_compiler_calls": 0,
+    "clang_scope": "UIKit host and unchanged finite C caller only",
+    "original_main_calls_during_build": 0,
+    "signed": false,
+    "target_execution": false,
+    "physical_device_execution": false,
+    "actual_mapped_bytes_proved": false,
+    "child_seconds": {
+      "discovery": 30,
+      "caller_compile": 35,
+      "uikit_compile": 35,
+      "link": 45
+    },
+    "request": {
+      "host": "mac",
+      "executable": "/opt/homebrew/bin/python3.14",
+      "args": [
+        "-I",
+        "-B",
+        "/private/tmp/hia-ios-unsigned-app-20261204-b1359-v1/source/tools/build_hia_ios_unsigned_app.py",
+        "--bundle",
+        "/private/tmp/hia-apple-direct-20261204-b1359-v2/hia-apple-aarch64-prepared",
+        "--bundle-sha256",
+        "2dde8938f886b8aa0b0f142a439bdf6e8ac628613027e1e26cc4d348ccdc3f3e",
+        "--source-pins",
+        "/private/tmp/hia-ios-unsigned-app-20261204-b1359-v1/source/examples/hia_apple/IOS_APP_SOURCE_PINS.json",
+        "--source-pins-sha256",
+        "bc04713b9d30fe27428001eff3c61060ed69553f6ca12dff43335c27bebeab6a",
+        "--output",
+        "/private/tmp/hia-ios-unsigned-app-20261204-b1359-v1/unsigned-original"
+      ],
+      "timeout_seconds": 300,
+      "idempotency_key": "hia-ios-d68b7-original-unsigned-build-20261204-b1359-v1"
+    }
+  },
+  "streams": {
+    "audit_recorded": true,
+    "job_id": "1a2418193f3-e37d-a015",
+    "stderr": {
+      "bytes_hex": "54726163656261636b20286d6f737420726563656e742063616c6c206c617374293a0a202046696c6520222f707269766174652f746d702f6869612d696f732d756e7369676e65642d6170702d32303236313230342d62313335392d76312f736f757263652f746f6f6c732f6275696c645f6869615f696f735f756e7369676e65645f6170702e7079222c206c696e65203533382c20696e203c6d6f64756c653e0a2020202072616973652053797374656d45786974286d61696e2829290a2020202020202020202020202020202020202020207e7e7e7e5e5e0a202046696c6520222f707269766174652f746d702f6869612d696f732d756e7369676e65642d6170702d32303236313230342d62313335392d76312f736f757263652f746f6f6c732f6275696c645f6869615f696f735f756e7369676e65645f6170702e7079222c206c696e65203339362c20696e206d61696e0a20202020706172656e745f6265666f7265203d2061646d69745f706172656e745f736f75726365732862756e646c652c2063617074757265645b226578616d706c65732f6869615f6170706c652f494f535f504152454e545f534f555243455f50494e532e6a736f6e225d5b22726177225d290a202046696c6520222f707269766174652f746d702f6869612d696f732d756e7369676e65642d6170702d32303236313230342d62313335392d76312f736f757263652f746f6f6c732f6275696c645f6869615f696f735f756e7369676e65645f6170702e7079222c206c696e65203136392c20696e2061646d69745f706172656e745f736f75726365730a20202020616e642073756d28696e746567657228725b226279746573225d2c20312c2038203c3c2032302920666f72207220696e20726f777329203d3d2035333236343737352c0a20202020202020207e7e7e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e0a202046696c6520222f707269766174652f746d702f6869612d696f732d756e7369676e65642d6170702d32303236313230342d62313335392d76312f736f757263652f746f6f6c732f6275696c645f6869615f696f735f756e7369676e65645f6170702e7079222c206c696e65203136392c20696e203c67656e657870723e0a20202020616e642073756d28696e746567657228725b226279746573225d2c20312c2038203c3c2032302920666f72207220696e20726f777329203d3d2035333236343737352c0a2020202020202020202020207e7e7e7e7e7e7e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e0a202046696c6520222f707269766174652f746d702f6869612d696f732d756e7369676e65642d6170702d32303236313230342d62313335392d76312f736f757263652f746f6f6c732f6275696c645f6869615f696f735f756e7369676e65645f6170702e7079222c206c696e652034382c20696e20696e74656765720a202020207265717569726528747970652876616c75652920697320696e7420616e64206c6f77203c3d2076616c7565203c3d20686967682c2022696e76616c696420657861637420696e746567657222290a202020207e7e7e7e7e7e7e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e0a202046696c6520222f707269766174652f746d702f6869612d696f732d756e7369676e65642d6170702d32303236313230342d62313335392d76312f736f757263652f746f6f6c732f6275696c645f6869615f696f735f756e7369676e65645f6170702e7079222c206c696e652034342c20696e20726571756972650a2020202072616973652056616c75654572726f72286d657373616765290a56616c75654572726f723a20696e76616c696420657861637420696e74656765720a",
+      "eof": true,
+      "next_offset": 1450,
+      "offset": 0,
+      "size": 1450,
+      "text": "Traceback (most recent call last):\n  File \"/private/tmp/hia-ios-unsigned-app-20261204-b1359-v1/source/tools/build_hia_ios_unsigned_app.py\", line 538, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"/private/tmp/hia-ios-unsigned-app-20261204-b1359-v1/source/tools/build_hia_ios_unsigned_app.py\", line 396, in main\n    parent_before = admit_parent_sources(bundle, captured[\"examples/hia_apple/IOS_PARENT_SOURCE_PINS.json\"][\"raw\"])\n  File \"/private/tmp/hia-ios-unsigned-app-20261204-b1359-v1/source/tools/build_hia_ios_unsigned_app.py\", line 169, in admit_parent_sources\n    and sum(integer(r[\"bytes\"], 1, 8 << 20) for r in rows) == 53264775,\n        ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/hia-ios-unsigned-app-20261204-b1359-v1/source/tools/build_hia_ios_unsigned_app.py\", line 169, in <genexpr>\n    and sum(integer(r[\"bytes\"], 1, 8 << 20) for r in rows) == 53264775,\n            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/hia-ios-unsigned-app-20261204-b1359-v1/source/tools/build_hia_ios_unsigned_app.py\", line 48, in integer\n    require(type(value) is int and low <= value <= high, \"invalid exact integer\")\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/hia-ios-unsigned-app-20261204-b1359-v1/source/tools/build_hia_ios_unsigned_app.py\", line 44, in require\n    raise ValueError(message)\nValueError: invalid exact integer\n"
+    },
+    "stdout": {
+      "bytes_hex": "",
+      "eof": true,
+      "next_offset": 0,
+      "offset": 0,
+      "size": 0,
+      "text": ""
+    }
+  },
+  "reason": "Original complete source inventory includes legitimate empty tests/__init__.py; parent-file size lower bound incorrectly required at least one byte."
+}
