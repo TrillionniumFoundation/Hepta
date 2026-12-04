@@ -1,0 +1,137 @@
+{
+  "a2": "abbe539b7883817b2f6478e22638dd673be6d41d",
+  "base_main": "7ee785c601009ffe1ae4b215fe20cf4e3232391a",
+  "candidate": {
+    "hepta/hia_agent_runner.py": {
+      "bytes": 49427,
+      "git_blob": "dce3ddda6f165e0a888ad905c229cca61d4068a9",
+      "sha256": "80f4b3735f2fece2c61755e813c7e7ae10ba827f47a5ebd917af67ce7cab23db"
+    },
+    "tests/test_hia_agent_runner_sealed.py": {
+      "bytes": 12039,
+      "git_blob": "b2fa3c20286a81f0292133ddc14a65758f0de4aa",
+      "sha256": "201db81cf5cc7677a7405c1de888fe6088bf7e7eccc3afd6a18a12a022b47003"
+    }
+  },
+  "dependency_source_read": [
+    {
+      "bytes": 25995,
+      "git_blob": "402cacfdb6bbe7e2c51c022ba0eadfe9ceb31a2c",
+      "path": "hepta/hia_program_selfhost.py",
+      "sha256": "4112cd6ab36d3cdec41d8756e83edc62545250e898eb9a526093fb6b0fb1cc8d"
+    },
+    {
+      "bytes": 6300,
+      "git_blob": "2716efb3888b02ad4c34f063f92819796c46b2c3",
+      "path": "hepta/native_mapping_identity.py",
+      "sha256": "afc30eed4251825e119a2dd82e73f92cd21ecc3d967caae00327132e6b2250c6"
+    }
+  ],
+  "inputs": {
+    "a2_runner": {
+      "bytes": 48220,
+      "git_blob": "f9b961e734a809352ad974751bfc787fc2a2bd4e",
+      "path": "hepta/hia_agent_runner.py",
+      "ref": "abbe539b7883817b2f6478e22638dd673be6d41d",
+      "sha256": "40fcfcdc50209ea076b710d7ec9ae904d8ec3896943bd1c53b398551805f523e"
+    },
+    "main_contract": {
+      "bytes": 171295,
+      "git_blob": "2b751ceb1d8bd13102a9fc0e629ab6b83951126e",
+      "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "ref": "687d389ead4be9bfe2636bb7018b86955c3061e9",
+      "sha256": "007a81e190a37cab0025af83d269bbebb0a3351abda4f513627592fe2d0c0833"
+    },
+    "main_runner": {
+      "bytes": 17391,
+      "git_blob": "2b5a95799e0e249d8e8f4ef9c987d282de5769ab",
+      "path": "hepta/hia_agent_runner.py",
+      "ref": "687d389ead4be9bfe2636bb7018b86955c3061e9",
+      "sha256": "ec632419bb96535818ef1c39e34322533bf1010efa49302d714faf1c0664092d"
+    },
+    "main_test": {
+      "bytes": 12039,
+      "git_blob": "b2fa3c20286a81f0292133ddc14a65758f0de4aa",
+      "path": "tests/test_hia_agent_runner_sealed.py",
+      "ref": "687d389ead4be9bfe2636bb7018b86955c3061e9",
+      "sha256": "201db81cf5cc7677a7405c1de888fe6088bf7e7eccc3afd6a18a12a022b47003"
+    },
+    "old_runner": {
+      "bytes": 16151,
+      "git_blob": "555f9bdeb5916676db04aacb9332ecea391523a0",
+      "path": "hepta/hia_agent_runner.py",
+      "ref": "7ee785c601009ffe1ae4b215fe20cf4e3232391a",
+      "sha256": "85fd5cf6dd02e32a403ebf266d22fccf686717514280e5d05bd2e08e431a26fd"
+    }
+  },
+  "new_main": "687d389ead4be9bfe2636bb7018b86955c3061e9",
+  "normal_native_contract": {
+    "both_host_delta_paths_outside_source_identity_files": true,
+    "bytes": 373314,
+    "git_blob": "ec48946e12a7c7e4467e308289c892e1f317adb6",
+    "new_main_915_source_contract_must_not_replace_this_contract": true,
+    "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "sha256": "5060f77a30084d26c5b48a696d5f3d3bbb1ca7003fd1832f3df68359cf2cfb3a",
+    "source_file_count": 1909
+  },
+  "observed_semantics": [
+    "The unchanged A2 compatibility main still used an ordinary opened inode after its hash.",
+    "The added upstream context manager seals the already checked data and checks actual resolved entries before calls.",
+    "ExitStack releases its own dlopen reference before closing its sealed descriptor; the upstream cleanup body is copied exactly.",
+    "All A2 direct-call, reference, terminal classification, resource, and receipt functions remain byte-identical.",
+    "A2 actual normal native contract is retained; old upstream 915-entry host contract is not substituted."
+  ],
+  "schema": "hepta.hia.main-687-host-merge-source-review.v1",
+  "scope": {
+    "ci_dispatches": 0,
+    "native_executions": 0,
+    "new_candidate_runtime_qualified": false,
+    "product_imports": 0,
+    "provider_calls": 0,
+    "upstream_native_tests_reexecuted": false,
+    "whole_cold_qualified": false
+  },
+  "source_relations": {
+    "main_only_replaces_original_load_block": true,
+    "python_syntax_only_checked": true,
+    "three_exact_edit_sites": true,
+    "unchanged_a2_top_level_definitions": [
+      "_EvaluateCall",
+      "_IsolatedReference",
+      "_ReferenceStopped",
+      "_cancel_runner",
+      "_child_setup",
+      "_direct_call_report",
+      "_direct_call_transport",
+      "_direct_observation",
+      "_direct_reference_program",
+      "_end_reference_runner",
+      "_observation_wire",
+      "_observe_native_direct_owner",
+      "_reference_batch_receipt",
+      "_reference_direct_call_request",
+      "_reference_direct_capture",
+      "_reference_direct_receipt",
+      "_reference_runner_terminal",
+      "_run_direct_cases",
+      "_run_owned_process",
+      "_run_reference_direct",
+      "_snapshot_fd",
+      "_write_child_report",
+      "run_native_batch",
+      "run_reference_batch"
+    ],
+    "upstream_helper_definition_byte_equal": true,
+    "upstream_new_test_byte_equal": true,
+    "whole_inverse_equals_a2": true
+  },
+  "upstream_compare": {
+    "ahead_by": 2,
+    "behind_by": 0,
+    "changed_paths": [
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "hepta/hia_agent_runner.py",
+      "tests/test_hia_agent_runner_sealed.py"
+    ]
+  }
+}

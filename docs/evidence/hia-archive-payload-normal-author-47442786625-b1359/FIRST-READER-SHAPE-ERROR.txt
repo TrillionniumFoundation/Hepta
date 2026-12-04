@@ -1,0 +1,15 @@
+Original read-only analysis script invocation, before any correction:
+python3 /home/hia-archive-payload-author-original-47442786625-b1359-v1/verify_author_artifact.py
+Observed exec exit_code: 1
+Observed exec wall_time_seconds: 0.101705245
+Observed stderr/output:
+Traceback (most recent call last):
+  File "/home/hia-archive-payload-author-original-47442786625-b1359-v1/verify_author_artifact.py", line 230, in <module>
+    main()
+  File "/home/hia-archive-payload-author-original-47442786625-b1359-v1/verify_author_artifact.py", line 122, in main
+    assert pin(manifest_raw) == preparation['source_manifest'] == result['source_manifest']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+This was a new read-only report-shape assumption failure. It did not execute a
+native image, rerun the original normal author, or alter any retained artifact.
