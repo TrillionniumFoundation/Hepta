@@ -1,0 +1,5 @@
+# Existing SSH alias preflight for the new d749/2a candidate
+
+This is a new, explicit, read-only prerequisite for the selected d749/2a campaign, not a replay of the original unknown probe. Only a new private namespace and nonce are created. The existing alias, private key metadata, public known-host bytes and configuration are retained, with strict host checking, no host-key updates, forwarding or connection cache. The private identity file is never opened or hashed by the observer. One SSH command only reads the new nonce, uid/gid and boot identity; it does not execute product or business work. Current Python, pip and required distribution metadata and the previously known Runtime cache Git identity are recorded read-only. Missing dependencies do not grant common-campaign admission.
+
+The request and source are frozen before execution. This source commit makes no result claim. The original job 1a23ca2644c-e37d-5b18 remains UNKNOWN; its absent directory is not reclassified as a completed failure.
