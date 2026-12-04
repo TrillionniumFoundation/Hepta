@@ -150,8 +150,8 @@
     "source_before_equals_after": true
   },
   "whole_gate_status": {
-    "Source48": "RUNNING on durable ROG; exact original Source3 3-method payload, original 1800+5 timeout",
-    "Source71": "OPEN; full original 8-test source suite not yet run for this candidate",
+    "Source48": "PASS_COMPLETE_ORIGINAL_GATE on ROG: same F19 base plus eight exact candidate after blobs; original 3 methods / 1189.763 seconds, outer 1189.8222058109823 / 1800 and cleanup5 unchanged",
+    "Source71": "OPEN; full original source suite not yet launched",
     "Source72": "DEPENDENCY_FAILURE in original F17; missing Source71 report",
     "lost_local_previous_candidate_Source3": "UNKNOWN_INFRASTRUCTURE_RESET; not resumed, not counted as product outcome"
   },
@@ -167,15 +167,78 @@
     "full_history_reverse_and_forward_controls": true,
     "full_worktree_diff_exactly_eight_files": true
   },
-  "pending": "Await original Source48 terminal and complete evidence. Source71 not started; coordinate CPU after Source48.",
+  "pending": "Run the complete unchanged original Source71 1800/3 suite on the same eight-file candidate; then run its original independent reader. Preserve original GitHub outcomes and require exact new frozen-head CI.",
   "source48_run": {
     "session": "dpty-c607556964f57aa3e3737b3cc31e5a0a7120aab6c79edc110f452606d5297f18",
     "idempotency_key": "hia-independent-vm-source48-complete-a0c846c577cc-v2",
     "root": "/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2/source48-complete-v2",
-    "status": "RUNNING",
-    "result_not_yet_available": true,
+    "status": "PASS_COMPLETE_ORIGINAL_GATE",
+    "result_not_yet_available": false,
     "launch_source": "independent-vm-v2/source48/launch.py",
     "request": "independent-vm-v2/source48/request.json",
-    "start": "independent-vm-v2/source48/start.json"
+    "start": "independent-vm-v2/source48/start.json",
+    "unittest_tests": 3,
+    "unittest_seconds": 1189.763,
+    "outer_seconds": 1189.8222058109823,
+    "outer_budget_seconds": 1800,
+    "cleanup_seconds": 5,
+    "exit_code": 0,
+    "source_stable": true,
+    "complete_log": "independent-vm-v2/source48/complete.log",
+    "complete_terminal": "independent-vm-v2/source48/complete-terminal.json",
+    "report": "independent-vm-v2/source48/report.json",
+    "full_selected_custody": {
+      "members": 147,
+      "decoded_bytes": 33897725,
+      "all_complete_member_crc_sha_git_verified": true,
+      "carriers": [
+        {
+          "path": "independent-vm-v2/source48/carriers/part-000.json",
+          "git_blob": "b0fc5037ec684eb41c9476fce73a8f3c2685bf08",
+          "bytes": 489260,
+          "sha256": "8f9ddff3da374ef7bb735a84b250604516701fb2abef76bdd6f947c308a9c8d7"
+        },
+        {
+          "path": "independent-vm-v2/source48/carriers/part-001.json",
+          "git_blob": "9de0ae7c8aca1195158e3f710ec0577d98fd0f88",
+          "bytes": 497949,
+          "sha256": "2c1ffaa6ea078e8d1fe3ee00976a69c0bfcdae53fd64897891ff1b55f8ac9150"
+        },
+        {
+          "path": "independent-vm-v2/source48/carriers/part-002.json",
+          "git_blob": "66973fc24f5427860e05404c3f490e59afc737b8",
+          "bytes": 373461,
+          "sha256": "0e0bc7c211ff176b35f8edd91e11ed99e90eb3e74407cf63f39a9665b0336da8"
+        }
+      ],
+      "selected_index": "independent-vm-v2/source48/selected-index.json",
+      "data_reader": "independent-vm-v2/source48/read_selected_carriers.py",
+      "contains_complete_independent_report_bytes": 1499527,
+      "complete_independent_report_sha256": "5779a327d1e34610c01e0e7ca1d5388e3f98f0aff656bb2744db9944441ad641",
+      "contains_all_six_complete_progress_streams": true
+    },
+    "all_files_archived_on_ROG": {
+      "members": 181,
+      "decoded_bytes": 692914430,
+      "archive_report": "independent-vm-v2/source48/archive-report.json",
+      "inventory": "independent-vm-v2/source48/all-inventory.json",
+      "zip": {
+        "bytes": 11408076,
+        "container_timestamps": "fixed ZIP epoch; original source inode/size/time/mode retained in all-inventory",
+        "path": "/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2/source48-archive-v2/source48-complete-v2.zip",
+        "sha256": "54c4dc612120e95c3fd90f5d6cd6a7449d4f8bea0a4ccbfab0fd4cf9b6c9f1de"
+      },
+      "all181_full_crc_sha_verified": true
+    },
+    "full_zip_git_custody": {
+      "state": "PENDING",
+      "expected_bytes": 11408076,
+      "expected_sha256": "54c4dc612120e95c3fd90f5d6cd6a7449d4f8bea0a4ccbfab0fd4cf9b6c9f1de",
+      "part_bytes": 393216,
+      "expected_parts": 30,
+      "parts": []
+    },
+    "original_F17_GitHub_failure_unchanged": true,
+    "frozen_product_commit_and_its_original_CI_pending": true
   }
 }
