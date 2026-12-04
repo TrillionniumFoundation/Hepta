@@ -88,7 +88,7 @@ def inspect_executable(raw, expected_platform=1):
         raise ValueError("not an ordinary arm64 MH_EXECUTE")
     if header[6]&0x20000 or not header[6]&0x200000:
         raise ValueError("executable stack or missing PIE")
-    cursor,end=32,32+header[5];segments=[];platforms=[]
+    cursor,end=32,32+header[5];segments=[];platforms=[];uuids=[]
     if not 0<header[4]<=512 or end>len(raw):raise ValueError("unbounded load commands")
     for _ in range(header[4]):
         kind,size=struct.unpack_from("<II",raw,cursor)
@@ -107,11 +107,16 @@ def inspect_executable(raw, expected_platform=1):
         if kind==0x32:
             if size<24:raise ValueError("truncated platform")
             platforms.append(struct.unpack_from("<I",raw,cursor+8)[0])
+        if kind==0x1b:
+            if size!=24 or not any(raw[cursor+8:cursor+24]):
+                raise ValueError("invalid LC_UUID")
+            uuids.append(raw[cursor+8:cursor+24].hex())
         cursor+=size
+    if len(uuids)!=1:raise ValueError("exactly one LC_UUID is required before target execution")
     if cursor!=end or platforms!=[expected_platform] or not any(s["initprot"]&4 for s in segments):
         raise ValueError("executable platform/segment inventory differs")
     return {"cpu":"arm64","filetype":"MH_EXECUTE","platform":expected_platform,
-            "pie":True,"executable_stack":False,"segments":segments,
+            "pie":True,"executable_stack":False,"segments":segments,"uuid":uuids[0],
             "actual_mapped_bytes_proved":False}
 
 
@@ -200,7 +205,7 @@ def main():
                 "-c",str(source/"caller.c"),"-o",str(caller)],timeout=35)
             if compile_result.returncode:raise ValueError("native caller compilation failed: "+spec["name"])
             link_result=gate.run("link-"+str(index),compiler+[str(source/"macos.o"),str(caller),
-                "-Wl,-no_uuid","-Wl,-dead_strip","-Wl,-fatal_warnings","-o",str(program)],timeout=45)
+                "-Wl,-dead_strip","-Wl,-fatal_warnings","-o",str(program)],timeout=45)
             if link_result.returncode:raise ValueError("native link failed: "+spec["name"])
             final_raw,final_pin=read(program,64<<20)
             structure=inspect_executable(final_raw)
