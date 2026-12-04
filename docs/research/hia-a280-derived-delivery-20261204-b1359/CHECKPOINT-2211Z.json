@@ -1,0 +1,92 @@
+{
+  "schema": "hepta.hia.a280-source-delivery-checkpoint.v1",
+  "recorded_at_utc": "2026-12-04T22:11:11Z",
+  "source": {
+    "commit": "a2801356f4bf1c05caeee0ef88179992b725cd8f",
+    "tree": "6edaaee43e717aca0b3e7faeea8d086227f59675",
+    "catalog_sha256": "bc2f7371ba118e25a99b76f4cd81ac99417e061ab4cf21c75f51ebc13efd7b26"
+  },
+  "delivery": {
+    "commit": "a95e742c9e886c634e65763a669a6c506ce55900",
+    "tree": "b05c7bb208218aea643ef1cb1f39b04d5850610d",
+    "sole_parent": "a2801356f4bf1c05caeee0ef88179992b725cd8f",
+    "files": 13,
+    "exact_tree_changed_paths": [
+      "native/bootstrap/linux-x86_64/manifest.json",
+      "native/frontend/linux-x86_64/manifest.json"
+    ],
+    "all_other_eleven_delivery_files_whole_identical_to_F": true,
+    "merkle_complete_tree_objects": 12
+  },
+  "actual_derivation": {
+    "run_id": 47430076349,
+    "job_id": 145380720017,
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "id": 15893408755,
+        "bytes": 508647,
+        "sha256": "452b2a23f408d666967a0fd2f2abf7fb5d3f84cc078ac19de75054ec2aabfab0",
+        "members": 3,
+        "expanded_bytes": 4778360
+      },
+      {
+        "id": 15893353962,
+        "bytes": 61895224,
+        "sha256": "1c8b1d9c8b3c5c2b8c8ba07cc3efb1339f825fb1b174dcb920707aae47cedcee",
+        "members": 1033,
+        "expanded_bytes": 241968032
+      }
+    ],
+    "all_member_complete_reads": true,
+    "original_log": {
+      "bytes": 153814,
+      "sha256": "f0c6cab687f83dc2bc29c13e5aee78529f31ce7ef80128600f86a23e82804dd0",
+      "git_blob": "113f6d97a74fa374c41e73d1d5abddcd0fdfd7a2"
+    },
+    "source_count": 1910,
+    "preseed_calls": 53,
+    "phase_count": 60,
+    "qualification_nodes": 479882,
+    "frontend_independent_rebuilds": 2
+  },
+  "source_author": {
+    "commit": "bf83fafceaf8063c73c55a20e82829d2b2536a80",
+    "run_id": 47427363221,
+    "job_id": 145371285693,
+    "conclusion": "success",
+    "whole_artifact_readback_git_blob": "a1d171e779a0e2fb2f5eff9ef30a0e5bd6d0d414",
+    "readback_bytes": 63772,
+    "readback_sha256": "aedd88b1aa283adb6dac29025001145474a2f5434421ede98dbdabc33ed49406",
+    "changed_native_contract_digests": 2
+  },
+  "runtime_preselection": {
+    "commit": "e08893240e3ed4384d101aebfb4e0668dd00aa1e",
+    "tree": "c418d586f4a398089ec09cdfcd9aed2762b665bf",
+    "sole_parent": "3cde1415d2c18e4c8abf9c59cd541186231e1bc6",
+    "new_pair_selectors": {
+      "common": "067e46533f50e157cc59d947682993361d436227",
+      "current": "45ea2d139fa9ba0712add439be3e78fcc30a2d80"
+    },
+    "actual_reader_selector_fields_and_full_catalog_accepted": true,
+    "selectors_not_yet_promoted": true
+  },
+  "open_blockers": [
+    "Original F formal run 47430076325 and verified-kernels run 47430076334 failed the unchanged 180-second cold work interval; this transport does not close them.",
+    "Release-input-custody run 47430076326 failed the stale common-1898 profile. The reviewed existing-1910-profile workflow fix is committed as b971eb9dba36d52337882dabab3b06465c35c182, original new run 47434816882 was still in progress when this checkpoint was prepared.",
+    "Modern Runtime source inventory must use an explicitly bounded execution dependency scope before campaign launch; the blocked Q5 source must not be read or executed.",
+    "Installed real MCP, adopt, rollback, cold recovery and final loaded-machine proof on this exact pair have not yet completed.",
+    "Android same-signer build is complete. The new fixed 24-connection recovery observation has a separate original durable task; device qualification must use its actual terminal evidence.",
+    "Real Agent/NDU model-provider access and iOS signing remain separately unresolved."
+  ],
+  "claims": {
+    "source_derivation": true,
+    "whole_cold_qualified": false,
+    "whole_native_delivery_qualified": false,
+    "installed_mcp_qualified": false,
+    "all_blockers_closed": false
+  },
+  "evidence_only_checkpoint": true,
+  "original_large_integers_preserved_as_raw_bytes": true
+}
