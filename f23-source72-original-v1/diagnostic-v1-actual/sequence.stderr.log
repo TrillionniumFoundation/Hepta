@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f23-source72-timing-a0c846c577cc-v1/source72_timing_driver.py", line 297, in <module>
+    raise SystemExit(owner() if role == 'owner' else sequence() if role == 'sequence' else case_child(role))
+                                                     ~~~~~~~~^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f23-source72-timing-a0c846c577cc-v1/source72_timing_driver.py", line 263, in sequence
+    receipt, report, raw = support.run_child(output, mode,
+                           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+        [sys.executable, '-I', '-B', str(Path(__file__).resolve()), '--role', mode], seconds=180)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f23-core-package-a0c846c577cc-v2/frozen-source/tests/hia_service_bootstrap_support.py", line 571, in run_child
+    raise RuntimeError("complete owned bootstrap child failed: " + label)
+RuntimeError: complete owned bootstrap child failed: plain

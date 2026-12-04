@@ -1,0 +1,191 @@
+{
+  "schema": "hepta.source49.parallel-boundary-readonly-review.v1",
+  "exact_source": "9bc700ad066756e89f02071f6796804fd7fb21d9",
+  "outcome": "CASE_SHARDING_IS_NOT_A_PRESERVING_CHANGE_TO_THE_CURRENT_COMPLETE_OBSERVER_AND_READER_CONTRACT",
+  "source_pins": [
+    {
+      "path": "docs/HIA_SLOT_PUBLIC_OBSERVATIONS_V4.md",
+      "bytes": 4423,
+      "sha256": "259b0f66c8ef5d865556463f4c9be3b98a97cc408fed2cc485f9d57339382afe",
+      "git_blob": "7e026eee7fc7f5e2e19c8eb7152832fc48b1f6d1"
+    },
+    {
+      "path": "tools/qualify_hia_slot_public_observations_v4.py",
+      "bytes": 11166,
+      "sha256": "a264b76311d67bf76dfc9c3933f0c0bdbcd7b372f1e43b39f4c1256d4d81c1d4",
+      "git_blob": "031aadc26c667911e5a18a0d53c33d9501573487"
+    },
+    {
+      "path": "tools/read_hia_slot_public_observations_v4.py",
+      "bytes": 34015,
+      "sha256": "59c8c1a61f74513d744af9028f69be3cdc36dd5dfa30d350e9d93b21a0739fc5",
+      "git_blob": "86cf85dbc39e9540f60d81d9174367f3cc3b15ef"
+    },
+    {
+      "path": "tests/hia_slot_operations_observer.py",
+      "bytes": 20382,
+      "sha256": "2ebde93fb80a04e0ab0456e5c1e00f937bafc4b844f8d39c4cfd0e9029a7568c",
+      "git_blob": "33338dd7a547b8c3bdafd0ae479c624f148bd62b"
+    },
+    {
+      "path": "tests/hia_slot_public_observer_v4.py",
+      "bytes": 10687,
+      "sha256": "af55fcc86b0720e133293055f685c4675b5a417f962278bfce00b68f129b61b8",
+      "git_blob": "e0bcafab6123f8e55e4514bae01df433ac881d69"
+    },
+    {
+      "path": "tests/hia_slot_operations_qualification_support.py",
+      "bytes": 11125,
+      "sha256": "e951f753df0ddfae9906c5870cd9cf8e71f1ab7cdde8344aa4a480f7a908d372",
+      "git_blob": "c802de87a7fb66ffaff017f79c44d2bb5b32fe0b"
+    },
+    {
+      "path": "tests/hia_independent_vm.py",
+      "bytes": 7593,
+      "sha256": "c32c0ada051583acfd82673739c5cb379569ca4eb620b263dab99a343ea98aee",
+      "git_blob": "cf8e64763797347090011b2ee19dcc8958beb6ec"
+    },
+    {
+      "path": "tests/fixtures/hia_slot_operations_original_r1/observe_originals.py",
+      "bytes": 40862,
+      "sha256": "b915a9636794e6ad80af094d64664e753fe149c8b70dc25f854ce70cf14ea444",
+      "git_blob": "770fe98f76f6287ea07321f8cd933ec8a863e5d6"
+    },
+    {
+      "path": "tests/fixtures/hia_slot_operations_derived_r1/inputs.json",
+      "bytes": 1706521,
+      "sha256": "5f86f5c3f6af81694cbb24a597c27880b5cc5b27cfef5dcc647bdf6f4ee86cbf",
+      "git_blob": "4c7785037993e09c9cc91dd360b11281a960d360"
+    }
+  ],
+  "no_product_changes": true,
+  "no_native_execution": true,
+  "no_gate_rerun": true,
+  "derived_inputs": {
+    "cases": 7574,
+    "empty_settings": 7574,
+    "explicit_collect": 0,
+    "retained_traceback": 0,
+    "outer_exception": 3787,
+    "case_input_expected_observations_used": false
+  },
+  "independence": {
+    "case_local": [
+      "World.__init__ creates fresh counts, error_names, serials, refs, weak db/subject refs and SQL scripts for each case; fake SQL has no external database.",
+      "Every derived settings object is empty; derived cases have no requested explicit collect or retained_traceback option."
+    ],
+    "process_global": [
+      "ACTIVE, ORIGINAL/ORIGINAL_METHODS and fake sys.modules entries belong to the process. Threads cannot share these while running different worlds.",
+      "All worlds remain in one list until one post-seal-GC phase; automatic collector state, traceback cycles and object/finalizer timing span the whole sequence.",
+      "Case-local data therefore does not prove equal lifetime observations under separate process heaps."
+    ]
+  },
+  "blockers": [
+    {
+      "source": "tests/hia_slot_operations_observer.py",
+      "lines": [
+        261,
+        323
+      ],
+      "fact": "The actual whole group loops through all cases in input order, retains every World, changes all phases only after the loop, and then performs the single original post-seal gc.collect(). Splitting the list changes that observation lifecycle."
+    },
+    {
+      "source": "tests/fixtures/hia_slot_operations_original_r1/observe_originals.py",
+      "lines": [
+        712,
+        770
+      ],
+      "fact": "Per-case consumer-release, traceback-release, active exception, alive_at_seal and finalizer events are observable. Current v4 only removes the exact declared explicit-GC numeric counter; it does not erase lifecycle changes."
+    },
+    {
+      "source": "tests/fixtures/hia_slot_operations_original_r1/observe_originals.py",
+      "lines": [
+        837,
+        860
+      ],
+      "fact": "The original audit rejects subprocess.Popen, fork, forkpty, posix_spawn, system and exec during observed execution. Starting new case workers after this audit would be refused; moving spawning before the audit would still require an explicitly different coordinating observer."
+    },
+    {
+      "source": "tests/hia_slot_public_observer_v4.py",
+      "lines": [
+        155,
+        181
+      ],
+      "fact": "The wrapper binds actual_cases to the entire admitted group and constructs one CollectorWitness for that full group. Existing capture is not an approved subset interface."
+    },
+    {
+      "source": "tools/read_hia_slot_public_observations_v4.py",
+      "lines": [
+        259,
+        411
+      ],
+      "fact": "The full reader binds command/result/runtime PID/PPID/PGID, whole input plan, exact started/stopped order, source pins, complete raw/post-seal inventory and one actual collector witness to the existing child. Joining shard rows and fabricating an old-shaped witness/runtime/progress would not retain those facts."
+    },
+    {
+      "source": "docs/HIA_SLOT_PUBLIC_OBSERVATIONS_V4.md",
+      "lines": [
+        17,
+        68
+      ],
+      "fact": "The documented contract retains every other lifecycle/order observation and records prior full-sequence versus isolated original differences. Fresh-process shard independence cannot be assumed from equal input JSON."
+    }
+  ],
+  "budgets": {
+    "original_child_seconds": 180,
+    "candidate_child_seconds": 1800,
+    "full_supervisor_seconds": 1800,
+    "cleanup_seconds": 5,
+    "vm_entry_steps": 4000000,
+    "vm_entry_live_heap_bytes": 16777216,
+    "vm_entry_call_depth": 128,
+    "process_rss_limit": "No explicit RSS limit is implemented in these supervisor/observer/support sources; this is not evidence of unlimited host RAM.",
+    "sharding_preserves_current_reader": false
+  },
+  "feasible_without_case_sharding": {
+    "scope": "Separate complete original248 and derived7574 candidate processes after all four independent original expectation processes have completed.",
+    "properties": [
+      "Keep each existing observer command, its full input group, original child report/actual PID, full lifecycle and complete reader unchanged.",
+      "Use separate original-owned process sessions and raw output directories. Both share the same existing absolute 1800-second supervisor deadline; each has its original child timeout and cleanup5.",
+      "On any child error, stop and reap only both owned process trees, retain real terminal results, and propagate failure. No expectation bytes enter candidate processes.",
+      "Run only two independent complete candidate groups; no threads executing monkeypatched case providers, no cached result and no repeated original results.",
+      "Peak host RSS must be measured rather than assumed; VM-entry heap limits do not limit total Python heap."
+    ],
+    "measured_overlap_ceiling_seconds_from_F23": 111.941451159,
+    "reason_not_a_closure_claim": "It can overlap the original248 VM process with the derived VM process; it cannot provide a two-way speedup for the slow derived7574 child. Its real full-domain result under the budget would still need execution."
+  },
+  "repeated_preparation_review": [
+    {
+      "source": "tests/hia_slot_operations_observer.py",
+      "lines": [
+        140,
+        183
+      ],
+      "fact": "assemble_program and prepare_independent_runtime occur once per VM observer process in prepare_backend, before the case loop."
+    },
+    {
+      "source": "tests/hia_slot_operations_observer.py",
+      "lines": [
+        36,
+        59
+      ],
+      "fact": "The same prepared program/factory is reused for all controller entries. Each entry deliberately creates fresh machine state and copies the request/output/state buffers; reusing execution state would violate the oracle."
+    },
+    {
+      "source": "tests/hia_independent_vm.py",
+      "lines": [
+        84,
+        164
+      ],
+      "fact": "Block metadata and the source-derived invocation body are prepared once for that process; no per-case AST compilation appears in the hot call path."
+    },
+    {
+      "source": "tests/hia_slot_operations_observer.py",
+      "lines": [
+        90,
+        100
+      ],
+      "fact": "_VMSelection.check does repeat whole-source byte custody at each public authority check. This is a source-mutation check, not repeated JSON/assembly parsing. Removing it without proving an equally strict live-source contract would weaken an existing assertion."
+    }
+  ],
+  "conclusion": "Do not implement case sharding as an unlabelled original-v4 fix. Preserve the original FAIL. A new explicit parallel observation contract would need separate review and full evidence and would not retroactively close the old contract."
+}
