@@ -151,7 +151,7 @@
   },
   "whole_gate_status": {
     "Source48": "PASS_COMPLETE_ORIGINAL_GATE on ROG: same F19 base plus eight exact candidate after blobs; original 3 methods / 1189.763 seconds, outer 1189.8222058109823 / 1800 and cleanup5 unchanged",
-    "Source71": "OPEN; full original source suite not yet launched",
+    "Source71": "RUNNING on durable ROG: unchanged original source suite, owned1800 / cleanup3, same eight candidate after pins",
     "Source72": "DEPENDENCY_FAILURE in original F17; missing Source71 report",
     "lost_local_previous_candidate_Source3": "UNKNOWN_INFRASTRUCTURE_RESET; not resumed, not counted as product outcome"
   },
@@ -167,7 +167,7 @@
     "full_history_reverse_and_forward_controls": true,
     "full_worktree_diff_exactly_eight_files": true
   },
-  "pending": "Run the complete unchanged original Source71 1800/3 suite on the same eight-file candidate; then run its original independent reader. Preserve original GitHub outcomes and require exact new frozen-head CI.",
+  "pending": "Await complete original Source71 terminal, then execute its original independent reader. Finish transfer of the full Source48 archive as separately tracked. Frozen product-head CI remains pending.",
   "source48_run": {
     "session": "dpty-c607556964f57aa3e3737b3cc31e5a0a7120aab6c79edc110f452606d5297f18",
     "idempotency_key": "hia-independent-vm-source48-complete-a0c846c577cc-v2",
@@ -240,5 +240,27 @@
     },
     "original_F17_GitHub_failure_unchanged": true,
     "frozen_product_commit_and_its_original_CI_pending": true
+  },
+  "source71_run": {
+    "session": "dpty-2b9bdb8f7aa1857693f825c103d914026273906194fb750fb7b56df2f3f54315",
+    "idempotency_key": "hia-independent-vm-source71-complete-a0c846c577cc-v2",
+    "root": "/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2/source71-complete-v2",
+    "status": "RUNNING",
+    "command": [
+      "/usr/bin/python3",
+      "-I",
+      "-B",
+      "/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2/source/tools/qualify_hia_service_bootstrap.py",
+      "--suite",
+      "source",
+      "--output",
+      "/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2/source71-complete-v2/evidence"
+    ],
+    "owned_suite_seconds": 1800,
+    "cleanup_seconds": 3,
+    "launch_source": "independent-vm-v2/source71/launch.py",
+    "request": "independent-vm-v2/source71/request.json",
+    "start": "independent-vm-v2/source71/start.json",
+    "original_Source72_reader_not_yet_run": true
   }
 }
