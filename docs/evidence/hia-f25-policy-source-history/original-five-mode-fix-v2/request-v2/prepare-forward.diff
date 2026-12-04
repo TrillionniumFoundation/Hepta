@@ -1,0 +1,115 @@
+--- a/prepare_f25.py
++++ b/prepare_f25.py
+@@ -1,5 +1,6 @@
+ """Materialize a new exact F25 worktree from verified actual authoring files; no native tests."""
+ import base64
++import gzip
+ import hashlib
+ import json
+ import os
+@@ -26,6 +27,9 @@
+ BEFORE_INVENTORY_SHA = 'af03b6d4b42564891b6d00947774f0917bc061428744940b129c30e0d760d438'
+ AFTER_INVENTORY_SHA = 'c41992ac776305887710206c40154f602e015535aac9816d55e461a9bef52e7e'
+ AUTHOR_REPORT_SHA = 'd6d44668ab01f31cfb6ea7f20dbc60e085338ffa8365b36c33354e9822bc9528'
++REFERENCE_MODES = {'100644': 0o600, '100755': 0o700}
++STANDARD_MODES = {'100644': 0o644, '100755': 0o755}
++STAT_FIELDS = ('st_dev', 'st_ino', 'st_mode', 'st_uid', 'st_gid', 'st_nlink', 'st_size', 'st_mtime_ns', 'st_ctime_ns')
+ env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0', 'GIT_OPTIONAL_LOCKS': '0', 'GIT_NO_LAZY_FETCH': '1'}
+ request_raw = sys.stdin.buffer.read()
+ request = json.loads(request_raw)
+@@ -52,16 +56,21 @@
+     assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and not path.is_symlink(), str(path)
+     raw = path.read_bytes()
+     after = path.lstat()
+-    fields = lambda s: (s.st_dev, s.st_ino, s.st_mode, s.st_uid, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
++    fields = lambda s: tuple(getattr(s, name) for name in STAT_FIELDS)
+     assert fields(before) == fields(after) and len(raw) == before.st_size, str(path)
+     return raw, before
+ 
+ 
+-def check_files(root, rows):
++def check_files(root, rows, profile):
++    stamps = []
+     for row in rows:
+         raw, info = physical(root / row['path'])
+         assert full_pin(raw) == {key: row[key] for key in ('bytes', 'sha256', 'git_blob')}, row['path']
+-        assert stat.S_IMODE(info.st_mode) == (0o755 if row['mode'] == '100755' else 0o644), row['path']
++        assert stat.S_IMODE(info.st_mode) == profile[row['mode']], row['path']
++        assert bool(info.st_mode & stat.S_IXUSR) == (row['mode'] == '100755'), row['path']
++        stamps.append({'path': row['path'], 'git_mode': row['mode'],
++                       'metadata': {name: getattr(info, name) for name in STAT_FIELDS}})
++    return stamps
+ 
+ 
+ assert not BASE.exists() and not BASE.is_symlink()
+@@ -90,7 +99,7 @@
+ assert hashlib.sha256(reference_raw).hexdigest() == REFERENCE_INVENTORY_SHA
+ reference_before = json.loads(reference_raw)
+ assert len(reference_before) == 8599 and sum(row['bytes'] for row in reference_before) == 563683947
+-check_files(PRIOR, reference_before)
++reference_metadata_before = check_files(PRIOR, reference_before, REFERENCE_MODES)
+ assert git(PRIOR, 'rev-parse', OLD + '^{tree}').decode().strip() == OLD_TREE
+ base_rows = {}
+ for entry in git(PRIOR, 'ls-tree', '-rlz', '--full-tree', OLD).split(b'\0'):
+@@ -105,7 +114,7 @@
+ assert set(base_rows) == set(old_map)
+ for name, row in old_map.items():
+     assert base_rows[name] == (row['mode'], row['git_blob'], row['bytes'])
+-check_files(AUTHORED, after)
++authored_metadata_before = check_files(AUTHORED, after, STANDARD_MODES)
+ BASE.mkdir(mode=0o700)
+ started = time.monotonic_ns()
+ (BASE / 'materialization-input.json').write_bytes(request_raw)
+@@ -127,7 +136,8 @@
+ commit_raw = git(PRIOR, 'cat-file', 'commit', HEAD)
+ assert hashlib.sha1(b'commit ' + str(len(commit_raw)).encode() + b'\0' + commit_raw).hexdigest() == HEAD
+ assert hashlib.sha256(commit_raw).hexdigest() == request['commit_raw_sha256']
+-git(PRIOR, 'worktree', 'add', '--detach', str(ROOT), HEAD, timeout=120)
++subprocess.check_output(['/usr/bin/git', '-C', str(PRIOR), 'worktree', 'add', '--detach', str(ROOT), HEAD],
++                        env=env, timeout=120, umask=0o022)
+ assert git(ROOT, 'rev-parse', 'HEAD').decode().strip() == HEAD
+ assert git(ROOT, 'rev-parse', 'HEAD^{tree}').decode().strip() == TREE
+ rows = []
+@@ -147,8 +157,10 @@
+ assert len(rows) == 8600 and sum(row['bytes'] for row in rows) == 563857282
+ assert sorted(rows, key=lambda row: row['path']) == after
+ assert not git(ROOT, 'status', '--porcelain', '--untracked-files=all').strip()
+-check_files(PRIOR, reference_before)
+-check_files(AUTHORED, after)
++reference_metadata_after = check_files(PRIOR, reference_before, REFERENCE_MODES)
++authored_metadata_after = check_files(AUTHORED, after, STANDARD_MODES)
++assert reference_metadata_before == reference_metadata_after
++assert authored_metadata_before == authored_metadata_after
+ assert not git(PRIOR, 'status', '--porcelain', '--untracked-files=all').strip()
+ assert git(PRIOR, 'rev-parse', 'HEAD').decode().strip() == REFERENCE_HEAD
+ assert git(AUTHORED, 'rev-parse', 'HEAD').decode().strip() == OLD
+@@ -160,6 +172,18 @@
+ inventory = (json.dumps(rows, sort_keys=True, indent=2) + '\n').encode()
+ (BASE / 'source-before.json').write_bytes(inventory)
+ (BASE / 'run_original_five.py').write_bytes(driver)
++metadata_record = {'schema': 'hepta.f25.original-five-materialization-posix-stamps.v1',
++                   'reference_profile': REFERENCE_MODES, 'authored_profile': STANDARD_MODES,
++                   'reference_before': reference_metadata_before, 'reference_after': reference_metadata_after,
++                   'authored_before': authored_metadata_before, 'authored_after': authored_metadata_after,
++                   'both_roots_all_recorded_stamps_unchanged': True,
++                   'git_checkout_child_umask': '0022', 'parent_process_umask_modified': False}
++metadata_raw = (json.dumps(metadata_record, sort_keys=True, indent=2) + '\n').encode()
++with (BASE / 'source-posix-stamps.json').open('xb') as stream:
++    stream.write(metadata_raw)
++metadata_gzip = gzip.compress(metadata_raw, mtime=0)
++with (BASE / 'source-posix-stamps.json.gz').open('xb') as stream:
++    stream.write(metadata_gzip)
+ tmp = Path(tempfile.gettempdir())
+ volume = os.statvfs(tmp)
+ report = {'schema': 'hepta.hia.f25.original-package-prepare.v1', 'head': HEAD, 'tree': TREE,
+@@ -176,6 +200,10 @@
+           'tmpdir_changed': False, 'inherited_tmpdir_value': os.environ.get('TMPDIR'),
+           'host_default_tempdir_observation': str(tmp), 'default_tempdir_available_bytes': volume.f_bavail * volume.f_frsize,
+           'free_space_is_not_quota_guarantee': True, 'temporary_files_removed': [],
++          'posix_stamp_evidence': {'raw': full_pin(metadata_raw), 'gzip': full_pin(metadata_gzip)},
++          'reference_posix_profile': REFERENCE_MODES, 'authored_and_new_posix_profile': STANDARD_MODES,
++          'reference_and_authored_stamps_unchanged': True,
++          'new_git_worktree_child_umask': '0022', 'parent_process_umask_changed': False,
+           'historical_failures_relabelled': False}
+ (BASE / 'prepare-result.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\n')
+ print(json.dumps(report, sort_keys=True), flush=True)
