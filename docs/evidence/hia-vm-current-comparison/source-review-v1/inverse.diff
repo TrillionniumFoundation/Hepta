@@ -1,0 +1,98 @@
+--- b/hepta/hia_program_runtime.py
++++ a/hepta/hia_program_runtime.py
+@@ -333,21 +333,9 @@
+             result = [_wrap(~args[0], typ)]
+         elif op.startswith("compare."):
+             a, b = args
+-            # Builtin type from a literal never reads a caller's __class__ or
+-            # mutable type/int/str globals. Foreign values retain every original
+-            # comparison, including exceptions from a nonselected operator.
+-            result = [
+-                (a == b if op == "compare.eq" else a != b if op == "compare.ne"
+-                 else a < b if op == "compare.lt" else a <= b if op == "compare.le"
+-                 else a > b if op == "compare.gt" else a >= b)
+-                if ((0).__class__.__class__(op) is "".__class__
+-                    and (0).__class__.__class__(a) is (0).__class__
+-                    and (0).__class__.__class__(b) is (0).__class__
+-                    and op in {"compare.eq", "compare.ne", "compare.lt",
+-                               "compare.le", "compare.gt", "compare.ge"})
+-                else {"compare.eq": a == b, "compare.ne": a != b,
+-                      "compare.lt": a < b, "compare.le": a <= b,
+-                      "compare.gt": a > b, "compare.ge": a >= b}[op]]
++            result = [{"compare.eq": a == b, "compare.ne": a != b,
++                       "compare.lt": a < b, "compare.le": a <= b,
++                       "compare.gt": a > b, "compare.ge": a >= b}[op]]
+         elif op == "bool.not":
+             result = [not args[0]]
+         elif op == "bool.and":
+--- b/hepta/hia_program_runtime_dispatch.py
++++ a/hepta/hia_program_runtime_dispatch.py
+@@ -15,7 +15,7 @@
+ from . import hia_program_runtime as _runtime
+ from . import hia_program_runtime_prepared as _metadata
+ 
+-_RUNTIME_SHA256 = "b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097"
++_RUNTIME_SHA256 = "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"
+ _RUNTIME_PATH = Path(__file__).resolve().with_name("hia_program_runtime.py")
+ _RUNTIME_BYTES = _RUNTIME_PATH.read_bytes()
+ _MACHINE = _runtime._Machine
+@@ -167,22 +167,12 @@
+             or ast.unparse(branch[1].targets[0]) != "result"):
+         raise ValueError("the fixed comparison body changed")
+     value = branch[1].value
+-    if not isinstance(value, ast.List) or len(value.elts) != 1:
++    if (not isinstance(value, ast.List) or len(value.elts) != 1
++            or not isinstance(value.elts[0], ast.Subscript)
++            or ast.unparse(value.elts[0].slice) != "op"
++            or not isinstance(value.elts[0].value, ast.Dict)):
+         raise ValueError("the fixed comparison lookup changed")
+-    selection = value.elts[0]
+-    if isinstance(selection, ast.IfExp):
+-        # The current whole-source pin admits this one exact builtin-only
+-        # successor. Retain the complete current assignment as the fallback;
+-        # a selected prepared instruction may fold only its immutable opcode.
+-        expected = ast.parse("(a == b if op == 'compare.eq' else a != b if op == 'compare.ne' else a < b if op == 'compare.lt' else a <= b if op == 'compare.le' else a > b if op == 'compare.gt' else a >= b) if 0 .__class__.__class__(op) is ''.__class__ and 0 .__class__.__class__(a) is 0 .__class__ and (0 .__class__.__class__(b) is 0 .__class__) and (op in {'compare.eq', 'compare.ne', 'compare.lt', 'compare.le', 'compare.gt', 'compare.ge'}) else {'compare.eq': a == b, 'compare.ne': a != b, 'compare.lt': a < b, 'compare.le': a <= b, 'compare.gt': a > b, 'compare.ge': a >= b}[op]", mode="eval").body
+-        if ast.dump(selection, include_attributes=False) != ast.dump(expected, include_attributes=False):
+-            raise ValueError("the fixed builtin comparison guard changed")
+-        selection = selection.orelse
+-    if (not isinstance(selection, ast.Subscript)
+-            or ast.unparse(selection.slice) != "op"
+-            or not isinstance(selection.value, ast.Dict)):
+-        raise ValueError("the fixed comparison lookup changed")
+-    table = selection.value
++    table = value.elts[0].value
+     names = tuple(ast.literal_eval(key) for key in table.keys)
+     if names != ("compare.eq", "compare.ne", "compare.lt", "compare.le",
+                  "compare.gt", "compare.ge") or opcode not in names:
+--- b/hepta/hia_reference_runtime_sources.py
++++ a/hepta/hia_reference_runtime_sources.py
+@@ -13,13 +13,12 @@
+ OPCODE_MEMBERSHIP_SHA256 = "62d6f1a120f89c4bc1699fe9b305eda63ee10a41111c50a200f4ddbbaf208f8d"
+ CURRENT_PREPARED_RUNTIME_SHA256 = '76f184195ffc37dab2e327a2170e0999aa51349b9e1f62475084719d675686f4'
+ CURRENT_OPCODE_MEMBERSHIP_SHA256 = '639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca'
+-CURRENT_EXACT_COMPARISON_SHA256 = 'b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097'
+-PACKAGE_SCALAR_SHA256 = CURRENT_EXACT_COMPARISON_SHA256
+-PACKAGE_LEDGER_RUNTIME_SHA256S = frozenset((PACKAGE_LEDGER_SHA256, PACKAGE_LEDGER_BORROWED_SHA256, PACKAGE_BULK_SHA256, PACKAGE_GRAPH_SHA256, OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256, CURRENT_EXACT_COMPARISON_SHA256))
++PACKAGE_SCALAR_SHA256 = CURRENT_OPCODE_MEMBERSHIP_SHA256
++PACKAGE_LEDGER_RUNTIME_SHA256S = frozenset((PACKAGE_LEDGER_SHA256, PACKAGE_LEDGER_BORROWED_SHA256, PACKAGE_BULK_SHA256, PACKAGE_GRAPH_SHA256, OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256))
+ PACKAGE_SCALAR_DISPATCH_SHA256S = frozenset((
+     INITIAL_PACKAGE_SCALAR_SHA256, PACKAGE_ALLOCATION_SHA256, PACKAGE_LEDGER_SHA256,
+     PACKAGE_BORROWED_SHA256, PACKAGE_LEDGER_BORROWED_SHA256, PACKAGE_BULK_SHA256, PACKAGE_GRAPH_SHA256,
+-    OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256, CURRENT_EXACT_COMPARISON_SHA256,
++    OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256,
+ ))
+ RESOURCE_RUNTIME_SHA256S = PACKAGE_SCALAR_DISPATCH_SHA256S | {TYPED_RESOURCE_SHA256, PACKAGE_INTEGER_SHA256}
+ WORD_RUNTIME_SHA256 = "db118314608168799a0d2c1210cec04ba38981a329e8da6cf4debcd07b267aa0"
+@@ -250,12 +249,7 @@
+ _CURRENT_PREPARED_RUNTIME_INVERSE = ((285, 289, b''), (987, 1001, b''))
+ _CURRENT_OPCODE_MEMBERSHIP_INVERSE = ((300, 305, b'        elif op in {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}:\n'),)
+ 
+-# Restore the exact preceding ordinary operation before all retained
+-# historical relations. This is data custody, not executed old code.
+-_CURRENT_EXACT_COMPARISON_INVERSE = ((335, 350, b'            result = [{"compare.eq": a == b, "compare.ne": a != b,\n                       "compare.lt": a < b, "compare.le": a <= b,\n                       "compare.gt": a > b, "compare.ge": a >= b}[op]]\n'),)
+-
+ _PACKAGE_PREDECESSORS = {
+-    CURRENT_EXACT_COMPARISON_SHA256: (CURRENT_OPCODE_MEMBERSHIP_SHA256, _CURRENT_EXACT_COMPARISON_INVERSE),
+     CURRENT_PREPARED_RUNTIME_SHA256: (PACKAGE_GRAPH_SHA256, _CURRENT_PREPARED_RUNTIME_INVERSE),
+     CURRENT_OPCODE_MEMBERSHIP_SHA256: (CURRENT_PREPARED_RUNTIME_SHA256, _CURRENT_OPCODE_MEMBERSHIP_INVERSE),
+     OPCODE_MEMBERSHIP_SHA256: (PACKAGE_GRAPH_SHA256, _OPCODE_MEMBERSHIP_INVERSE),

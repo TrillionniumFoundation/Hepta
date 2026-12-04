@@ -1,0 +1,49 @@
+--- b/tests/test_hia_program_runtime_opcode_membership.py
++++ a/tests/test_hia_program_runtime_opcode_membership.py
+@@ -16,37 +16,11 @@
+ 
+ _PREVIOUS = '76f184195ffc37dab2e327a2170e0999aa51349b9e1f62475084719d675686f4'
+ _CURRENT = '639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca'
+-_COMPARISON_SUCCESSOR = 'b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097'
+ _ORIGINAL_TEST = "ce78a3faac842b6447c390fa2da9ebbceb635a1b60f54decc97d89eb9bb2110b"
+ _ARITHMETIC_TEST = "c7ce91bf59f06a13c60994ca0957719adf3efa8623113b70535fbe7e9319c113"
+ 
+ 
+-def membership_source(raw):
+-    """Retain the 639e membership proof as its explicitly named source domain.
+-
+-    Current Machine observations below still execute the actual current class.
+-    The separate current-comparison controls prove its b03->639e relation;
+-    this historical source view does not claim to verify that new AST change.
+-    """
+-    digest = sha256(raw).hexdigest() if type(raw) is bytes else None
+-    if digest == _CURRENT:
+-        return raw
+-    if digest != _COMPARISON_SUCCESSOR:
+-        raise ValueError("unlisted comparison successor for membership history")
+-    previous, inverse = source_history._PACKAGE_PREDECESSORS[digest]
+-    if previous != _CURRENT:
+-        raise ValueError("comparison predecessor is not the complete 639e source")
+-    lines = raw.splitlines(keepends=True)
+-    for start, stop, replacement in reversed(inverse):
+-        lines[start:stop] = [replacement]
+-    restored = b"".join(lines)
+-    if sha256(restored).hexdigest() != _CURRENT:
+-        raise ValueError("complete 639e membership source differs")
+-    return restored
+-
+-
+ def previous_source(raw):
+-    raw = membership_source(raw)
+     if type(raw) is not bytes or sha256(raw).hexdigest() != _CURRENT:
+         raise ValueError("current operation source differs")
+     previous, inverse = source_history._PACKAGE_PREDECESSORS[_CURRENT]
+@@ -100,7 +74,7 @@
+             original.os.environ[original._SELECTOR] = self.selector
+ 
+     def test_whole_source_inverse_and_single_AST_change(self):
+-        raw = membership_source(Path(runtime.__file__).read_bytes())
++        raw = Path(runtime.__file__).read_bytes()
+         previous = previous_source(raw)
+         self.assertEqual(sha256(raw).hexdigest(), _CURRENT)
+         self.assertEqual(sha256(previous).hexdigest(), _PREVIOUS)
