@@ -1,0 +1,64 @@
+{
+  "schema": "hepta.cold.raw-index-bypass-frozen-corpus-plan.v1",
+  "source_commit": "8ed4ae3d9eba26f6a660b84f1fe75170be2469af",
+  "source_tree": "6d41d1ff129223e4f4991413b24e446437cfd5fb",
+  "observer_git_blob": "92f2daccab6eba5de476647559d7b4e94c82d7aa",
+  "physical_source_inventory_sha256": "a8295995468de812c2cf4d72e62f49ea3870b20f5c1c7b9b3689417d9c212995",
+  "construction_report_sha256": "35252434028631a997216dc0dfe6b2823e45687c2603a595beed46e70f23ee40",
+  "old_policy_sha256": "59e7d77fea926d157a372b2ac65ba68b283c75bd3c9ee8c2be9c5ab9c0722a01",
+  "new_policy_sha256": "1cb0e58f9354217a88d57426678d7f7ddade143b8b6d87ec17a9cea5e0660377",
+  "sha_companion_sha256": "69e9d6c85b552902e06f64a349e8fda836bcdee81e4ae5a47ec153be71bee9e1",
+  "corpus_manifest_sha256": "11bbb8474a8c0f4e1fd3d66af09794abdf857823df26aecbf5ebdff094557fd3",
+  "phases": [
+    "base",
+    "modified-cli",
+    "original-cli"
+  ],
+  "chunks": 44140,
+  "raw_bytes": 531282292,
+  "work_limit_seconds": 180,
+  "overall_H_limit_seconds": 183,
+  "workspace_bytes": 4194304,
+  "sha_workspace_bytes": 1184,
+  "slots": [
+    {
+      "id": "functional-A",
+      "arm": "old",
+      "mode": "functional"
+    },
+    {
+      "id": "functional-B",
+      "arm": "new",
+      "mode": "functional"
+    },
+    {
+      "id": "01-A",
+      "arm": "old",
+      "mode": "timing"
+    },
+    {
+      "id": "02-B",
+      "arm": "new",
+      "mode": "timing"
+    },
+    {
+      "id": "03-B",
+      "arm": "new",
+      "mode": "timing"
+    },
+    {
+      "id": "04-A",
+      "arm": "old",
+      "mode": "timing"
+    }
+  ],
+  "rules": [
+    "Execute functional A and B once; require all three complete original physical streams and native rolling SHA identical before timing.",
+    "Execute all four timing slots in fixed A/B/B/A order. No selective reruns, sample dropping, or replacing timeout/error results.",
+    "Each slot uses a fresh native actor workspace per phase and rechecks all source/corpus bytes before and after.",
+    "Measure complete raw chunk stream only; native target programs and original qualification jobs are never executed.",
+    "Report loop wall, native policy and SHA call time sums, user/system CPU, every count and physical byte output. Preparation and evidence publication remain separately visible.",
+    "Report arithmetic mean of two loop-wall sums per arm and every individual phase/slot. The estimate is finite, not a whole-cold claim.",
+    "Retain failed preflights, original construction HOLD and all original CI/download failures. No increasing original product budgets."
+  ]
+}
