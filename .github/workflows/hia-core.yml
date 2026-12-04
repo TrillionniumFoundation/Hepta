@@ -1171,6 +1171,7 @@ jobs:
             "$RUNNER_TEMP/sqlite-migrate/hia-sqlite-migrate" \
             "$RUNNER_TEMP/nominal-packet/hia-nominal-packet" \
             "$RUNNER_TEMP/core-edit/nominal-constructor/hia-nominal-constructor" \
+            "$RUNNER_TEMP/core-edit/supplied-proof/hia-safe-core-prove" \
             "$RUNNER_TEMP"/sqlite-components/hia-sqlite-* "$package/stage"
           install -m 0400 "$RUNNER_TEMP"/agent-store/module-root/module-*.bin "$package/stage"
           for role in "${source_roles[@]}"; do

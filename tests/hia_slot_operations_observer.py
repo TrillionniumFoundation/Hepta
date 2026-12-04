@@ -168,14 +168,12 @@ def prepare_backend(root, backend, manifest):
             raise ValueError('VM does not claim a compiled native manifest')
         from hepta.hia_agent_assembly import assemble_program
         from hepta.hia_program_runtime import _Owner, _View
-        from tests.hia_independent_vm import IndependentMachine
-        from hepta.hia_program_runtime_prepared import prepare_runtime_program
-        program = assemble_program(native.SOURCE.read_bytes())
-        program = prepare_runtime_program(program)
+        from tests.hia_independent_vm import prepare_independent_runtime
+        program, machine = prepare_independent_runtime(assemble_program(native.SOURCE.read_bytes()))
         image = object.__new__(native.NativeSlotOperations)
         image.image_sha256 = 'INDEPENDENT_VM_NO_EXECUTABLE_MAPPING'
         image.admitted_source_sha256 = sha(regular_bytes(native.SOURCE))
-        entry = _VMEntry(program, IndependentMachine, _Owner, _View)
+        entry = _VMEntry(program, machine, _Owner, _View)
         image._entry = entry
         authority = _VMSelection(image, native.SOURCE)
         admission = {'kind': 'INDEPENDENT_VM_COMPONENT_INJECTION',
