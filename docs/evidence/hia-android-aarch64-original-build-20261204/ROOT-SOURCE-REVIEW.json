@@ -1,0 +1,91 @@
+{
+  "blocking_source_findings_for_normal_apk_build": [],
+  "claims": {
+    "android_installed": false,
+    "apk_built": false,
+    "apk_signed": false,
+    "lan_disconnect_recovery": false,
+    "named_device_executed": false,
+    "whole_native_delivery_qualified": false
+  },
+  "evidence_limits": [
+    "This is a static source review with exact Git blob verification; it does not repeat the 26 author controls.",
+    "The original 45-second source-stage attempt was observed to time out before a compiler or device execution. Its failure is retained and is not reclassified.",
+    "No Android device is currently observed through the existing Mac ADB server.",
+    "The bridge reuses a pinned directly emitted Linux object; it is not a self-hosted Android compiler and does not qualify the common MCP installation."
+  ],
+  "executions": {
+    "adb": 0,
+    "compiler": 0,
+    "mcp": 0,
+    "target_native": 0
+  },
+  "files": {
+    "build_hia_android_aarch64_app.py": {
+      "bytes": 16853,
+      "git_blob": "fe4aef12f5d5603366eb02c405093b23ae736554",
+      "sha256": "afa1b5792b14be392e22a0cc437be366d26e444cbaaad56e151a03bd6cc39f32"
+    },
+    "hia_android_aarch64_bridge.py": {
+      "bytes": 14206,
+      "git_blob": "c152c2bfdebc22cc8db577a9fab71cdc25834a02",
+      "sha256": "1e336e7f46cef9264ea78cb14e10904cb7baa89b6cbce2bb68c103be290dbf19"
+    },
+    "hia_android_aarch64_sources.py": {
+      "bytes": 7981,
+      "git_blob": "9fbcdae17f881ffae61a15d9f801b1cb67187220",
+      "sha256": "c683a14dbc83ee478c87e16108ec8295f1dbb6d49353bb424e87fb8e714ad5a5"
+    },
+    "retained/AndroidManifest.xml": {
+      "bytes": 807,
+      "git_blob": "08dfc8e901815bdc5e2e92b6377d627525d7d8aa",
+      "sha256": "cf650d03ab812163985dcf2ce6a13eece9731c6b79ff39096b3df9da22d87624"
+    },
+    "retained/MainActivity.java": {
+      "bytes": 38737,
+      "git_blob": "e70d5eadbbb05f0133c62381babb64ca667e524f",
+      "sha256": "35d2ccc48fb8ddbe606d9ab5b37e7c8a807ffc00dd2848f786d3de1f98b6e736"
+    },
+    "retained/caller.c": {
+      "bytes": 21240,
+      "git_blob": "1d87f69c8aa6e714578b6c49fc5278860348b0a3",
+      "sha256": "923dee11b77d495a1b127e446126f59531e6419afc62c75e36f03bff96e1ac0c"
+    }
+  },
+  "findings": [
+    {
+      "finding": "original_inputs requires the exact complete original 1230990-byte ZIP SHA256, then reads all 904 original ordinary archive members totaling 14222061 bytes; it admits the exact 62384-byte Core and 44680-byte object by their full original SHA256. No C or NDK business compilation is claimed.",
+      "item": "Immutable business inputs"
+    },
+    {
+      "finding": "object_contract fixes all seven original functions, 40472 original text bytes, 131 exact CALL26 records, 118 internal and 13 external calls; bind_payload resolves each final target and compares every final business byte, including each patched branch word. inspect_android checks defined nonweak symbols, explicit section anchors, one file-backed RX extent, absence of an interpreter, needed libraries and runtime relocations, and 16 KiB compatible load alignments. This checks final file bytes, not a device loaded mapping.",
+      "item": "Final file relationship"
+    },
+    {
+      "finding": "runtime_source removes only the exact original process-entry suffix and appends a read-only counter wrapper. Its inverse restores the full original source bytes; smoke, all 36 original calls, their expected values, and their 104-allocation/104-release terminal check remain in that source unchanged.",
+      "item": "Retained finite program"
+    },
+    {
+      "finding": "observer_source retains the legacy clone/setsid/parent-death/exec owner and exact 2-second CPU, 256 MiB address-space, and 3-second wall ceilings, with the 250 ms cleanup reserve inside that wall bound. The finite entry uses a fresh child; counter wrappers do not reset or compensate counters. Normal requests require exactly 8 allocations for empty input or 12 for nonempty input and conservation. Source review alone does not establish actual device custody or memory readback.",
+      "item": "Android execution owner"
+    },
+    {
+      "finding": "The adapted Java record checker consumes fields actually emitted by the bridge and owner: final ELF SHA256, payload bytes/hash/file offset/virtual address, entry address, owner PID and child PID, complete two-line stdout, unchanged limits, resource counters, and an independent Java SHA256 oracle. The manifest switches to a distinct one-image v9 package. Original request identity, pending-before-execution, receipt-commit recovery, retained exact stdout and no-native-reexecution replay checks are preserved by checked whole-source inverse.",
+      "item": "Java receipt relation"
+    },
+    {
+      "finding": "The retained manifest explicitly requests extractNativeLibs=true. The native payload is compressed within the APK and is checked byte-for-byte against the inspected final ELF. The new package does not replace the retained Android profile. Build, debug signing and apksigner verification have not yet completed at the time of this source review.",
+      "item": "APK packaging"
+    },
+    {
+      "finding": "The retained actual private IPv4 LAN interface bind, HMAC framing, persisted session sequence, eight-second connection watchdog, ten-minute original session lifetime and same-boot resume guards remain in the adapted source. No device or LAN recovery qualification follows from this source review.",
+      "item": "LAN boundaries"
+    }
+  ],
+  "review_kind": "complete exact Git input readback and independent source review; no additional test execution",
+  "reviewer": "root",
+  "schema": "hepta.android-aarch64-independent-source-review.v1",
+  "sole_parent": "7c8ab109a90ef91361fef325013355bfa8e96462",
+  "source_commit": "ab538cc9ec8c758505136a6a72933210207ca8ad",
+  "source_tree": "aa74acbe9667767426ab397c4cdda186716760fc"
+}

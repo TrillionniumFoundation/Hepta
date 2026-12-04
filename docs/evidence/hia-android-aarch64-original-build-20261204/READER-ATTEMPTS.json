@@ -1,0 +1,15 @@
+{
+  "v1": {
+    "executed": true,
+    "returncode": 1,
+    "reason": "observer manually registered 9 APK members; original complete APK actually has 8; all 125 original ZIP members and all 20 command records had already passed before this incorrect observer count; no target execution",
+    "transcribed_error": "Traceback (most recent call last):\n  File \"read_original_builds.py\", line 89, in <module>\n    result = inspect(args.archive.read_bytes())\n  File \"read_original_builds.py\", line 65, in inspect\n    need(len(infos) == len({i.filename for i in infos}) == 9, 'whole APK inventory')\nValueError: whole APK inventory\n"
+  },
+  "v2": {
+    "chunk_id": "12532d",
+    "wall_time_seconds": 0.000044692,
+    "exit_code": 0,
+    "original_token_count": 30,
+    "output": "{\"status\": \"PASS_BUILD_ARCHIVE_BYTES_ONLY\", \"original_members\": 124, \"original_commands\": 20, \"target_executions\": 0}\n"
+  }
+}
