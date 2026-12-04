@@ -1,0 +1,103 @@
+--- a/tools/hia_wheel_backend.py
++++ b/tools/hia_wheel_backend.py
+@@ -111,6 +111,63 @@
+     if _reference_distribution(config_settings):
+         raise ValueError('the explicit reference profile requires a wheel build')
+     return prepare_metadata_for_build_wheel(metadata_directory, config_settings)
++
++
++def _preserve_source_entry_failure(work):
++    """Retain complete failed child records outside the wheel's temporary workspace."""
++    from hashlib import sha256
++    import json
++    import os
++    import stat
++    from tempfile import mkdtemp
++
++    records = tuple(sorted(work.rglob('*.source-entry')))
++    if not records:
++        return None
++    temporary = os.environ.get('RUNNER_TEMP')
++    if not temporary:
++        raise ValueError('source-entry failure preservation requires an explicit RUNNER_TEMP')
++    parent = Path(temporary)
++    if (not parent.is_absolute() or not parent.is_dir() or parent.is_symlink()
++            or parent.resolve(strict=True) != parent):
++        raise ValueError('source-entry failure RUNNER_TEMP is not an existing physical directory')
++    retained = Path(mkdtemp(prefix='hia-wheel-failure-', dir=parent))
++    report = {'schema': 'hepta.hia.wheel-source-entry-failure-custody.v1',
++              'status': 'HOLD', 'original_work': str(work), 'records': [], 'files': []}
++    originals = []
++    try:
++        for record in records:
++            if record.is_symlink() or not record.is_dir():
++                raise ValueError('source-entry failure record is not a physical directory')
++            relative = record.relative_to(work)
++            target = retained / relative
++            target.mkdir(mode=0o700, parents=True, exist_ok=False)
++            report['records'].append(relative.as_posix())
++            for source in sorted(record.iterdir()):
++                mode = source.lstat().st_mode
++                if not stat.S_ISREG(mode):
++                    raise ValueError('source-entry failure contains a non-regular file: ' + source.name)
++                raw = source.read_bytes()
++                destination = target / source.name
++                with destination.open('xb') as stream:
++                    if stream.write(raw) != len(raw):
++                        raise ValueError('source-entry failure copy was incomplete')
++                if destination.read_bytes() != raw or source.read_bytes() != raw:
++                    raise ValueError('source-entry failure copy differs from original bytes')
++                report['files'].append({'path': destination.relative_to(retained).as_posix(),
++                    'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
++                    'original_mode': stat.S_IMODE(mode)})
++                originals.append((source, destination, raw))
++        for source, destination, raw in originals:
++            if source.read_bytes() != raw or destination.read_bytes() != raw:
++                raise ValueError('source-entry failure changed during final readback')
++        report['status'] = 'COMPLETE'
++    except BaseException as error:
++        report['error'] = {'type': type(error).__name__, 'message': str(error)}
++    with (retained / 'manifest.json').open('x') as stream:
++        json.dump(report, stream, sort_keys=True, indent=2)
++        stream.write('\n')
++    return retained, report['status']
+ 
+ 
+ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
+@@ -133,15 +190,27 @@
+     destination.mkdir(parents=True, exist_ok=True)
+     with TemporaryDirectory(prefix='hia-wheel-') as tmp:
+         work = Path(tmp).resolve()
+-        compiler, report = _select_cold_inputs(work)
+-        wheel = build(work / 'release', compiler, report)
+-        target = destination / wheel.name
+-        if target.exists() or target.is_symlink():
+-            raise FileExistsError(target)
+-        copyfile(wheel, target)
+-        if target.read_bytes() != wheel.read_bytes():
+-            raise ValueError('published wheel changed after native construction')
+-        return wheel.name
++        try:
++            compiler, report = _select_cold_inputs(work)
++            wheel = build(work / 'release', compiler, report)
++            target = destination / wheel.name
++            if target.exists() or target.is_symlink():
++                raise FileExistsError(target)
++            copyfile(wheel, target)
++            if target.read_bytes() != wheel.read_bytes():
++                raise ValueError('published wheel changed after native construction')
++            return wheel.name
++        except BaseException as error:
++            try:
++                retained = _preserve_source_entry_failure(work)
++            except BaseException as preservation_error:
++                BaseException.add_note(error, 'source-entry failure preservation failed: '
++                                       + type(preservation_error).__name__ + ': ' + str(preservation_error))
++            else:
++                if retained is not None:
++                    directory, status = retained
++                    BaseException.add_note(error, 'source-entry failure custody ' + status + ': ' + str(directory))
++            raise
+ 
+ 
+ def build_editable(wheel_directory, config_settings=None, metadata_directory=None):

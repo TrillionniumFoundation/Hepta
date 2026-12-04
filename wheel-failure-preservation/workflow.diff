@@ -1,0 +1,39 @@
+--- a/.github/workflows/hia-core.yml
++++ b/.github/workflows/hia-core.yml
+@@ -473,6 +473,19 @@
+                        result.expectedFailures or result.unexpectedSuccesses)
+           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+           PY
++      - name: Preserve complete Core source and original reference observations
++        if: ${{ always() && steps.source_prerequisites.outcome == 'success' }}
++        uses: actions/upload-artifact@v4
++        with:
++          name: hia-core-reference-source-${{ github.sha }}-${{ github.run_attempt }}
++          if-no-files-found: error
++          retention-days: 7
++          include-hidden-files: true
++          path: |
++            ${{ runner.temp }}/hia-core-reference-source/*.json
++            ${{ runner.temp }}/hia-core-reference-source/*.stdout
++            ${{ runner.temp }}/hia-core-reference-source/*.stderr
++            ${{ runner.temp }}/hia-core-reference-source/original-core-stdin.py
+       - name: Exact evaluation worker terminal source admission
+         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+         run: |
+@@ -3904,6 +3917,16 @@
+             ${{ runner.temp }}/hia-exec-release-independent/
+             ${{ runner.temp }}/hia-exec-release-independent.log
+ 
++      - name: Preserve failed wheel child source entry observations
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: hia-wheel-source-entry-failures-${{ github.sha }}-${{ github.run_attempt }}
++          if-no-files-found: ignore
++          retention-days: 7
++          include-hidden-files: true
++          path: ${{ runner.temp }}/hia-wheel-failure-*/**
++
+   cold-native-transport-candidate:
+     runs-on: ubuntu-latest
+     steps:

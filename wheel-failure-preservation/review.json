@@ -1,0 +1,138 @@
+{
+  "schema": "hepta.hia.wheel-source-entry-failure-preservation-candidate.v1",
+  "basis_commit": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9",
+  "original_failure": {
+    "run": 47273325570,
+    "job": 144840974897,
+    "steps": [
+      19,
+      23,
+      27,
+      198
+    ],
+    "outer_error": "native package captured-source entry failed; original output retained at /tmp/hia-wheel-.../release/component.source-entry",
+    "inner_original_streams_status": "MISSING_HISTORICAL_CUSTODY",
+    "reason": "Original run_clean_build stores complete child files inside the wheel TemporaryDirectory; the backend deletes that tree when the exception exits. The original artifact whitelist does not include these deleted /tmp records."
+  },
+  "producer": {
+    "after": {
+      "bytes": 11320,
+      "git_blob": "1e6f78536eccb0386ebc2438327fea620f64b54d",
+      "sha256": "433a74009e3613126dacc20487caaa5216ec69dedafc2f4e77625af88691b13c"
+    },
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/hia-wheel-failure-preservation-a0c846c577cc-v1/test_wheel_failure_source_controls.py"
+    ],
+    "before": {
+      "bytes": 7681,
+      "git_blob": "0d9bbe9743546ab2303e5736f722d80989ad66c5",
+      "sha256": "7ba327fb309efe0cb20a1779789512e83b80dbf6abb48f9b9f06610814d37212"
+    },
+    "control_source": {
+      "bytes": 11768,
+      "git_blob": "ac964c1b688c9f2c22d4a5fa05b6bf8fd9b6f2a7",
+      "sha256": "a93b68345e42ec79d9700f28e697fc852341e573771624058114242b031b9dc3"
+    },
+    "diagnostic_budget_seconds": 60,
+    "diff": {
+      "bytes": 5251,
+      "git_blob": "82734d516b85e583b250b0593f97a41a9db8c044",
+      "sha256": "65a4b6a1ebd858aae5dcca7b1bc3114163c6ea6f8a079ddb215fec89de6badfc"
+    },
+    "external_hard_kill_timeout_closed": false,
+    "native_executed": false,
+    "original_budget_modified": false,
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "returncode": 0,
+    "scope": "SOURCE_DATA_CONTROL_WITH_SYNTHETIC_BUILD_CALLS",
+    "stderr": {
+      "bytes": 1684,
+      "git_blob": "a70fa27d37b24876bf90d188004e2fde0c66ac15",
+      "sha256": "7b92b5cfe991fe1388e9c440ed1b1883e1ed49c6ba0119af3e69585a87c4c79e"
+    },
+    "stdout": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wall_seconds": 0.23419180500059156
+  },
+  "workflow": {
+    "added_upload_step_names": [
+      "Preserve complete Core source and original reference observations",
+      "Preserve failed wheel child source entry observations"
+    ],
+    "after": {
+      "bytes": 252676,
+      "git_blob": "48b9a352d780a23e8a4d2748c17c2305d5a482c0",
+      "sha256": "bafb13f9455782854d4bfc67f06024b3528f369d9628a63ab5c9b72b2154e237"
+    },
+    "all_original_workflow_structure_step_commands_budgets_conditions_unchanged": true,
+    "basis_commit": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9",
+    "before": {
+      "bytes": 251586,
+      "git_blob": "efa79ceeaed03d10e2d8ebeb4a57d47f43f543a4",
+      "sha256": "95a3b598f6753bdb4147567a3a802ac1d6080c484c712ca8f0d116c513b97d6c"
+    },
+    "diff": {
+      "bytes": 1781,
+      "git_blob": "78a5a1bdf73ac25454c7f8e5c812c0b575b3c7d7",
+      "sha256": "94a20f1ec1d11958183588f673fb7d3667bb23a8d1fdc55a6c31de61d9b10f29"
+    },
+    "external_60_second_kill_timeout_closed": false,
+    "historical_missing_original_artifacts_recovered": false,
+    "new_artifact_scope": [
+      "hia-core-reference-source top-level original JSON/owner/command/suite and stdout/stderr and original stdin body",
+      "owned hia-wheel-failure-* directories only"
+    ],
+    "no_old_raw_whitelist_modified": true,
+    "original_job_step_counts": {
+      "cold-native-transport-candidate": 12,
+      "native": 203,
+      "source": 80
+    },
+    "product_or_native_executed": false,
+    "schema": "hepta.hia.source-entry-custody-workflow-source-review.v1"
+  },
+  "invariants": {
+    "original_native_package_import_launcher_unchanged": true,
+    "all_original_source_entry_and_native_admission_checks_unchanged": true,
+    "original_exception_object_and_cause_preserved": true,
+    "original_successful_wheel_bytes_and_temporary_cleanup_preserved": true,
+    "all_actual_flat_regular_record_files_copied_exactly_and_rechecked": true,
+    "complete_binary_stdout_and_stderr_preserved": true,
+    "missing_result_not_fabricated": true,
+    "failed_copy_manifest_status_hold": true,
+    "run_with_invalid_missing_or_symlinked_RUNNER_TEMP_keeps_original_exception": true,
+    "no_global_writable_fallback_created": true,
+    "only_new_explicit_owned_failure_directories_uploaded": true,
+    "all_original_workflow_commands_budgets_conditions_unchanged": true,
+    "original_raw_whitelist_unchanged": true,
+    "root_helper_scope_workflow_change_not_included": true
+  },
+  "original_source33": {
+    "job": 144863207578,
+    "step": 33,
+    "wrapper_git_blob": "24bcc27ef24af49c1145feaa02b068bb5f288d2b",
+    "original_scope_budget_seconds": null,
+    "original_cleanup_seconds": 3,
+    "status": "ORIGINAL_FAILURE_STREAMS_NOT_UPLOADED_BY_ORIGINAL_WORKFLOW",
+    "original_location": "RUNNER_TEMP/hia-core-reference-source",
+    "future_upload_preserves": "all original top-level JSON report/owner/command/suite/complete inventories, complete stdout/stderr, exact original stdin body"
+  },
+  "boundaries": {
+    "source_data_tests_only": true,
+    "synthetic_cold_and_build_calls_in_controls": true,
+    "native_or_worker_executed": false,
+    "original_build_retried": false,
+    "original_60_second_external_pip_kill_fixed": false,
+    "original_inner_build_error_fixed": false,
+    "historical_source33_failure_cause_inferred": false,
+    "historical_missing_bytes_recreated": false,
+    "workflow_triggered": false,
+    "whole_gate_closed": false
+  },
+  "next_actual_validation": "Root must integrate with the independent helper-scope workflow change. Future original CI must produce an actual retained failure (if it occurs) and read its complete uploaded records; existing historical missing streams cannot be recovered from this patch."
+}
