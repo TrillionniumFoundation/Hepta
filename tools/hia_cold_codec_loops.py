@@ -65,7 +65,7 @@ def decoder_words(function):
     return ast.parse(text).body[0]
 
 
-def repeat_groups(function):
+def repeat_groups(function, *, word_reductions=False):
     """Group only long RLE runs; the first mismatch and old tail stay exact."""
     text = ast.unparse(function)
     before = '''            while pos + count * 8 + 8 <= size and word_load(w, 700000 + pos + count * 8) == value:
@@ -78,10 +78,19 @@ def repeat_groups(function):
         f' and word_load(w, 700000 + pos + (count + {i}) * 8) == value'
         for i in range(8))
     grouped += ':\n                count = count + 8\n'
+    if word_reductions:
+        # The loop admits every word in this complete 64-byte raw range.
+        # XOR/OR is zero exactly when all words equal the original value;
+        # the retained scalar tail still finds the first differing word.
+        grouped = '            while pos + count * 8 + 64 <= size and ('
+        grouped += ' | '.join(
+            f'(word_load(w, 700000 + pos + (count + {i}) * 8) ^ value)'
+            for i in range(8))
+        grouped += ') == 0:\n                count = count + 8\n'
     return ast.parse(text.replace(before, grouped + before)).body[0]
 
 
-def equality_groups(function):
+def equality_groups(function, *, word_reductions=False):
     """Compare every original word in the original order, then the old tail."""
     text = ast.unparse(function)
     before = '''    while i + 8 <= size:
@@ -95,10 +104,61 @@ def equality_groups(function):
         f'word_load(w, 700000 + i + {i * 8}) != word_load(w, 940000 + i + {i * 8})'
         for i in range(8))
     grouped += ':\n            return 0\n        i = i + 64\n'
+    if word_reductions:
+        # All eight pairs are within the same proven complete raw/decoded
+        # ranges. XOR/OR changes only branch structure, never the bytes tested.
+        grouped = '    while i + 64 <= size:\n        if ('
+        grouped += ' | '.join(
+            f'(word_load(w, 700000 + i + {j * 8}) ^ word_load(w, 940000 + i + {j * 8}))'
+            for j in range(8))
+        grouped += ') != 0:\n            return 0\n        i = i + 64\n'
     return ast.parse(text.replace(before, grouped + before)).body[0]
 
 
-def specialize(source, *, packing=False):
+def encoder_dictionary(function):
+    """Keep the exact dictionary selection while reducing private query work.
+
+    The packing actor admits 4 MiB before any codec call. Its 8192 u16 slots
+    start at 3276800, so even the final eight-byte load ends at 3293190 within
+    that workspace. Only the original low sixteen bits affect the query;
+    both original byte stores and every match/size check remain unchanged.
+    This proof does not apply to the public codec's smaller admitted domain.
+    """
+    original = ast.unparse(function)
+    changes = (
+        ('        slot = (value ^ value >> 13 ^ value >> 26 ^ value >> 39 ^ value >> 52) & 8191',
+         '        dictionary_fold = value ^ value >> 26\n'
+         '        slot = (dictionary_fold ^ dictionary_fold >> 13 ^ value >> 52) & 8191'),
+        ('        previous = byte(w, at) | byte(w, at + 1) << 8',
+         '        previous = word_load(w, at) & 65535'),
+    )
+    current = original
+    if any(isinstance(node, ast.Name) and node.id == 'dictionary_fold'
+           for node in ast.walk(function)):
+        raise ValueError('private LZ dictionary local already exists')
+    for before, after in changes:
+        if current.count(before) != 1:
+            raise ValueError('private LZ dictionary query differs')
+        current = current.replace(before, after, 1)
+    inverse = current
+    for before, after in reversed(changes):
+        if inverse.count(after) != 1:
+            raise ValueError('private LZ dictionary inverse differs')
+        inverse = inverse.replace(after, before, 1)
+    if inverse != original:
+        raise ValueError('private LZ dictionary complete inverse differs')
+    return ast.parse(current).body[0]
+
+
+def specialize(source, *, packing=False, word_reductions=False, lz_dictionary=False):
+    if type(word_reductions) is not bool:
+        raise ValueError('private codec word reductions must be explicit boolean')
+    if word_reductions and not packing:
+        raise ValueError('word reductions require the private packing actor')
+    if type(lz_dictionary) is not bool:
+        raise ValueError('private LZ dictionary selection must be explicit boolean')
+    if lz_dictionary and not packing:
+        raise ValueError('LZ dictionary queries require the private packing actor')
     tree = ast.parse(source)
     entry = tree.body[0]
     if (not isinstance(entry, ast.FunctionDef) or entry.name != 'advance'
@@ -135,16 +195,18 @@ def specialize(source, *, packing=False):
             DisjointCopies().visit(guarded)
             changed.add(name)
         elif packing and name == 'pack_chunk_rle':
-            function = repeat_groups(function)
+            function = repeat_groups(function, word_reductions=word_reductions)
             DisjointCopies().visit(function)
             changed.add(name)
         elif packing and name in ('pack_lz', 'pack_chunk'):
             # Raw source 700000..765504, RLE 800000..865544, and LZ
             # 880000..945504 are mutually disjoint for these copy pairs.
+            if name == 'pack_lz' and lz_dictionary:
+                function = encoder_dictionary(function)
             DisjointCopies().visit(function)
             changed.add(name)
         elif packing and name == 'chunk_equal':
-            function = equality_groups(function)
+            function = equality_groups(function, word_reductions=word_reductions)
             changed.add(name)
         tree.body[index] = function
     expected = {'unpack_chunk', 'copy_forward'}

@@ -32,6 +32,9 @@ SOURCE8_DISPATCH = 'hepta/hia_program_runtime_dispatch.py'
 SOURCE8_DISPATCH_CURRENT = {'bytes': 23556, 'sha256': 'e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264'}
 SOURCE8_DISPATCH_BINDING_READER = 'tools/hia_source8_dispatch_binding_history.py'
 SOURCE8_DISPATCH_BINDING_READER_PIN = {'bytes': 17986, 'sha256': '05ae792931ef8ce76bdc4e6233871e79333e49046ea219f7f21bf2288e5d801f'}
+SOURCE8_DISPATCH_INDEPENDENT = {'bytes': 25625, 'sha256': '0031f9f93d212b4aba49f68a2d025d8a20cebaff2bc60ce6b4aadf38830c0df2'}
+SOURCE8_INDEPENDENT_READER = 'tools/hia_source8_independent_dispatch_history.py'
+SOURCE8_INDEPENDENT_READER_PIN = {'bytes': 14914, 'sha256': '5bd6922fbaef2fd1554722b47537619c17e044bb9b0f40852db6298e5dae6da8'}
 STORE_REGISTRATION_READER = 'tools/hia_store_registration_source_history.py'
 STORE_REGISTRATION_READER_SHA256 = 'f7b11b7c81e256304da56adda48b6ba1f0087654662653e45a64f6be84ed2cb2'
 REGISTERED_STORE_READER_CURRENT = {'bytes': 48443, 'sha256': '8d667378649fd825414026a5dacff11d001be9e497d6da4b362e15612f1c5426'}
@@ -133,6 +136,7 @@ class PhysicalHistory:
         self.project_reader = False
         self.source8_builder_history = None
         self.source8_dispatch_binding = False
+        self.source8_independent_dispatch = False
 
     def capture(self, path):
         path, name = _name(self.root, path)
@@ -222,7 +226,18 @@ def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
             if Path(source8.__file__).read_bytes() != reader_raw:
                 raise ValueError('source generation imported another Source8 builder reader')
             dispatch_raw = h.capture(h.root / SOURCE8_DISPATCH)
-            if pin(dispatch_raw) == SOURCE8_DISPATCH_CURRENT:
+            if pin(dispatch_raw) == SOURCE8_DISPATCH_INDEPENDENT:
+                independent_raw = h.capture(h.root / SOURCE8_INDEPENDENT_READER)
+                if pin(independent_raw) != SOURCE8_INDEPENDENT_READER_PIN:
+                    raise ValueError('source generation independent dispatch reader differs')
+                from tools import hia_source8_independent_dispatch_history as independent
+                if (Path(independent.__file__).read_bytes() != independent_raw
+                        or independent._EXECUTED_SOURCE != independent_raw):
+                    raise ValueError('source generation imported another independent dispatch reader')
+                projected, h.source8_builder_history = independent.prepare(
+                    h.root, {BUILDER: raw}, take=h.capture)
+                h.source8_independent_dispatch = True
+            elif pin(dispatch_raw) == SOURCE8_DISPATCH_CURRENT:
                 binding_raw = h.capture(h.root / SOURCE8_DISPATCH_BINDING_READER)
                 if pin(binding_raw) != SOURCE8_DISPATCH_BINDING_READER_PIN:
                     raise ValueError('source generation dispatch binding reader differs')
@@ -287,7 +302,9 @@ def verify_unchanged(history):
     for name in tuple(history._initial):
         history.capture(history.root / name)
     if history.source8_builder_history is not None:
-        if history.source8_dispatch_binding:
+        if history.source8_independent_dispatch:
+            from tools import hia_source8_independent_dispatch_history as source8
+        elif history.source8_dispatch_binding:
             from tools import hia_source8_dispatch_binding_history as source8
         else:
             from tools import hia_source8_builder_history as source8
@@ -305,7 +322,9 @@ def verify_unchanged(history):
 
 def _source8_terminal_physical(history):
     """Keep the physical inventory current after all nested take callbacks."""
-    if history.source8_dispatch_binding:
+    if history.source8_independent_dispatch:
+        from tools import hia_source8_independent_dispatch_history as source8
+    elif history.source8_dispatch_binding:
         from tools import hia_source8_dispatch_binding_history as source8
     else:
         from tools import hia_source8_builder_history as source8

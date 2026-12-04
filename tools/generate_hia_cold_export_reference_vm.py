@@ -1,8 +1,9 @@
 """Full existing reference VM with the original linked-packer 30M budget.
 
-Only two packet step-limit admission constants differ. Instruction execution,
-step charging, resource semantics, arenas and syscall adapter are unchanged.
-The original owned_reference source and its 10M profile remain untouched.
+The two packet step-limit admission constants retain the original 30M profile.
+Guarded private word helpers preserve their original byte-loop fallback; the
+complete predecessor remains available with word_memory=False. Instruction
+execution, step charging, resource semantics, arenas and syscall adapter remain.
 """
 from pathlib import Path
 import ast
@@ -15,7 +16,9 @@ from tools import generate_hia_scalar_reference as scalar
 from tools.generate_hia_selfhost import compact_authoring_cfg,total_scalar_functions
 ROOT=Path(__file__).resolve().parents[1]
 
-def document():
+def source_program(*, word_memory=True):
+    if type(word_memory) is not bool:
+        raise ValueError('reference word memory must be an explicit boolean')
     prefix=owned.SOURCE
     for key,value in {'CHAIN_NODE_BYTES':CHAIN_NODE_BYTES,'MAX_RANGES':MAX_RANGES,'MAX_EXTENT':MAX_EXTENT,'MAX_EXTERNAL_BYTES':MAX_EXTENT*MAX_RANGES}.items():
         prefix=prefix.replace('@'+key+'@',str(value))
@@ -31,8 +34,14 @@ def document():
     constants.update(RESOURCE_KINDS=len(scalar.RESOURCE_KINDS),**scalar.OPCODES)
     source=(prefix+main).replace('@RESOURCE_SIGNATURES@',scalar.resource_signatures())
     for name,value in constants.items():source=source.replace('@'+name+'@',str(value))
-    source+='\ndef within('+scalar.STATIC_SOURCE.split('\ndef within(',1)[1]
-    nodes=ast.parse(source).body
+    support='\ndef within('+scalar.STATIC_SOURCE.split('\ndef within(',1)[1]
+    if word_memory:
+        from tools.hia_reference_word_memory import guarded_support
+        support=guarded_support(support)
+    return source+support
+
+def document(*, word_memory=True):
+    nodes=ast.parse(source_program(word_memory=word_memory)).body
     names={node.name:'f'+str(i) for i,node in enumerate(nodes)}
     signatures={node.name:([arg.annotation.id for arg in node.args.args],node.returns.id) for node in nodes}
     total=total_scalar_functions(nodes);functions=[]

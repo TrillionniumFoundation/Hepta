@@ -13,6 +13,7 @@ from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import compact_authoring_cfg, total_scalar_functions
 from tools.generate_hia_worker_request import WorkerRequestBuilder, worker_hash_program
+from tools.generate_hia_sha256 import BODY as SHA_BODY, INITIAL as SHA_INITIAL, ROUND as SHA_ROUND
 
 
 SOURCE_PATH = 'examples/hia_bootstrap/worker_prepare.hepta'
@@ -56,6 +57,11 @@ JOB_PENDING_INPUT = b'HIAJPN01'
 OWNER_RECORD_INPUT = b'HIAJBE01'
 OWNER_LOCK_INPUT = b'HIAJLK01'
 OWNER_LOCK_OUTPUT = b'HIAJLR01'
+ADMISSION_HASH_INPUT = b'HIAAFH01'
+ADMISSION_HASH_OUTPUT = b'HIAAHO01'
+ADMISSION_EQUAL_INPUT = b'HIAAFE01'
+ADMISSION_EQUAL_OUTPUT = b'HIAAEQ01'
+ADMISSION_FAILURE_INPUT = b'HIAAFR01'
 
 SOURCE = '''
 def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -105,6 +111,12 @@ def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return encode_owner_record(s, o)
     if magic == OWNER_LOCK_INPUT:
         return owner_lock_admission(s, o)
+    if magic == ADMISSION_HASH_INPUT:
+        return admission_hash(s, o, w)
+    if magic == ADMISSION_EQUAL_INPUT:
+        return admission_equal(s, o)
+    if magic == ADMISSION_FAILURE_INPUT:
+        return admission_failure(s, o)
     if n < 112 or magic != INPUT_MAGIC:
         return 4294967293
     if length(o) < 524552:
@@ -1322,6 +1334,240 @@ def literal_functions(literals):
     return source
 
 
+ADMISSION_SOURCE = '''
+def admission_hash_byte(s:readbuf, index:u64, padded:u64, size:u64, total:u64) -> u64:
+    if index < size:
+        return byte(s, 96 + index)
+    if index == size:
+        return 128
+    if index < padded - 8:
+        return 0
+    return ((total << 3) >> ((padded - 1 - index) * 8)) & 255
+
+def admission_equal(s:readbuf, o:mutbuf) -> u64:
+    if length(s) < 40 or length(o) < 24:
+        return 4294967293
+    left = word_load(s, 8)
+    right = word_load(s, 16)
+    offset = word_load(s, 24)
+    size = word_load(s, 32)
+    if size > 262144 or length(s) != 40 + size * 2:
+        return 4294967293
+    if left != right:
+        if offset != 0 or size != 0:
+            return 4294967293
+        decision = 0
+        next_offset = 0
+    else:
+        if offset > left or size > left - offset:
+            return 4294967293
+        if size == 0 and left != 0:
+            return 4294967293
+        next_offset = offset + size
+        decision = choose(next_offset == left, 1, 2)
+        index = 0
+        while index < size:
+            if byte(s, 40 + index) != byte(s, 40 + size + index):
+                decision = 0
+            index = index + 1
+    word_store(o, 0, ADMISSION_EQUAL_OUTPUT)
+    word_store(o, 8, decision)
+    word_store(o, 16, next_offset)
+    return 24
+
+def admission_failure(s:readbuf, o:mutbuf) -> u64:
+    if length(s) < 120:
+        return 4294967293
+    if length(o) < 16384:
+        return 4294967294
+    profile = word_load(s, 8)
+    observed = word_load(s, 16)
+    equal = word_load(s, 24)
+    tool_size = word_load(s, 32)
+    prefix = word_load(s, 40)
+    message_size = word_load(s, 48)
+    if profile > 1 or observed > 1 or equal > 1 or message_size > 8192:
+        return 4294967293
+    if prefix != choose(tool_size < 17, tool_size, 17):
+        return 4294967293
+    if length(s) != 120 + prefix + message_size or operation_digest(s, 56) == 0:
+        return 4294967293
+    exempt = False
+    if tool_size == 12 and word_load(s, 120) == 7166182913847945576:
+        exempt = lifecycle_text(s, 128, 4, 1700948338)
+    if tool_size == 17 and word_load(s, 120) == 8030874102432622952:
+        exempt = word_load(s, 128) == 7018141348375261813 and byte(s, 136) == 100
+    changed = exempt == False and profile != 0 and (observed == 0 or equal == 0)
+    at = admission_start(o, 0)
+    if changed:
+        at = admission_catalog_code(o, at)
+    else:
+        at = admission_refused_code(o, at)
+    at = admission_message(o, at)
+    at = admission_message_text(s, o, at, 120 + prefix, message_size)
+    if at >= 4294967000:
+        return at
+    at = admission_phase(o, at)
+    if changed:
+        at = admission_refresh(o, at)
+    else:
+        at = admission_correct(o, at)
+    at = admission_request(o, at)
+    at = external(s, o, at, 56, 64)
+    return admission_end(o, at)
+
+def admission_message_text(s:readbuf, o:mutbuf, at:u64, start:u64, size:u64) -> u64:
+    index = 0
+    count = 0
+    while index < size and count < 2048:
+        first = byte(s, start + index)
+        need = 1
+        minimum = 0
+        point = first
+        if first >= 194 and first <= 223:
+            need = 2
+            minimum = 128
+            point = first & 31
+        elif first >= 224 and first <= 239:
+            need = 3
+            minimum = 2048
+            point = first & 15
+        elif first >= 240 and first <= 244:
+            need = 4
+            minimum = 65536
+            point = first & 7
+        elif first >= 128:
+            return 4294967293
+        if need > size - index:
+            return 4294967293
+        part = 1
+        while part < need:
+            value = byte(s, start + index + part)
+            if value < 128 or value > 191:
+                return 4294967293
+            point = (point << 6) | (value & 63)
+            part = part + 1
+        if point < minimum or point > 1114111 or (point >= 55296 and point <= 57343):
+            return 4294967293
+        if point == 34 or point == 92:
+            store(o, at, 92)
+            store(o, at + 1, point)
+            at = at + 2
+        elif point < 32:
+            short = 0
+            if point == 8:
+                short = 98
+            elif point == 9:
+                short = 116
+            elif point == 10:
+                short = 110
+            elif point == 12:
+                short = 102
+            elif point == 13:
+                short = 114
+            if short != 0:
+                store(o, at, 92)
+                store(o, at + 1, short)
+                at = at + 2
+            else:
+                at = owner_unicode_escape(o, at, point)
+        else:
+            at = external(s, o, at, start + index, need)
+        index = index + need
+        count = count + 1
+    return at
+'''
+
+ADMISSION_LITERALS = {
+    'admission_start': '{"contract_version":"hepta.hia.agent-native.v1","error":{"code":"',
+    'admission_catalog_code': 'HIA_CATALOG_CHANGED',
+    'admission_refused_code': 'HIA_ADMISSION_REFUSED',
+    'admission_message': '","details_artifact":null,"message":"',
+    'admission_phase': '","phase":"runtime_admission","retry_action":"',
+    'admission_refresh': 'refresh_context',
+    'admission_correct': 'correct_input',
+    'admission_request': '"},"request_id":"hia_',
+    'admission_end': '","status":"rejected"}',
+}
+
+
+def admission_program():
+    # Arbitrarily large rejected requests keep their original SHA preimage.
+    # The adapter carries opaque chaining words between bounded native calls;
+    # padding, compression, digest text and error policy remain HIA-owned.
+    source = '''
+def admission_hash(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+    if length(s) < 96 or length(o) < 152:
+        return 4294967293
+    flags = word_load(s, 8)
+    prior = word_load(s, 16)
+    size = word_load(s, 24)
+    if flags > 3 or size > 262144 or length(s) != 96 + size:
+        return 4294967293
+    if prior > 18446744073709551615 - size or prior & 63 != 0:
+        return 4294967293
+    if flags & 1 != 0:
+        if prior != 0:
+            return 4294967293
+    elif prior == 0:
+        return 4294967293
+    if flags & 2 == 0 and (size == 0 or size & 63 != 0):
+        return 4294967293
+    index = 0
+    while index < 8:
+        value = word_load(s, 32 + index * 8)
+        if value > 4294967295 or (flags & 1 != 0 and value != 0):
+            return 4294967293
+        hash_put(w, 1024 + index * 8, value)
+        index = index + 1
+'''
+    for index, value in enumerate(SHA_ROUND):
+        source += f'    hash_put(w, {index * 8}, {value})\n'
+    source += '    if flags & 1 != 0:\n'
+    for index, value in enumerate(SHA_INITIAL):
+        source += f'        hash_put(w, {1024 + index * 8}, {value})\n'
+    source += '    total = prior + size\n'
+    body = SHA_BODY.replace('padded = (length(s) + 72) & 18446744073709551552',
+                            'padded = choose(flags & 2 != 0, (size + 72) & 18446744073709551552, size)')
+    body = body.replace('padded_byte(s, block + i * 4 + j, padded)',
+                        'admission_hash_byte(s, block + i * 4 + j, padded, size, total)')
+    for name in ('get', 'put', 'rotate'):
+        body = body.replace(name + '(', 'hash_' + name + '(')
+    # Keep the eight compression words in their own HIA call frame. Carrying
+    # the request buffers and streaming metadata through the round loop needs
+    # seventeen block parameters, beyond the original cold compiler's sixteen.
+    # Append the helper after the existing entries to preserve their IDs.
+    round_start = body.index('        a = hash_get(w, 1024)\n')
+    compression = 'def admission_hash_compress(w:mutbuf) -> u64:\n'
+    compression += ''.join(line[4:] + '\n' for line in body[round_start:].splitlines())
+    for index, name in enumerate('abcdefgh'):
+        compression += f'    hash_put(w, {1024 + index * 8}, (hash_get(w, {1024 + index * 8}) + {name}) & 4294967295)\n'
+    compression += '    return 0\n'
+    source += body[:round_start] + '        admission_hash_compress(w)\n'
+    source += '''        block = block + 64
+    word_store(o, 0, ADMISSION_HASH_OUTPUT)
+    word_store(o, 8, flags)
+    word_store(o, 16, total)
+    index = 0
+    while index < 8:
+        value = hash_get(w, 1024 + index * 8)
+        word_store(o, 24 + index * 8, value)
+        part = 0
+        while part < 8:
+            digit = 0
+            if flags & 2 != 0:
+                digit = hex((value >> ((7 - part) * 4)) & 15)
+            store(o, 88 + index * 8 + part, digit)
+            part = part + 1
+        index = index + 1
+    return 152
+'''
+    source += ADMISSION_SOURCE + literal_functions(ADMISSION_LITERALS) + '\n' + compression
+    for name in ('ADMISSION_HASH_OUTPUT', 'ADMISSION_EQUAL_OUTPUT'):
+        source = source.replace(name, str(int.from_bytes(globals()[name], 'little')))
+    return source
+
+
 def source_program():
     envelope_fields = ('arguments_member', 'catalog_member', 'profile_member',
                        'request_member', 'schema_and_tool', 'close')
@@ -1368,6 +1614,9 @@ def source_program():
               .replace('JOB_PENDING_INPUT', str(int.from_bytes(JOB_PENDING_INPUT, 'little')))
               .replace('OWNER_RECORD_INPUT', str(int.from_bytes(OWNER_RECORD_INPUT, 'little')))
               .replace('OWNER_LOCK_INPUT', str(int.from_bytes(OWNER_LOCK_INPUT, 'little')))
+              .replace('ADMISSION_HASH_INPUT', str(int.from_bytes(ADMISSION_HASH_INPUT, 'little')))
+              .replace('ADMISSION_EQUAL_INPUT', str(int.from_bytes(ADMISSION_EQUAL_INPUT, 'little')))
+              .replace('ADMISSION_FAILURE_INPUT', str(int.from_bytes(ADMISSION_FAILURE_INPUT, 'little')))
               .replace('NOT_FOUND_HEAD', str(int.from_bytes(b'not-foun', 'little')))
               .replace('ACTIVE_WORD', str(int.from_bytes(b'active', 'little')))
               .replace('EXITED_WORD', str(int.from_bytes(b'exited', 'little')))
@@ -1415,7 +1664,8 @@ def owner_lock_admission(s:readbuf, o:mutbuf) -> u64:
     return 16
 """
     owner_lock = owner_lock.replace('OWNER_LOCK_OUTPUT', str(int.from_bytes(OWNER_LOCK_OUTPUT, 'little')))
-    return source + worker_hash_program() + owner_lock + OWNER_RECORD_SOURCE + literal_functions(OWNER_RECORD_LITERALS)
+    return (source + worker_hash_program() + owner_lock + OWNER_RECORD_SOURCE
+            + literal_functions(OWNER_RECORD_LITERALS) + admission_program())
 
 
 def document():
