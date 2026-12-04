@@ -1,0 +1,119 @@
+--- original/qualify_hia_installed_workspace_retained.py
++++ new/qualify_hia_installed_workspace_toolchain.py
+@@ -1,11 +1,15 @@
+ #!/usr/bin/env python3
+-"""Run the unchanged workspace gate against one qualified installed candidate.
++"""Run the unchanged workspace gate using an installed compiler and linker.
+ 
+ This independent observer does not build a distribution, install a Worker,
+ start MCP, or qualify its supplied parent. The caller must provide the complete
+ original PASS acceptance report and its externally selected SHA256. The exact
+ product trees, cold generations, all package members, and nineteen installed
+ roles are read again before the original tests can execute.
++
++This separate profile also binds the normal setup's shared-linker bytes to the
++same installed package before either tool path is selected. It retains the old
++c379/0a source prerequisite; it does not admit a later source pair by ancestry.
+ 
+ The historical workspace aggregate is 1800 seconds. Its existing per-native
+ limits remain in the unchanged tests. A separate, fixed three-second subreaper
+@@ -32,14 +36,16 @@
+ import unittest
+ 
+ 
+-SCHEMA = "hepta.hia.installed-workspace-retained.v1"
+-PROFILE = "current-c379-original-three-modules"
++SCHEMA = "hepta.hia.installed-workspace-toolchain.v1"
++PROFILE = "current-c379-original-three-modules-installed-tool-pair"
+ HEPTA = ("c3796719e1a57028d33ae3de28a67a39c14466d1", "b12552eafd58fa5fe742761ad9228889cde56f2c")
+ RUNTIME = ("0a7727ea05da105dc13269b87c437d8f38c682f3", "73517c4b4313dad8d7eece4bd9d3463026717e01")
+ AGGREGATE_SECONDS = 1800
+ CLEANUP_SECONDS = 3
+ OWNER_SHA256 = "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+ OWNER_PATH = "tools/hia_selfhost_process_owner.py"
++INSTALLED_TOOLS = (("executable", "hia-workspace-compile"),
++                   ("shared_executable", "hia-elf-link-direct-shared"))
+ TESTS = (
+     ("tests.test_hia_core_workspace_json_native", 16, "ca3488a9d5de8820388dca84474ff3d32aa74cc0"),
+     ("tests.test_hia_core_workspace_json_cli", 8, "a353be9a87b7ed37d52b309298931846ae44ee58"),
+@@ -302,22 +308,45 @@
+ 
+ 
+ def bind_pipeline_class(cls, installed, captures, bindings):
+-    """Run the unmodified original class setup, then bind before its first case."""
++    """Bind both normal outputs to one installed depot before the first case.
++
++    Complete package/parent admission remains in child(), not this helper.
++    No selected class attribute or success row is changed until both complete
++    original files and their installed counterparts have passed reread.
++    """
++    installed = absolute(installed)
++    require(installed.name == INSTALLED_TOOLS[0][1], "installed compiler member name differs")
+     require("setUpClass" in cls.__dict__, "original class setup is absent")
+     descriptor = cls.__dict__["setUpClass"]
+     require(type(descriptor) is classmethod, "original class setup has another type")
+     original = descriptor.__func__
+     def setup(selected):
+         original(selected)
+-        generated = captures.file(selected.executable, maximum=64 << 20, mode=0o700, raw=True)
+-        actual = captures.file(installed, maximum=64 << 20, raw=True)
+-        require(generated == actual, "normal workspace compiler differs from installed member")
+-        require(len(actual) >= 64 and actual[:7] == b"\x7fELF\x02\x01\x01",
+-                "installed workspace compiler is not the native ELF")
+-        bindings.append({"normal_generated": str(selected.executable), "installed": str(installed),
+-                         "image": pin(actual), "before_first_native_case": True,
++        pending = []
++        for attribute, member in INSTALLED_TOOLS:
++            require(hasattr(selected, attribute), "normal setup omitted a required tool")
++            generated_path = absolute(getattr(selected, attribute))
++            installed_path = installed.parent / member
++            generated = captures.file(generated_path, maximum=64 << 20, mode=0o700, raw=True)
++            actual = captures.file(installed_path, maximum=64 << 20, mode=0o500, raw=True)
++            require(generated == actual, "normal " + member + " differs from installed member")
++            require(len(actual) >= 64 and actual[:7] == b"\x7fELF\x02\x01\x01",
++                    "installed " + member + " is not the native ELF")
++            pending.append((attribute, generated_path, installed_path, actual))
++        # Catch a tool changed while the other member was being read, before
++        # mutating either class selection. Captures preserves sticky failures.
++        for _, generated_path, installed_path, raw in pending:
++            require(captures.file(generated_path, maximum=64 << 20, mode=0o700, raw=True) == raw
++                    and captures.file(installed_path, maximum=64 << 20, mode=0o500, raw=True) == raw,
++                    "workspace tool pair changed before binding")
++        tools = [{"attribute": attribute, "normal_generated": str(generated_path),
++                  "installed": str(installed_path), "image": pin(raw)}
++                 for attribute, generated_path, installed_path, raw in pending]
++        for attribute, _, installed_path, _ in pending:
++            setattr(selected, attribute, installed_path)
++        bindings.append({"installed_depot": str(installed.parent), "tools": tools,
++                         "before_first_native_case": True,
+                          "original_setup_body_called_unchanged": True})
+-        selected.executable = installed
+     cls.setUpClass = classmethod(setup)
+     return descriptor
+ 
+@@ -337,6 +366,7 @@
+ 
+ def scope():
+     return {"original_three_test_modules": True, "new_host_responsibility_replaced": False,
++            "requires_installed_compiler_and_shared_linker": True,
+             "host_loader_and_filesystem_request_custody_remain": True,
+             "parent_acceptance_is_external_prerequisite_not_requalified": True,
+             "new_MCP_or_model_calls": 0, "whole_native_delivery_qualified": False,
+@@ -401,7 +431,7 @@
+         members, _ = collection_members(package, selected["package_sha256"])
+         require({name: consumer.content(row) for name, row in members.items()} == selected["members"],
+                 "complete package member binding differs")
+-        require(len(members) == 369 and "hia-workspace-compile" in members,
++        require(len(members) == 369 and all(member in members for _, member in INSTALLED_TOOLS),
+                 "selected fixed candidate package member domain differs")
+         depot = absolute(selected["depot"])
+         captures.directory(depot, set(members))
+@@ -468,7 +498,7 @@
+             "skipped": [(str(case), reason) for case, reason in result.skipped],
+             "expected_failures": [(str(case), error) for case, error in result.expectedFailures],
+             "unexpected_successes": [str(case) for case in result.unexpectedSuccesses]}
+-        report["installed_compiler_before_cases"] = bindings
++        report["installed_toolchain_before_cases"] = bindings
+         require(closed_suite_result(result, 45) and len(bindings) == 1,
+                 "original workspace tests did not all finish anomaly-free")
+         replay = output / "pipeline/sha256-multimodule/actual-replay.json"
