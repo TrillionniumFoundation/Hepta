@@ -1,0 +1,34 @@
+test_all_four_native_sources_are_reproducible (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_all_four_native_sources_are_reproducible) ... ERROR
+test_changed_workspace_or_decoder_domain_is_not_silently_specialized (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_changed_workspace_or_decoder_domain_is_not_silently_specialized) ... ok
+test_other_actor_logic_and_all_original_decoder_tests_stay_equal (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_other_actor_logic_and_all_original_decoder_tests_stay_equal) ... ok
+
+======================================================================
+ERROR: test_all_four_native_sources_are_reproducible (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_all_four_native_sources_are_reproducible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-codec-profile-fix-v1/baseline/tests/test_hia_cold_codec_loops.py", line 31, in test_all_four_native_sources_are_reproducible
+    self.assertEqual(render_assembly(document(source, name)).encode(),
+                                     ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-codec-profile-fix-v1/baseline/tools/generate_hia_cold_document.py", line 39, in bulk_document
+    return document(source, module, builder_type=BulkBuilder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-codec-profile-fix-v1/baseline/tools/generate_hia_cold_document.py", line 16, in document
+    builder.statements(node.body)
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-codec-profile-fix-v1/baseline/tools/generate_hia_selfhost.py", line 2058, in statements
+    self.block,self.env=yes,ye; self.statements(s.body); yb,yend=self.block,dict(self.env)
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-codec-profile-fix-v1/baseline/tools/generate_hia_selfhost.py", line 1999, in statements
+    elif isinstance(s,ast.Expr): self.expr(s.value)
+                                 ^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-codec-profile-fix-v1/baseline/tools/generate_hia_cold_document.py", line 35, in expr
+    return super().expr(expression)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/archive-codec-profile-fix-v1/baseline/tools/generate_hia_selfhost.py", line 1987, in expr
+    sig=self.signatures[name]
+        ~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'word_store'
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.324s
+
+FAILED (errors=1)

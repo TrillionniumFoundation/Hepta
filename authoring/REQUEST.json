@@ -13,6 +13,7 @@
     "tools/generate_hia_cold_master_archive.py",
     "tests/test_hia_cold_archive_forward_read.py",
     "tools/hia_native_cold_prepare.py",
+    "tests/test_hia_cold_codec_loops.py",
     "examples/hia_bootstrap/cold_master_archive.hepta",
     "docs/HIA_SELFHOST_CORE_SUPPORT.json"
   ],
@@ -36,22 +37,23 @@
   "original_workflow_head": "9776797c0750ef7a67608bf6d519c20d1c97a8fa",
   "original_workflow_run": 47272332330,
   "overlays": {
-    "bytes": 64430,
-    "git_blob": "d89224b7966ddbcd0b3062f651370bff59627de8",
-    "sha256": "e25be301a5f45ce0af5683f20d5539ab663f21a18eb387131c5e2817736dac9d"
+    "bytes": 68812,
+    "git_blob": "15f695dd8a8dcb200b492b37342eb4d73c1eb250",
+    "sha256": "808e152abdf68fca5ea4d9487a271f1d6106420227196ac98f1c2189a2b0c42a"
   },
   "plan_retention": "The actual patched native prepare stores both complete originals and pins under preparation/development-plans; the unchanged author additionally retains original post-prepare source bytes under development-metadata. No historic D21 file identity is reused.",
   "proposed_author": {
-    "bytes": 15712,
-    "git_blob": "ec18dcb1e763f9a35ac344a5c0b662f6f10fdbcf",
-    "sha256": "4ca4670b6e176c0163fff974eec04f27b5323e7da2696c1392318c5d6817da36"
+    "bytes": 15788,
+    "git_blob": "4e81d8601efec121a6f4b861a58f5768cb357a69",
+    "sha256": "0f1cc7b451c3c131f0c5a6c9e007fdf2f2c3f2d0070ee7ff1826b67506704901"
   },
   "proposed_workflow": {
     "bytes": 1449,
-    "git_blob": "a5135ca1fff0dd304caff08a65cfa0742bed24e9",
-    "sha256": "f59e45f4653d5122446cfd09f177ede0d8924f77a74e79eca001803533659ca7"
+    "git_blob": "474f71701ec69b18331660c6feb4a453c82aa989",
+    "sha256": "8b6f1899a0d10244fa388dd441a13090feedb97bc310dcc888e139d7428614ec"
   },
   "python": "3.14 (original template; exact runtime patch captured in report)",
+  "repairs_original_run": 47286672385,
   "required_new_run_original_plan_artifacts": [
     "examples/hia_bootstrap/cold_build_plans/build-plan.json",
     "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json"
@@ -61,8 +63,9 @@
   "source_after_files": 8598,
   "source_before_files": 8597,
   "source_before_size_rule": "Every physical file is matched to exact F22 Git blob; total bytes reported from that complete inventory. F20's old aggregate number is not reused.",
+  "source_profile_repair": "The original codec control now selects the same explicit bulk_word_document as the original F22 archive author; all four complete source equality assertions and both other original methods remain.",
   "status": "PREPARED_NOT_TRIGGERED",
-  "unique_trigger_branch": "evidence/hia-archive-forward-authoring-20261204-a0c846c577cc-v1",
+  "unique_trigger_branch": "evidence/hia-archive-forward-authoring-20261204-a0c846c577cc-v2",
   "whole_cold_qualification_claimed": false,
   "whole_delivery_qualification_claimed": false
 }

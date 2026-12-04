@@ -7,16 +7,17 @@ Base: Hepta F22 `11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9`, tree
 original archive and every selected helper are the same bytes used by the
 candidate controls. The new test path is absent from F22.
 
-The product-source overlay has three paths:
+The product-source overlay has four paths:
 
 | Path | Before | After |
 | --- | --- | --- |
 | tools/generate_hia_cold_master_archive.py | 21211 B / 991a617a949744a648a3f1def9033f0aaf2f55ea | 22506 B / fc7dc6a44062715d68fad6de38d9f5b36d5459c3 |
 | tests/test_hia_cold_archive_forward_read.py | absent | 25147 B / 7fc1d624bce23926f120f78fd0956351b38963e2 |
 | tools/hia_native_cold_prepare.py | 12785 B / b60ffc8c6825687fa4bc96a1fdc24b5fde5c9f5c | 13788 B / 7dda23ae8fcf0b851824c547a359d4e3db29d2c9 |
+| tests/test_hia_cold_codec_loops.py | 3941 B / 3d67cee897aeacb7dcc0f90d3f570ff6f84dd83d | 3951 B / 84a3e5d7cb41a148acfea934e9b39aa6168ed949 |
 
 The complete source files are under `before/` and `candidate/`. The complete
-three-path forward patch is in `evidence/full-forward.patch`; `git apply --reverse`
+four-path forward patch is in `evidence/full-forward.patch`; `git apply --reverse`
 on a separate copy actually completed with status 0 and recovered every original
 file byte and removed the new test. Both source inventories are in SOURCE_REPORT.
 No frozen product, native example, source contract, default branch, installed
@@ -55,6 +56,52 @@ sets. Removing its two inserted AST statements exactly restores the original
 producer AST. The archive controls below do not claim execution of this third
 overlay; that requires the next actual original native-prepare invocation and
 complete artifact readback. The historical D21 missing originals remain open.
+
+## Actual original authoring failure and profile repair
+
+The first approved original authoring run, 47286672385 / job 144884888651,
+failed after both archive source generations completed. Its 20 new controls all
+passed; the existing codec suite passed two controls and errored in
+`test_all_four_native_sources_are_reproducible`. That test selected
+`bulk_document` for archive source that already used `word_store` in exact F22.
+The original F22 archive author itself selects `bulk_word_document`. The old
+test therefore raised `KeyError: 'word_store'` before its first full-source
+comparison. The original failed outcome, complete ZIP, all 24 members, all owner
+receipts, complete job log and root review are retained. The whole ZIP digest and
+all member CRC/SHA values were independently checked; the complete 8597-entry
+before inventory reconstructs the exact F22 Git tree.
+
+The fourth overlay changes only two references in the existing codec test to
+the original archive author's explicit `bulk_word_document` profile. Reversing
+those replacements restores the whole original file. All four complete source
+byte comparisons and both other original methods remain intact. The original
+BulkBuilder and BulkWordBuilder implementations are unchanged. The independent
+static profile review is retained as exact blob
+`37502fac5983297d0f37f2b734874fcb1702d380`; it does not claim an independent
+execution or a review of machine addresses.
+
+Actual isolated controls, each under the original 60-second owner and 3-second
+cleanup, are retained whole under `archive-codec-profile-fix-v1/`:
+
+| Control | Actual outcome |
+| --- | --- |
+| Exact F22 original codec three methods | Two pass, one same `word_store` error; 2.324 s |
+| Exact F22 with only the two profile references repaired | All original three pass; 4.952 s |
+| Archive candidate plus all four overlays | All 23 source controls pass; 14.712 s |
+
+All three owners completed cleanup with ECHILD, reaped leaders and empty final
+children. The first two controls used the exact 348-file Python/source fixture.
+The archive author's additional original syscall `.S` and packer files were then
+materialized, making the original fixture 350 files. An initial local author
+attempt with the `.S` absent failed inside `as`; that actual fixture failure is
+retained. With both exact inputs present, the unchanged author completed. Its
+205820-byte archive output matches the first CI generation's recorded SHA, and
+the complete packer bytes remain equal to F22. This isolated source fixture is
+not a complete Git checkout or a native qualification result.
+
+Native preseed and native prepare were skipped after the first CI source-control
+failure. The corrected four-overlay request uses a distinct, untriggered v2 ref;
+the original failed run is not reclassified.
 
 ## Lifetime and range audit
 
@@ -140,7 +187,7 @@ the final counterexample pins the complete phase-24 context.
 
 The proposed independent authoring runner must start with a complete, clean
 physical F22 checkout and verify every tracked file against its Git blob. It may
-then apply only the three exact overlay files above. The original archive author
+then apply only the four exact overlay files above. The original archive author
 generates `cold_master_archive.hepta` and its packer twice, with exact repeated
 bytes; only the archive source is expected to change. The original source/codec
 controls and these new data controls run under their existing bounded owner.
@@ -150,7 +197,7 @@ requests and 3-second cleanup. All 1897 native source paths, 60 phases and 47988
 nodes remain required.
 
 The generation must retain all original owner receipts and both complete source
-inventories. Expected product changes are the three overlays, the regenerated
+inventories. Expected product changes are the four overlays, the regenerated
 archive source and the support contract. All other source files and native
 metadata must remain byte-identical. This process authors a candidate only;
 whole cold, delivery and installed-package qualifications remain false until
@@ -162,5 +209,7 @@ post-prepare source files in its existing `development-metadata/` inventory.
 These copies preserve the complete inputs consumed by later original development
 acceptance; they do not change the 1897-file native authority or request budgets.
 
-No native authoring or cold gate was launched from this packet. The separate
-delivery request and workflow must be reviewed before triggering that work.
+The first original authoring failure remains retained as described above. The
+corrected delivery request and workflow require source review before a second
+trigger. No native preseed, native prepare, whole cold or installed gate has
+been completed for this archive candidate.

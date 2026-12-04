@@ -25,7 +25,7 @@
 -           "examples/hia_bootstrap/release_stage_core.hiastd",
 -           "docs/HIA_SELFHOST_CORE_SUPPORT.json"}
 +ALLOWED = {"tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
-+           "tools/hia_native_cold_prepare.py",
++           "tools/hia_native_cold_prepare.py", "tests/test_hia_cold_codec_loops.py",
 +           "examples/hia_bootstrap/cold_master_archive.hepta", "docs/HIA_SELFHOST_CORE_SUPPORT.json"}
  
  
@@ -45,7 +45,7 @@
      try:
          assert git("rev-parse", "HEAD").decode().strip() == HEAD
          assert git("rev-parse", "HEAD^{tree}").decode().strip() == TREE
-@@ -104,7 +103,9 @@
+@@ -104,16 +103,18 @@
              assert kind == "blob"
              entries.append({"path": path.decode("utf-8"), "mode": mode, "git_blob": oid})
          before = inventory(entries, True)
@@ -56,14 +56,15 @@
          report["source_before"] = save(output / "source-before.json", before)
          report["before_files"] = len(before)
          by_name = {row["path"]: row for row in before}
-@@ -112,8 +113,8 @@
+         overlay_raw, _ = physical(args.overlays)
          overlays = json.loads(overlay_raw)
-         assert overlays["base"] == HEAD and len(overlays["files"]) == 3
+-        assert overlays["base"] == HEAD and len(overlays["files"]) == 3
++        assert overlays["base"] == HEAD and len(overlays["files"]) == 4
          assert {r["path"] for r in overlays["files"]} == {
 -            "tools/generate_hia_nominal_build_hash.py", "tools/build_hia_core_edit.py",
 -            "tests/test_hia_nominal_build_presentation.py"}
 +            "tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
-+            "tools/hia_native_cold_prepare.py"}
++            "tools/hia_native_cold_prepare.py", "tests/test_hia_cold_codec_loops.py"}
          report["overlays"] = pin(overlay_raw)
          for row in overlays["files"]:
              name = row["path"]

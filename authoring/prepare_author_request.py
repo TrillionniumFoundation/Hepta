@@ -8,9 +8,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9"
 TREE = "59f4552d0794d6c2a206624d8858bc62b90de410"
-BRANCH = "evidence/hia-archive-forward-authoring-20261204-a0c846c577cc-v1"
+BRANCH = "evidence/hia-archive-forward-authoring-20261204-a0c846c577cc-v2"
 NEW_TEST = "tests/test_hia_cold_archive_forward_read.py"
 PREPARE_TOOL = "tools/hia_native_cold_prepare.py"
+CODEC_TEST = "tests/test_hia_cold_codec_loops.py"
 
 
 def pin(raw):
@@ -34,18 +35,18 @@ def main():
     start = text.index('ALLOWED = ')
     end = text.index('\n\n\ndef pin', start)
     text = text[:start] + '''ALLOWED = {"tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
-           "tools/hia_native_cold_prepare.py",
+           "tools/hia_native_cold_prepare.py", "tests/test_hia_cold_codec_loops.py",
            "examples/hia_bootstrap/cold_master_archive.hepta", "docs/HIA_SELFHOST_CORE_SUPPORT.json"}''' + text[end:]
     text = replace_once(text, 'assert len(before) == 8596 and sum(row["bytes"] for row in before) == 563277321',
                         'assert len(before) == 8597\n        # Every full physical file above already matches the exact F22 Git blob.\n        report["before_bytes"] = sum(row["bytes"] for row in before)')
     text = replace_once(text, 'assert overlays["base"] == HEAD and len(overlays["files"]) == 3',
-                        'assert overlays["base"] == HEAD and len(overlays["files"]) == 3')
+                        'assert overlays["base"] == HEAD and len(overlays["files"]) == 4')
     text = replace_once(text, '''        assert {r["path"] for r in overlays["files"]} == {
             "tools/generate_hia_nominal_build_hash.py", "tools/build_hia_core_edit.py",
             "tests/test_hia_nominal_build_presentation.py"}''',
                         '''        assert {r["path"] for r in overlays["files"]} == {
             "tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
-            "tools/hia_native_cold_prepare.py"}''')
+            "tools/hia_native_cold_prepare.py", "tests/test_hia_cold_codec_loops.py"}''')
     start = text.index('        private = source / "examples/hia_bootstrap/core_nominal_build_hash.hepta"')
     end = text.index('        module("native-preseed",', start)
     text = text[:start] + '''        archive = source / "examples/hia_bootstrap/cold_master_archive.hepta"
@@ -105,7 +106,7 @@ def main():
     workflow = workflow.replace('f21-presentation-authoring', 'archive-forward-authoring')
     (ROOT / "authoring/workflow.yml").write_text(workflow)
     overlays = {"base": BASE, "files": []}
-    for path in ("tools/generate_hia_cold_master_archive.py", NEW_TEST, PREPARE_TOOL):
+    for path in ("tools/generate_hia_cold_master_archive.py", NEW_TEST, PREPARE_TOOL, CODEC_TEST):
         before = ROOT / "before" / path
         after = ROOT / "candidate" / path
         overlays["files"].append({"path": path, "before_blob": pin(before.read_bytes())["git_blob"] if before.exists() else None,
@@ -117,6 +118,8 @@ def main():
     (ROOT / "authoring/workflow-forward.diff").write_text(''.join(difflib.unified_diff(old_workflow.splitlines(True), workflow.splitlines(True),
         fromfile='a/reference_f21_workflow.yml', tofile='b/hia-archive-forward-author.yml')))
     report = {"schema": "hepta.archive-forward.authoring-request.v1", "status": "PREPARED_NOT_TRIGGERED",
+              "repairs_original_run": 47286672385,
+              "source_profile_repair": "The original codec control now selects the same explicit bulk_word_document as the original F22 archive author; all four complete source equality assertions and both other original methods remain.",
               "base_commit": BASE, "base_tree": TREE, "unique_trigger_branch": BRANCH,
               "original_workflow_run": 47272332330, "original_workflow_head": "9776797c0750ef7a67608bf6d519c20d1c97a8fa",
               "original_author": pin(reference.encode()), "original_workflow": pin(old_workflow.encode()),
@@ -126,7 +129,7 @@ def main():
               "native_prepare_owner_seconds": 180, "cleanup_seconds": 3,
               "source_before_files": 8597, "source_after_files": 8598,
               "source_before_size_rule": "Every physical file is matched to exact F22 Git blob; total bytes reported from that complete inventory. F20's old aggregate number is not reused.",
-              "expected_changed_paths": ["tools/generate_hia_cold_master_archive.py", NEW_TEST, PREPARE_TOOL, "examples/hia_bootstrap/cold_master_archive.hepta", "docs/HIA_SELFHOST_CORE_SUPPORT.json"],
+              "expected_changed_paths": ["tools/generate_hia_cold_master_archive.py", NEW_TEST, PREPARE_TOOL, CODEC_TEST, "examples/hia_bootstrap/cold_master_archive.hepta", "docs/HIA_SELFHOST_CORE_SUPPORT.json"],
               "required_new_run_original_plan_artifacts": ["examples/hia_bootstrap/cold_build_plans/build-plan.json", "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json"],
               "plan_retention": "The actual patched native prepare stores both complete originals and pins under preparation/development-plans; the unchanged author additionally retains original post-prepare source bytes under development-metadata. No historic D21 file identity is reused.",
               "contract_changed_leaf": ["source_identity", "files", "examples/hia_bootstrap/cold_master_archive.hepta"],

@@ -1,0 +1,226 @@
+{
+  "actual_first_failure": "Original codec reproducibility control calls bulk_document for archive.source(), which contains word_store; Builder.expr raises KeyError('word_store').",
+  "all_captured_data_verified": true,
+  "archive_generation_stdout_twice_identical": {
+    "bytes": 211,
+    "git_blob": "2a8039f08814b3d2c70bade5c431ca2ad008650b",
+    "sha256": "8367e12fc2dfd05c07fbd37ab3a26c52989f13814ca46c76c1f7c553d1db7e54"
+  },
+  "artifact_execution": false,
+  "artifact_id": 15818042581,
+  "author_report": {
+    "bytes": 10643,
+    "git_blob": "c15f316684449b5550a22606e93ff98fcaa53567",
+    "sha256": "d7824652479d1d3d3b42ff6d2f920817a8c40fd75f72419f8939fc5143e79a07"
+  },
+  "decoded_bytes": 2242567,
+  "full_control_stream": {
+    "bytes": 5983,
+    "git_blob": "1f2ab8f08cbdf6720cf8b87bf211f079f8547899",
+    "sha256": "7f7f08d5fa2708f8bae7bd22a524985497b48809d171b4101261e443096656be"
+  },
+  "installed_package_qualified": false,
+  "members": 24,
+  "native_execution_by_this_reader": false,
+  "new_archive_twenty_controls": "20 actual PASS in this original CI invocation",
+  "original_codec_three_controls": "2 PASS, 1 ERROR; full three-control gate remains failed",
+  "original_conclusion": "failure",
+  "original_failure_preserved": true,
+  "original_head": "efc2370693243b548d707635326a4f7086e0d180",
+  "original_job_id": 144884888651,
+  "original_run_id": 47286672385,
+  "owners": [
+    {
+      "all_observed_PID_starttime_identities_reaped": true,
+      "cleanup_elapsed_ns": 9992035,
+      "label": "archive-source",
+      "owner": {
+        "bytes": 1415,
+        "git_blob": "57379e6142c6decc47706d15508c17ffad660230",
+        "sha256": "f0e76048167f4a70c7907423cc46081e5d52491335c5130b58c649fee08a0191"
+      },
+      "qualification_seconds": 60,
+      "request": {
+        "bytes": 1169,
+        "git_blob": "42424762030db6f9e819bb0597e3f1cfbf054111",
+        "sha256": "d1de731d208e6f89e30f21113e476593821732d3b93b8bea0d7eecf1771c2736"
+      },
+      "returncode": 0,
+      "status": "OWNED_PROCESS_COMPLETED",
+      "wrapper_elapsed_ns": 11888417201
+    },
+    {
+      "all_observed_PID_starttime_identities_reaped": true,
+      "cleanup_elapsed_ns": 9664783,
+      "label": "archive-source-repeat",
+      "owner": {
+        "bytes": 1415,
+        "git_blob": "6944536618a36bafe0ce9010f067c2933e56d19b",
+        "sha256": "da48121837b34a2811ce97bcfb1b4366b29fbf1667d64f352ed793062019c73a"
+      },
+      "qualification_seconds": 60,
+      "request": {
+        "bytes": 1190,
+        "git_blob": "fdd58d44d6b88f5029cd74814babc237abacd4aa",
+        "sha256": "aec832de05b2233e7a37d79f8d15b28509a10c7e63122e9048882bc8a2acecab"
+      },
+      "returncode": 0,
+      "status": "OWNED_PROCESS_COMPLETED",
+      "wrapper_elapsed_ns": 1969239507
+    },
+    {
+      "all_observed_PID_starttime_identities_reaped": true,
+      "cleanup_elapsed_ns": 10311547,
+      "label": "archive-source-controls",
+      "owner": {
+        "bytes": 1413,
+        "git_blob": "78aa5aa18d223e50d1ee0f2383c979a6c32f5298",
+        "sha256": "3acf9633d628d393c6df3f561cf90d733e3253de4428b1dedd123a902fa605a5"
+      },
+      "qualification_seconds": 60,
+      "request": {
+        "bytes": 1219,
+        "git_blob": "a807fcd2fbdb97b8103f81a1905f2700c2587f3e",
+        "sha256": "da6e8c20e3b44ac4386c452613786955c56d3c355638b45f71abd4060926346a"
+      },
+      "returncode": 1,
+      "status": "QUALIFICATION_FAILED",
+      "wrapper_elapsed_ns": 19051421299
+    }
+  ],
+  "preseed_and_prepare": "NOT_RUN after original source-control failure",
+  "root_review": {
+    "bytes": 2824,
+    "git_blob": "f7076cef613a846fd1bee68755ec2a9856b95278",
+    "sha256": "3d92f74082d261e0c5f407c2b63f5f95f22ef2af4df4b6d2983221b70e518f5b"
+  },
+  "schema": "hepta.archive-forward.original-authoring-failure-readback.v1",
+  "source_before_bytes": 563607201,
+  "source_before_files": 8597,
+  "source_before_tree": "59f4552d0794d6c2a206624d8858bc62b90de410",
+  "success_reader_refusal_preserved": "Independent complete-artifact reader raised AssertionError on original passed=false after retaining all bytes; it did not upgrade the original result.",
+  "tests": [
+    {
+      "method": "test_back_reference_keeps_both_original_physical_reads",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_back_reference_keeps_both_original_physical_reads"
+    },
+    {
+      "method": "test_each_original_chunk_deadline_remains_in_force",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_each_original_chunk_deadline_remains_in_force"
+    },
+    {
+      "method": "test_empty_or_partial_journal_stays_refused",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_empty_or_partial_journal_stays_refused"
+    },
+    {
+      "method": "test_exact_original_fixture_and_unchanged_helpers",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_exact_original_fixture_and_unchanged_helpers"
+    },
+    {
+      "method": "test_forward_range_guard_preserves_coded_buffer_and_eof_bounds",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_forward_range_guard_preserves_coded_buffer_and_eof_bounds"
+    },
+    {
+      "method": "test_full_hash_gate_precedes_window_initialization",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_full_hash_gate_precedes_window_initialization"
+    },
+    {
+      "method": "test_header_straddles_forward_window_boundary",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_header_straddles_forward_window_boundary"
+    },
+    {
+      "method": "test_invalid_back_reference_never_uses_forward_window_as_witness",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_invalid_back_reference_never_uses_forward_window_as_witness"
+    },
+    {
+      "method": "test_many_small_chunks_preserve_every_node_and_deadline",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_many_small_chunks_preserve_every_node_and_deadline"
+    },
+    {
+      "method": "test_maximum_payload_crosses_two_window_fills",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_maximum_payload_crosses_two_window_fills"
+    },
+    {
+      "method": "test_node_failure_and_wrong_sequence_are_still_rejected",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_node_failure_and_wrong_sequence_are_still_rejected"
+    },
+    {
+      "method": "test_one_small_chunk_uses_one_forward_physical_read",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_one_small_chunk_uses_one_forward_physical_read"
+    },
+    {
+      "method": "test_only_admission_and_scan_functions_change",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_only_admission_and_scan_functions_change"
+    },
+    {
+      "method": "test_outside_window_refills_from_physical_source",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_outside_window_refills_from_physical_source"
+    },
+    {
+      "method": "test_oversized_read_result_stays_refused",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_oversized_read_result_stays_refused"
+    },
+    {
+      "method": "test_partial_fill_eof_never_publishes_valid_window",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_partial_fill_eof_never_publishes_valid_window"
+    },
+    {
+      "method": "test_reported_file_extent_does_not_authorize_premature_eof",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_reported_file_extent_does_not_authorize_premature_eof"
+    },
+    {
+      "method": "test_scan_window_and_coded_destinations_stay_disjoint",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_scan_window_and_coded_destinations_stay_disjoint"
+    },
+    {
+      "method": "test_short_reads_and_eintr_use_original_transfer_loop",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_short_reads_and_eintr_use_original_transfer_loop"
+    },
+    {
+      "method": "test_zero_sized_forward_range_performs_no_read",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_archive_forward_read.ArchiveForwardReadTests.test_zero_sized_forward_range_performs_no_read"
+    },
+    {
+      "method": "test_all_four_native_sources_are_reproducible",
+      "outcome": "ERROR",
+      "test_id": "tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_all_four_native_sources_are_reproducible"
+    },
+    {
+      "method": "test_changed_workspace_or_decoder_domain_is_not_silently_specialized",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_changed_workspace_or_decoder_domain_is_not_silently_specialized"
+    },
+    {
+      "method": "test_other_actor_logic_and_all_original_decoder_tests_stay_equal",
+      "outcome": "ok",
+      "test_id": "tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_other_actor_logic_and_all_original_decoder_tests_stay_equal"
+    }
+  ],
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false,
+  "zip": {
+    "bytes": 667919,
+    "git_blob": "14ca8a14ab7c3b400dba3e645e80ffdbbfc08a58",
+    "sha256": "c9fde0e220f0fc5373f80f76e2cc0e86644a5f951f53770416071e6171c96a87"
+  }
+}

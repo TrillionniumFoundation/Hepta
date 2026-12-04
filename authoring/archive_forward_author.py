@@ -21,7 +21,7 @@ ROOT_NAMES = ("hia-seed-assembly", "hia-seed-projector", "hia-seed-backend",
 EXTRAS = ("examples/hia_bootstrap/cold_build_plans/build-plan.json",
           "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json")
 ALLOWED = {"tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
-           "tools/hia_native_cold_prepare.py",
+           "tools/hia_native_cold_prepare.py", "tests/test_hia_cold_codec_loops.py",
            "examples/hia_bootstrap/cold_master_archive.hepta", "docs/HIA_SELFHOST_CORE_SUPPORT.json"}
 
 
@@ -111,10 +111,10 @@ def main():
         by_name = {row["path"]: row for row in before}
         overlay_raw, _ = physical(args.overlays)
         overlays = json.loads(overlay_raw)
-        assert overlays["base"] == HEAD and len(overlays["files"]) == 3
+        assert overlays["base"] == HEAD and len(overlays["files"]) == 4
         assert {r["path"] for r in overlays["files"]} == {
             "tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
-            "tools/hia_native_cold_prepare.py"}
+            "tools/hia_native_cold_prepare.py", "tests/test_hia_cold_codec_loops.py"}
         report["overlays"] = pin(overlay_raw)
         for row in overlays["files"]:
             name = row["path"]

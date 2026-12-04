@@ -10,7 +10,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 F22 = "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9"
 PRODUCT_PATHS = ("tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
-                 "tools/hia_native_cold_prepare.py")
+                 "tools/hia_native_cold_prepare.py", "tests/test_hia_cold_codec_loops.py")
 
 
 def pin(raw):
@@ -78,10 +78,11 @@ def main():
     assert len(authority["paths"]) == 1897 and len(contract["source_identity"]["files"]) == 1896
     assert set(authority["paths"]) == set(contract["source_identity"]["files"]) | {"docs/HIA_SELFHOST_CORE_SUPPORT.json"}
     assert "tools/hia_native_cold_prepare.py" not in authority["paths"]
+    assert "tests/test_hia_cold_codec_loops.py" not in authority["paths"]
     assert "tools/hia_native_cold_prepare.py" not in contract["source_identity"]["files"]
-    report = {"schema": "hia.cold-archive-forward.source-candidate.v2", "base_commit": F22,
+    report = {"schema": "hia.cold-archive-forward.source-candidate.v3", "base_commit": F22,
               "base_tree": "59f4552d0794d6c2a206624d8858bc62b90de410",
-              "scope": "Three source paths: the prior archive generator and its controls plus the original native-prepare consumer-input retention repair. Generated native example and support contract are not claimed updated or qualified by this source packet.",
+              "scope": "Four source paths: the archive generator and its controls, the original native-prepare consumer-input retention repair, and the original codec control profile correction. Generated native example and support contract are not claimed updated or qualified by this source packet.",
               "product_changes": changes, "complete_dependency_source_files": sources,
               "full_forward_patch": pin(wire), "inverse_git_apply_exit_code": result.returncode,
               "inverse_whole_file_inventory_equals_exact_before": True,
@@ -92,7 +93,12 @@ def main():
               "native_prepare_not_in_authority_or_contract_file_map": True,
               "complete_native_authority": pin(authority_raw), "complete_support_contract": pin(contract_raw),
               "negative_controls": json.loads((ROOT / "evidence/refusal-controls.json").read_bytes()),
-              "native_execution": "NOT_RUN_PENDING_ROOT_SOURCE_REVIEW",
+              "original_authoring_run": 47286672385,
+              "original_authoring_result": "FAILED_AT_ORIGINAL_CODEC_PROFILE_CONTROL; full original bytes and outcome retained",
+              "profile_repair_actual_controls": json.loads((ROOT / "archive-codec-profile-fix-v1/CONTROL_REPORT.json").read_bytes()),
+              "profile_repair_independent_source_review": json.loads((ROOT / "evidence/independent-codec-profile-review.json").read_bytes()),
+              "original_authoring_failure_readback": json.loads((ROOT / "archive-forward-authoring-execution-v1/failure-readback.json").read_bytes()),
+              "native_execution": "NATIVE_PRESEED_AND_PREPARE_NOT_RUN; corrected four-overlay request pending root review",
               "original_request_seconds": 180, "original_cleanup_seconds": 3,
               "original_phase_count": 60, "original_planned_node_count": 479882,
               "original_workspace_bytes": 4194304, "original_max_encoded_chunk_bytes": 65536,
