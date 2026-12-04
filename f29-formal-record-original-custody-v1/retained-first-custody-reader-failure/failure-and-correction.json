@@ -1,0 +1,14 @@
+{
+  "scope": "Independent data pack readback only; no native run",
+  "before": "max_window_size=131072",
+  "after": "max_window_size=1<<27",
+  "observed_frame_window_bytes": 134217728,
+  "reason": "The decoder argument is a byte bound. Match the already-declared encoder window_log=27; the original five ZIPs and their budgets are untouched.",
+  "original_failed_terminal": {
+    "chunk_id": "1162cf",
+    "wall_time_seconds": 0.000036947,
+    "exit_code": 1,
+    "original_token_count": 288,
+    "output": "{\"complete_archive\": \"formal\", \"members\": 2287, \"all_bytes\": 1677120672, \"unique_objects\": 2202}\n{\"complete_archive\": \"record-3-12\", \"members\": 1633, \"all_bytes\": 89607679, \"unique_objects\": 2674}\n{\"complete_archive\": \"record-3-13\", \"members\": 1633, \"all_bytes\": 90402906, \"unique_objects\": 2773}\n{\"complete_archive\": \"record-3-11\", \"members\": 1633, \"all_bytes\": 89547989, \"unique_objects\": 2869}\n{\"complete_archive\": \"record-3-14\", \"members\": 1633, \"all_bytes\": 89778700, \"unique_objects\": 2964}\nTraceback (most recent call last):\n  File \"/tmp/f29-positive-independent-review-v1/build_complete_member_custody.py\", line 142, in <module>\n    if __name__==\"__main__\":main()\n                            ^^^^^^\n  File \"/tmp/f29-positive-independent-review-v1/build_complete_member_custody.py\", line 112, in main\n    assert exact(11)==b\"HIAF29RAW1\\n\"\n           ^^^^^^^^^\n  File \"/tmp/f29-positive-independent-review-v1/build_complete_member_custody.py\", line 110, in exact\n    q=stream.read(n-len(out));assert q;out.extend(q)\n      ^^^^^^^^^^^^^^^^^^^^^^^\nzstandard.backend_c.ZstdError: zstd decompress error: Frame requires too much memory for decoding\n"
+  }
+}
