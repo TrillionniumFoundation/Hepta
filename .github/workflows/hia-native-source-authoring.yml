@@ -118,6 +118,7 @@ jobs:
         run: |
           set -euo pipefail
           python -B -m unittest -v tests.test_hia_worker_bootstrap_root \
+            tests.test_hia_adapter_elf_symbols \
             > "$HIA_DERIVATION/bootstrap-source-tests.stdout" \
             2> "$HIA_DERIVATION/bootstrap-source-tests.stderr"
           cat "$HIA_DERIVATION/bootstrap-source-tests.stderr"
