@@ -1,0 +1,138 @@
+{
+  "schema": "hepta.hia.kernel-original-package-abi-revision.v1",
+  "status": "FROZEN_SOURCE_CANDIDATE_NEW_ACTUAL_EPISODE_NOT_EXECUTED",
+  "prior_checkpoint": {
+    "commit": "301eef2c908e30b038011c8b0f6626d862325d7a",
+    "tree": "b039e146f9697e2e899aeafb0f028a27c971bcd8",
+    "draft_pr": 1162,
+    "unchanged": true
+  },
+  "original_protocol": {
+    "path": "benchmarks/hia_verified_kernels/PROTOCOL_PACKAGE_V1.json",
+    "bytes": 17183,
+    "sha256": "92187f6c6ed9e7562f10b7221d2fb49dca8f37aa3240a78e8020ebddb7ca8e6d",
+    "git_blob": "52dc9f2a9f9ba4f0d1edb41854482589b9667196",
+    "scope": "Original v5 preregistration retained; its historical authored pins are not rewritten."
+  },
+  "source_pins": {
+    "tools/benchmark_hia_kernel_package.py": {
+      "bytes": 72304,
+      "sha256": "0991321668ce024330894c71bfe837e2bd8cc530c6f29e04478a58ccdfd204f1",
+      "git_blob": "4a823d398d3103851cb5b6467f7497ec5ddebdb3"
+    },
+    "tools/validate_hia_kernel_package.py": {
+      "bytes": 25142,
+      "sha256": "a027dd33cc91d4515cfae0bb51076c8c0c9b0f3f5bd3e02293a216f3c9587f53",
+      "git_blob": "6e0d74b5989898820921fb1e538d20edbdf5c2ec"
+    },
+    "tests/test_hia_kernel_package_actual_abi.py": {
+      "bytes": 11250,
+      "sha256": "0136e0bad849a0fa451a9412ea1f63ac1aaf6676af65f05e9a211c794c05692c",
+      "git_blob": "6d94744895c3e917de1055a474081f8b71123a11"
+    }
+  },
+  "unchanged_package": {
+    "source_commit": "2a03549ad6e9a6bf616a182b3888d10bdb2e134b",
+    "source_tree": "b18e30cf14f211b24b94ae4122ca40c3ac5132d8",
+    "bytes": 314617743,
+    "sha256": "379b6828bbd73513ad420a99e108cb75ab9eb578d4611f6cd1a7a3a3dbd19bc0",
+    "members": 369,
+    "later_common_packages_not_substituted": true
+  },
+  "changes": [
+    "Require the exact full raw bytes of the original mode-specific public source before projecting a native report.",
+    "Retain scalar v1 and admit only the three already pinned original v8 span fixtures.",
+    "Keep source filename basenames; use original linked calculate export for sum/zero/copy and multiply_add for scalar.",
+    "Bind SIMD source_identity.core_sha256 to original raw bytes; retain the original scalar canonical top-level digest plus verified scalar raw supplied-core digest.",
+    "Use the same export mapping in timing and untimed validation dispatch; update the validator's exact adapter source pin."
+  ],
+  "budgets": {
+    "command_seconds": 120,
+    "cleanup_seconds": 3,
+    "native_internal_proof_milliseconds": 10000,
+    "tool_identity_seconds": 10,
+    "read_only_check_max_seconds": 60,
+    "read_only_checks_grant_new_business_allowance": false,
+    "maintenance_budgets_changed": false
+  },
+  "proposed_actual_episode": {
+    "request_id": "hia-kernel-original379-abi-v2-b1359-20261204",
+    "one_fresh_output": true,
+    "replay_of_original_request": false,
+    "original_failure_retained": true,
+    "entry": "tools/validate_hia_kernel_package.py",
+    "exact_request_and_source_bundle_must_be_frozen_before_dispatch": true,
+    "host": "ai395",
+    "native_window": "Wait for runtime_contract release; no overlap with common/native work.",
+    "mode": "same fixed public untimed 77 cases; 5 original builds; no timing campaign",
+    "validation_denominator": 77,
+    "scalar_cases": 5,
+    "scalar_intermediate_checks": 257,
+    "span_cases": 72,
+    "span_lengths": [
+      0,
+      257,
+      65536
+    ],
+    "span_arms": [
+      "c",
+      "cpp",
+      "rust",
+      "verified-sse2-64"
+    ],
+    "all_original_copy_layouts_retained": true,
+    "measurement_denominator": 2489,
+    "unsupported_source_rows": 1242,
+    "measured_samples": 0,
+    "model_provider_calls": 0,
+    "private_tasks_read": 0,
+    "unknown_or_failed_command_stops_dispatch": true,
+    "automatic_retry": false,
+    "replacement_of_prior_case_keys": false
+  },
+  "original_failed_episode": {
+    "job_id": "1a2411491a7-e37d-99ec",
+    "exit_code": 2,
+    "timed_out": false,
+    "status": "FAILED",
+    "report_status": "UNSETTLED",
+    "request_sha256": "5eafa6a67a5c4f00abfc00da5f2eb4f865b60828ca1e5a3591600b3c69f22dcc",
+    "completed_owned_commands": 23,
+    "all_original_owners_observed_echild": true,
+    "validation_cases_attempted": 0,
+    "validation_cases_passed": 0,
+    "remaining_cases_retained": 77,
+    "complete_economic_cost": null,
+    "result_git_blob": "d36425e3b62fb93eef439999cca06d1ee923e5bd",
+    "archive_git_blob": "436ddb3280508840b48fc90175b03bffc9abec02"
+  },
+  "controls": {
+    "before": {
+      "tests": 1,
+      "errors": 1,
+      "source_sha256": "52902ffc73b38d3bc01e02f48b80322c977a08905ec6e477053c15b1fa93bbfe",
+      "git_blob": "8fd9ef535c431e06319f6a57a46b0f39b112940d"
+    },
+    "after": {
+      "tests": 60,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "test_elapsed_seconds": 0.453,
+      "outer_elapsed_ns": 561148960,
+      "stable_files": 28,
+      "git_blob": "03b444cc7a575327d5d5354a647671111382c7df"
+    },
+    "new_native_or_provider_calls": 0,
+    "actual_data_replay_not_new_native_execution": true
+  },
+  "limitations": [
+    "No new actual validation episode is claimed by this registration.",
+    "No ParentAdmission or study/private task capability is granted.",
+    "The old first episode remains failed with 0/77 attempted; a fresh revised source episode does not replace it.",
+    "Owner terminal and full-byte custody do not establish all-input proof or CPU/hardware correctness.",
+    "Internal original prover object/query inventories are not fully externally retained by this profile.",
+    "The known measured cost intervals exclude final caller serialization/terminal tail and outer staging/observer endpoint gaps; complete economic cost remains null.",
+    "No measured performance samples, same-exact-instruction-subset claim, or Agent/NDU advantage is inferred."
+  ]
+}

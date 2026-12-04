@@ -43,7 +43,10 @@ MAX_DIRECTORIES_PER_READER = 64
 DESCRIPTOR_RESERVE = 32
 MASK = (1 << 64) - 1
 SEED = 0x123456789ABCDEF
+# The fixed source filenames and the linked ABI are distinct in the original
+# public fixtures: all three v8 span sources export calculate.
 BUILD_SYMBOLS = {"scalar": "multiply_add", "sum": "sum_u8", "zero": "all_zero_u8", "copy": "copy_u8"}
+NATIVE_SYMBOLS = {"scalar": "multiply_add", "sum": "calculate", "zero": "calculate", "copy": "calculate"}
 FROZEN_INPUTS = {
     "benchmarks/hia_verified_kernels/driver_layout.c": {
         "bytes": 8840,
@@ -485,8 +488,15 @@ def inspect_native_report(raw, case, artifact, source, packed):
             and document.get("artifact_sha256") == sha256(artifact).hexdigest()
             and document.get("artifact_bytes") == len(artifact)
             and artifact.startswith(b"\x7fELF"), "native result does not bind complete final ELF")
+    mode = case.get("mode")
+    require(mode in BUILD_SYMBOLS, "fixed public fixture mode required")
+    source_pin = FROZEN_INPUTS["examples/hia_verified_kernels/" + BUILD_SYMBOLS[mode] + ".hepta"]
+    require(type(source) is bytes and profile.pin(source) == source_pin,
+            "complete original frozen public fixture bytes differ")
     core = strict_json(source)
-    require(core.get("schema") == "hepta.hia.program.v1", "only the frozen primitive public fixtures are admitted")
+    expected_schema = "hepta.hia.program.v1" if mode == "scalar" else "hepta.hia.program.v8"
+    require(type(core) is dict and core.get("schema") == expected_schema,
+            "original public fixture schema differs")
     core_sha = sha256(canonical(core)).hexdigest()
     route = profile.native_route(case["mode"], case["arm"])
     require(route["available_in_source"] and route["producer"] == "installed-hia", "native route differs")
@@ -499,8 +509,8 @@ def inspect_native_report(raw, case, artifact, source, packed):
                 and document.get("simd_copy_tail") == (expected_tail if case["mode"] == "copy" else None)
                 and document.get("simd_reduce_tail") == (None if case["mode"] == "copy" else expected_tail)
                 and document.get("status") == "validated_not_executed"
-                and document.get("exports") == [BUILD_SYMBOLS[case["mode"]]]
-                and document.get("source_identity", {}).get("core_sha256") == core_sha
+                and document.get("exports") == [NATIVE_SYMBOLS[case["mode"]]]
+                and document.get("source_identity", {}).get("core_sha256") == sha256(source).hexdigest()
                 and document["source_identity"].get("verifier_sha256") == packed["attached_prover"]["sha256"]
                 and validation.get("ok") is True and validation.get("complete") is True
                 and validation.get("target_isa") == route["isa"]
@@ -510,7 +520,7 @@ def inspect_native_report(raw, case, artifact, source, packed):
         binding = validation.get("image_binding", {})
         at = _number(binding.get("function_text_offset"), 0, len(artifact), "function text offset")
         size = _number(binding.get("function_text_bytes"), 1, len(artifact) - at, "function text extent")
-        require(elf_function(artifact, BUILD_SYMBOLS[case["mode"]]) ==
+        require(elf_function(artifact, NATIVE_SYMBOLS[case["mode"]]) ==
                 {"offset": at, "bytes": size, "sha256": document.get("text_sha256")}
                 and document.get("text_sha256") == sha256(artifact[at:at + size]).hexdigest(),
                 "actual final function text hash differs")
@@ -1020,7 +1030,7 @@ class _Campaign:
             key = ("reference", row["arm"]) if row["arm"] in ("c", "cpp", "rust") else (row["mode"], row["arm"])
             require(key in libraries, "fixed available row has no original build")
             library = libraries[key]
-            symbol = "reference_" + ("madd" if row["mode"] == "scalar" else row["mode"]) if key[0] == "reference" else BUILD_SYMBOLS[row["mode"]]
+            symbol = "reference_" + ("madd" if row["mode"] == "scalar" else row["mode"]) if key[0] == "reference" else NATIVE_SYMBOLS[row["mode"]]
             actual_driver = layout_driver if row["phase"] == "controlled-layout" else driver
             argv = [str(actual_driver), row["mode"], str(library), symbol, "21",
                     str(row["calls_per_batch"]), str(row["length"])]
