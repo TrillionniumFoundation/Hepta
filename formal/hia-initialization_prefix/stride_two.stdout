@@ -1,0 +1,38 @@
+/home/runner/work/_temp/hia-initialization_prefix/stride_two.lean:65:6: error: unsolved goals
+case pos
+initial : Memory
+values : Nat → Byte
+count : Nat
+previous : ∀ (address : Nat), address < count → fillPrefix initial values count address = some (values address)
+below : count < count + 1
+⊢ ¬count = count * 2 → fillPrefix initial values count count = some (values count)
+/home/runner/work/_temp/hia-initialization_prefix/stride_two.lean:68:8: error: type mismatch, term
+  previous address earlier
+after simplification has type
+  fillPrefix initial values count address = some (values address) : Prop
+but is expected to have type
+  (if address = count * 2 then some (values count) else fillPrefix initial values count address) =
+    some (values address) : Prop
+/home/runner/work/_temp/hia-initialization_prefix/stride_two.lean:78:6: error: type mismatch, term
+  previous before
+after simplification has type
+  fillPrefix initial values count address = initial address : Prop
+but is expected to have type
+  (if address = count * 2 then some (values count) else fillPrefix initial values count address) =
+    initial address : Prop
+'HiaInitializationPrefix.write_at_index' depends on axioms: [propext]
+'HiaInitializationPrefix.write_at_other' depends on axioms: [propext]
+'HiaInitializationPrefix.zero_prefix' does not depend on any axioms
+'HiaInitializationPrefix.write_extends_prefix' depends on axioms: [propext, Quot.sound]
+'HiaInitializationPrefix.prefix_value' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaInitializationPrefix.prefix_outside' depends on axioms: [sorryAx]
+'HiaInitializationPrefix.prefix_invariant' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaInitializationPrefix.completed_fill_initialized' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaInitializationPrefix.completed_fill_independent_of_initial' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaInitializationPrefix.completed_fill_matches_zeroed' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaInitializationPrefix.increment_within_limit' depends on axioms: [propext, Quot.sound]
+'HiaInitializationPrefix.completed_exit_is_exact_bound' depends on axioms: [propext, Quot.sound]
+'HiaInitializationPrefix.completed_exit_establishes_initialized' depends on axioms: [propext, Quot.sound]
+'HiaInitializationPrefix.incomplete_prefix_is_not_full' depends on axioms: [sorryAx]
+'HiaInitializationPrefix.skipped_zero_stays_uninitialized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiaInitializationPrefix.stride_two_leaves_a_hole' depends on axioms: [propext, Quot.sound]

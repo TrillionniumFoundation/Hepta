@@ -1,181 +1,153 @@
-# HIA Core
+# F20 original cold CI failures — complete retained byte diagnostics
 
-HIA is typed abstract assembly and structured Core for AI agents. It checks
-explicit control flow, types, effects, capabilities, ownership and borrowed
-resources before machine-code generation. Assembly uses the `hia-asm.v1`
-header; structured Core retains its versioned primitive or composite schema.
-Source files use `.hepta`, with `.core.hepta` for paired JSON projections.
-The `hia` command and `hepta.hia.*` wire schemas retain their names.
+This is a data-only record of two original failed CI runs. No original gate was
+rerun, no native artifact was executed, and no timeout or qualification scope
+was changed to produce this record.
 
-The Linux x86-64 source release is built by HIA programs. HIA owns parsing,
-verification, lowering, object and executable construction, source inventories,
-release packaging, Store and Worker policies, and build admission. The retained
-assembly adapters supply bounded operating-system and machine-call mechanisms.
-Their exact bytes are source-bound with the HIA programs that use them.
+## Exact original source and runs
 
-[CURRENT.md](docs/CURRENT.md) explains how to identify the selected source and
-read its matching acceptance evidence. A source manifest or an earlier
-successful build does not qualify a changed checkout. Component results and complete release acceptance
-have separate scopes.
+Repository: `TrillionniumFoundation/Hepta`.
+Product: `7e7cbedc96730317de8a62b5d104f0a4651d8176`.
+Tree: `4fbca596c6a6a6cd7fe5283852d44bf2fc5487e5`.
 
-## Use an installed release
+| Original workflow | Run | Job | Result |
+| --- | --- | --- | --- |
+| Formal | 47266229198 | 144817390891 | Failure at original native cold step 7 |
+| Verified | 47266229156 | 144817390834 | Failure at original native cold step 7 |
 
-Ordinary pip builds install the complete native command and Worker package.
-Python import API users must explicitly select the reference profile. See
-[Python package distribution and its qualification gate](docs/HIA_NATIVE_PYTHON_DISTRIBUTION.md)
-for the interface change, build commands and matching cold-input requirements.
+Both complete original job logs, raw job/artifact metadata, whole ZIP inventories,
+raw selected receipts and observer reports are retained. Both original ZIPs were
+fully downloaded and their whole SHA-256 matched the original GitHub metadata.
+The ZIPs remain identified by artifact ID, size and whole hash in
+`download-manifest.json`; these large ZIPs are not duplicated in this Git tree.
+Selected members, all inspected phase journals/archives, and every one of the
+1,897 native source members were read completely through the ZIP CRC reader.
+This does not claim that every other ZIP member received a separate full CRC scan.
 
-The standalone release contains `hia` and the companion programs its pinned
-dispatch table names. The public CLI supports capabilities, Core verification,
-assembly admission, compilation, assembly rendering and opcode discovery.
+The eight original CLI/multi journals and both complete exec traces are retained
+as lossless gzip files with deterministic headers. Their decoded whole-byte
+identities are in `phase-originals-manifest.json` and the selected/raw manifests.
+The gzip carriers are original byte transport, not recreated execution results.
 
-```sh
-hia capabilities
-hia check-assembly examples/hia_bootstrap/bytesum.hepta
-hia verify examples/hia_program/counter.hepta
-```
+## Exact timeout and cleanup result
 
-For a captured [HIASET01 release collection](docs/HIA_NATIVE_RELEASE_COLLECTION.md),
-check its supplied digests and use its matching `hia-release-set` installer in a
-new private directory. `SOURCE_COMMIT` is supplementary provenance; the package,
-source manifest and actual executable hashes remain authoritative.
+`HIACOR01` word 1 is **status**, not a version field. The actual original writer
+`tools/generate_hia_cold_replay_owner.py` is retained whole, Git blob
+`37283df71cac4ed842bd8545f56c7ee159452094`. The data reader checks the complete
+32-word header, all six-word child records, all five-word event records and each
+PID plus start-time reap pairing.
 
-```sh
-sha256sum --check SHA256SUMS
-chmod 500 hia-release-set
-mkdir -m 700 hia-install
-digest=$(sha256sum store.hiapack | cut -d ' ' -f 1)
-env -i PATH= ./hia-release-set install "$PWD/hia-install" "$digest" < store.hiapack
-env -i PATH= ./hia-release-set verify "$PWD/hia-install" "$digest" < store.hiapack
-env -i PATH= "$PWD/hia-install/$digest/hia" --version
-```
+| Run | Request elapsed, ns | Cleanup elapsed, ns | Cold leader return code |
+| --- | ---: | ---: | ---: |
+| Formal | 180009449624 | 34472558 | -9 |
+| Verified | 180004084750 | 32410205 | 124 |
 
-The digest selects the immutable installation. Selecting a running Worker,
-changing an active release and installing runtime job routing are separate
-state transitions with their own current-generation and byte-identity checks.
-Package verification alone does not establish that a live endpoint uses it.
+Both recorded status 2 and request timeout, with the original 180-second request
+and 3-second cleanup limits. Both have empty final children, kernel ECHILD,
+leader reaped, no cleanup timeout, no owner error phase and no event overflow.
+These fields describe these cold receipts only. They are not borrowed for any
+Runtime JS acceptance.
 
-### LLVM compilation dependency
+The outer observers retained their original 756-second budget and returned 74
+after 303614051188 ns and 304361653964 ns respectively. Neither outer observer
+used up its own budget. The cold request timeout propagated to the outer result.
 
-The public LLVM compilation API uses a complete external Clang installation.
-Its native driver admission accepts major versions 20 through 99 for the admitted
-Linux x86-64 target. The default tool name is `clang`; the driver verifies the
-actual executable's version and target before compilation.
+## What the original cold request actually completed
 
-Native Worker child launches use an empty environment. In that environment,
-the native tool resolver searches `/bin:/usr/bin`. A caller invoking the API
-inside an existing process uses that process's actual environment; an explicitly
-empty `PATH` makes a bare tool name unresolved. The source construction and
-reconstruction commands below retain their empty-`PATH` execution conditions.
+All 60 planned phases and all 479,882 planned nodes remain in the catalog.
+The formal run completed 32 archives with full plan journals, representing
+366,816 complete nodes. Its modified CLI journal ended after 805/836 nodes at
+a complete record boundary; original CLI ended after 826/988 nodes with a
+retained operation-5 failure 74. Twenty-six later phases have no retained output.
 
-## Build and qualify from source
+The verified run completed 31 archives. Modified multi completed its entire
+23,937-node journal and matching plan hash, but its archive was created empty.
+It therefore also has 32 full journals / 366,816 complete nodes. Its modified
+CLI ended at 805/836; original CLI ended at 145/988. Twenty-six later phases have
+no retained output. No final cold JSON or generations index was published.
 
-### Supply an admitted Linux x86-64 bootstrap
+Every completed journal plan was reconstructed in full from its original
+records and compared with the original catalog hash. Every complete phase
+archive was parsed to its final byte, its members hashed and compared with the
+original standalone files. Partial work remains explicitly partial.
 
-The `Makefile` takes explicit `BOOTSTRAP` and `NATIVE_BUILD` inputs.
-`BOOTSTRAP` is an absolute directory containing the seven admitted Linux
-x86-64 native seed tools and their corresponding manifest. Verify every
-seed against that manifest's digests before use. `NATIVE_BUILD` is the
-absolute path to the matching source-bound `hia-cold-build` executable.
-Its own digest, source identity and construction evidence must also match
-the selected construction inputs.
+The complete native source inventories bind 1,897 files / 343,041,854 bytes to
+the exact F20 contract. This excludes a source-domain mismatch as an explanation
+for these two cold outcomes; it does not by itself qualify the product.
 
-The checkout includes the fixed bootstrap trust inputs in
-`native/bootstrap/linux-x86_64/`, together with their manifest and
-construction evidence. Continue to supply `BOOTSTRAP` and `NATIVE_BUILD`
-explicitly after checking those recorded identities. The release and
-installed-source-rebuild records bind the actual seed locations and bytes
-to the particular source build being qualified.
+## Recorded CLI subprocess times
 
-Use a dedicated checkout owned by your account on an executable local
-filesystem. Native source capture requires private directories and read-only
-input files. After checking the input manifests and digests, replace the
-absolute paths below with those admitted inputs. These commands set the
-checkout modes and write build outputs into a new directory under your home.
+`profile_cli_processes.py` reads actual operation-5 result receipts and reconstructs
+immutable handle provenance. It records all complete operation rows, actual
+image/source hashes and sizes, and all complete subprocess elapsed values.
+It executes no compiler, VM, producer or artifact.
 
-```sh
-set -eu
-umask 077
-HIA_SOURCE_ROOT=$(pwd -P)
-HIA_BOOTSTRAP_BIN=/absolute/path/to/admitted-native-seeds
-HIA_COLD_BUILD=/absolute/path/to/matching/hia-cold-build
-git ls-files -z | xargs -0 -r chmod u=rX,go= --
-find . -path ./.git -prune -o -type d -exec chmod 700 -- {} +
-HIA_BUILD_ROOT=$(mktemp -d "$HOME/hia-native.XXXXXXXX")
-/usr/bin/env -i PATH= LANG=C LC_ALL=C /usr/bin/make \
-  SOURCE="$HIA_SOURCE_ROOT" \
-  BOOTSTRAP="$HIA_BOOTSTRAP_BIN" \
-  NATIVE_BUILD="$HIA_COLD_BUILD" \
-  OUTPUT_PREFIX="$HIA_BUILD_ROOT/hia"
-```
+| Run / phase | Complete calls | Sum of recorded subprocess elapsed, ns |
+| --- | ---: | ---: |
+| Formal / modified CLI | 49 | 6278919403 |
+| Formal / original CLI | 52 | 4640646491 |
+| Verified / modified CLI | 49 | 5182937439 |
+| Verified / original CLI | 10 | 3095412883 |
 
-The `Makefile` sequences the native entries below. Each entry retains its
-source and result checks. A changed checkout needs matching source-bound
-construction inputs and fresh qualification. The bootstrap manifest and
-evidence identify their own admitted source and executable bytes.
+These are within-phase sequential subprocess sums. Concurrent phases overlap,
+so cross-phase sums are not a wall-time decomposition. Unretained operations
+have no invented timing. Owned subprocess receipt prefixes provide timing only;
+the full child/event audit in this packet applies to the outer cold receipts.
 
-### Native construction stages
+Formal original CLI's first owned call began at monotonic 376870881827, with
+only 4644778849 ns left before the shared deadline 381515660676. Its failure at
+node 825 was a flat-observer compilation of the retained eight-argument output
+capacity source: 463854 bytes, SHA-256
+`47ed45b537831c4353e7a735e2d9c51d63785fa78e331a3a3c7d4acb1947cec9`.
+The original compiler was 641344 bytes, SHA-256
+`acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9`.
+The actual timeout receipt covers 408331425 ns; the embedded subprocess request
+deadline is exactly the outer cold deadline. This was not an independent full
+20-second compilation timeout.
 
-The native workflow has three explicit public stages. Each output directory must
-be new. Each named input is an absolute path to the captured, matching artifact;
-directory names do not confer authority.
+Modified CLI's corresponding same-source compilation at node 673 took
+1080020621 ns and succeeded; its later twelve-argument 571398-byte capacity
+witness at node 777 took 728137712 ns and succeeded. Source interpretation is
+anchored in the complete original CLI plan/parts and fixture source, all retained.
 
-| Stage | Native entry and required inputs |
-| --- | --- |
-| Construct the cold toolchain | `hia-cold-build --source ABS_SOURCE --bootstrap ABS_BOOTSTRAP --output NEW_ABS_BUILD` |
-| Run complete cold qualification | `hia-cold --source ABS_SOURCE --output NEW_ABS_COLD --toolchain ABS_TOOLCHAIN --bundle ABS_DESCRIPTOR` |
-| Admit the actual result and construct the source builder | `hia-source-bootstrap --source ABS_SOURCE --cold ABS_COLD --bootstrap ABS_BOOTSTRAP --output NEW_ABS_BUILD` |
+## Concrete archive cost and bounded candidate
 
-The first stage executes the source-bound production recipe with the admitted
-independent seed roots. The second runs the complete 60-phase catalog, including
-independent references, B0/B1/B2/B3, the changed-source generations and all
-required original/modified qualification families. Its computation deadline is
-180 seconds, followed by at most three seconds to confirm process cleanup.
-The third captures the actual B3 and cold report, performs strict report/source
-admission before executing B3, and constructs and rebuilds the ordinary source
-builder. It rechecks the captured inputs before issuing its final receipt.
+Actual complete formal archives contain 1,555,800 encoded chunks, 418,443,047
+encoded bytes and 9,925,173,366 logical bytes. The exact original archive state
+machine performs two `pread` transfers for each ordinary chunk and two more for
+each back reference. Thus those 32 successfully completed archives traversed a
+path requiring at least 3,469,592 reads and 1,555,800 per-chunk deadline checks.
+Short transfers and interruptions can add calls. Verified's 31 complete archives
+correspond to at least 3,228,076 reads. These are source-derived call counts over
+actual retained chunks, not sampled CPU timings.
 
-The installed `hia-source-build` then compiles, packages and checks HIA source
-kits and native release members. The complete release gates additionally require
-the ordinary source build, package installation, Worker installation and an
-installed whole-source rebuild. These stages retain their own evidence; a
-successful fixed point does not imply they completed.
+The proposed isolated repair batches the **forward physical reads of the already
+sealed journal memfd** into the existing 64 KiB copy scratch area. It preserves
+all encoded bytes, every per-chunk deadline check, all size/EOF bounds, every
+independent decode and node check, all original backward-reference physical
+reads and all complete SHA checks. The existing physical-copy stage must finish,
+the memfd must have all original seals, and its whole SHA must match before the
+buffer becomes live. Scope ends before the next archive phase.
 
-The cold construction output contains `cold-bundle.hiadat`, `hia-cold`,
-`hia-cold-build`, `hia-source-bootstrap` and the source-bound toolchain roots.
-The post-cold output supplies the ordinary native entry and its capabilities:
+For the complete formal files, 6405 full forward batches plus the unchanged two
+back-reference reads would total 364397 reads. This is an arithmetic opportunity,
+not an executed candidate or performance claim. No production source, budget or
+gate was changed in this diagnostic packet. The subsequent isolated candidate
+requires explicit lifecycle/bounds controls, source review and original native
+acceptance before any benefit can be claimed.
 
-```sh
-hia-release-build --output NEW_ABS_RELEASE --compiler ABS_B3 --cold-report ABS_FINAL_COLD_JSON --source ABS_SOURCE
-```
+The current source already contains word-specialized codec loops, complete-byte
+digest memo validation and pre-encode back-reference checks. Those existing
+optimizations are retained and are not presented here as new missing features.
 
-The ordinary entry also accepts the explicit `--timeout-seconds SECONDS`
-option. Its compiler and report must match the captured complete cold run.
+## Reproduction and limits
 
-- [Self-host compiler and complete cold contract](docs/HIA_SELF_HOSTING_CORE.md)
-- [Cold toolchain build entry](docs/HIA_COLD_BUILD_ENTRY.md)
-- [Post-cold source bootstrap](docs/HIA_COLD_SOURCE_BOOTSTRAP_ENTRY.md)
-- [Ordinary native source builder and release member formats](docs/HIA_NATIVE_SOURCE_BUILD.md)
-- [Machine-readable compiler support](docs/HIA_SELFHOST_CORE_SUPPORT.json)
+`decode_owner_receipts.py`, `read_phase_progress.py`,
+`profile_cli_processes.py`, and `profile_journal_chunks.py` are data-only readers.
+Their complete outputs and stderr streams are retained. The full phase and chunk
+inventory readers need the original ZIPs downloaded to `formal.zip` and
+`verified.zip` and verified against `download-manifest.json`.
 
-## Agent and proof contracts
-
-Agent operations bind immutable Core, artifacts, context, objective, workload,
-target, installed implementation and generation. Discovery supplies the actual
-tool catalog and validation profiles. Verification, emission, evaluation,
-adoption, use and rollback retain distinct decisions. A serialized receipt is
-evidence about its exact subject; it grants no execution authority by itself.
-
-- [Installed native Slot inspection and generation leases](docs/HIA_NATIVE_SERVICE_SLOT_LEASE.md)
-- [Reading scoped proof results](docs/HIA_AGENT_PROOF_RESULTS.md)
-- [Independent Safe Core machine validation](docs/HIA_SAFE_CORE_MACHINE_VALIDATION.md)
-- [Explicit machine plans](docs/HIA_AGENT_MACHINE_PLANS.md)
-- [Borrowed-buffer invocation and lifecycle](docs/HIA_AGENT_BUFFER_LIFECYCLE.md)
-- [Planning, budgets and complete cost evidence](docs/HIA_AGENT_MACRO_POLICY.md)
-- [Borrowed-byte ABI and finite bootstrap components](docs/HIA_DIRECT_BYTE_BOOTSTRAP.md)
-
-The self-host compiler has a bounded language profile. Independent machine
-validation has a narrower, separately selected model. Finite native tests,
-source closure and byte fixed points do not prove the entire language, hardware
-ISA or physical execution environment sound. Unsupported input, unknown proof,
-expired budget and unconfirmed process termination remain explicit failures.
+`FILE_MANIFEST.json` binds every retained file. It intentionally does not include
+itself. This record does not qualify a successor source, an installed image,
+the canceled F21 verified workflow, final R9 fusion, or any production activation.
