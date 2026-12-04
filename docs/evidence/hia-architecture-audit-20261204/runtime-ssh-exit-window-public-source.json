@@ -1,0 +1,426 @@
+{
+  "schema": "hia.audit.ssh-exit-window-public-source.v1",
+  "public_source": {
+    "commit": "55ad305e243b6addca01004eff86ecc04874f3ff",
+    "tree": "d5a3f74921b3ee042315cbf33769f2cbbe21994a",
+    "branch": "fix/hia-owned-child-exit-window-20261204-b97a4df5",
+    "base_branch": "fix/hia-launch-uncertainty-20261204-b97a4df5",
+    "pull_request": {
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/pull/384",
+      "number": 384,
+      "state": "open",
+      "merged": false,
+      "mergeable": false,
+      "draft": true,
+      "body": "## Problem\n\nThe retained 16-case SSH diagnostic campaign observed two real failures where the original child's `/proc/<pid>/exe` metadata returned ENOENT while its immediately following `try_wait` was still nonterminal. Both cases held the original pidfd. The guard correctly refused an unknown live identity, but treated this exit window as a permanent pool failure.\n\n## Change\n\nPreserve only that exact executable-metadata ENOENT as a typed observation. When the original owned Child, its pid and pidfd are present, wait for that same Child's actual terminal state under the original request deadline, cancellation and pool-stop signals. Do not retry numeric PID identity reads or grant live-child authority from a missing executable.\n\nThe existing proof expression, cleanup paths and empty-argv readiness helper remain byte-identical. Ten additional controls cover successful/failed exit, persistent live children, expiry, request cancellation, pool stop, missing ownership, other errno sites, matching error text and known identity contradictions.\n\n## Evidence and remaining gates\n\n- Exact source: `55ad305e243b6addca01004eff86ecc04874f3ff`, tree `d5a3f74921b3ee042315cbf33769f2cbbe21994a`, sole parent `0a894de999fbbe5c4da65d0bfdf54eee422fa9e5`.\n- All three complete committed files independently read back from GitHub and matched the reviewed bytes.\n- Rust 1.95 formatting and the complete 5,311-file source preflight passed in original job `ai395:1a24271538d-e37d-b03e`.\n- Actual REA source projection is a byte-for-byte no-op; all 229 entries remain OPEN and zero are qualified.\n- The prior A/B request `ai395:1a242731839-e37d-b050` remains **UNKNOWN**. It was not replayed and is not a compile/test PASS.\n- This draft requires its own complete exact-head and actual prospective-merge Rust gates, in both feature configurations, plus release checks. No full Rust or native-product qualification is claimed.\n\nStacked on #380 so its already-running original full CI is preserved. No native source/delivery selector, release alias or production service is changed by this PR.",
+      "title": "fix(runtime): wait for owned child exit after executable ENOENT",
+      "base": "fix/hia-launch-uncertainty-20261204-b97a4df5",
+      "base_sha": "0a894de999fbbe5c4da65d0bfdf54eee422fa9e5",
+      "head": "fix/hia-owned-child-exit-window-20261204-b97a4df5",
+      "head_sha": "55ad305e243b6addca01004eff86ecc04874f3ff",
+      "head_repo_id": 1400900949,
+      "head_repo_full_name": "TrillionniumFoundation/hepta-runtime",
+      "merge_commit_sha": null,
+      "user": {
+        "login": "ProfHepta",
+        "name": "ProfHepta",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/102159240?v=4",
+        "id": 102159240
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-12-04T19:17:13Z",
+      "updated_at": "2026-12-04T19:17:13Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 1,
+      "changed_files": 3,
+      "additions": 475,
+      "deletions": 11,
+      "display_url": "https://github.com/TrillionniumFoundation/hepta-runtime/pull/384",
+      "display_title": "fix(runtime): wait for owned child exit after executable ENOENT"
+    },
+    "files": [
+      {
+        "path": "src/mcp/runtime/ssh_observation_pool.rs",
+        "bytes": 56397,
+        "sha256": "f64a9e6a12126ef080d9a5f3aeec37e11ea6c2f0d81351cb3d59523608b34c3f",
+        "git_blob": "ea5477c93d90db6bb0e5f8c46a9fa8a46f067a95",
+        "complete_GitHub_readback_equal": true
+      },
+      {
+        "path": "src/mcp/runtime/ssh_observation_postspawn.rs",
+        "bytes": 7006,
+        "sha256": "f71d97e53eaada0cd00a16099d541b1c4dac1f888f1f50073a752818d5caeae6",
+        "git_blob": "08ccb836a7c2689c00ab959d14054405ca6dcdeb",
+        "complete_GitHub_readback_equal": true
+      },
+      {
+        "path": "src/mcp/runtime/ssh_observation_postspawn_tests.rs",
+        "bytes": 23090,
+        "sha256": "b60cb0e9e893a95a5de29e27886be3871601c1c137ac71dc1d031b98409e047b",
+        "git_blob": "d857bee17a1b3808ff8e3383ac39307a18da1bd2",
+        "complete_GitHub_readback_equal": true
+      }
+    ],
+    "original_380_head_unchanged": true,
+    "full_rust_gate_qualified": false
+  },
+  "source_preflight": {
+    "job_id": "1a24271538d-e37d-b03e",
+    "authoritative_state": "succeeded",
+    "exit_code": 0,
+    "setup_report": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/setup-report.json",
+    "setup_report_pin": {
+      "bytes": 28231,
+      "sha256": "00ac359d79eb643082f9637c43398e2740a200c38410f547a14fc0ae7fe7e4f5",
+      "git_blob": "6a7bb0889f4ec744aec248a032c7d61ae4e70956"
+    },
+    "complete_tracked_files": 5311,
+    "source_original_manifest": {
+      "path": "/home/qq/.cache/hia-audit/runtime380-exe-exit-ab-b97a4df5-v1/source-original-manifest.json",
+      "bytes": 1132257,
+      "sha256": "f0d86c9c19d4b35a3dad7b0827908fe11cfe8d3291a5e61bf12009da4a3a213b",
+      "mode": 420,
+      "device": 66306,
+      "inode": 53124467
+    },
+    "fixed_manifest": {
+      "path": "/home/qq/.cache/hia-audit/runtime380-exe-exit-ab-b97a4df5-v1/source-fixed-manifest.json",
+      "bytes": 1132257,
+      "sha256": "66a4b57ac78c97d1162e7e50aeb4da3c0a1e0a4cf407b7217174c848ec6e3390",
+      "mode": 420,
+      "device": 66306,
+      "inode": 53124500
+    },
+    "original_proof_cleanup_and_nine_controls_unchanged": true,
+    "rustfmt": {
+      "path": "/home/qq/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+      "bytes": 5295560,
+      "sha256": "56b31ad3ec8fe0277a2884a189e243b8f04e9b48e5fd22e547c1516c5f8fd34c",
+      "mode": 448,
+      "device": 66306,
+      "inode": 46175837
+    }
+  },
+  "behavioral_cause": {
+    "original_job": "1a242572919-e37d-aedb",
+    "report": "/workspace/scratch/b97a4df5e58f/audit-runtime/remote-build-probes/runtime380-aad9-failure-diagnostic-report.json",
+    "report_sha256": "2142e95cb9a73e9fb63214cf81bc3457e20bc643bdf83bc4f218341596fb73e8",
+    "fixed_observations": 16,
+    "diagnostic_failure_cases": [
+      2,
+      4
+    ],
+    "observed_error_site": "proc exe metadata",
+    "errno": 2,
+    "original_pidfd_present": true,
+    "initial_try_wait_terminal": false,
+    "raw_all_32_logs_directory": "/workspace/scratch/b97a4df5e58f/audit-runtime/remote-build-probes/runtime380-aad9-failure-diagnostic-raw"
+  },
+  "original_AB": {
+    "job_id": "1a242731839-e37d-b050",
+    "request_digest": "9550e90233766a48e5c1281b494606deba4d3cfac038c52484f7237c7261b85d",
+    "state": "launch_unknown",
+    "authoritative_terminal": false,
+    "status_observation": "exact retained job directory FileNotFound",
+    "workload_report_observation": "known ab-run directory FileNotFound",
+    "intent": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/ab-intent.json",
+    "replayed": false,
+    "replacement_started": false,
+    "tests_or_compile_pass_claimed": false
+  },
+  "semantics": {
+    "only_typed_exe_enoent_enters_recovery": true,
+    "original_child_and_pidfd_required": true,
+    "original_deadline_cancel_and_pool_stop": true,
+    "numeric_proc_retry": false,
+    "identity_or_approval_from_missing_proc": false,
+    "requires_actual_original_child_terminal": true,
+    "original_proof_expression_unchanged": true,
+    "original_cleanup_unchanged": true,
+    "original_empty_argv_helper_unchanged": true,
+    "new_deterministic_tests": 10,
+    "total_postspawn_tests": 19
+  },
+  "rea_projection": {
+    "schema": "hia.audit.ssh-exit-window-rea-projection.v1",
+    "baseline_commit": "0a894de999fbbe5c4da65d0bfdf54eee422fa9e5",
+    "baseline_tree": "47eebbbe290403726c2dc417fc39f23a103ee35a",
+    "current_source_identity": "exact baseline tree plus the three complete declared source replacements",
+    "git_checkout_claimed": false,
+    "source_root": "/dev/shm/hia-ssh-rea-0a-v2-xwd5e8my",
+    "steps": [
+      {
+        "name": "baseline-mapping",
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "scripts/rea_compatibility_ledger.py",
+          "check-mapping"
+        ],
+        "returncode": 0,
+        "expected_returncode": 0,
+        "elapsed_seconds": 0.16675493000002461,
+        "stdout": {
+          "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/rea-projection-v2-results/baseline-mapping.stdout",
+          "bytes": 1329,
+          "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33",
+          "git_blob": "c657ccdf6efab6698d3af2b4830b87309551de25"
+        },
+        "stderr": {
+          "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/rea-projection-v2-results/baseline-mapping.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        }
+      },
+      {
+        "name": "new-source-mapping",
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "scripts/rea_compatibility_ledger.py",
+          "check-mapping"
+        ],
+        "returncode": 0,
+        "expected_returncode": 0,
+        "elapsed_seconds": 0.1146221909984888,
+        "stdout": {
+          "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/rea-projection-v2-results/new-source-mapping.stdout",
+          "bytes": 1329,
+          "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33",
+          "git_blob": "c657ccdf6efab6698d3af2b4830b87309551de25"
+        },
+        "stderr": {
+          "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/rea-projection-v2-results/new-source-mapping.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        }
+      },
+      {
+        "name": "new-source-parity-stays-open",
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "scripts/rea_compatibility_ledger.py",
+          "check-mapping",
+          "--require-parity"
+        ],
+        "returncode": 3,
+        "expected_returncode": 3,
+        "elapsed_seconds": 0.114320835997205,
+        "stdout": {
+          "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/rea-projection-v2-results/new-source-parity-stays-open.stdout",
+          "bytes": 1329,
+          "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33",
+          "git_blob": "c657ccdf6efab6698d3af2b4830b87309551de25"
+        },
+        "stderr": {
+          "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/rea-projection-v2-results/new-source-parity-stays-open.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        }
+      },
+      {
+        "name": "ledger-controls",
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "tests/rea_compatibility_ledger_tests.py",
+          "-v"
+        ],
+        "returncode": 0,
+        "expected_returncode": 0,
+        "elapsed_seconds": 0.2149056650014245,
+        "stdout": {
+          "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/rea-projection-v2-results/ledger-controls.stdout",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        "stderr": {
+          "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/ssh-exit-window/rea-projection-v2-results/ledger-controls.stderr",
+          "bytes": 4786,
+          "sha256": "78b94ba5c49ea88f3945d3d5f8ee01d55feb8b67aae383c73ffc0ca5538688d5",
+          "git_blob": "d8f63212f2fc3f2cba8751e2b2448b77c4450441"
+        }
+      }
+    ],
+    "prior_failed_report_sha256": "f641ee18b1e7b468b7e89ecee21c29eb18192b43f145033d672f8453e187f10c",
+    "source_copy_preflight_bytes": 162016688,
+    "source_copy_available_bytes": 4636102656,
+    "raw_reference_authenticity": "NOT_REVERIFIED",
+    "qualification_granted": false,
+    "b050_replayed_or_replaced": false,
+    "status": "NO_LEDGER_CHANGE_REQUIRED",
+    "started_at": 1796411750.7485077,
+    "complete_baseline_files": 5311,
+    "source_before": {
+      "bytes": 1450917,
+      "sha256": "3fcebbb15e0b3c37d8b77e28c5a9b5887b81d8b9b4aa405f6d0d30091add88f0",
+      "git_blob": "41add06a35e58779d2df83f056082f6b4a78d918"
+    },
+    "source_after": {
+      "bytes": 1450917,
+      "sha256": "64cacac36788052c5ce23aae9d12dc1159411fe8e81071872cabfc0355871216",
+      "git_blob": "d6d5a899c2db7630d6f5cea80ce6e09c6a34bf85"
+    },
+    "ledger_before": {
+      "bytes": 792075,
+      "sha256": "b8dd3371f8509233f7fc02f722fce048a5d587016c28f728de245def108dc768",
+      "git_blob": "93be469f38d1bf380c1ae6e570b8a97522fb4cc9"
+    },
+    "ledger_after_projection": {
+      "bytes": 792075,
+      "sha256": "b8dd3371f8509233f7fc02f722fce048a5d587016c28f728de245def108dc768",
+      "git_blob": "93be469f38d1bf380c1ae6e570b8a97522fb4cc9"
+    },
+    "ledger_bytes_identical": true,
+    "ledger_value_identical": true,
+    "tool_rows_unchanged": true,
+    "summary": {
+      "published_tools": 229,
+      "families": 18,
+      "native_interfaces": 37,
+      "implementation_counts": {
+        "absent": 187,
+        "partial_operation": 23,
+        "related_facility": 19
+      },
+      "qualified_tools": 0,
+      "open_tools": 229,
+      "by_family": {
+        "direct": {
+          "upstream_tools": 41,
+          "qualified_tools": 0
+        },
+        "enhanced": {
+          "upstream_tools": 15,
+          "qualified_tools": 0
+        },
+        "native": {
+          "upstream_tools": 32,
+          "qualified_tools": 0
+        },
+        "artifact": {
+          "upstream_tools": 23,
+          "qualified_tools": 0
+        },
+        "managed": {
+          "upstream_tools": 7,
+          "qualified_tools": 0
+        },
+        "firmware": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "android": {
+          "upstream_tools": 5,
+          "qualified_tools": 0
+        },
+        "pcap": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "flutter": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "frida": {
+          "upstream_tools": 9,
+          "qualified_tools": 0
+        },
+        "apktool": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "jeb": {
+          "upstream_tools": 4,
+          "qualified_tools": 0
+        },
+        "adb": {
+          "upstream_tools": 24,
+          "qualified_tools": 0
+        },
+        "browser": {
+          "upstream_tools": 12,
+          "qualified_tools": 0
+        },
+        "electron": {
+          "upstream_tools": 6,
+          "qualified_tools": 0
+        },
+        "javascript-runtime": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "application": {
+          "upstream_tools": 18,
+          "qualified_tools": 0
+        },
+        "session": {
+          "upstream_tools": 23,
+          "qualified_tools": 0
+        }
+      }
+    },
+    "mapped_source_count": 373,
+    "changed_ssh_sources_in_mapped_domain": [],
+    "mapping_source_manifest_before": "41e992f5c7bf22d4affcbcb13aba37478dd525ac16406539a919473aa181c566",
+    "mapping_source_manifest_after": "41e992f5c7bf22d4affcbcb13aba37478dd525ac16406539a919473aa181c566",
+    "source_terminal_reread": true,
+    "stored_ledger_untouched": true,
+    "completed_at": 1796411754.2712355
+  },
+  "all_static_original_logs_read_and_hashed": [
+    {
+      "name": "baseline-mapping.stdout",
+      "bytes": 1329,
+      "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33"
+    },
+    {
+      "name": "baseline-mapping.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "new-source-mapping.stdout",
+      "bytes": 1329,
+      "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33"
+    },
+    {
+      "name": "new-source-mapping.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "new-source-parity-stays-open.stdout",
+      "bytes": 1329,
+      "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33"
+    },
+    {
+      "name": "new-source-parity-stays-open.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ledger-controls.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ledger-controls.stderr",
+      "bytes": 4786,
+      "sha256": "78b94ba5c49ea88f3945d3d5f8ee01d55feb8b67aae383c73ffc0ca5538688d5"
+    }
+  ],
+  "full_Rust_qualification": false,
+  "native_candidate_contains_this_fix": false,
+  "production_activated": false
+}
