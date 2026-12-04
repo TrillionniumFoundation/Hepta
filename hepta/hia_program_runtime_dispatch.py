@@ -15,7 +15,7 @@ from types import CodeType, FunctionType, MappingProxyType, MethodType
 from . import hia_program_runtime as _runtime
 from . import hia_program_runtime_prepared as _metadata
 
-_RUNTIME_SHA256 = "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"
+_RUNTIME_SHA256 = "b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097"
 _RUNTIME_PATH = Path(__file__).resolve().with_name("hia_program_runtime.py")
 _RUNTIME_BYTES = _RUNTIME_PATH.read_bytes()
 _MACHINE = _runtime._Machine
@@ -167,12 +167,22 @@ def _comparison_body(branch, opcode):
             or ast.unparse(branch[1].targets[0]) != "result"):
         raise ValueError("the fixed comparison body changed")
     value = branch[1].value
-    if (not isinstance(value, ast.List) or len(value.elts) != 1
-            or not isinstance(value.elts[0], ast.Subscript)
-            or ast.unparse(value.elts[0].slice) != "op"
-            or not isinstance(value.elts[0].value, ast.Dict)):
+    if not isinstance(value, ast.List) or len(value.elts) != 1:
         raise ValueError("the fixed comparison lookup changed")
-    table = value.elts[0].value
+    selection = value.elts[0]
+    if isinstance(selection, ast.IfExp):
+        # The current whole-source pin admits this one exact builtin-only
+        # successor. Retain the complete current assignment as the fallback;
+        # a selected prepared instruction may fold only its immutable opcode.
+        expected = ast.parse("(a == b if op == 'compare.eq' else a != b if op == 'compare.ne' else a < b if op == 'compare.lt' else a <= b if op == 'compare.le' else a > b if op == 'compare.gt' else a >= b) if 0 .__class__.__class__(op) is ''.__class__ and 0 .__class__.__class__(a) is 0 .__class__ and (0 .__class__.__class__(b) is 0 .__class__) and (op in {'compare.eq', 'compare.ne', 'compare.lt', 'compare.le', 'compare.gt', 'compare.ge'}) else {'compare.eq': a == b, 'compare.ne': a != b, 'compare.lt': a < b, 'compare.le': a <= b, 'compare.gt': a > b, 'compare.ge': a >= b}[op]", mode="eval").body
+        if ast.dump(selection, include_attributes=False) != ast.dump(expected, include_attributes=False):
+            raise ValueError("the fixed builtin comparison guard changed")
+        selection = selection.orelse
+    if (not isinstance(selection, ast.Subscript)
+            or ast.unparse(selection.slice) != "op"
+            or not isinstance(selection.value, ast.Dict)):
+        raise ValueError("the fixed comparison lookup changed")
+    table = selection.value
     names = tuple(ast.literal_eval(key) for key in table.keys)
     if names != ("compare.eq", "compare.ne", "compare.lt", "compare.le",
                  "compare.gt", "compare.ge") or opcode not in names:

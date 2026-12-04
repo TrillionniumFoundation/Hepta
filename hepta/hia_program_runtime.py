@@ -333,9 +333,21 @@ class _Machine:
             result = [_wrap(~args[0], typ)]
         elif op.startswith("compare."):
             a, b = args
-            result = [{"compare.eq": a == b, "compare.ne": a != b,
-                       "compare.lt": a < b, "compare.le": a <= b,
-                       "compare.gt": a > b, "compare.ge": a >= b}[op]]
+            # Builtin type from a literal never reads a caller's __class__ or
+            # mutable type/int/str globals. Foreign values retain every original
+            # comparison, including exceptions from a nonselected operator.
+            result = [
+                (a == b if op == "compare.eq" else a != b if op == "compare.ne"
+                 else a < b if op == "compare.lt" else a <= b if op == "compare.le"
+                 else a > b if op == "compare.gt" else a >= b)
+                if ((0).__class__.__class__(op) is "".__class__
+                    and (0).__class__.__class__(a) is (0).__class__
+                    and (0).__class__.__class__(b) is (0).__class__
+                    and op in {"compare.eq", "compare.ne", "compare.lt",
+                               "compare.le", "compare.gt", "compare.ge"})
+                else {"compare.eq": a == b, "compare.ne": a != b,
+                      "compare.lt": a < b, "compare.le": a <= b,
+                      "compare.gt": a > b, "compare.ge": a >= b}[op]]
         elif op == "bool.not":
             result = [not args[0]]
         elif op == "bool.and":
