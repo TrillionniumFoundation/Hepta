@@ -1,0 +1,112 @@
+{
+  "schema": "hepta.hia.maintenance-provider-preparation-observations.v1",
+  "study_source": "046c25d474b14318b685cf0534c8ef2867c2a228",
+  "scope": "Infrastructure preparation only; no maintenance task was authored and no model inference request was sent.",
+  "official_source": {
+    "repository": "openai/codex",
+    "tag": "rust-v0.159.2",
+    "tag_object": "8b9fa496bbf2c47aebd62e85a080b9a522a455b5",
+    "commit": "ff6aec96948b70d94983af2641a6b67c94faeff5",
+    "release_id": 399607589,
+    "run_id": 36642524844
+  },
+  "original_artifact": {
+    "id": 11068211406,
+    "bytes": 138329313,
+    "sha256": "aa57fed4f16ade8470399199c7a5951947f73b8c930b3455654d03bfbb16b8e6",
+    "actual_complete_crc_and_sha256_readback": true,
+    "readback_elapsed_ns": "6642871601"
+  },
+  "published_wheel": {
+    "name": "openai_codex_cli_bin-0.159.2-py3-none-manylinux_2_17_x86_64.whl",
+    "bytes": 138688522,
+    "sha256": "0e33d45dc6f5dcdae3e1d6432fd85a4dfe38b26bd080b6b14c60daad120c4769",
+    "matches_official_release_asset": true,
+    "members": 10,
+    "actual_complete_member_crc_and_sha256_readback": true,
+    "readback_elapsed_ns": "2645533722"
+  },
+  "actual_exact_cli": {
+    "path": "/home/hia-codex-01592-provider-preparation-b1359-v1/distribution/codex_cli_bin/bin/codex",
+    "bytes": 286754152,
+    "sha256": "1748767b230ebfc3d4ab7e4e254920d0c0ad9691fd8c11f190e7d44511a4a92e",
+    "elf_machine": 62,
+    "version_returncode": 0,
+    "version_stdout": "codex-cli 0.159.2\n",
+    "version_stderr": "",
+    "version_elapsed_ns": "149513766",
+    "all_ten_distribution_files_complete_readback": true,
+    "extraction_and_version_elapsed_ns": "5007587278"
+  },
+  "normal_auth_status": {
+    "client_version": "0.159.2",
+    "returncode": 0,
+    "recognized_status": "Logged in using ChatGPT",
+    "stdout_bytes": 0,
+    "stderr_bytes": 24,
+    "combined_sha256": "16118df3eb3595e44a4721878cef0f79910e6564e10ff0e78e451e7c4e478947",
+    "elapsed_ns": "47703354",
+    "credential_files_read_by_observer": false,
+    "credentials_copied": false,
+    "home_changed": false
+  },
+  "other_observed_cli_versions": {
+    "current_work_environment": "0.172.0-alpha.2",
+    "mac_normal_node_launcher": "0.133.0",
+    "rog_previous_path_and_three_named_locations_only": "no codex found; not a whole-host absence claim"
+  },
+  "mac_original_readonly_jobs": [
+    {
+      "id": "1a2435f4832-e37d-c02a",
+      "purpose": "normal command location and explicit known path metadata",
+      "terminal": "succeeded",
+      "returncode": 0
+    },
+    {
+      "id": "1a2435fb89e-e37d-c03a",
+      "purpose": "normal direct version command",
+      "terminal": "failed",
+      "returncode": 127,
+      "original_stderr": "env: node: No such file or directory\n"
+    },
+    {
+      "id": "1a24360381e-e37d-c04a",
+      "purpose": "normal existing Node launcher dependency version",
+      "terminal": "succeeded",
+      "returncode": 0,
+      "version": "codex-cli 0.133.0\n"
+    }
+  ],
+  "concrete_client_retry_finding": {
+    "source_paths": {
+      "codex-rs/model-provider-info/src/lib.rs": "ead5e9f419d07322552a56d3a0c84c099168e0b5",
+      "codex-rs/core/src/config/mod.rs": "571fc2d81b51d77f34084f28b296ebd1931b31e2",
+      "codex-rs/core/src/responses_retry.rs": "64f5112382c268a7c858f3b5810ebaec8da54c6d",
+      "codex-rs/core/src/client.rs": "f5ac495337fd8f29c08b0be8d5b75ba32185d7d2",
+      "codex-rs/features/src/lib.rs": "ebd6d89f6c967e49424e9e526235d90988215dc3"
+    },
+    "defaults": {
+      "request_retries": 4,
+      "stream_retries": 5,
+      "unbounded_connection_retries": true,
+      "websocket_to_http_fallback": true
+    },
+    "built_in_openai_profile_overrides_ignored_by_entry_or_insert": true,
+    "implementation_implication": "Do not claim the old default CLI command prohibits internal resend. An explicit no-resend profile and validation are needed before model submission; preserve the same existing OpenAI authentication and endpoint defaults.",
+    "no_new_profile_executed": true
+  },
+  "execution_environment_after_preparation": {
+    "status": "failed",
+    "error": "exec-server connection failed with HTTP 502",
+    "later_local_apply_patch_not_confirmed": true,
+    "local_tests_or_model_calls_after_failure_not_claimed": true
+  },
+  "claims": {
+    "model_inference_requests": 0,
+    "actual_maintenance_model_turns": 0,
+    "heldout_tasks_authored": 0,
+    "cohort_cells_executed": 0,
+    "p1_closed": false
+  },
+  "custody_note": "These are observations retained from complete original tool outputs and immutable official artifact metadata. Unavailable physical-file metadata after the executor failure is not reconstructed."
+}

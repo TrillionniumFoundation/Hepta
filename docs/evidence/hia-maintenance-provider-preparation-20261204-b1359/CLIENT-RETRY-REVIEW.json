@@ -1,0 +1,87 @@
+{
+  "schema": "hepta.hia.maintenance-client-retry-source-review.v1",
+  "status": "SOURCE_FINDING_AND_UNEXECUTED_REMEDIATION",
+  "study": {
+    "commit": "046c25d474b14318b685cf0534c8ef2867c2a228",
+    "provider_blob": "468f2c521c3e7ef0047b5b110dd02547a3c01dba",
+    "protocol_blob": "1ef8203ee3fe91e09f9ad96ae9a84644680bb25e"
+  },
+  "upstream": {
+    "repository": "openai/codex",
+    "commit": "ff6aec96948b70d94983af2641a6b67c94faeff5",
+    "tree": "406dfdd5c68f303a3a8d04f32b3965b3b0ca0361",
+    "tag": "rust-v0.159.2"
+  },
+  "complete_source_objects": [
+    {
+      "path": "codex-rs/model-provider-info/src/lib.rs",
+      "git_blob": "ead5e9f419d07322552a56d3a0c84c099168e0b5"
+    },
+    {
+      "path": "codex-rs/core/src/config/mod.rs",
+      "git_blob": "571fc2d81b51d77f34084f28b296ebd1931b31e2"
+    },
+    {
+      "path": "codex-rs/core/src/responses_retry.rs",
+      "git_blob": "64f5112382c268a7c858f3b5810ebaec8da54c6d"
+    },
+    {
+      "path": "codex-rs/core/src/client.rs",
+      "git_blob": "f5ac495337fd8f29c08b0be8d5b75ba32185d7d2"
+    },
+    {
+      "path": "codex-rs/features/src/lib.rs",
+      "git_blob": "ebd6d89f6c967e49424e9e526235d90988215dc3"
+    },
+    {
+      "path": "codex-rs/codex-client/src/retry.rs",
+      "git_blob": "b10fa50794de347b73a76c83d0b6b36e055a7842"
+    },
+    {
+      "path": "codex-rs/app-server-protocol/src/protocol/v2/config.rs",
+      "git_blob": "42b7df7c4543344662ffbdcfd590ee04c1d1f92d"
+    }
+  ],
+  "findings": [
+    "The existing maintenance command starts one native CLI process but leaves HTTP and stream retry configuration at upstream defaults.",
+    "Upstream request_max_retries defaults to 4 and stream_max_retries to 5. The stable unbounded_connection_retries feature defaults to true.",
+    "The HTTP retry loop is inclusive 0..=max_attempts. A maximum of zero permits one initial operation and no transport retry.",
+    "The stream retry handler may switch WebSockets to HTTPS even when the stream retry count is zero; disable provider WebSocket capability as well.",
+    "Configured entries cannot override the built-in openai provider through model_providers.openai: the upstream merger uses entry.or_insert.",
+    "Managed required_model_provider takes precedence over the command-line provider selector. It must be respected; an effective required provider that conflicts with the study profile blocks submission.",
+    "The upstream include_internal_metadata field is runtime-only, skipped by serialization and the config schema. A named configured profile cannot claim byte-for-byte equivalence to that built-in field.",
+    "No profile has yet been executed; no model inference or heldout-task authorship has occurred."
+  ],
+  "prospective_remediation": {
+    "same_normal_authentication": true,
+    "credentials_copied": false,
+    "home_or_codex_home_changed": false,
+    "endpoint_override": false,
+    "explicit_named_openai_profile": true,
+    "request_max_retries": 0,
+    "stream_max_retries": 0,
+    "supports_websockets": false,
+    "unbounded_connection_retries": false,
+    "managed_requirements": "Read through the normal client, preserve all enforced requirements, and refuse conflicting requirements. Do not alter files or managed policy.",
+    "effective_profile_validation": "Required before submission; not yet implemented or executed.",
+    "http_request_count_attested": false
+  },
+  "source_tree_verification": {
+    "study": {
+      "root": "ad88699c51531c7cb12da430c3039b0996d4a6f6",
+      "verified_trees": 300,
+      "leaf_objects": 8699
+    },
+    "upstream": {
+      "root": "406dfdd5c68f303a3a8d04f32b3965b3b0ca0361",
+      "verified_trees": 987,
+      "leaf_objects": 8703
+    }
+  },
+  "actual_validation": {
+    "new_profile_controls_executed": false,
+    "native_client_profile_executed": false,
+    "provider_inference_requests": 0,
+    "all_blockers_closed": false
+  }
+}
