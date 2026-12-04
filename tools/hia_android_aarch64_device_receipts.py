@@ -18,6 +18,10 @@ APK_SHA256 = '1c3e37703218befda404e39b213a040114bc3808ca4ca39b590c66f778ad8fa0'
 ELF_SHA256 = '275155d92514bdae86ed41ece696eeb713929b246d224e1517db403c4bf0c6a0'
 APP_SOURCE_SHA256 = '7f101d0d07479f6809d82632e23ce8d31a164b4fd1cef5f404d0f37b752e6d2f'
 PAIRS = bridge.PAIR_INPUTS
+FINITE_SCENARIO = {'bytes': 238784,
+    'sha256': '00341804d12124dd8778e1ce3cdccd8fff7c5876780738673202f3c70dc22fd0'}
+FINITE_PREFIX = {'bytes': 1728,
+    'sha256': '041afe4a6a3caf6268b44ae4108f0cde4f8b5563fbd4fb75e3c27a97f6247d6f'}
 
 
 def need(ok, why):
@@ -94,10 +98,26 @@ def build_inputs(raw, linux_raw):
          and app['package'] == bridge.PACKAGE and set(app['images']) == {'9'}
          and app['source_manifest_sha256'] == APP_SOURCE_SHA256, 'actual APK source identity')
     selected, parent = bridge.original_inputs(linux_raw)
+    scenario_raw = selected['SCENARIO.json']; scenario = document(scenario_raw)
+    need(pin(scenario_raw) == FINITE_SCENARIO and scenario['counters'] == [104, 104, 0, 0]
+         and scenario['expected_returncode'] == 0 and len(scenario['rows']) == 36,
+         'complete original finite scenario')
+    finite_prefix = b''
+    for index, row in enumerate(scenario['rows']):
+        byte_value, size = PAIRS[index // 4]; word = index % 4
+        need(set(row) == {'arguments', 'expected', 'failure', 'name'} and row['name'] == 'digest'
+             and row['failure'] is None and row['arguments'] == [byte_value, size, word]
+             and integer(row['expected'], 0, (1 << 64) - 1)
+                 == int.from_bytes(sha256(bytes([byte_value]) * size).digest()[word * 8:(word + 1) * 8], 'little'),
+             'all original 36 inputs, word order and independent full SHA')
+        finite_prefix += f"HIA_DIRECT_AARCH64 case {index} {row['expected']}\n".encode('ascii')
+    finite_prefix += b'HIA_AARCH64 resources 104 104 0 0\n'
+    need(pin(finite_prefix) == FINITE_PREFIX, 'exact retained finite stdout prefix')
     image = bridge.inspect_android(binary, selected['core.o'])
     need(image == report['image'] == app['images']['9'], 'whole original object to linked APK image')
     return {'apk': apk, 'elf': binary, 'app_raw': app_raw, 'app': app, 'image': image,
             'original_core': selected['core.json'], 'original_object': selected['core.o'],
+            'finite_prefix': finite_prefix,
             'binding': {'product': PRODUCT, 'build_archive': pin(raw), 'linux_archive': pin(linux_raw),
                         'apk': pin(apk), 'elf': pin(binary), 'app': pin(app_raw),
                         'original_cases': 36, 'inputs': [list(p) for p in PAIRS],
@@ -121,7 +141,12 @@ def native_records(raw, image, *, byte_value, size, finite=False):
     need(type(finite) is bool, 'explicit finite scope')
     integer(byte_value, 0, 255); integer(size, 0, 1024)
     need(type(raw) is bytes and 0 < len(raw) <= 1 << 20 and raw.endswith(b'\n'), 'complete native stdout')
-    lines = raw.splitlines(); need(len(lines) == 2, 'exact child and owner records')
+    lines = raw[:-1].split(b'\n')
+    if finite:
+        need(len(lines) == 39 and pin(b'\n'.join(lines[:37]) + b'\n') == FINITE_PREFIX,
+             'exact original 36 case lines and resource line before child and owner')
+        lines = lines[37:]
+    need(len(lines) == 2, 'exact child and owner records')
     child, owner = map(document, lines)
     need(set(child) == set(CHILD_INTS + CHILD_BOOLS + CHILD_LISTS + CHILD_STRINGS), 'closed child fields')
     need(set(owner) == set(OWNER_INTS + OWNER_SIGNED + OWNER_BOOLS + ['kind', 'status']), 'closed owner fields')
@@ -182,9 +207,14 @@ def native_records(raw, image, *, byte_value, size, finite=False):
          and 1 <= ra[4] <= 8, 'original counters; no reset or leak compensation')
     expected = '0' * 64 if finite else sha256(bytes([byte_value]) * size).hexdigest()
     need(child['digest'] == expected, 'all finite cases or complete independent SHA')
-    return {'native_stdout': pin(raw), 'child': child, 'owner': owner,
+    checked = {'native_stdout': pin(raw), 'child': child, 'owner': owner,
             'business_word_calls': 36 if finite else 4, 'finite': finite,
             'complete_loaded_bytes': pin(before), 'whole_original_deadline': True}
+    if finite:
+        checked['original_finite_observations'] = {'prefix': dict(FINITE_PREFIX),
+            'scenario': dict(FINITE_SCENARIO), 'cases': 36, 'counters': [104, 104, 0, 0],
+            'all_original_lines_retained': True}
+    return checked
 
 
 RECEIPT_FIELDS = set(('operation bundle_sha256 status cached request_id version generation byte size digest child owner '

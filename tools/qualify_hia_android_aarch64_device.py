@@ -54,6 +54,24 @@ INSTALL_LABELS = ('existing-devices', 'property-ro-product-cpu-abi', 'property-r
     'selinux', 'package-absence', 'install-original-apk', 'installed-package-path')
 INTENT_FIELDS = ('argv', 'cwd', 'started_ns', 'deadline_ns', 'max_seconds', 'cleanup_seconds',
                  'mutation', 'client_fork_limit')
+RETAINED_FINITE_RESULT = {'bytes': 55495,
+    'sha256': '1e93edfb711be4b34e339046e418a327e833e923231ffd60d31b42342138a8d0'}
+# Complete raw files read from the authoritative original failed finite owner.
+# The prior failed result and deadline are preserved; only its completed calls
+# may be retained. These pins do not authorize another invocation of --finite.
+RETAINED_FINITE_OWNER_FILES = {
+    "request.json": (3365, "a048e8ccd8091ddbd73c0a38bd76ac428e55a8d5483042966d44775cd5f2df1b"),
+    "owner-intent.json": (332, "557eb169bd90ebfc0f5134d3e6b50882e60af499e53ee8d30286342fafaf50a7"),
+    "child.json": (118, "760a075586b52be9ae85d9d10a724017f2d8b9344d582c02acf2f9b239d7dabf"),
+    "started.json": (332, "557eb169bd90ebfc0f5134d3e6b50882e60af499e53ee8d30286342fafaf50a7"),
+    "exit.json": (504, "97c4b37a5242b9040f057d829db18ac8fab5f2ac42ae1c44580bee2d656ffb01"),
+    "exit.witness.json": (207, "5e2aec0a2e3b5c3262db291d72757bde1bfda0543e3f60655e923ab8f991bf74"),
+    "launch.json": (96, "aaee83ce4458a25e9917a6d6ad8f567630b9b5c4c67bdf733c08ffa55d89279b"),
+    "stdout.log": (508, "c3a823d5cb497f885db9b1c3a91143b7444d92fe9626cdad5368c849bc591a79"),
+    "stderr.log": (1447, "9df97a1e94c0096012b57713973d0f92dd4301bef466b7e7c0503e5fbdb0af5c"),
+}
+FINITE_LABELS = INSTALL_LABELS[:7] + ('installed-package-path', 'read-installed-apk',
+                                    'read-installed-elf', 'original-36-finite-cases')
 
 
 class UnknownOutcome(RuntimeError):
@@ -237,6 +255,136 @@ def retained_installation(args, gate, built, inventory_pin, artifact_pins):
             'files': captures, 'directories': directories, 'original_source': source, 'installed_path_stdout_hex': outputs[9].hex(),
             'installation_reissued': False, 'prior_business_execution': False,
             'original_failure_preserved': True, 'scope': 'closed installation prefix only; remaining gates unqualified'}
+
+
+def retained_finite(args, gate, built, reader, installation, inventory_pin, artifact_pins):
+    """Read this exact completed finite prefix; never dispatch it a second time."""
+    root = args.retained_finite; owner_root = args.retained_finite_owner
+    need(installation is not None and root is not None and owner_root is not None
+         and root.is_absolute() and owner_root.is_absolute()
+         and root.resolve(strict=True) == root and owner_root.resolve(strict=True) == owner_root,
+         'finite continuation requires the exact retained installation and literal directories')
+    need(set(RETAINED_FINITE_OWNER_FILES) == set(RETAINED_OWNER_FILES),
+         'complete fixed original finite owner inventory')
+    captures = {}; directories = {}
+    def directory(path, names):
+        info = path.lstat()
+        need(stat.S_ISDIR(info.st_mode) and set(os.listdir(path)) == set(names),
+             'exact original finite directory members')
+        directories[str(path)] = {'physical': {k: getattr(info, k) for k in FIELDS}, 'names': sorted(names)}
+    def capture(path, expected=None):
+        data, reference = read_file(path, 2 << 20)
+        need(reference['physical']['st_nlink'] == 1, 'one original finite file link')
+        if expected is not None:need(pin(data) == expected, 'fixed complete finite original bytes')
+        captures[str(path)] = reference
+        return data
+    directory(root, ('RESULT.json', 'commands'))
+    directory(root / 'commands', [f'{i:03}-{label}' for i, label in enumerate(FINITE_LABELS)])
+    encoded = capture(root / 'RESULT.json', RETAINED_FINITE_RESULT); previous = reader.document(encoded)
+    need(previous['schema'] == 'hepta.hia.android-aarch64-device-observation.v1'
+         and previous['status'] == 'FAIL'
+         and previous['error'] == 'ValueError: Android device readback: exact child and owner records'
+         and previous['lan_exchanges'] == [] and previous['checks'] == {}
+         and previous['claims'] == gate.report['claims'] and all(v is False for v in previous['claims'].values())
+         and len(previous['commands']) == 11, 'only the original finite framing refusal may continue')
+    need(previous['original_work_ns'] == WORK_NS and previous['cleanup_ns'] == CLEANUP_NS
+         and previous['original_deadline_ns'] == previous['entry_ns'] + WORK_NS
+         and previous['entry_ns'] <= previous['ended_ns'] <= previous['original_deadline_ns'],
+         'preserve the entire original failed finite interval')
+    need(previous['adb_server'] == gate.server and previous['adb_binary'] == gate.adb_binary
+         and previous['device_inventory'] == inventory_pin and previous['device'] == gate.report['device']
+         and previous['input_files'] == artifact_pins and previous['build_binding'] == built['binding']
+         and previous['installed'] == gate.report['installed']
+         and previous['retained_installation'] == installation,
+         'same original installation, device, ADB, full APK/ELF and complete source artifacts')
+    owner_raw = {name: capture(owner_root / name, {'bytes': value[0], 'sha256': value[1]})
+                 for name, value in RETAINED_FINITE_OWNER_FILES.items()}
+    request = reader.document(owner_raw['request.json']); ended = reader.document(owner_raw['exit.json'])
+    witness = reader.document(owner_raw['exit.witness.json']); started = reader.document(owner_raw['started.json'])
+    need(started == reader.document(owner_raw['owner-intent.json'])
+         and request['job_id'] == ended['job_id'] == witness['job_id'] == started['job_id']
+         and request['launch_nonce'] == ended['launch_nonce'] == witness['launch_nonce'] == started['launch_nonce']
+         and type(ended['exit_code']) is int and ended['exit_code'] == 1
+         and ended['cancelled'] is False and ended['timed_out'] is False
+         and ended['output_complete'] is True and ended['output_durable'] is True
+         and witness['exit_sha256'] == sha256(owner_raw['exit.json']).hexdigest(),
+         'authoritative original failed finite owner and complete publication')
+    for stream in ('stdout', 'stderr'):
+        data = owner_raw[stream + '.log']
+        need(ended['log_errors'][stream] is None and ended['log_synced'][stream] is True
+             and ended['log_truncated'][stream] is False
+             and ended['log_bytes'][stream] == {'seen': len(data), 'stored': len(data)},
+             'complete original finite owner streams')
+    outer = reader.document(owner_raw['stdout.log'])
+    need(outer['status'] == 'FAIL' and outer['claims'] == previous['claims']
+         and outer['command_count'] == 11 and outer['lan_connection_count'] == 0
+         and outer['report'] == str(root / 'RESULT.json'), 'original finite outer report identity')
+    arguments = request['args']
+    def argument(name):
+        need(arguments.count(name) == 1, 'one fixed original finite argument')
+        return arguments[arguments.index(name) + 1]
+    need(argument('--output') == str(root) and argument('--episode') == args.episode
+         and int(argument('--adb-server-pid')) == args.adb_server_pid
+         and int(argument('--adb-server-start')) == args.adb_server_start
+         and argument('--device-inventory') == str(args.device_inventory)
+         and argument('--build-archive') == str(args.build_archive)
+         and argument('--linux-artifact') == str(args.linux_artifact)
+         and argument('--retained-installation') == str(args.retained_installation)
+         and argument('--retained-installation-owner') == str(args.retained_installation_owner)
+         and '--retained-finite' not in arguments and '--retained-finite-owner' not in arguments,
+         'original finite request identity; no recursive or substituted execution')
+    old_source = Path(request['cwd']); old_manifest = Path(argument('--source-manifest'))
+    need(old_source.resolve(strict=True) == old_source and old_manifest.resolve(strict=True) == old_manifest,
+         'literal original finite observer source')
+    source, _ = source_inputs(old_source, old_manifest, argument('--source-manifest-sha256'))
+    need(source == previous['source'], 'complete original failed finite source bytes and physical binding')
+    captures[str(old_manifest)] = source['manifest']
+    captures.update({str(old_source / name): ref for name, ref in source['files'].items()})
+    prefix = [f'/proc/{args.adb_server_pid}/exe', '-H', 'localhost', '-P', '5037']
+    selected = prefix + ['-s', gate.serial]; expected_args = [prefix + ['devices', '-l']]
+    for prop in ('ro.product.cpu.abi', 'ro.product.model', 'ro.product.device', 'ro.build.version.sdk', 'ro.kernel.qemu'):
+        expected_args.append(selected + ['exec-out', 'getprop', prop])
+    apk_remote, binary_remote = installed_package_paths(bytes.fromhex(installation['installed_path_stdout_hex']))
+    expected_args += [selected + ['exec-out', 'getenforce'], selected + ['exec-out', 'pm', 'path', PACKAGE],
+        selected + ['exec-out', 'cat', apk_remote],
+        selected + ['exec-out', 'run-as', PACKAGE, 'cat', binary_remote],
+        selected + ['exec-out', 'run-as', PACKAGE, binary_remote, '--finite']]
+    outputs = []
+    for index, (label, record, argv) in enumerate(zip(FINITE_LABELS, previous['commands'], expected_args)):
+        folder = root / 'commands' / f'{index:03}-{label}'; directory(folder, ('INTENT.json', 'RESULT.json', 'stdout', 'stderr'))
+        need(capture(folder / 'RESULT.json') == canonical(record)
+             and capture(folder / 'INTENT.json') == canonical({k: record[k] for k in INTENT_FIELDS}),
+             'complete original finite command result and intent')
+        need(record['argv'] == argv and record['cwd'] == str(root)
+             and type(record['returncode']) is int and record['returncode'] == 0
+             and record['timed_out'] is False and record['error'] is None
+             and record['terminal_echild'] is True and record['process_group_empty'] is True
+             and record['mutation'] is (index == 10) and record['client_fork_limit'] == 0
+             and record['cleanup_seconds'] == 3 and record['max_seconds'] == 15
+             and record['cleanup_started_ns'] is None and record['cleanup_deadline_ns'] is None
+             and previous['entry_ns'] <= record['started_ns'] <= record['ended_ns'] <= record['deadline_ns']
+             and record['elapsed_ns'] == record['ended_ns'] - record['started_ns'],
+             'eleven original closed ADB operations and unchanged budgets')
+        for stream in ('stdout', 'stderr'):
+            data = capture(folder / stream)
+            need(captures[str(folder / stream)] == record[stream], 'original finite stream full physical identity')
+            if stream == 'stderr':need(data == b'', 'original finite ADB stderr is empty')
+            else:outputs.append(data)
+    need(outputs[7].hex() == installation['installed_path_stdout_hex']
+         and outputs[8] == built['apk'] and outputs[9] == built['elf'],
+         'all original finite installed APK and ELF bytes')
+    checked = reader.native_records(outputs[10], built['image'], byte_value=0, size=0, finite=True)
+    for name, reference in captures.items():
+        need(read_file(Path(name), 2 << 20)[1] == reference, 'original finite bytes changed during complete readback')
+    for name, record in directories.items():
+        need(all(getattr(Path(name).lstat(), k) == v for k, v in record['physical'].items())
+             and sorted(os.listdir(name)) == record['names'], 'original finite directory changed during readback')
+    return {'original_result': pin(encoded), 'owner_request': pin(owner_raw['request.json']),
+        'files': captures, 'directories': directories, 'original_source': source,
+        'original_entry_ns': previous['entry_ns'], 'original_ended_ns': previous['ended_ns'],
+        'original_deadline_ns': previous['original_deadline_ns'], 'finite': checked,
+        'finite_reexecuted': False, 'original_failure_preserved': True,
+        'scope': 'closed original 36-case prefix only; LAN and app recovery remain unqualified'}
 
 
 def source_inputs(root, path, expected_sha256):
@@ -460,6 +608,9 @@ def run(args):
     need(re.fullmatch('[a-z0-9][a-z0-9_-]{0,35}', args.episode), 'finite immutable episode identity')
     need((args.retained_installation is None) == (args.retained_installation_owner is None),
          'both original installation and owner are required for continuation')
+    need((args.retained_finite is None) == (args.retained_finite_owner is None)
+         and (args.retained_finite is None or args.retained_installation is not None),
+         'finite continuation requires both original directories and retained installation')
     root = Path(__file__).resolve().parents[1]
     os.umask(0o077); args.output.mkdir(mode=0o700, parents=False, exist_ok=False)
     # Direct children and any unexpected client descendants remain owned.
@@ -522,9 +673,16 @@ def run(args):
         need(err == b'' and installed_elf == built['elf'], 'complete installed ELF bytes')
         gate.report['installed'] = {'apk_path': apk_remote, 'elf_path': binary_remote,
             'apk': pin(installed_apk), 'elf': pin(installed_elf)}; gate.save()
-        finite, err, _ = gate.adb('original-36-finite-cases', ['exec-out', 'run-as', PACKAGE, binary_remote, '--finite'], mutation=True)
-        need(err == b'', 'finite native stderr')
-        gate.report['checks']['finite'] = reader.native_records(finite, built['image'], byte_value=0, size=0, finite=True)
+        retained_finite_receipt = None
+        if args.retained_finite is not None:
+            retained_finite_receipt = retained_finite(args, gate, built, reader, retained_installation_receipt,
+                                                     serial_pin, gate.report['input_files'])
+            gate.report['retained_finite'] = retained_finite_receipt
+            gate.report['checks']['finite'] = retained_finite_receipt['finite']; gate.save()
+        else:
+            finite, err, _ = gate.adb('original-36-finite-cases', ['exec-out', 'run-as', PACKAGE, binary_remote, '--finite'], mutation=True)
+            need(err == b'', 'finite native stderr')
+            gate.report['checks']['finite'] = reader.native_records(finite, built['image'], byte_value=0, size=0, finite=True)
         gate.activity('status'); latest, _ = gate.latest('status', 'READY', reader)
         need(reader.integer(latest['version']) == 9 and reader.integer(latest['generation']) == 0
              and reader.integer(latest['completed_requests']) == 0,
@@ -601,7 +759,9 @@ def run(args):
         gate.report['checks'].update(replayed=replayed, recovery=recovery,
             server_events=events,
             same_image_generation_selection=True, alternative_image_adoption=False,
-            original_native_word_calls=36 + 9 * 4, original_native_children=10, replay_native_calls=0)
+            original_native_word_calls=36 + 9 * 4, original_native_children=10, replay_native_calls=0,
+            native_word_calls_this_observation=9 * 4 if retained_finite_receipt is not None else 36 + 9 * 4,
+            native_children_this_observation=9 if retained_finite_receipt is not None else 10)
         gate.activity('lan_stop'); gate.latest('lan_stop', 'LAN_STOPPED', reader)
         final_config = reader.document(gate.file('lan-session-private.json'), 8192)
         need(final_config['enabled'] is False and final_config['deadline_elapsed_ns'] == session['deadline_elapsed_ns'],
@@ -619,6 +779,10 @@ def run(args):
         if retained_installation_receipt is not None:
             need(retained_installation(args, gate, built, serial_pin, gate.report['input_files']) == retained_installation_receipt,
                  'terminal complete original installation prefix')
+        if retained_finite_receipt is not None:
+            need(retained_finite(args, gate, built, reader, retained_installation_receipt,
+                                 serial_pin, gate.report['input_files']) == retained_finite_receipt,
+                 'terminal complete original finite prefix')
         gate.remaining()
         gate.report['status'] = 'PASS_ANDROID_FINITE_LAN_APP_RESTART'
         for key in ['physical_android_execution', 'installed_same_apk', 'original_36_cases', 'all_nine_input_sha',
@@ -654,6 +818,8 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--retained-installation', type=Path)
     parser.add_argument('--retained-installation-owner', type=Path)
+    parser.add_argument('--retained-finite', type=Path)
+    parser.add_argument('--retained-finite-owner', type=Path)
     run(parser.parse_args(argv))
 
 

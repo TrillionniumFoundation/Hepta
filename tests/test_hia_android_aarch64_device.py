@@ -91,13 +91,37 @@ class DeviceReceiptControls(unittest.TestCase):
 
     def test_finite_36_is_distinct_from_empty_input_sha(self):
         c, o = self.observations(0, 0, finite=True)
-        checked = reader.native_records(raw(c) + raw(o), self.built['image'], byte_value=0, size=0, finite=True)
+        prefix = self.built['finite_prefix']
+        checked = reader.native_records(prefix + raw(c) + raw(o), self.built['image'], byte_value=0, size=0, finite=True)
         self.assertEqual(checked['business_word_calls'], 36)
         with self.assertRaises(ValueError):
             reader.native_records(raw(c) + raw(o), self.built['image'], byte_value=0, size=0)
         c['digest'] = sha256(b'').hexdigest()
         with self.assertRaises(ValueError):
-            reader.native_records(raw(c) + raw(o), self.built['image'], byte_value=0, size=0, finite=True)
+            reader.native_records(prefix + raw(c) + raw(o), self.built['image'], byte_value=0, size=0, finite=True)
+
+    def test_finite_all_37_original_lines_are_required_in_original_order(self):
+        c, o = self.observations(0, 0, finite=True); suffix = raw(c) + raw(o)
+        prefix = self.built['finite_prefix']; lines = prefix.splitlines(keepends=True)
+        self.assertEqual(len(lines), 37)
+        self.assertEqual(reader.pin(prefix), reader.FINITE_PREFIX)
+        for changed in (b'', b''.join(lines[1:]), b''.join(lines[:-1]),
+                        b''.join([lines[1], lines[0], *lines[2:]]), prefix + b'\n',
+                        prefix.replace(b'\n', b'\r\n'), prefix + lines[0],
+                        prefix.replace(b'resources 104 104', b'resources 105 104')):
+            with self.subTest(prefix_sha=sha256(changed).hexdigest()), self.assertRaises(ValueError):
+                reader.native_records(changed + suffix, self.built['image'], byte_value=0, size=0, finite=True)
+        for index, line in enumerate(lines[:36]):
+            fields = line.split(); fields[-1] = str(int(fields[-1]) ^ 1).encode()
+            changed = b''.join(lines[:index]) + b' '.join(fields) + b'\n' + b''.join(lines[index + 1:])
+            with self.subTest(case=index), self.assertRaises(ValueError):
+                reader.native_records(changed + suffix, self.built['image'], byte_value=0, size=0, finite=True)
+
+    def test_ordinary_sha_cannot_accept_finite_lines_or_extra_json(self):
+        c, o = self.observations(); ordinary = raw(c) + raw(o)
+        for changed in (self.built['finite_prefix'] + ordinary, ordinary + b'{}\n', b'log\n' + ordinary):
+            with self.subTest(stdout_sha=sha256(changed).hexdigest()), self.assertRaises(ValueError):
+                reader.native_records(changed, self.built['image'], byte_value=97, size=64)
 
     def test_all_nine_registered_inputs_and_full_sha(self):
         for byte, size in reader.PAIRS:
@@ -563,6 +587,188 @@ class ContinuationTerminalWiringControls(unittest.TestCase):
 
     def test_continuation_final_selection_keeps_original_installation(self):
         self.actual_source_statements(True)
+
+
+class RetainedFiniteControls(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        DeviceReceiptControls.setUpClass.__func__(cls)
+
+    def fixture(self, directory, *, change=None, owner_change=None):
+        # Real ordinary files and full original APK bytes, but explicitly
+        # synthetic ownership records. No fixture satisfies the fixed pins.
+        top = Path(directory); output = top / 'finite-prefix'; output.mkdir()
+        (output / 'commands').mkdir(); owner = top / 'owner'; owner.mkdir()
+        source, manifest, source_sha = RunnerBoundaryControls().make_sources(directory)
+        old_source, _ = runner.source_inputs(source, manifest, source_sha)
+        args = types.SimpleNamespace(retained_finite=output, retained_finite_owner=owner,
+            retained_installation=top / 'original-installation',
+            retained_installation_owner=top / 'original-installation-owner', episode='neutral',
+            adb_server_pid=123456, adb_server_start=222, device_inventory=top / 'inventory.json',
+            build_archive=top / 'build.zip', linux_artifact=top / 'linux.zip')
+        path = b'package:/data/app/~~neutral_0==/org.hepta.directarm64.v9-neutral_1==/base.apk\n'
+        apk, elf = runner.installed_package_paths(path)
+        installation = {'installed_path_stdout_hex': path.hex(), 'fixture': 'synthetic prior source control'}
+        claims = {'physical_android_execution': False, 'installed_same_apk': False}
+        gate = types.SimpleNamespace(serial='neutral', server={'fixture': 'ADB identity'},
+            adb_binary={'fixture': 'ADB bytes'}, report={'claims': claims, 'device': {'fixture': 'device'},
+            'installed': {'apk_path': apk, 'elf_path': elf, 'apk': reader.pin(self.built['apk']),
+                          'elf': reader.pin(self.built['elf'])}})
+        inventory_pin = {'fixture': 'same original inventory'}; artifacts = {'fixture': 'same original archives'}
+        previous = dict(schema='hepta.hia.android-aarch64-device-observation.v1', status='FAIL',
+            error='ValueError: Android device readback: exact child and owner records',
+            lan_exchanges=[], checks={}, claims=deepcopy(claims),
+            entry_ns=100, ended_ns=5000, original_deadline_ns=100 + runner.WORK_NS,
+            original_work_ns=runner.WORK_NS, cleanup_ns=runner.CLEANUP_NS,
+            adb_server=deepcopy(gate.server), adb_binary=deepcopy(gate.adb_binary),
+            device_inventory=deepcopy(inventory_pin), device=deepcopy(gate.report['device']),
+            input_files=deepcopy(artifacts), build_binding=deepcopy(self.built['binding']),
+            installed=deepcopy(gate.report['installed']), retained_installation=deepcopy(installation),
+            source=old_source, commands=[])
+        prefix = ['/proc/123456/exe', '-H', 'localhost', '-P', '5037']; selected = prefix + ['-s', 'neutral']
+        argvs = [prefix + ['devices', '-l']]
+        for prop in ('ro.product.cpu.abi', 'ro.product.model', 'ro.product.device', 'ro.build.version.sdk', 'ro.kernel.qemu'):
+            argvs.append(selected + ['exec-out', 'getprop', prop])
+        argvs += [selected + ['exec-out', 'getenforce'], selected + ['exec-out', 'pm', 'path', runner.PACKAGE],
+            selected + ['exec-out', 'cat', apk], selected + ['exec-out', 'run-as', runner.PACKAGE, 'cat', elf],
+            selected + ['exec-out', 'run-as', runner.PACKAGE, elf, '--finite']]
+        child, native_owner = DeviceReceiptControls.observations(self, 0, 0, finite=True)
+        finite = self.built['finite_prefix'] + raw(child) + raw(native_owner)
+        stdout = [b'neutral inventory\n', b'arm64-v8a\n', b'neutral\n', b'leap\n', b'36\n', b'\n',
+                  b'Enforcing\n', path, self.built['apk'], self.built['elf'], finite]
+        for index, (label, argv, data) in enumerate(zip(runner.FINITE_LABELS, argvs, stdout)):
+            folder = output / 'commands' / f'{index:03}-{label}'; folder.mkdir()
+            (folder / 'stdout').write_bytes(data); (folder / 'stderr').write_bytes(b'')
+            start = 200 + index * 100
+            previous['commands'].append(dict(argv=argv, cwd=str(output), started_ns=start, ended_ns=start + 10,
+                deadline_ns=start + 15000000000, elapsed_ns=10, max_seconds=15, cleanup_seconds=3,
+                mutation=index == 10, client_fork_limit=0, returncode=0, pid=1000 + index,
+                timed_out=False, terminal_echild=True, process_group_empty=True, error=None,
+                cleanup_started_ns=None, cleanup_deadline_ns=None,
+                stdout=runner.read_file(folder / 'stdout', 2 << 20)[1], stderr=runner.read_file(folder / 'stderr', 2 << 20)[1]))
+        if change:change(previous)
+        for index, (label, record) in enumerate(zip(runner.FINITE_LABELS, previous['commands'])):
+            folder = output / 'commands' / f'{index:03}-{label}'
+            (folder / 'INTENT.json').write_bytes(raw({k: record[k] for k in runner.INTENT_FIELDS}))
+            (folder / 'RESULT.json').write_bytes(raw(record))
+        (output / 'RESULT.json').write_bytes(raw(previous))
+        request = dict(job_id='neutral-never-executed', launch_nonce='neutral', cwd=str(source), args=[
+            '--output', str(output), '--episode', args.episode, '--adb-server-pid', str(args.adb_server_pid),
+            '--adb-server-start', str(args.adb_server_start), '--device-inventory', str(args.device_inventory),
+            '--build-archive', str(args.build_archive), '--linux-artifact', str(args.linux_artifact),
+            '--source-manifest', str(manifest), '--source-manifest-sha256', source_sha,
+            '--retained-installation', str(args.retained_installation),
+            '--retained-installation-owner', str(args.retained_installation_owner)])
+        out = raw(dict(status='FAIL', claims=claims, command_count=11, lan_connection_count=0, report=str(output / 'RESULT.json')))
+        err = b'neutral old framing refusal, not a native execution\n'
+        ended = dict(job_id=request['job_id'], launch_nonce='neutral', exit_code=1, cancelled=False, timed_out=False,
+            output_complete=True, output_durable=True, log_errors={'stdout': None, 'stderr': None},
+            log_synced={'stdout': True, 'stderr': True}, log_truncated={'stdout': False, 'stderr': False},
+            log_bytes={s: {'seen': len(b), 'stored': len(b)} for s, b in [('stdout', out), ('stderr', err)]})
+        if owner_change:owner_change(ended)
+        started = dict(job_id=request['job_id'], launch_nonce='neutral')
+        owners = {'request.json': raw(request), 'owner-intent.json': raw(started), 'started.json': raw(started),
+            'child.json': raw({'fixture': 'never started'}), 'launch.json': raw({'fixture': 'never launched'}),
+            'exit.json': raw(ended), 'exit.witness.json': raw(dict(job_id=request['job_id'], launch_nonce='neutral',
+                exit_sha256=sha256(raw(ended)).hexdigest())), 'stdout.log': out, 'stderr.log': err}
+        for name, data in owners.items():(owner / name).write_bytes(data)
+        return dict(args=args, gate=gate, built=self.built, reader=reader, installation=installation,
+            inventory_pin=inventory_pin, artifact_pins=artifacts, result_pin=runner.pin(raw(previous)),
+            owner_pins={n: (len(d), sha256(d).hexdigest()) for n, d in owners.items()})
+
+    def admit(self, f):
+        with mock.patch.object(runner, 'RETAINED_FINITE_RESULT', f['result_pin']), \
+             mock.patch.object(runner, 'RETAINED_FINITE_OWNER_FILES', f['owner_pins']), \
+             mock.patch.object(runner.subprocess, 'Popen', side_effect=AssertionError('zero dispatch')):
+            return runner.retained_finite(**{k: f[k] for k in ('args', 'gate', 'built', 'reader',
+                'installation', 'inventory_pin', 'artifact_pins')})
+
+    def test_complete_neutral_prefix_is_repeatable_without_finite_dispatch(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = self.fixture(d); first = self.admit(f); self.assertEqual(first, self.admit(f))
+            self.assertEqual(len(first['files']), 59); self.assertEqual(len(first['directories']), 13)
+            self.assertFalse(first['finite_reexecuted']); self.assertTrue(first['original_failure_preserved'])
+            self.assertEqual(first['finite']['business_word_calls'], 36)
+
+    def test_neutral_files_never_satisfy_fixed_original_production_pins(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = self.fixture(d)
+            with self.assertRaises(ValueError):
+                runner.retained_finite(**{k: f[k] for k in ('args', 'gate', 'built', 'reader',
+                    'installation', 'inventory_pin', 'artifact_pins')})
+
+    def test_unknown_other_failure_or_lan_started_prefix_is_refused(self):
+        changes = [lambda r: r.update(status='UNKNOWN'), lambda r: r.update(error='other failure'),
+            lambda r: r.update(checks={'finite': {}}), lambda r: r.update(lan_exchanges=[{}]),
+            lambda r: r.update(ended_ns=r['original_deadline_ns'] + 1)]
+        for change in changes:
+            with tempfile.TemporaryDirectory() as d:
+                with self.assertRaises(ValueError):self.admit(self.fixture(d, change=change))
+
+    def test_original_owner_or_finite_command_unknown_cannot_continue(self):
+        for field, value in [('exit_code', True), ('exit_code', 0), ('timed_out', True),
+                             ('output_complete', False), ('output_durable', False)]:
+            with self.subTest(owner_field=field), tempfile.TemporaryDirectory() as d:
+                with self.assertRaises(ValueError):
+                    self.admit(self.fixture(d, owner_change=lambda r, k=field, v=value: r.update({k: v})))
+        for field, value in [('returncode', True), ('terminal_echild', False), ('process_group_empty', False),
+                             ('timed_out', True), ('max_seconds', 16), ('mutation', False), ('client_fork_limit', 1)]:
+            with self.subTest(command_field=field), tempfile.TemporaryDirectory() as d:
+                with self.assertRaises(ValueError):
+                    self.admit(self.fixture(d, change=lambda r, k=field, v=value: r['commands'][10].update({k: v})))
+
+    def test_full_finite_stream_and_physical_replacement_are_refused(self):
+        for mode in ('byte', 'replace', 'missing', 'symlink'):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as d:
+                f = self.fixture(d); p = f['args'].retained_finite / 'commands/010-original-36-finite-cases/stdout'
+                if mode == 'byte':p.write_bytes(p.read_bytes()[:-1] + b'!')
+                elif mode == 'missing':p.unlink()
+                else:
+                    new = Path(d) / 'substitute'; new.write_bytes(p.read_bytes())
+                    if mode == 'replace':new.replace(p)
+                    else:p.unlink(); p.symlink_to(new)
+                with self.assertRaises((ValueError, OSError)):self.admit(f)
+
+    def test_different_installation_or_device_or_package_is_refused(self):
+        for mode in ('installation', 'device', 'apk', 'episode', 'extra'):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as d:
+                f = self.fixture(d)
+                if mode == 'installation':f['installation'] = {**f['installation'], 'changed': True}
+                elif mode == 'device':f['gate'].serial = 'different'
+                elif mode == 'apk':f['gate'].report['installed']['apk']['sha256'] = '0' * 64
+                elif mode == 'episode':f['args'].episode = 'different'
+                else:(f['args'].retained_finite / 'commands/011-unrecorded').mkdir()
+                with self.assertRaises(ValueError):self.admit(f)
+
+    def actual_wiring(self, continuation):
+        tree = ast.parse(Path(runner.__file__).read_bytes())
+        run = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'run')
+        body = next(n.body for n in run.body if isinstance(n, ast.Try))
+        initial = next(n for n in body if isinstance(n, ast.Assign)
+                       and isinstance(n.targets[0], ast.Name) and n.targets[0].id == 'retained_finite_receipt')
+        branch = next(n for n in body if isinstance(n, ast.If) and isinstance(n.test, ast.Compare)
+                      and isinstance(n.test.left, ast.Attribute) and n.test.left.attr == 'retained_finite')
+        terminal = next(n for n in body if isinstance(n, ast.If) and isinstance(n.test, ast.Compare)
+                        and isinstance(n.test.left, ast.Name) and n.test.left.id == 'retained_finite_receipt')
+        bound = {'finite': {'fixture': 'retained exact result'}}; checker = mock.Mock(return_value=bound)
+        native = mock.Mock(return_value={'fixture': 'new finite result'})
+        gate = types.SimpleNamespace(report={'checks': {}, 'input_files': {}}, save=lambda: None,
+            adb=mock.Mock(return_value=(b'new native stdout', b'', {})))
+        namespace = dict(args=types.SimpleNamespace(retained_finite=Path('/neutral') if continuation else None),
+            gate=gate, built={'image': {}}, reader=types.SimpleNamespace(native_records=native),
+            retained_finite=checker, retained_installation_receipt={}, serial_pin={}, need=runner.need,
+            binary_remote='/neutral/elf', PACKAGE=runner.PACKAGE)
+        module = ast.Module(body=deepcopy([initial, branch, terminal]), type_ignores=[])
+        exec(compile(ast.fix_missing_locations(module), '<actual-finite-wiring-only>', 'exec'), namespace)
+        self.assertEqual(gate.adb.call_count, 0 if continuation else 1)
+        self.assertEqual(native.call_count, 0 if continuation else 1)
+        self.assertEqual(checker.call_count, 2 if continuation else 0)
+
+    def test_retained_finite_actual_branch_never_dispatches_again(self):
+        self.actual_wiring(True)
+
+    def test_fresh_finite_actual_branch_dispatches_once(self):
+        self.actual_wiring(False)
 
 
 if __name__ == '__main__':
