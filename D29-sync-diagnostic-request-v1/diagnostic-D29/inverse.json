@@ -1,0 +1,9 @@
+{
+  "replace_exact_once": "    command = [\"/usr/bin/strace\", \"-D\", \"-f\", \"--seccomp-bpf\", \"-qq\", \"-ttt\", \"-T\",\n               \"-e\", \"trace=execve,execveat,fsync,fdatasync\", \"-o\", str(trace), \"--\", *map(str, argv)]",
+  "restores": {
+    "bytes": 42626,
+    "git_blob": "0951785a6e540c24e4f763438be8f2af2f3936b0",
+    "sha256": "3dd26364d3ffddf3e1675754d3d352827707329679d9e6e234ad4da2cd8f6844"
+  },
+  "with": "    command = [\"/usr/bin/strace\", \"-D\", \"-f\", \"--seccomp-bpf\", \"-qq\",\n               \"-e\", \"trace=execve,execveat\", \"-o\", str(trace), \"--\", *map(str, argv)]"
+}

@@ -1,0 +1,70 @@
+{
+  "actual_timestamped_strace_executed": false,
+  "additional_two_synthetic_fsync_fdatasync_lines_preserve_all_exec_counts": true,
+  "all_51203_execveat_and_single_execve_still_admitted": true,
+  "all_original_returncode_stderr_and_exec_admission_guards_unchanged": true,
+  "elapsed_ns": 3256710780,
+  "full_native_call_identical_except_strace_argv": true,
+  "full_original_observer": {
+    "bytes": 394816,
+    "git_blob": "c427e9ee1f034e398eb6690c42878d28a855e7fd",
+    "sha256": "2bb6c7ef2aabe64531b69e62e4cf1e9647ad3b694f4deaedc6723a0c26241375"
+  },
+  "full_original_trace": {
+    "bytes": 11306074,
+    "git_blob": "40954cecba605311a7a87ec5cfb5d8ae4736f87f",
+    "sha256": "f132ac5a0fe78fd24393fca14b9bae57cec5c1d9fb314281c79554de827d3ebc"
+  },
+  "native_executed": false,
+  "negative_controls": [
+    {
+      "expected_rejection": "native product construction used an unexpected descendant",
+      "name": "reject_second_execve",
+      "rejected": true
+    },
+    {
+      "expected_rejection": "native product construction used an unexpected descendant",
+      "name": "reject_wrong_original_entry",
+      "rejected": true
+    },
+    {
+      "expected_rejection": "native product construction used an unexpected descendant",
+      "name": "reject_completed_execveat_without_AT_EMPTY_PATH",
+      "rejected": true
+    }
+  ],
+  "original_artifact": 15877606481,
+  "original_execve": 1,
+  "original_execveat": 51203,
+  "original_four_admission_AST_statements_executed_unchanged": true,
+  "original_full_lines": 110311,
+  "original_function": {
+    "bytes": 2652,
+    "git_blob": "fe05d0c5532b6b4886a04fe3267aa7420d499501",
+    "sha256": "c5e8ca526ff1ed3ada707c36aeb338a99c15dbf8ed5e6655d55b12132f7cf270"
+  },
+  "original_head": "ab64d469e4ea90e8196cc8e2c95c499dd3e90dd9",
+  "original_job": 145280170207,
+  "original_run": 47401314575,
+  "original_trace_zip_member": "hia-formal-cold.native-cold.observer/native-owner.exec.trace",
+  "passed_data_only": true,
+  "schema": "hepta.D29.strace-time-prefix-original-admission-data-review.v1",
+  "scope": "This proves compatibility of the exact original parser with the timestamp/duration decoration. It is source/data evidence, not an actual timestamped native run or new qualification.",
+  "source_after": {
+    "bytes": 42656,
+    "git_blob": "9d959c9c9ef1c1600a0c8351775b53f134c33f1a",
+    "sha256": "08659fd66654de740f093641ec2d3c7b543556a90679b91c1975ce24f83c8bb5"
+  },
+  "source_before": {
+    "bytes": 42626,
+    "git_blob": "0951785a6e540c24e4f763438be8f2af2f3936b0",
+    "sha256": "3dd26364d3ffddf3e1675754d3d352827707329679d9e6e234ad4da2cd8f6844"
+  },
+  "synthetic_complete_calls_given_duration": 51204,
+  "synthetic_decorated_full_trace": {
+    "bytes": 13854916,
+    "git_blob": "dd4cd98d033c2a9f821acff24b98d6623b1bf86f",
+    "sha256": "ba0e7aaa1ae28f9a47de6430c24a92038462b1474d8df2d57bc6ea1fe0ee7b80"
+  },
+  "synthetic_transformation": "Insert one decimal epoch timestamp after each original PID prefix; append one angle-bracket duration only to completed execve/execveat syscall lines. Preserve every original call, signal, unfinished/resumed record and every other byte."
+}
