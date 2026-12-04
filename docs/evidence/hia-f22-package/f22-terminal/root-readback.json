@@ -1,0 +1,148 @@
+{
+  "schema": "hepta.hia.f22-original-package-terminal.root-readback.v1",
+  "source": {
+    "head": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9",
+    "tree": "59f4552d0794d6c2a206624d8858bc62b90de410",
+    "files": 8597
+  },
+  "original": {
+    "job": "1a23fb6d127-e37d-80f6",
+    "returncode": 1,
+    "timed_out": false,
+    "complete": true,
+    "all_8597_source_files_unchanged": true,
+    "source_git_clean": true,
+    "cold_and_generation_index_unchanged": true,
+    "steps": [
+      {
+        "step": 7,
+        "status": "SUCCESS",
+        "outer_ns": 183432530744
+      },
+      {
+        "step": 8,
+        "status": "SUCCESS",
+        "outer_ns": 2674543384
+      },
+      {
+        "step": 9,
+        "status": "SUCCESS",
+        "outer_ns": 1573511563
+      },
+      {
+        "step": 10,
+        "status": "SUCCESS",
+        "outer_ns": 36198591015
+      },
+      {
+        "step": 11,
+        "status": "FAILURE",
+        "outer_ns": 989362419848
+      }
+    ],
+    "cold": {
+      "report_bytes": 261557,
+      "sha256": "54ff30d4be562255702feb1d1733335e9d74422457988038840341af50574c97",
+      "native_sources": 1897,
+      "phases": 60,
+      "nodes": 479882,
+      "seconds": 96.196155086,
+      "budget": 180,
+      "cleanup_seconds": 0.015659708,
+      "cleanup_budget": 3,
+      "generation_sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    },
+    "installed": {
+      "package_sha256": "c5db702a1e240ec9891842d3d436f0a28e9c25ad43d059f42786fdb9b3ae2ffd",
+      "files": 101,
+      "encoded_bytes": 83210893,
+      "extracted_file_bytes": 83206275
+    },
+    "package_result": {
+      "native_cli_publication_checks_passed": 377,
+      "artifact_capture_tests_passed": 6,
+      "agent_store_tests": 9,
+      "agent_store_pass": 7,
+      "agent_store_fail": 2,
+      "failing_methods": [
+        "test_public_worker_reopens_native_state_with_exact_replay",
+        "test_public_worker_accepts_store_via_existing_helper_profile"
+      ],
+      "error": "worker native helper selection must come only from its explicit pinned bundle",
+      "cause": "GITHUB_ENV inherited decoder and CNF manifest selectors into an explicit pinned-bundle worker suite."
+    }
+  },
+  "source_fix": {
+    "path": ".github/workflows/hia-core.yml",
+    "before_git_blob": "efa79ceeaed03d10e2d8ebeb4a57d47f43f543a4",
+    "after_git_blob": "7413ce5edf4776f751117c67de04562a85eb3e7f",
+    "changes": "Only unset HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST and HEPTA_HIA_CNF_MANIFEST for the original installed AgentStore suite invocation.",
+    "worker_guard_changed": false,
+    "test_bodies_changed": false,
+    "test_assertions_changed": false,
+    "original_per_call_timeouts_changed": false,
+    "product_commit_published": false
+  },
+  "diagnostic": {
+    "job": "1a23fe467a5-e37d-844a",
+    "tests": 9,
+    "passed": 9,
+    "test_seconds": 55.006,
+    "outer_ns": 55206650270,
+    "owner_budget": 180,
+    "cleanup_seconds": 0.015953389,
+    "cleanup_budget": 3,
+    "exitcode": 0,
+    "timed_out": false,
+    "observed_echild": true,
+    "remaining_children": [],
+    "checked_source_and_all_101_installed_file_pins_unchanged": true,
+    "python": "/usr/bin/python3",
+    "python_version": "3.14.4",
+    "original_interpreter_path_preserved": false,
+    "reason": "Original F18 package-venv-v1 directory no longer exists. This explicit-system-Python diagnostic does not qualify the whole original package environment."
+  },
+  "pretest_failures": [
+    {
+      "version": 1,
+      "job": "1a23fd02dae-e37d-8311",
+      "reason": "Diagnostic compared encoded package bytes with sum of extracted file bytes; failed before tests."
+    },
+    {
+      "version": 2,
+      "job": "1a23fe17b08-e37d-8413",
+      "reason": "Original F18 venv executable absent; owner qualification_started=false."
+    },
+    {
+      "version": 3,
+      "job": "1a23fe29b44-e37d-8424",
+      "reason": "Exact old PATH no longer resolves python; pretest assertion failed."
+    }
+  ],
+  "whole_original_package_qualified": false,
+  "whole_worker_qualified": false,
+  "whole_original_ci_qualified": false,
+  "all_blockers_closed": false,
+  "main_changed": false,
+  "production_activated": false,
+  "next": "Fix the missing original independent constructor-oracle producer, merge the exact selector-scope workflow fix with the reviewed source successor, create an owned Python environment, and rerun complete original cold/package/install gates.",
+  "tail_diagnostic": {
+    "job": "1a23feb3351-e37d-84e0",
+    "seconds": 8.700393565,
+    "commands": 5,
+    "passed_commands": 4,
+    "failed_command": "nominal-constructor",
+    "original_internal_timeouts_unchanged": true,
+    "diagnostic_each_command_cap": 180,
+    "diagnostic_total_cap": 900,
+    "cleanup_seconds": 3,
+    "all_owners_complete": true,
+    "all_owners_observed_echild": true,
+    "all_owned_children_reaped": true,
+    "source_and_installed_package_unchanged": true,
+    "original_interpreter_path_preserved": false,
+    "failure": "original constructor test oracle image owner.image.bin is absent from core-edit/nominal-constructor",
+    "product_behavior_failure_not_yet_inferred": true,
+    "whole_original_package_qualified": false
+  }
+}
