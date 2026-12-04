@@ -30,7 +30,7 @@ def write_elf_object(code, symbols, relocations, *, text_alignment=16):
 
     ``symbols`` is a list of ``{name, offset, size, global}`` records. Private
     implementation functions must have ``global=False``. ``relocations`` is a
-    list of ``{offset, symbol, type: 4, addend: -4}`` records naming BL instructions. Input order does not affect symbol or relocation table ordering.
+    list of ``{offset, symbol, type: 283, addend: 0}`` records naming BL instructions. Input order does not affect symbol or relocation table ordering.
     """
     if type(text_alignment) is not int or text_alignment not in {16, 32, 64}:
         raise MachineObjectError("unreviewed text section alignment")

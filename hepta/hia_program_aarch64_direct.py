@@ -66,6 +66,8 @@ class HIAProgramAArch64Machine:
     function_frames: tuple[tuple[str, int], ...]
     machine_plan_sha256: str | None = None
     foreign_buffer_exports: tuple[tuple[str, int], ...] = ()
+    input_execution_bytes: bytes = b""
+    source_identity_scope: str = "declared-primitive-policy-a64-emitter-and-object-checkers.v1"
 
 def _words(typ):
     return 2 if typ in BYTE_RESOURCES else 1
@@ -613,10 +615,18 @@ class _Emitter:
 
 
 def _implementation_identity():
+    """Identify declared Python policies, emitters and object checkers.
+
+    The interpreter, standard library, import machinery and the source loader's
+    POSIX I/O capabilities remain the explicit trusted host boundary. Actual
+    selected input mappings are recorded separately in input_execution_bytes.
+    Neither field asserts semantic refinement of operator-selected native code.
+    """
     from .hia_loaded_source import loaded_source_identity
+    from .hia_verified_input_identity import INPUT_SOURCE_FILES
     files = ("hia_machine_aarch64_direct.py", "hia_machine_aarch64_elf.py",
-             "hia_program_aarch64_direct.py", "hia_schema.py", "hia_program.py",
-             "hia_capability_flow.py", "hia_opcodes.py", "hia_json_preflight.py")
+             "hia_program_aarch64_direct.py", "object_symbols.py",
+             "object_structure.py", "hia_default_native.py", *INPUT_SOURCE_FILES)
     identity = loaded_source_identity(__name__, files)
     return sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -627,8 +637,12 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
 
     Plan and foreign-buffer ABI extensions are deliberately explicit refusals;
     the x86-only machine-plan format is never reinterpreted as an A64 plan.
+    A caller-owned admission callable has no declared input-source binding in
+    this reference profile. It must not replace the complete current verifier.
     """
-    from .hia_program import VerifiedProgram, verify_program
+    from .hia_program import VerifiedProgram, verify_program, _VERIFIED_ADMISSION
+    from .hia_verified_input_identity import input_execution_scope
+    from .hia_json_preflight_native import _CURRENT_CHECKER_IMAGE_OBSERVERS
     from .object_symbols import inspect_object_symbols
     if target != TARGET:
         _reject("this explicit backend requires the Linux AArch64 LP64 target", "E_HIA_PROGRAM_TARGET")
@@ -638,22 +652,42 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
         _reject("an immutable VerifiedProgram is required")
     if program.structured_bytes is not None:
         _reject("this profile requires explicit primitive Core; nominal lowering is a separate owner")
+    if _VERIFIED_ADMISSION.get() is not None:
+        _reject("a caller-owned admission callable is outside this reference profile")
     before = _implementation_identity()
-    checked = verify_program(program)
-    if checked.canonical_bytes != program.canonical_bytes or checked.input_sha256 != program.input_sha256:
-        _reject("verified Core identity changed", "E_HIA_PROGRAM_ORIGIN")
-    emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints)
-    text, obj = emitter.render()
-    if len(obj) > MAX_ARTIFACT_BYTES:
-        _reject("AArch64 object exceeds the retained artifact bound")
-    exports = tuple(sorted(emitter.exports))
-    inventory = inspect_object_symbols(obj, "ELF64", 183)
-    if inventory.get("defined") != frozenset(exports) or not inventory.get("undefined", frozenset()) <= IMPORTS:
-        _reject("AArch64 object import/export inventory differs from the closed ABI")
-    if _implementation_identity() != before:
-        _reject("loaded verifier/emitter source changed during emission", "E_HIA_PROGRAM_STALE")
-    return HIAProgramAArch64Machine(obj, text, sha256(obj).hexdigest(), checked.sha256,
-        before, exports, PROFILE, target, checked.input_sha256, tuple(emitter.frames))
+    with input_execution_scope() as input_scope:
+        # Explicit/pinned helpers already notify the input observer. Package
+        # defaults notify the current-image observer before their admit call.
+        # Observe both without dropping an outer proof's existing callbacks.
+        def observe_current(manifest, source, schema, factory, selected, origin):
+            input_scope.observe(manifest, source, schema, factory, selected)
+        observer_token = _CURRENT_CHECKER_IMAGE_OBSERVERS.set(
+            (*_CURRENT_CHECKER_IMAGE_OBSERVERS.get(), observe_current))
+        try:
+            checked = verify_program(program)
+            if (checked.canonical_bytes != program.canonical_bytes
+                    or checked.input_sha256 != program.input_sha256):
+                _reject("verified Core identity changed", "E_HIA_PROGRAM_ORIGIN")
+            emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints)
+            text, obj = emitter.render()
+            if len(obj) > MAX_ARTIFACT_BYTES:
+                _reject("AArch64 object exceeds the retained artifact bound")
+            exports = tuple(sorted(emitter.exports))
+            inventory = inspect_object_symbols(obj, "ELF64", 183)
+            if (inventory.get("defined") != frozenset(exports)
+                    or not inventory.get("undefined", frozenset()) <= IMPORTS):
+                _reject("AArch64 object import/export inventory differs from the closed ABI")
+            object_digest, core_digest = sha256(obj).hexdigest(), checked.sha256
+            input_digest = checked.input_sha256
+            if _implementation_identity() != before:
+                _reject("loaded verifier/emitter source changed during emission", "E_HIA_PROGRAM_STALE")
+            input_execution = json.dumps(input_scope.finish(), sort_keys=True,
+                separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+            return HIAProgramAArch64Machine(obj, text, object_digest, core_digest,
+                before, exports, PROFILE, target, input_digest, tuple(emitter.frames),
+                input_execution_bytes=input_execution)
+        finally:
+            _CURRENT_CHECKER_IMAGE_OBSERVERS.reset(observer_token)
 
 
 from .hia_loaded_source import register_loaded_module as _register_loaded_source

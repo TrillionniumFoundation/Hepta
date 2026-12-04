@@ -1,0 +1,71 @@
+{
+  "schema": "hepta.hia.aarch64-direct-independent-source-review.v1",
+  "source_only": true,
+  "reviewed_sources": {
+    "hepta/hia_machine_aarch64_direct.py": {
+      "bytes": 12348,
+      "git_blob": "d331173077dd084033043cc3ccd322284cd349e9",
+      "sha256": "03e77579783c19733b7106091597e16fd62c28cbc670df220117d579e2b226d9"
+    },
+    "hepta/hia_machine_aarch64_elf.py": {
+      "bytes": 7371,
+      "git_blob": "81b42f662085f8f667c04f452c21ee5219d7e17d",
+      "sha256": "7b7ba9494272d72b30dde088ff6464bb01bb779ddc1d851841c380360990cff6"
+    },
+    "hepta/hia_program_aarch64_direct.py": {
+      "bytes": 31204,
+      "git_blob": "94a1c43fcc6be087a80cec85e119e83cf214382e",
+      "sha256": "b315e3c4ef6e536d483ce65d00b25ece40d03f3d39073ebd79f3187f4bf8adf9"
+    }
+  },
+  "reviewed_parent": "2a03549ad6e9a6bf616a182b3888d10bdb2e134b",
+  "source_review_scope": [
+    "Complete three production files",
+    "Retained input/verifier and object-inspection dependency source",
+    "AAPCS64 caller/callee register and frame discipline",
+    "Flag and multiplication/division lowering",
+    "CALL26 and ELF64 symbol/section construction",
+    "Typed refusals and implementation/input identity scope"
+  ],
+  "reviewed_design_points": [
+    "Caller registers x0-x13 and private x14-x17 scratch; x18 and x19-x28 are not emitted. FP/LR paired frame record and 16-byte SP alignment are retained through every call.",
+    "Scalar wrapper stages x0-x7 before clobbering them, reads later arguments at FP+16, and normalizes narrow incoming integer/bool values.",
+    "Unsigned ADD failure maps carry-set while SUB/CMP map borrow to carry-clear; signed multiply compares SMULH with the sign extension of the low result. Division guards zero and signed minimum/-1 before SDIV.",
+    "B.cond inverse-and-skip precedes a B26 fixup under the 16 MiB text bound; CALL26 is 283 with zero addend and an aligned zero-immediate BL placeholder.",
+    "ELF64 machine183, local mapping symbol, nonexecuting stack section, bounded exact record keys/ranges and duplicate/overlap refusal remain explicit.",
+    "Primitive Core is reverified and immutable canonical/input identity compared before emission. Unsupported target, machine-plan, foreign-buffer wrapper, schema/type/opcode and public resource ABI are refused."
+  ],
+  "findings": [
+    {
+      "id": "A64-DOC-1",
+      "severity": "documentation",
+      "path": "hepta/hia_machine_aarch64_elf.py",
+      "finding": "write_elf_object docstring still states x86 type 4/addend -4, while the implementation correctly requires AArch64 type283/addend0.",
+      "status": "sent_to_author_pending_new_source_review"
+    },
+    {
+      "id": "A64-IDENTITY-1",
+      "severity": "source_identity_scope",
+      "path": "hepta/hia_program_aarch64_direct.py",
+      "finding": "The implementation map has eight listed Python files plus loaded_source. Actual object_symbols/object_structure execution and primitive input dispatch dependencies are outside that map. It must not be represented as the full execution closure.",
+      "status": "author_accepted_fix_separate_input_execution_scope_and_object_source_binding_pending"
+    }
+  ],
+  "authoritative_references": [
+    "https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst",
+    "https://github.com/ARM-software/abi-aa/blob/main/aaelf64/aaelf64.rst"
+  ],
+  "confirmed_by_this_review": {
+    "complete_source_read": true,
+    "git_blob_identity_recomputed_locally": true,
+    "source_bytes_sha256_recomputed_locally": true,
+    "generated_code_executed": false,
+    "arm_emulator_executed": false,
+    "arm_hardware_executed": false,
+    "abi_semantics_qualified": false,
+    "source_identity_followup_qualified": false,
+    "ai395_or_rog_compute_used": false,
+    "active_d749_2a_source_changed": false
+  },
+  "conclusion": "No other blocking instruction/ABI defect was identified by this static review. The two findings above remain attached to these exact source bytes; changes require review of the new source. Existing emulator test claims were not re-executed by this reviewer."
+}
