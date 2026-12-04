@@ -1,0 +1,289 @@
+{
+  "schema": "hepta.f23.bootstrap-context-independent-static-review.v1",
+  "source": {
+    "commit": "9bc700ad066756e89f02071f6796804fd7fb21d9",
+    "tree": "3bec677c931562458f2351f4bb98c9ef02bd0c32"
+  },
+  "scope": {
+    "source_and_existing_data_only": true,
+    "native_executed": false,
+    "product_changed": false,
+    "original_failure_reclassified": false,
+    "qualification_granted": false
+  },
+  "conclusion": "Original rc74 remains OPEN. Existing data confines its first rejection to the bootstrap outer path after the successful inner owner and before a successful final build.receipt creation, subject to the explicit no-unobserved-external-deletion qualification. The successful direct bootstrap has materially different launch context and cannot identify the original failed predicate.",
+  "original": {
+    "stage_receipt": {
+      "path": "rog-original/00-bootstrap.receipt",
+      "bytes": 128,
+      "sha256": "d6747551492de8d6caa6c2b635341e06664f397fd137b845f7d2fd9bd09dd0c6",
+      "magic": "HIASBR01",
+      "child_exit": 74,
+      "reason": 0,
+      "raw_wait_status": 18944,
+      "pid": 3694797,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "elapsed_ns": 45770288229,
+      "leader_reaped": 1
+    },
+    "inner_owner": {
+      "path": "rog-original/toolchain/process-owner.receipt",
+      "bytes": 464,
+      "sha256": "0d41aabc59d54548744690993e5f8ecd652aeec758bd2150ddb41243c02223f8",
+      "magic": "HIACOR01",
+      "status": 0,
+      "owner_pid": 3695086,
+      "parent_pid": 3694797,
+      "child_pid": 3695087,
+      "child_exit": 0,
+      "timeout": 0,
+      "start_ns": 413102608520301,
+      "deadline_ns": 413282608520301,
+      "reported_ns": 413135331617566,
+      "elapsed_ns": 32723097265,
+      "cleanup_elapsed_ns": 15700919,
+      "qualification_seconds": 180,
+      "cleanup_seconds": 3
+    },
+    "trace_chain": [
+      {
+        "pid": 3694665,
+        "role": "native distribution coordinator",
+        "exec_environment_count": 4
+      },
+      {
+        "pid": 3694796,
+        "role": "native HIASUB03 wheel owner",
+        "image_fd": 16,
+        "exec_environment_count": 0
+      },
+      {
+        "pid": 3694797,
+        "role": "outer bootstrap",
+        "image_fd": 15,
+        "exec_environment_count": 4,
+        "actual_exit": 74
+      },
+      {
+        "pid": 3695086,
+        "role": "inner native cold process owner",
+        "image_fd": 14,
+        "exec_environment_count": 0,
+        "actual_exit": 0
+      },
+      {
+        "pid": 3695087,
+        "role": "internal bootstrap",
+        "image_fd": 15,
+        "exec_environment_count": 6,
+        "actual_exit": 0
+      }
+    ],
+    "budget": {
+      "outer_development_observer_seconds": 756,
+      "native_stage_seconds": 360,
+      "native_stage_cleanup_seconds": 3,
+      "native_inner_seconds": 180,
+      "native_inner_cleanup_seconds": 3,
+      "timeout_observed": false
+    }
+  },
+  "direct_diagnostic": {
+    "driver_git_blob": "0d068a23ed3cdcdb0cbf35a6a61fef00b1214930",
+    "driver_bytes": 18318,
+    "driver_sha256": "2e11a5dbd30b75af86537257c2404c9fe92551a283fd161537edb4c6d0f26caf",
+    "request_git_blob": "958a85ceb38e823151e0597c0884c1e04e1b26f6",
+    "result_sha256": "f22e02b122a026af78ea6431e8393a71bdfbf3d78304a014d9bf84aa61d51464",
+    "wall_elapsed_ns": 52788432687,
+    "actual_exit": 0,
+    "qualification_seconds": 180,
+    "cleanup_seconds": 3,
+    "native_inner_seconds": 180,
+    "native_inner_cleanup_seconds": 3,
+    "entry_image_sha256": "1d7844558cd0bb55d497586c0f2c73d0a5043722fd33fca29d70d6c72e7a63d9",
+    "final_stdout_bytes": 128,
+    "final_stdout_sha256": "fbb0abcd2ed222c73ad63750622c738c005a408ff3bb77137a653a1238ff1b35",
+    "observed_inner_stdout_sha256": "8c0040f053693bbea4ba1e75130bc12bfeec6fb3ba0b405acfec99f7e6afec4b",
+    "original_failed_67_files_unchanged": true,
+    "source_8599_files_unchanged": true
+  },
+  "contexts": [
+    {
+      "dimension": "call hierarchy",
+      "original": "development observer -> native coordinator -> native HIASUB03 owner -> outer bootstrap -> native inner owner -> internal builder",
+      "diagnostic": "hosted original process owner -> single-PID strace -> Python fd-exec launcher -> outer bootstrap -> native inner owner -> internal builder",
+      "significance": "The diagnostic omits the coordinator and stage wrapper; wrapper-context equivalence was not demonstrated."
+    },
+    {
+      "dimension": "argv/environment",
+      "original": "Seven bootstrap arguments, source/bootstrap/output paths. Exactly PATH=, LANG=C, LC_ALL=C, TZ=UTC.",
+      "diagnostic": "Same seven-argument schema and exact four environment values; fresh output path.",
+      "significance": "No evidence supports differing PATH/locale or bootstrap image bytes as the cause. Output-path/inode identity intentionally differs."
+    },
+    {
+      "dimension": "cwd",
+      "original": "HIASUB03 child fchdir to coordinator output root from request fd",
+      "diagnostic": "run_owned cwd=source; launcher does not replace it",
+      "significance": "Actual launch-context difference. Source/bootstrap/output arguments are absolute and most capture operations use opened directory fds; cwd difference alone is not a demonstrated cause."
+    },
+    {
+      "dimension": "stdio",
+      "original": "stdin sealed empty memfd rewound to zero; stdout/stderr are owner-drained pipes",
+      "diagnostic": "stdin inherited from hosted owner DEVNULL; stdout/stderr dup2 to O_APPEND regular files",
+      "significance": "Actual descriptor-type difference. Missing build.receipt places the observed original failure before normal stdout receipt emission; a final stdout pipe write failure is not supported as first cause."
+    },
+    {
+      "dimension": "signals/session/resource limits",
+      "original": "native child sets PDEATHSIG KILL, checks parent identity, clears signal mask, setsid, installs default SIGPIPE/SIGXFSZ dispositions, RLIMIT_CORE=0; memory limit field is zero",
+      "diagnostic": "Python launch_image does not perform these same explicit resets; hosted owner has its own supervisor/session structure",
+      "significance": "Static launch differences, not proof of the original effective signal dispositions or signal delivery. No timeout/interruption is recorded in original receipts."
+    },
+    {
+      "dimension": "non-stdio descriptors",
+      "original": "close_range(3, UINT_MAX, CLOSE_RANGE_CLOEXEC), no explicit extra descriptor extension for this bootstrap request; image fd consumed by execveat",
+      "diagnostic": "hosted Popen close_fds; image memfd CLOEXEC; fd execution; exact captured image bytes checked",
+      "significance": "Different numeric fd values are expected and do not independently establish a bug."
+    },
+    {
+      "dimension": "tracing",
+      "original": "strace -D -f --seccomp-bpf -qq -e trace=execve,execveat",
+      "diagnostic": "strace -qq -ttt -T -v -s256 -xx -yy for a broad syscall set, without -f/-ff/-D",
+      "significance": "Different process topology and timing overhead. The direct diagnostic does not trace descendant compilation; it is not a same-context performance comparison."
+    }
+  ],
+  "source_boundaries": [
+    {
+      "function": "outer_owner",
+      "author": "tools/generate_hia_cold_build_entry.py",
+      "phases": "614..620",
+      "checks": [
+        "owner receipt size/header and PID/request bindings",
+        "inner stderr size exactly zero",
+        "inner stdout size exactly 128, sealing and complete readback",
+        "HIATBIK1 version/stage/source/tool counts, manifest sizes/source hash"
+      ],
+      "remaining_gap": "The original outer process's actual inner stdout 128 bytes and private expected state were not preserved. A structural check of the persistent 464-byte owner does not prove that every original in-memory guard passed."
+    },
+    {
+      "function": "postverify",
+      "author": "tools/generate_hia_cold_build_entry.py",
+      "phases": "700..717",
+      "checks": [
+        "recapture all seven bootstrap roots, the running self-image, and all 1897 source inputs",
+        "original_unchanged full size/hash and selected raw stat identity fields",
+        "source/tool manifest recapture, declared sizes and tool-manifest structure",
+        "47 installed tools full hash/size/mode/uid"
+      ],
+      "remaining_gap": "Postfailure full 47-tool equality and later same source bytes are current observations, not an at-failure snapshot."
+    },
+    {
+      "function": "capture_stable/original_unchanged",
+      "author": "tools/generate_hia_cold_build_entry.py",
+      "details": "capture_stable compares raw stat bytes 0..55 and 88..119; original_unchanged compares size/hash plus raw stat 0..39 and 88..119. Access-time bytes 72..87 are excluded.",
+      "exclusions": [
+        "atime changes alone cannot explain these comparisons",
+        "strace decoded fstat fields do not preserve unnamed raw stat padding",
+        "No raw-padding fault or concurrent mutation is established by current evidence"
+      ]
+    },
+    {
+      "function": "outer_complete",
+      "author": "tools/generate_hia_cold_build_entry.py",
+      "phases": "1500..1508",
+      "details": "Create build.receipt with O_EXCL/O_NOFOLLOW, then write, fsync, full readback, chmod, close, directory fsync, owner receipt chmod, finally stdout emission. No later unlink exists.",
+      "inference": "With no evidence of an external deleter, a missing build.receipt excludes a first failure after its successful create. Its create syscall itself remains possible."
+    }
+  ],
+  "remaining_hypotheses": [
+    {
+      "id": "H1",
+      "hypothesis": "Original owner or inner-stdout readback/guard rejection",
+      "status": "possible; original persistent owner is structurally consistent, but original inner128/actual expected request memory were not captured",
+      "minimum_discriminator": "Original bootstrap postwait fstat/pread/fcntl results and complete returned inner128, with descriptor lifetime mapping."
+    },
+    {
+      "id": "H2",
+      "hypothesis": "A transient syscall or source/self-image identity failure during recapture",
+      "status": "possible; no original failing syscall/asset index retained",
+      "minimum_discriminator": "Original bootstrap last successful/failed postwait syscall, exact opened input path or asset index, and expected/observed raw stat if a pure comparison is implicated."
+    },
+    {
+      "id": "H3",
+      "hypothesis": "Manifest/tool postverification or final receipt-create failure",
+      "status": "possible; later 47-tool observation weakens only persistent mismatch hypotheses",
+      "minimum_discriminator": "Original bootstrap manifest/tool open/read/stat results and build.receipt O_EXCL openat return."
+    },
+    {
+      "id": "H4",
+      "hypothesis": "Launch-context-specific behavior caused by cwd/stdio/signals/parent",
+      "status": "a set of real differences, not a diagnosed cause",
+      "minimum_discriminator": "Repeat only the already authorized original coordinator context with additional narrowly reviewed observation; a direct bootstrap pass cannot discriminate it."
+    }
+  ],
+  "next_original_observation": {
+    "execution_performed_by_this_review": false,
+    "preserve": [
+      "same frozen source and executable bytes",
+      "coordinator and HIASUB03 stage owner rather than a replacement launcher",
+      "same argv schema, exact four environment values, request cwd and stdin/pipe types",
+      "original 360+3 stage, 180+3 inner, and 756 outer budgets",
+      "fresh owned output under original creation rules; retain every failed result"
+    ],
+    "minimal_evidence": [
+      "keep original exec trace and original 128/464 receipts",
+      "identify outer bootstrap PID from original exec record, retain its wait completion and postwait filesystem/readback return values through exit",
+      "retain complete inner128 where observed; never synthesize missing original bytes",
+      "retain descriptor lifetimes using numeric fd plus open/dup/close epochs; do not identify a reused fd solely by number",
+      "retain the actual errno or pure-check boundary before rc74 and exact path/index"
+    ],
+    "observer_scope": "Augment the existing externally traced original invocation rather than attaching a competing ptracer to an already traced process. A reviewed limited syscall selection can cover wait4/openat/fstat/fcntl/memfd_create/sendfile/pread64/read/write/pwrite64/fsync/fchmod/close/exit. Avoid -yy expansion when numeric descriptor lifetime evidence suffices. Broad -f tracing of descendants has nonzero cost; do not call its timings unperturbed qualification.",
+    "if_pure_comparison_remains": "Decoded strace stat output cannot establish unnamed raw stat-byte equality. A separately reviewed failure-only producer receipt could record original phase, syscall result, asset/tool index, complete compared fields, and expected/actual pins before exit. This report does not implement or execute such a change.",
+    "forbidden_inference": "No phase, syscall errno, race, hardware cause or source mismatch is claimed without observed original data."
+  },
+  "source_pins": [
+    {
+      "path": "tools/build_hia_native_distribution.py",
+      "git_blob": "0951785a6e540c24e4f763438be8f2af2f3936b0",
+      "bytes": 42626,
+      "sha256": "3dd26364d3ffddf3e1675754d3d352827707329679d9e6e234ad4da2cd8f6844"
+    },
+    {
+      "path": "tools/generate_hia_native_distribution_entry.py",
+      "git_blob": "f80c598ca124cd3d6a8aa0499cee1d2bdac92b2b",
+      "bytes": 82194,
+      "sha256": "c38355a798077ece8b916697106eb99e904db8106bf69bc396a5025c4ee802be"
+    },
+    {
+      "path": "tools/generate_hia_subprocess_wheel.py",
+      "git_blob": "a548e534a86d6d67682af31c0c657a4626a38f8a",
+      "bytes": 3542,
+      "sha256": "c60dc5501287ed836ae8158d177f0256c5e9623d2fc4be66f690ce43402e8d8f"
+    },
+    {
+      "path": "tools/generate_hia_subprocess.py",
+      "git_blob": "0a62c83f75cd09333f9bb6ff453811253786df85",
+      "bytes": 24405,
+      "sha256": "759771fe3446a36a51cac901aa1c3240031864c38b4d49e38d6527236db3002e"
+    },
+    {
+      "path": "tools/generate_hia_cold_build_entry.py",
+      "git_blob": "40b0ac7df8a02c7ada0d288192edb4c2a362e537",
+      "bytes": 60171,
+      "sha256": "03780d92c1670159c1f5931eb8680041a2a3de1c94aee02668c96c29a1317d5b"
+    },
+    {
+      "path": "tools/generate_hia_cold_cli.py",
+      "git_blob": "567086857a63d843b19482dd4d61dc928221ae42",
+      "bytes": 45124,
+      "sha256": "9e0ff0d0619280a83edc623d1a741585ad729c702cd7bbbc643dcc889f7850ab"
+    },
+    {
+      "path": "tools/hia_selfhost_process_owner.py",
+      "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+      "bytes": 17601,
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+    }
+  ],
+  "source_custody_note": "Original product sources are exact F23 Git objects. Diagnostic driver and request were recovered by root from full retained function-store content, uploaded and freshly read back after the local reset. Original raw ROG data remains in root's separately preserved packet; this report never substitutes a later diagnostic packet for original failure bytes. The initial local root copy of build_hia_native_distribution.original.py had one extra trailing newline (42627 bytes). Independent verification detected it and replaced only this review's owned copy with the full exact 42626-byte Git blob; all substantive source lines were unchanged. The shared root copy was left untouched."
+}

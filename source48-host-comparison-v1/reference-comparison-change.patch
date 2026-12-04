@@ -1,0 +1,129 @@
+--- a/hepta/hia_program_runtime.py
++++ b/hepta/hia_program_runtime.py
+@@ -333,9 +333,31 @@
+             result = [_wrap(~args[0], typ)]
+         elif op.startswith("compare."):
+             a, b = args
+-            result = [{"compare.eq": a == b, "compare.ne": a != b,
+-                       "compare.lt": a < b, "compare.le": a <= b,
+-                       "compare.gt": a > b, "compare.ge": a >= b}[op]]
++            # Exact built-in integers have no comparison callbacks. Other
++            # values and opcode objects retain all six original comparisons.
++            if (().__class__.__class__(op) is "".__class__
++                    and ().__class__.__class__(a) is (0).__class__
++                    and ().__class__.__class__(b) is (0).__class__):
++                if op == "compare.eq":
++                    result = [a == b]
++                elif op == "compare.ne":
++                    result = [a != b]
++                elif op == "compare.lt":
++                    result = [a < b]
++                elif op == "compare.le":
++                    result = [a <= b]
++                elif op == "compare.gt":
++                    result = [a > b]
++                elif op == "compare.ge":
++                    result = [a >= b]
++                else:
++                    result = [{"compare.eq": a == b, "compare.ne": a != b,
++                               "compare.lt": a < b, "compare.le": a <= b,
++                               "compare.gt": a > b, "compare.ge": a >= b}[op]]
++            else:
++                result = [{"compare.eq": a == b, "compare.ne": a != b,
++                           "compare.lt": a < b, "compare.le": a <= b,
++                           "compare.gt": a > b, "compare.ge": a >= b}[op]]
+         elif op == "bool.not":
+             result = [not args[0]]
+         elif op == "bool.and":
+--- a/hepta/hia_reference_runtime_sources.py
++++ b/hepta/hia_reference_runtime_sources.py
+@@ -13,12 +13,13 @@
+ OPCODE_MEMBERSHIP_SHA256 = "62d6f1a120f89c4bc1699fe9b305eda63ee10a41111c50a200f4ddbbaf208f8d"
+ CURRENT_PREPARED_RUNTIME_SHA256 = '76f184195ffc37dab2e327a2170e0999aa51349b9e1f62475084719d675686f4'
+ CURRENT_OPCODE_MEMBERSHIP_SHA256 = '639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca'
+-PACKAGE_SCALAR_SHA256 = CURRENT_OPCODE_MEMBERSHIP_SHA256
+-PACKAGE_LEDGER_RUNTIME_SHA256S = frozenset((PACKAGE_LEDGER_SHA256, PACKAGE_LEDGER_BORROWED_SHA256, PACKAGE_BULK_SHA256, PACKAGE_GRAPH_SHA256, OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256))
++CURRENT_COMPARISON_SHA256 = '645cf0443eca4d4d15580a2bc59b6c3e66e31df6be67b87b8cc58e34a41aa2e7'
++PACKAGE_SCALAR_SHA256 = CURRENT_COMPARISON_SHA256
++PACKAGE_LEDGER_RUNTIME_SHA256S = frozenset((PACKAGE_LEDGER_SHA256, PACKAGE_LEDGER_BORROWED_SHA256, PACKAGE_BULK_SHA256, PACKAGE_GRAPH_SHA256, OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256, CURRENT_COMPARISON_SHA256))
+ PACKAGE_SCALAR_DISPATCH_SHA256S = frozenset((
+     INITIAL_PACKAGE_SCALAR_SHA256, PACKAGE_ALLOCATION_SHA256, PACKAGE_LEDGER_SHA256,
+     PACKAGE_BORROWED_SHA256, PACKAGE_LEDGER_BORROWED_SHA256, PACKAGE_BULK_SHA256, PACKAGE_GRAPH_SHA256,
+-    OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256,
++    OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256, CURRENT_COMPARISON_SHA256,
+ ))
+ RESOURCE_RUNTIME_SHA256S = PACKAGE_SCALAR_DISPATCH_SHA256S | {TYPED_RESOURCE_SHA256, PACKAGE_INTEGER_SHA256}
+ WORD_RUNTIME_SHA256 = "db118314608168799a0d2c1210cec04ba38981a329e8da6cf4debcd07b267aa0"
+@@ -249,7 +250,10 @@
+ _CURRENT_PREPARED_RUNTIME_INVERSE = ((285, 289, b''), (987, 1001, b''))
+ _CURRENT_OPCODE_MEMBERSHIP_INVERSE = ((300, 305, b'        elif op in {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}:\n'),)
+ 
++_CURRENT_COMPARISON_INVERSE = ((333, 360, b'        elif op.startswith("compare."):\n            a, b = args\n            result = [{"compare.eq": a == b, "compare.ne": a != b,\n                       "compare.lt": a < b, "compare.le": a <= b,\n                       "compare.gt": a > b, "compare.ge": a >= b}[op]]\n'),)
++
+ _PACKAGE_PREDECESSORS = {
++    CURRENT_COMPARISON_SHA256: (CURRENT_OPCODE_MEMBERSHIP_SHA256, _CURRENT_COMPARISON_INVERSE),
+     CURRENT_PREPARED_RUNTIME_SHA256: (PACKAGE_GRAPH_SHA256, _CURRENT_PREPARED_RUNTIME_INVERSE),
+     CURRENT_OPCODE_MEMBERSHIP_SHA256: (CURRENT_PREPARED_RUNTIME_SHA256, _CURRENT_OPCODE_MEMBERSHIP_INVERSE),
+     OPCODE_MEMBERSHIP_SHA256: (PACKAGE_GRAPH_SHA256, _OPCODE_MEMBERSHIP_INVERSE),
+--- a/hepta/hia_program_runtime_dispatch.py
++++ b/hepta/hia_program_runtime_dispatch.py
+@@ -15,7 +15,7 @@
+ from . import hia_program_runtime as _runtime
+ from . import hia_program_runtime_prepared as _metadata
+ 
+-_RUNTIME_SHA256 = "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"
++_RUNTIME_SHA256 = "645cf0443eca4d4d15580a2bc59b6c3e66e31df6be67b87b8cc58e34a41aa2e7"
+ _RUNTIME_PATH = Path(__file__).resolve().with_name("hia_program_runtime.py")
+ _RUNTIME_BYTES = _RUNTIME_PATH.read_bytes()
+ _MACHINE = _runtime._Machine
+@@ -162,11 +162,37 @@
+ 
+ def _comparison_body(branch, opcode):
+     """Specialize only exact int operands; retain the complete old fallback."""
+-    if (len(branch) != 2 or ast.unparse(branch[0]) != "a, b = args"
+-            or not isinstance(branch[1], ast.Assign)
+-            or ast.unparse(branch[1].targets[0]) != "result"):
++    if len(branch) != 2 or ast.unparse(branch[0]) != "a, b = args":
+         raise ValueError("the fixed comparison body changed")
+-    value = branch[1].value
++    assignment = branch[1]
++    if isinstance(assignment, ast.If):
++        expected = ast.parse(
++            "().__class__.__class__(op) is ''.__class__ and "
++            "().__class__.__class__(a) is (0).__class__ and "
++            "().__class__.__class__(b) is (0).__class__", mode="eval").body
++        if (ast.dump(assignment.test, include_attributes=False)
++                != ast.dump(expected, include_attributes=False)
++                or len(assignment.body) != 1 or len(assignment.orelse) != 1):
++            raise ValueError("the exact-integer comparison guard changed")
++        selected = assignment.body[0]
++        for name, symbol in (("eq", "=="), ("ne", "!="), ("lt", "<"),
++                             ("le", "<="), ("gt", ">"), ("ge", ">=")):
++            expected_test = ast.parse("op == 'compare." + name + "'", mode="eval").body
++            expected_body = ast.parse("result = [a " + symbol + " b]").body
++            if (not isinstance(selected, ast.If)
++                    or ast.dump(selected.test, include_attributes=False)
++                       != ast.dump(expected_test, include_attributes=False)
++                    or _ast_bytes(selected.body) != _ast_bytes(expected_body)
++                    or len(selected.orelse) != 1):
++                raise ValueError("the exact-integer comparison selection changed")
++            selected = selected.orelse[0]
++        if _ast_bytes([selected]) != _ast_bytes(assignment.orelse):
++            raise ValueError("the unknown-comparison fallback changed")
++        assignment = assignment.orelse[0]
++    if (not isinstance(assignment, ast.Assign)
++            or ast.unparse(assignment.targets[0]) != "result"):
++        raise ValueError("the fixed comparison assignment changed")
++    value = assignment.value
+     if (not isinstance(value, ast.List) or len(value.elts) != 1
+             or not isinstance(value.elts[0], ast.Subscript)
+             or ast.unparse(value.elts[0].slice) != "op"
+@@ -177,7 +203,7 @@
+     if names != ("compare.eq", "compare.ne", "compare.lt", "compare.le",
+                  "compare.gt", "compare.ge") or opcode not in names:
+         raise ValueError("unknown fixed comparison opcode")
+-    selected = copy.deepcopy(branch[1])
++    selected = copy.deepcopy(assignment)
+     selected.value = ast.List(elts=[copy.deepcopy(table.values[names.index(opcode)])],
+                               ctx=ast.Load())
+     guarded = ast.If(

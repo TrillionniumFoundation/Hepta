@@ -1,0 +1,129 @@
+{
+  "schema": "hepta.whole-source-inverse.v1",
+  "base_commit": "9bc700ad066756e89f02071f6796804fd7fb21d9",
+  "paths": [
+    {
+      "path": "hepta/hia_program_runtime.py",
+      "before": {
+        "bytes": 52550,
+        "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca",
+        "git_blob": "54a54bc2268877202063c9a063c7ede7f116dba7"
+      },
+      "after": {
+        "bytes": 53646,
+        "sha256": "645cf0443eca4d4d15580a2bc59b6c3e66e31df6be67b87b8cc58e34a41aa2e7",
+        "git_blob": "7d422f3d61fbfd9b9bd4b86d0fa5db46ce6ad832"
+      },
+      "edits": [
+        {
+          "before_start_line": 335,
+          "before_stop_line": 338,
+          "after_start_line": 335,
+          "after_stop_line": 360,
+          "before_utf8": "            result = [{\"compare.eq\": a == b, \"compare.ne\": a != b,\n                       \"compare.lt\": a < b, \"compare.le\": a <= b,\n                       \"compare.gt\": a > b, \"compare.ge\": a >= b}[op]]\n",
+          "after_utf8": "            # Exact built-in integers have no comparison callbacks. Other\n            # values and opcode objects retain all six original comparisons.\n            if (().__class__.__class__(op) is \"\".__class__\n                    and ().__class__.__class__(a) is (0).__class__\n                    and ().__class__.__class__(b) is (0).__class__):\n                if op == \"compare.eq\":\n                    result = [a == b]\n                elif op == \"compare.ne\":\n                    result = [a != b]\n                elif op == \"compare.lt\":\n                    result = [a < b]\n                elif op == \"compare.le\":\n                    result = [a <= b]\n                elif op == \"compare.gt\":\n                    result = [a > b]\n                elif op == \"compare.ge\":\n                    result = [a >= b]\n                else:\n                    result = [{\"compare.eq\": a == b, \"compare.ne\": a != b,\n                               \"compare.lt\": a < b, \"compare.le\": a <= b,\n                               \"compare.gt\": a > b, \"compare.ge\": a >= b}[op]]\n            else:\n                result = [{\"compare.eq\": a == b, \"compare.ne\": a != b,\n                           \"compare.lt\": a < b, \"compare.le\": a <= b,\n                           \"compare.gt\": a > b, \"compare.ge\": a >= b}[op]]\n"
+        }
+      ],
+      "complete_inverse": true,
+      "complete_replay": true
+    },
+    {
+      "path": "hepta/hia_reference_runtime_sources.py",
+      "before": {
+        "bytes": 15253,
+        "sha256": "628fd4f19500e7cba334c77f0c1434e2619db5e2fecf9e47b82a93d143bc4603",
+        "git_blob": "b661a95fac51977cff85ef5cc2e8610ecf0f776d"
+      },
+      "after": {
+        "bytes": 15814,
+        "sha256": "86aa439935045c5ad5bfe87e6a3b9a3586d72725f48c70c155f0ef6d194ae0ac",
+        "git_blob": "cb26999b47ca9b41e53372b9e59d4394c9bdcd27"
+      },
+      "edits": [
+        {
+          "before_start_line": 15,
+          "before_stop_line": 17,
+          "after_start_line": 15,
+          "after_stop_line": 18,
+          "before_utf8": "PACKAGE_SCALAR_SHA256 = CURRENT_OPCODE_MEMBERSHIP_SHA256\nPACKAGE_LEDGER_RUNTIME_SHA256S = frozenset((PACKAGE_LEDGER_SHA256, PACKAGE_LEDGER_BORROWED_SHA256, PACKAGE_BULK_SHA256, PACKAGE_GRAPH_SHA256, OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256))\n",
+          "after_utf8": "CURRENT_COMPARISON_SHA256 = '645cf0443eca4d4d15580a2bc59b6c3e66e31df6be67b87b8cc58e34a41aa2e7'\nPACKAGE_SCALAR_SHA256 = CURRENT_COMPARISON_SHA256\nPACKAGE_LEDGER_RUNTIME_SHA256S = frozenset((PACKAGE_LEDGER_SHA256, PACKAGE_LEDGER_BORROWED_SHA256, PACKAGE_BULK_SHA256, PACKAGE_GRAPH_SHA256, OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256, CURRENT_COMPARISON_SHA256))\n"
+        },
+        {
+          "before_start_line": 20,
+          "before_stop_line": 21,
+          "after_start_line": 21,
+          "after_stop_line": 22,
+          "before_utf8": "    OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256,\n",
+          "after_utf8": "    OPCODE_MEMBERSHIP_SHA256, CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256, CURRENT_COMPARISON_SHA256,\n"
+        },
+        {
+          "before_start_line": 251,
+          "before_stop_line": 251,
+          "after_start_line": 252,
+          "after_stop_line": 254,
+          "before_utf8": "",
+          "after_utf8": "_CURRENT_COMPARISON_INVERSE = ((333, 360, b'        elif op.startswith(\"compare.\"):\\n            a, b = args\\n            result = [{\"compare.eq\": a == b, \"compare.ne\": a != b,\\n                       \"compare.lt\": a < b, \"compare.le\": a <= b,\\n                       \"compare.gt\": a > b, \"compare.ge\": a >= b}[op]]\\n'),)\n\n"
+        },
+        {
+          "before_start_line": 252,
+          "before_stop_line": 252,
+          "after_start_line": 255,
+          "after_stop_line": 256,
+          "before_utf8": "",
+          "after_utf8": "    CURRENT_COMPARISON_SHA256: (CURRENT_OPCODE_MEMBERSHIP_SHA256, _CURRENT_COMPARISON_INVERSE),\n"
+        }
+      ],
+      "complete_inverse": true,
+      "complete_replay": true
+    },
+    {
+      "path": "hepta/hia_program_runtime_dispatch.py",
+      "before": {
+        "bytes": 23556,
+        "sha256": "e81ed17349ca0e62e3a6d8d08a4ab0eab178d14d513ce93536e70fcf5db01264",
+        "git_blob": "462d83999d0366ab12b2d2f24dcdd17d954a1ad5"
+      },
+      "after": {
+        "bytes": 25175,
+        "sha256": "a8fe2cc9acbad6ec9bdc0778c4a2c82c5f5e47df8bccd1e65d2e186fd52fad17",
+        "git_blob": "259d22dce64f7477de1b596a57eb2de01375ae20"
+      },
+      "edits": [
+        {
+          "before_start_line": 17,
+          "before_stop_line": 18,
+          "after_start_line": 17,
+          "after_stop_line": 18,
+          "before_utf8": "_RUNTIME_SHA256 = \"639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca\"\n",
+          "after_utf8": "_RUNTIME_SHA256 = \"645cf0443eca4d4d15580a2bc59b6c3e66e31df6be67b87b8cc58e34a41aa2e7\"\n"
+        },
+        {
+          "before_start_line": 164,
+          "before_stop_line": 167,
+          "after_start_line": 164,
+          "after_stop_line": 165,
+          "before_utf8": "    if (len(branch) != 2 or ast.unparse(branch[0]) != \"a, b = args\"\n            or not isinstance(branch[1], ast.Assign)\n            or ast.unparse(branch[1].targets[0]) != \"result\"):\n",
+          "after_utf8": "    if len(branch) != 2 or ast.unparse(branch[0]) != \"a, b = args\":\n"
+        },
+        {
+          "before_start_line": 168,
+          "before_stop_line": 169,
+          "after_start_line": 166,
+          "after_stop_line": 195,
+          "before_utf8": "    value = branch[1].value\n",
+          "after_utf8": "    assignment = branch[1]\n    if isinstance(assignment, ast.If):\n        expected = ast.parse(\n            \"().__class__.__class__(op) is ''.__class__ and \"\n            \"().__class__.__class__(a) is (0).__class__ and \"\n            \"().__class__.__class__(b) is (0).__class__\", mode=\"eval\").body\n        if (ast.dump(assignment.test, include_attributes=False)\n                != ast.dump(expected, include_attributes=False)\n                or len(assignment.body) != 1 or len(assignment.orelse) != 1):\n            raise ValueError(\"the exact-integer comparison guard changed\")\n        selected = assignment.body[0]\n        for name, symbol in ((\"eq\", \"==\"), (\"ne\", \"!=\"), (\"lt\", \"<\"),\n                             (\"le\", \"<=\"), (\"gt\", \">\"), (\"ge\", \">=\")):\n            expected_test = ast.parse(\"op == 'compare.\" + name + \"'\", mode=\"eval\").body\n            expected_body = ast.parse(\"result = [a \" + symbol + \" b]\").body\n            if (not isinstance(selected, ast.If)\n                    or ast.dump(selected.test, include_attributes=False)\n                       != ast.dump(expected_test, include_attributes=False)\n                    or _ast_bytes(selected.body) != _ast_bytes(expected_body)\n                    or len(selected.orelse) != 1):\n                raise ValueError(\"the exact-integer comparison selection changed\")\n            selected = selected.orelse[0]\n        if _ast_bytes([selected]) != _ast_bytes(assignment.orelse):\n            raise ValueError(\"the unknown-comparison fallback changed\")\n        assignment = assignment.orelse[0]\n    if (not isinstance(assignment, ast.Assign)\n            or ast.unparse(assignment.targets[0]) != \"result\"):\n        raise ValueError(\"the fixed comparison assignment changed\")\n    value = assignment.value\n"
+        },
+        {
+          "before_start_line": 179,
+          "before_stop_line": 180,
+          "after_start_line": 205,
+          "after_stop_line": 206,
+          "before_utf8": "    selected = copy.deepcopy(branch[1])\n",
+          "after_utf8": "    selected = copy.deepcopy(assignment)\n"
+        }
+      ],
+      "complete_inverse": true,
+      "complete_replay": true
+    }
+  ]
+}
