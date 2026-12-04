@@ -27,6 +27,15 @@ on:
       - 'tools/capture_hia_native_source_manifest.py'
       - 'tools/generate_hia_seed_cold_endian_shift_backend.py'
       - 'tools/generate_hia_seed_cold_bulk_word_backend.py'
+      - 'tools/generate_hia_seed_cold_sha_backend.py'
+      - 'tools/qualify_hia_seed_cold_sha_backend.py'
+      - 'tests/test_hia_seed_cold_sha_backend.py'
+      - 'examples/hia_bootstrap/seed_cold_sha_backend.hepta'
+      - 'tools/generate_hia_worker_install_owner.py'
+      - 'tools/qualify_hia_worker_install_publication_domain.py'
+      - 'tests/test_hia_worker_install_publication_domain.py'
+      - 'examples/hia_bootstrap/worker_install_owner.hepta'
+      - 'examples/hia_bootstrap/worker_install_dag.hepta'
       - 'tests/test_hia_seed_direct_edges.py'
       - 'tests/test_hia_native_source_manifest.py'
       - 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta'
@@ -191,6 +200,7 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
+            tests.test_hia_seed_cold_sha_backend tests.test_hia_worker_install_publication_domain \
             tests.test_hia_artifact_page_native_source_profile \
             tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \
             tests.test_hia_agent_proof_source_history \
@@ -199,6 +209,14 @@ jobs:
             --bootstrap "$HIA_DERIVATION/original-roots" \
             --output "$HIA_DERIVATION/direct-edge-native" \
             2>&1 | tee "$HIA_DERIVATION/direct-edge-native.log"
+          python -I -B tools/qualify_hia_seed_cold_sha_backend.py \
+            --bootstrap "$HIA_DERIVATION/original-roots/original-roots.json" \
+            --output "$HIA_DERIVATION/private-sha-native" \
+            2>&1 | tee "$HIA_DERIVATION/private-sha-native.log"
+          python -I -B tools/qualify_hia_worker_install_publication_domain.py \
+            --bootstrap "$HIA_DERIVATION/original-roots" \
+            --output "$HIA_DERIVATION/worker-publication-domain-native" \
+            2>&1 | tee "$HIA_DERIVATION/worker-publication-domain-native.log"
       - name: Qualify digest memo sources and the complete current native frame
         id: digest_memo
         shell: bash
@@ -243,12 +261,12 @@ jobs:
           root = Path(os.environ['HIA_DERIVATION'])
           seeds = json.loads((root / 'preseed/report.json').read_bytes())
           prep = json.loads((root / 'preparation/report.json').read_bytes())
-          assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
-          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1899
+          assert seeds['passed'] and len(seeds['sources']) == 15 and len(seeds['invocations']) == 60
+          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1900
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
           expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
           captured = json.loads((root / 'source-input/report.json').read_bytes())
-          assert len(captured['files']) == prep['source_count'] == 1899
+          assert len(captured['files']) == prep['source_count'] == 1900
           identity = json.loads((root / 'source-identity.json').read_bytes())
           assert captured['source_before'] == captured['source_after'] == identity
           assert identity['head'] == os.environ['HIA_EXPECTED_HEAD']

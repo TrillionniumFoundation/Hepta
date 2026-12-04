@@ -1003,6 +1003,30 @@ SDIST_SUPPORT_FILES=(
     'tools/hia_selfhost_native_observer.py',
 )
 SDIST_SUPPORT_FILES=tuple(dict.fromkeys(SDIST_SUPPORT_FILES))
+
+# Explicit successors; every prior resource and assertion remains present.
+SDIST_SUPPORT_FILES += (
+    'docs/HIA_MCP_SEALED_CONFIG_BOOTSTRAP_V1.json',
+    'examples/hia_bootstrap/mcp_service_sealed_config_bootstrap_v1.hepta',
+    'examples/hia_bootstrap/seed_cold_sha_backend.hepta',
+    'tests/fixtures/hia_slot_terminal_source_fixture_v2.json',
+    'tests/fixtures/hia_mcp_bom_observer_reference_v1.json',
+    'tests/test_hia_mcp_service_protocol_observer_history.py',
+    'tools/hia_mcp_service_protocol_observer_history.py',
+    'tools/qualify_hia_mcp_service_protocol_current.py',
+    'tools/read_hia_mcp_service_protocol_current.py',
+    'tests/test_hia_mcp_service_wire_admission.py',
+    'tests/test_hia_reference_word_memory.py',
+    'tests/test_hia_seed_cold_sha_backend.py',
+    'tests/test_hia_worker_install_publication_domain.py',
+    'tools/build_hia_mcp_service_sealed_config_component.py',
+    'tools/generate_hia_mcp_service_sealed_config.py',
+    'tools/generate_hia_seed_cold_sha_backend.py',
+    'tools/hia_reference_word_memory.py',
+    'tools/qualify_hia_mcp_service_sealed_config.py',
+    'tools/qualify_hia_seed_cold_sha_backend.py',
+    'tools/qualify_hia_worker_install_publication_domain.py',
+)
 WHEEL_PACKAGE_FILES=(
     'hepta/hia_agent_store_transport_native.py',
     'hepta/native/slot_mechanical.c',

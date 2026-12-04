@@ -164,7 +164,11 @@ class NativeSourceAuthorityDomainTests(unittest.TestCase):
         import json
         from tools.capture_hia_native_source_manifest import SEALED_CONFIG_SOURCE_PATHS
         root = Path(__file__).resolve().parents[1]
-        cls.current = json.loads((root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes())['paths']
+        # Preserve the complete original 1899-path suite in its exact predecessor domain.
+        from tools.capture_hia_native_source_manifest import PRIVATE_COLD_SHA_SOURCE_PATHS
+        cls.current = [name for name in
+            json.loads((root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes())['paths']
+            if name not in PRIVATE_COLD_SHA_SOURCE_PATHS]
         cls.additions = list(SEALED_CONFIG_SOURCE_PATHS)
         cls.original = [name for name in cls.current if name not in cls.additions]
 
@@ -264,6 +268,94 @@ class NativeSourceAuthorityDomainTests(unittest.TestCase):
                 self.assertEqual(struct.unpack_from('<Q', raw, 8)[0], len(paths))
                 self.assertEqual(git('status', '--porcelain=v1'), b'')
 
+
+
+class PrivateShaSourceAuthorityDomainTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from tools.capture_hia_native_source_manifest import PRIVATE_COLD_SHA_SOURCE_PATHS
+        root = Path(__file__).resolve().parents[1]
+        cls.current = json.loads((root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes())['paths']
+        cls.additions = list(PRIVATE_COLD_SHA_SOURCE_PATHS)
+        cls.predecessor = [n for n in cls.current if n not in cls.additions]
+
+    def test_exact_full_current_and_complete_predecessor_domains(self):
+        from hashlib import sha256
+        from tools.capture_hia_native_source_manifest import validate_source_paths
+        self.assertEqual(self.additions, ['examples/hia_bootstrap/seed_cold_sha_backend.hepta'])
+        for paths, count, expected in (
+            (self.predecessor, 1899, 'aa4c9957184d47267641d500141d803c949ee65199a92989004c15734b24d325'),
+            (self.current, 1900, '65a7ed98a25ebb4e05682535227452d38715841341968a0058302e3fe97788b5'),
+        ):
+            self.assertEqual(len(paths), count)
+            self.assertEqual(sha256(''.join(n + '\n' for n in paths).encode()).hexdigest(), expected)
+            validate_source_paths(paths)
+
+    def test_every_predecessor_path_is_still_required(self):
+        from tools.capture_hia_native_source_manifest import validate_source_paths
+        for i, name in enumerate(self.predecessor):
+            changed = sorted([n for n in self.current if n != name] + ['unreviewed/replacement-' + str(i) + '.hepta'])
+            with self.subTest(path=name), self.assertRaises(ValueError):
+                validate_source_paths(changed)
+
+    def test_new_profile_cannot_replace_missing_sealed_inputs(self):
+        from tools.capture_hia_native_source_manifest import validate_source_paths, SEALED_CONFIG_SOURCE_PATHS
+        for name in SEALED_CONFIG_SOURCE_PATHS:
+            with self.subTest(path=name), self.assertRaises(ValueError):
+                validate_source_paths([n for n in self.current if n != name])
+        changed = sorted(n + '.unreviewed' if n in self.additions else n for n in self.current)
+        with self.assertRaises(ValueError):
+            validate_source_paths(changed)
+        with self.assertRaises(ValueError):
+            validate_source_paths(sorted(self.current + ['unreviewed/extra.hepta']))
+
+    def test_full_current_actual_git_descriptor_capture(self):
+        import json, struct, subprocess
+        from tools.capture_hia_native_source_manifest import capture
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            source = root / 'source'
+            source.mkdir()
+            for name in self.current:
+                p = source / name
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(('complete committed current fixture: ' + name + '\n').encode())
+                p.chmod(0o644)
+            (source / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').write_text(json.dumps({
+                'schema': 'hepta.hia.native-source-authority.v1', 'paths': self.current}) + '\n')
+            def git(*args):
+                return subprocess.check_output(['/usr/bin/git', '--no-replace-objects', '-C', str(source), *args], stderr=subprocess.STDOUT)
+            git('init', '-q')
+            git('add', '--all')
+            git('-c', 'user.name=Source capture test', '-c', 'user.email=source-test@example.invalid',
+                '-c', 'commit.gpgsign=false', 'commit', '-qm', 'complete current domain')
+            with mock.patch('builtins.print'):
+                report = capture(source, git('rev-parse', 'HEAD').decode().strip(),
+                                 git('rev-parse', 'HEAD^{tree}').decode().strip(), root / 'capture')
+            self.assertEqual([x['path'] for x in report['files']], self.current)
+            self.assertTrue(report['all_git_blob_and_descriptor_bytes_verified'])
+            self.assertEqual(report['source_before'], report['source_after'])
+            self.assertEqual(struct.unpack_from('<Q', (root / 'capture/source-manifest.hiasxm').read_bytes(), 8)[0], 1900)
+            self.assertEqual(git('status', '--porcelain=v1'), b'')
+
+    def test_complete_original_preseed_remains_admitted(self):
+        from tools import construct_hia_native_distribution_frontend as frontend
+        root = Path(__file__).resolve().parents[1]
+        actual = (root / 'tools/hia_native_cold_preseed.py').read_bytes()
+        original = actual
+        for successor, predecessor in frontend.COLD_SHA_PRESEED_INVERSE:
+            self.assertEqual(original.count(successor), 1)
+            original = original.replace(successor, predecessor)
+        self.assertEqual(frontend.pin(original), {'bytes': frontend.PRESEED_PIN[0], 'sha256': frontend.PRESEED_PIN[1]})
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary).resolve()
+            (source / 'tools').mkdir()
+            (source / 'tools/hia_native_cold_preseed.py').write_bytes(original)
+            capture = frontend.Capture()
+            module = frontend.load_actual_preseed(source, capture)
+            self.assertEqual(tuple(module.ROOT_NAMES), frontend.ROOT_NAMES)
+            capture.verify()
 
 if __name__ == '__main__':
     unittest.main()

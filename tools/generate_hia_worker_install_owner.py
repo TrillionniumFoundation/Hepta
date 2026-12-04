@@ -207,8 +207,53 @@ def compact_owner_constants(source):
     return source + '\n\ndef worker_constant_pair(w:mutbuf, at:u64, first:u64, second:u64) -> u64:\n    put(w, at, first)\n    put(w, at + 8, second)\n    return 0\n'
 
 
+def worker_publication_domain(policy, dag):
+    """Keep Store aliases and Worker-root publications in their actual domains.
+
+    The original retained table is preserved.  Its complete extent at phase
+    7000 is the lower bound for names subsequently published by the Worker
+    installer.  Names may coincide with Store members in a different directory;
+    names within the Worker directory continue to be unique.  Worker lookups
+    prefer the actual Worker publication before the unchanged Store/resource
+    fallback.  Historical protocols retain their complete original policies.
+    """
+    policy = replace_once(policy,
+        '    if phase == 7000:\n        return call(o, w, 7001,',
+        '    if phase == 7000:\n        put(w, 1800816, get(w, 1599904))\n        return call(o, w, 7001,')
+    def function(source, name):
+        start = source.index('def ' + name + '(')
+        end = source.find('\ndef ', start + 1)
+        return source[start:] if end < 0 else source[start:end]
+    old = function(policy, 'worker_register')
+    updated = replace_once(old, '    i = 0\n    while i < get(w, 1599904):',
+        '    i = get(w, 1800816)\n    if i > get(w, 1599904):\n        return 0\n    while i < get(w, 1599904):')
+    policy = replace_once(policy, old, updated)
+    old = function(policy, 'worker_product')
+    prefix = '''    i = get(w, 1800816)
+    if i > get(w, 1599904):
+        return 0
+    while i < get(w, 1599904):
+        row = 1600000 + i * 160
+        if get(w, row + 16) == size and same(w, row + 32, name, size) == 1:
+            put(w, 1800400, get(w, row))
+            put(w, 1800408, get(w, row + 8))
+            return 1
+        i = i + 1
+'''
+    updated = replace_once(old, '    row = find_product(w, name, size)\n',
+                           prefix + '    row = find_product(w, name, size)\n')
+    policy = replace_once(policy, old, updated)
+    old = function(dag, 'worker_path')
+    updated = replace_once(old, '    i = 0\n    while i < get(w, 1599904):',
+        '    i = get(w, 1800816)\n    if i > get(w, 1599904):\n        return 0\n    while i < get(w, 1599904):')
+    dag = replace_once(dag, old, updated)
+    return policy, dag
+
 def policy_source(*,stage=False,protocol="03"):
-    policy,dag=raw_policies();words,constants=constant_source(protocol);old=(base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER'])
+    policy,dag=raw_policies()
+    if protocol == "03":
+        policy,dag=worker_publication_domain(policy,dag)
+    words,constants=constant_source(protocol);old=(base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER'])
     base.POLICY=policy+constants;base.DAG_POLICY=dag;base.MAGICS['OWNER']=b'HIAWIN01'
     try:source=base.policy_source(stage=stage)
     finally:base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER']=old

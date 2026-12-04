@@ -1013,6 +1013,7 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/fixtures/hia_cold_toolchain_profile_cache_history_v1.json',
     'docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json',
     'examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd',
     'examples/hia_bootstrap/source_artifact_page_manifest_current.hepta',
@@ -1365,6 +1366,7 @@ SOURCE_FILES = (
     'tests/fixtures/hia_package_resource_inventory_cdc4.py.txt',
     'tools/hia_current_source_generation.py',
     'tests/fixtures/hia_slot_terminal_source_fixture_v1.json',
+    'tests/fixtures/hia_slot_terminal_source_fixture_v2.json',
     'tests/fixtures/hia_verified_record_original_02230712.py.txt',
     'tests/hia_slot_terminal_source_fixture.py',
     'tests/test_hia_slot_terminal_source_fixture.py',
@@ -1452,6 +1454,12 @@ SOURCE_FILES = (
     'tests/test_hia_mcp_protocol_comparison.py',
     'tools/qualify_hia_mcp_service_protocol.py',
     'tools/read_hia_mcp_service_protocol.py',
+    'tests/fixtures/hia_mcp_bom_observer_reference_v1.json',
+    'tests/test_hia_mcp_service_protocol_observer_history.py',
+    'tools/hia_mcp_service_protocol_observer_history.py',
+    'tools/qualify_hia_mcp_service_protocol_current.py',
+    'tools/read_hia_mcp_service_protocol_current.py',
+    'tests/test_hia_mcp_service_wire_admission.py',
     'docs/HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS.json',
     'docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json',
     'examples/hia_bootstrap/source_worker_continuation_pack_v2.hepta',
@@ -3946,6 +3954,16 @@ SOURCE_FILES = (
     'tools/qualify_hia_verified_record_state.py',
     'tools/qualify_hia_verified_record_state_policy.py',
     'tools/read_hia_store_file_capture_observations_v3.py',
+
+    # Complete original inputs of the Slot range and independent VM builder.
+    'tests/hia_slot_complete_range_history.py',
+    'tests/fixtures/hia_slot_complete_range_history_v1.json',
+    'tests/test_hia_slot_complete_ranges.py',
+    'docs/HIA_SLOT_COMPLETE_RANGES_V1.md',
+    'tests/test_hia_slot_straight_words.py',
+    'tests/test_hia_slot_vm_oracle_independence.py',
+    'tests/test_hia_independent_vm_dispatch.py',
+    'docs/HIA_INDEPENDENT_VM_DISPATCH_V1.md',
 )
 
 

@@ -267,7 +267,7 @@ def _writer(name, value):
     return '\n'.join(lines)+'\n'
 
 
-def render(*, allow_line_bom=True):
+def render(*, allow_line_bom=True, enforce_hia_wire=True):
     import json
     versions = json.dumps(list(VERSIONS), separators=(',', ':')).encode()
     writes = (
@@ -303,6 +303,14 @@ def render(*, allow_line_bom=True):
     static_prefix = ('def prefix(o:mutbuf) -> u64:\n' + literal_writes(PREFIX, offset='0')
                      + f'\n    return {len(PREFIX)}\n')
     policy = POLICY
+    if type(enforce_hia_wire) is not bool:
+        raise ValueError('unknown HIA wire admission source profile')
+    if enforce_hia_wire:
+        marker = "        # The independent SDK owns typed envelope and known-field admission."
+        guard = "        if session_get(w, 56) <= 11:\n            observed = widen(route(s, o, w))\n            if observed != 88 or get(o, 80) != 0:\n                return tool_wire(o, session_id(s, o, w))\n"
+        if policy.count(marker) != 1:
+            raise ValueError('reviewed HIA tool wire admission site changed')
+        policy = policy.replace(marker, guard + marker, 1)
     if not allow_line_bom:
         # The line SDK also serves the HTTP owner. Preserve the former strict
         # HTTP body refusal at the two HIA routes now using typed SDK spans.

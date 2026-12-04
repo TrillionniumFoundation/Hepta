@@ -38,6 +38,7 @@ PROFILE_SOURCE = {
     "word": "seed_word_backend", "endian": "seed_endian_backend",
     "cold-bulk": "seed_cold_bulk_backend", "cold-endian": "seed_cold_endian_backend",
     "cold-endian-shift": "seed_cold_endian_shift_backend",
+    "cold-sha": "seed_cold_sha_backend",
     "cold-bulk-word": "seed_cold_bulk_word_backend",
     "owned": "seed_owned_backend",
     "vm": "seed_vm_backend",
@@ -421,15 +422,16 @@ class Stage:
         return result
 
     def flat(self, role, profile=None):
-        if role in self.flats:
-            return self.flats[role]
         profile = self.operational_profile(role) if profile is None else profile
+        key = (role, profile)
+        if key in self.flats:
+            return self.flats[key]
         core = self.core(role)
         projected = self.projected(core)
         flat = call(self.p, self.seed(profile), projected,
                     label=role + ":independent-" + profile + "-machine-emission")
         self.p.drop(core, projected)
-        self.flats[role] = flat
+        self.flats[key] = flat
         return flat
 
     def frontend_history_pair(self, role, profile):
@@ -465,7 +467,7 @@ class Stage:
         cached = call(p, self.seed('cold-bulk-word'), current_projected,
                       label=role + ':derived-current-frontend-machine-emission')
         p.drop(current_core, current_projected)
-        self.flats[role] = original
+        self.flats[(role, profile)] = original
         return original, cached
 
     def frontend_pair(self, role, profile):
@@ -476,7 +478,7 @@ class Stage:
         for the derived frontend. Other roles retain their original single
         projection. Every native emission keeps its receipt and full journal.
         """
-        if role not in (*FRONT, PROJECTOR_FRONT) or role in self.flats:
+        if role not in (*FRONT, PROJECTOR_FRONT) or any(key[0] == role for key in self.flats):
             raise ValueError("dual frontend emission requires one fresh frontend source")
         if role in FRONTEND_SOURCE_HISTORY:
             return self.frontend_history_pair(role, profile)
@@ -487,7 +489,7 @@ class Stage:
         cached = call(self.p, self.seed("cold-bulk-word"), projected,
                       label=role + ":derived-cold-frontend-machine-emission")
         self.p.drop(core, projected)
-        self.flats[role] = original
+        self.flats[(role, profile)] = original
         return original, cached
 
     def framed(self, image, magic, pieces, label, extra=()):
@@ -613,7 +615,9 @@ def stage_semantic(build):
 
 def cold_sha(s):
     fallback = s.flat("cold_sha256_stream", "word")
-    fast = s.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")
+    # Preserve the complete original independent construction as a control.
+    original_fast = s.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")
+    fast = s.flat("cold_sha256_nonalias_rolling", "cold-sha")
     image = s.framed(s.tool("cold_sha256_alias_packer", "word"),
                     b"HIASHA01", [fallback, fast],
                     "cold-SHA-exact-alias-dispatch-and-independent-policies")

@@ -25,6 +25,7 @@ PROFILE_SOURCE = {
     "word": "seed_word_backend", "endian": "seed_endian_backend",
     "cold-bulk": "seed_cold_bulk_backend", "cold-endian": "seed_cold_endian_backend",
     "cold-endian-shift": "seed_cold_endian_shift_backend",
+    "cold-sha": "seed_cold_sha_backend",
     "cold-bulk-word": "seed_cold_bulk_word_backend",
     "owned": "seed_owned_backend", "vm": "seed_vm_backend",
 }
@@ -184,7 +185,9 @@ class Builder:
         contract = self.tool("source_contract_generate")
         self.publish("hia-source-contract", contract.read_bytes())
         fallback = self.flat("cold_sha256_stream", "word")
-        fast = self.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")
+        # Preserve the complete original independent construction as a control.
+        original_fast = self.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")
+        fast = self.flat("cold_sha256_nonalias_rolling", "cold-sha")
         sha = self.framed(self.tool("cold_sha256_alias_packer", "word"),
                           "cold-sha-dispatch", b"HIASHA01", [fallback, fast])
         self.publish("tmp-cold-sha256-flat", sha, executable=False)

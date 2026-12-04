@@ -14,8 +14,8 @@ import tempfile
 from tests import hia_retained_caller_source_fixture as base
 
 SOURCE = 'tests/hia_slot_terminal_source_fixture.py'
-FIXTURE = 'tests/fixtures/hia_slot_terminal_source_fixture_v1.json'
-FIXTURE_SHA256 = '528f6169f2652f13d46831e2a70aecf78315c956518df19cc42718ddfe2711ae'
+FIXTURE = 'tests/fixtures/hia_slot_terminal_source_fixture_v2.json'
+FIXTURE_SHA256 = '98e4ba2e9f36336bcc5a20bb6bcc3311343c0e48b17e2f884aea3a2acaf62b8a'
 CONTROL = 'tests/test_hia_slot_worker_terminal.py'
 CLASS = 'tests.test_hia_slot_worker_terminal.SlotWorkerTerminalSourceTests'
 RETAINED = ('tests/test_hia_slot_operations_native.py', 'tools/build_hia_slot_operations.py')
@@ -57,7 +57,7 @@ class SlotTerminalFixture(base.Fixture):
             fields = {'schema', 'scope', 'class', 'physical_current', 'relations',
                       'source_commits', 'original_terminal_authority', 'control_entry_relation',
                       'original_test_methods_modified', 'native_qualification_transferred'}
-            if (set(value) != fields or value['schema'] != 'hepta.hia.slot-terminal-source-fixture.v1'
+            if (set(value) != fields or value['schema'] != 'hepta.hia.slot-terminal-source-fixture.v2'
                     or value['scope'] != 'RETAINED_SOURCE_CONTROL_DATA_ONLY'
                     or value['class'] != CLASS or set(value['relations']) != set(RETAINED)
                     or set(value['source_commits']) != set(RETAINED)

@@ -60,6 +60,8 @@ ORIGINAL_ROOT_PINS = {
 BOOTSTRAP_NAMES = (*ROOT_NAMES, 'hia-cold-build')
 PRODUCT_NAMES = ('hia-native-distribution', 'hia-subprocess-wheel')
 PRESEED_PIN = (13455, '542021d6abccaf5cdaaec7bbadaf765ec016dc8f1b0ebadd53dc24f8af84015c')
+COLD_SHA_PRESEED_PIN = (13654, '739eee2f8017e2a4e4f22df0a5646648d84fbdc2dbc000b2e62c14e850204fdd')
+COLD_SHA_PRESEED_INVERSE = ((b'    "cold-sha": "seed_cold_sha_backend",\n', b''), (b'        # Preserve the complete original independent construction as a control.\n        original_fast = self.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")\n        fast = self.flat("cold_sha256_nonalias_rolling", "cold-sha")\n', b'        fast = self.flat("cold_sha256_nonalias_rolling", "cold-endian-shift")\n'))
 SOURCE_PREFIX = 'examples/hia_bootstrap/'
 DIRECT_ROLES = (
     'native_distribution_entry', 'native_distribution_entry_packer',
@@ -190,7 +192,16 @@ def git_identity(source):
 
 def load_actual_preseed(source, capture):
     path = source / 'tools/hia_native_cold_preseed.py'
-    raw = capture.read(path, {'bytes': PRESEED_PIN[0], 'sha256': PRESEED_PIN[1]})
+    raw = capture.read(path)
+    original_pin = {'bytes': PRESEED_PIN[0], 'sha256': PRESEED_PIN[1]}
+    current_pin = {'bytes': COLD_SHA_PRESEED_PIN[0], 'sha256': COLD_SHA_PRESEED_PIN[1]}
+    need(pin(raw) in (original_pin, current_pin), 'input pin differs: ' + str(path))
+    if pin(raw) == current_pin:
+        restored = raw
+        for successor, predecessor in COLD_SHA_PRESEED_INVERSE:
+            need(restored.count(successor) == 1, 'preseed successor inverse anchor differs')
+            restored = restored.replace(successor, predecessor)
+        need(pin(restored) == original_pin, 'complete original preseed source differs')
     module = importlib.util.module_from_spec(importlib.util.spec_from_file_location(
         '_actual_seven_seed_frontend_builder', path))
     exec(compile(raw, str(path), 'exec'), module.__dict__)
