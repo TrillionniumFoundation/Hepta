@@ -32,7 +32,7 @@ VALIDATION_ARMS = ("c", "cpp", "rust", "verified-sse2-64")
 NATIVE_BUILDS = (("scalar", "scalar-direct"), ("scalar", "scalar-verified"),
                  ("sum", "verified-sse2-64"), ("zero", "verified-sse2-64"),
                  ("copy", "verified-sse2-64"))
-ADAPTER_PIN = {"bytes":71592,"sha256":"52902ffc73b38d3bc01e02f48b80322c977a08905ec6e477053c15b1fa93bbfe"}
+ADAPTER_PIN = {"bytes":72304,"sha256":"0991321668ce024330894c71bfe837e2bd8cc530c6f29e04478a58ccdfd204f1"}
 SCALAR_HELPER_PIN = {"bytes":2166,"sha256":"04d9af94cbd8d9828b44aa7c8206ec77e9c131760f3f51d29c55933bc319d4cc"}
 FROZEN_INPUTS = dict(adapter.FROZEN_INPUTS, **{
     "tools/benchmark_hia_kernel_package.py": ADAPTER_PIN,
@@ -248,7 +248,7 @@ class _ValidationCampaign(adapter._Campaign):
             require(key in libraries, "fixed original validation build missing")
             library = libraries[key]
             symbol = ("reference_" + ("madd" if scalar else row["mode"])
-                      if key[0] == "reference" else adapter.BUILD_SYMBOLS[row["mode"]])
+                      if key[0] == "reference" else adapter.NATIVE_SYMBOLS[row["mode"]])
             argv = [str(scalar_driver), str(library), symbol] if scalar else [
                 str(layout_driver), row["mode"], str(library), symbol, "21", str(row["calls_per_batch"]),
                 str(row["length"]), str(row["gap"]), row["address_order"], "--validate-only"]

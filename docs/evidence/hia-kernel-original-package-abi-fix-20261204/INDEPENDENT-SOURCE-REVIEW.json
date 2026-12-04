@@ -1,0 +1,39 @@
+{
+  "schema": "hepta.hia.kernel-package-abi-independent-review.v1",
+  "reviewer": "root",
+  "scope": "Source and original-byte data review only; no new native, package-capability or provider execution",
+  "source_blobs": {
+    "old_adapter": "0d276fde5ea91a0cab5a58db198b88a15d1d9e13",
+    "new_adapter": "4a823d398d3103851cb5b6467f7497ec5ddebdb3",
+    "old_validator": "b7caca58fb0d905be8e63a47ea7a1caf4b259268",
+    "new_validator": "6e0d74b5989898820921fb1e538d20edbdf5c2ec",
+    "new_controls": "6d94744895c3e917de1055a474081f8b71123a11",
+    "original_sum_replay": "6c0bcc2d13f45a0edc6bd12e9e4798b224d48b3f"
+  },
+  "complete_source_readback": true,
+  "complete_old_new_diff_review": true,
+  "observations": [
+    "The adapter diff separates four original source basenames from the native ABI symbols; scalar remains multiply_add and all three original v8 span fixtures export calculate.",
+    "Independently read all four fixture files in full and checked exact bytes/SHA-256 against FROZEN_INPUTS. Scalar is v1 (1608 bytes); sum/zero/copy are v8 (6815/8106/7679 bytes). Their only function names match the selected ABI.",
+    "Independently decoded the original failed sum's complete 13560-byte ELF and original full source/stdout. Report artifact hash and raw source hash agree with those original bytes. The actual original schema is verified-simd-build.v1, SSE2 unroll 4, exports calculate.",
+    "Requiring the complete frozen fixture byte pin before parsing rejects semantically equal JSON with different whitespace and a different frozen span fixture. The new raw SIMD digest matches the actual producer; the scalar canonical digest and separate raw proof binding remain unchanged.",
+    "The two measurement/untimed-validation call sites now select the actual native symbol while reference C/C++/Rust symbol selection remains unchanged.",
+    "The new validator pins the exact 72304-byte adapter SHA-256 0991321668ce024330894c71bfe837e2bd8cc530c6f29e04478a58ccdfd204f1. The rest of its source diff is one native-symbol call-site correction.",
+    "The fourteen new controls use original failed output/archive bytes, preserve all 23 terminal owners/161 receipt files and the exact integer timestamp, and keep original 0/77 NOT_ATTEMPTED and null complete-economic-cost. I reviewed their source but did not rerun them."
+  ],
+  "new_blocking_findings": [],
+  "qualification": {
+    "source_fix_suitable_for_new_frozen_validation": true,
+    "original_failed_job_changed": false,
+    "original_77_passed": false,
+    "new_native_validation_passed": false,
+    "package_capability_minted_by_review": false,
+    "provider_authorized_by_review": false,
+    "whole_economic_cost_settled": false
+  },
+  "remaining": [
+    "Publish and independently read back the exact new source/protocol/evidence candidate.",
+    "Run the separately registered new 77-case episode using the original 379b package, original fixed command/proof budgets and original ownership semantics.",
+    "Preserve any new failure and actual costs; this review does not qualify the common installed Runtime/Hepta pair or unseen maintenance study."
+  ]
+}
