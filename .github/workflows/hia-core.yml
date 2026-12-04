@@ -475,6 +475,19 @@ jobs:
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
           PY
+      - name: Preserve complete Core source and original reference observations
+        if: ${{ always() && steps.source_prerequisites.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-core-reference-source-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true
+          path: |
+            ${{ runner.temp }}/hia-core-reference-source/*.json
+            ${{ runner.temp }}/hia-core-reference-source/*.stdout
+            ${{ runner.temp }}/hia-core-reference-source/*.stderr
+            ${{ runner.temp }}/hia-core-reference-source/original-core-stdin.py
       - name: Exact evaluation worker terminal source admission
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
@@ -984,6 +997,16 @@ jobs:
           include-hidden-files: true
           retention-days: 7
           path: ${{ runner.temp }}/hia-exec-release-source.log
+      - name: Preserve failed source job wheel child source entry observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-wheel-source-entry-failures-source-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: ignore
+          retention-days: 7
+          include-hidden-files: true
+          path: ${{ runner.temp }}/hia-wheel-failure-*/**
+
   native:
     runs-on: ubuntu-latest
     env:
@@ -1173,6 +1196,7 @@ jobs:
             "$RUNNER_TEMP/sqlite-migrate/hia-sqlite-migrate" \
             "$RUNNER_TEMP/nominal-packet/hia-nominal-packet" \
             "$RUNNER_TEMP/core-edit/nominal-constructor/hia-nominal-constructor" \
+            "$RUNNER_TEMP/core-edit/supplied-proof/hia-safe-core-prove" \
             "$RUNNER_TEMP"/sqlite-components/hia-sqlite-* "$package/stage"
           install -m 0400 "$RUNNER_TEMP"/agent-store/module-root/module-*.bin "$package/stage"
           for role in "${source_roles[@]}"; do
@@ -1440,7 +1464,9 @@ jobs:
           python -B -m tests.test_hia_agent_artifact_capture_runtime \
             --executable "$installed/hia-agent-artifact-capture" --test-root "$package" \
             --manifest "$RUNNER_TEMP/agent-artifact-capture/build.json"
-          python -B -m tests.test_hia_agent_store_runtime \
+          env -u HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST \
+            -u HEPTA_HIA_CNF_MANIFEST \
+            python -B -m tests.test_hia_agent_store_runtime \
             --executable "$installed/hia-agent-store" --module-root "$installed" \
             --initializer "$installed/hia-agent-store-init" \
             --batch "$installed/hia-agent-batch-commit" \
@@ -3906,6 +3932,16 @@ jobs:
             ${{ runner.temp }}/hia-exec-release-native.log
             ${{ runner.temp }}/hia-exec-release-independent/
             ${{ runner.temp }}/hia-exec-release-independent.log
+
+      - name: Preserve failed native job wheel child source entry observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-wheel-source-entry-failures-native-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: ignore
+          retention-days: 7
+          include-hidden-files: true
+          path: ${{ runner.temp }}/hia-wheel-failure-*/**
 
   cold-native-transport-candidate:
     runs-on: ubuntu-latest

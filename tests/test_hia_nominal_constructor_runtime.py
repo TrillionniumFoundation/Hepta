@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
 from io import StringIO
@@ -951,10 +951,10 @@ def check_render_assembly(executable, programs, rejected):
     from hepta.cli import _reference_hia_main
 
     def reference(source, *options):
-        stdout = StringIO()
-        with redirect_stdout(stdout):
+        stdout, stderr = StringIO(), StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
             status = _reference_hia_main(['render-assembly', str(source), *map(str, options)])
-        return status, stdout.getvalue().encode('utf-8'), b''
+        return status, stdout.getvalue().encode('utf-8'), stderr.getvalue().encode('utf-8')
 
     def render(source, *options):
         result = subprocess.run([executable, 'render-assembly', source, *options],
@@ -1015,8 +1015,11 @@ def check_render_assembly(executable, programs, rejected):
         broken = root / 'unverified.hepta'
         broken.write_bytes(rejected)
         forbidden = root / 'forbidden' / 'must-not-exist.hepta'
+        expected = reference(broken, '-o', forbidden)
+        assert expected[0] == 2 and expected[2] == b''
+        assert not forbidden.parent.exists()
         refused = render(broken, '-o', forbidden)
-        assert refused == (2, b'', b'') and not forbidden.parent.exists()
+        assert refused == expected and not forbidden.parent.exists()
     assert profile_refusals >= 5 and rendered >= 5, (profile_refusals, rendered)
     print(f'{profile_refusals} byte-exact profile refusals and {rendered} rendered/published '
           'primitive assemblies; five no-replace and three symlink-parent diagnostics; unverified nominal input has no '
@@ -1024,6 +1027,15 @@ def check_render_assembly(executable, programs, rejected):
 
 
 def check_publication(executable, programs, rejected):
+    from hepta.cli import _reference_hia_main
+
+    def refusal(source, destination):
+        stdout, stderr = StringIO(), StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            status = _reference_hia_main(['normalize', str(source), '-o', str(destination)])
+        assert status == 2 and stderr.getvalue() == ''
+        return status, stdout.getvalue().encode('utf-8'), stderr.getvalue().encode('utf-8')
+
     def command(source, destination):
         return [executable, 'normalize', source, '-o', destination]
 
@@ -1047,16 +1059,20 @@ def check_publication(executable, programs, rejected):
         broken = root / 'rejected.hepta'
         broken.write_bytes(rejected)
         untouched = root / 'not-created' / 'normalized.hepta'
+        expected = refusal(broken, untouched)
+        assert not untouched.parent.exists()
         result = publish(broken, untouched)
-        assert (result.returncode, result.stdout, result.stderr) == (2, b'', b'')
+        assert (result.returncode, result.stdout, result.stderr) == expected
         assert not untouched.parent.exists()
 
         protected = root / 'protected'
         protected.mkdir()
         alias = root / 'alias'
         alias.symlink_to(protected, target_is_directory=True)
+        expected = refusal(source, alias / 'normalized.hepta')
+        assert not tuple(protected.iterdir())
         result = publish(source, alias / 'normalized.hepta')
-        assert (result.returncode, result.stdout, result.stderr) == (4, b'', b'')
+        assert (result.returncode, result.stdout, result.stderr) == expected
         assert not tuple(protected.iterdir())
 
         shared = root / 'race' / 'normalized.hepta'
@@ -1067,12 +1083,16 @@ def check_publication(executable, programs, rejected):
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE) as second):
             outputs = [child.communicate(timeout=20) for child in (first, second)]
             statuses = [child.returncode for child in (first, second)]
-        assert sorted(statuses) == [0, 4]
+        assert sorted(statuses) == [0, 2]
         committed = shared.stat()
         assert shared.read_bytes() == program.canonical_bytes
-        assert outputs[statuses.index(4)] == (b'', b'')
+        expected = refusal(source, shared)
+        assert (shared.stat().st_ino, shared.read_bytes()) == (
+            committed.st_ino, program.canonical_bytes)
+        loser = statuses.index(2)
+        assert (statuses[loser], *outputs[loser]) == expected
         result = publish(source, shared)
-        assert (result.returncode, result.stdout, result.stderr) == (4, b'', b'')
+        assert (result.returncode, result.stdout, result.stderr) == expected
         assert (shared.stat().st_ino, shared.read_bytes()) == (
             committed.st_ino, program.canonical_bytes)
     print(f'{len(programs)} exact canonical files and publication receipts; '

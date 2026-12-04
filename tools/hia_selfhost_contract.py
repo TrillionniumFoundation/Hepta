@@ -393,6 +393,7 @@ CORE_EDIT_SDIST_FILES = (
     'tools/build_hia_core_edit_link.py',
     'tools/generate_hia_core_edit_packer.py',
     'tools/generate_hia_core_edit_templates.py',
+    'tools/hia_core_static_policy.py',
     'tools/generate_hia_shared_build_report.py',
     'tools/generate_hia_verified_register_report.py',
     'tools/generate_hia_release_deflate.py',
@@ -1013,6 +1014,11 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/hia_independent_vm_blocks.py',
+    'tests/hia_branch_integration_history.py',
+    'tests/fixtures/hia_branch_integration_history_v1.json',
+    'tests/test_hia_branch_integration_history.py',
+    'tests/fixtures/hia_slot_terminal_source_fixture_v2.json',
     'docs/HIA_ARTIFACT_PAGE_MANIFEST_CURRENT_RECORDS.json',
     'examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd',
     'examples/hia_bootstrap/source_artifact_page_manifest_current.hepta',
@@ -2004,6 +2010,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/core_proof_wire.hepta',
     'tests/test_hia_core_edit_runtime.py',
     'tests/test_hia_core_publication_runtime.py',
+    'tests/test_hia_core_static_policy.py',
     'tests/test_hia_composite_returned_loans.py',
     'tests/test_hia_edit_batch.py',
     'tests/test_hia_edit_query.py',
@@ -3356,6 +3363,7 @@ SOURCE_FILES = (
     'tests/hia_slot_operations_transport_controls.py',
     'tests/test_hia_slot_operation_series_native.py',
     'tests/test_hia_slot_operations_native.py',
+    'tests/test_hia_slot_vm_oracle_independence.py',
     'tests/test_hia_slot_word_memory.py',
     'tests/fixtures/slot_operations_word_memory_v8.json',
     'tests/test_hia_program_runtime_prepared.py',

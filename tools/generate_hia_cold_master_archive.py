@@ -144,6 +144,8 @@ def admission(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
         put(w,2040,0)
         put(w,2048,0)
         put(w,2056,0)
+        put(w,2288,0)
+        put(w,2296,0)
         return resume(s,o,w,500)
     if p == 190:
         if get(w,1400)*1000000000 + get(w,1408) >= uint(s,16,8):
@@ -167,22 +169,23 @@ def journal_scan(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
         if get(w,2032) == get(w,10024):
             if get(w,2040) != uint(s,64,8) or get(w,2048) != 0 or get(w,2056) != 0:
                 return finish(o,w,74)
+            put(w,2296,0)
             return call(o,w,300,257,uint(s,24,8),61000,720896,0,0,0,12)
         if get(w,2032) > get(w,10024) or get(w,10024)-get(w,2032) < 33:
             return finish(o,w,74)
         return deadline(s,o,w,501)
     if p == 501:
-        return reading(o,w,get(w,2008),800000,32,get(w,2032),502)
+        return forward_read(s,o,w,800000,32,get(w,2032),502)
     if p == 502:
         size = get(w,800016)
         if get(w,800000) == @BACKREF@:
             if size != 8 or get(w,800024) != 3 or get(w,800008) == 0 or get(w,800008) > 65504 or get(w,10024)-get(w,2032) < 40:
                 return finish(o,w,74)
             put(w,2256,get(w,800008))
-            return reading(o,w,get(w,2008),800032,8,get(w,2032)+32,505)
+            return forward_read(s,o,w,800032,8,get(w,2032)+32,505)
         if size == 0 or size > 65504 or size > get(w,10024)-get(w,2032)-32:
             return finish(o,w,74)
-        return reading(o,w,get(w,2008),800032,size,get(w,2032)+32,503)
+        return forward_read(s,o,w,800032,size,get(w,2032)+32,503)
     if p == 503:
         encoded = get(w,800016)+32
         size = unpack_chunk(w,encoded)
@@ -220,7 +223,40 @@ def journal_scan(s:readbuf,o:mutbuf,w:mutbuf,p:u64,r:u64) -> u32:
             return finish(o,w,74)
         put(w,2032,get(w,2032)+40)
         return resume(s,o,w,500)
+    if p == 510:
+        remaining = get(w,2320)
+        if remaining == 0:
+            return resume(s,o,w,get(w,2328))
+        position = get(w,2312)
+        start = get(w,2288)
+        size = get(w,2296)
+        if position >= start and position-start < size:
+            amount = minimum(remaining,size-(position-start))
+            copyw(w,get(w,2304),3866624+position-start,amount)
+            put(w,2304,get(w,2304)+amount)
+            put(w,2312,position+amount)
+            put(w,2320,remaining-amount)
+            return resume(s,o,w,510)
+        put(w,2296,0)
+        put(w,2288,position)
+        amount = minimum(65536,get(w,10024)-position)
+        put(w,2336,amount)
+        return reading(o,w,get(w,2008),3866624,amount,position,511)
+    if p == 511:
+        put(w,2296,get(w,2336))
+        return resume(s,o,w,510)
     return finish(o,w,65)
+
+def forward_read(s:readbuf,o:mutbuf,w:mutbuf,target:u64,size:u64,position:u64,after:u64) -> u32:
+    if target < 800000 or target > 865536 or size > 865536-target:
+        return finish(o,w,74)
+    if position > get(w,10024) or size > get(w,10024)-position:
+        return finish(o,w,74)
+    put(w,2304,target)
+    put(w,2312,position)
+    put(w,2320,size)
+    put(w,2328,after)
+    return resume(s,o,w,510)
 
 def journal_bytes(w:mutbuf,size:u64) -> u64:
     at = 0

@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from tests import hia_slot_terminal_source_fixture as subject
+from tests import hia_branch_integration_history as integration
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,9 +29,14 @@ class SlotTerminalSourceFixtureTests(unittest.TestCase):
             report = held.report
             authority = json.loads((ROOT / subject.FIXTURE).read_bytes())
             terminal = json.loads((ROOT / authority["original_terminal_authority"]["path"]).read_bytes())
+            relations = integration.records((ROOT / integration.FIXTURE).read_bytes())
             for name in subject.RETAINED:
                 physical = (ROOT / name).read_bytes()
-                self.assertEqual(subject.base._pin(physical), authority["physical_current"][name])
+                prior = integration.predecessor(name, physical, root=ROOT)
+                self.assertEqual(subject.base._pin(prior), authority["physical_current"][name])
+                current_pin = relations[name]['current'] if name in relations else authority['physical_current'][name]
+                self.assertEqual(subject.base._pin(physical), current_pin)
+                self.assertEqual(held.captured[name][0], physical)
                 self.assertNotEqual((held.stage / name).read_bytes(), physical)
                 self.assertEqual(subject.base._pin((held.stage / name).read_bytes()),
                                  terminal["source_successors"][name]["current"])

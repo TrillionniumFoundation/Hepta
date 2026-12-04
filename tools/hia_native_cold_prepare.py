@@ -183,6 +183,20 @@ def main():
         write_json(output / "source-manifest.json", files)
         after = {name: pin((source / name).read_bytes()) for name in sorted(set(paths) | set(extras))}
         write_json(output / "after-source-pins.json", after)
+        report["development_plan_artifacts"] = {}
+        for development_plan_name in extras:
+            development_plan_raw = (source / development_plan_name).read_bytes()
+            assert pin(development_plan_raw) == after[development_plan_name], development_plan_name
+            development_plan_target = output / "development-plans" / development_plan_name
+            development_plan_target.parent.mkdir(parents=True, exist_ok=True)
+            with development_plan_target.open("xb") as development_plan_stream:
+                development_plan_stream.write(development_plan_raw)
+            assert development_plan_target.read_bytes() == development_plan_raw, development_plan_name
+            assert (source / development_plan_name).read_bytes() == development_plan_raw, development_plan_name
+            report["development_plan_artifacts"][development_plan_name] = {
+                "path": str(development_plan_target), **after[development_plan_name],
+            }
+            save()
         report.update(
             passed=True, source_count=len(paths), source_bytes=sum((source / p).stat().st_size for p in paths),
             changed_sources=[name for name in paths if after[name] != before[name]],
