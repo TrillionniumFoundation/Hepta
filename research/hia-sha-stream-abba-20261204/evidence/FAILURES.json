@@ -1,0 +1,65 @@
+{
+  "schema": "hepta.hia.sha-stream-retained-attempts.v1",
+  "scope": "Setup/read failures are retained and are not measurement retries",
+  "native_measurement_launches": 1,
+  "failures": [
+    {
+      "stage": "local commit reconstruction",
+      "outcome": "two reconstructed Git object SHA values did not match published commit; neither was accepted",
+      "continuation": "normal original Git fetch"
+    },
+    {
+      "stage": "local input checkpoint",
+      "outcome": "exec argument list too long before process creation",
+      "continuation": "ordinary file creation and full-byte hash readback"
+    },
+    {
+      "stage": "exact-head-prep-v1",
+      "job_id": "1a240233a49-e37d-87c5",
+      "exit_code": 1,
+      "outcome": "normal fetch succeeded; staging new paths was refused by sparse checkout",
+      "native_calls": 0
+    },
+    {
+      "stage": "exact-head-prep-v2",
+      "job_id": "1a240258037-e37d-87e4",
+      "exit_code": 1,
+      "outcome": "published head/tree matched; overstrong clean-status observer refused three empty transport lock sidecars",
+      "native_calls": 0,
+      "original_sidecars_preserved": true,
+      "local_staging_action_recorded": true
+    },
+    {
+      "stage": "registered-source-prep-v1",
+      "job_id": "1a24031c89f-e37d-8898",
+      "exit_code": 1,
+      "outcome": "local Git fetch refused nested alternates depth and unavailable historical ancestor",
+      "native_calls": 0
+    },
+    {
+      "stage": "complete evidence download",
+      "outcome": "five initial read-only calls returned non-JSON helper responses; original raw helper error text was not retained and cause is not asserted",
+      "continuation": "same version/SHA read-only reads with at most two concurrent reads completed",
+      "business_or_native_replayed": false
+    }
+  ],
+  "resolved_setup": {
+    "job_id": "1a24036b815-e37d-88f4",
+    "head": "fe44bea60685fc11ffe64de841037d61990fbf97",
+    "tree": "a62edd1f17b285417b239f9f62952abdcad17f00",
+    "materialized_files": 3913,
+    "original_component_inputs_equal": 3911,
+    "git_clean": true,
+    "local_git_add_or_commit_used": false,
+    "scope": "new isolated sparse checkout; all older attempts unchanged"
+  },
+  "measurement": {
+    "job_id": "1a24038fd48-e37d-8914",
+    "state": "succeeded",
+    "exit_code": 0,
+    "raw_samples": 64,
+    "retries": 0,
+    "removed_samples": 0,
+    "warmups": 0
+  }
+}
