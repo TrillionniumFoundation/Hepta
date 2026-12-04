@@ -1,0 +1,69 @@
+{
+  "budgets_seconds": {
+    "execute": 25,
+    "link": 45,
+    "object": 30,
+    "runtime_compile": 35
+  },
+  "commands": [],
+  "elapsed_ns": 746071278,
+  "error": "HIAProgramRejected('E_HIA_CALL: explicit export names a missing function')",
+  "host_before": {
+    "boot_id_sha256": "d7de2b7495b6f2afeb3543c54a42dd1a325c54feb51f66d6fe05d18682f231fa",
+    "byteorder": "little",
+    "hardware_attestation_claim": false,
+    "machine": "x86_64",
+    "physical_device_claim": false,
+    "pointer_bytes": 8,
+    "python": {
+      "bytes": 31028464,
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "physical": {
+        "st_ctime_ns": 1796175904000000000,
+        "st_dev": 27,
+        "st_gid": 65534,
+        "st_ino": 9223372036854854388,
+        "st_mode": 33261,
+        "st_mtime_ns": 1796175904000000000,
+        "st_nlink": 1,
+        "st_size": 31028464,
+        "st_uid": 65534
+      },
+      "sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5"
+    },
+    "python_elf_machine": 62,
+    "runner_environment": {
+      "GITHUB_RUN_ATTEMPT": null,
+      "GITHUB_RUN_ID": null,
+      "GITHUB_SHA": null,
+      "RUNNER_ARCH": null,
+      "RUNNER_ENVIRONMENT": null,
+      "RUNNER_NAME": null,
+      "RUNNER_OS": null
+    },
+    "system": "Linux",
+    "uname": [
+      "Linux",
+      "89a0dc6f5a80",
+      "6.18.64",
+      "#1 SMP Fri Nov 20 00:21:14 UTC 2026",
+      "x86_64",
+      ""
+    ]
+  },
+  "installed_release_qualified": false,
+  "loaded_machine_code_proved": false,
+  "mcp_qualified": false,
+  "native_linux_execution": false,
+  "output_directory": "/dev/shm/root-hia-aarch64-direct-recovery-20261204-b1359-v3/linux-preparation-v1",
+  "passed": false,
+  "physical_device_execution": false,
+  "prepare_only": true,
+  "results": [],
+  "schema": "hepta.hia.direct-aarch64-native-finite-qualification.v1",
+  "source_bytes": 53204088,
+  "source_files": 3920,
+  "status": "failed",
+  "traceback": "Traceback (most recent call last):\n  File \"/dev/shm/root-hia-aarch64-direct-recovery-20261204-b1359-v3/source/tools/qualify_hia_aarch64_direct_linux.py\", line 321, in main\n    specs=scenarios()\n          ^^^^^^^^^^^\n  File \"/dev/shm/root-hia-aarch64-direct-recovery-20261204-b1359-v3/source/tools/hia_aarch64_direct_linux_fixtures.py\", line 239, in scenarios\n    add(\"abi-matrix-single\", base, matrix, [4,4,0,1])\n  File \"/dev/shm/root-hia-aarch64-direct-recovery-20261204-b1359-v3/source/tools/hia_aarch64_direct_linux_fixtures.py\", line 224, in add\n    verify_program(selected)\n  File \"/dev/shm/root-hia-aarch64-direct-recovery-20261204-b1359-v3/source/hepta/hia_program.py\", line 1001, in verify_program\n    return _verify_program_reference(program)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/dev/shm/root-hia-aarch64-direct-recovery-20261204-b1359-v3/source/hepta/hia_program.py\", line 1029, in _verify_program_reference\n    functions, block_maps = _primitive_structure(data)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/dev/shm/root-hia-aarch64-direct-recovery-20261204-b1359-v3/source/hepta/hia_program.py\", line 858, in _primitive_structure\n    return _reference_primitive_structure(data)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/dev/shm/root-hia-aarch64-direct-recovery-20261204-b1359-v3/source/hepta/hia_program.py\", line 912, in _reference_primitive_structure\n    _reject(\"explicit export names a missing function\", \"E_HIA_CALL\")\n  File \"/dev/shm/root-hia-aarch64-direct-recovery-20261204-b1359-v3/source/hepta/hia_program.py\", line 63, in _reject\n    raise HIAProgramRejected(message, code)\nhepta.hia_program.HIAProgramRejected: E_HIA_CALL: explicit export names a missing function\n",
+  "whole_backend_refinement_proved": false
+}

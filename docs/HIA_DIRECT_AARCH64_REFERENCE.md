@@ -76,3 +76,20 @@ Android arm64 and iOS installation and disconnected-LAN recovery are separate
 device gates. The common d749/2a x86 package qualification continues independently
 under its original job ID and budgets. A source-only AArch64 candidate cannot
 close those release or device gates.
+
+## Native Linux finite gate
+
+`tools/qualify_hia_aarch64_direct_linux.py` freezes 34 scenarios before emitting
+objects: the retained 17-case ABI values plus register/stack and parallel-edge
+calls, all 162 word-value cases, 24 word traps, eight-slot chain/returned-loan
+cases and both shipping SHA-256 forms. Two additional negatives require wrong
+results and unreleased owners to be detected. There are 354 expected successful
+ABI calls. Every target object is emitted in a fresh process that forbids LLVM,
+the x86 emitter and external tool launches.
+
+GCC is used only for finite C callers/runtime and GNU ld only for final linking.
+The workflow `hia-aarch64-direct-linux.yml` runs the native gate on
+`ubuntu-24.04-arm` and preserves the complete commands, Core/object bytes,
+C caller, final ELF and source inventories. This is a hosted virtual target,
+not the physical-board gate. Local `--prepare-only` produced all 34 objects and
+left the native PASS flags false. A real target result is required separately.
