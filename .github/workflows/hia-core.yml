@@ -13,10 +13,9 @@ jobs:
       - name: Regenerate actual HIA sources
         run: |
           set -eu
-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice scalar_symbolic agent_read_page mcp_stdio_packer mcp_terminal agent_schema agent_discovery agent_inspection agent_artifact_capture elf_linker shared_linker elf_verified_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_suite core_inspect_json core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli core_edit_packer core_edit_templates composite_types task_helpers composite_functions composite_constructor composite_outer worker_prepare worker_request release_install release_selection retirement_state agent_journal agent_journal_transport journal_stdio_packer execution_budget candidate_budget source_build nominal_json nominal_transport_adapters slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation execution_ledger continuation sqlite_agent_catalog sqlite_table_walk sqlite_pager_adapters sqlite_component_adapters sqlite_migration_adapters sqlite_migration_plan sqlite_migration_projection sqlite_pager_stream sqlite_migration_stage sqlite_migration_publish sqlite_migrate linked_observer native_mapping publication_measurement scalar_profile generation_retention bounded_memory full_cost patch_impact static_budget store_lifecycle store_transaction service_context cost_ledger evaluation native_build_admission emission store_artifact_profile cli_discovery_json slot_operations service_artifact service_read service_slot service_inspection service_lease store_file_capture service_discovery service_verification service_bootstrap executable_capture exec_release; do
+          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice scalar_symbolic agent_read_page mcp_stdio_packer mcp_terminal agent_schema agent_discovery agent_inspection agent_artifact_capture elf_linker shared_linker elf_verified_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_suite core_inspect_json core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli core_edit_packer core_edit_templates composite_types task_helpers composite_functions composite_constructor composite_outer worker_prepare worker_request release_install release_selection retirement_state agent_journal agent_journal_transport journal_stdio_packer execution_budget candidate_budget source_build nominal_json nominal_transport_adapters slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation execution_ledger continuation sqlite_agent_catalog sqlite_table_walk sqlite_pager_adapters sqlite_component_adapters sqlite_migration_adapters sqlite_migration_plan sqlite_migration_projection sqlite_pager_stream sqlite_migration_stage sqlite_migration_publish sqlite_migrate linked_observer native_mapping publication_measurement scalar_profile generation_retention bounded_memory full_cost patch_impact static_budget store_lifecycle store_transaction service_context cost_ledger evaluation native_build_admission emission store_artifact_profile cli_discovery_json slot_operations service_artifact service_read service_slot service_inspection service_lease store_file_capture service_discovery service_verification service_bootstrap executable_capture exec_release mcp_service_sealed_config; do
             python3 -B -m "tools.generate_hia_$component"
           done
-          python3 -B -m tools.generate_hia_mcp_service_sealed_config
           git diff --exit-code
       - run: python -B tools/check_hia_core_only.py
       - run: python -B tools/generate_hia_selfhost_contract.py --check
@@ -30,6 +29,16 @@ jobs:
           tests.test_hia_cold_construction_front
           tests.test_hia_cold_qualification_helpers
           tests.test_hia_reference_word_memory.ReferenceWordMemoryTests
+      - name: Core publication, archive streaming and branch integration controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_core_static_policy
+          tests.test_hia_core_publication_policy
+          tests.test_hia_cold_archive_forward_read
+          tests.test_hia_branch_integration_history
+          tests.test_hia_slot_vm_oracle_independence
+          tests.test_hia_bootstrap_observer_exception_retention
       - name: v9 fixed-width memory independent source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
@@ -475,6 +484,19 @@ jobs:
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
           PY
+      - name: Preserve complete Core source and original reference observations
+        if: ${{ always() && steps.source_prerequisites.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-core-reference-source-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true
+          path: |
+            ${{ runner.temp }}/hia-core-reference-source/*.json
+            ${{ runner.temp }}/hia-core-reference-source/*.stdout
+            ${{ runner.temp }}/hia-core-reference-source/*.stderr
+            ${{ runner.temp }}/hia-core-reference-source/original-core-stdin.py
       - name: Exact evaluation worker terminal source admission
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
@@ -984,6 +1006,16 @@ jobs:
           include-hidden-files: true
           retention-days: 7
           path: ${{ runner.temp }}/hia-exec-release-source.log
+      - name: Preserve failed source job wheel child source entry observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-wheel-source-entry-failures-source-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: ignore
+          retention-days: 7
+          include-hidden-files: true
+          path: ${{ runner.temp }}/hia-wheel-failure-*/**
+
   native:
     runs-on: ubuntu-latest
     env:
@@ -1173,6 +1205,7 @@ jobs:
             "$RUNNER_TEMP/sqlite-migrate/hia-sqlite-migrate" \
             "$RUNNER_TEMP/nominal-packet/hia-nominal-packet" \
             "$RUNNER_TEMP/core-edit/nominal-constructor/hia-nominal-constructor" \
+            "$RUNNER_TEMP/core-edit/supplied-proof/hia-safe-core-prove" \
             "$RUNNER_TEMP"/sqlite-components/hia-sqlite-* "$package/stage"
           install -m 0400 "$RUNNER_TEMP"/agent-store/module-root/module-*.bin "$package/stage"
           for role in "${source_roles[@]}"; do
@@ -1440,7 +1473,9 @@ jobs:
           python -B -m tests.test_hia_agent_artifact_capture_runtime \
             --executable "$installed/hia-agent-artifact-capture" --test-root "$package" \
             --manifest "$RUNNER_TEMP/agent-artifact-capture/build.json"
-          python -B -m tests.test_hia_agent_store_runtime \
+          env -u HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST \
+            -u HEPTA_HIA_CNF_MANIFEST \
+            python -B -m tests.test_hia_agent_store_runtime \
             --executable "$installed/hia-agent-store" --module-root "$installed" \
             --initializer "$installed/hia-agent-store-init" \
             --batch "$installed/hia-agent-batch-commit" \
@@ -3906,6 +3941,16 @@ jobs:
             ${{ runner.temp }}/hia-exec-release-native.log
             ${{ runner.temp }}/hia-exec-release-independent/
             ${{ runner.temp }}/hia-exec-release-independent.log
+
+      - name: Preserve failed native job wheel child source entry observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-wheel-source-entry-failures-native-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: ignore
+          retention-days: 7
+          include-hidden-files: true
+          path: ${{ runner.temp }}/hia-wheel-failure-*/**
 
   cold-native-transport-candidate:
     runs-on: ubuntu-latest

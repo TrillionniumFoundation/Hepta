@@ -73,12 +73,44 @@ def source_constructor(directory, tools, admitted):
     seed, compile_sources, call = tools
     directory.mkdir(mode=0o700)
     sqlite_tools = _sqlite_build_tools(seed, source_linker(tools), compile_sources, call, admitted)
+    retained = {}
+    oracle_sources = (('owner', 'composite_constructor_owner.hepta'),
+                      ('render', 'composite_constructor_render.hepta'),
+                      ('types', 'composite_types.hepta'))
+
+    def retain_constructor_images(named):
+        for role, name in oracle_sources:
+            if named.get(name) != name:
+                raise ValueError('native Core constructor oracle source mapping differs: ' + role)
+        compiled = compile_sources(named)
+        _, images, sources = compiled
+        selected = {}
+        for role, name in oracle_sources:
+            source, image = sources[name], images[name]
+            if (type(source) is not bytes
+                    or sha256(source).hexdigest() != admitted.get(BOOTSTRAP + name)):
+                raise ValueError('native Core constructor oracle source differs from cold admission: ' + role)
+            if type(image) is not bytes or not image:
+                raise ValueError('native Core constructor oracle image is not complete bytes: ' + role)
+            selected[role] = image
+        for role, image in selected.items():
+            path = directory / (role + '.image.bin')
+            with path.open('xb') as stream:
+                if stream.write(image) != len(image):
+                    raise ValueError('native Core constructor oracle image write is incomplete: ' + role)
+            if path.read_bytes() != image:
+                raise ValueError('native Core constructor oracle image readback differs: ' + role)
+            retained[path] = image
+        return compiled
 
     def capture(path, *, expected):
         if path.name != 'hia-nominal-constructor' or sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError('native Core constructor changed before capture')
+        for image_path, image in retained.items():
+            if image_path.read_bytes() != image:
+                raise ValueError('native Core constructor oracle image changed before capture')
 
-    return _stage_nominal_constructor(directory, compile_sources, capture, sqlite_tools)
+    return _stage_nominal_constructor(directory, retain_constructor_images, capture, sqlite_tools)
 
 
 def policy_builder(tools, policy, leaf):

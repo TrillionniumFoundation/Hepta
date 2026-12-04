@@ -86,7 +86,15 @@ class _VMEntry:
                  'dispatch', 'fresh', 'package_method', 'package_code',
                  'dispatch_entries', 'fallback_entries', 'steps_total')
 
-    def __init__(self, program, machine, owner, view, dispatch, fresh):
+    def __init__(self, program, machine, owner, view, dispatch=None, fresh=None):
+        if (dispatch is None) != (fresh is None):
+            raise ValueError('independent dispatch and fresh-machine factory must be paired')
+        if dispatch is None:
+            # The four-argument static-block entry is a separate interpreter
+            # path. The six-argument dispatch contract keeps its old factory,
+            # accounting and explicit source admission.
+            from tests.hia_independent_vm import IndependentMachine
+            fresh, machine = machine, IndependentMachine
         self.program, self.machine, self.owner, self.view = program, machine, owner, view
         self.dispatch, self.fresh = dispatch, fresh
         self.package_method = machine.package_scalar_reference
@@ -99,16 +107,19 @@ class _VMEntry:
         values = (raw, ctypes.string_at(output, capacity), ctypes.string_at(state, extent))
         owners = [self.owner(index + 1, bytearray(value)) for index, value in enumerate(values)]
         # Independent interpreter limits are explicit and unchanged by cases.
-        machine = self.fresh(self.program, (4_000_000, 16 << 20, None, 128),
-                             self.dispatch, machine_type=self.machine)
+        if self.dispatch is None:
+            machine = self.fresh(self.program, 4_000_000, 16 << 20, None, 128)
+        else:
+            machine = self.fresh(self.program, (4_000_000, 16 << 20, None, 128),
+                                 self.dispatch, machine_type=self.machine)
         package = machine.package_scalar_reference
-        if (machine.scalar_reference is not None
+        if (type(machine) is not self.machine or machine.scalar_reference is not None
                 or type(package) is not types.MethodType
                 or package.__self__ is not machine
                 or package.__func__ is not self.package_method
                 or self.package_method.__code__ is not self.package_code):
             raise AssertionError('independent VM acquired a native/package route')
-        prepared = vars(machine).get('_dispatch_plan') is self.dispatch
+        prepared = self.dispatch is not None and vars(machine).get('_dispatch_plan') is self.dispatch
         code = machine.invoke(machine.functions['f0'],
             [self.view(owner, index != 0) for index, owner in enumerate(owners)])[0]
         if bytes(owners[0].data) != raw:

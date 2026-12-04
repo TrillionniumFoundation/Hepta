@@ -218,9 +218,25 @@ block b36(v295:readbuf,v296:mutbuf,v297:mutbuf)
   v308:bool = compare.ge(v306,v307)
   branch v308 b38(v295,v296,v297) b39(v295,v296,v297)
 block b37(v300:readbuf,v301:mutbuf,v302:mutbuf,v303:u64,v304:u64)
+  commit_phase:u64 = const() {"value":14}
+  exists_errno:u64 = const() {"value":18446744073709551599}
+  at_commit:bool = compare.eq(v303,commit_phase)
+  already_exists:bool = compare.eq(v304,exists_errno)
+  collision:bool = bool.and(at_commit,already_exists)
+  mode_offset:u64 = const() {"value":232}
+  mode:u64 = call(v302,mode_offset) {"function":"f23"}
+  public_mode:u64 = const() {"value":3544411265470384456}
+  enabled:bool = compare.eq(mode,public_mode)
+  public_collision:bool = bool.and(collision,enabled)
+  branch public_collision publication_collision(v301,v302) original_negative(v300,v301,v302,v303,v304)
+block publication_collision(collision_output:mutbuf,collision_workspace:mutbuf)
+  collision_status:u64 = const() {"value":91}
+  cleanup:u32 = call(collision_output,collision_workspace,collision_status) {"function":"f5"}
+  ret(cleanup)
+block original_negative(original_input:readbuf,original_output:mutbuf,original_workspace:mutbuf,original_phase:u64,original_status:u64)
   v334:u64 = const() {"value":9223372036854775807}
-  v335:bool = compare.gt(v304,v334)
-  branch v335 b40(v300,v301,v302) b41(v300,v301,v302,v303,v304)
+  v335:bool = compare.gt(original_status,v334)
+  branch v335 b40(original_input,original_output,original_workspace) b41(original_input,original_output,original_workspace,original_phase,original_status)
 block b38(v309:readbuf,v310:mutbuf,v311:mutbuf)
   v319:u64 = const() {"value":4}
   v320:u32 = call(v310,v311,v319) {"function":"f5"}

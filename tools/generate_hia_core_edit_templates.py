@@ -87,9 +87,29 @@ def refresh_nominal_constructor_pin():
     path.write_text(policy[:start] + block + policy[end:])
 
 
+def refresh_static_adapter_pins():
+    """Bind all fixed policy rows to their current complete literal templates."""
+    from tools.build_hia_core_static import ROLE_ORDER as APPLICATION_ROLES
+    from tools.hia_core_static_policy import ROLE_ORDER, STATIC_ROLES, bind_static_adapter_pins
+
+    groups = tuple('examples/hia_bootstrap/core_edit/adapter_templates_' + group + '.hepta'
+                   for group in 'ab')
+    expected = {'tools/hia_core_edit_' + name + '.S': (groups[role % 2], role)
+                for name, role in STATIC_ROLES.items()}
+    if (STATIC_ADAPTERS != groups or STATIC_ADAPTER_ROLES != expected
+            or APPLICATION_ROLES != ROLE_ORDER):
+        raise ValueError('fixed Core adapter roles differ from the policy profile')
+    templates = {group: (ROOT / path).read_bytes() for group, path in zip('ab', groups, strict=True)}
+    sources = {name: read_adapter_source('tools/hia_core_edit_' + name + '.S') for name in ROLE_ORDER}
+    path = ROOT / 'examples/hia_bootstrap/source_core_application.hepta'
+    updated = bind_static_adapter_pins(path.read_bytes(), templates, sources)
+    path.write_bytes(updated)
+
+
 if __name__ == '__main__':
     for group in STATIC_ADAPTERS:
         (ROOT / group).write_text(render(group))
+    refresh_static_adapter_pins()
     for group in NOMINAL_TEMPLATE_GROUPS:
         (ROOT / group).write_text(render_nominal(group))
     refresh_nominal_constructor_pin()

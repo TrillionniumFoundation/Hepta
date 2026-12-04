@@ -222,6 +222,9 @@ input_complete:
  mov rdi,[rbp+64]
  mov esi,CANON_MAP
  call readonly
+.ifdef HIA_VERIFIED_PUBLISH
+ call observe_destination
+.endif
  mov esi,4096
  call allocate
  mov [rbp+88],rax
@@ -427,6 +430,11 @@ effect_allocate:
  mov [rbp+288],rax
  mov QWORD PTR [rbp+296],98304
  mov [rax],r12
+.ifdef HIA_VERIFIED_PUBLISH
+ # Language-owned diagnostics are a private verified-publication mode.
+ movabs rdx,3544411265470384456
+ mov [rax+232],rdx
+.endif
  ret
 effect_release:
  mov rdi,[rbp+272]
@@ -516,10 +524,75 @@ effect_done:
  mov rdi,[r12+24]
  cmp rdi,255
  ja io_failure
+.ifdef HIA_VERIFIED_PUBLISH
+ cmp rdi,90
+ je render_parent_refusal
+ cmp rdi,91
+ je render_collision_refusal
+.endif
  test rdi,rdi
  jnz exit
  add rsp,8
  ret
+.ifdef HIA_VERIFIED_PUBLISH
+render_parent_refusal:
+ # Only the parent policy may classify a symlink that resolves to a directory.
+ mov rax,[rbp+352]
+ cmp rax,[rbp+336]
+ jne io_failure
+ mov QWORD PTR [rbp+904],-4096
+ jmp render_destination_observation
+render_collision_refusal:
+ # The byte publisher reaches this terminal after its original full cleanup.
+ mov rax,[rbp+352]
+ cmp rax,[rbp+344]
+ jne io_failure
+ mov QWORD PTR [rbp+904],0
+ jmp render_destination_observation
+observe_destination:
+ sub rsp,8
+observe_destination_retry:
+ mov edi,-100
+ mov rsi,[rbp+16]
+ lea rdx,[rbp+912]
+ mov r10d,256
+ mov eax,262
+ syscall
+ cmp rax,-4
+ je observe_destination_retry
+ mov [rbp+904],rax
+render_destination_observation:
+ mov rax,QWORD PTR [rip+destination_observation_magic]
+ mov [rbp+896],rax
+ mov esi,4096
+ call allocate
+ mov [rbp+112],rax
+ xor edi,edi
+ xor esi,esi
+ mov rdx,rax
+ mov ecx,4096
+ lea r8,[rbp+896]
+ mov r9d,16
+ call QWORD PTR [rbp+336]
+ test rax,rax
+ jnz destination_refusal
+ cmp QWORD PTR [rbp+904],0
+ je io_failure
+ cmp QWORD PTR [rbp+904],-4096
+ je io_failure
+ mov rdi,[rbp+112]
+ mov esi,4096
+ call release
+ add rsp,8
+ ret
+destination_refusal:
+ cmp rax,4096
+ ja io_failure
+ mov [rbp+120],rax
+ call write_report
+ mov edi,2
+ jmp exit
+.endif
 write_report:
  mov r12,[rbp+112]
  mov r13,[rbp+120]
@@ -599,4 +672,7 @@ exit:
  ud2
 sha_initialize: .byte 0
 sha_finalize: .byte 2
+.ifdef HIA_VERIFIED_PUBLISH
+destination_observation_magic: .ascii "HIAPEX01"
+.endif
 .section .note.GNU-stack,"",@progbits
