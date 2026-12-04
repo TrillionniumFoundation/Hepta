@@ -28,6 +28,7 @@ KEYS = (
     'native_jobs', 'entry', 'submit', 'observation', 'cancel', 'launcher', 'executable',
     'sha256', 'allow_pty', 'controller_workspace_roots', 'checkpoint_binary',
     'checkpoint_binary_sha256', 'privileged_actions', 'profile', 'aliases',
+    'hia_environment_profile',
 )
 FIELD = {key: i + 1 for i, key in enumerate(KEYS)}
 
@@ -173,6 +174,14 @@ def profile_policy(s:readbuf, w:mutbuf, profile:u64, host:u64, catalog:u64) -> b
         if key == 0 or (PROFILE_FIELDS >> key) & 1 == 0:
             return False
         child = get(w, row + 16)
+    environment = lookup(w, profile, K_HIA_ENVIRONMENT_PROFILE)
+    if environment != NONE:
+        if literal(w, environment, 9, 0) == False:
+            return False
+        if literal(w, lookup(w, host, K_EXECUTION_MODE), 2, 0) == False:
+            return False
+        if object(w, lookup(w, host, K_NATIVE_JOBS)) == False:
+            return False
     selected = lookup(w, profile, K_CATALOG_SHA256)
     if pin(w, selected) == False or same(w, get(w, selected + 24), get(w, catalog + 24), 64) == False:
         return False
@@ -541,10 +550,12 @@ def source_program():
     values = {'INPUT_CAP': LIMIT, 'OUTPUT_CAP': OUTPUT_BYTES, 'WORKSPACE_CAP': WORKSPACE_BYTES,
               'REFUSAL': 4294967280, 'NONE': (1 << 64) - 1,
               'PROFILE_FIELDS': sum(1 << FIELD[key] for key, _ in profile)
-                  | (1 << FIELD['native_helpers_manifest']) | (1 << FIELD['native_helpers_sha256']),
+                  | (1 << FIELD['native_helpers_manifest']) | (1 << FIELD['native_helpers_sha256'])
+                  | (1 << FIELD['hia_environment_profile']),
               **{'K_' + key.upper(): index for key, index in FIELD.items()}}
     parts = [POLICY, WIRE_HELPERS, object_renderer('render_profile', profile,
-             ('native_helpers_manifest', 'native_helpers_sha256')), object_renderer('render_host', host)]
+             ('native_helpers_manifest', 'native_helpers_sha256', 'hia_environment_profile')),
+             object_renderer('render_host', host)]
     source = '\n'.join(parts)
     for key in sorted(values, key=len, reverse=True):
         source = re.sub(r'\b' + key + r'\b', str(values[key]), source)
@@ -553,7 +564,8 @@ def source_program():
                          (3, b'"isolated"'), (4, b'120'), (5, b'1073741824'), (6, b'false')])
     source += '\n' + key_table()
     source += '\n' + comparison_table('value_id', ('linux', 'operator', 'isolated', 'hia-job-entry',
-                           'hia-job-submit', 'hia-job-observation', 'hia-job-cancel', 'hia-job-launch'))
+                           'hia-job-submit', 'hia-job-observation', 'hia-job-cancel', 'hia-job-launch',
+                           'explicit-request-v1'))
     json_source = decoder(wire_spans=True)
     if json_source.count('length(s) > 8388608') != 2:
         raise ValueError('configuration decoder private input bounds changed')
