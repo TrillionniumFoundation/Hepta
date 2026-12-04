@@ -30,6 +30,33 @@ _PROGRAM_GUARD = _metadata._ordinary_default_program
 _PROGRAM_GUARD_CODE = _PROGRAM_GUARD.__code__
 _LOADS, _STORES = _runtime.WORD_LOADS, _runtime.WORD_STORES
 _LOAD_VALUES, _STORE_VALUES = dict(_LOADS), dict(_STORES)
+_SUBCLASS_METADATA = frozenset((
+    "__module__", "__qualname__", "__doc__", "__firstlineno__",
+    "__static_attributes__", "__annotations__", "__annotate__", "__classcell__",
+))
+_SUBCLASS_MEMBERS = _SUBCLASS_METADATA | frozenset(
+    (*_METHOD_NAMES, "package_scalar_reference"))
+
+
+def _ordinary_machine_type(machine_type):
+    """Admit only an explicit plain direct subclass with the original kernel.
+
+    The independent interpreter overrides only package_scalar_reference. Its
+    actual method still runs in every original operation prefix. Constructor,
+    operation, invocation and attribute overrides never acquire a fast path.
+    """
+    if machine_type is None:
+        return True
+    if (type(machine_type) is not type
+            or machine_type.__bases__ != (_MACHINE,)):
+        return False
+    namespace = vars(machine_type)
+    if not namespace.keys() <= _SUBCLASS_MEMBERS:
+        return False
+    # Inspect raw descriptors: staticmethod(original) is not the original
+    # instance binding even though class attribute lookup returns that function.
+    return all(namespace.get(name, method) is method
+               for name, method in zip(_METHOD_NAMES, _METHODS))
 
 
 def _constant_signature(value):
@@ -383,7 +410,8 @@ def _invocation():
 class RuntimeDispatch:
     """One immutable program's metadata; every machine still starts empty."""
     __slots__ = ("program", "document", "canonical", "structured", "functions",
-                 "function_objects", "relations", "instruction_count", "_invoke")
+                 "function_objects", "relations", "instruction_count", "_invoke",
+                 "machine_type")
 
     def __setattr__(self, name, value):
         raise AttributeError("runtime dispatch metadata is read-only")
@@ -391,11 +419,12 @@ class RuntimeDispatch:
     def __delattr__(self, name):
         raise AttributeError("runtime dispatch metadata is read-only")
 
-    def __init__(self, program):
+    def __init__(self, program, *, machine_type=None):
         document = program.as_dict()
         values = {
             "program": program, "document": document,
             "canonical": program._canonical, "structured": program._structured,
+            "machine_type": machine_type,
         }
         parts = _operation_parts()
         branches, fallback = parts[-2:]
@@ -445,13 +474,16 @@ class RuntimeDispatch:
 
     def _valid(self, program):
         return (type(self) is RuntimeDispatch and _ordinary_program(program)
+                and _ordinary_machine_type(self.machine_type)
                 and program is self.program
                 and program._canonical == self.canonical
                 and program._structured == self.structured
                 and program.as_dict() is self.document)
 
     def _active(self, machine, function):
-        return (type(machine) is _MACHINE and _ordinary_bindings()
+        expected = _MACHINE if self.machine_type is None else self.machine_type
+        return (type(machine) is expected and _ordinary_bindings()
+                and _ordinary_machine_type(self.machine_type)
                 and function is self.function_objects.get(function["name"]))
 
     def _release(self, machine):
@@ -460,15 +492,20 @@ class RuntimeDispatch:
                 and current.__func__ is self._invoke):
             del machine.invoke
 
-    @staticmethod
-    def _original_invoke(machine, function, arguments, depth):
-        return _runtime._Machine.invoke(machine, function, arguments, depth)
+    def _original_invoke(self, machine, function, arguments, depth):
+        if self.machine_type is None:
+            return _runtime._Machine.invoke(machine, function, arguments, depth)
+        # A late subclass invocation change must not remain hidden behind our
+        # instance binding. Remove only our own binding, then use real lookup.
+        self._release(machine)
+        return machine.invoke(function, arguments, depth)
 
     def new_machine(self, program, *limits):
         # The full ordinary constructor (including dynamic selected decoding)
         # runs first. Changed bindings keep its actual function objects.
-        machine = _runtime._Machine(program, *limits)
-        if (not self._valid(program) or type(machine) is not _MACHINE
+        factory = _runtime._Machine if self.machine_type is None else self.machine_type
+        machine = factory(program, *limits)
+        if (not self._valid(program) or type(machine) is not factory
                 or any(machine.functions.get(name) is not function
                        for name, function in self.function_objects.items())):
             return machine
@@ -478,19 +515,20 @@ class RuntimeDispatch:
         return machine
 
 
-def prepare_runtime_dispatch(program):
-    """Opt in only for exact ordinary immutable prepared program metadata."""
-    if not _ordinary_program(program):
+def prepare_runtime_dispatch(program, *, machine_type=None):
+    """Bind exact metadata and, optionally, an explicit plain interpreter type."""
+    if not _ordinary_program(program) or not _ordinary_machine_type(machine_type):
         return None
     if _RUNTIME_PATH.read_bytes() != _RUNTIME_BYTES:
         return None
-    dispatch = RuntimeDispatch(program)
+    dispatch = RuntimeDispatch(program, machine_type=machine_type)
     if not dispatch._valid(program) or _RUNTIME_PATH.read_bytes() != _RUNTIME_BYTES:
         return None
     return dispatch
 
 
-def fresh_machine(program, limits, dispatch):
-    if type(dispatch) is RuntimeDispatch:
+def fresh_machine(program, limits, dispatch, *, machine_type=None):
+    if type(dispatch) is RuntimeDispatch and dispatch.machine_type is machine_type:
         return dispatch.new_machine(program, *limits)
-    return _runtime._Machine(program, *limits)
+    factory = _runtime._Machine if machine_type is None else machine_type
+    return factory(program, *limits)

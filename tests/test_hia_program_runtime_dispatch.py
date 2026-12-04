@@ -184,27 +184,44 @@ class RuntimeDispatchAdmissionTests(unittest.TestCase):
     def test_explicit_observer_view_requires_complete_current_source_and_fixture(self):
         from tempfile import TemporaryDirectory
         from tests import hia_runtime_dispatch_source_history as history
+        from tests import hia_bootstrap_observer_recovery_history as current
         root = Path(__file__).resolve().parents[1]
-        with history.observer_source_view(root) as prior:
+        # The actual observer has two later, already frozen successors. Admit
+        # that exact complete chain without changing either historical reader.
+        with current.observer_source_view(root) as prior:
             self.assertEqual(history.pin((prior / history.OBSERVER).read_bytes()),
                              history.PRIOR_PIN)
-        with TemporaryDirectory() as directory:
-            stage = Path(directory).resolve()
-            for name in (history.SELF, history.OBSERVER, history.FIXTURE):
-                path = stage / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes((root / name).read_bytes())
-            fixture = stage / history.FIXTURE
-            captured = fixture.read_bytes()
-            fixture.unlink()
-            with self.assertRaises(FileNotFoundError):
-                with history.observer_source_view(stage):
-                    self.fail("missing fixed history admitted")
-            fixture.write_bytes(captured)
-            with self.assertRaises(ValueError):
-                with history.observer_source_view(stage):
-                    path = stage / history.OBSERVER
-                    path.write_bytes(path.read_bytes() + b"\n")
+        names = (history.SELF, history.OBSERVER, history.FIXTURE,
+                 current.SELF, current.FIXTURE)
+        for domain in ("original-dispatch-successor", "current-retention-successor"):
+            with self.subTest(domain=domain), TemporaryDirectory() as directory:
+                stage = Path(directory).resolve()
+                for name in names:
+                    path = stage / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes((root / name).read_bytes())
+                selected = current
+                if domain == "original-dispatch-successor":
+                    observer = stage / history.OBSERVER
+                    predecessor = current._restore(
+                        observer.read_bytes(), (stage / current.FIXTURE).read_bytes())
+                    self.assertEqual(history.pin(predecessor), history.CURRENT_PIN)
+                    observer.write_bytes(predecessor)
+                    selected = history
+                with selected.observer_source_view(stage) as prior:
+                    self.assertEqual(history.pin((prior / history.OBSERVER).read_bytes()),
+                                     history.PRIOR_PIN)
+                fixture = stage / selected.FIXTURE
+                captured = fixture.read_bytes()
+                fixture.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    with selected.observer_source_view(stage):
+                        self.fail("missing fixed history admitted")
+                fixture.write_bytes(captured)
+                with self.assertRaises(ValueError):
+                    with selected.observer_source_view(stage):
+                        path = stage / history.OBSERVER
+                        path.write_bytes(path.read_bytes() + b"\n")
 
     def test_completed_entry_releases_machine_without_cyclic_collection(self):
         import weakref

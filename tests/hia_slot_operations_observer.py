@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import struct
 import sys
+import time
 import traceback
 import types
 
@@ -32,20 +33,82 @@ _SETUP = []
 _BACKEND = None
 _OBSERVER = None
 
+VM_DISPATCH_PROFILE = 'hepta.hia.independent-vm.prepared-dispatch.v1'
+VM_DISPATCH_SOURCES = (
+    "hepta/hia_program_runtime.py",
+    "hepta/hia_program_runtime_prepared.py",
+    "hepta/hia_program_runtime_dispatch.py",
+    "tests/hia_independent_vm.py",
+    "tests/hia_slot_operations_observer.py",
+    "tools/build_hia_slot_operations.py",
+    "tools/read_hia_slot_public_observations_v4.py",
+    "tests/test_hia_program_runtime_dispatch.py",
+    "tests/test_hia_independent_vm_dispatch.py",
+    "docs/HIA_INDEPENDENT_VM_DISPATCH_V1.md",
+    "MANIFEST.in",
+    "tests/hia_runtime_dispatch_source_history.py",
+    "tests/hia_bootstrap_observer_recovery_history.py",
+    "tests/fixtures/hia_runtime_dispatch_observer_successor_v1.json",
+    "tests/fixtures/hia_bootstrap_observer_metadata_successor_v1.json",
+    "tests/hia_service_bootstrap_observer.py",
+)
+
+
+def _independent_machine(root):
+    """Bind the unchanged literal package prohibition before preparing entries."""
+    from tests import hia_independent_vm as independent
+    from hepta.hia_program_runtime_dispatch import _code_signature
+    path = root / 'tests/hia_independent_vm.py'
+    raw = regular_bytes(path)
+    if (len(raw) != 331
+            or sha(raw) != 'f51700bc8bb36f3eaacc1fdb092c19d9db2d498342e8fbd4f73f6b5b416cb3cb'
+            or Path(independent.__file__).resolve() != path.resolve()):
+        raise ValueError('independent interpreter source differs')
+    module = compile(raw, str(path), 'exec', dont_inherit=True)
+    classes = [value for value in module.co_consts
+               if type(value) is types.CodeType and value.co_name == 'IndependentMachine']
+    if len(classes) != 1:
+        raise ValueError('independent interpreter class differs')
+    methods = [value for value in classes[0].co_consts
+               if type(value) is types.CodeType and value.co_name == 'package_scalar_reference']
+    machine = independent.IndependentMachine
+    method = vars(machine).get('package_scalar_reference')
+    if (len(methods) != 1 or type(method) is not types.FunctionType
+            or method.__globals__ is not vars(independent) or method.__closure__ is not None
+            or method.__defaults__ is not None or method.__kwdefaults__ is not None
+            or _code_signature(method.__code__) != _code_signature(methods[0])):
+        raise ValueError('independent package prohibition binding differs')
+    return machine
+
 
 class _VMEntry:
-    __slots__ = ('program', 'machine', 'owner', 'view', 'entries', 'events', 'modes')
+    __slots__ = ('program', 'machine', 'owner', 'view', 'entries', 'events', 'modes',
+                 'dispatch', 'fresh', 'package_method', 'package_code',
+                 'dispatch_entries', 'fallback_entries', 'steps_total')
 
-    def __init__(self, program, machine, owner, view):
+    def __init__(self, program, machine, owner, view, dispatch, fresh):
         self.program, self.machine, self.owner, self.view = program, machine, owner, view
+        self.dispatch, self.fresh = dispatch, fresh
+        self.package_method = machine.package_scalar_reference
+        self.package_code = self.package_method.__code__
         self.entries, self.events, self.modes = 0, Counter(), Counter()
+        self.dispatch_entries = self.fallback_entries = self.steps_total = 0
 
     def __call__(self, source, size, output, capacity, state, extent):
         raw = ctypes.string_at(source, size)
         values = (raw, ctypes.string_at(output, capacity), ctypes.string_at(state, extent))
         owners = [self.owner(index + 1, bytearray(value)) for index, value in enumerate(values)]
         # Independent interpreter limits are explicit and unchanged by cases.
-        machine = self.machine(self.program, 4_000_000, 16 << 20, None, 128)
+        machine = self.fresh(self.program, (4_000_000, 16 << 20, None, 128),
+                             self.dispatch, machine_type=self.machine)
+        package = machine.package_scalar_reference
+        if (machine.scalar_reference is not None
+                or type(package) is not types.MethodType
+                or package.__self__ is not machine
+                or package.__func__ is not self.package_method
+                or self.package_method.__code__ is not self.package_code):
+            raise AssertionError('independent VM acquired a native/package route')
+        prepared = vars(machine).get('_dispatch_plan') is self.dispatch
         code = machine.invoke(machine.functions['f0'],
             [self.view(owner, index != 0) for index, owner in enumerate(owners)])[0]
         if bytes(owners[0].data) != raw:
@@ -54,6 +117,9 @@ class _VMEntry:
         ctypes.memmove(state, bytes(owners[2].data), extent)
         words = struct.unpack('<16Q', raw)
         self.entries += 1
+        self.dispatch_entries += int(prepared)
+        self.fallback_entries += int(not prepared)
+        self.steps_total += machine.steps
         self.events[str(words[1])] += 1
         self.modes[str(words[5])] += 1
         return code
@@ -164,24 +230,44 @@ def prepare_backend(root, backend, manifest):
         _SETUP.extend((*modules, _BACKEND))
         return _BACKEND
     if backend == 'vm':
+        preparation_wall = time.monotonic_ns()
+        preparation_cpu = time.process_time_ns()
         if manifest is not None:
             raise ValueError('VM does not claim a compiled native manifest')
         from hepta.hia_agent_assembly import assemble_program
         from hepta.hia_program_runtime import _Owner, _View
-        from tests.hia_independent_vm import IndependentMachine
+        IndependentMachine = _independent_machine(root)
         from hepta.hia_program_runtime_prepared import prepare_runtime_program
+        from hepta.hia_program_runtime_dispatch import prepare_runtime_dispatch, fresh_machine
         program = assemble_program(native.SOURCE.read_bytes())
         program = prepare_runtime_program(program)
+        dispatch = prepare_runtime_dispatch(program, machine_type=IndependentMachine)
+        if dispatch is None:
+            raise ValueError('independent VM dispatch source/binding admission failed')
         image = object.__new__(native.NativeSlotOperations)
         image.image_sha256 = 'INDEPENDENT_VM_NO_EXECUTABLE_MAPPING'
         image.admitted_source_sha256 = sha(regular_bytes(native.SOURCE))
-        entry = _VMEntry(program, IndependentMachine, _Owner, _View)
+        entry = _VMEntry(program, IndependentMachine, _Owner, _View, dispatch, fresh_machine)
         image._entry = entry
         authority = _VMSelection(image, native.SOURCE)
         admission = {'kind': 'INDEPENDENT_VM_COMPONENT_INJECTION',
                      'source': pin(native.SOURCE), 'step_limit': 4_000_000,
                      'scratch_bytes': 16 << 20, 'call_depth': 128,
-                     'native_mapping': False, 'native_cold_qualification': False}
+                     'native_mapping': False, 'native_cold_qualification': False,
+                     'dispatch': {
+                         'profile': VM_DISPATCH_PROFILE,
+                         'sources': {name: pin(root / name) for name in VM_DISPATCH_SOURCES},
+                         'canonical_program_sha256': sha(program._canonical),
+                         'structured_program_sha256': (None if program._structured is None
+                                                       else sha(program._structured)),
+                         'instructions': dispatch.instruction_count,
+                         'relations_sha256': sha(canonical([dict(r) for r in dispatch.relations])),
+                         'preparation_scope': 'assembly-verification-metadata-dispatch',
+                         'preparation_wall_ns': time.monotonic_ns() - preparation_wall,
+                         'preparation_process_cpu_ns': time.process_time_ns() - preparation_cpu,
+                         'fresh_machine_per_entry': True,
+                         'native_fallback': False, 'package_fallback': False,
+                     }}
         _SETUP.append(program)
     else:
         if manifest is None:
@@ -383,6 +469,11 @@ def main():
             admission = backend['admission']
             good = good and pin(admission['manifest_path']) == admission['manifest']
             good = good and pin(admission['image_path']) == admission['image']
+        if options.backend == 'vm':
+            counts.update(dispatch_entries=entry.dispatch_entries,
+                          fallback_entries=entry.fallback_entries,
+                          steps_total=entry.steps_total)
+            good = good and entry.dispatch_entries == entry.entries and entry.fallback_entries == 0
         write_json(output / 'controller.json', {'admission': backend['admission'], 'counts': counts})
     report = {
         'schema': 'hepta.slot-operations.complete-observations.v1',
