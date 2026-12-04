@@ -1141,7 +1141,8 @@ def with_raw_index_bypass(source):
     return source.replace(before, after).replace(store_before, store_after) + '\n' + RAW_INDEX_ENABLED
 
 
-def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_word_reductions=None):
+def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_word_reductions=None,
+                  codec_lz_dictionary=None):
     if type(digest_memo) is not bool:
         raise ValueError("digest_memo must be an explicit boolean")
     # Retained frame/word controls select their complete historical author
@@ -1156,6 +1157,12 @@ def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_w
         codec_word_reductions = digest_memo
     if type(codec_word_reductions) is not bool:
         raise ValueError("codec_word_reductions must be an explicit boolean")
+    # Explicitly disabling this layer reproduces the complete cab8 author.
+    # Older source profiles that disable word reductions retain their bytes.
+    if codec_lz_dictionary is None:
+        codec_lz_dictionary = codec_word_reductions
+    if type(codec_lz_dictionary) is not bool:
+        raise ValueError("codec_lz_dictionary must be an explicit boolean")
     from tools.hia_cold_chunk_digest_memo import add_digest_memo
     body = add_digest_memo(SOURCE) if digest_memo else SOURCE
     if raw_index_bypass:
@@ -1197,7 +1204,8 @@ def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_w
                 node.func = ast.copy_location(ast.Name(id='word_load', ctx=ast.Load()), node.func)
             return node
     text = specialize(ast.unparse(ast.fix_missing_locations(InlineWordReads().visit(tree))),
-                      packing=True, word_reductions=codec_word_reductions)
+                      packing=True, word_reductions=codec_word_reductions,
+                      lz_dictionary=codec_lz_dictionary)
     return guarded_driver_frame(text) if word else text
 
 

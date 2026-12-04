@@ -6731,263 +6731,257 @@ block b2(v18:mutbuf,v19:u64,v20:u64,v21:u64,v22:u64,v23:u64)
   v31:u64 = int.add.wrap(v30,v21)
   v32:usize = int.cast(v31) {"mode":"wrap"}
   v33:u64 = buffer.load.u64.le(v18,v32)
-  v34:u64 = const() {"value":13}
+  v34:u64 = const() {"value":26}
   v35:u64 = int.shr.checked(v33,v34)
   v36:u64 = bit.xor(v33,v35)
-  v37:u64 = const() {"value":26}
-  v38:u64 = int.shr.checked(v33,v37)
+  v37:u64 = const() {"value":13}
+  v38:u64 = int.shr.checked(v36,v37)
   v39:u64 = bit.xor(v36,v38)
-  v40:u64 = const() {"value":39}
+  v40:u64 = const() {"value":52}
   v41:u64 = int.shr.checked(v33,v40)
   v42:u64 = bit.xor(v39,v41)
-  v43:u64 = const() {"value":52}
-  v44:u64 = int.shr.checked(v33,v43)
-  v45:u64 = bit.xor(v42,v44)
-  v46:u64 = const() {"value":8191}
-  v47:u64 = bit.and(v45,v46)
-  v48:u64 = const() {"value":3276800}
-  v49:u64 = const() {"value":2}
-  v50:u64 = int.mul.wrap(v47,v49)
-  v51:u64 = int.add.wrap(v48,v50)
-  v52:usize = int.cast(v51) {"mode":"wrap"}
-  v53:u8 = buffer.load(v18,v52)
-  v54:u64 = int.cast(v53) {"mode":"wrap"}
-  v55:u64 = const() {"value":1}
-  v56:u64 = int.add.wrap(v51,v55)
-  v57:usize = int.cast(v56) {"mode":"wrap"}
-  v58:u8 = buffer.load(v18,v57)
-  v59:u64 = int.cast(v58) {"mode":"wrap"}
-  v60:u64 = const() {"value":8}
-  v61:u64 = int.shl.checked(v59,v60)
-  v62:u64 = bit.or(v54,v61)
-  v63:u64 = int.add.wrap(v21,v55)
-  v64:u64 = const() {"value":255}
-  v65:u64 = bit.and(v63,v64)
-  v66:u8 = int.cast(v65) {"mode":"wrap"}
-  _ = buffer.store(v18,v52,v66)
-  v67:u64 = int.shr.checked(v63,v60)
-  v68:u8 = int.cast(v67) {"mode":"wrap"}
-  _ = buffer.store(v18,v57,v68)
-  v69:u64 = const() {"value":0}
-  v70:bool = compare.ne(v62,v69)
-  branch v70 b4(v18,v19,v20,v21,v22,v23,v33,v62,v69) b21(v18,v19,v20,v21,v22,v23,v62,v69)
+  v43:u64 = const() {"value":8191}
+  v44:u64 = bit.and(v42,v43)
+  v45:u64 = const() {"value":3276800}
+  v46:u64 = const() {"value":2}
+  v47:u64 = int.mul.wrap(v44,v46)
+  v48:u64 = int.add.wrap(v45,v47)
+  v49:usize = int.cast(v48) {"mode":"wrap"}
+  v50:u64 = buffer.load.u64.le(v18,v49)
+  v51:u64 = const() {"value":65535}
+  v52:u64 = bit.and(v50,v51)
+  v53:u64 = const() {"value":1}
+  v54:u64 = int.add.wrap(v21,v53)
+  v55:u64 = const() {"value":255}
+  v56:u64 = bit.and(v54,v55)
+  v57:u8 = int.cast(v56) {"mode":"wrap"}
+  _ = buffer.store(v18,v49,v57)
+  v58:u64 = int.add.wrap(v48,v53)
+  v59:u64 = const() {"value":8}
+  v60:u64 = int.shr.checked(v54,v59)
+  v61:usize = int.cast(v58) {"mode":"wrap"}
+  v62:u8 = int.cast(v60) {"mode":"wrap"}
+  _ = buffer.store(v18,v61,v62)
+  v63:u64 = const() {"value":0}
+  v64:bool = compare.ne(v52,v63)
+  branch v64 b4(v18,v19,v20,v21,v22,v23,v33,v52,v63) b21(v18,v19,v20,v21,v22,v23,v52,v63)
 block b3(v24:mutbuf,v25:u64,v26:u64,v28:u64,v29:u64)
-  v505:bool = compare.ne(v28,v25)
-  branch v505 b30(v24,v25,v26,v28,v29) b34(v24,v26,v29)
-block b4(v71:mutbuf,v72:u64,v73:u64,v74:u64,v75:u64,v76:u64,v77:u64,v80:u64,v81:u64)
-  v93:u64 = const() {"value":1}
-  v94:u64 = int.sub.wrap(v80,v93)
-  v95:bool = compare.lt(v94,v74)
-  branch v95 b6(v71,v72,v73,v74,v75,v76,v77,v80,v81,v94) b7(v71,v72,v73,v74,v75,v76,v80,v81,v94,v95)
-block b6(v96:mutbuf,v97:u64,v98:u64,v99:u64,v100:u64,v101:u64,v102:u64,v105:u64,v106:u64,v107:u64)
-  v122:u64 = const() {"value":700000}
-  v123:u64 = int.add.wrap(v122,v107)
-  v124:usize = int.cast(v123) {"mode":"wrap"}
-  v125:u64 = buffer.load.u64.le(v96,v124)
-  v126:bool = compare.eq(v125,v102)
-  jump b7(v96,v97,v98,v99,v100,v101,v105,v106,v107,v126)
-block b7(v109:mutbuf,v110:u64,v111:u64,v112:u64,v113:u64,v114:u64,v118:u64,v119:u64,v120:u64,v121:bool)
-  branch v121 b8(v109,v110,v111,v112,v113,v114,v118,v120) b21(v109,v110,v111,v112,v113,v114,v118,v119)
-block b8(v127:mutbuf,v128:u64,v129:u64,v130:u64,v131:u64,v132:u64,v136:u64,v138:u64)
+  v525:bool = compare.ne(v28,v25)
+  branch v525 b30(v24,v25,v26,v28,v29) b34(v24,v26,v29)
+block b4(v65:mutbuf,v66:u64,v67:u64,v68:u64,v69:u64,v70:u64,v71:u64,v75:u64,v76:u64)
+  v89:u64 = const() {"value":1}
+  v90:u64 = int.sub.wrap(v75,v89)
+  v91:bool = compare.lt(v90,v68)
+  branch v91 b6(v65,v66,v67,v68,v69,v70,v71,v75,v76,v90) b7(v65,v66,v67,v68,v69,v70,v75,v76,v90,v91)
+block b6(v92:mutbuf,v93:u64,v94:u64,v95:u64,v96:u64,v97:u64,v98:u64,v102:u64,v103:u64,v104:u64)
+  v120:u64 = const() {"value":700000}
+  v121:u64 = int.add.wrap(v120,v104)
+  v122:usize = int.cast(v121) {"mode":"wrap"}
+  v123:u64 = buffer.load.u64.le(v92,v122)
+  v124:bool = compare.eq(v123,v98)
+  jump b7(v92,v93,v94,v95,v96,v97,v102,v103,v104,v124)
+block b7(v106:mutbuf,v107:u64,v108:u64,v109:u64,v110:u64,v111:u64,v116:u64,v117:u64,v118:u64,v119:bool)
+  branch v119 b8(v106,v107,v108,v109,v110,v111,v116,v118) b21(v106,v107,v108,v109,v110,v111,v116,v117)
+block b8(v125:mutbuf,v126:u64,v127:u64,v128:u64,v129:u64,v130:u64,v135:u64,v137:u64)
   v151:u64 = const() {"value":8}
-  jump b10(v127,v128,v129,v130,v131,v132,v136,v151,v138)
-block b10(v152:mutbuf,v153:u64,v154:u64,v155:u64,v156:u64,v157:u64,v161:u64,v162:u64,v163:u64)
-  v164:u64 = int.add.wrap(v155,v162)
-  v165:u64 = const() {"value":8}
-  v166:u64 = int.add.wrap(v164,v165)
-  v167:bool = compare.le(v166,v153)
-  branch v167 b11(v152,v153,v154,v155,v156,v157,v161,v162,v163) b12(v152,v153,v154,v155,v156,v157,v161,v162,v163,v167)
-block b11(v168:mutbuf,v169:u64,v170:u64,v171:u64,v172:u64,v173:u64,v177:u64,v178:u64,v179:u64)
-  v194:u64 = const() {"value":700000}
-  v195:u64 = int.add.wrap(v194,v171)
-  v196:u64 = int.add.wrap(v195,v178)
-  v197:usize = int.cast(v196) {"mode":"wrap"}
-  v198:u64 = buffer.load.u64.le(v168,v197)
-  v199:u64 = int.add.wrap(v194,v179)
-  v200:u64 = int.add.wrap(v199,v178)
-  v201:usize = int.cast(v200) {"mode":"wrap"}
-  v202:u64 = buffer.load.u64.le(v168,v201)
-  v203:bool = compare.eq(v198,v202)
-  jump b12(v168,v169,v170,v171,v172,v173,v177,v178,v179,v203)
-block b12(v181:mutbuf,v182:u64,v183:u64,v184:u64,v185:u64,v186:u64,v190:u64,v191:u64,v192:u64,v193:bool)
-  branch v193 b13(v181,v182,v183,v184,v185,v186,v190,v191,v192) b15(v181,v182,v183,v184,v185,v186,v190,v191,v192)
-block b13(v204:mutbuf,v205:u64,v206:u64,v207:u64,v208:u64,v209:u64,v213:u64,v214:u64,v215:u64)
-  v228:u64 = const() {"value":8}
-  v229:u64 = int.add.wrap(v214,v228)
-  jump b10(v204,v205,v206,v207,v208,v209,v213,v229,v215)
-block b15(v230:mutbuf,v231:u64,v232:u64,v233:u64,v234:u64,v235:u64,v239:u64,v240:u64,v241:u64)
-  v242:u64 = int.add.wrap(v233,v240)
-  v243:bool = compare.lt(v242,v231)
-  branch v243 b16(v230,v231,v232,v233,v234,v235,v239,v240,v241) b17(v230,v231,v232,v233,v234,v235,v239,v240,v241,v243)
-block b16(v244:mutbuf,v245:u64,v246:u64,v247:u64,v248:u64,v249:u64,v253:u64,v254:u64,v255:u64)
-  v270:u64 = const() {"value":700000}
-  v271:u64 = int.add.wrap(v270,v247)
-  v272:u64 = int.add.wrap(v271,v254)
-  v273:usize = int.cast(v272) {"mode":"wrap"}
-  v274:u8 = buffer.load(v244,v273)
-  v275:u64 = int.cast(v274) {"mode":"wrap"}
-  v276:u64 = int.add.wrap(v270,v255)
-  v277:u64 = int.add.wrap(v276,v254)
-  v278:usize = int.cast(v277) {"mode":"wrap"}
-  v279:u8 = buffer.load(v244,v278)
-  v280:u64 = int.cast(v279) {"mode":"wrap"}
-  v281:bool = compare.eq(v275,v280)
-  jump b17(v244,v245,v246,v247,v248,v249,v253,v254,v255,v281)
-block b17(v257:mutbuf,v258:u64,v259:u64,v260:u64,v261:u64,v262:u64,v266:u64,v267:u64,v268:u64,v269:bool)
-  branch v269 b18(v257,v258,v259,v260,v261,v262,v266,v267,v268) b21(v257,v258,v259,v260,v261,v262,v266,v267)
-block b18(v282:mutbuf,v283:u64,v284:u64,v285:u64,v286:u64,v287:u64,v291:u64,v292:u64,v293:u64)
-  v306:u64 = const() {"value":1}
-  v307:u64 = int.add.wrap(v292,v306)
-  jump b15(v282,v283,v284,v285,v286,v287,v291,v307,v293)
-block b21(v320:mutbuf,v321:u64,v322:u64,v323:u64,v324:u64,v325:u64,v329:u64,v330:u64)
-  v331:u64 = const() {"value":8}
-  v332:bool = compare.ge(v330,v331)
-  branch v332 b22(v320,v321,v322,v323,v324,v325,v329,v330) b23(v320,v321,v322,v323,v324,v325)
-block b22(v333:mutbuf,v334:u64,v335:u64,v336:u64,v337:u64,v338:u64,v342:u64,v343:u64)
-  v355:u64 = int.sub.wrap(v336,v337)
-  v356:u64 = const() {"value":5}
-  v357:u64 = const() {"value":0}
-  v358:bool = compare.ne(v355,v357)
-  v359:u64 = const() {"value":3}
-  v360:u64 = int.add.wrap(v356,v359)
-  v361:u64 = int.add.wrap(v360,v355)
-  v362:u64 = select(v358,v361,v356)
-  v363:u64 = int.add.wrap(v338,v362)
-  v364:bool = compare.ge(v363,v335)
-  branch v364 b24(v333) b25(v333,v334,v335,v336,v337,v338,v342,v343,v355)
-block b23(v344:mutbuf,v345:u64,v346:u64,v347:u64,v348:u64,v349:u64)
-  v492:u64 = const() {"value":1}
-  v493:u64 = int.add.wrap(v347,v492)
-  jump b1(v344,v345,v346,v493,v348,v349)
-block b24(v365:mutbuf)
-  v391:u64 = const() {"value":0}
-  ret(v391)
-block b25(v378:mutbuf,v379:u64,v380:u64,v381:u64,v382:u64,v383:u64,v387:u64,v388:u64,v389:u64)
-  v392:u64 = const() {"value":0}
-  v393:bool = compare.ne(v389,v392)
-  branch v393 b26(v378,v379,v380,v381,v382,v383,v387,v388,v389) b28(v378,v379,v380,v381,v383,v387,v388)
-block b26(v394:mutbuf,v395:u64,v396:u64,v397:u64,v398:u64,v399:u64,v403:u64,v404:u64,v405:u64)
-  v420:u64 = const() {"value":880000}
-  v421:u64 = int.add.wrap(v420,v399)
-  v422:u64 = const() {"value":0}
-  v423:usize = int.cast(v421) {"mode":"wrap"}
-  v424:u8 = int.cast(v422) {"mode":"wrap"}
-  _ = buffer.store(v394,v423,v424)
-  v425:u64 = const() {"value":880001}
-  v426:u64 = int.add.wrap(v425,v399)
-  v427:u64 = const() {"value":255}
-  v428:u64 = bit.and(v405,v427)
-  v429:usize = int.cast(v426) {"mode":"wrap"}
-  v430:u8 = int.cast(v428) {"mode":"wrap"}
-  _ = buffer.store(v394,v429,v430)
-  v431:u64 = const() {"value":880002}
-  v432:u64 = int.add.wrap(v431,v399)
-  v433:u64 = const() {"value":8}
-  v434:u64 = int.shr.checked(v405,v433)
-  v435:usize = int.cast(v432) {"mode":"wrap"}
-  v436:u8 = int.cast(v434) {"mode":"wrap"}
-  _ = buffer.store(v394,v435,v436)
-  v437:u64 = const() {"value":880003}
-  v438:u64 = int.add.wrap(v437,v399)
-  v439:u64 = const() {"value":700000}
-  v440:u64 = int.add.wrap(v439,v398)
-  v441:usize = int.cast(v438) {"mode":"wrap"}
-  v442:usize = int.cast(v440) {"mode":"wrap"}
-  v443:usize = int.cast(v405) {"mode":"wrap"}
-  _ = buffer.move_within(v394,v441,v442,v443)
-  v444:u64 = const() {"value":3}
-  v445:u64 = int.add.wrap(v399,v444)
-  v446:u64 = int.add.wrap(v445,v405)
-  jump b28(v394,v395,v396,v397,v446,v403,v404)
-block b28(v447:mutbuf,v448:u64,v449:u64,v450:u64,v452:u64,v456:u64,v457:u64)
-  v460:u64 = const() {"value":1}
-  v461:u64 = int.sub.wrap(v456,v460)
-  v462:u64 = int.sub.wrap(v450,v461)
-  v463:u64 = const() {"value":880000}
-  v464:u64 = int.add.wrap(v463,v452)
-  v465:usize = int.cast(v464) {"mode":"wrap"}
-  v466:u8 = int.cast(v460) {"mode":"wrap"}
-  _ = buffer.store(v447,v465,v466)
-  v467:u64 = const() {"value":880001}
-  v468:u64 = int.add.wrap(v467,v452)
-  v469:u64 = const() {"value":255}
-  v470:u64 = bit.and(v457,v469)
-  v471:usize = int.cast(v468) {"mode":"wrap"}
-  v472:u8 = int.cast(v470) {"mode":"wrap"}
-  _ = buffer.store(v447,v471,v472)
-  v473:u64 = const() {"value":880002}
-  v474:u64 = int.add.wrap(v473,v452)
-  v475:u64 = const() {"value":8}
-  v476:u64 = int.shr.checked(v457,v475)
-  v477:usize = int.cast(v474) {"mode":"wrap"}
-  v478:u8 = int.cast(v476) {"mode":"wrap"}
-  _ = buffer.store(v447,v477,v478)
-  v479:u64 = const() {"value":880003}
-  v480:u64 = int.add.wrap(v479,v452)
-  v481:u64 = bit.and(v462,v469)
-  v482:usize = int.cast(v480) {"mode":"wrap"}
-  v483:u8 = int.cast(v481) {"mode":"wrap"}
-  _ = buffer.store(v447,v482,v483)
-  v484:u64 = const() {"value":880004}
-  v485:u64 = int.add.wrap(v484,v452)
-  v486:u64 = int.shr.checked(v462,v475)
-  v487:usize = int.cast(v485) {"mode":"wrap"}
-  v488:u8 = int.cast(v486) {"mode":"wrap"}
-  _ = buffer.store(v447,v487,v488)
-  v489:u64 = const() {"value":5}
-  v490:u64 = int.add.wrap(v452,v489)
-  v491:u64 = int.add.wrap(v450,v457)
-  jump b1(v447,v448,v449,v491,v491,v490)
-block b30(v506:mutbuf,v507:u64,v508:u64,v510:u64,v511:u64)
-  v518:u64 = int.sub.wrap(v507,v510)
-  v519:u64 = const() {"value":3}
-  v520:u64 = int.add.wrap(v511,v519)
-  v521:u64 = int.add.wrap(v520,v518)
-  v522:bool = compare.ge(v521,v508)
-  branch v522 b32(v506) b33(v506,v508,v510,v511,v518)
-block b32(v523:mutbuf)
-  v537:u64 = const() {"value":0}
-  ret(v537)
-block b33(v530:mutbuf,v532:u64,v534:u64,v535:u64,v536:u64)
-  v538:u64 = const() {"value":880000}
-  v539:u64 = int.add.wrap(v538,v535)
-  v540:u64 = const() {"value":0}
-  v541:usize = int.cast(v539) {"mode":"wrap"}
-  v542:u8 = int.cast(v540) {"mode":"wrap"}
-  _ = buffer.store(v530,v541,v542)
-  v543:u64 = const() {"value":880001}
-  v544:u64 = int.add.wrap(v543,v535)
-  v545:u64 = const() {"value":255}
-  v546:u64 = bit.and(v536,v545)
-  v547:usize = int.cast(v544) {"mode":"wrap"}
-  v548:u8 = int.cast(v546) {"mode":"wrap"}
-  _ = buffer.store(v530,v547,v548)
-  v549:u64 = const() {"value":880002}
-  v550:u64 = int.add.wrap(v549,v535)
-  v551:u64 = const() {"value":8}
-  v552:u64 = int.shr.checked(v536,v551)
-  v553:usize = int.cast(v550) {"mode":"wrap"}
-  v554:u8 = int.cast(v552) {"mode":"wrap"}
-  _ = buffer.store(v530,v553,v554)
-  v555:u64 = const() {"value":880003}
-  v556:u64 = int.add.wrap(v555,v535)
-  v557:u64 = const() {"value":700000}
-  v558:u64 = int.add.wrap(v557,v534)
-  v559:usize = int.cast(v556) {"mode":"wrap"}
-  v560:usize = int.cast(v558) {"mode":"wrap"}
-  v561:usize = int.cast(v536) {"mode":"wrap"}
-  _ = buffer.move_within(v530,v559,v560,v561)
-  v562:u64 = const() {"value":3}
-  v563:u64 = int.add.wrap(v535,v562)
-  v564:u64 = int.add.wrap(v563,v536)
-  jump b34(v530,v532,v564)
-block b34(v565:mutbuf,v567:u64,v570:u64)
-  v571:u64 = const() {"value":0}
-  v572:bool = compare.eq(v570,v571)
-  v573:bool = compare.ge(v570,v567)
-  v574:bool = bool.or(v572,v573)
-  v575:u64 = select(v574,v571,v570)
-  ret(v575)
+  jump b10(v125,v126,v127,v128,v129,v130,v135,v151,v137)
+block b10(v152:mutbuf,v153:u64,v154:u64,v155:u64,v156:u64,v157:u64,v162:u64,v163:u64,v164:u64)
+  v165:u64 = int.add.wrap(v155,v163)
+  v166:u64 = const() {"value":8}
+  v167:u64 = int.add.wrap(v165,v166)
+  v168:bool = compare.le(v167,v153)
+  branch v168 b11(v152,v153,v154,v155,v156,v157,v162,v163,v164) b12(v152,v153,v154,v155,v156,v157,v162,v163,v164,v168)
+block b11(v169:mutbuf,v170:u64,v171:u64,v172:u64,v173:u64,v174:u64,v179:u64,v180:u64,v181:u64)
+  v197:u64 = const() {"value":700000}
+  v198:u64 = int.add.wrap(v197,v172)
+  v199:u64 = int.add.wrap(v198,v180)
+  v200:usize = int.cast(v199) {"mode":"wrap"}
+  v201:u64 = buffer.load.u64.le(v169,v200)
+  v202:u64 = int.add.wrap(v197,v181)
+  v203:u64 = int.add.wrap(v202,v180)
+  v204:usize = int.cast(v203) {"mode":"wrap"}
+  v205:u64 = buffer.load.u64.le(v169,v204)
+  v206:bool = compare.eq(v201,v205)
+  jump b12(v169,v170,v171,v172,v173,v174,v179,v180,v181,v206)
+block b12(v183:mutbuf,v184:u64,v185:u64,v186:u64,v187:u64,v188:u64,v193:u64,v194:u64,v195:u64,v196:bool)
+  branch v196 b13(v183,v184,v185,v186,v187,v188,v193,v194,v195) b15(v183,v184,v185,v186,v187,v188,v193,v194,v195)
+block b13(v207:mutbuf,v208:u64,v209:u64,v210:u64,v211:u64,v212:u64,v217:u64,v218:u64,v219:u64)
+  v233:u64 = const() {"value":8}
+  v234:u64 = int.add.wrap(v218,v233)
+  jump b10(v207,v208,v209,v210,v211,v212,v217,v234,v219)
+block b15(v235:mutbuf,v236:u64,v237:u64,v238:u64,v239:u64,v240:u64,v245:u64,v246:u64,v247:u64)
+  v248:u64 = int.add.wrap(v238,v246)
+  v249:bool = compare.lt(v248,v236)
+  branch v249 b16(v235,v236,v237,v238,v239,v240,v245,v246,v247) b17(v235,v236,v237,v238,v239,v240,v245,v246,v247,v249)
+block b16(v250:mutbuf,v251:u64,v252:u64,v253:u64,v254:u64,v255:u64,v260:u64,v261:u64,v262:u64)
+  v278:u64 = const() {"value":700000}
+  v279:u64 = int.add.wrap(v278,v253)
+  v280:u64 = int.add.wrap(v279,v261)
+  v281:usize = int.cast(v280) {"mode":"wrap"}
+  v282:u8 = buffer.load(v250,v281)
+  v283:u64 = int.cast(v282) {"mode":"wrap"}
+  v284:u64 = int.add.wrap(v278,v262)
+  v285:u64 = int.add.wrap(v284,v261)
+  v286:usize = int.cast(v285) {"mode":"wrap"}
+  v287:u8 = buffer.load(v250,v286)
+  v288:u64 = int.cast(v287) {"mode":"wrap"}
+  v289:bool = compare.eq(v283,v288)
+  jump b17(v250,v251,v252,v253,v254,v255,v260,v261,v262,v289)
+block b17(v264:mutbuf,v265:u64,v266:u64,v267:u64,v268:u64,v269:u64,v274:u64,v275:u64,v276:u64,v277:bool)
+  branch v277 b18(v264,v265,v266,v267,v268,v269,v274,v275,v276) b21(v264,v265,v266,v267,v268,v269,v274,v275)
+block b18(v290:mutbuf,v291:u64,v292:u64,v293:u64,v294:u64,v295:u64,v300:u64,v301:u64,v302:u64)
+  v316:u64 = const() {"value":1}
+  v317:u64 = int.add.wrap(v301,v316)
+  jump b15(v290,v291,v292,v293,v294,v295,v300,v317,v302)
+block b21(v331:mutbuf,v332:u64,v333:u64,v334:u64,v335:u64,v336:u64,v341:u64,v342:u64)
+  v343:u64 = const() {"value":8}
+  v344:bool = compare.ge(v342,v343)
+  branch v344 b22(v331,v332,v333,v334,v335,v336,v341,v342) b23(v331,v332,v333,v334,v335,v336)
+block b22(v345:mutbuf,v346:u64,v347:u64,v348:u64,v349:u64,v350:u64,v355:u64,v356:u64)
+  v369:u64 = int.sub.wrap(v348,v349)
+  v370:u64 = const() {"value":5}
+  v371:u64 = const() {"value":0}
+  v372:bool = compare.ne(v369,v371)
+  v373:u64 = const() {"value":3}
+  v374:u64 = int.add.wrap(v370,v373)
+  v375:u64 = int.add.wrap(v374,v369)
+  v376:u64 = select(v372,v375,v370)
+  v377:u64 = int.add.wrap(v350,v376)
+  v378:bool = compare.ge(v377,v347)
+  branch v378 b24(v345) b25(v345,v346,v347,v348,v349,v350,v355,v356,v369)
+block b23(v357:mutbuf,v358:u64,v359:u64,v360:u64,v361:u64,v362:u64)
+  v511:u64 = const() {"value":1}
+  v512:u64 = int.add.wrap(v360,v511)
+  jump b1(v357,v358,v359,v512,v361,v362)
+block b24(v379:mutbuf)
+  v407:u64 = const() {"value":0}
+  ret(v407)
+block b25(v393:mutbuf,v394:u64,v395:u64,v396:u64,v397:u64,v398:u64,v403:u64,v404:u64,v405:u64)
+  v408:u64 = const() {"value":0}
+  v409:bool = compare.ne(v405,v408)
+  branch v409 b26(v393,v394,v395,v396,v397,v398,v403,v404,v405) b28(v393,v394,v395,v396,v398,v403,v404)
+block b26(v410:mutbuf,v411:u64,v412:u64,v413:u64,v414:u64,v415:u64,v420:u64,v421:u64,v422:u64)
+  v438:u64 = const() {"value":880000}
+  v439:u64 = int.add.wrap(v438,v415)
+  v440:u64 = const() {"value":0}
+  v441:usize = int.cast(v439) {"mode":"wrap"}
+  v442:u8 = int.cast(v440) {"mode":"wrap"}
+  _ = buffer.store(v410,v441,v442)
+  v443:u64 = const() {"value":880001}
+  v444:u64 = int.add.wrap(v443,v415)
+  v445:u64 = const() {"value":255}
+  v446:u64 = bit.and(v422,v445)
+  v447:usize = int.cast(v444) {"mode":"wrap"}
+  v448:u8 = int.cast(v446) {"mode":"wrap"}
+  _ = buffer.store(v410,v447,v448)
+  v449:u64 = const() {"value":880002}
+  v450:u64 = int.add.wrap(v449,v415)
+  v451:u64 = const() {"value":8}
+  v452:u64 = int.shr.checked(v422,v451)
+  v453:usize = int.cast(v450) {"mode":"wrap"}
+  v454:u8 = int.cast(v452) {"mode":"wrap"}
+  _ = buffer.store(v410,v453,v454)
+  v455:u64 = const() {"value":880003}
+  v456:u64 = int.add.wrap(v455,v415)
+  v457:u64 = const() {"value":700000}
+  v458:u64 = int.add.wrap(v457,v414)
+  v459:usize = int.cast(v456) {"mode":"wrap"}
+  v460:usize = int.cast(v458) {"mode":"wrap"}
+  v461:usize = int.cast(v422) {"mode":"wrap"}
+  _ = buffer.move_within(v410,v459,v460,v461)
+  v462:u64 = const() {"value":3}
+  v463:u64 = int.add.wrap(v415,v462)
+  v464:u64 = int.add.wrap(v463,v422)
+  jump b28(v410,v411,v412,v413,v464,v420,v421)
+block b28(v465:mutbuf,v466:u64,v467:u64,v468:u64,v470:u64,v475:u64,v476:u64)
+  v479:u64 = const() {"value":1}
+  v480:u64 = int.sub.wrap(v475,v479)
+  v481:u64 = int.sub.wrap(v468,v480)
+  v482:u64 = const() {"value":880000}
+  v483:u64 = int.add.wrap(v482,v470)
+  v484:usize = int.cast(v483) {"mode":"wrap"}
+  v485:u8 = int.cast(v479) {"mode":"wrap"}
+  _ = buffer.store(v465,v484,v485)
+  v486:u64 = const() {"value":880001}
+  v487:u64 = int.add.wrap(v486,v470)
+  v488:u64 = const() {"value":255}
+  v489:u64 = bit.and(v476,v488)
+  v490:usize = int.cast(v487) {"mode":"wrap"}
+  v491:u8 = int.cast(v489) {"mode":"wrap"}
+  _ = buffer.store(v465,v490,v491)
+  v492:u64 = const() {"value":880002}
+  v493:u64 = int.add.wrap(v492,v470)
+  v494:u64 = const() {"value":8}
+  v495:u64 = int.shr.checked(v476,v494)
+  v496:usize = int.cast(v493) {"mode":"wrap"}
+  v497:u8 = int.cast(v495) {"mode":"wrap"}
+  _ = buffer.store(v465,v496,v497)
+  v498:u64 = const() {"value":880003}
+  v499:u64 = int.add.wrap(v498,v470)
+  v500:u64 = bit.and(v481,v488)
+  v501:usize = int.cast(v499) {"mode":"wrap"}
+  v502:u8 = int.cast(v500) {"mode":"wrap"}
+  _ = buffer.store(v465,v501,v502)
+  v503:u64 = const() {"value":880004}
+  v504:u64 = int.add.wrap(v503,v470)
+  v505:u64 = int.shr.checked(v481,v494)
+  v506:usize = int.cast(v504) {"mode":"wrap"}
+  v507:u8 = int.cast(v505) {"mode":"wrap"}
+  _ = buffer.store(v465,v506,v507)
+  v508:u64 = const() {"value":5}
+  v509:u64 = int.add.wrap(v470,v508)
+  v510:u64 = int.add.wrap(v468,v476)
+  jump b1(v465,v466,v467,v510,v510,v509)
+block b30(v526:mutbuf,v527:u64,v528:u64,v530:u64,v531:u64)
+  v538:u64 = int.sub.wrap(v527,v530)
+  v539:u64 = const() {"value":3}
+  v540:u64 = int.add.wrap(v531,v539)
+  v541:u64 = int.add.wrap(v540,v538)
+  v542:bool = compare.ge(v541,v528)
+  branch v542 b32(v526) b33(v526,v528,v530,v531,v538)
+block b32(v543:mutbuf)
+  v557:u64 = const() {"value":0}
+  ret(v557)
+block b33(v550:mutbuf,v552:u64,v554:u64,v555:u64,v556:u64)
+  v558:u64 = const() {"value":880000}
+  v559:u64 = int.add.wrap(v558,v555)
+  v560:u64 = const() {"value":0}
+  v561:usize = int.cast(v559) {"mode":"wrap"}
+  v562:u8 = int.cast(v560) {"mode":"wrap"}
+  _ = buffer.store(v550,v561,v562)
+  v563:u64 = const() {"value":880001}
+  v564:u64 = int.add.wrap(v563,v555)
+  v565:u64 = const() {"value":255}
+  v566:u64 = bit.and(v556,v565)
+  v567:usize = int.cast(v564) {"mode":"wrap"}
+  v568:u8 = int.cast(v566) {"mode":"wrap"}
+  _ = buffer.store(v550,v567,v568)
+  v569:u64 = const() {"value":880002}
+  v570:u64 = int.add.wrap(v569,v555)
+  v571:u64 = const() {"value":8}
+  v572:u64 = int.shr.checked(v556,v571)
+  v573:usize = int.cast(v570) {"mode":"wrap"}
+  v574:u8 = int.cast(v572) {"mode":"wrap"}
+  _ = buffer.store(v550,v573,v574)
+  v575:u64 = const() {"value":880003}
+  v576:u64 = int.add.wrap(v575,v555)
+  v577:u64 = const() {"value":700000}
+  v578:u64 = int.add.wrap(v577,v554)
+  v579:usize = int.cast(v576) {"mode":"wrap"}
+  v580:usize = int.cast(v578) {"mode":"wrap"}
+  v581:usize = int.cast(v556) {"mode":"wrap"}
+  _ = buffer.move_within(v550,v579,v580,v581)
+  v582:u64 = const() {"value":3}
+  v583:u64 = int.add.wrap(v555,v582)
+  v584:u64 = int.add.wrap(v583,v556)
+  jump b34(v550,v552,v584)
+block b34(v585:mutbuf,v587:u64,v590:u64)
+  v591:u64 = const() {"value":0}
+  v592:bool = compare.eq(v590,v591)
+  v593:bool = compare.ge(v590,v587)
+  v594:bool = bool.or(v592,v593)
+  v595:u64 = select(v594,v591,v590)
+  ret(v595)
 end
 fn f41(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf,v1:u64)

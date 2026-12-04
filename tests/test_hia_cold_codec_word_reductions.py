@@ -21,7 +21,7 @@ class ColdCodecWordReductionTests(unittest.TestCase):
 
     def test_only_two_private_scans_change(self):
         before = functions(driver.policy_source(codec_word_reductions=False))
-        after = functions(driver.policy_source(codec_word_reductions=True))
+        after = functions(driver.policy_source(codec_word_reductions=True, codec_lz_dictionary=False))
         self.assertEqual(set(before), set(after))
         changed = {name for name in before if ast.dump(before[name]) != ast.dump(after[name])}
         self.assertEqual(changed, {'pack_chunk_rle', 'chunk_equal'})
