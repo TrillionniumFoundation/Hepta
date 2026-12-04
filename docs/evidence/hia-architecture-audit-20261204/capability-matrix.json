@@ -1,6 +1,6 @@
 {
   "schema": "hepta.audit.capability-matrix.v1",
-  "as_of_utc": "2026-12-04T17:07:13Z",
+  "as_of_utc": "2026-12-04T17:42:54Z",
   "purpose": "Audit evidence index, not runtime discovery authority, execution authorization, or a qualification receipt.",
   "all_blockers_closed": false,
   "source_identities": {
@@ -8,7 +8,9 @@
     "hepta_native_source_F": "85a66ead02ef996a2988be86e8522a2afe434549",
     "hepta_native_delivery_D": "c3796719e1a57028d33ae3de28a67a39c14466d1",
     "runtime_main": "0d6496483b0119bc8a55ee08779ac4e4d4ec0366",
-    "runtime_original_R": "0a7727ea05da105dc13269b87c437d8f38c682f3"
+    "runtime_original_R": "0a7727ea05da105dc13269b87c437d8f38c682f3",
+    "hepta_repaired_source_F_prime": "eb8c0bf3faafbe3f795f2c357563552377eddbfe",
+    "runtime_repaired_candidate": "a911119a803123967b7ca5f9784334a51c29c615"
   },
   "language": {
     "independent_syntax_and_core": true,
@@ -32,7 +34,7 @@
     "native_D_two_other_original_cold_runs": "timeout_failures_preserved",
     "native_D_public_build_install_source_rebuild": "default and explicit-false passed; second route reused first qualified cold",
     "native_D_installed_eleven_tool_business": "hold_after_first_describe",
-    "new_HIA_lifecycle_source_delivery_pair": "not_yet_qualified"
+    "new_HIA_lifecycle_source_delivery_pair": "F_prime published; first checkout-mode preparation failure preserved; second formal driver running after 8700 exact-source mode checks; no D_prime qualification yet"
   },
   "proof_layers": [
     {
@@ -151,19 +153,30 @@
       "full_CI_at_record": "in_progress"
     },
     {
+      "repository": "Hepta",
+      "PR": 1175,
+      "head": "eb8c0bf3faafbe3f795f2c357563552377eddbfe",
+      "scope": "HIA original-owner status and second transport uncertainty; six prior reviewed repair files",
+      "published_files_independently_equal": 15,
+      "actual_native_component_cases_passed": 38,
+      "whole_native_product_qualification": false
+    },
+    {
       "repository": "hepta-runtime",
       "PR": 380,
       "head": "0e3f835b5a537da7cc5f3525e76ea91007f980d8",
       "scope": "launch uncertainty and bound observation",
-      "full_exact_head_merge_gate": "pending"
+      "full_exact_head_merge_gate": "running on exact 0e3f head and db8dab8 merge; original failed earlier attempts preserved"
     },
     {
       "repository": "hepta-runtime",
       "PR": 382,
-      "head": "fb5584f91188190c68c9eb3bab598202f514da4c",
-      "scope": "native async uncertainty, bound observation, source pair",
-      "source_custody_gate": "failed_strict_incremental_inverse_missing",
-      "full_installed_qualification": false
+      "head": "a911119a803123967b7ca5f9784334a51c29c615",
+      "scope": "native async uncertainty, bound observation, strict source relation, original-owner failure diagnostics",
+      "source_custody_gate": "830a exact-head push and separate PR-merge passed; a911 pending",
+      "full_installed_qualification": false,
+      "historical_focused_controls_passed": 66,
+      "diagnostic_controls_passed": 50
     },
     {
       "repository": "hepta-runtime",
@@ -182,5 +195,12 @@
       "focused_new_passes": 20,
       "full_exact_head_gate": "pending"
     }
-  ]
+  ],
+  "earlier_ec98_private_release": {
+    "source": "ec98fa49865695e3a5dd0c2192f64c61a08f1d03",
+    "verify_release_job": 145187682845,
+    "status": "success",
+    "complete_artifact_readback": true,
+    "qualifies_latest_candidate": false
+  }
 }
