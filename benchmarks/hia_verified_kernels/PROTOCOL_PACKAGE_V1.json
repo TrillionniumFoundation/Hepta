@@ -1,0 +1,404 @@
+{
+  "schema": "hepta.hia.kernel-package-comparison.protocol.v2",
+  "status": "DRAFT_SOURCE_CANDIDATE_NOT_QUALIFIED",
+  "preregistration_rule": "This complete profile and ordering must be frozen before any measurement. Later candidates are new profiles; no observed result may select the primary domain.",
+  "source_commit": "2a03549ad6e9a6bf616a182b3888d10bdb2e134b",
+  "source_tree": "b18e30cf14f211b24b94ae4122ca40c3ac5132d8",
+  "package": {
+    "source": "original independent complete-chain distribution",
+    "bytes": 314617743,
+    "sha256": "379b6828bbd73513ad420a99e108cb75ab9eb578d4611f6cd1a7a3a3dbd19bc0",
+    "members": 369,
+    "authority": "Actual PackageReadback requires complete physical package and every exact installed member, plus the original complete depot directory identity and exact names before and after every reread. Counts, serialized JSON and another same-source package cannot create it.",
+    "not_the_later_common_package": "e0e7c2bd9a73e5b78b5df3017f39cf5f53c46af7e96fef258334a9d3e4e51bd8"
+  },
+  "inventory": {
+    "denominator": 2489,
+    "original_v6_rows": 763,
+    "original_v7_additional_controlled_rows": 1518,
+    "original_total": 2281,
+    "new_cpp_rows": 208,
+    "legacy_phase_with_cpp": 833,
+    "controlled_phase_with_cpp": 1656,
+    "initial_not_attempted": 1247,
+    "initial_unsupported_native_profile": 1242,
+    "no_retry": true,
+    "no_replacement": true,
+    "no_failed_unknown_unsupported_denominator_removal": true
+  },
+  "input": {
+    "source": "Exact original v6/v7 drivers, public CoreEdit inputs and reference C/Rust files in frozen_inputs",
+    "length_count": 23,
+    "samples_per_case": 21,
+    "warmup_batches": 3,
+    "scalar_calls_per_batch": 10000000,
+    "span_calls": "100000 for length<=257; 10000 for length<=4097; otherwise 1000",
+    "layout": {
+      "arena_bytes": 262144,
+      "page_bytes": 4096,
+      "lower_offset": 4096,
+      "relative_offsets": [
+        1,
+        16
+      ],
+      "copy_gaps": [
+        131072,
+        131136
+      ],
+      "copy_orders": [
+        "src-low",
+        "src-high"
+      ],
+      "reductions_gap": 131072,
+      "reductions_order": "src-low"
+    }
+  },
+  "ordering": {
+    "old_phase_shuffle_seed": 20261119,
+    "old_relative_order_unchanged": true,
+    "cpp_legacy_shuffle_seed": 2026120401,
+    "cpp_controlled_shuffle_seed": 2026120402,
+    "cpp_merge_seed_offset": 100,
+    "source_of_exact_enumeration": "tools/hia_kernel_package_profile.py",
+    "rule": "Shuffle each added C++ phase with its declared seed, then merge it into the old phase with seed+100. Deleting cpp rows recovers the original phase-specific order exactly."
+  },
+  "primary_comparison": {
+    "claim": "same actual host-native available ISA ceiling",
+    "does_not_claim_identical_executed_instruction_subset": true,
+    "affinity": "one predeclared allowed CPU; all original runtime probes and drivers confirm it",
+    "exclusive_host_authority": false,
+    "reference_arms": [
+      "cpp",
+      "rust"
+    ],
+    "cpp_flags": [
+      "-O3",
+      "-march=native",
+      "-fPIC",
+      "-shared",
+      "-std=c++17"
+    ],
+    "rust_flags": [
+      "--crate-type",
+      "cdylib",
+      "--edition=2021",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=native",
+      "-C",
+      "panic=abort"
+    ],
+    "hia_rows": 208,
+    "selection": "From actual CPUID plus OS XCR0 before timed cases: highest available sse2/avx2/avx512. Scalar uses scalar-verified; SSE2 uses verified-sse2-64; AVX2/AVX512 reductions use bounded-tail and copy uses endpoints-fast.",
+    "lower_isa_rows": "Retained controls, not primary superiority evidence.",
+    "libc_rule": "Preserve complete actual libc file plus memcpy IFUNC address offset and loaded file maps before and after. No claim that IFUNC dispatch is lowered to the HIA loop ISA.",
+    "tool_rule": "Preserve actual compiler driver, GCC frontend/assembler/linker components, actual rustc behind any proxy, and Rust driver/LLVM shared files. Missing or changed bindings keep the primary comparison UNSETTLED."
+  },
+  "budgets": {
+    "command_seconds": 120,
+    "cleanup_seconds": 3,
+    "native_internal_proof_milliseconds": 10000,
+    "tool_identity_seconds": 10,
+    "read_only_check_max_seconds": 60,
+    "read_only_checks_grant_new_business_allowance": false,
+    "maintenance_budgets_changed": false
+  },
+  "execution": {
+    "default_cli": "plan-only",
+    "actual": "--run-original requires a new exact pinned request and fresh output directory",
+    "owner_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "owner": "Actual frozen original run_owned with ECHILD, original leader identity, wait observation, original request and complete stdout/stderr. Caller or JSON claims alone do not grant process authority.",
+    "unknown": "Stops dispatch immediately. Every already allocated row and known prefix remains.",
+    "failed": "Stops at the original failed command and retains all fixed rows.",
+    "native_codegen": "Installed original hia native build only. No Python emitter or generated replacement product.",
+    "model_provider_calls": 0,
+    "private_tasks_read": 0
+  },
+  "file_custody": {
+    "package_files": 370,
+    "maximum_active_nonpackage_files": 192,
+    "maximum_directories_each_reader": 64,
+    "reserved_descriptors": 32,
+    "required_soft_limit": "actual original open descriptors + 722",
+    "raise_file_descriptor_limit": false,
+    "archive": "After authentic original owner closure, reread all seven original receipt files through their open descriptors and final paths, then close those seven descriptors plus their terminal directory descriptor. Subsequent reads reopen through original anchored directory descriptors and compare every complete original physical tuple and byte hash.",
+    "archive_grants_process_or_study_authority": false,
+    "changes": "Any observed physical or byte change is sticky refusal, even if bytes are later restored.",
+    "ordinary_filesystem_assumptions": "Trustworthy original host kernel, monotonic clock and ordinary filesystem identity; no proof against a malicious kernel or unrestricted same-process adversary.",
+    "depot_inventory": "Capture the original nine-field directory identity before initial member reads; recheck it and exact member names through original anchored ancestors before and after every full member reread. Added-then-removed names still change original directory identity and are refused.",
+    "report_before_finally": "Observe current receipt descriptors with fstat during finalization. Failed or unknown current receipts remain counted; unobservable descriptors produce null exact count, never guessed zero."
+  },
+  "costs": {
+    "known": "Actual source preparation, original command outer intervals, package/member reads, original owner nested intervals, byte archive reads, and active caller observation are retained; same-clock intervals use endpoint union to avoid double counting.",
+    "complete_economic_cost": null,
+    "missing": [
+      "external caller final accounting, serialization and true terminal",
+      "deployment and prior preparation outside this captured episode",
+      "separate internal proof cost beyond enclosing actual build",
+      "any model work outside this no-provider episode"
+    ],
+    "caller_deadline_or_proc_absence_is_not_terminal": true
+  },
+  "limitations": {
+    "whole_matrix_qualified": false,
+    "whole_study_qualified": false,
+    "parent_admission_qualified": false,
+    "externally_retained_native_internal_object_and_query_inventory_complete": false,
+    "isa_hardware_correctness_proved": false,
+    "proof_success_is_not_a_performance_result": true,
+    "actual_package_capabilities_in_controls": 0,
+    "actual_native_or_provider_executions_in_controls": 0,
+    "unsupported_routes": [
+      "direct-packed-u32",
+      "verified-sse2-16",
+      "verified-avx2-128",
+      "verified-avx512-256",
+      "verified-avx2-copy-byte-tail",
+      "verified-avx512-copy-byte-tail",
+      "verified-avx2-bounded-one",
+      "verified-avx512-bounded-one"
+    ]
+  },
+  "frozen_inputs": {
+    "benchmarks/hia_verified_kernels/PROTOCOL.json": {
+      "bytes": 3939,
+      "sha256": "08e0cfb3c5790120ad24dc22fe93e9426fe22a6432b4637bf1673da043b6be1f"
+    },
+    "benchmarks/hia_verified_kernels/PROTOCOL_LAYOUT_V7.json": {
+      "bytes": 3718,
+      "sha256": "f867238fe16e488b0b05797a913583130163dfaacf2ac6190446b176e0f118d2"
+    },
+    "benchmarks/hia_verified_kernels/driver.c": {
+      "bytes": 5386,
+      "sha256": "d3a19775fe32845e3cd2eeaee52a8346415835d4adb796b06ac8fe99006a6626"
+    },
+    "benchmarks/hia_verified_kernels/driver_layout.c": {
+      "bytes": 8840,
+      "sha256": "f93e8d411b38bae2093d5a6e93c834adb2c7d97dc70dd1106f6affe7117af146"
+    },
+    "benchmarks/hia_verified_kernels/reference.c": {
+      "bytes": 1132,
+      "sha256": "4f119998bb7521ad882033d3d7666e10cce028c84084145aa2039fa9bdbcdf7a"
+    },
+    "benchmarks/hia_verified_kernels/reference.rs": {
+      "bytes": 1305,
+      "sha256": "06eca3fbe13a46757d1e5ef9782acab4f30e0d1abb6e8e2693d07021eae6b699"
+    },
+    "benchmarks/hia_verified_kernels/reference_package.cpp": {
+      "bytes": 2083,
+      "sha256": "75ca6a83107bdb453e37047019840346d33e56ad8dff7c53c55e93420c93ba1c"
+    },
+    "benchmarks/hia_verified_kernels/runtime_package_identity.c": {
+      "bytes": 3544,
+      "sha256": "3c188492ae959907f36a340d8481829f2364562952d68d628f1019d2ae8cb3f1"
+    },
+    "examples/hia_verified_kernels/all_zero_u8.hepta": {
+      "bytes": 8106,
+      "sha256": "b7f22938fbec1a9ccfd5994f0612f59b741478e3a4714f04ea13c1fd94c2d972"
+    },
+    "examples/hia_verified_kernels/copy_u8.hepta": {
+      "bytes": 7679,
+      "sha256": "0fdbd906aff925579463c3a8659878ce323e307461e91ba5aaa3b431ccc15c4a"
+    },
+    "examples/hia_verified_kernels/multiply_add.hepta": {
+      "bytes": 1608,
+      "sha256": "7a3f4e7bb43708c7fba016670f4a9b8885e5b48ef63560be4dc6f140ccfc1422"
+    },
+    "examples/hia_verified_kernels/sum_u8.hepta": {
+      "bytes": 6815,
+      "sha256": "635b9dd19c63b89bca7fe252845ef321b3010b09eb46908ae8cfeb54922ce3b8"
+    },
+    "tools/hia_kernel_package_profile.py": {
+      "bytes": 32368,
+      "sha256": "f339d5025b58d963562827bd7683fb7248a11b0f76fd96681cb72dd5c0fdace1"
+    },
+    "tools/hia_selfhost_process_owner.py": {
+      "bytes": 17601,
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+    },
+    "tools/hia_kernel_command_archive.py": {
+      "bytes": 10335,
+      "sha256": "54222dbaeb7a13f300238d2d9c522a2cdaf8ecb57e973add57348095665f7adf"
+    }
+  },
+  "authored_source_pins": {
+    "tools/hia_kernel_package_profile.py": {
+      "bytes": 32368,
+      "git_blob": "5ca3a08ca5f3f4baaf497f6e7d461cc4c9e5b138",
+      "sha256": "f339d5025b58d963562827bd7683fb7248a11b0f76fd96681cb72dd5c0fdace1"
+    },
+    "tools/benchmark_hia_kernel_package.py": {
+      "bytes": 71592,
+      "git_blob": "0d276fde5ea91a0cab5a58db198b88a15d1d9e13",
+      "sha256": "52902ffc73b38d3bc01e02f48b80322c977a08905ec6e477053c15b1fa93bbfe"
+    },
+    "tools/hia_kernel_command_archive.py": {
+      "bytes": 10335,
+      "git_blob": "2d342789fdf143ba06c9b4028a089f87afd83129",
+      "sha256": "54222dbaeb7a13f300238d2d9c522a2cdaf8ecb57e973add57348095665f7adf"
+    },
+    "benchmarks/hia_verified_kernels/reference_package.cpp": {
+      "bytes": 2083,
+      "git_blob": "86a755372cea45dab7ce4ee6cac2d26ce7731fef",
+      "sha256": "75ca6a83107bdb453e37047019840346d33e56ad8dff7c53c55e93420c93ba1c"
+    },
+    "benchmarks/hia_verified_kernels/runtime_package_identity.c": {
+      "bytes": 3544,
+      "git_blob": "65552d697d252812f6d485c3fe53671a68b665db",
+      "sha256": "3c188492ae959907f36a340d8481829f2364562952d68d628f1019d2ae8cb3f1"
+    },
+    "tests/test_hia_kernel_package_profile.py": {
+      "bytes": 17088,
+      "git_blob": "c9f2fd767dfad271b4711471c1120dc0bc34ee88",
+      "sha256": "518bd2d8019e96f029a232dea842a8961082e1687f42440b18716ef114ab2887"
+    },
+    "tests/test_hia_kernel_package_adapter.py": {
+      "bytes": 19756,
+      "git_blob": "8199c78eb0800404b29afbe7785d85c1ddbcc383",
+      "sha256": "a9b90aad6e2c248b0a2288792e5f5e7ee6e8b6ef1ff024ec9067cffe0a530c4e"
+    },
+    "tests/test_hia_kernel_package_retention.py": {
+      "bytes": 1748,
+      "git_blob": "a44de52e5ab32f25227fbd1050d804104da372d9",
+      "sha256": "53dc7ec56c59b6c3edda48bca88fc80ff50217c07e769f520ede2e86fdf798d6"
+    },
+    "tests/test_hia_kernel_command_archive.py": {
+      "bytes": 11337,
+      "git_blob": "3b6660dd531344817ffc11bd7c64e7ee12776b92",
+      "sha256": "20db5afeb5973851467981c08df327d3d63bb3dd8e4419dfd0fdf0466eca0e9b"
+    },
+    "tools/validate_hia_kernel_package.py": {
+      "bytes": 25141,
+      "git_blob": "b7caca58fb0d905be8e63a47ea7a1caf4b259268",
+      "sha256": "db3cec9c3bfcb397f9e6ed93b99fd3ff23eba156013d4b067ce44b33f3277723"
+    },
+    "benchmarks/hia_verified_kernels/scalar_package_validate.c": {
+      "bytes": 2166,
+      "git_blob": "617d0688f4c6d21a7d9c68b20721c24dd3e90fae",
+      "sha256": "04d9af94cbd8d9828b44aa7c8206ec77e9c131760f3f51d29c55933bc319d4cc"
+    },
+    "tests/test_hia_kernel_package_validation.py": {
+      "bytes": 11632,
+      "git_blob": "aa204f796d8523938359e053d6c56a887ce0eb19",
+      "sha256": "a31e854b2c51fda3297d628f487d6db81a40ff03b7ee4e4d8ee8c2be34943582"
+    },
+    "tests/test_hia_kernel_package_inventory_revision.py": {
+      "bytes": 4933,
+      "git_blob": "7375e1c8c1e6b0ea1677a845e84b054a8a702063",
+      "sha256": "0e6705b841ff588dae3cb256ed3389bb658a6decb416566c4f79612a714b02b2"
+    }
+  },
+  "controls": {
+    "first_integrated_archive": {
+      "tests": 85,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ns": 1014469143,
+      "source_count": 23,
+      "stable_before_after": true,
+      "evidence_git_blob": "94f50c18ecefcdf56f18340dd932cee1f3459ab7"
+    },
+    "ordinary_archive": {
+      "directories": 200,
+      "receipt_files": 1400,
+      "baseline_fds": 9,
+      "maximum_observed_fds": 17,
+      "final_fds": 9
+    },
+    "retained_16_mib": {
+      "original_peak_bytes": 33559506,
+      "original_failure_preserved": true,
+      "current_peak_bytes": 16781397,
+      "bound_bytes": 25165824
+    },
+    "current_integrated": {
+      "tests": 102,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ns": 1804267115,
+      "source_count": 28,
+      "stable_before_after": true,
+      "evidence_git_blob": "6438f1879a04391c3bab405da4ffdb3337283cb4"
+    },
+    "original_inventory_failures": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "elapsed_ns": 359230689,
+      "source_pins_stable": true,
+      "evidence_git_blob": "ced911ce767172e8bd29d660c56fb3af5982722a",
+      "findings": [
+        "new depot member was not detected on reread",
+        "add then remove restored names but not directory identity",
+        "seven still-open receipt descriptors were reported as zero"
+      ]
+    },
+    "limited_interface_first_and_after": {
+      "first_tests": 14,
+      "first_errors": 1,
+      "first_reason": "Process-owner import initialized ctypes before package refusal; audit blocked it.",
+      "after_tests": 14,
+      "after_failures": 0,
+      "after_errors": 0,
+      "after_elapsed_ns": 413813583,
+      "fix": "Retain complete owner-source pin early; load owner code only after actual package admission.",
+      "evidence_git_blob": "6928963862aa41d6036580e863d2db5564b1a0aa"
+    },
+    "current_evidence_preserves_all_previous_originals": true
+  },
+  "revision": "inventory-and-fd-report-fixes-plus-separate-limited-validation",
+  "limited_validation": {
+    "entry": "tools/validate_hia_kernel_package.py",
+    "default_cli": "plan-only",
+    "actual_cli": "--run-original-validation requires its own exact canonical pinned request and a fresh output directory.",
+    "native_package": "same original 379b6828 package, never the later e0e7c2 common package",
+    "fixed_validation_denominator": 77,
+    "scalar_cases": 5,
+    "scalar_calls_per_case": 257,
+    "scalar_scope": "Original public driver's untimed recurrence preflight; every intermediate value checked.",
+    "span_cases": 72,
+    "span_lengths": [
+      0,
+      257,
+      65536
+    ],
+    "span_arms": [
+      "c",
+      "cpp",
+      "rust",
+      "verified-sse2-64"
+    ],
+    "span_scope": "Exact original driver_layout.c --validate-only, every original copy gap and address order, 16 relative offsets.",
+    "timing_samples": 0,
+    "measurement_denominator_still": 2489,
+    "measurement_rows_not_completed": true,
+    "native_builds": [
+      [
+        "scalar",
+        "scalar-direct"
+      ],
+      [
+        "scalar",
+        "scalar-verified"
+      ],
+      [
+        "sum",
+        "verified-sse2-64"
+      ],
+      [
+        "zero",
+        "verified-sse2-64"
+      ],
+      [
+        "copy",
+        "verified-sse2-64"
+      ]
+    ],
+    "no_isa_or_performance_comparison": true,
+    "failure": "Invalid package is rejected and its actual preparation prefix recorded before loading the process owner. Fresh-output refusal prevents replacement.",
+    "actual_original_validation_executed": false
+  }
+}
