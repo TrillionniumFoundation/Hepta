@@ -20,6 +20,20 @@ MAXIMUM_SOURCE_BYTES = 67108864
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 
+# The retained 1897-path authority is the complete JSON document in D319:
+# 319f69efc470d1b3665dd01e480b9214764bc326, blob
+# 00d211523e5998e2f942d48e83772a731d2ce167, document SHA256
+# 4b30a5c34bdae548d83850d5257a706f98191321dbd452a14ba882a2a1904993.
+# Pin its ordered paths independently of JSON whitespace. The d632 source
+# extension admits exactly these two regular, non-executable implementation
+# inputs; every content byte still comes from the caller's selected Git head.
+ORIGINAL_SOURCE_PATH_COUNT = 1897
+ORIGINAL_SOURCE_PATHS_SHA256 = '271ec800f08dbfe008fd1d51fcd8334fee49d3efbb366e67668d45e3813c0869'
+SOURCE_AUTHORITY_ADDITIONS = {
+    'docs/HIA_MCP_SEALED_CONFIG_BOOTSTRAP_V1.json': '100644',
+    'examples/hia_bootstrap/mcp_service_sealed_config_bootstrap_v1.hepta': '100644',
+}
+
 
 def require(condition, message):
     if not condition:
@@ -217,8 +231,17 @@ def capture(source, expected_head, expected_tree, output):
         require(type(authority) is dict and set(authority) == {'schema', 'paths'}
                 and authority['schema'] == 'hepta.hia.native-source-authority.v1', 'source authority schema differs')
         paths = authority['paths']
-        require(type(paths) is list and len(paths) == 1897 and all(type(name) is str for name in paths)
+        require(type(paths) is list
+                and len(paths) == ORIGINAL_SOURCE_PATH_COUNT + len(SOURCE_AUTHORITY_ADDITIONS)
+                and all(type(name) is str for name in paths)
                 and paths == sorted(set(paths)), 'original complete source path authority differs')
+        original_paths = [name for name in paths if name not in SOURCE_AUTHORITY_ADDITIONS]
+        require(len(original_paths) == ORIGINAL_SOURCE_PATH_COUNT
+                and sha256(json.dumps(original_paths, separators=(',', ':')).encode('ascii')).hexdigest()
+                == ORIGINAL_SOURCE_PATHS_SHA256, 'original complete source path authority differs')
+        for name, expected_mode in SOURCE_AUTHORITY_ADDITIONS.items():
+            require(name in paths and name in tracked and tracked[name][:2] == (expected_mode, 'blob'),
+                    'source authority addition Git mode differs')
         for name in paths:
             raw, info = reader.read(name)
             mode, kind, blob = tracked[name]
