@@ -1,0 +1,194 @@
+--- actual-7d8/MainActivity.java
++++ v3/MainActivity.java
+@@ -211,11 +211,12 @@
+     private JSONObject listenerObserver() throws Exception {
+         byte[] raw=asset("listener-observer.json");
+         JSONObject observer=new JSONObject(new String(raw,StandardCharsets.UTF_8));
+-        require("hepta.hia.android-listener-observer.v2".equals(observer.getString("schema")) &&
++        require("hepta.hia.android-listener-observer.v3".equals(observer.getString("schema")) &&
+                 HISTORICAL_AUTHORITY_SHA256.equals(observer.getString("historical_business_authority_sha256")) &&
+                 !observer.getBoolean("historical_authority_is_current_source") &&
+                 !observer.getBoolean("native_reexecution_enabled") &&
+-                observer.getInt("android_version_code")==2 &&
++                observer.getInt("android_version_code")==3 &&
++                HiaListenerPublication.PROFILE.equals(observer.getString("record_publication_profile")) &&
+                 observer.getLong("session_ns")==LAN_SESSION_NS &&
+                 observer.getLong("connection_ns")==LAN_CONNECTION_NS &&
+                 observer.getInt("connections")==LAN_MAX_CONNECTIONS &&
+@@ -254,42 +255,126 @@
+                     "missing or changed original receipt cannot execute again");
+         }
+     }
+-    private void listenerRecord(String name, JSONObject value) throws Exception {
+-        require(name.matches("lan-listener-[0-9a-f]{32}-(origin|stop|terminal)\\.json"),
+-                "closed listener record name");
+-        byte[] raw=(value.toString()+"\n").getBytes(StandardCharsets.UTF_8);
+-        require(raw.length<=16384,"bounded full listener record");
+-        File root=getFilesDir(),target=new File(root,name);
+-        byte[] nonce=new byte[16];new SecureRandom().nextBytes(nonce);
+-        File temp=new File(root,name+"."+hex(nonce)+".tmp");
+-        java.io.FileDescriptor descriptor=android.system.Os.open(temp.getAbsolutePath(),
+-                android.system.OsConstants.O_WRONLY|android.system.OsConstants.O_CREAT|
+-                android.system.OsConstants.O_EXCL|android.system.OsConstants.O_NOFOLLOW|
+-                android.system.OsConstants.O_CLOEXEC,0600);
+-        boolean linked=false;
+-        try {
+-            try(FileOutputStream out=new FileOutputStream(descriptor)) {
+-                out.write(raw);out.getFD().sync();
+-            } finally { android.system.Os.close(descriptor); }
+-            // link is atomic and refuses an existing destination; old terminal
+-            // records can never be silently replaced by a later listener.
+-            android.system.Os.link(temp.getAbsolutePath(),target.getAbsolutePath());linked=true;
+-            android.system.Os.remove(temp.getAbsolutePath());
+-            java.io.FileDescriptor directory=android.system.Os.open(root.getAbsolutePath(),
+-                    android.system.OsConstants.O_RDONLY|android.system.OsConstants.O_NONBLOCK|
+-                    android.system.OsConstants.O_NOFOLLOW|android.system.OsConstants.O_CLOEXEC,0);
+-            try {
+-                require(android.system.OsConstants.S_ISDIR(android.system.Os.fstat(directory).st_mode),
+-                        "listener record parent descriptor is a directory");
+-                android.system.Os.fsync(directory);
+-            } finally { android.system.Os.close(directory); }
+-            try(InputStream input=new FileInputStream(target)) {
+-                require(MessageDigest.isEqual(read(input),raw),"complete published listener record");
+-            }
+-        } finally {
+-            if(!linked) try { android.system.Os.remove(temp.getAbsolutePath()); }
+-                         catch(android.system.ErrnoException absent) { }
+-        }
++    private HiaListenerPublication.Storage listenerStorage() {
++        final File root=getFilesDir();
++        return new HiaListenerPublication.Storage() {
++            private HiaListenerPublication.Stored opened(String name,boolean create) throws Exception {
++                HiaListenerPublication.recordName(name);
++                final File target=new File(root,name);
++                int flags=android.system.OsConstants.O_NOFOLLOW|android.system.OsConstants.O_CLOEXEC;
++                flags|=create?android.system.OsConstants.O_RDWR|android.system.OsConstants.O_CREAT|
++                        android.system.OsConstants.O_EXCL:android.system.OsConstants.O_RDONLY;
++                final java.io.FileDescriptor fd=android.system.Os.open(target.getAbsolutePath(),flags,0600);
++                final android.system.StructStat initial;
++                try {
++                    initial=android.system.Os.fstat(fd);
++                    require(android.system.OsConstants.S_ISREG(initial.st_mode) && initial.st_nlink==1 &&
++                            (!create||initial.st_size==0),"exclusive ordinary immutable listener file");
++                } catch(Exception failure) { android.system.Os.close(fd);throw failure; }
++                final boolean writable=create;
++                return new HiaListenerPublication.Stored() {
++                    boolean closed;
++                    android.system.StructStat check() throws Exception {
++                        require(!closed,"owned listener descriptor remains open");
++                        android.system.StructStat current=android.system.Os.fstat(fd);
++                        android.system.StructStat path=android.system.Os.lstat(target.getAbsolutePath());
++                        require(current.st_dev==initial.st_dev&&current.st_ino==initial.st_ino&&
++                                current.st_mode==initial.st_mode&&current.st_nlink==1&&
++                                current.st_uid==initial.st_uid&&current.st_gid==initial.st_gid&&
++                                current.st_size>=0&&current.st_size<=HiaListenerPublication.RECORD_LIMIT&&
++                                path.st_dev==current.st_dev&&path.st_ino==current.st_ino&&
++                                path.st_mode==current.st_mode&&path.st_nlink==current.st_nlink&&
++                                path.st_uid==current.st_uid&&path.st_gid==current.st_gid&&
++                                path.st_size==current.st_size&&path.st_mtime==current.st_mtime&&
++                                path.st_ctime==current.st_ctime,"same full listener descriptor and pathname");
++                        return current;
++                    }
++                    public void write(byte[] bytes) throws Exception {
++                        require(writable,"read-only recovery never writes a record");
++                        android.system.StructStat before=check();
++                        require(bytes.length<=HiaListenerPublication.RECORD_LIMIT-before.st_size,
++                                "complete bounded record append");
++                        require(android.system.Os.lseek(fd,0,android.system.OsConstants.SEEK_END)==before.st_size,
++                                "append to original exclusive record");
++                        int offset=0;
++                        while(offset<bytes.length) {
++                            int count=android.system.Os.write(fd,bytes,offset,bytes.length-offset);
++                            require(count>0&&count<=bytes.length-offset,"bounded positive record write");offset+=count;
++                        }
++                        require(check().st_size==before.st_size+bytes.length,"whole appended record extent");
++                    }
++                    public byte[] readAll() throws Exception {
++                        android.system.StructStat before=check();
++                        byte[] bytes=new byte[(int)before.st_size];
++                        require(android.system.Os.lseek(fd,0,android.system.OsConstants.SEEK_SET)==0,
++                                "same original descriptor read from zero");
++                        int offset=0;
++                        while(offset<bytes.length) {
++                            int count=android.system.Os.read(fd,bytes,offset,bytes.length-offset);
++                            require(count>0&&count<=bytes.length-offset,"complete original record read");offset+=count;
++                        }
++                        require(android.system.Os.read(fd,new byte[1],0,1)<=0,"complete original record EOF");
++                        android.system.StructStat after=check();
++                        require(before.st_size==after.st_size&&before.st_mtime==after.st_mtime&&
++                                before.st_ctime==after.st_ctime,"record stable across same-inode read");
++                        return bytes;
++                    }
++                    public void sync() throws Exception { check();android.system.Os.fsync(fd);check(); }
++                    public void close() throws Exception {
++                        require(!closed,"one owned listener close");closed=true;android.system.Os.close(fd);
++                    }
++                };
++            }
++            public HiaListenerPublication.Stored createExclusive(String name) throws Exception { return opened(name,true); }
++            public HiaListenerPublication.Stored openExisting(String name) throws Exception { return opened(name,false); }
++            public void syncDirectory() throws Exception {
++                java.io.FileDescriptor directory=android.system.Os.open(root.getAbsolutePath(),
++                        android.system.OsConstants.O_RDONLY|android.system.OsConstants.O_NONBLOCK|
++                        android.system.OsConstants.O_NOFOLLOW|android.system.OsConstants.O_CLOEXEC,0);
++                try {
++                    android.system.StructStat first=android.system.Os.fstat(directory);
++                    require(android.system.OsConstants.S_ISDIR(first.st_mode),"listener parent is a directory");
++                    android.system.Os.fsync(directory);
++                    android.system.StructStat after=android.system.Os.fstat(directory);
++                    android.system.StructStat path=android.system.Os.lstat(root.getAbsolutePath());
++                    require(first.st_dev==after.st_dev&&first.st_ino==after.st_ino&&
++                            after.st_dev==path.st_dev&&after.st_ino==path.st_ino&&
++                            android.system.OsConstants.S_ISDIR(path.st_mode),"same listener parent after sync");
++                } finally { android.system.Os.close(directory); }
++            }
++        };
++    }
++    private void listenerRecord(String name,JSONObject value) throws Exception {
++        HiaListenerPublication.publish(listenerStorage(),name,
++                (value.toString()+"\n").getBytes(StandardCharsets.UTF_8));
++    }
++    private JSONObject listenerRecordReadback(String name) throws Exception {
++        long started=SystemClock.elapsedRealtimeNanos();
++        listenerObserver();
++        HiaListenerPublication.Observation observation=HiaListenerPublication.observe(listenerStorage(),name);
++        byte[] raw=observation.original(),payload=observation.payload();
++        JSONObject original=new JSONObject(new String(payload,StandardCharsets.UTF_8));
++        String schema=original.getString("schema");
++        require(schema.equals("hepta.hia.android-listener-origin.v2")||
++                schema.equals("hepta.hia.android-listener-stop.v2")||
++                schema.equals("hepta.hia.android-listener-terminal.v2"),"registered original listener payload schema");
++        require(name.equals("lan-listener-"+original.getString("instance")+"-"+
++                    schema.substring("hepta.hia.android-listener-".length()).replace(".v2","")+".json")&&
++                original.getString("listener_observer_sha256").equals(hash(asset("listener-observer.json"))),
++                "same record instance and explicit current observer source");
++        long ended=SystemClock.elapsedRealtimeNanos();
++        require(ended>=started&&ended-started<LAN_CONNECTION_NS,"bounded original record-read allowance");
++        return new JSONObject().put("schema","hepta.hia.android-listener-record-readback.v3")
++                .put("record_name",name).put("record_profile",HiaListenerPublication.PROFILE)
++                .put("raw_bytes",raw.length).put("raw_sha256",hash(raw))
++                .put("payload_bytes",payload.length).put("payload_sha256",hash(payload))
++                .put("reader_process_id",android.os.Process.myPid()).put("reader_boot_count",bootCount())
++                .put("started_elapsed_ns",started).put("ended_elapsed_ns",ended)
++                .put("read_limit_ns",LAN_CONNECTION_NS).put("same_inode_full_read",true)
++                .put("record_fsync_complete",true).put("parent_fsync_complete",true)
++                .put("descriptor_closed",true).put("original_writer_outcome_reclassified",false)
++                .put("native_reexecuted",false).put("business_state_written",false)
++                .put("listener_observer_sha256",hash(asset("listener-observer.json")));
+     }
+     private int bootCount() throws Exception {
+         int count = Settings.Global.getInt(getContentResolver(),Settings.Global.BOOT_COUNT,-1);
+@@ -660,8 +745,12 @@
+         String operation = intent.getStringExtra("operation");
+         if (operation == null) operation = "status";
+         require("status".equals(operation)||"receipt".equals(operation)||"run".equals(operation)||
+-                "lan_start".equals(operation)||"lan_stop".equals(operation),"recovery-only operation domain");
++                "lan_start".equals(operation)||"lan_stop".equals(operation)||
++                "listener_record_observe".equals(operation),"recovery-only operation domain");
+         JSONObject answer = new JSONObject().put("operation",operation).put("bundle_sha256",bundleHash);
++        if ("listener_record_observe".equals(operation))
++            return answer.put("status","LISTENER_RECORD_OBSERVED")
++                    .put("record_readback",listenerRecordReadback(intent.getStringExtra("record_name")));
+         if ("lan_start".equals(operation))
+             return answer.put("status","LAN_READY").put("lan",startLan(intent,bundleHash));
+         if ("lan_stop".equals(operation)) {
