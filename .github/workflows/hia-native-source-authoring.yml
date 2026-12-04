@@ -117,6 +117,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -I -B - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          expected = {
+              'tools/build_hia_agent_batch_commit.py': (13658, '2283b3d3bbc2694c60c55d64d10aae6f57bfa573fb2b4b06c3be845df6f95c08'),
+              'tests/test_hia_adapter_elf_symbols.py': (5427, '554ec85fec10ffc717a8137dafef5249b9edbf19305fa049214c6db00c7ecf73'),
+          }
+          for path, pin in expected.items():
+              raw = Path(path).read_bytes()
+              assert (len(raw), sha256(raw).hexdigest()) == pin, path
+          PY
           python -B -m unittest -v tests.test_hia_worker_bootstrap_root \
             tests.test_hia_adapter_elf_symbols \
             > "$HIA_DERIVATION/bootstrap-source-tests.stdout" \

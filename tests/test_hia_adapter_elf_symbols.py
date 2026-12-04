@@ -86,8 +86,9 @@ class AdapterTextSymbolsTests(unittest.TestCase):
         self.refused(self.mutate(sym+3*24,'<I',1<<31))
         raw=bytearray(self.raw);raw[self.at['strings']+self.at['strings_size']-1]=65
         self.refused(raw)
-        raw=bytearray(self.raw);raw[self.at['strings']+1]=255
-        self.refused(raw)
+        for value in (9,10,32,127,255):
+            raw=bytearray(self.raw);raw[self.at['strings']+1]=value
+            self.refused(raw)
 
     def test_text_symbol_extent_and_reserved_index_refuse(self):
         sym=self.at['symbols']+4*24

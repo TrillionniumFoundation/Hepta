@@ -149,7 +149,8 @@ def adapter_text_symbols(object_bytes):
             refuse('text symbol extent')
         if binding == 2:  # Weak text is W/w, outside the previous T/t selection.
             continue
-        if binding not in (0, 1) or not name or name in result:
+        if (binding not in (0, 1) or not name or name in result
+                or any(not 33 <= ord(char) <= 126 for char in name)):
             refuse('text symbol identity')
         result[name] = value
     if result.get('_start') != 0:
