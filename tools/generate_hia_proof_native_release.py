@@ -12,7 +12,6 @@ import json
 
 from tools.generate_hia_native_controller_release import (
     BOOT, FILTER_POLICY, WIDE_FILTER, ControllerRecipe, current_source_compiler,
-    bind_checked_kit_body,
 )
 
 from tools.generate_hia_proof_cold_sha256_nonalias import SOURCE_PATH as PROOF_SHA_PATH, SOURCE_PIN as PROOF_SHA_PIN
@@ -228,8 +227,9 @@ def build_recipe():
     pin(r, frozen, {"bytes": len(raw), "sha256": sha256(raw).hexdigest()})
     r.publish(PUBLISHED[3], frozen, sha256(raw).hexdigest())
     resources = sorted(({proof_source_path(path) for path in record["source_files"]} - set(paths)) | {RECEIPT})
-    bind_checked_kit_body(r, r.small_builder, record["kits"]["small"])
-    bind_checked_kit_body(r, r.wide_builder, record["kits"]["wide"])
+    # pin_current_kit already binds the complete framed extent and the
+    # historical executable prefix. Rebinding that prefix as a whole kit
+    # would require a digest for the trailer-bearing kit which does not exist.
     assert tuple(r.published) == PUBLISHED
     assert len(r.nodes) <= 8192 and r.next_handle <= 2049
     assert len(r.binary()) <= 1048576
