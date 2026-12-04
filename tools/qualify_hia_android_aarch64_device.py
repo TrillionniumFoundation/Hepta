@@ -32,6 +32,29 @@ SOURCE_PATHS = ('tools/hia_android_aarch64_bridge.py', 'tools/hia_android_lan_cl
                 'tools/hia_android_aarch64_device_receipts.py', 'tools/qualify_hia_android_aarch64_device.py')
 FIELDS = ('st_dev', 'st_ino', 'st_mode', 'st_nlink', 'st_uid', 'st_gid', 'st_size', 'st_mtime_ns', 'st_ctime_ns')
 
+# One previously observed, fully closed installation prefix. These are hashes of
+# PRIVATE original records, not serialized replacements for those records. The
+# only accepted continuation reads their complete original bytes again. It never
+# reissues install or treats an unknown outcome as a completed installation.
+RETAINED_INSTALL_RESULT = {'bytes': 19118,
+    'sha256': 'df720f8e5a5c755f44cff4509780b0b9e6f42e55fc6ca5a5a25e8a216259c25a'}
+RETAINED_OWNER_FILES = {
+    'request.json': (2988, '6c3f8e31e29ffd287bda1693f7841ba3807c5410ae63c2db3d3c3a8b4f360c89'),
+    'owner-intent.json': (332, '4ea0a89913cf0e821738e67535d64a5a027982a2368f158e416735bcb5b1e711'),
+    'child.json': (118, '044fdb55dbf16bd6ac12e15b59f24dcc1c567b23e9272d025f4887723f3a873d'),
+    'started.json': (332, '4ea0a89913cf0e821738e67535d64a5a027982a2368f158e416735bcb5b1e711'),
+    'exit.json': (504, '17576407e61b13602ef2280909bfa0c5d34a6ca8d4cde02783f56c2a7c46bab2'),
+    'exit.witness.json': (207, '678807abc7cd204453b3377ecf90b3bab6f00a6b3cf0de9aeecae7c927be63f1'),
+    'launch.json': (96, 'b5507c4f6cd602f1eff87328ae03203f92325e9b55ba47766bc4c84773b6b765'),
+    'stdout.log': (497, '7db9226f9eb9b0c6582c4434e0a59578ff304a79baefbd603191ef8955bd0c1d'),
+    'stderr.log': (1206, '3745e4dcaa35db70d255c0aaf106fa769c3584fe96c698baa1c433d3c40a3d55'),
+}
+INSTALL_LABELS = ('existing-devices', 'property-ro-product-cpu-abi', 'property-ro-product-model',
+    'property-ro-product-device', 'property-ro-build-version-sdk', 'property-ro-kernel-qemu',
+    'selinux', 'package-absence', 'install-original-apk', 'installed-package-path')
+INTENT_FIELDS = ('argv', 'cwd', 'started_ns', 'deadline_ns', 'max_seconds', 'cleanup_seconds',
+                 'mutation', 'client_fork_limit')
+
 
 class UnknownOutcome(RuntimeError):
     """An operation may have happened; preserve it and never issue a new key."""
@@ -81,6 +104,139 @@ def read_file(path, limit, *, retain=True):
             'git_blob': git.hexdigest(), 'mode': stat.S_IMODE(initial.st_mode), 'physical': physical}
     finally:
         os.close(descriptor)
+
+
+def installed_package_paths(raw):
+    """The selected package's two ordinary Android data/app components only."""
+    need(type(raw) is bytes and 1 <= len(raw) <= 512, 'one bounded installed package path')
+    pattern = (rb'package:(/data/app/~~[A-Za-z0-9_-]+={0,2}/'
+               + re.escape(PACKAGE.encode()) + rb'-[A-Za-z0-9_-]+={0,2}/base\.apk)\n')
+    match = re.fullmatch(pattern, raw)
+    need(match is not None, 'exact installed package path components')
+    apk = match[1].decode('ascii')
+    return apk, str(PurePosixPath(apk).parent / 'lib/arm64/libhia_sha_v9.so')
+
+
+def retained_installation(args, gate, built, inventory_pin, artifact_pins):
+    """Re-read this fixed known installation; no process or device dispatch."""
+    root = args.retained_installation
+    owner_root = args.retained_installation_owner
+    need(root is not None and owner_root is not None and root.is_absolute() and owner_root.is_absolute()
+         and root.resolve(strict=True) == root and owner_root.resolve(strict=True) == owner_root,
+         'literal original installation and owner directories')
+    captures = {}; directories = {}
+    def directory(path, names):
+        info = path.lstat()
+        need(stat.S_ISDIR(info.st_mode) and set(os.listdir(path)) == set(names), 'exact original installation directory members')
+        directories[str(path)] = {'physical': {k: getattr(info, k) for k in FIELDS}, 'names': sorted(names)}
+    directory(root, ('RESULT.json', 'commands', 'exact-original.apk'))
+    directory(root / 'commands', [f'{i:03}-{label}' for i, label in enumerate(INSTALL_LABELS)])
+    def capture(path, expected=None):
+        data, reference = read_file(path, 2 << 20)
+        need(reference['physical']['st_nlink'] == 1, 'one original retained file link')
+        if expected is not None:need(pin(data) == expected, 'fixed complete retained original bytes')
+        captures[str(path)] = reference
+        return data
+    encoded = capture(root / 'RESULT.json', RETAINED_INSTALL_RESULT)
+    previous = json.loads(encoded)
+    need(previous['schema'] == 'hepta.hia.android-aarch64-device-observation.v1'
+         and previous['status'] == 'FAIL' and previous['error'] == 'ValueError: installed package path'
+         and previous['lan_exchanges'] == [] and previous['checks'] == {}
+         and previous['claims'] == gate.report['claims'] and all(v is False for v in previous['claims'].values())
+         and len(previous['commands']) == 10, 'only the known pre-execution path refusal may continue')
+    need(previous['original_work_ns'] == WORK_NS and previous['cleanup_ns'] == CLEANUP_NS
+         and previous['original_deadline_ns'] == previous['entry_ns'] + WORK_NS
+         and previous['entry_ns'] <= previous['ended_ns'] <= previous['original_deadline_ns'],
+         'preserve original failed observation interval')
+    need(previous['adb_server'] == gate.server and previous['adb_binary'] == gate.adb_binary
+         and previous['device_inventory'] == inventory_pin and previous['device'] == gate.report['device']
+         and previous['input_files'] == artifact_pins and previous['build_binding'] == built['binding'],
+         'same original device, ADB owner, APK and complete source artifacts')
+    owner_raw = {name: capture(owner_root / name, {'bytes': value[0], 'sha256': value[1]})
+                 for name, value in RETAINED_OWNER_FILES.items()}
+    request = json.loads(owner_raw['request.json']); ended = json.loads(owner_raw['exit.json'])
+    witness = json.loads(owner_raw['exit.witness.json']); started = json.loads(owner_raw['started.json'])
+    owner_intent = json.loads(owner_raw['owner-intent.json'])
+    need(started == owner_intent and request['job_id'] == ended['job_id'] == witness['job_id'] == started['job_id']
+         and request['launch_nonce'] == ended['launch_nonce'] == witness['launch_nonce'] == started['launch_nonce']
+         and ended['exit_code'] == 1 and type(ended['exit_code']) is int
+         and ended['cancelled'] is False and ended['timed_out'] is False
+         and ended['output_complete'] is True and ended['output_durable'] is True
+         and witness['exit_sha256'] == sha256(owner_raw['exit.json']).hexdigest(),
+         'authoritative original failed owner and complete publication')
+    for stream in ('stdout', 'stderr'):
+        data = owner_raw[stream + '.log']
+        need(ended['log_errors'][stream] is None and ended['log_synced'][stream] is True
+             and ended['log_truncated'][stream] is False
+             and ended['log_bytes'][stream] == {'seen': len(data), 'stored': len(data)},
+             'complete original owner streams')
+    outer = json.loads(owner_raw['stdout.log'])
+    need(outer['status'] == 'FAIL' and outer['claims'] == previous['claims']
+         and outer['command_count'] == 10 and outer['lan_connection_count'] == 0
+         and outer['report'] == str(root / 'RESULT.json'), 'original outer report identity')
+    arguments = request['args']
+    def argument(name):
+        need(arguments.count(name) == 1, 'one fixed original argument')
+        return arguments[arguments.index(name) + 1]
+    need(argument('--output') == str(root) and argument('--episode') == args.episode
+         and int(argument('--adb-server-pid')) == args.adb_server_pid
+         and int(argument('--adb-server-start')) == args.adb_server_start
+         and argument('--device-inventory') == str(args.device_inventory)
+         and argument('--build-archive') == str(args.build_archive)
+         and argument('--linux-artifact') == str(args.linux_artifact), 'original command and continuation identity')
+    old_source = Path(request['cwd']); old_manifest = Path(argument('--source-manifest'))
+    need(old_source.resolve(strict=True) == old_source and old_manifest.resolve(strict=True) == old_manifest,
+         'literal retained observer source')
+    source, _ = source_inputs(old_source, old_manifest, argument('--source-manifest-sha256'))
+    need(source == previous['source'], 'complete original failed observer source bytes and physical binding')
+    captures[str(old_manifest)] = source['manifest']
+    captures.update({str(old_source / name): ref for name, ref in source['files'].items()})
+    raw_apk = capture(root / 'exact-original.apk')
+    need(raw_apk == built['apk'], 'original successful installation input is the same complete APK')
+    prefix = [f'/proc/{args.adb_server_pid}/exe', '-H', 'localhost', '-P', '5037']
+    selected = prefix + ['-s', gate.serial]
+    expected_args = [prefix + ['devices', '-l']]
+    for prop in ('ro.product.cpu.abi', 'ro.product.model', 'ro.product.device', 'ro.build.version.sdk', 'ro.kernel.qemu'):
+        expected_args.append(selected + ['exec-out', 'getprop', prop])
+    expected_args += [selected + ['exec-out', 'getenforce'], selected + ['exec-out', 'pm', 'path', PACKAGE],
+                     selected + ['install', str(root / 'exact-original.apk')],
+                     selected + ['exec-out', 'pm', 'path', PACKAGE]]
+    outputs = []
+    for index, (label, record, argv) in enumerate(zip(INSTALL_LABELS, previous['commands'], expected_args)):
+        folder = root / 'commands' / f'{index:03}-{label}'
+        directory(folder, ('INTENT.json', 'RESULT.json', 'stdout', 'stderr'))
+        current = capture(folder / 'RESULT.json'); intent = capture(folder / 'INTENT.json')
+        need(current == canonical(record) and intent == canonical({k: record[k] for k in INTENT_FIELDS}),
+             'complete original command result and intent')
+        need(record['argv'] == argv and record['cwd'] == str(root)
+             and type(record['returncode']) is int and record['returncode'] == 0
+             and record['timed_out'] is False and record['error'] is None
+             and record['terminal_echild'] is True and record['process_group_empty'] is True
+             and record['mutation'] is (index == 8)
+             and record['client_fork_limit'] == 0 and record['cleanup_seconds'] == 3
+             and record['max_seconds'] == (60 if index == 8 else 15)
+             and record['cleanup_started_ns'] is None and record['cleanup_deadline_ns'] is None
+             and previous['entry_ns'] <= record['started_ns'] <= record['ended_ns'] <= record['deadline_ns']
+             and record['elapsed_ns'] == record['ended_ns'] - record['started_ns'],
+             'ten original exact closed ADB operations; no business execution')
+        for stream in ('stdout', 'stderr'):
+            data = capture(folder / stream)
+            need(captures[str(folder / stream)] == record[stream], 'original stream bytes and full physical identity')
+            if stream == 'stderr':need(data == b'', 'original empty ADB stderr')
+            else:outputs.append(data)
+    need(outputs[7] == b'' and outputs[8].splitlines()[-1:] == [b'Success'], 'original absence and actual install Success')
+    installed_package_paths(outputs[9])
+    # Complete second read seals every captured source/owner/command file. The
+    # caller repeats this entire function at the end of the new observation.
+    for name, reference in captures.items():
+        need(read_file(Path(name), 2 << 20)[1] == reference, 'retained installation changed during complete readback')
+    for name, record in directories.items():
+        need(all(getattr(Path(name).lstat(), k) == v for k, v in record['physical'].items())
+             and sorted(os.listdir(name)) == record['names'], 'retained installation directory changed during readback')
+    return {'original_result': pin(encoded), 'owner_request': pin(owner_raw['request.json']),
+            'files': captures, 'directories': directories, 'original_source': source, 'installed_path_stdout_hex': outputs[9].hex(),
+            'installation_reissued': False, 'prior_business_execution': False,
+            'original_failure_preserved': True, 'scope': 'closed installation prefix only; remaining gates unqualified'}
 
 
 def source_inputs(root, path, expected_sha256):
@@ -302,6 +458,8 @@ class Gate:
 def run(args):
     need(sys.flags.isolated == 1 and sys.dont_write_bytecode and sys.flags.optimize == 0, 'isolated -I -B source')
     need(re.fullmatch('[a-z0-9][a-z0-9_-]{0,35}', args.episode), 'finite immutable episode identity')
+    need((args.retained_installation is None) == (args.retained_installation_owner is None),
+         'both original installation and owner are required for continuation')
     root = Path(__file__).resolve().parents[1]
     os.umask(0o077); args.output.mkdir(mode=0o700, parents=False, exist_ok=False)
     # Direct children and any unexpected client descendants remain owned.
@@ -343,16 +501,21 @@ def run(args):
              and meta['ro.kernel.qemu'] in ('', '0') and re.fullmatch('[0-9]{2,3}', meta['ro.build.version.sdk'])
              and int(meta['ro.build.version.sdk']) >= 26, 'actual AArch64 Android device ABI')
         gate.report['device'] = meta
-        absent, err, _ = gate.adb('package-absence', ['exec-out', 'pm', 'path', PACKAGE], allowed=(0, 1))
-        need(not absent.strip() and not err.strip(), 'separate package must be absent; never replace an installation')
-        apk_path = args.output / 'exact-original.apk'; save_new(apk_path, built['apk'])
-        installed, _, _ = gate.adb('install-original-apk', ['install', str(apk_path)], seconds=60, mutation=True)
-        need(installed.splitlines()[-1:] == [b'Success'], 'actual original install success')
+        retained_installation_receipt = None
+        if args.retained_installation is not None:
+            retained_installation_receipt = retained_installation(args, gate, built, serial_pin, gate.report['input_files'])
+            gate.report['retained_installation'] = retained_installation_receipt; gate.save()
+        else:
+            absent, err, _ = gate.adb('package-absence', ['exec-out', 'pm', 'path', PACKAGE], allowed=(0, 1))
+            need(not absent.strip() and not err.strip(), 'separate package must be absent; never replace an installation')
+            apk_path = args.output / 'exact-original.apk'; save_new(apk_path, built['apk'])
+            installed, _, _ = gate.adb('install-original-apk', ['install', str(apk_path)], seconds=60, mutation=True)
+            need(installed.splitlines()[-1:] == [b'Success'], 'actual original install success')
         installed_path, err, _ = gate.adb('installed-package-path', ['exec-out', 'pm', 'path', PACKAGE])
         need(err == b'' and len(installed_path.splitlines()) == 1, 'one installed base APK')
-        path = installed_path.decode().strip()
-        need(path.startswith('package:') and re.fullmatch('/data/app/[A-Za-z0-9_=/+.-]+/base.apk', path[8:]), 'installed package path')
-        apk_remote = path[8:]; binary_remote = str(PurePosixPath(apk_remote).parent / 'lib/arm64/libhia_sha_v9.so')
+        if retained_installation_receipt is not None:
+            need(installed_path.hex() == retained_installation_receipt['installed_path_stdout_hex'], 'same actual original installed package path')
+        apk_remote, binary_remote = installed_package_paths(installed_path)
         installed_apk, err, _ = gate.adb('read-installed-apk', ['exec-out', 'cat', apk_remote])
         need(err == b'' and installed_apk == built['apk'], 'complete installed APK bytes')
         installed_elf, err, _ = gate.adb('read-installed-elf', ['exec-out', 'run-as', PACKAGE, 'cat', binary_remote])
@@ -453,6 +616,9 @@ def run(args):
         need(server_identity(args.adb_server_pid, args.adb_server_start) == gate.server
              and read_file(Path(gate.server['executable']), 128 << 20, retain=False)[1] == gate.adb_binary,
              'terminal existing ADB owner and executable')
+        if retained_installation_receipt is not None:
+            need(retained_installation(args, gate, built, serial_pin, gate.report['input_files']) == retained_installation_receipt,
+                 'terminal complete original installation prefix')
         gate.remaining()
         gate.report['status'] = 'PASS_ANDROID_FINITE_LAN_APP_RESTART'
         for key in ['physical_android_execution', 'installed_same_apk', 'original_36_cases', 'all_nine_input_sha',
@@ -486,6 +652,8 @@ def main(argv=None):
     parser.add_argument('--adb-server-start', type=int, required=True)
     parser.add_argument('--episode', required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--retained-installation', type=Path)
+    parser.add_argument('--retained-installation-owner', type=Path)
     run(parser.parse_args(argv))
 
 
