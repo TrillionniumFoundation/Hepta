@@ -1,0 +1,70 @@
+{
+  "schema": "hepta.android.source-stage-unknown.v1",
+  "intent_git_blob": "2d3360863ed2ad97c0d09b2228201a331288e5cb",
+  "job": "1a2436b480f-e37d-c17a",
+  "request_digest": "0f15900feb2745da799907aa211fcfc79db088f53192450d91f97a9dab5defd4",
+  "original_start": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"-c\",\n      \"import hashlib,io,json,os,stat,sys,time,zipfile\\nfrom pathlib import Path,PurePosixPath\\nFIELDS=(\\\"st_dev\\\",\\\"st_ino\\\",\\\"st_mode\\\",\\\"st_nlink\\\",\\\"st_uid\\\",\\\"st_gid\\\",\\\"st_size\\\",\\\"st_mtime_ns\\\",\\\"st_ctime_ns\\\")\\ndef need(v,msg):\\n if not v:raise ValueError(msg)\\ndef canonical(v):return (json.dumps(v,sort_keys=True,separators=(\\\",\\\",\\\":\\\"))+\\\"\\\\n\\\").encode()\\ndef full(path,limit):\\n fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)\\n try:\\n  a=os.fstat(fd);need(stat.S_ISREG(a.st_mode) and a.st_nlink==1 and 0<=a.st_size<=limit,\\\"ordinary bounded input\\\")\\n  blocks=[];n=0\\n  while True:\\n   b=os.read(fd,min(65536,limit+1-n))\\n   if not b:break\\n   blocks.append(b);n+=len(b);need(n<=limit,\\\"byte limit\\\")\\n  raw=b\\\"\\\".join(blocks);b=os.fstat(fd);c=os.lstat(path)\\n  need(n==a.st_size and all(getattr(a,k)==getattr(b,k)==getattr(c,k) for k in FIELDS),\\\"stable complete input\\\")\\n  return raw,{\\\"bytes\\\":n,\\\"sha256\\\":hashlib.sha256(raw).hexdigest(),\\\"mode\\\":stat.S_IMODE(a.st_mode),\\\"physical\\\":{k:getattr(a,k) for k in FIELDS}}\\n finally:os.close(fd)\\nstarted=time.monotonic_ns()\\ndata=sys.stdin.buffer.read(1<<20);need(len(data)<1<<20,\\\"complete stage packet\\\")\\np=json.loads(data);need(p[\\\"schema\\\"]==\\\"hepta.android.exclusive-publication-device-source-stage.v1\\\",\\\"schema\\\")\\nneed(p[\\\"commit\\\"]==\\\"229b08c005f2e6bb27138f703eeea210fcb91273\\\" and p[\\\"tree\\\"]==\\\"2de8659eb493d05789ed2de437894ff299ac0867\\\",\\\"source identity\\\")\\nroot=Path(p[\\\"namespace\\\"]);need(str(root)==\\\"/home/qq/HeptaRuntimeTasks/hia-android-exclusive-publication-device-229b08-20261204-b1359-v1\\\",\\\"fixed namespace\\\")\\nroot.mkdir(mode=0o700,exist_ok=False);source=root/\\\"source\\\";source.mkdir(mode=0o700);(root/\\\"inputs\\\").mkdir(mode=0o700)\\ncaptured={}\\nfor name,row in sorted(p[\\\"files\\\"].items()):\\n parts=PurePosixPath(name);need(not parts.is_absolute() and \\\"..\\\" not in parts.parts,\\\"relative source\\\")\\n raw=row[\\\"text\\\"].encode();need(len(raw)==row[\\\"bytes\\\"] and hashlib.sha256(raw).hexdigest()==row[\\\"sha256\\\"] and hashlib.sha1(b\\\"blob \\\"+str(len(raw)).encode()+b\\\"\\\\0\\\"+raw).hexdigest()==row[\\\"git_blob\\\"],\\\"whole source pin\\\")\\n target=source/name;target.parent.mkdir(mode=0o700,parents=True,exist_ok=True)\\n fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)\\n try:\\n  offset=0\\n  while offset<len(raw):\\n   n=os.write(fd,raw[offset:]);need(n>0,\\\"complete source write\\\");offset+=n\\n  os.fchmod(fd,0o644);os.fsync(fd)\\n finally:os.close(fd)\\n actual,pin=full(target,1<<20);need(actual==raw and pin[\\\"mode\\\"]==row[\\\"mode\\\"],\\\"source full readback\\\")\\n captured[name]=pin\\nneed(len(captured)==11,\\\"fixed complete source scope\\\")\\noriginals=[]\\nfor row in p[\\\"inputs\\\"]:\\n raw,pin=full(row[\\\"path\\\"],2<<20);need(pin[\\\"bytes\\\"]==row[\\\"bytes\\\"] and pin[\\\"sha256\\\"]==row[\\\"sha256\\\"],\\\"original ZIP identity\\\")\\n with zipfile.ZipFile(io.BytesIO(raw)) as z:\\n  names=z.namelist();need(len(names)==len(set(names)),\\\"ZIP unique members\\\")\\n  for member in z.infolist():z.read(member)\\n originals.append({\\\"path\\\":row[\\\"path\\\"],**pin,\\\"zip_members\\\":len(names)})\\nfor name,pin in captured.items():\\n _,again=full(source/name,1<<20);need(again==pin,\\\"terminal full source custody\\\")\\nreport={\\\"schema\\\":p[\\\"schema\\\"],\\\"status\\\":\\\"PASS_SOURCE_STAGE\\\",\\\"source_commit\\\":p[\\\"commit\\\"],\\\"source_tree\\\":p[\\\"tree\\\"],\\\"source_files\\\":captured,\\\"original_inputs\\\":originals,\\\"started_ns\\\":started,\\\"ended_ns\\\":time.monotonic_ns(),\\\"claims\\\":{\\\"compiler_executed\\\":False,\\\"target_executed\\\":False,\\\"adb_called\\\":False,\\\"installed\\\":False}}\\ntarget=root/\\\"SOURCE-STAGE.json\\\";fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)\\ntry:\\n raw=canonical(report);offset=0\\n while offset<len(raw):offset+=os.write(fd,raw[offset:])\\n os.fsync(fd)\\nfinally:os.close(fd)\\nprint(json.dumps({\\\"status\\\":report[\\\"status\\\"],\\\"source_commit\\\":p[\\\"commit\\\"],\\\"source_files\\\":len(captured),\\\"source_bytes\\\":sum(v[\\\"bytes\\\"] for v in captured.values()),\\\"original_inputs\\\":len(originals),\\\"report\\\":{\\\"bytes\\\":len(raw),\\\"sha256\\\":hashlib.sha256(raw).hexdigest()}},sort_keys=True))\\n\"\n    ],\n    \"created_unix_ms\": 1796427433999,\n    \"cwd\": \"/tmp\",\n    \"env_keys\": [],\n    \"executable\": \"/usr/bin/python3\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a2436b480f-e37d-c17a\",\n    \"idempotency_key\": \"hia-android-exclusive-publication-device-229b08-source-stage-20261204-b1359-v1\",\n    \"launch_error\": \"Remote launch outcome unavailable\",\n    \"launch_state\": \"launch_unknown\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a2436b480f-e37d-c17a\",\n    \"request_digest\": \"0f15900feb2745da799907aa211fcfc79db088f53192450d91f97a9dab5defd4\",\n    \"request_fingerprint\": 1086933283123971546,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a2436b480f-e37d-c17a\"\n  },\n  \"launch\": {\n    \"automatic_retry\": false,\n    \"job_id\": \"1a2436b480f-e37d-c17a\",\n    \"outcome\": \"unknown\",\n    \"reconcile_via\": \"process_status\",\n    \"state\": \"launch_unknown\",\n    \"status_authoritative\": false\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "status": {
+    "content": [
+      {
+        "type": "text",
+        "text": "remote helper on ai395-lan failed with 1\nstdout:\n\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 358, in <module>\n    _bound_job = private_job_directory(_original_query[\"job_dir\"])\n  File \"<string>\", line 25, in private_job_directory\nFileNotFoundError: [Errno 2] No such file or directory: '1a2436b480f-e37d-c17a'"
+      }
+    ],
+    "structuredContent": {
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "isError": true
+  },
+  "streams": {
+    "content": [
+      {
+        "type": "text",
+        "text": "remote helper on ai395-lan failed with 1\nstdout:\n\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 358, in <module>\n    _bound_job = private_job_directory(_original_query[\"job_dir\"])\n  File \"<string>\", line 25, in private_job_directory\nFileNotFoundError: [Errno 2] No such file or directory: '1a2436b480f-e37d-c17a'"
+      }
+    ],
+    "structuredContent": {
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "isError": true
+  },
+  "effect_checks": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 1\nstdout:\n\nstderr:\nFileNotFoundError: [Errno 2] No such file or directory: 'hia-android-exclusive-publication-device-229b08-20261204-b1359-v1'"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 1\nstdout:\n\nstderr:\nFileNotFoundError: [Errno 2] No such file or directory: 'hia-android-exclusive-publication-device-229b08-20261204-b1359-v1'"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    }
+  ],
+  "outcome": "UNKNOWN",
+  "missing_directory_is_terminal": false,
+  "replayed": false,
+  "device_gate_launched": false
+}
