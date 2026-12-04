@@ -544,7 +544,7 @@ def finish_bytes(o:mutbuf, status:u64, load:u64) -> u64:
 '''
 
 
-def document():
+def source_prefix():
     from hepta.hia_native_byte_abi import MAX_EXTENT, MAX_RANGES
     from hepta.hia_program_runtime import CHAIN_NODE_BYTES
 
@@ -555,7 +555,17 @@ def document():
         source = source.replace(f'@{name}@', str(value))
     for name, code in RESOURCE_CODES.items():
         source = source.replace(f'@r.{name}@', str(code))
-    return reference_document(prefix=source, module='owned_reference')
+    return source
+
+
+def source_program(*, word_memory=True):
+    from tools.generate_hia_scalar_reference import source_program as reference_source
+    return reference_source(prefix=source_prefix(), word_memory=word_memory)
+
+
+def document(*, word_memory=True):
+    return reference_document(prefix=source_prefix(), module='owned_reference',
+                              word_memory=word_memory)
 
 
 def cli_document():
