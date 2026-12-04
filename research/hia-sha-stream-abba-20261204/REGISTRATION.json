@@ -1,0 +1,82 @@
+{
+  "abi_entry_calls": 192,
+  "affinity": "minimum member of original child affinity; one unchanged CPU for the complete run",
+  "blocks_per_input": 4,
+  "buffer_layout": {
+    "declared_state_bytes": 1184,
+    "guard_bytes_per_side": 16,
+    "output_bytes": 41,
+    "same_buffers_for_both_images": true,
+    "state_bytes": 1201
+  },
+  "code_checks": "whole actual flat RX bytes and complete RX map before and after each three-entry digest sample",
+  "cold_qualification_granted": false,
+  "component_result_sha256": "af4d290ccaad7cf6eb4bf3ba019251197447ea219fe78411626405c5f30d270d",
+  "correctness": "all complete input/output/state and ten canaries; independent hashlib digest; whole original/native state compared within each input",
+  "digest_calls": 64,
+  "head": "fe44bea60685fc11ffe64de841037d61990fbf97",
+  "inputs": [
+    {
+      "bytes": 31728,
+      "git_blob": "330ea790e619aa1fc22ab1355070fba680ec5f61",
+      "id": "stream-source",
+      "kind": "source",
+      "path": "examples/hia_bootstrap/sha256_stream.hepta",
+      "sha256": "80df3148e5dc8df8ab4c43e5d1edd1b4057dcdcffe5a06c3635bfee17a779054"
+    },
+    {
+      "bytes": 91105,
+      "git_blob": "6c059ae0adf3b2df88851c0782c7c11b699477b4",
+      "id": "author-source",
+      "kind": "source",
+      "path": "tools/generate_hia_selfhost.py",
+      "sha256": "87c9da8680311da05243e62e4652d006f6cbd89d862cf5b5319f0f5b4aff64d1"
+    },
+    {
+      "bytes": 474960,
+      "git_blob": "d798af72bcb3614b871c940291a3ff0407216927",
+      "id": "selfhost-source",
+      "kind": "source",
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "sha256": "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359"
+    },
+    {
+      "bytes": 641344,
+      "id": "original-B3",
+      "kind": "original-B3",
+      "sha256": "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+    }
+  ],
+  "limits": {
+    "address_space_bytes": 268435456,
+    "cleanup_seconds": 3,
+    "cpu_seconds": 10,
+    "stack_bytes": 8388608,
+    "work_seconds": 20
+  },
+  "order": [
+    "original",
+    "candidate",
+    "candidate",
+    "original"
+  ],
+  "original_parent": "b0dd70ffeb9faf3190257f13b1ecac966e357c10",
+  "products": {
+    "candidate": {
+      "bytes": 33713,
+      "sha256": "e37be6392c63ce623c41213493c1dc40b67b6e2ab30ecfb5c4d9c1e699d568ca"
+    },
+    "original": {
+      "bytes": 33264,
+      "sha256": "d18077e7a13f00859e61101cf487ae579def62df2f5288066dfbb305ae386bfc"
+    }
+  },
+  "retries": 0,
+  "schema": "hepta.hia.sha-stream-abba-registration.v1",
+  "scope": "four predetermined complete source/compiler inputs; no measured attribution to whole cold",
+  "selection": "retain every original ABBA row; no pilot, warmup, retry, removal, model or winner threshold",
+  "source_VM_result_sha256": "b86b7adcb0f26af717ac5e8dad2534b519112d56f4d60c6b564db7104f57ddfb",
+  "timing": "only three ordinary ABI calls; setup, code checks, output checks and publication excluded from per-call elapsed but retained inside the original owned work interval",
+  "tree": "a62edd1f17b285417b239f9f62952abdcad17f00",
+  "warmups": 0
+}
