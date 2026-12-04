@@ -1,0 +1,104 @@
+{
+  "schema": "hepta.f25-formal-complete-original-custody.v2",
+  "scope": "Data-only preservation and complete independent readback; original product failure remains unchanged.",
+  "repository": "TrillionniumFoundation/Hepta",
+  "source": {
+    "commit": "524da27dc40a5f88911699710be27be7696259ab",
+    "tree": "298381dd3d654ec436f9527eabde6d0d75fcec6b"
+  },
+  "original": {
+    "run_id": 47326978270,
+    "job_id": 145020533465,
+    "artifact_id": 15837629114,
+    "original_cold_pass": false,
+    "zip": {
+      "bytes": 374019012,
+      "sha256": "f9be52909ad57d5e31a498675c653055f70bdcfed110dccb2b869e3cccd3d3e0"
+    },
+    "zip_container_saved": false,
+    "all_2192_original_raw_members_saved": true
+  },
+  "packet": {
+    "format": "tar.zst",
+    "bytes": 70302811,
+    "sha256": "d85f200af900f0bc0e959e723db4149cbefad52ca431347766fb5041f3355c94",
+    "members": 2291,
+    "raw_bytes": 1623376844,
+    "original_members": 2192,
+    "original_raw_bytes": 1566820842
+  },
+  "original_index": {
+    "path": "INDEX.json",
+    "bytes": 763966,
+    "sha256": "192aa8b0d0f9031330c6c3e4390dfa3c557be98eef03a7e29e4a2b483186c6e1",
+    "git_blob": "39163ebdb06a40b5228185133f32851d758172fe"
+  },
+  "carriers": {
+    "index_path": "carriers.json",
+    "index_git_blob": "83b1bfeff58a653809fb7007ef242888cd67f03e",
+    "count": 135,
+    "max_decoded_part_bytes": 524288,
+    "all_created_and_fresh_read_whole_content": true,
+    "all_refetched_after_exec_container_reset": true,
+    "all_physically_reconstructed_from_fresh_git_content": true,
+    "physical_readback_report_git_blob": "2d494a681acfc61ae8d7b6f1ce0cd571c3613d38"
+  },
+  "independent_reader": {
+    "path": "read_transport.py",
+    "bytes": 9568,
+    "sha256": "571c65b5f0207f30c210a9140590a807e69102283e6b334a4146219a47ab7223",
+    "git_blob": "e11ce077f0b12ed3e55980e5a7f2954ea86643ad"
+  },
+  "full_reads": [
+    {
+      "path": "original-all-members-readback.json",
+      "git_blob": "cb87cda23c827158fe7dd0aa1c30eec841c6a01b",
+      "bytes": 763975,
+      "sha256": "9eb89320f350224ad316e4093ae155e21ea191772c59fe54b6e8a920bfb28e14",
+      "elapsed_ns": 4735342085,
+      "exit_code": 0,
+      "all_2291_sha256_git_size_equal_index": true,
+      "all_2192_original_crc_equal": true
+    },
+    {
+      "path": "fresh-git-all-members-readback.json",
+      "git_blob": "8c830157d1b4b650dccc42e104b8049a8534007b",
+      "bytes": 763975,
+      "sha256": "41001da067296ee367a24136772874e4bcd150bb87eed5ecbd6eaa6c3d14f95d",
+      "elapsed_ns": 4718195602,
+      "exit_code": 0,
+      "all_2291_sha256_git_size_equal_index": true,
+      "all_2192_original_crc_equal": true
+    }
+  ],
+  "recovery": {
+    "first_second_read_attempt": "No identifiable session returned; exec-server disconnected, 45 second recovery timeout; UNKNOWN_INFRASTRUCTURE retained in prior CHECKPOINT.",
+    "observed_after_resume": "/tmp original packet/index and all carrier readback files absent; /workspace complete first report and reader retained.",
+    "exact_index_recovery": "Reconstructed all 2291 complete rows from prior hash-verified first report, original known scalar metadata and original elapsed_ns 30248671514; exact 763966 bytes/SHA256/Git blob 39163ebd matched original before upload.",
+    "original_source_of_rows": "Full first report was previously checked dict-for-dict equal to original INDEX members; no artifact member was rerun.",
+    "subsequent_read": "New actual pure-data restoration and complete read succeeded, from all 135 fresh Git blobs; earlier uncertainty is not retroactively relabelled.",
+    "checkpoint_commit": "02af06ca243282de8a39769064f8cb0239489105"
+  },
+  "qualification_boundary": {
+    "native_or_artifact_executed": false,
+    "gate_repeated": false,
+    "original_budgets_changed": false,
+    "original_ci_failure_relabelled": false,
+    "unadopted_source_native_qualification": false,
+    "unadopted_source_performance_measured": false,
+    "full_native_delivery_qualified": false
+  },
+  "peer_reviews": {
+    "fixed_writes": {
+      "reader": "22c11e23d787a357c406d36812190f99bf5d7a3d",
+      "report": "a79bc8aae0cac298e0c8e3ce3e52112f9185c356",
+      "source_only": true
+    },
+    "packer_rc18": {
+      "reader": "a7c667e687b622186ef2e0fa0e681e5569e70a9e",
+      "literal_rows_result": "3ed16574073ff17509b689a2f622ae6f4731e088",
+      "report": "b6098e7eb3e230c0787ebbbc8aee2ac7edec9547",
+      "historical_runtime_wire_not_inferred": true
+    }
+  }
+}
