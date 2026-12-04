@@ -18,7 +18,8 @@ TEXT=dict(
  expected_open='{"arguments":',backend=',"backend_sha256":',catalog=',"catalog_sha256":',
  helpers=',"native_helpers_sha256":',profile=',"profile_sha256":',request=',"request_sha256":',
  tool=',"tool":',worker=',"worker_sha256":',
- default_entry='/usr/local/libexec/hepta-runtime-job-entry')
+ default_entry='/usr/local/libexec/hepta-runtime-job-entry',
+ environment_profile=',"hia_environment_profile":')
 
 SOURCE=r'''
 def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -91,6 +92,18 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     return 0
 
 def profile(w:mutbuf) -> u64:
+    # The selected environment is part of both durable identity bodies.
+    # Reject null, unknown values and duplicate typed profile declarations.
+    bind(w, S_HIA_ENVIRONMENT_PROFILE, 0, 0)
+    row = get(w, ARENA + 64 + 24)
+    seen = 0
+    while row != NONE:
+        record = ARENA + 64 + row * 72
+        if key_id(w, ARENA + get(w, record + 40), get(w, record + 48)) == F_HIA_ENVIRONMENT_PROFILE:
+            seen = seen + 1
+            if seen != 1 or str_is(w, record, 19) == False or freeze_string(w, record, S_HIA_ENVIRONMENT_PROFILE) == False:
+                return 0
+        row = get(w, record + 16)
     if freeze_string(w, field(w, F_HOST), S_HOST) == False or name_ok(w, get(w, S_HOST), get(w, S_HOST + 8)) == False:
         return 0
     if freeze_string(w, field(w, F_PYTHON_EXECUTABLE), S_EXECUTABLE) == False or freeze_string(w, field(w, F_WORKING_DIRECTORY), S_CWD) == False or freeze_string(w, field(w, F_STATE_ROOT), S_WORKER_STATE) == False:
@@ -156,6 +169,8 @@ def host(w:mutbuf) -> u64:
     isolated = str_is(w, field(w, F_EXECUTION_MODE), 18)
     if str_is(w, field(w, F_PLATFORM), 12) == False or (str_is(w, field(w, F_EXECUTION_MODE), 13) == False and isolated == False) or boolean(w, field(w, F_ALLOW_EXECUTE), 1) == False or boolean(w, field(w, F_ALLOW_WRITE), 1) == False:
         return 0
+    if isolated and get(w, S_HIA_ENVIRONMENT_PROFILE + 8) != 0:
+        return 0
     put(w, HOST_ISOLATED, choose(isolated, 1, 0))
     put(w, SYSTEM_JOBCTL, choose(isolated, 1, 0))
     if freeze_string(w, field(w, F_SSH_TARGET), S_SSH_TARGET) == False or get(w, S_SSH_TARGET + 8) == 0 or get(w, S_SSH_TARGET + 8) > 1024:
@@ -172,6 +187,8 @@ def host(w:mutbuf) -> u64:
         return 0
     native = field(w, F_NATIVE_JOBS)
     if native == NONE or is_null(w, native):
+        if get(w, S_HIA_ENVIRONMENT_PROFILE + 8) != 0:
+            return 0
         put(w, NATIVE_JOBS_CONFIGURED, 0)
         start = get(w, 64)
         at = text_default_entry(w, start)
@@ -256,6 +273,9 @@ def binding_frame(o:mutbuf, w:mutbuf) -> u32:
     at = cp(w, S_ENV, at)
     at = text_executable(w, at)
     at = qslot(w, at, S_EXECUTABLE)
+    if get(w, S_HIA_ENVIRONMENT_PROFILE + 8) != 0:
+        at = text_environment_profile(w, at)
+        at = qslot(w, at, S_HIA_ENVIRONMENT_PROFILE)
     at = text_host(w, at)
     at = qslot(w, at, S_HOST)
     at = text_memory(w, at)
@@ -303,4 +323,4 @@ def source():
       'WORKER_MAGIC':int.from_bytes(b'HIAWPO01','little'),
       'IDENTITY_MAGIC':int.from_bytes(b'HIAJID01','little'),
       'BINDING_MAGIC':int.from_bytes(b'HIAJDO01','little'),
-      '_checks':TOOLS+('linux','operator','submit','observation','cancel','launcher','isolated')})
+      '_checks':TOOLS+('linux','operator','submit','observation','cancel','launcher','isolated','explicit-request-v1')})

@@ -41,6 +41,7 @@ SLOTS = (
  'nonce', 'scratch_cleanup', 'error_diagnostic', 'terminal_receipt',
  'fingerprint', 'created', 'remote_command', 'owner_path', 'stdout_bytes',
  'stderr_bytes', 'status_state', 'launch_result', 'entry_pin',
+ 'hia_environment_profile',
 )
 SLOT = {name:32768+i*16 for i,name in enumerate(SLOTS)}
 
@@ -72,6 +73,7 @@ FIELDS = (
  'supervisor_uid','supervisor_identity','kind','value','invocation_id',
  'automatic_retry','_hia_status_snapshot','platform','allow_execute','allow_write',
  'ok','reused_remote','launcher_pid',
+ 'hia_environment_profile',
 )
 FIELD = {name:i+1 for i,name in enumerate(FIELDS)}
 
