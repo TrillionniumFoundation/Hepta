@@ -1,0 +1,24 @@
+setUpClass (tests.test_hia_selfhost_contract.SelfhostContractTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (tests.test_hia_selfhost_contract.SelfhostContractTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f23-hosted-contract-source-a0c846c577cc-v1/source/tests/test_hia_selfhost_contract.py", line 50, in setUpClass
+    bind_hosted_contract_case(cls, sys.modules[__name__])
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f23-hosted-contract-source-a0c846c577cc-v1/source/tests/hia_hosted_contract_source_fixture.py", line 227, in bind_hosted_contract_case
+    hosted_root = stack.enter_context(hosted_contract_source(source))
+  File "/usr/lib/python3.14/contextlib.py", line 530, in enter_context
+    result = _enter(cm)
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f23-hosted-contract-source-a0c846c577cc-v1/source/tests/hia_hosted_contract_source_fixture.py", line 95, in hosted_contract_source
+    stream.write(raw)
+    ~~~~~~~~~~~~^^^^^
+OSError: [Errno 122] Disk quota exceeded
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.617s
+
+FAILED (errors=1)

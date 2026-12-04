@@ -1,0 +1,22 @@
+test_matching_cold_builder_inputs_are_in_actual_source_identity (tests.test_hia_selfhost_contract.SelfhostContractTests.test_matching_cold_builder_inputs_are_in_actual_source_identity) ... 
+  test_matching_cold_builder_inputs_are_in_actual_source_identity (tests.test_hia_selfhost_contract.SelfhostContractTests.test_matching_cold_builder_inputs_are_in_actual_source_identity) (builder='tools/build_hia_slot_operations.py', input='tests/test_hia_slot_vm_oracle_independence.py') ... ERROR
+
+======================================================================
+ERROR: test_matching_cold_builder_inputs_are_in_actual_source_identity (tests.test_hia_selfhost_contract.SelfhostContractTests.test_matching_cold_builder_inputs_are_in_actual_source_identity) (builder='tools/build_hia_slot_operations.py', input='tests/test_hia_slot_vm_oracle_independence.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f23-hosted-contract-source-a0c846c577cc-v1/source/tests/test_hia_selfhost_contract.py", line 161, in test_matching_cold_builder_inputs_are_in_actual_source_identity
+    sha256((ROOT / filename).read_bytes()).hexdigest())
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 778, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/qian-qi/HeptaRuntimeTasks/hia-f23-hosted-contract-source-a0c846c577cc-v1/tmpdir-continuation-v1/tmp/hia-hosted-contract-source-4tg1oa3g/source/tests/test_hia_slot_vm_oracle_independence.py'
+
+----------------------------------------------------------------------
+Ran 1 test in 3.534s
+
+FAILED (errors=1)
