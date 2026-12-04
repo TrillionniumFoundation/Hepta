@@ -1,0 +1,14 @@
+{
+  "host": "rog",
+  "executable": "/usr/bin/python3",
+  "args": [
+    "-I",
+    "-B",
+    "-c",
+    "import hashlib,json,pathlib,subprocess,sys,time\nroot=pathlib.Path(\"/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2\")\nsource=root/\"source\"\nevidence=root/\"semantic-v2\"\nevidence.mkdir(mode=0o700,exist_ok=False)\nrelation=json.loads((root/\"source-relation.json\").read_bytes())\ndef pins():\n    return {row[\"path\"]:hashlib.sha256((source/row[\"path\"]).read_bytes()).hexdigest() for row in relation[\"files\"]}\nbefore=pins()\ncommand=[sys.executable,\"-B\",\"-m\",\"unittest\",\"-v\",\n\"tests.test_hia_slot_vm_oracle_independence\",\n\"tests.test_hia_bootstrap_observer_exception_retention\",\n\"tests.test_hia_bootstrap_observer_recovery_history.ObserverRecoveryHistoryTests\"]\nstarted=time.monotonic()\nwith (evidence/\"stdout.log\").open(\"xb\") as out,(evidence/\"stderr.log\").open(\"xb\") as err:\n    child=subprocess.run(command,cwd=source,stdout=out,stderr=err)\nafter=pins()\nreport={\"schema\":\"hepta.hia.independent-vm-semantic-controls.v2\",\"command\":command,\"source_head\":relation[\"source_head\"],\"python\":sys.version,\"returncode\":child.returncode,\"elapsed_seconds\":time.monotonic()-started,\"before\":before,\"after\":after,\"source_stable\":before==after,\"native_images_executed\":False,\"whole_Source3_or_Source71_pass_claimed\":False}\nfor name in (\"stdout.log\",\"stderr.log\"):\n    data=(evidence/name).read_bytes()\n    report[name]={\"bytes\":len(data),\"sha256\":hashlib.sha256(data).hexdigest()}\n(evidence/\"report.json\").write_text(json.dumps(report,sort_keys=True,indent=2)+\"\\n\")\nprint(json.dumps(report,sort_keys=True))\nraise SystemExit(child.returncode if before==after else 90)\n"
+  ],
+  "cwd": "/home/qian-qi/HeptaRuntimeTasks",
+  "idempotency_key": "hia-independent-vm-semantic-a0c846c577cc-v2",
+  "rows": 24,
+  "cols": 120
+}

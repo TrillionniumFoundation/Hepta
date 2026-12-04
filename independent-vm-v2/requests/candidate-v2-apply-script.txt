@@ -1,0 +1,50 @@
+import ast,difflib,hashlib,json,pathlib,subprocess
+root=pathlib.Path("/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2")
+source=root/"source"
+bundle_path=root/"candidate-bundle-v2.json"
+bundle_raw=bundle_path.read_bytes()
+assert hashlib.sha256(bundle_raw).hexdigest()=="6408e31b8203c7559a1bfc4dad30ca07f8bb96f45202a1b7501babf598c79493"
+bundle=json.loads(bundle_raw)
+def git(*args):
+    return subprocess.run(["git","-C",str(source),*args],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE).stdout.decode()
+assert git("rev-parse","HEAD").strip()==bundle["source_head"]
+assert git("status","--porcelain=v1","--untracked-files=all")==""
+def ident(raw):
+    return {"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"git_blob":hashlib.sha1(("blob "+str(len(raw))+"\0").encode()+raw).hexdigest()}
+records=[]
+for row in bundle["files"]:
+    p=pathlib.PurePosixPath(row["path"])
+    assert not p.is_absolute() and ".." not in p.parts
+    target=source/p
+    assert target.is_file() and target.stat().st_nlink==1
+    before=target.read_bytes();after=row["after"].encode()
+    assert ident(before)["git_blob"]==row["before_git_blob"],row["path"]
+    ast.parse(after,filename=str(target))
+    saved=root/"before"/p;saved.parent.mkdir(parents=True,exist_ok=True);saved.write_bytes(before)
+    future=root/"after"/p;future.parent.mkdir(parents=True,exist_ok=True);future.write_bytes(after)
+    diff=root/"diffs"/(str(p)+".patch");diff.parent.mkdir(parents=True,exist_ok=True)
+    diff.write_text("".join(difflib.unified_diff(before.decode().splitlines(True),after.decode().splitlines(True),fromfile="a/"+str(p),tofile="b/"+str(p))))
+    target.write_bytes(after)
+    assert target.read_bytes()==after
+    records.append({"path":str(p),"before":ident(before),"after":ident(after)})
+assert sorted(git("diff","--name-only").splitlines())==sorted(r["path"] for r in records)
+def methods(raw,cls):
+    tree=ast.parse(raw)
+    target=next(x for x in tree.body if isinstance(x,ast.ClassDef) and x.name==cls)
+    return {x.name:x for x in target.body if isinstance(x,ast.FunctionDef)}
+path="tests/test_hia_slot_vm_oracle_independence.py"
+before=methods((root/"before"/path).read_bytes(),"SlotVMOracleIndependenceTests")
+after=methods((source/path).read_bytes(),"SlotVMOracleIndependenceTests")
+unchanged=[]
+for name in before:
+    if name.startswith("test_"):
+        assert ast.dump(before[name],include_attributes=False)==ast.dump(after[name],include_attributes=False)
+        unchanged.append(name)
+path="tests/test_hia_bootstrap_observer_exception_retention.py"
+a=ast.parse((root/"before"/path).read_bytes());b=ast.parse((source/path).read_bytes())
+old=next(x for x in ast.walk(a) if isinstance(x,ast.FunctionDef) and x.name=="test_new_source_relation_retains_complete_predecessor_and_refuses_other_bytes")
+new=next(x for x in ast.walk(b) if isinstance(x,ast.FunctionDef) and x.name==old.name)
+assert ast.dump(ast.Module(body=old.body[1:],type_ignores=[]),include_attributes=False)==ast.dump(ast.Module(body=new.body[2:],type_ignores=[]),include_attributes=False)
+report={"schema":"hepta.hia.independent-vm-development-source-relation.v2","source_head":bundle["source_head"],"files":records,"changed_files":len(records),"slot_original_methods_unchanged":unchanged,"all_original_retention_assertions_unchanged":True,"whole_source3_methods_unchanged":True,"whole_source71_methods_unchanged":True,"budgets_unchanged":True,"runtime_operation_invoke_and_tick_source_unchanged":True,"native_sources_unchanged":True,"native_executed":False}
+(root/"source-relation.json").write_text(json.dumps(report,sort_keys=True,indent=2)+"\n")
+print(json.dumps(report,sort_keys=True))

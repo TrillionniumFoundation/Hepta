@@ -1,0 +1,29 @@
+import json,pathlib,subprocess,shutil,time
+root=pathlib.Path("/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2")
+source=pathlib.Path("/home/qian-qi/HeptaRuntimeTasks/hia-f19-exec-custody-a0c846c577cc-v1/source")
+head="4f50c998f1f8495327e412fc7722f8fb7cdc7943"
+tree="ade2c874124a6720b7156908e053112d8cb516df"
+def git(p,*args):
+    q=subprocess.run(["git","-C",str(p),*args],stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True)
+    return q.stdout.decode()
+initial={"head":git(source,"rev-parse","HEAD").strip(),"tree":git(source,"rev-parse","HEAD^{tree}").strip(),"status":git(source,"status","--porcelain=v1","--untracked-files=all")}
+assert initial=={"head":head,"tree":tree,"status":""},initial
+assert shutil.disk_usage(source.parent).free>2_000_000_000
+root.mkdir(mode=0o700,exist_ok=False)
+started=time.monotonic()
+target=root/"source"
+clone=subprocess.run(["git","clone","--shared","--no-checkout","--",str(source),str(target)],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+(root/"clone.stdout").write_bytes(clone.stdout);(root/"clone.stderr").write_bytes(clone.stderr)
+assert clone.returncode==0,clone.returncode
+checkout=subprocess.run(["git","-C",str(target),"checkout","--detach",head],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+(root/"checkout.stdout").write_bytes(checkout.stdout);(root/"checkout.stderr").write_bytes(checkout.stderr)
+assert checkout.returncode==0,checkout.returncode
+final={"head":git(source,"rev-parse","HEAD").strip(),"tree":git(source,"rev-parse","HEAD^{tree}").strip(),"status":git(source,"status","--porcelain=v1","--untracked-files=all")}
+owned={"head":git(target,"rev-parse","HEAD").strip(),"tree":git(target,"rev-parse","HEAD^{tree}").strip(),"status":git(target,"status","--porcelain=v1","--untracked-files=all")}
+assert final==initial==owned,(final,owned)
+rows=git(target,"ls-tree","-r","--long","HEAD").splitlines()
+files=[r.split("\t",1)[1] for r in rows if r.split()[1]=="blob"]
+assert all((target/p).is_file() and (target/p).stat().st_nlink==1 for p in files)
+report={"schema":"hepta.hia.independent-vm-owned-checkout.v1","source":str(source),"target":str(target),"initial":initial,"final":final,"owned":owned,"files":len(files),"elapsed_seconds":time.monotonic()-started,"source_files_modified":False,"native_or_vm_executed":False,"git_object_storage":"shared immutable Git objects; checked-out work files are independent single-link regular files"}
+(root/"checkout-report.json").write_text(json.dumps(report,sort_keys=True,indent=2)+"\n")
+print(json.dumps(report,sort_keys=True))

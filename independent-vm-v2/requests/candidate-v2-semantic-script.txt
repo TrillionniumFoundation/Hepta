@@ -1,0 +1,24 @@
+import hashlib,json,pathlib,subprocess,sys,time
+root=pathlib.Path("/home/qian-qi/HeptaRuntimeTasks/hia-independent-vm-blocks-a0c846c577cc-v2")
+source=root/"source"
+evidence=root/"semantic-v2"
+evidence.mkdir(mode=0o700,exist_ok=False)
+relation=json.loads((root/"source-relation.json").read_bytes())
+def pins():
+    return {row["path"]:hashlib.sha256((source/row["path"]).read_bytes()).hexdigest() for row in relation["files"]}
+before=pins()
+command=[sys.executable,"-B","-m","unittest","-v",
+"tests.test_hia_slot_vm_oracle_independence",
+"tests.test_hia_bootstrap_observer_exception_retention",
+"tests.test_hia_bootstrap_observer_recovery_history.ObserverRecoveryHistoryTests"]
+started=time.monotonic()
+with (evidence/"stdout.log").open("xb") as out,(evidence/"stderr.log").open("xb") as err:
+    child=subprocess.run(command,cwd=source,stdout=out,stderr=err)
+after=pins()
+report={"schema":"hepta.hia.independent-vm-semantic-controls.v2","command":command,"source_head":relation["source_head"],"python":sys.version,"returncode":child.returncode,"elapsed_seconds":time.monotonic()-started,"before":before,"after":after,"source_stable":before==after,"native_images_executed":False,"whole_Source3_or_Source71_pass_claimed":False}
+for name in ("stdout.log","stderr.log"):
+    data=(evidence/name).read_bytes()
+    report[name]={"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest()}
+(evidence/"report.json").write_text(json.dumps(report,sort_keys=True,indent=2)+"\n")
+print(json.dumps(report,sort_keys=True))
+raise SystemExit(child.returncode if before==after else 90)
