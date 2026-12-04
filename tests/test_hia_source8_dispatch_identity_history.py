@@ -346,5 +346,121 @@ class DispatchIdentityGenerationTests(unittest.TestCase):
             self.assertEqual(retained._physical(projection, projection / name), row)
 
 
+class DispatchIdentityPackagingTests(unittest.TestCase):
+    """The complete Source8 reader remains executable after source extraction."""
+
+    NEW_MEMBERS = (
+        'tools/hia_source8_dispatch_identity_history.py',
+        'tests/fixtures/hia_source8_dispatch_identity_history_v1.json',
+        'tests/test_hia_source8_dispatch_identity_history.py',
+    )
+
+    def captured(self):
+        _, saved = history.prepare(ROOT,
+            {history.BUILDER: (ROOT / history.BUILDER).read_bytes()})
+        try:
+            members = dict(saved._initial)
+        finally:
+            close_history(saved)
+        for name in self.NEW_MEMBERS:
+            path = ROOT / name
+            members[name] = (path.read_bytes(), path.stat().st_mode & 0o777)
+        return members
+
+    def selected(self):
+        import json
+        from tools.hia_native_sdist import REQUIRED
+        # ColdSourceDistribution.make_release_tree adds native contract and
+        # frontend inputs to the ordinary explicit manifest/package selection.
+        declared = {line.removeprefix('include ')
+                    for line in (ROOT / 'MANIFEST.in').read_text().splitlines()
+                    if line.startswith('include ')}
+        native = json.loads((ROOT / 'docs/HIA_SELFHOST_CORE_SUPPORT.json').read_bytes())
+        package = {path.relative_to(ROOT).as_posix()
+                   for path in (ROOT / 'hepta').rglob('*.py')}
+        return declared | set(native['source_identity']['files']) | set(REQUIRED) | package
+
+    def test_complete_source8_history_is_reachable_from_source_archive_selection(self):
+        from tests.test_hia_agent_installed_resources import SDIST_SUPPORT_FILES
+        members = self.captured()
+        self.assertEqual(set(members) - self.selected(), set())
+        self.assertLessEqual(set(self.NEW_MEMBERS), set(SDIST_SUPPORT_FILES))
+
+    def test_archive_extraction_replays_history_without_checkout_or_missing_member_fallback(self):
+        import json
+        import subprocess
+        import sys
+        import tarfile
+
+        members = self.captured()
+        self.assertEqual(set(members) - self.selected(), set())
+        with tempfile.TemporaryDirectory(prefix='hia-source8-archive-') as temporary:
+            directory = Path(temporary).resolve()
+            archive_path = directory / 'source8-history.tar'
+            with tarfile.open(archive_path, 'w') as archive:
+                for name, (raw, mode) in sorted(members.items()):
+                    member = tarfile.TarInfo(name)
+                    member.size, member.mode = len(raw), mode
+                    archive.addfile(member, io.BytesIO(raw))
+            extracted = directory / 'extracted'
+            extracted.mkdir()
+            with tarfile.open(archive_path, 'r') as archive:
+                self.assertEqual(set(archive.getnames()), set(members))
+                archive.extractall(extracted, filter='data')
+            for name, (raw, mode) in members.items():
+                path = extracted / name
+                self.assertEqual(path.read_bytes(), raw)
+                self.assertEqual(path.stat().st_mode & 0o777, mode)
+            unrelated = directory / 'unrelated-working-directory'
+            unrelated.mkdir()
+            code = (
+                "import json,sys\n"
+                "from pathlib import Path\n"
+                "root=Path(sys.argv[1]).resolve();sys.path.insert(0,str(root))\n"
+                "from tools import hia_source8_dispatch_identity_history as h\n"
+                "assert Path(h.__file__).resolve().is_relative_to(root)\n"
+                "result,saved=h.prepare(root,{h.BUILDER:(root/h.BUILDER).read_bytes()})\n"
+                "try:\n"
+                " h.verify_unchanged(saved)\n"
+                " assert h.pin(result[h.BUILDER])==h.BUILDER_PRIOR\n"
+                " review=saved.review()\n"
+                " assert review['full_inverse_and_forward_replay'] is True\n"
+                " for name,module in tuple(sys.modules.items()):\n"
+                "  if name.startswith(('tools.','tests.')) and getattr(module,'__file__',None):\n"
+                "   assert Path(module.__file__).resolve().is_relative_to(root),name\n"
+                " print(json.dumps({'full_inverse_and_forward_replay':True,\n"
+                "  'physical_capture_rewritten':review['physical_capture_rewritten'],\n"
+                "  'current_product_execution_qualified':review['current_product_execution_qualified']}))\n"
+                "finally:h._close(saved)\n"
+            )
+            def run():
+                return subprocess.run(
+                    [sys.executable, '-I', '-S', '-B', '-c', code, str(extracted)],
+                    cwd=unrelated, env={'PATH': '', 'LANG': 'C', 'LC_ALL': 'C',
+                                       'PYTHONDONTWRITEBYTECODE': '1'},
+                    capture_output=True, text=True, timeout=30)
+            actual = run()
+            self.assertEqual(actual.returncode, 0, actual.stderr)
+            self.assertEqual(json.loads(actual.stdout), {
+                'full_inverse_and_forward_replay': True,
+                'physical_capture_rewritten': False,
+                'current_product_execution_qualified': False,
+            })
+            # A source checkout or site package must not supply a removed input.
+            for name in self.NEW_MEMBERS[:2]:
+                with self.subTest(missing=name):
+                    path = extracted / name
+                    raw, mode = members[name]
+                    path.unlink()
+                    try:
+                        rejected = run()
+                        self.assertNotEqual(rejected.returncode, 0)
+                        self.assertTrue(rejected.stderr)
+                    finally:
+                        path.write_bytes(raw)
+                        path.chmod(mode)
+
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -376,6 +376,7 @@ class PackagingSourceHistoryTests(unittest.TestCase):
     BASE = {"bytes": 104564,
             "sha256": "4e200feddf33e250d3d53d30e71a491c53ef081044f10905f85e375cfab622df"}
     ENDS = {
+        'source8_history_archive_closure': {'bytes': 107136, 'sha256': '9cf73e9dfdf5b8b576567bcb0d52a54a2ccfa44e5b82681907673050d8fa344f'},
         "compiler_fixtures": {"bytes": 104894,
             "sha256": "de65604bc35ae568e183a51cd330908e24bbf0c70fcc12384e56addf5b5071ae"},
         "complete_qa_closure": {"bytes": 105397,
