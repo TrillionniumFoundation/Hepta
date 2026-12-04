@@ -1,0 +1,500 @@
+--- a/examples/hia_bootstrap/core_edit/publication_program.hepta
++++ b/examples/hia_bootstrap/core_edit/publication_program.hepta
+@@ -1,5 +1,23 @@
+ hia-asm.v1 hepta.hia.program.v8 native_program_output_explicit_original_SHA_owner
+-fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
++fn f0(input:readbuf,output:mutbuf,workspace:mutbuf) -> (u32) effects(read,write,trap) entry(check)
++block check(input:readbuf,output:mutbuf,workspace:mutbuf)
++  extent:usize = buffer.len(workspace)
++  observation_extent:usize = const() {"value":16}
++  is_observation:bool = compare.eq(extent,observation_extent)
++  branch is_observation input_check(input,output,workspace) original(input,output,workspace)
++block input_check(input_bytes:readbuf,report:mutbuf,observation:mutbuf)
++  input_extent:usize = buffer.len(input_bytes)
++  empty_extent:usize = const() {"value":0}
++  empty:bool = compare.eq(input_extent,empty_extent)
++  branch empty observe(report,observation) original(input_bytes,report,observation)
++block observe(report_bytes:mutbuf,observation_bytes:mutbuf)
++  diagnostic:u32 = call(report_bytes,observation_bytes) {"function":"render_publication_observation"}
++  ret(diagnostic)
++block original(source:readbuf,destination:mutbuf,state:mutbuf)
++  result:u32 = call(source,destination,state) {"function":"program_entry"}
++  ret(result)
++end
++fn program_entry(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+ block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+   v3:usize = buffer.len(v0)
+   v4:u64 = int.cast(v3) {"mode":"wrap"}
+@@ -1616,13 +1634,41 @@
+   v258:u32 = call(v241,v242,v250,v251,v250,v253,v255,v256,v257,v257,v257) {"function":"f13"}
+   ret(v258)
+ block b25(v245:readbuf,v246:mutbuf,v247:mutbuf,v248:u64,v249:u64)
+-  v259:u64 = const() {"value":9223372036854775807}
+-  v260:bool = compare.gt(v249,v259)
+-  branch v260 b26(v245,v246,v247) b27(v245,v246,v247,v248,v249)
+-block b26(v261:readbuf,v262:mutbuf,v263:mutbuf)
+-  v271:u64 = const() {"value":4}
+-  v272:u32 = call(v262,v263,v271) {"function":"f14"}
+-  ret(v272)
++  first_stat:u64 = const() {"value":10}
++  final_stat:u64 = const() {"value":11}
++  first_stage:bool = compare.eq(v248,first_stat)
++  final_stage:bool = compare.eq(v248,final_stat)
++  observed_stat_stage:bool = bool.or(first_stage,final_stage)
++  mode_offset:u64 = const() {"value":232}
++  mode:u64 = call(v247,mode_offset) {"function":"f21"}
++  nominal_mode:u64 = const() {"value":3544411265470384456}
++  nominal:bool = compare.eq(mode,nominal_mode)
++  stat_stage:bool = bool.and(observed_stat_stage,nominal)
++  branch stat_stage stat_result(v246,v247,v248,v249) open_result(v245,v246,v247,v248,v249)
++block stat_result(stat_output:mutbuf,stat_workspace:mutbuf,stat_phase:u64,stat_status:u64)
++  stat_decision:u32 = call(stat_output,stat_workspace,stat_phase,stat_status) {"function":"program_parent_observe"}
++  ret(stat_decision)
++block open_result(open_path:readbuf,open_output:mutbuf,open_workspace:mutbuf,open_phase:u64,open_status:u64)
++  negative_limit:u64 = const() {"value":9223372036854775807}
++  open_failed:bool = compare.gt(open_status,negative_limit)
++  branch open_failed b26(open_output,open_workspace,open_phase,open_status) b27(open_path,open_output,open_workspace,open_phase,open_status)
++block b26(failed_output:mutbuf,failed_workspace:mutbuf,failed_phase:u64,failed_status:u64)
++  open_phase_id:u64 = const() {"value":2}
++  not_directory_errno:u64 = const() {"value":18446744073709551596}
++  is_open:bool = compare.eq(failed_phase,open_phase_id)
++  not_directory:bool = compare.eq(failed_status,not_directory_errno)
++  inspect_open:bool = bool.and(is_open,not_directory)
++  diagnostic_offset:u64 = const() {"value":232}
++  diagnostic_mode:u64 = call(failed_workspace,diagnostic_offset) {"function":"f21"}
++  required_mode:u64 = const() {"value":3544411265470384456}
++  enabled:bool = compare.eq(diagnostic_mode,required_mode)
++  inspect:bool = bool.and(inspect_open,enabled)
++  branch inspect stat_request(failed_output,failed_workspace) b45(failed_output,failed_workspace)
++block stat_request(probe_output:mutbuf,probe_workspace:mutbuf)
++  nofollow_phase:u64 = const() {"value":10}
++  nofollow_flag:u64 = const() {"value":256}
++  request:u32 = call(probe_output,probe_workspace,nofollow_phase,nofollow_flag) {"function":"program_parent_probe"}
++  ret(request)
+ block b27(v266:readbuf,v267:mutbuf,v268:mutbuf,v269:u64,v270:u64)
+   v273:u64 = const() {"value":1}
+   v274:bool = compare.eq(v269,v273)
+@@ -1696,7 +1742,7 @@
+ block b41(v378:readbuf,v379:mutbuf,v380:mutbuf,v381:u64,v382:u64)
+   v404:u64 = const() {"value":9}
+   v405:bool = compare.eq(v381,v404)
+-  branch v405 b44(v378,v379,v380,v382) b45(v378,v379,v380)
++  branch v405 b44(v378,v379,v380,v382) b45(v379,v380)
+ block b42(v385:readbuf,v386:mutbuf,v387:mutbuf)
+   v395:u64 = const() {"value":4}
+   v396:u32 = call(v386,v387,v395) {"function":"f14"}
+@@ -1714,7 +1760,7 @@
+   v416:u64 = const() {"value":0}
+   v417:bool = compare.ne(v410,v416)
+   branch v417 b46(v406,v407,v408) b47(v406,v407,v408)
+-block b45(v411:readbuf,v412:mutbuf,v413:mutbuf)
++block b45(v412:mutbuf,v413:mutbuf)
+   v435:u64 = const() {"value":4}
+   v436:u32 = call(v412,v413,v435) {"function":"f14"}
+   ret(v436)
+@@ -2862,3 +2908,267 @@
+   v8:u64 = int.add.wrap(v6,v7)
+   ret(v8)
+ end
++fn program_parent_probe(output:mutbuf,workspace:mutbuf,phase:u64,flags:u64) -> (u32) effects(read,write,trap) entry(request)
++block request(output:mutbuf,workspace:mutbuf,phase:u64,flags:u64)
++  directory_offset:u64 = const() {"value":64}
++  directory:u64 = call(workspace,directory_offset) {"function":"f21"}
++  output_region:u64 = const() {"value":2}
++  path_offset:u64 = const() {"value":4096}
++  path:u64 = call(output_region,path_offset) {"function":"f12"}
++  workspace_region:u64 = const() {"value":3}
++  stat_offset:u64 = const() {"value":1024}
++  stat_buffer:u64 = call(workspace_region,stat_offset) {"function":"f12"}
++  syscall_newfstatat:u64 = const() {"value":262}
++  pointer_mask:u64 = const() {"value":6}
++  unused:u64 = const() {"value":0}
++  size:u32 = call(output,workspace,phase,syscall_newfstatat,pointer_mask,directory,path,stat_buffer,flags,unused,unused) {"function":"f13"}
++  ret(size)
++end
++fn program_parent_observe(output:mutbuf,workspace:mutbuf,phase:u64,status:u64) -> (u32) effects(read,write,trap) entry(check)
++block check(output:mutbuf,workspace:mutbuf,phase:u64,status:u64)
++  success:u64 = const() {"value":0}
++  observed:bool = compare.eq(status,success)
++  branch observed mode(output,workspace,phase) unavailable(output,workspace)
++block mode(output_bytes:mutbuf,control:mutbuf,phase_id:u64)
++  st_mode_offset:u64 = const() {"value":1048}
++  st_mode:u64 = call(control,st_mode_offset) {"function":"f21"}
++  type_mask:u64 = const() {"value":61440}
++  file_kind:u64 = bit.and(st_mode,type_mask)
++  nofollow_phase:u64 = const() {"value":10}
++  nofollow:bool = compare.eq(phase_id,nofollow_phase)
++  branch nofollow link_mode(output_bytes,control,file_kind) followed_mode(output_bytes,control,file_kind)
++block link_mode(link_output:mutbuf,link_workspace:mutbuf,link_kind:u64)
++  symlink:u64 = const() {"value":40960}
++  is_link:bool = compare.eq(link_kind,symlink)
++  branch is_link observe_target(link_output,link_workspace) unavailable(link_output,link_workspace)
++block observe_target(target_output:mutbuf,target_workspace:mutbuf)
++  follow_phase:u64 = const() {"value":11}
++  follow_flags:u64 = const() {"value":0}
++  target_request:u32 = call(target_output,target_workspace,follow_phase,follow_flags) {"function":"program_parent_probe"}
++  ret(target_request)
++block followed_mode(final_output:mutbuf,final_workspace:mutbuf,target_kind:u64)
++  directory:u64 = const() {"value":16384}
++  resolves_to_directory:bool = compare.eq(target_kind,directory)
++  branch resolves_to_directory symlink_parent(final_output,final_workspace) unavailable(final_output,final_workspace)
++block symlink_parent(refusal_output:mutbuf,refusal_workspace:mutbuf)
++  parent_link:u64 = const() {"value":90}
++  refusal:u32 = call(refusal_output,refusal_workspace,parent_link) {"function":"f14"}
++  ret(refusal)
++block unavailable(error_output:mutbuf,error_workspace:mutbuf)
++  io_error:u64 = const() {"value":4}
++  error:u32 = call(error_output,error_workspace,io_error) {"function":"f14"}
++  ret(error)
++end
++fn render_publication_observation(output:mutbuf,observation:mutbuf) -> (u32) effects(read,write,trap) entry(check)
++block check(output:mutbuf,observation:mutbuf)
++  extent:usize = buffer.len(observation)
++  required_extent:usize = const() {"value":16}
++  complete:bool = compare.eq(extent,required_extent)
++  branch complete decode(output,observation) no_diagnostic()
++block decode(report:mutbuf,packet:mutbuf)
++  magic_offset:u64 = const() {"value":0}
++  status_offset:u64 = const() {"value":8}
++  magic:u64 = call(packet,magic_offset) {"function":"f21"}
++  status:u64 = call(packet,status_offset) {"function":"f21"}
++  expected_magic:u64 = const() {"value":3544429961463023944}
++  correct_packet:bool = compare.eq(magic,expected_magic)
++  branch correct_packet classify(report,status) no_diagnostic()
++block classify(report_bytes:mutbuf,observed_status:u64)
++  present:u64 = const() {"value":0}
++  exists:bool = compare.eq(observed_status,present)
++  branch exists destination_capacity(report_bytes) parent_probe(report_bytes,observed_status)
++block parent_probe(parent_report:mutbuf,parent_status:u64)
++  parent_link:u64 = const() {"value":18446744073709547520}
++  is_parent_link:bool = compare.eq(parent_status,parent_link)
++  branch is_parent_link parent_capacity(parent_report) no_diagnostic()
++block no_diagnostic()
++  empty:u32 = const() {"value":0}
++  ret(empty)
++block destination_capacity(destination_output:mutbuf)
++  destination_available:usize = buffer.len(destination_output)
++  destination_required:usize = const() {"value":188}
++  destination_enough:bool = compare.ge(destination_available,destination_required)
++  branch destination_enough destination_write(destination_output) no_diagnostic()
++block destination_write(destination_bytes:mutbuf)
++  destination_offset0:u64 = const() {"value":0}
++  destination_word0:u64 = const() {"value":7019251591964265083}
++  destination_stored0:u64 = call(destination_bytes,destination_offset0,destination_word0) {"function":"f22"}
++  destination_offset8:u64 = const() {"value":8}
++  destination_word8:u64 = const() {"value":8314605285929872999}
++  destination_stored8:u64 = call(destination_bytes,destination_offset8,destination_word8) {"function":"f22"}
++  destination_offset16:u64 = const() {"value":16}
++  destination_word16:u64 = const() {"value":2314885437319035426}
++  destination_stored16:u64 = call(destination_bytes,destination_offset16,destination_word16) {"function":"f22"}
++  destination_offset24:u64 = const() {"value":24}
++  destination_word24:u64 = const() {"value":2314885530817035040}
++  destination_stored24:u64 = call(destination_bytes,destination_offset24,destination_word24) {"function":"f22"}
++  destination_offset32:u64 = const() {"value":32}
++  destination_word32:u64 = const() {"value":4189022085447885344}
++  destination_stored32:u64 = call(destination_bytes,destination_offset32,destination_word32) {"function":"f22"}
++  destination_offset40:u64 = const() {"value":40}
++  destination_word40:u64 = const() {"value":6217591214171300384}
++  destination_stored40:u64 = call(destination_bytes,destination_offset40,destination_word40) {"function":"f22"}
++  destination_offset48:u64 = const() {"value":48}
++  destination_word48:u64 = const() {"value":2314885436530643525}
++  destination_stored48:u64 = call(destination_bytes,destination_offset48,destination_word48) {"function":"f22"}
++  destination_offset56:u64 = const() {"value":56}
++  destination_word56:u64 = const() {"value":8319104456081809440}
++  destination_stored56:u64 = call(destination_bytes,destination_offset56,destination_word56) {"function":"f22"}
++  destination_offset64:u64 = const() {"value":64}
++  destination_word64:u64 = const() {"value":4981579571882452833}
++  destination_stored64:u64 = call(destination_bytes,destination_offset64,destination_word64) {"function":"f22"}
++  destination_offset72:u64 = const() {"value":72}
++  destination_word72:u64 = const() {"value":5279420938604595295}
++  destination_stored72:u64 = call(destination_bytes,destination_offset72,destination_word72) {"function":"f22"}
++  destination_offset80:u64 = const() {"value":80}
++  destination_word80:u64 = const() {"value":7598825350589594196}
++  destination_stored80:u64 = call(destination_bytes,destination_offset80,destination_word80) {"function":"f22"}
++  destination_offset88:u64 = const() {"value":88}
++  destination_word88:u64 = const() {"value":7863406374178546030}
++  destination_stored88:u64 = call(destination_bytes,destination_offset88,destination_word88) {"function":"f22"}
++  destination_offset96:u64 = const() {"value":96}
++  destination_word96:u64 = const() {"value":6998705293059453813}
++  destination_stored96:u64 = call(destination_bytes,destination_offset96,destination_word96) {"function":"f22"}
++  destination_offset104:u64 = const() {"value":104}
++  destination_word104:u64 = const() {"value":7811887318278958624}
++  destination_stored104:u64 = call(destination_bytes,destination_offset104,destination_word104) {"function":"f22"}
++  destination_offset112:u64 = const() {"value":112}
++  destination_word112:u64 = const() {"value":2314885530450141797}
++  destination_stored112:u64 = call(destination_bytes,destination_offset112,destination_word112) {"function":"f22"}
++  destination_offset120:u64 = const() {"value":120}
++  destination_word120:u64 = const() {"value":7310293721338224672}
++  destination_stored120:u64 = call(destination_bytes,destination_offset120,destination_word120) {"function":"f22"}
++  destination_offset128:u64 = const() {"value":128}
++  destination_word128:u64 = const() {"value":8532476743424948770}
++  destination_stored128:u64 = call(destination_bytes,destination_offset128,destination_word128) {"function":"f22"}
++  destination_offset136:u64 = const() {"value":136}
++  destination_word136:u64 = const() {"value":2314885530449506917}
++  destination_stored136:u64 = call(destination_bytes,destination_offset136,destination_word136) {"function":"f22"}
++  destination_offset144:u64 = const() {"value":144}
++  destination_word144:u64 = const() {"value":2308706537463351933}
++  destination_stored144:u64 = call(destination_bytes,destination_offset144,destination_word144) {"function":"f22"}
++  destination_offset152:u64 = const() {"value":152}
++  destination_word152:u64 = const() {"value":7358945710629134880}
++  destination_stored152:u64 = call(destination_bytes,destination_offset152,destination_word152) {"function":"f22"}
++  destination_offset160:u64 = const() {"value":160}
++  destination_word160:u64 = const() {"value":2314861394265336929}
++  destination_stored160:u64 = call(destination_bytes,destination_offset160,destination_word160) {"function":"f22"}
++  destination_offset168:u64 = const() {"value":168}
++  destination_word168:u64 = const() {"value":2482456962322952994}
++  destination_stored168:u64 = call(destination_bytes,destination_offset168,destination_word168) {"function":"f22"}
++  destination_offset176:u64 = const() {"value":176}
++  destination_word176:u64 = const() {"value":8245935278387241018}
++  destination_stored176:u64 = call(destination_bytes,destination_offset176,destination_word176) {"function":"f22"}
++  destination_index184:usize = const() {"value":184}
++  destination_byte184:u8 = const() {"value":34}
++  _ = buffer.store(destination_bytes,destination_index184,destination_byte184)
++  destination_index185:usize = const() {"value":185}
++  destination_byte185:u8 = const() {"value":10}
++  _ = buffer.store(destination_bytes,destination_index185,destination_byte185)
++  destination_index186:usize = const() {"value":186}
++  destination_byte186:u8 = const() {"value":125}
++  _ = buffer.store(destination_bytes,destination_index186,destination_byte186)
++  destination_index187:usize = const() {"value":187}
++  destination_byte187:u8 = const() {"value":10}
++  _ = buffer.store(destination_bytes,destination_index187,destination_byte187)
++  destination_extent:u32 = const() {"value":188}
++  ret(destination_extent)
++block parent_capacity(parent_output:mutbuf)
++  parent_available:usize = buffer.len(parent_output)
++  parent_required:usize = const() {"value":198}
++  parent_enough:bool = compare.ge(parent_available,parent_required)
++  branch parent_enough parent_write(parent_output) no_diagnostic()
++block parent_write(parent_bytes:mutbuf)
++  parent_offset0:u64 = const() {"value":0}
++  parent_word0:u64 = const() {"value":7019251591964265083}
++  parent_stored0:u64 = call(parent_bytes,parent_offset0,parent_word0) {"function":"f22"}
++  parent_offset8:u64 = const() {"value":8}
++  parent_word8:u64 = const() {"value":8314605285929872999}
++  parent_stored8:u64 = call(parent_bytes,parent_offset8,parent_word8) {"function":"f22"}
++  parent_offset16:u64 = const() {"value":16}
++  parent_word16:u64 = const() {"value":2314885437319035426}
++  parent_stored16:u64 = call(parent_bytes,parent_offset16,parent_word16) {"function":"f22"}
++  parent_offset24:u64 = const() {"value":24}
++  parent_word24:u64 = const() {"value":2314885530817035040}
++  parent_stored24:u64 = call(parent_bytes,parent_offset24,parent_word24) {"function":"f22"}
++  parent_offset32:u64 = const() {"value":32}
++  parent_word32:u64 = const() {"value":4189022085447885344}
++  parent_stored32:u64 = call(parent_bytes,parent_offset32,parent_word32) {"function":"f22"}
++  parent_offset40:u64 = const() {"value":40}
++  parent_word40:u64 = const() {"value":6217591214171300384}
++  parent_stored40:u64 = call(parent_bytes,parent_offset40,parent_word40) {"function":"f22"}
++  parent_offset48:u64 = const() {"value":48}
++  parent_word48:u64 = const() {"value":2314885436530643525}
++  parent_stored48:u64 = call(parent_bytes,parent_offset48,parent_word48) {"function":"f22"}
++  parent_offset56:u64 = const() {"value":56}
++  parent_word56:u64 = const() {"value":8319104456081809440}
++  parent_stored56:u64 = call(parent_bytes,parent_offset56,parent_word56) {"function":"f22"}
++  parent_offset64:u64 = const() {"value":64}
++  parent_word64:u64 = const() {"value":4981579571882452833}
++  parent_stored64:u64 = call(parent_bytes,parent_offset64,parent_word64) {"function":"f22"}
++  parent_offset72:u64 = const() {"value":72}
++  parent_word72:u64 = const() {"value":5279420938604595295}
++  parent_stored72:u64 = call(parent_bytes,parent_offset72,parent_word72) {"function":"f22"}
++  parent_offset80:u64 = const() {"value":80}
++  parent_word80:u64 = const() {"value":8462391747553540692}
++  parent_stored80:u64 = call(parent_bytes,parent_offset80,parent_word80) {"function":"f22"}
++  parent_offset88:u64 = const() {"value":88}
++  parent_word88:u64 = const() {"value":8389754697773228148}
++  parent_stored88:u64 = call(parent_bytes,parent_offset88,parent_word88) {"function":"f22"}
++  parent_offset96:u64 = const() {"value":96}
++  parent_word96:u64 = const() {"value":8029390870173543712}
++  parent_stored96:u64 = call(parent_bytes,parent_offset96,parent_word96) {"function":"f22"}
++  parent_offset104:u64 = const() {"value":104}
++  parent_word104:u64 = const() {"value":8243124853875679348}
++  parent_stored104:u64 = call(parent_bytes,parent_offset104,parent_word104) {"function":"f22"}
++  parent_offset112:u64 = const() {"value":112}
++  parent_word112:u64 = const() {"value":7596567039857157491}
++  parent_stored112:u64 = call(parent_bytes,parent_offset112,parent_word112) {"function":"f22"}
++  parent_offset120:u64 = const() {"value":120}
++  parent_word120:u64 = const() {"value":2314861393141263214}
++  parent_stored120:u64 = call(parent_bytes,parent_offset120,parent_word120) {"function":"f22"}
++  parent_offset128:u64 = const() {"value":128}
++  parent_word128:u64 = const() {"value":7018983311127093280}
++  parent_stored128:u64 = call(parent_bytes,parent_offset128,parent_word128) {"function":"f22"}
++  parent_offset136:u64 = const() {"value":136}
++  parent_word136:u64 = const() {"value":8242750739804480883}
++  parent_stored136:u64 = call(parent_bytes,parent_offset136,parent_word136) {"function":"f22"}
++  parent_offset144:u64 = const() {"value":144}
++  parent_word144:u64 = const() {"value":2314861351532852841}
++  parent_stored144:u64 = call(parent_bytes,parent_offset144,parent_word144) {"function":"f22"}
++  parent_offset152:u64 = const() {"value":152}
++  parent_word152:u64 = const() {"value":3196746632489934880}
++  parent_stored152:u64 = call(parent_bytes,parent_offset152,parent_word152) {"function":"f22"}
++  parent_offset160:u64 = const() {"value":160}
++  parent_word160:u64 = const() {"value":4189028728466055178}
++  parent_stored160:u64 = call(parent_bytes,parent_offset160,parent_word160) {"function":"f22"}
++  parent_offset168:u64 = const() {"value":168}
++  parent_word168:u64 = const() {"value":733072385768515104}
++  parent_stored168:u64 = call(parent_bytes,parent_offset168,parent_word168) {"function":"f22"}
++  parent_offset176:u64 = const() {"value":176}
++  parent_word176:u64 = const() {"value":8463496752511721504}
++  parent_stored176:u64 = call(parent_bytes,parent_offset176,parent_word176) {"function":"f22"}
++  parent_offset184:u64 = const() {"value":184}
++  parent_word184:u64 = const() {"value":8246765064912773747}
++  parent_stored184:u64 = call(parent_bytes,parent_offset184,parent_word184) {"function":"f22"}
++  parent_index192:usize = const() {"value":192}
++  parent_byte192:u8 = const() {"value":111}
++  _ = buffer.store(parent_bytes,parent_index192,parent_byte192)
++  parent_index193:usize = const() {"value":193}
++  parent_byte193:u8 = const() {"value":114}
++  _ = buffer.store(parent_bytes,parent_index193,parent_byte193)
++  parent_index194:usize = const() {"value":194}
++  parent_byte194:u8 = const() {"value":34}
++  _ = buffer.store(parent_bytes,parent_index194,parent_byte194)
++  parent_index195:usize = const() {"value":195}
++  parent_byte195:u8 = const() {"value":10}
++  _ = buffer.store(parent_bytes,parent_index195,parent_byte195)
++  parent_index196:usize = const() {"value":196}
++  parent_byte196:u8 = const() {"value":125}
++  _ = buffer.store(parent_bytes,parent_index196,parent_byte196)
++  parent_index197:usize = const() {"value":197}
++  parent_byte197:u8 = const() {"value":10}
++  _ = buffer.store(parent_bytes,parent_index197,parent_byte197)
++  parent_extent:u32 = const() {"value":198}
++  ret(parent_extent)
++end
+--- a/examples/hia_bootstrap/core_edit/publication_policy.hepta
++++ b/examples/hia_bootstrap/core_edit/publication_policy.hepta
+@@ -218,9 +218,25 @@
+   v308:bool = compare.ge(v306,v307)
+   branch v308 b38(v295,v296,v297) b39(v295,v296,v297)
+ block b37(v300:readbuf,v301:mutbuf,v302:mutbuf,v303:u64,v304:u64)
++  commit_phase:u64 = const() {"value":14}
++  exists_errno:u64 = const() {"value":18446744073709551599}
++  at_commit:bool = compare.eq(v303,commit_phase)
++  already_exists:bool = compare.eq(v304,exists_errno)
++  collision:bool = bool.and(at_commit,already_exists)
++  mode_offset:u64 = const() {"value":232}
++  mode:u64 = call(v302,mode_offset) {"function":"f23"}
++  public_mode:u64 = const() {"value":3544411265470384456}
++  enabled:bool = compare.eq(mode,public_mode)
++  public_collision:bool = bool.and(collision,enabled)
++  branch public_collision publication_collision(v301,v302) original_negative(v300,v301,v302,v303,v304)
++block publication_collision(collision_output:mutbuf,collision_workspace:mutbuf)
++  collision_status:u64 = const() {"value":91}
++  cleanup:u32 = call(collision_output,collision_workspace,collision_status) {"function":"f5"}
++  ret(cleanup)
++block original_negative(original_input:readbuf,original_output:mutbuf,original_workspace:mutbuf,original_phase:u64,original_status:u64)
+   v334:u64 = const() {"value":9223372036854775807}
+-  v335:bool = compare.gt(v304,v334)
+-  branch v335 b40(v300,v301,v302) b41(v300,v301,v302,v303,v304)
++  v335:bool = compare.gt(original_status,v334)
++  branch v335 b40(original_input,original_output,original_workspace) b41(original_input,original_output,original_workspace,original_phase,original_status)
+ block b38(v309:readbuf,v310:mutbuf,v311:mutbuf)
+   v319:u64 = const() {"value":4}
+   v320:u32 = call(v310,v311,v319) {"function":"f5"}
+--- a/tools/hia_core_edit_publish_program.S
++++ b/tools/hia_core_edit_publish_program.S
+@@ -222,6 +222,9 @@
+  mov rdi,[rbp+64]
+  mov esi,CANON_MAP
+  call readonly
++.ifdef HIA_VERIFIED_PUBLISH
++ call observe_destination
++.endif
+  mov esi,4096
+  call allocate
+  mov [rbp+88],rax
+@@ -427,6 +430,11 @@
+  mov [rbp+288],rax
+  mov QWORD PTR [rbp+296],98304
+  mov [rax],r12
++.ifdef HIA_VERIFIED_PUBLISH
++ # Language-owned diagnostics are a private verified-publication mode.
++ movabs rdx,3544411265470384456
++ mov [rax+232],rdx
++.endif
+  ret
+ effect_release:
+  mov rdi,[rbp+272]
+@@ -516,10 +524,75 @@
+  mov rdi,[r12+24]
+  cmp rdi,255
+  ja io_failure
++.ifdef HIA_VERIFIED_PUBLISH
++ cmp rdi,90
++ je render_parent_refusal
++ cmp rdi,91
++ je render_collision_refusal
++.endif
+  test rdi,rdi
+  jnz exit
+  add rsp,8
+  ret
++.ifdef HIA_VERIFIED_PUBLISH
++render_parent_refusal:
++ # Only the parent policy may classify a symlink that resolves to a directory.
++ mov rax,[rbp+352]
++ cmp rax,[rbp+336]
++ jne io_failure
++ mov QWORD PTR [rbp+904],-4096
++ jmp render_destination_observation
++render_collision_refusal:
++ # The byte publisher reaches this terminal after its original full cleanup.
++ mov rax,[rbp+352]
++ cmp rax,[rbp+344]
++ jne io_failure
++ mov QWORD PTR [rbp+904],0
++ jmp render_destination_observation
++observe_destination:
++ sub rsp,8
++observe_destination_retry:
++ mov edi,-100
++ mov rsi,[rbp+16]
++ lea rdx,[rbp+912]
++ mov r10d,256
++ mov eax,262
++ syscall
++ cmp rax,-4
++ je observe_destination_retry
++ mov [rbp+904],rax
++render_destination_observation:
++ mov rax,QWORD PTR [rip+destination_observation_magic]
++ mov [rbp+896],rax
++ mov esi,4096
++ call allocate
++ mov [rbp+112],rax
++ xor edi,edi
++ xor esi,esi
++ mov rdx,rax
++ mov ecx,4096
++ lea r8,[rbp+896]
++ mov r9d,16
++ call QWORD PTR [rbp+336]
++ test rax,rax
++ jnz destination_refusal
++ cmp QWORD PTR [rbp+904],0
++ je io_failure
++ cmp QWORD PTR [rbp+904],-4096
++ je io_failure
++ mov rdi,[rbp+112]
++ mov esi,4096
++ call release
++ add rsp,8
++ ret
++destination_refusal:
++ cmp rax,4096
++ ja io_failure
++ mov [rbp+120],rax
++ call write_report
++ mov edi,2
++ jmp exit
++.endif
+ write_report:
+  mov r12,[rbp+112]
+  mov r13,[rbp+120]
+@@ -599,4 +672,7 @@
+  ud2
+ sha_initialize: .byte 0
+ sha_finalize: .byte 2
++.ifdef HIA_VERIFIED_PUBLISH
++destination_observation_magic: .ascii "HIAPEX01"
++.endif
+ .section .note.GNU-stack,"",@progbits

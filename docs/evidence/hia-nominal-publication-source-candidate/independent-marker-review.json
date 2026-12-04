@@ -1,0 +1,77 @@
+{
+  "schema": "hepta.independent-source-review.v1",
+  "scope": "read-only adapter allocation and marker lifetime only; no native execution or recipe/contract acceptance claim",
+  "source": {
+    "path": "/tmp/runtime-r9-projection-a0c846c577cc-v1/nominal-publication-diagnostics-v1/candidate/tools/hia_core_edit_publish_program.S",
+    "bytes": 11776,
+    "sha256": "3c4fce1e8dba9ab296888c10487ab9ff7e299a5dd8262404f9baf7891b949c08",
+    "git_blob": "cebd1566fc59645cef04344bc123a2be9cc1942f"
+  },
+  "findings": [
+    {
+      "scope": "allocation",
+      "finding": "effect_allocate requests separate 1048576-byte output and 98304-byte state allocations; stores state base/size at rbp+288/+296; marker write is state base+232 and is only emitted under HIA_VERIFIED_PUBLISH.",
+      "lines": [
+        422,
+        438
+      ]
+    },
+    {
+      "scope": "mapping",
+      "finding": "allocate uses mmap syscall 9 with address 0, protection 3, flags 34, fd -1, offset 0; a successful call yields a new anonymous private mapping. No adapter path borrows the old hash view for the effect state.",
+      "lines": [
+        631,
+        641
+      ]
+    },
+    {
+      "scope": "first-stage",
+      "finding": "parent stage selects rbp+336 and magic 3544406867423873352, then effect_allocate -> effect_loop -> effect_release. Successful release munmaps output1048576 and state98304 before next-stage effect_allocate.",
+      "lines": [
+        367,
+        386,
+        439,
+        446
+      ]
+    },
+    {
+      "scope": "second-stage",
+      "finding": "publication stage selects rbp+344 and magic3544406931680610632; after fresh allocation only state+40/+48 and output+4096 path bytes are initialized before effect_loop; the original marker+232 remains.",
+      "lines": [
+        378,
+        400
+      ]
+    },
+    {
+      "scope": "hash-view",
+      "finding": "hash storage is allocated separately as4096-byte mappings at rbp+88/+96; hash_arguments passes state rbp+88 with length1184. Both mappings are released at330..335 before either effect allocation.",
+      "lines": [
+        228,
+        233,
+        330,
+        335,
+        416,
+        421
+      ]
+    },
+    {
+      "scope": "adapter-state-writes",
+      "finding": "effect_loop stores syscall result at state+32 and sequence at state+24; its direct adapter state writes do not use+232. Effect argument translation retains three original base/extent pairs.",
+      "lines": [
+        447,
+        522
+      ]
+    },
+    {
+      "scope": "failure-boundary",
+      "finding": "effect_release is reached only on successful effect_loop return. Semantic refusals and syscall/policy errors exit the process directly; this review does not assert a normal-path munmap occurs after every refusal.",
+      "lines": [
+        523,
+        536,
+        650,
+        672
+      ]
+    }
+  ],
+  "conclusion": "No overlapping live hash/effect mapping and no adapter marker carry-over across successful stages; the second state is a fresh anonymous allocation after first-state munmap. Language-side access discipline remains a separate review."
+}

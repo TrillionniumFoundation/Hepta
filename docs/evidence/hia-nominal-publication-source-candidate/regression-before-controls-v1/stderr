@@ -1,0 +1,32 @@
+test_parent_symlink_requires_nofollow_then_directory_observation (test_hia_core_publication_policy.PublicationPolicyControls.test_parent_symlink_requires_nofollow_then_directory_observation) ... FAIL
+test_commit_eexist_only_sets_collision_and_runs_original_cleanup (test_hia_core_publication_policy.PublicationPolicyControls.test_commit_eexist_only_sets_collision_and_runs_original_cleanup) ... FAIL
+
+======================================================================
+FAIL: test_parent_symlink_requires_nofollow_then_directory_observation (test_hia_core_publication_policy.PublicationPolicyControls.test_parent_symlink_requires_nofollow_then_directory_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/nominal-publication-diagnostics-v1/regression-before-fixture/tests/test_hia_core_publication_policy.py", line 197, in test_parent_symlink_requires_nofollow_then_directory_observation
+    self.assertEqual(first[2:5], (1, 262, 6))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (2, 4, 0) != (1, 262, 6)
+
+First differing element 0:
+2
+1
+
+- (2, 4, 0)
++ (1, 262, 6)
+
+======================================================================
+FAIL: test_commit_eexist_only_sets_collision_and_runs_original_cleanup (test_hia_core_publication_policy.PublicationPolicyControls.test_commit_eexist_only_sets_collision_and_runs_original_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/runtime-r9-projection-a0c846c577cc-v1/nominal-publication-diagnostics-v1/regression-before-fixture/tests/test_hia_core_publication_policy.py", line 253, in test_commit_eexist_only_sets_collision_and_runs_original_cleanup
+    self.assertEqual(get(workspace, 120), 91)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 91
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.519s
+
+FAILED (failures=2)
