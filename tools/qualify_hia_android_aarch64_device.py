@@ -150,6 +150,14 @@ def client_limits():
     resource.setrlimit(resource.RLIMIT_FSIZE, (4 << 20, 4 << 20))
 
 
+def wait_cleanup(process, deadline_ns):
+    """Every cleanup attempt consumes the same original absolute allowance."""
+    remaining = (deadline_ns - time.monotonic_ns()) / 1e9
+    if remaining <= 0:
+        raise subprocess.TimeoutExpired('original-ADB-cleanup', 0)
+    return process.wait(timeout=remaining)
+
+
 class Gate:
     def __init__(self, output, deadline_ns, server_pid, server_start):
         self.output = output; self.deadline = deadline_ns
@@ -189,6 +197,13 @@ class Gate:
             'max_seconds': seconds, 'cleanup_seconds': 3, 'mutation': mutation, 'client_fork_limit': 0}
         save_new(folder / 'INTENT.json', canonical(intent))
         proc = None; error = None; timed_out = False; echild = False; group_empty = False; out = err = b''
+        cleanup_started_ns = cleanup_deadline_ns = None
+        def cleanup_interval():
+            nonlocal cleanup_started_ns, cleanup_deadline_ns
+            if cleanup_deadline_ns is None:
+                cleanup_started_ns = time.monotonic_ns()
+                cleanup_deadline_ns = min(cleanup_started_ns + CLEANUP_NS, self.deadline + CLEANUP_NS)
+            return cleanup_deadline_ns
         with (folder / 'stdout').open('xb') as stdout, (folder / 'stderr').open('xb') as stderr:
             try:
                 need(deadline > time.monotonic_ns(), 'original command deadline')
@@ -198,9 +213,10 @@ class Gate:
                 try:proc.wait(timeout=max(0.001, (deadline - time.monotonic_ns()) / 1e9))
                 except subprocess.TimeoutExpired:
                     timed_out = True
+                    cleanup_interval()
                     try:os.killpg(proc.pid, signal.SIGKILL)
                     except ProcessLookupError:pass
-                    proc.wait(timeout=3)
+                    wait_cleanup(proc, cleanup_deadline_ns)
                 try:os.killpg(proc.pid, 0)
                 except ProcessLookupError:group_empty = True
                 if not group_empty:
@@ -211,9 +227,10 @@ class Gate:
             except BaseException as failure:
                 error = type(failure).__name__ + ': ' + str(failure)
                 if proc is not None and proc.poll() is None:
+                    cleanup_interval()
                     try:os.killpg(proc.pid, signal.SIGKILL)
                     except ProcessLookupError:pass
-                    try:proc.wait(timeout=3)
+                    try:wait_cleanup(proc, cleanup_deadline_ns)
                     except subprocess.TimeoutExpired:pass
             finally:
                 stdout.flush(); stderr.flush(); os.fsync(stdout.fileno()); os.fsync(stderr.fileno())
@@ -222,6 +239,7 @@ class Gate:
         record = {**intent, 'ended_ns': ended, 'elapsed_ns': ended - started,
             'returncode': None if proc is None else proc.returncode, 'pid': None if proc is None else proc.pid,
             'timed_out': timed_out, 'terminal_echild': echild, 'process_group_empty': group_empty,
+            'cleanup_started_ns': cleanup_started_ns, 'cleanup_deadline_ns': cleanup_deadline_ns,
             'error': error, 'stdout': out_pin, 'stderr': err_pin}
         save_new(folder / 'RESULT.json', canonical(record)); self.report['commands'].append(record); self.save()
         if error or timed_out or not echild or not group_empty:

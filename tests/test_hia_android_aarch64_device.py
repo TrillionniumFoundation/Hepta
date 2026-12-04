@@ -11,6 +11,7 @@ import tempfile
 import time
 import types
 import unittest
+import subprocess
 from unittest import mock
 from tools import hia_android_aarch64_device_receipts as reader
 from tools import qualify_hia_android_aarch64_device as runner
@@ -303,6 +304,40 @@ class RunnerBoundaryControls(unittest.TestCase):
                 (output / 'report.json').write_bytes(raw(value)); return value
             value = gate.exchange(types.SimpleNamespace(exchange=exchange), {}, {}, ['run', 'neutral', '1', '0'], known_conflict=True)
             self.assertEqual(value['status'], 'FAIL')
+
+    def test_second_cleanup_exception_cannot_get_another_three_seconds(self):
+        # Fake direct child only: no ADB process, signal, device or socket.
+        with tempfile.TemporaryDirectory() as directory:
+            gate = runner.Gate.__new__(runner.Gate); gate.output = Path(directory)
+            gate.deadline = 700000000000; gate.server_pid = 123456; gate.server_start = 1
+            gate.server = {}; gate.serial = 'neutral'; gate.report = {'commands': []}
+            clock = [100000000000]; waits = []
+            process = mock.Mock(pid=345678, returncode=None)
+            process.poll.return_value = None
+            def wait(*, timeout):
+                waits.append(timeout); clock[0] += int(timeout * 1000000000)
+                raise subprocess.TimeoutExpired('neutral', timeout)
+            process.wait.side_effect = wait
+            with mock.patch.object(runner, 'server_identity', return_value={}), \
+                 mock.patch.object(runner.subprocess, 'Popen', return_value=process), \
+                 mock.patch.object(runner.time, 'monotonic_ns', side_effect=lambda: clock[0]), \
+                 mock.patch.object(runner.os, 'killpg'):
+                with self.assertRaises(runner.UnknownOutcome):gate.adb('neutral', ['unused'])
+            self.assertEqual(waits, [15.0, 3.0])
+            result = gate.report['commands'][0]
+            self.assertEqual(result['cleanup_started_ns'], 115000000000)
+            self.assertEqual(result['cleanup_deadline_ns'], 118000000000)
+            self.assertEqual(result['ended_ns'], 118000000000)
+            self.assertFalse(result['terminal_echild'])
+            self.assertTrue(result['timed_out'])
+
+    def test_cleanup_remaining_never_resets_after_partial_failure(self):
+        process = mock.Mock(); process.wait.side_effect = subprocess.TimeoutExpired('neutral', 2)
+        with mock.patch.object(runner.time, 'monotonic_ns', side_effect=[1000000000, 2500000000, 3000000000]):
+            with self.assertRaises(subprocess.TimeoutExpired):runner.wait_cleanup(process, 3000000000)
+            with self.assertRaises(subprocess.TimeoutExpired):runner.wait_cleanup(process, 3000000000)
+            with self.assertRaises(subprocess.TimeoutExpired):runner.wait_cleanup(process, 3000000000)
+        self.assertEqual(process.wait.call_args_list, [mock.call(timeout=2.0), mock.call(timeout=0.5)])
 
 
 if __name__ == '__main__':
