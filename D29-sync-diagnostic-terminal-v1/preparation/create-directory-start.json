@@ -1,0 +1,10 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"-c\",\n      \"from pathlib import Path\\nimport os,json\\np=Path('/home/qian-qi/HeptaRuntimeTasks/hia-d29-cold-sync-diagnostic-a0c846c577cc-v1')\\nassert p.parent.is_dir() and not any(x.is_symlink() for x in (p,*p.parents))\\np.mkdir(mode=0o700)\\n(p/'inputs').mkdir(mode=0o700)\\nprint(json.dumps({'owned_task_directory':str(p),'created':True,'inputs':str(p/'inputs'),'uid':os.getuid(),'mode':oct(p.stat().st_mode&0o777),'native_executed':False},sort_keys=True))\"\n    ],\n    \"created_unix_ms\": 1796414761863,\n    \"cwd\": \"/home/qian-qi/HeptaRuntimeTasks\",\n    \"env_keys\": [\n      \"LANG\",\n      \"LC_ALL\",\n      \"PATH\",\n      \"PYTHONDONTWRITEBYTECODE\",\n      \"TZ\"\n    ],\n    \"executable\": \"/usr/bin/python3\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"rog\",\n    \"id\": \"1a242a9eb87-e37d-b28f\",\n    \"idempotency_key\": \"hia-d29-cold-sync-diagnostic-a0c846c577cc-v1-create-input-directory\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qian-qi/.local/state/hepta-runtime-mac-worker/jobs/1a242a9eb87-e37d-b28f\",\n    \"request_digest\": \"988996d047eb813451ea2de300985cb4752d9cfa6553739c07ac5a0d1e223003\",\n    \"request_fingerprint\": 10991482186878386484,\n    \"ssh_target\": \"rog-ts\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a242a9eb87-e37d-b28f\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a242a9eb87-e37d-b28f\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+    }
+  ],
+  "structuredContent": null,
+  "isError": false
+}

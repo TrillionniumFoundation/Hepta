@@ -1,0 +1,42 @@
+{
+  "schema": "hepta.D29.data-only-reader-syntax-correction.v1",
+  "before": {
+    "bytes": 12879,
+    "sha256": "8869447e29914ca600ad98963758060cb764af11e3202c46fc497db6eedc6e09",
+    "git_blob": "07779e020ded94d5f35cd70ae83f10759dd288fa"
+  },
+  "after": {
+    "bytes": 12880,
+    "sha256": "7ff4220043e2d7fa3994f617d569f6376748dfca92889f042d29a2c6cd2966fc",
+    "git_blob": "da5fb7ac99c52249eb95e82db4c246d4016e4565"
+  },
+  "exact_replace": {
+    "old": "rows=[{'path:i.name,**pin(archive.extractfile(i).read())} for i in archive]",
+    "new": "rows=[{'path':i.name,**pin(archive.extractfile(i).read())} for i in archive]"
+  },
+  "full_inverse_recovers_before": true,
+  "original_data_job": "1a242b882ad-e37d-b330",
+  "original_terminal": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"at_unix_ms\": 1796415719066,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 1,\n  \"job_id\": \"1a242b882ad-e37d-b330\",\n  \"launch_nonce\": \"2f6b32f51dccaf2e8d04f8be2fb67ca6\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 185,\n      \"stored\": 185\n    },\n    \"stdout\": {\n      \"seen\": 0,\n      \"stored\": 0\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"failed\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "original_complete_streams": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job_id\": \"1a242b882ad-e37d-b330\",\n  \"stderr\": {\n    \"bytes_hex\": \"202046696c6520223c737472696e673e222c206c696e65203135380a20202020726f77733d5b7b27706174683a692e6e616d652c2a2a70696e28617263686976652e6578747261637466696c652869292e726561642829297d20666f72206920696e20617263686976655d0a20202020202020202020205e0a53796e7461784572726f723a20756e7465726d696e6174656420737472696e67206c69746572616c20286465746563746564206174206c696e6520313538290a\",\n    \"eof\": true,\n    \"next_offset\": 185,\n    \"offset\": 0,\n    \"size\": 185,\n    \"text\": \"  File \\\"<string>\\\", line 158\\n    rows=[{'path:i.name,**pin(archive.extractfile(i).read())} for i in archive]\\n           ^\\nSyntaxError: unterminated string literal (detected at line 158)\\n\"\n  },\n  \"stdout\": {\n    \"bytes_hex\": \"\",\n    \"eof\": true,\n    \"next_offset\": 0,\n    \"offset\": 0,\n    \"size\": 0,\n    \"text\": \"\"\n  }\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "original_outcome": "SyntaxError before any reader instruction executed; zero stdout, 185 original stderr bytes",
+  "native_rerun": false,
+  "native_result_unchanged": true
+}
