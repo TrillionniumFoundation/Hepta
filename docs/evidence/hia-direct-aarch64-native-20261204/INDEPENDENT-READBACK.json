@@ -1,0 +1,3398 @@
+{
+  "all_object_and_elf_bytes_checked": true,
+  "all_terminal_echild": true,
+  "artifact_id": 15841470474,
+  "commands": 140,
+  "deliberate_observer_negatives": 2,
+  "direct_elf_execution_argv_checked": true,
+  "elapsed_ns": 17832413714,
+  "expected_trap_processes": 25,
+  "head": "7c8ab109a90ef91361fef325013355bfa8e96462",
+  "host": {
+    "boot_id_sha256": "093987092db88aa80d7236eb9647648422b7da025082f8939368d45c2d52de50",
+    "byteorder": "little",
+    "hardware_attestation_claim": false,
+    "machine": "aarch64",
+    "physical_device_claim": false,
+    "pointer_bytes": 8,
+    "python": {
+      "bytes": 72272,
+      "path": "/opt/hostedtoolcache/Python/3.12.16/arm64/bin/python3.12",
+      "physical": {
+        "st_ctime_ns": 1795989977892618273,
+        "st_dev": 2049,
+        "st_gid": 1000,
+        "st_ino": 2684175,
+        "st_mode": 33279,
+        "st_mtime_ns": 1795988307101776244,
+        "st_nlink": 1,
+        "st_size": 72272,
+        "st_uid": 1001
+      },
+      "sha256": "984b1dc570d5839d7b6cca7edc5399af9f3e52334452897864ce0e711052a07a"
+    },
+    "python_elf_machine": 183,
+    "runner_environment": {
+      "GITHUB_RUN_ATTEMPT": "1",
+      "GITHUB_RUN_ID": "47333204806",
+      "GITHUB_SHA": "7c8ab109a90ef91361fef325013355bfa8e96462",
+      "RUNNER_ARCH": "ARM64",
+      "RUNNER_ENVIRONMENT": "github-hosted",
+      "RUNNER_NAME": "GitHub Actions 1000503953",
+      "RUNNER_OS": "Linux"
+    },
+    "system": "Linux",
+    "uname": [
+      "Linux",
+      "runnervm8zzg9",
+      "7.0.0-1020-azure",
+      "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026",
+      "aarch64",
+      "aarch64"
+    ]
+  },
+  "installed_release_qualified": false,
+  "job_id": 145041871823,
+  "loaded_machine_code_proved": false,
+  "native_scenarios": 34,
+  "original_report": {
+    "bytes": 522721,
+    "sha256": "501dbfb917b5369bdee0739bdf237b199d0e28d265ec8b68bf6d81f7fb5ff580"
+  },
+  "passed": true,
+  "physical_device_qualified": false,
+  "positive_abi_calls": 354,
+  "results": [
+    {
+      "counters": [
+        [
+          4,
+          4,
+          0,
+          1
+        ]
+      ],
+      "elf": {
+        "entry": 4235684,
+        "functions": {
+          "_start": {
+            "address": 4235684,
+            "bytes": 1960,
+            "sha256": "4a9be86b4ea054c9810f4e908a7a847d7e55e95c5c418f42483b30f93e2331ea"
+          },
+          "abort": {
+            "address": 4235252,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "bool_gate": {
+            "address": 4233696,
+            "bytes": 108,
+            "sha256": "2328181cea84a8092b4215663ab35b8ac8f2f9f5a410a5cdf53109a7d6f2b709"
+          },
+          "call_nine": {
+            "address": 4234472,
+            "bytes": 228,
+            "sha256": "c6590592593740830c10728453a31d949290b3d393486eb694b0ec55ca5ea897"
+          },
+          "calloc": {
+            "address": 4235588,
+            "bytes": 96,
+            "sha256": "27dc9beb77e4abcba12ce885b6cc25bba8290085473988cb49204c76cd7a6986"
+          },
+          "cast_i8_u64": {
+            "address": 4234164,
+            "bytes": 80,
+            "sha256": "5c9db6de1337b97ac1dae2b2b60c130c860599e29446d873328a3f66f6762e95"
+          },
+          "edge_swap": {
+            "address": 4234700,
+            "bytes": 96,
+            "sha256": "51744fcbf9ec1062df9cc86522ff62aad1cba9e9277548aefdb5b6958542cb77"
+          },
+          "fill_sum": {
+            "address": 4233500,
+            "bytes": 92,
+            "sha256": "624dd68291c69849065b031a02b86712c42f6a29c97a8e3286ac051b7988eb28"
+          },
+          "free": {
+            "address": 4235360,
+            "bytes": 68,
+            "sha256": "245b5693c048b3949ac001ec88d20d5a64982bc6453deb2442480bec149fd9d4"
+          },
+          "int_add_wrap_u32": {
+            "address": 4233888,
+            "bytes": 108,
+            "sha256": "0c5b2324bb3ea9c8a9cbc15b8e21196171795afeea7fb1f0daeb42e1a1448782"
+          },
+          "int_div_checked_i64": {
+            "address": 4233996,
+            "bytes": 84,
+            "sha256": "c50b9326486a682074f05f7615c14daea3280452d5a8e101b4f986c48364f0f3"
+          },
+          "int_shr_checked_i64": {
+            "address": 4234080,
+            "bytes": 84,
+            "sha256": "6149c559c79bec5f00c411e2bf13e394e2c341263b1162a96edaa9f5e6256030"
+          },
+          "malloc": {
+            "address": 4235264,
+            "bytes": 88,
+            "sha256": "618987ea0248ef97fcaa483987a871014196d6abd7c037c2997b0b3244cc8075"
+          },
+          "memcpy": {
+            "address": 4235472,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4235504,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4235428,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "nine_arguments": {
+            "address": 4234244,
+            "bytes": 228,
+            "sha256": "80664255ef1e8845ddd0e0144a5c20b8bed734ce4d0ebcf8ca5bb9ec2fcb2db1"
+          },
+          "scalar_mix": {
+            "address": 4233592,
+            "bytes": 104,
+            "sha256": "7c818bf1857b3b5747dc0f055148f79961378a4e928b758dcc3468bc622807a6"
+          },
+          "try_capacity": {
+            "address": 4234796,
+            "bytes": 72,
+            "sha256": "a301392abe7aa37d7edc6321abc96e3435f95a4b10b788ee6bee49134cfb4ad2"
+          },
+          "tuple_call": {
+            "address": 4233804,
+            "bytes": 84,
+            "sha256": "0b3684e789f3378eb8f815e2013bbae7539aff1a6c4f1f4ac60e04969ac80c6f"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            43408,
+            43408,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 56072,
+        "sha256": "1b3e6fa6b0b362201f7f37839e81666e15e5b0db6baff222a96ce64bb0d3b830"
+      },
+      "name": "abi-matrix-single",
+      "object_sha256": "8862dca983461e65afb68de48b58c422e6ff31f5122f1db4ce25d0af4d8e2502",
+      "observed_values": 27,
+      "returncode": 0
+    },
+    {
+      "counters": [
+        [
+          4,
+          4,
+          0,
+          1
+        ]
+      ],
+      "elf": {
+        "entry": 4235828,
+        "functions": {
+          "_start": {
+            "address": 4235828,
+            "bytes": 2068,
+            "sha256": "7dcb76ff699701682fa7a25976adf7aa3697edf3fe6bc201ea08f45df94d7450"
+          },
+          "abort": {
+            "address": 4235252,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "bool_gate": {
+            "address": 4233696,
+            "bytes": 108,
+            "sha256": "2328181cea84a8092b4215663ab35b8ac8f2f9f5a410a5cdf53109a7d6f2b709"
+          },
+          "call_nine": {
+            "address": 4234472,
+            "bytes": 228,
+            "sha256": "c6590592593740830c10728453a31d949290b3d393486eb694b0ec55ca5ea897"
+          },
+          "calloc": {
+            "address": 4235732,
+            "bytes": 96,
+            "sha256": "02edfc44a6ee220a801655a4b098436b9e3b487ca53c2828380aa78dba9e9742"
+          },
+          "cast_i8_u64": {
+            "address": 4234164,
+            "bytes": 80,
+            "sha256": "5c9db6de1337b97ac1dae2b2b60c130c860599e29446d873328a3f66f6762e95"
+          },
+          "edge_swap": {
+            "address": 4234700,
+            "bytes": 96,
+            "sha256": "51744fcbf9ec1062df9cc86522ff62aad1cba9e9277548aefdb5b6958542cb77"
+          },
+          "fill_sum": {
+            "address": 4233500,
+            "bytes": 92,
+            "sha256": "624dd68291c69849065b031a02b86712c42f6a29c97a8e3286ac051b7988eb28"
+          },
+          "free": {
+            "address": 4235440,
+            "bytes": 136,
+            "sha256": "f2ba0eca312fc7c382cb8ea02d427f178b944d3d0a538d48d70380d563ffd85a"
+          },
+          "int_add_wrap_u32": {
+            "address": 4233888,
+            "bytes": 108,
+            "sha256": "0c5b2324bb3ea9c8a9cbc15b8e21196171795afeea7fb1f0daeb42e1a1448782"
+          },
+          "int_div_checked_i64": {
+            "address": 4233996,
+            "bytes": 84,
+            "sha256": "c50b9326486a682074f05f7615c14daea3280452d5a8e101b4f986c48364f0f3"
+          },
+          "int_shr_checked_i64": {
+            "address": 4234080,
+            "bytes": 84,
+            "sha256": "6149c559c79bec5f00c411e2bf13e394e2c341263b1162a96edaa9f5e6256030"
+          },
+          "malloc": {
+            "address": 4235264,
+            "bytes": 168,
+            "sha256": "9f1e903c22272946bbc484ef8c56d74929b158d6ab91099837cc949e112c02fc"
+          },
+          "memcpy": {
+            "address": 4235616,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4235648,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4235584,
+            "bytes": 32,
+            "sha256": "70b916353568ee5f74fc867fa0e63bb53fa1322ef65ebd59f3257f87e0a564c3"
+          },
+          "nine_arguments": {
+            "address": 4234244,
+            "bytes": 228,
+            "sha256": "80664255ef1e8845ddd0e0144a5c20b8bed734ce4d0ebcf8ca5bb9ec2fcb2db1"
+          },
+          "scalar_mix": {
+            "address": 4233592,
+            "bytes": 104,
+            "sha256": "7c818bf1857b3b5747dc0f055148f79961378a4e928b758dcc3468bc622807a6"
+          },
+          "try_capacity": {
+            "address": 4234796,
+            "bytes": 72,
+            "sha256": "a301392abe7aa37d7edc6321abc96e3435f95a4b10b788ee6bee49134cfb4ad2"
+          },
+          "tuple_call": {
+            "address": 4233804,
+            "bytes": 84,
+            "sha256": "0b3684e789f3378eb8f815e2013bbae7539aff1a6c4f1f4ac60e04969ac80c6f"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            43656,
+            43656,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            32800,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 56424,
+        "sha256": "ab99c485d0bc8c831f4c685a4ffa9dec72476e435169ada57a59c56a013e6798"
+      },
+      "name": "abi-matrix-multi",
+      "object_sha256": "8862dca983461e65afb68de48b58c422e6ff31f5122f1db4ce25d0af4d8e2502",
+      "observed_values": 27,
+      "returncode": 0
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4235684,
+        "functions": {
+          "_start": {
+            "address": 4235684,
+            "bytes": 1960,
+            "sha256": "4a9be86b4ea054c9810f4e908a7a847d7e55e95c5c418f42483b30f93e2331ea"
+          },
+          "abort": {
+            "address": 4235252,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "bool_gate": {
+            "address": 4233696,
+            "bytes": 108,
+            "sha256": "2328181cea84a8092b4215663ab35b8ac8f2f9f5a410a5cdf53109a7d6f2b709"
+          },
+          "call_nine": {
+            "address": 4234472,
+            "bytes": 228,
+            "sha256": "c6590592593740830c10728453a31d949290b3d393486eb694b0ec55ca5ea897"
+          },
+          "calloc": {
+            "address": 4235588,
+            "bytes": 96,
+            "sha256": "27dc9beb77e4abcba12ce885b6cc25bba8290085473988cb49204c76cd7a6986"
+          },
+          "cast_i8_u64": {
+            "address": 4234164,
+            "bytes": 80,
+            "sha256": "5c9db6de1337b97ac1dae2b2b60c130c860599e29446d873328a3f66f6762e95"
+          },
+          "edge_swap": {
+            "address": 4234700,
+            "bytes": 96,
+            "sha256": "51744fcbf9ec1062df9cc86522ff62aad1cba9e9277548aefdb5b6958542cb77"
+          },
+          "fill_sum": {
+            "address": 4233500,
+            "bytes": 92,
+            "sha256": "624dd68291c69849065b031a02b86712c42f6a29c97a8e3286ac051b7988eb28"
+          },
+          "free": {
+            "address": 4235360,
+            "bytes": 68,
+            "sha256": "245b5693c048b3949ac001ec88d20d5a64982bc6453deb2442480bec149fd9d4"
+          },
+          "int_add_wrap_u32": {
+            "address": 4233888,
+            "bytes": 108,
+            "sha256": "0c5b2324bb3ea9c8a9cbc15b8e21196171795afeea7fb1f0daeb42e1a1448782"
+          },
+          "int_div_checked_i64": {
+            "address": 4233996,
+            "bytes": 84,
+            "sha256": "c50b9326486a682074f05f7615c14daea3280452d5a8e101b4f986c48364f0f3"
+          },
+          "int_shr_checked_i64": {
+            "address": 4234080,
+            "bytes": 84,
+            "sha256": "6149c559c79bec5f00c411e2bf13e394e2c341263b1162a96edaa9f5e6256030"
+          },
+          "malloc": {
+            "address": 4235264,
+            "bytes": 88,
+            "sha256": "618987ea0248ef97fcaa483987a871014196d6abd7c037c2997b0b3244cc8075"
+          },
+          "memcpy": {
+            "address": 4235472,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4235504,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4235428,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "nine_arguments": {
+            "address": 4234244,
+            "bytes": 228,
+            "sha256": "80664255ef1e8845ddd0e0144a5c20b8bed734ce4d0ebcf8ca5bb9ec2fcb2db1"
+          },
+          "scalar_mix": {
+            "address": 4233592,
+            "bytes": 104,
+            "sha256": "7c818bf1857b3b5747dc0f055148f79961378a4e928b758dcc3468bc622807a6"
+          },
+          "try_capacity": {
+            "address": 4234796,
+            "bytes": 72,
+            "sha256": "a301392abe7aa37d7edc6321abc96e3435f95a4b10b788ee6bee49134cfb4ad2"
+          },
+          "tuple_call": {
+            "address": 4233804,
+            "bytes": 84,
+            "sha256": "0b3684e789f3378eb8f815e2013bbae7539aff1a6c4f1f4ac60e04969ac80c6f"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            43408,
+            43408,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 56072,
+        "sha256": "acce5348ff34af645dcebab912aaf1b4b25d57f401793e7f74aee93fb9f26aad"
+      },
+      "name": "wrong-sum-rejected",
+      "object_sha256": "5c2194aa6247b4180163c5c42ed28123edada1d0e1cc2b0709eff34da82fe5a3",
+      "observed_values": 1,
+      "returncode": 11
+    },
+    {
+      "counters": [
+        [
+          4,
+          0,
+          4,
+          1
+        ]
+      ],
+      "elf": {
+        "entry": 4235700,
+        "functions": {
+          "_start": {
+            "address": 4235700,
+            "bytes": 2068,
+            "sha256": "69c346d0e94dbfe0adfdc86d47b1b44591d43945e99caca14f81d83824865111"
+          },
+          "abort": {
+            "address": 4235252,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "bool_gate": {
+            "address": 4233696,
+            "bytes": 108,
+            "sha256": "2328181cea84a8092b4215663ab35b8ac8f2f9f5a410a5cdf53109a7d6f2b709"
+          },
+          "call_nine": {
+            "address": 4234472,
+            "bytes": 228,
+            "sha256": "c6590592593740830c10728453a31d949290b3d393486eb694b0ec55ca5ea897"
+          },
+          "calloc": {
+            "address": 4235604,
+            "bytes": 96,
+            "sha256": "0016ba4ce4541c7b0d6f035201985390498a72ba2be694bf3f96fca874049751"
+          },
+          "cast_i8_u64": {
+            "address": 4234164,
+            "bytes": 80,
+            "sha256": "5c9db6de1337b97ac1dae2b2b60c130c860599e29446d873328a3f66f6762e95"
+          },
+          "edge_swap": {
+            "address": 4234700,
+            "bytes": 96,
+            "sha256": "51744fcbf9ec1062df9cc86522ff62aad1cba9e9277548aefdb5b6958542cb77"
+          },
+          "fill_sum": {
+            "address": 4233500,
+            "bytes": 92,
+            "sha256": "624dd68291c69849065b031a02b86712c42f6a29c97a8e3286ac051b7988eb28"
+          },
+          "free": {
+            "address": 4235440,
+            "bytes": 4,
+            "sha256": "110f46b5b35c069160560c6ad6786f647dd44e8760a52a46fc22dbbcd7630b91"
+          },
+          "int_add_wrap_u32": {
+            "address": 4233888,
+            "bytes": 108,
+            "sha256": "0c5b2324bb3ea9c8a9cbc15b8e21196171795afeea7fb1f0daeb42e1a1448782"
+          },
+          "int_div_checked_i64": {
+            "address": 4233996,
+            "bytes": 84,
+            "sha256": "c50b9326486a682074f05f7615c14daea3280452d5a8e101b4f986c48364f0f3"
+          },
+          "int_shr_checked_i64": {
+            "address": 4234080,
+            "bytes": 84,
+            "sha256": "6149c559c79bec5f00c411e2bf13e394e2c341263b1162a96edaa9f5e6256030"
+          },
+          "malloc": {
+            "address": 4235264,
+            "bytes": 168,
+            "sha256": "9f1e903c22272946bbc484ef8c56d74929b158d6ab91099837cc949e112c02fc"
+          },
+          "memcpy": {
+            "address": 4235488,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4235520,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4235444,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "nine_arguments": {
+            "address": 4234244,
+            "bytes": 228,
+            "sha256": "80664255ef1e8845ddd0e0144a5c20b8bed734ce4d0ebcf8ca5bb9ec2fcb2db1"
+          },
+          "scalar_mix": {
+            "address": 4233592,
+            "bytes": 104,
+            "sha256": "7c818bf1857b3b5747dc0f055148f79961378a4e928b758dcc3468bc622807a6"
+          },
+          "try_capacity": {
+            "address": 4234796,
+            "bytes": 72,
+            "sha256": "a301392abe7aa37d7edc6321abc96e3435f95a4b10b788ee6bee49134cfb4ad2"
+          },
+          "tuple_call": {
+            "address": 4233804,
+            "bytes": 84,
+            "sha256": "0b3684e789f3378eb8f815e2013bbae7539aff1a6c4f1f4ac60e04969ac80c6f"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            43528,
+            43528,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            32800,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 56296,
+        "sha256": "3cbe4212909c32b4d8921508cf0b5b8cc263237e490ff27acde67f6545431c07"
+      },
+      "name": "unreleased-runtime-rejected",
+      "object_sha256": "8862dca983461e65afb68de48b58c422e6ff31f5122f1db4ce25d0af4d8e2502",
+      "observed_values": 27,
+      "returncode": 38
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4234020,
+        "functions": {
+          "_start": {
+            "address": 4234020,
+            "bytes": 484,
+            "sha256": "a1ca0f44a0bdf1cd0a7b214767aa1008d79845c43c14989fa31c2322793b28fd"
+          },
+          "abort": {
+            "address": 4233584,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "bounds_trap": {
+            "address": 4233500,
+            "bytes": 80,
+            "sha256": "e1983e3f96f36d36cd4636a661ddaa21b002a7e0d6a35bf01d61ea36fca189a9"
+          },
+          "calloc": {
+            "address": 4233924,
+            "bytes": 96,
+            "sha256": "eb1e037c3d77a53a96deb23b89e98914f69333e4d2b1dff368a70480a637e13c"
+          },
+          "free": {
+            "address": 4233696,
+            "bytes": 68,
+            "sha256": "a108af6767553677f06578cb5767f1e5d7c684cc41c6711031b4b72240e17ac3"
+          },
+          "malloc": {
+            "address": 4233600,
+            "bytes": 88,
+            "sha256": "d411278773984568cd456ff0e30b5023aedf289289b864b48da7cc7b49b278fd"
+          },
+          "memcpy": {
+            "address": 4233808,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4233840,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4233764,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            40240,
+            40240,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 52456,
+        "sha256": "d2cee8812eddb62f58daeca25e1d5a1fd6c7ffe277a58fecdb9f0b84d4d40d21"
+      },
+      "name": "bounds-trap",
+      "object_sha256": "c36288c9261cb31c3ce8f70c0ca97bfebc2bf563df816a70724c3bacc5e8d702",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [
+        [
+          162,
+          162,
+          0,
+          0
+        ]
+      ],
+      "elf": {
+        "entry": 4203284,
+        "functions": {
+          "_start": {
+            "address": 4203284,
+            "bytes": 9364,
+            "sha256": "2f6cbe3a2bc056c0c409ddf2468e270e02d143fa6e28cfbbab49910bc2cd325d"
+          },
+          "abort": {
+            "address": 4202852,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4203188,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202960,
+            "bytes": 68,
+            "sha256": "5a508ffb60ba3507025bdb03879a1ccff0ed925af7ac47303c9c79ecd00017f9"
+          },
+          "load_be": {
+            "address": 4202156,
+            "bytes": 108,
+            "sha256": "19473df476e84a69f6b86ae4ca6a81195cba0c937fcd28e02033209d291d661c"
+          },
+          "load_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "038f8193b1e89f2de77a461222a4c863739201f510b9b6befa90b64efc413e28"
+          },
+          "malloc": {
+            "address": 4202864,
+            "bytes": 88,
+            "sha256": "ba788d8f1c247614bd8342832b94b1ba839056bb9240e6d75683fec20dc5ae7e"
+          },
+          "memcpy": {
+            "address": 4203072,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4203104,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4203028,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_be": {
+            "address": 4202372,
+            "bytes": 108,
+            "sha256": "91ce547810be57b4a10b5ba5c3e5b75ca2fe20a3843b36d9553d69aa8a5da967"
+          },
+          "store_le": {
+            "address": 4202264,
+            "bytes": 108,
+            "sha256": "cadc1fa27a3ffe8e010c5a8de72de934a96e1a34fea6c7f03f0ed54823e23ed5"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            18408,
+            18408,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 19968,
+        "sha256": "b26274e5cb0ae695f0aa180be4dcbbe4c0cb51cbd559c6f500f39fd3869bc480"
+      },
+      "name": "word-memory-values",
+      "object_sha256": "8d483a3ca0e6c9dcd9244eefea5efdf4351d95fc5d8aba3d267d2d9154299d11",
+      "observed_values": 162,
+      "returncode": 0
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "2cb05a0f09de48e9e49893f055d4a170711baba72e5a3f8252a53681677a26f1"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "038f8193b1e89f2de77a461222a4c863739201f510b9b6befa90b64efc413e28"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "8d3815a15efb5411de989723256b817214b1204cd46d6dbcfa0f1c07e97f398c"
+      },
+      "name": "word-trap-le-load-0",
+      "object_sha256": "16b4a6141fd1cc1744eeefa0fa59be9b8e7763d03656a8be9eac514c0ead05d8",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "2cb05a0f09de48e9e49893f055d4a170711baba72e5a3f8252a53681677a26f1"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "f3ac44eb4187a8c33f073b5d500664eed57b14306a825e0e64a7d57d9826bdf4"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "2784aeb38c03e4e2674573b1578f207aaaa9080515fb06d90e76a8fc601e74a0"
+      },
+      "name": "word-trap-le-store-0",
+      "object_sha256": "13456c6fde365beef880887207f171c6e0e40169427c95a48f2fc9009f2cf827",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "2fa86dbd51126cc156432038628a5e1b5c2349880d180f275f895098d866073e"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "038f8193b1e89f2de77a461222a4c863739201f510b9b6befa90b64efc413e28"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "bb701cea59d11564ec6927a2fbc0b8b6c9f0c7a94b36fe602b4907384feb893e"
+      },
+      "name": "word-trap-le-load-1",
+      "object_sha256": "16b4a6141fd1cc1744eeefa0fa59be9b8e7763d03656a8be9eac514c0ead05d8",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "2fa86dbd51126cc156432038628a5e1b5c2349880d180f275f895098d866073e"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "f3ac44eb4187a8c33f073b5d500664eed57b14306a825e0e64a7d57d9826bdf4"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "d749d12c40adafc47f338598b7eade250923cb27e682de8d89fa2f3afbba85a0"
+      },
+      "name": "word-trap-le-store-1",
+      "object_sha256": "13456c6fde365beef880887207f171c6e0e40169427c95a48f2fc9009f2cf827",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "629a74fcebd73b3bb62dc44abc605aef415b8e1dba4916137ff41e9a79cdbb79"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "038f8193b1e89f2de77a461222a4c863739201f510b9b6befa90b64efc413e28"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "7f17d659e6d7e813a2892b3931ab80037faf3dbb3fa87c57743930be8f846cf7"
+      },
+      "name": "word-trap-le-load-2",
+      "object_sha256": "16b4a6141fd1cc1744eeefa0fa59be9b8e7763d03656a8be9eac514c0ead05d8",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "629a74fcebd73b3bb62dc44abc605aef415b8e1dba4916137ff41e9a79cdbb79"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "f3ac44eb4187a8c33f073b5d500664eed57b14306a825e0e64a7d57d9826bdf4"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "3b2aec6ac0bd6a5f6869f9a45b3d80eefc912b3e72b1f8c5aec07d0b9e9f0c39"
+      },
+      "name": "word-trap-le-store-2",
+      "object_sha256": "13456c6fde365beef880887207f171c6e0e40169427c95a48f2fc9009f2cf827",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "b101c50f1134cdc642c525bd303318a7c96c6b7ad3f000ea7f51779d795316d6"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "038f8193b1e89f2de77a461222a4c863739201f510b9b6befa90b64efc413e28"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "398da40e0173f54ce41aaf9e473995022446a130da10eb13bff17e6c862131c2"
+      },
+      "name": "word-trap-le-load-3",
+      "object_sha256": "16b4a6141fd1cc1744eeefa0fa59be9b8e7763d03656a8be9eac514c0ead05d8",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "b101c50f1134cdc642c525bd303318a7c96c6b7ad3f000ea7f51779d795316d6"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "f3ac44eb4187a8c33f073b5d500664eed57b14306a825e0e64a7d57d9826bdf4"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "d85e43149463dc21b23eee65fe401a635dcc4ff90d23295bfbdd2307bb2682b7"
+      },
+      "name": "word-trap-le-store-3",
+      "object_sha256": "13456c6fde365beef880887207f171c6e0e40169427c95a48f2fc9009f2cf827",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "96354a117b14eb98e71679c79c65e0c3e972d2a65365bf42a2bc6cd59834c5d3"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "038f8193b1e89f2de77a461222a4c863739201f510b9b6befa90b64efc413e28"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "c36182b6789cede1dda3e3626b3df534fdfc9bb639f2b00e06ba8999f7ebcc70"
+      },
+      "name": "word-trap-le-load-4",
+      "object_sha256": "16b4a6141fd1cc1744eeefa0fa59be9b8e7763d03656a8be9eac514c0ead05d8",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "96354a117b14eb98e71679c79c65e0c3e972d2a65365bf42a2bc6cd59834c5d3"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "f3ac44eb4187a8c33f073b5d500664eed57b14306a825e0e64a7d57d9826bdf4"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "99c748686637327095349925be85943f2849f781ae3717c75da859d2c7e1fa8e"
+      },
+      "name": "word-trap-le-store-4",
+      "object_sha256": "13456c6fde365beef880887207f171c6e0e40169427c95a48f2fc9009f2cf827",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "26cc577b0c57a57ac8778ac6f201e90fde28af20690fbf0cd237517737e348a5"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "038f8193b1e89f2de77a461222a4c863739201f510b9b6befa90b64efc413e28"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "a165b61a78c912a1ba19040c136c9eb44dd1bcd440fa873b37b210652d03371e"
+      },
+      "name": "word-trap-le-load-5",
+      "object_sha256": "16b4a6141fd1cc1744eeefa0fa59be9b8e7763d03656a8be9eac514c0ead05d8",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "26cc577b0c57a57ac8778ac6f201e90fde28af20690fbf0cd237517737e348a5"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_le": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "f3ac44eb4187a8c33f073b5d500664eed57b14306a825e0e64a7d57d9826bdf4"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "75149218098e073ba2ddaaab7236227870c6482f4ed547d6bfec82621a4ba1f4"
+      },
+      "name": "word-trap-le-store-5",
+      "object_sha256": "13456c6fde365beef880887207f171c6e0e40169427c95a48f2fc9009f2cf827",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "2cb05a0f09de48e9e49893f055d4a170711baba72e5a3f8252a53681677a26f1"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "76232e1c07b576980e4cf3b6d6c5159fbdd04d2f454a0477879be06de5b6e23f"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "4d5aaef67ada9ace1d8b57c4a3e32e1d52a6b0785e8558f55b8eee9ab246754f"
+      },
+      "name": "word-trap-be-load-0",
+      "object_sha256": "4bcf74a09e0c424dfc9aeb92f5c64321ad03c87f61acc7eb883e58d74eb2f65e",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "2cb05a0f09de48e9e49893f055d4a170711baba72e5a3f8252a53681677a26f1"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "3d3b12aaca04874497c116ddb21243d43d2bc3e31889c35e8e0db3c034911909"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "4b21e0f506255632fc9527a11a95147221d27c1373a92e4d23bf68ebc3db73be"
+      },
+      "name": "word-trap-be-store-0",
+      "object_sha256": "3e5dfe5e2f6c99584e7bf87c1f95c3f94b7d3f345cdad9e6d2fa5f57f31a7323",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "2fa86dbd51126cc156432038628a5e1b5c2349880d180f275f895098d866073e"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "76232e1c07b576980e4cf3b6d6c5159fbdd04d2f454a0477879be06de5b6e23f"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "a4dedaa4d38f60418988bb9109a3f4cd014bc9ffdb4059aa569e8f9a89659deb"
+      },
+      "name": "word-trap-be-load-1",
+      "object_sha256": "4bcf74a09e0c424dfc9aeb92f5c64321ad03c87f61acc7eb883e58d74eb2f65e",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "2fa86dbd51126cc156432038628a5e1b5c2349880d180f275f895098d866073e"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "3d3b12aaca04874497c116ddb21243d43d2bc3e31889c35e8e0db3c034911909"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "dc5a748b55541d89f86de348320605af359d6af6f871e1d7ffd1a7256382074a"
+      },
+      "name": "word-trap-be-store-1",
+      "object_sha256": "3e5dfe5e2f6c99584e7bf87c1f95c3f94b7d3f345cdad9e6d2fa5f57f31a7323",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "629a74fcebd73b3bb62dc44abc605aef415b8e1dba4916137ff41e9a79cdbb79"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "76232e1c07b576980e4cf3b6d6c5159fbdd04d2f454a0477879be06de5b6e23f"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "583762afff2bc3ff0027c8cc4ad4746031884dbc67474129a36d9907f8729370"
+      },
+      "name": "word-trap-be-load-2",
+      "object_sha256": "4bcf74a09e0c424dfc9aeb92f5c64321ad03c87f61acc7eb883e58d74eb2f65e",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "629a74fcebd73b3bb62dc44abc605aef415b8e1dba4916137ff41e9a79cdbb79"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "3d3b12aaca04874497c116ddb21243d43d2bc3e31889c35e8e0db3c034911909"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "75c1ee85b645bcd43fa47664666859cb80d33662c9fa6ccd030bf067dd96313f"
+      },
+      "name": "word-trap-be-store-2",
+      "object_sha256": "3e5dfe5e2f6c99584e7bf87c1f95c3f94b7d3f345cdad9e6d2fa5f57f31a7323",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "b101c50f1134cdc642c525bd303318a7c96c6b7ad3f000ea7f51779d795316d6"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "76232e1c07b576980e4cf3b6d6c5159fbdd04d2f454a0477879be06de5b6e23f"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "0b1596be10a351bbc6973a1d4a31f24590d171794228af41506bff34609b732a"
+      },
+      "name": "word-trap-be-load-3",
+      "object_sha256": "4bcf74a09e0c424dfc9aeb92f5c64321ad03c87f61acc7eb883e58d74eb2f65e",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "b101c50f1134cdc642c525bd303318a7c96c6b7ad3f000ea7f51779d795316d6"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "3d3b12aaca04874497c116ddb21243d43d2bc3e31889c35e8e0db3c034911909"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "ee07ae7356dd42080272ce4fce27b6977fe460e023860e9f5f0ad4eec6d38d6c"
+      },
+      "name": "word-trap-be-store-3",
+      "object_sha256": "3e5dfe5e2f6c99584e7bf87c1f95c3f94b7d3f345cdad9e6d2fa5f57f31a7323",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "96354a117b14eb98e71679c79c65e0c3e972d2a65365bf42a2bc6cd59834c5d3"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "76232e1c07b576980e4cf3b6d6c5159fbdd04d2f454a0477879be06de5b6e23f"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "c27ec330dd01a74f720985d327393e3a41e8bcffc68d74939440d322f3c6ebf2"
+      },
+      "name": "word-trap-be-load-4",
+      "object_sha256": "4bcf74a09e0c424dfc9aeb92f5c64321ad03c87f61acc7eb883e58d74eb2f65e",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "96354a117b14eb98e71679c79c65e0c3e972d2a65365bf42a2bc6cd59834c5d3"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "3d3b12aaca04874497c116ddb21243d43d2bc3e31889c35e8e0db3c034911909"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "4e20df52f339e8b193eb4c1380289c65e947d2f840085dccff92a3e9a7404664"
+      },
+      "name": "word-trap-be-store-4",
+      "object_sha256": "3e5dfe5e2f6c99584e7bf87c1f95c3f94b7d3f345cdad9e6d2fa5f57f31a7323",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "26cc577b0c57a57ac8778ac6f201e90fde28af20690fbf0cd237517737e348a5"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "load_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "76232e1c07b576980e4cf3b6d6c5159fbdd04d2f454a0477879be06de5b6e23f"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "a62c8fd764982698cce58d39fe40823693e703ee70635b7c56bc2adf7c8bc62e"
+      },
+      "name": "word-trap-be-load-5",
+      "object_sha256": "4bcf74a09e0c424dfc9aeb92f5c64321ad03c87f61acc7eb883e58d74eb2f65e",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [],
+      "elf": {
+        "entry": 4202596,
+        "functions": {
+          "_start": {
+            "address": 4202596,
+            "bytes": 492,
+            "sha256": "26cc577b0c57a57ac8778ac6f201e90fde28af20690fbf0cd237517737e348a5"
+          },
+          "abort": {
+            "address": 4202160,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4202500,
+            "bytes": 96,
+            "sha256": "84cc33c7a61a9413dc3f024ffd60ffba003959d55e9a2160eb1faceeb013cea4"
+          },
+          "free": {
+            "address": 4202272,
+            "bytes": 68,
+            "sha256": "1d0110424c6689586380501e7cf5c1501be9ef42f0d8ea987708c7b9bc83fdcc"
+          },
+          "malloc": {
+            "address": 4202176,
+            "bytes": 88,
+            "sha256": "07a592a736fba78c6672dfcf8912946a165b0bf1c7e1dc36b63e1101f0c0ec6c"
+          },
+          "memcpy": {
+            "address": 4202384,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4202416,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4202340,
+            "bytes": 36,
+            "sha256": "f6371e1926209a49838af154f35d6521da27a517619a76c95d53c768bab96a08"
+          },
+          "store_be": {
+            "address": 4202048,
+            "bytes": 108,
+            "sha256": "3d3b12aaca04874497c116ddb21243d43d2bc3e31889c35e8e0db3c034911909"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            8824,
+            8824,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            4112,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 10248,
+        "sha256": "8db3cf4d06a1cfa5d63005350b867071a15608fb22ae27c2700e0b741eceea9b"
+      },
+      "name": "word-trap-be-store-5",
+      "object_sha256": "3e5dfe5e2f6c99584e7bf87c1f95c3f94b7d3f345cdad9e6d2fa5f57f31a7323",
+      "observed_values": 0,
+      "returncode": 134
+    },
+    {
+      "counters": [
+        [
+          96,
+          96,
+          0,
+          18
+        ]
+      ],
+      "elf": {
+        "entry": 4203332,
+        "functions": {
+          "_start": {
+            "address": 4203332,
+            "bytes": 2268,
+            "sha256": "4b5e941f6283d890388e597cabca12b5ba14a38bf2bbef95a0bfe85b040aa56d"
+          },
+          "abort": {
+            "address": 4202756,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4203236,
+            "bytes": 96,
+            "sha256": "597f65d5c5f7be8e0306ec3ef7e20f913f2582661c3460ec988c5d347db02044"
+          },
+          "chain_cancel": {
+            "address": 4202004,
+            "bytes": 80,
+            "sha256": "d38abff02930a5ed17f424ea0c3386d30bf0ab911800f16d5b62f85998046926"
+          },
+          "chain_checksum": {
+            "address": 4201932,
+            "bytes": 72,
+            "sha256": "84e345f9869d66c08fb683b60d5f9f32462b685abdcf81f7475aa3089fc39ed3"
+          },
+          "chain_empty_payloads": {
+            "address": 4202224,
+            "bytes": 80,
+            "sha256": "c2f214b740e1496223aec97e0e6d49aedf5f31c9056ead8a4d84239a82e276d3"
+          },
+          "chain_empty_pop": {
+            "address": 4202156,
+            "bytes": 68,
+            "sha256": "3181a6d4e1ca1157b2c7bb6b38181a062aebfc430fbece3ba2e3f425b2c49234"
+          },
+          "chain_head_update": {
+            "address": 4202084,
+            "bytes": 72,
+            "sha256": "12b0d44b8791e6786993979536a2891737d7523dd599182e8f0749fb43eb754d"
+          },
+          "chain_recover": {
+            "address": 4202304,
+            "bytes": 72,
+            "sha256": "ea1098d82033da02ef63fda61060cd2ea74db4b624a2c0e7b0abf8c035b186a3"
+          },
+          "free": {
+            "address": 4202944,
+            "bytes": 136,
+            "sha256": "01cea049cc71c6f081e1104998258e533e3b7d286783fc288b263f131d680300"
+          },
+          "malloc": {
+            "address": 4202768,
+            "bytes": 168,
+            "sha256": "cb4f6e8125216b1887c65340fdd11bea834359c263c0455757f3c3200a0765ca"
+          },
+          "memcpy": {
+            "address": 4203120,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4203152,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4203088,
+            "bytes": 32,
+            "sha256": "70b916353568ee5f74fc867fa0e63bb53fa1322ef65ebd59f3257f87e0a564c3"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            11360,
+            11360,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            32800,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 13352,
+        "sha256": "6e850fd9f495b8ebee91ec44a9b8c090a0b017009ddeb1ed59c86aff245663b3"
+      },
+      "name": "recursive-chain-eight-slot",
+      "object_sha256": "1d7154cc4550ee060750bf2fea4c9ec3c00f541206d1a623e11dc6337d274ff5",
+      "observed_values": 38,
+      "returncode": 0
+    },
+    {
+      "counters": [
+        [
+          30,
+          30,
+          0,
+          1
+        ]
+      ],
+      "elf": {
+        "entry": 4206500,
+        "functions": {
+          "_start": {
+            "address": 4206500,
+            "bytes": 1876,
+            "sha256": "a06be67c623d14f8b667b3218c9a6cd7709d7fb16041e6aa9876441a3647e23f"
+          },
+          "abort": {
+            "address": 4205924,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4206404,
+            "bytes": 96,
+            "sha256": "597f65d5c5f7be8e0306ec3ef7e20f913f2582661c3460ec988c5d347db02044"
+          },
+          "entry_mut_cfg": {
+            "address": 4205128,
+            "bytes": 100,
+            "sha256": "e2099a3675b65f3e730624634902c9dec6ca592cc4fb4eea0ad3d67f73692593"
+          },
+          "entry_mut_child": {
+            "address": 4205028,
+            "bytes": 100,
+            "sha256": "26141a716656abf785e8f4577e8d050832733df6495c8b3357bb92dae23dcc2d"
+          },
+          "entry_mut_forward": {
+            "address": 4204928,
+            "bytes": 100,
+            "sha256": "dfe81d44d868305f546fdd9c97678782520b1487e8478495f7b9eab6a9a8edc7"
+          },
+          "entry_mut_recursive": {
+            "address": 4205228,
+            "bytes": 100,
+            "sha256": "9ceaee9d36e7e24db284239e38f225b7a23c2eb65366d3daa7163a63ff083986"
+          },
+          "entry_read_cfg": {
+            "address": 4204728,
+            "bytes": 100,
+            "sha256": "afa9158f8203ad2ea141129c2b0d6f61c5902b0e8f4a24ef9e15d1f5e79d1d44"
+          },
+          "entry_read_child": {
+            "address": 4204628,
+            "bytes": 100,
+            "sha256": "0fdca80be0fb44862ff20f9a389a0ce770124cd595329100f61ba0c1c329467a"
+          },
+          "entry_read_forward": {
+            "address": 4204528,
+            "bytes": 100,
+            "sha256": "aa8b9fab31fcda54d8a43fcbf06b7e8937bb1140359708dc3c9075e4bbe17c22"
+          },
+          "entry_read_recursive": {
+            "address": 4204828,
+            "bytes": 100,
+            "sha256": "728246ba57cd14d44de56962468da22e1c01d99e5e9c448dd445fa807b7c20ab"
+          },
+          "fallible_entry": {
+            "address": 4205484,
+            "bytes": 68,
+            "sha256": "95fbb2e99576d4efc526d8013a816d9833599bef69eb56d831da59628292d31c"
+          },
+          "free": {
+            "address": 4206112,
+            "bytes": 136,
+            "sha256": "01cea049cc71c6f081e1104998258e533e3b7d286783fc288b263f131d680300"
+          },
+          "malloc": {
+            "address": 4205936,
+            "bytes": 168,
+            "sha256": "cb4f6e8125216b1887c65340fdd11bea834359c263c0455757f3c3200a0765ca"
+          },
+          "memcpy": {
+            "address": 4206288,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4206320,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4206256,
+            "bytes": 32,
+            "sha256": "70b916353568ee5f74fc867fa0e63bb53fa1322ef65ebd59f3257f87e0a564c3"
+          },
+          "shared": {
+            "address": 4205328,
+            "bytes": 88,
+            "sha256": "7e33df9089b25ea57061f1a9d745cb13fe6d92b1fe6bde26b7c5d0c979543ba4"
+          },
+          "swapped": {
+            "address": 4205416,
+            "bytes": 68,
+            "sha256": "19ab18b84796dbfe10cea3d33bf2dd8c84ce02aadb71c24ab0f979cf70137522"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            14136,
+            14136,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            32800,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 16888,
+        "sha256": "3d3a395d94aae0d51883b97114a7f30b48f8b481b525b13e2f77f4d7fef52b7f"
+      },
+      "name": "returned-loans-eight-slot",
+      "object_sha256": "05bf84d0c99612b05edbee163e69363171202e4e838f6876288f51a21434ecdd",
+      "observed_values": 28,
+      "returncode": 0
+    },
+    {
+      "counters": [
+        [
+          104,
+          104,
+          0,
+          0
+        ]
+      ],
+      "elf": {
+        "entry": 4237636,
+        "functions": {
+          "_start": {
+            "address": 4237636,
+            "bytes": 2960,
+            "sha256": "79b97c24d1ab801cee65d82cea85f27ecb76cc91c32f3926a7cb0079db254e2d"
+          },
+          "abort": {
+            "address": 4237060,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4237540,
+            "bytes": 96,
+            "sha256": "02edfc44a6ee220a801655a4b098436b9e3b487ca53c2828380aa78dba9e9742"
+          },
+          "digest": {
+            "address": 4236576,
+            "bytes": 104,
+            "sha256": "036bbddf9ceb1cc6363590237549875769c8109b7bf9ba2f27c4515edbc4b2b8"
+          },
+          "free": {
+            "address": 4237248,
+            "bytes": 136,
+            "sha256": "f2ba0eca312fc7c382cb8ea02d427f178b944d3d0a538d48d70380d563ffd85a"
+          },
+          "malloc": {
+            "address": 4237072,
+            "bytes": 168,
+            "sha256": "9f1e903c22272946bbc484ef8c56d74929b158d6ab91099837cc949e112c02fc"
+          },
+          "memcpy": {
+            "address": 4237424,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4237456,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4237392,
+            "bytes": 32,
+            "sha256": "70b916353568ee5f74fc867fa0e63bb53fa1322ef65ebd59f3257f87e0a564c3"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            46360,
+            46360,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            32800,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 48008,
+        "sha256": "6f50d8432ddd1ac03a8bd14d2016841edb3b9ad42f4fa50f04a9d5b0a99a838a"
+      },
+      "name": "shipping-sha256-byte",
+      "object_sha256": "33a6d7c8b49dbf2a7350f5403489adcd9a87b2ef4d030abd1b78b8854a57206f",
+      "observed_values": 36,
+      "returncode": 0
+    },
+    {
+      "counters": [
+        [
+          104,
+          104,
+          0,
+          0
+        ]
+      ],
+      "elf": {
+        "entry": 4235972,
+        "functions": {
+          "_start": {
+            "address": 4235972,
+            "bytes": 2960,
+            "sha256": "a2f6b82026d3d05baeafbab5a84555a1ae10ab8b89d22b477e7a986cc4992d9e"
+          },
+          "abort": {
+            "address": 4235396,
+            "bytes": 12,
+            "sha256": "45d1d45657efc2016002a2fc8c8e77c7a14979f5073f7beb7383efd77567d312"
+          },
+          "calloc": {
+            "address": 4235876,
+            "bytes": 96,
+            "sha256": "02edfc44a6ee220a801655a4b098436b9e3b487ca53c2828380aa78dba9e9742"
+          },
+          "digest": {
+            "address": 4234912,
+            "bytes": 104,
+            "sha256": "0ac984e5a1986f82417017b65bebdd5c023c21248f8d5d18dd160ce310a219d9"
+          },
+          "free": {
+            "address": 4235584,
+            "bytes": 136,
+            "sha256": "f2ba0eca312fc7c382cb8ea02d427f178b944d3d0a538d48d70380d563ffd85a"
+          },
+          "malloc": {
+            "address": 4235408,
+            "bytes": 168,
+            "sha256": "9f1e903c22272946bbc484ef8c56d74929b158d6ab91099837cc949e112c02fc"
+          },
+          "memcpy": {
+            "address": 4235760,
+            "bytes": 32,
+            "sha256": "4329c12bd19882b6f8e7076b8cddc62ff9ddb6fae575278accd31196bdb567ba"
+          },
+          "memmove": {
+            "address": 4235792,
+            "bytes": 84,
+            "sha256": "957a9f3a768eb657c2e87eb859187389caa74c24f48481067d82cf0ddd598039"
+          },
+          "memset": {
+            "address": 4235728,
+            "bytes": 32,
+            "sha256": "70b916353568ee5f74fc867fa0e63bb53fa1322ef65ebd59f3257f87e0a564c3"
+          }
+        },
+        "load_segments": [
+          [
+            1,
+            5,
+            0,
+            4194304,
+            4194304,
+            44696,
+            44696,
+            65536
+          ],
+          [
+            1,
+            6,
+            0,
+            4259840,
+            4259840,
+            0,
+            32800,
+            65536
+          ]
+        ],
+        "no_dynamic_loader": true,
+        "no_final_relocations": true,
+        "non_wx": true,
+        "stack_nonexecutable": true
+      },
+      "final_elf": {
+        "bytes": 46344,
+        "sha256": "1264bdfea8d2b15531037210c1f0854f9f1ddfd1911fb05ba94ae03738bb13c8"
+      },
+      "name": "shipping-sha256-word",
+      "object_sha256": "b3e80b5133a3d98e199a89506581d0fc97035e02945a447ddd8d946993824fb3",
+      "observed_values": 36,
+      "returncode": 0
+    }
+  ],
+  "run_id": 47333204806,
+  "schema": "hia.direct-aarch64-independent-artifact-inspection.v1",
+  "source_before_after_equal": true,
+  "source_bytes": 53205004,
+  "source_files": 3920,
+  "sources_match_candidate_git_blobs": true,
+  "whole_backend_refinement_proved": false
+}
