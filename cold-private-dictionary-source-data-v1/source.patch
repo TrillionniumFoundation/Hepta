@@ -1,0 +1,52 @@
+--- a/tools/hia_cold_codec_loops.py
++++ b/tools/hia_cold_codec_loops.py
+@@ -153,3 +153,38 @@
+     if changed != expected:
+         raise ValueError('private cold codec function set differs')
+     return ast.unparse(ast.fix_missing_locations(tree)) + '\n'
++
++
++# Private-driver-only relation. This does not change the public codec or
++# authorize foreign alias views. The complete original driver admits exactly
++# four MiB of exclusive workspace; slot 8191 ends at 3293190, inside that view.
++# Each word store writes its upper six bytes back unchanged. The dictionary,
++# every clear, the slot selector, positions and all match/encoding checks remain.
++WORD_DICTIONARY_PARENT_SHA256 = '8c15c7099315806b9faf9b1c04078f5ffe24e9cd68a9f68785b173be56d8956f'
++WORD_DICTIONARY_CURRENT_SHA256 = '0b9197d2a82f00cf624fba4c2871ad54fc7aa04c4cd65142dd2c7d8cabeb918b'
++_WORD_DICTIONARY_BEFORE = '        previous = byte(w, at) | byte(w, at + 1) << 8\n        store(w, at, pos + 1 & 255)\n        store(w, at + 1, pos + 1 >> 8)'
++_WORD_DICTIONARY_AFTER = '        cold_dictionary_word = word_load(w, at)\n        previous = cold_dictionary_word & 65535\n        word_store(w, at, cold_dictionary_word & 18446744073709486080 | pos + 1)'
++
++
++def guarded_word_dictionary(source):
++    if type(source) is not str or sha256(source.encode()).hexdigest() != WORD_DICTIONARY_PARENT_SHA256:
++        raise ValueError('complete current private codec policy differs')
++    if source.count(_WORD_DICTIONARY_BEFORE) != 1 or 'cold_dictionary_word' in source:
++        raise ValueError('private dictionary access preimage differs')
++    result = source.replace(_WORD_DICTIONARY_BEFORE, _WORD_DICTIONARY_AFTER, 1)
++    if sha256(result.encode()).hexdigest() != WORD_DICTIONARY_CURRENT_SHA256:
++        raise ValueError('complete private dictionary successor differs')
++    if original_word_dictionary(result) != source:
++        raise ValueError('private dictionary complete inverse differs')
++    return result
++
++
++def original_word_dictionary(source):
++    if type(source) is not str or sha256(source.encode()).hexdigest() != WORD_DICTIONARY_CURRENT_SHA256:
++        raise ValueError('complete private dictionary successor differs')
++    if source.count(_WORD_DICTIONARY_AFTER) != 1:
++        raise ValueError('private dictionary inverse preimage differs')
++    result = source.replace(_WORD_DICTIONARY_AFTER, _WORD_DICTIONARY_BEFORE, 1)
++    if sha256(result.encode()).hexdigest() != WORD_DICTIONARY_PARENT_SHA256:
++        raise ValueError('complete private dictionary parent differs')
++    return result
+--- a/tools/generate_hia_cold_qualification_driver.py
++++ b/tools/generate_hia_cold_qualification_driver.py
+@@ -1116,6 +1116,8 @@
+     if word is True and digest_memo is True:
+         from tools.hia_cold_fixed_write_groups import guarded_literal_write_groups
+         text, _groups = guarded_literal_write_groups(text)
++        from tools.hia_cold_codec_loops import guarded_word_dictionary
++        text = guarded_word_dictionary(text)
+     return text
+ 
+ 

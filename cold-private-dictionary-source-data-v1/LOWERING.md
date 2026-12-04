@@ -1,0 +1,17 @@
+# Static current lowering review
+
+This is a source review of the exact D29/F29 cold compiler chain, not an emitted-candidate-image or machine-performance result. Complete referenced sources are in lowering/ and pinned in lowering-inputs.json. No compiler image has been executed for this review.
+
+1. tools/generate_hia_cold_qualification_driver.py imports bulk_word_document as document. In tools/generate_hia_cold_document.py (Git 3ee08cf9d19269d0b00f673e1bb90dc074d0c871), BulkWordBuilder emits buffer.store.u64.le for word_store. Its parent Builder in tools/generate_hia_selfhost.py (Git 6c059ae0adf3b2df88851c0782c7c11b699477b4) emits buffer.load.u64.le for word_load; byte/store use the original byte buffer operations and casts.
+
+2. The actual cold toolchain stage_orchestration constructs cold_qualification_driver through Stage.packed. Stage.flat selects Stage.operational_profile, whose source scan detects the already-present word stores and bulk moves and selects cold-bulk-word. It runs actual source-to-Core and Core-to-reference-wire before the independent seed emission. The full constructed driver image is still compared with the bootstrap driver. The candidate has not run this chain, and it must not be accepted with the old bootstrap image.
+
+3. The current cold-bulk-word author is tools/generate_hia_seed_cold_bulk_word_backend.py (Git a8b036c153748215fa4a7e19cb5122210a88514a). It preserves the resource-26 extension, guarded byte/word emission, cached scalar variant, constant-access transform, helper word reads and direct edges. None of those sources changes in this candidate.
+
+4. tools/hia_seed_word_store.py (Git 7c9b90ddbd5a3b5b91d1e94038257d8f5603356a) gives resource 26 the original three-input, zero-output, mutable-buffer admission; it retains the complete eight-byte remaining-range guard and calls save(o,w,2,0,0). The original resource 24 word load uses the same complete-width guard and calls load(o,w,0,0,0). The dynamic dictionary index is computed from slot, not a compile-time literal; the constant-access optimization must not be assumed to eliminate this bound check.
+
+5. In tools/generate_hia_seed_backend.py (Git 81de6d6a334f3e495fed5bb842095bccabd74e7a), load and save dispatch numeric commands 4 and 5. The preserved numeric encoder in tools/generate_hia_machine_encoding.py (Git 350a96a381fbdfc0646d168950710fb441ac2972) lowers those commands to REX.W plus opcodes 0x8B and 0x89 with the explicit memory operand. The original byte load uses command 7, REX.W + 0x0F 0xB6; the original byte store uses command 8, non-W REX plus 0x88. The byte-to-word proposal therefore changes the real access width in this source lowering, rather than merely renaming four source operations.
+
+6. The candidate still needs the original full-word bounds checks, SSA value loads/saves, mask constant, mask operations and OR. A word access has a complete-width guard; it is not valid to equate fewer HIA buffer operations with proportionally fewer x86 instructions or cycles. No candidate machine image, disassembly, instruction count, CPU sample, performance gain or full cold qualification is claimed. The only measured quantity is the original LZ visit count and the actual pure-data source equivalence checks.
+
+The private workspace source proof in SCOPE.md is a prerequisite to the wider access, not a relaxation of checker or ABI memory limits. Any later actual native proposal remains separately reviewable under the parent’s explicit source/data-only boundary.
