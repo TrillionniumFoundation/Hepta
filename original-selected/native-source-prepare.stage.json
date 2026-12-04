@@ -1,0 +1,85 @@
+{
+  "argv": [
+    "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import sys,runpy;sys.path.insert(0,'/home/runner/work/Hepta/Hepta/source');sys.argv=['tools.hia_native_cold_prepare']+['--source', '/home/runner/work/Hepta/Hepta/source', '--base', '11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9', '--preseed', '/home/runner/work/_temp/archive-forward-authoring/preseed', '--output', '/home/runner/work/_temp/archive-forward-authoring/preparation'];runpy.run_module('tools.hia_native_cold_prepare',run_name='__main__')"
+  ],
+  "authoring_only": true,
+  "label": "native-source-prepare",
+  "result": {
+    "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 7474127,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 181594980525
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 2546,
+        "pid": 2547,
+        "ppid": 2546,
+        "sid": 2546,
+        "start_ticks": 7987
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 79878073330,
+        "pid": 2547
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 79878123945,
+        "pgid": 2546,
+        "pid": 2547,
+        "ppid": 2546,
+        "sid": 2546,
+        "start_ticks": 7987
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 181594976980,
+        "pid": 2547,
+        "si_code": 1,
+        "si_status": 0
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 181599076604,
+        "pid": 2547,
+        "returncode": 0,
+        "start_ticks": 7987
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "interrupted_signals": [],
+    "parent_pid": 2441,
+    "platform": "linux",
+    "qualification_pid": 2547,
+    "qualification_seconds": 180,
+    "qualification_started": true,
+    "receipt_sha256": "6259e264555d2cb5435a130b6e25fe588eab9f709bff0398bf427c651935e76c",
+    "request_sha256": "00c8ecb03cd39200fa5ae58bc153e001077f793188d597a3b94b33bcef6e7a25",
+    "returncode": 0,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "OWNED_PROCESS_COMPLETED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 2546,
+    "supervisor_returncode": 0,
+    "timed_out": false
+  },
+  "wrapper_elapsed_ns": 101823083729
+}
