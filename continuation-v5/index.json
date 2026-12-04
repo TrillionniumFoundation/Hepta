@@ -1,0 +1,105 @@
+{
+  "schema": "hepta.hia.f17-original-source-custody.v5.partial",
+  "head": "779ca2d40da86b7e80e5cd73951fae31b859c6d7",
+  "run": 47239777010,
+  "source_job": 144728129484,
+  "original_full_job_log": {
+    "git_blob": "de16d6570264c73f092b23a53dd071683bee393c",
+    "bytes": 479669,
+    "sha256": "0bdf07985e71b92f21b6479794497b83704ab4b778d3881366522fc82d69528d"
+  },
+  "original_steps": {
+    "git_blob": "e2e0a797f593839d97dbade1829db7b99537db0d",
+    "success": 80,
+    "failure": [
+      48,
+      71,
+      72
+    ],
+    "skip": [
+      161
+    ]
+  },
+  "source10": {
+    "status": "PASS",
+    "tests": 13,
+    "seconds": 0.103
+  },
+  "independent_failures": [
+    {
+      "step": 48,
+      "reason": "original independent VM matrix HOLD and original 30min step timeout",
+      "original_cases": [
+        248,
+        7574
+      ]
+    },
+    {
+      "step": 71,
+      "reason": "original complete bootstrap owned suite 1800 second timeout"
+    }
+  ],
+  "dependent_failure": {
+    "step": 72,
+    "reason": "source71 report.json does not exist after upstream timeout"
+  },
+  "source48_zip": {
+    "artifact_id": 15801787463,
+    "bytes": 8608028,
+    "sha256": "545390a11fb675a188530a0e23c1e53b094df50072cad4095c3be2987f871efa",
+    "carrier_state": "INCOMPLETE",
+    "expected_parts": 22,
+    "completed_parts": [
+      {
+        "path": "continuation-v5/source48/original-zip-part-000.json",
+        "git_blob": "9aada0b338b53e57a882bc4b7866e599e1751ee9",
+        "carrier_bytes": 524722,
+        "zip_offset": 0,
+        "zip_bytes": 393216,
+        "zip_part_sha256": "a3d85d97bdddb0f97e9cb8f57374755609abf3b90feb5e3deded4257e0362abc",
+        "full_git_readback": true
+      },
+      {
+        "path": "continuation-v5/source48/original-zip-part-001.json",
+        "git_blob": "4f17c67062e45bce6e7bd22a852b9d7b947b0376",
+        "carrier_bytes": 524727,
+        "zip_offset": 393216,
+        "zip_bytes": 393216,
+        "zip_part_sha256": "df091bd455ffb089137b6bddd4ece18a585ff21c970032c38071505f81a84987",
+        "full_git_readback": true
+      },
+      {
+        "path": "continuation-v5/source48/original-zip-part-002.json",
+        "git_blob": "63da077f2833e795616302dbbabd7218deb2cc35",
+        "carrier_bytes": 524727,
+        "zip_offset": 786432,
+        "zip_bytes": 393216,
+        "zip_part_sha256": "5e49710b198f88614c52f514564b694123afcbcb4a95a435aff3aa93de65203d",
+        "full_git_readback": true
+      }
+    ]
+  },
+  "source48_selected": {
+    "freeze": "8dc3822409cd2444190c766a89e6ae5e7bc42701",
+    "f16_f17_freeze_comparison": "5bb4c654fcb799ecefb0284d999912a56b401f52",
+    "supervisor": "974ca205cdcaaa8f643dce7c714a482a8029c2fa",
+    "derived_vm_result": "cc0feaab4488ede7a8a8a466b1a4c0f355906cd0",
+    "raw_test_log": "5ff33ae7881de93144a83a48b3355c742b12a51b"
+  },
+  "old_local_candidate_source3": {
+    "status": "UNKNOWN_INFRASTRUCTURE_RESET",
+    "session": 85689,
+    "restarted": false,
+    "raw_files_unavailable_after_host_reset": true
+  },
+  "source71_inventory": {
+    "session": "dpty-20d954efdf1b0728f931ce788745cc612d91675a877ebe73b1708d98182c1ac3",
+    "exit": 0,
+    "original_members": 103,
+    "decoded_bytes_metadata": 2147496026,
+    "bytes_transferred": 12713,
+    "selected_member_contents_read": false,
+    "artifact_executed": false
+  },
+  "scope": "Existing originals and source review only. No CI rerun, artifact execution, budget expansion or changed tests."
+}
