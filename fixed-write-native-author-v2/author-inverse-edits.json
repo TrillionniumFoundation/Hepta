@@ -1,0 +1,72 @@
+[
+  {
+    "after": "/home/qian-qi/HeptaRuntimeTasks/hia-f26-cold-fixed-writes-a0c846c577cc-v2",
+    "before": "/home/qian-qi/HeptaRuntimeTasks/hia-f26-cold-fixed-writes-a0c846c577cc-v1",
+    "count": 3
+  },
+  {
+    "after": "source-authoring-v2",
+    "before": "source-authoring-v1",
+    "count": 2
+  },
+  {
+    "after": "OVERLAY_PATHS = {'MANIFEST.in', 'tests/test_hia_agent_installed_resources.py', 'tests/test_hia_cold_codec_loops.py', 'tools/generate_hia_cold_qualification_driver.py', 'tools/hia_cold_fixed_write_groups.py', 'tools/hia_selfhost_contract.py'}",
+    "before": "OVERLAY_PATHS = {'tests/test_hia_cold_codec_loops.py', 'tools/generate_hia_cold_qualification_driver.py', 'tools/hia_cold_fixed_write_groups.py', 'tools/hia_selfhost_contract.py'}",
+    "count": 1
+  },
+  {
+    "after": "PAYLOAD_PIN = {'bytes': 1498814, 'sha256': '011a9faaabfe06acf4a935da120a1a579bcd4cda30911e79b346baf0b7bd9329', 'git_blob': '045c600b369328724c98f3ed02d8b1cee4193546'}",
+    "before": "PAYLOAD_PIN = {'bytes': 1261973, 'sha256': 'ec774002f5136ed9dcd8df315d73f5e48877830b4a0b8d7597d45cece428b4ef', 'git_blob': 'a90eba1e7075925e4d2de43a62d9f3e05343ba7e'}",
+    "count": 1
+  },
+  {
+    "after": "COMPRESSED_PIN = {'bytes': 324525, 'sha256': 'e139912d287841baa89caa11897089feb315eec523a28737d14fd368084b5822', 'git_blob': '42ce9865b178c4c34d8e220e3ac1b8da4184708b'}",
+    "before": "COMPRESSED_PIN = {'bytes': 288733, 'sha256': '7ceeeafa886de3a00c48369c414ed7b6aa13feb96bee4f0a46e3dec02a1b138b', 'git_blob': 'eac63239978006879d1de836838fc80720b13645'}",
+    "count": 1
+  },
+  {
+    "after": "CARRIER_PIN = {'bytes': 433187, 'sha256': '6517e1774c81fef550ad30595c216774b0bf9c1bd36d8d79bbc5021605f20ee7', 'git_blob': '60750fe843555f6a364470a568be550c1752d829'}",
+    "before": "CARRIER_PIN = {'bytes': 385467, 'sha256': '98cb170d7c10c6597937c5347de95e44d747fd315fdaab961044099c6f50e936', 'git_blob': '1ea2c7db1dcee45e505a812bdbe4f3dcc500c2c3'}",
+    "count": 1
+  },
+  {
+    "after": "assert len(rows) == 6 and {r[\"path\"] for r in rows} == OVERLAY_PATHS",
+    "before": "assert len(rows) == 4 and {r[\"path\"] for r in rows} == OVERLAY_PATHS",
+    "count": 1
+  },
+  {
+    "after": "hepta.f26-cold-fixed-write-source-authoring.data-carrier.v2",
+    "before": "hepta.f26-cold-fixed-write-source-authoring.data-carrier.v1",
+    "count": 1
+  },
+  {
+    "after": "hepta.f26-cold-fixed-write-source-authoring.payload.v2",
+    "before": "hepta.f26-cold-fixed-write-source-authoring.payload.v1",
+    "count": 1
+  },
+  {
+    "after": "hepta.cold-fixed-write.actual-native-source-authoring.v2",
+    "before": "hepta.cold-fixed-write.actual-native-source-authoring.v1",
+    "count": 1
+  },
+  {
+    "after": "hepta.f26-fixed-write-source-authoring.complete-evidence-inventory.v2",
+    "before": "hepta.f26-fixed-write-source-authoring.complete-evidence-inventory.v1",
+    "count": 1
+  },
+  {
+    "after": "\"direct_reference_author_git_blob\": \"6188c68d56242fb6968346fa7b68e5ef9afb0fea\"",
+    "before": "\"direct_reference_author_git_blob\": \"d22b48e90a080203f30fc8c5f4d93c5d8dbbb6e4\"",
+    "count": 1
+  },
+  {
+    "after": "[\"tests.test_hia_cold_codec_loops\", \"tests.test_hia_cold_driver_frame\", 'tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource', \"-v\"]",
+    "before": "[\"tests.test_hia_cold_codec_loops\", \"tests.test_hia_cold_driver_frame\", \"-v\"]",
+    "count": 2
+  },
+  {
+    "after": "        source_test_raw = physical(source / \"tests/test_hia_agent_installed_resources.py\")[0]\n        source_test_ast = ast.parse(source_test_raw)\n        source_method = [node for node in ast.walk(source_test_ast)\n                         if isinstance(node, ast.FunctionDef) and node.name == \"test_sdist_manifest_explicitly_preserves_every_agent_resource\"]\n        assert len(source_method) == 1\n        method = source_method[0]\n        method_raw = b\"\".join(source_test_raw.splitlines(keepends=True)[method.lineno-1:method.end_lineno])\n        assert pin(method_raw) == {'bytes': 544, 'sha256': '043b1c23cfe3b5885af7577a6a35c975061d06557a7ff766fc7dafce4553160c', 'git_blob': 'a85c2e3d33626424fc98c0074d12adefd2acdad4'}\n        report[\"source_control_test_metadata\"] = {\n            \"module_arguments\": [\"tests.test_hia_cold_codec_loops\", \"tests.test_hia_cold_driver_frame\", 'tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource', \"-v\"],\n            \"expected_methods\": 9,\n            \"original_sdist_method\": \"tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource\",\n            \"original_sdist_method_complete_bytes\": pin(method_raw),\n            \"observer_module_after\": pin(source_test_raw),\n            \"manifest_after\": pin(physical(source / \"MANIFEST.in\")[0]),\n            \"complete_original_sdist_method_and_assertions_unchanged\": True,\n            \"sdist_support_tuple_explicitly_extended_one_new_helper\": True,\n        }\n        actual_policy_raw = physical(source / POLICY)[0]\n",
+    "before": "        actual_policy_raw = physical(source / POLICY)[0]\n",
+    "count": 1
+  }
+]

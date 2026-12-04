@@ -1,0 +1,7 @@
+    def test_sdist_manifest_explicitly_preserves_every_agent_resource(self):
+        declared=[line.removeprefix('include ') for line in (ROOT/'MANIFEST.in').read_text().splitlines() if line.startswith('include ')]
+        self.assertTrue(set(RESOURCES).isdisjoint(SDIST_SUPPORT_FILES))
+        self.assertEqual(set(declared),set(RESOURCES)|set(SDIST_SUPPORT_FILES))
+        self.assertEqual(len(declared),len(RESOURCES)+len(SDIST_SUPPORT_FILES))
+        for name in SDIST_SUPPORT_FILES:
+            self.assertTrue((ROOT/name).is_file(),name)

@@ -1,0 +1,13 @@
+{
+  "args": [
+    "-I",
+    "-B",
+    "-c",
+    "from pathlib import Path;import json,stat;p=Path('/home/qian-qi/HeptaRuntimeTasks/hia-f26-cold-fixed-writes-a0c846c577cc-v2');assert p.parent.resolve(strict=True)==p.parent;assert not p.exists() and not p.is_symlink();p.mkdir(mode=0o700);q=p/\"request\";q.mkdir(mode=0o700);assert p.resolve(strict=True)==p and q.resolve(strict=True)==q;assert stat.S_IMODE(p.stat().st_mode)==stat.S_IMODE(q.stat().st_mode)==0o700;print(json.dumps({\"created\":[str(p),str(q)],\"native_executed\":False},sort_keys=True))"
+  ],
+  "cwd": "/home/qian-qi/HeptaRuntimeTasks",
+  "executable": "/usr/bin/python3",
+  "host": "rog",
+  "idempotency_key": "hia-f26-cold-fixed-write-directories-a0c846c577cc-v2",
+  "timeout_seconds": 60
+}
