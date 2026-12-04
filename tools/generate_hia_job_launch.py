@@ -26,7 +26,7 @@ FIELDS = (
     'hia_terminal_publisher', 'encoder', 'writer', 'supervisor',
     'engine_scratch_protocol', 'timeout_seconds', 'nice',
     'allowed_cwd_prefixes', 'cwd', 'default_cwd', 'executable',
-    'stdin_path', 'env', 'args',
+    'stdin_path', 'env', 'args', 'hia_environment_profile',
     'hia_terminal_supervisor', 'hia_owner_publication', 'hia_workdir_authority',
     'hia_loop_authority', 'hia_group_authority', 'hia_child_publication',
     'hia_original_child_wait', 'hia_native_output_capture', 'hia_workload_spawn',
@@ -42,6 +42,7 @@ TEXT = {
     'capture_memfd': 'hia-bound-launch-capture', 'request_memfd': 'hia-job-owner-request',
     'supervisor_argv': 'hia-job-supervisor',
     'env_job': 'HEPTA_RUNTIME_JOB_ID=', 'env_entry': 'HEPTA_RUNTIME_WORKER_ENTRY_FD=',
+    'explicit_environment_profile': 'explicit-request-v1',
 }
 
 POLICY = r'''
@@ -322,6 +323,14 @@ def request_values(w:mutbuf) -> u64:
         return 0
     if truth(w, lookup(w, root, FIELD_engine_scratch_protocol)) != 0:
         return 0
+    profile = lookup(w, root, FIELD_hia_environment_profile)
+    if profile != NONE:
+        end = text_explicit_environment_profile(w, ENV_TEMP)
+        if equal_field(w, profile, ENV_TEMP, end - ENV_TEMP) == 0:
+            return 0
+        env = lookup(w, root, FIELD_env)
+        if env == NONE or get(w, env) != 6:
+            return 0
     n = lookup(w, root, FIELD_timeout_seconds)
     timeout = 0
     if n != NONE and get(w, n) != 0:
@@ -767,16 +776,21 @@ def next_root(o:mutbuf, w:mutbuf) -> u32:
 def prepare_environment(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     put(w, 240, 0)
     put(w, 432, ENV_BYTES)
-    at = get(w, 336)
-    index = 0
-    while index < uint(s, 16):
-        size = uint(s, at)
-        copy_input(s, w, ENV_TEMP, at + 8, size)
-        store(w, ENV_TEMP + size, 0)
-        if env_insert(w, ENV_TEMP, size, NONE) == 0:
+    explicit = choose(lookup(w, ARENA + 64, FIELD_hia_environment_profile) != NONE, 1, 0)
+    if explicit != 0:
+        if explicit_manager_identity(s, w) == 0:
             return 0
-        at = at + size + 9
-        index = index + 1
+    else:
+        at = get(w, 336)
+        index = 0
+        while index < uint(s, 16):
+            size = uint(s, at)
+            copy_input(s, w, ENV_TEMP, at + 8, size)
+            store(w, ENV_TEMP + size, 0)
+            if env_insert(w, ENV_TEMP, size, NONE) == 0:
+                return 0
+            at = at + size + 9
+            index = index + 1
     put(w, 440, 1)
     env = lookup(w, ARENA + 64, FIELD_env)
     if env != NONE:
@@ -788,9 +802,14 @@ def prepare_environment(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             keysize = fs_copy(w, ENV_TEMP, ARENA + get(w, record + 40), get(w, record + 48), 8192)
             if keysize == NONE:
                 return 0
+            if explicit != 0 and explicit_request_key(w, ENV_TEMP, keysize) == 0:
+                return 0
             store(w, ENV_TEMP + keysize, 61)
             size = string_copy(w, record, ENV_TEMP + keysize + 1, 8192 - keysize - 1, 1)
+            before = get(w, 240)
             if size == NONE or env_insert(w, ENV_TEMP, keysize + 1 + size, keysize) == 0:
+                return 0
+            if explicit != 0 and get(w, 240) != before + 1:
                 return 0
             child = get(w, record + 16)
     end = text_env_job(w, ENV_TEMP)
@@ -822,6 +841,40 @@ def prepare_environment(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if get(w, 224) == 0 and get(w, 360) != 0:
         return call(o, w, 54, 140, 0, 0, 0, 0, 0, 0, 0)
     return open_destinations(o, w)
+
+def explicit_manager_identity(s:readbuf, w:mutbuf) -> u64:
+    # The manager identity remains separate from the declared workload env.
+    # The request cannot supply, replace, or erase this owner binding.
+    at = get(w, 336)
+    index = 0
+    while index < uint(s, 16):
+        size = uint(s, at)
+        copy_input(s, w, ENV_TEMP, at + 8, size)
+        key = 0
+        while key < size and byte(w, ENV_TEMP + key) != 61:
+            key = key + 1
+        if key < size and env_key(w, ENV_TEMP, key) == 2:
+            invocation_size = size - key - 1
+            if get(w, 440) != 0 or (invocation_size != 0 and invocation_size != 32):
+                return 0
+            if hex_bytes(w, ENV_TEMP + key + 1, invocation_size) == 0:
+                return 0
+            put(w, 448, invocation_size)
+            copy_bytes(w, INVOCATION, ENV_TEMP + key + 1, invocation_size)
+            put(w, 440, 1)
+        at = at + size + 9
+        index = index + 1
+    return 1
+
+def explicit_request_key(w:mutbuf, source:u64, size:u64) -> u64:
+    if size == 0 or env_key(w, source, size) != 0:
+        return 0
+    index = 0
+    while index < size:
+        if byte(w, source + index) == 61:
+            return 0
+        index = index + 1
+    return 1
 
 def env_insert(w:mutbuf, source:u64, size:u64, key:u64) -> u64:
     if key == NONE:
@@ -1200,7 +1253,8 @@ def decode(o:mutbuf, w:mutbuf, phase:u64, source:u64, size:u64) -> u32:
         source += f'        if {condition}:\n            return {i}\n'
     source += '    return 0\n'
     source += '\ndef env_key(w:mutbuf, at:u64, size:u64) -> u64:\n'
-    for i, key in enumerate(('HEPTA_RUNTIME_ENGINE_SCRATCH', 'INVOCATION_ID'), 1):
+    for i, key in enumerate(('HEPTA_RUNTIME_ENGINE_SCRATCH', 'INVOCATION_ID',
+                             'HEPTA_RUNTIME_JOB_ID', 'HEPTA_RUNTIME_WORKER_ENTRY_FD'), 1):
         value = key.encode()
         source += f'    if size == {len(value)}:\n'
         condition = ' and '.join(f"getn(w, at + {j}, {len(value[j:j+8])}) == {int.from_bytes(value[j:j+8], 'little')}" for j in range(0, len(value), 8))
