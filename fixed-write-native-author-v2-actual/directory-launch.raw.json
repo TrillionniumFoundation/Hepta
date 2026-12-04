@@ -1,0 +1,10 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"-c\",\n      \"from pathlib import Path;import json,stat;p=Path('/home/qian-qi/HeptaRuntimeTasks/hia-f26-cold-fixed-writes-a0c846c577cc-v2');assert p.parent.resolve(strict=True)==p.parent;assert not p.exists() and not p.is_symlink();p.mkdir(mode=0o700);q=p/\\\"request\\\";q.mkdir(mode=0o700);assert p.resolve(strict=True)==p and q.resolve(strict=True)==q;assert stat.S_IMODE(p.stat().st_mode)==stat.S_IMODE(q.stat().st_mode)==0o700;print(json.dumps({\\\"created\\\":[str(p),str(q)],\\\"native_executed\\\":False},sort_keys=True))\"\n    ],\n    \"created_unix_ms\": 1796399970151,\n    \"cwd\": \"/home/qian-qi/HeptaRuntimeTasks\",\n    \"env_keys\": [],\n    \"executable\": \"/usr/bin/python3\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"rog\",\n    \"id\": \"1a241c83767-e37d-a657\",\n    \"idempotency_key\": \"hia-f26-cold-fixed-write-directories-a0c846c577cc-v2\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qian-qi/.local/state/hepta-runtime-mac-worker/jobs/1a241c83767-e37d-a657\",\n    \"request_digest\": \"4d57c2fe38db5170b23f06cc0451e123628199fc6d939be72231eecb521c7192\",\n    \"request_fingerprint\": 5573137461025657200,\n    \"ssh_target\": \"rog-ts\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a241c83767-e37d-a657\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a241c83767-e37d-a657\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+    }
+  ],
+  "structuredContent": null,
+  "isError": false
+}
