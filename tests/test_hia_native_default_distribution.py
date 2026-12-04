@@ -230,5 +230,67 @@ class NativeFrontendContinuationControls(unittest.TestCase):
                 restore(data, record)
 
 
+class NativeRetainedCallerProjectionControls(unittest.TestCase):
+    CASES = {
+        "tests/test_hia_agent_installed_resources.py": (
+            "tests/hia_installed_resource_history.py",
+            "tests/fixtures/hia_installed_resource_successors_v2.json"),
+        "tests/test_hia_execution_budget_native.py": (
+            "tools/hia_caller_view_source_history.py",
+            "tests/fixtures/hia_caller_view_source_history_v2.json",
+            "tests/fixtures/hia_caller_view_source_history_v1.json"),
+    }
+
+    def test_original_reference_authorities_and_exact_predecessors_are_preserved(self):
+        from tests import hia_reference_profile_migration as migration
+        for path, digest in (
+            (migration.FIXTURE, "f75a5fcd86447f03e9dafad18ef2aaee15f0812990ec12d36b331d5e1869f3eb"),
+            (migration.ORIGINAL_FIXTURE, "f614d56db2f1ff703ec0e6517b5950dfa24b71093eea4f89c5d7fd770f4a0a61"),
+        ):
+            self.assertEqual(sha256((ROOT / path).read_bytes()).hexdigest(), digest)
+        records = json.loads((ROOT / migration.FIXTURE).read_bytes())["files"]
+        for name in self.CASES:
+            raw = (ROOT / name).read_bytes()
+            prior = successor.predecessor(ROOT, name, raw)
+            self.assertEqual(successor.pin(prior), records[name]["current"])
+            reference = migration.reference_source(name, raw)
+            self.assertEqual(successor.pin(reference), records[name]["original"])
+
+    def test_every_consumed_physical_dependency_is_reread(self):
+        for name, dependencies in self.CASES.items():
+            raw = (ROOT / name).read_bytes()
+            observed = set()
+            def observe(path):
+                observed.add(path.relative_to(ROOT).as_posix())
+                return path.read_bytes()
+            successor.predecessor(ROOT, name, raw, take=observe)
+            self.assertTrue({name, successor.SOURCE, successor.FIXTURE,
+                             successor.HELPER, *dependencies} <= observed)
+            for changed in observed:
+                counts = {}
+                def take(path):
+                    relative = path.relative_to(ROOT).as_posix()
+                    value = path.read_bytes()
+                    counts[relative] = counts.get(relative, 0) + 1
+                    return value + b"\n" if relative == changed and counts[relative] > 1 else value
+                with self.subTest(name=name, changed=changed), self.assertRaises(ValueError):
+                    successor.predecessor(ROOT, name, raw, take=take)
+
+    def test_unknown_caller_bytes_and_changed_imported_reader_are_refused(self):
+        for name, dependencies in self.CASES.items():
+            raw = (ROOT / name).read_bytes()
+            for damaged in (raw + b"\n", b"!" + raw[1:]):
+                def changed_caller(path):
+                    return damaged if path.relative_to(ROOT).as_posix() == name else path.read_bytes()
+                with self.subTest(name=name, size=len(damaged)), self.assertRaises(ValueError):
+                    successor.predecessor(ROOT, name, damaged, take=changed_caller)
+            helper = dependencies[0]
+            def changed_helper(path):
+                value = path.read_bytes()
+                return value + b"\n" if path.relative_to(ROOT).as_posix() == helper else value
+            with self.subTest(name=name, helper=helper), self.assertRaises(ValueError):
+                successor.predecessor(ROOT, name, raw, take=changed_helper)
+
+
 if __name__ == "__main__":
     unittest.main()
