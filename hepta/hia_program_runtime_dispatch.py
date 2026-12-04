@@ -410,7 +410,7 @@ def _invocation():
 class RuntimeDispatch:
     """One immutable program's metadata; every machine still starts empty."""
     __slots__ = ("program", "document", "canonical", "structured", "functions",
-                 "function_objects", "relations", "instruction_count", "_invoke",
+                 "function_objects", "function_ids", "relations", "instruction_count", "_invoke",
                  "machine_type")
 
     def __setattr__(self, name, value):
@@ -466,6 +466,8 @@ class RuntimeDispatch:
         values.update(
             functions=MappingProxyType(functions),
             function_objects=MappingProxyType(originals),
+            # Strongly held originals prevent identity reuse for this immutable plan.
+            function_ids=frozenset(id(function) for function in originals.values()),
             relations=tuple(relations), instruction_count=instructions,
             _invoke=_invocation(),
         )
@@ -484,7 +486,9 @@ class RuntimeDispatch:
         expected = _MACHINE if self.machine_type is None else self.machine_type
         return (type(machine) is expected and _ordinary_bindings()
                 and _ordinary_machine_type(self.machine_type)
-                and function is self.function_objects.get(function["name"]))
+                # A foreign mapping must reach original budget checks and metadata
+                # lookup without an earlier name read, hash, or equality callback.
+                and id(function) in self.function_ids)
 
     def _release(self, machine):
         current = vars(machine).get("invoke")
