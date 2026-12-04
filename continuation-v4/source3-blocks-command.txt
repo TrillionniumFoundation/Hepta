@@ -1,0 +1,12 @@
+HEPTA_HIA_SLOT_OPERATIONS_SOURCE_EVIDENCE=/tmp/hia-fu17-slot-vm-a0c846c577cc-v1/source3-blocks timeout --signal=INT --kill-after=5s 1800s python -B - > /tmp/hia-fu17-slot-vm-a0c846c577cc-v1/source3-blocks-complete.log 2>&1 <<'PYSLOT'
+from tools.run_hia_unittest_gate import load_declared_suite, run_suite
+expected = (
+    'tests.test_hia_slot_operations_native.SlotOperationsSourceTests.test_00_original_methods_actual_public_bindings_and_generated_profile',
+    'tests.test_hia_slot_operations_native.SlotOperationsSourceTests.test_01_complete_original248_and_derived7574_via_independent_VM',
+    'tests.test_hia_slot_operations_native.SlotOperationsSourceTests.test_02_complete_unselected_public_and_handled_traceback_originals',
+)
+suite, planned = load_declared_suite(('tests.test_hia_slot_operations_native.SlotOperationsSourceTests',))
+if planned != expected or suite.countTestCases() != len(expected):
+    raise SystemExit('complete Slot gate identities differ')
+raise SystemExit(0 if run_suite(suite) else 1)
+PYSLOT
