@@ -45,6 +45,9 @@ on:
       - 'tools/hia_agent_proof_source_history.py'
       - 'tools/hia_artifact_page_worker_recipe.py'
       - 'tools/hia_current_source_generation.py'
+      - 'tools/hia_source8_independent_dispatch_history.py'
+      - 'tests/test_hia_source8_independent_dispatch_history.py'
+      - 'tests/fixtures/hia_source8_independent_dispatch_history_v1.json'
       - 'tools/qualify_hia_service_bootstrap_callers.py'
       - 'tools/read_hia_service_bootstrap.py'
   workflow_dispatch:
@@ -70,6 +73,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
+      - name: Verify independent dispatch and retained Source8 source custody
+        run: python -B -m unittest tests.test_hia_source8_independent_dispatch_history -v
       - name: Bind the clean exact source and original construction roots
         id: inputs
         shell: bash
