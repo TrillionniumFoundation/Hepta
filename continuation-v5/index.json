@@ -1,5 +1,5 @@
 {
-  "schema": "hepta.hia.f17-original-source-custody.v5.partial",
+  "schema": "hepta.hia.f17-original-source-custody.v5",
   "head": "779ca2d40da86b7e80e5cd73951fae31b859c6d7",
   "run": 47239777010,
   "source_job": 144728129484,
@@ -47,7 +47,7 @@
     "artifact_id": 15801787463,
     "bytes": 8608028,
     "sha256": "545390a11fb675a188530a0e23c1e53b094df50072cad4095c3be2987f871efa",
-    "carrier_state": "INCOMPLETE",
+    "carrier_state": "COMPLETE_EXACT_ORIGINAL_ZIP",
     "expected_parts": 22,
     "completed_parts": [
       {
@@ -248,7 +248,13 @@
         "zip_part_sha256": "efa6ebb24adba4f0f7a5b22c176ff8ce4fa04a9509bfb5aff732296a937b4079",
         "full_git_readback": true
       }
-    ]
+    ],
+    "whole_reconstruction": "continuation-v5/source48/whole-reconstruction.json",
+    "reader": "continuation-v5/source48/reconstruct_original_zip.py",
+    "encoded_bytes": 11477372,
+    "encoded_sha256": "3325401d51c97fe2945a75483ccb95cc9861f1b5db68aac96ad11d6f1aab383a",
+    "all22_git_readbacks_and_exact_complete_hash_verified": true,
+    "artifact_executed": false
   },
   "source48_selected": {
     "freeze": "8dc3822409cd2444190c766a89e6ae5e7bc42701",
@@ -272,5 +278,11 @@
     "selected_member_contents_read": false,
     "artifact_executed": false
   },
-  "scope": "Existing originals and source review only. No CI rerun, artifact execution, budget expansion or changed tests."
+  "scope": "Existing originals and source review only. No CI rerun, artifact execution, budget expansion or changed tests.",
+  "candidate_is_separate": {
+    "path": "independent-vm-v2/index.json",
+    "original_F17_failure_unchanged": true,
+    "new_development_VM_candidate": true,
+    "source48_running_durable_session": "dpty-c607556964f57aa3e3737b3cc31e5a0a7120aab6c79edc110f452606d5297f18"
+  }
 }
