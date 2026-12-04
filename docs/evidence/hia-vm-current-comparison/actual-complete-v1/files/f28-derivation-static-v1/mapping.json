@@ -1,0 +1,468 @@
+{
+  "actions": [
+    {
+      "metadata": {
+        "uses": "actions/checkout@v4",
+        "with": {
+          "ref": "${{ github.sha }}"
+        }
+      },
+      "ordinal": 2
+    },
+    {
+      "metadata": {
+        "uses": "actions/setup-python@v5",
+        "with": {
+          "python-version": "3.12.14"
+        }
+      },
+      "ordinal": 3
+    },
+    {
+      "metadata": {
+        "if": "steps.delivery.outcome == 'success'",
+        "uses": "actions/upload-artifact@v4",
+        "with": {
+          "if-no-files-found": "error",
+          "name": "hia-native-source-derivation-delivery",
+          "path": "${{ env.HIA_DERIVATION }}/delivery.tar\n${{ env.HIA_DERIVATION }}/delivery-manifest.json\n${{ env.HIA_DERIVATION }}/ci-outcomes.json\n"
+        }
+      },
+      "ordinal": 17
+    },
+    {
+      "metadata": {
+        "if": "always()",
+        "uses": "actions/upload-artifact@v4",
+        "with": {
+          "compression-level": 1,
+          "if-no-files-found": "warn",
+          "name": "hia-native-source-derivation-evidence",
+          "path": "${{ env.HIA_DERIVATION }}/\n!${{ env.HIA_DERIVATION }}/delivery/**\n!${{ env.HIA_DERIVATION }}/delivery.tar\n"
+        }
+      },
+      "ordinal": 18
+    }
+  ],
+  "environment_bindings_to_supply_before_an_executable_request": {
+    "GITHUB_ENV": "New owned append-only environment handoff file; the original first step remains unchanged.",
+    "GITHUB_RUN_ATTEMPT": "Explicit ROG attempt identity required and distinguished from an Actions attempt.",
+    "GITHUB_RUN_ID": "Explicit non-GitHub ROG execution identity required; must not reuse any real Actions run ID or claim this execution occurred on Actions.",
+    "GITHUB_WORKSPACE": "New owned clean exact F28 checkout; concrete path pending isolated materialization request.",
+    "HIA_DERIVATION": "Value written by the unchanged original first step and loaded by the orchestration wrapper.",
+    "HIA_EXPECTED_HEAD": "0054e4851ddaffe4cb8caa10de25a886d4f8bcb7",
+    "HIA_STEP_RESULTS": "Actual ordered original step outcomes/conclusions produced by the wrapper, never predeclared success.",
+    "PATH": "Must select observed CPython 3.12.14 and existing required tools without changing native child budgets or original argv.",
+    "RUNNER_TEMP": "New owned development output parent; concrete path pending.",
+    "TMPDIR": "No silent override; preserve and record the actual original/default setting."
+  },
+  "native_execution_performed": false,
+  "non_action_mapping_requirements": [
+    {
+      "action": "actions/checkout@v4",
+      "action_ordinal": 2,
+      "current_state": "NOT_MATERIALIZED",
+      "required_result": "New independent owned clean F28 checkout, exact head/tree and all 8603 physical source files; no reuse of the active ABBA object store or worktrees."
+    },
+    {
+      "action": "actions/setup-python@v5",
+      "action_ordinal": 3,
+      "current_state": "NOT_OBSERVED_ON_ROG",
+      "known_distinct_environment": "Earlier ROG source controls used CPython 3.14.4; that does not satisfy this exact setup.",
+      "required_result": "Actual exact CPython 3.12.14 with interpreter bytes and complete version recorded; tools and dependency imports must be observed before launch."
+    },
+    {
+      "action": "actions/upload-artifact@v4",
+      "action_ordinal": 17,
+      "required_result": "When original delivery step succeeds, retain all original delivery.tar, delivery-manifest.json and ci-outcomes.json bytes with a full inventory and independent readback."
+    },
+    {
+      "action": "actions/upload-artifact@v4",
+      "action_ordinal": 18,
+      "required_result": "On every outcome retain complete original evidence, including both current development-plan JSONs, all raw call inputs/outputs/owners and failure/skipped outcomes; exclude only original delivery directory/tar as in this action."
+    }
+  ],
+  "ordered_steps": [
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 1,
+      "script_path": "original-scripts/01-select-output.sh",
+      "step_id": null
+    },
+    {
+      "if": null,
+      "kind": "action",
+      "ordinal": 2,
+      "uses": "actions/checkout@v4"
+    },
+    {
+      "if": null,
+      "kind": "action",
+      "ordinal": 3,
+      "uses": "actions/setup-python@v5"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 4,
+      "script_path": "original-scripts/04-inputs.sh",
+      "step_id": "inputs"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 5,
+      "script_path": "original-scripts/05-source_capture.sh",
+      "step_id": "source_capture"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 6,
+      "script_path": "original-scripts/06-tracing.sh",
+      "step_id": "tracing"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 7,
+      "script_path": "original-scripts/07-preseed.sh",
+      "step_id": "preseed"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 8,
+      "script_path": "original-scripts/08-direct_edges.sh",
+      "step_id": "direct_edges"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 9,
+      "script_path": "original-scripts/09-digest_memo.sh",
+      "step_id": "digest_memo"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 10,
+      "script_path": "original-scripts/10-preparation.sh",
+      "step_id": "preparation"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 11,
+      "script_path": "original-scripts/11-authoring.sh",
+      "step_id": "authoring"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 12,
+      "script_path": "original-scripts/12-construction.sh",
+      "step_id": "construction"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 13,
+      "script_path": "original-scripts/13-bootstrap.sh",
+      "step_id": "bootstrap"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 14,
+      "script_path": "original-scripts/14-frontend.sh",
+      "step_id": "frontend"
+    },
+    {
+      "if": null,
+      "kind": "original-shell-block",
+      "ordinal": 15,
+      "script_path": "original-scripts/15-delivery.sh",
+      "step_id": "delivery"
+    },
+    {
+      "if": "always()",
+      "kind": "original-shell-block",
+      "ordinal": 16,
+      "script_path": "original-scripts/16-outcomes.sh",
+      "step_id": null
+    },
+    {
+      "if": "steps.delivery.outcome == 'success'",
+      "kind": "action",
+      "ordinal": 17,
+      "uses": "actions/upload-artifact@v4"
+    },
+    {
+      "if": "always()",
+      "kind": "action",
+      "ordinal": 18,
+      "uses": "actions/upload-artifact@v4"
+    }
+  ],
+  "original_construction_limits": {
+    "aggregate_job_seconds": 1200,
+    "cleanup_seconds": 3,
+    "native_source_files": 1897,
+    "outer_seconds": 360,
+    "phase_count": 60,
+    "qualification_nodes": 479882,
+    "work_seconds": 180
+  },
+  "original_job": {
+    "env": {
+      "HIA_EXPECTED_HEAD": "${{ github.sha }}"
+    },
+    "python_version": "3.12.14",
+    "runs_on": "ubuntu-24.04",
+    "timeout_minutes": 20
+  },
+  "production_authority_changed": false,
+  "remaining_prerequisites": [
+    "ABBA job 1a2421dca64-e37d-abe7 reaches terminal and original owner cleanup is observed before any native launch.",
+    "New independent materialization request supplies complete F28 and original root carrier commit/parent objects; no writes or new worktrees in the active ABBA store.",
+    "Exact original Python setup is actually observed; an environment change cannot silently be reported as the original Actions environment.",
+    "Review a complete launcher/request that preserves every exported shell byte, failure/always semantics, original limits and raw artifact retention."
+  ],
+  "schema": "hepta.hia.native-source-derivation.original-rog-static-map.v1",
+  "shell_blocks": [
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "name": "Select the isolated development output",
+        "shell": "bash"
+      },
+      "ordinal": 1,
+      "path": "original-scripts/01-select-output.sh",
+      "script": {
+        "bytes": 82,
+        "git_blob": "735ddf4e45ea828dad91f47129f51f0d33bceb67",
+        "sha256": "5748b5f54a1237018f3ac7f08ffffd2976fe13b35bc8daf1841816e7126a1c8e"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "inputs",
+        "name": "Bind the clean exact source and original construction roots",
+        "shell": "bash"
+      },
+      "ordinal": 4,
+      "path": "original-scripts/04-inputs.sh",
+      "script": {
+        "bytes": 3646,
+        "git_blob": "fa1a8abb295986b14f2edd874d70923fc26ac7a3",
+        "sha256": "a5a40cd0c16b0edcbc58168b39163441c1ffb76374a72d1212d776e6fa9b8890"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "source_capture",
+        "name": "Capture the complete committed source inputs before preparation",
+        "shell": "bash"
+      },
+      "ordinal": 5,
+      "path": "original-scripts/05-source_capture.sh",
+      "script": {
+        "bytes": 290,
+        "git_blob": "ffb066e8ea407fae4450f8cd74296163970c376a",
+        "sha256": "ca733ca5d5e2f1c43939ca485c80bbcd58cca2bbfa87064800cb7e7cdf4157a2"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "tracing",
+        "name": "Observe actual trace support",
+        "shell": "bash"
+      },
+      "ordinal": 6,
+      "path": "original-scripts/06-tracing.sh",
+      "script": {
+        "bytes": 468,
+        "git_blob": "c59d70eee2422dd46482f9504985a6a4d27d582d",
+        "sha256": "a020350812e313205f097b23466e589188dc29e50dba259723c29976d828f845"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "preseed",
+        "name": "Execute all original native preseed calls",
+        "shell": "bash"
+      },
+      "ordinal": 7,
+      "path": "original-scripts/07-preseed.sh",
+      "script": {
+        "bytes": 249,
+        "git_blob": "04db4334dc3e3941520bf410178b05e1b62fd84f",
+        "sha256": "9f4a2fcc7a9ebf4f4f626e691cb851f878c4ff6d53a158d80d8f722f9ad4181c"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "direct_edges",
+        "name": "Qualify the bounded native edge profiles and descriptor custody",
+        "shell": "bash"
+      },
+      "ordinal": 8,
+      "path": "original-scripts/08-direct_edges.sh",
+      "script": {
+        "bytes": 593,
+        "git_blob": "f7dd12f9f38e634639bf210589148451873a8ffe",
+        "sha256": "705996b6a5186772ed3e7425c0ed6f8d35ddbcbb321e9f89eb508f6fa120d006"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "digest_memo",
+        "name": "Qualify digest memo sources and the complete current native frame",
+        "shell": "bash"
+      },
+      "ordinal": 9,
+      "path": "original-scripts/09-digest_memo.sh",
+      "script": {
+        "bytes": 949,
+        "git_blob": "dad24db7dd49cd4b0ae9cd7f54a57e12f8b072e6",
+        "sha256": "5ca4b21c49f8f76e63135c46a0011fcee079fdc101bf384d0b1b0d67e16984ec"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "preparation",
+        "name": "Prepare and read back the complete current source authority",
+        "shell": "bash"
+      },
+      "ordinal": 10,
+      "path": "original-scripts/10-preparation.sh",
+      "script": {
+        "bytes": 1567,
+        "git_blob": "e0e649a85a951c0fb0a9c5efa0fb2c4b92daa83b",
+        "sha256": "c5b0ad903005cb11b2bad4c24586ca5a0034cab97339539e087ce128d85db03b"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "authoring",
+        "name": "Observe normal source authoring of all five frontend inputs",
+        "shell": "bash"
+      },
+      "ordinal": 11,
+      "path": "original-scripts/11-authoring.sh",
+      "script": {
+        "bytes": 285,
+        "git_blob": "ba5fe4de91342e5d8eb9c657661bd47520b228b6",
+        "sha256": "b79c9cb0ec72ab9b4f4aa64cbd014e5a532c9b76850c98391090e9cf4f69a38a"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "construction",
+        "name": "Execute the original seven-stage construction and 180 plus 3 gate",
+        "shell": "bash"
+      },
+      "ordinal": 12,
+      "path": "original-scripts/12-construction.sh",
+      "script": {
+        "bytes": 1042,
+        "git_blob": "e1217064e51b9e147cf20630d075a6f706d3fbbd",
+        "sha256": "629b14133d9c4fbe4fae0f9e38fd1d952fe142c140ed9d6285ab50ecf9d450b7"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "bootstrap",
+        "name": "Read all original evidence and export the eight bootstrap inputs",
+        "shell": "bash"
+      },
+      "ordinal": 13,
+      "path": "original-scripts/13-bootstrap.sh",
+      "script": {
+        "bytes": 689,
+        "git_blob": "f51c4802e986da0609bfdf170f36917ab5e7c047",
+        "sha256": "898b5a23beb6282a892ce5af91a7403de583e06e63518334bd10bbcbbfc9cce5"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "frontend",
+        "name": "Construct the frontend twice through the original seven roots",
+        "shell": "bash"
+      },
+      "ordinal": 14,
+      "path": "original-scripts/14-frontend.sh",
+      "script": {
+        "bytes": 870,
+        "git_blob": "40748e368e51295f0121e050df10f09882f95160",
+        "sha256": "3c767e9cc55e6f3ca62f8aee27016a969d9f85462b4cdff46c993d56500c64e6"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "id": "delivery",
+        "name": "Bind exactly thirteen delivery inputs without granting cold qualification",
+        "shell": "bash"
+      },
+      "ordinal": 15,
+      "path": "original-scripts/15-delivery.sh",
+      "script": {
+        "bytes": 3688,
+        "git_blob": "5fc8dc7bafe0a78bb2c38443cd6c8b8247f0dfdd",
+        "sha256": "48a70b185f58e83e05b00b2ea7dac8f3a217ce8ec78680ccc59fec7c8304304d"
+      }
+    },
+    {
+      "command_bytes_changed": false,
+      "metadata": {
+        "env": {
+          "HIA_STEP_RESULTS": "${{ toJSON(steps) }}"
+        },
+        "if": "always()",
+        "name": "Retain actual outcomes including failures and skipped successors",
+        "shell": "bash"
+      },
+      "ordinal": 16,
+      "path": "original-scripts/16-outcomes.sh",
+      "script": {
+        "bytes": 765,
+        "git_blob": "f927c25791ffb9c5848d3874fdb100b8e2517c1a",
+        "sha256": "5ce7217533b43838ff6c8642e1fa8ddc77758df519c9c670844fa123f4bdd98c"
+      }
+    }
+  ],
+  "source": {
+    "all_workflows_unchanged_in_four_path_vm_candidate": true,
+    "files": 8603,
+    "full_inventory": "../f28-original-ci/full-leaf-inventory.json",
+    "full_inventory_readback": "../f28-original-ci/full-tree-readback.json",
+    "head": "0054e4851ddaffe4cb8caa10de25a886d4f8bcb7",
+    "parent": "631af998eeee403f6cb0e26c9677eb6128e68f72",
+    "parent_tree": "0e2479bbeaeec211c361165ed27c94724b4d3e71",
+    "tree": "1dfd5d3dd4fab01b1c6a47dff0f50b6d30c5b065"
+  },
+  "source_derivation_only": true,
+  "status": "STATIC_MAPPING_ONLY_NO_NATIVE_EXECUTION",
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false,
+  "workflow": {
+    "bytes": 23414,
+    "git_blob": "386d08fe4c79f195a393dbdda08261e156f87c8d",
+    "path": ".github/workflows/hia-native-source-derivation.yml",
+    "sha256": "96e90213a547171d4819390b6938d58054cf2e0534c7df13ee70f1205b116745"
+  }
+}

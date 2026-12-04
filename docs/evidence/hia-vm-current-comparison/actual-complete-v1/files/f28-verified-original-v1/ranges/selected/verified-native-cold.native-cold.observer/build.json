@@ -1,0 +1,43 @@
+{
+  "calls": [
+    {
+      "argv": [
+        "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/bin/hia-native-distribution",
+        "--source",
+        "/home/runner/work/Hepta/Hepta",
+        "--bootstrap",
+        "/home/runner/work/Hepta/Hepta/native/bootstrap/linux-x86_64/bin",
+        "--frontend",
+        "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/bin",
+        "--output",
+        "/home/runner/work/_temp/verified-native-cold.native-cold",
+        "--cold-only"
+      ],
+      "elapsed_ns": 317663150355,
+      "label": "native-owner",
+      "native_descendants_only": false,
+      "pid": 2807,
+      "returncode": 74,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal": true,
+      "timeout_seconds": 756
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py\", line 600, in _invoke_distribution\n    stdout = _native_call(control, \"native-owner\", command, timeout, observer)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py\", line 141, in _native_call\n    _require(child.returncode == 0 and stderr_raw == b\"\",\n  File \"/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py\", line 43, in _require\n    raise ValueError(message)\nValueError: native product construction failed: native-owner\n",
+  "frontend_manifest": {
+    "bytes": 7090,
+    "path": "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/manifest.json",
+    "sha256": "9fdbea742f39efac5a3fd57dff826818aa765884b9b446bd776c6bb19d1efca1"
+  },
+  "passed": false,
+  "qualification_granted_by_bridge": false,
+  "schema": "hepta.hia.native-distribution-pep-observer.v1",
+  "source_head": "0054e4851ddaffe4cb8caa10de25a886d4f8bcb7"
+}
