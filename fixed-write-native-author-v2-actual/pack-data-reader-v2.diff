@@ -1,0 +1,29 @@
+--- original/pack_actual_evidence.py
++++ successor/pack_actual_evidence_v2.py
+@@ -15,7 +15,7 @@
+ 
+ ROOT = Path('/home/qian-qi/HeptaRuntimeTasks/hia-f26-cold-fixed-writes-a0c846c577cc-v2')
+ EVIDENCE = ROOT / 'source-authoring-v2/evidence'
+-OUTPUT = ROOT / 'data-custody-v1'
++OUTPUT = ROOT / 'data-custody-v2'
+ INDEX_SHA = '1a0c96a5fa951483faee097da43f6f97558637a21f9b11d729ddb7098a4c66d2'
+ INDEX_BYTES = 71982
+ EXPECTED_FILES = 265
+@@ -93,7 +93,7 @@
+         assert hashlib.sha256(raw).hexdigest() == stage['result']['receipt_sha256']
+         assert all(owner[key] == stage['result'][key] for key in owner)
+         assert owner['status'] == 'OWNED_PROCESS_COMPLETED'
+-        assert owner['returncode'] == owner['supervisor_returncode'] == 0 and owner['timed_out'] is False
++        assert owner['returncode'] == stage['result']['supervisor_returncode'] == 0 and owner['timed_out'] is False
+         assert owner['qualification_seconds'] == (60 if stage['label'] == 'cold-fixed-write-source-controls' else 180)
+         cleanup = owner['cleanup']
+         assert owner['cleanup_seconds'] == 3 and owner['exit_observed_before_deadline'] is True
+@@ -144,7 +144,7 @@
+     for name, old in original_stamps.items():
+         assert stamp((EVIDENCE / name).lstat()) == old
+     archive_raw, _ = read_file(archive_path, maximum=64 << 20)
+-    result = {'schema': 'hepta.fixed-write.actual-author-complete-data-custody.v1',
++    result = {'schema': 'hepta.fixed-write.actual-author-complete-data-custody.v2',
+               'passed': True, 'source_author_job': '1a241ca7e9a-e37d-a695',
+               'archive': {'path': str(archive_path), **pin(archive_raw)},
+               'original_index': pin(index_raw), 'original_report': pin(original_report_raw),

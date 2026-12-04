@@ -1,0 +1,57 @@
+{
+  "after": {
+    "bytes": 8924,
+    "git_blob": "a2a7120be5452e99d5e42e68de02dc4c5c980fcf",
+    "sha256": "a15606d7e04b82ce6144428de4a951eedb49852e2132299487459406c1df2218"
+  },
+  "before": {
+    "bytes": 8914,
+    "git_blob": "4af4ed75fb35a1676232f30229012478a23cdda1",
+    "sha256": "46aac4c0842fced0060078b932e0796370a4aca5ce509ad0d023c2af5129de9d"
+  },
+  "edits": [
+    {
+      "after": "OUTPUT = ROOT / 'data-custody-v2'",
+      "before": "OUTPUT = ROOT / 'data-custody-v1'",
+      "count": 1
+    },
+    {
+      "after": "owner['returncode'] == stage['result']['supervisor_returncode'] == 0",
+      "before": "owner['returncode'] == owner['supervisor_returncode'] == 0",
+      "count": 1
+    },
+    {
+      "after": "hepta.fixed-write.actual-author-complete-data-custody.v2",
+      "before": "hepta.fixed-write.actual-author-complete-data-custody.v1",
+      "count": 1
+    }
+  ],
+  "first_data_reader_failed_before_creating_archive_directory": true,
+  "first_original_data_archive_job": "1a241d3bab2-e37d-a794",
+  "full_inverse_equal": true,
+  "native_author_result_changed": false,
+  "original_gate_reexecuted": false,
+  "original_owner_domain": [
+    {
+      "all_original_owner_fields_equal_wrapper": true,
+      "label": "cold-fixed-write-source-controls",
+      "raw_owner_returncode": 0,
+      "wrapper_supervisor_returncode": 0
+    },
+    {
+      "all_original_owner_fields_equal_wrapper": true,
+      "label": "native-preseed",
+      "raw_owner_returncode": 0,
+      "wrapper_supervisor_returncode": 0
+    },
+    {
+      "all_original_owner_fields_equal_wrapper": true,
+      "label": "native-source-prepare",
+      "raw_owner_returncode": 0,
+      "wrapper_supervisor_returncode": 0
+    }
+  ],
+  "reason": "Raw owner has child returncode; supervisor_returncode belongs to the wrapper report. Original checks retain both values from their actual explicit domains.",
+  "schema": "hepta.fixed-write.author-data-reader-correction.v1",
+  "status": "SOURCE_ONLY_PASS"
+}
