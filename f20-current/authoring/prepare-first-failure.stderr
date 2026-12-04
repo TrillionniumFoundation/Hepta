@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/tools/hia_native_cold_prepare.py", line 205, in <module>
+    main()
+    ~~~~^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/tools/hia_native_cold_prepare.py", line 95, in main
+    module("worker-native-authority", "tools.generate_hia_native_worker_sources",
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           ["--native-source-authority", str(authority_path)])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/tools/hia_native_cold_prepare.py", line 67, in module
+    return invoke(label, [sys.executable, "-I", "-B", "-c", code])
+  File "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/tools/hia_native_cold_prepare.py", line 61, in invoke
+    assert process.returncode == 0, row
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'label': 'worker-native-authority', 'argv': ['/usr/bin/python3', '-I', '-B', '-c', "import sys,runpy;sys.path.insert(0,'/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source');sys.argv=['tools.generate_hia_native_worker_sources']+ ['--native-source-authority', '/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/docs/HIA_NATIVE_SOURCE_AUTHORITY.json'];runpy.run_module('tools.generate_hia_native_worker_sources',run_name='__main__')"], 'returncode': 1, 'stdout': {'bytes': 0, 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}, 'stderr': {'bytes': 2819, 'sha256': '7526a7dc6efdad7068422adcd826bd49b930909dce353eef52c765e7f3513757'}, 'wall_elapsed_ns': 175638059}

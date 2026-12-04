@@ -1,0 +1,73 @@
+{
+  "base_commit": "4f50c998f1f8495327e412fc7722f8fb7cdc7943",
+  "calls": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source');sys.argv=['tools.hia_native_release_dependencies']+ ['--check-source-files'];runpy.run_module('tools.hia_native_release_dependencies',run_name='__main__')"
+      ],
+      "label": "release-source-dependencies",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 172091,
+        "sha256": "62026e2579f20e71dd18390fc031f6f3b4b342fc1954146edbc434eacc620d76"
+      },
+      "wall_elapsed_ns": 94988648
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source');sys.argv=['tools.generate_hia_release_stage_recipes']+ [];runpy.run_module('tools.generate_hia_release_stage_recipes',run_name='__main__')"
+      ],
+      "label": "release-stage-recipes",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 405,
+        "sha256": "804df1067452ffb36e0a9259d0df810d007a49e4910a45da4b403a0d5c055ae0"
+      },
+      "wall_elapsed_ns": 239672239
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source');sys.argv=['tools.generate_hia_native_worker_sources']+ ['--native-source-authority', '/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/docs/HIA_NATIVE_SOURCE_AUTHORITY.json'];runpy.run_module('tools.generate_hia_native_worker_sources',run_name='__main__')"
+      ],
+      "label": "worker-native-authority",
+      "returncode": 1,
+      "stderr": {
+        "bytes": 2819,
+        "sha256": "7526a7dc6efdad7068422adcd826bd49b930909dce353eef52c765e7f3513757"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "wall_elapsed_ns": 175638059
+    }
+  ],
+  "development_authoring": true,
+  "error": "Traceback (most recent call last):\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/tools/hia_native_cold_prepare.py\", line 95, in main\n    module(\"worker-native-authority\", \"tools.generate_hia_native_worker_sources\",\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n           [\"--native-source-authority\", str(authority_path)])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/tools/hia_native_cold_prepare.py\", line 67, in module\n    return invoke(label, [sys.executable, \"-I\", \"-B\", \"-c\", code])\n  File \"/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/tools/hia_native_cold_prepare.py\", line 61, in invoke\n    assert process.returncode == 0, row\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'label': 'worker-native-authority', 'argv': ['/usr/bin/python3', '-I', '-B', '-c', \"import sys,runpy;sys.path.insert(0,'/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source');sys.argv=['tools.generate_hia_native_worker_sources']+ ['--native-source-authority', '/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source/docs/HIA_NATIVE_SOURCE_AUTHORITY.json'];runpy.run_module('tools.generate_hia_native_worker_sources',run_name='__main__')\"], 'returncode': 1, 'stdout': {'bytes': 0, 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}, 'stderr': {'bytes': 2819, 'sha256': '7526a7dc6efdad7068422adcd826bd49b930909dce353eef52c765e7f3513757'}, 'wall_elapsed_ns': 175638059}\n",
+  "passed": false,
+  "schema": "hepta.hia.current-native-source-preparation.v1",
+  "source": "/home/qian-qi/HeptaRuntimeTasks/hia-f20-core-presentation-a0c846c577cc-v1/source",
+  "target_or_successor_compiler_used": false,
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false
+}
