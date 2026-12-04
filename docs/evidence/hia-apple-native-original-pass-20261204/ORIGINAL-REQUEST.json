@@ -1,0 +1,57 @@
+{
+  "schema": "hepta.hia.apple-original-native-request.v1",
+  "candidate_commit": "e6d538f82ad201d3dd432435c3053c69f732eb84",
+  "candidate_tree": "f1dd1673a1ebfa144ddd25231c78db6a1935c7b4",
+  "candidate_parent": "7a6cb89c4693261be7b1583f16c5b370b7bff7f3",
+  "native_observer_git_blob": "efe308de5593096bd1ab2e7f66752d38d3802cae",
+  "native_observer_sha256": "802a7775e5bb55f19766b8374dae293b84e9cbf9762346e5d2257fecbe21c230",
+  "preparation_run": 47352417248,
+  "preparation_job": 145108020059,
+  "preparation_artifact": 15850846350,
+  "bundle_sha256": "f25d17b0579a397b39f8cc225331b49f422f22b283bd814488b4290edb57e48a",
+  "stage_job": "1a241725299-e37d-9eab",
+  "stage_complete": true,
+  "all_source_git_blobs_admitted": true,
+  "original_scenarios": 36,
+  "positive_calls": 447,
+  "trap_observers": 25,
+  "negative_observers": 2,
+  "outer_seconds": 1200,
+  "child_seconds": {
+    "discovery": 30,
+    "caller_compile": 35,
+    "link": 45,
+    "execute": 25
+  },
+  "previous_native_outcomes": [
+    {
+      "job": "1a24138d1b6-e37d-9c4b",
+      "state": "failed",
+      "exit_code": 1,
+      "reason": "missing LC_UUID"
+    },
+    {
+      "job": "1a24156cb42-e37d-9d70",
+      "state": "failed",
+      "exit_code": 1,
+      "reason": "observer required wrong negative result 112 instead of actual correct 113"
+    }
+  ],
+  "qualification_granted": false,
+  "request": {
+    "host": "mac",
+    "executable": "/opt/homebrew/bin/python3.14",
+    "args": [
+      "-B",
+      "/private/tmp/hia-apple-direct-20261204-b1359-v3/hia-apple-aarch64-prepared/source/tools/qualify_hia_apple_aarch64_native.py",
+      "--bundle",
+      "/private/tmp/hia-apple-direct-20261204-b1359-v3/hia-apple-aarch64-prepared",
+      "--bundle-sha256",
+      "f25d17b0579a397b39f8cc225331b49f422f22b283bd814488b4290edb57e48a",
+      "--output",
+      "/private/tmp/hia-apple-direct-20261204-b1359-v3/native-original"
+    ],
+    "timeout_seconds": 1200,
+    "idempotency_key": "hia-apple-direct-negative-e6d-original-native-20261204-b1359-v3"
+  }
+}
