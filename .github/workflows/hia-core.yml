@@ -38,6 +38,15 @@ jobs:
             tests.test_hia_selfhost_immediates.ImmediateSourceTests \
             tests.test_hia_static_budget_word_memory.StaticBudgetWordMemorySourceTests \
             tests.test_hia_store_file_capture_word_memory.StoreFileCaptureWordMemorySourceTests
+      - name: Independent dispatch runtime and source-history controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_program_runtime_dispatch \
+            tests.test_hia_independent_vm_dispatch \
+            tests.test_hia_slot_vm_oracle_independence \
+            tests.test_hia_source8_dispatch_identity_history
       - name: Versioned Slot snapshot capture and source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |

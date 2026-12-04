@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = 'tests/fixtures/hia_reference_profile_current_sources.json'
-FIXTURE_SHA256 = 'f75a5fcd86447f03e9dafad18ef2aaee15f0812990ec12d36b331d5e1869f3eb'
+FIXTURE_SHA256 = 'e7ab4a1ba63710c539d6ec0cb40b87258d6b3a05474dbdee704b935014bc4662'
 ORIGINAL_FIXTURE = 'tests/fixtures/hia_reference_profile_successors.json'
 ORIGINAL_FIXTURE_SHA256 = 'f614d56db2f1ff703ec0e6517b5950dfa24b71093eea4f89c5d7fd770f4a0a61'
 HELPER = 'tests/hia_reference_profile_history.py'

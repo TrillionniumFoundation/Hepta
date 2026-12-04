@@ -127,8 +127,8 @@ Exact current artifacts:
 - Native HIA image: 316,072 bytes; SHA256 `a6a1654cdb6d2a3a5f5ce10d8e0de884c9575312e7a0a9c81b6a6dd6a1bc1d09`.
 - Mechanical carrier source: 57,100 bytes; SHA256 `03070ea9c271c3c1a8b695f17afbfe26b7300dd830a6c38067f9c1e0e9d588c8`.
 - Local compiled extension: 384,104 bytes; SHA256 `0efefc951aae9d63df0027fa93a636f4ef34b2c39a621f87a49f4b91a932e242`.
-- [Complete current component evidence](evidence/native_record/replace-public-components-cpython312-20261201.json.gz): 147,870 bytes; SHA256 `c2e4b210356d9c085570857071f2a63ee9a1272a6537247f79407b9ea8b437c8`.
-- [Retained earlier failing observations](evidence/native_record/replace-public-before-fix-controls.json.gz): 82,323 bytes; SHA256 `b36dc63fd828e7ea746be9a1335ee6688c6a227f048a821248803c39249e9cd6`. These retain the 3.12 exception-type mismatch and nested-builtins mismatch with their build/source identities; they do not qualify the successor source.
+- [Complete current component evidence](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/replace-public-components-cpython312-20261201.json.gz): 147,870 bytes; SHA256 `c2e4b210356d9c085570857071f2a63ee9a1272a6537247f79407b9ea8b437c8`.
+- [Retained earlier failing observations](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/replace-public-before-fix-controls.json.gz): 82,323 bytes; SHA256 `b36dc63fd828e7ea746be9a1335ee6688c6a227f048a821248803c39249e9cd6`. These retain the 3.12 exception-type mismatch and nested-builtins mismatch with their build/source identities; they do not qualify the successor source.
 
 The exact implementation commit
 `e611aaaf83a065bc7d79c1bdb084b3f122984b88`, tree
@@ -149,16 +149,16 @@ same 316,072-byte HIA image listed above.
 | Actual frozen-setter owner profile | pre-slots `cls` | final `__class__` |
 | All other component gates | PASS | PASS |
 
-The [complete CI binding record](evidence/native_record/replace-public-e611aaa-ci.json)
+The [complete CI binding record](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/replace-public-e611aaa-ci.json)
 retains the actual job steps, commands, complete source-input pins, generated
 source identity, all gate metrics, and the four full archive identities:
 
 | CI artifact | Bytes | SHA256 |
 | --- | ---: | --- |
-| [3.12 complete components](evidence/native_record/replace-public-e611aaa-cpython312-components.json.gz) | 147,808 | `15aca68f4a6f0016a2230c7e24f1ed71582e86bc2ded9a97dad9357e80cebb28` |
-| [3.12 complete bootstrap](evidence/native_record/replace-public-e611aaa-cpython312-bootstrap.json.gz) | 305,637 | `7546739b5069261e7288c41a8e26a4728d6fa1a6b74b082e91b4b22cbd077e15` |
-| [3.14 complete components](evidence/native_record/replace-public-e611aaa-cpython314-components.json.gz) | 151,206 | `38ba660af3c94b9a2de2924416dbac1a08f06329ef0bab80bcfca19441c726ce` |
-| [3.14 complete bootstrap](evidence/native_record/replace-public-e611aaa-cpython314-bootstrap.json.gz) | 305,636 | `ad0e3170eef68b9de719d92020bd4b2b1effebe6682fecc87af324e7b5f08030` |
+| [3.12 complete components](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/replace-public-e611aaa-cpython312-components.json.gz) | 147,808 | `15aca68f4a6f0016a2230c7e24f1ed71582e86bc2ded9a97dad9357e80cebb28` |
+| [3.12 complete bootstrap](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/replace-public-e611aaa-cpython312-bootstrap.json.gz) | 305,637 | `7546739b5069261e7288c41a8e26a4728d6fa1a6b74b082e91b4b22cbd077e15` |
+| [3.14 complete components](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/replace-public-e611aaa-cpython314-components.json.gz) | 151,206 | `38ba660af3c94b9a2de2924416dbac1a08f06329ef0bab80bcfca19441c726ce` |
+| [3.14 complete bootstrap](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/replace-public-e611aaa-cpython314-bootstrap.json.gz) | 305,636 | `ad0e3170eef68b9de719d92020bd4b2b1effebe6682fecc87af324e7b5f08030` |
 
 Each numbered CI base64 stream was recovered completely and checked by byte
 count, SHA256, and Git blob identity. The decoded component archives match all
@@ -180,8 +180,8 @@ to obtain that profile.
 
 | Actual earlier CI | Complete components | Complete bootstrap |
 | --- | --- | --- |
-| CPython 3.12.16, job 142548486580 | [59,483-byte evidence](evidence/native_record/owner-profile-0ad6d02-cpython312-components.json.gz), SHA256 `f4ee654ad630b505448bbf293f9c9a1a9f23dd990b7fb2cec5d21d6ba1695f8a` | [305,636-byte evidence](evidence/native_record/owner-profile-0ad6d02-cpython312-bootstrap.json.gz), SHA256 `8903f3bb6ac08a9abe23c95a8229d5554f2dd5a1e5cf27b44faf5522ff25e9c7` |
-| CPython 3.14.10, job 142548487105 | [63,887-byte evidence](evidence/native_record/owner-profile-0ad6d02-cpython314-components.json.gz), SHA256 `7ac3c318bb8b712c638a9b2961d2b88b3e9f9d919afdcfd11e5fe5532a303486` | [305,632-byte evidence](evidence/native_record/owner-profile-0ad6d02-cpython314-bootstrap.json.gz), SHA256 `6a75b2b8bcef5ede0c2d1da6a848e63353e88794af73e2e025b5d3249b905fd3` |
+| CPython 3.12.16, job 142548486580 | [59,483-byte evidence](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/owner-profile-0ad6d02-cpython312-components.json.gz), SHA256 `f4ee654ad630b505448bbf293f9c9a1a9f23dd990b7fb2cec5d21d6ba1695f8a` | [305,636-byte evidence](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/owner-profile-0ad6d02-cpython312-bootstrap.json.gz), SHA256 `8903f3bb6ac08a9abe23c95a8229d5554f2dd5a1e5cf27b44faf5522ff25e9c7` |
+| CPython 3.14.10, job 142548487105 | [63,887-byte evidence](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/owner-profile-0ad6d02-cpython314-components.json.gz), SHA256 `7ac3c318bb8b712c638a9b2961d2b88b3e9f9d919afdcfd11e5fe5532a303486` | [305,632-byte evidence](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/owner-profile-0ad6d02-cpython314-bootstrap.json.gz), SHA256 `6a75b2b8bcef5ede0c2d1da6a848e63353e88794af73e2e025b5d3249b905fd3` |
 
 Both earlier jobs executed all ten commands and eight reports for the earlier
 261,039-byte image. These complete gzip archives were recovered from the published

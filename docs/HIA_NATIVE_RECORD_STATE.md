@@ -33,9 +33,9 @@ Build with the existing `tools/qualify_hia_verified_record_build.py` and the pin
 - Compiler B3.flat: 641,344 bytes; SHA256 `acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9`.
 - Final HIA image: 111,683 bytes; SHA256 `6007cfa80cb5c4725b53f6ba30c21094dd02d3ef771f5ccfbcf227c8bd77b658`.
 - ROG extension: 156,400 bytes; SHA256 `00ad5c1f8bf006c49c9c7d46b71578b672f3670ff50daf80fbdce24c5787a25c`.
-- Full target archive: [rog-qualification-v1.tar.gz](evidence/native_record_state/rog-qualification-v1.tar.gz), 52,121 bytes; SHA256 `ff56a8fcac426b46d79fcbd9aef30c3249d4175e7bb11934e550191389107ff8`.
-- [Qualification manifest](evidence/native_record_state/qualification.json) pins all six source files and the original reference.
-- [Target process receipt](evidence/native_record_state/target-process.json) records the authoritative terminal state and full stdout.
+- Full target archive: [rog-qualification-v1.tar.gz](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record_state/rog-qualification-v1.tar.gz), 52,121 bytes; SHA256 `ff56a8fcac426b46d79fcbd9aef30c3249d4175e7bb11934e550191389107ff8`.
+- [Qualification manifest](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record_state/qualification.json) pins all six source files and the original reference.
+- [Target process receipt](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record_state/target-process.json) records the authoritative terminal state and full stdout.
 
 ## Remaining boundaries
 

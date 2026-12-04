@@ -187,7 +187,7 @@ virtual environments with setuptools 78.1.1 and wheel 0.46.3, matching the
 existing CI dependency pins. The system-managed runtimes were not modified.
 
 The four local development qualifications and retained development failures
-are recorded in `docs/evidence/native_record/host-binding-local-results.json`
+are recorded in [docs/evidence/native_record/host-binding-local-results.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/host-binding-local-results.json)
 and its referenced complete gzip archives. The four jobs of
 `.github/workflows/hia-native-record.yml` run this actual wheel qualification
 after the existing component gates without changing their assertions or
@@ -213,9 +213,9 @@ qualification:
 All 12 complete bootstrap, component and installed-wheel archives were
 recovered from the numbered raw-byte log streams. Each was independently
 checked for byte count, SHA256 and Git blob identity. They are retained as
-`docs/evidence/native_record/host-binding-35df1fd-cpython{311,312,313,314}-{bootstrap,components,installed}.json.gz`.
+[docs/evidence/native_record/host-binding-35df1fd-cpython{311,312,313,314}-{bootstrap,components,installed}.json.gz](https://github.com/TrillionniumFoundation/Hepta/tree/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record).
 The full job steps, archive identities, observed runtimes and gate metrics are
-in `host-binding-35df1fd-ci-results.json`.
+in [host-binding-35df1fd-ci-results.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/host-binding-35df1fd-ci-results.json).
 
 Each CI job retained all 14 component commands / 12 component gate reports,
 then completed 20 installed-wheel commands / 11 record reports and all

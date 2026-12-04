@@ -67,8 +67,8 @@ B1/B2/B3 through the same existing B0 boundary and byte pins.
 The full reports, all 29 source inputs, actual Python binaries and headers,
 dataclass source, C compiler, observed profiles, compiled extensions, native
 compile receipts and logs are retained in
-`docs/evidence/native_record/four-runtime-cpython{311,312,313,314}-components.json.gz`.
-`four-runtime-local-results.json` records each archive identity and source map.
+[docs/evidence/native_record/four-runtime-cpython{311,312,313,314}-components.json.gz](https://github.com/TrillionniumFoundation/Hepta/tree/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record).
+[four-runtime-local-results.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/four-runtime-local-results.json) records each archive identity and source map.
 The implementation commit first recorded these local results. Its exact-source
 four-version CI subsequently completed, as recorded below.
 
@@ -91,9 +91,9 @@ and the independent native-image identity check:
 All eight complete bootstrap/component archives were recovered from their
 numbered raw-byte log streams and independently verified for length, SHA256
 and Git blob identity. They are retained as
-`docs/evidence/native_record/four-runtime-62d3332-cpython{311,312,313,314}-{bootstrap,components}.json.gz`.
+[docs/evidence/native_record/four-runtime-62d3332-cpython{311,312,313,314}-{bootstrap,components}.json.gz](https://github.com/TrillionniumFoundation/Hepta/tree/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record).
 The full job steps, archive identities, observed host profiles and metrics are
-in `four-runtime-62d3332-ci-results.json`. Every one of the 29 component source
+in [four-runtime-62d3332-ci-results.json](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/four-runtime-62d3332-ci-results.json). Every one of the 29 component source
 pins, 296 retained public providers, and 3,042 bootstrap source pins was checked
 against the exact checked Git commit. The bootstrap inventory is the existing
 B0 component trust boundary; it is not the separate final native cold domain.
@@ -105,7 +105,7 @@ The first 3.11 and 3.13 runs failed the original report comparisons at the two
 generator differences above. A first source construction duplicated too many
 tables for the original B3's 1,536-block limit. It was replaced by shared HIA
 tables; no compiler or qualification budget was enlarged. These attempts are
-retained in `four-runtime-development-failures.json.gz`.
+retained in [four-runtime-development-failures.json.gz](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/four-runtime-development-failures.json.gz).
 
 CPython 3.11 also exposed a measurement boundary issue: an earlier reference
 generator in an exception/namespace cycle could be finalized during an allocation

@@ -1526,18 +1526,20 @@ def admission_hash(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     source += '    if flags & 1 != 0:\n'
     for index, value in enumerate(SHA_INITIAL):
         source += f'        hash_put(w, {1024 + index * 8}, {value})\n'
-    source += '    total = prior + size\n'
+    source += '    total = prior + size\n    admission_hash_blocks(s, w, flags, size, total)\n'
     body = SHA_BODY.replace('padded = (length(s) + 72) & 18446744073709551552',
                             'padded = choose(flags & 2 != 0, (size + 72) & 18446744073709551552, size)')
     body = body.replace('padded_byte(s, block + i * 4 + j, padded)',
                         'admission_hash_byte(s, block + i * 4 + j, padded, size, total)')
     for name in ('get', 'put', 'rotate'):
         body = body.replace(name + '(', 'hash_' + name + '(')
-    source += body
+    # Keep the compression loop below the native compiler's 16-edge-argument bound.
+    # The output buffer stays with the caller; compression owns only input and scratch.
+    compression = '\ndef admission_hash_blocks(s:readbuf, w:mutbuf, flags:u64, size:u64, total:u64) -> u64:\n' + body
     for index, name in enumerate('abcdefgh'):
-        source += f'        hash_put(w, {1024 + index * 8}, (hash_get(w, {1024 + index * 8}) + {name}) & 4294967295)\n'
-    source += '''        block = block + 64
-    word_store(o, 0, ADMISSION_HASH_OUTPUT)
+        compression += f'        hash_put(w, {1024 + index * 8}, (hash_get(w, {1024 + index * 8}) + {name}) & 4294967295)\n'
+    compression += '        block = block + 64\n    return 0\n'
+    source += '''    word_store(o, 0, ADMISSION_HASH_OUTPUT)
     word_store(o, 8, flags)
     word_store(o, 16, total)
     index = 0
@@ -1557,7 +1559,7 @@ def admission_hash(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     source += ADMISSION_SOURCE + literal_functions(ADMISSION_LITERALS)
     for name in ('ADMISSION_HASH_OUTPUT', 'ADMISSION_EQUAL_OUTPUT'):
         source = source.replace(name, str(int.from_bytes(globals()[name], 'little')))
-    return source
+    return source + compression
 
 
 def source_program():

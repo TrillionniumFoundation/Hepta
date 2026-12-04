@@ -85,6 +85,51 @@ class RuntimeDispatchAdmissionTests(unittest.TestCase):
             before.__code__ = original_code
         self.assertEqual(self.run_machine()[1], [5])
 
+
+    def test_foreign_function_lookup_cannot_precede_original_limits_or_metadata(self):
+        from tests.hia_independent_vm import IndependentMachine
+
+        class Foreign(dict):
+            def __getitem__(self, key):
+                self.events.append(key)
+                raise self.error
+
+            def __hash__(self):
+                raise AssertionError("foreign function must not be hashed")
+
+            def __eq__(self, other):
+                raise AssertionError("foreign function must not be compared")
+
+        for machine_type in (None, IndependentMachine):
+            factory = runtime._Machine if machine_type is None else machine_type
+            plan = dispatch.prepare_runtime_dispatch(self.program, machine_type=machine_type)
+            self.assertIsNotNone(plan)
+            for limits in ((4_000_000, 16 << 20, None, 0),
+                           (0, 16 << 20, None, 128), LIMITS):
+                with self.subTest(machine_type=machine_type, limits=limits):
+                    outcomes = []
+                    marker = LookupError("actual foreign metadata")
+                    for prepared in (False, True):
+                        function = Foreign(self.program.as_dict()["functions"][0])
+                        function.events, function.error = [], marker
+                        machine = (plan.new_machine(self.program, *limits) if prepared
+                                   else factory(self.program, *limits))
+                        try:
+                            machine.invoke(function, [2, 3])
+                        except (runtime.HIAProgramBudgetExceeded, LookupError) as error:
+                            if type(error) is LookupError:
+                                self.assertIs(error, marker)
+                            outcome = (type(error), str(error), dict(vars(error)))
+                        else:
+                            self.fail("foreign metadata unexpectedly returned")
+                        outcomes.append((outcome, function.events, machine.steps))
+                        if prepared:
+                            self.assertNotIn("invoke", vars(machine))
+                    self.assertEqual(outcomes[1], outcomes[0])
+                    expected_events = [] if limits != LIMITS else ["blocks"]
+                    self.assertEqual(outcomes[1][1], expected_events)
+                    self.assertEqual(outcomes[1][2], 0 if limits[-1] == 0 else 1)
+
     def test_original_constructor_and_invocation_replacements_are_not_skipped(self):
         error = RuntimeError("actual constructor replacement")
         def initialize(machine, *args):

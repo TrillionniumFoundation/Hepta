@@ -80,9 +80,9 @@ The unchanged original qualification scripts and budgets were not edited.
 - Generated HIA source: 276,939 bytes; SHA256 `9c2cb15bb1cb201b4fd06e644b39b9981c7e1f63d50a6401c6e183f0bca72b64`; Git blob `f3d58427eeae7e015e5b9f00b7601ccaa3ad5e9f`.
 - Native HIA image: 261,039 bytes; SHA256 `821467ae91e2eee8f5155bb606fa494da71c81db851340e0a6e612177730f4d1`. This is byte-identical to the independently compiled ROG CPython 3.14.4 image for these HIA tables.
 - Final local carrier: 322,096 bytes; SHA256 `f2dc46067644eecd3e0434c5a43f3e459ea1f6037f8cff17023ce85cf35caa3f`.
-- [Complete final component evidence](evidence/native_record/reports-components-cpython312-20261201.json.gz): 59,331 bytes; SHA256 `e7f4ed7f016e9c854b94e19f74f27f3a4c0471a35f6bb6b0f414a56b9ec4750d`.
-- [Retained close-created failure](evidence/native_record/reports-close-created-before-fix.json.gz) includes the failed report, build, source pins, preceding gates, and logs.
-- [Component bootstrap evidence](evidence/native_record/reports-bootstrap-cpython312-20261201.json.gz) includes the source manifest, original B0 receipt, and all three native generation receipts.
+- [Complete final component evidence](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/reports-components-cpython312-20261201.json.gz): 59,331 bytes; SHA256 `e7f4ed7f016e9c854b94e19f74f27f3a4c0471a35f6bb6b0f414a56b9ec4750d`.
+- [Retained close-created failure](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/reports-close-created-before-fix.json.gz) includes the failed report, build, source pins, preceding gates, and logs.
+- [Component bootstrap evidence](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/reports-bootstrap-cpython312-20261201.json.gz) includes the source manifest, original B0 receipt, and all three native generation receipts.
 
 The final carrier's new lifetime and interrupt changes have completed the local 3.12 gate. The committed CI matrix independently repeats the complete gate on 3.12 and 3.14; a workflow definition alone is not evidence that either CI job has passed.
 

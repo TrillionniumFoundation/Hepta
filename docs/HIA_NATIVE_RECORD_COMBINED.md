@@ -24,7 +24,7 @@ The extension is 197,720 bytes with SHA256 `6e738206e7dc6b4a157a352bc7c02c6d64be
 
 All eight command exits were zero. Nineteen pinned input files, including the compiler and original comparison tools, were unchanged across qualification. Existing assertion budgets and comparison tools were not edited.
 
-[Complete compressed evidence](evidence/native_record/combined-20261201.json.gz) contains the build receipt, all six complete qualification reports, all eight command records, stdout/stderr, source hashes, and native image identities. It is 42,949 bytes, SHA256 `32c05948de91793b05570efc1630a2c12535829b8ed605606f85fd34c491084f`.
+[Complete compressed evidence](https://github.com/TrillionniumFoundation/Hepta/blob/e7f3559e0ae85f8a68a815d1a11151eab2b49fed/docs/evidence/native_record/combined-20261201.json.gz) contains the build receipt, all six complete qualification reports, all eight command records, stdout/stderr, source hashes, and native image identities. It is 42,949 bytes, SHA256 `32c05948de91793b05570efc1630a2c12535829b8ed605606f85fd34c491084f`.
 
 ## Scope
 

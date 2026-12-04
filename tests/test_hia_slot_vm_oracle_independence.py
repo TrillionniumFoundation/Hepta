@@ -8,19 +8,24 @@ from unittest.mock import patch
 
 from hepta.hia_agent_assembly import assemble_program
 from hepta.hia_program_runtime import _Owner, _View
-from hepta.hia_program_runtime_arithmetic import prepare_arithmetic_runtime
+from hepta.hia_program_runtime_prepared import prepare_runtime_program
+from hepta.hia_program_runtime_dispatch import prepare_runtime_dispatch, fresh_machine
 from hepta.hia_slot_operations_native import SOURCE
 from hepta.hia_slot_operations_protocol import (
     CLAIM, CLAIMED, INITIALIZE, ISSUED, MODES, OUTPUT_BYTES, REQUEST_BYTES,
     REQUEST_MAGIC, RESULT_MAGIC, STATE_BYTES, STATE_MAGIC,
 )
+from tests.hia_independent_vm import IndependentMachine
 from tests.hia_slot_operations_observer import _VMEntry
 
 
 class SlotVMOracleIndependenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.prepared = prepare_arithmetic_runtime(assemble_program(SOURCE.read_bytes()))
+        cls.program = prepare_runtime_program(assemble_program(SOURCE.read_bytes()))
+        cls.dispatch = prepare_runtime_dispatch(cls.program, machine_type=IndependentMachine)
+        if cls.dispatch is None:
+            raise AssertionError('independent Slot VM did not admit its prepared dispatch')
 
     def setUp(self):
         self.package = self.enterContext(patch(
@@ -29,7 +34,8 @@ class SlotVMOracleIndependenceTests(unittest.TestCase):
         self.mapping = self.enterContext(patch(
             'hepta.hia_slot_operations_native.NativeSlotOperations.__init__',
             side_effect=AssertionError('independent Slot VM mapped a native controller')))
-        self.entry = _VMEntry(*self.prepared, _Owner, _View)
+        self.entry = _VMEntry(self.program, IndependentMachine, _Owner, _View,
+                              self.dispatch, fresh_machine)
 
     def invoke(self, raw, state):
         source = ctypes.create_string_buffer(raw, REQUEST_BYTES)
@@ -63,6 +69,9 @@ class SlotVMOracleIndependenceTests(unittest.TestCase):
                 self.assertEqual(claimed_words[4:7], (CLAIMED, mode, 0))
                 self.assertEqual(claimed_words[8:10], identity)
         self.assertEqual(self.entry.entries, 30)
+        self.assertEqual(self.entry.dispatch_entries, 30)
+        self.assertEqual(self.entry.fallback_entries, 0)
+        self.assertGreater(self.entry.steps_total, 0)
         self.assertEqual(self.entry.events, {'0': 15, '1': 15})
         self.package.assert_not_called()
         self.mapping.assert_not_called()
@@ -73,6 +82,8 @@ class SlotVMOracleIndependenceTests(unittest.TestCase):
         self.assertEqual(code, 4294967293)
         self.assertEqual(output, bytes(OUTPUT_BYTES))
         self.assertEqual(state.raw, bytes(STATE_BYTES))
+        self.assertEqual(self.entry.dispatch_entries, 1)
+        self.assertEqual(self.entry.fallback_entries, 0)
         self.package.assert_not_called()
         self.mapping.assert_not_called()
 
