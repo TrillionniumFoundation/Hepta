@@ -1,0 +1,77 @@
+name: Read original 92a failed artifact bytes
+
+on:
+  push:
+    branches:
+      - 'evidence/hia-front-92a-artifact-readback-20261204-b1359'
+    paths:
+      - '.github/workflows/front-inline-92a-original-artifact-readback.yml'
+      - 'evidence/front-inline-92a-readback/**'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  read-original-bytes:
+    runs-on: ubuntu-24.04
+    # Read-only observation bound. No original native job is rerun here.
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Bind this pure reader and download the one original artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/front-92a-original"
+          git --no-replace-objects rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/front-92a-original/reader-git.txt"
+          test -z "$(git --no-replace-objects status --porcelain=v1 --untracked-files=all)"
+          gh api repos/TrillionniumFoundation/Hepta/actions/artifacts/15831755381 \
+            > "$RUNNER_TEMP/front-92a-original/artifact-api.json"
+          python -I -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          value = json.loads((Path(os.environ['RUNNER_TEMP']) / 'front-92a-original/artifact-api.json').read_bytes())
+          assert value['id'] == 15831755381 and value['size_in_bytes'] == 552971739
+          assert value['digest'] == 'sha256:9cb910122a13394c23cb04a87390b453558f8bd4ba52ff4c07ab549bc41cb7bc'
+          assert value['workflow_run']['id'] == 47314887476
+          assert value['workflow_run']['head_sha'] == '92a062a2fa0f9bc2c4c47e54adb9234db17a1a78'
+          assert value['expired'] is False
+          PY
+          gh api repos/TrillionniumFoundation/Hepta/actions/artifacts/15831755381/zip \
+            > "$RUNNER_TEMP/front-92a-original/artifact.zip"
+      - name: Run the exact retained pure decoder controls
+        run: |
+          python -I -B evidence/front-inline-92a-readback/inspect_original.py --controls-only
+          python -I -B evidence/front-inline-92a-readback/test_inspector.py -v
+      - name: Read every original member and retain owner phase and source evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B evidence/front-inline-92a-readback/inspect_original.py \
+            --zip "$RUNNER_TEMP/front-92a-original/artifact.zip" \
+            --output "$RUNNER_TEMP/front-92a-original/readback" \
+            2>&1 | tee "$RUNNER_TEMP/front-92a-original/readback.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-92a-readonly-text-evidence
+          path: |
+            ${{ runner.temp }}/front-92a-original/readback/
+            ${{ runner.temp }}/front-92a-original/readback.log
+            ${{ runner.temp }}/front-92a-original/reader-git.txt
+            ${{ runner.temp }}/front-92a-original/artifact-api.json
+          compression-level: 9
+          if-no-files-found: error
+          retention-days: 14
