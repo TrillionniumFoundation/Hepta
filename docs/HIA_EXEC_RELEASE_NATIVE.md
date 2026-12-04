@@ -74,6 +74,29 @@ The strict builder consumes a compiler from a completed cold qualification of th
 
 The existing admit_cold_build gate runs before output creation. All four compile receipts, actual full input/output files, complete return values, captured compiler, sources and current contract are checked before publication. The final HIA packer output must be a complete canonical ET_EXEC.
 
+For a native-v2 cold campaign, the qualifier retains the original cold report,
+its generation index, and the physical B1, B2 and B3 images. The declared compiler
+must be the original physical B3. The installer receives that original compiler
+and report, while the exec builder's private copies continue to bind its actual
+compile and pack bytes. A copied report is not given a synthetic generation
+index. Every original input is captured and reread, and both component builds
+must retain the same campaign's exact Git source head.
+
+The independent reader applies the complete native-v2 admission to these five
+physical files and the complete native source authority, including the original
+60 phases, 479882 replayed nodes, 14 checks, and 180-second qualification plus
+3-second cleanup limits. Host Python, assembly generation and evidence drivers
+remain separately bound to exact clean Git objects. The owner, child setup and
+original-reference Python files are mandatory host inputs; this binding does
+not claim native qualification for those files. Their fixed three-file inventory
+and all original owner/process/command checks remain required.
+
+Legacy-v1 cold evidence retains its original complete source-map requirement.
+Explicit development builds remain separate and cannot acquire native cold
+custody or authority fields. The additional real-file/Git controls in
+`tests/test_hia_exec_release_cold_inputs.py` use synthetic, unexecuted compiler
+bytes and do not replace Source3, Native5 or a real cold run.
+
 For development diagnosis only, the explicit alternative is:
 
 ```sh
@@ -131,7 +154,7 @@ A failed independent group is recorded and later independent groups are still at
 
 The reader imports no producer, candidate, VM, compiler or test. It captures each raw file once, computes its hash and parses that exact capture, and rereads every consumed file before its terminal result.
 
-It checks all 44 ordered commands and exact fixed original/setup scripts with -I/-S/-B, the exact three owner/setup/original source pins against the full current map, original process-owner request/log/receipt bindings, natural terminals and real cleanup evidence. It independently derives all 11 refusal payloads and arguments from the frozen original and fixed specification. Every executable pathname is bound to the actual built, installed or copied location, as well as to its full bytes.
+It checks all 44 ordered commands and exact fixed original/setup scripts with -I/-S/-B, the exact three owner/setup/original source pins against the admitted source domain (native-v2 host Git custody, or the original full map for legacy/DEV), original process-owner request/log/receipt bindings, natural terminals and real cleanup evidence. It independently derives all 11 refusal payloads and arguments from the frozen original and fixed specification. Every executable pathname is bound to the actual built, installed or copied location, as well as to its full bytes.
 
 It consumes full original records, all native compile and pack inputs, complete output allocations and raw receipts, the complete current source contract, the HIAREL01 bytes, native install/verify receipts and actual installed names/modes/bytes. Duplicate JSON keys, nonfinite tokens and bool/int substitutions are rejected. All receipt and result fields are retained; successful parsing is not a substitute for equality. It validates the explicit corruption preimage, changed bytes, restored bytes and same recorded inode.
 

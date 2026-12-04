@@ -1,7 +1,7 @@
 """Independent DATA-only reader for executable release-builder evidence.
 
-This file uses only the standard library. It does not import the producer,
-candidate, original VM, compiler or a test. Captured raw bytes are parsed and
+This file uses the standard library and data-only cold/custody readers. It does
+not import the producer, candidate, original VM, compiler or a test. Captured raw bytes are parsed and
 hashed once, reused by every validator, then reread before the final result.
 A complete finite PASS does not resolve a cold, GC, resource or whole-VM HOLD.
 """
@@ -13,6 +13,15 @@ import json
 from pathlib import Path
 import re
 import struct
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in {None, ''}:
+    sys.path.insert(0, str(ROOT))
+
+from tools.hia_component_cold_readback import native_cold_inputs, read_component_inputs
+from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS
+from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA
 
 GROUPS = ('source-to-installed-exec', 'refusals', 'kernel-errors',
           'no-replace-and-corruption', 'copied-native-runtime')
@@ -32,6 +41,27 @@ COLD_CHECKS = {
     'no_inherited_home_or_python_cache', 'no_inherited_seed_or_successor_images',
     'origin_hashes_preserved', 'owned_process_tree_cleanup_confirmed',
     'source_export_hashes_preserved'}
+FIXED_HOST_SOURCES = (
+    'tools/hia_selfhost_process_owner.py', 'tools/hia_exec_release_child.py',
+    'tests/hia_exec_release_controls.py')
+EXEC_INPUTS = (
+    'examples/hia_bootstrap/exec_release_policy.hepta',
+    'examples/hia_bootstrap/exec_release_packer.hepta',
+    'examples/hia_bootstrap/core_json_frontend.hepta',
+    'examples/hia_bootstrap/sha256_stream.hepta',
+    'examples/hia_bootstrap/selfhost.hepta',
+    'tools/generate_hia_exec_release.py', 'tools/hia_exec_release_syscalls.S',
+    'tools/build_hia_exec_release.py', 'tools/qualify_hia_exec_release.py',
+    'tools/hia_exec_release_child.py', 'tools/hia_selfhost_process_owner.py',
+    'tools/read_hia_exec_release.py', 'tools/hia_component_cold_readback.py',
+    'tools/hia_native_cold_admission.py', 'tools/hia_native_worker_source_authority.py',
+    'tests/hia_exec_release_controls.py', 'tests/test_hia_exec_release.py',
+    'docs/HIA_EXEC_RELEASE_NATIVE.md')
+INSTALL_INPUTS = (
+    'examples/hia_bootstrap/release_install_policy.hepta',
+    'examples/hia_bootstrap/release_install_packer.hepta',
+    'examples/hia_bootstrap/sha256_stream.hepta', 'tools/generate_hia_release_install.py',
+    'tools/hia_release_install_syscalls.S', 'tools/build_hia_release_install.py')
 
 
 def require(ok, message):
@@ -243,7 +273,54 @@ def native_compile(capture, folder, label, compiler, source, produced):
     return receipt
 
 
-def build_evidence(capture, report, repo, development):
+def native_authority(capture, repo, report, source_map, development, ledger_paths):
+    """Independently admit the original report, index and every physical generation."""
+    if 'native_cold_authority' not in report:
+        return None
+    require(development is False, 'DEV evidence cannot acquire native cold authority')
+    declared = report['native_cold_authority']
+    require(type(declared) is dict and type(declared.get('cold_report')) is dict,
+            'native cold authority is missing its original report')
+    inputs = native_cold_inputs(repo, declared['cold_report']['path'], read=capture.take)
+    expected = {
+        'schema': 'hepta.hia.exec-release-native-cold-inputs.v1',
+        'source_head': inputs.source_head,
+        'cold_report': {'path': str(inputs.report_path), **pin(inputs.report_bytes)},
+        'generation_index': {'path': str(inputs.location_path), **pin(inputs.location_bytes)},
+        'generations': [{'name': 'B' + str(index), 'path': str(path), **pin(raw)}
+                        for index, (path, raw) in enumerate(inputs.generations, 1)],
+        'host_authoring_is_native_qualified': False,
+    }
+    require(exact(declared, expected) and exact(inputs.sources, source_map),
+            'native cold authority differs from its complete original physical inputs')
+    require({str(path) for path, _ in inputs.files} <= set(ledger_paths),
+            'producer did not retain every original physical cold input')
+    return inputs
+
+
+def component_custody(capture, repo, build, compiler, cold_inputs, expected_sources):
+    """Keep host files in exact clean Git custody and native files in the cold map."""
+    require(cold_inputs is not None and compiler == cold_inputs.compiler_bytes,
+            'component compiler lacks its complete physical cold authority')
+    pins = build.get('source_sha256')
+    require(type(pins) is dict and set(pins) == set(expected_sources),
+            'complete component source inventory differs')
+    require(type(build.get('component_inputs')) is dict
+            and set(build['component_inputs']) == set(expected_sources) | {'tools/hia_sqlite_build_inputs.py'}
+            and type(build.get('development_inputs')) is dict
+            and set(build['development_inputs']) == set(NATIVE_CUSTODY_INPUTS),
+            'native component omitted its complete authoring custody inputs')
+    captured = read_component_inputs(repo, build, compiler,
+        cold_inputs.report_path, read=capture.take)
+    require(all(name in captured and sha256(captured[name]).hexdigest() == digest
+                for name, digest in pins.items()),
+            'component source pins differ from its complete admitted inputs')
+    require(build['component_input_custody']['source_head'] == cold_inputs.source_head,
+            'component authoring borrowed another native cold campaign')
+    return captured
+
+
+def build_evidence(capture, report, repo, development, cold_inputs=None):
     folder = Path(report['path']).parent
     build = capture.record(report)
     require(build['schema'] == 'hepta.hia.exec-release-build.v1'
@@ -273,26 +350,37 @@ def build_evidence(capture, report, repo, development):
             and len(frame) == build['packer_frame_bytes']
             and sha256(executable).hexdigest() == build['executable_sha256']
             and len(executable) == build['executable_bytes'], 'actual final executable binding differs')
-    for relative, digest in build['source_sha256'].items():
-        require(sha256(capture.take(repo / relative)).hexdigest() == digest
-                and build['source_manifest'].get(relative) == digest, 'specific builder source changed')
+    if cold_inputs is not None:
+        component_custody(capture, repo, build, compiler, cold_inputs, EXEC_INPUTS)
+    else:
+        for relative, digest in build['source_sha256'].items():
+            require(sha256(capture.take(repo / relative)).hexdigest() == digest
+                    and build['source_manifest'].get(relative) == digest, 'specific builder source changed')
     if not development:
         cold_raw = capture.take(folder / 'captured-cold.json')
         cold = parsed(cold_raw)
-        require(sha256(cold_raw).hexdigest() == build['cold_report_sha256']
+        if cold.get('schema') == NATIVE_COLD_SCHEMA:
+            require(cold_inputs is not None and cold_raw == cold_inputs.report_bytes
+                    and sha256(cold_raw).hexdigest() == build['cold_report_sha256']
+                    and exact(cold['source_manifest'], build['source_manifest']),
+                    'native builder omitted or changed its complete physical cold authority')
+        else:
+            require(cold_inputs is None and sha256(cold_raw).hexdigest() == build['cold_report_sha256']
                 and cold['schema'] == 'hepta.hia.selfhost-cold-replay.v1'
                 and cold['status'] == 'COLD_SELFHOST_REPLAY_PASS'
                 and exact(cold['returncode'], 0)
                 and set(cold['checks']) == COLD_CHECKS and all(v is True for v in cold['checks'].values())
                 and cold['generation_sha256'] == [build['compiler_sha256']] * 3
                 and exact(cold['source_manifest'], build['source_manifest']),
-                'complete matching-cold builder admission differs')
+                    'complete matching-cold builder admission differs')
     else:
-        require(build['cold_report_sha256'] is None, 'DEV evidence cannot acquire a cold claim')
+        require(build['cold_report_sha256'] is None
+                and 'component_input_custody' not in build and 'development_inputs' not in build,
+                'DEV evidence cannot acquire a cold claim')
     return build, executable, compiler
 
 
-def installer_evidence(capture, report, repo, development, compiler):
+def installer_evidence(capture, report, repo, development, compiler, cold_inputs=None):
     folder = Path(report['path']).parent
     build = capture.record(report)
     if development:
@@ -311,6 +399,9 @@ def installer_evidence(capture, report, repo, development, compiler):
         executable = capture.take(folder / build['executable_path'])
         require(sha256(executable).hexdigest() == build['executable_sha256'], 'installer executable pin differs')
     require(sha256(compiler).hexdigest() == build['compiler_sha256'], 'installer compiler pin differs')
+    if cold_inputs is not None:
+        require(development is False, 'DEV installer cannot acquire native cold authority')
+        component_custody(capture, repo, build, compiler, cold_inputs, INSTALL_INPUTS)
     images = []
     for label, source_name in labels:
         image = capture.take(folder / (label + '.image.bin'))
@@ -332,6 +423,8 @@ def read_evidence(repo, report_path, expected_report_pin, output):
     groups = {}
     observed = {}
     development = None
+    cold_inputs = None
+    native_builds = []
     try:
         report_raw = capture.take(report_path, expected_report_pin)
         report = parsed(report_raw)
@@ -377,6 +470,7 @@ def read_evidence(repo, report_path, expected_report_pin, output):
         contract = parsed(contract_raw)
         require(exact({**contract['source_identity']['files'], CONTRACT: sha256(contract_raw).hexdigest()}, source_map),
                 'producer map is not the complete current contract map')
+        cold_inputs = native_authority(capture, repo, report, source_map, development, paths)
         frozen = capture.record(report['expectations'])
         require(frozen['schema'] == 'hepta.hia.exec-release-expectations.v1'
                 and frozen['candidate_started'] is False and frozen['whole_native_delivery_qualified'] is False
@@ -405,9 +499,11 @@ def read_evidence(repo, report_path, expected_report_pin, output):
                 < report['commands'][2]['started_ns'], 'original freeze did not precede the actual candidate')
         for earlier, later in zip(report['commands'], report['commands'][1:]):
             require(earlier['stopped_ns'] <= later['started_ns'], 'child order overlaps/reverses')
-        fixed_sources = tuple(repo / name for name in (
-            'tools/hia_selfhost_process_owner.py', 'tools/hia_exec_release_child.py',
-            'tests/hia_exec_release_controls.py'))
+        build, app, compiler = build_evidence(capture, report['builder_report'], repo,
+                                             development, cold_inputs)
+        require(exact(build['source_manifest'], source_map), 'builder/full observation source map differs')
+        fixed_sources = tuple(repo / name for name in FIXED_HOST_SOURCES)
+        fixed_source_map = build['component_inputs'] if cold_inputs is not None else source_map
         python = report['commands'][0]['command'][0]
         require(type(python) is str and Path(python).is_absolute(), 'actual Python setup path is absent')
         for index, row in enumerate(report['commands']):
@@ -415,7 +511,7 @@ def read_evidence(repo, report_path, expected_report_pin, output):
                     'complete actual owner/setup/original source inventory differs')
             for path, expected in row['source_pins'].items():
                 raw = capture.take(path, expected)
-                require(source_map.get(str(Path(path).relative_to(repo))) == sha256(raw).hexdigest(),
+                require(fixed_source_map.get(str(Path(path).relative_to(repo))) == sha256(raw).hexdigest(),
                         'actual owner/setup/original source is outside the admitted current map')
             actual_request = parsed(capture.take(row['owner.json.request.json']['path']))
             require(actual_request['implementation_sha256'] == sha256(capture.take(fixed_sources[0])).hexdigest(),
@@ -436,9 +532,11 @@ def read_evidence(repo, report_path, expected_report_pin, output):
                     '--request', row['request']['path'], '--sha256', sha256(request_raw).hexdigest()]
             require(exact(row['command'], expected_command),
                     'actual full original/setup command differs from the frozen source path')
-        build, app, compiler = build_evidence(capture, report['builder_report'], repo, development)
-        require(exact(build['source_manifest'], source_map), 'builder/full observation source map differs')
-        release = installer_evidence(capture, report['installer_report'], repo, development, compiler)
+        release = installer_evidence(capture, report['installer_report'], repo,
+                                     development, compiler, cold_inputs)
+        if cold_inputs is not None:
+            native_builds = [(build, EXEC_INPUTS),
+                (capture.record(report['installer_report']), INSTALL_INPUTS)]
         by_id = {row['id']: row for row in report['commands']}
         packages, programs, roots = {}, {}, {}
         for case in reference['cases']:
@@ -575,6 +673,11 @@ def read_evidence(repo, report_path, expected_report_pin, output):
     except Exception as error:
         errors.append({'type': type(error).__name__, 'message': str(error)})
     try:
+        if cold_inputs is not None:
+            cold_inputs.unchanged()
+            for build, expected_sources in native_builds:
+                component_custody(capture, repo, build, cold_inputs.compiler_bytes,
+                                  cold_inputs, expected_sources)
         capture.stable()
     except Exception as error:
         errors.append({'type': type(error).__name__, 'message': str(error)})

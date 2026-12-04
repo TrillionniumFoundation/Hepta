@@ -27,6 +27,9 @@ from tests.hia_exec_release_controls import (GROUPS, VALID_CASES, REFUSAL_CASES,
 from tools.hia_selfhost_process_owner import run_owned
 from tools.build_hia_json_preflight import current_sources
 from tools.build_hia_exec_release import build, SOURCES
+from tools.hia_cold_compiler import read_cold_build_inputs
+from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA, read_json
+from tools.hia_sqlite_build_inputs import verify_dependency_inputs
 from tools.build_hia_source_build import _check_compile_receipt, _check_pack_output
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
@@ -174,6 +177,31 @@ class Run:
             require(path.read_bytes() == raw, 'captured raw changed at terminal: ' + str(path))
 
 
+def capture_native_cold(run, compiler, cold, sources):
+    """Retain the original campaign; captured report copies grant no location authority."""
+    raw = run.capture(cold)
+    if read_json(raw).get('schema') != NATIVE_COLD_SCHEMA:
+        return None, None
+    inputs = read_cold_build_inputs(cold)
+    require(Path(compiler).absolute() == inputs.compiler
+            and run.capture(compiler) == inputs.compiler_bytes
+            and inputs.report_bytes == raw and inputs.sources == sources,
+            'exec-release compiler is not the original admitted physical B3')
+    for path, data in inputs.files:
+        require(run.capture(path) == data, 'exec-release original cold input changed')
+    authority = {
+        'schema': 'hepta.hia.exec-release-native-cold-inputs.v1',
+        'source_head': inputs.source_head,
+        'cold_report': {'path': str(inputs.report_path), **pin(inputs.report_bytes)},
+        'generation_index': {'path': str(inputs.location_path), **pin(inputs.location_bytes)},
+        'generations': [{'name': 'B' + str(index), 'path': str(path), **pin(data)}
+                        for index, (path, data) in enumerate(inputs.generations, 1)],
+        'host_authoring_is_native_qualified': False,
+    }
+    inputs.unchanged()
+    return inputs, authority
+
+
 def installer(run, compiler, cold, development):
     from tools.qualify_hia_selfhost import compile_stage, invoke
     from tools.generate_hia_release_install import MAGIC
@@ -227,8 +255,12 @@ def qualify(directory, compiler, cold_report, *, development=False, expected_com
     completed = False
     frozen = None
     app = release = None
+    cold_inputs = cold_authority = None
     results = {}
     try:
+        if not development:
+            cold_inputs, cold_authority = capture_native_cold(
+                run, compiler, cold_report, sources_before)
         # Neither candidate graph nor new executable has run in this qualifier
         # until these full fresh-child records are identical and frozen.
         first = run.original('original-first')
@@ -259,8 +291,11 @@ def qualify(directory, compiler, cold_report, *, development=False, expected_com
         build_raw = run.capture(app.parent / 'build.json')
         metadata = json.loads(build_raw)
         require(metadata['source_manifest'] == sources_before, 'builder source map changed')
-        release = installer(run, app.parent / 'captured-compiler.image.bin',
-            None if development else app.parent / 'captured-cold.json', development)
+        # The private byte copies bind this executable's packer input. Native
+        # cold locations and B1/B2/B3 remain the original admitted five files.
+        release = installer(run,
+            app.parent / 'captured-compiler.image.bin' if development else compiler,
+            None if development else cold_report, development)
         package_root = run.directory / 'releases'
         package_root.mkdir(mode=0o700)
 
@@ -418,6 +453,16 @@ def qualify(directory, compiler, cold_report, *, development=False, expected_com
         try:
             run.stable()
             require(current_sources() == sources_before, 'current complete source map changed')
+            if cold_inputs is not None:
+                cold_inputs.unchanged()
+                for executable in (app, release):
+                    if executable is not None:
+                        built = read_json(run.capture(executable.parent / 'build.json'))
+                        verify_dependency_inputs(built, cold_inputs.compiler_bytes,
+                            cold_inputs.report_path, sources_before, root=ROOT)
+                        require(built['component_input_custody']['source_head']
+                                == cold_inputs.source_head,
+                                'exec-release authoring borrowed another cold campaign')
         except Exception:
             run.errors.append(traceback.format_exc())
         actual_ids = [row['id'] for row in run.commands]
@@ -441,6 +486,8 @@ def qualify(directory, compiler, cold_report, *, development=False, expected_com
             'all_input_equivalence_proved': False, 'ordinary_cli_default_changed': False,
             'public_vm_replaced': False, 'whole_native_delivery_qualified': False,
             'cold_or_gc_or_existing_resource_holds_resolved': False}
+        if cold_authority is not None:
+            report['native_cold_authority'] = cold_authority
         ledger = [{'path': str(path), **pin(raw)} for path, raw in sorted(run.captured.items(), key=lambda item: str(item[0]))]
         ledger_raw = wire(ledger)
         put(run.directory / 'consumed-files.json', ledger_raw)
