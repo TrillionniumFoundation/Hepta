@@ -1,0 +1,456 @@
+{
+  "artifact_id": 15816310381,
+  "artifact_zip_bytes": 317684366,
+  "head": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9",
+  "job_id": 144863205463,
+  "observers": [
+    {
+      "bytes": 2183,
+      "full_crc_verified": true,
+      "git_blob": "a13ad65c443338ae6f65fcf569a16aa78407d533",
+      "path": "hia-formal-cold.native-cold.observer/build.json",
+      "sha256": "a8adccac6f56924b2f802dd57803f2bc0bf4507c78da4be1d7f24c82cc4c71c4",
+      "value": {
+        "calls": [
+          {
+            "argv": [
+              "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/bin/hia-native-distribution",
+              "--source",
+              "/home/runner/work/Hepta/Hepta",
+              "--bootstrap",
+              "/home/runner/work/Hepta/Hepta/native/bootstrap/linux-x86_64/bin",
+              "--frontend",
+              "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/bin",
+              "--output",
+              "/home/runner/work/_temp/hia-formal-cold.native-cold",
+              "--cold-only"
+            ],
+            "elapsed_ns": 302373352223,
+            "label": "native-owner",
+            "native_descendants_only": false,
+            "pid": 2713,
+            "returncode": 74,
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "terminal": true,
+            "timeout_seconds": 756
+          }
+        ],
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py\", line 600, in _invoke_distribution\n    stdout = _native_call(control, \"native-owner\", command, timeout, observer)\n  File \"/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py\", line 141, in _native_call\n    _require(child.returncode == 0 and stderr_raw == b\"\",\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             \"native product construction failed: \" + label)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py\", line 43, in _require\n    raise ValueError(message)\nValueError: native product construction failed: native-owner\n",
+        "frontend_manifest": {
+          "bytes": 7090,
+          "path": "/home/runner/work/Hepta/Hepta/native/frontend/linux-x86_64/manifest.json",
+          "sha256": "b46af9015063b328a00f5893d288dff95ef2fbbd75396384916ba2eef6a71642"
+        },
+        "passed": false,
+        "qualification_granted_by_bridge": false,
+        "schema": "hepta.hia.native-distribution-pep-observer.v1",
+        "source_head": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9"
+      }
+    }
+  ],
+  "official_artifact_digest": "706acb948486744945f1efdf75435e1af81a3e91bd87608d39419584de70c93e",
+  "official_owner_source": {
+    "bytes": 27799,
+    "git_blob": "37283df71cac4ed842bd8545f56c7ee159452094",
+    "sha256": "15cc60850ab6514f7123c0e3fda7fe762ca46415a0da3f026d0b8f1b00152954"
+  },
+  "original_decoder": {
+    "bytes": 6891,
+    "git_blob": "42b1c6100568665a8fa340d2ff04e1e6dff681cc",
+    "sha256": "f5b978167da6431ad26247a29a84f31b16710a5bfdb308569bf7ff0710369125"
+  },
+  "original_failed_step": 7,
+  "original_job_conclusion": "failure",
+  "receipts": [
+    {
+      "all_PID_starttime_identity_reap_pairs_exact": true,
+      "artifact_executed": false,
+      "bytes": 1440,
+      "children": [
+        {
+          "flags": 3,
+          "parent_pid": 3631,
+          "pgrp": 3627,
+          "pid": 3632,
+          "session": 3627,
+          "starttime_ticks": 19198
+        },
+        {
+          "flags": 2,
+          "parent_pid": 3631,
+          "pgrp": 3627,
+          "pid": 41360,
+          "session": 3627,
+          "starttime_ticks": 36198
+        },
+        {
+          "flags": 2,
+          "parent_pid": 3631,
+          "pgrp": 3627,
+          "pid": 42166,
+          "session": 3627,
+          "starttime_ticks": 36576
+        },
+        {
+          "flags": 2,
+          "parent_pid": 3631,
+          "pgrp": 3627,
+          "pid": 42205,
+          "session": 3627,
+          "starttime_ticks": 36765
+        },
+        {
+          "flags": 3,
+          "parent_pid": 3631,
+          "pgrp": 3627,
+          "pid": 42218,
+          "session": 3627,
+          "starttime_ticks": 36924
+        },
+        {
+          "flags": 3,
+          "parent_pid": 3631,
+          "pgrp": 3627,
+          "pid": 42222,
+          "session": 3627,
+          "starttime_ticks": 36942
+        },
+        {
+          "flags": 2,
+          "parent_pid": 3631,
+          "pgrp": 3627,
+          "pid": 42219,
+          "session": 3627,
+          "starttime_ticks": 36924
+        },
+        {
+          "flags": 2,
+          "parent_pid": 3631,
+          "pgrp": 3627,
+          "pid": 42223,
+          "session": 3627,
+          "starttime_ticks": 36943
+        }
+      ],
+      "cleanup_wall_ns": 39643068,
+      "cleanup_within_original_3_seconds": true,
+      "derived_status_matches_official_source": true,
+      "events": [
+        {
+          "a": 0,
+          "b_u64": 0,
+          "clock_ns": 191987185231,
+          "kind": 1,
+          "pid": 3632,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 19198,
+          "b_u64": 3627,
+          "clock_ns": 369676031331,
+          "kind": 2,
+          "pid": 3632,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 19198,
+          "b_u64": 9,
+          "clock_ns": 369676031331,
+          "kind": 4,
+          "pid": 3632,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 36198,
+          "b_u64": 3627,
+          "clock_ns": 369692323243,
+          "kind": 2,
+          "pid": 41360,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 36576,
+          "b_u64": 3627,
+          "clock_ns": 369692323243,
+          "kind": 2,
+          "pid": 42166,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 36765,
+          "b_u64": 3627,
+          "clock_ns": 369692323243,
+          "kind": 2,
+          "pid": 42205,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 36924,
+          "b_u64": 3627,
+          "clock_ns": 369692323243,
+          "kind": 2,
+          "pid": 42218,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 36924,
+          "b_u64": 9,
+          "clock_ns": 369692323243,
+          "kind": 4,
+          "pid": 42218,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 36942,
+          "b_u64": 3627,
+          "clock_ns": 369692323243,
+          "kind": 2,
+          "pid": 42222,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 36942,
+          "b_u64": 9,
+          "clock_ns": 369692323243,
+          "kind": 4,
+          "pid": 42222,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 19198,
+          "b_u64": 124,
+          "clock_ns": 369692323243,
+          "kind": 5,
+          "pid": 3632,
+          "returncode_signed_if_reap": 124
+        },
+        {
+          "a": 36198,
+          "b_u64": 18446744073709551601,
+          "clock_ns": 369692323243,
+          "kind": 5,
+          "pid": 41360,
+          "returncode_signed_if_reap": -15
+        },
+        {
+          "a": 36576,
+          "b_u64": 18446744073709551601,
+          "clock_ns": 369692323243,
+          "kind": 5,
+          "pid": 42166,
+          "returncode_signed_if_reap": -15
+        },
+        {
+          "a": 36765,
+          "b_u64": 124,
+          "clock_ns": 369692323243,
+          "kind": 5,
+          "pid": 42205,
+          "returncode_signed_if_reap": 124
+        },
+        {
+          "a": 36924,
+          "b_u64": 3627,
+          "clock_ns": 369709617617,
+          "kind": 2,
+          "pid": 42219,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 36943,
+          "b_u64": 3627,
+          "clock_ns": 369709617617,
+          "kind": 2,
+          "pid": 42223,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 36924,
+          "b_u64": 18446744073709551607,
+          "clock_ns": 369709617617,
+          "kind": 5,
+          "pid": 42218,
+          "returncode_signed_if_reap": -9
+        },
+        {
+          "a": 36942,
+          "b_u64": 18446744073709551607,
+          "clock_ns": 369709617617,
+          "kind": 5,
+          "pid": 42222,
+          "returncode_signed_if_reap": -9
+        },
+        {
+          "a": 36924,
+          "b_u64": 18446744073709551607,
+          "clock_ns": 369709617617,
+          "kind": 5,
+          "pid": 42219,
+          "returncode_signed_if_reap": -9
+        },
+        {
+          "a": 36943,
+          "b_u64": 18446744073709551601,
+          "clock_ns": 369709617617,
+          "kind": 5,
+          "pid": 42223,
+          "returncode_signed_if_reap": -15
+        }
+      ],
+      "final_children_empty_and_kernel_ECHILD": true,
+      "git_blob": "dbcf0a0b2b9d671b5944b8235e5359850c550b15",
+      "header": {
+        "caught_signal": 0,
+        "child_limit": 4096,
+        "cleanup_budget_ns": 3000000000,
+        "cleanup_deadline_ns": 372676027014,
+        "cleanup_start_ns": 369676027014,
+        "cleanup_timed_out": 0,
+        "error_phase": 0,
+        "event_count": 20,
+        "event_overflow": 0,
+        "expected_parent_pid": 3627,
+        "final_child_count": 0,
+        "final_children_empty": 1,
+        "fixed_header_word_28": 1,
+        "identity_count": 8,
+        "kernel_echild": 1,
+        "leader_observed_before_cleanup": 0,
+        "leader_pid": 3632,
+        "leader_reaped": 1,
+        "leader_returncode_u64": 124,
+        "magic": 3544423407124826440,
+        "owner_pid": 3631,
+        "proc_entry_limit": 16384,
+        "report_ns": 369715670082,
+        "request_deadline_ns": 369675389122,
+        "request_seconds": 180,
+        "request_start_ns": 189675389122,
+        "request_timed_out": 1,
+        "reserved_29": 0,
+        "reserved_30": 0,
+        "reserved_31": 0,
+        "stat_byte_limit": 65536,
+        "status": 2
+      },
+      "header_word_1": "Original publish status, not a format version.",
+      "leader_returncode_signed": 124,
+      "official_ZIP_member_crc32": "809e6504",
+      "official_ZIP_member_full_crc_verified": true,
+      "original_request_success": false,
+      "original_request_timeout": true,
+      "path": "selected/hia-formal-cold.native-cold/cold/process-owner.receipt",
+      "request_wall_ns": 180000637892,
+      "sha256": "130045186221a564d9d9c1162fc2a72eddf708f06cd053323d37beb20ea5a80c"
+    },
+    {
+      "all_PID_starttime_identity_reap_pairs_exact": true,
+      "artifact_executed": false,
+      "bytes": 464,
+      "children": [
+        {
+          "flags": 2,
+          "parent_pid": 2726,
+          "pgrp": 2722,
+          "pid": 2727,
+          "session": 2722,
+          "starttime_ticks": 9639
+        }
+      ],
+      "cleanup_wall_ns": 6738079,
+      "cleanup_within_original_3_seconds": true,
+      "derived_status_matches_official_source": true,
+      "events": [
+        {
+          "a": 0,
+          "b_u64": 0,
+          "clock_ns": 96391876519,
+          "kind": 1,
+          "pid": 2727,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 1,
+          "b_u64": 0,
+          "clock_ns": 158771285572,
+          "kind": 3,
+          "pid": 2727,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 9639,
+          "b_u64": 2722,
+          "clock_ns": 158771291190,
+          "kind": 2,
+          "pid": 2727,
+          "returncode_signed_if_reap": null
+        },
+        {
+          "a": 9639,
+          "b_u64": 0,
+          "clock_ns": 158771291190,
+          "kind": 5,
+          "pid": 2727,
+          "returncode_signed_if_reap": 0
+        }
+      ],
+      "final_children_empty_and_kernel_ECHILD": true,
+      "git_blob": "76271ad75665d3c351a8e9621fd0f177919cd624",
+      "header": {
+        "caught_signal": 0,
+        "child_limit": 4096,
+        "cleanup_budget_ns": 3000000000,
+        "cleanup_deadline_ns": 161771289037,
+        "cleanup_start_ns": 158771289037,
+        "cleanup_timed_out": 0,
+        "error_phase": 0,
+        "event_count": 4,
+        "event_overflow": 0,
+        "expected_parent_pid": 2722,
+        "final_child_count": 0,
+        "final_children_empty": 1,
+        "fixed_header_word_28": 1,
+        "identity_count": 1,
+        "kernel_echild": 1,
+        "leader_observed_before_cleanup": 1,
+        "leader_pid": 2727,
+        "leader_reaped": 1,
+        "leader_returncode_u64": 0,
+        "magic": 3544423407124826440,
+        "owner_pid": 2726,
+        "proc_entry_limit": 16384,
+        "report_ns": 158778027116,
+        "request_deadline_ns": 276387288499,
+        "request_seconds": 180,
+        "request_start_ns": 96387288499,
+        "request_timed_out": 0,
+        "reserved_29": 0,
+        "reserved_30": 0,
+        "reserved_31": 0,
+        "stat_byte_limit": 65536,
+        "status": 0
+      },
+      "header_word_1": "Original publish status, not a format version.",
+      "leader_returncode_signed": 0,
+      "official_ZIP_member_crc32": "425a051c",
+      "official_ZIP_member_full_crc_verified": true,
+      "original_request_success": true,
+      "original_request_timeout": false,
+      "path": "selected/hia-formal-cold.native-cold/toolchain/process-owner.receipt",
+      "request_wall_ns": 62384000538,
+      "sha256": "e25621cbb767b4dab5be7f7fb412ee342734124ef95c19f85b0c3cc9ec24ca72"
+    }
+  ],
+  "run_id": 47280066178,
+  "schema": "hepta.f22.formal.original-owner-readback.v1",
+  "scope": "Existing original data only. No native/artifact execution, rerun, timeout modification or inherited phase/opcode attribution.",
+  "selected_members_full_CRC_SHA_verified": true,
+  "whole_archive_hash_independently_verified": false
+}

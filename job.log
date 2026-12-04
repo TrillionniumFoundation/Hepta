@@ -1,0 +1,471 @@
+﻿2026-12-04T06:16:44.5749699Z Current runner version: '2.338.2'
+2026-12-04T06:16:44.5780532Z ##[group]Runner Image Provisioner
+2026-12-04T06:16:44.5781635Z Hosted Compute Agent
+2026-12-04T06:16:44.5782354Z Version: 20261111.635
+2026-12-04T06:16:44.5783533Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T06:16:44.5784602Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T06:16:44.5785502Z Worker ID: {749b7cc0-68c9-4a3c-b29d-54dbf3b4a4ea}
+2026-12-04T06:16:44.5786436Z Region: eastus2
+2026-12-04T06:16:44.5787179Z Cloud: Azure
+2026-12-04T06:16:44.5787829Z ##[endgroup]
+2026-12-04T06:16:44.5789772Z ##[group]Operating System
+2026-12-04T06:16:44.5790596Z Ubuntu
+2026-12-04T06:16:44.5791298Z 26.04.1
+2026-12-04T06:16:44.5791943Z LTS
+2026-12-04T06:16:44.5792568Z ##[endgroup]
+2026-12-04T06:16:44.5793292Z ##[group]Runner Image
+2026-12-04T06:16:44.5794181Z Image: ubuntu-26.04
+2026-12-04T06:16:44.5794858Z Version: 20261129.15.1
+2026-12-04T06:16:44.5796553Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T06:16:44.5798980Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T06:16:44.5800332Z ##[endgroup]
+2026-12-04T06:16:44.5801832Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T06:16:44.5804280Z Contents: read
+2026-12-04T06:16:44.5805064Z Metadata: read
+2026-12-04T06:16:44.5805813Z ##[endgroup]
+2026-12-04T06:16:44.5807911Z Secret source: Actions
+2026-12-04T06:16:44.5809370Z Cache mode: write
+2026-12-04T06:16:44.5810674Z Prepare workflow directory
+2026-12-04T06:16:44.6196447Z Prepare all required actions
+2026-12-04T06:16:44.6280964Z Getting action download info
+2026-12-04T06:16:44.8287373Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T06:16:44.9767254Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-04T06:16:45.0677670Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T06:16:45.2869426Z Complete job name: formal
+2026-12-04T06:16:45.3741298Z ##[group]Run actions/checkout@v4
+2026-12-04T06:16:45.3741972Z with:
+2026-12-04T06:16:45.3742368Z   ref: 11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9
+2026-12-04T06:16:45.3742883Z   repository: TrillionniumFoundation/Hepta
+2026-12-04T06:16:45.3745848Z   token: ***
+2026-12-04T06:16:45.3746206Z   ssh-strict: true
+2026-12-04T06:16:45.3746566Z   ssh-user: git
+2026-12-04T06:16:45.3746931Z   persist-credentials: true
+2026-12-04T06:16:45.3747326Z   clean: true
+2026-12-04T06:16:45.3747697Z   sparse-checkout-cone-mode: true
+2026-12-04T06:16:45.3748108Z   fetch-depth: 1
+2026-12-04T06:16:45.3748456Z   fetch-tags: false
+2026-12-04T06:16:45.3748952Z   show-progress: true
+2026-12-04T06:16:45.3749312Z   lfs: false
+2026-12-04T06:16:45.3749642Z   submodules: false
+2026-12-04T06:16:45.3750004Z   set-safe-directory: true
+2026-12-04T06:16:45.3750411Z   allow-unsafe-pr-checkout: false
+2026-12-04T06:16:45.3750988Z ##[endgroup]
+2026-12-04T06:16:45.8023908Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-04T06:16:45.8026181Z ##[group]Getting Git version info
+2026-12-04T06:16:45.8027147Z Working directory is '/home/runner/work/Hepta/Hepta'
+2026-12-04T06:16:45.8028719Z [command]/usr/bin/git version
+2026-12-04T06:16:45.8031232Z git version 2.56.1
+2026-12-04T06:16:45.8048985Z ##[endgroup]
+2026-12-04T06:16:45.8062655Z Temporarily overriding HOME='/home/runner/work/_temp/7a2966fa-1c2c-4f0e-a6ca-b58c73e38390' before making global git config changes
+2026-12-04T06:16:45.8064297Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T06:16:45.8066796Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-04T06:16:45.8130723Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2026-12-04T06:16:45.8133929Z ##[group]Initializing the repository
+2026-12-04T06:16:45.8139006Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2026-12-04T06:16:45.8223906Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T06:16:45.8225148Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T06:16:45.8226102Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T06:16:45.8226865Z hint: call:
+2026-12-04T06:16:45.8227300Z hint:
+2026-12-04T06:16:45.8227879Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T06:16:45.8228449Z hint:
+2026-12-04T06:16:45.8229183Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T06:16:45.8230114Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T06:16:45.8230892Z hint:
+2026-12-04T06:16:45.8231358Z hint: 	git branch -m <name>
+2026-12-04T06:16:45.8231792Z hint:
+2026-12-04T06:16:45.8232440Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T06:16:45.8237631Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2026-12-04T06:16:45.8247577Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-04T06:16:45.8295260Z ##[endgroup]
+2026-12-04T06:16:45.8295978Z ##[group]Disabling automatic garbage collection
+2026-12-04T06:16:45.8298932Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T06:16:45.8333444Z ##[endgroup]
+2026-12-04T06:16:45.8334722Z ##[group]Setting up auth
+2026-12-04T06:16:45.8339807Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T06:16:45.8371217Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T06:16:45.8795117Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T06:16:45.8832960Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T06:16:45.9072280Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T06:16:45.9104200Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T06:16:45.9336309Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T06:16:45.9372539Z ##[endgroup]
+2026-12-04T06:16:45.9373402Z ##[group]Fetching the repository
+2026-12-04T06:16:45.9379866Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9
+2026-12-04T06:16:59.9005359Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-04T06:16:59.9006587Z  * branch            11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9 -> FETCH_HEAD
+2026-12-04T06:16:59.9009113Z ##[endgroup]
+2026-12-04T06:16:59.9009885Z ##[group]Determining the checkout info
+2026-12-04T06:16:59.9017389Z ##[endgroup]
+2026-12-04T06:16:59.9019286Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T06:16:59.9071436Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T06:16:59.9100988Z ##[group]Checking out the ref
+2026-12-04T06:16:59.9101527Z [command]/usr/bin/git checkout --progress --force 11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9
+2026-12-04T06:17:00.9282781Z Updating files:  33% (2895/8597)
+2026-12-04T06:17:00.9585557Z Updating files:  34% (2923/8597)
+2026-12-04T06:17:00.9957256Z Updating files:  35% (3009/8597)
+2026-12-04T06:17:01.0250980Z Updating files:  36% (3095/8597)
+2026-12-04T06:17:01.0393012Z Updating files:  37% (3181/8597)
+2026-12-04T06:17:01.0510586Z Updating files:  38% (3267/8597)
+2026-12-04T06:17:01.0599556Z Updating files:  39% (3353/8597)
+2026-12-04T06:17:01.0654649Z Updating files:  40% (3439/8597)
+2026-12-04T06:17:01.0719727Z Updating files:  41% (3525/8597)
+2026-12-04T06:17:01.0768307Z Updating files:  42% (3611/8597)
+2026-12-04T06:17:01.0828438Z Updating files:  43% (3697/8597)
+2026-12-04T06:17:01.0898852Z Updating files:  44% (3783/8597)
+2026-12-04T06:17:01.0978799Z Updating files:  45% (3869/8597)
+2026-12-04T06:17:01.1137187Z Updating files:  46% (3955/8597)
+2026-12-04T06:17:01.1223002Z Updating files:  47% (4041/8597)
+2026-12-04T06:17:01.1310673Z Updating files:  48% (4127/8597)
+2026-12-04T06:17:01.1489224Z Updating files:  49% (4213/8597)
+2026-12-04T06:17:01.1670924Z Updating files:  50% (4299/8597)
+2026-12-04T06:17:01.1780874Z Updating files:  51% (4385/8597)
+2026-12-04T06:17:01.1881673Z Updating files:  52% (4471/8597)
+2026-12-04T06:17:01.1973581Z Updating files:  53% (4557/8597)
+2026-12-04T06:17:01.2102795Z Updating files:  54% (4643/8597)
+2026-12-04T06:17:01.2175613Z Updating files:  55% (4729/8597)
+2026-12-04T06:17:01.2245342Z Updating files:  56% (4815/8597)
+2026-12-04T06:17:01.2312506Z Updating files:  57% (4901/8597)
+2026-12-04T06:17:01.2376281Z Updating files:  58% (4987/8597)
+2026-12-04T06:17:01.2444980Z Updating files:  59% (5073/8597)
+2026-12-04T06:17:01.2505683Z Updating files:  60% (5159/8597)
+2026-12-04T06:17:01.2556654Z Updating files:  61% (5245/8597)
+2026-12-04T06:17:01.2614724Z Updating files:  62% (5331/8597)
+2026-12-04T06:17:01.2675941Z Updating files:  63% (5417/8597)
+2026-12-04T06:17:01.2740356Z Updating files:  64% (5503/8597)
+2026-12-04T06:17:01.2812260Z Updating files:  65% (5589/8597)
+2026-12-04T06:17:01.2876588Z Updating files:  66% (5675/8597)
+2026-12-04T06:17:01.2934102Z Updating files:  67% (5760/8597)
+2026-12-04T06:17:01.2976374Z Updating files:  68% (5846/8597)
+2026-12-04T06:17:01.3026709Z Updating files:  69% (5932/8597)
+2026-12-04T06:17:01.3090470Z Updating files:  70% (6018/8597)
+2026-12-04T06:17:01.3146671Z Updating files:  71% (6104/8597)
+2026-12-04T06:17:01.3194438Z Updating files:  72% (6190/8597)
+2026-12-04T06:17:01.3262841Z Updating files:  73% (6276/8597)
+2026-12-04T06:17:01.3322970Z Updating files:  74% (6362/8597)
+2026-12-04T06:17:01.3370743Z Updating files:  75% (6448/8597)
+2026-12-04T06:17:01.3426083Z Updating files:  76% (6534/8597)
+2026-12-04T06:17:01.3478840Z Updating files:  77% (6620/8597)
+2026-12-04T06:17:01.3538121Z Updating files:  78% (6706/8597)
+2026-12-04T06:17:01.3590464Z Updating files:  79% (6792/8597)
+2026-12-04T06:17:01.3643058Z Updating files:  80% (6878/8597)
+2026-12-04T06:17:01.3709499Z Updating files:  81% (6964/8597)
+2026-12-04T06:17:01.3776305Z Updating files:  82% (7050/8597)
+2026-12-04T06:17:01.3840402Z Updating files:  83% (7136/8597)
+2026-12-04T06:17:01.3889023Z Updating files:  84% (7222/8597)
+2026-12-04T06:17:01.3940019Z Updating files:  85% (7308/8597)
+2026-12-04T06:17:01.3994178Z Updating files:  86% (7394/8597)
+2026-12-04T06:17:01.4036571Z Updating files:  87% (7480/8597)
+2026-12-04T06:17:01.4078783Z Updating files:  88% (7566/8597)
+2026-12-04T06:17:01.4129452Z Updating files:  89% (7652/8597)
+2026-12-04T06:17:01.4182413Z Updating files:  90% (7738/8597)
+2026-12-04T06:17:01.4243238Z Updating files:  91% (7824/8597)
+2026-12-04T06:17:01.4327910Z Updating files:  92% (7910/8597)
+2026-12-04T06:17:01.4374969Z Updating files:  93% (7996/8597)
+2026-12-04T06:17:01.4440133Z Updating files:  94% (8082/8597)
+2026-12-04T06:17:01.4486991Z Updating files:  95% (8168/8597)
+2026-12-04T06:17:01.4546978Z Updating files:  96% (8254/8597)
+2026-12-04T06:17:01.4604900Z Updating files:  97% (8340/8597)
+2026-12-04T06:17:01.4668352Z Updating files:  98% (8426/8597)
+2026-12-04T06:17:01.4740548Z Updating files:  99% (8512/8597)
+2026-12-04T06:17:01.4740800Z Updating files: 100% (8597/8597)
+2026-12-04T06:17:01.4741026Z Updating files: 100% (8597/8597), done.
+2026-12-04T06:17:01.4802454Z Note: switching to '11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9'.
+2026-12-04T06:17:01.4803371Z 
+2026-12-04T06:17:01.4803556Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T06:17:01.4803952Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T06:17:01.4804315Z state without impacting any branches by switching back to a branch.
+2026-12-04T06:17:01.4804801Z 
+2026-12-04T06:17:01.4804965Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T06:17:01.4805311Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T06:17:01.4805508Z 
+2026-12-04T06:17:01.4805598Z   git switch -c <new-branch-name>
+2026-12-04T06:17:01.4805746Z 
+2026-12-04T06:17:01.4805827Z Or undo this operation with:
+2026-12-04T06:17:01.4805959Z 
+2026-12-04T06:17:01.4806035Z   git switch -
+2026-12-04T06:17:01.4806133Z 
+2026-12-04T06:17:01.4806307Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T06:17:01.4806542Z 
+2026-12-04T06:17:01.4806822Z HEAD is now at 11e847f Include the verified proof companion in Core packages and integrate independent VM preparation
+2026-12-04T06:17:01.4892315Z ##[endgroup]
+2026-12-04T06:17:01.5927710Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T06:17:01.5962264Z 11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9
+2026-12-04T06:17:01.6188982Z ##[group]Run actions/setup-python@v5
+2026-12-04T06:17:01.6189230Z with:
+2026-12-04T06:17:01.6189422Z   python-version: 3.14
+2026-12-04T06:17:01.6189610Z   check-latest: false
+2026-12-04T06:17:01.6191436Z   token: ***
+2026-12-04T06:17:01.6191613Z   update-environment: true
+2026-12-04T06:17:01.6191814Z   allow-prereleases: false
+2026-12-04T06:17:01.6191999Z   freethreaded: false
+2026-12-04T06:17:01.6192174Z ##[endgroup]
+2026-12-04T06:17:01.8103494Z ##[group]Installed versions
+2026-12-04T06:17:01.8196445Z (node:2200) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T06:17:01.8198743Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T06:17:01.8199270Z Successfully set up CPython (3.14.10)
+2026-12-04T06:17:01.8212632Z ##[endgroup]
+2026-12-04T06:17:01.8326575Z ##[group]Run set -eu
+2026-12-04T06:17:01.8326957Z [36;1mset -eu[0m
+2026-12-04T06:17:01.8327152Z [36;1msudo apt-get update[0m
+2026-12-04T06:17:01.8327419Z [36;1msudo apt-get install -y binutils zstd strace[0m
+2026-12-04T06:17:01.8327939Z [36;1mpython -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0[0m
+2026-12-04T06:17:01.8328884Z [36;1mpython -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-proof-checker"[0m
+2026-12-04T06:17:01.8445738Z shell: /usr/bin/bash -e {0}
+2026-12-04T06:17:01.8446227Z env:
+2026-12-04T06:17:01.8446686Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:01.8447258Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T06:17:01.8447805Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:01.8448294Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:01.8449082Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:01.8449687Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T06:17:01.8450096Z ##[endgroup]
+2026-12-04T06:17:02.1283021Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-04T06:17:02.1568242Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+2026-12-04T06:17:02.1592912Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+2026-12-04T06:17:02.1624241Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+2026-12-04T06:17:02.1636337Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+2026-12-04T06:17:02.1844508Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+2026-12-04T06:17:02.1899872Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [939 kB]
+2026-12-04T06:17:02.2080273Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [209 kB]
+2026-12-04T06:17:02.2119460Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [438 kB]
+2026-12-04T06:17:02.2120739Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [141 kB]
+2026-12-04T06:17:02.2139498Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [662 kB]
+2026-12-04T06:17:02.2179358Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [136 kB]
+2026-12-04T06:17:02.2211038Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [29.7 kB]
+2026-12-04T06:17:02.2233368Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [4468 B]
+2026-12-04T06:17:02.2269521Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [780 kB]
+2026-12-04T06:17:02.2290204Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [170 kB]
+2026-12-04T06:17:02.2358984Z Get:23 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [182 kB]
+2026-12-04T06:17:02.2449903Z Get:24 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [197 kB]
+2026-12-04T06:17:02.2734387Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [250 kB]
+2026-12-04T06:17:02.2742935Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [83.9 kB]
+2026-12-04T06:17:02.2795845Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [647 kB]
+2026-12-04T06:17:02.2896660Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [134 kB]
+2026-12-04T06:17:02.2922855Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+2026-12-04T06:17:02.2923762Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+2026-12-04T06:17:05.5099952Z Fetched 5452 kB in 0s (14.7 MB/s)
+2026-12-04T06:17:06.1477099Z Reading package lists...
+2026-12-04T06:17:06.1776959Z Reading package lists...
+2026-12-04T06:17:06.3378959Z Building dependency tree...
+2026-12-04T06:17:06.3385500Z Reading state information...
+2026-12-04T06:17:06.3686646Z binutils is already the newest version (2.46-3ubuntu2.1).
+2026-12-04T06:17:06.3687125Z zstd is already the newest version (1.5.7+dfsg-3).
+2026-12-04T06:17:06.3687463Z zstd set to manually installed.
+2026-12-04T06:17:06.3687785Z strace is already the newest version (6.19+ds-0ubuntu5).
+2026-12-04T06:17:06.3688136Z strace set to manually installed.
+2026-12-04T06:17:06.4262639Z Solving dependencies...
+2026-12-04T06:17:06.5452865Z 0 upgraded, 0 newly installed, 0 to remove and 62 not upgraded.
+2026-12-04T06:17:09.4842349Z Collecting setuptools==78.1.1
+2026-12-04T06:17:09.5490580Z   Downloading setuptools-78.1.1-py3-none-any.whl.metadata (6.5 kB)
+2026-12-04T06:17:09.5777845Z Collecting wheel==0.46.3
+2026-12-04T06:17:09.5907269Z   Downloading wheel-0.46.3-py3-none-any.whl.metadata (2.4 kB)
+2026-12-04T06:17:09.6213259Z Collecting z3-solver==4.15.4.0
+2026-12-04T06:17:09.6338366Z   Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (602 bytes)
+2026-12-04T06:17:09.6573320Z Collecting jsonschema==4.26.0
+2026-12-04T06:17:09.6704167Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T06:17:09.6939779Z Collecting packaging>=24.0 (from wheel==0.46.3)
+2026-12-04T06:17:09.7067362Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T06:17:09.7322825Z Collecting attrs>=22.2.0 (from jsonschema==4.26.0)
+2026-12-04T06:17:09.7447760Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-12-04T06:17:09.7644096Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0)
+2026-12-04T06:17:09.7766680Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-04T06:17:09.8035707Z Collecting referencing>=0.28.4 (from jsonschema==4.26.0)
+2026-12-04T06:17:09.8159585Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T06:17:10.0098307Z Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+2026-12-04T06:17:10.0228859Z   Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+2026-12-04T06:17:10.0484058Z Downloading setuptools-78.1.1-py3-none-any.whl (1.3 MB)
+2026-12-04T06:17:10.1366209Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 37.3 MB/s  0:00:00
+2026-12-04T06:17:10.1497412Z Downloading wheel-0.46.3-py3-none-any.whl (30 kB)
+2026-12-04T06:17:10.1673093Z Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (29.3 MB)
+2026-12-04T06:17:10.4404842Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.3/29.3 MB 107.0 MB/s  0:00:00
+2026-12-04T06:17:10.4531639Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2026-12-04T06:17:10.4677637Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-04T06:17:10.4816286Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-04T06:17:10.4956188Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T06:17:10.5098137Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-04T06:17:10.5240893Z Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+2026-12-04T06:17:10.7552773Z Installing collected packages: z3-solver, setuptools, rpds-py, packaging, attrs, wheel, referencing, jsonschema-specifications, jsonschema
+2026-12-04T06:17:12.2231581Z 
+2026-12-04T06:17:12.2244978Z Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 packaging-26.4 referencing-0.37.0 rpds-py-2026.9.1 setuptools-78.1.1 wheel-0.46.3 z3-solver-4.15.4.0
+2026-12-04T06:17:17.7880847Z {"archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe", "executable": "/home/runner/work/_temp/hia-proof-checker/lean-4.19.0-linux/bin/lean", "installed_files": 809, "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023", "schema": "hepta.hia.proof-checker-installation.v1"}
+2026-12-04T06:17:17.8171187Z ##[group]Run python -B tools/qualify_hia_formal_inventory.py \
+2026-12-04T06:17:17.8171756Z [36;1mpython -B tools/qualify_hia_formal_inventory.py \[0m
+2026-12-04T06:17:17.8172234Z [36;1m  --expected-head "$HIA_EXPECTED_HEAD" \[0m
+2026-12-04T06:17:17.8172771Z [36;1m  --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \[0m
+2026-12-04T06:17:17.8173318Z [36;1m  --output-directory "$RUNNER_TEMP/hia-formal-inventory"[0m
+2026-12-04T06:17:17.8205010Z shell: /usr/bin/bash -e {0}
+2026-12-04T06:17:17.8205217Z env:
+2026-12-04T06:17:17.8205441Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:17.8205795Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T06:17:17.8206136Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:17.8206435Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:17.8206736Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:17.8207105Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T06:17:17.8207414Z   HIA_EXPECTED_HEAD: 11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9
+2026-12-04T06:17:17.8207665Z ##[endgroup]
+2026-12-04T06:17:25.5456795Z {"schema": "hepta.hia.formal-inventory.v1", "ok": true, "status": "kernel_checked_abstract_models", "theorem_count": 114}
+2026-12-04T06:17:25.5857541Z ##[group]Run set -eu
+2026-12-04T06:17:25.5857796Z [36;1mset -eu[0m
+2026-12-04T06:17:25.5858086Z [36;1mfor profile in selected_formal register_safety initialization_prefix; do[0m
+2026-12-04T06:17:25.5858451Z [36;1m  python -B "tools/qualify_hia_$profile.py" \[0m
+2026-12-04T06:17:25.5859048Z [36;1m    --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \[0m
+2026-12-04T06:17:25.5859402Z [36;1m    --output-directory "$RUNNER_TEMP/hia-$profile"[0m
+2026-12-04T06:17:25.5859652Z [36;1mdone[0m
+2026-12-04T06:17:25.5888970Z shell: /usr/bin/bash -e {0}
+2026-12-04T06:17:25.5889176Z env:
+2026-12-04T06:17:25.5889621Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:25.5889969Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T06:17:25.5890308Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:25.5890597Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:25.5890938Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:25.5891230Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T06:17:25.5891485Z ##[endgroup]
+2026-12-04T06:17:28.5537012Z {"ok": true, "status": "passed", "core_sha256": "dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340", "negative_controls": 2, "native_cases": 0}
+2026-12-04T06:17:33.1453819Z {"ok": true, "theorems": 14, "negative_controls": 3, "vm_cases": 272}
+2026-12-04T06:17:36.8998834Z {"status": "passed", "theorems": 16, "negative_controls": 3, "wall_ns": 3621918849}
+2026-12-04T06:17:36.9150365Z ##[group]Run set -euo pipefail
+2026-12-04T06:17:36.9150664Z [36;1mset -euo pipefail[0m
+2026-12-04T06:17:36.9151002Z [36;1mpython -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-formal-cold.json"[0m
+2026-12-04T06:17:36.9151374Z [36;1mpython -B - <<'PY'[0m
+2026-12-04T06:17:36.9151566Z [36;1mimport os[0m
+2026-12-04T06:17:36.9151750Z [36;1mfrom pathlib import Path[0m
+2026-12-04T06:17:36.9152006Z [36;1mfrom tools.build_hia_json_preflight import build[0m
+2026-12-04T06:17:36.9152337Z [36;1mfrom tools.hia_cold_compiler import compiler_from_cold_report[0m
+2026-12-04T06:17:36.9152644Z [36;1mparent = Path(os.environ['RUNNER_TEMP'])[0m
+2026-12-04T06:17:36.9152909Z [36;1mcold = parent / 'hia-formal-cold.json'[0m
+2026-12-04T06:17:36.9153174Z [36;1mcompiler = compiler_from_cold_report(cold)[0m
+2026-12-04T06:17:36.9153413Z [36;1mmanifests = {[0m
+2026-12-04T06:17:36.9153885Z [36;1m    'HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST': build(parent / 'formal-native-decoder', compiler, cold, candidate='safe-core-x64-decode'),[0m
+2026-12-04T06:17:36.9154493Z [36;1m    'HEPTA_HIA_CNF_MANIFEST': build(parent / 'formal-native-cnf', compiler, cold, candidate='cnf'),[0m
+2026-12-04T06:17:36.9154845Z [36;1m}[0m
+2026-12-04T06:17:36.9155068Z [36;1mwith Path(os.environ['GITHUB_ENV']).open('a') as stream:[0m
+2026-12-04T06:17:36.9155355Z [36;1m    for key, path in manifests.items():[0m
+2026-12-04T06:17:36.9155627Z [36;1m        stream.write(key + '=' + str(path) + '\n')[0m
+2026-12-04T06:17:36.9155865Z [36;1mPY[0m
+2026-12-04T06:17:36.9185927Z shell: /usr/bin/bash -e {0}
+2026-12-04T06:17:36.9186131Z env:
+2026-12-04T06:17:36.9186353Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:36.9186698Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T06:17:36.9187032Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:36.9187333Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:36.9187635Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:17:36.9187929Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T06:17:36.9188183Z ##[endgroup]
+2026-12-04T06:22:39.8067159Z Traceback (most recent call last):
+2026-12-04T06:22:39.8076186Z   File "/home/runner/work/Hepta/Hepta/tools/replay_hia_native_cold.py", line 33, in <module>
+2026-12-04T06:22:39.8076623Z     main()
+2026-12-04T06:22:39.8076783Z     ~~~~^^
+2026-12-04T06:22:39.8077110Z   File "/home/runner/work/Hepta/Hepta/tools/replay_hia_native_cold.py", line 26, in main
+2026-12-04T06:22:39.8077484Z     report = replay(args.output)
+2026-12-04T06:22:39.8077842Z   File "/home/runner/work/Hepta/Hepta/tools/replay_hia_native_cold.py", line 19, in replay
+2026-12-04T06:22:39.8078200Z     return replay_native_cold(output)
+2026-12-04T06:22:39.8078889Z   File "/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py", line 681, in replay_native_cold
+2026-12-04T06:22:39.8079651Z     receipt, sources, captured, observer = _invoke_distribution(
+2026-12-04T06:22:39.8080370Z                                            ~~~~~~~~~~~~~~~~~~~~^
+2026-12-04T06:22:39.8080809Z         requested.with_suffix(".native-cold"), cold_only=True)
+2026-12-04T06:22:39.8081231Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T06:22:39.8081814Z   File "/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py", line 600, in _invoke_distribution
+2026-12-04T06:22:39.8082328Z     stdout = _native_call(control, "native-owner", command, timeout, observer)
+2026-12-04T06:22:39.8082832Z   File "/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py", line 141, in _native_call
+2026-12-04T06:22:39.8083259Z     _require(child.returncode == 0 and stderr_raw == b"",
+2026-12-04T06:22:39.8083531Z     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T06:22:39.8083792Z              "native product construction failed: " + label)
+2026-12-04T06:22:39.8084220Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T06:22:39.8084605Z   File "/home/runner/work/Hepta/Hepta/tools/build_hia_native_distribution.py", line 43, in _require
+2026-12-04T06:22:39.8084989Z     raise ValueError(message)
+2026-12-04T06:22:39.8085261Z ValueError: native product construction failed: native-owner
+2026-12-04T06:22:39.8210567Z ##[error]Process completed with exit code 1.
+2026-12-04T06:22:39.8301612Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T06:22:39.8301851Z with:
+2026-12-04T06:22:39.8302087Z   name: hia-formal-11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9-1
+2026-12-04T06:22:39.8302373Z   if-no-files-found: error
+2026-12-04T06:22:39.8302562Z   retention-days: 7
+2026-12-04T06:22:39.8303735Z   path: /home/runner/work/_temp/hia-formal-inventory/
+/home/runner/work/_temp/hia-selected_formal/
+/home/runner/work/_temp/hia-register_safety/
+/home/runner/work/_temp/hia-initialization_prefix/
+/home/runner/work/_temp/hia-proof-checker/installation.json
+/home/runner/work/_temp/hia-safe-core-loaded/
+/home/runner/work/_temp/hia-formal-cold*
+/home/runner/work/_temp/formal-native-decoder/
+/home/runner/work/_temp/formal-native-cnf/
+
+2026-12-04T06:22:39.8304968Z   compression-level: 6
+2026-12-04T06:22:39.8305158Z   overwrite: false
+2026-12-04T06:22:39.8305337Z   include-hidden-files: false
+2026-12-04T06:22:39.8305523Z env:
+2026-12-04T06:22:39.8305761Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:22:39.8306096Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-04T06:22:39.8306422Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:22:39.8306715Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:22:39.8307000Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-04T06:22:39.8307287Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-04T06:22:39.8307540Z ##[endgroup]
+2026-12-04T06:22:39.9713228Z (node:42226) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T06:22:39.9714127Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T06:22:40.2315516Z With the provided path, there will be 2158 files uploaded
+2026-12-04T06:22:40.2320768Z Artifact name is valid!
+2026-12-04T06:22:40.2321098Z Root directory input is valid!
+2026-12-04T06:22:40.4956133Z Beginning upload of artifact content to blob storage
+2026-12-04T06:22:41.3935075Z (node:42226) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T06:22:41.6489713Z Uploaded bytes 8388608
+2026-12-04T06:22:42.4282046Z Uploaded bytes 16777216
+2026-12-04T06:22:43.2295453Z Uploaded bytes 25165824
+2026-12-04T06:22:44.1014367Z Uploaded bytes 33554432
+2026-12-04T06:22:44.9582825Z Uploaded bytes 41943040
+2026-12-04T06:22:45.7009097Z Uploaded bytes 50331648
+2026-12-04T06:22:46.4475278Z Uploaded bytes 58720256
+2026-12-04T06:22:47.1300274Z Uploaded bytes 67108864
+2026-12-04T06:22:47.9654425Z Uploaded bytes 75497472
+2026-12-04T06:22:48.7852582Z Uploaded bytes 83886080
+2026-12-04T06:22:49.5502182Z Uploaded bytes 92274688
+2026-12-04T06:22:50.4598704Z Uploaded bytes 100663296
+2026-12-04T06:22:51.2401460Z Uploaded bytes 109051904
+2026-12-04T06:22:52.0224091Z Uploaded bytes 117440512
+2026-12-04T06:22:52.8477388Z Uploaded bytes 125829120
+2026-12-04T06:22:53.5383440Z Uploaded bytes 134217728
+2026-12-04T06:22:54.2899635Z Uploaded bytes 142606336
+2026-12-04T06:22:54.9799935Z Uploaded bytes 150994944
+2026-12-04T06:22:55.9109677Z Uploaded bytes 159383552
+2026-12-04T06:22:56.6319133Z Uploaded bytes 167772160
+2026-12-04T06:22:57.5481757Z Uploaded bytes 176160768
+2026-12-04T06:22:58.2621204Z Uploaded bytes 184549376
+2026-12-04T06:22:58.9996678Z Uploaded bytes 192937984
+2026-12-04T06:22:59.6795721Z Uploaded bytes 201326592
+2026-12-04T06:23:00.5043829Z Uploaded bytes 209715200
+2026-12-04T06:23:01.2782015Z Uploaded bytes 218103808
+2026-12-04T06:23:02.0253773Z Uploaded bytes 226492416
+2026-12-04T06:23:02.9121494Z Uploaded bytes 234881024
+2026-12-04T06:23:03.6455924Z Uploaded bytes 243269632
+2026-12-04T06:23:04.9483610Z Uploaded bytes 251658240
+2026-12-04T06:23:05.9443530Z Uploaded bytes 260046848
+2026-12-04T06:23:07.0184716Z Uploaded bytes 268435456
+2026-12-04T06:23:07.6642297Z Uploaded bytes 276824064
+2026-12-04T06:23:08.7219519Z Uploaded bytes 285212672
+2026-12-04T06:23:09.6359008Z Uploaded bytes 293601280
+2026-12-04T06:23:10.3817601Z Uploaded bytes 301989888
+2026-12-04T06:23:11.0452586Z Uploaded bytes 310378496
+2026-12-04T06:23:11.8616843Z Uploaded bytes 317684366
+2026-12-04T06:23:11.8738391Z Finished uploading artifact content to blob storage!
+2026-12-04T06:23:11.8741082Z SHA256 digest of uploaded artifact zip is 706acb948486744945f1efdf75435e1af81a3e91bd87608d39419584de70c93e
+2026-12-04T06:23:11.8742819Z Finalizing artifact upload
+2026-12-04T06:23:12.2637328Z Artifact hia-formal-11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9-1.zip successfully finalized. Artifact ID 15816310381
+2026-12-04T06:23:12.2638163Z Artifact hia-formal-11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9-1 has been successfully uploaded! Final size is 317684366 bytes. Artifact ID is 15816310381
+2026-12-04T06:23:12.2645552Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/47280066178/artifacts/15816310381
+2026-12-04T06:23:12.2914935Z Post job cleanup.
+2026-12-04T06:23:12.3649219Z [command]/usr/bin/git version
+2026-12-04T06:23:12.3678150Z git version 2.56.1
+2026-12-04T06:23:12.3710157Z Temporarily overriding HOME='/home/runner/work/_temp/c0123d6f-36e4-41fe-af9c-2de607c2a093' before making global git config changes
+2026-12-04T06:23:12.3711188Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T06:23:12.3714592Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-04T06:23:12.3750474Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T06:23:12.3782036Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T06:23:12.4059367Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T06:23:12.4086856Z http.https://github.com/.extraheader
+2026-12-04T06:23:12.4108908Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T06:23:12.4134128Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T06:23:12.4421788Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T06:23:12.4457582Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T06:23:12.4847074Z Cleaning up orphan processes
+2026-12-04T06:23:12.5163916Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
