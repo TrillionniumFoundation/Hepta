@@ -1,0 +1,50 @@
+test_failed_socket_close_keeps_actual_reference (tests.test_hia_android_listener_resource_closure.CapturedJavaResourceControls.test_failed_socket_close_keeps_actual_reference) ... FAIL
+test_supplied_fd_closed_after_normal_write_or_stream_fault (tests.test_hia_android_listener_resource_closure.CapturedJavaResourceControls.test_supplied_fd_closed_after_normal_write_or_stream_fault) ... FAIL
+test_unconfirmed_owned_close_blocks_publication (tests.test_hia_android_listener_resource_closure.CapturedJavaResourceControls.test_unconfirmed_owned_close_blocks_publication) ... FAIL
+
+======================================================================
+FAIL: test_failed_socket_close_keeps_actual_reference (tests.test_hia_android_listener_resource_closure.CapturedJavaResourceControls.test_failed_socket_close_keeps_actual_reference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-android-listener-authoring-20261204-b1359-v1/resource-review-v1/source/tests/test_hia_android_listener_resource_closure.py", line 225, in test_failed_socket_close_keeps_actual_reference
+    self.invoke("socket")
+  File "/tmp/hia-android-listener-authoring-20261204-b1359-v1/resource-review-v1/source/tests/test_hia_android_listener_resource_closure.py", line 217, in invoke
+    self.assertEqual(result.returncode,0,result.stderr.decode())
+AssertionError: 1 != 0 : Exception in thread "main" java.lang.AssertionError: unclosed accepted socket reference was erased
+	at org.hepta.directarm64.v9.ListenerResourceControl.yes(ListenerResourceControl.java:9)
+	at org.hepta.directarm64.v9.ListenerResourceControl.sockets(ListenerResourceControl.java:134)
+	at org.hepta.directarm64.v9.ListenerResourceControl.main(ListenerResourceControl.java:153)
+
+
+======================================================================
+FAIL: test_supplied_fd_closed_after_normal_write_or_stream_fault (tests.test_hia_android_listener_resource_closure.CapturedJavaResourceControls.test_supplied_fd_closed_after_normal_write_or_stream_fault)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-android-listener-authoring-20261204-b1359-v1/resource-review-v1/source/tests/test_hia_android_listener_resource_closure.py", line 221, in test_supplied_fd_closed_after_normal_write_or_stream_fault
+    self.invoke("fd")
+  File "/tmp/hia-android-listener-authoring-20261204-b1359-v1/resource-review-v1/source/tests/test_hia_android_listener_resource_closure.py", line 217, in invoke
+    self.assertEqual(result.returncode,0,result.stderr.decode())
+AssertionError: 1 != 0 : Exception in thread "main" java.lang.AssertionError: supplied descriptor needs one explicit owner close
+	at org.hepta.directarm64.v9.ListenerResourceControl.yes(ListenerResourceControl.java:9)
+	at org.hepta.directarm64.v9.ListenerResourceControl.ownedDescriptors(ListenerResourceControl.java:70)
+	at org.hepta.directarm64.v9.ListenerResourceControl.main(ListenerResourceControl.java:151)
+
+
+======================================================================
+FAIL: test_unconfirmed_owned_close_blocks_publication (tests.test_hia_android_listener_resource_closure.CapturedJavaResourceControls.test_unconfirmed_owned_close_blocks_publication)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-android-listener-authoring-20261204-b1359-v1/resource-review-v1/source/tests/test_hia_android_listener_resource_closure.py", line 223, in test_unconfirmed_owned_close_blocks_publication
+    self.invoke("fd-failure")
+  File "/tmp/hia-android-listener-authoring-20261204-b1359-v1/resource-review-v1/source/tests/test_hia_android_listener_resource_closure.py", line 217, in invoke
+    self.assertEqual(result.returncode,0,result.stderr.decode())
+AssertionError: 1 != 0 : Exception in thread "main" java.lang.AssertionError: failed owner close must remain a failure
+	at org.hepta.directarm64.v9.ListenerResourceControl.yes(ListenerResourceControl.java:9)
+	at org.hepta.directarm64.v9.ListenerResourceControl.failedOwnerClose(ListenerResourceControl.java:88)
+	at org.hepta.directarm64.v9.ListenerResourceControl.main(ListenerResourceControl.java:152)
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.705s
+
+FAILED (failures=3)

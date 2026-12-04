@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/Users/qianqi/HeptaRuntimeTasks/hia-android-listener-recovery-5544-20261204-b1359-v1/source/tools/build_hia_android_listener_recovery.py", line 318, in <module>
+    if __name__=="__main__":raise SystemExit(main())
+                                             ~~~~^^
+  File "/Users/qianqi/HeptaRuntimeTasks/hia-android-listener-recovery-5544-20261204-b1359-v1/source/tools/build_hia_android_listener_recovery.py", line 257, in main
+    gate.run("javac",[tools["javac"],"-source","8","-target","8","-encoding","UTF-8","-classpath",jar,
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      "-d",classes,output/"MainActivity.java",output/"HiaListenerState.java"])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qianqi/HeptaRuntimeTasks/hia-android-listener-recovery-5544-20261204-b1359-v1/source/tools/build_hia_android_listener_recovery.py", line 143, in run
+    need(not timed_out and cleanup_error is None and proc.returncode==0 and echild and
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         len(out)<=stdout_limit and len(err)<=stderr_limit,label+" command failed")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qianqi/HeptaRuntimeTasks/hia-android-listener-recovery-5544-20261204-b1359-v1/source/tools/build_hia_android_listener_recovery.py", line 39, in need
+    if not ok:raise ValueError("Android APK build: "+why)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Android APK build: javac command failed
