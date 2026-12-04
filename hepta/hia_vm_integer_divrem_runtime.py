@@ -18,7 +18,8 @@ import sys
 from types import CodeType, FunctionType, MappingProxyType
 import weakref
 
-from .hia_reference_runtime_sources import (CURRENT_OPCODE_MEMBERSHIP_SHA256,
+from .hia_reference_runtime_sources import (CURRENT_EXACT_COMPARISON_SHA256,
+                                            CURRENT_OPCODE_MEMBERSHIP_SHA256,
                                             CURRENT_PREPARED_RUNTIME_SHA256,
                                             OPCODE_MEMBERSHIP_SHA256,
                                             PACKAGE_INTEGER_SHA256, PACKAGE_LEDGER_RUNTIME_SHA256S,
@@ -271,7 +272,8 @@ def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False,
     operation, invoke, execute = copy.deepcopy(operations[0]), copy.deepcopy(invokes[0]), copy.deepcopy(publics[0])
     execution_original = publics[0]
     public_entry = None
-    if digest in (CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256):
+    if digest in (CURRENT_PREPARED_RUNTIME_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256,
+                  CURRENT_EXACT_COMPARISON_SHA256):
         verified = [n for n in tree.body if isinstance(n, ast.FunctionDef)
                     and n.name == "_execute_verified_program"]
         if len(verified) != 1:
@@ -280,7 +282,8 @@ def _derive(raw, factory, *, integer_arithmetic=False, integer_scalar=False,
         execution_original = verified[0]
         execute = copy.deepcopy(execution_original)
     arithmetic_source_test = (_CURRENT_ARITHMETIC_TEST
-        if digest in (OPCODE_MEMBERSHIP_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256)
+        if digest in (OPCODE_MEMBERSHIP_SHA256, CURRENT_OPCODE_MEMBERSHIP_SHA256,
+                      CURRENT_EXACT_COMPARISON_SHA256)
         else _ARITHMETIC_TEST)
     test = ast.dump(ast.parse(_DIV_TEST, mode="eval").body, include_attributes=False)
     matches = [n for n in ast.walk(operation)
