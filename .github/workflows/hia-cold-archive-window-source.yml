@@ -1,0 +1,55 @@
+name: HIA cold archive window source controls
+
+on:
+  push:
+    branches:
+      - 'research/hia-cold-archive-window-source-20261204-b1359'
+    paths:
+      - '.github/workflows/hia-cold-archive-window-source.yml'
+      - 'tools/author_hia_cold_archive_window_source.py'
+      - 'tools/generate_hia_cold_master_archive.py'
+      - 'tools/hia_cold_archive_window_readback.py'
+      - 'tests/test_hia_cold_archive_window.py'
+      - 'tests/fixtures/hia_cold_archive_window_original_author.py.txt'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  author-and-read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Download the original failed formal artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/TrillionniumFoundation/Hepta/actions/artifacts/15883002746/zip > "$RUNNER_TEMP/original-formal-47411177114.zip"
+      - name: Normal source author and original-byte read controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/author_hia_cold_archive_window_source.py \
+            --source "$GITHUB_WORKSPACE" \
+            --archive "$RUNNER_TEMP/original-formal-47411177114.zip" \
+            --output "$RUNNER_TEMP/hia-cold-archive-window-source" \
+            --expected-head "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-cold-archive-window-source-controls
+          path: ${{ runner.temp }}/hia-cold-archive-window-source/
+          compression-level: 1
+          if-no-files-found: error
