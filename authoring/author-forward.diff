@@ -6,7 +6,7 @@
  import argparse
  import ast
  import base64
-@@ -13,18 +13,15 @@
+@@ -13,18 +13,16 @@
  import time
  import traceback
  
@@ -25,11 +25,12 @@
 -           "examples/hia_bootstrap/release_stage_core.hiastd",
 -           "docs/HIA_SELFHOST_CORE_SUPPORT.json"}
 +ALLOWED = {"tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
++           "tools/hia_native_cold_prepare.py",
 +           "examples/hia_bootstrap/cold_master_archive.hepta", "docs/HIA_SELFHOST_CORE_SUPPORT.json"}
  
  
  def pin(raw):
-@@ -86,11 +83,12 @@
+@@ -86,11 +84,12 @@
              result.append(item)
          return result
  
@@ -44,7 +45,7 @@
      try:
          assert git("rev-parse", "HEAD").decode().strip() == HEAD
          assert git("rev-parse", "HEAD^{tree}").decode().strip() == TREE
-@@ -104,16 +102,17 @@
+@@ -104,7 +103,9 @@
              assert kind == "blob"
              entries.append({"path": path.decode("utf-8"), "mode": mode, "git_blob": oid})
          before = inventory(entries, True)
@@ -55,18 +56,18 @@
          report["source_before"] = save(output / "source-before.json", before)
          report["before_files"] = len(before)
          by_name = {row["path"]: row for row in before}
-         overlay_raw, _ = physical(args.overlays)
+@@ -112,8 +113,8 @@
          overlays = json.loads(overlay_raw)
--        assert overlays["base"] == HEAD and len(overlays["files"]) == 3
-+        assert overlays["base"] == HEAD and len(overlays["files"]) == 2
+         assert overlays["base"] == HEAD and len(overlays["files"]) == 3
          assert {r["path"] for r in overlays["files"]} == {
 -            "tools/generate_hia_nominal_build_hash.py", "tools/build_hia_core_edit.py",
 -            "tests/test_hia_nominal_build_presentation.py"}
-+            "tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py"}
++            "tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
++            "tools/hia_native_cold_prepare.py"}
          report["overlays"] = pin(overlay_raw)
          for row in overlays["files"]:
              name = row["path"]
-@@ -163,7 +162,7 @@
+@@ -163,7 +164,7 @@
                       "wrapper_elapsed_ns": time.monotonic_ns() - start, "result": result}
              report["stages"].append(stage)
              save(output / (label + ".stage.json"), stage)
@@ -75,7 +76,7 @@
              assert result["status"] == "OWNED_PROCESS_COMPLETED" and result["returncode"] == 0
              assert not result["timed_out"] and result["qualification_seconds"] == seconds
              cleanup = result["cleanup"]
-@@ -171,24 +170,22 @@
+@@ -171,24 +172,22 @@
              assert not cleanup["deadline_exceeded"] and cleanup["remaining_direct_children"] == []
              assert cleanup["errors"] == [] and cleanup["elapsed_ns"] <= 3_000_000_000
  
@@ -111,7 +112,7 @@
          module("native-source-prepare", "tools.hia_native_cold_prepare",
                 ["--source", str(source), "--base", HEAD, "--preseed", str(output / "preseed"),
                  "--output", str(output / "preparation")], 180)
-@@ -198,7 +195,7 @@
+@@ -198,7 +197,7 @@
          assert all(prepared[k] is False for k in (
              "whole_cold_qualified", "whole_native_delivery_qualified", "target_or_successor_compiler_used"))
          untracked = set(git("ls-files", "--others", "--exclude-standard").decode().splitlines())
@@ -120,7 +121,7 @@
          relocations = []
          for name in EXTRAS:
              path = source / name
-@@ -211,10 +208,10 @@
+@@ -211,10 +210,10 @@
              assert physical(dest)[0] == raw and not path.exists()
              relocations.append({"from": name, "to": str(dest), **pin(raw)})
          report["development_metadata_relocations"] = relocations
@@ -133,7 +134,7 @@
          changed = []
          for row in after:
              old = by_name.get(row["path"])
-@@ -230,15 +227,32 @@
+@@ -230,15 +229,32 @@
                              "before_base64": None if old is None else base64.b64encode(oldraw).decode(),
                              "after_base64": base64.b64encode(newraw).decode()})
          assert {r["path"] for r in changed} == ALLOWED
@@ -169,7 +170,7 @@
                    "base_commit": HEAD, "base_tree": TREE,
                    "all_tracked_source_before_after": True,
                    "before_inventory": report["source_before"], "after_inventory": report["source_after"],
-@@ -249,8 +263,8 @@
+@@ -249,8 +265,8 @@
                        after_bytes=sum(r["bytes"] for r in after),
                        changed=[{"path": r["path"], "before": r["before"], "after": r["after"]} for r in changed],
                        source_git_status=status, preparation=prepared)

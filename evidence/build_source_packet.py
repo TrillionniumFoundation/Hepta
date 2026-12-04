@@ -9,7 +9,8 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 F22 = "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9"
-PRODUCT_PATHS = ("tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py")
+PRODUCT_PATHS = ("tools/generate_hia_cold_master_archive.py", "tests/test_hia_cold_archive_forward_read.py",
+                 "tools/hia_native_cold_prepare.py")
 
 
 def pin(raw):
@@ -68,15 +69,28 @@ def main():
                 node.value = ast.Constant("source literal separately reviewed")
         return ast.dump(tree)
     assert shell(original) == shell(candidate)
-    report = {"schema": "hia.cold-archive-forward.source-candidate.v1", "base_commit": F22,
+    authority_raw = (ROOT / "evidence/exact-f22-native-authority.json").read_bytes()
+    contract_raw = (ROOT / "evidence/exact-f22-support-contract.json").read_bytes()
+    authority = json.loads(authority_raw)
+    contract = json.loads(contract_raw)
+    assert pin(authority_raw)["git_blob"] == "00d211523e5998e2f942d48e83772a731d2ce167"
+    assert pin(contract_raw)["git_blob"] == "7fe2f714faff59bed6b1888374a9575c9e456aaa"
+    assert len(authority["paths"]) == 1897 and len(contract["source_identity"]["files"]) == 1896
+    assert set(authority["paths"]) == set(contract["source_identity"]["files"]) | {"docs/HIA_SELFHOST_CORE_SUPPORT.json"}
+    assert "tools/hia_native_cold_prepare.py" not in authority["paths"]
+    assert "tools/hia_native_cold_prepare.py" not in contract["source_identity"]["files"]
+    report = {"schema": "hia.cold-archive-forward.source-candidate.v2", "base_commit": F22,
               "base_tree": "59f4552d0794d6c2a206624d8858bc62b90de410",
-              "scope": "Two source paths only. Generated native example and support contract are deliberately not claimed updated or qualified by this source packet.",
+              "scope": "Three source paths: the prior archive generator and its controls plus the original native-prepare consumer-input retention repair. Generated native example and support contract are not claimed updated or qualified by this source packet.",
               "product_changes": changes, "complete_dependency_source_files": sources,
               "full_forward_patch": pin(wire), "inverse_git_apply_exit_code": result.returncode,
               "inverse_whole_file_inventory_equals_exact_before": True,
               "inverse_files": old_inventory,
               "whole_author_shell_and_source_append_unchanged": True,
-              "source_controls": {"tests_run": 20, "result": "PASS", "reported_seconds": "9.703"},
+              "source_controls": {"tests_run": 20, "result": "PASS", "reported_seconds": "9.703", "scope": "Unchanged archive generator and its data controls only; this does not claim execution of the added native-prepare retention repair."},
+              "native_prepare_retention_review": json.loads((ROOT / "evidence/prepare-retention-static-review.json").read_bytes()),
+              "native_prepare_not_in_authority_or_contract_file_map": True,
+              "complete_native_authority": pin(authority_raw), "complete_support_contract": pin(contract_raw),
               "negative_controls": json.loads((ROOT / "evidence/refusal-controls.json").read_bytes()),
               "native_execution": "NOT_RUN_PENDING_ROOT_SOURCE_REVIEW",
               "original_request_seconds": 180, "original_cleanup_seconds": 3,
@@ -87,7 +101,7 @@ def main():
                               "prior_role": "admission copy scratch, inactive after completed sealed-copy SHA check",
                               "live_phases": [500, 501, 502, 503, 505, 506, 507, 510, 511],
                               "new_state_words": {"2288": "physical start", "2296": "valid bytes",
-                                                  "2304": "next decoded-buffer destination", "2312": "next physical forward position",
+                                                  "2304": "next forward-read destination", "2312": "next physical forward position",
                                                   "2320": "remaining requested bytes", "2328": "continuation", "2336": "pending full fill length"}},
               "preserved": ["per-chunk original deadline calls", "all chunk size/EOF bounds", "all independent decoder calls",
                             "journal node scan", "back-reference physical header and payload reads", "complete original file SHA gates",

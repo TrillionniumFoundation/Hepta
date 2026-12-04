@@ -7,15 +7,16 @@ Base: Hepta F22 `11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9`, tree
 original archive and every selected helper are the same bytes used by the
 candidate controls. The new test path is absent from F22.
 
-The product-source overlay has two paths:
+The product-source overlay has three paths:
 
 | Path | Before | After |
 | --- | --- | --- |
 | tools/generate_hia_cold_master_archive.py | 21211 B / 991a617a949744a648a3f1def9033f0aaf2f55ea | 22506 B / fc7dc6a44062715d68fad6de38d9f5b36d5459c3 |
 | tests/test_hia_cold_archive_forward_read.py | absent | 25147 B / 7fc1d624bce23926f120f78fd0956351b38963e2 |
+| tools/hia_native_cold_prepare.py | 12785 B / b60ffc8c6825687fa4bc96a1fdc24b5fde5c9f5c | 13788 B / 7dda23ae8fcf0b851824c547a359d4e3db29d2c9 |
 
 The complete source files are under `before/` and `candidate/`. The complete
-two-path forward patch is in `evidence/full-forward.patch`; `git apply --reverse`
+three-path forward patch is in `evidence/full-forward.patch`; `git apply --reverse`
 on a separate copy actually completed with status 0 and recovered every original
 file byte and removed the new test. Both source inventories are in SOURCE_REPORT.
 No frozen product, native example, source contract, default branch, installed
@@ -36,6 +37,24 @@ every `journal_bytes` call, all per-chunk original deadline checks, and phases
 505/506/507 for physical back-reference reads remain in place. The proposed
 change stores bytes only; no decoder result, hash comparison, node conclusion
 or qualification result is cached.
+
+The third overlay repairs an observed artifact-retention gap in the original
+native prepare producer. After the original after-source-pins file is written,
+it preserves both original generated development-plan JSON files under
+`development-plans/`, using create-only writes. Each whole original must match
+the same run's captured pin, its complete saved bytes must read back unchanged,
+and its source must still contain those bytes. The report records each completed
+copy before proceeding. The original final success transition is unchanged, so
+a failed second copy preserves partial evidence without marking the run passed.
+No historic D21 JSON identity or content is substituted.
+
+The complete F22 native authority and support contract are retained. Their exact
+1897-path equality was checked against the contract's 1896 source entries plus
+the contract itself. `tools/hia_native_cold_prepare.py` is absent from both native
+sets. Removing its two inserted AST statements exactly restores the original
+producer AST. The archive controls below do not claim execution of this third
+overlay; that requires the next actual original native-prepare invocation and
+complete artifact readback. The historical D21 missing originals remain open.
 
 ## Lifetime and range audit
 
@@ -121,7 +140,7 @@ the final counterexample pins the complete phase-24 context.
 
 The proposed independent authoring runner must start with a complete, clean
 physical F22 checkout and verify every tracked file against its Git blob. It may
-then apply only the two exact overlay files above. The original archive author
+then apply only the three exact overlay files above. The original archive author
 generates `cold_master_archive.hepta` and its packer twice, with exact repeated
 bytes; only the archive source is expected to change. The original source/codec
 controls and these new data controls run under their existing bounded owner.
@@ -131,11 +150,17 @@ requests and 3-second cleanup. All 1897 native source paths, 60 phases and 47988
 nodes remain required.
 
 The generation must retain all original owner receipts and both complete source
-inventories. Expected product changes are the two overlays, the regenerated
+inventories. Expected product changes are the three overlays, the regenerated
 archive source and the support contract. All other source files and native
 metadata must remain byte-identical. This process authors a candidate only;
 whole cold, delivery and installed-package qualifications remain false until
 their complete original gates actually pass.
+
+The patched native prepare must retain both new-run development plans with their
+pins inside the preparation artifact. The author also retains the same original
+post-prepare source files in its existing `development-metadata/` inventory.
+These copies preserve the complete inputs consumed by later original development
+acceptance; they do not change the 1897-file native authority or request budgets.
 
 No native authoring or cold gate was launched from this packet. The separate
 delivery request and workflow must be reviewed before triggering that work.

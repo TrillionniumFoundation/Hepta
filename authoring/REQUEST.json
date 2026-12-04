@@ -12,6 +12,7 @@
   "expected_changed_paths": [
     "tools/generate_hia_cold_master_archive.py",
     "tests/test_hia_cold_archive_forward_read.py",
+    "tools/hia_native_cold_prepare.py",
     "examples/hia_bootstrap/cold_master_archive.hepta",
     "docs/HIA_SELFHOST_CORE_SUPPORT.json"
   ],
@@ -35,14 +36,15 @@
   "original_workflow_head": "9776797c0750ef7a67608bf6d519c20d1c97a8fa",
   "original_workflow_run": 47272332330,
   "overlays": {
-    "bytes": 49713,
-    "git_blob": "7b6e5cd0a272b2fba2ef5041caa8e9540861cd52",
-    "sha256": "ad83b0683522e9d553b22fda81fa1db44f7d177d23d60a531c690289209be9f5"
+    "bytes": 64430,
+    "git_blob": "d89224b7966ddbcd0b3062f651370bff59627de8",
+    "sha256": "e25be301a5f45ce0af5683f20d5539ab663f21a18eb387131c5e2817736dac9d"
   },
+  "plan_retention": "The actual patched native prepare stores both complete originals and pins under preparation/development-plans; the unchanged author additionally retains original post-prepare source bytes under development-metadata. No historic D21 file identity is reused.",
   "proposed_author": {
-    "bytes": 15617,
-    "git_blob": "c51e40ddad8aea9fd6026179e0c7ae27e149b17c",
-    "sha256": "eb555a79f9b59444513a32b156a05c158249359f166c20f126fbe7cbc5943b53"
+    "bytes": 15712,
+    "git_blob": "ec18dcb1e763f9a35ac344a5c0b662f6f10fdbcf",
+    "sha256": "4ca4670b6e176c0163fff974eec04f27b5323e7da2696c1392318c5d6817da36"
   },
   "proposed_workflow": {
     "bytes": 1449,
@@ -50,6 +52,10 @@
     "sha256": "f59e45f4653d5122446cfd09f177ede0d8924f77a74e79eca001803533659ca7"
   },
   "python": "3.14 (original template; exact runtime patch captured in report)",
+  "required_new_run_original_plan_artifacts": [
+    "examples/hia_bootstrap/cold_build_plans/build-plan.json",
+    "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json"
+  ],
   "runner": "ubuntu-24.04",
   "schema": "hepta.archive-forward.authoring-request.v1",
   "source_after_files": 8598,

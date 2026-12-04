@@ -113,12 +113,36 @@
       },
       "changed": false,
       "path": "tools/hia_cold_journal_backrefs.py"
+    },
+    {
+      "after": {
+        "bytes": 13788,
+        "git_blob": "7dda23ae8fcf0b851824c547a359d4e3db29d2c9",
+        "sha256": "d70bff26e961606e3dfca287839abf1371e8400ced71b402b0be7b5a15acc1f4"
+      },
+      "before": {
+        "bytes": 12785,
+        "git_blob": "b60ffc8c6825687fa4bc96a1fdc24b5fde5c9f5c",
+        "sha256": "586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf"
+      },
+      "changed": true,
+      "path": "tools/hia_native_cold_prepare.py"
     }
   ],
+  "complete_native_authority": {
+    "bytes": 114026,
+    "git_blob": "00d211523e5998e2f942d48e83772a731d2ce167",
+    "sha256": "4b30a5c34bdae548d83850d5257a706f98191321dbd452a14ba882a2a1904993"
+  },
+  "complete_support_contract": {
+    "bytes": 371448,
+    "git_blob": "7fe2f714faff59bed6b1888374a9575c9e456aaa",
+    "sha256": "d82011a09014abf03d88ad79fbf65fb283dc5a39ffe8b6cdd48d07a421aeb2ab"
+  },
   "full_forward_patch": {
-    "bytes": 28828,
-    "git_blob": "f1f9ca7daee0d0d78ca80a4bbdafcc0d02fa3049",
-    "sha256": "39e7e9baac500562b3bd133343ea936f2b40edb15288a56425bd9fd45bf6b54a"
+    "bytes": 30393,
+    "git_blob": "f823e05584c4e2382aae2b0f756fb61366a26aca",
+    "sha256": "a3310665616bc7b45f7c360166dc4c9030338825e98a8375fc9959f004fbc69d"
   },
   "inverse_files": {
     "tests/test_hia_cold_codec_loops.py": {
@@ -160,11 +184,37 @@
       "bytes": 1854,
       "git_blob": "761ff13fb2517dc0598c4a43c9a81ba6780b91d2",
       "sha256": "53bdc1d73c9c79a6045e9eea072cdf7de7e42406bc724829ee5b5f703c68fffe"
+    },
+    "tools/hia_native_cold_prepare.py": {
+      "bytes": 12785,
+      "git_blob": "b60ffc8c6825687fa4bc96a1fdc24b5fde5c9f5c",
+      "sha256": "586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf"
     }
   },
   "inverse_git_apply_exit_code": 0,
   "inverse_whole_file_inventory_equals_exact_before": true,
   "native_execution": "NOT_RUN_PENDING_ROOT_SOURCE_REVIEW",
+  "native_prepare_not_in_authority_or_contract_file_map": true,
+  "native_prepare_retention_review": {
+    "after": {
+      "bytes": 13788,
+      "git_blob": "7dda23ae8fcf0b851824c547a359d4e3db29d2c9",
+      "sha256": "d70bff26e961606e3dfca287839abf1371e8400ced71b402b0be7b5a15acc1f4"
+    },
+    "base_head": "11e847f5c7038b6c62ba50dba5f6ad87d6fd09c9",
+    "before": {
+      "bytes": 12785,
+      "git_blob": "b60ffc8c6825687fa4bc96a1fdc24b5fde5c9f5c",
+      "sha256": "586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf"
+    },
+    "native_executed": false,
+    "original_AST_exactly_restored_by_removing_two_added_statements": true,
+    "original_D21_missing_raw_metadata_stays_OPEN": true,
+    "path": "tools/hia_native_cold_prepare.py",
+    "product_executed": false,
+    "schema": "hepta.hia.development-plan-raw-custody-source-review.v1",
+    "validation": "Static parse and exact original AST preservation only; next actual original prepare and original artifact readback required."
+  },
   "negative_controls": {
     "all_six_refused_by_assertions": true,
     "cases": [
@@ -280,6 +330,20 @@
       "before": null,
       "mode": "100644",
       "path": "tests/test_hia_cold_archive_forward_read.py"
+    },
+    {
+      "after": {
+        "bytes": 13788,
+        "git_blob": "7dda23ae8fcf0b851824c547a359d4e3db29d2c9",
+        "sha256": "d70bff26e961606e3dfca287839abf1371e8400ced71b402b0be7b5a15acc1f4"
+      },
+      "before": {
+        "bytes": 12785,
+        "git_blob": "b60ffc8c6825687fa4bc96a1fdc24b5fde5c9f5c",
+        "sha256": "586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf"
+      },
+      "mode": "100644",
+      "path": "tools/hia_native_cold_prepare.py"
     }
   ],
   "read_window": {
@@ -299,7 +363,7 @@
     "new_state_words": {
       "2288": "physical start",
       "2296": "valid bytes",
-      "2304": "next decoded-buffer destination",
+      "2304": "next forward-read destination",
       "2312": "next physical forward position",
       "2320": "remaining requested bytes",
       "2328": "continuation",
@@ -308,11 +372,12 @@
     "prior_role": "admission copy scratch, inactive after completed sealed-copy SHA check",
     "start": 3866624
   },
-  "schema": "hia.cold-archive-forward.source-candidate.v1",
-  "scope": "Two source paths only. Generated native example and support contract are deliberately not claimed updated or qualified by this source packet.",
+  "schema": "hia.cold-archive-forward.source-candidate.v2",
+  "scope": "Three source paths: the prior archive generator and its controls plus the original native-prepare consumer-input retention repair. Generated native example and support contract are not claimed updated or qualified by this source packet.",
   "source_controls": {
     "reported_seconds": "9.703",
     "result": "PASS",
+    "scope": "Unchanged archive generator and its data controls only; this does not claim execution of the added native-prepare retention repair.",
     "tests_run": 20
   },
   "whole_author_shell_and_source_append_unchanged": true
