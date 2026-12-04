@@ -2,6 +2,7 @@
 from hashlib import sha256
 import ast
 import base64
+import copy
 import csv
 import io
 import json
@@ -171,6 +172,124 @@ class NativeFrontendSourceControls(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 source_distribution._safe(name)
 
+
+
+class NativeFrontendContinuationControls(unittest.TestCase):
+    def records(self):
+        return json.loads((ROOT / successor.FIXTURE).read_bytes())
+
+    def test_complete_original_authority_is_preserved(self):
+        records = self.records()
+        previous, transition = successor._continuation(records)
+        records["files"][successor.CONTINUATION_PATH] = previous
+        raw = (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "ff8981475efd85f0863a032a491831de689dc1c31237ad241fd4f4051b5c0184")
+        self.assertEqual(transition["original"], previous["current"])
+
+    def test_direct_and_continued_relations_restore_actual_git_bytes(self):
+        from hashlib import sha1
+        from tests.hia_reference_profile_history import restore
+        record = self.records()["files"][successor.CONTINUATION_PATH]
+        step = record["continuation"]
+        actual = (ROOT / successor.CONTINUATION_PATH).read_bytes()
+        intermediate = restore(actual, step["transition"])
+        original = restore(intermediate, step["previous_record"])
+        # The complete Git blobs were read from 507e8e30 and 4db6007.
+        for raw, length, git_blob in (
+            (intermediate, 5955, "05623596ef288779fe6a8bdacdb1e6d120b501d0"),
+            (original, 4661, "48e460f37ee58b6ad591e2950a3a03168cf7618b"),
+        ):
+            self.assertEqual(len(raw), length)
+            self.assertEqual(sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(), git_blob)
+        self.assertEqual(restore(actual, record), original)
+        self.assertEqual(successor.predecessor(ROOT, successor.CONTINUATION_PATH, actual), original)
+
+    def test_changed_intermediate_authority_and_splice_are_rejected(self):
+        from tests.hia_reference_profile_history import restore
+        records = self.records()
+        for field in ("schema", "predecessor_commit", "successor_commit"):
+            changed = copy.deepcopy(records)
+            changed["files"][successor.CONTINUATION_PATH]["continuation"][field] += "x"
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                successor._continuation(changed)
+        changed = copy.deepcopy(records)
+        step = changed["files"][successor.CONTINUATION_PATH]["continuation"]
+        step["previous_record"]["current"]["sha256"] = "0" * 64
+        step["transition"]["original"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "original default source authority"):
+            successor._continuation(changed)
+        record = records["files"][successor.CONTINUATION_PATH]
+        step = copy.deepcopy(record["continuation"])
+        step["transition"]["splices"][0]["after"] += "x"
+        actual = (ROOT / successor.CONTINUATION_PATH).read_bytes()
+        with self.assertRaises(ValueError):
+            restore(actual, step["transition"])
+        for data in (actual + b"\n", b"x" + actual[1:]):
+            with self.subTest(bytes=len(data)), self.assertRaises(ValueError):
+                restore(data, record)
+
+
+class NativeRetainedCallerProjectionControls(unittest.TestCase):
+    CASES = {
+        "tests/test_hia_agent_installed_resources.py": (
+            "tests/hia_installed_resource_history.py",
+            "tests/fixtures/hia_installed_resource_successors_v2.json"),
+        "tests/test_hia_execution_budget_native.py": (
+            "tools/hia_caller_view_source_history.py",
+            "tests/fixtures/hia_caller_view_source_history_v2.json",
+            "tests/fixtures/hia_caller_view_source_history_v1.json"),
+    }
+
+    def test_original_reference_authorities_and_exact_predecessors_are_preserved(self):
+        from tests import hia_reference_profile_migration as migration
+        for path, digest in (
+            (migration.FIXTURE, "f75a5fcd86447f03e9dafad18ef2aaee15f0812990ec12d36b331d5e1869f3eb"),
+            (migration.ORIGINAL_FIXTURE, "f614d56db2f1ff703ec0e6517b5950dfa24b71093eea4f89c5d7fd770f4a0a61"),
+        ):
+            self.assertEqual(sha256((ROOT / path).read_bytes()).hexdigest(), digest)
+        records = json.loads((ROOT / migration.FIXTURE).read_bytes())["files"]
+        for name in self.CASES:
+            raw = (ROOT / name).read_bytes()
+            prior = successor.predecessor(ROOT, name, raw)
+            self.assertEqual(successor.pin(prior), records[name]["current"])
+            reference = migration.reference_source(name, raw)
+            self.assertEqual(successor.pin(reference), records[name]["original"])
+
+    def test_every_consumed_physical_dependency_is_reread(self):
+        for name, dependencies in self.CASES.items():
+            raw = (ROOT / name).read_bytes()
+            observed = set()
+            def observe(path):
+                observed.add(path.relative_to(ROOT).as_posix())
+                return path.read_bytes()
+            successor.predecessor(ROOT, name, raw, take=observe)
+            self.assertTrue({name, successor.SOURCE, successor.FIXTURE,
+                             successor.HELPER, *dependencies} <= observed)
+            for changed in observed:
+                counts = {}
+                def take(path):
+                    relative = path.relative_to(ROOT).as_posix()
+                    value = path.read_bytes()
+                    counts[relative] = counts.get(relative, 0) + 1
+                    return value + b"\n" if relative == changed and counts[relative] > 1 else value
+                with self.subTest(name=name, changed=changed), self.assertRaises(ValueError):
+                    successor.predecessor(ROOT, name, raw, take=take)
+
+    def test_unknown_caller_bytes_and_changed_imported_reader_are_refused(self):
+        for name, dependencies in self.CASES.items():
+            raw = (ROOT / name).read_bytes()
+            for damaged in (raw + b"\n", b"!" + raw[1:]):
+                def changed_caller(path):
+                    return damaged if path.relative_to(ROOT).as_posix() == name else path.read_bytes()
+                with self.subTest(name=name, size=len(damaged)), self.assertRaises(ValueError):
+                    successor.predecessor(ROOT, name, damaged, take=changed_caller)
+            helper = dependencies[0]
+            def changed_helper(path):
+                value = path.read_bytes()
+                return value + b"\n" if path.relative_to(ROOT).as_posix() == helper else value
+            with self.subTest(name=name, helper=helper), self.assertRaises(ValueError):
+                successor.predecessor(ROOT, name, raw, take=changed_helper)
 
 
 if __name__ == "__main__":
