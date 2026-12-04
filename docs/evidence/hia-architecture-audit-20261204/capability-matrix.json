@@ -1,0 +1,186 @@
+{
+  "schema": "hepta.audit.capability-matrix.v1",
+  "as_of_utc": "2026-12-04T17:07:13Z",
+  "purpose": "Audit evidence index, not runtime discovery authority, execution authorization, or a qualification receipt.",
+  "all_blockers_closed": false,
+  "source_identities": {
+    "hepta_main": "7ee785c601009ffe1ae4b215fe20cf4e3232391a",
+    "hepta_native_source_F": "85a66ead02ef996a2988be86e8522a2afe434549",
+    "hepta_native_delivery_D": "c3796719e1a57028d33ae3de28a67a39c14466d1",
+    "runtime_main": "0d6496483b0119bc8a55ee08779ac4e4d4ec0366",
+    "runtime_original_R": "0a7727ea05da105dc13269b87c437d8f38c682f3"
+  },
+  "language": {
+    "independent_syntax_and_core": true,
+    "direct_machine_code_path": true,
+    "implicit_profitability_optimizer": false,
+    "optimization_decision_owner": "Agent / explicit caller plan",
+    "deterministic_assembler_work": [
+      "admission",
+      "lowering",
+      "ABI",
+      "instruction encoding",
+      "layout",
+      "relocation"
+    ],
+    "whole_language_self_hosted": false
+  },
+  "self_host": {
+    "main_original_cold": "pass",
+    "main_sealed_runner_new_cold": "pass",
+    "native_D_fresh_original_cold": "pass",
+    "native_D_two_other_original_cold_runs": "timeout_failures_preserved",
+    "native_D_public_build_install_source_rebuild": "default and explicit-false passed; second route reused first qualified cold",
+    "native_D_installed_eleven_tool_business": "hold_after_first_describe",
+    "new_HIA_lifecycle_source_delivery_pair": "not_yet_qualified"
+  },
+  "proof_layers": [
+    {
+      "layer": "Lean abstract models",
+      "files": 7,
+      "whole_production_implementation_correspondence": false,
+      "arbitrary_finite_capability_traces_in_selected_model": true
+    },
+    {
+      "layer": "Safe Core supplied object/final ELF",
+      "profile_versions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "proof_quantification": "all admitted inputs within bounded acyclic model",
+      "functions": 1,
+      "max_blocks": 16,
+      "max_operations": 64,
+      "max_ABI_words": 6,
+      "max_borrowed_ranges": 1,
+      "loops_and_recursion": false,
+      "whole_ISA_refinement": false
+    },
+    {
+      "layer": "verified scalar loader",
+      "profile_versions": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "max_scalar_arguments": 6,
+      "scalar_results": 1,
+      "borrowed_ranges": false,
+      "fresh_semantic_and_loaded_byte_checks": true,
+      "continuing_caller_and_platform_assumptions": true
+    },
+    {
+      "layer": "verified SIMD loader",
+      "kernels": [
+        "sum_u8",
+        "all_zero_u8",
+        "copy_u8"
+      ],
+      "arbitrary_loops": false,
+      "fresh_semantic_CPU_and_loaded_byte_checks": true
+    },
+    {
+      "layer": "Agent independent native refinement",
+      "profile": "hia.agent.safe-core.scalar-supplied-elf.x86_64.v1",
+      "shared_ELF": true,
+      "foreign_exports": "empty",
+      "broader_loader_profiles_integrated": false
+    }
+  ],
+  "claims_not_established": [
+    "Unconditional absolute safety for arbitrary programs, hardware and environments",
+    "Whole HIA/backend/runtime/verifier formal correctness",
+    "Every program strictly faster than every Rust/C++ implementation",
+    "One machine-code binary compatible with every LAN device",
+    "Current installed MCP equals the new audited source candidate",
+    "NDU has demonstrated repeatable net benefit for general Agent macro behavior"
+  ],
+  "platforms": [
+    {
+      "target": "Linux x86-64",
+      "direct_backend": true,
+      "bounded_cold_and_install_evidence": true,
+      "current_candidate_complete_business_qualified": false
+    },
+    {
+      "target": "Linux AArch64",
+      "source_PR": 1160,
+      "native_VM_component_evidence": true,
+      "installed_MCP_phone_qualification": false
+    },
+    {
+      "target": "macOS arm64",
+      "source_PR": 1163,
+      "native_component_evidence": true,
+      "uniform_release_qualification": false
+    },
+    {
+      "target": "iOS arm64",
+      "source_PR": 1167,
+      "unsigned_app_build_evidence": true,
+      "valid_signing_identities_observed": 0,
+      "paired_physical_device_records_observed": 1,
+      "current_device_details_query": "timeout",
+      "physical_HIA_execution_qualified": false
+    },
+    {
+      "target": "Android arm64",
+      "physical_runtime_package_lifecycle_qualified": false
+    }
+  ],
+  "published_repairs": [
+    {
+      "repository": "Hepta",
+      "PR": 1169,
+      "head": "d9e323f8df79e7e820ebc50ebc5b06607c0a5a66",
+      "scope": "historical custody, compatible runner, author reproduction test",
+      "whole_native_product_qualification": false
+    },
+    {
+      "repository": "Hepta",
+      "PR": 1170,
+      "head": "b8bd2111bd21d775eb4f0d212d034e0a9be44f04",
+      "scope": "sealed compatible runner",
+      "fresh_full_main_cold_pass": true,
+      "full_CI_at_record": "in_progress"
+    },
+    {
+      "repository": "hepta-runtime",
+      "PR": 380,
+      "head": "0e3f835b5a537da7cc5f3525e76ea91007f980d8",
+      "scope": "launch uncertainty and bound observation",
+      "full_exact_head_merge_gate": "pending"
+    },
+    {
+      "repository": "hepta-runtime",
+      "PR": 382,
+      "head": "fb5584f91188190c68c9eb3bab598202f514da4c",
+      "scope": "native async uncertainty, bound observation, source pair",
+      "source_custody_gate": "failed_strict_incremental_inverse_missing",
+      "full_installed_qualification": false
+    },
+    {
+      "repository": "hepta-runtime",
+      "PR": 381,
+      "head": "d4f4f420d8e75747b422240bf6d118372025a2d5",
+      "scope": "read-only original artifact recovery",
+      "two_reader_runs_pass": true,
+      "reclassifies_original_business_result": false
+    },
+    {
+      "repository": "hepta-runtime",
+      "PR": 383,
+      "head": "c2100cf5f87e9842cb245e493ce15f1a06522321",
+      "scope": "SSH/SFTP authority versus path parsing",
+      "focused_old_failures": 4,
+      "focused_new_passes": 20,
+      "full_exact_head_gate": "pending"
+    }
+  ]
+}

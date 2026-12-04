@@ -1,0 +1,329 @@
+{
+  "schema": "hepta.audit.original-native-owner-model.v1",
+  "qualified_business": false,
+  "original_run": 47337595887,
+  "reader_run": 47378493443,
+  "original_job_id": "1a241b0d8ea-17bd6-1",
+  "original_observation": {
+    "bytes": 685,
+    "sha256": "ebd984c0ed69817e3f0b182873f517aaeabf50eab534aca0dd5b4e9c71be2551"
+  },
+  "original_cancel_request": {
+    "bytes": 508989,
+    "sha256": "169081c308474b233742cadf7c2da255411dba7871880114e2e012675a5031c4"
+  },
+  "executed_filter": {
+    "bytes": 321288,
+    "sha256": "9f225ac172ca158621efc5bd26ef4e9358bc2920a53925f52cdc447c68404e3d"
+  },
+  "original_cancel_request_executed": false,
+  "original_job_retried": false,
+  "original_owner_mutated": false,
+  "synthetic_filters_only": true,
+  "case_count": 12,
+  "limit": "Pure filter reproduction explains matching policy branches; it does not prove the original cancellation reached that branch or that the original workload never ran.",
+  "original_report_sha256": "598f716ef49abee7b20e194a221cc25c17bcef63d3a15bd249c3189a096458b7",
+  "cases": [
+    {
+      "label": "original-owner",
+      "input": {
+        "bytes": 275,
+        "sha256": "cabb7ce8adcff497bf15ead0d790353da1702d6cd815c72b89c03c05a47cb796"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 32,
+        "sha256": "3f34b295c5c520439338a080c71dd98ceeb737ee005fb01ec7045f46e7a44b53"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "values": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "label": "original-lifecycle",
+      "input": {
+        "bytes": 101,
+        "sha256": "7ed53e1861be7a1b2b29338080550b5fed0b3387680c6b9cc51b08bc19eef30c"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 16,
+        "sha256": "269abf84d8821076a7b74e7ceebe1f5d51d268e60b93ded1b05d99ddea7f8438"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "values": [
+        1
+      ]
+    },
+    {
+      "label": "original-pending",
+      "input": {
+        "bytes": 144,
+        "sha256": "3f2e4245c9932ebb2ed8b021042211669067ef47444bbb578693ddcf4ea99911"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 327,
+        "sha256": "5ad26ede41f43d9f2f5aa9d97c53adf0e745f182acdf2af928700cda392de4e8"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "json": {
+        "contract_version": "hepta.hia.agent-native.v1",
+        "operation": {
+          "host": "public_native",
+          "job_id": "1a241b0d8ea-17bd6-1",
+          "report_artifact": null,
+          "request_sha256": "60819f558614d2a8596af166d69d110c6a9e9313e6d8b1a7fd40eaef23530a20"
+        },
+        "request_id": "hia_60819f558614d2a8596af166d69d110c6a9e9313e6d8b1a7fd40eaef23530a20",
+        "status": "accepted"
+      }
+    },
+    {
+      "label": "original-cancel-authority",
+      "input": {
+        "bytes": 206,
+        "sha256": "70b9751f28ba83772eb337a057d7a3eaa45fbb6b40b8e106a99182eb3e2f5b26"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 16,
+        "sha256": "43fbfa24a7f5084681940227cc65ab958e60b1dc705d13caae831c550d4ab768"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "values": [
+        0
+      ]
+    },
+    {
+      "label": "bound-missing-unit-owner",
+      "input": {
+        "bytes": 430,
+        "sha256": "8971800a14c0645b44659d37f849edbeba41a52aa6d5223a1323cf0a73c1fd9d"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 32,
+        "sha256": "4b183df58bd166c98d9664c6bcaa0064a16ba9a30ee51a5e5c9f8b138943e9cd"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "values": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "label": "bound-missing-unit-lifecycle",
+      "input": {
+        "bytes": 101,
+        "sha256": "7d236e9e241040c5ad530c8ada25f432f6eaceb6024f1bb32a9f5d1c957aaf6a"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 16,
+        "sha256": "b1f2e9bda8867aa0cdc42a9fb0149dbf184ed48835e382e4e228a285f6b182c5"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "values": [
+        10
+      ]
+    },
+    {
+      "label": "bound-missing-unit-pending",
+      "input": {
+        "bytes": 144,
+        "sha256": "061c6574fe4680df31f4b1e0138ebbc2fef7e7987e59a49b785c3dc2baeb7366"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 590,
+        "sha256": "702d987422d7e46bc66b1468c2566dbb3d9c42f8f6f37271c3ff685b7473453c"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "json": {
+        "contract_version": "hepta.hia.agent-native.v1",
+        "error": {
+          "code": "HIA_OPERATION_UNKNOWN",
+          "details_artifact": null,
+          "message": "The original job has no confirmed terminal outcome. Observe this same tool and request key; do not allocate a replacement.",
+          "phase": "runtime_observation",
+          "retry_action": "observe_original"
+        },
+        "operation": {
+          "host": "public_native",
+          "job_id": "1a241b0d8ea-17bd6-1",
+          "report_artifact": null,
+          "request_sha256": "60819f558614d2a8596af166d69d110c6a9e9313e6d8b1a7fd40eaef23530a20"
+        },
+        "request_id": "hia_60819f558614d2a8596af166d69d110c6a9e9313e6d8b1a7fd40eaef23530a20",
+        "status": "unknown"
+      }
+    },
+    {
+      "label": "bound-cancel-admit",
+      "input": {
+        "bytes": 325,
+        "sha256": "c2a98a269e96b8b27b0ca7be2674995d2a9e2985362c579c8732d9d910252c3c"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 16,
+        "sha256": "18e4f7ecf43a0b6ef672d6d4e0b40d8f0b459c42fdffa40717d44e01f540177f"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "values": [
+        1
+      ]
+    },
+    {
+      "label": "bound-cancel-match",
+      "input": {
+        "bytes": 361,
+        "sha256": "70f7f640af846313db6ba318adf356b9679e9f33526977c8776647b42b45194e"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 16,
+        "sha256": "5245827baf7c58e73f7c067cf6d0de6f89b0dce2718e6bfe97c7362c145a7d9b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "values": [
+        4
+      ]
+    },
+    {
+      "label": "mismatched-nonce-cancel",
+      "input": {
+        "bytes": 325,
+        "sha256": "d0c2965f76adae0b8b4c0f2b1e197514d17d61d4f3250443066a2cfb811f2cf6"
+      },
+      "exit": 0,
+      "stdout": {
+        "bytes": 16,
+        "sha256": "43fbfa24a7f5084681940227cc65ab958e60b1dc705d13caae831c550d4ab768"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "values": [
+        0
+      ]
+    },
+    {
+      "label": "short-owner-frame",
+      "input": {
+        "bytes": 274,
+        "sha256": "19653358c16894b432d3c372c1abad141eb1b60a46680dc6f772ad8c10d53661"
+      },
+      "exit": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "short-cancel-frame",
+      "input": {
+        "bytes": 205,
+        "sha256": "e7cac265a748fea8664d043e54771c625c70334039236d13d62d523ab8023f84"
+      },
+      "exit": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "original_observation_facts": {
+    "original_runtime_source": "0a7727ea05da105dc13269b87c437d8f38c682f3",
+    "original_hepta_source": "c3796719e1a57028d33ae3de28a67a39c14466d1",
+    "original_run": 47337595887,
+    "original_artifact": 15857842852,
+    "reader_run": 47378493443,
+    "reader_artifact": 15863442476,
+    "original_job_id": "1a241b0d8ea-17bd6-1",
+    "original_owner_observation": {
+      "_hia_lifecycle": {
+        "observations": {
+          "starter_uid": null,
+          "effective_uid": 1001,
+          "starter_pid": null,
+          "request_job": "1a241b0d8ea-17bd6-1",
+          "starter_job": null,
+          "starter_nonce": null,
+          "expected_kind": "proc_start_ticks",
+          "starter_kind": null,
+          "starter_identity": null,
+          "starter_invocation": null,
+          "request_witness": true,
+          "request_nonce": "1988dfbac94d04e4b0df71b9b724c574",
+          "observed_uid": null,
+          "observed_kind": null,
+          "observed_identity": null
+        },
+        "systemd": {
+          "Result": "success",
+          "ExecMainPID": "0",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Description": "hepta-runtime-job-1a241b0d8ea-17bd6-1.service",
+          "LoadState": "not-found",
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": ""
+        }
+      },
+      "job_id": "1a241b0d8ea-17bd6-1"
+    },
+    "cancel_exit_code": 65,
+    "cancel_elapsed_ns": 65074799,
+    "cancel_timed_out": false,
+    "cancel_stdout_bytes": 0,
+    "cancel_stderr_bytes": 0,
+    "native_requests_replayed": 0,
+    "known_terminal_outcome": false,
+    "effect_never_executed_proved": false,
+    "cause_of_unit_absence_known": false
+  },
+  "repair_status": "HIA author and generated-source repair in progress; no new source/delivery qualification claimed."
+}
