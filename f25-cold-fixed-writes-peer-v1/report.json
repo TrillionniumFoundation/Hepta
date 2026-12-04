@@ -1,0 +1,1077 @@
+{
+  "all_group_extents_fit_normal_driver_views": true,
+  "candidate": {
+    "bytes": 77048,
+    "git_blob": "dd11164d89826ac8546985f679d2890326117185",
+    "sha256": "8c15c7099315806b9faf9b1c04078f5ffe24e9cd68a9f68785b173be56d8956f"
+  },
+  "complete_operand_helper_source": {
+    "chunk_fingerprint": {
+      "bytes": 958,
+      "complete_source": "def chunk_fingerprint(w: mutbuf, start: u64, size: u64) -> u64:\n    value = 14695981039346656037\n    at = 0\n    while size - at >= 64:\n        value = (value ^ word_load(w, start + at)) * 1099511628211\n        value = (value ^ word_load(w, start + at + 8)) * 1099511628211\n        value = (value ^ word_load(w, start + at + 16)) * 1099511628211\n        value = (value ^ word_load(w, start + at + 24)) * 1099511628211\n        value = (value ^ word_load(w, start + at + 32)) * 1099511628211\n        value = (value ^ word_load(w, start + at + 40)) * 1099511628211\n        value = (value ^ word_load(w, start + at + 48)) * 1099511628211\n        value = (value ^ word_load(w, start + at + 56)) * 1099511628211\n        at = at + 64\n    while size - at >= 8:\n        value = (value ^ word_load(w, start + at)) * 1099511628211\n        at = at + 8\n    while at < size:\n        value = (value ^ byte(w, start + at)) * 1099511628211\n        at = at + 1\n    return value",
+      "git_blob": "c1d4b9fad833b2ac23d238e2f05f116e949bfcf5",
+      "sha256": "f6ef0c788aa390a78dda506aef52d538a528bb291212653098d74944973f674d"
+    },
+    "getn": {
+      "bytes": 177,
+      "complete_source": "def getn(w: mutbuf, at: u64, count: u64) -> u64:\n    i = 0\n    value = 0\n    while i < count:\n        value = value | byte(w, at + i) << i * 8\n        i = i + 1\n    return value",
+      "git_blob": "b829b9763263a187278c0e932213e9b70cd382e9",
+      "sha256": "2758a5ab45b8d0447e42a36cd61a9b46b1127f646debefea79fd09a071f4deff"
+    },
+    "uint": {
+      "bytes": 65,
+      "complete_source": "def uint(s: readbuf, at: u64) -> u64:\n    return word_load(s, at)",
+      "git_blob": "6e273387c72a3dd150a8ec5c79c68af97419ddd9",
+      "sha256": "8813dde5109707e8513ce8921d07616717f0e9b9e61cd29ea8cc8de41385fd1e"
+    }
+  },
+  "complete_original_byte_inverse": {
+    "bytes": 66604,
+    "git_blob": "67e9663cf83f4fde8e6a1b793a6e22e2ab951537",
+    "sha256": "c6db79b56e2b7b391e0934bf4ab30daeb355ca9b1e72122277c6e83ff57d3ee5"
+  },
+  "functions_changed": [
+    "admit_step",
+    "archive_file",
+    "archive_memory",
+    "archive_step",
+    "chunk_digest_store",
+    "compare_step",
+    "constants",
+    "copying",
+    "frame",
+    "frame_step",
+    "hash_view",
+    "journal",
+    "make_result",
+    "node",
+    "pack_chunk",
+    "pack_chunk_rle",
+    "perform",
+    "reading",
+    "result_partition",
+    "resume",
+    "run_start",
+    "running",
+    "seal_buffer",
+    "shared",
+    "transfer",
+    "writing_at"
+  ],
+  "functions_total": 72,
+  "groups": [
+    {
+      "buffer": "w",
+      "extent": 1500016,
+      "function": "admit_step",
+      "offsets": [
+        1500000,
+        1500008
+      ],
+      "syntax_path": "module.body[1].body[14].body[1]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "32",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500088,
+      "function": "node",
+      "offsets": [
+        1500016,
+        1500024,
+        1500032,
+        1500040,
+        1500056,
+        1500064,
+        1500072,
+        1500080,
+        144,
+        152
+      ],
+      "syntax_path": "module.body[5].body[6]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "op",
+        "id",
+        "n",
+        "size",
+        "2097152 + n * 8",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 160,
+      "function": "perform",
+      "offsets": [
+        144,
+        152
+      ],
+      "syntax_path": "module.body[8].body[4].body[2].body[1].body[0]",
+      "value_calls": [
+        [
+          "uint",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "uint(s, at)",
+        "uint(s, at + 8)"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500080,
+      "function": "shared",
+      "offsets": [
+        144,
+        152,
+        1500064,
+        1500072
+      ],
+      "syntax_path": "module.body[11].body[3].body[0]",
+      "value_calls": [
+        [
+          "choose",
+          2
+        ],
+        [
+          "word_load",
+          5
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, 1500112)",
+        "word_load(w, word_load(w, 1500104) + 8)",
+        "1",
+        "choose(word_load(w, 1500016) == 17, 4, choose(word_load(w, 1500016) == 16, 3, 1))"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500120,
+      "function": "compare_step",
+      "offsets": [
+        1500104,
+        1500112
+      ],
+      "syntax_path": "module.body[12].body[0].body[4]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 560,
+      "function": "run_start",
+      "offsets": [
+        520,
+        528,
+        536,
+        544,
+        552
+      ],
+      "syntax_path": "module.body[15].body[8]",
+      "value_calls": [
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, image)",
+        "word_load(w, source)",
+        "mode",
+        "seconds",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 4064,
+      "function": "running",
+      "offsets": [
+        3904,
+        3912,
+        4056,
+        0
+      ],
+      "syntax_path": "module.body[16].body[9].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "600024",
+        "18446744073709551615",
+        "0",
+        "110"
+      ]
+    },
+    {
+      "buffer": "o",
+      "extent": 24,
+      "function": "running",
+      "offsets": [
+        0,
+        8,
+        16
+      ],
+      "syntax_path": "module.body[16].body[9].body[4]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "3904",
+        "2",
+        "4000"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500408,
+      "function": "running",
+      "offsets": [
+        1500400,
+        552
+      ],
+      "syntax_path": "module.body[16].body[12].body[1]",
+      "value_calls": [
+        [
+          "getn",
+          1
+        ]
+      ],
+      "values_in_original_order": [
+        "getn(w, 600, 4)",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500320,
+      "function": "running",
+      "offsets": [
+        1500304,
+        1500312,
+        552
+      ],
+      "syntax_path": "module.body[16].body[15].body[0]",
+      "value_calls": [
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, 144)",
+        "word_load(w, 152)",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500080,
+      "function": "running",
+      "offsets": [
+        144,
+        152,
+        1500064,
+        1500072
+      ],
+      "syntax_path": "module.body[16].body[16].body[2]",
+      "value_calls": [
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, 1500304)",
+        "word_load(w, 1500312)",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 6176,
+      "function": "make_result",
+      "offsets": [
+        6144,
+        6152,
+        6160,
+        6168
+      ],
+      "syntax_path": "module.body[20].body[0]",
+      "value_calls": [
+        [
+          "word_load",
+          3
+        ]
+      ],
+      "values_in_original_order": [
+        "3544423420244609352",
+        "word_load(w, 1500416)",
+        "word_load(w, 1500424)",
+        "word_load(w, 1500432)"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 6208,
+      "function": "make_result",
+      "offsets": [
+        6176,
+        6184,
+        6192,
+        6200
+      ],
+      "syntax_path": "module.body[20].body[7]",
+      "value_calls": [
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "size",
+        "word_load(w, 536)",
+        "word_load(w, 608)",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501208,
+      "function": "journal",
+      "offsets": [
+        1501200,
+        1500200,
+        1500208,
+        1500216,
+        1500224,
+        62000,
+        62008,
+        62016,
+        62024,
+        62032,
+        62040,
+        62048,
+        62056
+      ],
+      "syntax_path": "module.body[22].body[1].body[0]",
+      "value_calls": [
+        [
+          "word_load",
+          11
+        ]
+      ],
+      "values_in_original_order": [
+        "0",
+        "word_load(w, 144)",
+        "word_load(w, 152)",
+        "word_load(w, 1500064)",
+        "word_load(w, 1500072)",
+        "3544416788815104328",
+        "word_load(w, 1500008)",
+        "word_load(w, 1500016)",
+        "word_load(w, 1500024)",
+        "word_load(w, 1500032)",
+        "word_load(w, 1500040)",
+        "word_load(w, 152)",
+        "word_load(w, 1500080)"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500016,
+      "function": "journal",
+      "offsets": [
+        1500000,
+        1500008
+      ],
+      "syntax_path": "module.body[22].body[5].body[3]",
+      "value_calls": [
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, 1500048)",
+        "word_load(w, 1500008) + 1"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 62032,
+      "function": "journal",
+      "offsets": [
+        62000,
+        62008,
+        62016,
+        62024
+      ],
+      "syntax_path": "module.body[22].body[8].body[1]",
+      "value_calls": [
+        [
+          "uint",
+          1
+        ],
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "3544415710778313032",
+        "word_load(w, 1500008)",
+        "uint(s, 72)",
+        "word_load(w, 1500128)"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501216,
+      "function": "result_partition",
+      "offsets": [
+        1501208,
+        1501200
+      ],
+      "syntax_path": "module.body[23].body[27]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500288,
+      "function": "archive_memory",
+      "offsets": [
+        1500256,
+        1500264,
+        1500272,
+        1500280
+      ],
+      "syntax_path": "module.body[25].body[1]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "0",
+        "buffer",
+        "size",
+        "after"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500288,
+      "function": "archive_file",
+      "offsets": [
+        1500256,
+        1500264,
+        1500272,
+        1500280
+      ],
+      "syntax_path": "module.body[26].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "file",
+        "0",
+        "size",
+        "after"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501312,
+      "function": "archive_step",
+      "offsets": [
+        1501296,
+        1501304
+      ],
+      "syntax_path": "module.body[27].body[2].body[1].body[5].body[1].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "offset",
+        "amount"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501456,
+      "function": "archive_step",
+      "offsets": [
+        1501440,
+        1501448
+      ],
+      "syntax_path": "module.body[27].body[3].body[4]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "0",
+        "fingerprint"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501448,
+      "function": "archive_step",
+      "offsets": [
+        1501440,
+        0,
+        8
+      ],
+      "syntax_path": "module.body[27].body[3].body[6].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "1",
+        "1133",
+        "32"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501112,
+      "function": "archive_step",
+      "offsets": [
+        800000,
+        800008,
+        800016,
+        800024,
+        800032,
+        1500296,
+        1501104
+      ],
+      "syntax_path": "module.body[27].body[6].body[4]",
+      "value_calls": [
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "3688547331399043400",
+        "word_load(w, 1500288)",
+        "8",
+        "3",
+        "word_load(w, 1501296)",
+        "40",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501112,
+      "function": "archive_step",
+      "offsets": [
+        1500296,
+        1501104
+      ],
+      "syntax_path": "module.body[27].body[7].body[2]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "amount",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501448,
+      "function": "archive_step",
+      "offsets": [
+        1501112,
+        1501104,
+        1501440
+      ],
+      "syntax_path": "module.body[27].body[7].body[4].body[0]",
+      "value_calls": [
+        [
+          "chunk_fingerprint",
+          1
+        ]
+      ],
+      "values_in_original_order": [
+        "chunk_fingerprint(w, 800000, amount)",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501448,
+      "function": "archive_step",
+      "offsets": [
+        1501440,
+        0,
+        8
+      ],
+      "syntax_path": "module.body[27].body[7].body[4].body[3].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "1",
+        "1122",
+        "32"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501112,
+      "function": "archive_step",
+      "offsets": [
+        800000,
+        800008,
+        800016,
+        800024,
+        800032,
+        1500296,
+        1501104
+      ],
+      "syntax_path": "module.body[27].body[11].body[5]",
+      "value_calls": [
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "3688547331399043400",
+        "word_load(w, 1500288)",
+        "8",
+        "3",
+        "word_load(w, 1501120)",
+        "40",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1500280,
+      "function": "archive_step",
+      "offsets": [
+        1500240,
+        1500128,
+        1500264,
+        1500272
+      ],
+      "syntax_path": "module.body[27].body[14].body[2]",
+      "value_calls": [
+        [
+          "word_load",
+          5
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, 1500240) + amount",
+        "word_load(w, 1500128) + word_load(w, 1500296)",
+        "word_load(w, 1500264) + amount",
+        "word_load(w, 1500272) - amount"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 1501432,
+      "function": "chunk_digest_store",
+      "offsets": [
+        1501408,
+        1501416,
+        1501424
+      ],
+      "syntax_path": "module.body[30].body[18]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "end",
+        "first",
+        "count + 1"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 800032,
+      "function": "pack_chunk_rle",
+      "offsets": [
+        800000,
+        800008,
+        800016,
+        800024
+      ],
+      "syntax_path": "module.body[36].body[9]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "3544432143323187528",
+        "size",
+        "compressed",
+        "mode"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 800032,
+      "function": "pack_chunk",
+      "offsets": [
+        800016,
+        800024
+      ],
+      "syntax_path": "module.body[40].body[8]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "compressed",
+        "2"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 16,
+      "function": "writing_at",
+      "offsets": [
+        0,
+        8
+      ],
+      "syntax_path": "module.body[47].body[0].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "resume",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 808,
+      "function": "writing_at",
+      "offsets": [
+        768,
+        776,
+        784,
+        792,
+        800
+      ],
+      "syntax_path": "module.body[47].body[1]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "fd",
+        "buffer",
+        "count",
+        "offset",
+        "resume"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 848,
+      "function": "reading",
+      "offsets": [
+        808,
+        816,
+        824,
+        832,
+        840
+      ],
+      "syntax_path": "module.body[48].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "fd",
+        "buffer",
+        "count",
+        "offset",
+        "resume"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 16,
+      "function": "copying",
+      "offsets": [
+        0,
+        8
+      ],
+      "syntax_path": "module.body[49].body[0].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "resume",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 888,
+      "function": "copying",
+      "offsets": [
+        848,
+        856,
+        864,
+        872,
+        880
+      ],
+      "syntax_path": "module.body[49].body[1]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "source",
+        "target",
+        "count",
+        "offset",
+        "resume"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 800,
+      "function": "transfer",
+      "offsets": [
+        776,
+        784,
+        792
+      ],
+      "syntax_path": "module.body[50].body[0].body[2]",
+      "value_calls": [
+        [
+          "word_load",
+          3
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, 776) + r",
+        "word_load(w, 784) - r",
+        "word_load(w, 792) + r"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 840,
+      "function": "transfer",
+      "offsets": [
+        816,
+        824,
+        832
+      ],
+      "syntax_path": "module.body[50].body[1].body[2]",
+      "value_calls": [
+        [
+          "word_load",
+          3
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, 816) + r",
+        "word_load(w, 824) - r",
+        "word_load(w, 832) + r"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 160,
+      "function": "transfer",
+      "offsets": [
+        144,
+        152
+      ],
+      "syntax_path": "module.body[50].body[7].body[0]",
+      "value_calls": [
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, 888)",
+        "word_load(w, 912)"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 920,
+      "function": "seal_buffer",
+      "offsets": [
+        896,
+        904,
+        912
+      ],
+      "syntax_path": "module.body[51].body[1]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "resume",
+        "buffer",
+        "count"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 80,
+      "function": "hash_view",
+      "offsets": [
+        40,
+        48,
+        56,
+        64,
+        72
+      ],
+      "syntax_path": "module.body[52].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "file",
+        "size",
+        "0",
+        "offset",
+        "resume"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 3144,
+      "function": "frame",
+      "offsets": [
+        3080,
+        3088,
+        3096,
+        3104,
+        3112,
+        3120,
+        3128,
+        3136
+      ],
+      "syntax_path": "module.body[54].body[1]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "after",
+        "parts",
+        "count",
+        "0",
+        "header",
+        "size",
+        "size",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 160,
+      "function": "frame_step",
+      "offsets": [
+        144,
+        152
+      ],
+      "syntax_path": "module.body[55].body[6].body[0]",
+      "value_calls": [
+        [
+          "word_load",
+          2
+        ]
+      ],
+      "values_in_original_order": [
+        "word_load(w, 3072)",
+        "word_load(w, 3128)"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 16,
+      "function": "resume",
+      "offsets": [
+        0,
+        8
+      ],
+      "syntax_path": "module.body[57].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "phase",
+        "0"
+      ]
+    },
+    {
+      "buffer": "w",
+      "extent": 600136,
+      "function": "constants",
+      "offsets": [
+        600000,
+        600008,
+        600024,
+        600032,
+        600048,
+        600064,
+        600080,
+        600088,
+        600104,
+        600112,
+        600128
+      ],
+      "syntax_path": "module.body[71].body[0]",
+      "value_calls": [],
+      "values_in_original_order": [
+        "7236281173031348584",
+        "474080899117",
+        "7236281173031348584",
+        "110416787694381",
+        "0",
+        "263206486352",
+        "6137917272620941644",
+        "942491220",
+        "4845112664518509388",
+        "61767104615726",
+        "74029486398036"
+      ]
+    }
+  ],
+  "groups_count": 45,
+  "maximum_extent_by_buffer": {
+    "o": 24,
+    "w": 1501456
+  },
+  "native_executed": false,
+  "normal_driver_views": {
+    "o": 128,
+    "w": 4194304
+  },
+  "operand_call_counts_in_static_groups": {
+    "choose": 2,
+    "chunk_fingerprint": 1,
+    "getn": 1,
+    "uint": 3,
+    "word_load": 50
+  },
+  "original": {
+    "bytes": 66604,
+    "git_blob": "67e9663cf83f4fde8e6a1b793a6e22e2ab951537",
+    "sha256": "c6db79b56e2b7b391e0934bf4ab30daeb355ca9b1e72122277c6e83ff57d3ee5"
+  },
+  "performance_measured": false,
+  "put_and_call_helpers_unchanged": true,
+  "put_calls_rewritten": 178,
+  "record_path_operation_count_estimate": {
+    "actually_read_complete_records": 452803,
+    "calls_eliminable_for_these_two_blocks_on_observed_record_count": 10414469,
+    "evidence_head": "524da27dc40a5f88911699710be27be7696259ab",
+    "journal_header_put_calls_per_completed_record": 13,
+    "new_group_length_comparisons": 905606,
+    "node_put_calls_per_admitted_record": 10,
+    "not_an_instrumented_runtime_count": true,
+    "not_cpu_time_or_measured_gain": true,
+    "old_helper_full_view_length_comparisons": 20828938,
+    "partial_failed_record_is_included_in_observed_record_count": true
+  },
+  "remaining_qualification": [
+    "Keep digest_memo=False historical whole-policy identity and exact call/put helpers unchanged.",
+    "Generate the current bulk-word document and retain its complete source-to-Core-to-projection-to-native image chain.",
+    "Use existing preseed current-driver derivation and preserve stage_orchestration bootstrap-driver whole-image equality.",
+    "Retain the original 1 MiB packer image limit and measure actual compiled image growth.",
+    "Existing frame-only controls/benchmark do not exercise the 45 added groups as isolated native blocks.",
+    "Run original complete 60-phase / 479882-node cold gate with original 180-second work and 3-second cleanup, all plan/source pins and trace preserved.",
+    "Measure same-environment whole cold results and costs before asserting performance benefit."
+  ],
+  "schema": "hepta.cold-fixed-writes-independent-source-review.v1",
+  "semantic_review": {
+    "extra_guard_only_reads_fixed_mutbuf_view_extent": true,
+    "generic_invalid_python_objects_not_in_typed_hia_mutbuf_abi": true,
+    "guard_constant_additions_do_not_overflow_u64": true,
+    "read_after_write_alias_order_preserved": true,
+    "same_word_store_primitive_as_existing_put_full_view_branch": true,
+    "short_view_keeps_original_byte_partial_writes_and_first_trap": true,
+    "step_or_tick_count_equality_not_claimed": true,
+    "value_evaluation_remains_once_immediately_before_corresponding_write": true
+  },
+  "source_size_increase_bytes": 10444,
+  "whole_syntax_tree_unchanged_except_45_approved_wrappers": true
+}
