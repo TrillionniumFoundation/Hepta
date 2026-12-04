@@ -50,6 +50,114 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
+def adapter_text_symbols(object_bytes):
+    """Read text symbols from the ordinary ELF64 object produced by GNU as.
+
+    This authoring-only reader accepts complete x86-64 relocatable objects.
+    The independent readelf relocation and objcopy text checks remain in
+    assemble_adapter. In particular, assembler labels have STT_NOTYPE as well
+    as STT_FUNC; restricting this table to function symbols loses call holes.
+    """
+    raw = bytes(object_bytes)
+    def refuse(message):
+        raise ValueError('invalid adapter symbol object: ' + message)
+    def extent(offset, size):
+        if offset < 0 or size < 0 or offset > len(raw) or size > len(raw) - offset:
+            refuse('section extent')
+        return raw[offset:offset + size]
+    if len(raw) < 64:
+        refuse('ELF header')
+    header = struct.unpack_from('<16sHHIQQQIHHHHHH', raw)
+    ident, kind, machine, version, entry, phoff, shoff, flags, ehsize, phsize, phnum, shsize, shnum, shstr = header
+    if (ident != b'\x7fELF\x02\x01\x01' + bytes(9)
+            or (kind, machine, version, entry, phoff, flags, ehsize, phsize, phnum, shsize)
+            != (1, 62, 1, 0, 0, 0, 64, 0, 0, 64)
+            or not 0 < shstr < shnum < 0xff00 or shoff < 64):
+        refuse('ordinary ELF64 relocatable profile')
+    table = extent(shoff, shnum * 64)
+    sections = [struct.unpack_from('<IIQQQQIIQQ', table, offset)
+                for offset in range(0, len(table), 64)]
+    if any(sections[0]):
+        refuse('null section')
+    for index, section in enumerate(sections[1:], 1):
+        _, section_kind, _, address, offset, size, link, _, align, _ = section
+        if address != 0 or (align and align & (align - 1)) or link >= shnum:
+            refuse('section metadata')
+        if section_kind != 8:  # SHT_NOBITS has no bytes in the object file.
+            extent(offset, size)
+            if size and (offset < 64 or not (offset + size <= shoff or offset >= shoff + len(table))):
+                refuse('section overlaps ELF metadata')
+    occupied = sorted((row[4], row[4] + row[5]) for row in sections[1:]
+                      if row[1] != 8 and row[5])
+    if any(left[1] > right[0] for left, right in zip(occupied, occupied[1:])):
+        refuse('overlapping section payloads')
+    strings_section = sections[shstr]
+    if strings_section[1] != 3:
+        refuse('section string table')
+    section_strings = extent(strings_section[4], strings_section[5])
+    def string(table_bytes, offset):
+        if not table_bytes or table_bytes[0] != 0 or not 0 <= offset < len(table_bytes):
+            refuse('string offset')
+        end = table_bytes.find(b'\0', offset)
+        if end < 0:
+            refuse('unterminated string')
+        try:
+            return table_bytes[offset:end].decode('ascii')
+        except UnicodeDecodeError:
+            refuse('non-ASCII assembler name')
+    names = [string(section_strings, row[0]) for row in sections]
+    if names[shstr] != '.shstrtab' or names.count('.text') != 1 or names.count('.symtab') != 1:
+        refuse('unique text and symbol sections')
+    text_index = names.index('.text')
+    text = sections[text_index]
+    if text[1] != 1 or text[2] != 6 or text[6] != 0 or text[7] != 0 or text[9] != 0:
+        refuse('ordinary executable text')
+    if any(row[2] & 4 and row[5] for i, row in enumerate(sections) if i != text_index):
+        refuse('multiple executable sections')
+    sym_index = names.index('.symtab')
+    sym = sections[sym_index]
+    if (sym[1] != 2 or sym[2] != 0 or sym[9] != 24 or sym[5] < 24 or sym[5] % 24
+            or not 0 < sym[6] < shnum or not 0 < sym[7] <= sym[5] // 24):
+        refuse('symbol table')
+    if [i for i, row in enumerate(sections) if row[1] == 2] != [sym_index]:
+        refuse('multiple symbol tables')
+    strings = sections[sym[6]]
+    if strings[1] != 3 or names[sym[6]] != '.strtab':
+        refuse('symbol string table')
+    symbol_strings = extent(strings[4], strings[5])
+    entries = extent(sym[4], sym[5])
+    if entries[:24] != bytes(24):
+        refuse('null symbol')
+    result = {}
+    for ordinal in range(1, len(entries) // 24):
+        name_at, info, other, section_index, value, size = struct.unpack_from('<IBBHQQ', entries, ordinal * 24)
+        name = string(symbol_strings, name_at)
+        binding, symbol_type = info >> 4, info & 15
+        if (binding == 0) != (ordinal < sym[7]) or other & ~3:
+            refuse('symbol binding or visibility')
+        if section_index >= shnum and section_index not in (0xfff1, 0xfff2):
+            refuse('symbol section index')
+        if section_index != text_index:
+            continue
+        if symbol_type == 3:  # Anonymous STT_SECTION is not printed by nm -n.
+            if name or binding != 0 or value != 0 or size != 0:
+                refuse('text section symbol')
+            continue
+        if symbol_type not in (0, 1, 2):
+            refuse('unsupported text symbol type')
+        if value > text[5] or size > text[5] - value:
+            refuse('text symbol extent')
+        if binding == 2:  # Weak text is W/w, outside the previous T/t selection.
+            continue
+        if (binding not in (0, 1) or not name or name in result
+                or any(not 33 <= ord(char) <= 126 for char in name)):
+            refuse('text symbol identity')
+        result[name] = value
+    if result.get('_start') != 0:
+        refuse('text entry')
+    return result
+
+
 def assemble_adapter(output, adapter, source):
     # Build-time verification only. The checked-in HIA packer assembles the
     # actual ELF; these tools independently check the retained syscall bytes.
@@ -57,7 +165,6 @@ def assemble_adapter(output, adapter, source):
     object_path = Path(adapter).name + '.o'
     commands = {
         'relocations': ['readelf', '-r', object_path],
-        'symbols': ['nm', '-n', object_path],
         'text': ['objcopy', '-O', 'binary', '-j', '.text', object_path, 'adapter.text.bin'],
     }
     observations = {}
@@ -68,11 +175,7 @@ def assemble_adapter(output, adapter, source):
         ).stdout
     if observations['relocations'].strip() != b'There are no relocations in this file.':
         raise ValueError('transaction syscall adapter must not contain ELF relocations')
-    symbols = {}
-    for row in observations['symbols'].splitlines():
-        fields = row.split()
-        if len(fields) == 3 and fields[1] in {b'T', b't'}:
-            symbols[fields[2].decode('ascii')] = int(fields[0], 16)
+    symbols = adapter_text_symbols(object_bytes)
     stub = (output / 'adapter.text.bin').read_bytes()
     if (output / object_path).read_bytes() != object_bytes or not stub or symbols.get('_start') != 0:
         raise ValueError('invalid transaction syscall adapter entry or object identity')
