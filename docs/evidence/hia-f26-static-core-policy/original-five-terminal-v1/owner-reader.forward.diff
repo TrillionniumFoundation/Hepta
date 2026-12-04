@@ -1,0 +1,18 @@
+--- existing-ZIP-reader
++++ versioned-file-reader
+@@ -30,5 +30,5 @@
+     actual = pin(raw)
+     assert all(actual[key] == selected_pin[key] for key in ("bytes", "sha256", "git_blob"))
+-    assert selected_pin["full_crc_verified"] is True
++    assert selected_pin["complete_version_read_verified"] is True
+     assert len(raw) >= 256 and raw[:8] == b"HIACOR01"
+     w = struct.unpack_from("<32Q", raw)
+@@ -74,6 +74,6 @@
+     return {
+         "path": str(path.relative_to(ROOT)), **actual,
+-        "official_ZIP_member_crc32": selected_pin["crc32"],
+-        "official_ZIP_member_full_crc_verified": True,
++        "original_file_version": selected_pin["version"],
++        "complete_version_read_verified": True,
+         "header": dict(zip(FIELDS, w)),
+         "header_word_1": "Original publish status, not a format version.",
