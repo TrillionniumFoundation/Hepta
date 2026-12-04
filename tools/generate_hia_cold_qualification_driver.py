@@ -1070,7 +1070,79 @@ HELPERS = ('writing','writing_at','reading','copying','transfer','seal_buffer',
            'get','getn','put')
 
 
-def policy_source(*, word=True):
+
+RAW_INDEX_ENABLED = r'''def raw_index_enabled(w:mutbuf, size:u64) -> u64:
+    if length(w) != 4194304 or size < 64 or size > 16384:
+        return 1
+    first = word_load(w, 700000)
+    span = size - 8
+    if word_load(w, 700000 + (span >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 2) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 3) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 4) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 5) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 6) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + span) != first:
+        return 1
+    return 0
+'''
+
+
+def with_raw_index_bypass(source):
+    """Select the original pack path when eight words happen to agree.
+
+    This predicate is not a content equality check. Unexamined bytes may differ.
+    Returning zero only bypasses the optional private pre-encode lookup; the
+    unchanged encoder, independent decoder, full raw comparison, encoded FNV,
+    SHA-256, physical boundary index and complete journal remain mandatory.
+    Non-bypassed chunks retain the original full-content private fingerprint.
+    The unused private word 1501288 prevents bypassed chunks from publishing
+    an index entry with a stale fingerprint. Every 1101 transition resets it.
+    """
+    tree = ast.parse(source)
+    functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    if (len(functions) != len(tree.body) or 'raw_index_enabled' in functions
+            or any(isinstance(n, ast.Constant) and n.value == 1501288
+                   for n in ast.walk(tree))):
+        raise ValueError('private raw-index helper or state word already present')
+    entry = functions['advance']
+    if (not isinstance(entry.body[0], ast.If)
+            or ast.unparse(entry.body[0].test)
+            != 'length(o) != 128 or length(w) != 4194304'):
+        raise ValueError('private raw-index workspace admission differs')
+    count = functions['archive_count']
+    if ast.unparse(count.body[0]) != 'count = minimum(16384, remaining)':
+        raise ValueError('private raw-index chunk bound differs')
+    before = '''    if phase == 1101:
+        count = get(w, 1500288)
+        if count >= 64:
+            fingerprint = chunk_fingerprint(w, 700000, count)'''
+    after = '''    if phase == 1101:
+        count = get(w, 1500288)
+        put(w, 1501288, 0)
+        if count >= 64:
+            if raw_index_enabled(w, count) == 0:
+                return resume(s, o, w, 1140)
+            put(w, 1501288, 1)
+            fingerprint = chunk_fingerprint(w, 700000, count)'''
+    store_before = '''def raw_cache_store(w:mutbuf, offset:u64, amount:u64) -> u64:
+    if get(w, 1500288) < 64 or amount < 64:
+        return 0'''
+    store_after = '''def raw_cache_store(w:mutbuf, offset:u64, amount:u64) -> u64:
+    if get(w, 1500288) < 64 or amount < 64 or get(w, 1501288) == 0:
+        return 0'''
+    if source.count(before) != 1 or source.count(store_before) != 1:
+        raise ValueError('private raw-index transition or publication differs')
+    return source.replace(before, after).replace(store_before, store_after) + '\n' + RAW_INDEX_ENABLED
+
+
+def policy_source(*, word=True, raw_index_bypass=True):
     nodes = {n.name: ast.get_source_segment(RELEASE_HELPERS,n)
              for n in ast.parse(RELEASE_HELPERS).body if isinstance(n,ast.FunctionDef)}
     helpers = '\n\n'.join(nodes[name] for name in HELPERS)
@@ -1079,7 +1151,8 @@ def policy_source(*, word=True):
     helpers = helpers.replace('put(w, 3072, r)\n        return writing(o, w, r, get(w, 3112), get(w, 3120), 1601)',
         'put(w, 3072, r)\n        return call(o, w, 1607, 91, r, 384, 0, 0, 0, 0, 0)\n    if phase == 1607:\n        return writing(o, w, get(w, 3072), get(w, 3112), get(w, 3120), 1601)')
     helpers = helpers.replace('return getn(w, at, 8)', 'return word_load(w, at)')
-    text = accelerate(SOURCE + '\n' + CODEC + '\n' + BACKREF_HELPERS + '\n' + helpers, bulk=True, word=word)
+    policy = with_raw_index_bypass(SOURCE) if raw_index_bypass else SOURCE
+    text = accelerate(policy + '\n' + CODEC + '\n' + BACKREF_HELPERS + '\n' + helpers, bulk=True, word=word)
     words={};writes=[];cursor=600000
     for name,raw in {'MEMFD':b'hia-cold-plan','CHILD':b'hia-cold-child','EMPTY':b'',
                      'ENV_PATH':b'PATH=','ENV_LANG':b'LANG=C.UTF-8','ENV_LC':b'LC_ALL=C.UTF-8','ENV_TZ':b'TZ=UTC'}.items():
