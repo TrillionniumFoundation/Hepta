@@ -1,0 +1,72 @@
+name: HIA explicit SSE2 source controls
+
+on:
+  push:
+    branches:
+      - 'research/hia-native-sse2-selection-v1-20261204-b1359'
+    paths:
+      - '.github/workflows/hia-native-sse2-selection-source.yml'
+      - 'tools/check_hia_native_simd_selector_source.py'
+      - 'tests/test_hia_native_simd_selector.py'
+      - 'tools/generate_hia_*'
+      - 'tools/hia_verified_simd_data_*.py'
+      - 'tools/hia_core_edit_build_object.S'
+      - 'hepta/cli.py'
+      - 'hepta/hia_cli_native.py'
+      - 'examples/hia_bootstrap/**'
+      - 'docs/evidence/hia-native-sse2-selection-20261204/SOURCE-PINS.json'
+
+permissions:
+  contents: read
+
+jobs:
+  frozen-source-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            hepta
+            tools
+            tests
+            examples
+            .github/workflows
+            docs/evidence/hia-native-sse2-selection-20261204
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Install the original source-check dependencies
+        run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+      - name: Run this commit's first finite source-only controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1 --untracked-files=no)"
+          set +e
+          timeout --foreground --signal=TERM --kill-after=3s 120s \
+            python -I -B tools/check_hia_native_simd_selector_source.py \
+              --output "$RUNNER_TEMP/hia-native-sse2-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            > "$RUNNER_TEMP/hia-native-sse2-source-run.stdout" \
+            2> "$RUNNER_TEMP/hia-native-sse2-source-run.stderr"
+          code=$?
+          printf '%s\n' "$code" > "$RUNNER_TEMP/hia-native-sse2-source-run.exit"
+          cat "$RUNNER_TEMP/hia-native-sse2-source-run.stdout"
+          cat "$RUNNER_TEMP/hia-native-sse2-source-run.stderr" >&2
+          exit "$code"
+      - name: Preserve this original CI episode
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-native-sse2-source-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/hia-native-sse2-source-${{ github.run_id }}-${{ github.run_attempt }}/**
+            ${{ runner.temp }}/hia-native-sse2-source-run.stdout
+            ${{ runner.temp }}/hia-native-sse2-source-run.stderr
+            ${{ runner.temp }}/hia-native-sse2-source-run.exit
+          if-no-files-found: error
+          retention-days: 14

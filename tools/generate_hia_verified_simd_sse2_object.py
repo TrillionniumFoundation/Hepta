@@ -19,14 +19,27 @@ SOURCE = """
 def produce(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) >= 8 and uint(s, 0, 8) == 3554835730800920904:
         return host_target(s, o)
-    if length(s) < 33 or length(s) > 160 or length(o) < 2048 or length(w) < 2048:
+    if length(s) < 33 or length(s) > 176 or length(o) < 2048 or length(w) < 2048:
         return 0
     n = uint(s, 16, 8)
     shape = uint(s, 8, 8)
-    if uint(s, 0, 8) != SUBJECT or n < 1 or n > 128 or length(s) != n + 32:
+    magic = uint(s, 0, 8)
+    if n < 1 or n > 128 or shape < 1 or shape > 3:
+        return 0
+    unroll = 4
+    if magic == SUBJECT:
+        if length(s) != n + 32:
+            return 0
+    elif magic == SELECTED_SUBJECT:
+        if length(s) != n + 48:
+            return 0
+        unroll = uint(s, 32 + n, 8)
+        if (unroll != 1 and unroll != 4) or uint(s, 40 + n, 8) != 1:
+            return 0
+    else:
         return 0
     isa = uint(s, 24 + n, 8)
-    if isa < 1 or isa > 3 or shape < 1 or shape > 3 or symbol(s, n) == 0:
+    if isa < 1 or isa > 3 or (magic == SELECTED_SUBJECT and isa != 1) or symbol(s, n) == 0:
         return 0
     zero(o, 2048)
     put(w, 0, 64)
@@ -35,8 +48,8 @@ def produce(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if shape == 3:
             copy_guards(o, w)
         else:
-            reduce_guards(o, w, shape)
-        loops(o, w, shape)
+            reduce_guards(o, w, shape, unroll)
+        loops(o, w, shape, unroll)
     elif shape == 3:
         wide_copy(o, w, choose(isa == 2, 32, 64))
     else:
@@ -59,7 +72,7 @@ def produce(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         i = i + 1
     return obj(s, o, n, get(w, 0) - 64, reloc)
 
-def reduce_guards(o:mutbuf, w:mutbuf, shape:u64) -> u64:
+def reduce_guards(o:mutbuf, w:mutbuf, shape:u64, unroll:u64) -> u64:
     emit(o, w, 'b8 00 00 00 00 48 39 f2')
     jcc(o, w, 135, ABORT)
     emit(o, w, '48 85 d2')
@@ -70,7 +83,7 @@ def reduce_guards(o:mutbuf, w:mutbuf, shape:u64) -> u64:
     jcc(o, w, 130, ABORT)
     emit(o, w, '49 89 d2 66 0f ef c0')
     emit(o, w, '66 0f ef d2')
-    if shape == 2:
+    if shape == 2 and unroll == 4:
         emit(o, w, '66 0f ef db 66 0f ef e4')
         emit(o, w, '66 0f ef ed')
     return 0
@@ -98,20 +111,21 @@ def copy_guards(o:mutbuf, w:mutbuf) -> u64:
     emit(o, w, '4d 89 c2')
     return 0
 
-def loops(o:mutbuf, w:mutbuf, shape:u64) -> u64:
-    label(w, BULK)
-    emit(o, w, '49 83 fa 40')
-    jcc(o, w, 130, MERGE)
-    i = 0
-    while i < 4:
-        chunk(o, w, shape, i)
-        i = i + 1
-    advance(o, w, shape, 64)
-    jump(o, w, BULK)
-    label(w, MERGE)
-    if shape == 2:
-        emit(o, w, '66 0f eb c3 66 0f eb c4')
-        emit(o, w, '66 0f eb c5')
+def loops(o:mutbuf, w:mutbuf, shape:u64, unroll:u64) -> u64:
+    if unroll == 4:
+        label(w, BULK)
+        emit(o, w, '49 83 fa 40')
+        jcc(o, w, 130, MERGE)
+        i = 0
+        while i < 4:
+            chunk(o, w, shape, i)
+            i = i + 1
+        advance(o, w, shape, 64)
+        jump(o, w, BULK)
+        label(w, MERGE)
+        if shape == 2:
+            emit(o, w, '66 0f eb c3 66 0f eb c4')
+            emit(o, w, '66 0f eb c5')
     label(w, VECTOR)
     emit(o, w, '49 83 fa 10')
     jcc(o, w, 130, HORIZONTAL)
@@ -269,6 +283,7 @@ def program():
         return f'append(o, w, {int.from_bytes(data, "little")}, {len(data)})'
     policy = re.sub(r"emit\(o, w, '([a-f0-9 ]+)'\)", emit, SOURCE + OBJECT_LAYOUT + WIDE)
     tokens = {'SUBJECT': int.from_bytes(b'HIASIMC1','little'),
+              'SELECTED_SUBJECT': int.from_bytes(b'HIASIMC2','little'),
               **{label.upper():i for i,label in enumerate(LABELS)}}
     return object_program(policy, MOD, 24, tokens)
 

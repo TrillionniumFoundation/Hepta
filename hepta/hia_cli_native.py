@@ -301,7 +301,7 @@ class CliSession:
 
     def _namespace(self):
         values = {}
-        for index in range(20):
+        for index in range(22):
             kind, begin, size, key = struct.unpack_from("<4Q", self.workspace, 256 + index * 32)
             if kind == 0:
                 continue
@@ -335,7 +335,7 @@ class CliSession:
         raise RuntimeError("unknown native CLI foreign or literal handle")
 
     def field(self, namespace, index):
-        if index >= 20:
+        if index >= 22:
             raise RuntimeError("native CLI field index outside namespace")
         name = self._literal(_q(self.workspace, 256 + index * 32 + 24))
         return getattr(self.value(namespace), name)
@@ -413,8 +413,19 @@ class CliSession:
                 kind=arguments.kind, target=arguments.target)
         elif operation == 43:
             from .hia_verified_kernel import build_verified_kernel
-            result = build_verified_kernel(value(a), field(b, 3), strategy="auto",
-                                           simd_isa=field(b, 19))
+            arguments = value(b)
+            unroll = getattr(arguments, "simd_unroll", None)
+            tail = getattr(arguments, "simd_tail", None)
+            options = {"strategy": "auto"}
+            if unroll is not None or tail is not None:
+                if (unroll not in ("1", "4") or tail != "byte"
+                        or arguments.backend != "auto" or arguments.kind != "shared"
+                        or arguments.target_isa != "sse2"):
+                    raise ValueError("explicit SIMD profile differs from the admitted shared SSE2 selection")
+                options = {"strategy": "simd", "simd_unroll": int(unroll),
+                           "simd_copy_tail": "byte", "simd_reduce_tail": "byte"}
+            result = build_verified_kernel(value(a), field(b, 3),
+                                           simd_isa=field(b, 19), **options)
         elif operation == 12:
             result = self.common["decode_json"](value(a))
         elif operation == 13:

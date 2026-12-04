@@ -22,6 +22,14 @@ def simd_data(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     if length(s) < 168 or uint(s, 32, 8) != REPLY_MAGIC:
         return 0
     isa = uint(s, 8, 8)
+    unroll = 4
+    if uint(s, 0, 8) == SIMD_SELECTED_DATA_QUERY:
+        if isa != 65793 and isa != 66561:
+            return 0
+        unroll = (isa >> 8) & 255
+        isa = 1
+    elif uint(s, 0, 8) != SIMD_DATA_QUERY:
+        return 0
     shape = uint(s, 16, 8)
     role = uint(s, 24, 8)
     span = uint(s, 56, 8)
@@ -31,6 +39,7 @@ def simd_data(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return 0
     put(w, SD_SPAN, span)
     put(w, SD_ISA, isa)
+    put(w, SD_UNROLL, unroll)
     put(w, SD_SHAPE, shape)
     put(w, SD_ROLE, role)
     copy_input(s, w, 112, SD_TEXT, span)
@@ -54,7 +63,7 @@ def simd_data(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     if role == 53 and shape == 3:
         size = simd_source_separation(w, 0)
         return data_output(o, w, size)
-    instructions = simd_data_program(w, isa, shape, role)
+    instructions = simd_data_program(w, isa, shape, role, unroll)
     if instructions == 0 or instructions > 16:
         return 0
     lanes = 1 << isa

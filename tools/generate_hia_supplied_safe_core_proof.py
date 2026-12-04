@@ -48,6 +48,13 @@ SIMD_DECREMENT_SLOT = 560
 SIMD_COUNT_SLOT = 568
 SIMD_RESULT_MOVE_SLOT = 576
 SIMD_COUNT_MOVE_SLOT = 584
+SIMD_UNROLL_SLOT = 592
+SIMD_SELECTED_SLOT = 600
+SIMD_SELECTED_REQUEST = int.from_bytes(b'HIASP003', 'little')
+SIMD_SELECTED_DETAIL_REQUEST = int.from_bytes(b'HIASP004', 'little')
+SIMD_SELECTED_RECEIPT = int.from_bytes(b'HIASIMR3', 'little')
+SIMD_SELECTED_DETAIL_RECEIPT = int.from_bytes(b'HIASIMR4', 'little')
+SIMD_SELECTED_DATA_QUERY = int.from_bytes(b'HIASMOC2', 'little')
 SIMD_SOLVER_PHASE = 12
 SIMD_MACHINE_PHASE = 13
 SIMD_SUBJECT = int.from_bytes(b'HIASIMC1', 'little')
@@ -134,7 +141,7 @@ def admit(s:readbuf, w:mutbuf) -> u64:
     if length(s) < REQUEST_HEAD:
         return 0
     magic = uint(s, 0, 8)
-    if magic != REQUEST_MAGIC and magic != TYPED_REQUEST_MAGIC and magic != SIMD_REQUEST and magic != SIMD_DETAIL_REQUEST and magic != REGISTER_REQUEST:
+    if magic != REQUEST_MAGIC and magic != TYPED_REQUEST_MAGIC and magic != SIMD_REQUEST and magic != SIMD_DETAIL_REQUEST and magic != REGISTER_REQUEST and magic != SIMD_SELECTED_REQUEST and magic != SIMD_SELECTED_DETAIL_REQUEST:
         return 0
     profile = uint(s, 8, 8)
     budget = uint(s, 16, 8)
@@ -146,6 +153,17 @@ def admit(s:readbuf, w:mutbuf) -> u64:
         if profile < 1 or profile > 3:
             return 0
         put(w, SIMD_ISA_SLOT, profile)
+        put(w, SIMD_UNROLL_SLOT, 4)
+    if magic == SIMD_SELECTED_REQUEST or magic == SIMD_SELECTED_DETAIL_REQUEST:
+        # Explicit byte-tail sse2 profiles only: tail=1, unroll=1 or 4, isa=1.
+        # No missing field, unknown bit or wide isa inherits a default.
+        if profile != 65793 and profile != 66561:
+            return 0
+        put(w, SIMD_DETAIL_SLOT, choose(magic == SIMD_SELECTED_DETAIL_REQUEST, 1, 0))
+        put(w, SIMD_UNROLL_SLOT, (profile >> 8) & 255)
+        put(w, SIMD_SELECTED_SLOT, 1)
+        put(w, SIMD_ISA_SLOT, 1)
+        profile = 1
     if profile > 6 or budget < 100 or budget > 60000:
         return 0
     if core == 0 or core > FILE_LIMIT or obj < 64 or obj > FILE_LIMIT or final < 64 or final > FILE_LIMIT:
@@ -247,7 +265,10 @@ def observe_machine(o:mutbuf, w:mutbuf) -> u64:
     copy_output(o, w, DIGEST, 176, 32)
     if get(w, SIMD_ISA_SLOT) != 0:
         shape = get(w, SIMD_KIND_SLOT)
-        put(w, BINDING - 8, shape)
+        selector = shape
+        if get(w, SIMD_SELECTED_SLOT) == 1:
+            selector = shape | (get(w, SIMD_UNROLL_SLOT) << 8)
+        put(w, BINDING - 8, selector)
         isa = get(w, SIMD_ISA_SLOT)
         if isa == 1:
             checked = simd_validate(w)
@@ -367,7 +388,11 @@ def simd_endpoint_obligation(w:mutbuf, role:u64) -> u64:
 
 def send_machine_simd(w:mutbuf, role:u64) -> u64:
     put(w, HEADER, SIMD_DATA_QUERY)
-    put(w, HEADER + 8, get(w, SIMD_ISA_SLOT))
+    profile = get(w, SIMD_ISA_SLOT)
+    if get(w, SIMD_SELECTED_SLOT) == 1:
+        put(w, HEADER, SIMD_SELECTED_DATA_QUERY)
+        profile = 65536 | (get(w, SIMD_UNROLL_SLOT) << 8) | profile
+    put(w, HEADER + 8, profile)
     put(w, HEADER + 16, get(w, SIMD_KIND_SLOT))
     put(w, HEADER + 24, role)
     return dispatch(w, SIMD_MACHINE_PHASE, 3, WORK_OFFSET + HEADER, 32, FRAME, 10320,
@@ -411,6 +436,17 @@ def following_data_role(isa:u64, shape:u64, role:u64) -> u64:
 def next_simd_ordinal(w:mutbuf, role:u64) -> u64:
     isa = get(w, SIMD_ISA_SLOT)
     copy = get(w, SIMD_KIND_SLOT) == 3
+    if get(w, SIMD_UNROLL_SLOT) == 1:
+        # The independently checked one-vector grammar has no bulk loop,
+        # bulk data block, or four-accumulator or merge.
+        if isa != 1:
+            return 0
+        if role == 3:
+            return 5
+        if role == 32:
+            return 43
+        if role == 43 and copy == False:
+            return 47
     if role == 2:
         return choose(isa == 1, 3, 4)
     if role < 5:
@@ -516,12 +552,15 @@ def receive_simd_induction(o:mutbuf, w:mutbuf) -> u64:
 def finish_simd_receipt(o:mutbuf, w:mutbuf, status:u64) -> u64:
     detail = get(w, SIMD_DETAIL_SLOT)
     isa = get(w, SIMD_ISA_SLOT)
-    put(o, 0, choose(detail == 1, SIMD_DETAIL_RECEIPT, SIMD_RECEIPT))
+    magic = choose(detail == 1, SIMD_DETAIL_RECEIPT, SIMD_RECEIPT)
+    if get(w, SIMD_SELECTED_SLOT) == 1:
+        magic = choose(detail == 1, SIMD_SELECTED_DETAIL_RECEIPT, SIMD_SELECTED_RECEIPT)
+    put(o, 0, magic)
     put(o, 8, status)
     put(o, 16, isa)
     put(o, 24, get(w, SIMD_KIND_SLOT))
     put(o, 32, 8 << isa)
-    put(o, 40, 4)
+    put(o, 40, get(w, SIMD_UNROLL_SLOT))
     put(o, 48, get(w, 240))
     put(o, 56, get(w, 248))
     put(o, 72, choose(detail == 1, get(w, SIMD_COUNT_SLOT), 0))

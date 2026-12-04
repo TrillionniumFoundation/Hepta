@@ -1,0 +1,125 @@
+test_cli_refuses_missing_pair_wrong_target_backend_and_object (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_cli_refuses_missing_pair_wrong_target_backend_and_object) ... ok
+test_generated_sources_fit_original_normal_compiler_bounds (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_generated_sources_fit_original_normal_compiler_bounds) ... ok
+test_grammar_observes_every_selected_text_and_original_four (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_grammar_observes_every_selected_text_and_original_four) ... ERROR
+test_grammar_rejects_guard_stack_tail_and_abort_mutations (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_grammar_rejects_guard_stack_tail_and_abort_mutations) ... ERROR
+test_grammar_rejects_wrong_unroll_even_with_consistent_link_fields (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_grammar_rejects_wrong_unroll_even_with_consistent_link_fields) ... ERROR
+test_hosted_effect_forwards_explicit_selection_without_fallback (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_hosted_effect_forwards_explicit_selection_without_fallback) ... ERROR
+test_hosted_namespace_keeps_both_new_fields (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_hosted_namespace_keeps_both_new_fields) ... ok
+test_legacy_all_nine_object_bytes_remain_exact (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_legacy_all_nine_object_bytes_remain_exact) ... ok
+test_legacy_private_command_keeps_original_kind_and_default (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_legacy_private_command_keeps_original_kind_and_default) ... ok
+test_machine_query_refuses_omitted_roles_and_unknown_selector_bits (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_machine_query_refuses_omitted_roles_and_unknown_selector_bits) ... ERROR
+test_private_dispatch_rejects_unknown_selection_tokens (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_private_dispatch_rejects_unknown_selection_tokens) ... ok
+test_proof_machine_query_carries_same_profile_and_original_binding_extent (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_proof_machine_query_carries_same_profile_and_original_binding_extent) ... ok
+test_proof_roles_preserve_original_nine_sequences_and_selected_three (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_proof_roles_preserve_original_nine_sequences_and_selected_three) ... ok
+test_public_cli_combination_and_private_token (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_public_cli_combination_and_private_token) ... ok
+test_report_format_preserves_actual_selection_and_no_scalar_attempt (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_report_format_preserves_actual_selection_and_no_scalar_attempt) ... ok
+test_report_refuses_profile_magic_or_observer_mismatch (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_report_refuses_profile_magic_or_observer_mismatch) ... FAIL
+test_selected_four_is_byte_identical_to_original_default (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_selected_four_is_byte_identical_to_original_default) ... ok
+test_selected_frame_refuses_missing_extra_and_unknown_fields (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_selected_frame_refuses_missing_extra_and_unknown_fields) ... ok
+test_selected_machine_query_keeps_exact_profile_and_actual_text (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_selected_machine_query_keeps_exact_profile_and_actual_text) ... ERROR
+test_selected_one_and_four_object_bytes_match_independent_reference (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_selected_one_and_four_object_bytes_match_independent_reference) ... ok
+test_selected_proof_request_admits_only_explicit_header_before_any_role (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_selected_proof_request_admits_only_explicit_header_before_any_role) ... ok
+test_transport_refuses_changed_selector_after_parser (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_transport_refuses_changed_selector_after_parser) ... ok
+
+======================================================================
+ERROR: test_grammar_observes_every_selected_text_and_original_four (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_grammar_observes_every_selected_text_and_original_four)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 208, in test_grammar_observes_every_selected_text_and_original_four
+    binding = neutral_binding(shape, unroll)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 118, in neutral_binding
+    call, = [row for row in decode_simd(text) if row.op == "call"]
+                            ^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 300, in decode_simd
+    require(type(data) is bytes and 0 < len(data) <= 2048, "bounded immutable SIMD text required")
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 40, in require
+    raise VerifiedSIMDRejected(message)
+hepta.hia_verified_simd_check.VerifiedSIMDRejected: E_HIA_VERIFIED_SIMD: bounded immutable SIMD text required
+
+======================================================================
+ERROR: test_grammar_rejects_guard_stack_tail_and_abort_mutations (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_grammar_rejects_guard_stack_tail_and_abort_mutations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 222, in test_grammar_rejects_guard_stack_tail_and_abort_mutations
+    binding = neutral_binding(1, 1)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 118, in neutral_binding
+    call, = [row for row in decode_simd(text) if row.op == "call"]
+                            ^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 300, in decode_simd
+    require(type(data) is bytes and 0 < len(data) <= 2048, "bounded immutable SIMD text required")
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 40, in require
+    raise VerifiedSIMDRejected(message)
+hepta.hia_verified_simd_check.VerifiedSIMDRejected: E_HIA_VERIFIED_SIMD: bounded immutable SIMD text required
+
+======================================================================
+ERROR: test_grammar_rejects_wrong_unroll_even_with_consistent_link_fields (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_grammar_rejects_wrong_unroll_even_with_consistent_link_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 217, in test_grammar_rejects_wrong_unroll_even_with_consistent_link_fields
+    self.assertEqual(checked(shape, 4, neutral_binding(shape, 1)), b"")
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 118, in neutral_binding
+    call, = [row for row in decode_simd(text) if row.op == "call"]
+                            ^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 300, in decode_simd
+    require(type(data) is bytes and 0 < len(data) <= 2048, "bounded immutable SIMD text required")
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 40, in require
+    raise VerifiedSIMDRejected(message)
+hepta.hia_verified_simd_check.VerifiedSIMDRejected: E_HIA_VERIFIED_SIMD: bounded immutable SIMD text required
+
+======================================================================
+ERROR: test_hosted_effect_forwards_explicit_selection_without_fallback (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_hosted_effect_forwards_explicit_selection_without_fallback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 422, in test_hosted_effect_forwards_explicit_selection_without_fallback
+    from hepta import hia_verified_kernel as kernel
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_kernel.py", line 21, in <module>
+    from .clang_capture import run_bounded
+ModuleNotFoundError: No module named 'hepta.clang_capture'
+
+======================================================================
+ERROR: test_machine_query_refuses_omitted_roles_and_unknown_selector_bits (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_machine_query_refuses_omitted_roles_and_unknown_selector_bits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 251, in test_machine_query_refuses_omitted_roles_and_unknown_selector_bits
+    binding = neutral_binding(2, 1)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 118, in neutral_binding
+    call, = [row for row in decode_simd(text) if row.op == "call"]
+                            ^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 300, in decode_simd
+    require(type(data) is bytes and 0 < len(data) <= 2048, "bounded immutable SIMD text required")
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 40, in require
+    raise VerifiedSIMDRejected(message)
+hepta.hia_verified_simd_check.VerifiedSIMDRejected: E_HIA_VERIFIED_SIMD: bounded immutable SIMD text required
+
+======================================================================
+ERROR: test_selected_machine_query_keeps_exact_profile_and_actual_text (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_selected_machine_query_keeps_exact_profile_and_actual_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 239, in test_selected_machine_query_keeps_exact_profile_and_actual_text
+    binding = neutral_binding(shape, 1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 118, in neutral_binding
+    call, = [row for row in decode_simd(text) if row.op == "call"]
+                            ^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 300, in decode_simd
+    require(type(data) is bytes and 0 < len(data) <= 2048, "bounded immutable SIMD text required")
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/hepta/hia_verified_simd_check.py", line 40, in require
+    raise VerifiedSIMDRejected(message)
+hepta.hia_verified_simd_check.VerifiedSIMDRejected: E_HIA_VERIFIED_SIMD: bounded immutable SIMD text required
+
+======================================================================
+FAIL: test_report_refuses_profile_magic_or_observer_mismatch (tests.test_hia_native_simd_selector.NativeSelectorVMControls.test_report_refuses_profile_magic_or_observer_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-simd-selector-source-v2-b1359-20261204/tests/test_hia_native_simd_selector.py", line 390, in test_report_refuses_profile_magic_or_observer_mismatch
+    self.assertEqual(vm(REPORT).call([bytes(record),bytearray(65536),bytearray(state)]),0)
+AssertionError: 4294967293 != 0
+
+----------------------------------------------------------------------
+Ran 22 tests in 22.839s
+
+FAILED (failures=1, errors=6)

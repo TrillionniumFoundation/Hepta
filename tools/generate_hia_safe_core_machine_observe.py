@@ -25,11 +25,13 @@ DECODE_CAP = 32 + MAX_INSTRUCTIONS * ROW.size
 OBSERVATION_CAP = MACHINE_VALUES_HEADER.size + CIRCUIT_NODES * MACHINE_VALUES_NODE.size
 REQUEST_BYTES = 24
 SIMD_DATA_QUERY = int.from_bytes(b'HIASMOC1', 'little')
+SIMD_SELECTED_DATA_QUERY = int.from_bytes(b'HIASMOC2', 'little')
 SD_SPAN, SD_ISA, SD_SHAPE, SD_ROLE, SD_LANES, SD_MEMORY = range(512, 560, 8)
 SD_CLASS_COUNT, SD_NODE_COUNT, SD_BAD_NODE, SD_FALSE_NODE, SD_RAW_MASK, SD_RAW_GPR = range(560, 608, 8)
 SD_TEXT, SD_OPS, SD_VEC, SD_GPR, SD_DST, SD_CLASSES = 8192, 12288, 12544, 13184, 13440, 13824
 FRAME = 16384
 SIMD_RESULT_MOVE_SLOT, SIMD_COUNT_MOVE_SLOT = 608, 616
+SD_UNROLL = 624
 BINDING = SD_TEXT - 80
 
 SOURCE = '''
@@ -38,7 +40,7 @@ def observe(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return 0
     phase = get(w, 0)
     if phase == 0:
-        if length(s) >= 32 and uint(s, 0, 8) == SIMD_DATA_QUERY:
+        if length(s) >= 32 and (uint(s, 0, 8) == SIMD_DATA_QUERY or uint(s, 0, 8) == SIMD_SELECTED_DATA_QUERY):
             return simd_data(s, o, w)
         return admit(s, w)
     if phase == 1:

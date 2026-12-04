@@ -17,8 +17,10 @@ OPS = ('mark','imm','mov','cmp','test','add','or','pxor','por','sad','paddq','lo
 NAMES = {name:i+1 for i,name in enumerate(OPS)}
 LABELS = {name:i for i,name in enumerate(('admitted','bulk','postbulk','vector','horizontal','tail','return','abort'))}
 
-def schedule(kind):
+def schedule(kind, unroll=4):
     """Rows express the live registers and memory accesses required at each induction step."""
+    if type(kind) is not int or kind not in (1, 2, 3) or type(unroll) is not int or unroll not in (1, 4):
+        raise ValueError("closed SSE2 shape/unroll")
     rows = []
     def inst(op, *args):
         rows.append((NAMES[op], *args, *([0]*(3-len(args)))))
@@ -60,14 +62,15 @@ def schedule(kind):
         inst('add',9,2)
         branch(2,'abort')
         inst('mov',10,2)
-        for r in ((0,2,3,4,5) if kind==2 else (0,2)):
+        for r in ((0,2,3,4,5) if kind==2 and unroll==4 else (0,2)):
             inst('pxor',r,r)
     def advance(n):
         inst('addi',7,n)
         if copy:
             inst('addi',2,n)
         inst('subi',10,n)
-    for label,chunk,nxt in (('bulk',64,'postbulk'),('vector',16,'horizontal')):
+    loops = (('bulk',64,'postbulk'),('vector',16,'horizontal')) if unroll == 4 else (('vector',16,'horizontal'),)
+    for label,chunk,nxt in loops:
         mark(label)
         inst('cmpi',10,chunk)
         branch(2,nxt)
@@ -321,19 +324,37 @@ def source_program():
     import re
     enums = {**{'OP_' + name.upper():op for name,op in NAMES.items()},
              'BIND_REPLY':int.from_bytes(b'HIAEBNR1','little'), 'SUCCESS':int.from_bytes(b'HIASIMV1','little')}
-    source = re.sub(r'\b[A-Z][A-Z0-9_]+\b', lambda m: str(enums[m[0]]), POLICY)
-    source += '\ndef specification(w:mutbuf, shape:u64) -> u64:\n'
-    for shape in (1,2):
-        source += f'    if shape == {shape}:\n        return grammar{shape}(w)\n'
-    source += '    return grammar3(w)\n'
-    for shape in (1,2,3):
-        rows = schedule(shape)
-        wire = bytes(v for row in rows for v in row)
-        source += f'\ndef grammar{shape}(w:mutbuf) -> u64:\n'
-        for i in range(0,len(wire),8):
-            word = int.from_bytes(wire[i:i+8],'little')
-            source += f'    put(w, {1024+i}, {word})\n'
-        source += f'    return {len(rows)}\n'
+    # Keep POLICY itself unchanged: the independent AVX2 checker imports it.
+    # Legacy shape words select the original four-vector grammar. A selected
+    # request uses only (unroll << 8) | shape, with an exact one/four allowlist.
+    policy = POLICY.replace(
+        '    shape = uint(s, 0, 8)\n',
+        '    selector = uint(s, 0, 8)\n'
+        '    shape = selector\n'
+        '    unroll = 4\n'
+        '    if selector > 255:\n'
+        '        shape = selector & 255\n'
+        '        unroll = selector >> 8\n'
+        '        if unroll != 1 and unroll != 4:\n'
+        '            return 0\n')
+    policy = policy.replace('rows = specification(w, shape)', 'rows = specification(w, shape, unroll)')
+    source = re.sub(r'\b[A-Z][A-Z0-9_]+\b', lambda m: str(enums[m[0]]), policy)
+    source += '\ndef specification(w:mutbuf, shape:u64, unroll:u64) -> u64:\n'
+    for unroll in (4, 1):
+        for shape in (1, 2, 3):
+            name = f'grammar{shape}' if unroll == 4 else f'one_grammar{shape}'
+            source += f'    if shape == {shape} and unroll == {unroll}:\n        return {name}(w)\n'
+    source += '    return 0\n'
+    for unroll in (4, 1):
+        for shape in (1, 2, 3):
+            name = f'grammar{shape}' if unroll == 4 else f'one_grammar{shape}'
+            rows = schedule(shape, unroll)
+            wire = bytes(v for row in rows for v in row)
+            source += f'\ndef {name}(w:mutbuf) -> u64:\n'
+            for i in range(0,len(wire),8):
+                word = int.from_bytes(wire[i:i+8],'little')
+                source += f'    put(w, {1024+i}, {word})\n'
+            source += f'    return {len(rows)}\n'
     return source
 
 

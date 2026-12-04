@@ -677,6 +677,8 @@ def error_message(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return literal(o, w, L_SELFHOST_OBJECT)
     if reason == 11:
         return literal(o, w, L_TARGET_ISA_SHARED)
+    if reason == 12:
+        return literal(o, w, L_SIMD_SELECTED)
     if reason == 1:
         return required_error(o, w)
     if reason == 7:
@@ -789,6 +791,7 @@ def _metadata():
         "L_SELFHOST_BACKEND": "selfhost compiler options require --backend selfhost",
         "L_SELFHOST_OBJECT": "--backend selfhost requires --kind object",
         "L_TARGET_ISA_SHARED": "--target-isa requires --backend auto --kind shared",
+        "L_SIMD_SELECTED": "--simd-unroll and --simd-tail require each other and --backend auto --kind shared --target-isa sse2",
         "L_RESET": "\x1b[0m", "L_GREEN": "\x1b[32m", "L_CYAN": "\x1b[36m",
         "L_YELLOW": "\x1b[33m", "L_BOLD_BLUE": "\x1b[1;34m",
         "L_BOLD_MAGENTA": "\x1b[1;35m", "L_BOLD_CYAN": "\x1b[1;36m",
@@ -849,6 +852,10 @@ def _metadata():
                     help_text = "Exact operator pin for that manifest"
                 elif field == 19:
                     help_text = "ISA for verified shared builds (default: native)"
+                elif field == 20:
+                    help_text = "Explicit SSE2 unroll; requires --simd-tail byte"
+                elif field == 21:
+                    help_text = "Explicit byte tail; requires --simd-unroll"
                 elif field == 15:
                     help_text = "Explicit HIA assembly or standalone Core JSON"
                 if field == 15 or field == 16:
