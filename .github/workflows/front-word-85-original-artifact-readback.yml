@@ -1,0 +1,77 @@
+name: Read original 85a complete cold artifact bytes
+
+on:
+  push:
+    branches:
+      - 'evidence/hia-front-word-85-artifact-readback-20261204-b1359'
+    paths:
+      - '.github/workflows/front-word-85-original-artifact-readback.yml'
+      - 'evidence/front-word-85-original-readback/**'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  read-original-bytes:
+    runs-on: ubuntu-24.04
+    # Read-only observation bound. No original native job is rerun here.
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Bind this pure reader and download the one original artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/front-word-85-original"
+          git --no-replace-objects rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/front-word-85-original/reader-git.txt"
+          test -z "$(git --no-replace-objects status --porcelain=v1 --untracked-files=all)"
+          gh api repos/TrillionniumFoundation/Hepta/actions/artifacts/15840570168 \
+            > "$RUNNER_TEMP/front-word-85-original/artifact-api.json"
+          python -I -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          value = json.loads((Path(os.environ['RUNNER_TEMP']) / 'front-word-85-original/artifact-api.json').read_bytes())
+          assert value['id'] == 15840570168 and value['size_in_bytes'] == 571620200
+          assert value['digest'] == 'sha256:ade4881f04af77e18840ee836b026a7ef43cfec23b2b92972aa2b861fb822b51'
+          assert value['workflow_run']['id'] == 47331203746
+          assert value['workflow_run']['head_sha'] == '85a66ead02ef996a2988be86e8522a2afe434549'
+          assert value['expired'] is False
+          PY
+          gh api repos/TrillionniumFoundation/Hepta/actions/artifacts/15840570168/zip \
+            > "$RUNNER_TEMP/front-word-85-original/artifact.zip"
+      - name: Run the exact retained pure decoder controls
+        run: |
+          python -I -B evidence/front-word-85-original-readback/inspect_original.py --controls-only
+          python -I -B evidence/front-word-85-original-readback/test_inspector.py -v
+      - name: Read every original member and retain owner phase and source evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B evidence/front-word-85-original-readback/inspect_original.py \
+            --zip "$RUNNER_TEMP/front-word-85-original/artifact.zip" \
+            --output "$RUNNER_TEMP/front-word-85-original/readback" \
+            2>&1 | tee "$RUNNER_TEMP/front-word-85-original/readback.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-85a-readonly-text-evidence
+          path: |
+            ${{ runner.temp }}/front-word-85-original/readback/
+            ${{ runner.temp }}/front-word-85-original/readback.log
+            ${{ runner.temp }}/front-word-85-original/reader-git.txt
+            ${{ runner.temp }}/front-word-85-original/artifact-api.json
+          compression-level: 9
+          if-no-files-found: error
+          retention-days: 14
