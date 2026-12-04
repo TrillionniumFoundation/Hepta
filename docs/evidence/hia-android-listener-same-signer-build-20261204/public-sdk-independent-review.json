@@ -1,0 +1,48 @@
+{
+  "schema": "hepta.android.listener-public-sdk-independent-review.v1",
+  "reviewer": "root",
+  "status": "NO_STATIC_BLOCKER_IN_THREE_PUBLIC_SDK_REPLACEMENTS",
+  "source_relation": {
+    "original": "138000af9897ddb47d713dc8655034b8f1d56664",
+    "current": "01532ac99a96858ff2288e94888cbd354a695ed5",
+    "groups": [
+      {
+        "count": 2,
+        "expected": 2
+      },
+      {
+        "count": 1,
+        "expected": 1
+      },
+      {
+        "count": 1,
+        "expected": 1
+      }
+    ],
+    "complete_forward_inverse": true
+  },
+  "findings": [
+    "Read both complete immutable Python generator sources and verified the exact forward and inverse across all three escaped literal replacements.",
+    "Two private temporary-file unlink calls use the public remove API; the temporary is still opened with O_CREAT|O_EXCL|O_NOFOLLOW and owner close remains unchanged.",
+    "The parent descriptor uses public O_RDONLY|O_NONBLOCK|O_NOFOLLOW|O_CLOEXEC. fstat followed by S_ISDIR rejects a non-directory before fsync, and finally still closes the same descriptor.",
+    "Atomic no-replace link, full temporary sync, complete published readback, original listener limits, original business authority and receipt-only recovery are outside the three changes and remain byte-for-byte unchanged.",
+    "No change to the previously exercised JVM resource fragments follows from this SDK spelling/type-check delta."
+  ],
+  "public_api_sources": [
+    {
+      "url": "https://developer.android.com/reference/android/system/Os#remove(java.lang.String)",
+      "observation": "Public static remove(String) is documented from API 21."
+    },
+    {
+      "url": "https://developer.android.com/reference/android/system/OsConstants#S_ISDIR(int)",
+      "observation": "Public static S_ISDIR(int) tests the descriptor's mode for a directory."
+    }
+  ],
+  "scope": {
+    "source_review_only": true,
+    "new_apk_or_device_execution_by_reviewer": 0,
+    "old_sequence_24": "UNKNOWN",
+    "old_original_failure_replaced": false,
+    "physical_listener_qualification_granted": false
+  }
+}
