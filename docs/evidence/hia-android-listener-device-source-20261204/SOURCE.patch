@@ -1,0 +1,98 @@
+--- draft-v1
++++ review-v2
+@@ -244,17 +244,32 @@
+                     "all_historical_costs_retained":True,"new_native_executions":0}}
+ 
+ def check_history(history, deadline):
+- need(time.monotonic_ns()<deadline,"original new gate interval not renewed")
++ started=time.monotonic_ns()
++ need(started<deadline,"original new gate interval not renewed")
++ read_deadline=min(deadline,started+55_000_000_000)
++ def remaining():
++  need(time.monotonic_ns()<read_deadline,"terminal read-only interval exhausted")
++ remaining();files=0;total=0
+  prefix=history["prefix"]
+  for label,row in prefix.META.items():
+-  raw,physical=prefix.read(Path(row["original_path"]))
+-  need(raw==prefix.DATA[label] and physical==row["physical"],"terminal complete historical file")
++  remaining();raw,physical=read_file(Path(row["original_path"]),4<<20);remaining()
++  need(raw==prefix.DATA[label] and physical["physical"]==row["physical"],"terminal complete historical file")
++  files+=1;total+=len(raw)
+  for path,row in prefix.DIRS.items():
++  remaining()
+   need(stamp(Path(path).lstat())==row["physical"] and sorted(os.listdir(path))==row["names"],"terminal historical directories")
+- raw,p=read_file(ORIGINAL_INVENTORY_PATH,4<<20)
++  remaining()
++ remaining();raw,p=read_file(ORIGINAL_INVENTORY_PATH,4<<20);remaining()
+  need(raw==history["original_inventory_raw"] and p==history["original_inventory_pin"],"original custody inventory unchanged")
+- need(read_file(history["device_inventory_path"],8192)==(history["device_inventory_raw"],history["device_inventory_pin"]),
++ files+=1;total+=len(raw)
++ remaining();device=read_file(history["device_inventory_path"],8192);remaining()
++ need(device==(history["device_inventory_raw"],history["device_inventory_pin"]),
+       "original device inventory unchanged")
++ files+=1;total+=len(device[0]);ended=time.monotonic_ns()
++ need(ended<read_deadline,"terminal full read did not overrun its original interval")
++ return {"started_ns":started,"ended_ns":ended,"deadline_ns":read_deadline,
++         "original_gate_deadline_ns":deadline,"files":files,"bytes":total,
++         "initial_read_interval_unchanged":True,"business_dispatched":False}
+ 
+ def selected_device(gate, history, reader):
+  rows=document(history["device_inventory_raw"],8192)
+@@ -323,7 +338,10 @@
+  raise old.UnknownOutcome("new activity delivery has no fresh complete result; preserve original intent")
+ 
+ def ready(row):
+- need(type(row) is dict and row.get("operation")=="status" and row.get("status")=="READY" and
++ fields={"operation","status","bundle_sha256","version","generation","completed_requests"}
++ need(type(row) is dict and set(row) in (fields,fields|{"pending"}) and
++      row["bundle_sha256"]=="aa6678811737a97b7681e4ad8c1bd76a816e43391d16e2b0bed5a0adbd1289cc" and
++      row.get("operation")=="status" and row.get("status")=="READY" and
+       integer(row.get("version"))==9 and integer(row.get("generation"))==1 and
+       integer(row.get("completed_requests"))==9 and row.get("pending") is None,"same nine originals and no pending outcome")
+ 
+@@ -450,20 +468,31 @@
+ def stopped_record(gate, old, recovery, origin, origin_raw):
+  name="lan-listener-"+origin["instance"]
+  deadline=min(gate.deadline,time.monotonic_ns()+15_000_000_000)
++ def read_record(suffix,missing=False):
++  remaining=(deadline-time.monotonic_ns())/1e9
++  if remaining<=0:raise old.UnknownOutcome("listener record read interval exhausted")
++  out,err,result=gate.adb("read-"+name+suffix,["exec-out","run-as",PACKAGE,"cat","files/"+name+suffix],
++                        seconds=remaining,allowed=(0,1) if missing else (0,))
++  if time.monotonic_ns()>=deadline:raise old.UnknownOutcome("listener record read interval exhausted")
++  if result["returncode"]==1 and missing:
++   need(b"No such file" in err or b"No such file" in out,"only explicit absent current record")
++   return None
++  need(err==b"","complete current listener record")
++  return out
+  terminal=None
+  while time.monotonic_ns()<deadline:
+-  terminal=gate.file(name+"-terminal.json",missing=True)
++  terminal=read_record("-terminal.json",missing=True)
+   if terminal is not None:break
+-  time.sleep(0.05)
++  time.sleep(min(0.05,max(0,(deadline-time.monotonic_ns())/1e9)))
+  if terminal is None:raise old.UnknownOutcome("current listener terminal absent; stop is not terminal qualification")
+- stop=gate.file(name+"-stop.json")
++ stop=read_record("-stop.json")
+  checked=recovery.read_listener_terminal(origin_raw,terminal,stop)
+  row=checked["reported_terminal"]
+  need(row["reason"]=="lan_stop" and row["last_accepted_sequence"]==23 and row["connections"]==24 and
+       row["final_config_verified"] is True and row["earlier_record_publication_failed"] is False and
+       row["ended_elapsed_ns"]<=origin["session_deadline_elapsed_ns"],"same complete bounded controlled-stop observation")
+- need(gate.file(name+"-origin.json")==origin_raw and gate.file(name+"-stop.json")==stop and
+-      gate.file(name+"-terminal.json")==terminal,"whole original listener record bytes stable")
++ need(read_record("-origin.json")==origin_raw and read_record("-stop.json")==stop and
++      read_record("-terminal.json")==terminal,"whole original listener record bytes stable")
+  return checked
+ 
+ def run(args):
+@@ -588,7 +617,7 @@
+   need(physical_pid(gate)==next_pid,"same app process delivered the final stop observation")
+   need(disk_originals(gate,recovery,reader,built,originals,"terminal")==stable,"all original state/receipts terminal unchanged")
+   final=installed(gate,old,built["apk"],built["elf"],"terminal");need(final==now,"same complete installed package")
+-  check_history(history,gate.deadline)
++  gate.report["historical_terminal_read"]=check_history(history,gate.deadline)
+   need(source_inputs(root,args.source_manifest,args.source_manifest_sha256)[0]==source,"terminal full source custody")
+   need(read_file(args.build_archive,2<<20)[1]==build_pin and
+        old.server_identity(args.adb_server_pid,args.adb_server_start)==gate.server and

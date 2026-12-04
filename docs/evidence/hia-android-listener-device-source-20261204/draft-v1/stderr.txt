@@ -1,0 +1,73 @@
+test_late_terminal_observation_uses_current_remaining_not_initial_55 (__main__.HistoricalControls.test_late_terminal_observation_uses_current_remaining_not_initial_55) ... ERROR
+test_terminal_history_rechecks_deadline_after_reads (__main__.HistoricalControls.test_terminal_history_rechecks_deadline_after_reads) ... FAIL
+test_ready_rejects_wrong_or_missing_authority (__main__.ReaderControls.test_ready_rejects_wrong_or_missing_authority) ... 
+  test_ready_rejects_wrong_or_missing_authority (__main__.ReaderControls.test_ready_rejects_wrong_or_missing_authority) (update={'bundle_sha256': '0000000000000000000000000000000000000000000000000000000000000000'}) ... FAIL
+  test_ready_rejects_wrong_or_missing_authority (__main__.ReaderControls.test_ready_rejects_wrong_or_missing_authority) (update={'extra': 'unregistered'}) ... FAIL
+test_ready_rejects_wrong_or_missing_authority (__main__.ReaderControls.test_ready_rejects_wrong_or_missing_authority) ... FAIL
+test_absent_terminal_does_not_reissue_stop_and_clips_deadline (__main__.ReaderControls.test_absent_terminal_does_not_reissue_stop_and_clips_deadline) ... FAIL
+
+======================================================================
+ERROR: test_late_terminal_observation_uses_current_remaining_not_initial_55 (__main__.HistoricalControls.test_late_terminal_observation_uses_current_remaining_not_initial_55)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-android-listener-device-7d8c-b1359-v1/source/tests/test_hia_android_listener_device_recovery.py", line 290, in test_late_terminal_observation_uses_current_remaining_not_initial_55
+    result=m.check_history(self.history,600)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-android-listener-device-7d8c-b1359-v1/source/tools/qualify_hia_android_listener_recovery.py", line 250, in check_history
+    raw,physical=prefix.read(Path(row["original_path"]))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-android-listener-device-7d8c-b1359-v1/source/tests/test_hia_android_listener_device_recovery.py", line 279, in original_read
+    m.need(m.time.monotonic_ns()<self.prefix.END,"original read-only bound")
+  File "/tmp/hia-android-listener-device-7d8c-b1359-v1/source/tools/qualify_hia_android_listener_recovery.py", line 56, in need
+    if not ok:raise ValueError(reason)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: original read-only bound
+
+======================================================================
+FAIL: test_terminal_history_rechecks_deadline_after_reads (__main__.HistoricalControls.test_terminal_history_rechecks_deadline_after_reads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-android-listener-device-7d8c-b1359-v1/source/tests/test_hia_android_listener_device_recovery.py", line 312, in test_terminal_history_rechecks_deadline_after_reads
+    with mock.patch.object(m,"ORIGINAL_INVENTORY_PATH",self.inventory),mock.patch.object(m.time,"monotonic_ns",clock.read),mock.patch.object(m,"read_file",side_effect=slow),self.assertRaises(ValueError):
+                                                                                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_ready_rejects_wrong_or_missing_authority (__main__.ReaderControls.test_ready_rejects_wrong_or_missing_authority) (update={'bundle_sha256': '0000000000000000000000000000000000000000000000000000000000000000'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-android-listener-device-7d8c-b1359-v1/source/tests/test_hia_android_listener_device_recovery.py", line 113, in test_ready_rejects_wrong_or_missing_authority
+    with self.subTest(update=update),self.assertRaises(ValueError):m.ready(value)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_ready_rejects_wrong_or_missing_authority (__main__.ReaderControls.test_ready_rejects_wrong_or_missing_authority) (update={'extra': 'unregistered'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-android-listener-device-7d8c-b1359-v1/source/tests/test_hia_android_listener_device_recovery.py", line 113, in test_ready_rejects_wrong_or_missing_authority
+    with self.subTest(update=update),self.assertRaises(ValueError):m.ready(value)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_ready_rejects_wrong_or_missing_authority (__main__.ReaderControls.test_ready_rejects_wrong_or_missing_authority)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-android-listener-device-7d8c-b1359-v1/source/tests/test_hia_android_listener_device_recovery.py", line 115, in test_ready_rejects_wrong_or_missing_authority
+    with self.assertRaises(ValueError):m.ready(value)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_absent_terminal_does_not_reissue_stop_and_clips_deadline (__main__.ReaderControls.test_absent_terminal_does_not_reissue_stop_and_clips_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-android-listener-device-7d8c-b1359-v1/source/tests/test_hia_android_listener_device_recovery.py", line 247, in test_absent_terminal_does_not_reissue_stop_and_clips_deadline
+    self.assertLessEqual(c.now,g.deadline+1_000_000)
+AssertionError: 1102000000 not less than or equal to 1101000000
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (failures=5, errors=1)
