@@ -1,0 +1,65 @@
+--- a/workflow.yml
++++ b/workflow.yml
+@@ -5,6 +5,11 @@
+     paths:
+       - '.github/workflows/hia-release-input-custody.yml'
+       - 'tools/capture_hia_native_source_manifest.py'
++      - 'tools/capture_hia_front_word_c2_source_manifest.py'
++      - 'tools/hia_front_word_c2_profile.py'
++      - 'tools/hia_front_inline_c2_profile.py'
++      - 'tests/test_hia_front_word_c2_source_capture.py'
++      - 'tests/hia_front_word_c2_retained_scope.py'
+       - 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
+       - 'tools/hia_native_sdist.py'
+       - 'tools/build_hia_release_install.py'
+@@ -32,6 +37,11 @@
+     paths:
+       - '.github/workflows/hia-release-input-custody.yml'
+       - 'tools/capture_hia_native_source_manifest.py'
++      - 'tools/capture_hia_front_word_c2_source_manifest.py'
++      - 'tools/hia_front_word_c2_profile.py'
++      - 'tools/hia_front_inline_c2_profile.py'
++      - 'tests/test_hia_front_word_c2_source_capture.py'
++      - 'tests/hia_front_word_c2_retained_scope.py'
+       - 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
+       - 'tools/hia_native_sdist.py'
+       - 'tools/build_hia_release_install.py'
+@@ -67,7 +77,7 @@
+     env:
+       PYTHONDONTWRITEBYTECODE: '1'
+       HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+-      HIA_SOURCE_AUTHORITY_PROFILE: 'common-1898'
++      HIA_SOURCE_AUTHORITY_PROFILE: 'inline-read-guarded-word-c2-1910'
+     steps:
+       - uses: actions/checkout@v4
+         with:
+@@ -83,6 +93,7 @@
+           set -euo pipefail
+           python -B tools/run_hia_unittest_gate.py \
+             tests.test_hia_source_snapshot_authority \
++            tests.test_hia_front_word_c2_source_capture \
+             tests.test_hia_release_native_inputs \
+             tests.test_hia_release_install.NativePackerAdmissionRegressionTests \
+             tests.test_hia_native_sdist_modes \
+@@ -115,6 +126,9 @@
+           from tools.build_hia_json_preflight import current_sources
+           from tools.capture_hia_native_source_manifest import (
+               COMMON_AUTHORITY_PROFILE, selected_authority_paths)
++          from tools.capture_hia_front_word_c2_source_manifest import (
++              PROFILE as CURRENT_AUTHORITY_PROFILE,
++              selected_authority_paths as selected_current_authority_paths)
+           root = Path(os.environ['GITHUB_WORKSPACE']).resolve()
+           expected = os.environ['HIA_EXPECTED_HEAD']
+           def git(path, *args):
+@@ -126,7 +140,10 @@
+           authority_profile = os.environ['HIA_SOURCE_AUTHORITY_PROFILE']
+           authority_path = root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
+           authority_raw = authority_path.read_bytes()
+-          if authority_profile == 'retained-1881':
++          if authority_profile == CURRENT_AUTHORITY_PROFILE:
++              authority_paths = selected_current_authority_paths(authority_raw, authority_profile)
++              assert source_domain(contract) == 'native' and set(sources) == set(authority_paths)
++          elif authority_profile == 'retained-1881':
+               assert source_domain(contract) == 'native' and len(sources) == 1881
+           else:
+               assert authority_profile == COMMON_AUTHORITY_PROFILE
