@@ -64,6 +64,12 @@ class WorkerPrepareSourceTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         self.assertEqual((root / SOURCE_PATH).read_text(), render_assembly(document()))
 
+    def test_every_block_fits_the_original_cold_parameter_profile(self):
+        for function in document()['functions']:
+            for block in function['blocks']:
+                with self.subTest(function=function['name'], block=block['id']):
+                    self.assertLessEqual(len(block['params']), 16)
+
 
 @unittest.skipUnless(os.environ.get('HIA_TEST_WORKER_PREPARE_EXE'), 'standalone Worker encoder required')
 class WorkerPrepareExecutableTests(unittest.TestCase):

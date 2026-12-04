@@ -1533,9 +1533,17 @@ def admission_hash(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
                         'admission_hash_byte(s, block + i * 4 + j, padded, size, total)')
     for name in ('get', 'put', 'rotate'):
         body = body.replace(name + '(', 'hash_' + name + '(')
-    source += body
+    # Keep the eight compression words in their own HIA call frame. Carrying
+    # the request buffers and streaming metadata through the round loop needs
+    # seventeen block parameters, beyond the original cold compiler's sixteen.
+    # Append the helper after the existing entries to preserve their IDs.
+    round_start = body.index('        a = hash_get(w, 1024)\n')
+    compression = 'def admission_hash_compress(w:mutbuf) -> u64:\n'
+    compression += ''.join(line[4:] + '\n' for line in body[round_start:].splitlines())
     for index, name in enumerate('abcdefgh'):
-        source += f'        hash_put(w, {1024 + index * 8}, (hash_get(w, {1024 + index * 8}) + {name}) & 4294967295)\n'
+        compression += f'    hash_put(w, {1024 + index * 8}, (hash_get(w, {1024 + index * 8}) + {name}) & 4294967295)\n'
+    compression += '    return 0\n'
+    source += body[:round_start] + '        admission_hash_compress(w)\n'
     source += '''        block = block + 64
     word_store(o, 0, ADMISSION_HASH_OUTPUT)
     word_store(o, 8, flags)
@@ -1554,7 +1562,7 @@ def admission_hash(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         index = index + 1
     return 152
 '''
-    source += ADMISSION_SOURCE + literal_functions(ADMISSION_LITERALS)
+    source += ADMISSION_SOURCE + literal_functions(ADMISSION_LITERALS) + '\n' + compression
     for name in ('ADMISSION_HASH_OUTPUT', 'ADMISSION_EQUAL_OUTPUT'):
         source = source.replace(name, str(int.from_bytes(globals()[name], 'little')))
     return source
