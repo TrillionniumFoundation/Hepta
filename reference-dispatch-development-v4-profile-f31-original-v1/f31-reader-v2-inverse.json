@@ -1,0 +1,50 @@
+{
+  "changes": [
+    [
+      "Retain every byte of one fixed official F31 Source49 artifact; no member executes.",
+      "Read every byte of the already downloaded fixed F31 artifact; no member executes."
+    ],
+    [
+      "BASE=Path(\"/home/alex/HeptaRuntimeTasks/hia-f31-source49-original-retention-a0c846c577cc-v1\")",
+      "BASE=Path(\"/home/alex/HeptaRuntimeTasks/hia-f31-source49-original-retention-a0c846c577cc-v2\")\nSOURCE_ZIP=Path(\"/home/alex/HeptaRuntimeTasks/hia-f31-source49-original-retention-a0c846c577cc-v1/original.zip\")"
+    ],
+    [
+      "\"hepta.f31.source49.original-complete-data-read.v1\"",
+      "\"hepta.f31.source49.original-complete-data-read.v2\""
+    ],
+    [
+      "  command=[\"/usr/bin/gh\",\"api\",\"repos/TrillionniumFoundation/Hepta/actions/artifacts/15908498502/zip\"]\n  report[\"download_command\"]=command\n  target=BASE/\"original.zip\"\n  with target.open(\"xb\") as out:\n   result=subprocess.run(command,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.PIPE,timeout=120,check=False)\n   out.flush();os.fsync(out.fileno())\n  report[\"download_returncode\"]=result.returncode\n  report[\"download_stderr\"]=save(\"download.stderr\",result.stderr)\n  assert result.returncode==0,\"normal GitHub artifact download failed\"\n  raw=target.read_bytes()",
+      "  target=SOURCE_ZIP\n  report[\"original_archive_path\"]=str(target)\n  report[\"previous_directory_limit_failure_preserved\"]=True\n  before=attrs(target)\n  raw=target.read_bytes()"
+    ],
+    [
+      "  before=attrs(target)\n  rows=[];seen=set()",
+      "  assert attrs(target)==before\n  rows=[];seen=set()"
+    ],
+    [
+      "   assert 0<len(entries)<=100000\n   assert sum(item.file_size for item in entries)<=512<<20",
+      "   assert len(entries)==164\n   assert sum(item.file_size for item in entries)==554878039"
+    ],
+    [
+      "    dest=BASE/\"raw\"/(\"%05d.bin\"%index)\n    with archive.open(info) as stream,dest.open(\"xb\") as out:",
+      "    keep=info.file_size<=4<<20\n    dest=BASE/\"raw\"/(\"%05d.bin\"%index)\n    blocks=[]\n    with archive.open(info) as stream:"
+    ],
+    [
+      "      assert out.write(block)==len(block)\n     out.flush();os.fsync(out.fileno())",
+      "      if keep:blocks.append(block)"
+    ],
+    [
+      "    assert pin(dest.read_bytes())==actual\n    rows.append({\"path\":info.filename,\"retained_path\":str(dest.relative_to(BASE)),**actual,",
+      "    if keep:\n     assert save(str(dest.relative_to(BASE)),b\"\".join(blocks))==actual\n    rows.append({\"path\":info.filename,\"retained_path\":str(dest.relative_to(BASE)) if keep else None,**actual,"
+    ],
+    [
+      "\"retained_nine_fields\":attrs(dest)})",
+      "\"retained_nine_fields\":attrs(dest) if keep else None})"
+    ],
+    [
+      "all_member_raw_files_fresh_read_equal=True,",
+      "all_retained_small_member_raw_files_fresh_read_equal=True,retained_small_member_count=sum(row[\"retained_path\"] is not None for row in rows),retained_small_member_bytes=sum(row[\"bytes\"] for row in rows if row[\"retained_path\"] is not None),large_members_retained_in_original_zip=True,"
+    ]
+  ],
+  "full_reverse_equals_original": true,
+  "scope": "data only; original product budgets unchanged"
+}

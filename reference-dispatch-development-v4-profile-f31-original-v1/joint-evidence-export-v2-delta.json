@@ -1,0 +1,27 @@
+{
+  "previous_actual_request": "84ffc6e83a67b4bcc6f8cb760caa29ce41652358",
+  "previous_actual_job": "1a2440a47ea-e37d-cdd2",
+  "previous_state": "terminal1_GET_failure",
+  "edits": [
+    [
+      "BASE=Path(\"/home/alex/HeptaRuntimeTasks/hia-f31-source49-runtime-r11-data-export-a0c846c577cc-v1\")",
+      "BASE=Path(\"/home/alex/HeptaRuntimeTasks/hia-f31-source49-runtime-r11-data-export-a0c846c577cc-v2\")\nPRIOR=Path(\"/home/alex/HeptaRuntimeTasks/hia-f31-source49-runtime-r11-data-export-a0c846c577cc-v1\")"
+    ],
+    [
+      "def api(args,data=None):\n result=subprocess.run([\"/usr/bin/gh\",\"api\",*args],input=data,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=90,check=False)\n assert result.returncode==0 and result.stderr==b\"\",(\"Git data API failed\",result.returncode)\n return result.stdout",
+      "def api(args,data,name):\n result=subprocess.run([\"/usr/bin/gh\",\"api\",*args],input=data,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=90,check=False)\n save(name+\".api.stdout\",result.stdout);save(name+\".api.stderr\",result.stderr)\n assert result.returncode==0 and result.stderr==b\"\",(\"Git data API failed; exact streams retained\",result.returncode,name)\n return result.stdout"
+    ],
+    [
+      " created=api([\"--method\",\"POST\",REPO+\"/git/blobs\",\"--input\",\"-\"],wire({\"content\":raw.decode(\"ascii\"),\"encoding\":\"utf-8\"}))\n response=json.loads(created);assert response[\"sha\"]==expected[\"git_blob\"]\n save(name+\".created.json\",created)\n fresh=api([REPO+\"/git/blobs/\"+response[\"sha\"]])\n response2=json.loads(fresh)\n assert response2[\"sha\"]==expected[\"git_blob\"] and response2[\"size\"]==len(raw) and response2[\"encoding\"]==\"base64\"\n assert base64.b64decode(response2[\"content\"])==raw\n save(name+\".fresh-response.json.gz\",gzip.compress(fresh,compresslevel=6,mtime=0))\n return {\"file\":name,**expected,\"origin\":origin,\"created\":True,\"full_fresh_read_equal\":True}",
+      " previous=PRIOR/(name+\".created.json\")\n if previous.exists():\n  created=read(previous);reused=True\n else:\n  created=api([\"--method\",\"POST\",REPO+\"/git/blobs\",\"--input\",\"-\"],wire({\"content\":raw.decode(\"ascii\"),\"encoding\":\"utf-8\"}),name);reused=False\n response=json.loads(created);assert response[\"sha\"]==expected[\"git_blob\"]\n save(name+\".created.json\",created)\n return {\"file\":name,**expected,\"origin\":origin,\"created\":True,\"reused_previous_successful_create\":reused,\"full_fresh_read_equal\":False,\"required_fresh_reader\":\"GitHub connector fetch_blob entire UTF-8 carrier; then full reconstruct CRC/SHA\"}"
+    ],
+    [
+      "\"hepta.f31-source49-vm4-runtime-r11-complete-data-export.v1\"",
+      "\"hepta.f31-source49-vm4-runtime-r11-complete-data-export.v2\""
+    ],
+    [
+      "\"all_blobs_full_fresh_read_equal\":True",
+      "\"all_blobs_full_fresh_read_equal\":False,\"fresh_reads_pending\":True,\"prior_GET_failure_preserved\":True,\"subsequent_same_GET_returned_0_not_retroactive_cause_classification\":True"
+    ]
+  ]
+}

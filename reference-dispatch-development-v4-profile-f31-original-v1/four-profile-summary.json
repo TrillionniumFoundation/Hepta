@@ -1,0 +1,783 @@
+{
+  "all_four_complete_raw_observations_equal": true,
+  "all_four_complete_rows_and_callers_equal_original_pstats": true,
+  "candidate_decision": "REJECT_VM4_AS_SPEEDUP",
+  "comparison": {
+    "bytes": 6606765,
+    "git_blob": "58ad458e4b08c2225f1f8ba34b510e5f8e232471",
+    "sha256": "33396236ca9e82bbe13ab82b680942418c971fa3210d6ed0420a12ce673d91d8"
+  },
+  "groups": {
+    "actual_tick": {
+      "baseline": {
+        "cumulative_seconds": 0.07940469900000001,
+        "function_count": 1,
+        "own_seconds": 0.07940469900000001,
+        "total_calls": 1100861
+      },
+      "vm2": {
+        "cumulative_seconds": 0.083568287,
+        "function_count": 1,
+        "own_seconds": 0.083568287,
+        "total_calls": 1100861
+      },
+      "vm3": {
+        "cumulative_seconds": 0.078511836,
+        "function_count": 1,
+        "own_seconds": 0.078511836,
+        "total_calls": 1100861
+      },
+      "vm4": {
+        "cumulative_seconds": 0.08028096500000001,
+        "function_count": 1,
+        "own_seconds": 0.08028096500000001,
+        "total_calls": 1100861
+      }
+    },
+    "gc_collect": {
+      "baseline": {
+        "cumulative_seconds": 0.019005482,
+        "function_count": 1,
+        "own_seconds": 0.018857715,
+        "total_calls": 1
+      },
+      "vm2": {
+        "cumulative_seconds": 0.022802732000000003,
+        "function_count": 1,
+        "own_seconds": 0.022645525,
+        "total_calls": 1
+      },
+      "vm3": {
+        "cumulative_seconds": 0.028117388,
+        "function_count": 1,
+        "own_seconds": 0.027957844000000003,
+        "total_calls": 1
+      },
+      "vm4": {
+        "cumulative_seconds": 0.031869298000000004,
+        "function_count": 1,
+        "own_seconds": 0.031697691,
+        "total_calls": 1
+      }
+    },
+    "independent_active": {
+      "baseline": {
+        "cumulative_seconds": 0.059988247,
+        "function_count": 1,
+        "own_seconds": 0.038942630000000006,
+        "total_calls": 38817
+      },
+      "vm2": {
+        "cumulative_seconds": 0.062222458,
+        "function_count": 1,
+        "own_seconds": 0.039698978,
+        "total_calls": 38817
+      },
+      "vm3": {
+        "cumulative_seconds": 0.060472540000000005,
+        "function_count": 1,
+        "own_seconds": 0.038725305,
+        "total_calls": 38817
+      },
+      "vm4": {
+        "cumulative_seconds": 0.064341746,
+        "function_count": 1,
+        "own_seconds": 0.041466821,
+        "total_calls": 38817
+      }
+    },
+    "independent_invoke": {
+      "baseline": {
+        "cumulative_seconds": 2.51719798,
+        "function_count": 1,
+        "own_seconds": 0.44805620900000004,
+        "total_calls": 38817
+      },
+      "vm2": {
+        "cumulative_seconds": 3.247517568,
+        "function_count": 1,
+        "own_seconds": 1.0461762970000001,
+        "total_calls": 38817
+      },
+      "vm3": {
+        "cumulative_seconds": 2.7151423140000004,
+        "function_count": 1,
+        "own_seconds": 0.450851849,
+        "total_calls": 38817
+      },
+      "vm4": {
+        "cumulative_seconds": 2.7625327680000002,
+        "function_count": 1,
+        "own_seconds": 0.47308788500000004,
+        "total_calls": 38817
+      }
+    },
+    "original_operation": {
+      "baseline": {
+        "cumulative_seconds": 2.4838707380000002,
+        "function_count": 1,
+        "own_seconds": 1.111762567,
+        "total_calls": 832433
+      },
+      "vm2": {
+        "cumulative_seconds": 0,
+        "function_count": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      },
+      "vm3": {
+        "cumulative_seconds": 0,
+        "function_count": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      },
+      "vm4": {
+        "cumulative_seconds": 0,
+        "function_count": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      }
+    },
+    "reference_blocks": {
+      "baseline": {
+        "cumulative_seconds": 0,
+        "function_count": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      },
+      "vm2": {
+        "cumulative_seconds": 0,
+        "function_count": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      },
+      "vm3": {
+        "cumulative_seconds": 8.484991465,
+        "function_count": 319,
+        "own_seconds": 1.3146200840000002,
+        "total_calls": 229611
+      },
+      "vm4": {
+        "cumulative_seconds": 8.641534065,
+        "function_count": 319,
+        "own_seconds": 1.3196406040000002,
+        "total_calls": 229611
+      }
+    },
+    "reference_handlers": {
+      "baseline": {
+        "cumulative_seconds": 0,
+        "function_count": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      },
+      "vm2": {
+        "cumulative_seconds": 5.070169312,
+        "function_count": 14,
+        "own_seconds": 1.208249401,
+        "total_calls": 832433
+      },
+      "vm3": {
+        "cumulative_seconds": 0,
+        "function_count": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      },
+      "vm4": {
+        "cumulative_seconds": 0,
+        "function_count": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      }
+    },
+    "scalar_validation": {
+      "baseline": {
+        "cumulative_seconds": 0.581795354,
+        "function_count": 2,
+        "own_seconds": 0.306615879,
+        "total_calls": 1645138
+      },
+      "vm2": {
+        "cumulative_seconds": 0.627973125,
+        "function_count": 2,
+        "own_seconds": 0.331658402,
+        "total_calls": 1645138
+      },
+      "vm3": {
+        "cumulative_seconds": 0.600306777,
+        "function_count": 2,
+        "own_seconds": 0.31398224,
+        "total_calls": 1645138
+      },
+      "vm4": {
+        "cumulative_seconds": 0.604880289,
+        "function_count": 2,
+        "own_seconds": 0.316869563,
+        "total_calls": 1645138
+      }
+    }
+  },
+  "largest_self_increases_vs_baseline": [
+    {
+      "after_calls": 25808,
+      "after_own": 0.44292282800000005,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.44292282800000005,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_632"
+      ]
+    },
+    {
+      "after_calls": 13363,
+      "after_own": 0.136960979,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.136960979,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_624"
+      ]
+    },
+    {
+      "after_calls": 25808,
+      "after_own": 0.09485897,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.09485897,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_633"
+      ]
+    },
+    {
+      "after_calls": 4932,
+      "after_own": 0.09409321600000001,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.09409321600000001,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_636"
+      ]
+    },
+    {
+      "after_calls": 4999,
+      "after_own": 0.07937994100000001,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.07937994100000001,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_628"
+      ]
+    },
+    {
+      "after_calls": 7488,
+      "after_own": 0.052927371,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.052927371,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_96"
+      ]
+    },
+    {
+      "after_calls": 13944,
+      "after_own": 0.042164622000000006,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.042164622000000006,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_625"
+      ]
+    },
+    {
+      "after_calls": 38817,
+      "after_own": 0.041466821,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.041466821,
+      "function": [
+        "@source/tests/hia_independent_vm.py",
+        115,
+        "active"
+      ]
+    },
+    {
+      "after_calls": 14525,
+      "after_own": 0.040332972,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.040332972,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_621"
+      ]
+    },
+    {
+      "after_calls": 13944,
+      "after_own": 0.037079549,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.037079549,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_622"
+      ]
+    },
+    {
+      "after_calls": 38817,
+      "after_own": 0.47308788500000004,
+      "before_calls": 38817,
+      "before_own": 0.44805620900000004,
+      "delta_own": 0.025031676000000003,
+      "function": [
+        "<independent-vm-static-blocks>",
+        1,
+        "invoke"
+      ]
+    },
+    {
+      "after_calls": 310,
+      "after_own": 0.022339147,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.022339147,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_619"
+      ]
+    },
+    {
+      "after_calls": 7488,
+      "after_own": 0.021074351,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.021074351,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_99"
+      ]
+    },
+    {
+      "after_calls": 7527,
+      "after_own": 0.019763727000000002,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.019763727000000002,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_95"
+      ]
+    },
+    {
+      "after_calls": 4932,
+      "after_own": 0.01957998,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.01957998,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_637"
+      ]
+    },
+    {
+      "after_calls": 4999,
+      "after_own": 0.019076207,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.019076207,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_629"
+      ]
+    },
+    {
+      "after_calls": 2981,
+      "after_own": 0.013839153000000002,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.013839153000000002,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_596"
+      ]
+    },
+    {
+      "after_calls": 1,
+      "after_own": 0.031697691,
+      "before_calls": 1,
+      "before_own": 0.018857715,
+      "delta_own": 0.012839976,
+      "function": [
+        "~",
+        0,
+        "<built-in method gc.collect>"
+      ]
+    },
+    {
+      "after_calls": 2480,
+      "after_own": 0.012129872000000002,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.012129872000000002,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_10"
+      ]
+    },
+    {
+      "after_calls": 3252,
+      "after_own": 0.009093359,
+      "before_calls": 0,
+      "before_own": 0,
+      "delta_own": 0.009093359,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_595"
+      ]
+    }
+  ],
+  "largest_self_increases_vs_vm3": [
+    {
+      "after_calls": 38817,
+      "after_own": 0.47308788500000004,
+      "before_calls": 38817,
+      "before_own": 0.450851849,
+      "delta_own": 0.022236036000000015,
+      "function": [
+        "<independent-vm-static-blocks>",
+        1,
+        "invoke"
+      ]
+    },
+    {
+      "after_calls": 25808,
+      "after_own": 0.44292282800000005,
+      "before_calls": 25808,
+      "before_own": 0.43572787100000004,
+      "delta_own": 0.007194957000000002,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_632"
+      ]
+    },
+    {
+      "after_calls": 1821063,
+      "after_own": 0.11162683000000001,
+      "before_calls": 1821063,
+      "before_own": 0.10763869400000001,
+      "delta_own": 0.003988136000000003,
+      "function": [
+        "~",
+        0,
+        "<built-in method builtins.len>"
+      ]
+    },
+    {
+      "after_calls": 1,
+      "after_own": 0.031697691,
+      "before_calls": 1,
+      "before_own": 0.027957844000000003,
+      "delta_own": 0.0037398469999999975,
+      "function": [
+        "~",
+        0,
+        "<built-in method gc.collect>"
+      ]
+    },
+    {
+      "after_calls": 310,
+      "after_own": 0.022339147,
+      "before_calls": 310,
+      "before_own": 0.018691063,
+      "delta_own": 0.0036480839999999994,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_619"
+      ]
+    },
+    {
+      "after_calls": 25808,
+      "after_own": 0.09485897,
+      "before_calls": 25808,
+      "before_own": 0.091550593,
+      "delta_own": 0.0033083770000000012,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_633"
+      ]
+    },
+    {
+      "after_calls": 270984,
+      "after_own": 0.0666298,
+      "before_calls": 270984,
+      "before_own": 0.063644609,
+      "delta_own": 0.002985190999999998,
+      "function": [
+        "~",
+        0,
+        "<built-in method builtins.id>"
+      ]
+    },
+    {
+      "after_calls": 38817,
+      "after_own": 0.041466821,
+      "before_calls": 38817,
+      "before_own": 0.038725305,
+      "delta_own": 0.0027415159999999994,
+      "function": [
+        "@source/tests/hia_independent_vm.py",
+        115,
+        "active"
+      ]
+    },
+    {
+      "after_calls": 328527,
+      "after_own": 0.07859452800000001,
+      "before_calls": 328527,
+      "before_own": 0.076342485,
+      "delta_own": 0.002252043000000009,
+      "function": [
+        "@source/hepta/hia_program_runtime.py",
+        95,
+        "_wrap"
+      ]
+    },
+    {
+      "after_calls": 4932,
+      "after_own": 0.09409321600000001,
+      "before_calls": 4932,
+      "before_own": 0.09184262600000001,
+      "delta_own": 0.0022505899999999968,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_636"
+      ]
+    },
+    {
+      "after_calls": 4999,
+      "after_own": 0.07937994100000001,
+      "before_calls": 4999,
+      "before_own": 0.077367709,
+      "delta_own": 0.0020122320000000027,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_628"
+      ]
+    },
+    {
+      "after_calls": 822569,
+      "after_own": 0.19944540400000002,
+      "before_calls": 822569,
+      "before_own": 0.197598179,
+      "delta_own": 0.0018472250000000079,
+      "function": [
+        "@source/hepta/hia_opcodes.py",
+        253,
+        "scalar_value_valid"
+      ]
+    },
+    {
+      "after_calls": 1100861,
+      "after_own": 0.08028096500000001,
+      "before_calls": 1100861,
+      "before_own": 0.078511836,
+      "delta_own": 0.0017691290000000082,
+      "function": [
+        "@source/hepta/hia_program_runtime.py",
+        130,
+        "tick"
+      ]
+    },
+    {
+      "after_calls": 115635,
+      "after_own": 0.085235976,
+      "before_calls": 115635,
+      "before_own": 0.08409609400000001,
+      "delta_own": 0.0011398819999999948,
+      "function": [
+        "@source/hepta/hia_program_runtime.py",
+        83,
+        "_underlying"
+      ]
+    },
+    {
+      "after_calls": 822569,
+      "after_own": 0.11742415900000001,
+      "before_calls": 822569,
+      "before_own": 0.11638406100000001,
+      "delta_own": 0.0010400980000000032,
+      "function": [
+        "@source/hepta/hia_program.py",
+        92,
+        "scalar_value_valid"
+      ]
+    },
+    {
+      "after_calls": 4932,
+      "after_own": 0.01957998,
+      "before_calls": 4932,
+      "before_own": 0.018649284000000002,
+      "delta_own": 0.0009306959999999982,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_637"
+      ]
+    },
+    {
+      "after_calls": 1038540,
+      "after_own": 0.066393011,
+      "before_calls": 1038540,
+      "before_own": 0.065629455,
+      "delta_own": 0.0007635559999999986,
+      "function": [
+        "~",
+        0,
+        "<method 'startswith' of 'str' objects>"
+      ]
+    },
+    {
+      "after_calls": 4999,
+      "after_own": 0.019076207,
+      "before_calls": 4999,
+      "before_own": 0.01835283,
+      "delta_own": 0.0007233770000000007,
+      "function": [
+        "<independent-vm-reference-block>",
+        1,
+        "_reference_block_629"
+      ]
+    },
+    {
+      "after_calls": 359625,
+      "after_own": 0.024073070000000002,
+      "before_calls": 359625,
+      "before_own": 0.0235145,
+      "delta_own": 0.0005585700000000013,
+      "function": [
+        "~",
+        0,
+        "<built-in method builtins.isinstance>"
+      ]
+    },
+    {
+      "after_calls": 164878,
+      "after_own": 0.017667435000000002,
+      "before_calls": 164878,
+      "before_own": 0.017274081,
+      "delta_own": 0.000393354000000002,
+      "function": [
+        "~",
+        0,
+        "<method 'get' of 'mappingproxy' objects>"
+      ]
+    }
+  ],
+  "limits": "One same-host eight-case cProfile diagnostic per version. Observation time includes cProfile. Outside-observe includes preparation and evidence work. Group cumulative times overlap, so cannot be added. No original 7574/1800 gate ran in this comparison.",
+  "original49_qualified": false,
+  "profiles": {
+    "baseline": {
+      "functions": 455,
+      "primitive_calls": 8465452,
+      "total_calls": 9299161,
+      "total_own_seconds": 2.605653319999999
+    },
+    "vm2": {
+      "functions": 468,
+      "primitive_calls": 8802796,
+      "total_calls": 8872494,
+      "total_own_seconds": 3.357387043000002
+    },
+    "vm3": {
+      "functions": 773,
+      "primitive_calls": 8230896,
+      "total_calls": 8269672,
+      "total_own_seconds": 2.8193360160000003
+    },
+    "vm4": {
+      "functions": 773,
+      "primitive_calls": 8230896,
+      "total_calls": 8269672,
+      "total_own_seconds": 2.8709230450000005
+    }
+  },
+  "raw_observation": {
+    "bytes": 97815,
+    "git_blob": "db37846d72109a914470c1d9444a702cd28ea279",
+    "sha256": "d89c987dcc2e2157295461db035c3c41e67f812f71bd303370361b823ef06ed7"
+  },
+  "schema": "hepta.reference-dispatch.four-profile-summary.v1",
+  "stages": {
+    "baseline": {
+      "child_total_ns": "2929590086",
+      "cleanup_ns": "24184654",
+      "controller_total_ns": "6674317297",
+      "outside_profiled_observe_ns": "312512099",
+      "owner_observed_ns": "3002383740",
+      "profiled_wall_ns": "2617077987"
+    },
+    "vm2": {
+      "child_total_ns": "4278702912",
+      "cleanup_ns": "25726648",
+      "controller_total_ns": "6887921662",
+      "outside_profiled_observe_ns": "905974424",
+      "owner_observed_ns": "4360897500",
+      "profiled_wall_ns": "3372728488"
+    },
+    "vm3": {
+      "child_total_ns": "18331114280",
+      "cleanup_ns": "28934043",
+      "controller_total_ns": "22118197028",
+      "outside_profiled_observe_ns": "15497756038",
+      "owner_observed_ns": "18436747035",
+      "profiled_wall_ns": "2833358242"
+    },
+    "vm4": {
+      "child_total_ns": "18253710846",
+      "cleanup_ns": "23937272",
+      "controller_total_ns": "22129119462",
+      "outside_profiled_observe_ns": "15364987399",
+      "owner_observed_ns": "18340533482",
+      "profiled_wall_ns": "2888723447"
+    }
+  },
+  "vm4_initialization_metadata_window": {
+    "admitted_to_report_ns": "2917457209",
+    "limit": "Filesystem realtime metadata window, not an isolated monotonic prepare timer.",
+    "runtime_to_admitted_ns": "15246189127",
+    "source": "fixed original file versions from H full-file read"
+  },
+  "wall_ratio_vm4_over": {
+    "baseline": 1.1037972354470764,
+    "vm2": 0.8564945139455886,
+    "vm3": 1.019540488802051
+  }
+}

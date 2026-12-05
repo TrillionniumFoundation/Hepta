@@ -1,0 +1,30 @@
+{
+  "prior_prepared_never_launched_request_git": "298d137fd2b416906f3c621c808efad598878a09",
+  "edits": [
+    [
+      "import base64,gzip,hashlib,json,os,stat,subprocess,sys,time",
+      "import base64,gzip,hashlib,json,os,stat,subprocess,sys,time,zipfile,zlib"
+    ],
+    [
+      "BASE=Path(\"/home/alex/HeptaRuntimeTasks/hia-f31-source49-original-export-a0c846c577cc-v1\")",
+      "BASE=Path(\"/home/alex/HeptaRuntimeTasks/hia-f31-source49-runtime-r11-data-export-a0c846c577cc-v1\")\nR11=Path(\"/home/alex/HeptaRuntimeTasks/hia-r11-final-current-source-195-a0c846c577cc-v1/actual-original-195.zip\")"
+    ],
+    [
+      " before=read(VM/\"source-before.json.gz\");after=read(VM/\"source-after.json.gz\")",
+      " runtime=read(R11);assert len(runtime)==10350006 and hashlib.sha256(runtime).hexdigest()==\"db2639c76e15678733d8596f0a95cb7416a6bd73baa5adef5ce49a24664d2aed\"\n r11_members=[]\n with zipfile.ZipFile(R11) as z:\n  entries=z.infolist();assert 0<len(entries)<=100000 and sum(x.file_size for x in entries)<=16<<30\n  seen=set()\n  for info in entries:\n   assert info.filename not in seen and not info.flag_bits&1;seen.add(info.filename)\n   digest=hashlib.sha256();git=hashlib.sha1(b\"blob \"+str(info.file_size).encode()+b\"\\0\");size=0;crc=0\n   with z.open(info) as stream:\n    while True:\n     block=stream.read(1<<20)\n     if not block:break\n     size+=len(block);digest.update(block);git.update(block);crc=zlib.crc32(block,crc)\n   assert size==info.file_size and crc==info.CRC\n   r11_members.append({\"path\":info.filename,\"bytes\":size,\"sha256\":digest.hexdigest(),\"git_blob\":git.hexdigest(),\"zip_crc32\":\"%08x\"%crc,\"compressed_bytes\":info.compress_size,\"compression\":info.compress_type,\"header_offset\":info.header_offset,\"date_time\":list(info.date_time),\"directory\":info.is_dir(),\"flag_bits\":info.flag_bits,\"external_attributes\":info.external_attr,\"internal_attributes\":info.internal_attr})\n r11_inventory=wire({\"original_zip\":pin(runtime),\"all_members\":r11_members,\"all_member_bytes_crc_sha_git_verified\":True,\"archive_members_executed\":False,\"original_195_failure_unchanged\":True})\n save(\"r11-all-raw-members.json\",r11_inventory)\n before=read(VM/\"source-before.json.gz\");after=read(VM/\"source-after.json.gz\")"
+    ],
+    [
+      "objects=[(\"f31-original.zip\",artifact),(\"vm4-source-before-and-after.json.gz\",before)]",
+      "objects=[(\"f31-original.zip\",artifact),(\"vm4-source-before-and-after.json.gz\",before),(\"r11-original-195-failure.zip\",runtime),(\"r11-all-raw-members.json\",r11_inventory)]"
+    ],
+    [
+      "\"hepta.f31-source49-vm4-complete-data-export.v1\"",
+      "\"hepta.f31-source49-vm4-runtime-r11-complete-data-export.v1\""
+    ],
+    [
+      "\"archives\":[{\"file\":name,**pin(raw)} for name,raw in objects]",
+      "\"reconstructable_objects\":[{\"file\":name,**pin(raw)} for name,raw in objects]"
+    ]
+  ],
+  "reason": "Add peer-authorized fixed R11 original failure archive; data only, no product execution"
+}

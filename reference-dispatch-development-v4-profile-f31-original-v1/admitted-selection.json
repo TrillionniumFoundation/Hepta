@@ -1,0 +1,127 @@
+{
+  "admission": {
+    "call_depth": 128,
+    "kind": "INDEPENDENT_VM_COMPONENT_INJECTION",
+    "native_cold_qualification": false,
+    "native_mapping": false,
+    "scratch_bytes": 16777216,
+    "source": {
+      "bytes": 113306,
+      "sha256": "d67c3102bc84c4cc266ade0106ab418876b70f7d85752908048517c91a4e4ee2"
+    },
+    "step_limit": 4000000
+  },
+  "complete_case_count": 7574,
+  "independent_vm_path": "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v4-controls-a0c846c577cc-v1/source/tests/hia_independent_vm.py",
+  "independent_vm_source": {
+    "bytes": 8299,
+    "sha256": "be004724bbe47f8b77191025f1c86072a86ed20a9108bb201be5c5d173b4552b"
+  },
+  "input": {
+    "bytes": 1706521,
+    "path": "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v4-controls-a0c846c577cc-v1/source/tests/fixtures/hia_slot_operations_derived_r1/inputs.json",
+    "sha256": "5f86f5c3f6af81694cbb24a597c27880b5cc5b27cfef5dcc647bdf6f4ee86cbf"
+  },
+  "original_observe_code_filename": "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v4-controls-a0c846c577cc-v1/source/tests/hia_slot_operations_observer.py",
+  "original_observe_code_firstlineno": 261,
+  "profiled_case_count": 8,
+  "program_sha256": "0fb3db0e15dd8f1562fba85e49f20541c1e901a17df98a4f34685aa4fa5b1506",
+  "selected_cases": [
+    {
+      "fault": {
+        "event": "driver.lookup._execute",
+        "occurrence": 1,
+        "type": "AttributeError"
+      },
+      "id": "derived.base.execute-direct.outer0.event2.AttributeError",
+      "method": "_execute",
+      "outer_exception": false,
+      "settings": {},
+      "template": "execute-direct"
+    },
+    {
+      "fault": {
+        "event": "driver.lookup.image",
+        "occurrence": 1,
+        "type": "TypeError"
+      },
+      "id": "derived.base.call-direct.outer1.event3.TypeError",
+      "method": "_call",
+      "outer_exception": true,
+      "settings": {},
+      "template": "call-direct"
+    },
+    {
+      "fault": {
+        "event": "driver.lookup._execute",
+        "occurrence": 2,
+        "type": "AttributeError"
+      },
+      "id": "derived.base.snapshot-present.outer1.event14.AttributeError",
+      "method": "snapshot",
+      "outer_exception": true,
+      "settings": {},
+      "template": "snapshot-present"
+    },
+    {
+      "fault": {
+        "event": "map.current.getitem.epoch",
+        "occurrence": 1,
+        "type": "TypeError"
+      },
+      "id": "derived.base.conditional.outer0.event25.TypeError",
+      "method": "conditional",
+      "outer_exception": false,
+      "settings": {},
+      "template": "conditional"
+    },
+    {
+      "fault": {
+        "event": "map.evaluation.getitem.planned_workload_complete",
+        "occurrence": 1,
+        "type": "MemoryError"
+      },
+      "id": "derived.base.evaluation.outer0.event12.MemoryError",
+      "method": "admit_evaluation",
+      "outer_exception": false,
+      "settings": {},
+      "template": "evaluation"
+    },
+    {
+      "fault": {
+        "event": "map.current.getitem.epoch",
+        "occurrence": 1,
+        "type": "ValueError"
+      },
+      "id": "derived.base.adopt-absent.outer0.event33.ValueError",
+      "method": "adopt",
+      "outer_exception": false,
+      "settings": {},
+      "template": "adopt-absent"
+    },
+    {
+      "fault": {
+        "event": "driver.lookup._begin",
+        "occurrence": 1,
+        "type": "KeyboardInterrupt"
+      },
+      "id": "derived.base.adopt-active.outer0.event40.KeyboardInterrupt",
+      "method": "adopt",
+      "outer_exception": false,
+      "settings": {},
+      "template": "adopt-active"
+    },
+    {
+      "fault": {
+        "event": "map.args.getitem.target_slot",
+        "occurrence": 3,
+        "type": "RuntimeError"
+      },
+      "id": "derived.base.adopt-active.outer1.event93.RuntimeError",
+      "method": "adopt",
+      "outer_exception": true,
+      "settings": {},
+      "template": "adopt-active"
+    }
+  ]
+}

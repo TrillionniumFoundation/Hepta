@@ -1,0 +1,15 @@
+{
+  "host": "pocket4",
+  "executable": "/home/alex/HeptaRuntimeTasks/hia-f29-core-source-integration-fix-a0c846c577cc-v1/original393-venv-v1/venv/bin/python",
+  "args": [
+    "-I",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport subprocess,json,hashlib,sys\nb=Path('/home/alex/HeptaRuntimeTasks/hia-f31-source49-git-get-diagnostic-a0c846c577cc-v1');b.mkdir(mode=0o700,exist_ok=False)\np=subprocess.run(['/usr/bin/gh','api','repos/TrillionniumFoundation/Hepta/git/blobs/5a02a1f981e456979ab0f51a3faa04e165c7b5f0'],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=60,check=False)\nfor name,raw in [('stdout.bin',p.stdout),('stderr.bin',p.stderr)]:\n with (b/name).open('xb') as f:assert f.write(raw)==len(raw)\nr={'returncode':p.returncode,'stdout_bytes':len(p.stdout),'stdout_sha256':hashlib.sha256(p.stdout).hexdigest(),'stderr_bytes':len(p.stderr),'stderr_sha256':hashlib.sha256(p.stderr).hexdigest(),'stderr_text':p.stderr.decode('utf-8','replace'),'scope':'subsequent read-only transport observation; not retroactive original error classification'}\nraw=(json.dumps(r,indent=2,sort_keys=True)+'\\n').encode();(b/'report.json').write_bytes(raw);print(raw.decode(),end='')\n"
+  ],
+  "cwd": "/home/alex/HeptaRuntimeTasks",
+  "idempotency_key": "hia-f31-source49-git-get-diagnostic-a0c846c577cc-v1",
+  "cpu_quota_percent": 100,
+  "memory_max_bytes": 134217728,
+  "timeout_seconds": 90
+}
