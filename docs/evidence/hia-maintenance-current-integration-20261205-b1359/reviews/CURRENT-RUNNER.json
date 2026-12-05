@@ -1,0 +1,51 @@
+{
+  "schema": "hepta.hia.current-runner-provider-wiring-source-review.v1",
+  "reviewer": "root, independent of runner author",
+  "sources": {
+    "runner": {
+      "bytes": 77602,
+      "sha256": "5744c9bdbf559a64eb5e19711f622ba61e6fdcbe2e43ca3fb16d1e4a7186d4d0",
+      "git_blob": "3a40730cebb98e5e13c0c71b5ceca15ee23bbb2b"
+    },
+    "provider_admission": {
+      "bytes": 16328,
+      "sha256": "74c28a66747af0d7092bd72211efc002d5dc443518437fcb47665b783cc378a8",
+      "git_blob": "3d13c4c99b93a29ecbe515347b1e7d8c6bbbe722"
+    },
+    "actual_provider": {
+      "bytes": 19191,
+      "sha256": "c0d9af313c16bede31aed53797a8590af0167a8cc519aab110a140977ad7a15d",
+      "git_blob": "977527379e9204fd3f8c803a38fd17c0f11bc9f2"
+    }
+  },
+  "scope": "Read the new current-profile, normal environment, parent/provider calls, earlier calibration turn readback, and original owner/terminal accounting wiring; source review only.",
+  "checks": {
+    "current_profile_requires_frozen": true,
+    "original_budget_kept": true,
+    "ordinary_environment_inherited": true,
+    "no_secret_environment_owner_copy": true,
+    "actual_new_parent_entry": true,
+    "actual_new_provider_entry": true,
+    "provider_constructor_matches_actual": true,
+    "actual_turn_reader_for_calibration": true,
+    "same_arm_settled_calibrations": true,
+    "known_failed_calibration_costs_not_zeroed": true,
+    "original_owner_not_restarted": true,
+    "terminal_admission_inside_owner": true
+  },
+  "findings": [],
+  "conclusions": [
+    "The runner's new provider and readback calls match the actual admission module signatures and the final provider constructor.",
+    "The observed normal client environment is inherited and checked before/after the owned cell; it is not a substitute HOME or copied credential configuration.",
+    "The complete historical protocol remains separately pinned. The new profile requires FROZEN; the current delivered DRAFT profile must not launch a formal cell.",
+    "Earlier calibration tasks are required to be same-arm, settled, public and with no earlier calibration input. New-layout full turn evidence is used; failed settled costs remain charged.",
+    "The original absolute owner interval is supplied to current parent/provider admission and checked after terminal reads. Preparation outside the owner is separately reported without extending cell time."
+  ],
+  "limits": [
+    "No model, native build, parent qualification, heldout task, calibration or full study cell was executed by this review.",
+    "This review does not authenticate any real provider-selection observation or actual current parent; those require their original evidence.",
+    "Full runner controls and author whole-inverse proof remain the author's separate evidence; this source review does not claim to re-execute them.",
+    "Legacy submissions, audit and cost-consumer schemas are not admitted merely because this current runner exists; explicit current consumers remain necessary."
+  ],
+  "source_outcome": "No new blocking issue in the reviewed wiring; executable study remains DRAFT and externally authentication-blocked."
+}

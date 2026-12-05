@@ -1,0 +1,131 @@
+{
+  "schema": "hepta.hia.current-maintenance-parent-independent-source-review.v1",
+  "reviewed": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "source_prelude": {
+      "git_blob": "8ecf7bcf4819cf344aef8a7847209caf906a306a",
+      "bytes": 19978
+    },
+    "parent": {
+      "git_blob": "3550e0d4362d826507a942e54da82781d70a031a",
+      "bytes": 49320
+    },
+    "unchanged_primitives": {
+      "git_blob": "54305dc8963e9e96bdf68cc9f49a819d33cfe646",
+      "bytes": 58124
+    },
+    "runtime_scope": {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "git_blob": "f3c1e2715558045b45bc7613c114b3c7982327a7",
+      "bytes": 37271
+    },
+    "actual_producer_sources": [
+      {
+        "path": "tests/hia_current_rust_native_campaign.py",
+        "git_blob": "e33bff84263075d2487a2212f9af5666389304bf",
+        "bytes": 24905
+      },
+      {
+        "path": "tests/hia_current_rust_native_acceptance.py",
+        "git_blob": "d7ae780b6e63ce2eaf3cacc72fb2e63ec49a52a6",
+        "bytes": 35682
+      },
+      {
+        "path": "tests/hia_current_native_campaign.py",
+        "git_blob": "850d63ed02cedaa8240e5226f194ad2945cd2c5d",
+        "bytes": 18581
+      },
+      {
+        "path": "tests/hia_current_native_acceptance.py",
+        "git_blob": "e6a8169e0797ae327bd1524d0e0e4268529d40be",
+        "bytes": 58642
+      },
+      {
+        "path": "tests/hia_current_native_lifecycle.py",
+        "git_blob": "1373b4eecb2b1b7225d6cf2bc8803a2744f385a2",
+        "bytes": 68061
+      },
+      {
+        "path": "tests/hia_current_bootstrap_distribution.py",
+        "git_blob": "2f4ba681636383903b7b97d9d13df6df209538a0",
+        "bytes": 45614
+      }
+    ]
+  },
+  "active_runtime": {
+    "commit": "02ca73452afaaff55dbdd0d33f293ba08d61adc1",
+    "run_id": 47475966133,
+    "source_unchanged": true,
+    "still_no_complete_parent_result": true
+  },
+  "review_method": "Complete fixed Git blobs retrieved; relevant complete definitions and caller/source schemas read. Mechanical complete forward/inverse string relations below executed in the analysis tool only. No module import, subprocess qualification, test replay, native call, model request or Runtime worktree traversal.",
+  "resolved_findings": [
+    {
+      "issue": "Original lifecycle producer reads src/mcp/runtime/jobs.rs, absent from the selected Runtime execution inventory.",
+      "old_parent": "ef6079b648553fc74bace8799601e7a881f0224f",
+      "resolution": "Explicit original-lifecycle-jobs-source-v1 captures only that fixed path from the current complete Git metadata. Complete bytes are read through nofollow ancestry, regular mode0644/single-link/owner/size gates; Git blob, SHA256 and nine physical fields are retained. Its public method has no arbitrary path parameter and rechecks before/after. The ordinary ScopedPhysical permitted domain is unchanged and still rejects jobs.rs.",
+      "qualification_granted": false
+    },
+    {
+      "issue": "Prelude returned the initial selected Runtime binding after later Git metadata and lifecycle reads, leaving a concrete terminal replacement window.",
+      "old_prelude": "86edac3c47f1bb8bb739e5554efb204544e31457",
+      "resolution": "New _seal_physical_domains runs after all Git and auxiliary full reads. It requires exactly module.SELECTED_PATHS, reopens each original nofollow ancestor via the pinned module and compares original nine-field leaf identities, then seals the one separately declared jobs.rs leaf and its ancestor identities. No new file contents are added to SourceScope; no metadata call follows the shared physical seal.",
+      "relation": {
+        "complete_forward_equal": true,
+        "complete_inverse_equal": true,
+        "edits": [
+          {
+            "before": "",
+            "after": "def _seal_physical_domains(module, runtime, selected, lifecycle_file):\n    \"\"\"Stat both declared domains after every Git and full-byte auxiliary read.\"\"\"\n    require(type(selected.get(\"files\")) is dict and type(selected.get(\"directories\")) is dict\n            and set(selected[\"files\"]) == set(module.SELECTED_PATHS),\n            \"exact previously captured selected Runtime terminal domain\")\n    directories = deepcopy(selected[\"directories\"])\n    for name in module.SELECTED_PATHS:\n        descriptors = module._parent(runtime, name, directories)\n        try:\n            current = os.stat(name.rsplit(\"/\", 1)[-1], dir_fd=descriptors[-1], follow_symlinks=False)\n            require(stamp(current) == selected[\"files\"][name][\"physical\"],\n                    \"selected Runtime file changed before supplemental terminal boundary\")\n        finally:\n            for descriptor in reversed(descriptors):\n                os.close(descriptor)\n    path = runtime / LIFECYCLE_SOURCE_PATH\n    descriptor, ancestry = _parent(path)\n    try:\n        current = os.stat(path.name, dir_fd=descriptor, follow_symlinks=False)\n        require(stamp(current) == lifecycle_file[\"physical\"] and ancestry == lifecycle_file[\"ancestors\"],\n                \"fixed lifecycle source changed before shared terminal boundary\")\n    finally:\n        os.close(descriptor)\n\n\n",
+            "anchor": "def _capture_binding("
+          },
+          {
+            "before": "",
+            "after": "    _seal_physical_domains(module, roots[\"runtime\"], current, lifecycle_file)\n"
+          },
+          {
+            "before": "",
+            "after": "        \"both_declared_domains_physically_sealed_after_last_metadata\": True,\n"
+          }
+        ]
+      },
+      "qualification_granted": false
+    },
+    {
+      "issue": "Parent module description claimed only SourceScope physical reads after adding the supplemental file.",
+      "old_parent": "deae525f809deae7c66baa97e251c401c238f136",
+      "resolution": "Final module documentation explicitly names both disjoint domains. Every byte from the future import through EOF is unchanged from deae525."
+    }
+  ],
+  "verified_source_connections": [
+    "Canonical, distinct F/D/R source identities and directional root boundary precede full Hepta reads; nested sibling F/D under Runtime remain allowed without covering tracked Runtime files.",
+    "primitives.source_inventory is used only for the two Hepta roots. The Runtime inventory comes directly from the live fixed SourceScope. CapturedSourceLoaders receives those two complete Hepta inventories and only the selected Runtime inventory.",
+    "Only the named pure primitive helper functions are called. Their historical admit_parent, _read_parent and _observe entry points are not called.",
+    "The modern thirteen-file current distribution reader is invoked with separate F and D, both exact commits and the actual Runtime commit. It returns no execution qualification and is repeated at terminal readback.",
+    "Complete outer/native/acceptance/lifecycle/Rust reports, same selected scope, catalogs and source identities are connected. current_rust_result uses the actual v2 schema and declared scope terminal key.",
+    "Four capture_owned argv sequences, original timeouts, PID/returncode/automatic_retry/timed_out/elapsed_ns and complete command JSON/stdout/stderr are checked against the actual current producer. elapsed_ns is the producer's integer field.",
+    "Both public default cases deliberately use the same admitted omitted cold report/compiler; this matches the producer's qualified_first_cold_reused requirement for explicit-false.",
+    "Complete private Rust release archive and deployment files, two native package/depot member sets, installed rebuild, nineteen roles, Worker store, installation receipt/trace and retained installed images are reread.",
+    "Lifecycle watched jobs.rs now uses the fixed supplemental bytes, and both original launch/cancel qualifier reports compare against that same SHA256.",
+    "All original native/Rust/lifecycle durable request, terminal witness and complete stream records are read via the unchanged pure helpers. All eleven tool schemas/list pages and three original Rust process lifetimes remain required.",
+    "Every repeated parent read spends the original caller's 180 second absolute interval; the one cleanup end is capped by original deadline plus3. No new model/business request is started."
+  ],
+  "mechanical_parent_relation": {
+    "baseline": "ef6079b648553fc74bace8799601e7a881f0224f",
+    "changed_top_level_definitions": [
+      "lifecycle_images",
+      "_read_parent"
+    ],
+    "all_other_top_level_definitions_complete_equal": true,
+    "scoped_physical_class_complete_equal": true,
+    "final_doc_only_parent_change_complete_equal": true
+  },
+  "limits": [
+    "This is an independent source review, not actual parent admission or performance qualification.",
+    "Author-reported old failing terminal-window control, new stable/replacement controls and prior51 controls were not repeated by this reviewer; original raw control artifacts were not available after the author's local environment went offline.",
+    "No full Runtime worktree scan or content read of any unselected Runtime path was performed. Full Git metadata identity and physical selected-domain observations are different scopes.",
+    "Physical seals are observations, not a filesystem lock. The full original job/release/cold/installation bytes must still exist for a real parent to qualify.",
+    "Active R4 isolated Rust testing remains separate. No successful release/native/MCP/recovery/business45/artifact26 result is inferred here."
+  ],
+  "conclusion": "No remaining blocking source finding in the reviewed current-parent and supplemental-source connection after the two explicit corrections."
+}
