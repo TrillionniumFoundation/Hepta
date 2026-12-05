@@ -105,6 +105,17 @@ def _sources(plan, files):
     return study, refs
 
 
+def _normal_environment(plan, files):
+    """Capture the existing normal-client observation, without replacing HOME."""
+    environment, observation = runner.inherited_normal_environment(plan["provider"])
+    ref = plan["provider"]["normal_environment"]
+    captured = files.capture(ref["path"], ref)
+    require(same(captured, observation["reference"])
+            and same(files.rows[ref["path"]]["physical"], observation["physical"]),
+            "normal-client environment observation changed during physical capture")
+    return environment, observation
+
+
 def learner_argv(executable_reference, study_root, plan_reference, cell_id):
     """Exact current CLI; no replacement arguments or historical entry point."""
     require(type(cell_id) is str and cell_id, "one original current cell required")
@@ -137,8 +148,18 @@ class Coordinator(shared.Coordinator):
         value = shared.Coordinator.snapshot.fget(self)
         value["schema"] = SCHEMA
         value["current_profile"] = deepcopy(self._plan["current_profile"])
+        value["normal_environment_observation"] = deepcopy(self._normal_environment)
         value["actual_F_D_R_parent_admission_is_still_required"] = True
         return value
+
+    def _before_dispatch(self, observer_interval):
+        observer = super()._before_dispatch(observer_interval)
+        environment, observation = _normal_environment(self._plan, self._files)
+        require(same(environment, self._environment) and same(observation, self._normal_environment),
+                "original normal-client environment or its physical observation changed")
+        require(time.monotonic_ns() < observer["deadline_ns"],
+                "readonly original environment admission expired")
+        return observer
 
     def dispatch_next(self, *, observer_interval):
         """Dispatch exactly one original current CLI under its original owner."""
@@ -152,7 +173,7 @@ class Coordinator(shared.Coordinator):
                 episode = "cell." + str(index).zfill(2) + "." + sha256(row["cell_id"].encode()).hexdigest()[:16]
                 intent = {"schema": SCHEMA, "cell": {k: row[k] for k in
                     ("index", "task_index", "within_task_index", "cell_id", "arm", "phase", "public", "calibration")},
-                    "argv": argv, "cwd": str(self._study.root), "env": deepcopy(runner.ENVIRONMENT),
+                    "argv": argv, "cwd": str(self._study.root), "env": deepcopy(self._environment),
                     "plan": self._plan_ref, "study": self._plan["study"], "clock": self._clock,
                     "episode_id": episode, "observer": self._identity,
                     "original_budget": deepcopy(runner.BUDGET), "dispatch_attempt": 1,
@@ -162,7 +183,7 @@ class Coordinator(shared.Coordinator):
                 require(time.monotonic_ns() < observer["deadline_ns"],
                         "readonly preflight expired before original dispatch")
                 self._caller = boundary.start_original_caller(namespace=self._root / "callers",
-                    episode_id=episode, argv=argv, cwd=self._study.root, env=deepcopy(runner.ENVIRONMENT),
+                    episode_id=episode, argv=argv, cwd=self._study.root, env=deepcopy(self._environment),
                     plan_reference=deepcopy(self._plan_ref), source_references=deepcopy(self._sources),
                     expected_outputs=())
                 require(type(self._caller) is boundary.OriginalCaller, "original launch did not return its live handle")
@@ -244,6 +265,7 @@ def open_coordinator(plan_path, expected_plan_sha256, *, namespace, observer_int
     files = boundary._OriginalFiles()
     plan_ref = files.capture(path, {"path": str(path), **boundary.pin(raw), "mode": stat.S_IMODE(stamp[2])})
     study, sources = _sources(plan, files)
+    environment, normal_environment = _normal_environment(plan, files)
     require(time.monotonic_ns() < observer["deadline_ns"], "original readonly current admission expired")
     clock, identity = shared._clock_and_process()
     require(sha256(observer["boot_id"].encode()).hexdigest() == clock["boot_sha256"], "original observer boot changed")
@@ -274,6 +296,7 @@ def open_coordinator(plan_path, expected_plan_sha256, *, namespace, observer_int
         value._root, value._root_physical = root, shared._directory(root)
         value._plan, value._plan_ref, value._study, value._sources = plan, plan_ref, study, sources
         value._files, value._guard, value._executable = files, guard, executable_ref
+        value._environment, value._normal_environment = environment, normal_environment
         value._clock, value._identity = clock, identity
         value._rows, value._next, value._pending = shared._new_rows(schedule), 0, None
         value._caller, value._terminal, value._halted, value._completed = None, None, None, False

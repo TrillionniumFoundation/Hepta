@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "<string>", line 15, in <module>
+    files.check()
+    ~~~~~~~~~~~^^
+  File "/home/qq/hia-p1-current-consumers-7be5b2c0120d-20261205/source/tools/hia_maintenance_caller_boundary.py", line 162, in check
+    require(read_regular(Path(path)) == (row["raw"], row["physical"]),
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "captured original bytes or physical identity changed")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-p1-current-consumers-7be5b2c0120d-20261205/source/tools/hia_maintenance_caller_boundary.py", line 46, in require
+    raise MeasurementUnsettled("E_HIA_CALLER_MEASUREMENT: " + message)
+tools.hia_maintenance_caller_boundary.MeasurementUnsettled: E_HIA_CALLER_MEASUREMENT: captured original bytes or physical identity changed

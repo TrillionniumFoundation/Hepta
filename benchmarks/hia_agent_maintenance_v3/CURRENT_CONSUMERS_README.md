@@ -312,3 +312,26 @@ and final unobserved measurement/join tails are reconciled. The source controls
 do not substitute for those receipts. The current coordinator supplies the
 separate source entry point, while its positive parent-qualified forty-cell
 execution and all external coverage obligations remain unexecuted.
+
+## Preserve the actual normal client environment
+
+The current coordinator now obtains the existing allowed environment through the
+same `inherited_normal_environment` reader as the current runner. It retains the
+complete original observation and its file identity and checks both again before
+each dispatch. The actual child receives that admitted projection, including the
+existing HOME/CODEX_HOME when present. No HOME is invented or changed and no
+credential file is read. Unknown credential environment keys still refuse.
+
+The previous current coordinator passed the historical minimal environment. A
+real short child reproduced its refusal because HOME was missing; a second
+child inherited the original allowed environment and passed. A changed LANG and
+a same-byte replacement of the original observation both refused. These are
+neutral provider-record development controls, with no native account client,
+model, qualified parent or maintenance study. Together with the earlier controls,
+65 tests passed in 4.345 seconds on ai395. The complete result, raw streams and
+actual original control files are retained under
+`docs/evidence/hia-current-consumers-20261205-7be5/current-environment/`.
+
+The actual F/D/R parent, complete source qualification, tracked FROZEN protocol,
+private assessment and whole-study economic coverage remain mandatory. These
+controls do not advance those gates or authorize a study.
