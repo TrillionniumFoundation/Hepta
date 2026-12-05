@@ -1013,6 +1013,7 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/test_hia_solver_environment.py',
     'tools/capture_hia_native_preparation_products.py',
     'tests/test_hia_native_preparation_products.py',
     'tools/export_hia_native_cold_bootstrap.py',

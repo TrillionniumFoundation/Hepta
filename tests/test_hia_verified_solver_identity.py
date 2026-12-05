@@ -1,6 +1,7 @@
 """Actual import/load controls prevent a proof from claiming replacement Z3 bytes."""
 from __future__ import annotations
 
+from importlib import metadata
 import importlib.util
 from pathlib import Path
 import shutil
@@ -16,6 +17,9 @@ from tests.hia_verified_isolated_package import copy_verified_native_resources
 
 ROOT = Path(__file__).resolve().parents[1]
 SOLVER = Path(importlib.util.find_spec("z3").origin).resolve().parent
+SOLVER_DISTRIBUTION = metadata.distribution("z3-solver")
+SOLVER_METADATA = Path(SOLVER_DISTRIBUTION.locate_file(
+    "z3_solver-" + SOLVER_DISTRIBUTION.version + ".dist-info"))
 PRELUDE = r'''
 import ctypes, hashlib, importlib, json, os, py_compile, shutil, sys, types
 from pathlib import Path
@@ -62,6 +66,13 @@ class VerifiedSolverIdentityTests(unittest.TestCase):
             copy_verified_native_resources(ROOT, root)
             copy_selected_machine_proof_sources(ROOT, root / "hepta")
             shutil.copytree(SOLVER, root / "z3", ignore=shutil.ignore_patterns("__pycache__"))
+            # Complete installation admission includes the original wheel
+            # metadata, even when this fixture isolates the executed binding.
+            shutil.copytree(SOLVER_METADATA, root / SOLVER_METADATA.name)
+            # A sealed source installation may be read-only. Only this private
+            # copy is writable for the existing deliberate mutation controls.
+            for path in (root / "z3", *(root / "z3").rglob("*")):
+                path.chmod(path.stat().st_mode | 0o200)
             result = subprocess.run([sys.executable, "-I", "-B", "-c",
                                      PRELUDE + textwrap.dedent(source), str(root), str(ROOT)],
                                     capture_output=True, text=True, timeout=60)

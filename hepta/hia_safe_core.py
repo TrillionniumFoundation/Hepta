@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from .hia_loaded_source import loaded_checker_identity, loaded_source_identity
 from .hia_verified_input_identity import INPUT_SOURCE_FILES, bind_input_execution
-from .hia_solver_identity import solver_identity as _loaded_solver_identity
+from .hia_solver_identity import VerifiedSolverRejected
 
 from hashlib import sha256
 import importlib
@@ -107,6 +107,7 @@ CHECKER_SOURCE_FILES = (
     "hia_safe_core.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
     "hia_program.py", "hia_opcodes.py", "hia_capability_flow.py", "hia_schema.py",
     "hia_json_preflight.py", "elf_shared_abi.py", "hia_solver_identity.py",
+    "hia_solver_environment.py", "hia_loaded_source.py",
 ) + INPUT_SOURCE_FILES
 
 
@@ -158,6 +159,10 @@ class SafeCoreRejected(ValueError):
         self.validation = validation
 
 
+class _SafeCoreSolverRejected(SafeCoreRejected, VerifiedSolverRejected):
+    """Preserve scoped agent rejection and the native solver-custody boundary."""
+
+
 def require(condition, message):
     if not condition:
         raise SafeCoreRejected(message)
@@ -168,12 +173,17 @@ def _source_identity():
              "hia_program.py", "hia_opcodes.py", "hia_capability_flow.py", "hia_schema.py",
              "hia_json_preflight.py", "hia_program_native.py", "hia_machine_x64.py",
              "hia_machine_elf.py", "hia_native_byte_abi.py", "elf_shared_abi.py",
-             "hia_verified_image.py", "hia_solver_identity.py")
+             "hia_verified_image.py", "hia_solver_identity.py", "hia_solver_environment.py",
+             "hia_loaded_source.py")
     return loaded_source_identity(__name__, names + INPUT_SOURCE_FILES)
 
 
 def _solver_identity(z):
-    return _loaded_solver_identity(z, expected_version=PINNED_Z3_VERSION)
+    from .hia_solver_environment import SolverEnvironmentError, solver_identity
+    try:
+        return solver_identity(z)
+    except SolverEnvironmentError as exc:
+        raise _SafeCoreSolverRejected(str(exc) + "; no proof result") from exc
 
 
 class _MemoryReductionUnavailable(Exception):
@@ -1243,10 +1253,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         timeout_ms = (deadline - time.monotonic_ns()) // 1_000_000
         require(timeout_ms > 0, "validation deadline expired; no completed proof")
     try:
-        z = importlib.import_module("z3")
+        from .hia_solver_environment import load_pinned_solver_with_identity
+        z, solver_identity = load_pinned_solver_with_identity()
     except ImportError as exc:
-        raise SafeCoreRejected("pinned z3-solver is unavailable; no proof result") from exc
-    solver_identity = _solver_identity(z)
+        raise _SafeCoreSolverRejected("pinned z3-solver is unavailable; no proof result: " + str(exc)) from exc
     retained = None
     if query_directory is not None:
         retained = Path(query_directory).absolute()

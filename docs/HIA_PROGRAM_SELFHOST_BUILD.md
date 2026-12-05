@@ -41,11 +41,20 @@ hia build /absolute/program.core.hepta \
   --output /absolute/existing-output-directory/program.o
 ```
 
+The ordinary `build` action reads Core JSON. To use textual HIA assembly,
+first import it through the separate assembly action, then build the resulting
+Core file with the pinned compiler arguments above:
+
+```sh
+hia import-assembly /absolute/program.asm.hepta \
+  --output /absolute/program.core.hepta
+```
+
 The selected executable accepts primitive Core v6 through v9 JSON, with scalar
-exports. The hosted build entry also accepts canonical composite v1 through v4 through the
-explicit complete HIA lowering owners described below. Use `hia import-assembly`
-to convert assembly source to Core JSON before building. Native compilation receives canonical Core JSON with the
-exact chosen scalar export list. Output must be a new pathname under an
+exports. The hosted build entry also accepts canonical composite v1 through v4
+through the explicit complete HIA lowering owners described below. Native
+compilation receives canonical Core JSON with the exact chosen scalar export
+list. Output must be a new pathname under an
 existing directory; existing files, dangling symlinks, and parent symlinks are
 refused. No compiler is selected from an environment variable, discovered
 through `PATH`, or substituted when this selection fails. Both manifest
