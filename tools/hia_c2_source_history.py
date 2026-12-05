@@ -13,11 +13,11 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = "tests/fixtures/hia_c2_source_history/successor_v1.json"
-FIXTURE_PIN = (16247, '84a890f01042b2aba27ed918f06d50e8a16358181beb87f764db9f677a32c03e')
+FIXTURE_PIN = (17432, '694f962de42e2eccb1fb840ff69322606ec470d3a8d6d459d19f3b7239893cb4')
 SCHEMA = "hepta.hia.c2-source-history.v1"
 HISTORICAL_COMMIT = "150231d03a58f2ecbc39ead56319219a6652c3df"
-PHYSICAL_BASE_COMMIT = "f1254cf7c6787ea2a44721d715a8349064ae7c5c"
-REVISION = "source-phase-framing-owned-preparation-products-recipes-and-core-v4"
+PHYSICAL_BASE_COMMIT = "47e2aaec97751c6d0ddd50df68b1984b81263e14"
+REVISION = "source-phase-framing-owned-preparation-products-recipes-core-readback-v5"
 PREPARATION = "tools/hia_native_cold_prepare.py"
 METADATA = "docs/HIA_NATIVE_SELFHOST_METADATA.json"
 FRONTEND_PROFILE = "tools/hia_front_inline_c2_profile.py"
@@ -67,8 +67,7 @@ IDENTITIES = {'tools/hia_native_cold_prepare.py': ((12785,
                                                          '8a68436c93568690577d44e597eeb267d052521ba509d5ceacc2774b3563fe6c')),
  '.github/workflows/hia-front-word-c2-cold-profile.yml': ((20097,
                                                            '1f3762c2a27eccbeaab2e3399fb78fbefdaae8e0936bbe0ae32f5fe80a64481c'),
-                                                          (20913,
-                                                           'c285dddf92d8db085f4bca5018c407b6a8ee98ea4a9ba3bc07827c8d5ebe2845')),
+                                                          (21714, 'ec85fc7b1b34b0c2304cf053c292a13ab8019d59789ad09b872e5f20689ffaef')),
  'tests/test_hia_front_word_c2_workflow.py': ((18911,
                                                '24196bcca29ae7dbec8ec0898f7c189e7f1fd9157f7648a9216a1509d8de1cc0'),
                                               (19115,

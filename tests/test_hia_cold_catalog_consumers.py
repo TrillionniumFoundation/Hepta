@@ -4,8 +4,12 @@ import ast
 import copy
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
+import tempfile
+import textwrap
 import unittest
+from unittest.mock import patch
 
 from tools import export_hia_native_cold_bootstrap as exporter
 from tools import read_hia_exec_release as reader
@@ -269,6 +273,112 @@ class ColdCatalogConsumerTests(unittest.TestCase):
         for name in paths:
             self.assertEqual(SOURCE_FILES.count(name), 1)
             self.assertTrue((ROOT / name).is_file())
+
+
+class CurrentCompilerReadbackTests(unittest.TestCase):
+    """Actual source admission and synthetic checks of the unchanged image loop.
+
+    The synthetic bytes exercise only each comparison in the original loop.
+    They are never a compiler artifact or a cold qualification receipt.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = (ROOT / history.COLD_WORKFLOW).read_bytes()
+        cls.code = textwrap.dedent(cls.workflow.decode().split(
+            "          python -I -B - <<'PY_READBACK'\n", 1)[1].split(
+                '          PY_READBACK\n', 1)[0])
+        body = ast.parse(cls.code).body
+        budget = statement("assert cold['qualification_wall_limit_seconds'] == 180 "
+                           "and cold['cleanup_wall_limit_seconds'] == 3")
+        before, = (i for i, node in enumerate(body) if dump(node) == dump(budget))
+        after, = (i for i, node in enumerate(body) if isinstance(node, ast.For))
+        cls.identity_nodes = body[before + 1:after]
+        cls.image_loop = body[after]
+        cls.declaration = (ROOT / 'docs/HIA_NATIVE_NDU_RANK_BUILD.json').read_bytes()
+        cls.source = (ROOT / 'examples/hia_bootstrap/selfhost.hepta').read_bytes()
+
+    def expectation(self, declaration=None, source=None):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'docs').mkdir()
+            (root / 'examples/hia_bootstrap').mkdir(parents=True)
+            (root / 'docs/HIA_NATIVE_NDU_RANK_BUILD.json').write_bytes(
+                self.declaration if declaration is None else declaration)
+            (root / 'examples/hia_bootstrap/selfhost.hepta').write_bytes(
+                self.source if source is None else source)
+            namespace = {'Path': Path, 'sha256': sha256, 'json': json, 'os': os}
+            with patch.dict(os.environ, {'GITHUB_WORKSPACE': str(root)}):
+                exec(compile(ast.Module(body=copy.deepcopy(self.identity_nodes), type_ignores=[]),
+                             'actual-current-readback-source-admission', 'exec'), namespace)
+            return namespace['expected']
+
+    def test_actual_source_uses_the_preexisting_complete_compiler_declaration(self):
+        self.assertEqual((len(self.declaration), sha256(self.declaration).hexdigest()),
+                         (18096, 'd8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76'))
+        self.assertEqual((len(self.source), sha256(self.source).hexdigest()),
+                         (474309, '658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e'))
+        expected = json.loads(self.declaration)['current_construction']['compiler']
+        self.assertEqual(expected, {'bytes': 645560,
+            'sha256': '0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2'})
+        self.assertEqual(self.expectation(), expected)
+
+    def test_unknown_truncated_extended_and_same_length_sources_are_refused(self):
+        variants = (self.source[:-1], self.source + b'\n',
+                    bytes([self.source[0] ^ 1]) + self.source[1:])
+        for source in variants:
+            with self.subTest(sha256=sha256(source).hexdigest()), self.assertRaises(AssertionError):
+                self.expectation(source=source)
+
+    def test_changed_or_resigned_declarations_cannot_supply_the_expected_image(self):
+        changed_source = self.source + b'\n'
+        resigned_source = json.loads(self.declaration)
+        resigned_source['source_files']['examples/hia_bootstrap/selfhost.hepta'] = sha256(changed_source).hexdigest()
+        changed_image = json.loads(self.declaration)
+        changed_image['current_construction']['compiler'] = {'bytes': 1, 'sha256': '0' * 64}
+        variants = ((self.declaration + b'\n', self.source),
+                    (encoded(changed_image), self.source),
+                    (encoded(resigned_source), changed_source))
+        for declaration, source in variants:
+            with self.subTest(sha256=sha256(declaration).hexdigest()), self.assertRaises(AssertionError):
+                self.expectation(declaration=declaration, source=source)
+
+    def test_every_other_original_workflow_byte_and_all_limits_are_unchanged(self):
+        lines = self.code.splitlines(keepends=True)
+        identity = ''.join(lines[self.identity_nodes[0].lineno - 1:self.identity_nodes[-1].end_lineno])
+        physical = ''.join('          ' + line for line in identity.splitlines(keepends=True)).encode()
+        prior = ("          expected = {'bytes': 641344, 'sha256': "
+                 "'acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9'}\n").encode()
+        self.assertEqual(self.workflow.count(physical), 1)
+        restored = self.workflow.replace(physical, prior, 1)
+        self.assertEqual((len(restored), sha256(restored).hexdigest()),
+                         (20913, 'c285dddf92d8db085f4bca5018c407b6a8ee98ea4a9ba3bc07827c8d5ebe2845'))
+
+    def test_unchanged_generation_loop_checks_each_complete_image_and_chain_pin(self):
+        compiler = b'synthetic image-loop data only; no native qualification\x00'
+        expected = {'bytes': len(compiler), 'sha256': sha256(compiler).hexdigest()}
+        program = compile(ast.Module(body=[copy.deepcopy(self.image_loop)], type_ignores=[]),
+                          'unchanged-current-readback-image-loop', 'exec')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = root / 'cold-chain/cold/qualification/base'
+            base.mkdir(parents=True)
+            chain = {'generations': {name: dict(expected) for name in ('B1', 'B2', 'B3')}}
+            namespace = {'root': root, 'expected': expected, 'chain': chain, 'sha256': sha256}
+            for name in ('B1', 'B2', 'B3'):
+                (base / (name + '.flat')).write_bytes(compiler)
+            exec(program, namespace)
+            for name in ('B1', 'B2', 'B3'):
+                path = base / (name + '.flat')
+                path.write_bytes(compiler[:-1] + b'!')
+                with self.subTest(image=name), self.assertRaises(AssertionError):
+                    exec(program, namespace)
+                path.write_bytes(compiler)
+                for key, value in (('bytes', len(compiler) + 1), ('sha256', '0' * 64)):
+                    chain['generations'][name][key] = value
+                    with self.subTest(chain=name, field=key), self.assertRaises(AssertionError):
+                        exec(program, namespace)
+                    chain['generations'][name] = dict(expected)
 
 
 if __name__ == '__main__':

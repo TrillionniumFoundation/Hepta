@@ -1,8 +1,8 @@
 {
   "schema": "hepta.hia.c2-source-history.v1",
   "historical_commit": "150231d03a58f2ecbc39ead56319219a6652c3df",
-  "physical_base_commit": "f1254cf7c6787ea2a44721d715a8349064ae7c5c",
-  "revision": "source-phase-framing-owned-preparation-products-recipes-and-core-v4",
+  "physical_base_commit": "47e2aaec97751c6d0ddd50df68b1984b81263e14",
+  "revision": "source-phase-framing-owned-preparation-products-recipes-core-readback-v5",
   "qualification_granted": false,
   "records": {
     "tools/hia_native_cold_prepare.py": {
@@ -215,8 +215,8 @@
         "1f3762c2a27eccbeaab2e3399fb78fbefdaae8e0936bbe0ae32f5fe80a64481c"
       ],
       "physical": [
-        20913,
-        "c285dddf92d8db085f4bca5018c407b6a8ee98ea4a9ba3bc07827c8d5ebe2845"
+        21714,
+        "ec85fc7b1b34b0c2304cf053c292a13ab8019d59789ad09b872e5f20689ffaef"
       ],
       "hunks": [
         {
@@ -244,8 +244,14 @@
           "new_text": "          assert chain['source_count'] == 1910 and chain['qualification_nodes'] == 479890\n"
         },
         {
+          "old_offset": 17458,
+          "new_offset": 18274,
+          "old_text": "          expected = {'bytes': 641344, 'sha256': 'acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9'}\n",
+          "new_text": "          source_root = Path(os.environ['GITHUB_WORKSPACE'])\n          declaration_raw = (source_root / 'docs/HIA_NATIVE_NDU_RANK_BUILD.json').read_bytes()\n          assert {'bytes': len(declaration_raw), 'sha256': sha256(declaration_raw).hexdigest()} == {\n              'bytes': 18096, 'sha256': 'd8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76'}\n          declaration = json.loads(declaration_raw)\n          compiler_source = (source_root / 'examples/hia_bootstrap/selfhost.hepta').read_bytes()\n          assert {'bytes': len(compiler_source), 'sha256': sha256(compiler_source).hexdigest()} == {\n              'bytes': 474309, 'sha256': '658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e'}\n          assert declaration['source_files']['examples/hia_bootstrap/selfhost.hepta'] == sha256(compiler_source).hexdigest()\n          expected = declaration['current_construction']['compiler']\n"
+        },
+        {
           "old_offset": 18032,
-          "new_offset": 18848,
+          "new_offset": 19649,
           "old_text": "                    'profile': 'inline-read-guarded-word-c2-v1', 'phases': 60, 'qualification_nodes': 479882,\n",
           "new_text": "                    'profile': 'inline-read-guarded-word-c2-v1', 'phases': 60, 'qualification_nodes': 479890,\n"
         }
