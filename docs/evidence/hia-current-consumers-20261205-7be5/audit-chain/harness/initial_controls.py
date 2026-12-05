@@ -1,0 +1,16 @@
+import hashlib,json,pathlib,subprocess,sys,time
+root=pathlib.Path('/home/qq/hia-p1-current-consumers-7be5b2c0120d-20261205')
+repo=root/'source'; evidence=root/'audit-chain-initial-controls-v1'
+evidence.mkdir(mode=0o700,exist_ok=False)
+payload=json.load(sys.stdin)
+for name,text in payload.items():
+ path=repo/name; path.parent.mkdir(parents=True,exist_ok=True); path.write_text(text);path.chmod(0o644)
+pins={name:{'bytes':len((repo/name).read_bytes()),'sha256':hashlib.sha256((repo/name).read_bytes()).hexdigest()} for name in payload}
+command=[sys.executable,'-B','-m','unittest','-v','tests.test_hia_maintenance_current_submissions','tests.test_hia_maintenance_current_consumers','tests.test_hia_maintenance_current_audit_chain']
+start=time.monotonic_ns()
+result=subprocess.run(command,cwd=repo,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=40)
+(evidence/'stdout.log').write_bytes(result.stdout);(evidence/'stderr.log').write_bytes(result.stderr)
+record={'schema':'hepta.hia.development-control-observation.v1','host':'ai395','base_source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip(),'modified_source_pins':pins,'control_kind':'synthetic protocol/owners on actual files plus short actual empty-stream subprocess controls; no model/qualified parent/audit result','command':command,'started_ns':start,'ended_ns':time.monotonic_ns(),'returncode':result.returncode,'stdout':{'bytes':len(result.stdout),'sha256':hashlib.sha256(result.stdout).hexdigest()},'stderr':{'bytes':len(result.stderr),'sha256':hashlib.sha256(result.stderr).hexdigest()}}
+(evidence/'RESULT.json').write_text(json.dumps(record,sort_keys=True,indent=2)+'\n')
+print(json.dumps(record));print(result.stderr.decode())
+raise SystemExit(result.returncode)
