@@ -1,0 +1,58 @@
+"""Bounded owned diagnostic fixture controls, never native package qualification."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import time
+import unittest
+
+ROOT = Path(__file__).resolve().parent
+
+def pin(raw):
+    return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+started = time.monotonic_ns()
+outcomes = []
+for label, source, names in (
+    ("original", ROOT / "original/hia_native_package_imports.py",
+     ("test_original_failure_survives_outer_temporary_cleanup",)),
+    ("candidate", ROOT / "candidate/tools/hia_native_package_imports.py", None),
+):
+    path = ROOT / "candidate/tests/test_hia_native_package_failure_diagnostics.py"
+    spec = importlib.util.spec_from_file_location("_diagnostic_controls_" + label, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.IMPORT_SOURCE = source
+    suite = (unittest.TestSuite(module.NativePackageFailureDiagnosticsTests(name) for name in names)
+             if names is not None else unittest.defaultTestLoader.loadTestsFromTestCase(
+                 module.NativePackageFailureDiagnosticsTests))
+    begin = time.monotonic_ns()
+    with (ROOT / (label + ".stderr")).open("x", encoding="utf-8") as stream:
+        result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+    outcomes.append({
+        "label": label, "source": pin(source.read_bytes()), "tests": result.testsRun,
+        "failures": len(result.failures), "errors": len(result.errors),
+        "successful": result.wasSuccessful(), "wall_ns": time.monotonic_ns() - begin,
+        "test_log": pin((ROOT / (label + ".stderr")).read_bytes()),
+        "observations": module.CONTROLS,
+    })
+old, new = outcomes
+expected = (old["tests"] == 1 and old["failures"] == 1 and old["errors"] == 0
+            and len(old["observations"]) == 1
+            and old["observations"][0]["returncode"] == 37
+            and "original output retained at " in old["observations"][0]["failure"]
+            and old["observations"][0]["caller_record_exists_after_cleanup"] is False
+            and new["tests"] == 5 and new["failures"] == 0 and new["errors"] == 0
+            and len(new["observations"]) == 5)
+report = {"schema": "hepta.hia.source-entry-failure-relay-controls.v1",
+          "status": "PASS" if expected else "FAIL", "wall_ns": time.monotonic_ns() - started,
+          "scope": "real subprocess failure relay controls only",
+          "native_build_qualified": False, "wheel_qualified": False, "git_commands_executed": False,
+          "outcomes": outcomes}
+raw = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
+(ROOT / "control-result.json").write_bytes(raw)
+print(json.dumps({"status": report["status"], "result": pin(raw),
+                  "outcomes": [{k: v for k, v in item.items() if k != "observations"}
+                               for item in outcomes]}, sort_keys=True), flush=True)
+raise SystemExit(0 if expected else 1)

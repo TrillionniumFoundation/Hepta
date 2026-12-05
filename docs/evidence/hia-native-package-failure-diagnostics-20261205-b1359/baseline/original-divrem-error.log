@@ -1,0 +1,83 @@
+test_00_original_first_all2500_native_and_full_data_readback (tests.test_hia_vm_integer_divrem_native.VmIntegerDivRemNativeTests.test_00_original_first_all2500_native_and_full_data_readback) ... ok
+test_01_complete_original21_then_explicit_factory21 (tests.test_hia_vm_integer_divrem_native.VmIntegerDivRemNativeTests.test_01_complete_original21_then_explicit_factory21) ... ok
+test_02_all_invocation_receipt_echo_and_guard_controls (tests.test_hia_vm_integer_divrem_native.VmIntegerDivRemNativeTests.test_02_all_invocation_receipt_echo_and_guard_controls) ... ok
+test_03_actual_missing_stale_receipts_and_original_error_identity (tests.test_hia_vm_integer_divrem_native.VmIntegerDivRemNativeTests.test_03_actual_missing_stale_receipts_and_original_error_identity) ... ok
+test_04_all_manifest_image_and_fresh_source_admission_controls (tests.test_hia_vm_integer_divrem_native.VmIntegerDivRemNativeTests.test_04_all_manifest_image_and_fresh_source_admission_controls) ... ok
+test_05_all_live_derived_original_and_factory_binding_controls (tests.test_hia_vm_integer_divrem_native.VmIntegerDivRemNativeTests.test_05_all_live_derived_original_and_factory_binding_controls) ... ok
+test_06_pid_thread_scope_reentry_ticks_traps_and_stopped_owners (tests.test_hia_vm_integer_divrem_native.VmIntegerDivRemNativeTests.test_06_pid_thread_scope_reentry_ticks_traps_and_stopped_owners) ... ok
+test_07_real_installed_explicit_factory_and_no_worker_bundle_upgrade (tests.test_hia_vm_integer_divrem_native.VmIntegerDivRemNativeTests.test_07_real_installed_explicit_factory_and_no_worker_bundle_upgrade) ... ERROR
+
+======================================================================
+ERROR: test_07_real_installed_explicit_factory_and_no_worker_bundle_upgrade (tests.test_hia_vm_integer_divrem_native.VmIntegerDivRemNativeTests.test_07_real_installed_explicit_factory_and_no_worker_bundle_upgrade)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/Hepta/Hepta/tests/test_hia_vm_integer_divrem_native.py", line 326, in test_07_real_installed_explicit_factory_and_no_worker_bundle_upgrade
+    "--no-build-isolation", "--wheel-dir", str(wheel_dir), str(ordinary_wheel(ROOT, python=sys.executable))], 180)
+                                                               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Hepta/Hepta/tests/hia_distribution_fixture.py", line 313, in reference_wheel
+    raise RuntimeError('explicit reference wheel build failed:\n'
+                       + (result.stdout + result.stderr).decode(errors='replace'))
+RuntimeError: explicit reference wheel build failed:
+Processing ./source
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: hia-core
+  Building wheel for hia-core (pyproject.toml): started
+  Building wheel for hia-core (pyproject.toml): still running...
+  Building wheel for hia-core (pyproject.toml): finished with status 'error'
+Failed to build hia-core
+  error: subprocess-exited-with-error
+  
+  × Building wheel for hia-core (pyproject.toml) did not run successfully.
+  │ exit code: 1
+  ╰─> [39 lines of output]
+      Traceback (most recent call last):
+        File "<string>", line 5, in <module>
+          result=getattr(backend,r['hook'])(*r['args'],**r['kwargs'])
+        File "/tmp/hia-source-distribution-aqcec4m5/source/tools/hia_wheel_backend.py", line 137, in build_wheel
+          wheel = build(work / 'release', compiler, report)
+        File "/tmp/hia-source-distribution-aqcec4m5/source/tools/build_hia_reference_release.py", line 327, in build
+          original = build_component(output / 'component', compiler, cold_report)
+        File "/tmp/hia-source-distribution-aqcec4m5/source/tools/build_hia_default_release.py", line 486, in build
+          return run_clean_build(ROOT, output, compiler, cold_report)
+        File "/tmp/hia-source-distribution-aqcec4m5/source/tools/hia_native_package_imports.py", line 265, in run_clean_build
+          raise RuntimeError("native package captured-source entry failed; original output retained at " + str(record))
+      RuntimeError: native package captured-source entry failed; original output retained at /tmp/hia-wheel-aqj19cef/release/component.source-entry
+      Traceback (most recent call last):
+        File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 406, in <module>
+          main()
+          ~~~~^^
+        File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 381, in main
+          json_out["return_val"] = hook(**hook_input["kwargs"])
+                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 286, in build_wheel
+          return _build_backend().build_wheel(
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+              wheel_directory, config_settings, metadata_directory
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          )
+          ^
+        File "/tmp/hia-reference-distribution-mbjtbztl/source/tools/hia_wheel_backend.py", line 121, in build_wheel
+          return run_portable_hook('build_wheel',
+              [str(Path(wheel_directory).absolute()), config_settings,
+               None if metadata_directory is None else str(Path(metadata_directory).absolute())], {})
+        File "/tmp/hia-reference-distribution-mbjtbztl/source/tools/hia_native_sdist.py", line 544, in run_portable_hook
+          subprocess.run([sys.executable, "-I", "-B", "-c", code, json.dumps(request)],
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         cwd=source, env=environment, check=True)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/subprocess.py", line 578, in run
+          raise CalledProcessError(retcode, process.args,
+                                   output=stdout, stderr=stderr)
+      subprocess.CalledProcessError: Command '['/opt/hostedtoolcache/Python/3.14.10/x64/bin/python', '-I', '-B', '-c', "import json,sys\nfrom pathlib import Path\nr=json.loads(sys.argv[1]);sys.path.insert(0,r['source'])\nfrom tools import hia_wheel_backend as backend\nresult=getattr(backend,r['hook'])(*r['args'],**r['kwargs'])\nPath(r['result']).write_text(json.dumps({'result':result,'source':r['identity']})+'\\n')\n", '{"source": "/tmp/hia-source-distribution-aqcec4m5/source", "hook": "build_wheel", "args": ["/tmp/pip-ephem-wheel-cache-8cnvoyvw/wheels/86/f8/ec/ff00cba8dc058510665f76022790b5e2ee61b08f4393b7c470/tmpn3qnk4a4", {"hia.reference-wheel": "true"}, "/tmp/pip-modern-metadata-rdflv2mm/hia_core-0.3.0.dist-info"], "kwargs": {}, "result": "/tmp/hia-source-distribution-aqcec4m5/hook-result.json", "identity": {"source_marker_sha256": "14ddc2301d8f41ad39d6fc73d4322fc40e6d9acc13e9546b780824c3ce11d37a", "new_build_source_head": "8a0e3a613dd76f4d4d1e9ba92be49587b4ac550e", "origin_head": "5c3497f569949bc6ff2043a3bb0f25a5b00f226e", "historical_commit_recovered": false}}']' returned non-zero exit status 1.
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  ERROR: Failed building wheel for hia-core
+ERROR: Failed to build one or more wheels
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 266.309s
+
+FAILED (errors=1)

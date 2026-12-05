@@ -1,0 +1,134 @@
+{
+  "schema": "hepta.hia.native-package-failure-diagnostic-independent-source-review.v2",
+  "reviewed_at_utc": "2026-12-05T04:29:30Z",
+  "reviewer": "runtime_contract",
+  "scope": "Whole-source and control-source review only; no controls, subprocess, native build, model, parent qualification or target execution performed by this reviewer.",
+  "repository": "TrillionniumFoundation/Hepta",
+  "sources": {
+    "original": {
+      "git_blob": "dc3c8d9171e55863ed77165dd2c07be69b3df27e",
+      "bytes": 14253,
+      "sha256": "5ea72a6c51feebb84e6af585773a51273c001a9cf6e1ce49c67dea4e7cf4048e"
+    },
+    "previous": {
+      "git_blob": "528bee849319017d4083f4d7d94347a35a017e5b",
+      "bytes": 15827,
+      "sha256": "fb1c6fc6b9fa21d49c940124abb13cbe34621e868fbf80da3b5f3fab8fa0b491"
+    },
+    "candidate": {
+      "git_blob": "e4736abd6e9fc63cc2c78c977cb5d0eab7f7a7c5",
+      "bytes": 17169,
+      "sha256": "8fddb8763f7b50ddbce9e47ada4f1181f38d9690218fc0c8c0b1795c86d6ea2b"
+    },
+    "relation": {
+      "git_blob": "63603612cab1d63c8c276e804c770b14924a315b"
+    },
+    "controls": {
+      "git_blob": "313374e03fa5abc34d7e1a22d273d41054932b1d",
+      "bytes": 11564
+    },
+    "previous_controls": {
+      "git_blob": "b64babb3233610365597b2b61270a6176968ae90",
+      "bytes": 8993
+    },
+    "previous_review": {
+      "git_blob": "8b157e0839a49ed2348fb9d9c67ec96222efe133",
+      "bytes": 4937
+    }
+  },
+  "independently_executed_pure_string_checks": {
+    "full_candidate_forward_from_previous": true,
+    "full_previous_inverse_from_candidate": true,
+    "full_original_inverse_from_previous": true,
+    "preserved_previous_definitions": [
+      {
+        "name": "_require",
+        "equal": true
+      },
+      {
+        "name": "_physical",
+        "equal": true
+      },
+      {
+        "name": "_git",
+        "equal": true
+      },
+      {
+        "name": "_implementation",
+        "equal": true
+      },
+      {
+        "name": "_CapturedLoader",
+        "equal": true
+      },
+      {
+        "name": "CapturedImportContext",
+        "equal": true
+      },
+      {
+        "name": "active_context",
+        "equal": true
+      },
+      {
+        "name": "require_context",
+        "equal": true
+      },
+      {
+        "name": "run_clean_build",
+        "equal": true
+      }
+    ],
+    "original_physical_function_equal": true,
+    "original_success_tail_equal": true,
+    "original_five_test_method_bodies_equal": true,
+    "added_control_methods": [
+      "test_growing_diagnostic_does_not_read_beyond_initial_size",
+      "test_symlink_loop_diagnostic_does_not_replace_original_exit"
+    ],
+    "exact_edits": [
+      {
+        "before": "",
+        "after": "\ndef _failed_source_stream(path, limit=64 << 20):\n    \"\"\"Read one unchanged diagnostic snapshot, with a hard byte bound even during growth.\"\"\"\n    path = Path(path).absolute()\n    _require(path == path.resolve(strict=True), \"diagnostic path is redirected\")\n    before = path.lstat()\n    _require(stat.S_ISREG(before.st_mode) and 0 <= before.st_size <= limit,\n             \"diagnostic input is not a bounded regular file\")\n    identity = lambda value: (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,\n                              value.st_size, value.st_mtime_ns, value.st_ctime_ns)\n    fd = os.open(path, os.O_RDONLY | getattr(os, \"O_NOFOLLOW\", 0))\n    try:\n        _require(identity(os.fstat(fd)) == identity(before), \"diagnostic changed before read\")\n        chunks, remaining = [], before.st_size\n        while remaining:\n            data = os.read(fd, min(1 << 20, remaining))\n            _require(data, \"diagnostic ended before its original size\")\n            chunks.append(data)\n            remaining -= len(data)\n        _require(identity(os.fstat(fd)) == identity(before), \"diagnostic changed during read\")\n        raw = b\"\".join(chunks)\n    finally:\n        os.close(fd)\n    _require(len(raw) == before.st_size and identity(path.lstat()) == identity(before),\n             \"diagnostic changed after read\")\n    return raw\n\n",
+        "position": 11625
+      },
+      {
+        "before": "raw = _physical(record / name)",
+        "after": "raw = _failed_source_stream(record / name)"
+      },
+      {
+        "before": "except (OSError, ValueError) as error:",
+        "after": "except Exception as error:"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "read_growth_bound",
+      "previous": "The original _physical helper checks only initial size, then reads to EOF; an actively growing diagnostic could consume more bytes before rejection.",
+      "resolution": "The new failure-only helper reads exactly an initial st_size budget. Each requested chunk is min(1MiB, remaining), remaining decreases by actual returned length, empty early data rejects, and no further data read occurs when remaining reaches zero. Initial size is bounded by 64MiB. Final fd and path seven-field identity and length checks reject growth or replacement. The original _physical helper is unchanged.",
+      "source_review": "resolved",
+      "control_design": "A real file begins at 16 bytes. The first real os.read returns, then the fixture appends 32768 bytes. It records the actual target fd requested/returned lengths and requires total returned <= initial size and each request <= initial size, so old read-to-EOF cannot pass by merely ending as unavailable."
+    },
+    {
+      "id": "symlink_loop_original_exit",
+      "previous": "Path.resolve(strict=True) can raise an ordinary RuntimeError for a symlink loop on the supported Python 3.12 path; the previous narrow exception tuple would allow that error to obscure the original child failure.",
+      "resolution": "Only the diagnostic stream read is wrapped in except Exception. Ordinary read/path/validation failures yield unavailable while retaining the original recorded nonzero child returncode in the returned failure JSON. BaseException subclasses KeyboardInterrupt and SystemExit are not caught.",
+      "source_review": "resolved",
+      "control_design": "An actual subprocess unlinks its stderr path and makes a self-referential symlink, exits 37, and the test requires original returncode 37 plus unavailable stderr and observed stdout after caller temporary cleanup."
+    }
+  ],
+  "preserved_behavior": [
+    "The child's returncode.json is still written before failure formatting.",
+    "Only the original nonzero return branch invokes the diagnostic helper.",
+    "Preview payload remains lossless base64: complete if at most 32KiB, otherwise first and last 16KiB with original offsets, whole observed size and SHA256.",
+    "No diagnostic snapshot is claimed to prove descendant liveness or atomic filesystem exclusion.",
+    "Original source custody, child argv, process invocation, successful result/schema/wheel/report checks and budgets are unchanged."
+  ],
+  "limitations": {
+    "controls_not_executed_by_reviewer": true,
+    "new_seven_control_outcomes_not_yet_observed": true,
+    "parent_or_native_build_qualified": false,
+    "original_first_round_old_one_fail_new_five_pass_is_separate_root_observation": true
+  },
+  "conclusion": "No remaining blocking source finding in the two reviewed failure-diagnostic repairs. Actual bounded old/new controls remain the producer's next required evidence."
+}

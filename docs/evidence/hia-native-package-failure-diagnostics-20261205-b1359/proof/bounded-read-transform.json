@@ -1,0 +1,47 @@
+{
+  "schema": "hepta.hia.wheel-source-entry-diagnostic-bound-transform.v1",
+  "base": {
+    "schema": "hepta.hia.wheel-source-entry-diagnostic-transform.v1",
+    "base_commit": "e730a4679dadbeacb78f6f651295a9bcc801d74a",
+    "source": {
+      "bytes": 14253,
+      "sha256": "5ea72a6c51feebb84e6af585773a51273c001a9cf6e1ce49c67dea4e7cf4048e",
+      "git_blob": "dc3c8d9171e55863ed77165dd2c07be69b3df27e"
+    },
+    "candidate": {
+      "bytes": 15827,
+      "sha256": "fb1c6fc6b9fa21d49c940124abb13cbe34621e868fbf80da3b5f3fab8fa0b491",
+      "git_blob": "528bee849319017d4083f4d7d94347a35a017e5b"
+    },
+    "whole_inverse_equal": true,
+    "changes": [
+      "stdlib base64 import",
+      "new bounded failure diagnostic helper",
+      "original nonzero child return branch only"
+    ],
+    "success_path_unchanged": true,
+    "budgets_unchanged": true,
+    "native_qualification_claimed": false
+  },
+  "review_blob": "8b157e0839a49ed2348fb9d9c67ec96222efe133",
+  "previous_candidate": {
+    "bytes": 15827,
+    "sha256": "fb1c6fc6b9fa21d49c940124abb13cbe34621e868fbf80da3b5f3fab8fa0b491",
+    "git_blob": "528bee849319017d4083f4d7d94347a35a017e5b"
+  },
+  "candidate": {
+    "bytes": 17169,
+    "sha256": "8fddb8763f7b50ddbce9e47ada4f1181f38d9690218fc0c8c0b1795c86d6ea2b",
+    "git_blob": "e4736abd6e9fc63cc2c78c977cb5d0eab7f7a7c5"
+  },
+  "whole_inverse_to_previous": true,
+  "original_physical_and_success_path_unchanged": true,
+  "maximum_actual_log_bytes_read": "initial st_size, no more than 64 MiB per stream; each os.read capped by remaining bytes",
+  "diagnostic_snapshot_claim": "only bytes of an unchanged file observed during this read; no descendant-liveness inference",
+  "ordinary_diagnostic_errors_preserve_original_nonzero": true,
+  "base_exceptions_not_caught": [
+    "KeyboardInterrupt",
+    "SystemExit"
+  ],
+  "native_build_qualified": false
+}

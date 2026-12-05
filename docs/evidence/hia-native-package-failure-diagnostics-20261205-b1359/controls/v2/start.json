@@ -1,0 +1,36 @@
+{
+  "audit_recorded": true,
+  "job": {
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "import hashlib,json,os\nfrom pathlib import Path\nimport subprocess,sys\nraw=sys.stdin.buffer.read(262145)\nif len(raw)>262144 or hashlib.sha256(raw).hexdigest()!=sys.argv[1]:raise ValueError(\"input identity differs\")\npayload=json.loads(raw)\nroot=Path(payload[\"root\"])\nif not root.is_absolute() or str(root)!=\"/tmp/hia-wheel-source-entry-diagnostic-desktop-20261205-b1359-v2\":raise ValueError(\"unexpected control root\")\nroot.mkdir(mode=0o700,exist_ok=False)\n(root/\"tmp\").mkdir(mode=0o700)\nwith (root/\"input.json\").open(\"xb\") as stream:stream.write(raw)\nos.chmod(root/\"input.json\",0o600)\nfor relative,text in payload[\"files\"].items():\n    if relative.startswith(\"/\") or any(part in (\"\",\".\",\"..\") for part in relative.split(\"/\")):raise ValueError(\"invalid fixed file\")\n    path=root/relative\n    path.parent.mkdir(mode=0o700,parents=True,exist_ok=True)\n    data=text.encode()\n    pin={\"bytes\":len(data),\"sha256\":hashlib.sha256(data).hexdigest(),\"git_blob\":hashlib.sha1(b\"blob \"+str(len(data)).encode()+b\"\\0\"+data).hexdigest()}\n    if pin!=payload[\"pins\"][relative]:raise ValueError(\"input pin mismatch\")\n    with path.open(\"xb\") as stream:stream.write(data)\n    os.chmod(path,0o600)\nrun=subprocess.run([sys.executable,\"-I\",\"-B\",str(root/\"main.py\"),sys.argv[1]],cwd=root,\n                   env={\"PATH\":\"/usr/local/bin:/usr/bin:/bin\",\"LANG\":\"C.UTF-8\",\"TMPDIR\":str(root/\"tmp\"),\"PYTHONDONTWRITEBYTECODE\":\"1\"})\nraise SystemExit(run.returncode)\n",
+      "59c2a62be75a15330389b8d52a443cd1d9a442d96bcfaafe3b516181a2c45b3b"
+    ],
+    "created_unix_ms": 1796444718753,
+    "cwd": "/tmp",
+    "env_keys": [],
+    "executable": "/usr/bin/python3",
+    "execution_mode": "operator",
+    "host": "desktop",
+    "id": "1a2447306a1-e37d-d6b8",
+    "idempotency_key": "hia-wheel-source-entry-diagnostic-desktop-20261205-b1359-v2",
+    "launch_error": null,
+    "launch_state": "launched",
+    "remote_job_dir": "/home/qian-qi/.local/state/hepta-runtime-mac-worker/jobs/1a2447306a1-e37d-d6b8",
+    "request_digest": "057d7a0a39321dfdea6cbfaf7b05e9631b245bf34434c54db9986ab4c326a21e",
+    "request_fingerprint": 395606526606319101,
+    "ssh_target": "desktop-ts",
+    "system_jobctl": false,
+    "unit": "hepta-runtime-job-1a2447306a1-e37d-d6b8"
+  },
+  "launch": {
+    "backend": "systemd",
+    "launcher_pid": null,
+    "ok": true,
+    "unit": "hepta-runtime-job-1a2447306a1-e37d-d6b8"
+  },
+  "local_record_pending": false,
+  "reused": false
+}

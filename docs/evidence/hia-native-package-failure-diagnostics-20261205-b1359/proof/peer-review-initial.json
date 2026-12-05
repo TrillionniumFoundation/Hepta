@@ -1,0 +1,70 @@
+{
+  "schema": "hepta.hia.wheel-failure-diagnostic-independent-source-review.v1",
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "original": "dc3c8d9171e55863ed77165dd2c07be69b3df27e",
+    "candidate": "528bee849319017d4083f4d7d94347a35a017e5b",
+    "relation": "9c4d34b69e2c960a357a801885ca82601c34dc0f",
+    "controls": "b64babb3233610365597b2b61270a6176968ae90"
+  },
+  "complete_inverse_equal": true,
+  "exact_edits": [
+    {
+      "before": "",
+      "after": "import base64\n"
+    },
+    {
+      "before": "",
+      "after": "\ndef _failed_source_entry(record, returncode):\n    \"\"\"Carry bounded, reversible original diagnostics across caller-owned temp cleanup.\"\"\"\n    preview_limit = 32 << 10\n    diagnostic = {\n        \"schema\": \"hepta.hia.native-package-source-entry-failure.v1\",\n        \"returncode\": returncode, \"record\": str(record),\n        \"record_may_be_removed_by_caller\": True,\n        \"stream_read_limit_bytes\": 64 << 20,\n        \"stream_preview_limit_bytes\": preview_limit, \"streams\": {},\n    }\n    for name in (\"stdout\", \"stderr\"):\n        try:\n            raw = _physical(record / name)\n        except (OSError, ValueError) as error:\n            diagnostic[\"streams\"][name] = {\n                \"status\": \"unavailable\", \"error\": type(error).__name__ + \": \" + str(error),\n            }\n            continue\n        complete = len(raw) <= preview_limit\n        ranges = ((0, raw),) if complete else (\n            (0, raw[:preview_limit // 2]),\n            (len(raw) - preview_limit // 2, raw[-preview_limit // 2:]),\n        )\n        diagnostic[\"streams\"][name] = {\n            \"status\": \"observed\", \"bytes\": len(raw),\n            \"sha256\": hashlib.sha256(raw).hexdigest(), \"complete\": complete,\n            \"segments\": [\n                {\"offset\": offset, \"bytes\": len(data),\n                 \"base64\": base64.b64encode(data).decode(\"ascii\")}\n                for offset, data in ranges\n            ],\n        }\n    return RuntimeError(\n        \"native package captured-source entry failed; \"\n        \"HIA_NATIVE_PACKAGE_SOURCE_ENTRY_FAILURE_JSON=\"\n        + json.dumps(diagnostic, sort_keys=True, separators=(\",\", \":\"))\n    )\n\n"
+    },
+    {
+      "before": "        raise RuntimeError(\"native package captured-source entry failed; original output retained at \" + str(record))",
+      "after": "        raise _failed_source_entry(record, completed.returncode)"
+    }
+  ],
+  "definition_relation": {
+    "changed": [
+      "run_clean_build"
+    ],
+    "added": [
+      "_failed_source_entry"
+    ],
+    "same": [
+      "_require",
+      "_physical",
+      "_git",
+      "_implementation",
+      "_CapturedLoader",
+      "CapturedImportContext",
+      "active_context",
+      "require_context"
+    ]
+  },
+  "positive_findings": [
+    "Success path and original _physical implementation remain complete-byte identical.",
+    "Original subprocess returncode is written first and passed to structured diagnostic.",
+    "Small observed streams are encoded completely; large observed streams retain SHA256/length plus exact first/last16KiB, bounded to32KiB preview per stream.",
+    "Existing five controls use actual subprocess stdout/stderr and caller temporary-directory cleanup, not a native-wheel qualification."
+  ],
+  "blocking_findings": [
+    {
+      "id": "unbounded_growth_read",
+      "detail": "The new failure-domain use of _physical checks size only at initial lstat. Its read loop continues until EOF without an accumulated-byte cap. A still-writing descendant can enlarge a stream after the initial64MiB guard; the eventual length/stamp rejection happens after consuming all bytes. Add a failure-only bounded full reader with original-size-plus-one ceiling and unchanged old success reader.",
+      "new_control_needed": "Deterministic real file append during reading must not exceed the chosen hard byte limit and must retain the original returncode as diagnostic unavailable."
+    },
+    {
+      "id": "symlink_loop_masks_original_exit",
+      "detail": "The handler catches only OSError/ValueError, while Python3.12 Path.resolve may raise RuntimeError for a symlink loop. That exception escapes instead of returning the original child's failure record. Preserve the original nonzero outcome for this ordinary diagnostic-read failure.",
+      "primary_reference": "https://docs.python.org/3.12/library/pathlib.html#pathlib.Path.resolve",
+      "new_control_needed": "A real self-referential stderr symlink on the target interpreter should yield unavailable with the original exit code, without reading its target."
+    }
+  ],
+  "scope": {
+    "source_read_only": true,
+    "tests_executed": 0,
+    "native_qualification": false,
+    "active_runtime_run_modified": false,
+    "local_executor_used": false
+  },
+  "status": "CHANGES_REQUESTED_FOR_TWO_FAILURE_DIAGNOSTIC_BOUNDARIES"
+}

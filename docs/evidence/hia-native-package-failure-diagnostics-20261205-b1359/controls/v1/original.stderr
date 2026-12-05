@@ -1,0 +1,17 @@
+test_original_failure_survives_outer_temporary_cleanup (_diagnostic_controls_original.NativePackageFailureDiagnosticsTests.test_original_failure_survives_outer_temporary_cleanup) ... FAIL
+
+======================================================================
+FAIL: test_original_failure_survives_outer_temporary_cleanup (_diagnostic_controls_original.NativePackageFailureDiagnosticsTests.test_original_failure_survives_outer_temporary_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-wheel-source-entry-diagnostic-desktop-20261205-b1359-v1/candidate/tests/test_hia_native_package_failure_diagnostics.py", line 126, in test_original_failure_survives_outer_temporary_cleanup
+    result = self.decode_failure(observation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-wheel-source-entry-diagnostic-desktop-20261205-b1359-v1/candidate/tests/test_hia_native_package_failure_diagnostics.py", line 117, in decode_failure
+    self.assertIn(MARKER, message)
+AssertionError: 'HIA_NATIVE_PACKAGE_SOURCE_ENTRY_FAILURE_JSON=' not found in 'native package captured-source entry failed; original output retained at /tmp/hia-wheel-source-entry-diagnostic-desktop-20261205-b1359-v1/tmp/hia-source-entry-diagnostic-xcsvghrp/caller-work-ym4mvufb/component.source-entry'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.076s
+
+FAILED (failures=1)
