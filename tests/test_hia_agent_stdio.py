@@ -12,6 +12,7 @@ import struct
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from hepta.hia_agent_assembly import assemble_program, render_assembly
 from hepta.hia_program_runtime import execute_program
@@ -156,6 +157,9 @@ class AgentStdioSourceTests(unittest.TestCase):
     def test_generated_sources_and_dispatcher_vm_before_native_seed(self):
         self.assertEqual(DISPATCH.read_text(),render_assembly(document(dispatcher_source(),'agent_stdio_dispatch')))
         self.assertEqual(PACKER.read_text(),render_assembly(document(packer_source(),'agent_stdio_packer')))
+        from tools.hia_selfhost_contract import validate_contract
+        self.assertEqual(validate_contract()['agent_stdio_application']['commands'],
+                         EXPECTED_CAPABILITY['operations'])
         dispatcher_reference()
 
     def test_all_packer_bytes_in_core_vm_before_native_seed(self):
@@ -170,6 +174,89 @@ class AgentStdioSourceTests(unittest.TestCase):
             self.assertFalse((root/'bad').exists())
             with self.assertRaises(ValueError):build(root/'build',compiler,cold)
             self.assertFalse((root/'build').exists())
+
+
+    def test_failed_or_unbound_pack_receipt_cannot_publish_an_executable(self):
+        """Synthetic publication control, never native execution/qualification.
+
+        Every refused reply carries a structurally valid ELF so the regression
+        observes the builder's publication boundary rather than an ELF-parser
+        failure. The admitted-call control must still publish the exact bytes.
+        """
+        from tools import build_hia_agent_stdio as builder
+        raw = bytearray(176) + bytes.fromhex('b83c00000031ff0f05')
+        raw[:16] = b'\x7fELF\x02\x01\x01' + bytes(9)
+        struct.pack_into('<HHIQQQIHHHHHH', raw, 16,
+                         2, 62, 1, 0x4000b0, 64, 0, 0, 64, 56, 2, 0, 0, 0)
+        struct.pack_into('<IIQQQQQQ', raw, 64,
+                         1, 5, 0, 0x400000, 0x400000, len(raw), len(raw), 4096)
+        struct.pack_into('<IIQQQQQQ', raw, 120,
+                         0x6474e551, 6, 0, 0, 0, 0, 0, 16)
+        raw = bytes(raw)
+        sources = {p.relative_to(builder.ROOT).as_posix():sha256(p.read_bytes()).hexdigest()
+                   for p in (DISPATCH, PACKER, builder.ROOT/'examples/hia_bootstrap/core_json_frontend.hepta')}
+
+        def frontend(output, *_args, **_kwargs):
+            output.mkdir()
+            (output/'image.bin').write_bytes(b'synthetic frontend')
+            manifest = output/'manifest.json'
+            manifest.write_text(json.dumps({'image_path':'image.bin',
+                'image_sha256':sha256(b'synthetic frontend').hexdigest()}))
+            return manifest
+
+        def compile_image(output, label, *_args, **_kwargs):
+            image = output/(label+'.bin')
+            image.write_bytes(label.encode())
+            return image, {}
+
+        cases = [('abi_status',1),('abi_status',True),('abi_status',0.0),
+                 ('source_unchanged',False),('source_unchanged',1),
+                 ('forbidden_compiler_modules_loaded',['hepta.hia_program_native']),
+                 ('forbidden_compiler_modules_loaded',()),
+                 ('image_sha256','0'*64),('artifact_sha256','0'*64),
+                 ('source_sha256','0'*64),('input_sha256','0'*64),
+                 ('input_bytes',True),('input_bytes',0),('format','shared-elf'),
+                 ('core_u32',True),('core_u32',len(raw)+1),('status','child_failed'),
+                 ('missing','abi_status'),('missing','source_unchanged'),
+                 ('missing','forbidden_compiler_modules_loaded'),
+                 ('output_type',None),('receipt_type',None),('valid',None)]
+        with tempfile.TemporaryDirectory(prefix='hia-agent-pack-refusal-') as tmp:
+            root = Path(tmp)
+            compiler, cold = root/'compiler', root/'cold.json'
+            compiler.write_bytes(b'synthetic compiler')
+            cold.write_bytes(b'{}')
+            for index, (field, value) in enumerate(cases):
+                def invoke(_output, _label, image, frame):
+                    receipt = {'status':'returned','abi_status':0,'core_u32':len(raw),
+                        'source_unchanged':True,'forbidden_compiler_modules_loaded':[],
+                        'image_sha256':sha256(image.read_bytes()).hexdigest(),
+                        'artifact_sha256':sha256(image.read_bytes()).hexdigest(),
+                        'source_sha256':sha256(frame).hexdigest(),
+                        'input_sha256':sha256(frame).hexdigest(),
+                        'input_bytes':len(frame),'format':'flat-x86-64'}
+                    if field == 'missing':
+                        receipt.pop(value)
+                    elif field == 'receipt_type':
+                        receipt = []
+                    elif field not in ('valid','output_type'):
+                        receipt[field] = value
+                    return receipt, bytearray(raw) if field == 'output_type' else raw
+                output = root/str(index)
+                with (self.subTest(field=field,value=value),
+                      patch.object(builder,'admit_cold_build',return_value=sources),
+                      patch.object(builder,'current_sources',return_value=sources),
+                      patch.object(builder,'build_frontend',frontend),
+                      patch.object(builder,'compile_stage',compile_image),
+                      patch.object(builder,'invoke',invoke)):
+                    if field == 'valid':
+                        self.assertEqual(build(output,compiler,cold).read_bytes(),raw)
+                        self.assertEqual(json.loads((output/'build.json').read_bytes())['status'],
+                                         'NATIVE_AGENT_STDIO_BUILT')
+                    else:
+                        with self.assertRaisesRegex(ValueError,'packer rejected frame'):
+                            build(output,compiler,cold)
+                        self.assertFalse((output/'hia-native').exists())
+                        self.assertFalse((output/'build.json').exists())
 
 
 class AgentStdioNativeTests(unittest.TestCase):

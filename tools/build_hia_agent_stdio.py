@@ -54,8 +54,23 @@ def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='fl
     if len(frame)>LIMIT:
         raise ValueError('Agent images exceed unchanged packer frame limit')
     result, packed = invoke(output,'agent-pack',packer,frame)
-    count = result.get('core_u32')
-    if result.get('status')!='returned' or type(count) is not int or not 0<count<=LIMIT:
+    count = result.get('core_u32') if type(result) is dict else None
+    # Publication requires the actual successful packer invocation, not merely
+    # bytes that resemble an ELF. Keep the ABI, source-custody and isolated
+    # runner observations checked even when the build driver runs under -O.
+    if (type(result) is not dict or type(packed) is not bytes
+            or result.get('status')!='returned'
+            or type(result.get('abi_status')) is not int or result['abi_status']!=0
+            or type(count) is not int or not 0<count<=min(LIMIT,len(packed))
+            or result.get('source_unchanged') is not True
+            or type(result.get('forbidden_compiler_modules_loaded')) is not list
+            or result['forbidden_compiler_modules_loaded']!=[]
+            or result.get('image_sha256')!=sha256(packer_bytes).hexdigest()
+            or result.get('artifact_sha256')!=sha256(packer_bytes).hexdigest()
+            or result.get('source_sha256')!=sha256(frame).hexdigest()
+            or result.get('input_sha256')!=sha256(frame).hexdigest()
+            or type(result.get('input_bytes')) is not int or result['input_bytes']!=len(frame)
+            or result.get('format')!='flat-x86-64'):
         raise ValueError('native HIA Agent packer rejected frame')
     raw = packed[:count]
     inspection = inspect_executable(raw)

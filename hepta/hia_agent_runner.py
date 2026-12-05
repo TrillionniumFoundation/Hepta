@@ -58,12 +58,13 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
     if timeout_ms <= 0:
         return {"status": "budget_exceeded", "termination_confirmed": True,
                 "started": False, "wall_ns": "0", "returncode": None, "report": None}
+    started = time.monotonic_ns()
+    deadline = started + timeout_ms * 1_000_000
     if _mode == "native":
         validate_cases(signatures, cases)
     if capture_buffers and len(cases) != 1:
         reject("E_HIA_BUFFER_CAPTURE", "buffer capture requires one owned synchronous invocation")
     artifact_hash = sha256(artifact_bytes).hexdigest()
-    started = time.monotonic_ns()
     with tempfile.TemporaryDirectory(prefix="hia-agent-run-") as directory:
         artifact = Path(directory) / "program.so"
         with artifact.open("xb") as stream:
@@ -89,6 +90,14 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                    "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports],
                    "snapshot_files": snapshot_files}
         payload = wire(request)
+        # Preparation belongs to this invocation's original allowance. A
+        # selected native JSON owner or a slow filesystem must not buy a fresh
+        # child budget after the caller's frozen deadline has already elapsed.
+        prepared = time.monotonic_ns()
+        if prepared >= deadline:
+            return {"status": "budget_exceeded", "termination_confirmed": True,
+                    "started": False, "wall_ns": str(prepared - started),
+                    "returncode": None, "report": None}
         parent_pid = os.getpid()
         proc = subprocess.Popen([sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_runner",
             str(parent_pid), str(memory_bytes), str(max(1, math.ceil(timeout_ms / 1000)))],
@@ -96,7 +105,12 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
         timed_out = False
         try:
-            stdout, stderr = proc.communicate(payload, timeout=timeout_ms / 1000)
+            remaining = (deadline - time.monotonic_ns()) / 1_000_000_000
+            if remaining <= 0:
+                # Popen itself is not preemptible. Reap that original child
+                # without sending work if startup consumed the allowance.
+                raise subprocess.TimeoutExpired(proc.args, 0)
+            stdout, stderr = proc.communicate(payload, timeout=remaining)
         except subprocess.TimeoutExpired:
             timed_out = True
             try:
@@ -142,6 +156,10 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                 if capture_buffers:
                     captured.append({**observation, "data": data})
             snapshots.append({"case": index, "buffers": observed})
+    # Snapshot collection is included in wall_ns and must not turn an overrun
+    # into a successful execution receipt. Cleanup remains separately bounded;
+    # this is not a real-time guarantee about OS scheduling or filesystem IO.
+    timed_out = timed_out or time.monotonic_ns() >= deadline
     report = None
     if len(stdout) > 2 * 1024 * 1024 or len(stderr) > 65536:
         status = "invalid_report"
@@ -173,9 +191,15 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             status, report = "invalid_report", None
         else:
             status = "returned"
+    stdout_digest, stderr_digest = sha256(stdout).hexdigest(), sha256(stderr).hexdigest()
+    finished = time.monotonic_ns()
+    # Decoding and validating the child's report also consume this allowance.
+    # Keep invalid-report precedence, but never publish a late success.
+    if status == "returned" and finished >= deadline:
+        status, report = "budget_exceeded", None
     result = {"status": status, "termination_confirmed": True, "started": True,
-            "wall_ns": str(time.monotonic_ns() - started), "returncode": proc.returncode,
-            "stdout_sha256": sha256(stdout).hexdigest(), "stderr_sha256": sha256(stderr).hexdigest(),
+            "wall_ns": str(finished - started), "returncode": proc.returncode,
+            "stdout_sha256": stdout_digest, "stderr_sha256": stderr_digest,
             "report": report}
     if any(snapshot["buffers"] for snapshot in snapshots):
         result["buffer_snapshots"] = snapshots
