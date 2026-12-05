@@ -16,6 +16,9 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+# This public contract can precede the optimizer import in a client process.
+# Establish its solver observer before any subsequent optional Z3 import.
+from . import hia_solver_environment as _solver_environment
 from .hia_program import _decode, scalar_value_valid, verify_program
 from .hia_static_budget import analyze_static_budget
 

@@ -1013,6 +1013,9 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tools/index_hia_native_cold_generations.py',
+    'tests/test_hia_native_cold_generation_index.py',
+    'tools/generate_hia_front_inline_c2_profile.py',
     'tests/test_hia_solver_environment.py',
     'tools/capture_hia_native_preparation_products.py',
     'tests/test_hia_native_preparation_products.py',

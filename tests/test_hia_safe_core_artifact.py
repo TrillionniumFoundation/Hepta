@@ -108,26 +108,30 @@ class SafeCoreArtifactTests(unittest.TestCase):
         return path
 
     def test_last_identity_check_cannot_publish_a_proof_after_the_deadline(self):
+        from types import SimpleNamespace
         import hepta.hia_safe_core as checker
-        original_identity, original_deadline = checker._solver_identity, checker._Theory.check_time
-        identities = []
+        original_identity = checker._solver_identity
+        observed_seconds, identities = [1000.0], []
 
         def identify(z):
             identity = original_identity(z)
             identities.append(identity)
+            # Advance only after the real identity readback completes. The
+            # unchanged 15-second allowance must include that final work,
+            # regardless of how the initial identity was obtained.
+            observed_seconds[0] += 16.0
             return identity
 
-        def deadline(theory):
-            if len(identities) >= 2:
-                raise SafeCoreRejected("test clock crossed the frozen deadline")
-            original_deadline(theory)
-
+        clock = SimpleNamespace(monotonic=lambda: observed_seconds[0],
+                                monotonic_ns=lambda: int(observed_seconds[0] * 1_000_000_000))
         with (patch.object(checker, "_try_native_scalar_artifact", return_value=None),
               patch.object(checker, "_solver_identity", side_effect=identify),
-              patch.object(checker._Theory, "check_time", deadline)):
+              patch.object(checker, "time", clock)):
             with self.assertRaises(SafeCoreRejected) as caught:
                 validate_safe_core_artifact(self.core, self.image.object_bytes, self.data,
                                            query_directory=self.newdir() / "queries")
+        self.assertTrue(identities)
+        self.assertIn("validation deadline expired; no completed proof", str(caught.exception))
         partial = caught.exception.validation
         self.assertFalse(partial["ok"])
         self.assertFalse(partial["complete"])

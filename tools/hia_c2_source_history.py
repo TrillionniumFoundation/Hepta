@@ -9,17 +9,19 @@ This relation grants no cold qualification or current execution receipt.
 from hashlib import sha256
 import json
 from pathlib import Path
+import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = "tests/fixtures/hia_c2_source_history/successor_v1.json"
-FIXTURE_PIN = (13096, '93acd3d85bc3d8ea8c94ba89b10c1875a3062743a9b6a8aa43086ab52095fd75')
+FIXTURE_PIN = (15980, '3aaecff8c993f511f1ba8d2571b6a9694606e31782a625811eca6793d018bdc9')
 SCHEMA = "hepta.hia.c2-source-history.v1"
 HISTORICAL_COMMIT = "150231d03a58f2ecbc39ead56319219a6652c3df"
 PHYSICAL_BASE_COMMIT = "a0e58aa512801865def53aed8f5110d616342e1d"
-REVISION = "source-phase-framing-owned-preparation-and-failure-products-v2"
+REVISION = "source-phase-framing-owned-preparation-products-and-recipes-v3"
 PREPARATION = "tools/hia_native_cold_prepare.py"
 METADATA = "docs/HIA_NATIVE_SELFHOST_METADATA.json"
 FRONTEND_PROFILE = "tools/hia_front_inline_c2_profile.py"
+FRONTEND_AUTHOR = "tools/generate_hia_front_inline_c2_profile.py"
 COMBINED_TESTS = "tests/test_hia_front_word_c2_profile.py"
 RETAINED_TEST_FIXTURE = "tests/fixtures/hia_c2_source_history/combined_profile_150231d.py.txt"
 NORMAL_WORKFLOW = ".github/workflows/hia-native-source-derivation.yml"
@@ -31,6 +33,19 @@ CURRENT_PREPARE = (13516, '51de10c4b71bbab74172d114a74126d1cb3e1c7404c3f75a88395
 PRIOR_PHASE_CATALOG = (10674, "016f1642c7b46d513c125c688d0d1972c36a035e3e945d9672188c9e6f271963")
 CURRENT_PHASE_CATALOG = (10674, "06371382e3450724ec04843a3903c8befb05665c3e029394194fe9632fe795ef")
 CURRENT_QUALIFICATION_NODES = 479890
+# The complete current recipes preserve their original topology. Only the two
+# source-authored framing counts change; the 55-root ancestor stays historical.
+RECIPE_NODE_ROWS = ((4, "reference-names", 8220, 8224), (21, "base", 3394, 3398))
+RECIPE_IDENTITIES = {
+    "examples/hia_bootstrap/cold_front_inline_c2/cold_bundle_recipe.hiadat": (
+        57,
+        (306400, "2350bce6c65ee0c48e77ca6952f731e99d3247dffa55189d112cef67153814b9"),
+        (306400, "5c420fee1e22cea8b009bd4688f9a1c21d86e80230e5f8ed2be81be90ecef9c6")),
+    "examples/hia_bootstrap/cold_front_word_c2/cold_bundle_recipe.hiadat": (
+        59,
+        (307168, "b8df5dfd62bb9bf61deb7f3d5097f50762f72097704901ce67a0436e3d6e97ed"),
+        (307168, "33ee198adf20b1fdab5d7b6f989c2d7d9f3a05aa8c92374b57aa26ecaf6b9122")),
+}
 IDENTITIES = {'tools/hia_native_cold_prepare.py': ((12785,
                                        '586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf'),
                                       (13516,
@@ -41,8 +56,7 @@ IDENTITIES = {'tools/hia_native_cold_prepare.py': ((12785,
                                              '330ac87af04ae385254f440207729c718816a20472a27ad89105beb5ed567b4d')),
  'tools/hia_front_inline_c2_profile.py': ((10908,
                                            'ed3bf939885294d98c5eba655f7f0236f5ade55c7ed114346feb2231a829c61e'),
-                                          (10952,
-                                           '6ce3aa85312f08af468401207a16f30807cc5588bfbb070dd5c10f2982254a52')),
+                                          (11155, 'bbd4e7ce5eb594f9b48edb1f6a053451114b15543659cb6cf0f596723ecf6a59')),
  'tests/test_hia_front_word_c2_profile.py': ((9022,
                                               'e311848c7c740bf64524aa22ced4d914b77930841d8ef73b314e4f176cd4e1bb'),
                                              (9169,
@@ -58,7 +72,8 @@ IDENTITIES = {'tools/hia_native_cold_prepare.py': ((12785,
  'tests/test_hia_front_word_c2_workflow.py': ((18911,
                                                '24196bcca29ae7dbec8ec0898f7c189e7f1fd9157f7648a9216a1509d8de1cc0'),
                                               (19115,
-                                               'e20992edebc998d5cf671551dc8b90ef6ccbfdef633d988959073edc14cd3f76'))}
+                                               'e20992edebc998d5cf671551dc8b90ef6ccbfdef633d988959073edc14cd3f76')),
+ 'tools/generate_hia_front_inline_c2_profile.py': ((2188, 'a7595ee3b982cba975287431e898393a32516c8684af0fab510eb8463b2fdbf3'), (3474, '38fee37fe7a34a66b2fe364ddf925e6b9c7cafccf92c4997bc7a035e38ecffaa'))}
 
 
 def pin(raw):
@@ -175,9 +190,82 @@ def reviewed_phase_catalog(entries, *, metadata=None):
     return CURRENT_QUALIFICATION_NODES
 
 
+def _recipe_nodes(name, raw, *, forward):
+    _require(name in RECIPE_IDENTITIES, "registered current C2 recipe required")
+    roots, historical, physical = RECIPE_IDENTITIES[name]
+    expected, target = (historical, physical) if forward else (physical, historical)
+    _require(pin(raw) == expected, "unreviewed complete C2 recipe: " + name)
+    _require(raw[:8] == b"HIAQBT01"
+             and struct.unpack_from("<3Q", raw, 16) == (roots, 60, 907),
+             "current C2 recipe topology differs")
+    result = bytearray(raw)
+    for index, label, before, after in RECIPE_NODE_ROWS:
+        at = 256 + (roots + index) * 384
+        size = struct.unpack_from("<Q", raw, at + 168)[0]
+        old, new = (before, after) if forward else (after, before)
+        _require(raw[at:at + size] == label.encode("ascii")
+                 and struct.unpack_from("<Q", raw, at + 104)[0] == old,
+                 "reviewed C2 recipe source-framing field differs")
+        struct.pack_into("<Q", result, at + 104, new)
+    result = bytes(result)
+    _require(pin(result) == target, "complete C2 recipe node relation differs")
+    return result
+
+
+def recipe_successor(name, historical):
+    """Author the two reviewed phase counts after complete prior composition."""
+    physical = _recipe_nodes(name, historical, forward=True)
+    _require(_recipe_nodes(name, physical, forward=False) == historical,
+             "complete C2 recipe inverse replay differs")
+    return physical
+
+
+def recipe_predecessor(name, physical):
+    """Recover every old recipe byte solely for explicit historical checks."""
+    historical = _recipe_nodes(name, physical, forward=False)
+    _require(_recipe_nodes(name, historical, forward=True) == physical,
+             "complete C2 recipe forward replay differs")
+    return historical
+
+
+def reviewed_recipe_nodes(name, physical, *, root=ROOT):
+    """Bind all sixty current recipe counts to the actual captured source plans.
+
+    This development preflight catches stale recipe records before native
+    construction. The native descriptor still independently checks every actual
+    inventory and source manifest; this check creates no execution receipt.
+    """
+    recipe_predecessor(name, physical)
+    root = Path(root)
+    metadata = (root / METADATA).read_bytes()
+    catalog = json.loads((root / "docs/HIA_COLD_PLAN_CATALOG.json").read_bytes())
+    reviewed_phase_catalog(catalog, metadata=metadata)
+    roots = RECIPE_IDENTITIES[name][0]
+    for index, row in enumerate(catalog):
+        at = 256 + (roots + index) * 384
+        name_size = struct.unpack_from("<Q", physical, at + 168)[0]
+        path_size = struct.unpack_from("<Q", physical, at + 176)[0]
+        path = "examples/hia_bootstrap/cold_plans/" + row["id"] + ".hiacases"
+        _require(physical[at:at + name_size] == row["id"].encode("ascii")
+                 and physical[at + 256:at + 256 + path_size] == path.encode("ascii")
+                 and struct.unpack_from("<Q", physical, at + 104)[0] == row["node_count"],
+                 "current C2 recipe phase differs from actual catalog: " + row["id"])
+        plan = (root / path).read_bytes()
+        _require(len(plan) >= 32 and plan[:8] == b"HIAQPL01"
+                 and struct.unpack_from("<3Q", plan, 8) == (row["node_count"], 0, 0)
+                 and sha256(plan).hexdigest() == row["plan_sha256"],
+                 "current C2 recipe source plan differs: " + row["id"])
+    return CURRENT_QUALIFICATION_NODES
+
+
 def frontend_profile_predecessor(physical):
     """Keep the original whole-author pin after reviewing the current successor."""
     return _restore(FRONTEND_PROFILE, physical)
+
+
+def frontend_author_predecessor(physical):
+    """Keep the full prior authority author alongside the explicit recipe mode."""
+    return _restore(FRONTEND_AUTHOR, physical)
 
 
 def combined_test_predecessor(physical):

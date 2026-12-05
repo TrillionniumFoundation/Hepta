@@ -17,6 +17,9 @@ from pathlib import Path
 import tempfile
 import time
 
+# Observe any later Z3 import as soon as this public proof entry point is loaded.
+# Importing the installation helper does not load the optional solver package.
+from . import hia_solver_environment as _solver_environment
 from .hia_program import SCALARS, WIDTHS, HIAProgramRejected, verify_program
 from .hia_cnf_native import (
     SAT, SPARSE_REQUEST, UNSAT,

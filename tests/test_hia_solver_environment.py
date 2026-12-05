@@ -364,6 +364,55 @@ print(json.dumps({"before":before,"after":after,"rejected":True}))
 
 @unittest.skipUnless(HAVE_SOLVER and NATIVE, "pinned Z3 and Linux x86-64 GNU ld are required")
 class ActualSolverInstallationTests(unittest.TestCase):
+    PUBLIC_PROOF_MODULES = (
+        "hia_bounded_unroll", "hia_finite_context", "hia_guarded_optimization",
+        "hia_optimization", "hia_optimization_contract", "hia_safe_core",
+        "hia_scalar_call_validation", "hia_scalar_lowering_check",
+        "hia_scalar_proof_contract", "hia_scalar_totality",
+        "hia_translation_validation", "hia_x86_search", "hia_solver_environment",
+    )
+
+    def test_public_proof_import_precedes_clients_optional_solver_import(self):
+        script = '''
+import importlib,json,sys
+importlib.import_module("hepta."+sys.argv[1])
+assert "z3" not in sys.modules,"proof entry point eagerly loaded the optional solver"
+import z3
+from hepta.hia_solver_environment import inspect_solver_installation,solver_identity
+observed=inspect_solver_installation()
+assert observed["status"]=="available",observed
+binding=observed["solver"]["load_binding"]
+assert binding["controlled_import"] and binding["binding_code_matches_source"],binding
+assert not binding["preloaded_solver_authorized"],binding
+assert solver_identity(z3)==observed["solver"]
+print(json.dumps({"entry":sys.argv[1],"status":observed["status"],"controlled_import":True}))
+'''
+        for name in self.PUBLIC_PROOF_MODULES:
+            with self.subTest(entry=name):
+                completed = subprocess.run([sys.executable, "-B", "-c", script, name],
+                    cwd=ROOT, text=True, capture_output=True, timeout=15)
+                self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+                self.assertEqual(json.loads(completed.stdout),
+                    {"entry": name, "status": "available", "controlled_import": True})
+
+    def test_public_proof_import_cannot_reauthorize_a_preloaded_solver(self):
+        script = '''
+import importlib,json,sys,z3
+importlib.import_module("hepta."+sys.argv[1])
+from hepta.hia_solver_environment import inspect_solver_installation
+observed=inspect_solver_installation()
+assert observed["status"]=="unavailable" and observed["code"]=="controlled_import_unavailable",observed
+assert "before controlled admission" in observed["diagnostic"] and "new process" in observed["diagnostic"],observed
+print(json.dumps({"entry":sys.argv[1],"status":observed["status"],"code":observed["code"]}))
+'''
+        for name in self.PUBLIC_PROOF_MODULES:
+            with self.subTest(entry=name):
+                completed = subprocess.run([sys.executable, "-B", "-c", script, name],
+                    cwd=ROOT, text=True, capture_output=True, timeout=15)
+                self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+                self.assertEqual(json.loads(completed.stdout),
+                    {"entry": name, "status": "unavailable", "code": "controlled_import_unavailable"})
+
     def test_installation_discovery_precedes_and_preserves_controlled_import(self):
         script = '''
 import json,sys

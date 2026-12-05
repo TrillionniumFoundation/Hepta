@@ -3,7 +3,11 @@ import ast
 import json
 from pathlib import Path
 import re
+import shutil
 import struct
+import subprocess
+import sys
+import tempfile
 from types import CodeType
 import unittest
 from unittest.mock import patch
@@ -14,6 +18,135 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class C2SourceHistoryTests(unittest.TestCase):
+    def test_current_recipes_bind_all_sixty_source_phase_node_counts(self):
+        catalog = json.loads((ROOT / "docs/HIA_COLD_PLAN_CATALOG.json").read_bytes())
+        self.assertEqual(history.reviewed_phase_catalog(catalog), 479890)
+        plans = {}
+        for row in catalog:
+            path = "examples/hia_bootstrap/cold_plans/" + row["id"] + ".hiacases"
+            raw = (ROOT / path).read_bytes()
+            self.assertEqual(raw[:8], b"HIAQPL01")
+            self.assertEqual(struct.unpack_from("<3Q", raw, 8), (row["node_count"], 0, 0))
+            self.assertEqual(history.pin(raw)[1], row["plan_sha256"])
+            plans[row["id"]] = path
+        for profile, roots in (("cold_front_inline_c2", 57), ("cold_front_word_c2", 59)):
+            raw = (ROOT / "examples/hia_bootstrap" / profile / "cold_bundle_recipe.hiadat").read_bytes()
+            self.assertEqual(raw[:8], b"HIAQBT01")
+            self.assertEqual(struct.unpack_from("<3Q", raw, 16), (roots, 60, 907))
+            for index, row in enumerate(catalog):
+                at = 256 + (roots + index) * 384
+                name_size = struct.unpack_from("<Q", raw, at + 168)[0]
+                path_size = struct.unpack_from("<Q", raw, at + 176)[0]
+                with self.subTest(profile=profile, phase=row["id"]):
+                    self.assertEqual(raw[at:at + name_size].decode("ascii"), row["id"])
+                    self.assertEqual(raw[at + 256:at + 256 + path_size].decode("ascii"), plans[row["id"]])
+                    self.assertEqual(struct.unpack_from("<Q", raw, at + 104)[0], row["node_count"])
+
+    def test_current_recipe_counts_have_complete_two_field_historical_inverses(self):
+        for name, (roots, old_pin, current_pin) in history.RECIPE_IDENTITIES.items():
+            current = (ROOT / name).read_bytes()
+            historical = history.recipe_predecessor(name, current)
+            with self.subTest(recipe=name):
+                self.assertEqual(history.pin(current), current_pin)
+                self.assertEqual(history.pin(historical), old_pin)
+                self.assertEqual(history.recipe_successor(name, historical), current)
+                self.assertEqual(history.reviewed_recipe_nodes(name, current), 479890)
+                restored = bytearray(current)
+                for index, label, before, after in history.RECIPE_NODE_ROWS:
+                    at = 256 + (roots + index) * 384
+                    self.assertEqual(struct.unpack_from("<Q", historical, at + 104)[0], before)
+                    self.assertEqual(struct.unpack_from("<Q", current, at + 104)[0], after)
+                    struct.pack_into("<Q", restored, at + 104, before)
+                self.assertEqual(bytes(restored), historical)
+        ancestor = (ROOT / "examples/hia_bootstrap/cold_bundle_recipe.hiadat").read_bytes()
+        self.assertEqual(history.pin(ancestor),
+                         (305632, "3ba3cf9771d59eb0df6d17bb899572b9ecf4dfbde9431be09a8284b7cc86e421"))
+
+    def test_stale_partial_and_unrelated_recipe_changes_cannot_be_current(self):
+        for name, (roots, _, _) in history.RECIPE_IDENTITIES.items():
+            current = (ROOT / name).read_bytes()
+            historical = history.recipe_predecessor(name, current)
+            changes = [historical, current[:-1], current + b"\0"]
+            for at in (16, 256 + 7 * 384 + 192, 256 + roots * 384 + 104,
+                       256 + (roots + 60) * 384 + 8):
+                changed = bytearray(current)
+                changed[at] ^= 1
+                changes.append(bytes(changed))
+            for index, _, before, _ in history.RECIPE_NODE_ROWS:
+                changed = bytearray(current)
+                struct.pack_into("<Q", changed, 256 + (roots + index) * 384 + 104, before)
+                changes.append(bytes(changed))
+            for changed in changes:
+                with self.subTest(recipe=name, changed=history.pin(changed)), \
+                     self.assertRaisesRegex(ValueError, "unreviewed complete C2 recipe"):
+                    history.reviewed_recipe_nodes(name, changed)
+            with self.assertRaisesRegex(ValueError, "unreviewed complete C2 recipe"):
+                history.recipe_successor(name, current)
+            with self.assertRaisesRegex(ValueError, "immutable bytes"):
+                history.recipe_predecessor(name, bytearray(current))
+
+    def test_recipe_only_author_preserves_the_complete_default_author(self):
+        physical = (ROOT / history.FRONTEND_AUTHOR).read_bytes()
+        historical = history.frontend_author_predecessor(physical)
+        old = {node.name: node for node in ast.parse(historical).body if isinstance(node, ast.FunctionDef)}
+        new = {node.name: node for node in ast.parse(physical).body if isinstance(node, ast.FunctionDef)}
+        self.assertEqual(ast.dump(new["generate"], include_attributes=False),
+                         ast.dump(old["generate"], include_attributes=False))
+        self.assertEqual(set(new), set(old) | {"generate_recipe"})
+        contract = ast.parse((ROOT / "tools/hia_selfhost_contract.py").read_bytes())
+        inventory, = (node.value for node in contract.body if isinstance(node, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == "SOURCE_FILES"
+                              for target in node.targets))
+        self.assertIsInstance(inventory, ast.Tuple)
+        self.assertEqual(sum(isinstance(value, ast.Constant) and value.value == history.FRONTEND_AUTHOR
+                             for value in inventory.elts), 1)
+
+    def test_actual_recipe_only_cli_writes_checks_and_refuses_bad_source_before_write(self):
+        from tools import hia_front_inline_c2_profile as current
+        catalog = json.loads((ROOT / "docs/HIA_COLD_PLAN_CATALOG.json").read_bytes())
+        inputs = {"docs/HIA_NATIVE_SOURCE_AUTHORITY.json", history.METADATA,
+                  "docs/HIA_COLD_PLAN_CATALOG.json", current.original.BUNDLE_RECIPE,
+                  *current.front.AUTHOR_PINS}
+        for role in current.front.PARENTS:
+            inputs.add(current.original.BOOT + role + ".hepta")
+            inputs.add(current.original.BOOT + current.front.selected_role(role) + ".hepta")
+        inputs.update("examples/hia_bootstrap/cold_plans/" + row["id"] + ".hiacases" for row in catalog)
+        with tempfile.TemporaryDirectory(prefix="hia-recipe-author-") as temporary:
+            root = Path(temporary)
+            before = {}
+            for name in sorted(inputs):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+                before[name] = history.pin(target.read_bytes())
+            authority = root / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
+            self.assertEqual(len(json.loads(authority.read_bytes())["paths"]), 1910)
+            command = [sys.executable, "-B", str(ROOT / history.FRONTEND_AUTHOR),
+                       "--source", str(root), "--recipe-only"]
+            for flags in ([], ["--check"]):
+                completed = subprocess.run([*command, *flags], cwd=ROOT,
+                                           capture_output=True, text=True, timeout=120)
+                self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+                report = json.loads(completed.stdout)
+                self.assertEqual((report["phase_count"], report["qualification_nodes"]), (60, 479890))
+                self.assertIs(report["whole_cold_qualified"], False)
+                self.assertEqual([row["path"] for row in report["products"]], [current.CURRENT_BUNDLE])
+                self.assertEqual((root / current.CURRENT_BUNDLE).read_bytes(),
+                                 (ROOT / current.CURRENT_BUNDLE).read_bytes())
+                self.assertEqual({name: history.pin((root / name).read_bytes()) for name in before}, before)
+                self.assertEqual({path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()},
+                                 set(inputs) | {current.CURRENT_BUNDLE})
+            (root / current.CURRENT_BUNDLE).unlink()
+            changed_path = root / "examples/hia_bootstrap/cold_plans/reference-names.hiacases"
+            changed = bytearray(changed_path.read_bytes())
+            struct.pack_into("<Q", changed, 8, 8220)
+            changed_path.write_bytes(changed)
+            refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=120)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn("current C2 recipe source plan differs: reference-names", refused.stderr)
+            self.assertFalse((root / current.CURRENT_BUNDLE).exists())
+            self.assertEqual(history.pin(authority.read_bytes()), before["docs/HIA_NATIVE_SOURCE_AUTHORITY.json"])
+
     def test_complete_preparation_and_frontend_author_have_exact_source_inverses(self):
         prepared = history.preparation_predecessor((ROOT / history.PREPARATION).read_bytes())
         self.assertEqual(history.pin(prepared), history.PRIOR_PREPARE)

@@ -13,6 +13,10 @@ from pathlib import Path
 import platform
 import time
 
+# Scalar validators import this contract before clients may load Z3 themselves.
+# Install controlled admission now; the optional solver is still loaded on use.
+from . import hia_solver_environment as _solver_environment
+
 SCHEMA = "hepta.hia.scalar-proof-scope.v1"
 STRUCTURAL_TOTALITY_CHECKER = "hia-structural-totality"
 CIRCUIT_TOTALITY_CHECKER = "hia-native-cnf-totality"
