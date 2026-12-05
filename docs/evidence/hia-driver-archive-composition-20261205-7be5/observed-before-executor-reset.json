@@ -1,0 +1,193 @@
+{
+  "schema": "hia.release-install-recovery-summary.v1",
+  "record_kind": "reconstructed_summary_from_observed_conversation_results",
+  "date": "2026-12-05",
+  "original_local_environment": {
+    "status": "offline",
+    "unreachable_root": "/dev/shm/hia-release-7be5b2c0120d",
+    "original_per_call_logs_recovered": false,
+    "original_full_evidence_restored": false
+  },
+  "work": {
+    "D": "f021ba67f1bda1c433359304ae729b5e24da8fad",
+    "base_source": "6070e806563def5b4ea6aca590a2fbd48e316f2b",
+    "base_tree": "4b7af8193944a68c04ecc5bc43d547dc47d64cba",
+    "whole_cold_qualified": false,
+    "native_delivery_qualified": false
+  },
+  "artifact": {
+    "run_id": 47505302232,
+    "job_id": 145628113937,
+    "artifact_id": 15937385451,
+    "bytes": 362570859,
+    "sha256": "c0a2ad9f1894c53573fa89dad386bfe475d7d2ad7f087e00a73bf227fb35f3b9",
+    "local_original_unreachable": true,
+    "github_retrieval_possible": true
+  },
+  "archive_abba": {
+    "actual_native_calls_observed": 120,
+    "completed_phases": 30,
+    "archive_output_bytes": 1704425336,
+    "all_return_codes_zero": true,
+    "all_stderr_empty": true,
+    "all_output_archives_exact_original_bytes": true,
+    "all_input_content_unchanged": true,
+    "baseline": {
+      "elf_sha256": "e1910d2fa925fbc30f01c63794f92c2037a1beb96dfd721cf57e1ae625ef9f58",
+      "elf_bytes": 218352,
+      "wall_seconds": 85.388594754,
+      "child_user_seconds": 77.95341599999998,
+      "child_system_seconds": 6.884628000000001
+    },
+    "candidate": {
+      "elf_sha256": "22498d27dc1c2159725fc0f90cf435e122e7867a5f08477aaa3ccb9413dedcb4",
+      "elf_bytes": 229170,
+      "wall_seconds": 73.867959441,
+      "child_user_seconds": 68.64722900000002,
+      "child_system_seconds": 4.660943999999999
+    },
+    "ratio_wall": 0.8650799284589431,
+    "ratio_child_cpu": 0.8640955112072132,
+    "parent_cpu_not_measured": true,
+    "scope": "Previously observed 30 stopped-phase components; NOT a complete 60-phase qualification. This summary does not restore original per-call logs.",
+    "host_load_observed": [
+      [
+        1.89,
+        1.63,
+        1.73
+      ],
+      [
+        1.73,
+        1.61,
+        1.72
+      ]
+    ],
+    "shared_load_note": "Root ran 17 ABI controls for 1.682 seconds near 14:53 UTC; host not isolated."
+  },
+  "archive_rejections": {
+    "actual_native_calls_observed": 26,
+    "categories": 13,
+    "matching_original_refusals": true,
+    "all_stdout_stderr_empty": true,
+    "codes": {
+      "wrong_parent": 65,
+      "wrong_plan_hash": 65,
+      "expired_deadline": 124,
+      "other_journal_corruptions": 74
+    },
+    "scope": "Previously observed native component controls; original logs are currently unreachable."
+  },
+  "original_cold_failure": {
+    "phase_count": 60,
+    "node_count": 479882,
+    "work_budget_seconds": 180,
+    "cleanup_budget_seconds": 3,
+    "work_elapsed_seconds": 180.006339743,
+    "cleanup_elapsed_seconds": 0.024736255,
+    "whole_cold_timed_out": true,
+    "sealed_phases": 30,
+    "sealed_nodes": 318942,
+    "partial_complete_nodes": 45756,
+    "total_complete_records": 364698,
+    "remaining_nodes": 115184,
+    "unstarted_phases": 28,
+    "original_multi": {
+      "complete": 23004,
+      "plan": 23937,
+      "last_index": 23003,
+      "remaining": 933
+    },
+    "modified_multi": {
+      "complete": 22752,
+      "plan": 23937,
+      "last_index": 22751,
+      "remaining": 1185
+    }
+  },
+  "source_controls_observed": [
+    {
+      "scope": "D with archive composition driver modules",
+      "tests": 18,
+      "seconds": 25.191,
+      "passed": true
+    },
+    {
+      "scope": "6070 plus three driver layers and existing frame/digest controls",
+      "tests": 59,
+      "seconds": 81.099,
+      "passed": true
+    },
+    {
+      "scope": "D archive three layer composition",
+      "tests": 48,
+      "seconds": 8.771,
+      "passed": true
+    },
+    {
+      "scope": "6070 driver/archive readback composition",
+      "tests": 48,
+      "seconds": 9.726,
+      "passed": true
+    }
+  ],
+  "old_patch_pins": {
+    "driver_patch": {
+      "bytes": 355352,
+      "sha256": "faf5a97087c2dcfa5ff33524a48dfe5a5d6e14c65eeb0dce034d82c00ce81e89"
+    },
+    "archive_readback_patch": {
+      "bytes": 14370,
+      "sha256": "3d6524501aacea7969320bd8bf58ebaf96c343f72b057363a4fd5b31c50b82bf"
+    }
+  },
+  "D_six_git_entries": [
+    {
+      "path": "examples/hia_bootstrap/cold_qualification_driver.hepta",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "753d0cc5b3206d9e9297851e53df910f779f785b",
+      "size": 375043,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/753d0cc5b3206d9e9297851e53df910f779f785b"
+    },
+    {
+      "path": "tests/test_hia_cold_codec_word_reductions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3070e4ed20eab3d9014828029ecb885235e2a9f",
+      "size": 2457,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/b3070e4ed20eab3d9014828029ecb885235e2a9f"
+    },
+    {
+      "path": "tests/test_hia_cold_journal_raw_bypass.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e682e8adf94d479c8e061d18a5d8862d5621ea4",
+      "size": 11460,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/8e682e8adf94d479c8e061d18a5d8862d5621ea4"
+    },
+    {
+      "path": "tests/test_hia_cold_lz_dictionary.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35e575a266361f01bf65928ae5be27a75c8afc00",
+      "size": 4166,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/35e575a266361f01bf65928ae5be27a75c8afc00"
+    },
+    {
+      "path": "tools/generate_hia_cold_qualification_driver.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "40435e8e793d0846c846b87deb34480a5be43f8d",
+      "size": 50661,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/40435e8e793d0846c846b87deb34480a5be43f8d"
+    },
+    {
+      "path": "tools/hia_cold_codec_loops.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97d5b567d78a8e3d3e6ec1994f8f5dd195378e32",
+      "size": 10843,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/97d5b567d78a8e3d3e6ec1994f8f5dd195378e32"
+    }
+  ]
+}
