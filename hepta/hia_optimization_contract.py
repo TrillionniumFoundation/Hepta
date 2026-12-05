@@ -29,7 +29,7 @@ SOURCE_FILES = (
     "hia_optimization_contract.py", "hia_call_expansion.py", "hia_optimization.py",
     "hia_program.py", "hia_capability_flow.py", "hia_program_composite.py", "hia_schema.py", "hia_opcodes.py",
     "hia_json_preflight.py", "hia_static_budget.py", "hia_heap_bound.py",
-    "hia_program_runtime.py", "hia_bounded_memory.py",
+    "hia_program_runtime.py", "hia_bounded_memory.py", "hia_solver_environment.py",
 )
 
 # Statements about the selected semantic relation, not an extension of it.

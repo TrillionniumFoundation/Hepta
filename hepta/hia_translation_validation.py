@@ -51,7 +51,8 @@ class _OutsideProfile(Exception):
 
 def _z3_module():
     """Keep the solver optional; absence cannot silently approve a rewrite."""
-    return importlib.import_module("z3")
+    from .hia_solver_environment import load_pinned_solver
+    return load_pinned_solver()
 
 
 def _implementation_digest():
