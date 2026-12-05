@@ -82,7 +82,49 @@ def _namespace_names():
             if name == NAMESPACE or name.startswith(NAMESPACE + ".")}
 
 
-def _read_sources(scope, captures, expected, original_binding=None):
+def _hepta_admission(scope, root, expected, source, commit, original=None):
+    require(type(commit) is str and re.fullmatch("[0-9a-f]{40}", commit) is not None
+            and commit != "0" * 40 and commit != expected["commit"],
+            "explicit distinct complete Hepta commit required")
+    require(isinstance(source, (str, Path)), "explicit Hepta source root required")
+    hepta = Path(source)
+    require(str(source) == str(hepta) and hepta.is_absolute()
+            and hepta.resolve(strict=True) == hepta,
+            "Hepta source root is not canonical")
+    require(hepta != root and not root.is_relative_to(hepta),
+            "Hepta source root must not equal or contain Runtime")
+    require(callable(getattr(scope, "admit_hepta", None)),
+            "Runtime scope lacks explicit Hepta root admission")
+    admitted = scope.admit_hepta(hepta, commit)
+    require(type(admitted) is dict
+            and admitted.get("schema") == "hepta.runtime.hepta-source-root-boundary.v1"
+            and admitted.get("runtime_source") == expected
+            and admitted.get("hepta_commit") == commit
+            and admitted.get("runtime_tracked_names_excluded") is True,
+            "Hepta root admission differs from this exact Runtime")
+    roots = admitted.get("roots")
+    require(type(roots) is dict and type(roots.get("runtime")) is dict
+            and roots["runtime"].get("path") == str(root)
+            and type(roots.get("hepta")) is list and len(roots["hepta"]) == 1
+            and type(roots["hepta"][0]) is dict
+            and roots["hepta"][0].get("path") == str(hepta),
+            "Hepta admission names another source root")
+    require(original is None or admitted == original,
+            "Hepta source root admission changed after namespace capture")
+    for entry in sys.path:
+        if entry:
+            require(type(entry) is str, "non-string interpreter search path")
+            path = Path(entry).absolute()
+            resolved = path.resolve(strict=False)
+            if (path.is_relative_to(root) or resolved.is_relative_to(root)
+                    or path.is_relative_to(hepta) or resolved.is_relative_to(hepta)):
+                require(entry == str(hepta) and path == hepta and resolved == hepta,
+                        "unadmitted Runtime import root or Hepta path alias")
+    return hepta, admitted
+
+
+def _read_sources(scope, captures, expected, hepta_source, hepta_commit,
+                  original_binding=None, original_hepta=None):
     require(not isinstance(scope, (dict, list, str, bytes))
             and callable(getattr(scope, "verify", None)), "live Runtime SourceScope required")
     binding = scope.verify()
@@ -102,10 +144,8 @@ def _read_sources(scope, captures, expected, original_binding=None):
             "Runtime source root is not canonical")
     require(Path(__file__).absolute() == root / SELF_PATH,
             "namespace loader did not execute from its captured Runtime path")
-    for entry in sys.path:
-        if entry:
-            require(not Path(entry).absolute().is_relative_to(root),
-                    "Runtime must not become an import search root")
+    hepta, admitted = _hepta_admission(
+        scope, root, expected, hepta_source, hepta_commit, original_hepta)
     sources, rows = {}, {}
     for relative in REQUIRED_PATHS:
         row = inventory[relative]
@@ -130,7 +170,8 @@ def _read_sources(scope, captures, expected, original_binding=None):
         require(len(sources[relative]) == size and rows[relative]["git_blob"] == blob,
                 "workspace helper differs from the fixed reviewed source")
     require(scope.verify() == binding, "Runtime source changed while reading namespace closure")
-    return binding, root, sources, rows
+    _hepta_admission(scope, root, expected, hepta, hepta_commit, admitted)
+    return binding, root, sources, rows, hepta, admitted
 
 
 def _remove_owned(owned):
@@ -147,8 +188,9 @@ def _remove_owned(owned):
 class CapturedWorkspaceProfile:
     """One use of the captured observer; never an installed-parent capability."""
     def __init__(self, scope, captures, expected, binding, root, sources, rows,
-                 owned, tool_namespace, search_path):
+                 owned, tool_namespace, search_path, hepta, hepta_commit, hepta_binding):
         self._scope, self._captures, self._expected = scope, captures, expected
+        self._hepta, self._hepta_commit, self._hepta_binding = hepta, hepta_commit, hepta_binding
         self._scope_binding, self._root = binding, root
         self._sources, self._rows, self._owned = sources, rows, owned
         self._tool_namespace, self._search_path = tool_namespace, search_path
@@ -175,6 +217,9 @@ class CapturedWorkspaceProfile:
     def binding(self):
         return {"schema": "hepta.runtime.workspace-artifact-namespace.v1",
                 "runtime": dict(self._expected),
+                "hepta_source": str(self._hepta),
+                "hepta_commit": self._hepta_commit,
+                "hepta_root_admission": json.loads(encoded(self._hepta_binding)),
                 "scope_binding_sha256": sha256(encoded(self._scope_binding)).hexdigest(),
                 "namespace": NAMESPACE,
                 "sources": json.loads(encoded(self._rows)),
@@ -213,9 +258,11 @@ class CapturedWorkspaceProfile:
         require(not self._closed and not self._poisoned, "observer namespace is closed or poisoned")
         try:
             self._modules_unchanged()
-            binding, root, sources, rows = _read_sources(
-                self._scope, self._captures, self._expected, self._scope_binding)
-            require(root == self._root and sources == self._sources and rows == self._rows,
+            binding, root, sources, rows, hepta, admitted = _read_sources(
+                self._scope, self._captures, self._expected, self._hepta, self._hepta_commit,
+                self._scope_binding, self._hepta_binding)
+            require(root == self._root and sources == self._sources and rows == self._rows
+                    and hepta == self._hepta and admitted == self._hepta_binding,
                     "captured observer inputs changed")
             self._modules_unchanged()
             return self.binding
@@ -227,6 +274,11 @@ class CapturedWorkspaceProfile:
         require(not self._used, "this exact additional case was already attempted")
         self._used = True
         self.check_files()
+        if "hepta" in arguments:
+            require(isinstance(arguments["hepta"], (str, Path))
+                    and Path(arguments["hepta"]) == self._hepta
+                    and str(arguments["hepta"]) == str(self._hepta),
+                    "workspace call selected another Hepta source root")
         try:
             result = self._entry(**arguments)
         except BaseException as error:
@@ -276,18 +328,22 @@ class CapturedWorkspaceProfile:
         return False
 
 
-def load_workspace_profile(scope, captures, expected_runtime):
+def load_workspace_profile(scope, captures, expected_runtime, *,
+                           hepta_source=None, hepta_commit=None):
     """Load only the explicitly enrolled three-file Runtime observer closure.
 
     The old SourceScope cannot satisfy REQUIRED_PATHS and is refused. The future
     Runtime profile must enroll these exact files and their reviewed dynamic
     loader/import exceptions before its parent is qualified. This function
     never mutates SourceScope or the admitted product tools namespace.
+    The caller must explicitly supply the same admitted product root and commit.
+    Only that exact canonical Hepta sys.path entry may lie inside Runtime.
     """
     expected = _runtime_identity(expected_runtime)
     require(not _namespace_names(), "private observer namespace was already present")
     tools_before, search_before = _tool_namespace(), tuple(sys.path)
-    binding, root, sources, rows = _read_sources(scope, captures, expected)
+    binding, root, sources, rows, hepta, admitted = _read_sources(
+        scope, captures, expected, hepta_source, hepta_commit)
     require(_tool_namespace() == tools_before and tuple(sys.path) == search_before,
             "source admission changed the product import namespace")
     owned = {}
@@ -311,7 +367,8 @@ def load_workspace_profile(scope, captures, expected_runtime):
             setattr(package, stem, module)
             exec(compile(sources[relative], module.__file__, "exec", dont_inherit=True), module.__dict__)
         value = CapturedWorkspaceProfile(scope, captures, expected, binding, root, sources, rows,
-                                         owned, tools_before, search_before)
+                                         owned, tools_before, search_before,
+                                         hepta, hepta_commit, admitted)
         value.check_files()
         return value
     except BaseException:

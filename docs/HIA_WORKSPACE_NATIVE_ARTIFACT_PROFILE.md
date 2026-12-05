@@ -1,6 +1,6 @@
 # Same-installed-package native workspace artifact profile
 
-Status: independent observer prototype with an isolated captured namespace. The 25 retained controls plus 16 namespace controls completed; the additional 26-command native case has not run. This source tree does not qualify a new product, installed parent, compiler, linker, loader, or sandbox.
+Status: independent observer prototype with an isolated captured namespace. The 25 retained controls plus 16 namespace controls and 4 explicit Hepta-root controls completed; the additional 26-command native case has not run. This source tree does not qualify a new product, installed parent, compiler, linker, loader, or sandbox.
 
 ## Exact product and observer identities
 
@@ -17,8 +17,8 @@ A later, explicit Runtime observer profile must register the three complete name
 | tools/hia_workspace_artifact_transport.py | 24681 | dd6ec47484625a44edca76b1d89899422a7cc124d90389c70ac17bb225b2f3a0 | e954b008907ae3822a130b8a32ba449d1a2f1510 |
 | tools/hia_workspace_artifact_profile.py | 28107 | a886b6fa55a3ddb28260847d81b6712734d1aab852c717012e88dc1d4161dcec | d9b20cd51cfb58e77e9cb4f034d46807c6fb9c94 |
 | tests/test_hia_workspace_artifact_profile.py | 28498 | 673503a25c18f7d7743377c3a0c9838fc20588113d960859d5315df7715dc9ff | ae544bc1ba0568e5f797459410329dc3feb858a1 |
-| tools/hia_workspace_artifact_namespace.py | 14934 | 10620b45034d8748d30aa6a7a96ec8ad251003c6641c38c2ae981b3623e894c7 | 16494a2071ee75a4fed041bb7d5ddf7049acdfdc |
-| tests/test_hia_workspace_artifact_namespace.py | 19430 | 397847d57c6ad1c20fcc59c3e40b566cba55803dbbb63bfac99ec7e46b86442b | e335622638ed20749fc5dfd1ac8887bf9fbdf7c8 |
+| tools/hia_workspace_artifact_namespace.py | 18514 | 7c0394e4c4992dbc9b3519bede8a22e6aed22daf020ff3209b10c2dfbaf5ce13 | e2769bd94ed56668fa97580c7c02ad4610a033a4 |
+| tests/test_hia_workspace_artifact_namespace.py | 26745 | 6a263c3ea03f0f2ff10a23ad620ef2de10dd52802610841a458934d449013988 | ca9fd71b5bd755eecc422c2809f41ed3febfdc02 |
 
 ## Concrete responsibility being replaced
 
@@ -140,7 +140,7 @@ The product `tools` package remains the admitted Hepta package. The actual obser
 
 The new Runtime SourceScope must add these exact paths to its fixed selection and narrowly approve their reviewed complete source, including the namespace loader's compile/exec operations and the two profile-relative imports. The old scope, Git blob `2d400a43c534e20ba8e1dcac341e194ba3e99a65`, is unchanged and refuses this closure because the paths are absent. There is no arbitrary source-registration interface, mutation of `_sources`, fallback import directory, or change to the product import inventory.
 
-The entry is `load_workspace_profile(scope, captures, expected_runtime)`, with `expected_runtime` exactly `{'commit': full_40_hex, 'tree': full_40_hex}` from the same admitted Runtime parent. It reads only the public live `SourceScope.root`, `identity`, `inventory`, and `verify()` interface, plus the caller's original complete physical `captures.file`. The namespace helper itself must execute from its captured Runtime path. All three files must already be in the scope inventory, have mode 0644, and match the complete bytes, Git blob, SHA-256 and original nine-field physical record. Scope verification runs before and after that capture and again at release.
+The entry is `load_workspace_profile(scope, captures, expected_runtime, *, hepta_source=None, hepta_commit=None)`. The keyword defaults produce a strict refusal; the caller must supply its actual admitted Hepta D root and complete D commit. The `expected_runtime` value is exactly `{'commit': full_40_hex, 'tree': full_40_hex}` from the same admitted Runtime parent. It reads only the public live `SourceScope.root`, `identity`, `inventory`, `verify()` and `admit_hepta()` interface, plus the caller's original complete physical `captures.file`. The namespace helper itself must execute from its captured Runtime path. All three files must already be in the scope inventory, have mode 0644, and match the complete bytes, Git blob, SHA-256 and original nine-field physical record. Scope verification runs before and after that capture and again at release.
 
 The two child modules execute inside `_hia_workspace_native_artifact_observer`, whose search path is empty. Their source bytes are captured before execution. Both the normal import and the exception handler's `create` import are relative to this namespace. Existing modules are never overwritten, foreign replacements are not removed as owned, and the product `tools` module, its loaders/search paths, and `sys.path` must remain unchanged. Complete source drift or executable function replacement poisons the capability; restoring bytes does not clear the failure. One `run()` attempt is allowed.
 
@@ -149,7 +149,8 @@ A future caller inserts the following operation after the actual original 45-met
 ```python
 loader = runtime_scope.load('hia_workspace_artifact_namespace.py')
 with loader.load_workspace_profile(
-        runtime_scope, captures, exact_runtime_identity) as additional:
+        runtime_scope, captures, exact_runtime_identity,
+        hepta_source=hepta, hepta_commit=actual_distribution_commit) as additional:
     additional_result = additional.run(
         hepta=hepta, installed_depot=installed_depot, members=members,
         captures=captures, bindings=bindings, original_result=result,
@@ -177,3 +178,15 @@ The only correction between runs was `Path(self.temporary.name).resolve(strict=T
 The new controls cover both relative imports and the actual exception-handler statement body, missing source enrollment, wrong identity and exact integer types, same-byte inode replacement, mutations during capture, private-module collisions, code replacement, import-path changes, source drift after loading, sticky failure, and one-attempt behavior. The old absolute-import exception path is exercised as a negative ordinary-file case; the new path retains the original UNKNOWN prefix in `FAILURE.json`. These are neutral source/file tests. They execute zero native targets, no model, no original45, no additional26, and no Android operation.
 
 `namespace-v2/REQUEST.json` contains the complete corrected harness and six source inputs; its original result and stderr are preserved alongside the original job response. The original job JSON is embedded without parsing/re-serializing its nanosecond or fingerprint numbers. Both earlier trace-repair runs and the namespace fixture failure retain their original identities and scopes.
+
+## Exact admitted Hepta root within a Runtime checkout
+
+Runtime integration found a real supported layout that the first namespace helper rejected: the original GHA workflow places the admitted Hepta D checkout under Runtime/hia-source, and the unchanged original 45 observer inserts that Hepta root into sys.path. The old blanket Runtime-descendant rule incorrectly refused that exact product path.
+
+The revised helper requires explicit `hepta_source` and `hepta_commit` from the same original parent. It invokes the original public `SourceScope.admit_hepta` before and after capturing source files and again during terminal checks, retaining its complete root-admission binding. Only the exact canonical string for that admitted root is allowed in sys.path. Runtime itself, any unadmitted descendant, Hepta children, relative representations, symlinks and ancestor aliases remain refused, for both nested and external Hepta layouts. `run(hepta=...)` must also use the original admitted root.
+
+The original namespace source was executed in an ordinary-file legal nested-root control and actually failed with its specific import-root refusal, retained in `namespace-nested-v1/STDERR.txt`. The corrected source then passed 25 retained transport/profile + 16 retained namespace + 4 new root controls, **45 pure controls**, in 0.858 seconds. This is not execution of the separate original 45-method native workspace suite. The original 16 namespace test function bodies and entire 25-test file are unchanged; fixture plumbing supplies the now-required explicit product-root contract.
+
+The unique job `1a243ddd936-e37d-cb59`, request digest `00e1e41fb710a2132a8bbbc4f026a6cfe658d70dfaf74f9ce0190147b90a02f7`, reached authoritative exit 0, no timeout, complete durable 5112-byte stdout and 10069-byte stderr. All seven captured source inputs retained full bytes and physical identity. The request retained the same 60-second pure-control limit. Complete original failure and corrected results, request, whole-byte source relations, and audit are under `namespace-nested-v1/` and `NAMESPACE-NESTED-AUDIT.json`.
+
+The two earlier namespace runs remain under their original source identity and are not relabeled by this fix. The same unchanged transport/profile is still a conditional observer; actual native 26-command execution and complete same-parent qualification remain outstanding until the explicit Runtime successor and real installation are ready.

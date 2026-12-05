@@ -19,12 +19,17 @@ from tests.test_hia_workspace_artifact_profile import RealFiles
 
 
 EXPECTED = {"commit": "1" * 40, "tree": "2" * 40}
+HEPTA_COMMIT = "3" * 40
 
 
 class FixtureScope:
     """Data-only source inventory fixture. It is not a qualified Runtime."""
-    def __init__(self, root):
+    def __init__(self, root, hepta_source=None):
         self.root = root
+        self.hepta_source = root.parent / "hepta" if hepta_source is None else hepta_source
+        self.hepta_commit = HEPTA_COMMIT
+        self.hepta_observations = 0
+        self._hepta_original = self._hepta_roots()
         self.verifications = 0
         files = {}
         for name in authored.REQUIRED_PATHS:
@@ -40,6 +45,33 @@ class FixtureScope:
             "identity": dict(EXPECTED), "files": files, "directories": {},
             "physical_scope": "selected_execution_and_release_inputs_only",
             "whole_runtime_physical_inventory": False, "fixture_only": True}
+
+    @staticmethod
+    def _root_record(path):
+        if not (path.is_absolute() and path.resolve(strict=True) == path):
+            raise ValueError("fixture noncanonical root")
+        chain = []
+        for part in (Path("/"), *reversed(path.parents[:-1]), path):
+            info = part.stat(follow_symlinks=False)
+            chain.append({"path": str(part), "identity": [
+                info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]})
+        return {"path": str(path), "identity": chain[-1]["identity"], "ancestors": chain}
+
+    def _hepta_roots(self):
+        return {"runtime": self._root_record(self.root),
+                "hepta": [self._root_record(self.hepta_source)]}
+
+    def admit_hepta(self, source, expected):
+        if (type(expected) is not str or expected != self.hepta_commit
+                or Path(source) != self.hepta_source):
+            raise ValueError("fixture Hepta source is not explicitly admitted")
+        roots = self._hepta_roots()
+        if roots != self._hepta_original:
+            raise ValueError("fixture Hepta root identity changed")
+        self.hepta_observations += 1
+        return {"schema": "hepta.runtime.hepta-source-root-boundary.v1",
+                "runtime_source": dict(EXPECTED), "hepta_commit": expected,
+                "roots": roots, "runtime_tracked_names_excluded": True}
 
     @property
     def identity(self):
@@ -61,6 +93,8 @@ class NamespaceControls(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name).resolve(strict=True) / "runtime"
         (self.root / "tests").mkdir(parents=True)
+        self.hepta = self.root.parent / "hepta"
+        self.hepta.mkdir()
         self.raws = {
             authored.SELF_PATH: Path(authored.__file__).read_bytes(),
             authored.SOURCES[0][1]: Path(product_transport.__file__).read_bytes(),
@@ -94,7 +128,9 @@ class NamespaceControls(unittest.TestCase):
         self.temporary.cleanup()
 
     def load(self):
-        result = self.helper.load_workspace_profile(self.scope, self.captures, dict(EXPECTED))
+        result = self.helper.load_workspace_profile(
+            self.scope, self.captures, dict(EXPECTED),
+            hepta_source=self.hepta, hepta_commit=HEPTA_COMMIT)
         self.capabilities.append(result)
         return result
 
@@ -403,6 +439,114 @@ class NamespaceControls(unittest.TestCase):
         with self.assertRaises(self.helper.NamespaceError):
             value.check_files()
         self.assert_unloaded()
+
+    def nested_hepta(self):
+        self.hepta = self.root / "hia-source"
+        self.hepta.mkdir()
+        self.scope = FixtureScope(self.root, self.hepta)
+        return self.hepta
+
+    def test_admitted_nested_hepta_is_the_only_runtime_search_entry(self):
+        hepta = self.nested_hepta()
+        before = list(sys.path)
+        with patch.object(sys, "path", [str(hepta), *before]):
+            value = self.load()
+            self.assertEqual(value.binding["hepta_source"], str(hepta))
+            self.assertEqual(value.binding["hepta_commit"], HEPTA_COMMIT)
+            self.assertEqual(value.binding["hepta_root_admission"],
+                             self.scope.admit_hepta(hepta, HEPTA_COMMIT))
+            self.assertFalse(value.binding["same_parent_qualification_issued"])
+            self.assertGreaterEqual(self.scope.hepta_observations, 3)
+            self.assertEqual(sys.path, [str(hepta), *before])
+            value.check_files()
+            value.close()
+        self.assertEqual(sys.path, before)
+        self.assert_unloaded()
+
+    def test_unadmitted_nested_paths_and_aliases_are_rejected(self):
+        external_alias = self.root.parent / "external-hepta-alias"
+        external_alias.symlink_to(self.hepta, target_is_directory=True)
+        (self.hepta / "tools").mkdir()
+        for entry in (str(external_alias), str(self.hepta / "tools"),
+                      str(self.hepta) + "/.", os.path.relpath(self.hepta, Path.cwd())):
+            with self.subTest(external_entry=entry), patch.object(sys, "path", [entry, *sys.path]):
+                with self.assertRaises(self.helper.NamespaceError):
+                    self.load()
+                self.assert_unloaded()
+        hepta = self.nested_hepta()
+        (hepta / "tools").mkdir()
+        other = self.root / "unadmitted"
+        other.mkdir()
+        alias = self.root.parent / "hepta-alias"
+        alias.symlink_to(hepta, target_is_directory=True)
+        ancestor_alias = self.root.parent / "runtime-alias"
+        ancestor_alias.symlink_to(self.root, target_is_directory=True)
+        entries = [str(self.root), str(other), str(hepta / "tools"),
+                   str(alias), str(ancestor_alias / "hia-source"),
+                   str(hepta) + "/", str(hepta) + "/.",
+                   os.path.relpath(hepta, Path.cwd())]
+        before = list(sys.path)
+        for entry in entries:
+            with self.subTest(entry=entry), patch.object(sys, "path", [entry, *before]):
+                with self.assertRaises(self.helper.NamespaceError):
+                    self.load()
+                self.assert_unloaded()
+        for source in (alias, ancestor_alias / "hia-source",
+                       str(hepta) + "/", str(hepta) + "/."):
+            with self.subTest(source=str(source)), self.assertRaises(self.helper.NamespaceError):
+                self.helper.load_workspace_profile(
+                    self.scope, self.captures, dict(EXPECTED),
+                    hepta_source=source, hepta_commit=HEPTA_COMMIT)
+            self.assert_unloaded()
+
+    def test_explicit_hepta_identity_and_root_receipt_are_required(self):
+        for commit in (None, True, "0" * 40, EXPECTED["commit"], "4" * 40):
+            with self.subTest(commit=commit), self.assertRaises((self.helper.NamespaceError, ValueError)):
+                self.helper.load_workspace_profile(
+                    self.scope, self.captures, dict(EXPECTED),
+                    hepta_source=self.hepta, hepta_commit=commit)
+            self.assert_unloaded()
+        with self.assertRaises(self.helper.NamespaceError):
+            self.helper.load_workspace_profile(self.scope, self.captures, dict(EXPECTED))
+        valid = self.scope.admit_hepta(self.hepta, HEPTA_COMMIT)
+        variants = []
+        for key, value in (("hepta_commit", "4" * 40),
+                           ("runtime_tracked_names_excluded", 1),
+                           ("runtime_source", {"commit": "4" * 40, "tree": "2" * 40})):
+            wrong = deepcopy(valid);wrong[key] = value;variants.append(wrong)
+        wrong = deepcopy(valid);wrong["roots"]["hepta"][0]["path"] = str(self.root)
+        variants.append(wrong)
+        for row in variants:
+            with self.subTest(receipt=row), patch.object(self.scope, "admit_hepta", return_value=row):
+                with self.assertRaises(self.helper.NamespaceError):
+                    self.load()
+                self.assert_unloaded()
+
+    def test_hepta_root_terminal_drift_and_run_binding_are_sticky(self):
+        value = self.load()
+        retained = self.hepta.with_name("old-hepta")
+        self.hepta.rename(retained)
+        self.hepta.mkdir()
+        try:
+            with self.assertRaises((self.helper.NamespaceError, ValueError)):
+                value.check_files()
+        finally:
+            self.hepta.rmdir()
+            retained.rename(self.hepta)
+        with self.assertRaises(self.helper.NamespaceError):
+            value.check_files()
+        with self.assertRaises(self.helper.NamespaceError):
+            value.close()
+        self.assert_unloaded()
+        next_value = self.load()
+        other = self.root.parent / "wrong-product"
+        other.mkdir()
+        with self.assertRaisesRegex(self.helper.NamespaceError, "another Hepta"):
+            next_value.run(hepta=other)
+        with self.assertRaisesRegex(self.helper.NamespaceError, "already attempted"):
+            next_value.run(hepta=self.hepta)
+        self.assertFalse(next_value.binding["same_parent_qualification_issued"])
+        next_value.close()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,123 @@
+{
+  "schema": "hepta.hia.workspace-observer-nested-source-relations.v1",
+  "namespace": {
+    "before": "16494a2071ee75a4fed041bb7d5ddf7049acdfdc",
+    "after": "e2769bd94ed56668fa97580c7c02ad4610a033a4",
+    "whole_forward_inverse": true,
+    "replacements": [
+      {
+        "before": "def _read_sources(scope, captures, expected, original_binding=None):",
+        "after": "def _hepta_admission(scope, root, expected, source, commit, original=None):\n    require(type(commit) is str and re.fullmatch(\"[0-9a-f]{40}\", commit) is not None\n            and commit != \"0\" * 40 and commit != expected[\"commit\"],\n            \"explicit distinct complete Hepta commit required\")\n    require(isinstance(source, (str, Path)), \"explicit Hepta source root required\")\n    hepta = Path(source)\n    require(hepta.is_absolute() and hepta.resolve(strict=True) == hepta,\n            \"Hepta source root is not canonical\")\n    require(hepta != root and not root.is_relative_to(hepta),\n            \"Hepta source root must not equal or contain Runtime\")\n    require(callable(getattr(scope, \"admit_hepta\", None)),\n            \"Runtime scope lacks explicit Hepta root admission\")\n    admitted = scope.admit_hepta(hepta, commit)\n    require(type(admitted) is dict\n            and admitted.get(\"schema\") == \"hepta.runtime.hepta-source-root-boundary.v1\"\n            and admitted.get(\"runtime_source\") == expected\n            and admitted.get(\"hepta_commit\") == commit\n            and admitted.get(\"runtime_tracked_names_excluded\") is True,\n            \"Hepta root admission differs from this exact Runtime\")\n    roots = admitted.get(\"roots\")\n    require(type(roots) is dict and type(roots.get(\"runtime\")) is dict\n            and roots[\"runtime\"].get(\"path\") == str(root)\n            and type(roots.get(\"hepta\")) is list and len(roots[\"hepta\"]) == 1\n            and type(roots[\"hepta\"][0]) is dict\n            and roots[\"hepta\"][0].get(\"path\") == str(hepta),\n            \"Hepta admission names another source root\")\n    require(original is None or admitted == original,\n            \"Hepta source root admission changed after namespace capture\")\n    for entry in sys.path:\n        if entry:\n            require(type(entry) is str, \"non-string interpreter search path\")\n            path = Path(entry).absolute()\n            resolved = path.resolve(strict=False)\n            if path.is_relative_to(root) or resolved.is_relative_to(root):\n                require(entry == str(hepta) and path == hepta and resolved == hepta,\n                        \"unadmitted Runtime import root or Hepta path alias\")\n    return hepta, admitted\n\n\ndef _read_sources(scope, captures, expected, hepta_source, hepta_commit,\n                  original_binding=None, original_hepta=None):"
+      },
+      {
+        "before": "    for entry in sys.path:\n        if entry:\n            require(not Path(entry).absolute().is_relative_to(root),\n                    \"Runtime must not become an import search root\")\n    sources, rows = {}, {}",
+        "after": "    hepta, admitted = _hepta_admission(\n        scope, root, expected, hepta_source, hepta_commit, original_hepta)\n    sources, rows = {}, {}"
+      },
+      {
+        "before": "    require(scope.verify() == binding, \"Runtime source changed while reading namespace closure\")\n    return binding, root, sources, rows",
+        "after": "    require(scope.verify() == binding, \"Runtime source changed while reading namespace closure\")\n    _hepta_admission(scope, root, expected, hepta, hepta_commit, admitted)\n    return binding, root, sources, rows, hepta, admitted"
+      },
+      {
+        "before": "                 owned, tool_namespace, search_path):\n        self._scope, self._captures, self._expected = scope, captures, expected",
+        "after": "                 owned, tool_namespace, search_path, hepta, hepta_commit, hepta_binding):\n        self._scope, self._captures, self._expected = scope, captures, expected\n        self._hepta, self._hepta_commit, self._hepta_binding = hepta, hepta_commit, hepta_binding"
+      },
+      {
+        "before": "                \"runtime\": dict(self._expected),\n                \"scope_binding_sha256\":",
+        "after": "                \"runtime\": dict(self._expected),\n                \"hepta_source\": str(self._hepta),\n                \"hepta_commit\": self._hepta_commit,\n                \"hepta_root_admission\": json.loads(encoded(self._hepta_binding)),\n                \"scope_binding_sha256\":"
+      },
+      {
+        "before": "            binding, root, sources, rows = _read_sources(\n                self._scope, self._captures, self._expected, self._scope_binding)\n            require(root == self._root and sources == self._sources and rows == self._rows,",
+        "after": "            binding, root, sources, rows, hepta, admitted = _read_sources(\n                self._scope, self._captures, self._expected, self._hepta, self._hepta_commit,\n                self._scope_binding, self._hepta_binding)\n            require(root == self._root and sources == self._sources and rows == self._rows\n                    and hepta == self._hepta and admitted == self._hepta_binding,"
+      },
+      {
+        "before": "        self._used = True\n        self.check_files()\n        try:\n            result = self._entry(**arguments)",
+        "after": "        self._used = True\n        self.check_files()\n        if \"hepta\" in arguments:\n            require(isinstance(arguments[\"hepta\"], (str, Path))\n                    and Path(arguments[\"hepta\"]) == self._hepta\n                    and str(arguments[\"hepta\"]) == str(self._hepta),\n                    \"workspace call selected another Hepta source root\")\n        try:\n            result = self._entry(**arguments)"
+      },
+      {
+        "before": "def load_workspace_profile(scope, captures, expected_runtime):",
+        "after": "def load_workspace_profile(scope, captures, expected_runtime, *,\n                           hepta_source=None, hepta_commit=None):"
+      },
+      {
+        "before": "    never mutates SourceScope or the admitted product tools namespace.\n    \"\"\"",
+        "after": "    never mutates SourceScope or the admitted product tools namespace.\n    The caller must explicitly supply the same admitted product root and commit.\n    Only that exact canonical Hepta sys.path entry may lie inside Runtime.\n    \"\"\""
+      },
+      {
+        "before": "    binding, root, sources, rows = _read_sources(scope, captures, expected)",
+        "after": "    binding, root, sources, rows, hepta, admitted = _read_sources(\n        scope, captures, expected, hepta_source, hepta_commit)"
+      },
+      {
+        "before": "                                         owned, tools_before, search_before)",
+        "after": "                                         owned, tools_before, search_before,\n                                         hepta, hepta_commit, admitted)"
+      },
+      {
+        "before": "    require(hepta.is_absolute() and hepta.resolve(strict=True) == hepta,\n",
+        "after": "    require(str(source) == str(hepta) and hepta.is_absolute()\n            and hepta.resolve(strict=True) == hepta,\n"
+      },
+      {
+        "before": "            if path.is_relative_to(root) or resolved.is_relative_to(root):\n",
+        "after": "            if (path.is_relative_to(root) or resolved.is_relative_to(root)\n                    or path.is_relative_to(hepta) or resolved.is_relative_to(hepta)):\n"
+      }
+    ]
+  },
+  "tests": {
+    "before": "e335622638ed20749fc5dfd1ac8887bf9fbdf7c8",
+    "after": "ca9fd71b5bd755eecc422c2809f41ed3febfdc02",
+    "whole_forward_inverse": true,
+    "replacements": [
+      {
+        "before": "EXPECTED = {\"commit\": \"1\" * 40, \"tree\": \"2\" * 40}\n",
+        "after": "EXPECTED = {\"commit\": \"1\" * 40, \"tree\": \"2\" * 40}\nHEPTA_COMMIT = \"3\" * 40\n"
+      },
+      {
+        "before": "    def __init__(self, root):\n        self.root = root\n        self.verifications = 0\n",
+        "after": "    def __init__(self, root, hepta_source=None):\n        self.root = root\n        self.hepta_source = root.parent / \"hepta\" if hepta_source is None else hepta_source\n        self.hepta_commit = HEPTA_COMMIT\n        self.hepta_observations = 0\n        self._hepta_original = self._hepta_roots()\n        self.verifications = 0\n"
+      },
+      {
+        "before": "    @property\n    def identity(self):\n",
+        "after": "    @staticmethod\n    def _root_record(path):\n        require = lambda ok: None if ok else (_ for _ in ()).throw(ValueError(\"fixture noncanonical root\"))\n        require(path.is_absolute() and path.resolve(strict=True) == path)\n        chain = []\n        for part in (Path(\"/\"), *reversed(path.parents[:-1]), path):\n            info = part.stat(follow_symlinks=False)\n            chain.append({\"path\": str(part), \"identity\": [\n                info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]})\n        return {\"path\": str(path), \"identity\": chain[-1][\"identity\"], \"ancestors\": chain}\n\n    def _hepta_roots(self):\n        return {\"runtime\": self._root_record(self.root),\n                \"hepta\": [self._root_record(self.hepta_source)]}\n\n    def admit_hepta(self, source, expected):\n        if (type(expected) is not str or expected != self.hepta_commit\n                or Path(source) != self.hepta_source):\n            raise ValueError(\"fixture Hepta source is not explicitly admitted\")\n        roots = self._hepta_roots()\n        if roots != self._hepta_original:\n            raise ValueError(\"fixture Hepta root identity changed\")\n        self.hepta_observations += 1\n        return {\"schema\": \"hepta.runtime.hepta-source-root-boundary.v1\",\n                \"runtime_source\": dict(EXPECTED), \"hepta_commit\": expected,\n                \"roots\": roots, \"runtime_tracked_names_excluded\": True}\n\n    @property\n    def identity(self):\n"
+      },
+      {
+        "before": "        (self.root / \"tests\").mkdir(parents=True)\n",
+        "after": "        (self.root / \"tests\").mkdir(parents=True)\n        self.hepta = self.root.parent / \"hepta\"\n        self.hepta.mkdir()\n"
+      },
+      {
+        "before": "        result = self.helper.load_workspace_profile(self.scope, self.captures, dict(EXPECTED))\n",
+        "after": "        result = self.helper.load_workspace_profile(\n            self.scope, self.captures, dict(EXPECTED),\n            hepta_source=self.hepta, hepta_commit=HEPTA_COMMIT)\n"
+      },
+      {
+        "before": "\n\nif __name__ == \"__main__\":\n",
+        "after": "\n    def nested_hepta(self):\n        self.hepta = self.root / \"hia-source\"\n        self.hepta.mkdir()\n        self.scope = FixtureScope(self.root, self.hepta)\n        return self.hepta\n\n    def test_admitted_nested_hepta_is_the_only_runtime_search_entry(self):\n        hepta = self.nested_hepta()\n        before = list(sys.path)\n        with patch.object(sys, \"path\", [str(hepta), *before]):\n            value = self.load()\n            self.assertEqual(value.binding[\"hepta_source\"], str(hepta))\n            self.assertEqual(value.binding[\"hepta_commit\"], HEPTA_COMMIT)\n            self.assertEqual(value.binding[\"hepta_root_admission\"],\n                             self.scope.admit_hepta(hepta, HEPTA_COMMIT))\n            self.assertFalse(value.binding[\"same_parent_qualification_issued\"])\n            self.assertGreaterEqual(self.scope.hepta_observations, 3)\n            self.assertEqual(sys.path, [str(hepta), *before])\n            value.check_files()\n            value.close()\n        self.assertEqual(sys.path, before)\n        self.assert_unloaded()\n\n    def test_unadmitted_nested_paths_and_aliases_are_rejected(self):\n        hepta = self.nested_hepta()\n        (hepta / \"tools\").mkdir()\n        other = self.root / \"unadmitted\"\n        other.mkdir()\n        alias = self.root.parent / \"hepta-alias\"\n        alias.symlink_to(hepta, target_is_directory=True)\n        ancestor_alias = self.root.parent / \"runtime-alias\"\n        ancestor_alias.symlink_to(self.root, target_is_directory=True)\n        entries = [str(self.root), str(other), str(hepta / \"tools\"),\n                   str(alias), str(ancestor_alias / \"hia-source\"),\n                   str(hepta) + \"/\", str(hepta) + \"/.\",\n                   os.path.relpath(hepta, Path.cwd())]\n        before = list(sys.path)\n        for entry in entries:\n            with self.subTest(entry=entry), patch.object(sys, \"path\", [entry, *before]):\n                with self.assertRaises(self.helper.NamespaceError):\n                    self.load()\n                self.assert_unloaded()\n        for source in (alias, ancestor_alias / \"hia-source\",\n                       str(hepta) + \"/\", str(hepta) + \"/.\"):\n            with self.subTest(source=str(source)), self.assertRaises(self.helper.NamespaceError):\n                self.helper.load_workspace_profile(\n                    self.scope, self.captures, dict(EXPECTED),\n                    hepta_source=source, hepta_commit=HEPTA_COMMIT)\n            self.assert_unloaded()\n\n    def test_explicit_hepta_identity_and_root_receipt_are_required(self):\n        for commit in (None, True, \"0\" * 40, EXPECTED[\"commit\"], \"4\" * 40):\n            with self.subTest(commit=commit), self.assertRaises((self.helper.NamespaceError, ValueError)):\n                self.helper.load_workspace_profile(\n                    self.scope, self.captures, dict(EXPECTED),\n                    hepta_source=self.hepta, hepta_commit=commit)\n            self.assert_unloaded()\n        with self.assertRaises(self.helper.NamespaceError):\n            self.helper.load_workspace_profile(self.scope, self.captures, dict(EXPECTED))\n        valid = self.scope.admit_hepta(self.hepta, HEPTA_COMMIT)\n        variants = []\n        for key, value in ((\"hepta_commit\", \"4\" * 40),\n                           (\"runtime_tracked_names_excluded\", 1),\n                           (\"runtime_source\", {\"commit\": \"4\" * 40, \"tree\": \"2\" * 40})):\n            wrong = deepcopy(valid);wrong[key] = value;variants.append(wrong)\n        wrong = deepcopy(valid);wrong[\"roots\"][\"hepta\"][0][\"path\"] = str(self.root)\n        variants.append(wrong)\n        for row in variants:\n            with self.subTest(receipt=row), patch.object(self.scope, \"admit_hepta\", return_value=row):\n                with self.assertRaises(self.helper.NamespaceError):\n                    self.load()\n                self.assert_unloaded()\n\n    def test_hepta_root_terminal_drift_and_run_binding_are_sticky(self):\n        value = self.load()\n        retained = self.hepta.with_name(\"old-hepta\")\n        self.hepta.rename(retained)\n        self.hepta.mkdir()\n        try:\n            with self.assertRaises((self.helper.NamespaceError, ValueError)):\n                value.check_files()\n        finally:\n            self.hepta.rmdir()\n            retained.rename(self.hepta)\n        with self.assertRaises(self.helper.NamespaceError):\n            value.check_files()\n        with self.assertRaises(self.helper.NamespaceError):\n            value.close()\n        self.assert_unloaded()\n        next_value = self.load()\n        other = self.root.parent / \"wrong-product\"\n        other.mkdir()\n        with self.assertRaisesRegex(self.helper.NamespaceError, \"another Hepta\"):\n            next_value.run(hepta=other)\n        with self.assertRaisesRegex(self.helper.NamespaceError, \"already attempted\"):\n            next_value.run(hepta=self.hepta)\n        self.assertFalse(next_value.binding[\"same_parent_qualification_issued\"])\n        next_value.close()\n\n\nif __name__ == \"__main__\":\n"
+      },
+      {
+        "before": "        require = lambda ok: None if ok else (_ for _ in ()).throw(ValueError(\"fixture noncanonical root\"))\n        require(path.is_absolute() and path.resolve(strict=True) == path)\n",
+        "after": "        if not (path.is_absolute() and path.resolve(strict=True) == path):\n            raise ValueError(\"fixture noncanonical root\")\n"
+      },
+      {
+        "before": "    def test_unadmitted_nested_paths_and_aliases_are_rejected(self):\n        hepta = self.nested_hepta()\n",
+        "after": "    def test_unadmitted_nested_paths_and_aliases_are_rejected(self):\n        external_alias = self.root.parent / \"external-hepta-alias\"\n        external_alias.symlink_to(self.hepta, target_is_directory=True)\n        (self.hepta / \"tools\").mkdir()\n        for entry in (str(external_alias), str(self.hepta / \"tools\"),\n                      str(self.hepta) + \"/.\", os.path.relpath(self.hepta, Path.cwd())):\n            with self.subTest(external_entry=entry), patch.object(sys, \"path\", [entry, *sys.path]):\n                with self.assertRaises(self.helper.NamespaceError):\n                    self.load()\n                self.assert_unloaded()\n        hepta = self.nested_hepta()\n"
+      }
+    ],
+    "retained_test_functions": [
+      "test_private_package_loads_without_using_or_modifying_product_tools",
+      "test_both_relative_imports_reverse_to_complete_original_profile",
+      "test_failure_handler_keeps_original_unknown_prefix_in_private_namespace",
+      "test_old_scope_without_each_explicit_source_is_refused_before_execution",
+      "test_runtime_identity_types_and_serialized_summary_cannot_load",
+      "test_preexisting_private_root_or_descendant_is_not_overwritten",
+      "test_full_source_tail_mutation_symlink_and_hardlink_are_rejected",
+      "test_same_bytes_replacement_is_not_the_original_captured_file",
+      "test_earlier_file_change_during_read_blocks_module_registration",
+      "test_loader_must_come_from_its_captured_runtime_path",
+      "test_foreign_module_replacement_is_sticky_and_not_deleted_as_owned",
+      "test_private_search_path_and_product_tools_change_are_rejected",
+      "test_live_entry_code_and_transport_method_replacement_are_rejected",
+      "test_post_load_source_change_is_sticky_after_bytes_restored",
+      "test_runtime_binding_change_cannot_become_a_new_capture",
+      "test_actual_argument_refusal_consumes_one_attempt_and_never_mints_parent"
+    ],
+    "retained_body_bytes_equal_ignoring_separator_blank_lines": true,
+    "old_profile_controls_git_blob": "ae544bc1ba0568e5f797459410329dc3feb858a1",
+    "old_25_file_unchanged": true
+  },
+  "actual_product_execution": false
+}
