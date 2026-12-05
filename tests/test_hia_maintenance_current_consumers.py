@@ -33,7 +33,7 @@ def interval(duration=180_000_000_000):
 def source_rows():
     # A source-reading fixture only, not runner.Study or a frozen Git inventory.
     names = set(submissions.SHARED_GIT_BLOBS) | set(audit.SHARED_GIT_BLOBS) | set(costs.SHARED_GIT_BLOBS) | {
-        submissions.SELF, audit.SELF, costs.SELF, runner.SELF,
+        submissions.SELF, audit.SELF, costs.SELF, costs.pipe_boundary.SELF, runner.SELF,
         submissions.parent_reader.SELF, "tools/hia_maintenance_current_sources.py",
         "tools/hia_maintenance_current_support.py", submissions.provider_reader.SELF,
         "tools/hia_maintenance_app_server_readback.py"}

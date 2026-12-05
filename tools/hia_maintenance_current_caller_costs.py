@@ -15,11 +15,13 @@ from __future__ import annotations
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
+import os
 import sys
 import time
 
 from tools import hia_maintenance_caller_costs as shared
 from tools import hia_maintenance_caller_boundary as boundary
+from tools import hia_maintenance_current_caller_boundary as pipe_boundary
 from tools import hia_maintenance_current_runner as runner
 from tools import hia_maintenance_current_submissions as submissions
 from tools import hia_maintenance_current_audit_readback as physical
@@ -114,7 +116,8 @@ def command_projection(request, *, arm, cell_id, plan_reference, study_root, rol
 
 def _source_admission(study):
     submissions._source_admission(study)
-    for module, name in ((sys.modules[__name__], SELF), (shared, shared.SELF), (boundary, BOUNDARY)):
+    for module, name in ((sys.modules[__name__], SELF), (shared, shared.SELF), (boundary, BOUNDARY),
+                         (pipe_boundary, pipe_boundary.SELF)):
         require(name in study.files and Path(module.__file__).resolve(strict=True) == study.root/name,
                 "current caller cost reader must use its frozen complete study source")
         runner.source_bytes(study.root, name, study.files[name])
@@ -125,8 +128,15 @@ def _source_admission(study):
 
 def source_join(request, plan, study, read, *, required_entry=runner.SELF):
     _source_admission(study)
-    require(request["implementation"]["path"] == str(study.root / BOUNDARY),
-            "actual measurement primitive source path differs")
+    implementation = pipe_boundary.SELF if request["schema"] == pipe_boundary.SCHEMA else BOUNDARY
+    require(request["schema"] in {boundary.SCHEMA, pipe_boundary.SCHEMA}
+            and request["implementation"]["path"] == str(study.root / implementation),
+            "actual original measurement profile or source path differs")
+    if implementation == pipe_boundary.SELF:
+        require(request.get("shared_implementation", {}).get("path") == str(study.root / BOUNDARY)
+                and request["shared_implementation"] in request["source_references"]
+                and study.files[BOUNDARY]["git_blob"] == pipe_boundary.SHARED_GIT_BLOB,
+                "current pipe measurement must retain its whole original source helper")
     sources = [request["implementation"], *request["source_references"]]
     paths = set()
     for ref in sources:
@@ -145,7 +155,9 @@ def source_join(request, plan, study, read, *, required_entry=runner.SELF):
     read.before()
     return {"study": deepcopy(plan["study"]),
             "join_source_sha256": study.files[SELF]["sha256"],
-            "primitive_source_sha256": study.files[BOUNDARY]["sha256"],
+            "primitive_source_sha256": study.files[implementation]["sha256"],
+            "shared_primitive_source_sha256": study.files[BOUNDARY]["sha256"],
+            "measurement_profile": request["schema"],
             "original_caller_source_references": deepcopy(sources)}
 
 
@@ -242,10 +254,96 @@ def terminal_target_projection(cap, record, read, role, arm):
             "reported_endpoint_ns": reported_end, "resolved_obligation": resolved, "missing_obligations": missing}
 
 
+def _measurement_type(value, role):
+    return type(value) is boundary.TerminalCallerMeasurement or (
+        role == "publisher" and type(value) is pipe_boundary.TerminalCallerMeasurement)
+
+
+def _measurement_reader(value):
+    require(type(value) in (boundary.TerminalCallerMeasurement, pipe_boundary.TerminalCallerMeasurement),
+            "actual original terminal capability required")
+    return pipe_boundary if type(value) is pipe_boundary.TerminalCallerMeasurement else boundary
+
+
+def _measurement_projection(value, binding, request, launch, terminal, *, expected_request_sha256):
+    if type(value) is pipe_boundary.TerminalCallerMeasurement:
+        return pipe_measurement_projection(binding, request, launch, terminal,
+                                           expected_request_sha256=expected_request_sha256)
+    require(type(value) is boundary.TerminalCallerMeasurement, "actual original terminal type required")
+    return shared.measurement_projection(binding, request, launch, terminal,
+                                         expected_request_sha256=expected_request_sha256)
+
+
+def pipe_measurement_projection(binding, request, launch, terminal, *, expected_request_sha256):
+    """Pure relations only; submitted dictionaries confer no authority."""
+    shared.judge.hexadecimal(expected_request_sha256, "original caller measurement request")
+    require(binding["request"]["sha256"] == expected_request_sha256
+            == terminal["request_sha256"] == launch["request_sha256"]
+            and all(row.get("schema") == pipe_boundary.SCHEMA for row in (request, launch, terminal)),
+            "original measurement request or schema differs")
+    require(same(binding["plan_reference"], request["plan_reference"])
+            and same(binding["plan_reference"], terminal["plan_reference"])
+            and same(binding["launch"], terminal["launch_reference"])
+            and request["episode_id"] == terminal["episode_id"], "original plan, launch or episode differs")
+    clock = request["clock"]
+    shared.judge.shape(clock, shared.judge.CLOCK_FIELDS, "original caller clock")
+    require(clock["kind"] == "linux-monotonic-ns" and same(clock, binding["clock"])
+            and same(clock, terminal["clock"]), "original caller host/boot changed")
+    for key in ("host_sha256", "boot_sha256"):
+        shared.judge.hexadecimal(clock[key], "caller " + key)
+    caller, observer = shared.identity(terminal["caller"], "caller"), shared.identity(request["observer"], "observer")
+    require(same(caller, launch["caller"]) and caller["ppid"] == observer["pid"],
+            "terminal does not belong to the original direct child")
+    waited, reaped = terminal["waitid"], terminal["waitpid"]
+    require(type(waited) is dict and type(reaped) is dict
+            and type(waited.get("pid")) is type(reaped.get("pid")) is int
+            and waited["pid"] == reaped["pid"] == caller["pid"], "same-child terminal waits required")
+    require(type(waited.get("si_code")) is int
+            and waited["si_code"] in {os.CLD_EXITED, os.CLD_KILLED, os.CLD_DUMPED}
+            and type(waited.get("si_status")) is int and type(reaped.get("status")) is int
+            and type(reaped.get("returncode")) is int, "typed actual wait statuses required")
+    code = waited["si_status"] if waited["si_code"] == os.CLD_EXITED else -waited["si_status"]
+    require(code == reaped["returncode"] == os.waitstatus_to_exitcode(reaped["status"]),
+            "original waitid and waitpid status differ")
+    start = integer(request["started_ns"], "original measurement start")
+    spawn = integer(launch["spawn_started_ns"], "original spawn start", start)
+    returned = integer(launch["spawn_returned_ns"], "original spawn return", spawn)
+    exited = integer(waited["observed_ns"], "actual waitid observation", returned)
+    end = integer(reaped["observed_ns"], "actual waitpid observation", exited)
+    require(same(terminal["interval"], {"start_ns": start, "end_ns": end, "observed_wall_ns": end - start}),
+            "declared interval is not the actual original wait")
+    prefix = terminal["measurement_observed_prefix"]
+    prefix_end = integer(prefix["end_ns"], "actual measurement prefix end", end)
+    require(integer(prefix["start_ns"], "prefix start") == start
+            and integer(prefix["pre_spawn_wall_ns"], "pre-spawn wall") == spawn - start
+            and integer(prefix["post_caller_observed_wall_ns"], "post-caller prefix") == prefix_end - end,
+            "measurement preparation or post-caller cost differs")
+    require(terminal.get("all_original_streams_reached_eof") is True
+            and set(terminal["raw_streams"]) == {"stdout", "stderr"}
+            and terminal.get("endpoint_is_actual_wait_observation") is True
+            and terminal.get("exact_kernel_exit_instant_claimed") is False
+            and terminal.get("caller_final_serialization_precedes_terminal_wait") is True,
+            "actual complete streams and terminal observation required")
+    require(all(terminal.get(key) is False for key in (
+                "descendant_cleanup_authenticated", "whole_study_complete",
+                "plan_qualification_authenticated", "original_cell_budget_extended"))
+            and type(terminal.get("additional_model_turns_granted")) is int
+            and terminal["additional_model_turns_granted"] == 0,
+            "caller observation cannot grant descendant, study or business authority")
+    pipe = pipe_boundary.validate_pipe_reference(request.get("stdin_passthrough"))
+    require(same(launch.get("stdin_passthrough"), pipe) and same(terminal.get("stdin_passthrough"), pipe),
+            "original current pipe changed between request, launch and terminal")
+    return {"clock": deepcopy(clock), "caller": deepcopy(caller), "start_ns": start, "end_ns": end,
+            "stdin_passthrough": pipe, "measurement_profile": pipe_boundary.SCHEMA,
+            "measurement_prefix_end_ns": prefix_end, "returncode": code,
+            "request_sha256": expected_request_sha256}
+
+
+
 class CallerCostReadback:
     """Live current cost-only join, without private or economic authority."""
     def __init__(self, token, measurement, target, request_sha256, arm, observer, *, role="learner"):
-        require(token is _JOINED and type(measurement) is boundary.TerminalCallerMeasurement,
+        require(token is _JOINED and _measurement_type(measurement, role),
                 "actual original caller terminal measurement required")
         self._measurement, self._target = measurement, _target_capability(target)
         self._request_sha256, self._arm, self._role = request_sha256, arm, role
@@ -299,13 +397,14 @@ class CallerCostReadback:
         require(target_binding["audit_deadline_ns"] == self._observer["deadline_ns"],
                 "current cost join cannot renew the original submission observation deadline")
         require(same(self._target.check_files(), target_binding), "actual current submissions changed")
-        terminal = boundary.reread_terminal(self._measurement, expected_request_sha256=self._request_sha256)
+        terminal = _measurement_reader(self._measurement).reread_terminal(
+            self._measurement, expected_request_sha256=self._request_sha256)
         original = self._measurement.binding
         request = read.document(self._measurement, original["request"], canonical=True)
         launch = read.document(self._measurement, original["launch"], canonical=True)
         require(same(read.document(self._measurement, original["terminal"], canonical=True), terminal),
                 "terminal bytes differ from the actual live caller measurement")
-        observed = shared.measurement_projection(original, request, launch, terminal,
+        observed = _measurement_projection(self._measurement, original, request, launch, terminal,
             expected_request_sha256=self._request_sha256)
         require(same(original["plan_reference"], target_binding["plan"]),
                 "caller and current submission original plan references differ")
@@ -375,13 +474,14 @@ class CallerCostReadback:
                 "current terminal caller join cannot replace its actual observation interval")
         target_binding = self._target.binding
         require(same(self._target.check_files(), target_binding), "actual task readback changed")
-        terminal = boundary.reread_terminal(self._measurement, expected_request_sha256=self._request_sha256)
+        terminal = _measurement_reader(self._measurement).reread_terminal(
+            self._measurement, expected_request_sha256=self._request_sha256)
         original = self._measurement.binding
         request = read.document(self._measurement, original["request"], canonical=True)
         launch = read.document(self._measurement, original["launch"], canonical=True)
         require(same(read.document(self._measurement, original["terminal"], canonical=True), terminal),
                 "terminal bytes differ from actual live measurement")
-        observed = shared.measurement_projection(original, request, launch, terminal,
+        observed = _measurement_projection(self._measurement, original, request, launch, terminal,
                                            expected_request_sha256=self._request_sha256)
         require(same(original["plan_reference"], target_binding["plan"]), "caller and task original plan refs differ")
         plan_raw = read.raw(self._measurement, original["plan_reference"])
@@ -436,8 +536,8 @@ class CallerCostReadback:
 
 
 def read_caller_cost(measurement, target, *, expected_request_sha256, arm=None, observer_interval, role="learner"):
-    require(type(measurement) is boundary.TerminalCallerMeasurement,
-            "serialized endpoint is not an actual caller terminal capability")
+    require(_measurement_type(measurement, role),
+            "serialized endpoint or wrong-profile role is not an actual caller terminal capability")
     _target_capability(target)
     require(role in ROLES and (arm in runner.ARMS if role == "learner" else arm is None),
             "fixed original current caller role and arm required")

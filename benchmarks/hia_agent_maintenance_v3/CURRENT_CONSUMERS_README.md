@@ -256,6 +256,47 @@ terminal/child/launch files, plan and complete source inventory are retained in
 the `current-coordinator` evidence directory. This negative control does not
 claim an admitted current coordinator or a positive F/D/R/private audit.
 
+## Original publisher stdin and terminal costs
+
+The original generic caller measurement always sets stdin to DEVNULL. A real
+publisher therefore cannot receive its original private input through that
+producer, even though a caller-cost consumer can recognize the publisher role.
+The current source now adds
+`tools/hia_maintenance_current_caller_boundary.py` to close that producer gap.
+
+Its `start_original_caller` requires an existing same-user anonymous read-pipe
+descriptor. The caller records its actual physical identity, duplicates that
+same descriptor to the direct child's stdin and leaves the original descriptor
+owned by the caller. Measurement does not read, peek, buffer or hash its content.
+It rejects regular files and write ends. The publisher retains responsibility
+for its actual four-submission/private gate and its original absolute deadline;
+passing stdin neither grants authority nor supplies a new business budget.
+
+The current pipe producer uses a distinct schema and distinct live/terminal
+types. It shares only the unchanged complete-source-pinned wait, stream,
+physical-file and readback primitives. The current cost reader accepts its
+terminal type only for the publisher role, verifies request/launch/terminal pipe
+identity, retains both measurement implementation sources and performs the
+original current CLI, source, plan, process, owner and target-capability checks.
+Historical readers and current learner joins refuse the new type. No historical
+measurement capability is synthesized.
+
+The combined **62 controls pass in 1.482 seconds**. Real short subprocesses show
+that the unchanged generic producer reads empty stdin, while the new producer
+passes the same still-unread original pipe and retains the complete actual
+stdout bytes. An actual current publisher launched after an already-refused
+audit is also measured to terminal; it refuses before publication and leaves
+the complete original stdin payload unread. Complete original requests,
+launches, terminals and raw streams for both demonstrations are retained.
+
+The first 62-control episode had six errors because the new module omitted the
+selectors import at post-spawn stream setup. Its exact source snapshot, raw
+failure log and resource warnings are preserved. The correction adds that
+dependency without relaxing a gate. These controls use neutral data, and the
+publisher demonstration is a refusal, not a successful private audit or an
+authenticated whole-study economic result. Input-writer and shared preparation
+work still require their own original coverage; they are not assigned zero.
+
 ## Remaining execution and economic closure
 
 The current source interfaces for original audit launching, private publication,
