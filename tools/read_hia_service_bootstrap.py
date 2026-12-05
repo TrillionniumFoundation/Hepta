@@ -1587,11 +1587,11 @@ _PROOF_CURRENT = {"bytes": 25975,
     "sha256": "b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb"}
 
 _DEADLINE_CALLER = "tests/test_hia_agent_native_tools.py"
-_DEADLINE_CURRENT = {"bytes": 57234,
-    "sha256": "fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769"}
+_DEADLINE_CURRENT = {"bytes": 58298,
+    "sha256": "807ec3a9c8c46e482e94efa401734811f00a5d401e958207833053e61e2034d3"}
 _DEADLINE_HISTORY = "tools/hia_agent_deadline_source_history.py"
-_DEADLINE_HISTORY_PIN = {"bytes": 13604,
-    "sha256": "f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8"}
+_DEADLINE_HISTORY_PIN = {"bytes": 18808,
+    "sha256": "68b03d2222d7a75e317afab1f20729608fe0a0afbcad311db5431b2531adb3a9"}
 
 
 _SCOPED_HISTORY = 'tools/hia_scoped_caller_source_history.py'

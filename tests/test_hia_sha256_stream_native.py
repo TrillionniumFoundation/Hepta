@@ -105,6 +105,41 @@ class Sha256StreamSourceTests(unittest.TestCase):
             self.assertEqual(bytes(result['values'][3:]), bytes(expected))
 
 
+    def test_fixed_byte_helpers_keep_full_u64_and_ordered_partial_writes(self):
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_program_runtime import HIAProgramTrap, _Machine, _Owner, _View
+        program = assemble_program(SOURCE.read_bytes())
+
+        def call(function, initial, *arguments):
+            owner = _Owner(1, bytearray(initial))
+            machine = _Machine(program, 2000000, 32 << 20, None, 128)
+            try:
+                values = machine.invoke(machine.functions[function], [_View(owner, True), *arguments])
+                result = ('returned', tuple(values))
+            except HIAProgramTrap as error:
+                result = ('trapped', error.code)
+            return result, bytes(owner.data)
+
+        for value in (0, 255, 1 << 32, 1 << 63, (1 << 64) - 1, 0xfedcba9876543210):
+            encoded = struct.pack('<Q', value)
+            original = b'prefix' + encoded + b'tail'
+            with self.subTest(value=value):
+                self.assertEqual(call('f3', original, 6), (('returned', (value,)), original))
+                before = b'\xa5' * len(original)
+                self.assertEqual(call('f4', before, 6, value),
+                    (('returned', (0,)), before[:6] + encoded + before[14:]))
+        for available in range(8):
+            before = b'\xa5' * (3 + available)
+            with self.subTest(available=available):
+                self.assertEqual(call('f3', before, 3), (('trapped', 'bounds'), before))
+                self.assertEqual(call('f4', before, 3, 0xfedcba9876543210),
+                    (('trapped', 'bounds'), before[:3] + struct.pack('<Q', 0xfedcba9876543210)[:available]))
+        for index in ((1 << 64) - 1, (1 << 64) - 7):
+            before = b'\xa5' * 16
+            self.assertEqual(call('f3', before, index), (('trapped', 'bounds'), before))
+            self.assertEqual(call('f4', before, index, 0), (('trapped', 'bounds'), before))
+
+
 class Sha256StreamNativeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -120,6 +155,19 @@ class Sha256StreamNativeTests(unittest.TestCase):
         assert first.read_bytes() == second.read_bytes()
         image, cls.receipt = compile_stage(folder, 'sha256-stream', second, SOURCE.read_bytes())
         cls.image = NativeSha256Stream(image.read_bytes(), sha256(image.read_bytes()).hexdigest())
+        # The still-active one-shot author retains the original scalar helper
+        # bodies. Reconstruct and authenticate the complete original stream,
+        # rather than deriving expected transition bytes from the candidate.
+        from hepta.hia_agent_assembly import render_assembly
+        from tools.generate_hia_sha256 import HELPERS
+        with patch('tools.generate_hia_sha256_stream.stream_helpers',
+                   return_value=HELPERS[HELPERS.index('\ndef rotate'):]):
+            original_document = document()
+            original_document['schema'] = 'hepta.hia.program.v8'
+            original_source = render_assembly(original_document).encode()
+        assert sha256(original_source).hexdigest() == '5818184f4decbde6a56741238a9d017fda66a3ed41136f9ceb9533a81c552a20'
+        original, _ = compile_stage(folder, 'sha256-stream-original', second, original_source)
+        cls.original = NativeSha256Stream(original.read_bytes(), sha256(original.read_bytes()).hexdigest())
         cls.manifest = folder / 'manifest.json'
         cls.manifest.write_text(json.dumps({'schema':'hepta.hia.sha256-stream-native.v1',
             'source_sha256':sha256(SOURCE.read_bytes()).hexdigest(), 'image_path':image.name,
@@ -165,6 +213,31 @@ class Sha256StreamNativeTests(unittest.TestCase):
                 if rng.randrange(16) == 0:
                     self.assertEqual(state.digest(), sha256(wire[:position]).digest())
             self.assertEqual(state.digest(), sha256(wire).digest())
+
+    def test_complete_original_state_and_high_words_are_preserved(self):
+        def observe(image, wire, initial):
+            source = ctypes.create_string_buffer(wire, max(1, len(wire)))
+            output = ctypes.create_string_buffer(b'\xa5' * 40, 40)
+            state = ctypes.create_string_buffer(initial + b'\x5a' * 8, STATE_BYTES + 8)
+            code = image._entry(source, len(wire), output, 32, state, STATE_BYTES)
+            self.assertEqual(source.raw[:len(wire)], wire)
+            self.assertEqual(output.raw[32:], b'\xa5' * 8)
+            self.assertEqual(state.raw[STATE_BYTES:], b'\x5a' * 8)
+            return code, output.raw, state.raw[:STATE_BYTES]
+
+        initial = bytes((i * 131 + 91) & 255 for i in range(STATE_BYTES))
+        for wire in (b'\x00', b'\x01' + bytes(range(63)), b'\x01\xff', b'\x01tail', b'\x02'):
+            before = observe(self.original, wire, initial)
+            self.assertEqual(observe(self.image, wire, initial), before)
+            initial = before[2]
+        # Public ABI state admits arbitrary full-u64 round/chaining words;
+        # those must not silently become 32-bit loads during optimization.
+        initial = bytearray(self.original.new(b'a' * 63)._state.raw)
+        for offset in range(0, 1088, 8):
+            struct.pack_into('<Q', initial, offset, 0xfedcba9876543210 ^ offset)
+        for wire in (b'\x01x', b'\x02'):
+            self.assertEqual(observe(self.image, wire, bytes(initial)),
+                             observe(self.original, wire, bytes(initial)))
 
     def test_beyond_old_one_shot_limit_private_concurrency_and_no_foreign_hash(self):
         wire = b'\x00\x80\xff.' * ((MAX_CHUNK + 192) // 4)
