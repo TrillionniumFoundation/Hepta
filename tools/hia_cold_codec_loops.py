@@ -188,3 +188,50 @@ def original_word_dictionary(source):
     if sha256(result.encode()).hexdigest() != WORD_DICTIONARY_PARENT_SHA256:
         raise ValueError('complete private dictionary parent differs')
     return result
+
+
+# This relation applies only to the complete private driver policy above.
+# The six sampled words are a fast-miss predicate, never cache identity or
+# integrity authority. Every skipped preindex still performs the original
+# pack/unpack/full comparison. Cache-admissible encodings calculate the exact
+# old whole-raw FNV before storing. Physical keys and all SHA checks are intact.
+# The two original identical backref headers share one private helper solely to
+# retain the original Core capacity bound. Both length branches, every write,
+# and the original register-read position are retained exactly.
+# 1501288..1501296 is an unused aligned private slot between the original raw
+# fingerprint and physical-read registers. Every >=64 raw chunk overwrites it
+# with the complete sample predicate; zero means preindex was skipped.
+# The original raw/encoded >=64 guards precede its only consumption. Deferred
+# FNV is a local value; the prior raw-fingerprint slot need not be updated.
+# Each admitted chunk calls raw_cache_store at most once, before the next1101.
+ZERO_SAMPLE_RAW_PARENT_SHA256 = '0b9197d2a82f00cf624fba4c2871ad54fc7aa04c4cd65142dd2c7d8cabeb918b'
+ZERO_SAMPLE_RAW_CURRENT_SHA256 = '72a673d13fb5f8135bf03063e2117546279ea2231a834b9c95300f3824836d47'
+_ZERO_SAMPLE_RAW_CHANGES = (('    if phase == 1101:\n        count = word_load(w, 1500288)\n        if count >= 64:\n            fingerprint = chunk_fingerprint(w, 700000, count)', '    if phase == 1101:\n        count = word_load(w, 1500288)\n        if count >= 64:\n            slot = count - 16 >> 1 & 18446744073709551608\n            fingerprint = count & 7 | word_load(w, 700000) | word_load(w, 700008) | word_load(w, 700000 + slot) | word_load(w, 700008 + slot) | word_load(w, 700000 + count - 16) | word_load(w, 700000 + count - 8)\n            word_store(w, 1501288, fingerprint)\n            if fingerprint == 0:\n                return resume(s, o, w, 1140)\n            fingerprint = chunk_fingerprint(w, 700000, count)'), ('def raw_cache_store(w: mutbuf, offset: u64, amount: u64) -> u64:\n    if word_load(w, 1500288) < 64 or amount < 64:\n        return 0\n    fingerprint = word_load(w, 1501280)', 'def raw_cache_store(w: mutbuf, offset: u64, amount: u64) -> u64:\n    if word_load(w, 1500288) < 64 or amount < 64:\n        return 0\n    fingerprint = word_load(w, 1501280)\n    if word_load(w, 1501288) == 0:\n        fingerprint = chunk_fingerprint(w, 700000, word_load(w, 1500288))'), ('        if length(w) >= 1501112:\n            word_store(w, 800000, 3688547331399043400)\n            word_store(w, 800008, word_load(w, 1500288))\n            word_store(w, 800016, 8)\n            word_store(w, 800024, 3)\n            word_store(w, 800032, word_load(w, 1501296))\n            word_store(w, 1500296, 40)\n            word_store(w, 1501104, 0)\n        else:\n            put(w, 800000, 3688547331399043400)\n            put(w, 800008, word_load(w, 1500288))\n            put(w, 800016, 8)\n            put(w, 800024, 3)\n            put(w, 800032, word_load(w, 1501296))\n            put(w, 1500296, 40)\n            put(w, 1501104, 0)', '        raw_backref_header(w, 1501296)'), ('        if length(w) >= 1501112:\n            word_store(w, 800000, 3688547331399043400)\n            word_store(w, 800008, word_load(w, 1500288))\n            word_store(w, 800016, 8)\n            word_store(w, 800024, 3)\n            word_store(w, 800032, word_load(w, 1501120))\n            word_store(w, 1500296, 40)\n            word_store(w, 1501104, 0)\n        else:\n            put(w, 800000, 3688547331399043400)\n            put(w, 800008, word_load(w, 1500288))\n            put(w, 800016, 8)\n            put(w, 800024, 3)\n            put(w, 800032, word_load(w, 1501120))\n            put(w, 1500296, 40)\n            put(w, 1501104, 0)', '        raw_backref_header(w, 1501120)'), ('def constants(w: mutbuf) -> u64:\n    if length(w) >= 600136:\n        word_store(w, 600000, 7236281173031348584)\n        word_store(w, 600008, 474080899117)\n        word_store(w, 600024, 7236281173031348584)\n        word_store(w, 600032, 110416787694381)\n        word_store(w, 600048, 0)\n        word_store(w, 600064, 263206486352)\n        word_store(w, 600080, 6137917272620941644)\n        word_store(w, 600088, 942491220)\n        word_store(w, 600104, 4845112664518509388)\n        word_store(w, 600112, 61767104615726)\n        word_store(w, 600128, 74029486398036)\n    else:\n        put(w, 600000, 7236281173031348584)\n        put(w, 600008, 474080899117)\n        put(w, 600024, 7236281173031348584)\n        put(w, 600032, 110416787694381)\n        put(w, 600048, 0)\n        put(w, 600064, 263206486352)\n        put(w, 600080, 6137917272620941644)\n        put(w, 600088, 942491220)\n        put(w, 600104, 4845112664518509388)\n        put(w, 600112, 61767104615726)\n        put(w, 600128, 74029486398036)\n    return 0\n', 'def constants(w: mutbuf) -> u64:\n    if length(w) >= 600136:\n        word_store(w, 600000, 7236281173031348584)\n        word_store(w, 600008, 474080899117)\n        word_store(w, 600024, 7236281173031348584)\n        word_store(w, 600032, 110416787694381)\n        word_store(w, 600048, 0)\n        word_store(w, 600064, 263206486352)\n        word_store(w, 600080, 6137917272620941644)\n        word_store(w, 600088, 942491220)\n        word_store(w, 600104, 4845112664518509388)\n        word_store(w, 600112, 61767104615726)\n        word_store(w, 600128, 74029486398036)\n    else:\n        put(w, 600000, 7236281173031348584)\n        put(w, 600008, 474080899117)\n        put(w, 600024, 7236281173031348584)\n        put(w, 600032, 110416787694381)\n        put(w, 600048, 0)\n        put(w, 600064, 263206486352)\n        put(w, 600080, 6137917272620941644)\n        put(w, 600088, 942491220)\n        put(w, 600104, 4845112664518509388)\n        put(w, 600112, 61767104615726)\n        put(w, 600128, 74029486398036)\n    return 0\n\ndef raw_backref_header(w: mutbuf, offset_register: u64) -> u64:\n    if length(w) >= 1501112:\n        word_store(w, 800000, 3688547331399043400)\n        word_store(w, 800008, word_load(w, 1500288))\n        word_store(w, 800016, 8)\n        word_store(w, 800024, 3)\n        word_store(w, 800032, word_load(w, offset_register))\n        word_store(w, 1500296, 40)\n        word_store(w, 1501104, 0)\n    else:\n        put(w, 800000, 3688547331399043400)\n        put(w, 800008, word_load(w, 1500288))\n        put(w, 800016, 8)\n        put(w, 800024, 3)\n        put(w, 800032, word_load(w, offset_register))\n        put(w, 1500296, 40)\n        put(w, 1501104, 0)\n    return 0\n'))
+
+
+def guarded_zero_sample_raw_miss(source):
+    if type(source) is not str or sha256(source.encode()).hexdigest() != ZERO_SAMPLE_RAW_PARENT_SHA256:
+        raise ValueError('complete private raw fast-miss parent differs')
+    result = source
+    for before, after in _ZERO_SAMPLE_RAW_CHANGES:
+        if result.count(before) != 1:
+            raise ValueError('private raw fast-miss preimage differs')
+        result = result.replace(before, after, 1)
+    if sha256(result.encode()).hexdigest() != ZERO_SAMPLE_RAW_CURRENT_SHA256:
+        raise ValueError('complete private raw fast-miss successor differs')
+    if original_zero_sample_raw_miss(result) != source:
+        raise ValueError('private raw fast-miss complete inverse differs')
+    return result
+
+
+def original_zero_sample_raw_miss(source):
+    if type(source) is not str or sha256(source.encode()).hexdigest() != ZERO_SAMPLE_RAW_CURRENT_SHA256:
+        raise ValueError('complete private raw fast-miss successor differs')
+    result = source
+    for before, after in reversed(_ZERO_SAMPLE_RAW_CHANGES):
+        if result.count(after) != 1:
+            raise ValueError('private raw fast-miss inverse preimage differs')
+        result = result.replace(after, before, 1)
+    if sha256(result.encode()).hexdigest() != ZERO_SAMPLE_RAW_PARENT_SHA256:
+        raise ValueError('complete private raw fast-miss parent differs')
+    return result

@@ -26,7 +26,9 @@ def original(author, function):
             with patch.object(fixed_writes, 'guarded_literal_write_groups',
                               lambda source: (source, ())):
                 with patch.object(codec_loops, 'guarded_word_dictionary',
-                                  lambda source: source):
+                                  lambda source: source), patch.object(
+                                      codec_loops, 'guarded_zero_sample_raw_miss',
+                                      lambda source: source):
                     source = function()
             if sha256(source.encode()).hexdigest() != '3f37c6d525d5f96ae7bdb675aa982438d5e95c0183a2f055948ebbf0a6a67036':
                 raise ValueError('complete historical unspecialized codec view differs')
@@ -38,7 +40,8 @@ def specialized(author, function):
     source = function()
     # The native-document assertion below consumes the complete current text.
     # Only codec shape assertions use the full, source-pinned inverse here.
-    return (fixed_writes.original_source(codec_loops.original_word_dictionary(source))
+    return (fixed_writes.original_source(codec_loops.original_word_dictionary(
+                codec_loops.original_zero_sample_raw_miss(source)))
             if author is driver else source)
 
 

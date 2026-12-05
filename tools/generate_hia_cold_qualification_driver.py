@@ -1118,6 +1118,8 @@ def policy_source(*, word=True, digest_memo=True):
         text, _groups = guarded_literal_write_groups(text)
         from tools.hia_cold_codec_loops import guarded_word_dictionary
         text = guarded_word_dictionary(text)
+        from tools.hia_cold_codec_loops import guarded_zero_sample_raw_miss
+        text = guarded_zero_sample_raw_miss(text)
     return text
 
 
