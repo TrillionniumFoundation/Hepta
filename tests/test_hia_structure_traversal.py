@@ -280,6 +280,47 @@ class StructureTraversalTests(unittest.TestCase):
         self.assertEqual(snapshot, {"left": [1, {"value": [2]}],
                                     "right": [1, {"value": [2]}]})
 
+    def test_flat_exact_scalar_capture_preserves_node_depth_and_byte_boundaries(self):
+        leaves = [None, False, True, 0, -1, 1 << 64, "", "name", "\x00\n\\\"",
+                  "é中🌍", "\ud800"]
+        for count in (0, 1, 2, len(leaves)):
+            flat = leaves[:count]
+            mapping = {str(index): value for index, value in enumerate(flat)}
+            for value in (flat, mapping, [flat, mapping],
+                          {"left": flat, "right": mapping}, [[], {}]):
+                for nodes in (0, 1, count, count + 1, count + 2, 64):
+                    for depth in (0, 1, 2):
+                        with self.subTest(count=count, nodes=nodes, depth=depth), \
+                                patch.multiple(core, MAX_NODES=nodes, MAX_DEPTH=depth,
+                                               MAX_BYTES=64):
+                            self.compare(value)
+
+    def test_flat_capture_keeps_independent_aliases_and_immutable_captured_values(self):
+        for shared in ([None, False, True, -1, "name"],
+                       {"none": None, "false": False, "true": True, "integer": -1}):
+            original = [shared, shared]
+            expected = copy.deepcopy(original)
+            snapshots = [function(original) for function in
+                         (LEGACY_SNAPSHOT, core._bounded_detached_snapshot)]
+            for snapshot in snapshots:
+                self.assertEqual(snapshot, expected)
+                self.assertIsNot(snapshot, original)
+                self.assertIsNot(snapshot[0], shared)
+                self.assertIsNot(snapshot[0], snapshot[1])
+            shared.clear()
+            original.clear()
+            self.assertEqual(snapshots, [expected, expected])
+
+    def test_flat_capture_preserves_mixed_sibling_error_precedence(self):
+        cycle = []; cycle.append(cycle)
+        failures = [object(), cycle, [None] * 40, {1: None}]
+        flat = [None, False, True, 0, "\ud800", "\x00" * 20]
+        for left, right in itertools.permutations([flat, *failures], 2):
+            for value in ([left, right], {"first": left, "last": right}):
+                for depth in (0, 1, 3):
+                    with patch.multiple(core, MAX_NODES=32, MAX_BYTES=32, MAX_DEPTH=depth):
+                        self.compare(value)
+
     def test_repeated_string_accounting_keeps_every_occurrence_and_error_order(self):
         for text in ("name", "\x00\n\\\"", "é中🌍", "\ud800"):
             for node in ([text, text, text], {"name": [{"name": text}] * 3}):
