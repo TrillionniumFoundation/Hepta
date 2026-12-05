@@ -1,0 +1,20 @@
+{
+  "schema": "hepta.a5-static-reader-original-failure.v1",
+  "source": {
+    "bytes": 6931,
+    "sha256": "7effa355664462619936cf09f5daedd4180dfd94f8a612935aecdbc60db4710e",
+    "git_blob": "9f560bea6a8a4a736ea70319942db539f8d236b8"
+  },
+  "command": [
+    "python3",
+    "-I",
+    "-B",
+    "/home/hia-a5-reverse-fingerprint-20261205-b1359-v1/check_source_relations.py"
+  ],
+  "exit_code": 1,
+  "exception_type": "ValueError",
+  "message": "all eight locally authored/fixture explicitly pinned inputs",
+  "cause": "The read-only checker expected eight local explicit runner members, but exactly seven of SOURCE_OIDS are in this authored local subset. All present OIDs had matched before the incorrect count assertion.",
+  "correction": "Replace guessed count with the exact seven local path set. No product, workflow or test source changed. First failure retained.",
+  "whole_cold_qualified": false
+}

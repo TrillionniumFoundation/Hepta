@@ -19,6 +19,7 @@ import struct
 
 from tools.hia_cold_archive_payload import specialize_archive_payload
 from tools.hia_cold_archive_lz_word import specialize_archive_lz_word
+from tools.hia_cold_archive_reverse_fingerprint import validated_component_author
 
 
 AUTHOR = "tools/generate_hia_cold_master_archive.py"
@@ -124,6 +125,7 @@ def component_author(raw):
     original_oid = "b68a8f9fca2a69b9e6ed68b082785dde0a71d298"
     if pin(raw)["git_blob"] == original_oid:
         return raw
+    raw = validated_component_author(raw)
     require(pin(raw)["git_blob"] == "0c5b5e3f3da1130d899061bd3070be40bdf36930",
             "exact current archive author for historical component projection")
     added = b"from tools.hia_cold_archive_validated_backref import specialize_archive_validated_backref\n"

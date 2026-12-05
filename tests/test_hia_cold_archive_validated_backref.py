@@ -14,6 +14,7 @@ import unittest
 
 from tools import hia_cold_archive_payload_readback as base
 from tools.hia_cold_archive_validated_backref import specialize_archive_validated_backref
+from tools.hia_cold_archive_reverse_fingerprint import validated_component_author
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = "tests/fixtures/hia_cold_archive_validated_backref_original.py.txt"
@@ -37,7 +38,7 @@ def source_pair():
     original = inputs[FIXTURE]
     base.require(base.pin(original)["git_blob"] == FIXTURE_GIT, "complete F3 archive fixture")
     old_author = original.decode()
-    new_author = inputs[AUTHOR].decode()
+    new_author = validated_component_author(inputs[AUTHOR]).decode()
     base.require(new_author.count(ADDED_IMPORT) == 1 and new_author.count(NEW_RETURN) == 1,
                  "exact one import and one author composition")
     inverse = new_author.replace(ADDED_IMPORT, "", 1).replace(NEW_RETURN, OLD_RETURN, 1)

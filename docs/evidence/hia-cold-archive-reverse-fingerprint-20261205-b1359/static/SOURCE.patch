@@ -1,0 +1,255 @@
+--- original/author.py
++++ source/tools/generate_hia_cold_master_archive.py
+@@ -13,6 +13,7 @@
+ from tools.hia_cold_archive_payload import specialize_archive_payload
+ from tools.hia_cold_archive_lz_word import specialize_archive_lz_word
+ from tools.hia_cold_archive_validated_backref import specialize_archive_validated_backref
++from tools.hia_cold_archive_reverse_fingerprint import specialize_archive_reverse_fingerprint
+ from tools.hia_cold_journal_backrefs import HELPERS as BACKREF_HELPERS, REF_MAGIC
+ from tools.generate_hia_cold_master_common import helpers,packer,DECODER
+ ROOT=Path(__file__).resolve().parents[1]
+@@ -589,7 +590,7 @@
+ def source():
+  text=SOURCE+'\n'+DECODER+'\n'+BACKREF_HELPERS+'\n'+helpers()
+  for key,raw in [('REQUEST',b'HIAQARQ1'),('DRIVER_OK',b'HIAQOK01'),('JOURNAL',b'HIAQJL01'),('ARCHIVE',b'HIAQAR01'),('SUCCESS',b'HIAQAS01'),('BACKREF',b'HIAQAZ03'),('AZ01',b'HIAQAZ01'),('AZ02',b'HIAQAZ02')]:text=text.replace('@'+key+'@',str(int.from_bytes(raw,'little')))
+- return specialize_archive_validated_backref(specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True)))))
++ return specialize_archive_reverse_fingerprint(specialize_archive_validated_backref(specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True))))))
+ 
+ def main():
+  for name,text in [('cold_master_archive',source()),('cold_master_archive_packer',packer(b'HIAQAP01'))]:
+--- original/runner.py
++++ source/tools/hia_archive_reverse_fingerprint_source_author.py
+@@ -20,22 +20,25 @@
+ 
+ ARCHIVE = "examples/hia_bootstrap/cold_master_archive.hepta"
+ PACKER = "examples/hia_bootstrap/cold_master_archive_packer.hepta"
+-ORIGINAL_ARCHIVE = {"bytes": 218095,
+-                    "sha256": "1f19a143d9df440e63ec56b28d7db7f5866aa6708538b53ce9a3ef5057189207"}
++ORIGINAL_ARCHIVE = {"bytes": 218654,
++                    "sha256": "60ba22fc9b3171279eb5d61b85bfa8be228f432a16ca6a3f8c7a98dcfaa426b8"}
+ SOURCE_OIDS = {
++    "tools/hia_cold_archive_reverse_fingerprint.py": "2b76696cc5f25ce30bbc18591e3dc4f3df368175",
++    "tests/test_hia_cold_archive_reverse_fingerprint.py": "d11ee5f91b09f54638409ed680927cf1edd25594",
++    "tests/fixtures/hia_cold_archive_reverse_fingerprint_original.py.txt": "0c5b5e3f3da1130d899061bd3070be40bdf36930",
+     "tests/fixtures/hia_cold_archive_validated_backref_original.py.txt": "b68a8f9fca2a69b9e6ed68b082785dde0a71d298",
+-    "tests/test_hia_cold_archive_validated_backref.py": "e69e2e5c39a2ae1436de830a12e409e30a4b9588",
+-    "tools/generate_hia_cold_master_archive.py": "0c5b5e3f3da1130d899061bd3070be40bdf36930",
++    "tests/test_hia_cold_archive_validated_backref.py": "2b4bdfe6d94a6261dc2a73cb734d96b7e53a9098",
++    "tools/generate_hia_cold_master_archive.py": "b35dce6243cf5819d0f5578090e6ce4f469e5c0a",
+     "tools/generate_hia_cold_master_common.py": "a5ebb4e05b9f32cbfc50b879a3bfb2afa37f25a2",
+     "tools/generate_hia_release_owner.py": "022855709d5ac3e1a2ffe6f7644f346ba0c1d65b",
+     "tools/hia_cold_archive_lz_word.py": "1b99ae855d2bf28c0e9666f7852938eb23cddcc1",
+     "tools/hia_cold_archive_payload.py": "210edef908a0b2f2d1e8bfaf563b5927fa94d823",
+-    "tools/hia_cold_archive_payload_readback.py": "bd01345b34d3640fd7824cefcb3b4510bb0b6e4d",
++    "tools/hia_cold_archive_payload_readback.py": "6ca2b4601e0ec7c38b7f38a728c6d5ac44525cb4",
+     "tools/hia_cold_archive_validated_backref.py": "282a96f7f302022cdb000b6592706e1a40f0b45e",
+     "tools/hia_cold_byte_loops.py": "b6c5c59c996a47ba19e0318a8ea18993096cb57f",
+     "tools/hia_cold_codec_loops.py": "5370387cef547eb3849965c32bdb91bb9253799e",
+     "tools/hia_cold_journal_backrefs.py": "761ff13fb2517dc0598c4a43c9a81ba6780b91d2",
+-    "tests/test_hia_cold_archive_component_projection.py": "d5519ad6b2513eef6d556d2d56cf3ee9dbde48b2",
++    "tests/test_hia_cold_archive_component_projection.py": "873adf6eb50e3c9e240447588ba0d0548ac4de64",
+     "tools/hia_selfhost_process_owner.py": "6f600ab75894859b9840c0311cc8891a67b6c53a"
+ }
+ 
+@@ -106,7 +109,7 @@
+     output.mkdir(mode=0o700, parents=True, exist_ok=False)
+     started = time.monotonic_ns()
+     report = {
+-        "schema": "hepta.hia.archive-validated-backref-normal-author.v1", "passed": False,
++        "schema": "hepta.hia.archive-reverse-fingerprint-normal-author.v1", "passed": False,
+         "source_head": args.expected_head, "started_ns": started,
+         "normal_module": "tools.generate_hia_cold_master_archive",
+         "qualification_granted": False, "whole_cold_qualified": False,
+@@ -136,7 +139,7 @@
+             require(raw == git("show", "HEAD:" + name), "complete original product " + name)
+             require(stat.S_IMODE((source / name).lstat().st_mode) == 0o644, "original product mode")
+             old[name] = raw
+-        require(pin(old[ARCHIVE]) == ORIGINAL_ARCHIVE, "original F3 archive exact")
++        require(pin(old[ARCHIVE]) == ORIGINAL_ARCHIVE, "original F4 archive exact")
+         report["before"] = {name: {**pin(raw), "git_blob": oid(raw)} for name, raw in old.items()}
+         save()
+         result = run_owned([sys.executable, "-I", "-B", "-c", CHILD, str(source)],
+--- original/workflow.yml
++++ source/.github/workflows/hia-archive-reverse-fingerprint-source-authoring.yml
+@@ -1,11 +1,11 @@
+-name: HIA archive validated backref native source authoring
++name: HIA archive reverse fingerprint native source authoring
+ 
+ on:
+   push:
+     branches:
+-      - 'research/hia-archive-validated-backref-source-author-20261205-b1359'
++      - 'research/hia-archive-reverse-fingerprint-source-author-20261205-b1359'
+     paths:
+-      - '.github/workflows/hia-archive-validated-backref-source-authoring.yml'
++      - '.github/workflows/hia-archive-reverse-fingerprint-source-authoring.yml'
+   workflow_dispatch:
+ 
+ permissions:
+@@ -22,7 +22,7 @@
+     steps:
+       - name: Select the isolated development output
+         shell: bash
+-        run: echo "HIA_DERIVATION=${RUNNER_TEMP}/hia-archive-validated-backref-source-authoring" >> "$GITHUB_ENV"
++        run: echo "HIA_DERIVATION=${RUNNER_TEMP}/hia-archive-reverse-fingerprint-source-authoring" >> "$GITHUB_ENV"
+       - uses: actions/checkout@v4
+         with:
+           ref: ${{ github.sha }}
+@@ -97,20 +97,21 @@
+           }, indent=2) + '\n')
+           print(json.dumps({'source': identity, 'original_root_count': len(rows)}))
+           PY
+-      - name: Check historical archive components and current validated backref controls
++      - name: Check historical archive components and current reverse fingerprint controls
+         id: archive_payload_source
+         shell: bash
+         run: |
+           set -euo pipefail
+           python -B -m unittest -v tests.test_hia_cold_archive_payload tests.test_hia_cold_archive_lz_word \
+             tests.test_hia_cold_archive_validated_backref tests.test_hia_cold_archive_component_projection \
++            tests.test_hia_cold_archive_reverse_fingerprint \
+             2>&1 | tee "$HIA_DERIVATION/archive-payload-source-controls.log"
+       - name: Produce the new archive through its normal author
+         id: normal_archive_author
+         shell: bash
+         run: |
+           set -euo pipefail
+-          python -I -B tools/hia_archive_validated_backref_source_author.py \
++          python -I -B tools/hia_archive_reverse_fingerprint_source_author.py \
+             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
+             --output "$HIA_DERIVATION/normal-archive-author" \
+             2>&1 | tee "$HIA_DERIVATION/normal-archive-author.log"
+@@ -176,7 +177,7 @@
+           new_files = after['source_identity']['files']
+           # The frozen contract already binds jobs-v1 and all six environment inputs.
+           # The normal archive author changes one additional source. The four
+-          # exact already-committed D3 refusal inputs are bound separately below.
++          # exact already-contracted D3 refusal inputs remain unchanged below.
+           archive_author = json.loads((root / 'normal-archive-author/RESULT.json').read_bytes())
+           assert archive_author['passed'] and archive_author['source_head'] == os.environ['HIA_EXPECTED_HEAD']
+           assert archive_author['qualification_granted'] is False and archive_author['whole_cold_qualified'] is False
+@@ -185,33 +186,33 @@
+           assert archive_raw == (source / archive_name).read_bytes()
+           assert pin(archive_raw) == {key: archive_author['after'][key] for key in ('bytes', 'sha256')}
+           native_patch = {archive_name: pin(archive_raw)}
+-          # These four exact D3 refusal-fix inputs are already frozen in HEAD.
+-          # They are newly reflected by the normal producer; do not rewrite
+-          # them or substitute the component observation for source authority.
++          # These four exact D3 refusal-fix inputs are already frozen and contracted.
++          # They must remain exact in source and both native contract views;
++          # no historical component observation grants new source authority.
+           retained_d3_fix = {
+               "examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta": {
+                   "bytes": 287032,
+                   "sha256": "0bf9f838b62e2dd3ac960800d5d7d61a646124bae12c43c6c056d216bc8b3b7a",
+                   "git_blob": "3ed625a35543ea10d3b0e83329a0013d71dd5248",
+-                  "contract_before_sha256": "c4e8518190c702d11c5958e9d3fb50f2f3c6ed8f050b9949bfc0a08da29303b1"
++                  "contract_before_sha256": "0bf9f838b62e2dd3ac960800d5d7d61a646124bae12c43c6c056d216bc8b3b7a"
+               },
+               "examples/hia_bootstrap/core_nominal_build_hash.hepta": {
+                   "bytes": 260399,
+                   "sha256": "96abf01bdda7a5eee8f85c495e1c395eb8484724e17962c60fb28829a435fbc6",
+                   "git_blob": "ba8b02409264193153cf2fd5047091d76da381db",
+-                  "contract_before_sha256": "a73abc2d64882785ebf08523d6d553c43f29a17508e08db0eb7d0af20f763e9f"
++                  "contract_before_sha256": "96abf01bdda7a5eee8f85c495e1c395eb8484724e17962c60fb28829a435fbc6"
+               },
+               "examples/hia_bootstrap/source_core_edit_link.hepta": {
+                   "bytes": 356937,
+                   "sha256": "a5eb13d3d2f62260be543a552bfefc14b731efc9d7c9f13ef9829f917988463b",
+                   "git_blob": "fdd9931db57095e50f43ae99d6f2f75ebd481169",
+-                  "contract_before_sha256": "9c840729b3838aaadd2c3e8c8e4c1b3af8e28163f70a1749029a8b25cd4bf427"
++                  "contract_before_sha256": "a5eb13d3d2f62260be543a552bfefc14b731efc9d7c9f13ef9829f917988463b"
+               },
+               "tools/hia_core_edit_build_object.S": {
+                   "bytes": 60474,
+                   "sha256": "e1178d7f33843a3560e12b7001f954c890821ad47bd84a8d06471f99eb9830d6",
+                   "git_blob": "f1cc4a72bc5b7167db22acdd0f7f0c915cb04896",
+-                  "contract_before_sha256": "4162815817acec62157a5632a98604aafb1afcce6aac99aaaae21a01c7c4bb44"
++                  "contract_before_sha256": "e1178d7f33843a3560e12b7001f954c890821ad47bd84a8d06471f99eb9830d6"
+               }
+           }
+           for name, expected_pin in retained_d3_fix.items():
+@@ -220,7 +221,7 @@
+               assert raw == original and pin(raw) == {key: expected_pin[key] for key in ('bytes', 'sha256')}
+               assert sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected_pin['git_blob']
+               assert old_files[name] == expected_pin['contract_before_sha256']
+-              assert new_files[name] == expected_pin['sha256'] and old_files[name] != new_files[name]
++              assert new_files[name] == expected_pin['sha256'] and old_files[name] == new_files[name]
+           assert len(new_files) == len(old_files) == 1909 and set(new_files) == set(old_files)
+           retained_environment = ('job_launch', 'job_submit', 'job_submit_launch',
+               'mcp_job_bridge_process', 'mcp_job_bridge_provider', 'mcp_service_config',
+@@ -237,7 +238,7 @@
+               original = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
+               assert pin(original) == {key: archive_author['before'][name][key] for key in ('bytes', 'sha256')}, name
+               assert pin((source / name).read_bytes()) == expected_pin and original != archive_raw, name
+-              assert new_files[name] == expected_pin['sha256'] and old_files[name] != new_files[name]
++              assert new_files[name] == expected_pin['sha256'] and old_files[name] == new_files[name]
+           authority = (source / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes()
+           assert pin(authority) == {
+               'bytes': 115086, 'sha256': '6c78183b76f8e322552a43a31c5be2a3fa9cafd94ec64a939c06411d5e377e45'}
+@@ -269,7 +270,7 @@
+           assert contract_name in expected_native_changes and expected_native_changes <= allowed_native_changes
+           # Bind every actual regenerated input; unrelated source changes refuse.
+           changed_contract_inputs = {name for name in new_files if new_files[name] != old_files[name]}
+-          assert changed_contract_inputs == set(native_patch) | set(retained_d3_fix) | (expected_native_changes - {contract_name})
++          assert changed_contract_inputs == set(native_patch) | (expected_native_changes - {contract_name})
+           assert not expected_native_changes.intersection(set(native_patch) | set(retained_d3_fix))
+           expected_development = {
+               'examples/hia_bootstrap/cold_build_plans/build-plan.json',
+@@ -408,7 +409,7 @@
+       - uses: actions/upload-artifact@v4
+         if: always()
+         with:
+-          name: hia-archive-validated-backref-source-authoring-evidence
++          name: hia-archive-reverse-fingerprint-source-authoring-evidence
+           path: ${{ env.HIA_DERIVATION }}/
+           compression-level: 1
+           if-no-files-found: error
+--- original/readback.py
++++ source/tools/hia_cold_archive_payload_readback.py
+@@ -19,6 +19,7 @@
+ 
+ from tools.hia_cold_archive_payload import specialize_archive_payload
+ from tools.hia_cold_archive_lz_word import specialize_archive_lz_word
++from tools.hia_cold_archive_reverse_fingerprint import validated_component_author
+ 
+ 
+ AUTHOR = "tools/generate_hia_cold_master_archive.py"
+@@ -124,6 +125,7 @@
+     original_oid = "b68a8f9fca2a69b9e6ed68b082785dde0a71d298"
+     if pin(raw)["git_blob"] == original_oid:
+         return raw
++    raw = validated_component_author(raw)
+     require(pin(raw)["git_blob"] == "0c5b5e3f3da1130d899061bd3070be40bdf36930",
+             "exact current archive author for historical component projection")
+     added = b"from tools.hia_cold_archive_validated_backref import specialize_archive_validated_backref\n"
+--- original/validated_test.py
++++ source/tests/test_hia_cold_archive_validated_backref.py
+@@ -14,6 +14,7 @@
+ 
+ from tools import hia_cold_archive_payload_readback as base
+ from tools.hia_cold_archive_validated_backref import specialize_archive_validated_backref
++from tools.hia_cold_archive_reverse_fingerprint import validated_component_author
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ FIXTURE = "tests/fixtures/hia_cold_archive_validated_backref_original.py.txt"
+@@ -37,7 +38,7 @@
+     original = inputs[FIXTURE]
+     base.require(base.pin(original)["git_blob"] == FIXTURE_GIT, "complete F3 archive fixture")
+     old_author = original.decode()
+-    new_author = inputs[AUTHOR].decode()
++    new_author = validated_component_author(inputs[AUTHOR]).decode()
+     base.require(new_author.count(ADDED_IMPORT) == 1 and new_author.count(NEW_RETURN) == 1,
+                  "exact one import and one author composition")
+     inverse = new_author.replace(ADDED_IMPORT, "", 1).replace(NEW_RETURN, OLD_RETURN, 1)
+--- original/projection_test.py
++++ source/tests/test_hia_cold_archive_component_projection.py
+@@ -6,7 +6,7 @@
+ ROOT = Path(__file__).resolve().parents[1]
+ F3 = "tests/fixtures/hia_cold_archive_validated_backref_original.py.txt"
+ F3_OID = "b68a8f9fca2a69b9e6ed68b082785dde0a71d298"
+-CURRENT_OID = "0c5b5e3f3da1130d899061bd3070be40bdf36930"
++CURRENT_OID = "b35dce6243cf5819d0f5578090e6ce4f469e5c0a"
+ SOURCE_BYTES = None
+ 
+ 

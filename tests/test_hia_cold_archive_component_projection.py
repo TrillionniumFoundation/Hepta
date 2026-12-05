@@ -6,7 +6,7 @@ from tools import hia_cold_archive_payload_readback as reader
 ROOT = Path(__file__).resolve().parents[1]
 F3 = "tests/fixtures/hia_cold_archive_validated_backref_original.py.txt"
 F3_OID = "b68a8f9fca2a69b9e6ed68b082785dde0a71d298"
-CURRENT_OID = "0c5b5e3f3da1130d899061bd3070be40bdf36930"
+CURRENT_OID = "b35dce6243cf5819d0f5578090e6ce4f469e5c0a"
 SOURCE_BYTES = None
 
 
