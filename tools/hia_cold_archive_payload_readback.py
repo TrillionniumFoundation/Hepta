@@ -24,12 +24,14 @@ from tools.hia_cold_archive_lz_word import specialize_archive_lz_word
 AUTHOR = "tools/generate_hia_cold_master_archive.py"
 ORIGINAL = "tests/fixtures/hia_cold_archive_payload_original_author.py.txt"
 ORIGINAL_PIN = "7a853f3113e8c924d3b1d45f402f28679e1a3c47"
+ORIGINAL_CODEC = "tests/fixtures/hia_cold_archive_codec_loops_original.py.txt"
+ORIGINAL_CODEC_PIN = "5370387cef547eb3849965c32bdb91bb9253799e"
 DEPENDENCIES = {
     "tools/hia_cold_archive_lz_word.py": "1b99ae855d2bf28c0e9666f7852938eb23cddcc1",
     "tools/generate_hia_cold_master_common.py": "a5ebb4e05b9f32cbfc50b879a3bfb2afa37f25a2",
     "tools/generate_hia_release_owner.py": "022855709d5ac3e1a2ffe6f7644f346ba0c1d65b",
     "tools/hia_cold_byte_loops.py": "b6c5c59c996a47ba19e0318a8ea18993096cb57f",
-    "tools/hia_cold_codec_loops.py": "5370387cef547eb3849965c32bdb91bb9253799e",
+    "tools/hia_cold_codec_loops.py": "97d5b567d78a8e3d3e6ec1994f8f5dd195378e32",
     "tools/hia_cold_journal_backrefs.py": "761ff13fb2517dc0598c4a43c9a81ba6780b91d2",
 }
 U64 = (1 << 64) - 1
@@ -119,13 +121,23 @@ def policy_source(author, inputs):
 
 def bound_sources(root):
     inputs = {}
-    for path, expected in {**DEPENDENCIES, ORIGINAL: ORIGINAL_PIN}.items():
+    for path, expected in {**DEPENDENCIES, ORIGINAL: ORIGINAL_PIN,
+                           ORIGINAL_CODEC: ORIGINAL_CODEC_PIN}.items():
         raw = source_bytes(root / path)
         require(pin(raw)["git_blob"] == expected, "complete source pin: " + path)
         inputs[path] = raw
     inputs[AUTHOR] = source_bytes(root / AUTHOR)
     before = policy_source(inputs[ORIGINAL], inputs)
     after = policy_source(inputs[AUTHOR], inputs)
+    # D adds packing-only transforms to this dependency. Archive construction
+    # leaves packing disabled; prove its complete emitted policy still equals
+    # the previously pinned archive input, rather than silently moving the pin.
+    historical = dict(inputs)
+    historical["tools/hia_cold_codec_loops.py"] = inputs[ORIGINAL_CODEC]
+    require(before == policy_source(inputs[ORIGINAL], historical),
+            "archive baseline unchanged by packing-only codec extension")
+    require(after == policy_source(inputs[AUTHOR], historical),
+            "archive candidate unchanged by packing-only codec extension")
     return inputs, before, after
 
 
