@@ -51,6 +51,8 @@ DERIVED_FRONTEND_RESOURCES = (
 # Explicit development imports of the native metadata and default build frontends.
 # This is independent of the native-only source authority and reference selection.
 FRONTEND_MODULES = (
+    "tools/hia_current_release_construction.py",
+    "tests/test_hia_current_release_construction.py",
     "hepta/__init__.py",
     "hepta/artifact_publication.py",
     "hepta/artifact_publication_native.py",

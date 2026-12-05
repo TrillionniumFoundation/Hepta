@@ -6,6 +6,7 @@ hash checks, and publication remain native HIA operations. Stage 2 supplies the
 single current normalizer product. No previously built proof executable is a
 source input, and the stage-12 evaluator is not republished here.
 """
+from tools.hia_current_release_construction import bind_current_construction_profile
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -228,13 +229,13 @@ def build_recipe():
     pin(r, frozen, {"bytes": len(raw), "sha256": sha256(raw).hexdigest()})
     r.publish(PUBLISHED[3], frozen, sha256(raw).hexdigest())
     resources = sorted(({proof_source_path(path) for path in record["source_files"]} - set(paths)) | {RECEIPT})
-    bind_checked_kit_body(r, r.small_builder, record["kits"]["small"])
-    bind_checked_kit_body(r, r.wide_builder, record["kits"]["wide"])
     assert tuple(r.published) == PUBLISHED
     assert len(r.nodes) <= 8192 and r.next_handle <= 2049
     assert len(r.binary()) <= 1048576
     if capture_proof_sha(record) != proof_sha:
         raise ValueError("ordinary proof SHA changed during recipe authoring")
+    bind_current_construction_profile(r, recipe_path=RECIPE, receipt_path=RECEIPT,
+                                      receipt_bytes=raw, root=ROOT)
     return r, paths, resources
 
 

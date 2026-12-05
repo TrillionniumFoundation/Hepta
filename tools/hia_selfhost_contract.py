@@ -1013,6 +1013,8 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tools/hia_current_release_construction.py',
+    'tests/test_hia_current_release_construction.py',
     '.github/workflows/hia-current-caller-sources.yml',
     'tests/test_hia_safe_core_artifact_scope.py',
     'tools/index_hia_native_cold_generations.py',

@@ -4,6 +4,7 @@ Every runtime leaf is captured and compiled independently. The native HIA packer
 emits exactly the already qualified Value body; consumers import this single
 product. Python is only the development author of the retained HIASTD01 data.
 """
+from tools.hia_current_release_construction import bind_current_construction_profile
 from pathlib import Path
 import hashlib,json
 from tools.generate_hia_native_controller_release import (ControllerRecipe,BOOT,FILTER_POLICY,
@@ -54,6 +55,8 @@ def build_recipe():
  bind_checked_kit_body(r,r.small_builder,receipt['kits']['small'])
  assert tuple(r.published)==PUBLISHED
  assert len(r.nodes)<=8192 and r.next_handle<=2049 and len(r.binary())<=1048576
+ bind_current_construction_profile(r, recipe_path=RECIPE, receipt_path=RECEIPT,
+                                   receipt_bytes=raw, root=ROOT)
  return r,paths,resources
 
 def registration(stage,paths,resources,published):
