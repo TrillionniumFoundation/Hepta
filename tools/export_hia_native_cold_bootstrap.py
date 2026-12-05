@@ -42,6 +42,19 @@ DEVELOPMENT_PLANS = {
     BOOT + 'cold_source_bootstrap_plans/build-plan.json',
 }
 
+# This complete ordered catalog is the reviewed successor of the original
+# 479882-node graph: only four pure framing nodes in each source phase were
+# added. The original consumers and full graph mapping remain frozen in tests.
+CURRENT_PHASE_CATALOG_PIN = {
+    'bytes': 10674,
+    'sha256': '06371382e3450724ec04843a3903c8befb05665c3e029394194fe9632fe795ef',
+}
+CURRENT_QUALIFICATION_NODES = 479890
+CURRENT_NATIVE_METADATA_PIN = {
+    'bytes': 139986,
+    'sha256': '330ac87af04ae385254f440207729c718816a20472a27ad89105beb5ed567b4d',
+}
+
 
 def need(condition, message):
     if not condition:
@@ -50,6 +63,31 @@ def need(condition, message):
 
 def pin(raw):
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+
+def reviewed_phase_catalog(entries):
+    """Bind the complete reviewed graph, never an arbitrary same-sized catalog."""
+    need(type(entries) is list and len(entries) == 60,
+         'reviewed native sixty-phase catalog required')
+    fields = {'family', 'id', 'kind', 'label', 'node_count', 'plan_sha256'}
+    for row in entries:
+        need(type(row) is dict and set(row) == fields
+             and all(type(row[key]) is str for key in fields - {'node_count'})
+             and type(row['node_count']) is int
+             and 1 <= row['node_count'] <= CURRENT_QUALIFICATION_NODES,
+             'reviewed native phase catalog field or type differs')
+    raw = json.dumps(entries, sort_keys=True, separators=(',', ':'),
+                     ensure_ascii=True, allow_nan=False).encode('utf-8')
+    need(pin(raw) == CURRENT_PHASE_CATALOG_PIN,
+         'complete reviewed native phase catalog bytes differ')
+    return CURRENT_QUALIFICATION_NODES
+
+
+def reviewed_preparation_metadata(raw):
+    need(pin(raw) == CURRENT_NATIVE_METADATA_PIN,
+         'complete reviewed native preparation metadata bytes differ')
+    metadata = unique(raw)
+    return reviewed_phase_catalog(metadata['native_cold_qualification']['phase_plan_catalog'])
 
 
 def content_pin(row):
@@ -330,7 +368,9 @@ def check_preparation(source, directory, prep, products, capture):
          and prep.get('whole_cold_qualified') is False
          and prep.get('whole_native_delivery_qualified') is False
          and prep.get('plan_regeneration_twice_exact') is True
-         and prep.get('phase_count') == 60 and prep.get('qualification_nodes') == 479882,
+         and prep.get('phase_count') == 60
+         and type(prep.get('qualification_nodes')) is int
+         and prep['qualification_nodes'] == CURRENT_QUALIFICATION_NODES,
          'original preparation scope or phase/node domain differs')
     base = prep['base_commit']
     need(type(base) is str and re.fullmatch('[0-9a-f]{40}', base) is not None,
@@ -356,7 +396,9 @@ def check_preparation(source, directory, prep, products, capture):
     for name in DEVELOPMENT_PLANS:
         capture.read(source.root / name, after[name])
     source.read('docs/HIA_NATIVE_SOURCE_AUTHORITY.json', prep['source_authority'])
-    source.read('docs/HIA_NATIVE_SELFHOST_METADATA.json', prep['metadata'])
+    metadata_raw = source.read('docs/HIA_NATIVE_SELFHOST_METADATA.json', prep['metadata'])
+    need(prep['qualification_nodes'] == reviewed_preparation_metadata(metadata_raw),
+         'preparation node count differs from its complete reviewed catalog')
     contract = source.read('docs/HIA_SELFHOST_CORE_SUPPORT.json', prep['native_contract'])
     authority = source.read(BOOT + 'cold_build_sources.hiadat')
     need(authority[:8] == b'HIATBS01' and struct.unpack_from('<Q', authority, 16)[0] == len(sources),

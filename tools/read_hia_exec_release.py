@@ -36,6 +36,15 @@ COLD_CHECKS = {
     'origin_hashes_preserved', 'owned_process_tree_cleanup_confirmed',
     'source_export_hashes_preserved'}
 
+# This complete ordered catalog is the reviewed successor of the original
+# 479882-node graph: only four pure framing nodes in each source phase were
+# added. The original consumers and full graph mapping remain frozen in tests.
+CURRENT_PHASE_CATALOG_PIN = {
+    'bytes': 10674,
+    'sha256': '06371382e3450724ec04843a3903c8befb05665c3e029394194fe9632fe795ef',
+}
+CURRENT_QUALIFICATION_NODES = 479890
+
 
 def require(ok, message):
     if not ok:
@@ -54,6 +63,24 @@ def exact(a, b):
 
 def pin(raw):
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+
+def reviewed_phase_catalog(entries):
+    """Bind the complete reviewed graph, never an arbitrary same-sized catalog."""
+    require(type(entries) is list and len(entries) == 60,
+         'reviewed native sixty-phase catalog required')
+    fields = {'family', 'id', 'kind', 'label', 'node_count', 'plan_sha256'}
+    for row in entries:
+        require(type(row) is dict and set(row) == fields
+             and all(type(row[key]) is str for key in fields - {'node_count'})
+             and type(row['node_count']) is int
+             and 1 <= row['node_count'] <= CURRENT_QUALIFICATION_NODES,
+             'reviewed native phase catalog field or type differs')
+    raw = json.dumps(entries, sort_keys=True, separators=(',', ':'),
+                     ensure_ascii=True, allow_nan=False).encode('utf-8')
+    require(pin(raw) == CURRENT_PHASE_CATALOG_PIN,
+         'complete reviewed native phase catalog bytes differ')
+    return CURRENT_QUALIFICATION_NODES
 
 
 def pairs(values):
@@ -289,10 +316,7 @@ def native_report(cold_raw, compiler, contract, sources):
                   {name: {'original': True, 'modified': True} for name in families}),
             'all nineteen original/modified native families required')
     entries = metadata['phase_plan_catalog']
-    require(type(entries) is list and len(entries) == 60
-            and all(type(row) is dict and unsigned(row.get('node_count'), 1, 479882) for row in entries)
-            and sum(row['node_count'] for row in entries) == 479882,
-            'unchanged native sixty-phase / 479882-node catalog required')
+    reviewed_phase_catalog(entries)
     catalog = {row['id']: row for row in entries}
     phases = cold.get('phases')
     require(len(catalog) == 60 and type(phases) is list and len(phases) == 60,

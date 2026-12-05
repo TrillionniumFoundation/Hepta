@@ -14,11 +14,12 @@ import struct
 
 from tools import generate_hia_cold_toolchain_build as original
 from tools import hia_front_inline_reads as front
+from tools import hia_c2_source_history as history
 
 PROFILE = "inline-read-c2-v1"
 BUILDER_PIN = (38085, "a84584cab2d91946cdaa2ee3bb9df807e67b89fbe6a584036bdcc2cbfd557cdb")
 FRONT_AUTHOR_PIN = (10522, "5ccee1a0062f7d508d0c5da4e06f95100f1ced4bd7a9c59c94adf4291e51a412")
-PREPARE_PIN = (12785, "586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf")
+PREPARE_PIN = history.CURRENT_PREPARE
 CAPTURE_PIN = (13539, "a05749148b044ba20a1fb8e7b495f72905f98f87af5583dc02dfff2371c3b189")
 BUNDLE_PIN = (305632, "3ba3cf9771d59eb0df6d17bb899572b9ecf4dfbde9431be09a8284b7cc86e421")
 AUTHORITY_PIN = (114089, "5f55bc5620576b2fc89d0016d4de31d7e1715c0555145e571038e3e2c4031e51")
@@ -53,6 +54,7 @@ def inverse_recipe(raw):
     roots, phases, bindings = struct.unpack_from("<3Q", raw, 16)
     if roots == 55:
         return checked_parent_recipe(raw)
+    raw = history.recipe_predecessor(CURRENT_BUNDLE, raw)
     require((roots, phases, bindings) == (57, 60, 907), "frontend caller root/phase/binding inventory")
     require(len(raw) == 256 + (57 + 60) * 384 + 907 * 288, "frontend caller complete extent")
     require(struct.unpack_from("<2Q", raw, 96) == (len(raw), len(raw)), "frontend caller repeated extent")
@@ -98,7 +100,7 @@ def compose_recipe(raw):
                 struct.pack_into("<Q", result, at + 8, added)
                 counts[label] += 1
     require(counts == {row[3]:row[4] for row in FRONT_ROWS}, "prior frontend binding inventory changed")
-    result = bytes(result)
+    result = history.recipe_successor(CURRENT_BUNDLE, bytes(result))
     require(inverse_recipe(result) == parent, "complete prior recipe inverse differs")
     return result
 
@@ -182,6 +184,7 @@ def graph(root, *, entry=True, current=True):
     if current:
         require((root / CURRENT_BUNDLE).read_bytes() == compose_recipe(parent),
                 "frontend bundle is not complete author output")
+        history.reviewed_recipe_nodes(CURRENT_BUNDLE, (root / CURRENT_BUNDLE).read_bytes(), root=root)
         source_profiles(root)
     build = CurrentBuild(root) if current else original.Build(root)
     original.stage_semantic(build)
@@ -203,6 +206,7 @@ def generate(root=original.ROOT, entry=True):
     authors()
     prepare = (root / "tools/hia_native_cold_prepare.py").read_bytes()
     require(pin(prepare) == PREPARE_PIN, "complete prior preparation caller changed")
+    history.preparation_predecessor(prepare)
     authority = (root / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json").read_bytes()
     require(authority == compose_authority(authority), "frontend authority requires explicit current selection")
     build = graph(root, entry=entry)

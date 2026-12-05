@@ -1,9 +1,9 @@
 """Explicit front-only preparation for the unchanged c2/2a native author chain.
 
-The complete original preparation source is pinned and left unchanged. In a
-private namespace this caller adds one required profile argument/report field
-and replaces only the selected generate import. The full AST inverse restores
-every original statement, validation and work/cleanup budget.
+The complete current preparation source is pinned and its historical source
+has an exact byte inverse. This caller derives from the physical current AST,
+including source-phase authoring and owned process cleanup. Its private profile
+selection has a full AST inverse back to that current preparation function.
 """
 import ast
 import copy
@@ -14,6 +14,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools import hia_native_cold_prepare as prior
 from tools import hia_front_inline_c2_profile as current
+from tools import hia_c2_source_history as history
 
 
 def dump(node):
@@ -33,6 +34,7 @@ def containing_statement(module, target):
 def preparation_function():
     raw = Path(prior.__file__).read_bytes()
     current.require(current.pin(raw) == current.PREPARE_PIN, "complete prior preparation caller changed")
+    history.preparation_predecessor(raw)
     tree = ast.parse(raw)
     mains = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main"]
     current.require(len(mains) == 1, "prior preparation main inventory")

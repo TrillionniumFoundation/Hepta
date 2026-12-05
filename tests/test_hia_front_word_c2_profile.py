@@ -7,7 +7,9 @@ from tools import generate_hia_cold_toolchain_build as original
 from tools import hia_front_word_c2_profile as current
 from tools import hia_native_front_word_c2_prepare as prepare
 from tools import hia_native_cold_prepare as prior_prepare
+from tools import hia_c2_source_history as history
 from tests.hia_front_word_c2_retained_scope import scope
+from tests.test_hia_c2_source_history import C2SourceHistoryTests
 
 ROOT = Path(__file__).resolve().parents[1]
 RetainedFrontendProfileTests = scope("front_profile")["CurrentFrontendC2ProfileTests"]
@@ -40,7 +42,7 @@ class CombinedFrontendWordC2ProfileTests(unittest.TestCase):
         self.assertEqual(self.bundle[40:96], self.parent[40:96])
         self.assertEqual(self.bundle[112:256], self.parent[112:256])
         self.assertEqual(original.phase_sources(self.bundle), original.phase_sources(self.parent))
-        meta = json.loads((ROOT / "docs/HIA_NATIVE_SELFHOST_METADATA.json").read_bytes())["native_cold_qualification"]
+        meta = json.loads(history.metadata_predecessor((ROOT / "docs/HIA_NATIVE_SELFHOST_METADATA.json").read_bytes()))["native_cold_qualification"]
         self.assertEqual((meta["qualification_wall_limit_seconds"], meta["cleanup_wall_limit_seconds"]), (180, 3))
         self.assertEqual(len(meta["phase_plan_catalog"]), 60)
         self.assertEqual(sum(row["node_count"] for row in meta["phase_plan_catalog"]), 479882)

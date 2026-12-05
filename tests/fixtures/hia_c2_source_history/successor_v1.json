@@ -1,0 +1,321 @@
+{
+  "schema": "hepta.hia.c2-source-history.v1",
+  "historical_commit": "150231d03a58f2ecbc39ead56319219a6652c3df",
+  "physical_base_commit": "a0e58aa512801865def53aed8f5110d616342e1d",
+  "revision": "source-phase-framing-owned-preparation-products-and-recipes-v3",
+  "qualification_granted": false,
+  "records": {
+    "tools/hia_native_cold_prepare.py": {
+      "historical": [
+        12785,
+        "586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf"
+      ],
+      "physical": [
+        13516,
+        "51de10c4b71bbab74172d114a74126d1cb3e1c7404c3f75a88395d31d962a531"
+      ],
+      "hunks": [
+        {
+          "old_offset": 890,
+          "new_offset": 890,
+          "old_text": "",
+          "new_text": "    if source != Path(__file__).resolve().parents[1]:\n        raise ValueError(\"preparation must run from the selected source directory\")\n"
+        },
+        {
+          "old_offset": 1892,
+          "new_offset": 2030,
+          "old_text": "        process = subprocess.run(command, input=raw, cwd=source, env=env if child_env is None else child_env,\n                                 capture_output=True, timeout=timeout)\n        (output / (label + \".stdout\")).write_bytes(process.stdout)\n        (output / (label + \".stderr\")).write_bytes(process.stderr)\n",
+          "new_text": "        from tools.hia_native_prepare_process import capture\n        process, ownership = capture(command, raw=raw, cwd=source,\n            env=env if child_env is None else child_env, output=output, label=label,\n            timeout=timeout, started_ns=started)\n"
+        },
+        {
+          "old_offset": 2366,
+          "new_offset": 2451,
+          "old_text": "               \"wall_elapsed_ns\": time.monotonic_ns() - started}\n",
+          "new_text": "               \"wall_elapsed_ns\": time.monotonic_ns() - started,\n               \"process_ownership\": ownership}\n"
+        },
+        {
+          "old_offset": 2619,
+          "new_offset": 2751,
+          "old_text": "",
+          "new_text": "        if ownership.get(\"timed_out\"):\n            raise subprocess.TimeoutExpired(command, timeout, output=process.stdout, stderr=process.stderr)\n        if not ownership.get(\"preparation_completed\"):\n            raise RuntimeError(\"preparation child ownership did not complete: \" + str(ownership.get(\"status\")))\n"
+        },
+        {
+          "old_offset": 3131,
+          "new_offset": 3577,
+          "old_text": "",
+          "new_text": "        sys.path.insert(0, str(source))\n"
+        },
+        {
+          "old_offset": 3244,
+          "new_offset": 3730,
+          "old_text": "        sys.path.insert(0, str(source))\n",
+          "new_text": ""
+        },
+        {
+          "old_offset": 5350,
+          "new_offset": 5796,
+          "old_text": "",
+          "new_text": "        module(\"source-qualification-phases\", \"tools.generate_hia_cold_source_phase_plans\",\n               [\"--source\", str(source)])\n"
+        },
+        {
+          "old_offset": 10591,
+          "new_offset": 11171,
+          "old_text": "",
+          "new_text": "        module(\"source-qualification-phases-check\", \"tools.generate_hia_cold_source_phase_plans\",\n               [\"--source\", str(source), \"--check\"])\n"
+        }
+      ]
+    },
+    "docs/HIA_NATIVE_SELFHOST_METADATA.json": {
+      "historical": [
+        139986,
+        "6b83f6206d4a6acb1fcf59b028ec6f702487fdf3dcdc171cf9a17ac2010adc8d"
+      ],
+      "physical": [
+        139986,
+        "330ac87af04ae385254f440207729c718816a20472a27ad89105beb5ed567b4d"
+      ],
+      "hunks": [
+        {
+          "old_offset": 64376,
+          "new_offset": 64376,
+          "old_text": "        \"node_count\": 8220,\n        \"plan_sha256\": \"0d9a2dce8365a026cec0c6c492174d95882e70b87995e292619915e6b138cf13\"\n",
+          "new_text": "        \"node_count\": 8224,\n        \"plan_sha256\": \"cd06dfa80f9c9ff997bff091b99e91a23242d59433fb8bd95e8b36caa9e28ca0\"\n"
+        },
+        {
+          "old_offset": 68456,
+          "new_offset": 68456,
+          "old_text": "        \"node_count\": 3394,\n        \"plan_sha256\": \"c4bf8874508ff2e8a6d9da90275912c133693102f6c2fbda7cf7adf76ef9645c\"\n",
+          "new_text": "        \"node_count\": 3398,\n        \"plan_sha256\": \"d5c886a93065c30953f1f97632bbb3af456e15857cb369b8e337169015ef6cc7\"\n"
+        }
+      ]
+    },
+    "tools/hia_front_inline_c2_profile.py": {
+      "historical": [
+        10908,
+        "ed3bf939885294d98c5eba655f7f0236f5ade55c7ed114346feb2231a829c61e"
+      ],
+      "physical": [
+        11155,
+        "bbd4e7ce5eb594f9b48edb1f6a053451114b15543659cb6cf0f596723ecf6a59"
+      ],
+      "hunks": [
+        {
+          "old_offset": 611,
+          "new_offset": 611,
+          "old_text": "",
+          "new_text": "from tools import hia_c2_source_history as history\n"
+        },
+        {
+          "old_offset": 827,
+          "new_offset": 878,
+          "old_text": "PREPARE_PIN = (12785, \"586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf\")\n",
+          "new_text": "PREPARE_PIN = history.CURRENT_PREPARE\n"
+        },
+        {
+          "old_offset": 2520,
+          "new_offset": 2519,
+          "old_text": "",
+          "new_text": "    raw = history.recipe_predecessor(CURRENT_BUNDLE, raw)\n"
+        },
+        {
+          "old_offset": 5072,
+          "new_offset": 5129,
+          "old_text": "    result = bytes(result)\n",
+          "new_text": "    result = history.recipe_successor(CURRENT_BUNDLE, bytes(result))\n"
+        },
+        {
+          "old_offset": 9397,
+          "new_offset": 9496,
+          "old_text": "",
+          "new_text": "        history.reviewed_recipe_nodes(CURRENT_BUNDLE, (root / CURRENT_BUNDLE).read_bytes(), root=root)\n"
+        },
+        {
+          "old_offset": 10360,
+          "new_offset": 10562,
+          "old_text": "",
+          "new_text": "    history.preparation_predecessor(prepare)\n"
+        }
+      ]
+    },
+    "tests/test_hia_front_word_c2_profile.py": {
+      "historical": [
+        9022,
+        "e311848c7c740bf64524aa22ced4d914b77930841d8ef73b314e4f176cd4e1bb"
+      ],
+      "physical": [
+        9169,
+        "5ab5317b68b9bbebaa4bfe0e116c2e118b5b074c1327bb933738cd7dca61c71f"
+      ],
+      "hunks": [
+        {
+          "old_offset": 387,
+          "new_offset": 387,
+          "old_text": "",
+          "new_text": "from tools import hia_c2_source_history as history\n"
+        },
+        {
+          "old_offset": 444,
+          "new_offset": 495,
+          "old_text": "",
+          "new_text": "from tests.test_hia_c2_source_history import C2SourceHistoryTests\n"
+        },
+        {
+          "old_offset": 2361,
+          "new_offset": 2478,
+          "old_text": "        meta = json.loads((ROOT / \"docs/HIA_NATIVE_SELFHOST_METADATA.json\").read_bytes())[\"native_cold_qualification\"]\n",
+          "new_text": "        meta = json.loads(history.metadata_predecessor((ROOT / \"docs/HIA_NATIVE_SELFHOST_METADATA.json\").read_bytes()))[\"native_cold_qualification\"]\n"
+        }
+      ]
+    },
+    ".github/workflows/hia-native-source-derivation.yml": {
+      "historical": [
+        28717,
+        "237790b0f9b1bbac85f030312e86421532e87a2d168ecf036b204883ea00fd93"
+      ],
+      "physical": [
+        30202,
+        "8a68436c93568690577d44e597eeb267d052521ba509d5ceacc2774b3563fe6c"
+      ],
+      "hunks": [
+        {
+          "old_offset": 2115,
+          "new_offset": 2115,
+          "old_text": "",
+          "new_text": "      - 'tools/hia_c2_source_history.py'\n      - 'tools/hia_native_prepare_process.py'\n      - 'tools/capture_hia_native_preparation_products.py'\n      - 'tests/test_hia_native_preparation_products.py'\n      - 'tests/test_hia_c2_source_history.py'\n      - 'tests/test_hia_native_prepare_process.py'\n      - 'tests/test_hia_cold_catalog_consumers.py'\n      - 'tests/fixtures/hia_cold_catalog_consumers/**'\n      - 'tests/fixtures/hia_c2_source_history/**'\n      - 'tools/generate_hia_cold_source_phase_plans.py'\n      - 'tools/hia_cold_qualification_plan_parts.py'\n      - 'tools/hia_cold_qualification_chain_plan.py'\n      - 'tests/test_hia_cold_source_phase_plans.py'\n"
+        },
+        {
+          "old_offset": 13325,
+          "new_offset": 13994,
+          "old_text": "",
+          "new_text": "            tests.test_hia_cold_source_phase_plans tests.test_hia_native_prepare_process \\\n            tests.test_hia_cold_catalog_consumers tests.test_hia_native_preparation_products \\\n"
+        },
+        {
+          "old_offset": 16839,
+          "new_offset": 17694,
+          "old_text": "          assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882\n",
+          "new_text": "          assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890\n"
+        },
+        {
+          "old_offset": 17820,
+          "new_offset": 18675,
+          "old_text": "",
+          "new_text": "      - name: Preserve actual preparation products for independent freezing\n        id: preparation_products\n        if: always()\n        shell: bash\n        run: |\n          set -euo pipefail\n          mkdir -p \"$HIA_DERIVATION\"\n          python -I -B tools/capture_hia_native_preparation_products.py \\\n            --source \"$GITHUB_WORKSPACE\" --expected-head \"$HIA_EXPECTED_HEAD\" \\\n            --preparation \"$HIA_DERIVATION/preparation\" \\\n            --source-input \"$HIA_DERIVATION/source-input\" \\\n            --output \"$HIA_DERIVATION/preparation-products\" \\\n            2>&1 | tee \"$HIA_DERIVATION/preparation-products.log\"\n"
+        }
+      ]
+    },
+    ".github/workflows/hia-front-word-c2-cold-profile.yml": {
+      "historical": [
+        20097,
+        "1f3762c2a27eccbeaab2e3399fb78fbefdaae8e0936bbe0ae32f5fe80a64481c"
+      ],
+      "physical": [
+        20913,
+        "c285dddf92d8db085f4bca5018c407b6a8ee98ea4a9ba3bc07827c8d5ebe2845"
+      ],
+      "hunks": [
+        {
+          "old_offset": 5773,
+          "new_offset": 5773,
+          "old_text": "",
+          "new_text": "            tests.test_hia_cold_source_phase_plans tests.test_hia_native_prepare_process \\\n            tests.test_hia_cold_catalog_consumers tests.test_hia_native_preparation_products \\\n"
+        },
+        {
+          "old_offset": 10060,
+          "new_offset": 10246,
+          "old_text": "          assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882\n",
+          "new_text": "          assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890\n"
+        },
+        {
+          "old_offset": 11280,
+          "new_offset": 11466,
+          "old_text": "",
+          "new_text": "      - name: Preserve actual preparation products for independent freezing\n        id: preparation_products\n        if: always()\n        shell: bash\n        run: |\n          set -euo pipefail\n          mkdir -p \"$HIA_DERIVATION\"\n          python -I -B tools/capture_hia_native_preparation_products.py \\\n            --source \"$GITHUB_WORKSPACE\" --expected-head \"$HIA_EXPECTED_HEAD\" \\\n            --preparation \"$HIA_DERIVATION/preparation\" \\\n            --source-input \"$HIA_DERIVATION/source-input\" \\\n            --output \"$HIA_DERIVATION/preparation-products\" \\\n            2>&1 | tee \"$HIA_DERIVATION/preparation-products.log\"\n"
+        },
+        {
+          "old_offset": 17166,
+          "new_offset": 17982,
+          "old_text": "          assert chain['source_count'] == 1910 and chain['qualification_nodes'] == 479882\n",
+          "new_text": "          assert chain['source_count'] == 1910 and chain['qualification_nodes'] == 479890\n"
+        },
+        {
+          "old_offset": 18032,
+          "new_offset": 18848,
+          "old_text": "                    'profile': 'inline-read-guarded-word-c2-v1', 'phases': 60, 'qualification_nodes': 479882,\n",
+          "new_text": "                    'profile': 'inline-read-guarded-word-c2-v1', 'phases': 60, 'qualification_nodes': 479890,\n"
+        }
+      ]
+    },
+    "tests/test_hia_front_word_c2_workflow.py": {
+      "historical": [
+        18911,
+        "24196bcca29ae7dbec8ec0898f7c189e7f1fd9157f7648a9216a1509d8de1cc0"
+      ],
+      "physical": [
+        19115,
+        "e20992edebc998d5cf671551dc8b90ef6ccbfdef633d988959073edc14cd3f76"
+      ],
+      "hunks": [
+        {
+          "old_offset": 200,
+          "new_offset": 200,
+          "old_text": "",
+          "new_text": "from tools import hia_c2_source_history as history\n"
+        },
+        {
+          "old_offset": 13867,
+          "new_offset": 13918,
+          "old_text": "    return inverse(raw, NORMAL_REPLACEMENTS, NORMAL_PIN)\n",
+          "new_text": "    return inverse(history.workflow_predecessor(WORKFLOW, raw), NORMAL_REPLACEMENTS, NORMAL_PIN)\n"
+        },
+        {
+          "old_offset": 13949,
+          "new_offset": 14040,
+          "old_text": "    return inverse(raw, COLD_REPLACEMENTS, COLD_PIN)\n",
+          "new_text": "    return inverse(history.workflow_predecessor(COLD_WORKFLOW, raw), COLD_REPLACEMENTS, COLD_PIN)\n"
+        },
+        {
+          "old_offset": 15325,
+          "new_offset": 15461,
+          "old_text": "                             (b\"479882\", b\"479881\"),\n",
+          "new_text": "                             (b\"479890\", b\"479881\"),\n"
+        },
+        {
+          "old_offset": 16745,
+          "new_offset": 16881,
+          "old_text": "        self.assertEqual(names(raw), names(parent))\n",
+          "new_text": "        retained = history.workflow_predecessor(WORKFLOW, raw)\n        self.assertEqual(names(retained), names(parent))\n"
+        }
+      ]
+    },
+    "tools/generate_hia_front_inline_c2_profile.py": {
+      "historical": [
+        2188,
+        "a7595ee3b982cba975287431e898393a32516c8684af0fab510eb8463b2fdbf3"
+      ],
+      "physical": [
+        3474,
+        "38fee37fe7a34a66b2fe364ddf925e6b9c7cafccf92c4997bc7a035e38ecffaa"
+      ],
+      "hunks": [
+        {
+          "old_offset": 1834,
+          "new_offset": 1834,
+          "old_text": "",
+          "new_text": "def generate_recipe(root, *, check=False):\n    \"\"\"Refresh this recipe inside a later combined source-authority checkout.\"\"\"\n    root = Path(root).resolve()\n    current.authors()\n    original = (root / current.original.BUNDLE_RECIPE).read_bytes()\n    raw = current.compose_recipe(original)\n    current.history.reviewed_recipe_nodes(current.CURRENT_BUNDLE, raw, root=root)\n    current.source_profiles(root)\n    path = root / current.CURRENT_BUNDLE\n    if check:\n        current.require(path.read_bytes() == raw, \"frontend recipe output differs\")\n    else:\n        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_bytes(raw)\n        current.require(path.read_bytes() == raw, \"frontend recipe readback differs\")\n    return {\"schema\": \"hepta.hia.front-inline-c2-recipe-authoring.v1\",\n            \"check_only\": check, \"phase_count\": 60, \"qualification_nodes\": 479890,\n            \"products\": [{\"path\": current.CURRENT_BUNDLE, \"bytes\": len(raw),\n                          \"sha256\": sha256(raw).hexdigest()}],\n            \"whole_cold_qualified\": False}\n\n\n"
+        },
+        {
+          "old_offset": 2038,
+          "new_offset": 3102,
+          "old_text": "",
+          "new_text": "    parser.add_argument(\"--recipe-only\", action=\"store_true\",\n                        help=\"author only this recipe without rewriting a later source authority\")\n"
+        },
+        {
+          "old_offset": 2069,
+          "new_offset": 3294,
+          "old_text": "    print(json.dumps(generate(args.source, check=args.check), sort_keys=True))\n",
+          "new_text": "    author = generate_recipe if args.recipe_only else generate\n    print(json.dumps(author(args.source, check=args.check), sort_keys=True))\n"
+        }
+      ]
+    }
+  }
+}
