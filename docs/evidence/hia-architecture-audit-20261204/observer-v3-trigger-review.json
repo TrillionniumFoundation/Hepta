@@ -1,0 +1,84 @@
+{
+  "schema": "hepta.audit.observer-v3.workflow-trigger-review.v1",
+  "head": "6ed1d5d18417efc51512a98f1b23ae02999072cf",
+  "workflow_count": 412,
+  "branch_excluded": 401,
+  "path_excluded": [
+    {
+      "path": ".github/workflows/cloud-compute.yml",
+      "patterns": [
+        "tools/cloud-compute/**",
+        ".github/workflows/cloud-compute.yml"
+      ]
+    },
+    {
+      "path": ".github/workflows/hia-current-native-agent-controls.yml",
+      "patterns": [
+        "tests/hia_current_native_agent.py",
+        "tests/test_hia_current_native_agent.py",
+        ".github/workflows/hia-current-native-agent-controls.yml"
+      ]
+    },
+    {
+      "path": ".github/workflows/hia-historical-source-custody.yml",
+      "patterns": [
+        ".github/workflows/hia-historical-source-custody.yml",
+        ".github/scripts/hia_native_prepare.py",
+        ".github/scripts/hia_native_prepare_projection.json",
+        ".github/scripts/hia_runtime_main_source_relation.json",
+        ".github/scripts/hia_runtime_launch_observation_source_relation.json",
+        ".github/scripts/test_hia_native_prepare.py",
+        "tests/hia_native/historical_public58/**",
+        "tests/hia_native/test_historical_public_source_custody.py",
+        "tests/hia_native/test_historical_current_projection.py",
+        "authoring/**",
+        "qualification/**",
+        "runtime_support/**",
+        "vendor/**",
+        "native/**",
+        "scripts/**",
+        "src/**",
+        "Cargo.toml",
+        "Cargo.lock"
+      ]
+    }
+  ],
+  "non_push": 8,
+  "source_events": [
+    "pull_request",
+    "push",
+    "workflow_call",
+    "workflow_dispatch"
+  ],
+  "default_head": "0d6496483b0119bc8a55ee08779ac4e4d4ec0366",
+  "default_workflows": 14,
+  "default_workflow_run_create_listeners": 0,
+  "new_file_set": [
+    "tests/hia_native_execution_trace.py",
+    "tests/test_hia_native_execution_trace.py",
+    "tests/fixtures/hia_native_trace_privileges.py",
+    ".github/workflows/hia-external-observer-data-controls.yml"
+  ],
+  "expected_new_workflow_only": true,
+  "common_workflow_unchanged": true,
+  "capability_setup_calls": 0,
+  "new_fixture_source_executed": false,
+  "all_412_original_source_files_read": true,
+  "complete_event_report": {
+    "bytes": 349051,
+    "sha256": "9f9b055a680191ae87ebc7cbdaa09d8c1eeb1225be74a5304d1ede7c60d014ae"
+  },
+  "actual_push_runs": [
+    {
+      "id": 47457616775,
+      "name": "HIA external observer data and retained fixture controls",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 1,
+      "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/47457616775/jobs",
+      "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/47457616775/logs",
+      "workflow_id": 441552722
+    }
+  ],
+  "review_limit": "Exact branch push and four-file new commit; no PR, no dispatch, no modified common workflow."
+}

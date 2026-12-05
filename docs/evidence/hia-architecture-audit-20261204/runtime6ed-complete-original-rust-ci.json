@@ -1,0 +1,703 @@
+{
+  "schema": "hepta.audit.runtime6ed.complete-original-rust-ci.v1",
+  "source_head": "6ed1d5d18417efc51512a98f1b23ae02999072cf",
+  "source_tree": "251b9d1bab0199df0381b63aa8acccfb799281bc",
+  "actual_merge": {
+    "sha": "f131696abde7befc69cb7bb90454e073c5673b75",
+    "tree": "251b9d1bab0199df0381b63aa8acccfb799281bc",
+    "parents": [
+      "7ae9cb7ff5e653318040bdfb627b1533877fd775",
+      "6ed1d5d18417efc51512a98f1b23ae02999072cf"
+    ]
+  },
+  "conclusion": "ALL_THREE_ORIGINAL_RUST_JOBS_SUCCEEDED",
+  "no_rerun_or_source_replacement": true,
+  "jobs": [
+    {
+      "kind": "push",
+      "run_id": 47440665183,
+      "job_id": 145417243280,
+      "original_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/47440665183/job/145417243280",
+      "conclusion": "success",
+      "checked_out_source": "6ed1d5d18417efc51512a98f1b23ae02999072cf",
+      "full_original_log": {
+        "bytes": 1301551,
+        "sha256": "2558d06732278ee952ca84422178ec5f9631f3dfff3b53673326908ba781adb4",
+        "git_blob": "6add8f6ac3e6bb743c9e4f54c306e78188754c5d",
+        "mode": 420
+      },
+      "first_line": "﻿2026-12-04T22:43:25.4387831Z Current runner version: '2.338.2'",
+      "last_line": "2026-12-05T00:21:46.2787721Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+      "profiles": [
+        {
+          "profile": "all_features",
+          "elapsed_seconds": 225.768,
+          "tests_run": 2706,
+          "passed": 2706,
+          "skipped": 44,
+          "original_line": "2026-12-04T23:38:50.9135675Z      Summary [ 225.768s] 2706 tests run: 2706 passed, 44 skipped",
+          "postspawn_pass_count": 19
+        },
+        {
+          "profile": "no_default_features",
+          "elapsed_seconds": 226.474,
+          "tests_run": 2664,
+          "passed": 2664,
+          "skipped": 32,
+          "original_line": "2026-12-05T00:09:52.9058545Z      Summary [ 226.474s] 2664 tests run: 2664 passed, 32 skipped",
+          "postspawn_pass_count": 19
+        }
+      ],
+      "original_test_names": [
+        "empty_argv_readiness_checks_cancellation_after_an_otherwise_matching_observation",
+        "empty_argv_readiness_does_not_accept_a_late_matching_observation",
+        "empty_argv_readiness_does_not_retry_any_proc_errno",
+        "empty_argv_readiness_rejects_a_mismatch_even_when_the_same_child_exits",
+        "empty_argv_readiness_rejects_every_identity_contradiction_without_another_sample",
+        "empty_argv_readiness_requires_exact_match_before_identity_is_stored",
+        "empty_argv_readiness_requires_original_pidfd_and_exact_entry_identity",
+        "empty_argv_readiness_respects_original_deadline_and_retains_activity_until_reap",
+        "empty_argv_readiness_serializes_reaping_and_never_reads_proc_after_terminal",
+        "initial_executable_enoent_never_approves_a_live_child_at_deadline",
+        "initial_executable_enoent_observes_original_failed_terminal",
+        "initial_executable_enoent_observes_original_successful_terminal",
+        "initial_executable_enoent_requires_the_original_pidfd_and_pid",
+        "initial_executable_enoent_respects_an_already_expired_deadline",
+        "initial_executable_enoent_responds_to_original_pool_stop",
+        "initial_executable_enoent_responds_to_original_request_cancel",
+        "initial_executable_errors_other_than_tagged_enoent_do_not_wait",
+        "initial_observed_identity_mismatch_is_preserved_without_waiting",
+        "initial_other_proc_enoent_or_matching_error_text_does_not_wait"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout exact source HEAD",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify checked-out source identity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install pinned Rust toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Local qualification guard regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Format",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Check all targets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Check all targets without remote filesystem",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Clippy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Clippy without remote filesystem",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Install pinned nextest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Install integration test tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Test in isolated processes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Descriptor-relative file safety",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Frozen REA local mapping checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "REA qualification evidence regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Control-plane regression",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "X230 qualification evidence regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Unbounded ingress and collector regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Test without remote filesystem in isolated processes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Release build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Release JavaScript MCP cancellation and recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Retain JavaScript cancellation evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Release binary REA parser and Linux syscall-denial smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Retain independent static ZIP fixtures and result",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Post Checkout exact source HEAD",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 52
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 53
+        }
+      ],
+      "artifact_original_lines": [
+        "2026-12-05T00:21:44.5666756Z SHA256 digest of uploaded artifact zip is 637a824137293a08342757e2e122347c8c4dd97ec1d29cd404d6df7034c6d088",
+        "2026-12-05T00:21:44.8939271Z Artifact rea-js-cancellation-runtime-head-ci-6ed1d5d18417efc51512a98f1b23ae02999072cf-1.zip successfully finalized. Artifact ID 15904391686",
+        "2026-12-05T00:21:45.6038148Z SHA256 digest of uploaded artifact zip is 2c652a8a222ce3edfa4f02e51dc4e8ef75c16676ede300ddeae6aba347ddb64a",
+        "2026-12-05T00:21:45.9268777Z Artifact rea-zip-preview-6ed1d5d18417efc51512a98f1b23ae02999072cf-1.zip successfully finalized. Artifact ID 15904375733"
+      ]
+    },
+    {
+      "kind": "pull_request_head",
+      "run_id": 47440697200,
+      "job_id": 145417349547,
+      "original_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/47440697200/job/145417349547",
+      "conclusion": "success",
+      "checked_out_source": "6ed1d5d18417efc51512a98f1b23ae02999072cf",
+      "full_original_log": {
+        "bytes": 1300917,
+        "sha256": "364becd4dff3c9597d12c41484f2c13135535dc82eb1288df1a2098f41295a53",
+        "git_blob": "f7ccfe0ed5029b08e761ad1433dc371a5cfeb210",
+        "mode": 420
+      },
+      "first_line": "﻿2026-12-04T22:43:38.0409621Z Current runner version: '2.338.2'",
+      "last_line": "2026-12-05T00:06:53.5359867Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+      "profiles": [
+        {
+          "profile": "all_features",
+          "elapsed_seconds": 245.89,
+          "tests_run": 2706,
+          "passed": 2706,
+          "skipped": 44,
+          "original_line": "2026-12-04T23:30:45.0521505Z      Summary [ 245.890s] 2706 tests run: 2706 passed, 44 skipped",
+          "postspawn_pass_count": 19
+        },
+        {
+          "profile": "no_default_features",
+          "elapsed_seconds": 217.128,
+          "tests_run": 2664,
+          "passed": 2664,
+          "skipped": 32,
+          "original_line": "2026-12-04T23:57:05.2256381Z      Summary [ 217.128s] 2664 tests run: 2664 passed, 32 skipped",
+          "postspawn_pass_count": 19
+        }
+      ],
+      "original_test_names": [
+        "empty_argv_readiness_checks_cancellation_after_an_otherwise_matching_observation",
+        "empty_argv_readiness_does_not_accept_a_late_matching_observation",
+        "empty_argv_readiness_does_not_retry_any_proc_errno",
+        "empty_argv_readiness_rejects_a_mismatch_even_when_the_same_child_exits",
+        "empty_argv_readiness_rejects_every_identity_contradiction_without_another_sample",
+        "empty_argv_readiness_requires_exact_match_before_identity_is_stored",
+        "empty_argv_readiness_requires_original_pidfd_and_exact_entry_identity",
+        "empty_argv_readiness_respects_original_deadline_and_retains_activity_until_reap",
+        "empty_argv_readiness_serializes_reaping_and_never_reads_proc_after_terminal",
+        "initial_executable_enoent_never_approves_a_live_child_at_deadline",
+        "initial_executable_enoent_observes_original_failed_terminal",
+        "initial_executable_enoent_observes_original_successful_terminal",
+        "initial_executable_enoent_requires_the_original_pidfd_and_pid",
+        "initial_executable_enoent_respects_an_already_expired_deadline",
+        "initial_executable_enoent_responds_to_original_pool_stop",
+        "initial_executable_enoent_responds_to_original_request_cancel",
+        "initial_executable_errors_other_than_tagged_enoent_do_not_wait",
+        "initial_observed_identity_mismatch_is_preserved_without_waiting",
+        "initial_other_proc_enoent_or_matching_error_text_does_not_wait"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout exact source HEAD",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify checked-out source identity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install pinned Rust toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Local qualification guard regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Format",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Check all targets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Check all targets without remote filesystem",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Clippy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Clippy without remote filesystem",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Install pinned nextest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Install integration test tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Test in isolated processes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Descriptor-relative file safety",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Frozen REA local mapping checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "REA qualification evidence regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Control-plane regression",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "X230 qualification evidence regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Unbounded ingress and collector regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Test without remote filesystem in isolated processes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Release build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Release JavaScript MCP cancellation and recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Retain JavaScript cancellation evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Release binary REA parser and Linux syscall-denial smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Retain independent static ZIP fixtures and result",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Post Checkout exact source HEAD",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 52
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 53
+        }
+      ],
+      "artifact_original_lines": [
+        "2026-12-05T00:06:51.7800430Z SHA256 digest of uploaded artifact zip is 402da9fe20e546e71de5d33260c54d163ecd387ec0e6e0596e98ba15e3d048fb",
+        "2026-12-05T00:06:52.1175988Z Artifact rea-js-cancellation-runtime-head-ci-f131696abde7befc69cb7bb90454e073c5673b75-1.zip successfully finalized. Artifact ID 15902559128",
+        "2026-12-05T00:06:52.9440391Z SHA256 digest of uploaded artifact zip is 8209b4109a3dee505f662db4ab7ba2ad807c3fe5bfa1972b3d40a35f2916e718",
+        "2026-12-05T00:06:53.2772330Z Artifact rea-zip-preview-f131696abde7befc69cb7bb90454e073c5673b75-1.zip successfully finalized. Artifact ID 15902673826"
+      ]
+    },
+    {
+      "kind": "pull_request_merge",
+      "run_id": 47440697200,
+      "job_id": 145417349964,
+      "original_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/47440697200/job/145417349964",
+      "conclusion": "success",
+      "checked_out_source": "f131696abde7befc69cb7bb90454e073c5673b75",
+      "full_original_log": {
+        "bytes": 1283000,
+        "sha256": "86eff4d1839b8b1e32c170539b62ff09d925d276aa911636ac2a8673e09b2501",
+        "git_blob": "5931d5e689d967c60bf35c81e2f36dec02b101e6",
+        "mode": 420
+      },
+      "first_line": "﻿2026-12-04T22:43:37.5974554Z Current runner version: '2.338.2'",
+      "last_line": "2026-12-04T23:54:14.8474900Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+      "profiles": [
+        {
+          "profile": "all_features",
+          "elapsed_seconds": 208.678,
+          "tests_run": 2706,
+          "passed": 2706,
+          "skipped": 44,
+          "original_line": "2026-12-04T23:23:49.6404426Z      Summary [ 208.678s] 2706 tests run: 2706 passed, 44 skipped",
+          "postspawn_pass_count": 19
+        },
+        {
+          "profile": "no_default_features",
+          "elapsed_seconds": 202.808,
+          "tests_run": 2664,
+          "passed": 2664,
+          "skipped": 32,
+          "original_line": "2026-12-04T23:45:14.2144430Z      Summary [ 202.808s] 2664 tests run: 2664 passed, 32 skipped",
+          "postspawn_pass_count": 19
+        }
+      ],
+      "original_test_names": [
+        "empty_argv_readiness_checks_cancellation_after_an_otherwise_matching_observation",
+        "empty_argv_readiness_does_not_accept_a_late_matching_observation",
+        "empty_argv_readiness_does_not_retry_any_proc_errno",
+        "empty_argv_readiness_rejects_a_mismatch_even_when_the_same_child_exits",
+        "empty_argv_readiness_rejects_every_identity_contradiction_without_another_sample",
+        "empty_argv_readiness_requires_exact_match_before_identity_is_stored",
+        "empty_argv_readiness_requires_original_pidfd_and_exact_entry_identity",
+        "empty_argv_readiness_respects_original_deadline_and_retains_activity_until_reap",
+        "empty_argv_readiness_serializes_reaping_and_never_reads_proc_after_terminal",
+        "initial_executable_enoent_never_approves_a_live_child_at_deadline",
+        "initial_executable_enoent_observes_original_failed_terminal",
+        "initial_executable_enoent_observes_original_successful_terminal",
+        "initial_executable_enoent_requires_the_original_pidfd_and_pid",
+        "initial_executable_enoent_respects_an_already_expired_deadline",
+        "initial_executable_enoent_responds_to_original_pool_stop",
+        "initial_executable_enoent_responds_to_original_request_cancel",
+        "initial_executable_errors_other_than_tagged_enoent_do_not_wait",
+        "initial_observed_identity_mismatch_is_preserved_without_waiting",
+        "initial_other_proc_enoent_or_matching_error_text_does_not_wait"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout GitHub prospective merge",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify checked-out merge identity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install pinned Rust toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Local qualification guard regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Format",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Check all targets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Check all targets without remote filesystem",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Clippy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Clippy without remote filesystem",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Install pinned nextest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Install integration test tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Test in isolated processes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Test without remote filesystem in isolated processes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Descriptor-relative file safety",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Frozen REA local mapping checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "REA qualification evidence regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Control-plane regression",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "X230 qualification evidence regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Release build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Release JavaScript MCP cancellation and recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Retain JavaScript cancellation evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Post Checkout GitHub prospective merge",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45
+        }
+      ],
+      "artifact_original_lines": [
+        "2026-12-04T23:54:14.2888475Z SHA256 digest of uploaded artifact zip is 5b0d46bff9de9dd0f43906081078b2bd3391ffc7d4e6fec9942d6eb0f9a4c5a0",
+        "2026-12-04T23:54:14.6295720Z Artifact rea-js-cancellation-runtime-merge-ci-f131696abde7befc69cb7bb90454e073c5673b75-1.zip successfully finalized. Artifact ID 15901068549"
+      ]
+    }
+  ],
+  "scope": "Exact original Runtime source HEAD, actual prospective merge and their declared Rust/post-build gates.",
+  "not_inherited_by": [
+    "private observer v3 source candidate",
+    "current installed HIA MCP acceptance",
+    "external cold trace admission",
+    "later Hepta source or distribution revisions"
+  ],
+  "original_native_results": {
+    "compiler_cold_only": "PASS scoped to its original common receipt",
+    "external_trace": "HOLD on six opaque descriptor paths",
+    "installed_campaign": "HOLD; original artifact cause pending readback"
+  },
+  "all_blockers_closed": false
+}

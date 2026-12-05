@@ -1,8 +1,8 @@
 # 审计证据索引
 
-最新结果：[2026-12-04 18:28 EST 快照](checkpoint-20261204-2328.md)。F8b完整cold、6ed完整来源门、7ae三套Rust和原历史native整工作流通过；原common轨迹HOLD、首次MCP启动exit65/UNKNOWN、冻结证明线和平台资格继续分别处理。
+最新结果：[2026-12-04 20:00 EST 快照](checkpoint-20261205-0100.md)。Core退出码修复和完整模板生成已发布并通过新CI的源码重生成门；6ed自己的三份完整Rust门通过，安装失败由原收据定位为180秒cold超时；观察器独立20控制通过；编译器8055操作候选仍待语义与NDU当前来源闭包，14份历史最终报告已完整恢复。完整安装、MCP、平台与冻结证明阻塞继续分别处理。
 
-最新已核结果见 [2026-12-04 15:55 EST 更新](checkpoint-20261204-2055.md)。[15:21 EST 记录](checkpoint-20261204-2021.md)作为较早快照保留；后续结果按各自提交与原任务解释。
+较早已核结果见 [2026-12-04 15:55 EST 更新](checkpoint-20261204-2055.md)。[15:21 EST 记录](checkpoint-20261204-2021.md)作为较早快照保留；后续结果按各自提交与原任务解释。
 
 本目录配合 [HIA 全仓架构审计](../../HIA_ARCHITECTURE_AUDIT_20261204.md)。这些文件是保留原始身份与摘要的审计材料，不是运行时 discovery、执行授权或新的产品资格凭据。`pass` 必须按各文件写明的源码、运行和范围解释。
 
@@ -138,3 +138,26 @@ SSH 退出窗口修复的精确三个已发布源码、静态 REA no-op 与原 U
 | [runtime9e-launch-source-reconstruction.json](runtime9e-launch-source-reconstruction.json) | 89-byte原launch的严格来源派生重建；不是新读取或终态见证 |
 | [cold-observer-call-cost.md](cold-observer-call-cost.md) | 原配对call/owner成本；不误当全wall或CPU |
 | [cold-top17-source-provenance.md](cold-top17-source-provenance.md) | 17条compiler调用的来源与查找候选，保留8188/8192边界 |
+
+## 20:00 EST 新增原件与范围
+
+| 文件 | 内容与边界 |
+| --- | --- |
+| [core-rejection-normal-template-author-original.json](core-rejection-normal-template-author-original.json) | Core完整模板双生成的原作者报告；SOURCE_AUTHOR范围 |
+| [core-rejection-normal-template-prepare-original.json](core-rejection-normal-template-prepare-original.json) | 当前1910源正常prepare原报告；不授予cold |
+| [selfhost-literal-stage1-author-original.json](selfhost-literal-stage1-author-original.json) | 8188→8055实际双生成；未授予性能 |
+| [selfhost-literal-stage1-pairs-original.json](selfhost-literal-stage1-pairs-original.json) | 133处原值/使用/类型差异的完整读回 |
+| [selfhost-literal-stage1-prepare-failure-original.json](selfhost-literal-stage1-prepare-failure-original.json) | 原c711正常prepare失败，NDU当前源不匹配 |
+| [selfhost-literal-stage1-prepare-failure-readback.json](selfhost-literal-stage1-prepare-failure-readback.json) | 原失败层级与未到达阶段 |
+| [ndu-source-contract-closure-readonly.json](ndu-source-contract-closure-readonly.json) | NDU旧资格与当前来源profile的精确消费者闭包 |
+| [runtime6ed-complete-original-rust-ci.json](runtime6ed-complete-original-rust-ci.json) | 6ed自己的push/head/实际merge完整Rust门 |
+| [runtime6ed-installed-original-cold-timeout.json](runtime6ed-installed-original-cold-timeout.json) | 原安装首次默认cold180超时及完整回收 |
+| [runtime6ed-installed-original-small-evidence.json](runtime6ed-installed-original-small-evidence.json) | 原安装10份完整核心原件与独立SHA/CRC |
+| [observer-v3-original-artifact-readback.json](observer-v3-original-artifact-readback.json) | 独立20控制原ZIP及25成员完整读回 |
+| [observer-v3-original-artifact-members.json](observer-v3-original-artifact-members.json) | 25份原成员无损字节；不执行成员 |
+| [runtime7ae-final14-full-readback-original.json](runtime7ae-final14-full-readback-original.json) | 14份原大报告完整重组与SHA/CRC |
+| [runtime7ae-final14-reader-original.json](runtime7ae-final14-reader-original.json) | 固定reader原产物与逐块域 |
+| [runtime7ae-final14-layout-original.json](runtime7ae-final14-layout-original.json) | 完整14原报告结构读回，显示省略显式标注 |
+| [core-rejection-source-publication-and-ci.json](core-rejection-source-publication-and-ci.json) | d10b失败、649b真实followup与分项CI |
+| [observer-v3-source-controls-ci.json](observer-v3-source-controls-ci.json) | 5365真实发布与原17+3控制，private tracer仍未资格 |
+| [observer-v3-trigger-review.json](observer-v3-trigger-review.json) | 412源workflow与默认14workflow事件核查 |
