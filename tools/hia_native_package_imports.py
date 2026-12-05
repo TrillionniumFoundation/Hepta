@@ -1,5 +1,6 @@
 """Execute native package construction imports from a complete captured Git source."""
 from __future__ import annotations
+import base64
 import hashlib
 import importlib.abc
 import importlib.machinery
@@ -238,6 +239,72 @@ def require_context(root, captured):
     return value
 
 
+
+
+def _failed_source_stream(path, limit=64 << 20):
+    """Read one unchanged diagnostic snapshot, with a hard byte bound even during growth."""
+    path = Path(path).absolute()
+    _require(path == path.resolve(strict=True), "diagnostic path is redirected")
+    before = path.lstat()
+    _require(stat.S_ISREG(before.st_mode) and 0 <= before.st_size <= limit,
+             "diagnostic input is not a bounded regular file")
+    identity = lambda value: (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
+                              value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        _require(identity(os.fstat(fd)) == identity(before), "diagnostic changed before read")
+        chunks, remaining = [], before.st_size
+        while remaining:
+            data = os.read(fd, min(1 << 20, remaining))
+            _require(data, "diagnostic ended before its original size")
+            chunks.append(data)
+            remaining -= len(data)
+        _require(identity(os.fstat(fd)) == identity(before), "diagnostic changed during read")
+        raw = b"".join(chunks)
+    finally:
+        os.close(fd)
+    _require(len(raw) == before.st_size and identity(path.lstat()) == identity(before),
+             "diagnostic changed after read")
+    return raw
+
+def _failed_source_entry(record, returncode):
+    """Carry bounded, reversible original diagnostics across caller-owned temp cleanup."""
+    preview_limit = 32 << 10
+    diagnostic = {
+        "schema": "hepta.hia.native-package-source-entry-failure.v1",
+        "returncode": returncode, "record": str(record),
+        "record_may_be_removed_by_caller": True,
+        "stream_read_limit_bytes": 64 << 20,
+        "stream_preview_limit_bytes": preview_limit, "streams": {},
+    }
+    for name in ("stdout", "stderr"):
+        try:
+            raw = _failed_source_stream(record / name)
+        except Exception as error:
+            diagnostic["streams"][name] = {
+                "status": "unavailable", "error": type(error).__name__ + ": " + str(error),
+            }
+            continue
+        complete = len(raw) <= preview_limit
+        ranges = ((0, raw),) if complete else (
+            (0, raw[:preview_limit // 2]),
+            (len(raw) - preview_limit // 2, raw[-preview_limit // 2:]),
+        )
+        diagnostic["streams"][name] = {
+            "status": "observed", "bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(), "complete": complete,
+            "segments": [
+                {"offset": offset, "bytes": len(data),
+                 "base64": base64.b64encode(data).decode("ascii")}
+                for offset, data in ranges
+            ],
+        }
+    return RuntimeError(
+        "native package captured-source entry failed; "
+        "HIA_NATIVE_PACKAGE_SOURCE_ENTRY_FAILURE_JSON="
+        + json.dumps(diagnostic, sort_keys=True, separators=(",", ":"))
+    )
+
 def run_clean_build(root, output, compiler, cold_report):
     """Delegate an ordinary long-lived API caller to the closed fresh construction entry."""
     root = Path(root).absolute()
@@ -262,7 +329,7 @@ def run_clean_build(root, output, compiler, cold_report):
                                    stdout=stdout, stderr=stderr)
     (record / "returncode.json").write_text(json.dumps({"returncode": completed.returncode}) + "\n")
     if completed.returncode:
-        raise RuntimeError("native package captured-source entry failed; original output retained at " + str(record))
+        raise _failed_source_entry(record, completed.returncode)
     result = json.loads((record / "result.json").read_bytes())
     wheel = Path(result["wheel"])
     _require(result["schema"] == "hepta.hia.native-package-source-entry-result.v1"
