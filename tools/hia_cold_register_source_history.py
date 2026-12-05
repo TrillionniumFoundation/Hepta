@@ -17,7 +17,7 @@ from unittest import mock
 import zlib
 
 FIXTURE = "tests/fixtures/hia_cold_register_source_history_v1.json"
-FIXTURE_SHA256 = '29563d9dc5e9822c4205531e176ee437b2c74f5180ed085e993bab392fbce4a3'
+FIXTURE_SHA256 = '1dc9cc1cb296444aaa3ac660ced9f173fcb6d2724eb19796d9c1916d21c32ee7'
 BASE = "bea7102fe59d58ba9c6e8102c3c2af69a0199b11"
 TEST = "tests/test_hia_seed_cold_direct_backend.py"
 AUTHOR = "tools/generate_hia_seed_cold_direct_backend.py"

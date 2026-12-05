@@ -5,7 +5,8 @@ resource bounds, scalar widths, traps and control-flow semantics. Ten physical
 registers carry live dirty scalar values. Constants are materialized at first
 use or a proven live boundary; each block boundary is analyzed at its own
 instruction, and predecessor materialization remains outside a backedge target.
-Every select operand uses the same live cache. Nonvolatile registers are saved
+Every select operand uses the same live cache. Complete 32-bit and 64-bit
+conversions retain their live source and use direct zero extension or copying. Nonvolatile registers are saved
 and restored by the original SysV entry and the workspace remains one MiB.
 
 This author only serializes HIA source. Production compilation, arithmetic and
@@ -22,12 +23,12 @@ from tools.generate_hia_worker_config_json import document
 from hepta.hia_agent_assembly import render_assembly
 
 PARENT_SHA256 = "26f0cdfdd12c92a13aeeda92c5a090af32a93705fa40ad0869bdebc0aba464df"
-PROGRAM_SHA256 = '685fc36fc8ad8e767fbf8dee634052098f7247112486b1b61a7685766884a062'
+PROGRAM_SHA256 = '4f78af81a262c2f253e1ba389937bc1d2e25e57649f6bf5c93c768aa1526d60c'
 SOURCE = "examples/hia_bootstrap/seed_cold_direct_backend.hepta"
 
-CHANGED = ('generate', 'public_entry', 'instruction', 'scalar', 'resource', 'scalar_cache_reset', 'resource_fixed_access', 'extra_cache_clear', 'extra_cache_forget', 'extra_cached_load', 'extra_cache_assign', 'direct_read', 'direct_choose', 'direct_scalar')
+CHANGED = ('generate', 'public_entry', 'instruction', 'scalar', 'resource', 'scalar_cache_reset', 'resource_fixed_access', 'extra_cache_clear', 'extra_cache_forget', 'extra_cached_load', 'extra_cache_assign', 'direct_read', 'direct_choose', 'direct_scalar', 'direct_copy_cast')
 REMOVED = ('dead_store_required', 'constant_store_required', 'extra_cache_soon')
-FUNCTION_ORDER = ('seed_cold_sha_backend', 'header', 'boundary', 'boundaries', 'instructions', 'data', 'register_list', 'edge_admit', 'zero_tail', 'scalar_admit', 'resource_admit', 'command', 'generate', 'enc', 'immediate', 'load', 'save', 'address', 'value_load', 'value_save', 'patch', 'absolute_target', 'failure', 'resolve', 'prologue', 'public_entry', 'function_entry', 'stage', 'edge', 'instruction', 'normalize', 'condition', 'scalar', 'resource', 'emit', 'valid', 'signed32', 'encode_data', 'encode_arithmetic', 'encode_control', 'rr', 'memory', 'little', 'word', 'put', 'get', 'mark_shift_entries', 'scalar_cache_reset', 'scalar_cached_load', 'scalar_cache_result', 'fixed_access_index', 'resource_fixed_access', 'copy_injective_edge', 'dead_store_clear', 'dead_store_list_read', 'dead_store_edge_live', 'dead_store_live', 'extra_cache_clear', 'extra_cache_forget', 'extra_cached_load', 'extra_cache_assign', 'direct_read', 'direct_choose', 'direct_scalar')
+FUNCTION_ORDER = ('seed_cold_sha_backend', 'header', 'boundary', 'boundaries', 'instructions', 'data', 'register_list', 'edge_admit', 'zero_tail', 'scalar_admit', 'resource_admit', 'command', 'generate', 'enc', 'immediate', 'load', 'save', 'address', 'value_load', 'value_save', 'patch', 'absolute_target', 'failure', 'resolve', 'prologue', 'public_entry', 'function_entry', 'stage', 'edge', 'instruction', 'normalize', 'condition', 'scalar', 'resource', 'emit', 'valid', 'signed32', 'encode_data', 'encode_arithmetic', 'encode_control', 'rr', 'memory', 'little', 'word', 'put', 'get', 'mark_shift_entries', 'scalar_cache_reset', 'scalar_cached_load', 'scalar_cache_result', 'fixed_access_index', 'resource_fixed_access', 'copy_injective_edge', 'dead_store_clear', 'dead_store_list_read', 'dead_store_edge_live', 'dead_store_live', 'extra_cache_clear', 'extra_cache_forget', 'extra_cached_load', 'extra_cache_assign', 'direct_read', 'direct_choose', 'direct_scalar', 'direct_copy_cast')
 REPLACEMENT_PROGRAM = r"""
 def generate(s: readbuf, o: mutbuf, w: mutbuf) -> u64:
     put(w, 835072, 0)
@@ -525,6 +526,8 @@ def direct_choose(s: readbuf, o: mutbuf, w: mutbuf, at: u64, left: u64, right: u
     return physical
 
 def direct_scalar(s: readbuf, o: mutbuf, w: mutbuf, at: u64, op: u64) -> u64:
+    if op == 25:
+        return direct_copy_cast(s, o, w, at)
     if op != 1 and op != 2 and (op != 3) and (op != 9) and (op != 10) and (op != 12) and (op != 13) and (op != 14):
         return 0
     width = word(s, at + 40)
@@ -595,6 +598,23 @@ def direct_scalar(s: readbuf, o: mutbuf, w: mutbuf, at: u64, op: u64) -> u64:
     put(w, 232, 0)
     put(w, 835072, get(w, 835072) + 1)
     return 1
+
+def direct_copy_cast(s: readbuf, o: mutbuf, w: mutbuf, at: u64) -> u64:
+    width = word(s, at + 40)
+    if width != 32 and width != 64:
+        return 0
+    left = direct_read(s, o, w, word(s, at + 16), 0)
+    destination = direct_choose(s, o, w, at, left, 1)
+    if width == 32:
+        if left >= 8 or destination >= 8:
+            emit(o, w, 64 | left >> 3 << 2 | destination >> 3)
+        emit(o, w, 137)
+        emit(o, w, 192 | (left & 7) << 3 | destination & 7)
+    elif destination != left:
+        enc(o, w, 2, destination, left, 0, 0, 0)
+    put(w, 216, 0)
+    put(w, 232, 0)
+    return 1
 """
 
 
@@ -612,7 +632,7 @@ def specialize(parent):
     members = {name: copy.deepcopy(node) for name, node in previous.items()
                if name not in REMOVED}
     members.update(changed)
-    if set(members) != set(FUNCTION_ORDER) or len(FUNCTION_ORDER) != 64:
+    if set(members) != set(FUNCTION_ORDER) or len(FUNCTION_ORDER) != 65:
         raise ValueError("complete successor function set differs")
     successor = ast.Module(body=[members[name] for name in FUNCTION_ORDER],
                            type_ignores=[])

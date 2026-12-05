@@ -376,6 +376,7 @@ class PackagingSourceHistoryTests(unittest.TestCase):
     BASE = {"bytes": 104564,
             "sha256": "4e200feddf33e250d3d53d30e71a491c53ef081044f10905f85e375cfab622df"}
     ENDS = {
+        'complete_worker_root_and_cast_support': {'bytes': 109693, 'sha256': '77af319eaef5b9f86abae37ba2f0d208a289e68860928ec1ecb17a9973b46ae3'},
         'complete_direct_support': {'bytes': 108159, 'sha256': 'bb959629c5b86b419223740c763d6cfe5dee09a6a1b1d014e773d7c5b8747418'},
         'complete_register_and_transport_support': {'bytes': 108455, 'sha256': '4238f35b1d2f8302b4968baea55d6505382091f77b4d9cf5e42666b0c8fd3c39'},
         "complete_current_support": {'bytes': 106534, 'sha256': 'ca5b0e0667f9fe8313758779a74e10eb96e452cadd8fd95cd60147cfb999502a'},

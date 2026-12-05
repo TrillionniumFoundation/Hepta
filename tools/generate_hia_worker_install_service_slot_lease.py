@@ -34,7 +34,11 @@ def service_slot_lease(r,m=None):
         return pin
     rows=[]
     for ordinal,name in enumerate(ROLES,1):
-        body=r.import_product(name)
+        selected=name
+        if r.protocol.number=='03' and name=='hia-agent-discovery-bootstrap-carrier':
+            from tools.generate_hia_worker_bootstrap_root_v1 import PRODUCT
+            selected=PRODUCT
+        body=r.import_product(selected)
         rows.append(r.concat(r.q(ordinal),r.length(body),authority(body,2,ordinal)))
     pins=r.import_product('worker-identity-pins.bin')
     roots=r.import_product('worker-roots.bin')

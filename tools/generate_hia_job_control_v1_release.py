@@ -34,6 +34,7 @@ PRODUCTS = {
     "hia-mcp-service": "hia-mcp-service-jobs-v1",
 }
 REPLACEMENTS = {
+    BOOT + "mcp_service_config.hepta": BOOT + "mcp_service_operator_cwd_v1.hepta",
     BOOT + "mcp_service_dispatch.hepta": BOOT + "mcp_jobs_v1_service_dispatch.hepta",
     BOOT + "mcp_service_response.hepta": BOOT + "mcp_jobs_v1_service_response.hepta",
     BOOT + "mcp_sdk_request.hepta": BOOT + "mcp_jobs_v1_sdk_request.hepta",

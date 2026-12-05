@@ -1036,6 +1036,32 @@ SDIST_SUPPORT_FILES += (
 )
 SDIST_SUPPORT_FILES += ('tools/generate_hia_seed_cold_direct_backend.py', 'tools/qualify_hia_seed_cold_direct_backend.py', 'tools/hia_cold_direct_profile_history.py', 'tests/test_hia_seed_cold_direct_backend.py', 'tests/fixtures/hia_cold_direct_profile_history_v1.json', 'examples/hia_bootstrap/seed_cold_direct_backend.hepta')
 
+# Complete Worker successor resources; prior sources and assertions remain intact.
+SDIST_SUPPORT_FILES += (
+    'examples/hia_bootstrap/mcp_service_operator_cwd_v1.hepta',
+    'examples/hia_bootstrap/worker_bootstrap_root_v1.hepta',
+    'examples/hia_bootstrap/worker_bootstrap_root_v1_packer.hepta',
+    'tests/fixtures/hia_mcp_service_operator_cwd_profile_v1.json',
+    'tests/fixtures/hia_worker_bootstrap_root_profile_v1.json',
+    'tests/fixtures/hia_worker_install_receipt_profile_v1.json',
+    'tests/test_hia_worker_bootstrap_root_profile.py',
+    'tests/test_hia_worker_source_authority.py',
+    'tools/build_hia_worker_bootstrap_root_v1.py',
+    'tools/generate_hia_mcp_service_operator_cwd_v1.py',
+    'tools/generate_hia_worker_bootstrap_root_v1.py',
+    'tools/hia_worker_root_ports.S',
+    'tools/qualify_hia_mcp_service_operator_cwd_v1.py',
+    'tools/qualify_hia_worker_bootstrap_root_filesystem_v1.py',
+    'tools/qualify_hia_worker_bootstrap_root_policy_v1.py',
+    'tools/qualify_hia_worker_install_receipt_v1.py',
+)
+
+SDIST_SUPPORT_FILES += (
+    'tests/fixtures/hia_cold_copy_cast_source_history_v1.json',
+    'tests/test_hia_seed_cold_copy_cast_backend.py',
+    'tools/qualify_hia_seed_cold_copy_cast_backend.py',
+)
+
 WHEEL_PACKAGE_FILES=(
     'hepta/hia_agent_store_transport_native.py',
     'hepta/native/slot_mechanical.c',

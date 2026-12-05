@@ -63,5 +63,9 @@ class RegisterSourceHistoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "complete physical successor"):
                 history.original_bytes(root, row)
 
+def load_tests(loader, tests, pattern):
+    from tests.test_hia_seed_cold_copy_cast_backend import source_suite
+    return source_suite(loader)
+
 if __name__ == "__main__":
     unittest.main()

@@ -185,7 +185,11 @@ def roles(kind):
 def capsule(r,kind):
     ordinal=KINDS.index(kind)+1;checker=r.leaf('source_worker_capsule_check_'+kind.replace('-','_')+'.hepta');rows=[]
     for i,name in enumerate(roles(kind),1):
-        body=r.import_product(name);pin=r.authority(checker,body,2,i)
+        selected=name
+        if r.protocol.number=='03' and name=='hia-agent-discovery-bootstrap-carrier':
+            from tools.generate_hia_worker_bootstrap_root_v1 import PRODUCT
+            selected=PRODUCT
+        body=r.import_product(selected);pin=r.authority(checker,body,2,i)
         rows.append(r.concat(r.q(i),r.length(body),pin))
     row_data=r.concat(*rows);pins=r.import_product('worker-identity-pins.bin');catalog=r.source('docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json')
     roots=r.q(0) if ordinal<=2 else r.import_product('worker-roots.bin');docs=r.empty;artifact=r.empty;compat=r.empty

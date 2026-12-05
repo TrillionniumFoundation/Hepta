@@ -2383,3 +2383,26 @@ include tests/fixtures/hia_cold_transport_source_inventory_history_v1.json
 include tests/test_hia_cold_transport_source_inventory.py
 include tests/test_hia_seed_cold_register_backend.py
 include tools/hia_cold_register_source_history.py
+
+# Complete current Worker root and configuration profile sources.
+include examples/hia_bootstrap/mcp_service_operator_cwd_v1.hepta
+include examples/hia_bootstrap/worker_bootstrap_root_v1.hepta
+include examples/hia_bootstrap/worker_bootstrap_root_v1_packer.hepta
+include tests/fixtures/hia_mcp_service_operator_cwd_profile_v1.json
+include tests/fixtures/hia_worker_bootstrap_root_profile_v1.json
+include tests/fixtures/hia_worker_install_receipt_profile_v1.json
+include tests/test_hia_worker_bootstrap_root_profile.py
+include tests/test_hia_worker_source_authority.py
+include tools/build_hia_worker_bootstrap_root_v1.py
+include tools/generate_hia_mcp_service_operator_cwd_v1.py
+include tools/generate_hia_worker_bootstrap_root_v1.py
+include tools/hia_worker_root_ports.S
+include tools/qualify_hia_mcp_service_operator_cwd_v1.py
+include tools/qualify_hia_worker_bootstrap_root_filesystem_v1.py
+include tools/qualify_hia_worker_bootstrap_root_policy_v1.py
+include tools/qualify_hia_worker_install_receipt_v1.py
+
+# Complete live-cast code generation and retained source/native controls.
+include tests/fixtures/hia_cold_copy_cast_source_history_v1.json
+include tests/test_hia_seed_cold_copy_cast_backend.py
+include tools/qualify_hia_seed_cold_copy_cast_backend.py

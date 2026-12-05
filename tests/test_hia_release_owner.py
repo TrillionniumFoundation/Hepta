@@ -161,7 +161,7 @@ class NativeReleaseOwnerRoleSourceTests(unittest.TestCase):
                 raw += bytes([len(data)]) + data
         return bytes(raw)
 
-    def admit(self, raw, expected=204):
+    def admit(self, raw, expected=205):
         policy = self.policy()
         workspace = bytearray(4194304)
         policy['constants'](workspace)
@@ -173,7 +173,7 @@ class NativeReleaseOwnerRoleSourceTests(unittest.TestCase):
 
     def test_complete_current_member_plan_admits_original_first_role(self):
         rows = self.recipes()
-        self.assertEqual(len(rows), 204)
+        self.assertEqual(len(rows), 205)
         self.assertEqual(rows[0][0], 'hia-directory-package-build')
         self.assertEqual(self.admit(self.packet(rows)), 1)
 

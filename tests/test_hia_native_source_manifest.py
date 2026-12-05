@@ -165,10 +165,11 @@ class NativeSourceAuthorityDomainTests(unittest.TestCase):
         from tools.capture_hia_native_source_manifest import SEALED_CONFIG_SOURCE_PATHS
         root = Path(__file__).resolve().parents[1]
         # Preserve the complete original 1899-path suite in its exact predecessor domain.
-        from tools.capture_hia_native_source_manifest import PRIVATE_COLD_SHA_SOURCE_PATHS, DIRECT_COLD_SHA_SOURCE_PATHS
+        from tools.capture_hia_native_source_manifest import PRIVATE_COLD_SHA_SOURCE_PATHS, DIRECT_COLD_SHA_SOURCE_PATHS, WORKER_BOOTSTRAP_SOURCE_PATHS
         cls.current = [name for name in
             json.loads((root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes())['paths']
-            if name not in PRIVATE_COLD_SHA_SOURCE_PATHS and name not in DIRECT_COLD_SHA_SOURCE_PATHS]
+            if name not in PRIVATE_COLD_SHA_SOURCE_PATHS and name not in DIRECT_COLD_SHA_SOURCE_PATHS
+            and name not in WORKER_BOOTSTRAP_SOURCE_PATHS]
         cls.additions = list(SEALED_CONFIG_SOURCE_PATHS)
         cls.original = [name for name in cls.current if name not in cls.additions]
 
@@ -274,11 +275,11 @@ class PrivateShaSourceAuthorityDomainTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import json
-        from tools.capture_hia_native_source_manifest import PRIVATE_COLD_SHA_SOURCE_PATHS, DIRECT_COLD_SHA_SOURCE_PATHS
+        from tools.capture_hia_native_source_manifest import PRIVATE_COLD_SHA_SOURCE_PATHS, DIRECT_COLD_SHA_SOURCE_PATHS, WORKER_BOOTSTRAP_SOURCE_PATHS
         root = Path(__file__).resolve().parents[1]
         # Keep all original 1900-path assertions in their exact predecessor domain.
         cls.current = [name for name in json.loads((root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes())['paths']
-                       if name not in DIRECT_COLD_SHA_SOURCE_PATHS]
+                       if name not in DIRECT_COLD_SHA_SOURCE_PATHS and name not in WORKER_BOOTSTRAP_SOURCE_PATHS]
         cls.additions = list(PRIVATE_COLD_SHA_SOURCE_PATHS)
         cls.predecessor = [n for n in cls.current if n not in cls.additions]
 

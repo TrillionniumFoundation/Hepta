@@ -490,7 +490,12 @@ def policy_source(protocol='03'):
         label=kind.replace('-','_');result_fields.extend(((f'native_{label}_worker_manifest','path','/'+kind+'-worker.json'),(f'native_{label}_worker_sha256','digest',index+2)))
     result_fields.extend((('hia_controller_manifest','controller',0),('hia_controller_sha256','controller_pin',0)))
     def emit_result_field(key,kind,value,first=False,indent='    '):
-        prefix=('{' if first else ', ')+json.dumps(key)+': '
+        # The complete result is emitted only after the installation owner's
+        # final source audit, publication, and directory fsync have succeeded.
+        # Keep the original path/digest fields and the historical source profiles.
+        start = ('{"schema": "hepta.hia.native-worker-install.v1", "installed": true, "source_attested": true, '
+                 if selected.number == "03" else "{")
+        prefix=(start if first else ', ')+json.dumps(key)+': '
         if kind=='false':return indent+f'literal(o, w, {literal(prefix+"false")})\n'
         code=indent+f'literal(o, w, {literal(prefix+chr(34))})\n'
         if kind in ('path','controller'):

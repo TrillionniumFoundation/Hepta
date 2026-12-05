@@ -128,7 +128,10 @@ class DirectConstructionTests(unittest.TestCase):
 class DirectSourceAuthorityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.paths = json.loads((ROOT / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json").read_bytes())["paths"]
+        from tools.capture_hia_native_source_manifest import WORKER_BOOTSTRAP_SOURCE_PATHS
+        # All original 1901-path assertions execute in their complete predecessor domain.
+        cls.paths = [name for name in json.loads((ROOT / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json").read_bytes())["paths"]
+                     if name not in WORKER_BOOTSTRAP_SOURCE_PATHS]
 
     def test_exact_current_domain_extends_the_complete_1900_path_predecessor(self):
         from tools.capture_hia_native_source_manifest import validate_source_paths, DIRECT_COLD_SHA_SOURCE_PATHS

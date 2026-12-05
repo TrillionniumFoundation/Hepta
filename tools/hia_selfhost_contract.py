@@ -5929,3 +5929,29 @@ SOURCE_FILES += (
     'tests/test_hia_seed_cold_register_backend.py',
     'tools/hia_cold_register_source_history.py',
 )
+
+# Complete current Worker root and configuration source support.
+SOURCE_FILES += (
+    'examples/hia_bootstrap/mcp_service_operator_cwd_v1.hepta',
+    'examples/hia_bootstrap/worker_bootstrap_root_v1.hepta',
+    'examples/hia_bootstrap/worker_bootstrap_root_v1_packer.hepta',
+    'tests/fixtures/hia_mcp_service_operator_cwd_profile_v1.json',
+    'tests/fixtures/hia_worker_bootstrap_root_profile_v1.json',
+    'tests/fixtures/hia_worker_install_receipt_profile_v1.json',
+    'tests/test_hia_worker_bootstrap_root_profile.py',
+    'tests/test_hia_worker_source_authority.py',
+    'tools/build_hia_worker_bootstrap_root_v1.py',
+    'tools/generate_hia_mcp_service_operator_cwd_v1.py',
+    'tools/generate_hia_worker_bootstrap_root_v1.py',
+    'tools/hia_worker_root_ports.S',
+    'tools/qualify_hia_mcp_service_operator_cwd_v1.py',
+    'tools/qualify_hia_worker_bootstrap_root_filesystem_v1.py',
+    'tools/qualify_hia_worker_bootstrap_root_policy_v1.py',
+    'tools/qualify_hia_worker_install_receipt_v1.py',
+)
+
+SOURCE_FILES += (
+    'tests/fixtures/hia_cold_copy_cast_source_history_v1.json',
+    'tests/test_hia_seed_cold_copy_cast_backend.py',
+    'tools/qualify_hia_seed_cold_copy_cast_backend.py',
+)

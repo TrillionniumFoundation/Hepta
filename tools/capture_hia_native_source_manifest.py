@@ -26,6 +26,7 @@ SEALED_CONFIG_SOURCE_PATHS = (
 )
 PRIVATE_COLD_SHA_SOURCE_PATHS = ('examples/hia_bootstrap/seed_cold_sha_backend.hepta',)
 DIRECT_COLD_SHA_SOURCE_PATHS = ('examples/hia_bootstrap/seed_cold_direct_backend.hepta',)
+WORKER_BOOTSTRAP_SOURCE_PATHS = ('examples/hia_bootstrap/mcp_service_operator_cwd_v1.hepta', 'examples/hia_bootstrap/worker_bootstrap_root_v1.hepta', 'examples/hia_bootstrap/worker_bootstrap_root_v1_packer.hepta', 'tools/hia_worker_root_ports.S')
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 
@@ -55,7 +56,7 @@ def relative_parts(name):
 
 def validate_source_paths(paths):
     """Admit complete original, sealed-config and explicit private SHA source domains."""
-    require(type(paths) is list and len(paths) in (1897, 1899, 1900, 1901)
+    require(type(paths) is list and len(paths) in (1897, 1899, 1900, 1901, 1905)
             and all(type(name) is str for name in paths)
             and paths == sorted(set(paths)), 'complete source path authority differs')
     for name in paths:
@@ -71,10 +72,15 @@ def validate_source_paths(paths):
     require(not direct or (direct == set(DIRECT_COLD_SHA_SOURCE_PATHS)
             and private == set(PRIVATE_COLD_SHA_SOURCE_PATHS)),
             'direct-register source successor requires its complete private SHA predecessor')
+    worker = set(paths).intersection(WORKER_BOOTSTRAP_SOURCE_PATHS)
+    require(not worker or (worker == set(WORKER_BOOTSTRAP_SOURCE_PATHS)
+            and direct == set(DIRECT_COLD_SHA_SOURCE_PATHS)),
+            'Worker root source successor requires all four inputs and its complete direct predecessor')
     original = [name for name in paths
                 if name not in SEALED_CONFIG_SOURCE_PATHS
                 and name not in PRIVATE_COLD_SHA_SOURCE_PATHS
-                and name not in DIRECT_COLD_SHA_SOURCE_PATHS]
+                and name not in DIRECT_COLD_SHA_SOURCE_PATHS
+                and name not in WORKER_BOOTSTRAP_SOURCE_PATHS]
     require(len(original) == 1897
             and sha256(''.join(name + '\n' for name in original).encode('ascii')).hexdigest()
                 == ORIGINAL_SOURCE_PATHS_SHA256,
