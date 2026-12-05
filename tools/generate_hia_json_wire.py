@@ -15,10 +15,11 @@ from tools.generate_hia_worker_request import format_program
 SOURCE_PATH = 'examples/hia_bootstrap/json_wire.hepta'
 MAGIC = int.from_bytes(b'HIAWIR02', 'little')
 CACHED_MAGIC = int.from_bytes(b'HIAWIR03', 'little')
+FACTS_MAGIC = int.from_bytes(b'HIAWIR04', 'little')
 # Header slots are part of the versioned continuation protocol. Arrays follow
 # the fixed header; the last 8192 bytes are the independently authored printer.
 FIELDS = {
-    'MAGIC': MAGIC, 'CACHED_MAGIC': CACHED_MAGIC, 'AWAIT': 8, 'SEQ': 16, 'PHASE': 24,
+    'MAGIC': MAGIC, 'CACHED_MAGIC': CACHED_MAGIC, 'FACTS_MAGIC': FACTS_MAGIC, 'AWAIT': 8, 'SEQ': 16, 'PHASE': 24,
     'MAX': 32, 'BUDGET': 40, 'ASCII': 48, 'SORT': 56, 'RENDERER': 64,
     'ROOT': 72, 'NODES': 80, 'QUEUED': 88, 'SP': 96, 'ACTIVE': 104,
     'OUT': 112, 'H': 120, 'DEPTH': 128, 'KIND': 136, 'SIZE': 144,
@@ -39,6 +40,8 @@ FIELDS = {
     'CMP_INDEX': 624, 'CMP_LESS': 632, 'CMP_LEN': 640,
     'CACHE_BASE': 648, 'CACHE_HITS': 656, 'CACHE_MISSES': 664,
     'CACHE_STORES': 672, 'CACHE_BYTES': 163840,
+    'FACTS_BASE': 680, 'FACT_KIND': 688, 'FACT_SIZE': 696, 'FACT_A': 704, 'FACT_B': 712,
+    'FACT_HITS': 720, 'FACT_MISSES': 728, 'FACT_STORES': 736, 'FACT_BYTES': 40960,
     'ACTIVE_BASE': 1024, 'FRAME_BASE': 4096,
 }
 
@@ -52,7 +55,7 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if read64(s, 0) == MAGIC:
             if length(s) != 104:
                 return 199
-        elif read64(s, 0) == CACHED_MAGIC:
+        elif read64(s, 0) == CACHED_MAGIC or read64(s, 0) == FACTS_MAGIC:
             if length(s) != 112 or read64(s, 104) != 1:
                 return 199
         else:
@@ -76,7 +79,7 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             return 118
         if read64(s, 96) == 2:
             return 119
-        if read64(s, 0) == CACHED_MAGIC and read64(s, 96) != 0:
+        if read64(s, 0) != MAGIC and read64(s, 96) != 0:
             return 199
         budget = choose(maximum < 262144, maximum, 262144)
         slots = 2
@@ -88,13 +91,16 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         temp_a = table + slots * 8
         temp_b = temp_a + maximum + 64
         limbs = temp_b + maximum + 64
-        required = limbs + ((maximum * 4 + 31) >> 5) * 4 + 64 + 8192 + choose(read64(s, 0) == CACHED_MAGIC, CACHE_BYTES, 0)
+        required = limbs + ((maximum * 4 + 31) >> 5) * 4 + 64 + 8192 + choose(read64(s, 0) != MAGIC, CACHE_BYTES, 0) + choose(read64(s, 0) == FACTS_MAGIC, FACT_BYTES, 0)
         if length(w) != required or length(o) < maximum:
             return 199
         put(w, 0, read64(s, 0))
         put(w, CACHE_BASE, 0)
-        if read64(s, 0) == CACHED_MAGIC:
-            put(w, CACHE_BASE, required - 8192 - CACHE_BYTES)
+        put(w, FACTS_BASE, 0)
+        if read64(s, 0) != MAGIC:
+            put(w, CACHE_BASE, required - 8192 - CACHE_BYTES - choose(read64(s, 0) == FACTS_MAGIC, FACT_BYTES, 0))
+        if read64(s, 0) == FACTS_MAGIC:
+            put(w, FACTS_BASE, required - 8192 - FACT_BYTES)
         put(w, MAX, maximum)
         put(w, BUDGET, budget)
         put(w, ASCII, ascii_flag)
@@ -112,7 +118,7 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         push(w, read64(s, 24), 0, 0)
         put(w, PHASE, 1)
     else:
-        if (get(w, 0) != MAGIC and get(w, 0) != CACHED_MAGIC) or get(w, AWAIT) == 0 or length(s) < 56:
+        if (get(w, 0) != MAGIC and get(w, 0) != CACHED_MAGIC and get(w, 0) != FACTS_MAGIC) or get(w, AWAIT) == 0 or length(s) < 56:
             return 199
         opcode = get(w, AWAIT)
         if read64(s, 0) != get(w, 0) or read64(s, 8) != get(w, SEQ) or read64(s, 16) != opcode:
@@ -129,6 +135,8 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if length(s) != expected:
             return 199
         put(w, AWAIT, 0)
+        if get(w, FACTS_BASE) != 0 and opcode == 1:
+            facts_receive(s, w)
     while True:
         phase = get(w, PHASE)
         result = 199
@@ -156,6 +164,10 @@ def flag_truth(kind:u64, value:u64) -> u64:
     return 2
 
 def ask(w:mutbuf, opcode:u64, handle:u64, index:u64, count:u64, part:u64, phase:u64) -> u64:
+    if opcode == 1 and get(w, FACTS_BASE) != 0:
+        if facts_restore(w, handle) != 0:
+            put(w, PHASE, phase)
+            return 0
     put(w, SEQ, get(w, SEQ) + 1)
     put(w, AWAIT, opcode)
     put(w, REQ_H, handle)
@@ -163,6 +175,47 @@ def ask(w:mutbuf, opcode:u64, handle:u64, index:u64, count:u64, part:u64, phase:
     put(w, REQ_COUNT, count)
     put(w, REQ_PART, part)
     put(w, PHASE, phase)
+    return 1
+
+def facts_receive(s:readbuf, w:mutbuf) -> u64:
+    # Only a complete, sequence/opcode/length-checked SUMMARY response reaches
+    # this helper. The original immutable-builtin capability owns the handle.
+    put(w, FACT_KIND, read64(s, 24))
+    put(w, FACT_SIZE, read64(s, 32))
+    put(w, FACT_A, read64(s, 40))
+    put(w, FACT_B, read64(s, 48))
+    if read64(s, 24) > 4:
+        return 0
+    handle = get(w, REQ_H)
+    if handle == 0:
+        return 0
+    slot = get(w, FACTS_BASE) + (handle & 1023) * 40
+    # A collision evicts only a cached immutable fact. Re-observation on a
+    # later miss retains the full domain; early one-use values cannot pin
+    # every slot and permanently exclude later frequently used identities.
+    if get(w, slot) == 0:
+        put(w, FACT_STORES, get(w, FACT_STORES) + 1)
+    put(w, slot + 8, read64(s, 24))
+    put(w, slot + 16, read64(s, 32))
+    put(w, slot + 24, read64(s, 40))
+    put(w, slot + 32, read64(s, 48))
+    put(w, slot, handle)
+    return 0
+
+def facts_restore(w:mutbuf, handle:u64) -> u64:
+    # Fresh private state and strong foreign references prevent stale/reused
+    # identities. Never cache a mutable container, subtype or digit-limit fact.
+    if handle == 0:
+        return 0
+    slot = get(w, FACTS_BASE) + (handle & 1023) * 40
+    if get(w, slot) != handle:
+        put(w, FACT_MISSES, get(w, FACT_MISSES) + 1)
+        return 0
+    put(w, FACT_KIND, get(w, slot + 8))
+    put(w, FACT_SIZE, get(w, slot + 16))
+    put(w, FACT_A, get(w, slot + 24))
+    put(w, FACT_B, get(w, slot + 32))
+    put(w, FACT_HITS, get(w, FACT_HITS) + 1)
     return 1
 
 def push(w:mutbuf, handle:u64, depth:u64, leaving:u64) -> u64:
@@ -204,12 +257,22 @@ def preflight(s:readbuf, w:mutbuf, phase:u64) -> u64:
         put(w, DEPTH, depth)
         return ask(w, 1, handle, 0, 0, 0, 2)
     if phase == 2:
-        kind = read64(s, 24)
-        size = read64(s, 32)
-        put(w, KIND, kind)
-        put(w, SIZE, size)
-        put(w, A, read64(s, 40))
-        put(w, B, read64(s, 48))
+        kind = 0
+        size = 0
+        if get(w, FACTS_BASE) != 0:
+            kind = get(w, FACT_KIND)
+            size = get(w, FACT_SIZE)
+            put(w, KIND, kind)
+            put(w, SIZE, size)
+            put(w, A, get(w, FACT_A))
+            put(w, B, get(w, FACT_B))
+        else:
+            kind = read64(s, 24)
+            size = read64(s, 32)
+            put(w, KIND, kind)
+            put(w, SIZE, size)
+            put(w, A, read64(s, 40))
+            put(w, B, read64(s, 48))
         if kind >= 5 and kind <= 7:
             if size > get(w, BUDGET) - get(w, NODES) - get(w, QUEUED):
                 return 103
@@ -265,7 +328,10 @@ def preflight(s:readbuf, w:mutbuf, phase:u64) -> u64:
         put(w, KEY_H, read64(s, 24))
         return ask(w, 1, read64(s, 24), 0, 0, 0, 12)
     if phase == 12:
-        put(w, KEY_KIND, read64(s, 24))
+        if get(w, FACTS_BASE) != 0:
+            put(w, KEY_KIND, get(w, FACT_KIND))
+        else:
+            put(w, KEY_KIND, read64(s, 24))
         return norm_begin(s, w, get(w, KEY_H), 0, get(w, TEMP_A), 13)
     if phase == 13:
         put(w, KEY_LEN, get(w, N_COUNT))
@@ -325,10 +391,16 @@ def preflight(s:readbuf, w:mutbuf, phase:u64) -> u64:
 
 def norm_begin(s:readbuf, w:mutbuf, handle:u64, role:u64, target:u64, next:u64) -> u64:
     put(w, N_H, handle)
-    put(w, N_KIND, read64(s, 24))
-    put(w, N_SIZE, read64(s, 32))
-    put(w, N_A, read64(s, 40))
-    put(w, N_B, read64(s, 48))
+    if get(w, FACTS_BASE) != 0:
+        put(w, N_KIND, get(w, FACT_KIND))
+        put(w, N_SIZE, get(w, FACT_SIZE))
+        put(w, N_A, get(w, FACT_A))
+        put(w, N_B, get(w, FACT_B))
+    else:
+        put(w, N_KIND, read64(s, 24))
+        put(w, N_SIZE, read64(s, 32))
+        put(w, N_A, read64(s, 40))
+        put(w, N_B, read64(s, 48))
     put(w, N_ROLE, role)
     put(w, N_TARGET, target)
     put(w, N_RETURN, next)
@@ -767,8 +839,14 @@ def encode(s:readbuf, o:mutbuf, w:mutbuf, phase:u64) -> u64:
         put(w, H, get(w, ROOT))
         return ask(w, 1, get(w, H), 0, 0, 0, 101)
     if phase == 101:
-        kind = read64(s, 24)
-        size = read64(s, 32)
+        kind = 0
+        size = 0
+        if get(w, FACTS_BASE) != 0:
+            kind = get(w, FACT_KIND)
+            size = get(w, FACT_SIZE)
+        else:
+            kind = read64(s, 24)
+            size = read64(s, 32)
         if kind < 5:
             if kind == 4:
                 if get(w, PREFIX) != 0:
@@ -889,10 +967,16 @@ def encode(s:readbuf, o:mutbuf, w:mutbuf, phase:u64) -> u64:
                 return 199
             put(w, record + 8, read64(s, 24))
             return ask(w, 1, get(w, record), 0, 0, 0, 114)
-        put(w, record + 16, read64(s, 24))
-        put(w, record + 24, read64(s, 32))
-        put(w, record + 32, read64(s, 40))
-        put(w, record + 40, read64(s, 48))
+        if get(w, FACTS_BASE) != 0:
+            put(w, record + 16, get(w, FACT_KIND))
+            put(w, record + 24, get(w, FACT_SIZE))
+            put(w, record + 32, get(w, FACT_A))
+            put(w, record + 40, get(w, FACT_B))
+        else:
+            put(w, record + 16, read64(s, 24))
+            put(w, record + 24, read64(s, 32))
+            put(w, record + 32, read64(s, 40))
+            put(w, record + 40, read64(s, 48))
         put(w, record + 48, choose(index + 1 == get(w, frame + 16), 0, record + 64))
         put(w, frame + 24, index + 1)
         put(w, PHASE, 111)
