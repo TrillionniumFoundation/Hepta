@@ -2,7 +2,7 @@
   "schema": "hepta.hia.c2-source-history.v1",
   "historical_commit": "150231d03a58f2ecbc39ead56319219a6652c3df",
   "physical_base_commit": "a0e58aa512801865def53aed8f5110d616342e1d",
-  "revision": "source-phase-framing-owned-preparation-and-failure-products-v2",
+  "revision": "source-phase-framing-owned-preparation-products-and-recipes-v3",
   "qualification_granted": false,
   "records": {
     "tools/hia_native_cold_prepare.py": {
@@ -95,8 +95,8 @@
         "ed3bf939885294d98c5eba655f7f0236f5ade55c7ed114346feb2231a829c61e"
       ],
       "physical": [
-        10952,
-        "6ce3aa85312f08af468401207a16f30807cc5588bfbb070dd5c10f2982254a52"
+        11155,
+        "bbd4e7ce5eb594f9b48edb1f6a053451114b15543659cb6cf0f596723ecf6a59"
       ],
       "hunks": [
         {
@@ -112,8 +112,26 @@
           "new_text": "PREPARE_PIN = history.CURRENT_PREPARE\n"
         },
         {
+          "old_offset": 2520,
+          "new_offset": 2519,
+          "old_text": "",
+          "new_text": "    raw = history.recipe_predecessor(CURRENT_BUNDLE, raw)\n"
+        },
+        {
+          "old_offset": 5072,
+          "new_offset": 5129,
+          "old_text": "    result = bytes(result)\n",
+          "new_text": "    result = history.recipe_successor(CURRENT_BUNDLE, bytes(result))\n"
+        },
+        {
+          "old_offset": 9397,
+          "new_offset": 9496,
+          "old_text": "",
+          "new_text": "        history.reviewed_recipe_nodes(CURRENT_BUNDLE, (root / CURRENT_BUNDLE).read_bytes(), root=root)\n"
+        },
+        {
           "old_offset": 10360,
-          "new_offset": 10359,
+          "new_offset": 10562,
           "old_text": "",
           "new_text": "    history.preparation_predecessor(prepare)\n"
         }
@@ -266,6 +284,36 @@
           "new_offset": 16881,
           "old_text": "        self.assertEqual(names(raw), names(parent))\n",
           "new_text": "        retained = history.workflow_predecessor(WORKFLOW, raw)\n        self.assertEqual(names(retained), names(parent))\n"
+        }
+      ]
+    },
+    "tools/generate_hia_front_inline_c2_profile.py": {
+      "historical": [
+        2188,
+        "a7595ee3b982cba975287431e898393a32516c8684af0fab510eb8463b2fdbf3"
+      ],
+      "physical": [
+        3474,
+        "38fee37fe7a34a66b2fe364ddf925e6b9c7cafccf92c4997bc7a035e38ecffaa"
+      ],
+      "hunks": [
+        {
+          "old_offset": 1834,
+          "new_offset": 1834,
+          "old_text": "",
+          "new_text": "def generate_recipe(root, *, check=False):\n    \"\"\"Refresh this recipe inside a later combined source-authority checkout.\"\"\"\n    root = Path(root).resolve()\n    current.authors()\n    original = (root / current.original.BUNDLE_RECIPE).read_bytes()\n    raw = current.compose_recipe(original)\n    current.history.reviewed_recipe_nodes(current.CURRENT_BUNDLE, raw, root=root)\n    current.source_profiles(root)\n    path = root / current.CURRENT_BUNDLE\n    if check:\n        current.require(path.read_bytes() == raw, \"frontend recipe output differs\")\n    else:\n        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_bytes(raw)\n        current.require(path.read_bytes() == raw, \"frontend recipe readback differs\")\n    return {\"schema\": \"hepta.hia.front-inline-c2-recipe-authoring.v1\",\n            \"check_only\": check, \"phase_count\": 60, \"qualification_nodes\": 479890,\n            \"products\": [{\"path\": current.CURRENT_BUNDLE, \"bytes\": len(raw),\n                          \"sha256\": sha256(raw).hexdigest()}],\n            \"whole_cold_qualified\": False}\n\n\n"
+        },
+        {
+          "old_offset": 2038,
+          "new_offset": 3102,
+          "old_text": "",
+          "new_text": "    parser.add_argument(\"--recipe-only\", action=\"store_true\",\n                        help=\"author only this recipe without rewriting a later source authority\")\n"
+        },
+        {
+          "old_offset": 2069,
+          "new_offset": 3294,
+          "old_text": "    print(json.dumps(generate(args.source, check=args.check), sort_keys=True))\n",
+          "new_text": "    author = generate_recipe if args.recipe_only else generate\n    print(json.dumps(author(args.source, check=args.check), sort_keys=True))\n"
         }
       ]
     }

@@ -22,7 +22,7 @@ PROFILE = "inline-read-guarded-word-c2-v1"
 FRONT_AUTHOR_PIN = (10908, "ed3bf939885294d98c5eba655f7f0236f5ade55c7ed114346feb2231a829c61e")
 REFERENCE_AUTHOR_PIN = (10806, "a6684a4d168b18ae3a6cbc0db8ed9105b27bbc21ff867e852a03d8dac067cb16")
 WORD_AUTHOR_PIN = (8778, "c852df0f82a002f3c124f7915648e4835924c696003e7a029f0ad2b001148f3d")
-FRONT_BUNDLE_PIN = (306400, "2350bce6c65ee0c48e77ca6952f731e99d3247dffa55189d112cef67153814b9")
+FRONT_BUNDLE_PIN = history.RECIPE_IDENTITIES[front.CURRENT_BUNDLE][2]
 FRONT_AUTHORITY_PIN = (114858, "25d77c145eaac707b54b9c2da7cf28e4f6baf0f2c66a354d32c91e45a1f1a3a1")
 PREPARE_PIN = front.PREPARE_PIN
 CAPTURE_PIN = front.CAPTURE_PIN
@@ -64,6 +64,7 @@ def inverse_recipe(raw):
     roots, phases, bindings = struct.unpack_from("<3Q", raw, 16)
     if roots == 57:
         return checked_front_recipe(raw)
+    history.recipe_predecessor(CURRENT_BUNDLE, raw)
     require((roots, phases, bindings) == (59, 60, 907), "combined caller root/phase/binding inventory")
     require(len(raw) == 256 + (59 + 60) * 384 + 907 * 288, "combined caller complete extent")
     require(struct.unpack_from("<2Q", raw, 96) == (len(raw), len(raw)), "combined caller repeated extent")
@@ -196,6 +197,7 @@ def graph(root, *, entry=True, current=True):
         return front.graph(root, entry=entry, current=True)
     require((root / CURRENT_BUNDLE).read_bytes() == compose_recipe(parent),
             "physical combined bundle is not complete author output")
+    history.reviewed_recipe_nodes(CURRENT_BUNDLE, (root / CURRENT_BUNDLE).read_bytes(), root=root)
     front.source_profiles(root)
     reference.source_profiles(root)
     build = CurrentBuild(root)

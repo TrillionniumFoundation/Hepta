@@ -1027,6 +1027,7 @@ SOURCE_FILES = (
     'tools/hia_native_cold_prepare.py',
     'tools/hia_native_prepare_process.py',
     'tools/hia_front_inline_c2_profile.py',
+    'tools/generate_hia_front_inline_c2_profile.py',
     'tools/hia_front_word_c2_profile.py',
     'tools/hia_native_front_inline_c2_prepare.py',
     'tools/hia_native_front_word_c2_prepare.py',
