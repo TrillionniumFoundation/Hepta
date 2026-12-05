@@ -687,7 +687,10 @@ def general_record(w:mutbuf, size:u64) -> bool:
     if status > 4:
         return False
     if status == 4:
-        return size == 128
+        if size != 128:
+            return False
+        put(w, 648, status)
+        return True
     phase = get(w, base + 16)
     steps = get(w, base + 56)
     call_steps = get(w, base + 112)

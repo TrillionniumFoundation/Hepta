@@ -268,6 +268,12 @@ jobs:
             ${{ runner.temp }}/hia-core-delivery-source/tests.stdout
             ${{ runner.temp }}/hia-core-delivery-source/tests.stderr
             ${{ runner.temp }}/hia-core-delivery-source/observations/
+      - name: Job status and explicit environment Source controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: |
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_mcp_job_bridge_status.StatusSourceTests \
+            tests.test_hia_job_explicit_environment
       - name: Core source and independent reference controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         env:
@@ -1051,6 +1057,53 @@ jobs:
           set -euo pipefail
           python -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'
           python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Native original-owner uncertainty and terminal recovery controls
+        if: ${{ !cancelled() && steps.worker_unknown_cold_authority.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 85a66ead02ef996a2988be86e8522a2afe434549
+          compiler=$(python -B -m tools.hia_cold_compiler --cold-report "$RUNNER_TEMP/hia-cold.json")
+          test -n "$compiler"
+          python -B tools/qualify_hia_mcp_job_bridge_status.py \
+            --source "$GITHUB_WORKSPACE" --compiler "$compiler" \
+            --cold-receipt "$RUNNER_TEMP/hia-cold.json" \
+            --output "$RUNNER_TEMP/hia-job-owner-regression"
+          python -B - <<'PYOWNER'
+          import json, os
+          from pathlib import Path
+          report = json.loads((Path(os.environ['RUNNER_TEMP']) / 'hia-job-owner-regression/qualification.json').read_bytes())
+          assert report['passed'] and report['old_code_expected_assertion_failed']
+          assert report['tests']['strict_nonempty_complete_zero_skips']
+          assert report['current_sources_match_compiler_cold_manifest']
+          assert all(report['current_sources_match_compiler_cold_manifest'].values())
+          PYOWNER
+      - name: Native explicit job environment and original argument bounds
+        if: ${{ !cancelled() && steps.worker_unknown_cold_authority.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          compiler=$(python -B -m tools.hia_cold_compiler --cold-report "$RUNNER_TEMP/hia-cold.json")
+          test -n "$compiler"
+          timeout --signal=TERM --kill-after=3s 120s python -B tools/qualify_hia_job_explicit_environment_native.py \
+            --source-root "$GITHUB_WORKSPACE" --compiler "$compiler" \
+            --cold-report "$RUNNER_TEMP/hia-cold.json" \
+            --output "$RUNNER_TEMP/hia-job-explicit-environment"
+          python -B - <<'PYENV'
+          import json, os
+          from pathlib import Path
+          report = json.loads((Path(os.environ['RUNNER_TEMP']) / 'hia-job-explicit-environment/result.json').read_bytes())
+          assert report['passed'] and report['candidate_policy_sources_in_cold_manifest']
+          assert report['tests'] == 18 and report['native_calls'] == 109 and report['entry_native_calls'] == 11
+          assert all(report[key] == 0 for key in ('skipped', 'failures', 'errors', 'expected_failures', 'unexpected_successes'))
+          PYENV
+      - name: Preserve native job policy regression evidence
+        if: ${{ always() && steps.worker_unknown_cold_authority.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-native-job-regressions-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/hia-job-owner-regression/
+            ${{ runner.temp }}/hia-job-explicit-environment/
       - name: Build matching-native-cold decoder and CNF manifests
         run: |
           set -euo pipefail
@@ -2688,6 +2741,7 @@ jobs:
               'tests.test_hia_native_side_effects',
               'tests.test_hia_native_cleanup',
               'tests.test_hia_native_mapping_identity',
+              'tests.test_hia_agent_runner_sealed',
               'tests.test_hia_native_startup_isolation',
               'tests.test_hia_json_preflight_native',
               'tests.test_hia_selfhost_emitter_words',
