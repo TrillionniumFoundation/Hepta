@@ -3000,6 +3000,7 @@ native_status:
  mov edx,0xfffffffd
  cmp rax,rdx
  je io_failure
+ jmp invalid
 source_stat_refused:
  cmp eax,4
  je source_read_failed
