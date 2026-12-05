@@ -1,0 +1,146 @@
+{
+  "schema": "hepta.vm3.root-preexecution-review.v1",
+  "source_inverse": [
+    {
+      "path": "hepta/hia_program_runtime_dispatch.py",
+      "old": {
+        "bytes": 24719,
+        "sha256": "1ff2f5dab56aa5df9cd1dcb150d7d9a536a08969ecaa264a806c1d041e90a32e",
+        "git_blob": "85c47991146bc4b2d7a4d582f53684a4e8bf9496"
+      },
+      "after": {
+        "bytes": 53351,
+        "sha256": "c1668762cf09859f84b122663aac9539c3344a344c42679cf493a0a94e205da1",
+        "git_blob": "7da1b1bc386341918b79b140865b99ae68ac9c45"
+      },
+      "forward_equal": true,
+      "inverse_equal": true,
+      "exact_changes": 23
+    },
+    {
+      "path": "tests/hia_independent_vm.py",
+      "old": {
+        "bytes": 7593,
+        "sha256": "c32c0ada051583acfd82673739c5cb379569ca4eb620b263dab99a343ea98aee",
+        "git_blob": "cf8e64763797347090011b2ee19dcc8958beb6ec"
+      },
+      "after": {
+        "bytes": 8299,
+        "sha256": "be004724bbe47f8b77191025f1c86072a86ed20a9108bb201be5c5d173b4552b",
+        "git_blob": "530c580ab186cb72ba9990f39ee45d19ed353a96"
+      },
+      "forward_equal": true,
+      "inverse_equal": true,
+      "exact_changes": 7
+    }
+  ],
+  "source_controls": {
+    "original": 39,
+    "added": 24,
+    "total": 63,
+    "original_files": [
+      {
+        "path": "tests/test_hia_slot_vm_oracle_independence.py",
+        "bytes": 11739,
+        "git_blob": "4bf77a702eff6d50527d3974fab96003a9efd95c",
+        "sha256": "76b706fc85ff468602617dfe1f97e54ee30908a21db97dbf7842f3399cd8f871"
+      },
+      {
+        "path": "tests/test_hia_program_runtime_dispatch.py",
+        "bytes": 23890,
+        "git_blob": "bbf23d17cd5744eeb140f3dc9993adc657a5cce3",
+        "sha256": "be4fed7c5f6f7d956e5509184f7dce9a1143f1d3c04923f8ee39eae371f76367"
+      },
+      {
+        "path": "tests/test_hia_program_runtime_prepared.py",
+        "bytes": 23362,
+        "git_blob": "ff58ba614a8a782412bbcc16f5ae70819c2bbdea",
+        "sha256": "ce78a3faac842b6447c390fa2da9ebbceb635a1b60f54decc97d89eb9bb2110b"
+      },
+      {
+        "path": "hepta/hia_program_runtime.py",
+        "bytes": 53379,
+        "git_blob": "ef5847ef2b2f1dfcd8acb2e859686c7a3b390607",
+        "sha256": "b03a46457d90500075b917eb63f809a0dec0c926226b0cd7c6af7f62c0f10097"
+      }
+    ]
+  },
+  "controller_logic_changed_only_listed": true,
+  "runner_logic_changed_only_listed": true,
+  "changed_payload_keys": [
+    "schema",
+    "files",
+    "control",
+    "runner",
+    "inverse",
+    "previous_reference_candidate"
+  ],
+  "whole_payload_members": [
+    {
+      "path": "hepta/hia_program_runtime_dispatch.py",
+      "pin": {
+        "bytes": 53351,
+        "sha256": "c1668762cf09859f84b122663aac9539c3344a344c42679cf493a0a94e205da1",
+        "git_blob": "7da1b1bc386341918b79b140865b99ae68ac9c45"
+      }
+    },
+    {
+      "path": "tests/hia_independent_vm.py",
+      "pin": {
+        "bytes": 8299,
+        "sha256": "be004724bbe47f8b77191025f1c86072a86ed20a9108bb201be5c5d173b4552b",
+        "git_blob": "530c580ab186cb72ba9990f39ee45d19ed353a96"
+      }
+    },
+    {
+      "path": "controls/test_reference_dispatch.py",
+      "pin": {
+        "bytes": 32408,
+        "sha256": "09d260614d685edd863350445b832b1ee5a00a4a79ab710590cd71f27e06480b",
+        "git_blob": "55bb70e91bea7ec1ed7c7e7af9fa7e5768f6f3a1"
+      }
+    },
+    {
+      "path": "controls/run_controls.py",
+      "pin": {
+        "bytes": 11378,
+        "sha256": "63ba8cb498611d18c31fceccb6de0dcb913b2fd94252aea1a07a29a8bf17e08f",
+        "git_blob": "af3f6d72e7e68ee43595bb58d0dfa0726014ea33"
+      }
+    },
+    {
+      "path": "controls/source-inverse.json",
+      "pin": {
+        "bytes": 40593,
+        "sha256": "6af205ec26c81188a2eaba801353ab0e3eef4f61b268dcba0c978b0d9a7315e4",
+        "git_blob": "01caf42323cfb4b25b992b1c6bcf57da6ab6c19f"
+      }
+    }
+  ],
+  "request": {
+    "bytes": 216135,
+    "sha256": "8e4655b4052bc5b6aec2244adc3f876c166cc9f36c188026e76fc24f852cbf0d",
+    "git_blob": "8ba534ddada061b08803c4fc38791092c7d8e657"
+  },
+  "qualification_seconds": 60,
+  "cleanup_seconds": 3,
+  "outer_seconds": 360,
+  "scope": "source controls only; benchmark and original Source49/bootstrap CI remain pending",
+  "metadata_correction_pending": "inverse.tests_added identifies the old 14574B control; actual execution binds 32408B/55bb70e91bea7ec1ed7c7e7af9fa7e5768f6f3a1 through payload.control and runner count 24; preserve old and append correction",
+  "reviewed": {
+    "whole_original_operation_statements": true,
+    "whole_invoke_inverse": true,
+    "per_instruction_tick_and_live_method_guard": true,
+    "block_function_code_defaults_identity": true,
+    "normal_completion_local_release_order": true,
+    "midblock_exact_current_instruction_fallback": true,
+    "native_package_prefix_and_scalar_validation_unchanged": true,
+    "ordinary_fallback_present": true
+  },
+  "claims": {
+    "executed": false,
+    "source_controls_passed": false,
+    "performance_improved": false,
+    "original49_closed": false
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "actual_owner": {
+    "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 24184654,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 647694330025904
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 17760,
+        "pid": 17761,
+        "ppid": 17760,
+        "sid": 17760,
+        "start_ticks": 64769132
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 647691327638267,
+        "pid": 17761
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 647691327666090,
+        "pgid": 17760,
+        "pid": 17761,
+        "ppid": 17760,
+        "sid": 17760,
+        "start_ticks": 64769132
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 647694330022007,
+        "pid": 17761,
+        "si_code": 1,
+        "si_status": 0
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 647694342503827,
+        "pid": 17761,
+        "returncode": 0,
+        "start_ticks": 64769132
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "interrupted_signals": [],
+    "parent_pid": 17724,
+    "platform": "linux",
+    "qualification_pid": 17761,
+    "qualification_seconds": 60,
+    "qualification_started": true,
+    "receipt_sha256": "44cc3824a0e27062fc356030ba2a74ce056db2c87bb6c513622756046e7ce955",
+    "request_sha256": "9a99688a3d377481ae0f116ca766bf68cf14370ce8892e58960979c4cbe9dc49",
+    "returncode": 0,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "OWNED_PROCESS_COMPLETED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 17760,
+    "supervisor_returncode": 0,
+    "timed_out": false
+  },
+  "cleanup_seconds": 3,
+  "command": [
+    "/home/alex/HeptaRuntimeTasks/hia-f29-core-source-integration-fix-a0c846c577cc-v1/original393-venv-v1/venv/bin/python",
+    "-I",
+    "-B",
+    "/home/alex/HeptaRuntimeTasks/hia-f30-slot-vm-profile-a0c846c577cc-v1/profile_child.py"
+  ],
+  "diagnostic": {
+    "candidate_native_executed": false,
+    "different_from_original_GitHub_CPython_3_14_10": true,
+    "elapsed_ns": "2929590086",
+    "forbidden_execution_attempts": [],
+    "original49_qualified": false,
+    "original_controller": {
+      "admission": {
+        "call_depth": 128,
+        "kind": "INDEPENDENT_VM_COMPONENT_INJECTION",
+        "native_cold_qualification": false,
+        "native_mapping": false,
+        "scratch_bytes": 16777216,
+        "source": {
+          "bytes": 113306,
+          "sha256": "d67c3102bc84c4cc266ade0106ab418876b70f7d85752908048517c91a4e4ee2"
+        },
+        "step_limit": 4000000
+      },
+      "counts": {
+        "events": {
+          "0": 39,
+          "1": 116,
+          "2": 109,
+          "3": 7,
+          "4": 39
+        },
+        "modes": {
+          "1": 32,
+          "10": 88,
+          "2": 36,
+          "3": 94,
+          "4": 12,
+          "5": 12,
+          "6": 14,
+          "7": 14,
+          "8": 8
+        },
+        "retained_calls": [],
+        "returned_entries": 310
+      }
+    },
+    "original_full_gate_planned": 7574,
+    "original_full_gate_returncode": 1,
+    "original_full_gate_status": "HOLD",
+    "original_raw_report": {
+      "bytes": 3858,
+      "git_blob": "4c3f9cc54ee06810c264e88b61deb401df4ccc2a",
+      "sha256": "16bf7a14b503f69f6226a064ae9e1411e61be7c9cbf9acd53e3146a1e898231b"
+    },
+    "package_versions": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "z3-solver": "4.15.4.0"
+    },
+    "profile": {
+      "bytes": 470197,
+      "git_blob": "97e253897d7f631fab5def245bd76daca4cb88e7",
+      "sha256": "b7614e75abd81bea5ad20eea702f42f8159b27fe5447863a8883c44c70a91507"
+    },
+    "python": {
+      "executable": "/home/alex/HeptaRuntimeTasks/hia-f29-core-source-integration-fix-a0c846c577cc-v1/original393-venv-v1/venv/bin/python",
+      "version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
+    },
+    "schema": "hepta.f30.slot-vm-profile.diagnostic.v1",
+    "scope": "eight unchanged original cases; cProfile overhead; no original-gate PASS",
+    "selected_case_results": [
+      {
+        "elapsed_ns": "2617077987",
+        "failures": [],
+        "raw_observation_sha256": "d89c987dcc2e2157295461db035c3c41e67f812f71bd303370361b823ef06ed7",
+        "started": [
+          "derived.base.execute-direct.outer0.event2.AttributeError",
+          "derived.base.call-direct.outer1.event3.TypeError",
+          "derived.base.snapshot-present.outer1.event14.AttributeError",
+          "derived.base.conditional.outer0.event25.TypeError",
+          "derived.base.evaluation.outer0.event12.MemoryError",
+          "derived.base.adopt-absent.outer0.event33.ValueError",
+          "derived.base.adopt-active.outer0.event40.KeyboardInterrupt",
+          "derived.base.adopt-active.outer1.event93.RuntimeError"
+        ],
+        "stopped": [
+          "derived.base.execute-direct.outer0.event2.AttributeError",
+          "derived.base.call-direct.outer1.event3.TypeError",
+          "derived.base.snapshot-present.outer1.event14.AttributeError",
+          "derived.base.conditional.outer0.event25.TypeError",
+          "derived.base.evaluation.outer0.event12.MemoryError",
+          "derived.base.adopt-absent.outer0.event33.ValueError",
+          "derived.base.adopt-active.outer0.event40.KeyboardInterrupt",
+          "derived.base.adopt-active.outer1.event93.RuntimeError"
+        ]
+      }
+    ],
+    "status": "DIAGNOSTIC_COMPLETED",
+    "whole_language_soundness_proved": false
+  },
+  "diagnostic_inputs_after": {
+    "inputs.base64": [
+      {
+        "bytes": 450689,
+        "git_blob": "72e7bb7ce97ecef5a3c4a39c6e7ed2082d3580e7",
+        "sha256": "edd95736c1fd0b47c6d2e2c85fb0fc13e14a638e1914cb30c9f1355806c6835b"
+      },
+      {
+        "st_ctime_ns": "1796425988965711451",
+        "st_dev": "66306",
+        "st_gid": "1000",
+        "st_ino": "83023039",
+        "st_mode": "33152",
+        "st_mtime_ns": "1796425988964711434",
+        "st_nlink": "1",
+        "st_size": "450689",
+        "st_uid": "1000"
+      }
+    ],
+    "profile_child.py": [
+      {
+        "bytes": 10170,
+        "git_blob": "11b36a95d7b40e48ebc9020c00bf6752e714c92b",
+        "sha256": "5da15af19eb09854ae1e409edc5cdb57e845b0fa3ac1bd17d58b5c236eee0005"
+      },
+      {
+        "st_ctime_ns": "1796425985651651684",
+        "st_dev": "66306",
+        "st_gid": "1000",
+        "st_ino": "83023037",
+        "st_mode": "33152",
+        "st_mtime_ns": "1796425985650829357",
+        "st_nlink": "1",
+        "st_size": "10170",
+        "st_uid": "1000"
+      }
+    ],
+    "profile_controller.py": [
+      {
+        "bytes": 12976,
+        "git_blob": "69f13523fb4c7dabceb4c8ca41fcfa2fac632f6f",
+        "sha256": "8b5619140168af82b9faba962399e62ef10e64fed3582653b9bd35891100565c"
+      },
+      {
+        "st_ctime_ns": "1796425979008531928",
+        "st_dev": "66306",
+        "st_gid": "1000",
+        "st_ino": "83023035",
+        "st_mode": "33200",
+        "st_mtime_ns": "1796425979008531928",
+        "st_nlink": "1",
+        "st_size": "12976",
+        "st_uid": "1000"
+      }
+    ]
+  },
+  "diagnostic_inputs_before": {
+    "inputs.base64": [
+      {
+        "bytes": 450689,
+        "git_blob": "72e7bb7ce97ecef5a3c4a39c6e7ed2082d3580e7",
+        "sha256": "edd95736c1fd0b47c6d2e2c85fb0fc13e14a638e1914cb30c9f1355806c6835b"
+      },
+      {
+        "st_ctime_ns": "1796425988965711451",
+        "st_dev": "66306",
+        "st_gid": "1000",
+        "st_ino": "83023039",
+        "st_mode": "33152",
+        "st_mtime_ns": "1796425988964711434",
+        "st_nlink": "1",
+        "st_size": "450689",
+        "st_uid": "1000"
+      }
+    ],
+    "profile_child.py": [
+      {
+        "bytes": 10170,
+        "git_blob": "11b36a95d7b40e48ebc9020c00bf6752e714c92b",
+        "sha256": "5da15af19eb09854ae1e409edc5cdb57e845b0fa3ac1bd17d58b5c236eee0005"
+      },
+      {
+        "st_ctime_ns": "1796425985651651684",
+        "st_dev": "66306",
+        "st_gid": "1000",
+        "st_ino": "83023037",
+        "st_mode": "33152",
+        "st_mtime_ns": "1796425985650829357",
+        "st_nlink": "1",
+        "st_size": "10170",
+        "st_uid": "1000"
+      }
+    ],
+    "profile_controller.py": [
+      {
+        "bytes": 12976,
+        "git_blob": "69f13523fb4c7dabceb4c8ca41fcfa2fac632f6f",
+        "sha256": "8b5619140168af82b9faba962399e62ef10e64fed3582653b9bd35891100565c"
+      },
+      {
+        "st_ctime_ns": "1796425979008531928",
+        "st_dev": "66306",
+        "st_gid": "1000",
+        "st_ino": "83023035",
+        "st_mode": "33200",
+        "st_mtime_ns": "1796425979008531928",
+        "st_nlink": "1",
+        "st_size": "12976",
+        "st_uid": "1000"
+      }
+    ]
+  },
+  "elapsed_ns": "6674317297",
+  "environment": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PATH": "/home/alex/HeptaRuntimeTasks/hia-f29-core-source-integration-fix-a0c846c577cc-v1/original393-venv-v1/venv/bin:/usr/bin:/bin"
+  },
+  "full_source_bytes_and_nine_fields_unchanged": true,
+  "native_qualification": false,
+  "original49_cases_unchanged": 7574,
+  "original49_qualified": false,
+  "original49_shared_seconds_unchanged": 1800,
+  "outer_seconds": 180,
+  "python_before": {
+    "path": "/home/alex/HeptaRuntimeTasks/hia-f29-core-source-integration-fix-a0c846c577cc-v1/original393-venv-v1/venv/bin/python",
+    "pin": {
+      "bytes": 7477160,
+      "git_blob": "7b80a4c7dd84e362a605aa22d30e46309ef2e460",
+      "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+    },
+    "resolved": "/usr/bin/python3.14",
+    "stamp": {
+      "st_ctime_ns": "1791083390422846841",
+      "st_dev": "66306",
+      "st_gid": "0",
+      "st_ino": "108009763",
+      "st_mode": "33261",
+      "st_mtime_ns": "1787222518000000000",
+      "st_nlink": "1",
+      "st_size": "7477160",
+      "st_uid": "0"
+    }
+  },
+  "qualification_seconds": 60,
+  "reference_git_after": {
+    "decoded": {
+      "bytes": 492090,
+      "git_blob": "46f1e9ca106f6a4c198545b2bfcbe60303f7a91b",
+      "sha256": "9c636a34cf7b101eb289d0910d34859a92867f4d4b8f37e9d8d9f2aeade6d457"
+    },
+    "path": "reference-git-after.json",
+    "stored": {
+      "bytes": 492090,
+      "git_blob": "46f1e9ca106f6a4c198545b2bfcbe60303f7a91b",
+      "sha256": "9c636a34cf7b101eb289d0910d34859a92867f4d4b8f37e9d8d9f2aeade6d457"
+    }
+  },
+  "reference_git_before": {
+    "decoded": {
+      "bytes": 492090,
+      "git_blob": "46f1e9ca106f6a4c198545b2bfcbe60303f7a91b",
+      "sha256": "9c636a34cf7b101eb289d0910d34859a92867f4d4b8f37e9d8d9f2aeade6d457"
+    },
+    "path": "reference-git-before.json",
+    "stored": {
+      "bytes": 492090,
+      "git_blob": "46f1e9ca106f6a4c198545b2bfcbe60303f7a91b",
+      "sha256": "9c636a34cf7b101eb289d0910d34859a92867f4d4b8f37e9d8d9f2aeade6d457"
+    }
+  },
+  "schema": "hepta.f30.slot-vm-profile.owner.v1",
+  "scope": "source-only diagnostic; unchanged complete eight-case objects",
+  "source_after": {
+    "decoded": {
+      "bytes": 4873319,
+      "git_blob": "69a0e1b35911401619eef08b27e47395242b4f1d",
+      "sha256": "f4210cbf92e2f3f072940f49524db9fac916dd1b1f32f35e80245aec6a6e5676"
+    },
+    "path": "source-after.json.gz",
+    "stored": {
+      "bytes": 863283,
+      "git_blob": "50301babce846443446f37591a988cf2815083ef",
+      "sha256": "b0d2563e3afcda00c500409360067683453aa980b537f5c0715e42644b017070"
+    }
+  },
+  "source_before": {
+    "decoded": {
+      "bytes": 4873319,
+      "git_blob": "69a0e1b35911401619eef08b27e47395242b4f1d",
+      "sha256": "f4210cbf92e2f3f072940f49524db9fac916dd1b1f32f35e80245aec6a6e5676"
+    },
+    "path": "source-before.json.gz",
+    "stored": {
+      "bytes": 863283,
+      "git_blob": "50301babce846443446f37591a988cf2815083ef",
+      "sha256": "b0d2563e3afcda00c500409360067683453aa980b537f5c0715e42644b017070"
+    }
+  },
+  "source_root_after": {
+    "st_ctime_ns": "1796417098816811987",
+    "st_dev": "66306",
+    "st_gid": "1000",
+    "st_ino": "81941314",
+    "st_mode": "16832",
+    "st_mtime_ns": "1796417098816811987",
+    "st_nlink": "17",
+    "st_size": "4096",
+    "st_uid": "1000"
+  },
+  "source_root_before": {
+    "st_ctime_ns": "1796417098816811987",
+    "st_dev": "66306",
+    "st_gid": "1000",
+    "st_ino": "81941314",
+    "st_mode": "16832",
+    "st_mtime_ns": "1796417098816811987",
+    "st_nlink": "17",
+    "st_size": "4096",
+    "st_uid": "1000"
+  },
+  "specialized_worker43_or_dynamic_write_alias_experiments": false,
+  "status": "SOURCE_DIAGNOSTIC_COMPLETED"
+}

@@ -1,0 +1,590 @@
+{
+  "all_rows_and_callers_checked": true,
+  "comparison": {
+    "bytes": 1199724,
+    "git_blob": "aaec561cecd51a3db53a917609eec570c2743e02",
+    "sha256": "7f7489b7e6c0af5e3fce4c21f86638193b7057fb14490131303c53fc18d377ad"
+  },
+  "groups": {
+    "actual_tick": {
+      "new": {
+        "cumulative_seconds": 0.083568287,
+        "own_seconds": 0.083568287,
+        "total_calls": 1100861
+      },
+      "old": {
+        "cumulative_seconds": 0.07940469900000001,
+        "own_seconds": 0.07940469900000001,
+        "total_calls": 1100861
+      }
+    },
+    "gc_collect": {
+      "new": {
+        "cumulative_seconds": 0.022802732000000003,
+        "own_seconds": 0.022645525,
+        "total_calls": 1
+      },
+      "old": {
+        "cumulative_seconds": 0.019005482,
+        "own_seconds": 0.018857715,
+        "total_calls": 1
+      }
+    },
+    "independent_active": {
+      "new": {
+        "cumulative_seconds": 0.062222458,
+        "own_seconds": 0.039698978,
+        "total_calls": 38817
+      },
+      "old": {
+        "cumulative_seconds": 0.059988247,
+        "own_seconds": 0.038942630000000006,
+        "total_calls": 38817
+      }
+    },
+    "independent_invoke": {
+      "new": {
+        "cumulative_seconds": 3.247517568,
+        "own_seconds": 1.0461762970000001,
+        "total_calls": 38817
+      },
+      "old": {
+        "cumulative_seconds": 2.51719798,
+        "own_seconds": 0.44805620900000004,
+        "total_calls": 38817
+      }
+    },
+    "original_operation": {
+      "new": {
+        "cumulative_seconds": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      },
+      "old": {
+        "cumulative_seconds": 2.4838707380000002,
+        "own_seconds": 1.111762567,
+        "total_calls": 832433
+      }
+    },
+    "reference_handlers": {
+      "new": {
+        "cumulative_seconds": 5.070169312,
+        "own_seconds": 1.208249401,
+        "total_calls": 832433
+      },
+      "old": {
+        "cumulative_seconds": 0,
+        "own_seconds": 0,
+        "total_calls": 0
+      }
+    },
+    "scalar_validation": {
+      "new": {
+        "cumulative_seconds": 0.627973125,
+        "own_seconds": 0.331658402,
+        "total_calls": 1645138
+      },
+      "old": {
+        "cumulative_seconds": 0.581795354,
+        "own_seconds": 0.306615879,
+        "total_calls": 1645138
+      }
+    }
+  },
+  "largest_new_own": [
+    {
+      "delta_own": 0.5981200880000002,
+      "function": [
+        "<independent-vm-static-blocks>",
+        1,
+        "invoke"
+      ],
+      "new_calls": 38817,
+      "new_own": 1.0461762970000001,
+      "old_calls": 38817,
+      "old_own": 0.44805620900000004
+    },
+    {
+      "delta_own": 0.246513581,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_0"
+      ],
+      "new_calls": 218116,
+      "new_own": 0.246513581,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.219743077,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_1"
+      ],
+      "new_calls": 129266,
+      "new_own": 0.219743077,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.216396676,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_11"
+      ],
+      "new_calls": 159172,
+      "new_own": 0.216396676,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.015443763999999999,
+      "function": [
+        "@source/hepta/hia_opcodes.py",
+        253,
+        "scalar_value_valid"
+      ],
+      "new_calls": 822569,
+      "new_own": 0.205999495,
+      "old_calls": 822569,
+      "old_own": 0.190555731
+    },
+    {
+      "delta_own": 0.17584859900000002,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_7"
+      ],
+      "new_calls": 111042,
+      "new_own": 0.17584859900000002,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.009598759000000012,
+      "function": [
+        "@source/hepta/hia_program.py",
+        92,
+        "scalar_value_valid"
+      ],
+      "new_calls": 822569,
+      "new_own": 0.12565890700000001,
+      "old_calls": 822569,
+      "old_own": 0.116060148
+    },
+    {
+      "delta_own": 0.008042112000000004,
+      "function": [
+        "~",
+        0,
+        "<built-in method builtins.len>"
+      ],
+      "new_calls": 1821063,
+      "new_own": 0.11185777100000001,
+      "old_calls": 1821063,
+      "old_own": 0.103815659
+    },
+    {
+      "delta_own": 0.006270449999999997,
+      "function": [
+        "@source/hepta/hia_program_runtime.py",
+        83,
+        "_underlying"
+      ],
+      "new_calls": 115635,
+      "new_own": 0.086391375,
+      "old_calls": 115635,
+      "old_own": 0.08012092500000001
+    },
+    {
+      "delta_own": 0.004163587999999996,
+      "function": [
+        "@source/hepta/hia_program_runtime.py",
+        130,
+        "tick"
+      ],
+      "new_calls": 1100861,
+      "new_own": 0.083568287,
+      "old_calls": 1100861,
+      "old_own": 0.07940469900000001
+    },
+    {
+      "delta_own": 0.005886215,
+      "function": [
+        "@source/hepta/hia_program_runtime.py",
+        95,
+        "_wrap"
+      ],
+      "new_calls": 328527,
+      "new_own": 0.08031200200000001,
+      "old_calls": 328527,
+      "old_own": 0.07442578700000001
+    },
+    {
+      "delta_own": 0.072637082,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_33"
+      ],
+      "new_calls": 38507,
+      "new_own": 0.072637082,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.069201969,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_24"
+      ],
+      "new_calls": 35739,
+      "new_own": 0.069201969,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": -0.024545764999999997,
+      "function": [
+        "~",
+        0,
+        "<method 'startswith' of 'str' objects>"
+      ],
+      "new_calls": 1038540,
+      "new_own": 0.067136075,
+      "old_calls": 1465207,
+      "old_own": 0.09168184
+    },
+    {
+      "delta_own": 0.0011095380000000071,
+      "function": [
+        "~",
+        0,
+        "<built-in method builtins.id>"
+      ],
+      "new_calls": 270984,
+      "new_own": 0.06609378,
+      "old_calls": 270984,
+      "old_own": 0.064984242
+    },
+    {
+      "delta_own": 0.061071676000000005,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_25"
+      ],
+      "new_calls": 38295,
+      "new_own": 0.061071676000000005,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.050530675000000004,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_14"
+      ],
+      "new_calls": 36669,
+      "new_own": 0.050530675000000004,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.044209988000000006,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_3"
+      ],
+      "new_calls": 31658,
+      "new_own": 0.044209988000000006,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.040192228,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_5"
+      ],
+      "new_calls": 26726,
+      "new_own": 0.040192228,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.039698978,
+      "function": [
+        "@source/tests/hia_independent_vm.py",
+        115,
+        "active"
+      ],
+      "new_calls": 38817,
+      "new_own": 0.039698978,
+      "old_calls": 0,
+      "old_own": 0
+    }
+  ],
+  "largest_own_increases": [
+    {
+      "delta_own": 0.5981200880000002,
+      "function": [
+        "<independent-vm-static-blocks>",
+        1,
+        "invoke"
+      ],
+      "new_calls": 38817,
+      "new_own": 1.0461762970000001,
+      "old_calls": 38817,
+      "old_own": 0.44805620900000004
+    },
+    {
+      "delta_own": 0.246513581,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_0"
+      ],
+      "new_calls": 218116,
+      "new_own": 0.246513581,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.219743077,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_1"
+      ],
+      "new_calls": 129266,
+      "new_own": 0.219743077,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.216396676,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_11"
+      ],
+      "new_calls": 159172,
+      "new_own": 0.216396676,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.17584859900000002,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_7"
+      ],
+      "new_calls": 111042,
+      "new_own": 0.17584859900000002,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.072637082,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_33"
+      ],
+      "new_calls": 38507,
+      "new_own": 0.072637082,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.069201969,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_24"
+      ],
+      "new_calls": 35739,
+      "new_own": 0.069201969,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.061071676000000005,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_25"
+      ],
+      "new_calls": 38295,
+      "new_own": 0.061071676000000005,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.050530675000000004,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_14"
+      ],
+      "new_calls": 36669,
+      "new_own": 0.050530675000000004,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.044209988000000006,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_3"
+      ],
+      "new_calls": 31658,
+      "new_own": 0.044209988000000006,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.040192228,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_5"
+      ],
+      "new_calls": 26726,
+      "new_own": 0.040192228,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.039698978,
+      "function": [
+        "@source/tests/hia_independent_vm.py",
+        115,
+        "active"
+      ],
+      "new_calls": 38817,
+      "new_own": 0.039698978,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.015443763999999999,
+      "function": [
+        "@source/hepta/hia_opcodes.py",
+        253,
+        "scalar_value_valid"
+      ],
+      "new_calls": 822569,
+      "new_own": 0.205999495,
+      "old_calls": 822569,
+      "old_own": 0.190555731
+    },
+    {
+      "delta_own": 0.009598759000000012,
+      "function": [
+        "@source/hepta/hia_program.py",
+        92,
+        "scalar_value_valid"
+      ],
+      "new_calls": 822569,
+      "new_own": 0.12565890700000001,
+      "old_calls": 822569,
+      "old_own": 0.116060148
+    },
+    {
+      "delta_own": 0.008042112000000004,
+      "function": [
+        "~",
+        0,
+        "<built-in method builtins.len>"
+      ],
+      "new_calls": 1821063,
+      "new_own": 0.11185777100000001,
+      "old_calls": 1821063,
+      "old_own": 0.103815659
+    },
+    {
+      "delta_own": 0.007959652000000001,
+      "function": [
+        "<explicit-prepared-vm-operation>",
+        1,
+        "_operation_metadata_26"
+      ],
+      "new_calls": 4932,
+      "new_own": 0.007959652000000001,
+      "old_calls": 0,
+      "old_own": 0
+    },
+    {
+      "delta_own": 0.007498792,
+      "function": [
+        "@source/hepta/hia_program_runtime_dispatch.py",
+        117,
+        "<genexpr>"
+      ],
+      "new_calls": 1240,
+      "new_own": 0.008534811,
+      "old_calls": 1240,
+      "old_own": 0.001036019
+    },
+    {
+      "delta_own": 0.006270449999999997,
+      "function": [
+        "@source/hepta/hia_program_runtime.py",
+        83,
+        "_underlying"
+      ],
+      "new_calls": 115635,
+      "new_own": 0.086391375,
+      "old_calls": 115635,
+      "old_own": 0.08012092500000001
+    },
+    {
+      "delta_own": 0.005886215,
+      "function": [
+        "@source/hepta/hia_program_runtime.py",
+        95,
+        "_wrap"
+      ],
+      "new_calls": 328527,
+      "new_own": 0.08031200200000001,
+      "old_calls": 328527,
+      "old_own": 0.07442578700000001
+    },
+    {
+      "delta_own": 0.004163587999999996,
+      "function": [
+        "@source/hepta/hia_program_runtime.py",
+        130,
+        "tick"
+      ],
+      "new_calls": 1100861,
+      "new_own": 0.083568287,
+      "old_calls": 1100861,
+      "old_own": 0.07940469900000001
+    }
+  ],
+  "new_functions": 468,
+  "new_wall_ns": "3372728488",
+  "old_functions": 455,
+  "old_wall_ns": "2617077987",
+  "original49_qualified": false,
+  "raw_observation_pin": {
+    "bytes": 97815,
+    "git_blob": "db37846d72109a914470c1d9444a702cd28ea279",
+    "sha256": "d89c987dcc2e2157295461db035c3c41e67f812f71bd303370361b823ef06ed7"
+  },
+  "wall_ratio_new_over_old": 1.2887382434736745,
+  "whole_raw_observations_equal": true
+}

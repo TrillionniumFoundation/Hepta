@@ -1,0 +1,58 @@
+{
+  "exact_profile_argv_matches": [],
+  "observed_at_ns": "1796430065955477777",
+  "paths_after": {
+    "/home/alex/.local/state/hepta-runtime-mac-worker/jobs/1a24391a2dd-e37d-c53a": {
+      "exists": false
+    },
+    "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v2-profile-a0c846c577cc-v1/evidence": {
+      "exists": false
+    },
+    "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v2-profile-a0c846c577cc-v1/evidence/controller-report.json": {
+      "exists": false
+    }
+  },
+  "paths_before": {
+    "/home/alex/.local/state/hepta-runtime-mac-worker/jobs/1a24391a2dd-e37d-c53a": {
+      "exists": false
+    },
+    "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v2-profile-a0c846c577cc-v1/evidence": {
+      "exists": false
+    },
+    "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v2-profile-a0c846c577cc-v1/evidence/controller-report.json": {
+      "exists": false
+    }
+  },
+  "qualification_executed_by_probe": false,
+  "schema": "hepta.reference-profile.unknown-launch-readback.v1",
+  "systemd": [
+    {
+      "command": [
+        "/usr/bin/systemctl",
+        "show",
+        "hepta-runtime-job-1a24391a2dd-e37d-c53a",
+        "--property=LoadState,ActiveState,SubState,MainPID,ExecMainPID,ExecMainStatus,Result"
+      ],
+      "elapsed_seconds": 0.005751276039518416,
+      "returncode": 0,
+      "scope": "system",
+      "stderr": "",
+      "stdout": "LoadState=not-found\nActiveState=inactive\nSubState=dead\nMainPID=0\nResult=success\nExecMainPID=0\nExecMainStatus=0\n"
+    },
+    {
+      "command": [
+        "/usr/bin/systemctl",
+        "--user",
+        "show",
+        "hepta-runtime-job-1a24391a2dd-e37d-c53a",
+        "--property=LoadState,ActiveState,SubState,MainPID,ExecMainPID,ExecMainStatus,Result"
+      ],
+      "elapsed_seconds": 0.0059531619772315025,
+      "returncode": 0,
+      "scope": "user",
+      "stderr": "",
+      "stdout": "LoadState=not-found\nActiveState=inactive\nSubState=dead\nMainPID=0\nResult=success\nExecMainPID=0\nExecMainStatus=0\n"
+    }
+  ],
+  "unit": "hepta-runtime-job-1a24391a2dd-e37d-c53a"
+}
