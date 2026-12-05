@@ -1,0 +1,41 @@
+{
+  "schema": "hepta.audit.existing-proof-source-data-relation-gap.v1",
+  "actual_base": "8b284fb584bf9c414b509a1511430e924aed9137",
+  "existing_delta": {
+    "scope": "READONLY_ORIGINAL_GIT_SOURCE_DATA_ONLY",
+    "before": {
+      "ref": "2b6fe52fb65cd923f339559fe0445e9c2b0be510",
+      "bytes": 24953,
+      "sha256": "cb958dfdac9ae83b421a55c34109247dbda64af85171525969da55ad3a6d1f03"
+    },
+    "after": {
+      "ref": "8b284fb584bf9c414b509a1511430e924aed9137",
+      "bytes": 25975,
+      "sha256": "b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb"
+    },
+    "insertion": {
+      "offset": 23578,
+      "bytes": 1022,
+      "sha256": "85afd13625dbe7cb929dbfdc20737cb1d301fc852e626b2ca4a7d732d2893f90",
+      "text": "    def test_cached_checker_selection_cannot_be_substituted(self):\n        candidate = self.prepare()\n        self.session.verify(candidate)\n        recorded = self.last_verification_call()\n        changed = deepcopy(recorded[\"response\"])\n        changed[\"result\"][\"checks\"][0][\"checker\"][\"native_selection_sha256\"] = \"0\" * 64\n        self.replace_cached_response(changed)\n        result = self.reject(\"hia_verify\", recorded[\"arguments\"])\n        self.assertEqual(result[\"error\"][\"code\"], \"E_HIA_PROOF_SCOPE\")\n\n    def test_cached_checker_requires_its_original_native_selection(self):\n        candidate = self.prepare()\n        self.session.verify(candidate)\n        recorded = self.last_verification_call()\n        changed = deepcopy(recorded[\"response\"])\n        del changed[\"result\"][\"checks\"][0][\"checker\"][\"native_selection_sha256\"]\n        self.replace_cached_response(changed)\n        result = self.reject(\"hia_verify\", recorded[\"arguments\"])\n        self.assertEqual(result[\"error\"][\"code\"], \"E_HIA_PROOF_SCOPE\")\n\n"
+    },
+    "complete_inverse_and_forward_equal": true,
+    "new_execution": false,
+    "source_modification": false
+  },
+  "existing_helper": {
+    "path": "tools/hia_agent_proof_source_history.py",
+    "bytes": 4000,
+    "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7",
+    "raw_source": "\"\"\"Exact additive proof-caller source relation; no test executes here.\n\nThe physical caller retains its two native-checker selection counterexamples.\nOnly a separately labelled historical source view removes their exact bytes.\nExisting caller inventories, fixed fixtures and execution budgets stay intact.\n\"\"\"\nfrom hashlib import sha256\nfrom pathlib import Path\n\nSELF = \"tools/hia_agent_proof_source_history.py\"\nCALLER = \"tests/test_hia_agent_native_proof_contract.py\"\nCURRENT = {\"bytes\": 25975,\n           \"sha256\": \"b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb\"}\nPRIOR = {\"bytes\": 24953,\n         \"sha256\": \"cb958dfdac9ae83b421a55c34109247dbda64af85171525969da55ad3a6d1f03\"}\nADDED_METHODS = (\n    \"test_cached_checker_selection_cannot_be_substituted\",\n    \"test_cached_checker_requires_its_original_native_selection\",\n)\nINSERT_OFFSET = 23578\nANCHOR = \"    def test_cached_valid_shape_cannot_change_the_retained_checker_conclusion(self):\\n\".encode(\"ascii\")\nADDITION = \"    def test_cached_checker_selection_cannot_be_substituted(self):\\n        candidate = self.prepare()\\n        self.session.verify(candidate)\\n        recorded = self.last_verification_call()\\n        changed = deepcopy(recorded[\\\"response\\\"])\\n        changed[\\\"result\\\"][\\\"checks\\\"][0][\\\"checker\\\"][\\\"native_selection_sha256\\\"] = \\\"0\\\" * 64\\n        self.replace_cached_response(changed)\\n        result = self.reject(\\\"hia_verify\\\", recorded[\\\"arguments\\\"])\\n        self.assertEqual(result[\\\"error\\\"][\\\"code\\\"], \\\"E_HIA_PROOF_SCOPE\\\")\\n\\n    def test_cached_checker_requires_its_original_native_selection(self):\\n        candidate = self.prepare()\\n        self.session.verify(candidate)\\n        recorded = self.last_verification_call()\\n        changed = deepcopy(recorded[\\\"response\\\"])\\n        del changed[\\\"result\\\"][\\\"checks\\\"][0][\\\"checker\\\"][\\\"native_selection_sha256\\\"]\\n        self.replace_cached_response(changed)\\n        result = self.reject(\\\"hia_verify\\\", recorded[\\\"arguments\\\"])\\n        self.assertEqual(result[\\\"error\\\"][\\\"code\\\"], \\\"E_HIA_PROOF_SCOPE\\\")\\n\\n\".encode(\"ascii\")\n_EXECUTED_PATH = Path(__file__)\n_EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()\n\n\ndef pin(raw):\n    if type(raw) is not bytes:\n        raise ValueError(\"proof caller relation requires exact bytes\")\n    return {\"bytes\": len(raw), \"sha256\": sha256(raw).hexdigest()}\n\n\ndef verify_executed_source(raw):\n    if (type(raw) is not bytes or raw != _EXECUTED_SOURCE\n            or _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE):\n        raise ValueError(\"proof caller imported another complete source relation\")\n\n\ndef predecessor(raw):\n    if pin(raw) != CURRENT:\n        raise ValueError(\"proof caller current complete module differs\")\n    end = INSERT_OFFSET + len(ADDITION)\n    if (len(ADDITION) != 1022 or raw[INSERT_OFFSET:end] != ADDITION\n            or not raw[end:].startswith(ANCHOR)\n            or raw.count(ADDITION) != 1):\n        raise ValueError(\"proof caller exact two-method addition differs\")\n    prior = raw[:INSERT_OFFSET] + raw[end:]\n    if pin(prior) != PRIOR or not prior[INSERT_OFFSET:].startswith(ANCHOR):\n        raise ValueError(\"proof caller inverse did not restore the complete prior module\")\n    if prior[:INSERT_OFFSET] + ADDITION + prior[INSERT_OFFSET:] != raw:\n        raise ValueError(\"proof caller forward replay differs from the complete current module\")\n    return prior, {\n        \"schema\": \"hepta.hia.agent-proof-caller-source-relation.v1\",\n        \"path\": CALLER, \"physical_current\": dict(CURRENT),\n        \"complete_predecessor\": dict(PRIOR),\n        \"exact_additional_test_methods\": list(ADDED_METHODS),\n        \"additional_test_bytes\": len(ADDITION),\n        \"complete_inverse_and_forward_replay_verified\": True,\n        \"all_preexisting_source_bytes_retained\": True,\n        \"physical_capture_rewritten\": False,\n        \"prior_projection_is_physical_source\": False,\n        \"current_product_execution_qualified\": False,\n        \"whole_native_stack_qualified\": False,\n    }\n"
+  },
+  "finding": "The actual retained Fixture path omitted an existing pure byte-history relation already used by current-source generation. The final complete-domain check rejects actual25975 against fixed24953.",
+  "unchanged_requirements": [
+    "physical current proof test bytes remain25975",
+    "fixed fixture187588 unchanged",
+    "existing eight source successor table unchanged",
+    "unknown source bytes rejected",
+    "actual Fixture must capture/bind/recheck executed source helper"
+  ],
+  "scope": "Source-data relation repair only; no proof-test execution, frozen proof author or native proof qualification."
+}

@@ -1,0 +1,2790 @@
+{
+  "schema": "hepta.audit.observer812.independent-original-qualification-publication.v1",
+  "source": {
+    "head": "81296b07a500410d01c601d07c29b831d2cb5e88",
+    "tree": "31e9ae1fd2ae74610fccf889821f2f0ad4fbdb18",
+    "sole_parent": "847c75c1343d99a6d24890ab8a34df1973c3431a",
+    "branch": "qualification/hia-private-observer-rejected-capture-cold-20261205-b97a4df5"
+  },
+  "direct_source_changes": [
+    {
+      "path": ".github/workflows/hia-private-observer-original-cold.yml",
+      "before": {
+        "bytes": 15386,
+        "sha256": "7925183fdff0e3789e5a4cea310ca5ef8606bcfb40507faf62e90bd530156fe3",
+        "git_blob": "cb3f93bafab4a081438306fe0ac8612c4fbfda12",
+        "mode": 420
+      },
+      "after": {
+        "bytes": 15484,
+        "sha256": "57879aca67748153e914c6340b5ce8be7f1194e75a999a93ca05d77f1f398dc8",
+        "git_blob": "16ccf07252a3b17499324d7b18142ca32774b172",
+        "mode": 420
+      },
+      "edits": [
+        {
+          "label": "one independent new exact qualification branch",
+          "before": "branches: ['qualification/hia-private-observer-original-cold-20261205-b97a4df5-v2']",
+          "after": "branches: ['qualification/hia-private-observer-rejected-capture-cold-20261205-b97a4df5']"
+        },
+        {
+          "label": "complete current reader full SHA",
+          "before": "assert len(raw) == 71919 and hashlib.sha256(raw).hexdigest() == \"b9db9ce9de2c10a177edf1f6f2a3e2df6c08d3637eaaab6adf9449ecf04280aa\"",
+          "after": "assert len(raw) == 71919 and hashlib.sha256(raw).hexdigest() == \"e68a461af07aa23ec4577fd0de26bcd61a8a5d49e17bb705daec7ddc4ea071db\""
+        },
+        {
+          "label": "complete current reader Git blob",
+          "before": "assert hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest() == \"9cc5b3d939550c578b7376e96f1d98f4d5880161\"",
+          "after": "assert hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest() == \"c3ae25356ffd5c0bfd60d1554173105a8f9d0a53\""
+        },
+        {
+          "label": "preserve original771e HOLD explicitly in independent run outcomes",
+          "before": "                 \"old_6ed_trace_status\":\"HOLD\",\"absolute_proof\":False}",
+          "after": "                 \"old_6ed_trace_status\":\"HOLD\",\"old_771e_observation_status\":\"HOLD\",\n                 \"new_source_tuple_qualification\":True,\"absolute_proof\":False}"
+        }
+      ],
+      "actual_git_whole_before_verified": true
+    },
+    {
+      "path": "tests/fixtures/hia_private_observer_original_cold.py",
+      "before": {
+        "bytes": 71919,
+        "sha256": "b9db9ce9de2c10a177edf1f6f2a3e2df6c08d3637eaaab6adf9449ecf04280aa",
+        "git_blob": "9cc5b3d939550c578b7376e96f1d98f4d5880161",
+        "mode": 420
+      },
+      "after": {
+        "bytes": 71919,
+        "sha256": "e68a461af07aa23ec4577fd0de26bcd61a8a5d49e17bb705daec7ddc4ea071db",
+        "git_blob": "c3ae25356ffd5c0bfd60d1554173105a8f9d0a53",
+        "mode": 420
+      },
+      "edits": [
+        {
+          "label": "exact new source-controls parent, no ancestor generalization",
+          "before": "PARENT = \"5365a862680485918c7b411906d2d47756de8b50\"",
+          "after": "PARENT = \"847c75c1343d99a6d24890ab8a34df1973c3431a\""
+        },
+        {
+          "label": "full actual847 tests/fixtures/hia_native_trace_privileges.py",
+          "before": "    \"tests/fixtures/hia_native_trace_privileges.py\": {\n        \"bytes\": 20975,\n        \"sha256\": \"36beb591d5fb93425656d5ed58e6591ae54f1ecb6b35eb2994596860fcdb0b9a\",\n        \"git_blob\": \"812c4c03f7ff33088c0c89d6475cfd8e3cb3caa9\",\n        \"mode\": 420\n    },",
+          "after": "    \"tests/fixtures/hia_native_trace_privileges.py\": {\n        \"bytes\": 21279,\n        \"sha256\": \"6d8d73ea5502d15abd39d33e3f227ea649621995381ae523a56b677af8c12ba0\",\n        \"git_blob\": \"fa65b2ec69ddf234df4ba5fc39a1422eed784308\",\n        \"mode\": 420\n    },"
+        },
+        {
+          "label": "full actual847 tests/hia_native_execution_trace.py",
+          "before": "    \"tests/hia_native_execution_trace.py\": {\n        \"bytes\": 22247,\n        \"sha256\": \"8cc000f38f09689b9ea4e1ea23781eeb4fd5f2bf51ad0382288acb85eb7d2b27\",\n        \"git_blob\": \"8638f133a72c2b267742d5cf0f6cd57a01fb4fc6\",\n        \"mode\": 420\n    },",
+          "after": "    \"tests/hia_native_execution_trace.py\": {\n        \"bytes\": 24884,\n        \"sha256\": \"0860802c5b7635e2a93d2b7531868b2709ab2dea7605d16ffdcb8c5572b1cb18\",\n        \"git_blob\": \"c6309ebce22b85a1d2cb736a41b1d88ff3ebc64c\",\n        \"mode\": 420\n    },"
+        },
+        {
+          "label": "full actual847 tests/test_hia_native_execution_trace.py",
+          "before": "    \"tests/test_hia_native_execution_trace.py\": {\n        \"bytes\": 31844,\n        \"sha256\": \"6881ae877d5568703761cc4771d9456b80b3fc11c01c63dc1b7fb36ca8161574\",\n        \"git_blob\": \"edd5b42199b34ed5b5f2eb1ae34582bb6ce62b81\",\n        \"mode\": 420\n    }",
+          "after": "    \"tests/test_hia_native_execution_trace.py\": {\n        \"bytes\": 48967,\n        \"sha256\": \"02f522115f6834491313771769741a84654af3239e98d76c37e7ed268445dd53\",\n        \"git_blob\": \"1cde76abc52295f5d62f9ae5206734f8bc6ed655\",\n        \"mode\": 420\n    }"
+        }
+      ],
+      "actual_git_whole_before_verified": true
+    }
+  ],
+  "exact_actual_tree_only_two_additions": true,
+  "trigger_review": {
+    "parent": "847c75c1343d99a6d24890ab8a34df1973c3431a",
+    "tree": "8520e25e2ea0dc0a5503c4444e06bcc94a59ebb6",
+    "actual413_workflows_whole_blob_pins_equal": true,
+    "new_branch": "qualification/hia-private-observer-rejected-capture-cold-20261205-b97a4df5",
+    "changed_paths": [
+      ".github/workflows/hia-private-observer-original-cold.yml",
+      "tests/fixtures/hia_private_observer_original_cold.py"
+    ],
+    "existing_413_eligible": [],
+    "original_412_review": [
+      {
+        "path": ".github/workflows/audit-anchor-publisher-final-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/ci.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/cloud-compute.yml",
+        "eligible": false,
+        "branch_matched": true,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-audit-anchor-publish-controls.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-anchor-publish-inspect.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-anchor-publish-physical-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-anchor-publish-physical.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-anchor-publish-producer.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-anchor-publish-read-v4.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-anchor-publish-read-v5.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-anchor-publish-reader.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-anchor-publish-source.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-json-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-json-format.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-json-qualify.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-pinned-anchor-diagnosis-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-pinned-anchor-independent-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-pinned-anchor-inspection-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-pinned-anchor-inspection-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-pinned-anchor-proof-index-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-pinned-anchor-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-pinned-anchor-recovery-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-pinned-anchor-recovery-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-pinned-anchor-source.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-record-callable-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-record-callable-independent.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-record-callable-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-record-callable.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-record-controls-inspection.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-record-io-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-record-io-inspect.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-record-libc-inspection.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-retention-archive-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-retention-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-retention-format.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-retention-native.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-retention-read-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-storage-independent.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-storage-preflight.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-storage-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-audit-storage-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-authority102-joint.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-authority102-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-batch-private.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-batch-public-complete.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-batch-sdk-reference.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-bellman-byte-access-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-bellman-call-original.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-bellman-call-qualified.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-bellman-caller-evidence-export.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-bellman-candidate.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-bellman-params-original.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-bellman-port-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-bellman-public-reference.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-bellman-result.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-bellman-worker-original.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-bellman-worker-qualified.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-bellman-worker.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-base64-author-6780-20261117.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-base64-qualify.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-base64-source-check.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-base64-uploaded.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-call-plan-archive-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-call-plan-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-call-plan-qualify.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-call-plan-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-entropy-actual.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-entropy-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-entropy-build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-entropy-independent.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-entropy-private-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-entropy-private-independent-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-entropy-private-independent-fixed-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-entropy-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-error-author-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-error-qualification-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-error-uploaded-read-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-params-archive.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-params-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-params-qualify.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-params-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-at-author-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-at-build-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-at-uploaded-read-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-at-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-body-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-body-uploaded-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-body-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-callable-build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-orphans-actual.yml",
+        "eligible": false,
+        "reason": "no_push"
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-orphans-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-orphans-build-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-orphans-diagnostic.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-orphans-native-build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-orphans-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-orphans-uploaded-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-read-stdio-read67-build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-remote-helper-author-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-remote-helper-leaf-build-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-root-archive-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-root-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-root-continuation.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-root-pure-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-root-qualify.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-write-actual-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-write-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-write-build-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-write-trace-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-binary-write-uploaded-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-catalog-policy-native.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-catalog-target-candidate.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-common-native-integration.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-complete-error-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-complete-error-build-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-completed-evidence-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-context-protocol.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-current-native-agent-controls.yml",
+        "eligible": false,
+        "branch_matched": true,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-current-native-campaign.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-current-rust-native-campaign-controls.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-current-rust-native-campaign.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-current-rust-native-consumer-controls.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-current-rust-native-release.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-diagnostics-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-engine-layout-archive.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-engine-layout-native.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-info-at-actual.yml",
+        "eligible": false,
+        "reason": "no_push"
+      },
+      {
+        "path": ".github/workflows/hia-file-info-at-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-info-at-build-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-info-at-native-build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-info-at-read67-build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-info-at-recovery-uploaded-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-info-at-retained-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-info-read67-actual.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-info-read67-uploaded-read-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-metadata-actual.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-metadata-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-metadata-build-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-metadata-domain-source.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-metadata-native-build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-metadata-platform.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-metadata-uploaded-one.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-file-metadata-uploaded-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-get-info-handshake-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-get-info-target-candidate.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-historical-source-custody.yml",
+        "eligible": false,
+        "branch_matched": true,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-historical-workflow-source.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-historical58-current111-source-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-historical58-sparse111-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-historical58-sparse111.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-history99-independent.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-history99-index.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-history99-inspect.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-history99-pending-controls.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-info-read-first-stat-fixture.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-info-read67-actual-fault.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-info-read67-continuation.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-info-read67-fault-boundary.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-info-read67-partial-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-installed-final-uploaded-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-installed-public-jobs-controls.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-literal-error-actual-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-literal-error-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-literal-error-build-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-literal-error-uploaded-read-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-local-text-body-native.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-migration-target.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-body-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-body-codec-native.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-body-codec-reserved-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-body-native-build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-filesystem-actual.yml",
+        "eligible": false,
+        "reason": "no_push"
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-filesystem-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-filesystem-uploaded-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-fs-inputs.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-utf8-actual.yml",
+        "eligible": false,
+        "reason": "no_push"
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-utf8-author.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-utf8-independent.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-multi-read-utf8-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-controls-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-final-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-inspect-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-inspection-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-lock-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-physical-diagnostic-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-physical-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-physical-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-producer.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-reader-diagnostic-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-reader-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-reader-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-fingerprint-source.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-actual-fd3-remaining-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-actual-fd3-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-actual-recovery-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-actual-recovery-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-actual-recovery-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-actual-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-closed-fd3-remaining-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-closed-fd3-uploaded-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-closed-fd3-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-fd3-inventory-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-fd3-uploaded-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-lifecycle-distinct-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-lifecycle-read-diag-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-lifecycle-read-diag-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-native-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-native-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-native-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-original-fd3-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-original-recovery-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-original-recovery-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-original-recovery-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-original-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-original-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-versions-source-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-engineering-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-fixed8-source-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-fixed9-source-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-native-source-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-native-source-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-native-source-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-inspect-v4.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-reader-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-reader-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-reader-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-reader-v4.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-reader-v5.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-semantic-v4.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-source-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-source-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-uploaded-read-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-wide-inspect-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-wide-inspect-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-namespace-watcher-wide-inspect.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-native-aggregate-evidence-export.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-native-aggregate-f3-inspection.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-native-aggregate-report-export.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-native-helper-contract.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-native-retirement-export.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-native-terminal-projection-controls.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-ninth-candidate.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-original-state-evidence-export.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-parent-directory-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-parent-directory-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-parent-directory-build-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-parent-directory-continued-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-parent-directory-diagnostic-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-parent-directory-diagnostic-fixed-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-parent-directory-uploaded-read-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-path-error-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-path-error-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-path-error-uploaded-read-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-public-authority.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-public-connection-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-public-constructor-candidate.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-public-current.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-public-eleven-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-public-nine-candidate.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-public-task-pump-v4.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-public-task-pump-v5.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-public-transport-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication-default124-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-publication-install124-source-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication-worker-author-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication-worker-build-proof-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication-worker-lifecycle-failure-read-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication-worker-lifecycle-proof-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication-worker-lifecycle-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication-worker-native-build-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication-worker-read-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication124-ordinary-upload-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publication124-ordinary-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publish-at-actual-6780-20261117.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publish-at-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publish-at-author-complete-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publish-at-author-fixed-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publish-at-build-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publish-at-continued-6780-20261117.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publish-at-independent-6780-20261117.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publish-at-independent-fixed-6780-20261117.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publish-at-source-preflight-6780-20261117.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-publisher-async-domain-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-publisher-async-proof-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-publisher-async-reference-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-publisher-tokio-source-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-bytes-actual-v2-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-bytes-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-bytes-author-v2-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-bytes-build-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-bytes-build-v2-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-bytes-uploaded-v2-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-items-actual-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-items-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-items-native-build-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-items-uploaded-read-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-value-actual-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-value-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-value-boundary-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-value-boundary-uploaded-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-value-build-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-value-original-error-profile-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-value-original-high-profile-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-value-original-profile-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-python-json-value-uploaded-read-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-runtime-bellman.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-runtime-canonical-group.yml",
+        "eligible": false,
+        "reason": "no_push"
+      },
+      {
+        "path": ".github/workflows/hia-runtime-canonical-target.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-runtime-native.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-runtime-original-shard.yml",
+        "eligible": false,
+        "reason": "no_push"
+      },
+      {
+        "path": ".github/workflows/hia-runtime-shell-process.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-runtime-shell.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-scope-span-inspect-r3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-scope-span-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-sdk-request-tasks.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-sdk-target-candidate.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-sdk-task-queue.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-source-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-child-author-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-complete-readback-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-initial-readback-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-installed-pure-completion-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-installed-pure-diagnosis.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-lifecycle-build-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-lifecycle-probes-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-lifecycle-remaining-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-native-owner-build-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-original-custody-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-ssh-original-custody-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-ssh-physical-final-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-physical-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-production-build-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-production-uploaded-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-remaining-uploaded-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-ssh-runtime-policy-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-stdio-read67-first-actual.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-stdio-read67-observer-preflight.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-stdio-read67-observer-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-stdio-read67-proof-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-stdio-read67-uploaded-recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-structured-error-author-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-structured-error-author-corrected-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-structured-error-diagnostic-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-structured-error-qualify-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-structured-error-qualify-corrected-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-structured-error-uploaded-read-6780.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-task-pump-v4-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-task-pump-v5-readback-r2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-task-pump-v5-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-local-candidate.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-body-failure-read.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-body-proof-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-body-reader-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-callable-archive-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-callable-build-failure-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-callable-build-failure-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-callable-build-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-callable-capture-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-callable-readback-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-controller-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-controller-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-controller-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-controller-v4.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-controller-v5.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-diagnose-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-independent-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-read-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-read-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-read-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-review-v4.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-review-v5.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-review-v6.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-gateway-v3.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-graph-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-graph-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-authors-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-build-read-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-diagnostic-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-domain-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-final-read-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-graph-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-graph-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-recovery-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-reference-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-reference-v2.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publication-public-source-export-v1.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-text-publisher-body-build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publisher-body-qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publisher-typed-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-text-publisher-typed.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/hia-v17-failure-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-v18-failure-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia-v19-state-failure-readback.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia_binary_read_stdio_build.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia_binary_read_stdio_diagnostic.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia_binary_read_stdio_qualification.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia_binary_read_stdio_recovery.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/hia_binary_read_stdio_uploaded.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/operator-parity.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/rea-browser-real.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/rea-crosshost-preview.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/rea-gdb-real.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/rea-ghidra-real.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/rea-real-apk.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/rea-reference.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": false
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "eligible": false,
+        "reason": "no_push"
+      },
+      {
+        "path": ".github/workflows/repository-hygiene.yml",
+        "eligible": false,
+        "branch_matched": false,
+        "paths_matched": true
+      },
+      {
+        "path": ".github/workflows/runtime-capacity-shadow.yml",
+        "eligible": false,
+        "reason": "no_push"
+      }
+    ],
+    "prior_413th_exact_branch_excluded": true,
+    "new_414th_only_exact_branch": true,
+    "default_main": "0d6496483b0119bc8a55ee08779ac4e4d4ec0366",
+    "default_14_workflows_full_review_reused_unchanged": true,
+    "old_original_cold_budget_and_existing_privileged_observer_only": true
+  },
+  "original_ci": {
+    "jobs": [
+      {
+        "id": 145522858733,
+        "name": "original-cold-observation",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47472098900,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout the actual independently reviewed Runtime candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Install the original qualification Python",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Create fresh evidence and bind the full independent reader",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Select the original actual source tuple without changing selectors",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Checkout the unchanged original F",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Checkout the unchanged real direct-child D",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify original selectors, complete source identities and new data-only controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Stage the complete original source and seven-root distribution",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Install only the external observation and capability utilities",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Prepare one complete pinned private tracer under the unchanged lease helper",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Reconstruct the original seven roots with required private external observation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Run every original cold phase and fault under unchanged 180 plus 3 and observer360",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Read all original reports, physical evidence and six actual fault PID associations",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Always revoke the original private lease and retain any cleanup failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Preserve actual private path state after every setup or cleanup outcome",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Independently read capability removal and terminal complete source/output identity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Preserve all original stage outcomes without converting failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Retain bounded original external observations and complete selected phase journals",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Retain the complete original native source, products and raw evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Post Checkout the unchanged real direct-child D",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 37
+          },
+          {
+            "name": "Post Checkout the unchanged original F",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 38
+          },
+          {
+            "name": "Post Install the original qualification Python",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 39
+          },
+          {
+            "name": "Post Checkout the actual independently reviewed Runtime candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 40
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 41
+          }
+        ]
+      }
+    ]
+  },
+  "original_artifacts": {
+    "artifacts": [
+      {
+        "id": 15911504254,
+        "name": "hia-private-observer-review-81296b07a500410d01c601d07c29b831d2cb5e88-1",
+        "size_in_bytes": 6937079,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/15911504254",
+        "archive_download_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/15911504254/zip",
+        "expired": false,
+        "created_at": "2026-12-05T03:20:26Z",
+        "expires_at": "2026-12-19T03:20:24Z",
+        "updated_at": "2026-12-05T03:20:26Z",
+        "digest": "sha256:462d7b77d6ddb55df40605e1f06bc4293cc17e20cca9f95d713212d8032f66cc",
+        "workflow_run": {
+          "id": 47472098900,
+          "repository_id": 1400900949,
+          "head_repository_id": 1400900949,
+          "head_branch": "qualification/hia-private-observer-rejected-capture-cold-20261205-b97a4df5",
+          "head_sha": "81296b07a500410d01c601d07c29b831d2cb5e88"
+        }
+      },
+      {
+        "id": 15911404579,
+        "name": "hia-private-observer-full-81296b07a500410d01c601d07c29b831d2cb5e88-1",
+        "size_in_bytes": 474065319,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/15911404579",
+        "archive_download_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/15911404579/zip",
+        "expired": false,
+        "created_at": "2026-12-05T03:21:24Z",
+        "expires_at": "2026-12-12T03:20:26Z",
+        "updated_at": "2026-12-05T03:21:24Z",
+        "digest": "sha256:29fc91fc087796ca0f43aea3b580623a62314f8fdf643d0131fbf7ecdfcda8b7",
+        "workflow_run": {
+          "id": 47472098900,
+          "repository_id": 1400900949,
+          "head_repository_id": 1400900949,
+          "head_branch": "qualification/hia-private-observer-rejected-capture-cold-20261205-b97a4df5",
+          "head_sha": "81296b07a500410d01c601d07c29b831d2cb5e88"
+        }
+      }
+    ]
+  },
+  "original_console": {
+    "bytes": 111358,
+    "sha256": "342a4893b8204a2eae21c633997e38b2630e893be5f70bcdc868fa1f36ae35f4"
+  },
+  "scope": {
+    "full_workflow_conclusion": "SUCCESS",
+    "original_raw_review_archive_readback_complete": false,
+    "old771e_failure_unchanged": true,
+    "old6ed_external_trace_hold_unchanged": true,
+    "current_ndu_or_stage2_compiler_qualified": false,
+    "whole_runtime_replacement": false,
+    "installed_mcp_qualification": false,
+    "absolute_proof": false
+  }
+}

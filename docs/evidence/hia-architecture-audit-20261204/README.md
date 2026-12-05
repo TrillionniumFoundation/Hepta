@@ -1,6 +1,6 @@
 # 审计证据索引
 
-最新结果：[2026-12-04 21:47 EST 快照](checkpoint-20261205-0247.md)。编译器第二阶段已由原作者双次正常生成并保持原资源上限；Core PR 形式化与独立运输成功，主原生及 Core source 步骤仍失败。771e 原观察器失败的37成员完整回读，具体采样子条件与 tracer 终止缺口继续开放。当前 NDU 注册和来源闭包、实际安装 MCP 与平台门继续推进。较早 [20:00 EST 快照](checkpoint-20261205-0100.md)完整保留。
+最新结果：[2026-12-04 23:19 EST 快照](checkpoint-20261205-0419.md)。第二阶段整合首次真实运行17项中15通过、2错误，已定位并正在修补既有来源关系漏接；原82及后置链尚未运行。812固定源码组合的独立外部观察资格成功，49原成员与六故障收据回读完成；Core042受限形式化通过，主原生180秒超时和Source失败继续保留。修补、实际后端资格、安装MCP与平台工作继续推进。[21:47 EST旧快照](checkpoint-20261205-0247.md)按原范围保留。
 
 较早已核结果见 [2026-12-04 15:55 EST 更新](checkpoint-20261204-2055.md)。[15:21 EST 记录](checkpoint-20261204-2021.md)作为较早快照保留；后续结果按各自提交与原任务解释。
 
@@ -8,6 +8,12 @@
 
 | 文件 | 内容与边界 |
 | --- | --- |
+| [checkpoint-20261205-0419.md](checkpoint-20261205-0419.md) | 当前原始结果：d467来源门失败与严格关系修补；812有限资格成功；形式化范围与主原生失败并列 |
+| [checkpoint-20261205-0419-inventory.json](checkpoint-20261205-0419-inventory.json) | 本次新增材料、索引和主报告更新的完整字节数与SHA256 |
+| [ndu-stage2-first-run-owner-original.json](ndu-stage2-first-run-owner-original.json) · [完整stdout](ndu-stage2-first-run-stdout.txt) · [启动终态](ndu-stage2-first-run-launch-and-terminal.json) | 原d467 17项15通过2错误，其余链未运行，原preseed前后完整一致 |
+| [ndu-existing-proof-source-history-gap.json](ndu-existing-proof-source-history-gap.json) · [82项静态范围](ndu-stage2-following82-static-scope.json) | 当前25975/旧24953的既有完整来源关系；证明测试文件仅作为数据，真实Fixture仍需严格绑定 |
+| [observer812-original-key20-members.json](observer812-original-key20-members.json) · [admission原片段](observer812-original-admission-readback.json) · [root复核](observer812-root-original-evidence-verification.json) | 原812 60阶段、六故障和撤销后final PASS，限定strace TCB，旧失败与当前新源码资格不继承 |
+| [core042ec-formal-original-key-members.json](core042ec-formal-original-key-members.json) · [完整回读](core042ec-formal-original-readback-review.json) · [独立核对](root-independent-original-evidence-verification.json) | 原受限3例15查询成功；原PR主native180秒超时另列 |
 | [checkpoint-20261205-0247.md](checkpoint-20261205-0247.md) | 21:47 EST 当前快照：第二阶段真实双生成成功；Core PR formal/运输成功与主原生/source 失败分别保留；观察器终止缺口继续开放 |
 | [checkpoint-20261205-0247-inventory.json](checkpoint-20261205-0247-inventory.json) | 本次全部新证据与索引的字节数和 SHA256；原 JSON 保留原始文本 |
 | [compiler-stage1-source-semantics-and-current-contract.json](compiler-stage1-source-semantics-and-current-contract.json) | c891 原失败、c978 八项语义通过和第二阶段真实 8129 操作；语义、原21、正常构造与 native 资格分别记录 |

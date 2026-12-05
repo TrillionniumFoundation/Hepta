@@ -1,0 +1,882 @@
+{
+  "schema": "hepta.audit.d467.following82.source-scope-review.v1",
+  "scope": "READ_ONLY_SOURCE_REVIEW_NOT_A_TEST_RUN_OR_EXECUTION_AUTHORIZATION",
+  "base": {
+    "commit": "8b284fb584bf9c414b509a1511430e924aed9137",
+    "tree": "cbb035d88910457f1ad2f663ae0efc75ef462cf1"
+  },
+  "original_job": {
+    "job_id": "1a24457c92f-e37d-d467",
+    "request_sha256": "7ed83525b0c11396dded9b7ea2f7f4611ab996d12e886d94cba09b12c902fb1b",
+    "idempotency_key": "audit-matching-stage2-ndu-normal-source-b97a4df5-v2-bf92e52e7316d36a",
+    "result": "FAILED",
+    "first_batch": {
+      "methods": 17,
+      "ok": 15,
+      "errors": 2
+    },
+    "following82_executed": false,
+    "evaluator_author_executed": false,
+    "normal_prepare_executed": false,
+    "original21_executed": false,
+    "post43_executed": false,
+    "qualification": false
+  },
+  "finding": {
+    "kind": "EXISTING_CURRENT_SOURCE_DIFFERS_FROM_FROZEN_RETAINED_DOMAIN",
+    "physical_path": "tests/test_hia_agent_native_proof_contract.py",
+    "physical_current": {
+      "bytes": 25975,
+      "sha256": "b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb",
+      "git_blob": "8de4d8a0f3d10dfaea8acb4f35e4aa557dec4339"
+    },
+    "expected_historical": {
+      "bytes": 24953,
+      "sha256": "cb958dfdac9ae83b421a55c34109247dbda64af85171525969da55ad3a6d1f03",
+      "git_blob": "2e2e8fd668e8db0032ee53a780f53c32ce05e238",
+      "physical_base_commit": "2b6fe52fb65cd923f339559fe0445e9c2b0be510",
+      "provenance": "Historical full bytes and blob independently reported by cold_cost_review; current source/helper and fixed fixture independently read here."
+    },
+    "fixed_fixture": {
+      "path": "tests/fixtures/hia_retained_caller_source_fixture_v1.json",
+      "bytes": 187588,
+      "sha256": "207947081d2fea9853b1310c16ee9be8adeda03b95ba0d41f71d44eca17ec975",
+      "git_blob": "863ac53f401d537e3cec0eaa93019fd4cb4ea993"
+    },
+    "domains_with_proof_data": [
+      "journal-callers",
+      "store-transaction"
+    ],
+    "physical_source_in_30_overlays": false,
+    "full_domain_assertion_remains_required": true,
+    "changing_two_new_tests_to_other_domains_would_not_cover_existing82": true,
+    "current_proof_methods_must_not_be_removed_or_disabled": true
+  },
+  "selected_controller": {
+    "path": "/home/qq/.cache/hia-audit/stage2-matching-source-controls-b97a4df5-v1.py",
+    "bytes": 9590,
+    "sha256": "8333b6a4705a921f398a9c348e1cd48486296fc64bc6585ffc3b39162a5c876c",
+    "mechanism": "Capture each explicitly named test module's complete source and origin; construct only cls(method_name) for exact IDs; run exactly that TestSuite; reject skips/expected failures or count drift.",
+    "source_lines": [
+      116,
+      159
+    ]
+  },
+  "selected_ids": [
+    "tests.test_hia_installed_resource_history.InstalledResourceHistoryTests.test_existing_component_entry_preserves_the_unchanged_shared_history",
+    "tests.test_hia_installed_resource_history.InstalledResourceHistoryTests.test_scoped_component_projection_restores_the_complete_old_reader",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_complete_current_reader_keeps_the_exact_bidirectional_predecessor",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_selected_foreign_root_retains_all_physical_sources_and_authorities",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_old_unknown_truncated_and_mutable_inputs_cannot_claim_the_new_relation",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_every_consumed_physical_input_rejects_missing_or_changed_bytes",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_physical_and_callback_views_cannot_form_a_mixed_source_group",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_every_source_byte_and_mode_is_rechecked_at_terminal",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_symlinks_hardlinks_and_parent_aliases_are_not_physical_inputs",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_final_callback_cannot_change_an_input_that_was_already_checked",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_executing_reader_origin_is_bound_and_rechecked",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_first_admission_rejects_source_changed_after_import",
+    "tests.test_hia_component_reader_source.ComponentReaderSourceTests.test_capture_aliases_and_scope_cannot_be_rewritten_after_admission",
+    "tests.test_hia_component_reader_successor_source.ComponentReaderSuccessorSourceTests.test_complete_retained_group_is_data_and_agrees_with_the_live_predecessor",
+    "tests.test_hia_component_reader_successor_source.ComponentReaderSuccessorSourceTests.test_exact_previous_component_and_each_partial_previous_authority_are_rejected",
+    "tests.test_hia_component_reader_successor_source.ComponentReaderSuccessorSourceTests.test_inline_relations_require_the_complete_exact_current_and_retained_group",
+    "tests.test_hia_component_reader_successor_source.ComponentReaderSuccessorSourceTests.test_each_recovered_authority_and_final_old_fixture_result_is_independently_pinned",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_complete_four_domains_keep_original_methods_and_explicit_false_qualification",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_unknown_domains_and_changed_or_missing_authority_precede_stage_creation",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_every_complete_current_source_rejects_missing_and_unknown_bytes",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_individually_historical_inputs_cannot_form_a_mixed_current_domain",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_leaf_parent_and_root_aliases_and_hardlinks_are_refused",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_captured_source_bytes_and_mode_are_reread_at_terminal",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_last_callback_cannot_change_an_earlier_source_after_its_read",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_private_bytes_mode_complete_file_and_directory_inventory_are_checked",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_private_hardlink_and_symlink_are_refused_and_failed_close_removes_stage",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_mutable_capture_aliases_are_refused_and_report_copies_cannot_grant_qualification",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_imported_reader_initial_drift_and_origin_redirection_are_refused",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_actual_relation_engine_origin_and_callback_bytes_are_bound",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_partial_root_entry_and_body_exceptions_restore_actual_objects",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_changed_active_root_is_refused_after_restoring_the_original_object",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_metadata_parent_replacement_is_refused_and_restores_the_actual_parent",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_metadata_partial_import_restores_current_modules_parent_aliases_and_all_62_ids",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_historical_metadata_body_exception_restores_current_plan_and_retains_false_flags",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_four_complete_entry_relations_restore_original_data_without_importing_test_modules",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_entry_relation_requires_every_physical_authority_and_the_complete_current_file",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_entry_relation_last_callback_modes_loaded_origins_and_scope_are_terminally_checked",
+    "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_entry_relation_unknown_scope_and_callback_forgery_cannot_substitute_physical_bytes",
+    "tests.test_hia_retained_control_reader_successor.RetainedControlReaderSuccessorTests.test_complete_reader_inverse_and_forward_keep_both_fixed_endpoints",
+    "tests.test_hia_retained_control_reader_successor.RetainedControlReaderSuccessorTests.test_actual_reader_bytes_modes_and_final_callback_remain_bound",
+    "tests.test_hia_retained_control_reader_successor.RetainedControlReaderSuccessorTests.test_relation_mutation_and_old_current_mixed_group_are_refused",
+    "tests.test_hia_caller_original_entry.UnifiedOriginal393ProjectionTests.test_complete_five_git_sources_are_only_projected_in_explicit_original_domain",
+    "tests.test_hia_caller_original_entry.UnifiedOriginal393ProjectionTests.test_unknown_truncated_missing_reverted_or_partial_source_group_refuses",
+    "tests.test_hia_caller_original_entry.UnifiedOriginal393ProjectionTests.test_all_original_authorities_and_complete_new_relation_are_required",
+    "tests.test_hia_caller_original_entry.UnifiedOriginal393ProjectionTests.test_all_sources_authorities_views_and_reviews_are_checked_after_consumption",
+    "tests.test_hia_caller_original_entry.UnifiedOriginal393ProjectionTests.test_component_terminal_callbacks_cannot_change_outer_sources_or_custody",
+    "tests.test_hia_caller_original_entry.CurrentRetainedCallerSuccessorTests.test_complete_eight_current_sources_replay_to_the_unchanged_retained_endpoints",
+    "tests.test_hia_caller_original_entry.CurrentRetainedCallerSuccessorTests.test_each_changed_missing_truncated_or_individually_reverted_successor_refuses",
+    "tests.test_hia_caller_original_entry.CurrentRetainedCallerSuccessorTests.test_all_eight_actual_sources_and_modes_remain_bound_after_projection",
+    "tests.test_hia_caller_original_entry.CurrentOriginal393SourceSuccessorTests.test_current_pair_and_bootstrap_retain_both_original_admission_layers",
+    "tests.test_hia_caller_original_entry.CurrentOriginal393SourceSuccessorTests.test_partial_reverted_pairs_and_every_changed_authority_are_refused",
+    "tests.test_hia_caller_original_entry.CurrentOriginal393SourceSuccessorTests.test_last_take_cannot_rewrite_an_earlier_physical_qualifier",
+    "tests.test_hia_caller_original_entry.CompleteScopedOriginal393ReaderTests.test_complete_three_file_group_replays_to_the_exact_v1_reader",
+    "tests.test_hia_caller_original_entry.CompleteScopedOriginal393ReaderTests.test_omitted_reverted_changed_or_truncated_reader_refuses_the_group",
+    "tests.test_hia_caller_original_entry.CompleteScopedOriginal393ReaderTests.test_all_three_physical_sources_and_modes_remain_bound_after_projection",
+    "tests.test_hia_caller_original_entry.CompleteScopedOriginal393ReaderTests.test_final_inverse_engine_callback_cannot_rewrite_the_captured_reader",
+    "tests.test_hia_slot_terminal_source_fixture.SlotTerminalSourceFixtureTests.test_complete_physical_sources_remain_distinct_from_fixed_comparison_data",
+    "tests.test_hia_slot_terminal_source_fixture.SlotTerminalSourceFixtureTests.test_changed_fixed_authority_and_mixed_complete_source_are_refused_before_staging",
+    "tests.test_hia_slot_terminal_source_fixture.SlotTerminalSourceFixtureTests.test_late_physical_and_private_changes_are_refused_and_report_copies_cannot_grant_a_pass",
+    "tests.test_hia_slot_worker_terminal.SlotWorkerTerminalSourceTests.test_00_complete_original_sources_and_denominators_are_retained",
+    "tests.test_hia_slot_worker_terminal.SlotWorkerTerminalSourceTests.test_01_source_splices_and_late_capture_changes_are_refused",
+    "tests.test_hia_slot_worker_terminal.SlotWorkerTerminalSourceTests.test_02_independent_terminal_reader_rejects_missing_identity_and_retry_claims",
+    "tests.test_hia_slot_worker_terminal.SlotWorkerTerminalSourceTests.test_03_observer_delegates_actual_error_objects_once_without_rewriting_custody",
+    "tests.test_hia_native_default_distribution.NativeRetainedCallerProjectionControls.test_original_reference_authorities_and_exact_predecessors_are_preserved",
+    "tests.test_hia_native_default_distribution.NativeRetainedCallerProjectionControls.test_every_consumed_physical_dependency_is_reread",
+    "tests.test_hia_native_default_distribution.NativeRetainedCallerProjectionControls.test_unknown_caller_bytes_and_changed_imported_reader_are_refused",
+    "tests.test_hia_scoped_evaluation_cold_admission.ScopedCurrentColdSourceTests.test_five_current_scopes_keep_every_id_budget_and_physical_capture",
+    "tests.test_hia_scoped_evaluation_cold_admission.ScopedCurrentColdSourceTests.test_every_actual_capture_rejects_missing_and_changed_independent_root_bytes",
+    "tests.test_hia_scoped_evaluation_cold_admission.ScopedCurrentColdSourceTests.test_actual_file_changes_after_first_read_are_refused_at_terminal",
+    "tests.test_hia_scoped_evaluation_cold_admission.ScopedCurrentColdSourceTests.test_declared_root_alias_uses_one_physical_capture_domain",
+    "tests.test_hia_scoped_evaluation_cold_admission.ScopedCurrentColdSourceTests.test_previous_admission_does_not_authorize_a_later_or_different_root",
+    "tests.test_hia_scoped_evaluation_cold_admission.ScopedEvaluationHistoricalViewTests.test_complete_original_methods_and_runtime_entry_bodies_are_identical",
+    "tests.test_hia_scoped_evaluation_cold_admission.ScopedEvaluationHistoricalViewTests.test_preparation_rejects_missing_and_tampered_captured_files_without_ambient_fallback",
+    "tests.test_hia_scoped_evaluation_cold_admission.ScopedEvaluationHistoricalViewTests.test_physical_and_historical_files_are_both_checked_after_use",
+    "tests.test_hia_scoped_evaluation_cold_admission.ScopedEvaluationHistoricalViewTests.test_import_time_reader_snapshot_rejects_disk_changes_before_first_use",
+    "tests.test_hia_scoped_evaluation_cold_admission.EvaluationCurrentColdSourceTests.test_actual_complete_inventory_keeps_physical_captures_and_all_original_counts",
+    "tests.test_hia_scoped_evaluation_cold_admission.EvaluationCurrentColdSourceTests.test_current_complete_evaluation_capture_rejects_late_physical_mutations",
+    "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged",
+    "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths",
+    "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource",
+    "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_every_actual_worker_asset_is_in_source_release_and_shared_identity",
+    "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_complete_source_binding_map_matches_each_actual_runtime_bridge"
+  ],
+  "module_scopes": [
+    {
+      "module": "tests.test_hia_installed_resource_history",
+      "count": 2,
+      "scope": "Two source predecessor/custody comparisons; imports component/installed source-history readers; no historical proof test module execution."
+    },
+    {
+      "module": "tests.test_hia_component_reader_source",
+      "count": 11,
+      "scope": "Physical source admission, original relation replay, terminal bytes/modes/origins and deliberate source-reader import mutation; imported executable is the source-data reader."
+    },
+    {
+      "module": "tests.test_hia_component_reader_successor_source",
+      "count": 4,
+      "scope": "Complete retained source groups and source-map inverse/forward comparisons; no retained product test methods."
+    },
+    {
+      "module": "tests.test_hia_retained_caller_source_fixture",
+      "count": 21,
+      "scope": "All four Fixture domains, private staged bytes, aliases/modes/capture and terminal integrity. Three tests enter historical metadata imports; separate metadata scope below."
+    },
+    {
+      "module": "tests.test_hia_retained_control_reader_successor",
+      "count": 3,
+      "scope": "Fixture source-domain inverse/forward and terminal integrity. Captured proof caller is bytes, not imported by these methods."
+    },
+    {
+      "module": "tests.test_hia_caller_original_entry",
+      "count": 15,
+      "scope": "Four explicitly selected TestCase classes, 15 methods. Calls original_source_view/source predecessors and source-custody checks; does not call run_original_class or execute its child-script string."
+    },
+    {
+      "module": "tests.test_hia_slot_terminal_source_fixture",
+      "count": 3,
+      "scope": "Private source fixtures and complete physical-vs-comparison data; late capture/mode/source failures."
+    },
+    {
+      "module": "tests.test_hia_slot_worker_terminal",
+      "count": 4,
+      "scope": "Source declaration and mocked terminal observation/error-object controls; no actual worker/native child."
+    },
+    {
+      "module": "tests.test_hia_native_default_distribution",
+      "count": 3,
+      "scope": "NativeRetainedCallerProjectionControls only: source data predecessor and terminal source reread; not package/install/cold methods from the same module."
+    },
+    {
+      "module": "tests.test_hia_scoped_evaluation_cold_admission",
+      "count": 11,
+      "scope": "Five scoped caller data admissions, historical source/body comparisons, and two evaluation-source admissions. No qualifier main or qualification subprocess is selected."
+    },
+    {
+      "module": "tests.test_hia_agent_installed_resources",
+      "count": 5,
+      "scope": "Source resource declarations, two isolated setup.py path-declaration function AST bodies, manifest/SOURCE_FILES registration, and existing runtime bridge source-identity observation. Distinguish imports/identity calculation from native execution."
+    }
+  ],
+  "class_inventory": [
+    {
+      "module": "tests.test_hia_installed_resource_history",
+      "class": "InstalledResourceHistoryTests",
+      "header": "class InstalledResourceHistoryTests(unittest.TestCase):",
+      "setups": []
+    },
+    {
+      "module": "tests.test_hia_component_reader_source",
+      "class": "ComponentReaderSourceTests",
+      "header": "class ComponentReaderSourceTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 20,
+          "text": "    def setUpClass(cls):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_component_reader_successor_source",
+      "class": "ComponentReaderSuccessorSourceTests",
+      "header": "class ComponentReaderSuccessorSourceTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 19,
+          "text": "    def setUpClass(cls):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_retained_caller_source_fixture",
+      "class": "RetainedCallerSourceFixtureTests",
+      "header": "class RetainedCallerSourceFixtureTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 39,
+          "text": "    def setUpClass(cls):"
+        },
+        {
+          "line": 51,
+          "text": "    def setUp(self):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_retained_control_reader_successor",
+      "class": "RetainedControlReaderSuccessorTests",
+      "header": "class RetainedControlReaderSuccessorTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 14,
+          "text": "    def setUpClass(cls):"
+        },
+        {
+          "line": 23,
+          "text": "    def setUp(self):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_caller_original_entry",
+      "class": "UnifiedOriginal393ProjectionTests",
+      "header": "class UnifiedOriginal393ProjectionTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 563,
+          "text": "    def setUpClass(cls):"
+        },
+        {
+          "line": 578,
+          "text": "    def setUp(self):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_caller_original_entry",
+      "class": "CurrentRetainedCallerSuccessorTests",
+      "header": "class CurrentRetainedCallerSuccessorTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 730,
+          "text": "    def setUpClass(cls):"
+        },
+        {
+          "line": 740,
+          "text": "    def setUp(self):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_caller_original_entry",
+      "class": "CurrentOriginal393SourceSuccessorTests",
+      "header": "class CurrentOriginal393SourceSuccessorTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 810,
+          "text": "    def setUpClass(cls):"
+        },
+        {
+          "line": 817,
+          "text": "    def setUp(self):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_caller_original_entry",
+      "class": "CompleteScopedOriginal393ReaderTests",
+      "header": "class CompleteScopedOriginal393ReaderTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 906,
+          "text": "    def setUpClass(cls):"
+        },
+        {
+          "line": 913,
+          "text": "    def setUp(self):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_slot_terminal_source_fixture",
+      "class": "SlotTerminalSourceFixtureTests",
+      "header": "class SlotTerminalSourceFixtureTests(unittest.TestCase):",
+      "setups": []
+    },
+    {
+      "module": "tests.test_hia_slot_worker_terminal",
+      "class": "SlotWorkerTerminalSourceTests",
+      "header": "class SlotWorkerTerminalSourceTests(unittest.TestCase):",
+      "setups": []
+    },
+    {
+      "module": "tests.test_hia_native_default_distribution",
+      "class": "NativeRetainedCallerProjectionControls",
+      "header": "class NativeRetainedCallerProjectionControls(unittest.TestCase):",
+      "setups": []
+    },
+    {
+      "module": "tests.test_hia_scoped_evaluation_cold_admission",
+      "class": "ScopedCurrentColdSourceTests",
+      "header": "class ScopedCurrentColdSourceTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 46,
+          "text": "    def setUpClass(cls):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_scoped_evaluation_cold_admission",
+      "class": "ScopedEvaluationHistoricalViewTests",
+      "header": "class ScopedEvaluationHistoricalViewTests(unittest.TestCase):",
+      "setups": [
+        {
+          "line": 136,
+          "text": "    def setUpClass(cls):"
+        }
+      ]
+    },
+    {
+      "module": "tests.test_hia_scoped_evaluation_cold_admission",
+      "class": "EvaluationCurrentColdSourceTests",
+      "header": "class EvaluationCurrentColdSourceTests(unittest.TestCase):",
+      "setups": []
+    },
+    {
+      "module": "tests.test_hia_agent_installed_resources",
+      "class": "AgentInstalledResourceSourceTests",
+      "header": "class AgentInstalledResourceSourceTests(unittest.TestCase):",
+      "setups": []
+    }
+  ],
+  "historical_metadata": {
+    "methods": [
+      "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_metadata_parent_replacement_is_refused_and_restores_the_actual_parent",
+      "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_metadata_partial_import_restores_current_modules_parent_aliases_and_all_62_ids",
+      "tests.test_hia_retained_caller_source_fixture.RetainedCallerSourceFixtureTests.test_historical_metadata_body_exception_restores_current_plan_and_retains_false_flags"
+    ],
+    "actual_imports": [
+      "tests.test_hia_agent_journal_native",
+      "tests.test_hia_execution_budget_native",
+      "tests.test_hia_slot_ledger_native"
+    ],
+    "purpose": "Enumerate original TestCase IDs and test module source metadata, then restore original modules/aliases; the source tests themselves run, the enumerated native test methods do not.",
+    "declared_ids": 62,
+    "runner": "tools.run_hia_unittest_gate.load_declared_suite",
+    "runner_runs_suite": false,
+    "metadata_modules_have_load_tests_hook": false,
+    "metadata_TestCase_custom_ctor": false,
+    "proof_test_module_imported": false,
+    "readback_summary": [
+      {
+        "path": "tests/test_hia_agent_journal_native.py",
+        "current_bytes": 49278,
+        "current_sha256": "ddbde0d7acad16eb5b5229078dafe53e93cc527377de95951f047f27a9c32d64",
+        "historical_bytes": 48482,
+        "historical_sha256": "a0a6e63291eb76ee84787b432c56eaa32bd1181b762f9593532c059d4a665077",
+        "full_inverse_forward": true,
+        "top_level_proof_imports": [],
+        "load_tests_hook": false,
+        "proof_test_module_mentioned": false
+      },
+      {
+        "path": "tests/test_hia_execution_budget_native.py",
+        "current_bytes": 59209,
+        "current_sha256": "0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78",
+        "historical_bytes": 56525,
+        "historical_sha256": "7e75e2eec37affe6173d08fd4e5d85dadd58a44fef224518bde38ac5acbecb71",
+        "full_inverse_forward": true,
+        "top_level_proof_imports": [],
+        "load_tests_hook": false,
+        "proof_test_module_mentioned": false
+      },
+      {
+        "path": "tests/test_hia_slot_ledger_native.py",
+        "current_bytes": 32270,
+        "current_sha256": "1bdfc91035d8a31c72da7c4fb068a204602f06bb058d0e9b5c557b79cdd7319c",
+        "historical_bytes": 32364,
+        "historical_sha256": "cfd2224fa96ef8c6a08a5aeb44f9d7576bf7fbaa611813ee0233edac7d5dcef8",
+        "full_inverse_forward": true,
+        "top_level_proof_imports": [],
+        "load_tests_hook": false,
+        "proof_test_module_mentioned": false
+      }
+    ],
+    "source_locations": [
+      {
+        "path": "tests/hia_retained_caller_source_fixture.py",
+        "lines": [
+          746,
+          806
+        ]
+      },
+      {
+        "path": "tools/run_hia_unittest_gate.py",
+        "function": "load_declared_suite"
+      }
+    ],
+    "scoped_budget_metadata": "tests.hia_scoped_evaluation_cold_preparation imports only its one historical execution-budget test module to compare declarations; selected source tests do not run native budget methods."
+  },
+  "existing_relation": {
+    "path": "tools/hia_agent_proof_source_history.py",
+    "bytes": 4000,
+    "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7",
+    "git_blob": "f4c283d27ffa3ef9f94b49646ea16e0a9d078e18",
+    "functions": [
+      "pin",
+      "verify_executed_source",
+      "predecessor"
+    ],
+    "imports": [
+      "hashlib.sha256",
+      "pathlib.Path"
+    ],
+    "inverse": {
+      "offset": 23578,
+      "inserted_bytes": 1022,
+      "current_whole_pin_required": true,
+      "prior_whole_pin_required": true,
+      "unique_insertion_required": true,
+      "full_forward_replay_required": true
+    },
+    "executes_proof_source": false,
+    "changes_physical_capture": false,
+    "imports_proof_test_module": false,
+    "qualifies_product": false,
+    "existing_consumer": {
+      "path": "tools/hia_current_source_generation.py",
+      "functions": [
+        "proof_caller_source_predecessor",
+        "_retained_proof_caller_source"
+      ],
+      "source_lines": [
+        523,
+        552
+      ],
+      "scope": "EXPLICIT_RETAINED_PROOF_CALLER_SOURCE_DATA_ONLY"
+    },
+    "proposal_limit": "A missing source-data edge may be reviewed by root using this unchanged existing helper, complete capture, imported-helper binding and terminal reread; this report does not authorize authoring or execution."
+  },
+  "runtime_import_boundary": {
+    "runtime_proof_contract_definitions_imported": true,
+    "proof_test_module_imported_by_selected82": false,
+    "proof_test_methods_selected_or_run": false,
+    "frozen_proof_bridge_authors_called": false,
+    "anonymous_loader_authors_called": false,
+    "new_compiler_or_target_native_qualification": false,
+    "honest_scope": "The following82 are ordinary Python source controls, not a claim of zero Python execution. They import existing runtime adapters and construct temporary source fixtures. The metadata modules are imported, but their test methods and native setup are not run.",
+    "agent_resource_observer": {
+      "path": "tests/hia_native_resource_bindings.py",
+      "function": "observe_native_source_bindings",
+      "lines": [
+        281,
+        393
+      ],
+      "operations": [
+        "import existing bridge definitions to inspect SOURCE/SOURCES mappings",
+        "observe actual contract.installation_manifest file/path/hash serialization",
+        "re-read complete source digests"
+      ],
+      "installation_manifest_lines": [
+        405,
+        427
+      ]
+    },
+    "identity_environment": {
+      "owner_env_names": [
+        "PATH",
+        "LANG",
+        "LC_ALL",
+        "TZ",
+        "TMPDIR"
+      ],
+      "HEPTA_selector_names": [],
+      "source_owner_enforces_exact_environment": true,
+      "stream_hasher": "selected_stream_hasher returns None without HEPTA_HIA_SHA256_STREAM_MANIFEST; installation_manifest and backend hashes use hashlib.",
+      "other_identity_functions": "Machine encoding/state/instruction/plan and Core lowering/emitter/byte-wrapper/object selectors have unselected ContextVar defaults and return no owner without their HEPTA manifest. Selected source-control methods do not activate those contexts.",
+      "native_helpers_identity": "_ACTIVE=None and _SCOPE_OWNER=None at module initialization; in the unselected source process returns {}.",
+      "loaded_source_registration": "register_loaded_module captures Python module source/code identity only. Its existing comment and body postpone compilation/comparison until a proof identity request."
+    }
+  },
+  "method": "Pure JavaScript/text inspection of full immutable Git API sources. All fetched source blobs recomputed as Git blob SHA-1 plus complete SHA-256. Selected-method text boundaries were inspected, not claimed as a Python AST execution. Frozen final-candidate source relation additions have also been reported by their author and root; no dynamic runtime coverage is claimed.",
+  "limits": [
+    "The following82 were not executed in d467; this is static scope evidence, not a pass.",
+    "This is not a blanket claim that importing arbitrary Python is harmless; the explicitly selected module/class/method paths and unselected environment matter.",
+    "No source was modified, no tests/native/author/helper programs were executed by this review, no H operation was used during this resumed review.",
+    "Frozen Agent proof/anonymous-loader authoring remains frozen; root must review any later data-reader patch and distinct new source-control request."
+  ],
+  "sources": [
+    {
+      "path": "tests/test_hia_installed_resource_history.py",
+      "bytes": 15151,
+      "sha256": "bf541222952348e14c2ada4738c8a954d625deaf3b324f12c2eac27a60d85e82",
+      "git_blob": "9f266c205b171c1b75d549b9551cfe7a29734c1c",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_installed_resource_history.py"
+    },
+    {
+      "path": "tests/test_hia_component_reader_source.py",
+      "bytes": 11490,
+      "sha256": "ef6be3259fe02859cb66edb536b9a8728d97fcef3a175ce1fdb1b1c322844289",
+      "git_blob": "bc02783284e1a65362c0c372fe9d16f8dd64ea91",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_component_reader_source.py"
+    },
+    {
+      "path": "tests/test_hia_component_reader_successor_source.py",
+      "bytes": 5832,
+      "sha256": "d610d2b1967020fc403346c043866cda89da4a1c7fda45d2a15e0df39868d178",
+      "git_blob": "39d7b16cdfb85c5e98571133ce131907a8e6b781",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_component_reader_successor_source.py"
+    },
+    {
+      "path": "tests/test_hia_retained_caller_source_fixture.py",
+      "bytes": 25380,
+      "sha256": "e14b1af38779dbb8c43ec6820b7f62c136063856e649afddd6729172560bd154",
+      "git_blob": "b49eb8201b869cea5072de8abb5ebe1d9fb06ac8",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_retained_caller_source_fixture.py"
+    },
+    {
+      "path": "tests/test_hia_retained_control_reader_successor.py",
+      "bytes": 6196,
+      "sha256": "4bff56bbcc415b31e38662922003be325bce7239244f5d6baf807f384ac9b8e5",
+      "git_blob": "814051d69c6603ca02556ce768e3a85fd958cbc0",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_retained_control_reader_successor.py"
+    },
+    {
+      "path": "tests/test_hia_caller_original_entry.py",
+      "bytes": 56858,
+      "sha256": "5425b4ec8f5ca6ee8ccb318ac74c082cac7b680ddd6734818b4ee78630b195d6",
+      "git_blob": "7bc5d0ebcfd7dc49a002ec7c3fc9d623676095e3",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_caller_original_entry.py"
+    },
+    {
+      "path": "tests/test_hia_slot_terminal_source_fixture.py",
+      "bytes": 3561,
+      "sha256": "399dc5f572226d2bef01187723f54182c76fece1e8eeb2579c6bfcf0bdf178cb",
+      "git_blob": "18538e670cf6495dad0da3bc9f06962e2a66a604",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_slot_terminal_source_fixture.py"
+    },
+    {
+      "path": "tests/test_hia_slot_worker_terminal.py",
+      "bytes": 13515,
+      "sha256": "d105c74242848577542c2a532ffce9a15658f9d12fc22d7e4b7f9fead6574437",
+      "git_blob": "6e8b2c0ebc5f6ab0c2fb5c6403f5e587b32e7bed",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_slot_worker_terminal.py"
+    },
+    {
+      "path": "tests/test_hia_native_default_distribution.py",
+      "bytes": 15064,
+      "sha256": "b053561e5845c2cc4ef6dd2808bd9319139256ec7e3c15e02ae3b4d52c512f76",
+      "git_blob": "b29c646ef865faed3f153422244c6b65b4575eba",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_native_default_distribution.py"
+    },
+    {
+      "path": "tests/test_hia_scoped_evaluation_cold_admission.py",
+      "bytes": 13895,
+      "sha256": "4d7ffe58f7e910188b159365de12a10206e974fd1512e1bab9680975557d4538",
+      "git_blob": "0153140a9c4b558c2b543ecf0db38aad1cfe9661",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_scoped_evaluation_cold_admission.py"
+    },
+    {
+      "path": "tests/test_hia_agent_installed_resources.py",
+      "bytes": 104564,
+      "sha256": "4e200feddf33e250d3d53d30e71a491c53ef081044f10905f85e375cfab622df",
+      "git_blob": "d9e8d6f39571be9a85e54ebfc4a04c242e5da786",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_agent_installed_resources.py"
+    },
+    {
+      "path": "tests/hia_retained_caller_source_fixture.py",
+      "bytes": 199628,
+      "sha256": "20ad9c7494148b51cf329acf246dea5e02cf3e368ffe24a9fe6cb812a0c5f8e8",
+      "git_blob": "d474920818df5ee64465cda7ae90b443142bd8a4",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/hia_retained_caller_source_fixture.py"
+    },
+    {
+      "path": "tools/hia_agent_proof_source_history.py",
+      "bytes": 4000,
+      "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7",
+      "git_blob": "f4c283d27ffa3ef9f94b49646ea16e0a9d078e18",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/hia_agent_proof_source_history.py"
+    },
+    {
+      "path": "tools/hia_current_source_generation.py",
+      "bytes": 184453,
+      "sha256": "2e693acb1cd633f1131b9817493662d1c1f17137fe94723316d03a692cf13675",
+      "git_blob": "4adfff2d21452310060774a11666ff6a0df35d92",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/hia_current_source_generation.py"
+    },
+    {
+      "path": "tests/test_hia_agent_native_proof_contract.py",
+      "bytes": 25975,
+      "sha256": "b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb",
+      "git_blob": "8de4d8a0f3d10dfaea8acb4f35e4aa557dec4339",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_agent_native_proof_contract.py"
+    },
+    {
+      "path": "tools/run_hia_unittest_gate.py",
+      "bytes": 2935,
+      "sha256": "3adb7e277e8b5b6dbfb4b7225c84b6c1b73fa98ff7fe32f34bf01a46c74b7fa4",
+      "git_blob": "e3fd4bd38f16ae32c8b6e2c403d15f24f9a8d08d",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/run_hia_unittest_gate.py"
+    },
+    {
+      "path": "tests/test_hia_agent_journal_native.py",
+      "bytes": 49278,
+      "sha256": "ddbde0d7acad16eb5b5229078dafe53e93cc527377de95951f047f27a9c32d64",
+      "git_blob": "2d61ba8a18d9fdc7c49547a0c6672850f5d5f4ce",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_agent_journal_native.py"
+    },
+    {
+      "path": "tests/test_hia_execution_budget_native.py",
+      "bytes": 59209,
+      "sha256": "0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78",
+      "git_blob": "5a35e26565377aa4ca9476879a37c341d456ae38",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_execution_budget_native.py"
+    },
+    {
+      "path": "tests/test_hia_slot_ledger_native.py",
+      "bytes": 32270,
+      "sha256": "1bdfc91035d8a31c72da7c4fb068a204602f06bb058d0e9b5c557b79cdd7319c",
+      "git_blob": "b454c1ca42155d6144e1c0a3ccb5e8f96e2e59fa",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/test_hia_slot_ledger_native.py"
+    },
+    {
+      "path": "tests/hia_caller_original_preparation.py",
+      "bytes": 26917,
+      "sha256": "a937f9749ff5b87ac5ca3813509c8ed0724bc3bc03893bb2ef5f74b59f702c0f",
+      "git_blob": "e5966b2411834e03deca8d3f2cc6a83775be9975",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/hia_caller_original_preparation.py"
+    },
+    {
+      "path": "tests/hia_scoped_evaluation_cold_preparation.py",
+      "bytes": 19504,
+      "sha256": "17f2060aa98ec1fcb299182380e1f59e084850a042a14d38940489b7caad14e3",
+      "git_blob": "1d5be2ff004de2312b2ec5fb58494bc8b54bd5f1",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/hia_scoped_evaluation_cold_preparation.py"
+    },
+    {
+      "path": "tests/hia_native_resource_bindings.py",
+      "bytes": 20827,
+      "sha256": "25bc4b9c1fbec9a583eeaa3a0bfb67ba592ba7fea5dce743220a70d2d0221a7b",
+      "git_blob": "12470910ec6980147d8a56d66187e5cb10318c58",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/hia_native_resource_bindings.py"
+    },
+    {
+      "path": "tools/hia_component_reader_source.py",
+      "bytes": 62012,
+      "sha256": "d4ae73f0e068366cac458f155b40dfadb7afe7ca4744dbe732a2e916eea7d14a",
+      "git_blob": "a21a74f18f97bbe92b05dd8a8cf8c5dba227ce6d",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/hia_component_reader_source.py"
+    },
+    {
+      "path": "tools/hia_frozen_component_sources.py",
+      "bytes": 15561,
+      "sha256": "60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774",
+      "git_blob": "2b0e86b2676fbedb0ca696eb7f6f77afe9ad91d1",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/hia_frozen_component_sources.py"
+    },
+    {
+      "path": "tests/hia_slot_terminal_source_fixture.py",
+      "bytes": 8997,
+      "sha256": "a356d933f72898d11021ceae6b6e2f66673e63d8bd116f92a40d5898a6a43660",
+      "git_blob": "fae0ea1a95fc2615dcafad54454ae7762c3f70e2",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tests/hia_slot_terminal_source_fixture.py"
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "bytes": 274230,
+      "sha256": "7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525",
+      "git_blob": "7807e795622088206d1e59e7a1569b2b180f01a9",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_agent_service.py"
+    },
+    {
+      "path": "hepta/hia_proof_contract.py",
+      "bytes": 36029,
+      "sha256": "4ff78c4df53a417ca854f12b017a6bef1bf445528dde58fb2f2f72afde977e79",
+      "git_blob": "5b74a3d8971a7b0ec045ef42b019ac369b6b7692",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_proof_contract.py"
+    },
+    {
+      "path": "hepta/hia_agent_contract.py",
+      "bytes": 36698,
+      "sha256": "8fd46b95221c8890250127cd89fb24bbdf426eecfd9602a8bdf15dea99596a6a",
+      "git_blob": "bf3afbe2284022a57f1ad6f94a56ffee446d05b7",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_agent_contract.py"
+    },
+    {
+      "path": "hepta/hia_sha256_stream_native.py",
+      "bytes": 3097,
+      "sha256": "ec054c45d73191444a27d748de87ab6d5af5fdc3383c2c7c93b0457f8bb727a6",
+      "git_blob": "49683f5115d817f15da19153abe9cce53bbe1a4d",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_sha256_stream_native.py"
+    },
+    {
+      "path": "hepta/hia_program_native.py",
+      "bytes": 63001,
+      "sha256": "67abf0b1d27d99557ef24e6feeb777232cc7b64ff7ca45ac2cbfa64ff7f0af7c",
+      "git_blob": "598fe2fce2f8eb4af173706731cb660a4c676993",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_program_native.py"
+    },
+    {
+      "path": "hepta/hia_native_helpers.py",
+      "bytes": 35618,
+      "sha256": "747c63098d9989971e40d737d7c1ffd96caa60b6095d8dc0d1015dcbe08cfb37",
+      "git_blob": "70667dbd0abc40d6154147d5253f42a2823396fa",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_native_helpers.py"
+    },
+    {
+      "path": "hepta/hia_loaded_source.py",
+      "bytes": 9828,
+      "sha256": "f50c160e9d181b40b48902cbd5d15f078f20ea91096d3dd07599524f135e2f5a",
+      "git_blob": "ddd5cd9e080cf27143bdc90a14e36008ff133039",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_loaded_source.py"
+    },
+    {
+      "path": "hepta/hia_machine_x64.py",
+      "bytes": 21514,
+      "sha256": "5e6a53a9e4d7abe04e5e81a6160930f8cfed56261fbdd1172d2cb120228d56f6",
+      "git_blob": "be01b190b4333fd2fc280fb9f00891f68a67e7a8",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_machine_x64.py"
+    },
+    {
+      "path": "hepta/hia_machine_plan.py",
+      "bytes": 14956,
+      "sha256": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794",
+      "git_blob": "813ef7502aa58fbd157397f0dda1e90869ef3c61",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_machine_plan.py"
+    },
+    {
+      "path": "hepta/hia_core_lowering_selection.py",
+      "bytes": 16321,
+      "sha256": "4c035b65bf7e0ab79a9e9bfb9a0737d53d9a6a0b88933ac2f1739ded740b7d6f",
+      "git_blob": "5ac24e0d9295d093f4637f635da4aefe824f5502",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_core_lowering_selection.py"
+    },
+    {
+      "path": "hepta/hia_core_emitter_selection.py",
+      "bytes": 9835,
+      "sha256": "de87f0103c4d8f462cb1053e3f2fddfca0c65b787b918549f2e692ab46081644",
+      "git_blob": "21367a51442c5337a3bc554223d4953281f6cc44",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_core_emitter_selection.py"
+    },
+    {
+      "path": "hepta/hia_byte_wrapper_selection.py",
+      "bytes": 9742,
+      "sha256": "b126f85c0d8ffd05fd10754c502efdf341a2f4235754fdc6f1536bd98bdcd29f",
+      "git_blob": "3c65c7435f9f8fdac848feaba3d72566dbb03980",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_byte_wrapper_selection.py"
+    },
+    {
+      "path": "hepta/hia_machine_object_selection.py",
+      "bytes": 9957,
+      "sha256": "25672cb6ea4ca6ecb5615888abf89ee2eb75c729e9e2a0139d6c53cade9497fe",
+      "git_blob": "3de6d00bea86a76a481a92d19f7123213a9910be",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_machine_object_selection.py"
+    },
+    {
+      "path": "tools/qualify_hia_service_discovery_callers.py",
+      "bytes": 21093,
+      "sha256": "cf1bb6aee879b4c4fc46ebca7941e0b6d06f2f4b7c776b7534aba19c73388c27",
+      "git_blob": "b7090de2c11cb6ae446332e663ca8713e36b56d8",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/qualify_hia_service_discovery_callers.py"
+    },
+    {
+      "path": "tools/qualify_hia_service_verification_callers.py",
+      "bytes": 20861,
+      "sha256": "682205868e539cd199523130a9027e442a57121386ec7ce7f2cb2c1b4cadd0c6",
+      "git_blob": "afb1a658bc043cbe5c0d2f8780800f71686b078b",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/qualify_hia_service_verification_callers.py"
+    },
+    {
+      "path": "tools/qualify_hia_evaluation_callers.py",
+      "bytes": 18675,
+      "sha256": "5cfefde3b54516320dab7f9b39fdf9673e7437f99ffba7b71df43192597c9330",
+      "git_blob": "0c06c30160708c98c0320fd1994dee1ecfe4100b",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/qualify_hia_evaluation_callers.py"
+    }
+  ],
+  "selected_final_test_source_pins": {
+    "tests/test_hia_installed_resource_history.py": {
+      "bytes": 19291,
+      "sha256": "2de07f7ae4ef0118890bc81756ce0bc3bc6dccc9610c0357025608834def6f3b"
+    },
+    "tests/test_hia_component_reader_source.py": {
+      "bytes": 11490,
+      "sha256": "ef6be3259fe02859cb66edb536b9a8728d97fcef3a175ce1fdb1b1c322844289"
+    },
+    "tests/test_hia_component_reader_successor_source.py": {
+      "bytes": 5832,
+      "sha256": "d610d2b1967020fc403346c043866cda89da4a1c7fda45d2a15e0df39868d178"
+    },
+    "tests/test_hia_retained_caller_source_fixture.py": {
+      "bytes": 25402,
+      "sha256": "9bfdbfe2fc62fccf300e3117d3d41098b8ff6350b1d6b276913bb302c315f5bb"
+    },
+    "tests/test_hia_retained_control_reader_successor.py": {
+      "bytes": 6196,
+      "sha256": "4bff56bbcc415b31e38662922003be325bce7239244f5d6baf807f384ac9b8e5"
+    },
+    "tests/test_hia_caller_original_entry.py": {
+      "bytes": 57196,
+      "sha256": "0b0b01459dfce2d16589e58f2e8c1f7a9b32f91b5e975415950698f320c90e6d"
+    },
+    "tests/test_hia_slot_terminal_source_fixture.py": {
+      "bytes": 3561,
+      "sha256": "399dc5f572226d2bef01187723f54182c76fece1e8eeb2579c6bfcf0bdf178cb"
+    },
+    "tests/test_hia_slot_worker_terminal.py": {
+      "bytes": 13515,
+      "sha256": "d105c74242848577542c2a532ffce9a15658f9d12fc22d7e4b7f9fead6574437"
+    },
+    "tests/test_hia_native_default_distribution.py": {
+      "bytes": 15064,
+      "sha256": "b053561e5845c2cc4ef6dd2808bd9319139256ec7e3c15e02ae3b4d52c512f76"
+    },
+    "tests/test_hia_scoped_evaluation_cold_admission.py": {
+      "bytes": 13895,
+      "sha256": "4d7ffe58f7e910188b159365de12a10206e974fd1512e1bab9680975557d4538"
+    },
+    "tests/test_hia_agent_installed_resources.py": {
+      "bytes": 104653,
+      "sha256": "2a3af9e09fc773cccc7f326b0149ab8c2ad8fde062bcbc1915cf5b6015f89d11"
+    }
+  },
+  "final_overlay_method_body_crosscheck": {
+    "source": "cold_cost_review independent whole-source comparison message; same frozen27 reviewed by root",
+    "selected_methods_total": 82,
+    "in_27_overlay_affected_modules": 43,
+    "complete_method_bytes_unchanged": 42,
+    "changed_one": {
+      "id": "tests.test_hia_caller_original_entry.CurrentRetainedCallerSuccessorTests.test_complete_eight_current_sources_replay_to_the_unchanged_retained_endpoints",
+      "change": "Expected captured mapping extends self.current by SOURCE_SPANS:self.span_source[0] and checks len=9. Only source-capture data assertions change; no new execution branch."
+    },
+    "unmodified_modules_selected_methods": 39,
+    "installed_history_two_selected_methods_wholebytes_unchanged": true,
+    "new_fix_not_authored_or_executed_by_this_review": true
+  }
+}

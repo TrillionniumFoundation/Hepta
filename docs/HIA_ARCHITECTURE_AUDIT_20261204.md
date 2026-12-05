@@ -1,6 +1,6 @@
 # HIA 全仓架构、闭环与安全审计（2026-12-04）
 
-> 最新核验快照见 [2026-12-04 18:28 EST 更新](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2328.md)：F8b自身完整cold通过；D8b与Runtime6ed已发布，6ed完整来源门通过；7ae三套Rust和原历史native整工作流成功。当前common的轨迹HOLD、原9e首次MCP UNKNOWN及所有未闭合边界继续保留。[16:35 EST快照](evidence/hia-architecture-audit-20261204/checkpoint-20261204-2135.md)按原时间范围保留。
+> 最新核验快照见 [2026-12-04 23:19 EST 更新](evidence/hia-architecture-audit-20261204/checkpoint-20261205-0419.md)：812固定源码组合外部观察资格成功并完整回读；Core042受限形式化成功与主原生180秒超时同时保留。第二阶段编译器与NDU来源整合首次实际运行15通过、2错误，已定位既有来源关系漏接并继续修补；后续原82/21/43链及新机器码资格尚未完成。原MCP UNKNOWN、安装、完整自举与平台边界继续保留。
 
 ## 结论
 
