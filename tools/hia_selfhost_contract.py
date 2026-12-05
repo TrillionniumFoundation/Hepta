@@ -1013,6 +1013,7 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tests/test_hia_safe_core_artifact_scope.py',
     'tools/index_hia_native_cold_generations.py',
     'tests/test_hia_native_cold_generation_index.py',
     'tools/generate_hia_front_inline_c2_profile.py',

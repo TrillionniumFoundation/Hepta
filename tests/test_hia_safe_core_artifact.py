@@ -31,6 +31,21 @@ AVAILABLE = (platform.system() == "Linux" and platform.machine().lower() in {"x8
              and shutil.which("ld") is not None and importlib.util.find_spec("z3") is not None)
 
 
+def setUpModule():
+    # Select D only while this module runs. unittest performs module cleanup
+    # before the following hosted solver tests, including after setup failure.
+    bundle = os.environ.get("HIA_SAFE_CORE_ARTIFACT_NATIVE_BUNDLE")
+    digest = os.environ.get("HIA_SAFE_CORE_ARTIFACT_NATIVE_BUNDLE_SHA256")
+    if bundle is None and digest is None:
+        return
+    if not bundle or not digest:
+        raise ValueError("artifact native bundle and SHA256 must be supplied together and nonempty")
+    from hepta.hia_native_helpers import native_helpers_scope
+    binding = unittest.enterModuleContext(native_helpers_scope(bundle, digest))
+    if set(binding.selections) != {"HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST", "HEPTA_HIA_CNF_MANIFEST"}:
+        raise ValueError("artifact native bundle requires the exact decoder and CNF pair")
+
+
 class SafeCoreImmutableInputTests(unittest.TestCase):
     def test_native_cnf_proof_wire_preserves_exact_independent_replay(self):
         from hepta.hia_cnf_native import SPARSE_REQUEST
