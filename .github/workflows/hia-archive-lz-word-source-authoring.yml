@@ -1,0 +1,377 @@
+name: HIA archive LZ word native source authoring
+
+on:
+  push:
+    branches:
+      - 'research/hia-archive-lz-word-source-author-20261205-b1359'
+    paths:
+      - '.github/workflows/hia-archive-lz-word-source-authoring.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  author-source:
+    runs-on: ubuntu-24.04
+    # Authoring only. No constructor, historical acceptance, or budget is relaxed.
+    # The later clean frozen candidate must still pass the original derivation.
+    timeout-minutes: 20
+    env:
+      HIA_EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - name: Select the isolated development output
+        shell: bash
+        run: echo "HIA_DERIVATION=${RUNNER_TEMP}/hia-archive-lz-word-source-authoring" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Bind the clean exact source and original construction roots
+        id: inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v strace
+          command -v as
+          command -v objcopy
+          git fetch --no-tags --depth=2 origin 10d5d035788cf61cad9db5cb83063d4d0e777fa7
+          python -I -B - <<'PY'
+          from pathlib import Path
+          from hashlib import sha1, sha256
+          import json, os, re, subprocess
+          source = Path(os.environ['GITHUB_WORKSPACE'])
+          output = Path(os.environ['HIA_DERIVATION'])
+          output.mkdir(mode=0o700, exist_ok=False)
+          def git(*args):
+              return subprocess.check_output(['/usr/bin/git', '--no-replace-objects', *args], cwd=source)
+          def pin(raw):
+              return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+          expected = os.environ['HIA_EXPECTED_HEAD']
+          assert re.fullmatch('[0-9a-f]{40}', expected)
+          identity = {'head': git('rev-parse', 'HEAD').decode().strip(),
+                      'tree': git('rev-parse', 'HEAD^{tree}').decode().strip(),
+                      'tracked_status': git('status', '--porcelain=v1', '--untracked-files=no').decode()}
+          assert identity['head'] == expected and not identity['tracked_status']
+          assert not list(source.rglob('*.pyc')) and not list(source.rglob('*.pyo'))
+          (output / 'source-identity.json').write_text(json.dumps(identity, indent=2) + '\n')
+          carrier = '10d5d035788cf61cad9db5cb83063d4d0e777fa7'
+          parent = '5622dafbcfa10ad0c6f99214994ee7dcf71523e0'
+          commit = git('cat-file', 'commit', carrier)
+          assert sha1(b'commit ' + str(len(commit)).encode() + b'\0' + commit).hexdigest() == carrier
+          assert [line.split()[1] for line in commit.decode().splitlines() if line.startswith('parent ')] == [parent]
+          assert git('rev-parse', parent + '^{tree}').decode().strip() == '3987d656b5baf0138abe2ad8500f798a72bd45f5'
+          roots = (
+              ('hia-seed-assembly', 2253647, '671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c'),
+              ('hia-seed-projector', 418284, 'bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369'),
+              ('hia-seed-backend', 150975, 'd7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb'),
+              ('hia-seed-filter-pack', 14373, 'bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0'),
+              ('hia-cold-qualification-driver', 515477, 'a741e4a0bc27f7f5bd4820080913f80a999957e4fa51b49df1655c26977693de'),
+              ('hia-independent-subprocess', 155730, '85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b'),
+              ('hia-cold-process-owner', 169691, 'c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6'),
+          )
+          directory = output / 'original-roots'
+          directory.mkdir(mode=0o700)
+          rows, custody = [], []
+          for name, size, digest in roots:
+              member = 'native/bootstrap/linux-x86_64/bin/' + name
+              blob = git('rev-parse', carrier + ':' + member).decode().strip()
+              raw = git('cat-file', 'blob', blob)
+              assert sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == blob
+              assert pin(raw) == {'bytes': size, 'sha256': digest}
+              path = directory / name
+              with path.open('xb') as stream:
+                  stream.write(raw)
+              path.chmod(0o500)
+              assert path.read_bytes() == raw and path.stat().st_nlink == 1
+              rows.append({'name': name, 'path': str(path), **pin(raw)})
+              custody.append({'name': name, 'member': member, 'git_blob': blob, **pin(raw)})
+          receipt = {'schema': 'hepta.hia.native-cold-bootstrap-inputs.v1',
+                     'historical_qualification_reused': False, 'bootstrap': rows}
+          (directory / 'original-roots.json').write_text(json.dumps(receipt, indent=2) + '\n')
+          (directory / 'custody.json').write_text(json.dumps({
+              'carrier_commit': carrier, 'actual_parent': parent, 'commit_object': pin(commit),
+              'source': identity, 'historical_qualification_reused': False, 'files': custody,
+          }, indent=2) + '\n')
+          print(json.dumps({'source': identity, 'original_root_count': len(rows)}))
+          PY
+      - name: Check all original payload and new LZ word source controls
+        id: archive_payload_source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m unittest -v tests.test_hia_cold_archive_payload tests.test_hia_cold_archive_lz_word \
+            2>&1 | tee "$HIA_DERIVATION/archive-payload-source-controls.log"
+      - name: Produce the new archive through its normal author
+        id: normal_archive_author
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_archive_lz_word_source_author.py \
+            --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
+            --output "$HIA_DERIVATION/normal-archive-author" \
+            2>&1 | tee "$HIA_DERIVATION/normal-archive-author.log"
+      - name: Observe actual trace support
+        id: tracing
+        shell: bash
+        run: |
+          set -euo pipefail
+          strace -D -f --seccomp-bpf -qq -e trace=execve,execveat \
+            -o "$HIA_DERIVATION/trace-preflight.trace" /usr/bin/true \
+            > "$HIA_DERIVATION/trace-preflight.stdout" 2> "$HIA_DERIVATION/trace-preflight.stderr"
+          python -I -B - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path(os.environ['HIA_DERIVATION'])
+          assert not (root / 'trace-preflight.stderr').read_bytes()
+          assert b'execve("/usr/bin/true"' in (root / 'trace-preflight.trace').read_bytes()
+          PY
+      - name: Execute all original native preseed calls
+        id: preseed
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_cold_preseed.py \
+            --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/preseed" \
+            --root-receipt "$HIA_DERIVATION/original-roots/original-roots.json" \
+            2>&1 | tee "$HIA_DERIVATION/preseed.log"
+      - name: Produce the exact native source contract for a later frozen candidate
+        id: preparation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_front_word_c2_prepare.py \
+            --frontend-vm-profile inline-read-guarded-word-c2-v1 \
+            --source "$GITHUB_WORKSPACE" --base "$HIA_EXPECTED_HEAD" \
+            --preseed "$HIA_DERIVATION/preseed" --output "$HIA_DERIVATION/preparation" \
+            2>&1 | tee "$HIA_DERIVATION/preparation.log"
+          python -I -B - <<'PY'
+          from pathlib import Path
+          from hashlib import sha1, sha256
+          import base64, json, os, stat, subprocess
+          root = Path(os.environ['HIA_DERIVATION'])
+          source = Path(os.environ['GITHUB_WORKSPACE'])
+          def pin(raw):
+              return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+          seeds = json.loads((root / 'preseed/report.json').read_bytes())
+          prep = json.loads((root / 'preparation/report.json').read_bytes())
+          assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
+          assert prep['passed'] and prep['changed_sources']
+          assert prep['source_count'] == 1910 and prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
+          assert prep['frontend_vm_profile'] == 'inline-read-guarded-word-c2-v1'
+          assert prep['plan_regeneration_twice_exact'] and prep['development_authoring']
+          assert prep['whole_cold_qualified'] is False and prep['whole_native_delivery_qualified'] is False
+          contract_name = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
+          native = (root / 'preparation/native-contract-producer.stdout').read_bytes()
+          assert native == (source / contract_name).read_bytes()
+          assert pin(native) == prep['native_contract']
+          manifest = (root / 'preparation/source-manifest.hiasxm').read_bytes()
+          assert pin(manifest) == prep['source_manifest']
+          before = json.loads(subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + contract_name], cwd=source))
+          after = json.loads(native)
+          old_files = before['source_identity']['files']
+          new_files = after['source_identity']['files']
+          # The frozen contract already binds jobs-v1 and all six environment inputs.
+          # Only the actual normal archive author output changes. Its complete
+          # bytes, original owner and old HEAD relation were recorded above.
+          archive_author = json.loads((root / 'normal-archive-author/RESULT.json').read_bytes())
+          assert archive_author['passed'] and archive_author['source_head'] == os.environ['HIA_EXPECTED_HEAD']
+          assert archive_author['qualification_granted'] is False and archive_author['whole_cold_qualified'] is False
+          archive_name = 'examples/hia_bootstrap/cold_master_archive.hepta'
+          archive_raw = (root / 'normal-archive-author/cold_master_archive.hepta').read_bytes()
+          assert archive_raw == (source / archive_name).read_bytes()
+          assert pin(archive_raw) == {key: archive_author['after'][key] for key in ('bytes', 'sha256')}
+          native_patch = {archive_name: pin(archive_raw)}
+          assert len(new_files) == len(old_files) == 1909 and set(new_files) == set(old_files)
+          retained_environment = ('job_launch', 'job_submit', 'job_submit_launch',
+              'mcp_job_bridge_process', 'mcp_job_bridge_provider', 'mcp_service_config',
+              'mcp_jobs_v1_bridge_process')
+          for stem in retained_environment:
+              name = 'examples/hia_bootstrap/' + stem + '.hepta'
+              assert old_files[name] == new_files[name], 'previously frozen environment input changed: ' + name
+          expected = json.loads(json.dumps(before))
+          expected['source_identity']['files'] = new_files
+          assert expected == after, 'native contract metadata or original acceptance changed'
+          for name, digest in new_files.items():
+              assert sha256((source / name).read_bytes()).hexdigest() == digest, name
+          for name, expected_pin in native_patch.items():
+              original = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
+              assert pin(original) == {key: archive_author['before'][name][key] for key in ('bytes', 'sha256')}, name
+              assert pin((source / name).read_bytes()) == expected_pin and original != archive_raw, name
+              assert new_files[name] == expected_pin['sha256'] and old_files[name] != new_files[name]
+          authority = (source / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes()
+          assert pin(authority) == {
+              'bytes': 115086, 'sha256': '6c78183b76f8e322552a43a31c5be2a3fa9cafd94ec64a939c06411d5e377e45'}
+          # Both the retained Page records and native authority remain exact HEAD bytes.
+          assert (source / 'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json').read_bytes() == subprocess.check_output(
+              ['/usr/bin/git', 'show', 'HEAD:docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json'], cwd=source)
+          source_list = 'docs/HIA_COLD_NATIVE_SOURCE_FILES.json'
+          files = json.loads((source / source_list).read_bytes())
+          assert files == {'schema': 'hepta.hia.native-source-files.v1', 'mode': 'native_only',
+                           'files': sorted(new_files)}
+          allowed_native_changes = {
+              'docs/HIA_SELFHOST_CORE_SUPPORT.json',
+              'docs/HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS.json',
+              'docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json',
+              'examples/hia_bootstrap/cold_build_recipe.hiadat',
+              'examples/hia_bootstrap/cold_build_sources.hiadat',
+              'examples/hia_bootstrap/cold_source_bootstrap_recipe.hiadat',
+              'examples/hia_bootstrap/source_release_cold_admit.hepta',
+              'examples/hia_bootstrap/source_worker_install_identity.hepta',
+              'examples/hia_bootstrap/source_worker_manifest_compat_v1.hepta',
+              'examples/hia_bootstrap/source_worker_manifest_current.hepta',
+              'examples/hia_bootstrap/source_worker_manifest_default.hepta',
+              'examples/hia_bootstrap/worker_install_identity_paths.hiastd',
+              'examples/hia_bootstrap/worker_manifest_compat_v1_tables.hiastd',
+              'examples/hia_bootstrap/worker_manifest_current_tables.hiastd',
+              'examples/hia_bootstrap/worker_manifest_default_tables.hiastd',
+          }
+          expected_native_changes = set(prep['changed_sources'])
+          assert contract_name in expected_native_changes and expected_native_changes <= allowed_native_changes
+          # Bind every actual regenerated input; unrelated source changes refuse.
+          changed_contract_inputs = {name for name in new_files if new_files[name] != old_files[name]}
+          assert changed_contract_inputs == set(native_patch) | (expected_native_changes - {contract_name})
+          assert not expected_native_changes.intersection(native_patch)
+          expected_development = {
+              'examples/hia_bootstrap/cold_build_plans/build-plan.json',
+              'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json',
+          }
+          assert set(prep['changed_development_artifacts']) <= expected_development
+          before_pins = json.loads((root / 'preparation/before-source-pins.json').read_bytes())
+          after_pins = json.loads((root / 'preparation/after-source-pins.json').read_bytes())
+          development_files = {}
+          for name in sorted(expected_development):
+              tracked = subprocess.check_output(['/usr/bin/git', 'ls-tree', '-r', '--name-only',
+                                                 'HEAD', '--', name], cwd=source)
+              original_plan = (subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
+                               if tracked else None)
+              assert before_pins[name] == (pin(original_plan) if original_plan is not None else None)
+              info = (source / name).lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert stat.S_IMODE(info.st_mode) == 0o644
+              if tracked:
+                  original_blob = sha1(b'blob ' + str(len(original_plan)).encode() + b'\0' + original_plan).hexdigest()
+                  entry = subprocess.check_output(['/usr/bin/git', 'ls-tree', '-z', 'HEAD', '--', name], cwd=source)
+                  assert entry == b'100644 blob ' + original_blob.encode() + b'\t' + name.encode() + b'\0'
+              raw = (source / name).read_bytes()
+              assert pin(raw) == after_pins[name]
+              target = root / 'development-artifacts' / name
+              target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+              with target.open('xb') as stream:
+                  stream.write(raw)
+              target.chmod(stat.S_IMODE(info.st_mode))
+              assert target.read_bytes() == raw and stat.S_IMODE(target.stat().st_mode) == 0o644
+              development_files[name] = {**pin(raw), 'tracked': bool(tracked), 'before': before_pins[name],
+                                         'git_blob': sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest(),
+                                         'git_mode': '100644'}
+          assert set(prep['changed_development_artifacts']) == {
+              name for name in expected_development if before_pins[name] != after_pins[name]}
+          # These two normal author outputs intentionally sit outside the
+          # native input authority. The original preparation already reran
+          # their authors in --check mode; bind the complete physical alias too.
+          companion_outputs = {
+              'docs/HIA_WORKER_MANIFEST_CURRENT_RECORDS.json',
+              'examples/hia_bootstrap/cold_report_admit.hepta',
+          }
+          assert (source / 'examples/hia_bootstrap/cold_report_admit.hepta').read_bytes() == (
+              source / 'examples/hia_bootstrap/source_release_cold_admit.hepta').read_bytes()
+          required_checks = {'worker-native-authority-check', 'cold_report_admit-check',
+                             'source_release_cold_admit-check', 'release-contract-check'}
+          completed_checks = {row['label'] for row in prep['calls'] if row['returncode'] == 0}
+          assert required_checks <= completed_checks
+          actual_companion_outputs = {
+              name for name in companion_outputs
+              if (source / name).read_bytes() != subprocess.check_output(
+                  ['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)}
+          changed_tracked_development = {name for name in expected_development
+              if development_files[name]['tracked'] and before_pins[name] != after_pins[name]}
+          modified = expected_native_changes | actual_companion_outputs | changed_tracked_development | set(native_patch)
+          original_list = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + source_list], cwd=source)
+          assert original_list == (source / source_list).read_bytes(), 'archive LZ word authoring may not change the native source path set'
+          assert contract_name in modified and 1 <= len(modified) <= 64
+          status = subprocess.check_output(['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'],
+                                           cwd=source, text=True)
+          assert set(status.splitlines()) == {' M ' + name for name in modified}, status
+          identity = json.loads((root / 'source-identity.json').read_bytes())
+          assert subprocess.check_output(['/usr/bin/git', 'rev-parse', 'HEAD'], cwd=source, text=True).strip() == identity['head'] == os.environ['HIA_EXPECTED_HEAD']
+          # Development authoring exports every changed output. These bytes
+          # are reviewed and frozen before the independent original derivation;
+          # this job never confers cold, installation or release qualification.
+          import stat, tarfile
+          authored = root / 'authored'
+          authored.mkdir(mode=0o700)
+          rows = {}
+          for name in sorted(modified):
+              path = source / name
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              raw = path.read_bytes()
+              original = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
+              assert raw != original
+              target = authored / name
+              target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+              with target.open('xb') as stream:
+                  stream.write(raw)
+              target.chmod(stat.S_IMODE(info.st_mode))
+              assert target.read_bytes() == raw
+              rows[name] = {**pin(raw),
+                            'git_blob': sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest(),
+                            'git_mode': '100755' if info.st_mode & 0o100 else '100644',
+                            'before': pin(original)}
+          result = {'schema': 'hepta.hia.archive-lz-word-native-source-authoring.v1', 'passed': True,
+                    'source': identity, 'changed_sources': prep['changed_sources'],
+                    'changed_development_artifacts': prep['changed_development_artifacts'],
+                    'authored_files': rows,
+                    'development_artifacts': development_files,
+                    'contract': {**pin(native), 'git_blob': sha1(b'blob ' + str(len(native)).encode() + b'\0' + native).hexdigest()},
+                    'source_manifest': pin(manifest), 'source_count': 1910, 'phase_count': 60,
+                    'qualification_nodes': 479882, 'qualification_granted': False,
+                    'whole_cold_qualified': False, 'whole_native_delivery_qualified': False,
+                    'historical_qualification_reused': False,
+                    'reports': {name: pin((root / name).read_bytes()) for name in
+                                ('preseed/report.json', 'preparation/report.json', 'original-roots/custody.json',
+                                 'normal-archive-author/RESULT.json')},
+                    'github_run_id': os.environ['GITHUB_RUN_ID'],
+                    'github_run_attempt': os.environ['GITHUB_RUN_ATTEMPT']}
+          (root / 'native-source-authoring.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+          with tarfile.open(root / 'authored-source.tar', 'w') as archive:
+              for name in sorted(rows):
+                  archive.add(authored / name, arcname=name, recursive=False)
+          print('HIA_NATIVE_AUTHORING_RESULT ' + json.dumps(result, sort_keys=True))
+          # Retain the complete original native producer bytes in authenticated
+          # job logs as well as the artifact. This supports readback during a
+          # disconnected local executor; these bytes grant no cold qualification.
+          encoded = base64.b64encode(native).decode('ascii')
+          chunks = [encoded[i:i + 2048] for i in range(0, len(encoded), 2048)]
+          for index, chunk in enumerate(chunks):
+              print('HIA_NATIVE_AUTHORING_CONTRACT_PART ' + str(index) + '/' + str(len(chunks)) + ' ' + chunk)
+          PY
+      - name: Retain the source authoring outcome
+        if: always()
+        shell: bash
+        env:
+          HIA_STEP_RESULTS: ${{ toJSON(steps) }}
+        run: |
+          python -I -B - <<'PY'
+          from pathlib import Path
+          import json, os
+          root = Path(os.environ['HIA_DERIVATION'])
+          root.mkdir(mode=0o700, parents=True, exist_ok=True)
+          result = {'schema': 'hepta.hia.native-source-authoring-ci-outcomes.v1',
+                    'expected_head': os.environ['HIA_EXPECTED_HEAD'],
+                    'steps': {name: {key: row.get(key) for key in ('outcome', 'conclusion')}
+                              for name, row in json.loads(os.environ['HIA_STEP_RESULTS']).items()},
+                    'qualification_granted': False, 'whole_cold_qualified': False,
+                    'whole_native_delivery_qualified': False}
+          (root / 'ci-outcomes.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+          print(json.dumps(result, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-archive-lz-word-source-authoring-evidence
+          path: ${{ env.HIA_DERIVATION }}/
+          compression-level: 1
+          if-no-files-found: error

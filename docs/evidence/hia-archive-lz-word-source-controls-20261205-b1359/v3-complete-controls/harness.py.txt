@@ -1,0 +1,241 @@
+"""Bounded complete-Git-byte A3 source controls; no filesystem/native admission."""
+from __future__ import annotations
+import contextlib
+import gc
+import hashlib
+import io
+import json
+import os
+import platform
+import resource
+import signal
+import sys
+import time
+import traceback
+import types
+import unittest
+
+SCHEMA = "hepta.archive-lz-word-memory-controls.v1"
+BUDGET_NS = 60000000000
+AS_LIMIT = 268435456
+
+
+def pin(raw):
+    return {
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "git_blob": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+    }
+
+
+def need(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def alarm(signum, frame):
+    raise TimeoutError("original 60-second pure-source deadline")
+
+
+def package(name):
+    module = types.ModuleType(name)
+    module.__path__ = []
+    sys.modules[name] = module
+
+
+def module(name, path, inputs):
+    raw = inputs[path]
+    result = types.ModuleType(name)
+    result.__file__ = "/nonexistent-git-byte-fixture/" + path
+    result.__package__ = name.rsplit(".", 1)[0]
+    sys.modules[name] = result
+    exec(compile(raw, result.__file__, "exec"), result.__dict__)
+    setattr(sys.modules[result.__package__], name.rsplit(".", 1)[1], result)
+    return result
+
+
+class RecordedResult(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.original_test_ids = []
+
+    def startTest(self, test):
+        self.original_test_ids.append(test.id())
+        super().startTest(test)
+
+    def addSubTest(self, test, subtest, err):
+        super().addSubTest(test, subtest, err)
+        # Actual source-as-data functions retain bound Workspace methods.
+        # Collect only unreachable cycles between cases, within the same
+        # original AS/wall limits; do not retain prior workspace results.
+        gc.collect()
+
+    def stopTest(self, test):
+        super().stopTest(test)
+        gc.collect()
+
+
+def run_suite(suite):
+    stream = io.StringIO()
+    origin = time.monotonic_ns()
+    result = unittest.TextTestRunner(stream=stream, verbosity=2,
+                                     resultclass=RecordedResult).run(suite)
+    end = time.monotonic_ns()
+    return {
+        "origin_ns": origin,
+        "end_ns": end,
+        "elapsed_ns": end - origin,
+        "tests_run": result.testsRun,
+        "failures": [{"id": test.id(), "traceback": detail} for test, detail in result.failures],
+        "errors": [{"id": test.id(), "traceback": detail} for test, detail in result.errors],
+        "skipped": [{"id": test.id(), "reason": reason} for test, reason in result.skipped],
+        "expected_failures": len(result.expectedFailures),
+        "unexpected_successes": len(result.unexpectedSuccesses),
+        "test_ids": result.original_test_ids,
+        "complete_unittest_output": stream.getvalue(),
+        "successful": result.wasSuccessful(),
+    }
+
+
+def main():
+    origin = time.monotonic_ns()
+    signal.signal(signal.SIGALRM, alarm)
+    signal.setitimer(signal.ITIMER_REAL, BUDGET_NS / 1000000000)
+    resource.setrlimit(resource.RLIMIT_AS, (AS_LIMIT, AS_LIMIT))
+    resource.setrlimit(resource.RLIMIT_CPU, (60, 60))
+    report = {
+        "schema": SCHEMA,
+        "origin_ns": origin,
+        "status": "FAILED",
+        "scope": {
+            "complete_git_byte_source_fixture": True,
+            "filesystem_source_custody_qualified": False,
+            "native_execution": False,
+            "native_compiler_or_assembler_execution": False,
+            "provider_calls": 0,
+            "qualification": False,
+            "original_cold_budget_ns": 180000000000,
+            "original_cleanup_ns": 3000000000,
+            "original_phase_workers": 2,
+            "original_archive_workers": 1,
+            "original_phase_count": 60,
+            "original_node_count": 479882,
+            "new_product_fd_count": 0,
+            "source_control_wall_ns": BUDGET_NS,
+            "source_control_address_space": AS_LIMIT,
+            "file_writes_by_control": False,
+            "child_processes_started": 0,
+        },
+    }
+    code = 1
+    try:
+        raw = sys.stdin.buffer.read(1048577)
+        need(len(raw) <= 1048576, "complete input at most 1 MiB")
+        request = json.loads(raw)
+        report["input_pin"] = pin(raw)
+        report["intent"] = request["intent"]
+        need(request["intent"]["schema"] == SCHEMA, "frozen intent schema")
+        need(request["intent"]["budgets"]["wall_ns"] == BUDGET_NS, "fixed source deadline")
+        need(request["intent"]["budgets"]["address_space_bytes"] == AS_LIMIT, "fixed source memory")
+        inputs = {name: text.encode("utf-8") for name, text in request["sources"].items()}
+        expected = request["intent"]["source_pins"]
+        need(set(inputs) == set(expected), "complete exact source set")
+        for name, value in inputs.items():
+            need(pin(value) == expected[name], "original complete source pin: " + name)
+            need("hia_current_native_agent_loaded.py" not in name, "excluded source")
+        report["source_before"] = {name: pin(value) for name, value in inputs.items()}
+        report["runtime"] = {
+            "python": sys.version,
+            "executable": sys.executable,
+            "platform": platform.platform(),
+            "machine": platform.machine(),
+            "pid": os.getpid(),
+            "uid": os.getuid(),
+        }
+        package("tools")
+        package("tests")
+        module("tools.hia_cold_codec_loops", "tools/hia_cold_codec_loops.py", inputs)
+        module("tools.hia_cold_archive_payload", "tools/hia_cold_archive_payload.py", inputs)
+        module("tools.hia_cold_archive_lz_word", "tools/hia_cold_archive_lz_word.py", inputs)
+        control = module("tools.hia_cold_archive_payload_readback",
+                         "tools/hia_cold_archive_payload_readback.py", inputs)
+        old_tests = module("tests.test_hia_cold_archive_payload",
+                           "tests/test_hia_cold_archive_payload.py", inputs)
+        new_tests = module("tests.test_hia_cold_archive_lz_word",
+                           "tests/test_hia_cold_archive_lz_word.py", inputs)
+        new_tests.SOURCE_BYTES = inputs
+
+        # Only the class fixture adapter changes. Every original 17 test method
+        # runs byte-for-byte unchanged. This does not call source_bytes or
+        # claim original filesystem-custody qualification.
+        @classmethod
+        def complete_memory_fixture(cls):
+            for path, oid in {**control.DEPENDENCIES,
+                              control.ORIGINAL: control.ORIGINAL_PIN}.items():
+                need(pin(inputs[path])["git_blob"] == oid, "dependency source " + path)
+            need(pin(inputs[control.AUTHOR])["git_blob"] ==
+                 new_tests.CANDIDATE_AUTHOR_GIT, "candidate author source")
+            cls.inputs = dict(inputs)
+            cls.before = control.policy_source(inputs[control.ORIGINAL], inputs)
+            cls.after = control.policy_source(inputs[control.AUTHOR], inputs)
+        old_tests.ColdArchivePayloadTests.setUpClass = complete_memory_fixture
+
+        need(not os.environ.get("HIA_ARCHIVE_PAYLOAD_CONTROL_USE_ORIGINAL"),
+             "original payload negative selector absent")
+        need(not os.environ.get("HIA_ARCHIVE_LZ_WORD_CONTROL_USE_BASELINE"),
+             "token selector initially absent")
+        os.environ["HIA_ARCHIVE_LZ_WORD_CONTROL_USE_BASELINE"] = "1"
+        try:
+            report["actual_original_source_negative"] = run_suite(unittest.TestSuite([
+                new_tests.ColdArchiveLZWordTests(
+                    "test_wide_tokens_use_one_word_and_tail_uses_original_bytes")
+            ]))
+        finally:
+            del os.environ["HIA_ARCHIVE_LZ_WORD_CONTROL_USE_BASELINE"]
+        negative = report["actual_original_source_negative"]
+        need(negative["tests_run"] == 1 and len(negative["failures"]) == 1
+             and not negative["errors"] and not negative["skipped"]
+             and "4 != 3" in negative["failures"][0]["traceback"],
+             "actual old-source single-word counter must fail exactly")
+        loader = unittest.TestLoader()
+        suite = unittest.TestSuite([
+            loader.loadTestsFromTestCase(new_tests.ColdArchiveLZWordTests),
+            loader.loadTestsFromTestCase(old_tests.ColdArchivePayloadTests),
+        ])
+        report["candidate_and_original_controls"] = run_suite(suite)
+        result = report["candidate_and_original_controls"]
+        need(result["tests_run"] == 30 and result["successful"]
+             and not result["skipped"] and not result["expected_failures"]
+             and not result["unexpected_successes"], "all original 17 and new 13 controls")
+        report["policy_pins"] = {
+            "before_A2": pin(new_tests.ColdArchiveLZWordTests.before.encode("utf-8")),
+            "candidate_A3": pin(new_tests.ColdArchiveLZWordTests.after.encode("utf-8")),
+            "before_payload_optimization": pin(old_tests.ColdArchivePayloadTests.before.encode("utf-8")),
+        }
+        report["complete_source_relation"] = control.source_relation(
+            old_tests.ColdArchivePayloadTests.before, old_tests.ColdArchivePayloadTests.after)
+        report["source_after"] = {name: pin(value) for name, value in inputs.items()}
+        need(report["source_before"] == report["source_after"], "all source fixture bytes stable")
+        report["status"] = "PASS"
+        code = 0
+    except BaseException as exc:
+        report["error"] = {"type": type(exc).__name__, "message": str(exc),
+                           "traceback": traceback.format_exc()}
+    finally:
+        end = time.monotonic_ns()
+        report["end_ns"] = end
+        report["elapsed_ns"] = end - origin
+        usage = resource.getrusage(resource.RUSAGE_SELF)
+        report["measured_resource_usage"] = {
+            "maxrss_kib_linux": usage.ru_maxrss,
+            "user_cpu_seconds": usage.ru_utime,
+            "system_cpu_seconds": usage.ru_stime,
+        }
+        report["reported_endpoint_scope"] = "through completed control body; final serialization and exit are outside self report"
+        print(json.dumps(report, sort_keys=True, separators=(",", ":"), ensure_ascii=True), flush=True)
+        signal.setitimer(signal.ITIMER_REAL, 0)
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

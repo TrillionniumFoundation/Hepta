@@ -18,12 +18,14 @@ import stat
 import struct
 
 from tools.hia_cold_archive_payload import specialize_archive_payload
+from tools.hia_cold_archive_lz_word import specialize_archive_lz_word
 
 
 AUTHOR = "tools/generate_hia_cold_master_archive.py"
 ORIGINAL = "tests/fixtures/hia_cold_archive_payload_original_author.py.txt"
 ORIGINAL_PIN = "7a853f3113e8c924d3b1d45f402f28679e1a3c47"
 DEPENDENCIES = {
+    "tools/hia_cold_archive_lz_word.py": "1b99ae855d2bf28c0e9666f7852938eb23cddcc1",
     "tools/generate_hia_cold_master_common.py": "a5ebb4e05b9f32cbfc50b879a3bfb2afa37f25a2",
     "tools/generate_hia_release_owner.py": "022855709d5ac3e1a2ffe6f7644f346ba0c1d65b",
     "tools/hia_cold_byte_loops.py": "b6c5c59c996a47ba19e0318a8ea18993096cb57f",
@@ -110,6 +112,7 @@ def policy_source(author, inputs):
         "helpers": helpers, "accelerate": transforms[0]["accelerate"],
         "specialize": transforms[1]["specialize"],
         "specialize_archive_payload": specialize_archive_payload,
+        "specialize_archive_lz_word": specialize_archive_lz_word,
     }
     return one_function(author, "source", scope)()
 

@@ -1,0 +1,57 @@
+{
+  "schema": "hepta.archive-lz-word.syntax-read-intent.v1",
+  "identity": "hia-a3-lz-word-syntax-20261205-b1359-v1",
+  "host": "rog",
+  "executable": "/usr/bin/python3",
+  "reader": {
+    "bytes": 3419,
+    "sha256": "f82cf02492ad194732058312869f459ee1c09f05279328ade310859f23838696",
+    "git_blob": "8568ba81e3ea4690c7006a101f3b9fe0ead90a8c"
+  },
+  "input": {
+    "bytes": 118913,
+    "sha256": "6e37cb13ba7190e8370c748b0a44fc092f324893b23407bc0a341b63228bb13b",
+    "git_blob": "c91fdeeb0e6e86fac5d362b5ec90029f3dcab8fb"
+  },
+  "budgets": {
+    "work_seconds": 15,
+    "outer_seconds": 18,
+    "address_space_bytes": 268435456,
+    "cpu_seconds": 15,
+    "cpu_quota_percent": 20,
+    "nice": 19
+  },
+  "sources": {
+    "tools/hia_cold_archive_lz_word.py": {
+      "bytes": 4682,
+      "sha256": "37b3f97456256fe108770e4e15115fcc8eca1b6acade7de7181c0d137cb3f2d3",
+      "git_blob": "1b99ae855d2bf28c0e9666f7852938eb23cddcc1"
+    },
+    "tools/generate_hia_cold_master_archive.py": {
+      "bytes": 22647,
+      "sha256": "8f12a2f018f16796803ceb2234e819a765920fe4a5b003d586b7183286be3396",
+      "git_blob": "b68a8f9fca2a69b9e6ed68b082785dde0a71d298"
+    },
+    "tools/hia_cold_archive_payload_readback.py": {
+      "bytes": 11580,
+      "sha256": "69674c7dfb03185e8bb7664a3734d10f2c1c5f528cc44390e49f9de9e717d465",
+      "git_blob": "1dc69ad60a2f12711910c5af40b9878655aa10a1"
+    },
+    "tests/test_hia_cold_archive_lz_word.py": {
+      "bytes": 14202,
+      "sha256": "272ec69e758f8ac21c64d6ac8530d9e04f5bb759c23d4a70c0c4b0b293e6ad63",
+      "git_blob": "c73daac53c0fd612df61be8aa2facb014f6c35dc"
+    },
+    "tools/hia_archive_lz_word_source_author.py": {
+      "bytes": 10342,
+      "sha256": "d1d125b11710e47930ce389d55a822a759b026489c27f6e436f58abe52ade9be",
+      "git_blob": "d3d4586fd7f26ca921f816eeaa6d686eb02b2b73"
+    },
+    ".github/workflows/hia-archive-lz-word-source-authoring.yml": {
+      "bytes": 23875,
+      "sha256": "c9d53a150cb7e64f48c1f6772c5662b153678d70466ade5412811d8b355ed62c",
+      "git_blob": "67ac518661f73579f4f92bc1678e500c48aecb03"
+    }
+  },
+  "effects": "compile pure Python source/AST only; no imports of repository modules, no file writes, no children, no native, no rerunning tests"
+}

@@ -1,0 +1,71 @@
+import ast, hashlib, json, resource, signal, sys, time
+resource.setrlimit(resource.RLIMIT_AS, (268435456, 268435456))
+resource.setrlimit(resource.RLIMIT_CPU, (15, 15))
+def timeout(*args):
+    raise TimeoutError("15-second source syntax bound")
+signal.signal(signal.SIGALRM, timeout)
+signal.alarm(15)
+start = time.monotonic_ns()
+raw = sys.stdin.buffer.read(1048577)
+assert len(raw) <= 1048576
+data = json.loads(raw)
+def pin(raw):
+    return {"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),
+            "git_blob":hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()}
+actual={}
+for path, row in data["sources"].items():
+    content=row["content"].encode()
+    assert pin(content)==row["pin"], path
+    actual[path]=pin(content)
+    if path.endswith(".py"):
+        compile(content,path,"exec")
+workflow=data["sources"][data["workflow"]]["content"]
+lines=workflow.splitlines()
+blocks=[]
+inblock=False
+buffer=[]
+for line in lines:
+    if line == "          python -I -B - <<'PY'":
+        assert not inblock
+        inblock=True
+        buffer=[]
+    elif inblock and line == "          PY":
+        code="\n".join(buffer)+"\n"
+        compile(code,"<workflow-python-"+str(len(blocks))+">","exec")
+        blocks.append(pin(code.encode()))
+        inblock=False
+    elif inblock:
+        assert line.startswith("          ")
+        buffer.append(line[10:])
+assert not inblock and len(blocks)==4, len(blocks)
+restored=workflow
+for row in reversed(data["workflow_changes"]):
+    assert restored.count(row["after"])==1
+    restored=restored.replace(row["after"],row["before"],1)
+assert restored==data["original_workflow"]
+for original in ("timeout-minutes: 20", "len(seeds['invocations']) == 53",
+                 "prep['source_count'] == 1910", "prep['phase_count'] == 60",
+                 "prep['qualification_nodes'] == 479882",
+                 "len(new_files) == len(old_files) == 1909",
+                 "'historical_qualification_reused': False",
+                 "assert contract_name in expected_native_changes",
+                 "assert not expected_native_changes.intersection(native_patch)"):
+    assert original in workflow and original in restored, original
+caller=ast.parse(data["sources"]["tools/hia_archive_lz_word_source_author.py"]["content"])
+calls=[x for x in ast.walk(caller) if isinstance(x,ast.Call) and isinstance(x.func,ast.Name)
+       and x.func.id=="run_owned"]
+assert len(calls)==1
+budgets={key.arg:ast.literal_eval(key.value) for key in calls[0].keywords
+         if key.arg in ("qualification_seconds","cleanup_seconds")}
+assert budgets=={"qualification_seconds":120,"cleanup_seconds":3}
+test_source=data["sources"]["tests/test_hia_cold_archive_lz_word.py"]["content"]
+class_node=next(x for x in ast.parse(test_source).body if isinstance(x,ast.ClassDef)
+                and x.name=="ColdArchiveLZWordTests")
+assert sum(isinstance(x,ast.FunctionDef) and x.name.startswith("test_") for x in class_node.body)==13
+end=time.monotonic_ns()
+print(json.dumps({"schema":"hepta.archive-lz-word.syntax-and-workflow-relation.v1",
+  "passed":True,"sources":actual,"embedded_python_blocks":blocks,
+  "whole_workflow_inverse":True,"normal_author_owner":budgets,
+  "origin_ns":start,"end_ns":end,"elapsed_ns":end-start,
+  "scope":"compile Python source/embedded workflow AST and exact text inverse only",
+  "native_or_normal_author_executed":False,"tests_rerun":0},sort_keys=True))
