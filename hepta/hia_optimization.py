@@ -52,7 +52,7 @@ def checker_identity():
     digest = sha256()
     for name in ("hia_optimization.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_schema.py",
                  "hia_program_composite.py", "hia_json_preflight.py",
-                 "hia_program_runtime.py", "hia_bounded_memory.py"):
+                 "hia_program_runtime.py", "hia_bounded_memory.py", "hia_solver_environment.py"):
         digest.update(name.encode() + b"\0" + Path(__file__).with_name(name).read_bytes() + b"\0")
     return digest.hexdigest()
 
@@ -63,21 +63,10 @@ def _solver_identity(z3):
     This is a narrow qualified binding layout, not a search for any similarly
     named installed library. Unsupported binding layouts cannot grant admission.
     """
-    from .hia_program_llvm import _read_artifact
+    from .hia_solver_environment import SolverEnvironmentError, solver_identity
     try:
-        function = z3.z3core.Z3_get_version.__defaults__[0].f
-        libraries = [v for v in function._objects.values() if hasattr(v, "_name")]
-        if len(libraries) != 1:
-            raise ValueError("ambiguous loaded SMT library")
-        library = Path(libraries[0]._name).resolve(strict=True)
-        package = Path(z3.__file__).parent
-        bindings = sha256()
-        for path in sorted(package.glob("*.py")):
-            bindings.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
-        return {"name": "Z3", "version": z3.get_version_string(),
-                "binding_sha256": bindings.hexdigest(), "library_path": str(library),
-                "library_sha256": sha256(_read_artifact(library)).hexdigest()}
-    except (AttributeError, IndexError, TypeError, OSError, ValueError) as exc:
+        return solver_identity(z3, include_path=True)
+    except SolverEnvironmentError as exc:
         raise OptimizationRejected("E_HIA_OPT_SOLVER_IDENTITY: " + str(exc)) from exc
 
 
@@ -292,15 +281,12 @@ def verify_optimization(base, candidate, policy=None):
     if policy["timeout_ms"] == 0:
         return finish("timeout", "verification deadline exhausted before solving")
     try:
-        import z3
-    except ImportError:
-        return finish("unknown", "optional pinned z3-solver is unavailable")
+        from .hia_solver_environment import load_pinned_solver_with_identity
+        z3, report["solver"] = load_pinned_solver_with_identity(include_path=True)
+    except ImportError as exc:
+        return finish("unknown", "optional pinned z3-solver is unavailable: " + str(exc))
     if z3.get_version_string() != PINNED_Z3_VERSION:
         return finish("unknown", "SMT solver version differs from the qualified profile")
-    try:
-        report["solver"] = _solver_identity(z3)
-    except OptimizationRejected as exc:
-        return finish("unknown", str(exc))
     # Z3's default context cannot be concurrently manipulated. Every request
     # owns all its ASTs and solver in a separate context, including constants
     # and empty disjunctions. No process-global solver lock is assumed.

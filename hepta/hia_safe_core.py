@@ -87,7 +87,7 @@ UNPROVED_OBLIGATIONS = [
 CHECKER_SOURCE_FILES = (
     "hia_safe_core.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
     "hia_program.py", "hia_opcodes.py", "hia_capability_flow.py", "hia_schema.py",
-    "hia_json_preflight.py", "elf_shared_abi.py",
+    "hia_json_preflight.py", "elf_shared_abi.py", "hia_solver_environment.py",
 )
 
 
@@ -113,22 +113,17 @@ def _source_identity():
     names = ("hia_safe_core.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
              "hia_program.py", "hia_opcodes.py", "hia_capability_flow.py", "hia_schema.py",
              "hia_json_preflight.py", "hia_program_native.py", "hia_machine_x64.py",
-             "hia_machine_elf.py", "hia_native_byte_abi.py", "elf_shared_abi.py")
+             "hia_machine_elf.py", "hia_native_byte_abi.py", "elf_shared_abi.py",
+             "hia_solver_environment.py")
     return {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
 
 
 def _solver_identity(z):
-    require(z.get_version_string() == PINNED_Z3_VERSION, "the pinned Z3 version is required")
-    function = z.z3core.Z3_get_version.__defaults__[0].f
-    libraries = [item for item in function._objects.values() if hasattr(item, "_name")]
-    require(len(libraries) == 1, "ambiguous loaded solver library")
-    library = Path(libraries[0]._name).resolve(strict=True)
-    require(library.stat().st_size <= 128 * 1024 * 1024, "solver library size is outside the identity budget")
-    digest = sha256()
-    for path in sorted(Path(z.__file__).parent.glob("*.py")):
-        digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
-    return {"name": "Z3", "version": z.get_version_string(), "binding_sha256": digest.hexdigest(),
-            "library_sha256": sha256(library.read_bytes()).hexdigest()}
+    from .hia_solver_environment import SolverEnvironmentError, solver_identity
+    try:
+        return solver_identity(z)
+    except SolverEnvironmentError as exc:
+        raise SafeCoreRejected(str(exc) + "; no proof result") from exc
 
 
 def _profile_configuration(profile_version):
@@ -376,9 +371,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     checker_identity = identity
     binding = bind_final_artifact(object_bytes, final_bytes, fn["name"])
     try:
-        z = importlib.import_module("z3")
+        from .hia_solver_environment import load_pinned_solver
+        z = load_pinned_solver()
     except ImportError as exc:
-        raise SafeCoreRejected("pinned z3-solver is unavailable; no proof result") from exc
+        raise SafeCoreRejected("pinned z3-solver is unavailable; no proof result: " + str(exc)) from exc
     solver_identity = _solver_identity(z)
     retained = None
     if query_directory is not None:

@@ -28,7 +28,7 @@ def _primitive_implementation_identity():
              "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_schema.py",
              "hia_json_preflight.py", "hia_program_composite.py",
              "hia_program_runtime.py", "hia_bounded_memory.py",
-             "hia_optimization.py", "hia_program_llvm.py")
+             "hia_optimization.py", "hia_program_llvm.py", "hia_solver_environment.py")
     return {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
             for name in names}
 
@@ -38,7 +38,8 @@ def _call_implementation_identity():
     names = ("hia_scalar_totality.py", "hia_scalar_call_validation.py",
              "hia_translation_validation.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py",
              "hia_schema.py", "hia_json_preflight.py", "hia_program_runtime.py",
-             "hia_bounded_memory.py", "hia_optimization.py", "hia_program_llvm.py")
+             "hia_bounded_memory.py", "hia_optimization.py", "hia_program_llvm.py",
+             "hia_solver_environment.py")
     return {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
             for name in names}
 
