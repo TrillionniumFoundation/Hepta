@@ -1013,6 +1013,8 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tools/capture_hia_native_preparation_products.py',
+    'tests/test_hia_native_preparation_products.py',
     'tools/export_hia_native_cold_bootstrap.py',
     'tests/test_hia_cold_catalog_consumers.py',
     'tests/fixtures/hia_cold_catalog_consumers/export_hia_native_cold_bootstrap_150231d.py.txt',

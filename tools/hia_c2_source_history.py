@@ -12,11 +12,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = "tests/fixtures/hia_c2_source_history/successor_v1.json"
-FIXTURE_PIN = (10975, '9bb0744ff7fc9c7ea9860266643353e7cb19f401d36519eeb11a65787b987e1f')
+FIXTURE_PIN = (13096, '93acd3d85bc3d8ea8c94ba89b10c1875a3062743a9b6a8aa43086ab52095fd75')
 SCHEMA = "hepta.hia.c2-source-history.v1"
 HISTORICAL_COMMIT = "150231d03a58f2ecbc39ead56319219a6652c3df"
 PHYSICAL_BASE_COMMIT = "a0e58aa512801865def53aed8f5110d616342e1d"
-REVISION = "source-phase-framing-and-owned-preparation-v1"
+REVISION = "source-phase-framing-owned-preparation-and-failure-products-v2"
 PREPARATION = "tools/hia_native_cold_prepare.py"
 METADATA = "docs/HIA_NATIVE_SELFHOST_METADATA.json"
 FRONTEND_PROFILE = "tools/hia_front_inline_c2_profile.py"
@@ -49,16 +49,16 @@ IDENTITIES = {'tools/hia_native_cold_prepare.py': ((12785,
                                               '5ab5317b68b9bbebaa4bfe0e116c2e118b5b074c1327bb933738cd7dca61c71f')),
  '.github/workflows/hia-native-source-derivation.yml': ((28717,
                                                          '237790b0f9b1bbac85f030312e86421532e87a2d168ecf036b204883ea00fd93'),
-                                                        (29414,
-                                                         '5a96ec41945b49323c6f8b6f284aad01f8353503e20efd0c7f8ad1c9493a795e')),
+                                                        (30202,
+                                                         '8a68436c93568690577d44e597eeb267d052521ba509d5ceacc2774b3563fe6c')),
  '.github/workflows/hia-front-word-c2-cold-profile.yml': ((20097,
                                                            '1f3762c2a27eccbeaab2e3399fb78fbefdaae8e0936bbe0ae32f5fe80a64481c'),
-                                                          (20240,
-                                                           '7bc2ecca59afca717e16dbd3036cc085a20f2d2036cb17c9c544104f63e1f9ff')),
+                                                          (20913,
+                                                           'c285dddf92d8db085f4bca5018c407b6a8ee98ea4a9ba3bc07827c8d5ebe2845')),
  'tests/test_hia_front_word_c2_workflow.py': ((18911,
                                                '24196bcca29ae7dbec8ec0898f7c189e7f1fd9157f7648a9216a1509d8de1cc0'),
-                                              (19047,
-                                               '2ed460b39236c33975ca06dfc10fe2a38da3ed6be986478225e3cb9b10e8541c'))}
+                                              (19115,
+                                               'e20992edebc998d5cf671551dc8b90ef6ccbfdef633d988959073edc14cd3f76'))}
 
 
 def pin(raw):

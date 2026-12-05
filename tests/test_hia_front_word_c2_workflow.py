@@ -243,7 +243,8 @@ class CombinedFrontendWordC2WorkflowTests(unittest.TestCase):
         raw = (ROOT / WORKFLOW).read_bytes()
         parent = inverse_normal(raw)
         names = lambda value: [line for line in value.splitlines() if line.startswith(b"      - name:")]
-        self.assertEqual(names(raw), names(parent))
+        retained = history.workflow_predecessor(WORKFLOW, raw)
+        self.assertEqual(names(retained), names(parent))
         for marker in (b"tools/hia_native_cold_preseed.py", b"tools/qualify_hia_seed_endian_composition.py",
                        b"tools/hia_native_cold_construct.py", b"tools/export_hia_native_cold_bootstrap.py",
                        b"tools/construct_hia_native_distribution_frontend.py",
