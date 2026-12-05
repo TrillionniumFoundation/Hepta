@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from dataclasses import replace
 import ctypes
+from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import platform
 import shutil
@@ -162,6 +164,62 @@ class ByteABINativeTests(unittest.TestCase):
             self.assertEqual(result, 0)
             self.assertEqual(output.raw[:-1], b"D" + raw + b"d")
             self.assertEqual(source.raw[:-1], b"S" + raw + b"s")
+
+    def test_byte_runner_executes_checked_bytes_after_same_inode_replacement(self):
+        from hepta.hia_native_byte_runner import _runner_identity
+        directory = Path(self.directory.name) / 'runner-source-replacement'
+        directory.mkdir()
+        artifact, replacement = directory / 'original.so', directory / 'replacement.so'
+        original = Path(self.receipt['output']).read_bytes()
+        artifact.write_bytes(original)
+        changed = byte_program()
+        readonly = next(fn for fn in changed['functions'] if fn['name'] == 'readonly')
+        readonly['blocks'][0]['ops'][0]['attrs']['value'] = 99
+        build_program_machine(changed, replacement, linker='ld', foreign_buffer_exports=(
+            ('copy_bytes', MAX_EXTENT), ('echo_status', MAX_EXTENT),
+            ('readonly', MAX_EXTENT), ('mixed', MAX_EXTENT)))
+        request = {'schema': 'hepta.hia.byte-call.v1', 'artifact': str(artifact),
+            'artifact_sha256': sha256(original).hexdigest(),
+            'core_sha256': self.receipt['core_sha256'], 'runner_sha256': _runner_identity(),
+            'function': 'readonly', 'maximum_bytes': MAX_EXTENT,
+            'arguments': [{'type': 'readbuf', 'base64': ''}, {'type': 'readbuf', 'base64': ''}]}
+        script = r'''
+import ctypes, os
+from pathlib import Path
+from unittest.mock import patch
+from hepta.hia_native_byte_runner import main
+artifact = Path(os.environ['HIA_TEST_ORIGINAL'])
+replacement = Path(os.environ['HIA_TEST_REPLACEMENT'])
+before = artifact.stat()
+real_cdll = ctypes.CDLL
+changed = False
+def replace_after_hash(path, *args, **kwargs):
+    global changed
+    if isinstance(path, str) and path.startswith('/proc/self/fd/'):
+        assert not changed
+        with artifact.open('r+b') as stream:
+            stream.write(replacement.read_bytes())
+            stream.truncate()
+        after = artifact.stat()
+        assert (after.st_dev, after.st_ino) == (before.st_dev, before.st_ino)
+        changed = True
+    return real_cdll(path, *args, **kwargs)
+with patch.object(ctypes, 'CDLL', side_effect=replace_after_hash):
+    status = main()
+assert changed
+raise SystemExit(status)
+'''
+        result = subprocess.run([sys.executable, '-B', '-c', script,
+            str(os.getpid()), str(256 << 20), '5'], input=json.dumps(request),
+            text=True, capture_output=True, cwd=ROOT, timeout=10,
+            env={**os.environ, 'HIA_TEST_ORIGINAL': str(artifact),
+                 'HIA_TEST_REPLACEMENT': str(replacement)})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stderr, '')
+        self.assertEqual(artifact.read_bytes(), replacement.read_bytes())
+        report = json.loads(result.stdout)
+        self.assertEqual(report['artifact_sha256'], sha256(original).hexdigest())
+        self.assertEqual((report['abi_status'], report['core_status']), (0, 11))
 
     def test_ordinary_core_error_and_all_u32_status_values_remain_distinct(self):
         source = ctypes.create_string_buffer(b"abcd")
