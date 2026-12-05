@@ -18,9 +18,37 @@ class CurrentComponentAuthoringHistoryTests(unittest.TestCase):
         names.update(spec['fixture'] for spec in history.CURRENT_INPUTS.values())
         names.update((history.FIXTURE, history.ENGINE))
         cls.files = {name: (ROOT / name).read_bytes() for name in names}
+        from tools import hia_source_support_history as support
+        support_raw = (ROOT / support.SELF).read_bytes()
+        if history._pin(support_raw) != history.SUPPORT_SOURCE_READER_PIN:
+            raise ValueError('support registration complete source relation differs')
+        support.verify_executed_source(support_raw)
+        cls.files[support.SELF] = support_raw
+        # The original matrix keeps its complete declared builder inputs.
+        # Admit the advanced physical builders through their existing exact
+        # source histories before exercising that unchanged retained matrix.
+        from tools import hia_current_source_generation as generation
+        bootstrap = 'tools/build_hia_service_bootstrap.py'
+        capture = 'tools/build_hia_store_file_capture.py'
+        cls.advanced_source_current = {name: cls.files[name] for name in (bootstrap, capture)}
+        projected, generation_history = generation.prepare(
+            ROOT, {bootstrap: cls.files[bootstrap]})
+        try:
+            cls.advanced_source_comparison = {
+                bootstrap: projected[bootstrap],
+                capture: generation.original_native_cold_ci_source(capture, cls.files[capture]),
+            }
+            generation.verify_unchanged(generation_history)
+        finally:
+            held = generation_history.source8_builder_history
+            if held is not None and getattr(held, '_projection', None) is not None:
+                held._projection.cleanup()
+        cls.files.update(cls.advanced_source_comparison)
         cls.prior = {}
         for name, spec in history.CURRENT_INPUTS.items():
             raw = cls.files[name]
+            if name == support.CALLER:
+                raw = support.predecessor(raw)
             if history._pin(raw) != spec['current']:
                 raise ValueError('current builder source does not match its complete identity')
             row = json.loads(cls.files[spec['fixture']])['files'][name]
@@ -35,6 +63,15 @@ class CurrentComponentAuthoringHistoryTests(unittest.TestCase):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(raw)
+
+    def test_advanced_physical_builders_reach_the_exact_retained_matrix_inputs(self):
+        for name, physical in self.advanced_source_current.items():
+            with self.subTest(path=name):
+                self.assertEqual((ROOT / name).read_bytes(), physical)
+                self.assertNotEqual(physical, self.advanced_source_comparison[name])
+                self.assertEqual(history._pin(self.advanced_source_comparison[name]),
+                                 history.CURRENT_INPUTS[name]['current'])
+                self.assertEqual(self.files[name], self.advanced_source_comparison[name])
 
     def test_all_six_current_builders_compose_the_unchanged_original_authoring_relation(self):
         for name in history.CURRENT_INPUTS:

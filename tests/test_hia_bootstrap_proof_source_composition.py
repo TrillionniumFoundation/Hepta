@@ -16,9 +16,13 @@ class BootstrapProofSourceCompositionTests(unittest.TestCase):
         cls.names = (*cls.pair, generation.ENGINE)
         cls.physical = {name: (ROOT / name).read_bytes() for name in cls.names}
         cls.previous = {}
+        cls.prior_proof_pair = {}
         for name in cls.pair:
+            closure = generation.PROOF_SUPPORT_SOURCE_SUCCESSORS[name]
+            cls.prior_proof_pair[name] = inverse.history_inverse(cls.physical[name], closure, {
+                'bytes': closure['old_bytes'], 'sha256': closure['old_sha256']})
             relation = generation.BOOTSTRAP_PROOF_SOURCE_SUCCESSORS[name]
-            cls.previous[name] = inverse.history_inverse(cls.physical[name], relation, {
+            cls.previous[name] = inverse.history_inverse(cls.prior_proof_pair[name], relation, {
                 'bytes': relation['old_bytes'], 'sha256': relation['old_sha256']})
 
     def setUp(self):
@@ -51,6 +55,8 @@ class BootstrapProofSourceCompositionTests(unittest.TestCase):
             name: generation.pin(self.physical[name]) for name in self.pair})
         self.assertEqual(successor['complete_retained_pair'], {
             name: generation.pin(self.previous[name]) for name in self.pair})
+        self.assertEqual(successor['complete_prior_proof_pair'], {
+            name: generation.pin(self.prior_proof_pair[name]) for name in self.pair})
         self.assertTrue(successor['complete_inverse_and_forward_replay_verified'])
         self.assertFalse(successor['historical_readers_executed_as_current'])
         self.assertFalse(review['physical_capture_rewritten'])
@@ -74,6 +80,7 @@ class BootstrapProofSourceCompositionTests(unittest.TestCase):
         for name in self.pair:
             target = self.root / name
             for label, replacement in (
+                    ('preclosure', self.prior_proof_pair[name]),
                     ('reverted', self.previous[name]), ('missing', None),
                     ('changed', self.physical[name] + b'\n'),
                     ('truncated', self.physical[name][:-1])):

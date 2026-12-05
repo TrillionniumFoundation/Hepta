@@ -20,6 +20,59 @@ COMPONENT_FIXTURE = 'tests/fixtures/hia_installed_resource_component_history_v1.
 COMPONENT_FIXTURE_SHA256 = 'f52cf21fb923e7f19ba71fa4a0f41a0783e3d69c18eb2cbc438081872bd65c83'
 ROOT = Path(__file__).resolve().parents[1]
 
+# A separate current source layer; the v1/v2 fixtures above stay immutable.
+SUPPORT_SOURCE_READER = 'tools/hia_source_support_history.py'
+SUPPORT_SOURCE_READER_PIN = {'bytes': 4598, 'sha256': '6a7d5dab2faeba880fc4be117f16526007c36f44cbb832ac8c430eebfadd803f'}
+COMPONENT_SOURCE_SUCCESSOR = {'current': {'bytes': 12682,
+             'sha256': 'e0651abfe42ecb7ace1279e05fe9e02462dc0a6ae38c792bfd7d5028da13ff73'},
+ 'original': {'bytes': 10831,
+              'sha256': 'e4703b2a97603421dfbd1f4e4a7c95f92e1b60d3b4665dfcae78edddb06b460b'},
+ 'splices': [{'after': "PROOF_SOURCE_READER_PIN = {'bytes': 4000, 'sha256': "
+                       "'96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7'}\n"
+                       "SUPPORT_SOURCE_READER_PIN = {'bytes': 4598, 'sha256': "
+                       "'6a7d5dab2faeba880fc4be117f16526007c36f44cbb832ac8c430eebfadd803f'}\n"
+                       '\n'
+                       '\n',
+              'before': '',
+              'offset': 4914},
+             {'after': '    # These additive current layers retain the complete older '
+                       'authorities.\n'
+                       '    # The outer capture still holds physical bytes; only this named view '
+                       'is old.\n'
+                       "    if name == 'tests/test_hia_agent_native_proof_contract.py':\n"
+                       '        from tools import hia_agent_proof_source_history as proof\n'
+                       '        if _pin(raw) == proof.CURRENT:\n'
+                       '            helper = take(root / proof.SELF)\n'
+                       '            if _pin(helper) != PROOF_SOURCE_READER_PIN:\n'
+                       "                raise ValueError('proof caller source-history reader "
+                       "differs')\n"
+                       '            proof.verify_executed_source(helper)\n'
+                       '            if take(root / name) != raw:\n'
+                       "                raise ValueError('proof caller argument differs from its "
+                       "captured source')\n"
+                       '            raw, _ = proof.predecessor(raw)\n'
+                       "    if name == 'tests/test_hia_agent_installed_resources.py':\n"
+                       '        from tools import hia_source_support_history as support\n'
+                       "        if _pin(raw) == support.RELATION['current']:\n"
+                       '            helper = take(root / support.SELF)\n'
+                       '            if _pin(helper) != SUPPORT_SOURCE_READER_PIN:\n'
+                       "                raise ValueError('support registration source-history "
+                       "reader differs')\n"
+                       '            support.verify_executed_source(helper)\n'
+                       '            physical, prior = raw, support.predecessor(raw)\n'
+                       '            outer_take = take\n'
+                       '            def prior_take(path):\n'
+                       '                observed = outer_take(path)\n'
+                       '                if Path(path) == root / name:\n'
+                       '                    if observed != physical:\n'
+                       "                        raise ValueError('support registration physical "
+                       "source changed')\n"
+                       '                    return prior\n'
+                       '                return observed\n'
+                       '            raw, take = prior, prior_take\n',
+              'before': '',
+              'offset': 5049}]}
+
 
 def pin(raw):
     if type(raw) is not bytes:
@@ -86,10 +139,42 @@ def records(root=None, *, take=Path.read_bytes):
         capture.verify()
 
 
+def _current_with_support(capture, supplied=None):
+    """Compose the explicit addition with immutable v2 whole-source endpoints."""
+    value = _current(capture.read(CURRENT_FIXTURE))
+    physical = capture.read(PATH)
+    from tools import hia_source_support_history as support
+    if (supplied is not None and pin(supplied) == support.RELATION['current']
+            and physical != supplied):
+        raise ValueError('support registration caller differs from its physical source')
+    if pin(physical) != support.RELATION['current']:
+        return value
+    helper = capture.read(SUPPORT_SOURCE_READER)
+    if pin(helper) != SUPPORT_SOURCE_READER_PIN:
+        raise ValueError('complete support registration reader differs')
+    support.verify_executed_source(helper)
+    retained = support.predecessor(physical)
+    for key in ('current_caller_relation', 'binding_caller_relation'):
+        record = value[key]
+        original = _reverse(retained, record)
+        value[key] = support.extend_record(physical, retained, original, record)
+        if _reverse(physical, value[key]) != original:
+            raise ValueError('support registration composed inverse changed an old endpoint')
+    value['support_registration_successor'] = {
+        'reader': {'path': SUPPORT_SOURCE_READER, **SUPPORT_SOURCE_READER_PIN},
+        'retained_current': dict(support.RELATION['original']),
+        'physical_current': dict(support.RELATION['current']),
+        'additional_support': list(support.ADDITIONAL_SUPPORT),
+        'original_fixed_fixtures_modified': False,
+        'historical_projection_is_physical_source': False,
+    }
+    return value
+
+
 def current_records(root=None, *, take=Path.read_bytes):
     capture = _Capture(ROOT if root is None else root, take)
     try:
-        return _current(capture.read(CURRENT_FIXTURE))
+        return _current_with_support(capture)
     finally:
         capture.verify()
 
@@ -132,7 +217,7 @@ def current_predecessor(name, data, *, root=None, take=Path.read_bytes):
         return data
     capture = _Capture(ROOT if root is None else root, take)
     try:
-        value = _current(capture.read(CURRENT_FIXTURE))
+        value = _current_with_support(capture, data)
         relation = value['current_caller_relation']
         if pin(data) != relation['current']:
             return data
@@ -149,7 +234,7 @@ def binding_predecessor(name, data, *, root=None, take=Path.read_bytes):
         return data
     capture = _Capture(ROOT if root is None else root, take)
     try:
-        value = _current(capture.read(CURRENT_FIXTURE))
+        value = _current_with_support(capture, data)
         relation, review = value['binding_caller_relation'], value['binding_review']
         if (review['schema'] != 'hepta.hia.installed-resource-binding-successor.v1'
                 or review['historical_projection_is_physical_source'] is not False
@@ -187,9 +272,12 @@ def component_authoring_predecessor(name, data, *, root=None, take=Path.read_byt
                     'bytes': 8216,
                     'sha256': '123e60ae86247238f758979f0022aefbbe584835afad19a43e9410f9c7b371f3'}):
             raise ValueError('component reader source-history scope differs')
+        physical = data
+        if pin(data) == COMPONENT_SOURCE_SUCCESSOR['current']:
+            data = _reverse(data, COMPONENT_SOURCE_SUCCESSOR)
         if pin(data) != value['relation']['current']:
-            return data
-        if capture.read(COMPONENT_PATH) != data:
+            return physical
+        if capture.read(COMPONENT_PATH) != physical:
             raise ValueError('component reader differs from its physical captured source')
         return _reverse(data, value['relation'])
     finally:

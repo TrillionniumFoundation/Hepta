@@ -259,5 +259,90 @@ class InstalledResourceHistoryTests(unittest.TestCase):
                                   else path.read_bytes())
 
 
+class SupportSourceClosureTests(unittest.TestCase):
+    def test_support_addition_keeps_every_prior_method_and_fixed_source_endpoint(self):
+        from tools import hia_source_support_history as support
+        from tests.test_hia_agent_installed_resources import SDIST_SUPPORT_FILES
+        raw = (ROOT / support.CALLER).read_bytes()
+        prior = support.predecessor(raw)
+        self.assertEqual(history.pin(prior), {
+            'bytes': 104564,
+            'sha256': '4e200feddf33e250d3d53d30e71a491c53ef081044f10905f85e375cfab622df'})
+        self.assertEqual(len(support.ADDITIONAL_SUPPORT), 7)
+        self.assertEqual(len(set(support.ADDITIONAL_SUPPORT)), 7)
+        self.assertTrue(set(support.ADDITIONAL_SUPPORT) <= set(SDIST_SUPPORT_FILES))
+        methods = lambda source: [ast.dump(node, include_attributes=False)
+                                  for node in ast.walk(ast.parse(source))
+                                  if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
+        self.assertEqual(methods(raw), methods(prior))
+        frozen = history._current((ROOT / history.CURRENT_FIXTURE).read_bytes())
+        self.assertEqual(frozen['current_caller_relation']['current'], history.pin(prior))
+        self.assertEqual(history.current_records(ROOT)['support_registration_successor']['retained_current'],
+                         history.pin(prior))
+
+    def test_returned_support_review_cannot_rewrite_its_source_authority(self):
+        from tools import hia_source_support_history as support
+        original = copy.deepcopy(support.RELATION)
+        review = history.current_records(ROOT)['support_registration_successor']
+        try:
+            review['physical_current']['sha256'] = '0' * 64
+            review['retained_current']['bytes'] = 0
+            self.assertEqual(support.RELATION, original)
+            again = history.current_records(ROOT)['support_registration_successor']
+            self.assertEqual(again['physical_current'], original['current'])
+            self.assertEqual(again['retained_current'], original['original'])
+            raw = (ROOT / support.CALLER).read_bytes()
+            self.assertEqual(history.pin(support.predecessor(raw)), original['original'])
+        finally:
+            support.RELATION.clear()
+            support.RELATION.update(original)
+
+    def test_unknown_registration_bytes_cannot_acquire_the_reviewed_predecessor(self):
+        from tools import hia_source_support_history as support
+        raw = (ROOT / support.CALLER).read_bytes()
+        for changed in (raw[:-1], raw + b'\n', b'X' + raw[1:], support.predecessor(raw),
+                        raw.decode(), bytearray(raw), None):
+            with self.subTest(kind=type(changed).__name__), self.assertRaises(ValueError):
+                support.predecessor(changed)
+        helper = (ROOT / support.SELF).read_bytes()
+        support.verify_executed_source(helper)
+        for changed in (helper + b'\n', helper[:-1], bytearray(helper)):
+            with self.assertRaises(ValueError):
+                support.verify_executed_source(changed)
+
+    def test_proof_addition_reaches_the_same_complete_original_component_authority(self):
+        import json
+        from tests import hia_component_authoring_history as component
+        from tests import hia_native_transport_worker_successor as delivery
+        from tests.hia_store_delivery_successor import reverse_exact
+        from tools import hia_agent_proof_source_history as proof
+        raw = (ROOT / proof.CALLER).read_bytes()
+        prior = component.predecessor(proof.CALLER, raw, root=ROOT)
+        self.assertEqual(history.pin(raw), proof.CURRENT)
+        self.assertEqual(history.pin(prior), proof.PRIOR)
+        frozen = (ROOT / delivery.COMPONENT_FIXTURE).read_bytes()
+        self.assertEqual(sha256(frozen).hexdigest(), delivery.COMPONENT_FIXTURE_SHA256)
+        original = '0a9a3feb8444d33ec97afb4259a847cd6b738fc3a77cf07980b4772096c112a6'
+        record = json.loads(frozen)['files'][proof.CALLER][original]
+        restored = reverse_exact(prior, record, {'bytes': 23396, 'sha256': original})
+        self.assertEqual(history.pin(restored), {'bytes': 23396, 'sha256': original})
+        self.assertEqual((ROOT / proof.CALLER).read_bytes(), raw)
+
+    def test_each_current_helper_and_caller_is_reread_after_predecessor_selection(self):
+        from tests import hia_component_authoring_history as component
+        from tools import hia_agent_proof_source_history as proof
+        from tools import hia_source_support_history as support
+        for module in (proof, support):
+            raw = (ROOT / module.CALLER).read_bytes()
+            for name in (module.SELF, module.CALLER):
+                calls = {}
+                def take(path):
+                    data = path.read_bytes()
+                    calls[path] = calls.get(path, 0) + 1
+                    return data + b'\n' if path == ROOT / name and calls[path] > 1 else data
+                with self.subTest(path=name), self.assertRaises(ValueError):
+                    component.predecessor(module.CALLER, raw, root=ROOT, take=take)
+
+
 if __name__ == '__main__':
     unittest.main()

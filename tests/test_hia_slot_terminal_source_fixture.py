@@ -53,6 +53,21 @@ class SlotTerminalSourceFixtureTests(unittest.TestCase):
                         subject.SlotTerminalFixture(root)
                     create.assert_not_called()
 
+    def test_each_prior_reader_cannot_be_mixed_with_current_physical_custody(self):
+        from tools import hia_frozen_component_sources as engine
+        for name, row in subject.CURRENT_SOURCE_SUCCESSORS.items():
+            with self.subTest(path=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.copy_inputs(root)
+                target = root / name
+                prior = engine.history_inverse(target.read_bytes(), row, {
+                    'bytes': row['old_bytes'], 'sha256': row['old_sha256']})
+                target.write_bytes(prior)
+                with patch.object(subject.tempfile, 'TemporaryDirectory') as create:
+                    with self.assertRaisesRegex(ValueError, 'reader source group is mixed'):
+                        subject.SlotTerminalFixture(root)
+                    create.assert_not_called()
+
     def test_late_physical_and_private_changes_are_refused_and_report_copies_cannot_grant_a_pass(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

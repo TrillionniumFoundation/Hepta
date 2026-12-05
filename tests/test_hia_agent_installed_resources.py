@@ -963,6 +963,13 @@ SDIST_SUPPORT_FILES=(
     'tests/test_hia_selfhost_native_observer.py',
     'tools/hia_selfhost_linked_observer.py',
     'tools/hia_selfhost_native_observer.py',
+    'tests/fixtures/hia_verified_record_original_02230712.py.txt',
+    'tests/hia_slot_terminal_source_fixture.py',
+    'tests/test_hia_slot_terminal_source_fixture.py',
+    'tools/hia_verified_record_reference.py',
+    'tests/fixtures/hia_slot_terminal_source_fixture_v1.json',
+    'tests/test_hia_verified_record_reference.py',
+    'tools/hia_source_support_history.py',
 )
 SDIST_SUPPORT_FILES=tuple(dict.fromkeys(SDIST_SUPPORT_FILES))
 WHEEL_PACKAGE_FILES=(

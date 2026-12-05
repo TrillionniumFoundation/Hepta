@@ -135,6 +135,18 @@ class RetainedCallerSourceFixtureTests(unittest.TestCase):
             with self.subTest(path=name), changed(self.root / name, raw), self.assertRaises(ValueError):
                 self.fixture()
 
+    def test_each_preclosure_reader_is_refused_inside_the_complete_current_group(self):
+        from tools import hia_frozen_component_sources as engine
+        for name in subject.CLOSURE_READER_GROUP:
+            current = (self.root / name).read_bytes()
+            retained = subject._closure_predecessor(name, current, engine)
+            self.assertNotEqual(current, retained)
+            with self.subTest(path=name), changed(self.root / name, retained):
+                with patch.object(subject.tempfile, 'TemporaryDirectory') as create:
+                    with self.assertRaisesRegex(ValueError, 'closure reader group is mixed'):
+                        self.fixture()
+                    create.assert_not_called()
+
     def test_leaf_parent_and_root_aliases_and_hardlinks_are_refused(self):
         name = next(iter(self.authority['domains']['store-transaction']['current']))
         target = self.root / name

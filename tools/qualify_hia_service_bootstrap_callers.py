@@ -169,7 +169,9 @@ def admit_original_scope(root, scope_name):
         selected, selected_take, cold_history = physical, capture_path, None
         journal_history = None
         proof_projection = None
-        if name == _PROOF_CALLER:
+        if (name == _PROOF_CALLER and _source_pin(physical) == {
+                "bytes": 25975,
+                "sha256": "b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb"}):
             helper = capture(_PROOF_HISTORY)
             if _source_pin(helper) != _PROOF_HISTORY_PIN:
                 raise ValueError("bootstrap proof caller complete source relation changed")

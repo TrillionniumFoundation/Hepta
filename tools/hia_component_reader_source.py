@@ -19,6 +19,360 @@ HISTORY_PIN = {'bytes': 20746, 'sha256': '3b2b829b58f206a74ba1aa010c5349c3d7610a
 FIXTURE_PIN = {'bytes': 3454, 'sha256': 'f52cf21fb923e7f19ba71fa4a0f41a0783e3d69c18eb2cbc438081872bd65c83'}
 
 
+# The original source relations below keep their fixed endpoints.
+CLOSURE_SOURCE_SUCCESSORS = {'tests/hia_component_authoring_history.py': {'current': {'bytes': 12682,
+                                                          'sha256': 'e0651abfe42ecb7ace1279e05fe9e02462dc0a6ae38c792bfd7d5028da13ff73'},
+                                              'original': {'bytes': 10831,
+                                                           'sha256': 'e4703b2a97603421dfbd1f4e4a7c95f92e1b60d3b4665dfcae78edddb06b460b'},
+                                              'splices': [{'after': 'PROOF_SOURCE_READER_PIN = '
+                                                                    "{'bytes': 4000, 'sha256': "
+                                                                    "'96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7'}\n"
+                                                                    'SUPPORT_SOURCE_READER_PIN = '
+                                                                    "{'bytes': 4598, 'sha256': "
+                                                                    "'6a7d5dab2faeba880fc4be117f16526007c36f44cbb832ac8c430eebfadd803f'}\n"
+                                                                    '\n'
+                                                                    '\n',
+                                                           'before': '',
+                                                           'offset': 4914},
+                                                          {'after': '    # These additive current '
+                                                                    'layers retain the complete '
+                                                                    'older authorities.\n'
+                                                                    '    # The outer capture still '
+                                                                    'holds physical bytes; only '
+                                                                    'this named view is old.\n'
+                                                                    '    if name == '
+                                                                    "'tests/test_hia_agent_native_proof_contract.py':\n"
+                                                                    '        from tools import '
+                                                                    'hia_agent_proof_source_history '
+                                                                    'as proof\n'
+                                                                    '        if _pin(raw) == '
+                                                                    'proof.CURRENT:\n'
+                                                                    '            helper = '
+                                                                    'take(root / proof.SELF)\n'
+                                                                    '            if _pin(helper) '
+                                                                    '!= PROOF_SOURCE_READER_PIN:\n'
+                                                                    '                raise '
+                                                                    "ValueError('proof caller "
+                                                                    'source-history reader '
+                                                                    "differs')\n"
+                                                                    '            '
+                                                                    'proof.verify_executed_source(helper)\n'
+                                                                    '            if take(root / '
+                                                                    'name) != raw:\n'
+                                                                    '                raise '
+                                                                    "ValueError('proof caller "
+                                                                    'argument differs from its '
+                                                                    "captured source')\n"
+                                                                    '            raw, _ = '
+                                                                    'proof.predecessor(raw)\n'
+                                                                    '    if name == '
+                                                                    "'tests/test_hia_agent_installed_resources.py':\n"
+                                                                    '        from tools import '
+                                                                    'hia_source_support_history as '
+                                                                    'support\n'
+                                                                    '        if _pin(raw) == '
+                                                                    "support.RELATION['current']:\n"
+                                                                    '            helper = '
+                                                                    'take(root / support.SELF)\n'
+                                                                    '            if _pin(helper) '
+                                                                    '!= '
+                                                                    'SUPPORT_SOURCE_READER_PIN:\n'
+                                                                    '                raise '
+                                                                    "ValueError('support "
+                                                                    'registration source-history '
+                                                                    "reader differs')\n"
+                                                                    '            '
+                                                                    'support.verify_executed_source(helper)\n'
+                                                                    '            physical, prior = '
+                                                                    'raw, '
+                                                                    'support.predecessor(raw)\n'
+                                                                    '            outer_take = '
+                                                                    'take\n'
+                                                                    '            def '
+                                                                    'prior_take(path):\n'
+                                                                    '                observed = '
+                                                                    'outer_take(path)\n'
+                                                                    '                if Path(path) '
+                                                                    '== root / name:\n'
+                                                                    '                    if '
+                                                                    'observed != physical:\n'
+                                                                    '                        raise '
+                                                                    "ValueError('support "
+                                                                    'registration physical source '
+                                                                    "changed')\n"
+                                                                    '                    return '
+                                                                    'prior\n'
+                                                                    '                return '
+                                                                    'observed\n'
+                                                                    '            raw, take = '
+                                                                    'prior, prior_take\n',
+                                                           'before': '',
+                                                           'offset': 5049}]},
+ 'tests/hia_installed_resource_history.py': {'current': {'bytes': 26140,
+                                                         'sha256': 'd0f7c891c9b813a1cb741e3c0b826943ab1cd2d16ad2e129f2ecbb7b34a90686'},
+                                             'original': {'bytes': 20746,
+                                                          'sha256': '3b2b829b58f206a74ba1aa010c5349c3d7610a3d63a8b8473a277a91a652be3e'},
+                                             'splices': [{'after': '\n'
+                                                                   '# A separate current source '
+                                                                   'layer; the v1/v2 fixtures '
+                                                                   'above stay immutable.\n'
+                                                                   'SUPPORT_SOURCE_READER = '
+                                                                   "'tools/hia_source_support_history.py'\n"
+                                                                   'SUPPORT_SOURCE_READER_PIN = '
+                                                                   "{'bytes': 4598, 'sha256': "
+                                                                   "'6a7d5dab2faeba880fc4be117f16526007c36f44cbb832ac8c430eebfadd803f'}\n"
+                                                                   'COMPONENT_SOURCE_SUCCESSOR = '
+                                                                   "{'current': {'bytes': 12682,\n"
+                                                                   "             'sha256': "
+                                                                   "'e0651abfe42ecb7ace1279e05fe9e02462dc0a6ae38c792bfd7d5028da13ff73'},\n"
+                                                                   " 'original': {'bytes': 10831,\n"
+                                                                   "              'sha256': "
+                                                                   "'e4703b2a97603421dfbd1f4e4a7c95f92e1b60d3b4665dfcae78edddb06b460b'},\n"
+                                                                   " 'splices': [{'after': "
+                                                                   '"PROOF_SOURCE_READER_PIN = '
+                                                                   "{'bytes': 4000, 'sha256': "
+                                                                   '"\n'
+                                                                   '                       '
+                                                                   '"\'96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7\'}\\n"\n'
+                                                                   '                       '
+                                                                   '"SUPPORT_SOURCE_READER_PIN = '
+                                                                   "{'bytes': 4598, 'sha256': "
+                                                                   '"\n'
+                                                                   '                       '
+                                                                   '"\'6a7d5dab2faeba880fc4be117f16526007c36f44cbb832ac8c430eebfadd803f\'}\\n"\n'
+                                                                   "                       '\\n'\n"
+                                                                   "                       '\\n',\n"
+                                                                   "              'before': '',\n"
+                                                                   "              'offset': "
+                                                                   '4914},\n'
+                                                                   "             {'after': '    # "
+                                                                   'These additive current layers '
+                                                                   "retain the complete older '\n"
+                                                                   '                       '
+                                                                   "'authorities.\\n'\n"
+                                                                   "                       '    # "
+                                                                   'The outer capture still holds '
+                                                                   'physical bytes; only this '
+                                                                   "named view '\n"
+                                                                   "                       'is "
+                                                                   "old.\\n'\n"
+                                                                   '                       "    if '
+                                                                   'name == '
+                                                                   '\'tests/test_hia_agent_native_proof_contract.py\':\\n"\n'
+                                                                   '                       '
+                                                                   "'        from tools import "
+                                                                   'hia_agent_proof_source_history '
+                                                                   "as proof\\n'\n"
+                                                                   '                       '
+                                                                   "'        if _pin(raw) == "
+                                                                   "proof.CURRENT:\\n'\n"
+                                                                   '                       '
+                                                                   "'            helper = "
+                                                                   "take(root / proof.SELF)\\n'\n"
+                                                                   '                       '
+                                                                   "'            if _pin(helper) "
+                                                                   '!= '
+                                                                   "PROOF_SOURCE_READER_PIN:\\n'\n"
+                                                                   '                       '
+                                                                   '"                raise '
+                                                                   "ValueError('proof caller "
+                                                                   'source-history reader "\n'
+                                                                   '                       '
+                                                                   '"differs\')\\n"\n'
+                                                                   '                       '
+                                                                   "'            "
+                                                                   "proof.verify_executed_source(helper)\\n'\n"
+                                                                   '                       '
+                                                                   "'            if take(root / "
+                                                                   "name) != raw:\\n'\n"
+                                                                   '                       '
+                                                                   '"                raise '
+                                                                   "ValueError('proof caller "
+                                                                   'argument differs from its "\n'
+                                                                   '                       '
+                                                                   '"captured source\')\\n"\n'
+                                                                   '                       '
+                                                                   "'            raw, _ = "
+                                                                   "proof.predecessor(raw)\\n'\n"
+                                                                   '                       "    if '
+                                                                   'name == '
+                                                                   '\'tests/test_hia_agent_installed_resources.py\':\\n"\n'
+                                                                   '                       '
+                                                                   "'        from tools import "
+                                                                   'hia_source_support_history as '
+                                                                   "support\\n'\n"
+                                                                   '                       '
+                                                                   '"        if _pin(raw) == '
+                                                                   'support.RELATION[\'current\']:\\n"\n'
+                                                                   '                       '
+                                                                   "'            helper = "
+                                                                   "take(root / support.SELF)\\n'\n"
+                                                                   '                       '
+                                                                   "'            if _pin(helper) "
+                                                                   '!= '
+                                                                   "SUPPORT_SOURCE_READER_PIN:\\n'\n"
+                                                                   '                       '
+                                                                   '"                raise '
+                                                                   "ValueError('support "
+                                                                   'registration source-history "\n'
+                                                                   '                       "reader '
+                                                                   'differs\')\\n"\n'
+                                                                   '                       '
+                                                                   "'            "
+                                                                   "support.verify_executed_source(helper)\\n'\n"
+                                                                   '                       '
+                                                                   "'            physical, prior = "
+                                                                   'raw, '
+                                                                   "support.predecessor(raw)\\n'\n"
+                                                                   '                       '
+                                                                   "'            outer_take = "
+                                                                   "take\\n'\n"
+                                                                   '                       '
+                                                                   "'            def "
+                                                                   "prior_take(path):\\n'\n"
+                                                                   '                       '
+                                                                   "'                observed = "
+                                                                   "outer_take(path)\\n'\n"
+                                                                   '                       '
+                                                                   "'                if Path(path) "
+                                                                   "== root / name:\\n'\n"
+                                                                   '                       '
+                                                                   "'                    if "
+                                                                   "observed != physical:\\n'\n"
+                                                                   '                       '
+                                                                   '"                        raise '
+                                                                   "ValueError('support "
+                                                                   'registration physical "\n'
+                                                                   '                       "source '
+                                                                   'changed\')\\n"\n'
+                                                                   '                       '
+                                                                   "'                    return "
+                                                                   "prior\\n'\n"
+                                                                   '                       '
+                                                                   "'                return "
+                                                                   "observed\\n'\n"
+                                                                   '                       '
+                                                                   "'            raw, take = "
+                                                                   "prior, prior_take\\n',\n"
+                                                                   "              'before': '',\n"
+                                                                   "              'offset': "
+                                                                   '5049}]}\n',
+                                                          'before': '',
+                                                          'offset': 1057},
+                                                         {'after': 'def '
+                                                                   '_current_with_support(capture, '
+                                                                   'supplied=None):\n'
+                                                                   '    """Compose the explicit '
+                                                                   'addition with immutable v2 '
+                                                                   'whole-source endpoints."""\n'
+                                                                   '    value = '
+                                                                   '_current(capture.read(CURRENT_FIXTURE))\n'
+                                                                   '    physical = '
+                                                                   'capture.read(PATH)\n'
+                                                                   '    from tools import '
+                                                                   'hia_source_support_history as '
+                                                                   'support\n'
+                                                                   '    if (supplied is not None '
+                                                                   'and pin(supplied) == '
+                                                                   "support.RELATION['current']\n"
+                                                                   '            and physical != '
+                                                                   'supplied):\n'
+                                                                   '        raise '
+                                                                   "ValueError('support "
+                                                                   'registration caller differs '
+                                                                   "from its physical source')\n"
+                                                                   '    if pin(physical) != '
+                                                                   "support.RELATION['current']:\n"
+                                                                   '        return value\n'
+                                                                   '    helper = '
+                                                                   'capture.read(SUPPORT_SOURCE_READER)\n'
+                                                                   '    if pin(helper) != '
+                                                                   'SUPPORT_SOURCE_READER_PIN:\n'
+                                                                   '        raise '
+                                                                   "ValueError('complete support "
+                                                                   "registration reader differs')\n"
+                                                                   '    '
+                                                                   'support.verify_executed_source(helper)\n'
+                                                                   '    retained = '
+                                                                   'support.predecessor(physical)\n'
+                                                                   '    for key in '
+                                                                   "('current_caller_relation', "
+                                                                   "'binding_caller_relation'):\n"
+                                                                   '        record = value[key]\n'
+                                                                   '        original = '
+                                                                   '_reverse(retained, record)\n'
+                                                                   '        value[key] = '
+                                                                   'support.extend_record(physical, '
+                                                                   'retained, original, record)\n'
+                                                                   '        if _reverse(physical, '
+                                                                   'value[key]) != original:\n'
+                                                                   '            raise '
+                                                                   "ValueError('support "
+                                                                   'registration composed inverse '
+                                                                   "changed an old endpoint')\n"
+                                                                   '    '
+                                                                   "value['support_registration_successor'] "
+                                                                   '= {\n'
+                                                                   "        'reader': {'path': "
+                                                                   'SUPPORT_SOURCE_READER, '
+                                                                   '**SUPPORT_SOURCE_READER_PIN},\n'
+                                                                   "        'retained_current': "
+                                                                   "dict(support.RELATION['original']),\n"
+                                                                   "        'physical_current': "
+                                                                   "dict(support.RELATION['current']),\n"
+                                                                   "        'additional_support': "
+                                                                   'list(support.ADDITIONAL_SUPPORT),\n'
+                                                                   '        '
+                                                                   "'original_fixed_fixtures_modified': "
+                                                                   'False,\n'
+                                                                   '        '
+                                                                   "'historical_projection_is_physical_source': "
+                                                                   'False,\n'
+                                                                   '    }\n'
+                                                                   '    return value\n'
+                                                                   '\n'
+                                                                   '\n',
+                                                          'before': '',
+                                                          'offset': 3581},
+                                                         {'after': '        return '
+                                                                   '_current_with_support(capture)\n',
+                                                          'before': '        return '
+                                                                    '_current(capture.read(CURRENT_FIXTURE))\n',
+                                                          'offset': 3708},
+                                                         {'after': '        value = '
+                                                                   '_current_with_support(capture, '
+                                                                   'data)\n',
+                                                          'before': '        value = '
+                                                                    '_current(capture.read(CURRENT_FIXTURE))\n',
+                                                          'offset': 5543},
+                                                         {'after': '        value = '
+                                                                   '_current_with_support(capture, '
+                                                                   'data)\n',
+                                                          'before': '        value = '
+                                                                    '_current(capture.read(CURRENT_FIXTURE))\n',
+                                                          'offset': 6199},
+                                                         {'after': '        physical = data\n'
+                                                                   '        if pin(data) == '
+                                                                   "COMPONENT_SOURCE_SUCCESSOR['current']:\n"
+                                                                   '            data = '
+                                                                   '_reverse(data, '
+                                                                   'COMPONENT_SOURCE_SUCCESSOR)\n',
+                                                          'before': '',
+                                                          'offset': 8380},
+                                                         {'after': '            return physical\n'
+                                                                   '        if '
+                                                                   'capture.read(COMPONENT_PATH) '
+                                                                   '!= physical:\n',
+                                                          'before': '            return data\n'
+                                                                    '        if '
+                                                                    'capture.read(COMPONENT_PATH) '
+                                                                    '!= data:\n',
+                                                          'offset': 8434}]}}
+RETAINED_CURRENT, RETAINED_HISTORY_PIN = CURRENT, HISTORY_PIN
+CURRENT = {'bytes': 12682, 'sha256': 'e0651abfe42ecb7ace1279e05fe9e02462dc0a6ae38c792bfd7d5028da13ff73'}
+HISTORY_PIN = {'bytes': 26140, 'sha256': 'd0f7c891c9b813a1cb741e3c0b826943ab1cd2d16ad2e129f2ecbb7b34a90686'}
+
+
 _RETAINED_INPUTS = {'tests/hia_component_authoring_history.py': {'bytes': 8720,
                                               'sha256': '50dc9ccf3cfca3f157fa4abdcac099e2b4c3a43879e25319f970d86ebf4d049a'},
  'tests/hia_installed_resource_history.py': {'bytes': 17692,
@@ -658,7 +1012,7 @@ def verify_unchanged(admission):
 
 def _retained_comparison(state, history, original):
     """Reproduce the prior three authorities as data and compare both paths."""
-    current = {COMPONENT: CURRENT, HISTORY: HISTORY_PIN, FIXTURE: FIXTURE_PIN}
+    current = {COMPONENT: RETAINED_CURRENT, HISTORY: RETAINED_HISTORY_PIN, FIXTURE: FIXTURE_PIN}
     if (type(_SOURCE_SUCCESSORS) is not dict
             or set(_SOURCE_SUCCESSORS) != set(_RETAINED_INPUTS)
             or set(_RETAINED_INPUTS) != set(current)):
@@ -671,7 +1025,10 @@ def _retained_comparison(state, history, original):
                 or record['original'] != expected or record['current'] != current[name]
                 or type(record['splices']) is not list or not record['splices']):
             raise ValueError('component reader retained source relation differs: ' + name)
-        recovered = history._reverse(state.captured[name][0], record)
+        raw = state.captured[name][0]
+        if name in CLOSURE_SOURCE_SUCCESSORS:
+            raw = history._reverse(raw, CLOSURE_SOURCE_SUCCESSORS[name])
+        recovered = history._reverse(raw, record)
         if pin(recovered) != expected:
             raise ValueError('component reader retained source identity differs: ' + name)
         retained[name] = recovered

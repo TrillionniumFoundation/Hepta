@@ -13,6 +13,9 @@ from tools.generate_hia_native_controller_release import current_source_compiler
 from tools.hia_native_release_dependencies import read_recipe, release_dependencies, check_authorities
 
 ROOT = Path(__file__).resolve().parents[1]
+# cold_sha() now selects the rolling companion; the legacy alias deliberately
+# retains the ordinary proof bytes in generate_hia_cold_sha_alias.main().
+OPTIMIZED_COLD_SHA_PATH = "examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta"
 
 
 class ProofSourceDomainTests(unittest.TestCase):
@@ -32,11 +35,13 @@ class ProofSourceDomainTests(unittest.TestCase):
         decoded = read_recipe(raw)
         self.assertIn(leaf.SOURCE_PATH, decoded["sources"])
         self.assertNotIn(author.COLD_SHA_PATH, decoded["sources"])
+        self.assertNotIn(OPTIMIZED_COLD_SHA_PATH, decoded["sources"])
         self.assertEqual(decoded["publications"], list(author.PUBLISHED))
         recipe, paths, resources = author.build_recipe()
         self.assertEqual(recipe.binary(), raw)
         self.assertIn(leaf.SOURCE_PATH, paths)
         self.assertNotIn(author.COLD_SHA_PATH, paths + resources)
+        self.assertNotIn(OPTIMIZED_COLD_SHA_PATH, paths + resources)
         compiler = current_source_compiler(self.record["compiler"])
         self.assertIn(bytes.fromhex(compiler["sha256"]), raw)
 
@@ -44,13 +49,14 @@ class ProofSourceDomainTests(unittest.TestCase):
         dependency = release_dependencies(ROOT)
         self.assertIn(leaf.SOURCE_PATH, dependency["required_sources"])
         check_authorities(ROOT, dependency["required_sources"])
-        optimized = (ROOT / author.COLD_SHA_PATH).read_bytes()
+        optimized = (ROOT / OPTIMIZED_COLD_SHA_PATH).read_bytes()
         self.assertNotEqual(optimized, leaf.source_bytes())
         # Both current domains must remain present; this is not a replacement
         # of the optimized cold input by its ordinary proof counterpart.
         authority = json.loads((ROOT / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json").read_bytes())
         self.assertIn(author.COLD_SHA_PATH, authority["paths"])
         self.assertIn(leaf.SOURCE_PATH, authority["paths"])
+        self.assertIn(OPTIMIZED_COLD_SHA_PATH, authority["paths"])
 
     def test_catalog_row_changes_only_the_named_proof_domain(self):
         current = (ROOT / "examples/hia_bootstrap/release_stage_sources.tsv").read_bytes()
@@ -81,7 +87,7 @@ class ProofSourceDomainTests(unittest.TestCase):
             root = Path(directory)
             target = root / leaf.SOURCE_PATH
             target.parent.mkdir(parents=True)
-            for raw in (b"", leaf.source_bytes() + b"\n", (ROOT / author.COLD_SHA_PATH).read_bytes()):
+            for raw in (b"", leaf.source_bytes() + b"\n", (ROOT / OPTIMIZED_COLD_SHA_PATH).read_bytes()):
                 with self.subTest(bytes=len(raw)):
                     target.write_bytes(raw)
                     with mock.patch.object(author, "ROOT", root):

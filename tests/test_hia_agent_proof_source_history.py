@@ -53,6 +53,32 @@ class ProofCallerSourceHistoryTests(unittest.TestCase):
             with self.subTest(variant=index), self.assertRaises(ValueError):
                 history.predecessor(changed)
 
+    def test_scoped_comparison_metadata_restores_the_current_complete_proof_module(self):
+        import importlib
+        import sys
+        from tests import hia_scoped_evaluation_cold_preparation as preparation
+        module_name = 'tests.test_hia_agent_native_proof_contract'
+        current = importlib.import_module(module_name)
+        loader = unittest.defaultTestLoader
+        self.assertEqual(loader.loadTestsFromModule(current).countTestCases(), 24)
+        with preparation.historical_view(ROOT, 'scoped') as (stage, review):
+            retained = importlib.import_module(module_name)
+            self.assertIsNot(retained, current)
+            self.assertEqual(Path(retained.__file__).resolve(), stage / history.CALLER)
+            self.assertEqual(loader.loadTestsFromModule(retained).countTestCases(), 22)
+            self.assertTrue(review['retained_proof_metadata_only'])
+            self.assertFalse(review['native_product_execution_claimed'])
+            self.assertEqual(history.pin((stage / history.CALLER).read_bytes()), history.PRIOR)
+        self.assertIs(sys.modules[module_name], current)
+        self.assertEqual(loader.loadTestsFromModule(current).countTestCases(), 24)
+        self.assertEqual(history.pin(Path(current.__file__).read_bytes()), history.CURRENT)
+        with self.assertRaises(ValueError):
+            with preparation.historical_view(ROOT, 'scoped') as (stage, _):
+                path = stage / history.CALLER
+                path.write_bytes(path.read_bytes() + b'\n')
+        self.assertIs(sys.modules[module_name], current)
+        self.assertEqual(loader.loadTestsFromModule(current).countTestCases(), 24)
+
     def test_nonbytes_and_changed_reader_are_rejected(self):
         raw = (ROOT / history.CALLER).read_bytes()
         for wrong in (raw.decode(), bytearray(raw), None):

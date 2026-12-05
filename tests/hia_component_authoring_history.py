@@ -113,11 +113,44 @@ EXECUTION_BUDGET = 'tests/test_hia_execution_budget_native.py'
 EXECUTION_BUDGET_CURRENT = {'bytes': 59209, 'sha256': '0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78'}
 
 
+PROOF_SOURCE_READER_PIN = {'bytes': 4000, 'sha256': '96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7'}
+SUPPORT_SOURCE_READER_PIN = {'bytes': 4598, 'sha256': '6a7d5dab2faeba880fc4be117f16526007c36f44cbb832ac8c430eebfadd803f'}
+
+
 def _pin(raw):
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
 
 
 def _current_predecessor(name, raw, *, root, take):
+    # These additive current layers retain the complete older authorities.
+    # The outer capture still holds physical bytes; only this named view is old.
+    if name == 'tests/test_hia_agent_native_proof_contract.py':
+        from tools import hia_agent_proof_source_history as proof
+        if _pin(raw) == proof.CURRENT:
+            helper = take(root / proof.SELF)
+            if _pin(helper) != PROOF_SOURCE_READER_PIN:
+                raise ValueError('proof caller source-history reader differs')
+            proof.verify_executed_source(helper)
+            if take(root / name) != raw:
+                raise ValueError('proof caller argument differs from its captured source')
+            raw, _ = proof.predecessor(raw)
+    if name == 'tests/test_hia_agent_installed_resources.py':
+        from tools import hia_source_support_history as support
+        if _pin(raw) == support.RELATION['current']:
+            helper = take(root / support.SELF)
+            if _pin(helper) != SUPPORT_SOURCE_READER_PIN:
+                raise ValueError('support registration source-history reader differs')
+            support.verify_executed_source(helper)
+            physical, prior = raw, support.predecessor(raw)
+            outer_take = take
+            def prior_take(path):
+                observed = outer_take(path)
+                if Path(path) == root / name:
+                    if observed != physical:
+                        raise ValueError('support registration physical source changed')
+                    return prior
+                return observed
+            raw, take = prior, prior_take
     if name == EXECUTION_BUDGET and _pin(raw) == EXECUTION_BUDGET_CURRENT:
         helper = take(root / CALLER_VIEW)
         if _pin(helper) != CALLER_VIEW_PIN:

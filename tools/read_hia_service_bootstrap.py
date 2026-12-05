@@ -1674,7 +1674,9 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
         selected, selected_take, cold_history = physical, take_path, None
         journal_history = None
         proof_projection = None
-        if name == _PROOF_CALLER:
+        if (name == _PROOF_CALLER and s.bytes_pin(physical) == {
+                "bytes": 25975,
+                "sha256": "b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb"}):
             helper = take(_PROOF_HISTORY, _PROOF_HISTORY_PIN)
             from tools import hia_agent_proof_source_history as proof_history
             proof_history.verify_executed_source(helper)
