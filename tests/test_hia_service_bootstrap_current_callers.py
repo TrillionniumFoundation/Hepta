@@ -31,13 +31,19 @@ class ServiceBootstrapCurrentCallerTests(unittest.TestCase):
     def test_exact_deadline_addition_preserves_all_preexisting_bytes_and_methods(self):
         physical = (ROOT / deadline.CALLER).read_bytes()
         prior, review = deadline.predecessor(physical)
-        self.assertEqual(len(physical), 57234)
+        self.assertEqual(len(physical), 58298)
         self.assertEqual(sha256(physical).hexdigest(),
-                         'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769')
+                         '807ec3a9c8c46e482e94efa401734811f00a5d401e958207833053e61e2034d3')
         self.assertEqual(len(prior), 47052)
         self.assertEqual(sha256(prior).hexdigest(),
                          '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2')
-        old, current = ast.parse(prior), ast.parse(physical)
+        pre_fixture, fixture_review = deadline.fixture_predecessor(physical)
+        self.assertEqual(deadline.pin(pre_fixture), deadline.PRE_FIXTURE)
+        self.assertTrue(fixture_review["complete_inverse_and_forward_replay_verified"])
+        self.assertTrue(fixture_review["original_created_ns_and_wall_window_assertions_retained"])
+        self.assertFalse(review["all_preexisting_source_bytes_retained"])
+        self.assertTrue(review["all_preexisting_bytes_retained_after_exact_fixture_inverse"])
+        old, current = ast.parse(prior), ast.parse(pre_fixture)
         added = [node for node in current.body
                  if isinstance(node, ast.ClassDef) and node.name == 'AgentRunnerDeadlineTests']
         self.assertEqual(len(added), 1)

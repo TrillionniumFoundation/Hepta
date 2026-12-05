@@ -12,9 +12,9 @@ _OWN_PATH = Path(__file__)
 _OWN_SOURCE = _OWN_PATH.read_bytes()
 SOURCES = {
     'tests/test_hia_agent_native_tools.py': {
-        'physical': {'bytes': 57234, 'sha256': 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769'},
+        'physical': {'bytes': 58298, 'sha256': '807ec3a9c8c46e482e94efa401734811f00a5d401e958207833053e61e2034d3'},
         'helper': 'tools/hia_agent_deadline_source_history.py',
-        'helper_pin': {'bytes': 13604, 'sha256': 'f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8'},
+        'helper_pin': {'bytes': 18808, 'sha256': '68b03d2222d7a75e317afab1f20729608fe0a0afbcad311db5431b2531adb3a9'},
         'class': 'AgentRunnerDeadlineTests',
         'methods': ('test_child_gets_only_the_allowance_remaining_after_preparation_and_startup', 'test_expired_argument_validation_does_not_start_a_child', 'test_expired_direct_transport_without_planner_does_not_start_a_child', 'test_expired_serialization_does_not_start_a_child', 'test_isolated_reference_receives_original_deadline_after_admission', 'test_report_validation_expiry_cannot_return_success', 'test_startup_expiry_terminates_original_child_without_sending_work'),
     },

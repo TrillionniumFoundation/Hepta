@@ -9,7 +9,7 @@ from pathlib import Path
 
 SELF = "tools/hia_agent_deadline_source_history.py"
 CALLER = "tests/test_hia_agent_native_tools.py"
-CURRENT = {'bytes': 57234, 'sha256': 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769'}
+CURRENT = {'bytes': 58298, 'sha256': '807ec3a9c8c46e482e94efa401734811f00a5d401e958207833053e61e2034d3'}
 PRIOR = {'bytes': 47052, 'sha256': '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2'}
 ADDED_METHODS = ('test_child_gets_only_the_allowance_remaining_after_preparation_and_startup', 'test_expired_argument_validation_does_not_start_a_child', 'test_expired_direct_transport_without_planner_does_not_start_a_child', 'test_expired_serialization_does_not_start_a_child', 'test_isolated_reference_receives_original_deadline_after_admission', 'test_report_validation_expiry_cannot_return_success', 'test_startup_expiry_terminates_original_child_without_sending_work')
 INSERT_OFFSET = 46288
@@ -31,9 +31,58 @@ def verify_executed_source(raw):
         raise ValueError("deadline caller imported another complete source relation")
 
 
-def predecessor(raw):
+# Exact fixture-only successor of the complete 57,234-byte A2 caller.
+# The original 47,052-byte endpoint and seven-method insertion stay fixed.
+PRE_FIXTURE = {'bytes': 57234, 'sha256': 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769'}
+FIXTURE_SPLICES = ((34990, 34990, b'        _base, _candidate, baseline, build, receipts = self.build_pair(\n            document=looping, candidate=looping, workload=workload,\n            budget={"max_total_wall_ms": 3000, "max_native_wall_ms": 1000})\n        frozen = next(row["response"]["result"] for row in reversed(self.client.records)\n                      if row["tool"] == "hia_context")\n', b'        budget = {"max_total_wall_ms": 3000, "max_native_wall_ms": 1000}\n        self.session.freeze(workload, budget=budget)\n        program = self.session.import_program(looping)\n        frozen = self.session.freeze(workload, baseline=program, budget=budget)\n        # Both sides are the same loop. Build it once in the target context so\n        # duplicate fixture work cannot consume the reference runner\'s budget.\n        # Verification, emission and the independent encoding check still run\n        # inside that original three-second context; no old receipt is reused.\n        check = self.session.verify(program)\n        build = self.session.emit(program, receipts=[check["verification_receipt"]])\n        encoding = self.session.encoding(program, build)\n        receipts = [check["verification_receipt"], encoding["verification_receipt"]]\n'), (38398, 38886, b'            evaluation = self.session.evaluate(baseline, build, receipts=receipts)\n', b'            evaluation = self.session.evaluate(build, build, receipts=receipts)\n'), (39525, 40010, b'        _base, _candidate, baseline, build, receipts = self.build_pair(\n            budget={"max_total_wall_ms": 3000, "max_native_wall_ms": 1000})\n', b'        budget = {"max_total_wall_ms": 3000, "max_native_wall_ms": 1000}\n        workload = exhaustive_u8_workload()\n        self.session.freeze(workload, budget=budget)\n        program = self.session.import_program(add_program())\n        self.session.freeze(workload, baseline=program, budget=budget)\n        # One valid artifact suffices for both sides of the expired request.\n        # Issue every native artifact and receipt in this new bounded context.\n        check = self.session.verify(program)\n        build = self.session.emit(program, receipts=[check["verification_receipt"]])\n        encoding = self.session.encoding(program, build)\n        receipts = [check["verification_receipt"], encoding["verification_receipt"]]\n'), (40358, 41425, b'                baseline_artifact=baseline["native_artifact"], candidate_artifact=build["native_artifact"],\n', b'                baseline_artifact=build["native_artifact"], candidate_artifact=build["native_artifact"],\n'))
+
+
+def fixture_predecessor(raw):
     if pin(raw) != CURRENT:
-        raise ValueError("deadline caller current complete module differs")
+        raise ValueError("deadline fixture current complete module differs")
+    restored, position = bytearray(), 0
+    for old_offset, new_offset, before, after in FIXTURE_SPLICES:
+        if (type(old_offset) is not int or type(new_offset) is not int
+                or new_offset < position or raw[new_offset:new_offset + len(after)] != after):
+            raise ValueError("deadline fixture exact inverse splice differs")
+        restored.extend(raw[position:new_offset])
+        restored.extend(before)
+        position = new_offset + len(after)
+    restored.extend(raw[position:])
+    restored = bytes(restored)
+    if pin(restored) != PRE_FIXTURE:
+        raise ValueError("deadline fixture inverse lost the complete A2 endpoint")
+    replay, position = bytearray(), 0
+    for old_offset, new_offset, before, after in FIXTURE_SPLICES:
+        if old_offset < position or restored[old_offset:old_offset + len(before)] != before:
+            raise ValueError("deadline fixture exact forward splice differs")
+        replay.extend(restored[position:old_offset])
+        replay.extend(after)
+        position = old_offset + len(before)
+    replay.extend(restored[position:])
+    if bytes(replay) != raw:
+        raise ValueError("deadline fixture forward replay differs from physical source")
+    return restored, {
+        "schema": "hepta.hia.agent-deadline-fixture-source-relation.v1",
+        "physical_current": dict(CURRENT),
+        "complete_pre_fixture": dict(PRE_FIXTURE),
+        "fixture_methods": [
+            "test_reference_loop_cannot_restart_or_overrun_frozen_context_deadline",
+            "test_expired_evaluation_is_rejected_before_any_reference_or_native_runner"],
+        "complete_inverse_and_forward_replay_verified": True,
+        "original_three_second_allowances_retained": True,
+        "original_created_ns_and_wall_window_assertions_retained": True,
+        "fixture_artifacts_created_in_original_context": True,
+        "prior_projection_is_physical_source": False,
+        "current_product_execution_qualified": False,
+    }
+
+
+def predecessor(raw):
+    physical = raw
+    raw, fixture_review = fixture_predecessor(raw)
+    if pin(raw) != PRE_FIXTURE:
+        raise ValueError("deadline caller pre-fixture complete module differs")
     end = INSERT_OFFSET + len(ADDITION)
     if (len(ADDITION) != 10182 or raw[INSERT_OFFSET:end] != ADDITION
             or not raw[end:].startswith(ANCHOR) or raw.count(ADDITION) != 1):
@@ -51,7 +100,9 @@ def predecessor(raw):
         "exact_additional_test_methods": list(ADDED_METHODS),
         "additional_test_bytes": len(ADDITION),
         "complete_inverse_and_forward_replay_verified": True,
-        "all_preexisting_source_bytes_retained": True,
+        "all_preexisting_source_bytes_retained": False,
+        "all_preexisting_bytes_retained_after_exact_fixture_inverse": True,
+        "fixture_source_relation": fixture_review,
         "physical_capture_rewritten": False,
         "prior_projection_is_physical_source": False,
         "current_product_execution_qualified": False,

@@ -20,7 +20,7 @@ JOURNAL = 'tests/test_hia_agent_journal_native.py'
 AUTHORITY = 'tests/fixtures/hia_service_bootstrap_original_r12/caller-scopes.json'
 AUTHORITY_PIN = {'bytes': 28102, 'sha256': 'b8056f8c056409952ff219d4e1b789d40d754de4718023c9fcb467c02c893af4'}
 CURRENT = {
-    TOOLS: {'bytes': 57234, 'sha256': 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769'},
+    TOOLS: {'bytes': 58298, 'sha256': '807ec3a9c8c46e482e94efa401734811f00a5d401e958207833053e61e2034d3'},
     PROOF: {'bytes': 25975, 'sha256': 'b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb'},
     JOURNAL: {'bytes': 49278, 'sha256': 'ddbde0d7acad16eb5b5229078dafe53e93cc527377de95951f047f27a9c32d64'},
 }
@@ -30,7 +30,7 @@ REVIEWED = {
     JOURNAL: {'bytes': 48798, 'sha256': '7d5cebde72523ade809346a30916a48611e18a157230b4f2f6129c0d16b8715c'},
 }
 READERS = {
-    'tools.hia_agent_deadline_source_history': (13604, 'f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8'),
+    'tools.hia_agent_deadline_source_history': (18808, '68b03d2222d7a75e317afab1f20729608fe0a0afbcad311db5431b2531adb3a9'),
     'tools.hia_agent_proof_source_history': (4000, '96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7'),
     'tools.hia_scoped_caller_source_history': (7154, '608b2a291cfe41d5314d15da320d835c03ee5453b9987e76d383a80ce94fe773'),
     'tools.hia_caller_view_source_history': (12966, 'b3d3046167f13d7a5a61e07c64b7159f2c670beabf4ef5141e1997f087da59e5'),
@@ -181,6 +181,11 @@ def _apply_splices(raw, splices, *, reverse=False):
     return bytes(out)
 
 
+# The original pair fixture remains fixed; this complete relation only removes
+# the new deadline fixture/source-reader pins before that unchanged inverse.
+PAIR_DEADLINE_SUCCESSOR = {'tools/qualify_hia_service_bootstrap_callers.py': {'original': {'bytes': 34301, 'sha256': '43effb9a2a12cc55464b1c5a132d4bd0e2ae3fc17b28497fc974706ea1fd2670'}, 'current': {'bytes': 34301, 'sha256': '28c603cb4cd7725a3db527b616305ae374da24cbe8759e38f0948582d9202559'}, 'splices': [{'old_offset': 2965, 'new_offset': 2965, 'old_hex': '5f444541444c494e455f43555252454e54203d207b226279746573223a2035373233342c0a2020202022736861323536223a202266623131356431636436363463626563663038323535393162343837383935623531616537303232653030643430396664356635373532613163343737373639227d0a', 'new_hex': '5f444541444c494e455f43555252454e54203d207b226279746573223a2035383239382c0a2020202022736861323536223a202238303765633361396338633436653438326539346566613430313733343831316630306135643430316539353832303738333330353365363165323033346433227d0a'}, {'old_offset': 3149, 'new_offset': 3149, 'old_hex': '5f444541444c494e455f484953544f52595f50494e203d207b226279746573223a2031333630342c0a2020202022736861323536223a202266326261383836386438306530393032383432393635656230623163663337366630323533653436306532323364663830613232616538663939363337636638227d0a', 'new_hex': '5f444541444c494e455f484953544f52595f50494e203d207b226279746573223a2031383830382c0a2020202022736861323536223a202236386230336432323232643761373565333137616661623166323037323936303866653061306166626361643331316462353433316232353331616462336139227d0a'}]}, 'tools/read_hia_service_bootstrap.py': {'original': {'bytes': 139800, 'sha256': 'd191fb050d1dc26beea027cb57a00ffcbb37eba2b1a68dca3e6668a49e72ffee'}, 'current': {'bytes': 139800, 'sha256': 'f194508a2fed79d10d6ff40e44566cd1636322584856af477a5874c727aa5759'}, 'splices': [{'old_offset': 106119, 'new_offset': 106119, 'old_hex': '5f444541444c494e455f43555252454e54203d207b226279746573223a2035373233342c0a2020202022736861323536223a202266623131356431636436363463626563663038323535393162343837383935623531616537303232653030643430396664356635373532613163343737373639227d0a', 'new_hex': '5f444541444c494e455f43555252454e54203d207b226279746573223a2035383239382c0a2020202022736861323536223a202238303765633361396338633436653438326539346566613430313733343831316630306135643430316539353832303738333330353365363165323033346433227d0a'}, {'old_offset': 106303, 'new_offset': 106303, 'old_hex': '5f444541444c494e455f484953544f52595f50494e203d207b226279746573223a2031333630342c0a2020202022736861323536223a202266326261383836386438306530393032383432393635656230623163663337366630323533653436306532323364663830613232616538663939363337636638227d0a', 'new_hex': '5f444541444c494e455f484953544f52595f50494e203d207b226279746573223a2031383830382c0a2020202022736861323536223a202236386230336432323232643761373565333137616661623166323037323936303866653061306166626361643331316462353433316232353331616462336139227d0a'}]}}
+
+
 def _complete_source_predecessors(root, names, *, fixture, expected, sources, take):
     """Separate physical capture from the exact complete historical data view."""
     selected = set(names).intersection(sources)
@@ -196,17 +201,38 @@ def _complete_source_predecessors(root, names, *, fixture, expected, sources, ta
             raise ValueError('historical Bootstrap complete source group differs')
         physical = {name: capture.take(capture.root / name) for name in sources}
         observed = {name: pin(raw) for name, raw in physical.items()}
+        comparison = dict(physical)
+        fixture_successor = None
+        if sources == PAIR_SOURCES:
+            wanted = {name: row['current'] for name, row in PAIR_DEADLINE_SUCCESSOR.items()}
+            if observed == wanted:
+                comparison = {}
+                for name, row in PAIR_DEADLINE_SUCCESSOR.items():
+                    old = _apply_splices(physical[name], row['splices'], reverse=True)
+                    if (pin(old) != row['original']
+                            or _apply_splices(old, row['splices']) != physical[name]):
+                        raise ValueError('Bootstrap deadline pair successor replay differs')
+                    comparison[name] = old
+                fixture_successor = {
+                    'scope': 'EXACT_DEADLINE_FIXTURE_PAIR_DATA_ONLY',
+                    'complete_physical_sources': observed,
+                    'complete_pre_fixture_sources': {
+                        name: pin(raw) for name, raw in comparison.items()},
+                    'complete_inverse_and_forward_replay_verified': True,
+                    'physical_capture_rewritten': False,
+                    'current_product_execution_qualified': False}
+        compared = {name: pin(raw) for name, raw in comparison.items()}
         prior = {name: row['original'] for name, row in relation['files'].items()}
         current = {name: row['current'] for name, row in relation['files'].items()}
-        if observed == prior:
+        if compared == prior:
             return {}, None
-        if observed != current:
+        if compared != current:
             raise ValueError('historical Bootstrap complete source group is mixed or unreviewed')
         restored = {}
         for name, row in relation['files'].items():
-            old = _apply_splices(physical[name], row['splices'], reverse=True)
+            old = _apply_splices(comparison[name], row['splices'], reverse=True)
             if (pin(old) != prior[name]
-                    or _apply_splices(old, row['splices']) != physical[name]):
+                    or _apply_splices(old, row['splices']) != comparison[name]):
                 raise ValueError('historical Bootstrap complete source replay differs')
             restored[name] = old
         return {name: restored[name] for name in selected}, {
@@ -214,6 +240,8 @@ def _complete_source_predecessors(root, names, *, fixture, expected, sources, ta
             'reader': {'path': SELF, **pin(_EXECUTED_SOURCE)},
             'authority': {'path': fixture, **pin(frozen)},
             'complete_physical_sources': observed,
+            'complete_comparison_sources': compared,
+            'deadline_fixture_pair_source_relation': fixture_successor,
             'complete_original_sources': prior,
             'complete_inverse_and_forward_replay_verified': True,
             'physical_capture_rewritten': False,
