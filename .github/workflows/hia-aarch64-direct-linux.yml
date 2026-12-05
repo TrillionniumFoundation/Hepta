@@ -1,0 +1,71 @@
+name: Direct AArch64 Linux reference qualification
+
+on:
+  push:
+    paths:
+      - '.github/workflows/hia-aarch64-direct-linux.yml'
+      - 'hepta/**/*.py'
+      - 'tools/**/*.py'
+      - 'tests/**/*.py'
+      - 'examples/**/*.hepta'
+      - 'examples/hia_program/finite_aarch64_runtime.c'
+      - 'examples/hia_program/finite_aarch64_multi_runtime.c'
+      - 'pyproject.toml'
+  pull_request:
+    paths:
+      - '.github/workflows/hia-aarch64-direct-linux.yml'
+      - 'hepta/**/*.py'
+      - 'tools/**/*.py'
+      - 'tests/**/*.py'
+      - 'examples/**/*.hepta'
+      - 'examples/hia_program/finite_aarch64_runtime.c'
+      - 'examples/hia_program/finite_aarch64_multi_runtime.c'
+      - 'pyproject.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  development-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install fixed development observers
+        run: |
+          python -m pip install --only-binary=:all: unicorn==2.1.4 capstone==5.0.6 z3-solver==4.15.4.0
+      - name: Run explicit instruction, resource and source identity controls
+        run: |
+          python -B -m unittest -v tests.hia_aarch64_direct_development_controls tests.hia_aarch64_direct_resource_controls
+  native-linux-aarch64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install fixed verifier dependency
+        run: |
+          python -m pip install --only-binary=:all: z3-solver==4.15.4.0
+      - name: Run direct Core objects with native finite C callers
+        run: |
+          python -B tools/qualify_hia_aarch64_direct_linux.py --output "$RUNNER_TEMP/hia-direct-aarch64-native" --cc gcc --ld ld
+      - name: Preserve complete native commands and artifacts
+        if: always()
+        run: |
+          python -B -c 'import os,pathlib,tarfile; p=pathlib.Path(os.environ["RUNNER_TEMP"]); t=tarfile.open(p/"hia-direct-aarch64-native.tar.gz","w:gz"); t.add(p/"hia-direct-aarch64-native",arcname="hia-direct-aarch64-native") if (p/"hia-direct-aarch64-native").exists() else None; t.close()'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-direct-aarch64-native
+          path: ${{ runner.temp }}/hia-direct-aarch64-native.tar.gz
+          if-no-files-found: error
