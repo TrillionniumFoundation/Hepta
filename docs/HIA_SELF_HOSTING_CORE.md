@@ -58,6 +58,21 @@ Names resembling numbers remain names, not workspace addresses. ASCII space
 and LF, canonical decimal magnitudes, signed width bounds and the assembly
 grammar's adjacency and attribute rules remain required.
 
+Function declarations retain the complete first-match search and duplicate
+rejection. After that pass has established a unique function table, a call
+spelled `f0` through `f127` may try its decimal suffix as a candidate slot.
+The slot is accepted only after its hash, length and every source byte match.
+Leading-zero names, other spellings, reordered definitions, missing names and
+failed candidates use the complete original search. Generic lookup and block
+name lookup retain their original first-match behavior and empty-table guard.
+
+The compiler's development author folds adjacent `u64` literal and wrapping
+cast pairs only when the literal has one use in that same block. Both Core
+documents are verified; the replacement is one exact target-typed literal.
+This leaves room for name lookup within the existing instruction limit.
+The supplied program's operations, resource limits and checked casts are
+unchanged.
+
 | Area | Current bounded support |
 | --- | --- |
 | Values | All ten integer types, `bool`, `unit`, borrowed `readbuf`/`mutbuf`; owned `buffer`/`chain` in the admitted ELF profile |

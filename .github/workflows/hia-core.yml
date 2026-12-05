@@ -43,6 +43,12 @@ jobs:
             tests.test_hia_slot_word_memory.SlotWordMemorySourceTests \
             tests.test_hia_slot_straight_words.SlotStraightWordSourceTests \
             tests.test_hia_store_file_capture_word_memory.StoreFileCaptureWordMemorySourceTests
+      - name: Exact numeric function lookup and authoring literal casts
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: |
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_selfhost_numeric_lookup \
+            tests.test_hia_ndu_compiler_successor
       - name: Versioned Slot snapshot capture and source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |

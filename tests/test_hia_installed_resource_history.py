@@ -1,11 +1,15 @@
 """Complete historical replay and current independent resource custody controls."""
 import ast
+import base64
 import copy
 from hashlib import sha256
+import json
 from pathlib import Path
 import stat
 import unittest
+from unittest.mock import patch
 from zipfile import ZipInfo
+import zlib
 
 from tests import hia_installed_resource_history as history
 
@@ -13,6 +17,85 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class InstalledResourceHistoryTests(unittest.TestCase):
+    def test_ndu_compiler_successor_retains_complete_predecessor_bytes(self):
+        raw = history.ndu_rank_predecessor_bytes()
+        self.assertEqual(history.pin(raw), {
+            'bytes': 17798,
+            'sha256': 'd0a4b5d83dd0f6802728adf19cd4b2e2349af72416c894420e612cb1fdd232fd'})
+        prior = json.loads(raw)
+        frozen = history._current((ROOT / history.CURRENT_FIXTURE).read_bytes())
+        contracts = {row['path'] for row in frozen['inventory']['ndu_contracts']}
+        self.assertEqual(prior['source_files'], {
+            name: digest for name, digest in frozen['inventory']['ndu_fixed_sources'].items()
+            if name not in contracts})
+        self.assertEqual(len(prior['source_files']), 89)
+        self.assertEqual(len(prior['rank_roles']), 21)
+        self.assertEqual(len(prior['products']), 5)
+        self.assertEqual(sha256((ROOT / history.CURRENT_FIXTURE).read_bytes()).hexdigest(),
+                         '12f8de1c75026713cd2b4a2d46c972a5c3dee4fecb7192c220bf3506f505f2da')
+
+    def test_ndu_predecessor_rejects_truncation_trailing_streams_and_excess_extent(self):
+        raw = history.ndu_rank_predecessor_bytes()
+        compressed = base64.b85decode(history._NDU_RANK_PREDECESSOR)
+        changed = (b'', compressed[:-1], compressed + b'x', compressed + compressed,
+                   zlib.compress(raw + b' '))
+        for body in changed:
+            with self.subTest(bytes=len(body)), patch.object(
+                    history, '_NDU_RANK_PREDECESSOR', base64.b85encode(body).decode()):
+                with self.assertRaises(ValueError):
+                    history.ndu_rank_predecessor_bytes()
+
+    def test_ndu_current_inventory_changes_only_two_declared_digest_entries(self):
+        frozen = history._current((ROOT / history.CURRENT_FIXTURE).read_bytes())
+        current = history.current_records(ROOT)
+        old, new = frozen['inventory'], current['inventory']
+        self.assertEqual(set(old), set(new))
+        self.assertEqual({name for name in old if old[name] != new[name]},
+                         {'ndu_contracts', 'ndu_fixed_sources'})
+        self.assertEqual(set(old['ndu_fixed_sources']), set(new['ndu_fixed_sources']))
+        self.assertEqual({name for name in old['ndu_fixed_sources']
+                          if old['ndu_fixed_sources'][name] != new['ndu_fixed_sources'][name]},
+                         {'docs/HIA_NATIVE_NDU_RANK_BUILD.json',
+                          'examples/hia_bootstrap/selfhost.hepta'})
+        self.assertEqual(old['ndu_contracts'][0], new['ndu_contracts'][0])
+        for name in frozen:
+            if name != 'inventory':
+                self.assertEqual(frozen[name], current[name])
+        rank = json.loads((ROOT / 'docs/HIA_NATIVE_NDU_RANK_BUILD.json').read_bytes())
+        prior = json.loads(history.ndu_rank_predecessor_bytes())
+        self.assertEqual(rank['products'], prior['products'])
+        self.assertEqual(rank['rank_roles'], prior['rank_roles'])
+        self.assertEqual(rank['source_kit_transport'], prior['source_kit_transport'])
+        self.assertIs(current['ndu_compiler_successor']['historical_evidence_requalified'], False)
+        self.assertIs(current['ndu_compiler_successor']['native_or_whole_wheel_qualification_claimed'], False)
+
+    def test_ndu_current_records_do_not_share_authority_with_returned_metadata(self):
+        with patch.object(history, 'NDU_COMPILER_SUCCESSOR',
+                          copy.deepcopy(history.NDU_COMPILER_SUCCESSOR)):
+            first = history.current_records(ROOT)
+            first['ndu_compiler_successor']['current']['sha256'] = '0' * 64
+            second = history.current_records(ROOT)
+            self.assertEqual(second['ndu_compiler_successor']['current']['sha256'],
+                             'd8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76')
+
+    def test_ndu_successor_refuses_changed_and_late_contract_or_compiler_source(self):
+        for name in (history.CURRENT_FIXTURE, 'docs/HIA_NATIVE_NDU_RANK_BUILD.json',
+                     'examples/hia_bootstrap/selfhost.hepta'):
+            with self.subTest(path=name, timing='initial'):
+                with self.assertRaises(ValueError):
+                    history.current_records(ROOT, take=lambda path:
+                        path.read_bytes() + b' ' if path == ROOT / name else path.read_bytes())
+            with self.subTest(path=name, timing='terminal'):
+                calls = {}
+
+                def take(path):
+                    raw = path.read_bytes()
+                    calls[path] = calls.get(path, 0) + 1
+                    return raw + b' ' if path == ROOT / name and calls[path] > 1 else raw
+
+                with self.assertRaises(ValueError):
+                    history.current_records(ROOT, take=take)
+
     def test_current_source_replays_complete_current_and_historical_predecessors(self):
         raw = (ROOT / history.PATH).read_bytes()
         value = history.current_records(ROOT)

@@ -11,6 +11,17 @@ import time
 import zipfile
 
 
+def _checked_component_result(raw):
+    """Require the exact wheel producer's completed physical-input check."""
+    value = json.loads(raw)
+    if (type(value) is not dict
+            or value.get("schema") != "hepta.hia.ndu-native-component-wheel.v1"
+            or value.get("status") != "PASS"
+            or value.get("physical_inputs_unchanged") is not True):
+        raise ValueError("actual native component construction did not complete unchanged")
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
@@ -43,9 +54,7 @@ def main():
     if Path(package_module.__file__).resolve() != source / "tools/hia_ndu_package.py":
         raise ValueError("NDU controls imported a foreign package builder")
     component = args.component.resolve(strict=True)
-    previous = json.loads(take(component / "result.json"))
-    if previous.get("status") != "PASS" or previous.get("source_unchanged") is not True:
-        raise ValueError("actual native construction did not complete")
+    previous = _checked_component_result(take(component / "result.json"))
     previous_policy = json.loads(take(component / "native-package-report.json"))
     compiler = take(args.compiler)
     policy = take(source / POLICY)
