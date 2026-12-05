@@ -22,11 +22,14 @@ SELECTOR = 'HEPTA_HIA_JSON_WIRE_MANIFEST'
 MAGIC = int.from_bytes(b'HIAWIR02', 'little')
 CACHED_MAGIC = int.from_bytes(b'HIAWIR03', 'little')
 FACTS_MAGIC = int.from_bytes(b'HIAWIR04', 'little')
+SUMMARY_MAGIC = FACTS_MAGIC
+PAIRED_MAGIC = int.from_bytes(b'HIAWIR05', 'little')
 KEY_CACHE_BYTES = 1024 * 160
 FACT_CACHE_BYTES = 1024 * 40
 MAXIMUM = 8 << 20
 NONE, BOOL, INT, FLOAT, STRING, LIST, TUPLE, DICT, OPAQUE = range(9)
 SUMMARY, CHILD, POINTS, LIMBS, DIGIT_LIMIT, FORMAT_FLOAT = range(1, 7)
+CHILD_PAIR = 7
 ORDINARY_PROFILE = {
     'schema': 'hepta.hia.ordinary-json-wire-product-profile.v1',
     'selector': SELECTOR,
@@ -38,11 +41,13 @@ ORDINARY_PROFILE = {
     'arbitrary_renderer_callbacks': 'explicit_native_profile_refusal',
     'unselected_owner': 'retained_reference',
     'entire_python_call_domain_replaced': False,
-    'immutable_key_cache': 'HIAWIR03_or_HIAWIR04_for_fresh_stable_builtin_observer_without_renderer',
-    'immutable_summary_cache': 'HIAWIR04_only_for_exact_None_bool_int_float_str_facts',
+    'immutable_key_cache': 'HIAWIR03_or_HIAWIR04_or_HIAWIR05_for_fresh_stable_builtin_observer_without_renderer',
+    'immutable_summary_cache': 'HIAWIR04_or_HIAWIR05_only_for_exact_None_bool_int_float_str_facts',
     'immutable_summary_cache_entries': 1024,
     'immutable_summary_cache_collision': 'replace_after_validated_immutable_summary',
     'immutable_summary_cache_stores_counter': 'occupied_slots_not_cumulative_writes',
+    'immutable_summary_key_fallback': 'full_handle_match_in_an_admitted_immutable_string_key_entry',
+    'paired_child_transport': 'HIAWIR05_only_combines_adjacent_encoding_dict_key_then_value_observations_under_the_same_builtin_capability',
 }
 
 REASONS = {
@@ -305,12 +310,18 @@ def _private_zeroed_buffer(size):
 class WireSession:
     """Opaque HIA continuation plus protocol transport, independently testable."""
     def __init__(self, image, observer, root, maximum, *, ensure_ascii, sort_keys,
-                 float_renderer=None, _renderer_profile=None, _builtin_keys=False, _builtin_facts=False):
+                 float_renderer=None, _renderer_profile=None, _builtin_keys=False, _builtin_facts=False,
+                 _immutable_summaries=False, _paired_children=False):
         self.image, self.observer = image, observer
         self.float_renderer = float_renderer
         self.key_cache = (_builtin_keys is True or _builtin_facts is True) and _immutable_key_capability(observer, float_renderer)
-        self.fact_cache = self.key_cache and _builtin_facts is True and _immutable_fact_capability()
-        self._protocol_magic = FACTS_MAGIC if self.fact_cache else CACHED_MAGIC if self.key_cache else MAGIC
+        self.fact_cache = (self.key_cache and (_builtin_facts is True or _immutable_summaries is True)
+                           and _immutable_fact_capability())
+        self.summary_cache = self.fact_cache
+        self.paired_children = self.fact_cache and _paired_children is True
+        self._protocol_magic = (PAIRED_MAGIC if self.paired_children else
+                               FACTS_MAGIC if self.fact_cache else
+                               CACHED_MAGIC if self.key_cache else MAGIC)
         output_size, workspace_size = buffer_sizes(maximum, key_cache=self.key_cache, fact_cache=self.fact_cache)
         self.output_size = output_size
         self.output = _private_zeroed_buffer(max(1, output_size))
@@ -366,6 +377,11 @@ class WireSession:
             a, b, c, d = self.observer.summary(handle)
         elif opcode == CHILD:
             a = self.observer.child(handle, index, part)
+        elif opcode == CHILD_PAIR and self.paired_children:
+            # HIA requests these two adjacent encoding observations explicitly.
+            # Keep the original exact builtin key-then-value callback order.
+            a = self.observer.child(handle, index, 0)
+            b = self.observer.child(handle, index, 1)
         elif opcode == POINTS or opcode == LIMBS:
             method = self.observer.points if opcode == POINTS else self.observer.limbs
             values = method(handle, index, count)
@@ -426,7 +442,7 @@ class NativeJsonWire(NativeHiaJsonImage):
         return WireSession(self, observer, observer.register(value), maximum,
                            ensure_ascii=ensure_ascii, sort_keys=sort_keys,
                            float_renderer=float_renderer, _renderer_profile=profile,
-                           _builtin_keys=True, _builtin_facts=True).run()
+                           _builtin_keys=True, _builtin_facts=True, _paired_children=True).run()
 
 
 def installed_json_wire(path):
