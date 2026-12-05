@@ -8,6 +8,24 @@ import struct
 from tools.generate_hia_cold_qualification_plan import U64
 
 
+def mutation_frame(p, h, wrapper):
+    """Frame the captured source using its actual native plan length.
+
+    The source can change after development serialization.  The native mutation
+    tool still checks the complete request extent; no author-time source size is
+    copied into this frame.
+    """
+    if type(wrapper) is not bytes or not 1 <= len(wrapper) <= 128:
+        raise ValueError('mutation wrapper must be an explicit bounded byte name')
+    prefix = p.literal(b'HIAQMU01' + struct.pack('<Q', len(wrapper)))
+    source = h['source']
+    size = p.length(source)
+    name = p.literal(wrapper)
+    head = p.concat(prefix, size, name)
+    p.drop(prefix, size, name)
+    return head, p.concat(head, source)
+
+
 def call(p, tool, request, *, label, argv=('child',), seconds=20):
     run = p.run(tool, request, argv=argv, seconds=seconds, label=label)
     receipt = p.resultpart(run, 0)

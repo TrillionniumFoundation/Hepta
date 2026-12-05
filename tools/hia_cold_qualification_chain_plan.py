@@ -1,10 +1,9 @@
 """Compose B0, both causal fixed points and every retained base control."""
-import struct
-from tools.hia_cold_qualification_plan_parts import call,check_flat,observe
+from tools.hia_cold_qualification_plan_parts import call,check_flat,observe,mutation_frame
 from tools.hia_cold_qualification_base_plan import append_base
 
 
-def append_chain(p,h,*,source_size,wrapper,sample):
+def append_chain(p,h,*,wrapper,sample):
     checked=call(p,h['assembly'],h['source'],label='independent-source-assembly',argv=('child','--agent-compact'))
     p.publish(checked,'seed.core.json')
     left=p.literal(b'[');right=p.literal(b',"f0",1]');project_request=p.concat(left,checked,right)
@@ -21,8 +20,7 @@ def append_chain(p,h,*,source_size,wrapper,sample):
         stages.append(following);previous=following
     p.compare(stages[0],stages[1],label='B1-B2-exact-bytes')
     p.compare(stages[1],stages[2],label='B2-B3-exact-bytes-nonzero-workspace')
-    mutation_head=p.literal(b'HIAQMU01'+struct.pack('<2Q',len(wrapper),source_size)+wrapper)
-    mutation_request=p.concat(mutation_head,h['source'])
+    mutation_head,mutation_request=mutation_frame(p,h,wrapper)
     changed=call(p,h['mutate'],mutation_request,label='single-causal-wrapper-source-edit')
     p.compare(changed,h['source'],different=True,label='modified-source-is-distinct')
     p.publish(changed,'modified-selfhost.hepta');p.drop(mutation_head,mutation_request)

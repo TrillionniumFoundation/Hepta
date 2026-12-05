@@ -95,6 +95,8 @@ def main():
         module("worker-native-authority", "tools.generate_hia_native_worker_sources",
                ["--native-source-authority", str(authority_path)])
         assert authority_path.read_bytes() == authority_raw
+        module("source-qualification-phases", "tools.generate_hia_cold_source_phase_plans",
+               ["--source", str(source)])
         plan_output_names = {AUTHORITY, RECIPE, POST_RECIPE, *extras}
         first_plan_outputs = None
         for repetition in range(2):
@@ -166,6 +168,8 @@ def main():
             module(name + "-check", "tools.generate_hia_" + name,
                    ["--contract-root", str(source), "--native-source-authority", str(authority_path), "--check"])
         module("release-stage-recipes-check", "tools.generate_hia_release_stage_recipes", ["--check"])
+        module("source-qualification-phases-check", "tools.generate_hia_cold_source_phase_plans",
+               ["--source", str(source), "--check"])
         module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])
         assert authority_path.read_bytes() == authority_raw and metadata_path.read_bytes() == metadata_raw
         files = {}
