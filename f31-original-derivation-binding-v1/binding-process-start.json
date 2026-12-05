@@ -1,0 +1,15 @@
+{
+  "host": "pocket4",
+  "executable": "/usr/bin/python3",
+  "args": [
+    "-I",
+    "-B",
+    "-c",
+    "from pathlib import Path\nimport hashlib,json,runpy,sys,time\nsys.dont_write_bytecode=True\nroot=Path(\"/home/alex/HeptaRuntimeTasks/hia-f31-original-derivation-readback-a0c846c577cc-v1\")\npins=json.loads(\"[{\\\"path\\\":\\\"read_binding.py\\\",\\\"bytes\\\":17472,\\\"sha256\\\":\\\"1750624613c07f440ffccb742cbc067a9ebd0f6147ceff4280124ee71943cd4c\\\",\\\"git_blob\\\":\\\"40f34940848e50c85ae9e93c8a9214500b5da8f5\\\"},{\\\"path\\\":\\\"read_frontend_binding.py\\\",\\\"bytes\\\":9478,\\\"sha256\\\":\\\"13a67cfad7db27f9b0e8b95f64c1650311563f9b0b7fc11892a155e95e0acd5f\\\",\\\"git_blob\\\":\\\"ca56dd1977ac89a640dd848a5c5c2ce0c8071b81\\\"},{\\\"path\\\":\\\"decode_cold_receipts.py\\\",\\\"bytes\\\":10395,\\\"sha256\\\":\\\"9c1749960d620a1733fadae2bd0e434ef26992c21abcfc3651a6c6063fcfc4f8\\\",\\\"git_blob\\\":\\\"7dac08f605ef359df1285608db62ac12a963fb2a\\\"}]\")\nfor p in pins:\n b=(root/p['path']).read_bytes()\n assert len(b)==p['bytes'] and hashlib.sha256(b).hexdigest()==p['sha256'] and hashlib.sha1(b'blob '+str(len(b)).encode()+b'\\0'+b).hexdigest()==p['git_blob']\nassert json.loads((root/'acquisition-report.json').read_bytes())['passed'] is True\nsys.path.insert(0,str(root))\nstart=time.monotonic_ns()\nrunpy.run_path(str(root/'read_binding.py'),run_name='__main__')\nrunpy.run_path(str(root/'read_frontend_binding.py'),run_name='__main__')\nprint(json.dumps({'complete_data_readers_passed':True,'elapsed_ns':time.monotonic_ns()-start,'native_executed':False}))\n"
+  ],
+  "cwd": "/home/alex/HeptaRuntimeTasks/hia-f31-original-derivation-readback-a0c846c577cc-v1",
+  "timeout_seconds": 120,
+  "cpu_quota_percent": 100,
+  "memory_max_bytes": 536870912,
+  "idempotency_key": "hia-f31-original-derivation-independent-read-a0c846c577cc-v1"
+}
