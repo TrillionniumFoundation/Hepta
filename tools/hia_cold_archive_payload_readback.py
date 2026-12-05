@@ -117,6 +117,25 @@ def policy_source(author, inputs):
     return one_function(author, "source", scope)()
 
 
+# Keep the historical payload and LZ component controls on their complete
+# pinned F3 author. Current sealed-backref behavior has separate source controls.
+# The returned inputs still contain the actual current author bytes.
+def component_author(raw):
+    original_oid = "b68a8f9fca2a69b9e6ed68b082785dde0a71d298"
+    if pin(raw)["git_blob"] == original_oid:
+        return raw
+    require(pin(raw)["git_blob"] == "0c5b5e3f3da1130d899061bd3070be40bdf36930",
+            "exact current archive author for historical component projection")
+    added = b"from tools.hia_cold_archive_validated_backref import specialize_archive_validated_backref\n"
+    before = b" return specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True))))"
+    after = b" return specialize_archive_validated_backref(specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True)))))"
+    require(raw.count(added) == 1 and raw.count(after) == 1,
+            "two exact current archive author changes")
+    restored = raw.replace(added, b"", 1).replace(after, before, 1)
+    require(pin(restored)["git_blob"] == original_oid, "complete F3 component author inverse")
+    return restored
+
+
 def bound_sources(root):
     inputs = {}
     for path, expected in {**DEPENDENCIES, ORIGINAL: ORIGINAL_PIN}.items():
@@ -125,7 +144,7 @@ def bound_sources(root):
         inputs[path] = raw
     inputs[AUTHOR] = source_bytes(root / AUTHOR)
     before = policy_source(inputs[ORIGINAL], inputs)
-    after = policy_source(inputs[AUTHOR], inputs)
+    after = policy_source(component_author(inputs[AUTHOR]), inputs)
     return inputs, before, after
 
 

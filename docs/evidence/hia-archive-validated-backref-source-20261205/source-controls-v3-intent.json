@@ -1,0 +1,66 @@
+{
+  "schema": "hepta.hia.archive-validated-backref-controls-intent.v3",
+  "id": "hia-archive-validated-backref-source-controls-20261205-b1359-v3",
+  "known_previous": [
+    {
+      "job_id": "1a244128fd1-e37d-ce98",
+      "terminal": "OOM/cancelled/-9",
+      "controls": "unknown/0 output",
+      "cause_evidence": "8626669e1583c122c3b3481654f250351c7eae1d"
+    },
+    {
+      "job_id": "1a244172337-e37d-cef9",
+      "terminal": "FAILED1/full EOF",
+      "result_blob": "c91eed989c8da743d97782ecf3851e9a9cf03c8c",
+      "memory_peak_kib": 61280,
+      "original_negative_control_failures": 9,
+      "candidate_subfailures": 24,
+      "cause": "test adapter incorrectly read syscall60 at word0 as exit-code; original finish passes code as word1"
+    }
+  ],
+  "change": "test adapter requires original exit syscall60 then reads word1; all 18 method bodies and production bytes unchanged",
+  "sources": [
+    {
+      "path": "tests/test_hia_cold_archive_validated_backref.py",
+      "bytes": 16909,
+      "sha256": "59654af024468f374f5fe353568e2341a41512d881571935943b8dcdeaa0104f",
+      "git_blob": "e69e2e5c39a2ae1436de830a12e409e30a4b9588"
+    },
+    {
+      "path": "run_source_controls.py",
+      "bytes": 11772,
+      "sha256": "49b05ea91b22aa48b3ad4e31242df1abea0790cf65092c3a3a31a9842cdf6433",
+      "git_blob": "14e385c26f1cbd0f449063c0290574efd4831d49"
+    },
+    {
+      "path": "REQUEST.json",
+      "bytes": 227411,
+      "sha256": "5b1b133dc0405e36333cc7421e1c3bf0589e4db1fba35f82f2f4a99314e8244e",
+      "git_blob": "1d1426f7203922d43366c7ca10d7297ebcdecf6b"
+    }
+  ],
+  "product_transform": {
+    "bytes": 4048,
+    "sha256": "5cc7f9332e465bb54c13805184ef84a07a6eb85a400d2379fbf75f780308e702",
+    "git_blob": "282a96f7f302022cdb000b6592706e1a40f0b45e"
+  },
+  "product_author": {
+    "bytes": 22775,
+    "sha256": "5601e1a5f2a66037e7f5c442c2c9de02774cb4a1618c955ab88d2c2b930918f7",
+    "git_blob": "0c5b5e3f3da1130d899061bd3070be40bdf36930"
+  },
+  "budgets": {
+    "work_seconds": 60,
+    "cleanup_seconds": 3,
+    "outer_seconds": 63,
+    "memory_bytes": 268435456,
+    "cpu_percent": 60,
+    "nice": 19
+  },
+  "integration_parent": "a7f57465153a84749ded9855ce8b8f1858851e08",
+  "native_executions": 0,
+  "provider_calls": 0,
+  "business_replays": 0,
+  "product_budget_changes": 0,
+  "whole_qualified": false
+}

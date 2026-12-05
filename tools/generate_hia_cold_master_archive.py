@@ -12,6 +12,7 @@ from tools.hia_cold_byte_loops import accelerate
 from tools.hia_cold_codec_loops import specialize
 from tools.hia_cold_archive_payload import specialize_archive_payload
 from tools.hia_cold_archive_lz_word import specialize_archive_lz_word
+from tools.hia_cold_archive_validated_backref import specialize_archive_validated_backref
 from tools.hia_cold_journal_backrefs import HELPERS as BACKREF_HELPERS, REF_MAGIC
 from tools.generate_hia_cold_master_common import helpers,packer,DECODER
 ROOT=Path(__file__).resolve().parents[1]
@@ -588,7 +589,7 @@ def copy_input(s:readbuf,w:mutbuf,a:u64,b:u64,n:u64) -> u64:
 def source():
  text=SOURCE+'\n'+DECODER+'\n'+BACKREF_HELPERS+'\n'+helpers()
  for key,raw in [('REQUEST',b'HIAQARQ1'),('DRIVER_OK',b'HIAQOK01'),('JOURNAL',b'HIAQJL01'),('ARCHIVE',b'HIAQAR01'),('SUCCESS',b'HIAQAS01'),('BACKREF',b'HIAQAZ03'),('AZ01',b'HIAQAZ01'),('AZ02',b'HIAQAZ02')]:text=text.replace('@'+key+'@',str(int.from_bytes(raw,'little')))
- return specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True))))
+ return specialize_archive_validated_backref(specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True)))))
 
 def main():
  for name,text in [('cold_master_archive',source()),('cold_master_archive_packer',packer(b'HIAQAP01'))]:
