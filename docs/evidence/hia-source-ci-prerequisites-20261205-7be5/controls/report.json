@@ -1,0 +1,199 @@
+{
+  "actual_environment": {
+    "executable": "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/clean-ci-venv-v1/bin/python3.12",
+    "packages": {
+      "attrs": "26.1.0",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "packaging": "26.4",
+      "pip": "25.0.1",
+      "referencing": "0.37.0",
+      "rpds-py": "2026.9.1",
+      "setuptools": "78.1.1",
+      "typing_extensions": "4.16.0",
+      "wheel": "0.46.3",
+      "z3-solver": "4.15.4.0"
+    },
+    "python": "3.12.14 (main, Aug 13 2026, 02:47:42) [GCC 13.3.0]",
+    "z3_runtime": "4.15.4"
+  },
+  "actual_exact_yaml_setup_command_executed": true,
+  "all_original_controls_retained": true,
+  "clean_environment_red_then_green_original_discovery": true,
+  "history_workflow_controls": 27,
+  "passed": true,
+  "qualification_granted": false,
+  "schema": "hia.source-ci-pinned-dependency-controls.v1",
+  "source": "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/source",
+  "source_after": {
+    ".github/workflows/hia-native-source-derivation.yml": {
+      "bytes": 30571,
+      "sha256": "331e19561d903fe199150ead4422fd0193725de1154249acb81908382b2a3c97"
+    },
+    "tests/fixtures/hia_c2_source_history/successor_v1.json": {
+      "bytes": 16772,
+      "sha256": "d1ab5ab6a957d92ffa3f420e455518168a02ac8ddedc63f9206bd4c2974db01b"
+    },
+    "tests/test_hia_c2_source_history.py": {
+      "bytes": 29422,
+      "sha256": "c83fe6df2b258ca9e1177d572da6b1f952866308f3f34b392e817be1e8f7578d"
+    },
+    "tools/hia_c2_source_history.py": {
+      "bytes": 15560,
+      "sha256": "4b2f73763fca1c81f402599b9ef249946a04ea1cbc53b0a0452b7dbd4d505d87"
+    }
+  },
+  "source_before": {
+    ".github/workflows/hia-native-source-derivation.yml": {
+      "bytes": 30571,
+      "sha256": "331e19561d903fe199150ead4422fd0193725de1154249acb81908382b2a3c97"
+    },
+    "tests/fixtures/hia_c2_source_history/successor_v1.json": {
+      "bytes": 16772,
+      "sha256": "d1ab5ab6a957d92ffa3f420e455518168a02ac8ddedc63f9206bd4c2974db01b"
+    },
+    "tests/test_hia_c2_source_history.py": {
+      "bytes": 29422,
+      "sha256": "c83fe6df2b258ca9e1177d572da6b1f952866308f3f34b392e817be1e8f7578d"
+    },
+    "tools/hia_c2_source_history.py": {
+      "bytes": 15560,
+      "sha256": "4b2f73763fca1c81f402599b9ef249946a04ea1cbc53b0a0452b7dbd4d505d87"
+    }
+  },
+  "source_unchanged_during_controls": true,
+  "started_unix_ns": 1796493026886691246,
+  "steps": [
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/python-3.12.14-relocated-v2/runtime/bin/python3.12",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/clean-ci-venv-v1"
+      ],
+      "name": "create-clean-venv",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "wall_ns": 2370779941
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/clean-ci-venv-v1/bin/python3.12",
+        "-B",
+        "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/source/tools/run_hia_unittest_gate.py",
+        "tests.test_hia_service_bootstrap_current_callers.ServiceBootstrapCurrentCallerTests.test_full_runtime_loader_retains_original_ids_and_all_nine_additions"
+      ],
+      "name": "before-setup-original-discovery",
+      "returncode": 1,
+      "stderr": {
+        "bytes": 2169,
+        "sha256": "35e953d8630d85e01f9e9b29faf56f6ef5a330a1230d57c0d2a4b0d2e7a409f2"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "wall_ns": 702535421
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/clean-ci-venv-v1/bin/python3.12",
+        "-B",
+        "-m",
+        "pip",
+        "install",
+        "--no-deps",
+        "attrs==26.1.0",
+        "jsonschema==4.26.0",
+        "jsonschema-specifications==2025.9.1",
+        "packaging==26.4",
+        "pip==25.0.1",
+        "referencing==0.37.0",
+        "rpds-py==2026.9.1",
+        "setuptools==78.1.1",
+        "typing_extensions==4.16.0",
+        "wheel==0.46.3",
+        "z3-solver==4.15.4.0"
+      ],
+      "name": "actual-workflow-pinned-setup",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 2280,
+        "sha256": "32c1000da4388fef0d3009df95aedce23765ebf92daa167a7cfac148fd407882"
+      },
+      "wall_ns": 16710656293
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/clean-ci-venv-v1/bin/python3.12",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,json,importlib.metadata,z3; expected={'attrs': '26.1.0', 'jsonschema': '4.26.0', 'jsonschema-specifications': '2025.9.1', 'packaging': '26.4', 'pip': '25.0.1', 'referencing': '0.37.0', 'rpds-py': '2026.9.1', 'setuptools': '78.1.1', 'typing_extensions': '4.16.0', 'wheel': '0.46.3', 'z3-solver': '4.15.4.0'}; actual={k:importlib.metadata.version(k) for k in expected}; assert sys.version_info[:3]==(3,12,14); assert actual==expected; assert z3.get_version_string()=='4.15.4'; print(json.dumps({'python':sys.version,'executable':sys.executable,'packages':actual,'z3_runtime':z3.get_version_string()}))"
+      ],
+      "name": "actual-installed-pin-probe",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 481,
+        "sha256": "4e709017e7f8c905c3842791f76d54054b9aa8138d081ef83a292a47fc5f043a"
+      },
+      "wall_ns": 1026069506
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/clean-ci-venv-v1/bin/python3.12",
+        "-B",
+        "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/source/tools/run_hia_unittest_gate.py",
+        "tests.test_hia_service_bootstrap_current_callers.ServiceBootstrapCurrentCallerTests.test_full_runtime_loader_retains_original_ids_and_all_nine_additions"
+      ],
+      "name": "after-setup-original-discovery",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 328,
+        "sha256": "28b475c0a8fc12c9964d7545e851e1d678325406359c39f96bf14a1ea8277b91"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "wall_ns": 2304466619
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/clean-ci-venv-v1/bin/python3.12",
+        "-B",
+        "/home/qq/hia-release-7be5b2c0120d/source-ci-dependencies-v1/source/tools/run_hia_unittest_gate.py",
+        "tests.test_hia_c2_source_history",
+        "tests.test_hia_front_word_c2_workflow"
+      ],
+      "name": "full-original-history-workflow-and-new-controls",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 5567,
+        "sha256": "ab4420f1425db1684aa77f2564d31b2fb8523dcb66f60bc4824bdfe96abf32bc"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "wall_ns": 28600702013
+    }
+  ]
+}
