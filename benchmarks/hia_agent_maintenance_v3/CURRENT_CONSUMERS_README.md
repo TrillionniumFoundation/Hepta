@@ -220,6 +220,42 @@ records are explicitly neutral fixtures on real files. Actual short processes
 exercise only refusal/ownership/empty-stream boundaries. No current parent,
 successful private audit, native study comparison or NDU advantage is qualified.
 
+## Current cohort coordination
+
+`tools/hia_maintenance_current_coordinator.py` now supplies the explicit
+current-profile cohort entry point. Its `canonical_schedule` accepts only the
+complete current plan, keeps both calibration tasks and all eight held-out
+tasks, and preserves the original task-hash ordering and rotating four-arm
+order. Every arm receives the same complete public task bytes and its own two
+preregistered calibration cells. Budgets and attempts are unchanged.
+
+`open_coordinator` requires the actual complete Git source freeze and current
+FROZEN protocol before creating a cohort. It does not qualify the F/D/R parent;
+the actual current runner must still do that under each original owner.
+`dispatch_next` selects only that current runner CLI. `settle_original` accepts
+only a live current TaskCostReadback plus the actual original direct-caller
+terminal and its current cost join. Unknown, pending and unjoined rows cannot
+be skipped; failed originals retain their costs and place in all forty cells.
+
+The adapter reuses the whole pinned historical coordinator only for its
+profile-independent lock, state projection, event and live observation
+operations. The current schema, source gate, F/D/R namespace exclusions, CLI and
+exact-type settlement are explicit. It shares the same fixed same-user host
+guard, so changing profiles cannot evade an unresolved cohort. That cooperative
+guard does not claim to exclude unrelated native host activity. The original
+historical source and all of its globals are unchanged.
+
+The combined current controls now pass **55 tests in 0.954 seconds**. Ten added
+controls cover the current schedule/capability boundaries and an actual
+Git-tracked DRAFT refusal. The latter creates a small real Git tree, verifies
+every tracked file and its physical custody, then starts the actual current
+audit owner. Its child passes source validation and refuses specifically at
+`current profile is still draft`; the original 180+3 owner closes, no model is
+called and private input remains unopened. Its raw owner request, original
+terminal/child/launch files, plan and complete source inventory are retained in
+the `current-coordinator` evidence directory. This negative control does not
+claim an admitted current coordinator or a positive F/D/R/private audit.
+
 ## Remaining execution and economic closure
 
 The current source interfaces for original audit launching, private publication,
@@ -232,6 +268,6 @@ Those inputs have not been fabricated or frozen by this change.
 Complete economics remain open until the actual shared-preparation intervals,
 external assessment/read-only caller endpoints, whole-study coverage inventory
 and final unobserved measurement/join tails are reconciled. The source controls
-do not substitute for those receipts. The historical coordinator is still a
-historical-profile entry point; current scheduling must use an explicit current
-adapter rather than relabel historical coordinator state.
+do not substitute for those receipts. The current coordinator supplies the
+separate source entry point, while its positive parent-qualified forty-cell
+execution and all external coverage obligations remain unexecuted.
