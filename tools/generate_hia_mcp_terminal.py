@@ -25,6 +25,7 @@ KEYS = (
     'target_slot', 'uri', 'change', 'kind', 'base_program', 'previous', 'expected_current',
     'active_artifact', 'claims', 'checks', 'claim', 'context', 'base_core_sha256', 'property',
     'id', 'profile', 'validator', 'validation_profile', 'checker', 'installation',
+    'current', 'epoch', 'generation', 'retained_generation', 'native_selection_sha256',
 )
 
 POLICY = r'''
@@ -47,8 +48,15 @@ def admit_terminal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return BAD_ENVELOPE
     if byte(s, get(w, exit_code + 24)) != 48:
         return BAD_ENVELOPE
-    if get(w, expected) != 6 or get(w, expected + 32) != 8 or get(w, report) != 6:
+    if get(w, expected) != 6 or get(w, report) != 6:
         return BAD_ENVELOPE
+    fields = get(w, expected + 32)
+    if fields != 8 and fields != 9:
+        return BAD_ENVELOPE
+    if fields == 9:
+        selection = lookup(w, expected, KEY_NATIVE_SELECTION_SHA256)
+        if selection == NONE or get(w, selection) != 4 or get(w, selection + 32) != 64:
+            return BAD_ENVELOPE
     if matching_identities(w, expected, report) == 0:
         return BAD_ENVELOPE
     schema = lookup(w, report, 11)
@@ -158,10 +166,77 @@ def bound_result(w:mutbuf, expected:u64, args:u64, response:u64) -> u64:
             return 0
         if same_reference(w, lookup(w, args, KEY_EXPECTED_CURRENT), lookup(w, result, KEY_PREVIOUS)) == 0:
             return 0
+        if bound_transition(w, args, result, role) == 0:
+            return 0
         if role == TOOL_HIA_ADOPT:
             return same_reference(w, lookup(w, args, KEY_CANDIDATE_ARTIFACT), lookup(w, result, KEY_ACTIVE_ARTIFACT))
         return 1
     return 0
+
+def bound_transition(w:mutbuf, args:u64, result:u64, role:u64) -> u64:
+    previous = lookup(w, args, KEY_EXPECTED_CURRENT)
+    current = lookup(w, result, KEY_CURRENT)
+    if previous == NONE or current == NONE:
+        return 0
+    if get(w, previous) != 6 or get(w, current) != 6:
+        return 0
+    if get(w, previous + 32) != 2 or get(w, current + 32) != 2:
+        return 0
+    previous_epoch = lookup(w, previous, KEY_EPOCH)
+    current_epoch = lookup(w, current, KEY_EPOCH)
+    previous_generation = lookup(w, previous, KEY_GENERATION)
+    current_generation = lookup(w, current, KEY_GENERATION)
+    if decimal_u64(w, previous_epoch) == 0 or decimal_u64(w, current_epoch) == 0:
+        return 0
+    if decimal_u64(w, previous_generation) == 0 or decimal_u64(w, current_generation) == 0:
+        return 0
+    epoch = decimal_value(w, previous_epoch)
+    if epoch == 18446744073709551615:
+        return 0
+    if decimal_value(w, current_epoch) != epoch + 1:
+        return 0
+    if role == TOOL_HIA_ADOPT:
+        return choose(decimal_value(w, current_generation) > decimal_value(w, previous_generation), 1, 0)
+    retained = lookup(w, args, KEY_RETAINED_GENERATION)
+    if decimal_u64(w, retained) == 0:
+        return 0
+    return same_string(w, retained, current_generation)
+
+def decimal_u64(w:mutbuf, node:u64) -> u64:
+    if node == NONE or get(w, node) != 4:
+        return 0
+    start = get(w, node + 24)
+    size = get(w, node + 32)
+    if size == 0 or size > 20:
+        return 0
+    if size > 1 and byte(w, start) == 48:
+        return 0
+    value = 0
+    offset = 0
+    while offset < size:
+        digit = byte(w, start + offset)
+        if digit < 48 or digit > 57:
+            return 0
+        digit = digit - 48
+        if value > 1844674407370955161:
+            return 0
+        if value == 1844674407370955161 and digit > 5:
+            return 0
+        value = value * 10 + digit
+        offset = offset + 1
+    return 1
+
+def decimal_value(w:mutbuf, node:u64) -> u64:
+    # Call only after decimal_u64 has admitted the complete canonical string.
+    start = get(w, node + 24)
+    size = get(w, node + 32)
+    value = 0
+    offset = 0
+    while offset < size:
+        digit = byte(w, start + offset) - 48
+        value = value * 10 + digit
+        offset = offset + 1
+    return value
 
 def bound_verification(w:mutbuf, expected:u64, args:u64, result:u64) -> u64:
     if bound_field(w, args, result, KEY_CANDIDATE) == 0:
@@ -218,6 +293,10 @@ def bound_check(w:mutbuf, expected:u64, args:u64, subject:u64, check:u64, claim:
         return 0
     checker = lookup(w, check, KEY_CHECKER)
     if checker == NONE or get(w, checker) != 6:
+        return 0
+    # The effect owner derives this digest from its admitted helper selection,
+    # including absence. A valid-looking digest supplied by a worker is not a pin.
+    if same_string(w, lookup(w, expected, KEY_NATIVE_SELECTION_SHA256), lookup(w, checker, KEY_NATIVE_SELECTION_SHA256)) == 0:
         return 0
     return bound_installation(w, expected, lookup(w, checker, KEY_INSTALLATION))
 
@@ -311,8 +390,22 @@ def render():
         'BAD_ENVELOPE': INVALID_ENVELOPE, 'NONE': (1 << 64) - 1,
     }.items():
         policy = policy.replace(name, str(value))
+    # Keep the original 256-block-per-function bootstrap limit. The new version
+    # and proof keys exceed one linear comparison table but retain its exact IDs.
+    split = len(KEYS) // 2
+    key_dispatch = f'''
+def key_id(w:mutbuf, at:u64, size:u64) -> u64:
+    first = first_key_id(w, at, size)
+    if first != 0:
+        return first
+    second = second_key_id(w, at, size)
+    if second == 0:
+        return 0
+    return second + {split}
+'''
     layout = '\n'.join((
-        policy, comparison_table('key_id', KEYS), comparison_table('tool_role', tools),
+        policy, key_dispatch, comparison_table('first_key_id', KEYS[:split]),
+        comparison_table('second_key_id', KEYS[split:]), comparison_table('tool_role', tools),
         comparison_table('patch_kind', ('patch',)),
         comparison_table('terminal_schema', ('hia-agent-worker-report-v1',)),
         comparison_table('terminal_status', ('completed', 'rejected')),
