@@ -1,0 +1,760 @@
+{
+  "all_input_correctness_proved": false,
+  "compiler_or_cold_campaign_started": false,
+  "error": "Traceback (most recent call last):\n  File \"/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py\", line 377, in main\n    require(result.testsRun == expected_count and not result.skipped and result.wasSuccessful(),\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            \"stage1 controls did not complete without refusal\")\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py\", line 63, in require\n    raise ValueError(message)\nValueError: stage1 controls did not complete without refusal\n",
+  "errors": [
+    "__main__.Stage1SemanticControls.test_edge_uses_and_block_local_ssa_are_preserved",
+    "__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix (value=73, mode='wrap')",
+    "__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix (value=256, mode='wrap')",
+    "__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix (value=73, mode='checked')",
+    "__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix (value=256, mode='checked')"
+  ],
+  "expected_tests": 8,
+  "failures": [],
+  "observations": [
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      },
+      "case": "checked-fitting",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      }
+    },
+    {
+      "after": {
+        "code": "overflow",
+        "status": "trapped"
+      },
+      "before": {
+        "code": "overflow",
+        "status": "trapped"
+      },
+      "case": "checked-overflow-u8"
+    },
+    {
+      "after": {
+        "code": "overflow",
+        "status": "trapped"
+      },
+      "before": {
+        "code": "overflow",
+        "status": "trapped"
+      },
+      "case": "checked-overflow-u32"
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          300,
+          300
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          300,
+          300
+        ]
+      },
+      "case": "local-cast-and-terminal-edge-use",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          73
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          73
+        ]
+      },
+      "case": "inert-excluded-name-binding",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          73
+        ]
+      }
+    },
+    {
+      "actual_compiler_functions_executed": false,
+      "blocks": 1502,
+      "case": "generated-compiler-source-only",
+      "excluded_function": "f124",
+      "functions": 127,
+      "instructions": 8055,
+      "source_bytes": 469334,
+      "source_sha256": "85e2ab05bd9b79309176580004e7994c94b7a50785c728cef19fd45ee8e634ed"
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "case": "retained-u64-u8-256",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      },
+      "case": "retained-u64-u8-18446744073709551615",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "case": "retained-u64-u32-4294967296",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          65535
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          65535
+        ]
+      },
+      "case": "retained-u64-u16-65535",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          65535
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          127
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          127
+        ]
+      },
+      "case": "retained-u64-i8-127",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          127
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      },
+      "case": "retained-u32-u8-255",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          7
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          7
+        ]
+      },
+      "case": "retained-i64-u8-7",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          7
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255,
+          255
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255,
+          255
+        ]
+      },
+      "case": "shared-wide-and-cast-return",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "case": "fitting-u8-0",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1
+        ]
+      },
+      "case": "fitting-u8-1",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          2
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          2
+        ]
+      },
+      "case": "fitting-u8-2",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          2
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          254
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          254
+        ]
+      },
+      "case": "fitting-u8-254",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          254
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      },
+      "case": "fitting-u8-255",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          255
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "case": "fitting-u32-0",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1
+        ]
+      },
+      "case": "fitting-u32-1",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          4294967294
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          4294967294
+        ]
+      },
+      "case": "fitting-u32-4294967294",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          4294967294
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          4294967295
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          4294967295
+        ]
+      },
+      "case": "fitting-u32-4294967295",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          4294967295
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      },
+      "case": "fitting-usize-0",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          0
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1
+        ]
+      },
+      "case": "fitting-usize-1",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          32
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          32
+        ]
+      },
+      "case": "fitting-usize-32",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          32
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1032984
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1032984
+        ]
+      },
+      "case": "fitting-usize-1032984",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          1032984
+        ]
+      }
+    },
+    {
+      "after": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          18446744073709551615
+        ]
+      },
+      "arguments": [],
+      "before": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          18446744073709551615
+        ]
+      },
+      "case": "fitting-usize-18446744073709551615",
+      "expected": {
+        "live_local_loans": 0,
+        "live_owners": 0,
+        "status": "returned",
+        "values": [
+          18446744073709551615
+        ]
+      }
+    }
+  ],
+  "schema": "hia.audit.selfhost-literal-compaction.stage1-controls.v1",
+  "skipped": [],
+  "status": "FAIL",
+  "suite": "semantics",
+  "tests_run": 8,
+  "whole_cold_qualified": false
+}

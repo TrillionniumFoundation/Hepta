@@ -1,0 +1,530 @@
+{
+  "schema": "hia.audit.main-sealed-core-ci.v1",
+  "run_id": 47371414069,
+  "pull_request": 1170,
+  "head": "b8bd2111bd21d775eb4f0d212d034e0a9be44f04",
+  "actual_checkout": "02c938297ed8428195b1e91a6b1759f8abe7d973",
+  "base": "7ee785c601009ffe1ae4b215fe20cf4e3232391a",
+  "scope": "Complete source and native Core-only jobs on the actual PR merge; separate from the independent exact source cold replay",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 145174984740,
+      "name": "source",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-12-04T16:42:56Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Regenerate actual HIA sources",
+          "number": 4,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -B tools/check_hia_core_only.py",
+          "number": 5,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -B tools/generate_hia_selfhost_contract.py --check",
+          "number": 6,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory",
+          "number": 7,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run git diff --exit-code",
+          "number": 8,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Core source and independent reference controls",
+          "number": 9,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "number": 17,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "number": 18,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 19,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 145174985041,
+      "name": "native",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-12-04T17:34:53Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install qualified Clang 20 native execution prerequisites",
+          "number": 4,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0",
+          "number": 5,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare original locked Rust caller dependencies",
+          "number": 6,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"",
+          "number": 7,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Original call graph and native convergence controls",
+          "number": 8,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -B tests/test_hia_selfhost_language_coverage.py --output \"$RUNNER_TEMP/hia-language.json\"",
+          "number": 9,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native applications and actual Core memory controls",
+          "number": 10,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native HIA multi-image scheduling and source-bound installed entry",
+          "number": 11,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Five-family native in-process worker scheduling custody",
+          "number": 12,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "All original runtime callers with HIA-owned internal scheduling",
+          "number": 13,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Original runtime callers through in-process HIA native scheduling",
+          "number": 14,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Original no-child compiler scripts through four in-process HIA schedulers",
+          "number": 15,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native execution ledger policy and installed real runtime callers",
+          "number": 16,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original runtime callers with retained ledger policy forbidden",
+          "number": 17,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native ELF object writer and actual source-bound installed controls",
+          "number": 18,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original machine and Core callers with complete HIA ELF object control",
+          "number": 19,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original callers with native ELF byte wrapper Emitter and Function control together",
+          "number": 20,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native byte wrapper and actual source-bound installed controls",
+          "number": 21,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original machine and Core callers with complete HIA borrowed-byte control",
+          "number": 22,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original callers with native byte wrapper Emitter and Function control together",
+          "number": 23,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native Core emitter and actual source-bound installed controls",
+          "number": 24,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original machine and Core callers with complete HIA Emitter control",
+          "number": 25,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original callers with both native Emitter and Function control",
+          "number": 26,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native Core lowering and actual source-bound installed controls",
+          "number": 27,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original machine and Core callers with complete HIA Function control",
+          "number": 28,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native machine plan and actual source-bound installed controls",
+          "number": 29,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original callers with HIA machine plans",
+          "number": 30,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native machine encoding and actual source-bound installed controls",
+          "number": 31,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native machine state and actual source-bound installed controls",
+          "number": 32,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native machine instructions and actual source-bound installed controls",
+          "number": 33,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original callers with HIA machine encoding",
+          "number": 34,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original callers with HIA machine state",
+          "number": 35,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual original callers with HIA machine instructions",
+          "number": 36,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native worker policy and pinned multi-image custody",
+          "number": 37,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native fifteen-action CLI current selfhost routing and installed resources",
+          "number": 38,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native Core module graph and actual workspace projects",
+          "number": 39,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native Core workspace JSON materialization and actual ABI",
+          "number": 40,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native Core capability edge policy and actual CFG",
+          "number": 41,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native explicit workspace facts and semantic ELF materialization",
+          "number": 42,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native full Core function declarations SSA and CFG",
+          "number": 43,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native whole primitive Core declaration SSA CFG and export admission",
+          "number": 44,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native complete local instruction policy",
+          "number": 45,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native exact-byte artifact publication and real kernel races",
+          "number": 46,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native whole primitive Core admission and body resource flow",
+          "number": 47,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Standalone native complete Core admission CLI",
+          "number": 48,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native snapshot-bound edits and complete Core patch CLI",
+          "number": 49,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native ordinary Agent candidate bytes diagnostics and real crash cuts",
+          "number": 50,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native complete nominal types helpers constructor functions and outer lowering",
+          "number": 51,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native worker request admission and ordinary request continuity",
+          "number": 52,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native worker pinned helper custody and journal composition",
+          "number": 53,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native request journal decisions and actual SQL crash controls",
+          "number": 54,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native execution budgets and both request-journal lifecycles",
+          "number": 55,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native candidate budgets and pinned state owner composition",
+          "number": 56,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native slot versions leases and original Agent transactions",
+          "number": 57,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Ordinary Agent callers with native journal and retained owner forbidden",
+          "number": 58,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native immutable release installation and recovery observations",
+          "number": 59,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native release selection CAS rollback and crash recovery",
+          "number": 60,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native retained retirement and real resource release controls",
+          "number": 61,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native assembly source build and self-repacking",
+          "number": 62,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native raw JSON nominal packets and actual constructor ingress",
+          "number": 63,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native JSON wire entry, exact graph budgets, key cache and installed resources",
+          "number": 64,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Original ordinary callers through HIA JSON wire",
+          "number": 65,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve actual cold failure and stage evidence",
+          "number": 66,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "number": 131,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "number": 132,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "number": 133,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "new_native_F_delivery_qualification": false,
+  "original_logs": [
+    {
+      "path": "native-145174985041.log",
+      "bytes": 456199,
+      "sha256": "381c12dc231561b7c64a49d60c289795521dc5f0c0eab5af225cf93448b02079"
+    },
+    {
+      "path": "source-145174984740.log",
+      "bytes": 166727,
+      "sha256": "647929e4f9757b86c5ac98d358f9efab1b6719d9fa75144f39153c3d87da23c7"
+    }
+  ]
+}

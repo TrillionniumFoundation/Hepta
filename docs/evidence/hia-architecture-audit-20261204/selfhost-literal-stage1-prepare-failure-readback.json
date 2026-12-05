@@ -1,0 +1,106 @@
+{
+  "schema": "hia.audit.stage1-normal-prepare-original-failure.v1",
+  "job": {
+    "host": "ai395",
+    "id": "1a243a447e1-e37d-c711",
+    "key": "audit-selfhost-literal-stage1-v3-prepare-b97a4df5",
+    "request_digest": "0de4f078319ee6498d2c28c8260275e1150a14131d30c45f34555ae425c6f90f"
+  },
+  "terminal": {
+    "state": "failed",
+    "exit_code": 1,
+    "timed_out": false,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "raw": {
+      "bytes": 728,
+      "sha256": "ea2a99d94ae1b7909d80f5a52f9f9b5cf4a8bf4acfa1b1688fbb865326257c6c"
+    }
+  },
+  "complete_original_reads": [
+    {
+      "path": "/home/qq/.cache/hia-audit/literal-compaction-stage1-b97a4df5-4887gecv/prepare-driver-report.json",
+      "bytes": 8313,
+      "sha256": "fa3359f1c4b88f47e31786e044c30f2b69fe33226f255de9c9680b5ce498117c",
+      "version": "66306:52981804:8313:1796431180064139065:1796431180064139065",
+      "independent_sha256_verified": true
+    },
+    {
+      "path": "/home/qq/.cache/hia-audit/literal-compaction-stage1-b97a4df5-4887gecv/10-normal-front-word-c2-prepare.stderr",
+      "bytes": 1422,
+      "sha256": "8f12853d75ad21e3ea2de27fea01098f526bf39503d25dcfd0b9a5dd7645c9ef",
+      "version": "66306:52981793:1422:1796431180045602693:1796431180045602693",
+      "independent_sha256_verified": true
+    },
+    {
+      "path": "/home/qq/.cache/hia-audit/literal-compaction-stage1-b97a4df5-4887gecv/preparation/worker-native-authority.stderr",
+      "bytes": 2989,
+      "sha256": "efb2330ecd80a7fc75f86942d63a78cf91503502e558cfb544489afc8c154995",
+      "version": "66306:52981802:2989:1796431180044937766:1796431180044937766",
+      "independent_sha256_verified": true
+    },
+    {
+      "path": "/home/qq/.cache/hia-audit/literal-compaction-stage1-b97a4df5-4887gecv/preparation/worker-native-authority.stdout",
+      "bytes": 2709,
+      "sha256": "bfe44fd33b38bbdb1b7fddaa0ebd518378470192e40f56ff4b2e7cc4c7abeebe",
+      "version": "66306:52981801:2709:1796431180044887338:1796431180044887338",
+      "independent_sha256_verified": true
+    },
+    {
+      "path": "/home/qq/.cache/hia-audit/literal-compaction-stage1-b97a4df5-4887gecv/preparation/report.json",
+      "bytes": 4079,
+      "sha256": "2706e489a33367624c9a187a5c8cccb23feb664846b0d43e18ad1a94e6daf6b2",
+      "version": "66306:52981797:4079:1796431180045602693:1796431180045602693",
+      "independent_sha256_verified": true
+    }
+  ],
+  "first_rejected_level": "tools.generate_hia_ndu_package_members.inventory",
+  "original_error": "the fixed NDU source changed: examples/hia_bootstrap/selfhost.hepta",
+  "original_succeeded_preparation_calls": [
+    "release-source-dependencies",
+    "release-stage-recipes"
+  ],
+  "failed_outer_command": {
+    "name": "10-normal-front-word-c2-prepare",
+    "returncode": 1,
+    "observed_wall_ns": 6146644414,
+    "timed_out": false,
+    "cleanup": {
+      "complete": true,
+      "elapsed_ns": 17280,
+      "observed_echild": true,
+      "reaped": [],
+      "remaining": [],
+      "signals": []
+    }
+  },
+  "nested_worker_elapsed_ns": 5338717628,
+  "final_cleanup": {
+    "complete": true,
+    "elapsed_ns": 3740,
+    "observed_echild": true,
+    "reaped": [],
+    "remaining": [],
+    "signals": []
+  },
+  "stage_boundaries": {
+    "normal_prepare_passed": false,
+    "native_contract_producer_reached": false,
+    "worker_prepared_reached": false,
+    "semantic_controls_reached": false,
+    "whole_cold_reached": false,
+    "source_candidate_reverted": false,
+    "budgets_changed": false,
+    "old_ndu_contract_rebound": false
+  },
+  "exact_source_read": {
+    "path": "tools/generate_hia_ndu_package_members.py",
+    "commit": "8b284fb584bf9c414b509a1511430e924aed9137",
+    "bytes": 14298,
+    "sha256": "957cf114114defbeb40ba23d23a16bdb2a51abe7b1b14a019f639fbd9ba54948",
+    "git_blob": "06c92f26482c844c1b4d1ae6230f13e65cfb0c8a"
+  },
+  "interpretation": "The normal worker author enforces the original qualified NDU contract and current source identity; the successfully authored compiler source has new bytes. Updating only a stored digest would not establish a new qualified NDU source/product relationship. The c711 failure remains a separate original failure, and no prepare PASS is fabricated.",
+  "next_source_semantics_only": "A separate proposed driver copies the exact prior c616 outputs into a new exact F8b clone and runs the unchanged source controls. It does not rerun, bypass or pass normal preparation."
+}

@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/runner/work/hepta-runtime/hepta-runtime/tests/hia_native_execution_trace.py", line 419, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/hepta-runtime/hepta-runtime/tests/hia_native_execution_trace.py", line 411, in main
+    row = observe(args.argv[1:], directory=args.output, source=args.source_commit,
+                  stage=args.stage, timeout=1830 if args.stage == "release" else 360,
+                  result=args.result, private_required=args.require_private_tracer)
+  File "/home/runner/work/hepta-runtime/hepta-runtime/tests/hia_native_execution_trace.py", line 331, in observe
+    captured, tracer_fd = helper.capture(child, native_entry, profile, deadline)
+                          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/hepta-runtime/hepta-runtime/tests/fixtures/hia_native_trace_privileges.py", line 366, in capture
+    validate_capture(record, profile, entry, child.pid)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/hepta-runtime/hepta-runtime/tests/fixtures/hia_native_trace_privileges.py", line 330, in validate_capture
+    require(native["Uid"] == tracer["Uid"] == [lease["uid"]] * 4
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and native["Gid"] == tracer["Gid"] == [lease["gid"]] * 4
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+            and tracer_stat["pgrp"] == tracer_stat["session"] == pid,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "actual native/tracer UID, capability or original process-group boundary differs")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/hepta-runtime/hepta-runtime/tests/fixtures/hia_native_trace_privileges.py", line 45, in require
+    raise RuntimeError(reason)
+RuntimeError: actual native/tracer UID, capability or original process-group boundary differs

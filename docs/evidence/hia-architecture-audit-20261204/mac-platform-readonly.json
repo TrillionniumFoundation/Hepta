@@ -1,0 +1,159 @@
+{
+  "schema": "hia-platform-readonly-evidence-v1",
+  "scope": "Read-only capability and inventory checks on an operator-owned Mac. No device installation, signing, deployment, or HIA execution was performed.",
+  "private_device_identifiers_recorded": false,
+  "checks": [
+    {
+      "name": "mac_platform_capability",
+      "terminal": {
+        "at_unix_ms": 1796402650578,
+        "state": "succeeded",
+        "exit_code": 0,
+        "timed_out": false,
+        "output_complete": true,
+        "output_durable": true,
+        "terminal_publication_confirmed": true
+      },
+      "observations": [
+        {
+          "check": "architecture",
+          "value": "arm64"
+        },
+        {
+          "check": "active_developer_directory",
+          "present": true
+        },
+        {
+          "check": "iphoneos_platform",
+          "present": true
+        },
+        {
+          "check": "codesigning_identity_count",
+          "status": "observed",
+          "count": 0
+        },
+        {
+          "check": "devicectl",
+          "present": true
+        }
+      ]
+    },
+    {
+      "name": "mac_device_inventory",
+      "terminal": {
+        "at_unix_ms": 1796402689896,
+        "state": "succeeded",
+        "exit_code": 0,
+        "timed_out": false,
+        "output_complete": true,
+        "output_durable": true,
+        "terminal_publication_confirmed": true
+      },
+      "observations": [
+        {
+          "check": "known_coredevice_devices",
+          "command_exit_code": 0,
+          "device_capabilities": [
+            {
+              "connectionProperties.pairingState": "paired",
+              "connectionProperties.transportType": "sameMachine",
+              "connectionProperties.tunnelState": "disconnected",
+              "hardwareProperties.deviceType": "iPhone",
+              "hardwareProperties.platform": "iOS",
+              "properties.connection.pairingState": "paired",
+              "properties.connection.transportType": "sameMachine",
+              "properties.hardware.deviceType": "iPhone",
+              "properties.hardware.platform": "iOS",
+              "properties.state.visibilityClass": "simulators",
+              "visibilityClass": "simulators"
+            },
+            {
+              "connectionProperties.pairingState": "paired",
+              "connectionProperties.transportType": "localNetwork",
+              "connectionProperties.tunnelState": "disconnected",
+              "deviceProperties.developerModeStatus": "enabled",
+              "hardwareProperties.deviceType": "iPhone",
+              "hardwareProperties.platform": "iOS",
+              "properties.connection.pairingState": "paired",
+              "properties.connection.transportType": "localNetwork",
+              "properties.hardware.deviceType": "iPhone",
+              "properties.hardware.platform": "iOS",
+              "visibilityClass": "default"
+            }
+          ],
+          "device_count": 2,
+          "device_shapes": [
+            [
+              "_deprecationNotice",
+              "capabilities",
+              "connectionProperties",
+              "deviceProperties",
+              "hardwareProperties",
+              "identifier",
+              "properties",
+              "propertyDisplayNames",
+              "visibilityClass"
+            ],
+            [
+              "_deprecationNotice",
+              "capabilities",
+              "connectionProperties",
+              "deviceProperties",
+              "hardwareProperties",
+              "identifier",
+              "properties",
+              "propertyDisplayNames",
+              "visibilityClass"
+            ]
+          ],
+          "private_names_or_identifiers_returned": false,
+          "result_keys": [
+            "devices"
+          ],
+          "root_keys": [
+            "info",
+            "result"
+          ],
+          "stderr_bytes": 568,
+          "stdout_bytes": 12632,
+          "stdout_sha256": "34175d626ff71b01df02a4d1e8b5821659605f9f740c606eff6e39bd891e8fb1"
+        }
+      ]
+    },
+    {
+      "name": "mac_iphone_details",
+      "terminal": {
+        "at_unix_ms": 1796402775624,
+        "state": "succeeded",
+        "exit_code": 0,
+        "timed_out": false,
+        "output_complete": true,
+        "output_durable": true,
+        "terminal_publication_confirmed": true
+      },
+      "observations": [
+        {
+          "check": "paired_physical_iphone_readonly_details",
+          "command_exit_code": 2,
+          "error_categories": [
+            "timeout"
+          ],
+          "matching_physical_devices": 1,
+          "private_names_or_identifiers_returned": false,
+          "stderr_bytes": 122,
+          "stdout_bytes": 615,
+          "stdout_sha256": "5f980ffb1d9620099e62c3962d646b1ea0327063ced202ef4dfc07145c23b312"
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "arm64_mac_available": true,
+    "iphoneos_development_platform_available": true,
+    "valid_codesigning_identity_count": 0,
+    "paired_physical_iphone_records": 1,
+    "physical_device_currently_reachable": "not_established_details_query_timed_out",
+    "physical_hia_qualification": false,
+    "supervisor_success_is_not_inner_device_command_success": true
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "schema": "hia.audit.stage2.lookup-source-controls-minimal-fix-delta.v2",
+  "scope": "UNEXECUTED SOURCE_CONTROL_HARNESS_FIX_ONLY",
+  "previous_failure": {
+    "job": "ai395:1a2441e06c1-e37d-cf65",
+    "status": "failed",
+    "exitcode": 1,
+    "timed_out": false,
+    "tests": 0,
+    "control_report": {
+      "path": "/home/qq/.cache/hia-audit/lookup-source-controls-b97a4df5-mv0_l7lo/lookup-source-controls-report.json",
+      "bytes": 1347,
+      "sha256": "c32975e67c0fa227eaf0a5192f59fceeda12dc890553a5cf1683381e0d865227"
+    },
+    "owner_report": {
+      "path": "/home/qq/.cache/hia-audit/lookup-source-controls-b97a4df5-mv0_l7lo/source-controls-owner-report.json",
+      "bytes": 17036,
+      "sha256": "eed9f02f91b02f803bd4b111f2c3ce1f46a16aac242f4de785690d9d4c87a95a"
+    }
+  },
+  "controls": {
+    "path_before": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-b97a4df5-v1.py",
+    "path_after": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-b97a4df5-v2.py",
+    "before_pin": {
+      "bytes": 20014,
+      "sha256": "12a7f099b56188328fdc0455514844b120894a62fb497423c342be961eea8cac"
+    },
+    "after_pin": {
+      "bytes": 21598,
+      "sha256": "db0c5a9994f84fa20852b99b8f9dea8ff7c2521fc90efdeb3ac653cd303dcaea"
+    },
+    "edits": [
+      {
+        "name": "insert-bounded-top-level-source-segmentation",
+        "before": "\ndef author_function(name):\n",
+        "after": "\ndef source_function_segments(program):\n    \"\"\"Preserve complete template text; identify only actual top-level def spans.\"\"\"\n    starts = []\n    offset = 0\n    for line in program.splitlines(keepends=True):\n        if line.startswith(\"def \"):\n            opening = line.find(\"(\", 4)\n            require(opening > 4, \"top-level source function header differs\")\n            name = line[4:opening]\n            require(name.isascii() and name.isidentifier(),\n                    \"top-level source function name differs\")\n            starts.append((name, offset))\n        offset += len(line)\n    require(starts and len({name for name, _ in starts}) == len(starts),\n            \"top-level source function inventory is empty or repeated\")\n    prefix = program[:starts[0][1]]\n    segments = tuple(\n        (name, program[start:starts[index + 1][1] if index + 1 < len(starts) else len(program)])\n        for index, (name, start) in enumerate(starts))\n    require(prefix + \"\".join(raw for _, raw in segments) == program,\n            \"complete source template segmentation differs\")\n    return prefix, segments\n\n\ndef author_function(name):\n"
+      },
+      {
+        "name": "parse-only-the-five-complete-selected-functions",
+        "before": "        nodes = ast.parse(names_program(module_source)).body\n        chosen = [node for node in nodes\n                  if isinstance(node, ast.FunctionDef) and node.name in SELECTED]\n",
+        "after": "        _, segments = source_function_segments(names_program(module_source))\n        chosen = []\n        for name, raw in segments:\n            if name not in SELECTED:\n                continue\n            require(\"@\" not in raw, \"selected function retains a template placeholder\")\n            parsed = ast.parse(raw).body\n            require(len(parsed) == 1 and isinstance(parsed[0], ast.FunctionDef)\n                    and parsed[0].name == name, \"selected complete function span differs\")\n            chosen.append(parsed[0])\n"
+      },
+      {
+        "name": "compare-every-unchanged-template-function-as-complete-bytes",
+        "before": "        old_nodes = ast.parse(names_program(BEFORE)).body\n        new_nodes = ast.parse(names_program(AFTER)).body\n        self.assertEqual([node.name for node in old_nodes], [node.name for node in new_nodes])\n        changed = []\n        for before, after in zip(old_nodes, new_nodes, strict=True):\n            if ast.dump(before, include_attributes=False) != ast.dump(after, include_attributes=False):\n                changed.append(before.name)\n        self.assertEqual(changed, [\"read_function_name\"])\n",
+        "after": "        old_prefix, old_segments = source_function_segments(names_program(BEFORE))\n        new_prefix, new_segments = source_function_segments(names_program(AFTER))\n        self.assertEqual(old_prefix, new_prefix)\n        self.assertEqual([name for name, _ in old_segments],\n                         [name for name, _ in new_segments])\n        changed = []\n        for (old_name, old_raw), (new_name, new_raw) in zip(old_segments, new_segments, strict=True):\n            self.assertEqual(old_name, new_name)\n            if old_raw != new_raw:\n                changed.append(old_name)\n        self.assertEqual(changed, [\"read_function_name\"])\n"
+      }
+    ],
+    "whole_forward_inverse_equal": true
+  },
+  "owner": {
+    "path_before": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-owner-b97a4df5-v1.py",
+    "path_after": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-owner-b97a4df5-v2.py",
+    "before_pin": {
+      "bytes": 20104,
+      "sha256": "12910949597a0a9c46773154ccfcff5d2dc9bd7e9df01acce400d92b72f86f5c"
+    },
+    "after_pin": {
+      "bytes": 20104,
+      "sha256": "8e8b42c23ec1c446af018fbc467b778ca61272b0343854cfdf71906cc76cb207"
+    },
+    "edits": [
+      {
+        "before": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-b97a4df5-v1.py",
+        "after": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-b97a4df5-v2.py"
+      },
+      {
+        "before": "\"bytes\": 20014",
+        "after": "\"bytes\": 21598"
+      },
+      {
+        "before": "12a7f099b56188328fdc0455514844b120894a62fb497423c342be961eea8cac",
+        "after": "db0c5a9994f84fa20852b99b8f9dea8ff7c2521fc90efdeb3ac653cd303dcaea"
+      }
+    ],
+    "whole_forward_inverse_equal": true
+  },
+  "intent": {
+    "path_before": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-intent-b97a4df5-v1.json",
+    "path_after": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-intent-b97a4df5-v2.json",
+    "before": {
+      "schema": "hia.audit.stage2.lookup-source-controls-intent.v1",
+      "scope": "FINITE_ORDINARY_SOURCE_CONTROLS_ONLY",
+      "not_started": true,
+      "request": {
+        "host": "ai395",
+        "executable": "/home/qq/.cache/hia-audit/agent-proof-eb8c-b97a4df5-19j59qlx/venv/bin/python",
+        "args": [
+          "-I",
+          "-B",
+          "-"
+        ],
+        "cwd": "/home/qq",
+        "env": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "PYTHONDONTWRITEBYTECODE": "1"
+        },
+        "idempotency_key": "audit-stage2-lookup-source-controls-b97a4df5-v1-12910949597a0a9c",
+        "timeout_seconds": 180,
+        "cpu_quota_percent": 200,
+        "memory_max_bytes": 1073741824,
+        "nice": 10
+      },
+      "stdin": {
+        "path": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-owner-b97a4df5-v1.py",
+        "bytes": 20104,
+        "sha256": "12910949597a0a9c46773154ccfcff5d2dc9bd7e9df01acce400d92b72f86f5c"
+      },
+      "inner_cpu_affinity": [
+        8,
+        9
+      ],
+      "owned_commands": 1,
+      "command_timeout_seconds": 120,
+      "cleanup_seconds": 3,
+      "expected_tests": 10,
+      "normal_author": false,
+      "normal_prepare": false,
+      "original21": false,
+      "native_compiler": false,
+      "original_unknown_jobs_replayed": false
+    },
+    "after": {
+      "schema": "hia.audit.stage2.lookup-source-controls-intent.v2",
+      "scope": "FINITE_ORDINARY_SOURCE_CONTROLS_ONLY",
+      "not_started": true,
+      "request": {
+        "host": "ai395",
+        "executable": "/home/qq/.cache/hia-audit/agent-proof-eb8c-b97a4df5-19j59qlx/venv/bin/python",
+        "args": [
+          "-I",
+          "-B",
+          "-"
+        ],
+        "cwd": "/home/qq",
+        "env": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "PYTHONDONTWRITEBYTECODE": "1"
+        },
+        "idempotency_key": "audit-stage2-lookup-source-controls-b97a4df5-v2-8e8b42c23ec1c446",
+        "timeout_seconds": 180,
+        "cpu_quota_percent": 200,
+        "memory_max_bytes": 1073741824,
+        "nice": 10
+      },
+      "stdin": {
+        "path": "/home/qq/.cache/hia-audit/stage2-function-lookup-source-controls-owner-b97a4df5-v2.py",
+        "bytes": 20104,
+        "sha256": "8e8b42c23ec1c446af018fbc467b778ca61272b0343854cfdf71906cc76cb207"
+      },
+      "inner_cpu_affinity": [
+        8,
+        9
+      ],
+      "owned_commands": 1,
+      "command_timeout_seconds": 120,
+      "cleanup_seconds": 3,
+      "expected_tests": 10,
+      "normal_author": false,
+      "normal_prepare": false,
+      "original21": false,
+      "native_compiler": false,
+      "original_unknown_jobs_replayed": false
+    }
+  },
+  "plan": {
+    "before_pin": {
+      "bytes": 15485,
+      "sha256": "5b153414814fee50a36b2b117e088af9efd6a5c159a8b29c12901a50dc64506a"
+    },
+    "after_pin": {
+      "bytes": 22701,
+      "sha256": "391b868fb7f61487918f09006bf922d097e47972783f0f591ce01b9acd46d2f1"
+    },
+    "changed_fields": [
+      "schema",
+      "driver",
+      "intent",
+      "exact_inputs.controls",
+      "source_controls (path/bytes/sha256 only)",
+      "actual_execution.actual_source_string_assembly",
+      "actual_execution.actual_extracted_function_bodies",
+      "actual_execution.author_text_extracted_functions",
+      "actual_execution.selected_source_parsing",
+      "static_extraction_evidence",
+      "previous_failed_attempt",
+      "failure_scope",
+      "changes"
+    ]
+  },
+  "template_evidence": {
+    "schema": "hia.audit.lookup-controls.template-segmentation-static-evidence.v1",
+    "scope": "source-derived string reconstruction in V8; no Python/control/native execution",
+    "actual_source_composition": "SOURCE first raw literal + pinned _reserved_source output + second raw literal; then complete original raw SOURCE augmentation",
+    "before_complete_template": {
+      "bytes": 7013,
+      "sha256": "caa18111b53c3fc6e8c5cee235c9367fc15d67708a81a92fd2f15e3b53bb7517"
+    },
+    "after_complete_template": {
+      "bytes": 8336,
+      "sha256": "401ee30e7ad6ca9a86f0313bde52932dba9827bfe31dc97b0f81130ed3f1de98"
+    },
+    "actual_top_level_function_inventory": [
+      "identifier",
+      "same_identifier",
+      "lookup_identifier",
+      "read_function_name",
+      "reserved_function",
+      "read_value_name",
+      "instruction_ahead",
+      "read_block_name",
+      "discover_blocks"
+    ],
+    "selected_functions": [
+      {
+        "name": "identifier",
+        "before": {
+          "bytes": 770,
+          "sha256": "1a93ab4b64e571e23bdf1121fa86757b8099d13841b359179c6d24fc6664b517"
+        },
+        "after": {
+          "bytes": 770,
+          "sha256": "1a93ab4b64e571e23bdf1121fa86757b8099d13841b359179c6d24fc6664b517"
+        },
+        "unchanged": true,
+        "has_unresolved_placeholder": false
+      },
+      {
+        "name": "same_identifier",
+        "before": {
+          "bytes": 530,
+          "sha256": "f79e83c6666dc8211e5d26792d196bdadf60baf972c4d66e09479cea6cf1a37f"
+        },
+        "after": {
+          "bytes": 530,
+          "sha256": "f79e83c6666dc8211e5d26792d196bdadf60baf972c4d66e09479cea6cf1a37f"
+        },
+        "unchanged": true,
+        "has_unresolved_placeholder": false
+      },
+      {
+        "name": "lookup_identifier",
+        "before": {
+          "bytes": 539,
+          "sha256": "3cedd3b21274a1870f70ac1de559043e9624da9f3fe26ef088e07d7369497fb6"
+        },
+        "after": {
+          "bytes": 539,
+          "sha256": "3cedd3b21274a1870f70ac1de559043e9624da9f3fe26ef088e07d7369497fb6"
+        },
+        "unchanged": true,
+        "has_unresolved_placeholder": false
+      },
+      {
+        "name": "read_function_name",
+        "before": {
+          "bytes": 1199,
+          "sha256": "cd596f6a95a586fb96d07802ee7d2a971e626e53cc696a65ef6c7e6401b11774"
+        },
+        "after": {
+          "bytes": 2522,
+          "sha256": "701d9d0457937973fa76a69a8c71f2ee40511fad3804bdbf1d2a5ed541c6e182"
+        },
+        "unchanged": false,
+        "has_unresolved_placeholder": false
+      },
+      {
+        "name": "reserved_function",
+        "before": {
+          "bytes": 638,
+          "sha256": "6edf01bcaf7f613f1608cb357268c889556d477355d6d47ff677b13fe983d931"
+        },
+        "after": {
+          "bytes": 638,
+          "sha256": "6edf01bcaf7f613f1608cb357268c889556d477355d6d47ff677b13fe983d931"
+        },
+        "unchanged": true,
+        "has_unresolved_placeholder": false
+      }
+    ],
+    "unchanged_other_complete_segments": 8,
+    "changed_complete_segments": [
+      "read_function_name"
+    ],
+    "remaining_unresolved_templates": [
+      {
+        "name": "discover_blocks",
+        "tokens": [
+          "@end@",
+          "@block@"
+        ]
+      }
+    ],
+    "all_original_template_bytes_retained": true,
+    "no_placeholder_substitution": true,
+    "original_cf65_failure_preserved": {
+      "job": "ai395:1a2441e06c1-e37d-cf65",
+      "status": "failed",
+      "exitcode": 1,
+      "timed_out": false,
+      "tests": 0,
+      "control_report": {
+        "path": "/home/qq/.cache/hia-audit/lookup-source-controls-b97a4df5-mv0_l7lo/lookup-source-controls-report.json",
+        "bytes": 1347,
+        "sha256": "c32975e67c0fa227eaf0a5192f59fceeda12dc890553a5cf1683381e0d865227"
+      },
+      "owner_report": {
+        "path": "/home/qq/.cache/hia-audit/lookup-source-controls-b97a4df5-mv0_l7lo/source-controls-owner-report.json",
+        "bytes": 17036,
+        "sha256": "eed9f02f91b02f803bd4b111f2c3ce1f46a16aac242f4de785690d9d4c87a95a"
+      }
+    },
+    "actual_controls_passed": false
+  },
+  "execution": false,
+  "production_source_changes": false,
+  "budget_changes": false,
+  "no_changed_native_compiler_or_loader": true
+}

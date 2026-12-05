@@ -1,0 +1,225 @@
+{
+  "schema": "hepta.audit.private-observer-peer.static-layout-correction.v1",
+  "scope": "STATIC_SOURCE_AND_EXISTING_LITERAL_DATA_ONLY",
+  "prior_peer": {
+    "path": "/home/qq/.cache/hia-audit/private-observer-original-cold-peer-native-b97a4df5-v2.json",
+    "bytes": 7359,
+    "sha256": "98bbf96724e69ee2ec10f0bea6252b03a1c122f0682d0df131da4d783978d687",
+    "retained_unmodified": true
+  },
+  "finding": {
+    "origin": "runtime_platform identified, native_selfhost independently confirmed",
+    "state": "ADDITIONAL_STATIC_BLOCKER_IN_PUBLISHED5675",
+    "path": "tests/fixtures/hia_private_observer_original_cold.py",
+    "reader_sha256": "575fee2b8715c1e3fe523532806f89c1d71d8ee00f3f3499e43a0c10cb9e0241",
+    "reader_lines": [
+      670,
+      671
+    ],
+    "old": "header256 -> events40*n -> owned48*n",
+    "actual": "header256 -> owned48*n -> events40*n",
+    "minimal_correction": "owned offset256; events offset256+48*w[18]. Preserve every header/length/event/identity/fault/terminal assertion."
+  },
+  "original_author": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "head": "042ecdecf26e99adc8596c0a170b1a9666222e42",
+    "path": "tools/generate_hia_cold_replay_owner.py",
+    "bytes": 27799,
+    "sha256": "15cc60850ab6514f7123c0e3fda7fe762ca46415a0da3f026d0b8f1b00152954",
+    "git_blob": "37283df71cac4ed842bd8545f56c7ee159452094",
+    "same_original_D8b_author_bytes": true,
+    "header_lines": [
+      617,
+      648
+    ],
+    "ordered_publication_lines": [
+      585,
+      608
+    ]
+  },
+  "independent_static_literal_decode": {
+    "cases": 6,
+    "method": "V8 reads existing unmodified six QRR literal byte arrays only; no candidate Python/control/native or capability execution.",
+    "rows": [
+      {
+        "phase": "modified-cli",
+        "mode": 1,
+        "qrr_bytes": 759,
+        "qrr_sha256": "4e1a2dccae6525db51a51e6cf3396b0cf971e0490ccc7f79337019e2f449196d",
+        "owner_bytes": 464,
+        "owner_sha256": "58387b5f3700b02be3fd7eede0f5905ce71437f24c4b94181fcc4ae5d80e04d6",
+        "owned_count": 1,
+        "event_count": 4,
+        "declared_child_pid": 59136,
+        "old_event_kinds": [
+          59136,
+          2,
+          0,
+          4
+        ],
+        "old_owned_pid": 20638,
+        "old_sequence_assertion": false,
+        "corrected_event_kinds": [
+          1,
+          3,
+          2,
+          5
+        ],
+        "corrected_owned_pid": 59136,
+        "corrected_full_event_owned_assertion": true,
+        "original_bytes_modified": false
+      },
+      {
+        "phase": "modified-cli",
+        "mode": 2,
+        "qrr_bytes": 759,
+        "qrr_sha256": "046620c793126821c347850a82c98ba904a52967205938e7c1496808a9401366",
+        "owner_bytes": 464,
+        "owner_sha256": "b76863b430910069038f7f8f9b60cc87f757c2b82e944f43240f51e1969e74e9",
+        "owned_count": 1,
+        "event_count": 4,
+        "declared_child_pid": 59140,
+        "old_event_kinds": [
+          59140,
+          2,
+          0,
+          4
+        ],
+        "old_owned_pid": 20638,
+        "old_sequence_assertion": false,
+        "corrected_event_kinds": [
+          1,
+          3,
+          2,
+          5
+        ],
+        "corrected_owned_pid": 59140,
+        "corrected_full_event_owned_assertion": true,
+        "original_bytes_modified": false
+      },
+      {
+        "phase": "modified-cli",
+        "mode": 3,
+        "qrr_bytes": 759,
+        "qrr_sha256": "842a0218bbea2423abbd0ae3ca24a77cde1c51c1691cbf561fc98efc39e2017b",
+        "owner_bytes": 464,
+        "owner_sha256": "94b80f611116945c6ad10b0619cca9544ad393b13460935cd9346261379f80c2",
+        "owned_count": 1,
+        "event_count": 4,
+        "declared_child_pid": 59144,
+        "old_event_kinds": [
+          59144,
+          2,
+          0,
+          4
+        ],
+        "old_owned_pid": 20638,
+        "old_sequence_assertion": false,
+        "corrected_event_kinds": [
+          1,
+          3,
+          2,
+          5
+        ],
+        "corrected_owned_pid": 59144,
+        "corrected_full_event_owned_assertion": true,
+        "original_bytes_modified": false
+      },
+      {
+        "phase": "original-cli",
+        "mode": 1,
+        "qrr_bytes": 759,
+        "qrr_sha256": "e9c057a7fe785e5d57b3b4ca177e01f52f7168cd3deb37a1ca5bb989db42b1b7",
+        "owner_bytes": 464,
+        "owner_sha256": "82af6aec765720ade7331a8b1c1504b8d31a5e4b87e5e0c4576fa9661cfefbeb",
+        "owned_count": 1,
+        "event_count": 4,
+        "declared_child_pid": 59834,
+        "old_event_kinds": [
+          59834,
+          2,
+          0,
+          4
+        ],
+        "old_owned_pid": 20638,
+        "old_sequence_assertion": false,
+        "corrected_event_kinds": [
+          1,
+          3,
+          2,
+          5
+        ],
+        "corrected_owned_pid": 59834,
+        "corrected_full_event_owned_assertion": true,
+        "original_bytes_modified": false
+      },
+      {
+        "phase": "original-cli",
+        "mode": 2,
+        "qrr_bytes": 759,
+        "qrr_sha256": "31b0e2affd86f83f0b864e5dcac89f49a811f5d7d0a6516fe6b6d624391ba39d",
+        "owner_bytes": 464,
+        "owner_sha256": "59c2e54033f4e9334a401a968834fab61cc8c971676e584f8c3760debd3ce24a",
+        "owned_count": 1,
+        "event_count": 4,
+        "declared_child_pid": 59844,
+        "old_event_kinds": [
+          59844,
+          2,
+          0,
+          4
+        ],
+        "old_owned_pid": 20638,
+        "old_sequence_assertion": false,
+        "corrected_event_kinds": [
+          1,
+          3,
+          2,
+          5
+        ],
+        "corrected_owned_pid": 59844,
+        "corrected_full_event_owned_assertion": true,
+        "original_bytes_modified": false
+      },
+      {
+        "phase": "original-cli",
+        "mode": 3,
+        "qrr_bytes": 759,
+        "qrr_sha256": "0b91d7e6ea144b107fccaa7b3103be4920fb04a434269130022eab534ccb6141",
+        "owner_bytes": 464,
+        "owner_sha256": "886e342e8669a7285e8a377cda6aeba59818e0ab66815cf335c06286cd68243b",
+        "owned_count": 1,
+        "event_count": 4,
+        "declared_child_pid": 59854,
+        "old_event_kinds": [
+          59854,
+          2,
+          0,
+          4
+        ],
+        "old_owned_pid": 20638,
+        "old_sequence_assertion": false,
+        "corrected_event_kinds": [
+          1,
+          3,
+          2,
+          5
+        ],
+        "corrected_owned_pid": 59854,
+        "corrected_full_event_owned_assertion": true,
+        "original_bytes_modified": false
+      }
+    ]
+  },
+  "conclusion": "The previous NO_ADDITIONAL_STATIC_BLOCKER conclusion was incomplete. Keep original peer report and append this finding. Existing six fixed owner bytes reject under old offsets and satisfy the unchanged event/owned predicate with source-correct offsets.",
+  "original5675_failure": "Exact first runtime exception is not attributed before reading original9 artifactmembers. Source-preflight failure remains distinct from native/cold/capability failure.",
+  "qualification": {
+    "python_execution": false,
+    "tests_executed": false,
+    "native_execution": false,
+    "capability_actions": false,
+    "source_modified": false,
+    "old_UNKNOWN_replayed": false,
+    "product_qualification": false
+  }
+}

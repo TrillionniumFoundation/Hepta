@@ -1,0 +1,85 @@
+{
+  "schema": "hepta.audit.observer771e.original-failure-review.v1",
+  "scope": "ORIGINAL_FAILURE_EVIDENCE_NOT_QUALIFICATION",
+  "head": "771efa9ca8e2ab2bce9e067a3d1df83331edb20d",
+  "tree": "7ce360d78d8e36019bd734cd7847477d16266ac7",
+  "parent": "5365a862680485918c7b411906d2d47756de8b50",
+  "run_id": 47464892727,
+  "job_id": 145499133730,
+  "attempt": 1,
+  "conclusion": "failure",
+  "previous_source_preflight_failure": {
+    "head": "5675b248f83d56e2ab8f03d295125638f59c8643",
+    "native_executions": 0,
+    "reader_error": "Original owner receipt stores the owned table at byte256 before event rows; two exact reader offsets were corrected. All guards and bounds retained.",
+    "original_failure_and_peer_correction_preserved": true
+  },
+  "source_preflight": "PASS",
+  "source_distribution": "PASS",
+  "native_prebuild": {
+    "status": "PASS",
+    "elapsed_ns": "108363963121",
+    "returncode": 0,
+    "native_entry_terminal_observed": true,
+    "tracer_terminal_observed": true,
+    "observation": "observer771e-prebuild-original-observation.json"
+  },
+  "cold": {
+    "status": "FAILED_OBSERVER_CAPTURE",
+    "native_entry_execve_observed": true,
+    "entry_pid": 4392,
+    "controller_pid": 4391,
+    "elapsed_ns": "5438842",
+    "timed_out": false,
+    "returncode": -15,
+    "controller_signal": "SIGTERM",
+    "failed_guard": "helper.validate_capture aggregate UID/GID/capability/NoNewPrivs/seccomp/process-group/session predicate",
+    "specific_failed_conjunct": "UNKNOWN_REJECTED_CAPTURE_NOT_RETAINED",
+    "observed_entry_process_terminal": true,
+    "tracer_terminal_observed": false,
+    "original_trace": "observer771e-cold-original.trace.txt",
+    "original_stderr": "observer771e-cold-original.stderr.txt",
+    "original_observation": "observer771e-cold-original-observation.json"
+  },
+  "revoke": {
+    "status": "PASS_FILE_CAPABILITY_REMOVED",
+    "mode_after": "0400",
+    "existing_tracer_terminal_proved": false,
+    "reason": "Revoking a pathname capability is not evidence that an already-running tracer has exited.",
+    "cleanup": "observer771e-original-capability-cleanup.json",
+    "private_path_state": "observer771e-original-private-path-state.json"
+  },
+  "original_artifact": {
+    "id": 15907694544,
+    "bytes": 136659,
+    "sha256": "0dcc3f594f856eec1387c2e7b164bc91a1da7a17ca53086eca0bab1ce7fa5118",
+    "retained_members": 37,
+    "retained_member_bytes": 502525,
+    "all37_original_sha256_and_crc_independently_verified": true,
+    "report": "observer771e-original-review-artifact-readback.json",
+    "lossless_members": "observer771e-all-original-members.json"
+  },
+  "readback": {
+    "job_id": "1a243fa21a7-e37d-ccbb",
+    "request_digest": "0f406ba4dddcab41ede111a057acc41ec8f543073a77cd5303f7896e40f6b600",
+    "launch_nonce": "8c8156cb2f8ec3fcfde8254bd5e00a17",
+    "exit_code": 0,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "elapsed_ns": "2112780064",
+    "observed_echild": true,
+    "member_executions": 0
+  },
+  "next_diagnostic": {
+    "source_candidate_only": true,
+    "exact_original_rejected_capture_record": "proposed data-only retention after original cleanup",
+    "relaxed_guard": false,
+    "new_privileged_fixture": false,
+    "terminal_gap_closed": false,
+    "executed": false
+  },
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false,
+  "original_business_requests_replayed": false
+}

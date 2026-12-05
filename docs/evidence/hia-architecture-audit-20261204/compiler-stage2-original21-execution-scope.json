@@ -1,0 +1,441 @@
+{
+  "schema": "hia.audit.stage2.original21-execution-scope.v1",
+  "status": "READ_ONLY_SOURCE_REVIEW_NOT_AN_EXECUTION_RESULT",
+  "base_commit": "8b284fb584bf9c414b509a1511430e924aed9137",
+  "controller": {
+    "path": "/home/qq/.cache/hia-audit/stage1-semantic-controls-b97a4df5-v3.py",
+    "bytes": 21697,
+    "sha256": "36ba51aa5f6f67f7e2cb575c0e6e4375f9abe9f31349af448d7548c143988805",
+    "suite": "original"
+  },
+  "selection": {
+    "methods": 21,
+    "source_class": 14,
+    "name_class": 7,
+    "vm_fixture_methods": 9,
+    "structural_or_source_methods": 12,
+    "whole_native_class_selected": false
+  },
+  "methods": [
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_authoring_forwarders_preserve_parallel_values_and_ordered_effects",
+      "method_source": {
+        "bytes": 2067,
+        "sha256": "8ad402d1e006c48935bde9048bef2b9d3e19a91da8c9b3ace07235a6abe7852a"
+      },
+      "scope": "Python Builder/compact_authoring_cfg produces small ordinary Core cases; execute_program runs reference_entry for original and compacted cases.",
+      "executes_fixture_core_vm": true,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_authoring_scalar_liveness_retains_unobserved_checked_operations",
+      "method_source": {
+        "bytes": 1434,
+        "sha256": "b03b64531176547238023a6349d4249f0410754d0a075e41989d5e70232c1efb"
+      },
+      "scope": "Python Core VM executes ordinary scalar cases and checks the original defined trap.",
+      "executes_fixture_core_vm": true,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_shared_failure_guards_preserve_conditional_effects_and_argument_laziness",
+      "method_source": {
+        "bytes": 3962,
+        "sha256": "3fce3beb8eb173388b946fbdebaa29fbba8547ca904428ac1a9b0936d71f868a"
+      },
+      "scope": "Python Builder produces small guarded Core functions; Python Core VM executes reference wrappers and the checked trap path.",
+      "executes_fixture_core_vm": true,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_constant_sharing_stays_block_local_and_preserves_all_arithmetic",
+      "method_source": {
+        "bytes": 1544,
+        "sha256": "93c2f26ae5687a6de1a77a305d76a583097fea07b23fdd8d11e1cfa455a0e616"
+      },
+      "scope": "Python Builder plus verifier and Python Core VM evaluate the constructed small arithmetic function.",
+      "executes_fixture_core_vm": true,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_total_scalar_if_conversion_preserves_values_without_speculating_traps",
+      "method_source": {
+        "bytes": 1560,
+        "sha256": "c40a35600b29a3b2fe735ca1162f3bcf11d3a1ba4bdf00aed122c16394304334"
+      },
+      "scope": "Python Builder plus verifier and Python Core VM evaluate the constructed select/arithmetic function.",
+      "executes_fixture_core_vm": true,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_authoring_short_circuit_cfg_preserves_trap_order_and_join_values",
+      "method_source": {
+        "bytes": 1659,
+        "sha256": "a1001f0f75f96ed21fd4f8f22d76fa02fb932092316f89aaba119f26d1802d7c"
+      },
+      "scope": "Python Builder plus Python Core VM evaluate the constructed short-circuit function and trap order.",
+      "executes_fixture_core_vm": true,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_complete_compiler_is_valid_core_and_reproducible_source",
+      "method_source": {
+        "bytes": 1240,
+        "sha256": "62e00ae9ca059a5b2c041853f1fff3d6e38f19156c2f1038c507afb589215bdd"
+      },
+      "scope": "Read actual generated selfhost HIA, assemble/verify; normal Python document() regeneration and HIA rendering must match complete current source; validate the fresh normal source contract and declared limits.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_compiler_itself_fits_declared_per_function_block_and_ssa_limits",
+      "method_source": {
+        "bytes": 973,
+        "sha256": "03eb49996bdf6a91342d6b19425bdd2a5b95def9a820b03299ac2b1f6beaaee3"
+      },
+      "scope": "Assemble/verify the current selfhost as Core data; compare each function against the normally generated contract limits.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_codegen_mutation_is_valid_core_and_changes_one_literal",
+      "method_source": {
+        "bytes": 314,
+        "sha256": "99000bcee957ba974bb7aa3414549eac0f243c19b7afb8849d49e62a4a3186a7"
+      },
+      "scope": "Mutate two source bytes in a copied selfhost source, verify it as Core, and compare lengths/difference count; no machine-code emission.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_native_rejection_fixtures_also_fail_independent_core_frontend",
+      "method_source": {
+        "bytes": 281,
+        "sha256": "336ec3a25105c1c5dd024f54e4eb5a4ffe172bea536d59af0dade47568c8e9f7"
+      },
+      "scope": "Independently assemble malformed Core fixtures and require HIAProgramRejected; the word native names their eventual native test domain, not an executed native compiler here.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_readonly_alias_rules_distinguish_calls_from_linear_edges",
+      "method_source": {
+        "bytes": 403,
+        "sha256": "aef6eb793945ecbc285de9c1d31e0805c2622663955233cedbd599a4347cd33a"
+      },
+      "scope": "General Core assembly/verifier admission of readonly call and linear-edge source fixtures.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_call_graph_admission_distinguishes_general_core_from_fixed_profile",
+      "method_source": {
+        "bytes": 631,
+        "sha256": "8b72aa31408a7e75fb9e5ed61730a248b4f51e35b690288e62591705c8ad7a4b"
+      },
+      "scope": "General Core assembly/verifier admission and refusals of backward calls, recursion and invalid call graph fixtures; later native evidence is not executed by this method.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_boolean_equality_admits_bool_but_rejects_ordering_and_mixed_types",
+      "method_source": {
+        "bytes": 692,
+        "sha256": "60e5f81e5851e1b29c853aec0897b1a4c8f022fb86caca2c87b7036872a85285"
+      },
+      "scope": "independent_boolean_equality_reference executes 32 scalar boolean cases through Python Core VM and checks 13 general Core refusals.",
+      "executes_fixture_core_vm": true,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost.SelfhostSourceTests.test_expanded_capacity_has_independent_execution_and_exact_structural_boundary",
+      "method_source": {
+        "bytes": 1043,
+        "sha256": "8c0deaaad7d9a47e196e84a6735e31b76ffeaed9364c22098039a269c2cc30f6"
+      },
+      "scope": "independent_capacity_reference executes four integer-capacity fixtures through Python Core VM; structural-node fixtures are assembled/verified, including over-limit refusals.",
+      "executes_fixture_core_vm": true,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost_names.SelfhostFunctionNameTests.test_equal_hash_names_have_distinct_runtime_functions_and_results",
+      "method_source": {
+        "bytes": 583,
+        "sha256": "1961b8cfc19c5d935b7c455d5c3908953012b2d994c3d2ae8982d8ea338a248a"
+      },
+      "scope": "Construct and assemble equal-hash name fixtures; compare function names and expected byte oracle, without invoking the current compiler.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost_names.SelfhostFunctionNameTests.test_independent_vm_inputs_preserve_resource_and_byte_results",
+      "method_source": {
+        "bytes": 896,
+        "sha256": "e717286f0ae20dd8818fabe0e5a0a8e8e97aaf708ef4b0fce68cab455c9dba26"
+      },
+      "scope": "independent_reference executes 106 ordinary HIA input fixtures via _Machine.invoke with bounded borrowed buffers, then separately assembles/compares alpha-renamed current compiler source as data.",
+      "executes_fixture_core_vm": true,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost_names.SelfhostFunctionNameTests.test_core_reserved_duplicate_long_and_invalid_names_are_not_profile_aliases",
+      "method_source": {
+        "bytes": 265,
+        "sha256": "71a45fdb47a717c359ac6de5de141152d3c2cade059eb97e4725744769be397f"
+      },
+      "scope": "Assemble invalid name fixtures and require the independent Core rejection.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost_names.SelfhostFunctionNameTests.test_whole_compiler_alpha_renaming_preserves_every_call_target",
+      "method_source": {
+        "bytes": 785,
+        "sha256": "e331d46872eae123495263a57e8d9286584b76e58e0453f0a9141a9b97f81267"
+      },
+      "scope": "Python document()/name map and current/mutated source alpha-renaming; assemble and compare canonical Core hashes and entry name; no compiler invocation.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost_names.SelfhostFunctionNameTests.test_ssa_contextual_names_full_intern_table_and_capacity_refusal_stay_distinct",
+      "method_source": {
+        "bytes": 1291,
+        "sha256": "829dab94c54e339a477fe4da769c1b9a46d990ba6d3ec9818c7ed13a7fd45799"
+      },
+      "scope": "Construct/assemble SSA fixtures, preserve general Core admission/refusals; ordinary document() regeneration and SSA renaming are structural data checks.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost_names.SelfhostFunctionNameTests.test_block_names_preserve_collisions_forward_cfg_full_tables_and_entry_boundary",
+      "method_source": {
+        "bytes": 989,
+        "sha256": "855f5b64a7d859a6b2c40d613e0f6e72004a8c1f217185b288836dcbf7900210"
+      },
+      "scope": "Construct and assemble block-name fixtures, capacities and refusals; compare block/entry identities.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    },
+    {
+      "id": "tests.test_hia_selfhost_names.SelfhostFunctionNameTests.test_nonfirst_entries_keep_formals_tail_origins_and_complete_block_boundaries",
+      "method_source": {
+        "bytes": 2167,
+        "sha256": "c54e16150a89346087c55c0d46e9a2e0b14435961b797f492be65cde2b0c04a1"
+      },
+      "scope": "Construct/assemble nonfirst-entry fixtures and refusal cases; ordinary document()/rendering and block reordering preserve complete structural contents.",
+      "executes_fixture_core_vm": false,
+      "executes_current_compiler_function": false,
+      "emits_new_elf": false,
+      "executes_new_elf": false
+    }
+  ],
+  "sources": [
+    {
+      "path": "hepta/hia_program.py",
+      "bytes": 49527,
+      "sha256": "fe6c9ce9e3a7161f4889d6dec5e8562b1dbca5d6c74b6255480dcb02b8453127",
+      "git_blob": "174667d98c5682b6a30fbd956b9b30b92bc965d6",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_program.py"
+    },
+    {
+      "path": "hepta/hia_program_runtime.py",
+      "bytes": 52550,
+      "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca",
+      "git_blob": "54a54bc2268877202063c9a063c7ede7f116dba7",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_program_runtime.py"
+    },
+    {
+      "path": "hepta/hia_agent_assembly.py",
+      "bytes": 20612,
+      "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab",
+      "git_blob": "2abf20d39bad748500a1a0fab462761c9cd099c1",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_agent_assembly.py"
+    },
+    {
+      "path": "hepta/hia_default_native.py",
+      "bytes": 24442,
+      "sha256": "1fcff8c78eb757c19c7c10d55a903954787cb281d1609533b2f0c41a0694ac4a",
+      "git_blob": "38cea7977c8963fbad782324b1b4e88a3ad4187b",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_default_native.py"
+    },
+    {
+      "path": "hepta/hia_default_native_pin.py",
+      "bytes": 97,
+      "sha256": "5cc6c54f6f380372159bc19c605c86313ac308a3bb0929dd77484c4f1e6c2448",
+      "git_blob": "965d4de2d7d90d2cf2cf5fd2cae0bb1afae5d792",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_default_native_pin.py"
+    },
+    {
+      "path": "hepta/hia_scalar_reference_native.py",
+      "bytes": 33889,
+      "sha256": "57f0b56fd38c200378a54bd45384d93bca2bc4e9d37ff0cd06d4b58e338e46e0",
+      "git_blob": "3509b3f2920a2e8edbd0be48f7ef7f3f81cdd010",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_scalar_reference_native.py"
+    },
+    {
+      "path": "hepta/hia_bounded_memory.py",
+      "bytes": 3645,
+      "sha256": "adc0474da1297ae0b823a69ee4283ebaba9d81713f9808863898d39804c91803",
+      "git_blob": "75d88ff0c5b39d55b96a8d90741cd3667d739915",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_bounded_memory.py"
+    },
+    {
+      "path": "hepta/hia_bounded_memory_native.py",
+      "bytes": 3834,
+      "sha256": "8bd7fd5b90c197a2231bd28fce20d778172b49ab133f090476db645fda0c8af0",
+      "git_blob": "f7c67273a2b83e434bbd56e6ba740cfa97474f33",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_bounded_memory_native.py"
+    },
+    {
+      "path": "hepta/hia_core_admission_native.py",
+      "bytes": 5716,
+      "sha256": "44d6baf2dfd4d1b8b0e82a35928680dd68ae75b1f5e5c79b3e295789eca0e6dd",
+      "git_blob": "32e6ba870674016239acaa55c311f136be4dc251",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_core_admission_native.py"
+    },
+    {
+      "path": "hepta/hia_json_canonical_native.py",
+      "bytes": 3762,
+      "sha256": "925fd1caf5def2e665c85fa1649fef898bff893419fd3c0e2476bc9f4eed140d",
+      "git_blob": "35c0508834e550cf41695efdd2070bd0c0bb73fb",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_json_canonical_native.py"
+    },
+    {
+      "path": "hepta/hia_native_helpers.py",
+      "bytes": 35618,
+      "sha256": "747c63098d9989971e40d737d7c1ffd96caa60b6095d8dc0d1015dcbe08cfb37",
+      "git_blob": "70667dbd0abc40d6154147d5253f42a2823396fa",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/hepta/hia_native_helpers.py"
+    },
+    {
+      "path": "tools/qualify_hia_selfhost.py",
+      "bytes": 78866,
+      "sha256": "8c9e40d2e7b4471a6e5aa621a3fdc00ff8d4d3a6936b5e300f23d8d12b3d6efb",
+      "git_blob": "e9ea15318e3df509bfee428c89c3a53ae5d330f6",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/qualify_hia_selfhost.py"
+    },
+    {
+      "path": "tools/hia_selfhost_select.py",
+      "bytes": 15222,
+      "sha256": "875aa66d76527b61c04bdd09287d44325aee0e758e65de1293072c6917c82fef",
+      "git_blob": "3053173430da05c3c3ecae833115557c91a0631b",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/hia_selfhost_select.py"
+    },
+    {
+      "path": "tools/hia_selfhost_capacity.py",
+      "bytes": 13213,
+      "sha256": "077f193facb24b2c4f32cccc015102ffaca59563bc082129cc38d299004c0a29",
+      "git_blob": "c98c240e75b4fbfd2da119a8831dd35931f56f42",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/hia_selfhost_capacity.py"
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "bytes": 351402,
+      "sha256": "bd4cbb8a98151ba6c97d871840ab09f961857e6539345d82bf3182d34f73d148",
+      "git_blob": "84b4d0d9c298e849470b933ba459f31faa4d842e",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/hia_selfhost_contract.py"
+    },
+    {
+      "path": "tools/hia_release_contract.py",
+      "bytes": 2137,
+      "sha256": "7389cf0bbc0abf790c189a174abe01aec67b4b74263183be520453a80c8888f2",
+      "git_blob": "2593f0ca95370b52dbadb58cb91a03100e24ac5e",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b284fb584bf9c414b509a1511430e924aed9137/tools/hia_release_contract.py"
+    }
+  ],
+  "source_profiles": {
+    "new_compiler": {
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "bytes": 473360,
+      "sha256": "23009d890a5589bd7a676f31b8916d2cb64077e29bf51e7f91af4aa7604ddfe4",
+      "used_as": "Core assembly source and ordinary document() regeneration subject, never called as the compiler by these21"
+    },
+    "new_names": {
+      "path": "tools/hia_selfhost_names.py",
+      "bytes": 47194,
+      "sha256": "d610736ca36d02c75239f0e12ae12ccc48f06ff3a0799b8bb89b171af21786c2",
+      "change_scope": "read_function_name SOURCE fragment only; independent_reference Python body remains unchanged"
+    },
+    "portable_default_pin": {
+      "bytes": 97,
+      "sha256": "5cc6c54f6f380372159bc19c605c86313ac308a3bb0929dd77484c4f1e6c2448",
+      "git_blob": "965d4de2d7d90d2cf2cf5fd2cae0bb1afae5d792"
+    },
+    "portable_default_text": "\"\"\"Build-derived native default pin; None is the portable source profile.\"\"\"\n\nRELEASE_PIN = None\n",
+    "execution_environment_keys": [
+      "PATH",
+      "LANG",
+      "LC_ALL",
+      "TZ",
+      "TMPDIR"
+    ],
+    "environment_selectors": [],
+    "retained_native_selection_semantics": "Fresh isolated Python process, current source first, exact portable RELEASE_PIN=None; no HEPTA manifest env or installed default bundle is admitted. Existing _capture_package returns None for the portable profile; selected scalar/memory references are unselected and the Core VM follows its existing Python implementation. No selector, loader or native fallback policy is changed.",
+    "unconditional_zero_native_claim": false
+  },
+  "normal_prepare_separate": {
+    "executed_by_original21": false,
+    "normal_prepare_uses_existing_native_source_contract": true,
+    "source_contract": {
+      "bytes": 59728,
+      "sha256": "8d695b0ce40adde9ead0c35c7e4e2fc989d6e0c651899a107080ef8c695ed81f"
+    },
+    "not_covered": "This fixed producer invocation is normal preparation, not a new compiler or whole cold qualification."
+  },
+  "excluded_calls": [
+    "SelfhostNativeTests.setUpClass",
+    "qualify",
+    "compile_stage",
+    "invoke",
+    "build_seed",
+    "emit_program_machine",
+    "compile_program_machine"
+  ],
+  "limits": [
+    "This is static source/profile review; no original21 execution occurred during review.",
+    "Python interpreter, standard library and configured host are existing TCB; this is not an assertion that the process executes no platform machine instructions.",
+    "Generic Core APIs support explicit and installed native owners. The stated portable execution scope depends on the exact fresh source inventory, fixed environment and unchanged None pin being admitted before the actual gate.",
+    "Neither finite Core VM fixtures nor source equality establishes the new compiler's machine-code execution, cold closure, performance or installed qualification."
+  ]
+}

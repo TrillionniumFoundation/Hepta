@@ -1,0 +1,104 @@
+{
+  "schema": "hepta.audit.core-rejection-status.publication-and-source-gates.v1",
+  "as_of_utc": "2026-12-05T01:00:16Z",
+  "original_failure": {
+    "source_distribution": "8b488d3330972ddd950abfa4eea0c8e38b08bbcd",
+    "actual_merge": "8e52bbfaaa2c76ef83158f6fa1d3dc690f61f8ba",
+    "run_id": 47437438787,
+    "job_id": 145406101468,
+    "test": "tests/test_hia_core_edit_runtime.py:294 check_object_builds",
+    "input": "invalidpair_program with absent entry",
+    "expected_exit": 2,
+    "actual_exit": 4,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "preserved": true
+  },
+  "initial_fix": {
+    "commit": "d10b515be6426559bec9f157e4142f46bc841536",
+    "tree": "25ec8b0ceec0cba510e85b033782df18d49f5532",
+    "parent": "8b284fb584bf9c414b509a1511430e924aed9137",
+    "source_regeneration_failure": {
+      "run": 47453899452,
+      "job": 145462366379,
+      "missing_normally_generated_file": "examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta",
+      "original_failed_gate_preserved": true
+    },
+    "normal_derivation_completed": {
+      "run": 47453899546,
+      "job": 145462365628,
+      "not_published_as_matching_delivery": true
+    }
+  },
+  "followup": {
+    "commit": "649b9308849e0dd37133e43f9ce090a884700e01",
+    "tree": "b8ec4f9f518c0622a3e8f965a710ae5bdb00c73d",
+    "sole_parent": "d10b515be6426559bec9f157e4142f46bc841536",
+    "branch": "fix/hia-core-rejection-status-20261205-b97a4df5",
+    "draft_pr": 1188,
+    "actual_full_git_files_verified": true,
+    "files": [
+      {
+        "path": "examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta",
+        "sha256": "9d14f8414beb607a9f13b697d8661b63ff7abe79213a2b83c78114d67d925f59",
+        "git_blob": "a421643f6d7ced9f1ad90fd8aaf6f22de90aa639",
+        "size": 287030
+      },
+      {
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "sha256": "b83a45cceb4160699aa5d5e9fbe1bd9381a2aaf6752063347d0017c6c7e746ef",
+        "git_blob": "27b6addda1860988634c0d988fb70d11c6c8df16",
+        "size": 373314
+      }
+    ],
+    "contract_delta_from_parent": "Exactly one normally generated adapter SHA; all other bytes identical",
+    "source_job": {
+      "run": 47457485693,
+      "job": 145474508402,
+      "steps_5_through_9": "SUCCESS",
+      "remaining_source_suite": "IN_PROGRESS"
+    },
+    "normal_delivery_derivation": {
+      "run": 47457485574,
+      "job": 145474506642,
+      "status": "IN_PROGRESS",
+      "observed_step": 13
+    },
+    "new_native_and_formal_qualification": "PENDING_MATCHING_NORMAL_DELIVERY",
+    "formal_original_failed_run": {
+      "run": 47457485617,
+      "job": 145474506820,
+      "error": "native product construction failed: native-owner",
+      "abstract_theorems": 114,
+      "abstract_scope_only": true,
+      "preserved": true
+    }
+  },
+  "normal_author": {
+    "job": "1a243a4dcaf-e37d-c71d",
+    "idempotency_key": "audit-core-rejection-normal-template-source-b97a4df5-v3-dbc06dbadeecf3d9",
+    "request_digest": "deb093bf3440a74baebc61d375b87fd115dadbbf83e859390af8aaeddeb172d4",
+    "driver_bytes": 25398,
+    "driver_sha256": "dbc06dbadeecf3d936ad1cbb07049959192fdd92e84969abe8e7bdb5d0e13c45",
+    "terminal": "succeeded",
+    "exit_code": 0,
+    "output_complete": true,
+    "output_durable": true,
+    "timed_out": false,
+    "normal_template_generations": 2,
+    "normal_template_full_bytes_identical": true,
+    "normal_preparation_passed": true,
+    "contract_full_current_pins_checked": 1909,
+    "source_count": 1910,
+    "source_bytes": 346767353,
+    "phases": 60,
+    "nodes": 479882,
+    "unchanged_phase_plans": 68,
+    "changed_from_F8b_files": 3,
+    "changed_from_d10b_files": 2,
+    "cleanup_echild": true
+  },
+  "all_blockers_closed": false,
+  "whole_current_native_delivery_qualified": false,
+  "production_activated": false
+}

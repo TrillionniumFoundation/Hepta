@@ -1,0 +1,169 @@
+{
+  "schema": "hia.audit.matching-stage2.normal-source-intent.v2",
+  "scope": "CURRENT_SOURCE_CONTROLS_AND_NORMAL_PREPARATION_ONLY",
+  "not_started": true,
+  "request": {
+    "host": "ai395",
+    "executable": "/home/qq/.cache/hia-audit/agent-proof-eb8c-b97a4df5-19j59qlx/venv/bin/python",
+    "args": [
+      "-I",
+      "-B",
+      "-"
+    ],
+    "cwd": "/home/qq",
+    "env": {
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "idempotency_key": "audit-matching-stage2-ndu-normal-source-b97a4df5-v2-bf92e52e7316d36a",
+    "timeout_seconds": 600,
+    "cpu_quota_percent": 200,
+    "memory_max_bytes": 3221225472,
+    "nice": 10
+  },
+  "stdin": {
+    "path": "/home/qq/.cache/hia-audit/stage2-matching-normal-owner-b97a4df5-v2.py",
+    "bytes": 40636,
+    "sha256": "bf92e52e7316d36a675092c55578bae24a8ab7ed72363303cac606f66e82f410"
+  },
+  "fixed_inputs": {
+    "spec": {
+      "path": "/home/qq/.cache/hia-audit/stage2-matching-fusion-inputs-b97a4df5-v1.json",
+      "bytes": 50296,
+      "sha256": "348f9412afe7682c4ebf27953e8c833a5c753a8e408c26c240bb69361ea5a845"
+    },
+    "controller": {
+      "path": "/home/qq/.cache/hia-audit/stage2-matching-source-controls-b97a4df5-v1.py",
+      "bytes": 9590,
+      "sha256": "8333b6a4705a921f398a9c348e1cd48486296fc64bc6585ffc3b39162a5c876c"
+    },
+    "original21": {
+      "path": "/home/qq/.cache/hia-audit/stage1-semantic-controls-b97a4df5-v3.py",
+      "bytes": 21697,
+      "sha256": "36ba51aa5f6f67f7e2cb575c0e6e4375f9abe9f31349af448d7548c143988805"
+    },
+    "initial_owner_review": {
+      "path": "/home/qq/.cache/hia-audit/stage2-matching-normal-owner-review-b97a4df5-v1.json",
+      "bytes": 38719,
+      "sha256": "f1ef3e55a9afe89eacd68a3573f86a3910a0a35105346f7de868e9bedaf9cecd"
+    },
+    "owner_failure_capture_delta": {
+      "path": "/home/qq/.cache/hia-audit/stage2-matching-normal-owner-delta-b97a4df5-v2.json",
+      "bytes": 5677,
+      "sha256": "0dded96107eed60d2ba63afb8289ea826462fc0bd8c97d8888435b5f510d09bf"
+    },
+    "review_v2": {
+      "path": "/home/qq/.cache/hia-audit/stage2-matching-normal-owner-review-b97a4df5-v2.json",
+      "bytes": 6445,
+      "sha256": "28434ccd3aaa6060efb4146b9e2959c8198cd6fc7936db57d504b4bf296ad308"
+    }
+  },
+  "source_base": {
+    "commit": "8b284fb584bf9c414b509a1511430e924aed9137",
+    "tree": "cbb035d88910457f1ad2f663ae0efc75ef462cf1",
+    "overlays": 30,
+    "original_files": 8700,
+    "new_files": 2
+  },
+  "inner_cpu_affinity": [
+    8,
+    9
+  ],
+  "cleanup_seconds": 3,
+  "commands": [
+    {
+      "name": "00-source-clone",
+      "timeout_seconds": 90,
+      "scope": "git clone --local --no-hardlinks --no-checkout from the retained actual ced5 source; new private output"
+    },
+    {
+      "name": "01-source-checkout",
+      "timeout_seconds": 60,
+      "scope": "detached exact F8b checkout under umask022"
+    },
+    {
+      "name": "added-source-data-custody",
+      "timeout_seconds": 120,
+      "expected_methods": 17,
+      "scope": "explicit new source/custody Python controls"
+    },
+    {
+      "name": "actual-component-and-retained-source-controls",
+      "timeout_seconds": 120,
+      "expected_methods": 82,
+      "scope": "explicit original current source and compatibility Python controls"
+    },
+    {
+      "name": "normal-evaluator-recipe",
+      "timeout_seconds": 120,
+      "module": "tools.generate_hia_ndu_evaluator_recipe",
+      "arguments": [],
+      "scope": "ordinary current source author; no target compiler"
+    },
+    {
+      "name": "normal-evaluator-recipe-check",
+      "timeout_seconds": 120,
+      "module": "tools.generate_hia_ndu_evaluator_recipe",
+      "arguments": [
+        "--check"
+      ],
+      "scope": "ordinary current source author check"
+    },
+    {
+      "name": "normal-front-word-c2-prepare",
+      "timeout_seconds": 300,
+      "scope": "original current wrapper; fourteen normal worker authors, two serializations, original fixed native source-contract producer (30s), complete source checks"
+    },
+    {
+      "name": "original-compiler21",
+      "timeout_seconds": 180,
+      "expected_methods": 21,
+      "scope": "unchanged 36ba controller --suite original; 9 fixture/Core-VM methods and 12 source/structure methods"
+    },
+    {
+      "name": "ndu-source-after-normal-prepare",
+      "timeout_seconds": 60,
+      "expected_methods": 43,
+      "scope": "explicit post-preparation source controls"
+    }
+  ],
+  "expected_method_invocations": 163,
+  "expected_distinct_method_ids": 161,
+  "original_unknown_jobs_replayed": false,
+  "execution_planned": {
+    "ordinary_python_source_controls": true,
+    "normal_evaluator_recipe_author": true,
+    "normal_front_word_c2_prepare": true,
+    "existing_native_source_contract_producer": true,
+    "core_vm_fixtures": true
+  },
+  "execution_observed": {
+    "request_started": false,
+    "source_controls": false,
+    "normal_prepare": false,
+    "existing_native_contract_producer": false,
+    "original21": false
+  },
+  "excluded_execution": {
+    "successor_compiler_as_compiler": true,
+    "new_target_elf": true,
+    "whole_cold": true,
+    "installed_campaign": true,
+    "service_launch": true,
+    "anonymous_loader_author": true,
+    "frozen_proof_bridge": true
+  },
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false,
+  "public_install_qualified": false,
+  "performance_improvement_proved": false,
+  "failure_policy": "Single stable request; preserve any known failure and original complete outputs. Unknown launch or observation is never replaced by a new key or automatic restart. No budget/identity/validation changes.",
+  "predecessor_intent": {
+    "path": "/home/qq/.cache/hia-audit/stage2-matching-normal-owner-intent-b97a4df5-v1.json",
+    "bytes": 5165,
+    "sha256": "5cd6bb717f601ec04584bb181910dc6b8bd389a2085e64432104154f96aadf7f",
+    "request_started": false
+  },
+  "delta_scope": "Retain already-admitted overlay bytes in memory; after successful inventory but unexpected normal-generated path domain, save actual whole inventory and complete pre-normal/current raw file copies before the unchanged refusal. All phase commands, code inputs, limits, lifecycle helpers and assertion domain remain unchanged."
+}

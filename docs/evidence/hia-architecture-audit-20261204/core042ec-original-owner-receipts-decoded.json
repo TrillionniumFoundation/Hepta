@@ -1,0 +1,491 @@
+{
+  "schema": "hepta.audit.d042ec.original-owner-receipts.independent.v1",
+  "scope": "INDEPENDENT_ORIGINAL_DATA_READBACK_AND_SOURCE_BOUND_DECODE_ONLY",
+  "original": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "head": "042ecdecf26e99adc8596c0a170b1a9666222e42",
+    "tree": "2ecf2f34ff43a141c7c77f1cef79eb56df3c470f",
+    "parent": "649b9308849e0dd37133e43f9ce090a884700e01",
+    "run_id": 47461141451,
+    "job_id": 145486708353,
+    "artifact": {
+      "id": 15907820982,
+      "bytes": 661247,
+      "sha256": "4f45ae8db42de04c4d9c257b52ec782101af89b00cb2c25eb936b6b195799e62"
+    }
+  },
+  "original_data_reader": {
+    "job": "ai395:1a243e089e7-e37d-cb89",
+    "request_sha256": "372622262e03f795b9036ced723042a85104bf8a05d82beed0ea41826c5b1e51",
+    "report": {
+      "path": "/home/qq/.cache/hia-audit/d042ec-original-raw-artifact-b97a4df5-v1/report.json",
+      "bytes": 24784,
+      "sha256": "80178d39a8070eb41c00e2649b999f325581efce0548a901202c3932d19d981d",
+      "version": "66306:52982011:24784:1796435121930750876:1796435121930750876"
+    },
+    "all_members": 22,
+    "all_uncompressed_bytes": 10488699,
+    "original_archive_whole_SHA_and_every_member_CRC_checked_by_original_reader": true,
+    "original_archive_reexecuted_or_redownloaded_here": false
+  },
+  "author": {
+    "bytes": 27799,
+    "sha256": "15cc60850ab6514f7123c0e3fda7fe762ca46415a0da3f026d0b8f1b00152954",
+    "git_blob": "37283df71cac4ed842bd8545f56c7ee159452094",
+    "path": "tools/generate_hia_cold_replay_owner.py",
+    "head": "042ecdecf26e99adc8596c0a170b1a9666222e42"
+  },
+  "source_semantics": {
+    "header_lines": [
+      617,
+      648
+    ],
+    "ordered_tables_lines": [
+      585,
+      608
+    ],
+    "result_priority_lines": [
+      570,
+      582
+    ],
+    "child_reap_lines": [
+      535,
+      546
+    ],
+    "ECHILD_lines": [
+      494,
+      497
+    ],
+    "scope_empty_lines": [
+      549,
+      559
+    ],
+    "header_field_correction": "word13 is kernel ECHILD; word22 is leader_reaped; child state_bits2 is the recorded reaped flag, not a Linux process state number"
+  },
+  "receipts": [
+    {
+      "label": "cold",
+      "original_member": "hia-cold.native-cold/cold/process-owner.receipt",
+      "retained_path": "/home/qq/.cache/hia-audit/d042ec-original-raw-artifact-b97a4df5-v1/raw/members/00007.raw",
+      "bytes": 808,
+      "sha256": "98e71e21533b14e16c4d519b316df0a0c6bdb752ba89d22094d584cd0a0c06eb",
+      "crc32": 927538296,
+      "version": "66306:52981995:808:1796435121878490514:1796435121878490514",
+      "original_base64": "SElBQ09SMDECAAAAAAAAAMQNAAAAAAAAvg0AAAAAAACg0KuIOwAAAKDYgXFlAAAAtAAAAAAAAAAAXtCyAAAAAMUNAAAAAAAAfAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAAAAABAAAAAAAAADRWhZyZQAAANG45iRmAAAAAAAAAAAAAAABAAAAAAAAAEvoeHJlAAAAAAAAAAAAAAAAEAAAAAAAAABAAAAAAAAAAAABAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMUNAAAAAAAAu2QAAAAAAAC+DQAAAAAAAL4NAAAAAAAAxA0AAAAAAAACAAAAAAAAAKW/AAAAAAAANakAAAAAAAC+DQAAAAAAAL4NAAAAAAAAxA0AAAAAAAACAAAAAAAAAJLDAAAAAAAAAqoAAAAAAAC+DQAAAAAAAL4NAAAAAAAAxA0AAAAAAAACAAAAAAAAAJPDAAAAAAAAAqoAAAAAAAC+DQAAAAAAAL4NAAAAAAAAxA0AAAAAAAACAAAAAAAAAAEAAAAAAAAAm/CgCjwAAADFDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAFhjFnJlAAAAxQ0AAAAAAAC7ZAAAAAAAAL4NAAAAAAAAAgAAAAAAAABYYxZyZQAAAKW/AAAAAAAANakAAAAAAAC+DQAAAAAAAAIAAAAAAAAAWGMWcmUAAACSwwAAAAAAAAKqAAAAAAAAvg0AAAAAAAACAAAAAAAAAFhjFnJlAAAAk8MAAAAAAAACqgAAAAAAAL4NAAAAAAAABQAAAAAAAABYYxZyZQAAAMUNAAAAAAAAu2QAAAAAAAB8AAAAAAAAAAUAAAAAAAAAWGMWcmUAAAClvwAAAAAAADWpAAAAAAAAfAAAAAAAAAAFAAAAAAAAAFhjFnJlAAAAksMAAAAAAAACqgAAAAAAAPH/////////BQAAAAAAAABYYxZyZQAAAJPDAAAAAAAAAqoAAAAAAAB8AAAAAAAAAA==",
+      "decoded": {
+        "header": {
+          "result": "2",
+          "owner_pid": "3524",
+          "requested_parent_pid": "3518",
+          "started_ns": "255696031904",
+          "deadline_ns": "435696031904",
+          "wall_limit_seconds": "180",
+          "cleanup_limit_ns": "3000000000",
+          "leader_pid": "3525",
+          "leader_exit_code_u64": "124",
+          "timeout_flag": "1",
+          "leader_exit_observed": "0",
+          "final_scope_empty": "1",
+          "final_kernel_ECHILD": "1",
+          "error_phase": "0",
+          "interruption_signal": "0",
+          "event_count": "9",
+          "event_overflow": "0",
+          "owned_count": "4",
+          "cleanup_started_ns": "435705764561",
+          "cleanup_deadline_ns": "438705764561",
+          "cleanup_timeout": "0",
+          "leader_reaped": "1",
+          "finished_ns": "435712223307",
+          "remaining_child_count": "0",
+          "scope_children_bound": "4096",
+          "event_bound": "16384",
+          "stat_bytes_bound": "65536",
+          "version": "1",
+          "reserved29": "0",
+          "reserved30": "0",
+          "reserved31": "0",
+          "magic": "HIACOR01",
+          "leader_exit_code_signed": "124"
+        },
+        "header_words_u64": [
+          "3544423407124826440",
+          "2",
+          "3524",
+          "3518",
+          "255696031904",
+          "435696031904",
+          "180",
+          "3000000000",
+          "3525",
+          "124",
+          "1",
+          "0",
+          "1",
+          "1",
+          "0",
+          "0",
+          "9",
+          "0",
+          "4",
+          "435705764561",
+          "438705764561",
+          "0",
+          "1",
+          "435712223307",
+          "0",
+          "4096",
+          "16384",
+          "65536",
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        "table_layout": {
+          "header_bytes": 256,
+          "owned_offset": 256,
+          "owned_stride": 48,
+          "owned_count": 4,
+          "events_offset": 448,
+          "event_stride": 40,
+          "event_count": 9,
+          "complete_bytes": 808
+        },
+        "owned": [
+          {
+            "pid": "3525",
+            "start_ticks": "25787",
+            "pgrp": "3518",
+            "session": "3518",
+            "owner_ppid": "3524",
+            "state_bits": "2",
+            "kill_requested": false,
+            "reaped": true
+          },
+          {
+            "pid": "49061",
+            "start_ticks": "43317",
+            "pgrp": "3518",
+            "session": "3518",
+            "owner_ppid": "3524",
+            "state_bits": "2",
+            "kill_requested": false,
+            "reaped": true
+          },
+          {
+            "pid": "50066",
+            "start_ticks": "43522",
+            "pgrp": "3518",
+            "session": "3518",
+            "owner_ppid": "3524",
+            "state_bits": "2",
+            "kill_requested": false,
+            "reaped": true
+          },
+          {
+            "pid": "50067",
+            "start_ticks": "43522",
+            "pgrp": "3518",
+            "session": "3518",
+            "owner_ppid": "3524",
+            "state_bits": "2",
+            "kill_requested": false,
+            "reaped": true
+          }
+        ],
+        "events": [
+          {
+            "kind": "1",
+            "source_event": "leader_fork_record",
+            "time_ns": "257876357275",
+            "pid": "3525",
+            "a": "0",
+            "b": "0",
+            "b_signed": "0"
+          },
+          {
+            "kind": "2",
+            "source_event": "owned_identity_remembered",
+            "time_ns": "435705766744",
+            "pid": "3525",
+            "a": "25787",
+            "b": "3518",
+            "b_signed": "3518"
+          },
+          {
+            "kind": "2",
+            "source_event": "owned_identity_remembered",
+            "time_ns": "435705766744",
+            "pid": "49061",
+            "a": "43317",
+            "b": "3518",
+            "b_signed": "3518"
+          },
+          {
+            "kind": "2",
+            "source_event": "owned_identity_remembered",
+            "time_ns": "435705766744",
+            "pid": "50066",
+            "a": "43522",
+            "b": "3518",
+            "b_signed": "3518"
+          },
+          {
+            "kind": "2",
+            "source_event": "owned_identity_remembered",
+            "time_ns": "435705766744",
+            "pid": "50067",
+            "a": "43522",
+            "b": "3518",
+            "b_signed": "3518"
+          },
+          {
+            "kind": "5",
+            "source_event": "child_reaped",
+            "time_ns": "435705766744",
+            "pid": "3525",
+            "a": "25787",
+            "b": "124",
+            "b_signed": "124"
+          },
+          {
+            "kind": "5",
+            "source_event": "child_reaped",
+            "time_ns": "435705766744",
+            "pid": "49061",
+            "a": "43317",
+            "b": "124",
+            "b_signed": "124"
+          },
+          {
+            "kind": "5",
+            "source_event": "child_reaped",
+            "time_ns": "435705766744",
+            "pid": "50066",
+            "a": "43522",
+            "b": "18446744073709551601",
+            "b_signed": "-15"
+          },
+          {
+            "kind": "5",
+            "source_event": "child_reaped",
+            "time_ns": "435705766744",
+            "pid": "50067",
+            "a": "43522",
+            "b": "124",
+            "b_signed": "124"
+          }
+        ],
+        "result_recomputed_from_original_source": "2",
+        "timing": {
+          "requested_wall_ns": "180000000000",
+          "recorded_owner_elapsed_ns": "180016191403",
+          "recorded_cleanup_ns": "6458746",
+          "cleanup_begin_after_deadline_ns": "9732657"
+        },
+        "original_scope": {
+          "timeout": true,
+          "cleanup_finished": true,
+          "leader_reaped": true,
+          "all_recorded_children_reaped": true,
+          "no_event_overflow": true,
+          "error_phase_zero": true
+        },
+        "source_field_correction": "word13=get(w,80) is kernel ECHILD at cleaning403/-ECHILD; word22=get(w,304) is leader_reaped at407. They are distinct.",
+        "data_decode_only": true,
+        "product_qualification_granted": false
+      }
+    },
+    {
+      "label": "bootstrap",
+      "original_member": "hia-cold.native-cold/toolchain/process-owner.receipt",
+      "retained_path": "/home/qq/.cache/hia-audit/d042ec-original-raw-artifact-b97a4df5-v1/raw/members/00016.raw",
+      "bytes": 464,
+      "sha256": "a754d2e7e6b2c906b88ca55269937fab5db45c97d79b3ad154820f8804f0578d",
+      "crc32": 1926433608,
+      "version": "66306:52982004:464:1796435121884061825:1796435121884061825",
+      "original_base64": "SElBQ09SMDEAAAAAAAAAAMkJAAAAAAAAxQkAAAAAAAAAKStYIQAAAAAxAUFLAAAAtAAAAAAAAAAAXtCyAAAAAMoJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAV4BTkMgAAABU+5ZYzAAAAAAAAAAAAAAABAAAAAAAAAD8aeOQyAAAAAAAAAAAAAAAAEAAAAAAAAABAAAAAAAAAAAABAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMoJAAAAAAAA8TcAAAAAAADFCQAAAAAAAMUJAAAAAAAAyQkAAAAAAAACAAAAAAAAAAEAAAAAAAAAvCRxWCEAAADKCQAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAADLSFOQyAAAAygkAAAAAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAB/6BTkMgAAAMoJAAAAAAAA8TcAAAAAAADFCQAAAAAAAAUAAAAAAAAAf+gU5DIAAADKCQAAAAAAAPE3AAAAAAAAAAAAAAAAAAA=",
+      "decoded": {
+        "header": {
+          "result": "0",
+          "owner_pid": "2505",
+          "requested_parent_pid": "2501",
+          "started_ns": "143213144320",
+          "deadline_ns": "323213144320",
+          "wall_limit_seconds": "180",
+          "cleanup_limit_ns": "3000000000",
+          "leader_pid": "2506",
+          "leader_exit_code_u64": "0",
+          "timeout_flag": "0",
+          "leader_exit_observed": "1",
+          "final_scope_empty": "1",
+          "final_kernel_ECHILD": "1",
+          "error_phase": "0",
+          "interruption_signal": "0",
+          "event_count": "4",
+          "event_overflow": "0",
+          "owned_count": "1",
+          "cleanup_started_ns": "218574938133",
+          "cleanup_deadline_ns": "221574938133",
+          "cleanup_timeout": "0",
+          "leader_reaped": "1",
+          "finished_ns": "218581441087",
+          "remaining_child_count": "0",
+          "scope_children_bound": "4096",
+          "event_bound": "16384",
+          "stat_bytes_bound": "65536",
+          "version": "1",
+          "reserved29": "0",
+          "reserved30": "0",
+          "reserved31": "0",
+          "magic": "HIACOR01",
+          "leader_exit_code_signed": "0"
+        },
+        "header_words_u64": [
+          "3544423407124826440",
+          "0",
+          "2505",
+          "2501",
+          "143213144320",
+          "323213144320",
+          "180",
+          "3000000000",
+          "2506",
+          "0",
+          "0",
+          "1",
+          "1",
+          "1",
+          "0",
+          "0",
+          "4",
+          "0",
+          "1",
+          "218574938133",
+          "221574938133",
+          "0",
+          "1",
+          "218581441087",
+          "0",
+          "4096",
+          "16384",
+          "65536",
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        "table_layout": {
+          "header_bytes": 256,
+          "owned_offset": 256,
+          "owned_stride": 48,
+          "owned_count": 1,
+          "events_offset": 304,
+          "event_stride": 40,
+          "event_count": 4,
+          "complete_bytes": 464
+        },
+        "owned": [
+          {
+            "pid": "2506",
+            "start_ticks": "14321",
+            "pgrp": "2501",
+            "session": "2501",
+            "owner_ppid": "2505",
+            "state_bits": "2",
+            "kill_requested": false,
+            "reaped": true
+          }
+        ],
+        "events": [
+          {
+            "kind": "1",
+            "source_event": "leader_fork_record",
+            "time_ns": "143217730748",
+            "pid": "2506",
+            "a": "0",
+            "b": "0",
+            "b_signed": "0"
+          },
+          {
+            "kind": "3",
+            "source_event": "leader_exit_waitid_observation",
+            "time_ns": "218574934578",
+            "pid": "2506",
+            "a": "1",
+            "b": "0",
+            "b_signed": "0"
+          },
+          {
+            "kind": "2",
+            "source_event": "owned_identity_remembered",
+            "time_ns": "218574940287",
+            "pid": "2506",
+            "a": "14321",
+            "b": "2501",
+            "b_signed": "2501"
+          },
+          {
+            "kind": "5",
+            "source_event": "child_reaped",
+            "time_ns": "218574940287",
+            "pid": "2506",
+            "a": "14321",
+            "b": "0",
+            "b_signed": "0"
+          }
+        ],
+        "result_recomputed_from_original_source": "0",
+        "timing": {
+          "requested_wall_ns": "180000000000",
+          "recorded_owner_elapsed_ns": "75368296767",
+          "recorded_cleanup_ns": "6502954",
+          "cleanup_begin_after_deadline_ns": "-104638206187"
+        },
+        "original_scope": {
+          "timeout": false,
+          "cleanup_finished": true,
+          "leader_reaped": true,
+          "all_recorded_children_reaped": true,
+          "no_event_overflow": true,
+          "error_phase_zero": true
+        },
+        "source_field_correction": "word13=get(w,80) is kernel ECHILD at cleaning403/-ECHILD; word22=get(w,304) is leader_reaped at407. They are distinct.",
+        "data_decode_only": true,
+        "product_qualification_granted": false
+      }
+    }
+  ],
+  "implementation": {
+    "provenance": "NEW pureJS helper source after environment reset; known vectors plus independent complete author bytes/Gitblob match verified; no product code is executed",
+    "helpers_source": "function byteArray(raw) {\n  if (typeof raw !== \"string\") throw new TypeError(\"expected binary string\");\n  const out=new Uint8Array(raw.length);\n  for(let i=0;i<raw.length;i++){const c=raw.charCodeAt(i);if(c>255)throw new RangeError(\"not binary bytes\");out[i]=c;}\n  return out;\n}\nfunction utf8(raw) {\n  return encodeURIComponent(raw).replace(/%([0-9a-f]{2})/gi,(_,p)=>String.fromCharCode(parseInt(p,16)));\n}\nfunction padded(raw) {\n  const input=byteArray(raw);\n  const size=Math.ceil((input.length+9)/64)*64;\n  const out=new Uint8Array(size);out.set(input);out[input.length]=128;\n  const bits=BigInt(input.length)*8n;\n  for(let i=0;i<8;i++)out[size-1-i]=Number((bits>>BigInt(i*8))&255n);\n  return out;\n}\nfunction words(raw,offset,n) {\n  const out=new Uint32Array(n);\n  for(let i=0;i<n;i++){const at=offset+i*4;out[i]=((raw[at]<<24)|(raw[at+1]<<16)|(raw[at+2]<<8)|raw[at+3])>>>0;}\n  return out;\n}\nfunction hex32(value){return (value>>>0).toString(16).padStart(8,\"0\");}\nfunction sha256(raw) {\n  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,\n  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,\n  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,\n  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,\n  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,\n  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,\n  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,\n  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];\n  const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];\n  const rotate=(x,n)=>(x>>>n)|(x<<(32-n));\n  const data=padded(raw),W=new Uint32Array(64);\n  for(let offset=0;offset<data.length;offset+=64) {\n    W.set(words(data,offset,16));\n    for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(rotate(a,7)^rotate(a,18)^(a>>>3))+W[i-7]+(rotate(b,17)^rotate(b,19)^(b>>>10)))>>>0;}\n    let [a,b,c,d,e,f,g,h]=H;\n    for(let i=0;i<64;i++){\n      const t1=(h+(rotate(e,6)^rotate(e,11)^rotate(e,25))+((e&f)^((~e)&g))+K[i]+W[i])>>>0;\n      const t2=((rotate(a,2)^rotate(a,13)^rotate(a,22))+((a&b)^(a&c)^(b&c)))>>>0;\n      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;\n    }\n    const v=[a,b,c,d,e,f,g,h];for(let i=0;i<8;i++)H[i]=(H[i]+v[i])>>>0;\n  }\n  return H.map(hex32).join(\"\");\n}\nfunction sha1(raw) {\n  const H=[0x67452301,0xefcdab89,0x98badcfe,0x10325476,0xc3d2e1f0],data=padded(raw),W=new Uint32Array(80);\n  const rotate=(x,n)=>(x<<n)|(x>>>(32-n));\n  for(let offset=0;offset<data.length;offset+=64){\n    W.set(words(data,offset,16));\n    for(let i=16;i<80;i++)W[i]=rotate(W[i-3]^W[i-8]^W[i-14]^W[i-16],1)>>>0;\n    let[a,b,c,d,e]=H;\n    for(let i=0;i<80;i++){\n      let f,k;if(i<20){f=(b&c)|((~b)&d);k=0x5a827999;}else if(i<40){f=b^c^d;k=0x6ed9eba1;}else if(i<60){f=(b&c)|(b&d)|(c&d);k=0x8f1bbcdc;}else{f=b^c^d;k=0xca62c1d6;}\n      const t=(rotate(a,5)+f+e+k+W[i])>>>0;e=d;d=c;c=rotate(b,30)>>>0;b=a;a=t;\n    }\n    const v=[a,b,c,d,e];for(let i=0;i<5;i++)H[i]=(H[i]+v[i])>>>0;\n  }\n  return H.map(hex32).join(\"\");\n}\nfunction enc64(raw) {\n  const data=byteArray(raw),alphabet=\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\";\n  let out=\"\";\n  for(let i=0;i<data.length;i+=3){\n    const a=data[i],b=i+1<data.length?data[i+1]:0,c=i+2<data.length?data[i+2]:0;\n    const v=(a<<16)|(b<<8)|c;\n    out+=alphabet[(v>>>18)&63]+alphabet[(v>>>12)&63]+(i+1<data.length?alphabet[(v>>>6)&63]:\"=\")+(i+2<data.length?alphabet[v&63]:\"=\");\n  }\n  return out;\n}\nfunction dec64(raw) {\n  if(typeof raw!==\"string\"||raw.length%4||!(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(raw)))throw new TypeError(\"invalid canonical base64\");\n  const alphabet=\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\";let out=\"\";\n  for(let i=0;i<raw.length;i+=4){\n    const a=alphabet.indexOf(raw[i]),b=alphabet.indexOf(raw[i+1]),c=raw[i+2]===\"=\"?0:alphabet.indexOf(raw[i+2]),d=raw[i+3]===\"=\"?0:alphabet.indexOf(raw[i+3]);\n    const v=(a<<18)|(b<<12)|(c<<6)|d;out+=String.fromCharCode((v>>>16)&255);\n    if(raw[i+2]!==\"=\")out+=String.fromCharCode((v>>>8)&255);\n    if(raw[i+3]!==\"=\")out+=String.fromCharCode(v&255);\n  }\n  if(enc64(out)!==raw)throw new TypeError(\"base64 alias refused\");\n  return out;\n}\nfunction unwrap(result) {\n  if(result&&result.structuredContent!==undefined&&result.structuredContent!==null)return result.structuredContent;\n  const parts=result&&Array.isArray(result.content)?result.content.filter(x=>x.type===\"text\"):[];\n  if(parts.length!==1)throw new TypeError(\"ambiguous tool text result\");\n  return JSON.parse(parts[0].text);\n}\n",
+    "helpers_source_sha256": "875209dd11323328c6142a61ab5f221d37fe49fb9a909becf3b24c5d63f7664b",
+    "helpers_validation": {
+      "SHA256_known_vectors": 3,
+      "SHA1_known_vectors": 3,
+      "known_Git_blob": 1,
+      "base64_RFC4648_vectors": 7,
+      "all256bytes_roundtrip": true,
+      "remote_or_product_execution": false
+    },
+    "decoder_source": "function decodeOwnerReceipt(raw) {\n  if(typeof raw!==\"string\"||raw.length<256||raw.slice(0,8)!==\"HIACOR01\")throw Error(\"HIACOR01 complete header absent\");\n  const word=(at)=>{if(at<0||at+8>raw.length)throw Error(\"receipt word extent\");let n=0n;for(let i=7;i>=0;i--)n=(n<<8n)+BigInt(raw.charCodeAt(at+i));return n;};\n  const w=Array.from({length:32},(_,i)=>word(i*8));\n  const names=[\"magic\",\"result\",\"owner_pid\",\"requested_parent_pid\",\"started_ns\",\"deadline_ns\",\"wall_limit_seconds\",\"cleanup_limit_ns\",\"leader_pid\",\"leader_exit_code_u64\",\"timeout_flag\",\"leader_exit_observed\",\"final_scope_empty\",\"final_kernel_ECHILD\",\"error_phase\",\"interruption_signal\",\"event_count\",\"event_overflow\",\"owned_count\",\"cleanup_started_ns\",\"cleanup_deadline_ns\",\"cleanup_timeout\",\"leader_reaped\",\"finished_ns\",\"remaining_child_count\",\"scope_children_bound\",\"event_bound\",\"stat_bytes_bound\",\"version\",\"reserved29\",\"reserved30\",\"reserved31\"];\n  if(w[16]>16384n||w[18]>16384n||BigInt(raw.length)!==256n+w[18]*48n+w[16]*40n)throw Error(\"complete owner table extent differs\");\n  if(w[7]!==3000000000n||w[25]!==4096n||w[26]!==16384n||w[27]!==65536n||w[28]!==1n||w.slice(29).some(x=>x!==0n))throw Error(\"owner source profile constants differ\");\n  const named={};for(let i=1;i<32;i++)named[names[i]]=w[i].toString();\n  named.magic=\"HIACOR01\";named.leader_exit_code_signed=BigInt.asIntN(64,w[9]).toString();\n  const childNames=[\"pid\",\"start_ticks\",\"pgrp\",\"session\",\"owner_ppid\",\"state_bits\"];\n  const owned=Array.from({length:Number(w[18])},(_,i)=>{\n    const values=Array.from({length:6},(_,j)=>word(256+i*48+j*8));\n    const o={};for(let j=0;j<6;j++)o[childNames[j]]=values[j].toString();\n    o.kill_requested=(values[5]&1n)!==0n;o.reaped=(values[5]&2n)!==0n;return o;\n  });\n  const eventNames={1:\"leader_fork_record\",2:\"owned_identity_remembered\",3:\"leader_exit_waitid_observation\",4:\"kill_request_result\",5:\"child_reaped\"};\n  const eventOffset=256+Number(w[18])*48;\n  const events=Array.from({length:Number(w[16])},(_,i)=>{\n    const values=Array.from({length:5},(_,j)=>word(eventOffset+i*40+j*8));\n    return {kind:values[0].toString(),source_event:eventNames[Number(values[0])]??\"unknown\",time_ns:values[1].toString(),pid:values[2].toString(),a:values[3].toString(),b:values[4].toString(),b_signed:BigInt.asIntN(64,values[4]).toString()};\n  });\n  let result=0n;\n  if(w[9]!==0n||w[11]!==1n||w[22]!==1n)result=1n;\n  if(w[10]!==0n)result=2n;\n  if(w[15]!==0n)result=3n;\n  if(w[14]!==0n)result=4n;\n  if(w[12]!==1n||w[13]!==1n||w[21]!==0n||w[17]!==0n)result=5n;\n  if(result!==w[1])throw Error(\"published result differs from exact author priority\");\n  return {\n    header:named,header_words_u64:w.map(x=>x.toString()),\n    table_layout:{header_bytes:256,owned_offset:256,owned_stride:48,owned_count:Number(w[18]),events_offset:eventOffset,event_stride:40,event_count:Number(w[16]),complete_bytes:raw.length},\n    owned,events,result_recomputed_from_original_source:result.toString(),\n    timing:{requested_wall_ns:(w[5]-w[4]).toString(),recorded_owner_elapsed_ns:(w[23]-w[4]).toString(),recorded_cleanup_ns:(w[23]-w[19]).toString(),cleanup_begin_after_deadline_ns:(w[19]-w[5]).toString()},\n    original_scope:{timeout:w[10]!==0n,cleanup_finished:w[12]===1n&&w[13]===1n&&w[21]===0n&&w[24]===0n,leader_reaped:w[22]===1n,all_recorded_children_reaped:owned.every(x=>x.reaped),no_event_overflow:w[17]===0n,error_phase_zero:w[14]===0n},\n    source_field_correction:\"word13=get(w,80) is kernel ECHILD at cleaning403/-ECHILD; word22=get(w,304) is leader_reaped at407. They are distinct.\",\n    data_decode_only:true,product_qualification_granted:false\n  };\n}\n",
+    "decoder_source_sha256": "eb46af758227f8ac1c8a91b9bc6a100a32e16644f799cf84567456cc82d29a1b"
+  },
+  "conclusion": {
+    "cold_timeout": true,
+    "bootstrap_result": "0",
+    "source_fix_native_regression_not_reached": true,
+    "whole_cold_qualified": false,
+    "Core_regression_qualified": false,
+    "whole_native_delivery_qualified": false,
+    "original_failure_preserved": true,
+    "no_original_business_replay": true,
+    "no_process_start": true
+  },
+  "boundaries": [
+    "Original raw bytes and exact writer source establish owner timeout and cleanup fields. They do not by themselves identify the computational hotspot or prove Core source behavior.",
+    "The original outer native-owner321second interval is separate from the internal180second cold receipt.",
+    "No new product/fixture/control/capability/native execution was performed; data reader jobcb89 is separate from original failedCI."
+  ]
+}

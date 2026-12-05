@@ -1,0 +1,175 @@
+{
+  "schema": "hia.audit.runtime6ed-complete-source-original-conclusion.v1",
+  "observed_at": "2026-12-04T23:02:42.789150+00:00",
+  "scope": "EXACT6ED_FULL_GIT_SOURCE_CONTROLS_AND_NORMAL_HISTORICAL_MATERIALIZATION_ONLY",
+  "status": "PASS_COMPLETE_SOURCE_ONLY",
+  "source": {
+    "commit": "6ed1d5d18417efc51512a98f1b23ae02999072cf",
+    "tree": "251b9d1bab0199df0381b63aa8acccfb799281bc",
+    "parent": "5037664f8105d49a1eaca13dac777ec1dde1b618",
+    "files": 29892,
+    "bytes": 1184883690,
+    "complete_git_blob_and_mode_read_before_and_after": true,
+    "terminal_head_tree_and_clean_verified": true
+  },
+  "original_request": {
+    "host": "ai395",
+    "job_id": "1a24342a1b0-e37d-bd43",
+    "idempotency_key": "hia-audit-tuple6ed-complete-source-controls-materialize-b97a4df5-20261204-v1",
+    "request_digest": "1d606381c3b95a8126224d1558a0d79e7092e97003d3776fce4755a70cef018e",
+    "launch_nonce": "eee9359c16273e9c4213bbaa500c21fe",
+    "single_start": true,
+    "state": "succeeded",
+    "exit_code": 0,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "timed_out": false
+  },
+  "source_controls": {
+    "prepare": 159,
+    "transport": 16,
+    "partition": 38,
+    "unique_total": 213,
+    "all_pass": true,
+    "commands_all_exit_zero": 31
+  },
+  "original_budgets_seconds": {
+    "controls_and_source": 300,
+    "materialize_and_identity": 900,
+    "outer": 1230,
+    "cleanup": 3
+  },
+  "actual_seconds": {
+    "controls_and_source": 30.856302590109408,
+    "normal_materialize_command": 393.14415456401184,
+    "current_and_retained_identity_command": 14.893700866959989,
+    "materialize_and_identity_and_final_readback": 415.7541950009763,
+    "whole_job": 446.8825099519454,
+    "cleanup": 0.01154860109090805
+  },
+  "cleanup": {
+    "cleanup_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.01154860109090805,
+    "errors": [],
+    "observed_echild": true,
+    "remaining_children": []
+  },
+  "actual_tuple": {
+    "current_selector_source_commit": "5037664f8105d49a1eaca13dac777ec1dde1b618",
+    "current_selector_source_tree": "b862426e763fc130142cf4be7e191ab69b7c055f",
+    "current_frontend": {
+      "commit": "8b284fb584bf9c414b509a1511430e924aed9137",
+      "tree": "cbb035d88910457f1ad2f663ae0efc75ef462cf1"
+    },
+    "current_distribution": {
+      "commit": "8b488d3330972ddd950abfa4eea0c8e38b08bbcd",
+      "parent": "8b284fb584bf9c414b509a1511430e924aed9137",
+      "tree": "9f44835204d76c9463c6989204c29cad3c7089c0"
+    },
+    "predecessor_selector_source_commit": "7ae9cb7ff5e653318040bdfb627b1533877fd775",
+    "predecessor_selector_source_tree": "1c927129ffca35fea5ee6b71eb3d220b536b60f3",
+    "historical_selector_source_commit": "a911119a803123967b7ca5f9784334a51c29c615"
+  },
+  "current_physical_receipt_matches_complete_published_files": true,
+  "retained_v1_projection_has_no_physical_custody_claim": true,
+  "original_reference_domains": {
+    "complete_declared_source_paths": 131,
+    "original_runtime_paths": 53,
+    "restored_reference_paths": 18,
+    "workdir_source_paths": 84
+  },
+  "current_coordinator": {
+    "bytes": 101967,
+    "git_blob": "9e242b9024445058c793fc864b4501f16910af70",
+    "sha256": "cd7f79a48c2b7a85b91710c0f5d0273f0f41cf38fbd6eb0ec0a24b2edc304aec"
+  },
+  "retained_historical_execution_owner": {
+    "bytes": 57999,
+    "git_blob": "715ad252483b51612305d061a29d38859f2538f1",
+    "sha256": "386529ae8578858a57b10b74f2e75a8b52338ed2f05c065500afac6a822d5d3f"
+  },
+  "rea": {
+    "mapping_check": "PASS",
+    "raw_reference_authenticity": "NOT_REVERIFIED",
+    "open_tools": 229,
+    "qualified_tools": 0,
+    "ledger_written": false,
+    "test_count_added": 0
+  },
+  "full_original_readbacks": [
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/report.json",
+      "bytes": 82189,
+      "sha256": "adc73fbeae910e666326b81f5eddebed42818f7c7ab160be7c00e9585fc3c694"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/complete-controls-report.json",
+      "bytes": 49921,
+      "sha256": "ac9b63094b23808e16b3021548dd5aff4e6b3de6e43af8e32f40203412369fb6"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/process.stdout",
+      "bytes": 7239,
+      "sha256": "92c780597455da249ff730cb25acd0cfb308865ba49160c4b6e1bc55f189c7b0"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/20-original-controls-1.stderr",
+      "bytes": 259,
+      "sha256": "c0971c51d996125b7e5b8df674966eb91d0bc72d19711bce36a0d8777529daef"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/21-original-controls-2.stderr",
+      "bytes": 115,
+      "sha256": "06a0885f963e7dc12bccc8d739c790c5348483ebeae9e8608eeabb0905ecfb75"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/22-original-controls-3.stderr",
+      "bytes": 6860,
+      "sha256": "98630ef413ce2d5aa77a007c9f08f23301b5cd68200ff109dc6496bbfb46c681"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/23-original-rea-source-mapping.stdout",
+      "bytes": 1329,
+      "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/27-normal-original-materialize.stdout",
+      "bytes": 270675,
+      "sha256": "bce5f276880f69b0e84cbc20ccf7782113a05d09b0d03f7d4673bd2ed4e53ac8"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/28-actual-qualification-identities.stdout",
+      "bytes": 1885,
+      "sha256": "8e57a0478706415752c61006f77d4811f56860f9c138f43e18dc1dfa6df7ca23"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/current-partition-identity.json",
+      "bytes": 47505,
+      "sha256": "844df374f8805ad5520db4905a3d08e062a6de9dfbabeb4095ab4beacf31c0b5"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/retained-partition-identity.json",
+      "bytes": 25904,
+      "sha256": "187cbf69b26c35faef75112be58c4816a015ca8d21997c224b8f804356513fe8"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/actual-native-tuple-source-identity.json",
+      "bytes": 48859,
+      "sha256": "6e7d54eca902bd6e88bcc5b851d9b513a1474aad0f86ada908dd430782913313"
+    },
+    {
+      "path": "/workspace/scratch/b97a4df5e58f/audit-runtime/native-tuple-successor-v2/original-bd43/authoritative-status.json",
+      "bytes": 954,
+      "sha256": "685fd96ae3236cf067e035942e8141a203a5ec1024e5ca989a75925227b0a05b"
+    }
+  ],
+  "new_head_rust_qualified": false,
+  "native_common_cold_qualified": false,
+  "installed_mcp_qualified": false,
+  "whole_runtime_replaced": false,
+  "production_activated": false,
+  "old_failure_and_unknown_records_preserved": true,
+  "old_b44e_or7ae_qualification_inherited": false
+}

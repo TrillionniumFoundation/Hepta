@@ -1,0 +1,118 @@
+test_checked_cast_success_and_overflow_are_retained (__main__.Stage1SemanticControls.test_checked_cast_success_and_overflow_are_retained) ... ok
+test_edge_uses_and_block_local_ssa_are_preserved (__main__.Stage1SemanticControls.test_edge_uses_and_block_local_ssa_are_preserved) ... ERROR
+test_excluded_hook_identity_uses_an_inert_synthetic_function (__main__.Stage1SemanticControls.test_excluded_hook_identity_uses_an_inert_synthetic_function) ... ok
+test_full_generated_compiler_keeps_limits_and_excluded_body (__main__.Stage1SemanticControls.test_full_generated_compiler_keeps_limits_and_excluded_body) ... ok
+test_out_of_range_wrap_and_other_types_remain_original_operations (__main__.Stage1SemanticControls.test_out_of_range_wrap_and_other_types_remain_original_operations) ... ok
+test_shared_literal_keeps_the_original_wide_value (__main__.Stage1SemanticControls.test_shared_literal_keeps_the_original_wide_value) ... ok
+test_trap_effect_order_preserves_the_actual_written_prefix (__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix) ... 
+  test_trap_effect_order_preserves_the_actual_written_prefix (__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix) (value=73, mode='wrap') ... ERROR
+  test_trap_effect_order_preserves_the_actual_written_prefix (__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix) (value=256, mode='wrap') ... ERROR
+  test_trap_effect_order_preserves_the_actual_written_prefix (__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix) (value=73, mode='checked') ... ERROR
+  test_trap_effect_order_preserves_the_actual_written_prefix (__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix) (value=256, mode='checked') ... ERROR
+test_unsigned_literal_values_and_exact_width_boundaries (__main__.Stage1SemanticControls.test_unsigned_literal_values_and_exact_width_boundaries) ... ok
+
+======================================================================
+ERROR: test_edge_uses_and_block_local_ssa_are_preserved (__main__.Stage1SemanticControls.test_edge_uses_and_block_local_ssa_are_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py", line 219, in test_edge_uses_and_block_local_ssa_are_preserved
+    pair = self.pair(API["render_assembly"](document), unchanged=True)
+                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 393, in render_assembly
+    checked = verify_program(document)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_program.py", line 1001, in verify_program
+    return _verify_program_reference(program)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_program.py", line 1029, in _verify_program_reference
+    functions, block_maps = _primitive_structure(data)
+                            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_program.py", line 858, in _primitive_structure
+    return _reference_primitive_structure(data)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_program.py", line 881, in _reference_primitive_structure
+    blocks = shape_check(fn, recursive_chain=supports_feature(data["schema"], "recursive_chain"),
+                             parameter_loan_returns=supports_feature(data["schema"], "parameter_loan_returns"))
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_program.py", line 521, in _function_shape
+    return _reference_function_shape(fn,recursive_chain=recursive_chain,
+                                     parameter_loan_returns=parameter_loan_returns)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_program.py", line 597, in _reference_function_shape
+    _reject(f"SSA value {value} is defined more than once", "E_HIA_SSA")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_program.py", line 63, in _reject
+    raise HIAProgramRejected(message, code)
+hepta.hia_program.HIAProgramRejected: E_HIA_SSA: SSA value local is defined more than once
+
+======================================================================
+ERROR: test_trap_effect_order_preserves_the_actual_written_prefix (__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix) (value=73, mode='wrap')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py", line 249, in test_trap_effect_order_preserves_the_actual_written_prefix
+    pair = self.pair(effect_source(value, mode), unchanged=(mode == "checked" or value == 256))
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py", line 120, in pair
+    checked = API["assemble_program"](source)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 314, in assemble_program
+    document = _parse_assembly_document(source)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 223, in _parse_assembly_document
+    _reject("expected typed instruction or explicit terminator", line=number)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 58, in _reject
+    raise HIAAssemblyRejected(message, "E_HIA_ASSEMBLY_LIMIT" if limit else "E_HIA_ASSEMBLY",
+                              line=line)
+hepta.hia_agent_assembly.HIAAssemblyRejected: E_HIA_ASSEMBLY: line 11: expected typed instruction or explicit terminator
+
+======================================================================
+ERROR: test_trap_effect_order_preserves_the_actual_written_prefix (__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix) (value=256, mode='wrap')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py", line 249, in test_trap_effect_order_preserves_the_actual_written_prefix
+    pair = self.pair(effect_source(value, mode), unchanged=(mode == "checked" or value == 256))
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py", line 120, in pair
+    checked = API["assemble_program"](source)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 314, in assemble_program
+    document = _parse_assembly_document(source)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 223, in _parse_assembly_document
+    _reject("expected typed instruction or explicit terminator", line=number)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 58, in _reject
+    raise HIAAssemblyRejected(message, "E_HIA_ASSEMBLY_LIMIT" if limit else "E_HIA_ASSEMBLY",
+                              line=line)
+hepta.hia_agent_assembly.HIAAssemblyRejected: E_HIA_ASSEMBLY: line 11: expected typed instruction or explicit terminator
+
+======================================================================
+ERROR: test_trap_effect_order_preserves_the_actual_written_prefix (__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix) (value=73, mode='checked')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py", line 249, in test_trap_effect_order_preserves_the_actual_written_prefix
+    pair = self.pair(effect_source(value, mode), unchanged=(mode == "checked" or value == 256))
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py", line 120, in pair
+    checked = API["assemble_program"](source)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 314, in assemble_program
+    document = _parse_assembly_document(source)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 223, in _parse_assembly_document
+    _reject("expected typed instruction or explicit terminator", line=number)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 58, in _reject
+    raise HIAAssemblyRejected(message, "E_HIA_ASSEMBLY_LIMIT" if limit else "E_HIA_ASSEMBLY",
+                              line=line)
+hepta.hia_agent_assembly.HIAAssemblyRejected: E_HIA_ASSEMBLY: line 11: expected typed instruction or explicit terminator
+
+======================================================================
+ERROR: test_trap_effect_order_preserves_the_actual_written_prefix (__main__.Stage1SemanticControls.test_trap_effect_order_preserves_the_actual_written_prefix) (value=256, mode='checked')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py", line 249, in test_trap_effect_order_preserves_the_actual_written_prefix
+    pair = self.pair(effect_source(value, mode), unchanged=(mode == "checked" or value == 256))
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/reviewed-controls.py", line 120, in pair
+    checked = API["assemble_program"](source)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 314, in assemble_program
+    document = _parse_assembly_document(source)
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 223, in _parse_assembly_document
+    _reject("expected typed instruction or explicit terminator", line=number)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/.cache/hia-audit/literal-compaction-stage1-controls-b97a4df5-nor2c5n8/s/hepta/hia_agent_assembly.py", line 58, in _reject
+    raise HIAAssemblyRejected(message, "E_HIA_ASSEMBLY_LIMIT" if limit else "E_HIA_ASSEMBLY",
+                              line=line)
+hepta.hia_agent_assembly.HIAAssemblyRejected: E_HIA_ASSEMBLY: line 11: expected typed instruction or explicit terminator
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.104s
+
+FAILED (errors=5)

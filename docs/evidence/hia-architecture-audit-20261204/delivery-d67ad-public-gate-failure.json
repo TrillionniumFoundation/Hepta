@@ -1,0 +1,221 @@
+{
+  "schema": "hia.audit.original-d67-public-gate-failure-readback.v1",
+  "original_job": "ai395:1a24264f5d6-e37d-afa0",
+  "source": "67addb8bf0b92e6620da7c7ec7b126ac6464c957",
+  "scope": "ORIGINAL_PUBLIC_DEFAULT_CAMPAIGN_FAILURE",
+  "status": "FAILED",
+  "original_result": {
+    "file": "delivery-d67ad-public-gate-original.json",
+    "bytes": 2648,
+    "sha256": "aafcac2090f0ffc4ce253745852c4c1f479944d53bc1afdb954962982531f578"
+  },
+  "complete_wrapper_report": {
+    "affinity": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "aggregate_timeout_seconds": 20178,
+    "argv": [
+      "/usr/bin/python3",
+      "-I",
+      "-B",
+      "-c",
+      "import importlib.machinery, importlib.util, runpy, sys\nfrom pathlib import Path\nroot, module, cache = sys.argv[1:4]\nsys.pycache_prefix = cache\nsys.path.insert(0, root)\nspec = importlib.machinery.PathFinder.find_spec('tools', [root])\nassert spec is not None\nassert list(spec.submodule_search_locations or []) == [str(Path(root) / 'tools')]\nsys.modules['tools'] = importlib.util.module_from_spec(spec)\nif spec.loader is not None:\n    spec.loader.exec_module(sys.modules['tools'])\nsys.argv = [module, *sys.argv[4:]]\nrunpy.run_module(module, run_name='__main__', alter_sys=True)\n",
+      "/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d",
+      "tools.qualify_hia_native_default_distribution",
+      "/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/public-import-cache",
+      "--source",
+      "/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d",
+      "--output",
+      "/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification",
+      "--build-default",
+      "--reuse-cold-for-false"
+    ],
+    "bootstrap": {
+      "bytes": 575,
+      "sha256": "0fd0ac15a72d3f4513e76dbb0e117d272e1ad2a93e08815350567c52c3730249"
+    },
+    "child_elapsed_ns": 2944845348043,
+    "child_pid": 2171330,
+    "child_returncode": 1,
+    "child_started_monotonic_ns": 3436005136398655,
+    "command": {
+      "bytes": 1512,
+      "path": "/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/public-command.json",
+      "sha256": "8268529341d2b787e2bee4de8db51cabe8954854d86675a98dd776b90aa55895"
+    },
+    "driver": {
+      "bytes": 11260,
+      "sha256": "61a935b2095cccde15b1a649fb10e616c8e33d5b8b660ff9ab91db091ec3a0fc"
+    },
+    "error": "Traceback (most recent call last):\n  File \"/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/run-public-native.py\", line 102, in <module>\n    assert child.returncode==0,(\"original public qualifier failed\",child.returncode)\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: ('original public qualifier failed', 1)\n",
+    "final_cleanup": {
+      "echild": true,
+      "elapsed_ns": 37029,
+      "pidfd_killed_owned_children": [],
+      "reaped": [
+        {
+          "pid": 2171387,
+          "wait_status": 0
+        },
+        {
+          "pid": 2231832,
+          "wait_status": 0
+        }
+      ]
+    },
+    "first_cold_required_fresh": true,
+    "github_actions_present": false,
+    "historical_cold_or_installed_qualification_reused": false,
+    "last_running_observation": {
+      "child_pid": 2171330,
+      "elapsed_seconds": 2942.177815385,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0
+    },
+    "native_inner_cold_cleanup_seconds": 3,
+    "native_inner_cold_work_seconds": 180,
+    "new_Runtime_R_required": false,
+    "nice": 10,
+    "ordinary_install_cleanup_seconds": 3,
+    "ordinary_install_pip_and_each_original_cli_seconds": 60,
+    "original_entry": "tools.qualify_hia_native_default_distribution",
+    "original_native_observer_timeouts": {
+      "cold_only": 756,
+      "fresh_distribution": 9114,
+      "provided_cold_distribution": 8751
+    },
+    "original_native_outer_stages": [
+      [
+        "bootstrap",
+        360
+      ],
+      [
+        "cold",
+        360
+      ],
+      [
+        "post-bootstrap",
+        360
+      ],
+      [
+        "ordinary-release",
+        1830
+      ],
+      [
+        "install",
+        360
+      ],
+      [
+        "verify",
+        360
+      ],
+      [
+        "installed-rebuild",
+        1830
+      ],
+      [
+        "wheel",
+        3600
+      ]
+    ],
+    "original_result": {
+      "bytes": 2648,
+      "path": "/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification/result.json",
+      "sha256": "aafcac2090f0ffc4ce253745852c4c1f479944d53bc1afdb954962982531f578"
+    },
+    "output": "/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification",
+    "packages": {
+      "jsonschema": "4.19.2",
+      "pip": "25.1.1",
+      "setuptools": "78.1.1",
+      "z3-solver": null
+    },
+    "preflight": {
+      "bytes": 3777,
+      "path": "/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/preflight.json",
+      "sha256": "19f8b5d29c160ddca613bd5f36f31aa7545dd8a4ca163aaa8659d71df2dc61b2"
+    },
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "schema": "hia.audit.actual-d-native-public-default.remote.v1",
+    "second_case_only_reuses_same_new_D_first_cold": true,
+    "short_tmp": "/home/qq/.hd67pub-3jdep5sn",
+    "short_tmp_actual_write_probe": {
+      "bytes": 67108864,
+      "passed": true,
+      "sha256": "281e519df3077b557c6b03f5da83c4e8d397219259615dd7c3308f89cae8f2a6"
+    },
+    "source": "/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d",
+    "source_head": "67addb8bf0b92e6620da7c7ec7b126ac6464c957",
+    "source_imports": {
+      "tools.build_hia_native_distribution": {
+        "bytes": 42626,
+        "path": "/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d/tools/build_hia_native_distribution.py",
+        "sha256": "3dd26364d3ffddf3e1675754d3d352827707329679d9e6e234ad4da2cd8f6844"
+      },
+      "tools.hia_wheel_backend": {
+        "bytes": 7681,
+        "path": "/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d/tools/hia_wheel_backend.py",
+        "sha256": "7ba327fb309efe0cb20a1779789512e83b80dbf6abb48f9b9f06610814d37212"
+      },
+      "tools.qualify_hia_native_default_distribution": {
+        "bytes": 21674,
+        "path": "/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d/tools/qualify_hia_native_default_distribution.py",
+        "sha256": "1c860e072c6ba03a0fce000cd2d082ae96ddd486e5469e08c296bccefbe44486"
+      }
+    },
+    "source_tree": "07bfe4154e66185395dd182f2387c5fce5f21bde",
+    "started_monotonic_ns": 3436005067122429,
+    "started_unix_ns": 1796410243411324037,
+    "status": "failed",
+    "stderr": {
+      "bytes": 2230,
+      "path": "/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/public-default.stderr",
+      "sha256": "14a7b5eada337cb3994ef6f549b189ac530c2171a302198955a6905a212f55f7"
+    },
+    "stdout": {
+      "bytes": 0,
+      "path": "/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/public-default.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wall_elapsed_ns": 2944917843171,
+    "whole_native_delivery_qualified": false,
+    "worker_business_qualified": false
+  },
+  "complete_wrapper_report_pin": {
+    "bytes": 6397,
+    "sha256": "c9b151914b8ea1ffe17f9eaa993954f331a0a904d335e9d4aa798ce9d2bdcd11"
+  },
+  "failed_capture": {
+    "ordinary-native-install.json": {
+      "bytes": 473,
+      "sha256": "366b5bc5f9b27df6ce82c77a96b62d789893c8521560a9a9243c406138bb6b8a",
+      "original_utf8": "{\n  \"argv\": [\n    \"/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification/omitted/work-0/release/source-bootstrap/hia-release-set\",\n    \"install\",\n    \"/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification/omitted/ordinary-depot\",\n    \"5fae638c5c23ed5b47a96712783fcba15dfa4db9912ba323c161cf51e63fda54\"\n  ],\n  \"passed\": false,\n  \"seconds\": 61.166928350925446,\n  \"terminal\": true,\n  \"timed_out\": true,\n  \"timeout_seconds\": 60\n}\n"
+    },
+    "ordinary-native-install.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_utf8": ""
+    },
+    "ordinary-native-install.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_utf8": ""
+    },
+    "ordinary-native-install.exec.trace": {
+      "bytes": 630,
+      "sha256": "bf41d2b11b8cac63f592674be46e040141219037d1812e1da4ed71da95157bbc",
+      "original_utf8": "2426186 execve(\"/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification/omitted/work-0/release/source-bootstrap/hia-release-set\", [\"/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification/omitted/work-0/release/source-bootstrap/hia-release-set\", \"install\", \"/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification/omitted/ordinary-depot\", \"5fae638c5c23ed5b47a96712783fcba15dfa4db9912ba323c161cf51e63fda54\"], 0x7ffe755fd640 /* 3 vars */) = 0\n2426186 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=2171330, si_uid=1000} ---\n2426186 +++ killed by SIGTERM +++\n"
+    },
+    "public-default.stderr": {
+      "bytes": 2230,
+      "sha256": "14a7b5eada337cb3994ef6f549b189ac530c2171a302198955a6905a212f55f7",
+      "original_utf8": "Traceback (most recent call last):\n  File \"<string>\", line 13, in <module>\n    runpy.run_module(module, run_name='__main__', alter_sys=True)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 226, in run_module\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d/tools/qualify_hia_native_default_distribution.py\", line 385, in <module>\n    main()\n    ~~~~^^\n  File \"/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d/tools/qualify_hia_native_default_distribution.py\", line 372, in main\n    result = build_defaults(source, output, reuse_cold_for_false=args.reuse_cold_for_false)\n  File \"/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d/tools/qualify_hia_native_default_distribution.py\", line 314, in build_defaults\n    installed = capture(case, \"ordinary-native-install\",\n                        [installer, \"install\", depot, package_pin[\"sha256\"]],\n                        input_path=package, native=True, timeout=60)\n  File \"/home/qq/.cache/hia-audit/f31d-d67ad-transport-b97a4df5-sr4pd2xi/distribution-d/tools/qualify_hia_native_default_distribution.py\", line 67, in capture\n    child.wait(timeout=timeout)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/subprocess.py\", line 1279, in wait\n    return self._wait(timeout=timeout)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/subprocess.py\", line 2076, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/usr/bin/strace', '-f', '-qq', '-s', '512', '-e', 'trace=execve,execveat', '-o', '/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification/omitted/ordinary-native-install.exec.trace', '--', '/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification/omitted/work-0/release/source-bootstrap/hia-release-set', 'install', '/home/qq/.cache/hia-audit/d67ad-public-native-b97a4df5-dl9nx633/qualification/omitted/ordinary-depot', '5fae638c5c23ed5b47a96712783fcba15dfa4db9912ba323c161cf51e63fda54']' timed out after 60 seconds\n"
+    }
+  },
+  "runtime_or_native_whole_product_qualified": false,
+  "root_cause_proved": false,
+  "original_replayed": false
+}

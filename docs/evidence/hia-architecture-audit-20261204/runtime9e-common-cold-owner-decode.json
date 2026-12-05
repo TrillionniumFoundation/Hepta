@@ -1,0 +1,164 @@
+{
+  "schema": "hia-audit.original-HIACOR01-full-decode.v1",
+  "raw_sha256": "5fd97bcd05e6903df2bb07b2c5ed19f2c5cd381d2810bd8ecbc529475e145ede",
+  "raw_bytes": 888,
+  "source": {
+    "path": "tools/generate_hia_cold_replay_owner.py",
+    "commit": "31d0243bb21602af401ed578d94c701997ed245c",
+    "git_blob": "37283df71cac4ed842bd8545f56c7ee159452094",
+    "bytes": 27799,
+    "sha256": "15cc60850ab6514f7123c0e3fda7fe762ca46415a0da3f026d0b8f1b00152954",
+    "complete_expected_blob_equal": true
+  },
+  "header": {
+    "result": 2,
+    "owner_pid": 20916,
+    "outer_parent_pid": 20904,
+    "start_ns": 602565563769,
+    "deadline_ns": 782565563769,
+    "timeout_seconds": 180,
+    "cleanup_budget_ns": 3000000000,
+    "leader_pid": 20917,
+    "leader_exit": 124,
+    "timed_out": 1,
+    "leader_observed_terminal": 0,
+    "final_no_owned_children": 1,
+    "final_echild": 1,
+    "error_phase": 0,
+    "interruption_signal": 0,
+    "event_count": 11,
+    "event_overflow": 0,
+    "identity_count": 4,
+    "cleanup_started_ns": 782571038436,
+    "cleanup_deadline_ns": 785571038436,
+    "cleanup_timed_out": 0,
+    "leader_reaped": 1,
+    "receipt_started_ns": 782614896808,
+    "remaining_owned_children": 0,
+    "scan_limit": 4096,
+    "event_limit": 16384,
+    "stat_byte_limit": 65536,
+    "version": 1
+  },
+  "identities": [
+    {
+      "pid": 20917,
+      "start_ticks": 60582,
+      "process_group": 20904,
+      "session": 20904,
+      "parent_pid": 20916,
+      "flags": 3
+    },
+    {
+      "pid": 49397,
+      "start_ticks": 78072,
+      "process_group": 20904,
+      "session": 20904,
+      "parent_pid": 20916,
+      "flags": 3
+    },
+    {
+      "pid": 49398,
+      "start_ticks": 78072,
+      "process_group": 20904,
+      "session": 20904,
+      "parent_pid": 20916,
+      "flags": 2
+    },
+    {
+      "pid": 49449,
+      "start_ticks": 78146,
+      "process_group": 20904,
+      "session": 20904,
+      "parent_pid": 20916,
+      "flags": 2
+    }
+  ],
+  "events": [
+    {
+      "kind": 1,
+      "monotonic_ns": 605820207273,
+      "pid": 20917,
+      "a": 0,
+      "b_signed": 0
+    },
+    {
+      "kind": 2,
+      "monotonic_ns": 782571043204,
+      "pid": 20917,
+      "a": 60582,
+      "b_signed": 20904
+    },
+    {
+      "kind": 4,
+      "monotonic_ns": 782571043204,
+      "pid": 20917,
+      "a": 60582,
+      "b_signed": 9
+    },
+    {
+      "kind": 2,
+      "monotonic_ns": 782590283000,
+      "pid": 49397,
+      "a": 78072,
+      "b_signed": 20904
+    },
+    {
+      "kind": 4,
+      "monotonic_ns": 782590283000,
+      "pid": 49397,
+      "a": 78072,
+      "b_signed": 9
+    },
+    {
+      "kind": 2,
+      "monotonic_ns": 782590283000,
+      "pid": 49398,
+      "a": 78072,
+      "b_signed": 20904
+    },
+    {
+      "kind": 2,
+      "monotonic_ns": 782590283000,
+      "pid": 49449,
+      "a": 78146,
+      "b_signed": 20904
+    },
+    {
+      "kind": 5,
+      "monotonic_ns": 782590283000,
+      "pid": 20917,
+      "a": 60582,
+      "b_signed": 124
+    },
+    {
+      "kind": 5,
+      "monotonic_ns": 782590283000,
+      "pid": 49398,
+      "a": 78072,
+      "b_signed": 74
+    },
+    {
+      "kind": 5,
+      "monotonic_ns": 782590283000,
+      "pid": 49449,
+      "a": 78146,
+      "b_signed": 124
+    },
+    {
+      "kind": 5,
+      "monotonic_ns": 782605562241,
+      "pid": 49397,
+      "a": 78072,
+      "b_signed": -15
+    }
+  ],
+  "derived": {
+    "original_deadline_ns": 180000000000,
+    "elapsed_to_cleanup_ns": 180005474667,
+    "cleanup_ns": 43858372,
+    "all_four_recorded_identities_reaped": true,
+    "source_result_2_is_timeout": true
+  },
+  "new_execution": false
+}

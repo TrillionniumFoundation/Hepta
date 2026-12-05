@@ -1,0 +1,462 @@
+{
+  "schema": "hia.audit.runtime7ae-complete-rust-originals.v1",
+  "scope": "ORIGINAL_PUSH_PR_HEAD_AND_ACTUAL_MERGE_COMPLETE",
+  "source_head": "7ae9cb7ff5e653318040bdfb627b1533877fd775",
+  "source_tree": "1c927129ffca35fea5ee6b71eb3d220b536b60f3",
+  "source_parent": "9e13ee817116668ecc5b6118bee7813ee188e78b",
+  "actual_merge": {
+    "sha": "a3f598906f0433d2851af8cb559e4e1b657b5813",
+    "tree": "1c927129ffca35fea5ee6b71eb3d220b536b60f3",
+    "parents": [
+      "9e13ee817116668ecc5b6118bee7813ee188e78b",
+      "7ae9cb7ff5e653318040bdfb627b1533877fd775"
+    ]
+  },
+  "jobs": [
+    {
+      "job_id": 145366544423,
+      "run_id": 47425999778,
+      "whole_job_passed": true,
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout exact source HEAD",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify checked-out source identity",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Local qualification guard regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Format",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check all targets",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check all targets without remote filesystem",
+          "conclusion": "success"
+        },
+        {
+          "name": "Clippy",
+          "conclusion": "success"
+        },
+        {
+          "name": "Clippy without remote filesystem",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pinned nextest",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install integration test tools",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test in isolated processes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Descriptor-relative file safety",
+          "conclusion": "success"
+        },
+        {
+          "name": "Frozen REA local mapping checks",
+          "conclusion": "success"
+        },
+        {
+          "name": "REA qualification evidence regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Control-plane regression",
+          "conclusion": "success"
+        },
+        {
+          "name": "X230 qualification evidence regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Unbounded ingress and collector regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test without remote filesystem in isolated processes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release JavaScript MCP cancellation and recovery",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain JavaScript cancellation evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release binary REA parser and Linux syscall-denial smoke",
+          "conclusion": "success"
+        },
+        {
+          "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain independent static ZIP fixtures and result",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout exact source HEAD",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "summary_lines": [
+        "2026-12-04T21:55:33.4368893Z      Summary [ 286.391s] 2706 tests run: 2706 passed, 44 skipped",
+        "2026-12-04T22:20:42.7623814Z      Summary [ 262.601s] 2664 tests run: 2664 passed, 32 skipped"
+      ],
+      "postspawn_cases_per_profile": 19,
+      "postspawn_profiles": 2,
+      "postspawn_passes_by_test": {
+        "empty_argv_readiness_checks_cancellation_after_an_otherwise_matching_observation": 2,
+        "empty_argv_readiness_does_not_accept_a_late_matching_observation": 2,
+        "empty_argv_readiness_does_not_retry_any_proc_errno": 2,
+        "empty_argv_readiness_rejects_a_mismatch_even_when_the_same_child_exits": 2,
+        "empty_argv_readiness_rejects_every_identity_contradiction_without_another_sample": 2,
+        "empty_argv_readiness_requires_exact_match_before_identity_is_stored": 2,
+        "empty_argv_readiness_requires_original_pidfd_and_exact_entry_identity": 2,
+        "empty_argv_readiness_respects_original_deadline_and_retains_activity_until_reap": 2,
+        "empty_argv_readiness_serializes_reaping_and_never_reads_proc_after_terminal": 2,
+        "initial_executable_enoent_never_approves_a_live_child_at_deadline": 2,
+        "initial_executable_enoent_observes_original_failed_terminal": 2,
+        "initial_executable_enoent_observes_original_successful_terminal": 2,
+        "initial_executable_enoent_requires_the_original_pidfd_and_pid": 2,
+        "initial_executable_enoent_respects_an_already_expired_deadline": 2,
+        "initial_executable_enoent_responds_to_original_pool_stop": 2,
+        "initial_executable_enoent_responds_to_original_request_cancel": 2,
+        "initial_executable_errors_other_than_tagged_enoent_do_not_wait": 2,
+        "initial_observed_identity_mismatch_is_preserved_without_waiting": 2,
+        "initial_other_proc_enoent_or_matching_error_text_does_not_wait": 2
+      },
+      "log": {
+        "path": "/tmp/hia-runtime-ci-terminal-b97a4df5-v1/original7ae-job-145366544423.log",
+        "bytes": 1300893,
+        "sha256": "2921387ffc9eca69be1a25711f62b64f56cc6d5cf6229323e31ef021f75ab79c"
+      }
+    },
+    {
+      "job_id": 145366723454,
+      "run_id": 47426050092,
+      "whole_job_passed": true,
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout GitHub prospective merge",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify checked-out merge identity",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Local qualification guard regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Format",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check all targets",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check all targets without remote filesystem",
+          "conclusion": "success"
+        },
+        {
+          "name": "Clippy",
+          "conclusion": "success"
+        },
+        {
+          "name": "Clippy without remote filesystem",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pinned nextest",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install integration test tools",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test in isolated processes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test without remote filesystem in isolated processes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Descriptor-relative file safety",
+          "conclusion": "success"
+        },
+        {
+          "name": "Frozen REA local mapping checks",
+          "conclusion": "success"
+        },
+        {
+          "name": "REA qualification evidence regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Control-plane regression",
+          "conclusion": "success"
+        },
+        {
+          "name": "X230 qualification evidence regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release JavaScript MCP cancellation and recovery",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain JavaScript cancellation evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout GitHub prospective merge",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "summary_lines": [
+        "2026-12-04T21:56:16.5383583Z      Summary [ 239.963s] 2706 tests run: 2706 passed, 44 skipped",
+        "2026-12-04T22:20:12.0248221Z      Summary [ 234.383s] 2664 tests run: 2664 passed, 32 skipped"
+      ],
+      "postspawn_cases_per_profile": 19,
+      "postspawn_profiles": 2,
+      "postspawn_passes_by_test": {
+        "empty_argv_readiness_checks_cancellation_after_an_otherwise_matching_observation": 2,
+        "empty_argv_readiness_does_not_accept_a_late_matching_observation": 2,
+        "empty_argv_readiness_does_not_retry_any_proc_errno": 2,
+        "empty_argv_readiness_rejects_a_mismatch_even_when_the_same_child_exits": 2,
+        "empty_argv_readiness_rejects_every_identity_contradiction_without_another_sample": 2,
+        "empty_argv_readiness_requires_exact_match_before_identity_is_stored": 2,
+        "empty_argv_readiness_requires_original_pidfd_and_exact_entry_identity": 2,
+        "empty_argv_readiness_respects_original_deadline_and_retains_activity_until_reap": 2,
+        "empty_argv_readiness_serializes_reaping_and_never_reads_proc_after_terminal": 2,
+        "initial_executable_enoent_never_approves_a_live_child_at_deadline": 2,
+        "initial_executable_enoent_observes_original_failed_terminal": 2,
+        "initial_executable_enoent_observes_original_successful_terminal": 2,
+        "initial_executable_enoent_requires_the_original_pidfd_and_pid": 2,
+        "initial_executable_enoent_respects_an_already_expired_deadline": 2,
+        "initial_executable_enoent_responds_to_original_pool_stop": 2,
+        "initial_executable_enoent_responds_to_original_request_cancel": 2,
+        "initial_executable_errors_other_than_tagged_enoent_do_not_wait": 2,
+        "initial_observed_identity_mismatch_is_preserved_without_waiting": 2,
+        "initial_other_proc_enoent_or_matching_error_text_does_not_wait": 2
+      },
+      "log": {
+        "path": "/tmp/hia-runtime-ci-terminal-b97a4df5-v1/original7ae-job-145366723454.log",
+        "bytes": 1283385,
+        "sha256": "a4eb7aebae381f3565c8d696d0b1614552efe5104aa28d0981aec6fd527ec57f"
+      }
+    },
+    {
+      "job_id": 145366723784,
+      "run_id": 47426050092,
+      "whole_job_passed": true,
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout exact source HEAD",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify checked-out source identity",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Local qualification guard regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Format",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check all targets",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check all targets without remote filesystem",
+          "conclusion": "success"
+        },
+        {
+          "name": "Clippy",
+          "conclusion": "success"
+        },
+        {
+          "name": "Clippy without remote filesystem",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pinned nextest",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install integration test tools",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test in isolated processes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Descriptor-relative file safety",
+          "conclusion": "success"
+        },
+        {
+          "name": "Frozen REA local mapping checks",
+          "conclusion": "success"
+        },
+        {
+          "name": "REA qualification evidence regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Control-plane regression",
+          "conclusion": "success"
+        },
+        {
+          "name": "X230 qualification evidence regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Unbounded ingress and collector regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test without remote filesystem in isolated processes",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release JavaScript MCP cancellation and recovery",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain JavaScript cancellation evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release binary REA parser and Linux syscall-denial smoke",
+          "conclusion": "success"
+        },
+        {
+          "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+          "conclusion": "success"
+        },
+        {
+          "name": "Retain independent static ZIP fixtures and result",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout exact source HEAD",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "summary_lines": [
+        "2026-12-04T22:04:50.0996587Z      Summary [ 225.435s] 2706 tests run: 2706 passed, 44 skipped",
+        "2026-12-04T22:34:27.3482734Z      Summary [ 220.241s] 2664 tests run: 2664 passed, 32 skipped"
+      ],
+      "postspawn_cases_per_profile": 19,
+      "postspawn_profiles": 2,
+      "postspawn_passes_by_test": {
+        "empty_argv_readiness_checks_cancellation_after_an_otherwise_matching_observation": 2,
+        "empty_argv_readiness_does_not_accept_a_late_matching_observation": 2,
+        "empty_argv_readiness_does_not_retry_any_proc_errno": 2,
+        "empty_argv_readiness_rejects_a_mismatch_even_when_the_same_child_exits": 2,
+        "empty_argv_readiness_rejects_every_identity_contradiction_without_another_sample": 2,
+        "empty_argv_readiness_requires_exact_match_before_identity_is_stored": 2,
+        "empty_argv_readiness_requires_original_pidfd_and_exact_entry_identity": 2,
+        "empty_argv_readiness_respects_original_deadline_and_retains_activity_until_reap": 2,
+        "empty_argv_readiness_serializes_reaping_and_never_reads_proc_after_terminal": 2,
+        "initial_executable_enoent_never_approves_a_live_child_at_deadline": 2,
+        "initial_executable_enoent_observes_original_failed_terminal": 2,
+        "initial_executable_enoent_observes_original_successful_terminal": 2,
+        "initial_executable_enoent_requires_the_original_pidfd_and_pid": 2,
+        "initial_executable_enoent_respects_an_already_expired_deadline": 2,
+        "initial_executable_enoent_responds_to_original_pool_stop": 2,
+        "initial_executable_enoent_responds_to_original_request_cancel": 2,
+        "initial_executable_errors_other_than_tagged_enoent_do_not_wait": 2,
+        "initial_observed_identity_mismatch_is_preserved_without_waiting": 2,
+        "initial_other_proc_enoent_or_matching_error_text_does_not_wait": 2
+      },
+      "log": {
+        "path": "/tmp/hia-runtime-ci-terminal-b97a4df5-v1/original7ae-job-145366723784.log",
+        "bytes": 1301532,
+        "sha256": "18b457556a3252da633fb1af8753522f0e5fd159fc2bc9fcfc94997f7d064069"
+      }
+    }
+  ],
+  "pr_head_job_id": 145366723784,
+  "pr_head_complete": true,
+  "native_common_or_installed_qualified": false,
+  "successor503_or_later_qualified": false,
+  "old_failures_and_unknown_preserved": true,
+  "observed_at": "2026-12-04T22:49:50.307Z",
+  "complete_three_original_jobs": true,
+  "qualification_granted_to_new6ed": false
+}

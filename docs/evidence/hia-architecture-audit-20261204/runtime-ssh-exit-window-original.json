@@ -1,0 +1,230 @@
+{
+  "schema": "hia.audit.ssh-exit-identity-window.v1",
+  "source": "0e3f835b5a537da7cc5f3525e76ea91007f980d8",
+  "tree": "f8f654fed90e0f3f4f1c4f22d8a150d1935ceda2",
+  "original_failure_job": "1a2420bee6a-e37d-aad9",
+  "diagnostic_job": "ai395:1a242572919-e37d-aedb",
+  "original_report": {
+    "bytes": 59901,
+    "sha256": "2142e95cb9a73e9fb63214cf81bc3457e20bc643bdf83bc4f218341596fb73e8"
+  },
+  "fixed_matrix": [
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 0,
+      "variant": "diagnostic",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 1,
+      "variant": "diagnostic",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 2,
+      "variant": "diagnostic",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 3,
+      "variant": "diagnostic",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 4,
+      "variant": "diagnostic",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 5,
+      "variant": "diagnostic",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 6,
+      "variant": "baseline",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 6,
+      "variant": "diagnostic",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 7,
+      "variant": "baseline",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    },
+    {
+      "pair": 7,
+      "variant": "diagnostic",
+      "test": "mcp::runtime::ssh::observation_pool::tests::isolated_helper",
+      "fixture": "many-hosts",
+      "timeout_seconds": 45,
+      "fixed_repetitions": 1
+    }
+  ],
+  "counts": {
+    "baseline": {
+      "passed": 6,
+      "failed": 2
+    },
+    "diagnostic": {
+      "passed": 6,
+      "failed": 2
+    }
+  },
+  "actual_original_refusal_events": [
+    {
+      "pair": 2,
+      "caller_tid": 2152791,
+      "capture_point": "original_refusal_before_cleanup",
+      "expected_argv_bytes": 1126,
+      "expected_ssh_inode": [
+        66306,
+        82183275
+      ],
+      "expected_uid": 1000,
+      "final_terminal": {
+        "Ok": false
+      },
+      "identity": null,
+      "initial_identity_errno": 2,
+      "initial_identity_error": "hia-audit proc exe metadata: No such file or directory (os error 2)",
+      "initial_terminal": 0,
+      "matches": false,
+      "pid": 2152814,
+      "pidfd_errno": null,
+      "pidfd_present": true,
+      "proof": false
+    },
+    {
+      "pair": 4,
+      "caller_tid": 2152943,
+      "capture_point": "original_refusal_before_cleanup",
+      "expected_argv_bytes": 1126,
+      "expected_ssh_inode": [
+        66306,
+        82183275
+      ],
+      "expected_uid": 1000,
+      "final_terminal": {
+        "Ok": false
+      },
+      "identity": null,
+      "initial_identity_errno": 2,
+      "initial_identity_error": "hia-audit proc exe metadata: No such file or directory (os error 2)",
+      "initial_terminal": 0,
+      "matches": false,
+      "pid": 2152968,
+      "pidfd_errno": null,
+      "pidfd_present": true,
+      "proof": false
+    }
+  ],
+  "bound_intent": {
+    "path": "/home/qq/.cache/hia-audit/runtime380-aad9-ssh-diagnostic-b97a4df5-v1/matrix-bound-intent.json",
+    "bytes": 6086,
+    "sha256": "2ea25c1b8ad5a2df43e2acc687830e7d63b3e7820aa561be67feebbee670e5a7",
+    "mode": 420,
+    "device": 66306,
+    "inode": 53124107
+  },
+  "case_binary_pins": {
+    "baseline": {
+      "path": "/home/qq/.cache/hia-audit/runtime380-aad9-ssh-causal-b97a4df5-v1/original-test-binary",
+      "bytes": 806985440,
+      "sha256": "694746923fa7648d6b00770bfed6c3596fbb6e6c25b5194d848bb61964436e1c",
+      "mode": 493,
+      "device": 66306,
+      "inode": 53123673
+    },
+    "diagnostic": {
+      "path": "/home/qq/.cache/hia-audit/runtime380-aad9-ssh-diagnostic-b97a4df5-v1/diagnostic-test-binary",
+      "bytes": 807637392,
+      "sha256": "4e65b306d12fc3c375798be44b5c21a27cb08d1a043e606f4060a64309b7b3f2",
+      "mode": 493,
+      "device": 66306,
+      "inode": 53124088
+    }
+  },
+  "qualification": false,
+  "behavioral_fix": false,
+  "kernel_teardown_phase_not_directly_observed": true,
+  "original_process_identity_guard_and_cleanup_preserved": true,
+  "no_more_repetitions_selected_after_outcomes": true
+}

@@ -1,0 +1,351 @@
+{
+  "schema": "hepta.audit.ndu-source-contract-closure-readonly.v1",
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "8b284fb584bf9c414b509a1511430e924aed9137",
+    "tree": "cbb035d88910457f1ad2f663ae0efc75ef462cf1"
+  },
+  "scope": {
+    "read_only_source_analysis": true,
+    "normal_author_executed": false,
+    "runtime_imported": false,
+    "native_executed": false,
+    "remote_requests": false,
+    "source_changes": false,
+    "git_mutations": false,
+    "new_qualification_granted": false
+  },
+  "conclusion": "The changed selfhost source requires an explicit current NDU rank source/construction profile and its complete downstream admission closure. Restoring the old selfhost only for package generation, disabling source checks, or copying an old qualification claim is not a valid current release.",
+  "original_failure": {
+    "producer": "cold_cost_review original c711 evidence; no new remote read by this reviewer",
+    "sequence": [
+      {
+        "label": "release-source-dependencies",
+        "returncode": 0
+      },
+      {
+        "label": "release-stage-recipes",
+        "returncode": 0
+      },
+      {
+        "label": "worker-native-authority",
+        "returncode": 1,
+        "elapsed_seconds": 5.338717628
+      }
+    ],
+    "location": {
+      "path": "tools/generate_hia_native_worker_sources.py",
+      "lines": [
+        14,
+        25,
+        35,
+        54
+      ],
+      "module_index_zero_based": 8,
+      "module": "tools.generate_hia_ndu_package_members"
+    },
+    "native_contract_step_reached": false,
+    "qualifier_replay": false
+  },
+  "contracts": {
+    "leaf": {
+      "path": "docs/HIA_NATIVE_NDU_EVALUATOR_BUILD.json",
+      "bytes": 5795,
+      "sha256": "9d04ec9fab8a0f0ce2d467a951793fc92a890baae8cae985ab9cbfe7476b89a2",
+      "git_blob": "d6f30799f9af0de0bd420870631055e9a6b14447",
+      "source_count": 11,
+      "contains_selfhost": false,
+      "historical_qualification_immutable": true
+    },
+    "rank": {
+      "path": "docs/HIA_NATIVE_NDU_RANK_BUILD.json",
+      "bytes": 17798,
+      "sha256": "d0a4b5d83dd0f6802728adf19cd4b2e2349af72416c894420e612cb1fdd232fd",
+      "git_blob": "713a4df805c80d37a7286312793b41b93be0eb9f",
+      "schema": "hepta.hia.ndu-rank-native-construction-records.v4",
+      "source_count": 89,
+      "selfhost_sha256": "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359",
+      "historical_compiler": {
+        "bytes": 813129,
+        "sha256": "494833999e25ac74ea6ad1de41235c01bfa036951f212604026cb8be686c78af"
+      },
+      "product_count": 5,
+      "rank_role_count": 21
+    },
+    "union_source_count": 89,
+    "leaf_subset_of_rank": true,
+    "conflicting_source_pins": 0,
+    "package_inventory_count": 99,
+    "package_inventory_split": {
+      "public_products": 8,
+      "whole_contracts": 2,
+      "source_files": 89
+    }
+  },
+  "verified_source_chain": [
+    {
+      "path": "tools/generate_hia_ndu_package_members.py",
+      "lines": [
+        29,
+        90
+      ],
+      "fact": "Both complete contract files must match their fixed hashes; all 89 actual current sources must match the merged map before authoring the 99-entry native policy."
+    },
+    {
+      "path": "tools/hia_ndu_package.py",
+      "lines": [
+        105,
+        140,
+        166,
+        204,
+        286,
+        360
+      ],
+      "fact": "Packages all current sources at hepta/_data/<source>; different already-staged bytes are refused. Production stages construct leaf and rank from current captured source kits, then compile the package policy and check compile receipt plus terminal source custody."
+    },
+    {
+      "path": "tools/hia_ndu_rank_release.py",
+      "lines": [
+        101,
+        162
+      ],
+      "fact": "Current rank stage checks every 89 source, source-kit compiler byte identity, two complete native pack calls, five products, twenty-one roles and terminal recaptures. It does not use a historical projected selfhost."
+    },
+    {
+      "path": "tools/hia_ndu_rank_release.py",
+      "lines": [
+        173,
+        243
+      ],
+      "fact": "Current stage18 recipe captures the complete current contract and its source map, compiles exact roles, uses source-kit construction, checks duplicate output equality and full product/role digests, rereads all inputs before all six current rank publications."
+    },
+    {
+      "path": "tools/hia_ndu_release_members.py",
+      "lines": [
+        18,
+        32,
+        134,
+        161
+      ],
+      "fact": "Deployment pins the complete rank/leaf contracts and all eight release products, checks package-owned captured sources and terminal inputs."
+    },
+    {
+      "path": "hepta/hia_ndu_rank_native.py",
+      "lines": [
+        19,
+        24,
+        235,
+        288
+      ],
+      "fact": "Installed runtime requires Linux x86_64, complete rank contract SHA/schema, exact installed-vs-captured contract equality, full product and source hashes, unchanged executable adapter and terminal physical readback."
+    },
+    {
+      "path": "tools/hia_ndu_evaluator_release.py",
+      "lines": [
+        1,
+        78
+      ],
+      "fact": "Leaf explicitly retains historical qualification while current construction evidence is separate; original 11 source and full output identities are checked, actual source-kit compiler must equal current compiler."
+    },
+    {
+      "path": "tools/generate_hia_selfhost_contract.py",
+      "lines": [
+        16,
+        24
+      ],
+      "fact": "Hosted support-contract writer refuses to overwrite a native source contract; use the normal native inventory/contract producer."
+    }
+  ],
+  "minimum_honest_successor_design": {
+    "status": "Proposed source design only, not authored or qualified.",
+    "historical": "Retain the complete old rank v4 contract and every original receipt under an explicitly historical identity; retain the complete leaf contract unchanged if its existing exact current reconstruction checks succeed.",
+    "current_descriptor": "Introduce an explicit current rank source/construction-expectation profile for the actual changed 89-source domain. Preserve original product and role full pins as expected outputs until real reconstruction observes them. Do not carry the old current_construction compiler as a new measurement. Bind the historical reference and current source identity separately.",
+    "direct_consumer_edits": [
+      {
+        "path": "tools/generate_hia_ndu_package_members.py",
+        "reason": "independent fixed whole-rank SHA; author must bind the complete new descriptor"
+      },
+      {
+        "path": "tools/hia_ndu_package.py",
+        "reason": "independent fixed whole-rank SHA and current package source frame"
+      },
+      {
+        "path": "tools/hia_ndu_release_members.py",
+        "reason": "independent fixed whole-rank SHA for actual product installation"
+      },
+      {
+        "path": "hepta/hia_ndu_rank_native.py",
+        "reason": "independent complete installed contract SHA/schema and current-source admission"
+      },
+      {
+        "path": "tools/hia_ndu_rank_release.py",
+        "reason": "explicit current profile admission while keeping actual source, compiler-kit, products, roles and terminal checks"
+      }
+    ],
+    "normal_generated_outputs": [
+      {
+        "path": "examples/hia_bootstrap/ndu_package_members.hepta",
+        "producer": "tools.generate_hia_ndu_package_members",
+        "purpose": "bind exact new descriptor and actual current source hashes"
+      },
+      {
+        "path": "examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd",
+        "producer": "tools.generate_hia_ndu_evaluator_recipe",
+        "purpose": "same existing stage18 leaf-plus-rank DAG; no duplicate catalog group"
+      },
+      {
+        "path": "normal Worker/source authority/contract derived outputs",
+        "producer": "unchanged normal prepare chain and native inventory/contract producer",
+        "purpose": "let declared generators derive and fully check the complete resulting source domain; no manual hash-only patch"
+      }
+    ],
+    "transitive_consumers_no_extra_copied_constant": [
+      "tools/qualify_hia_ndu_native_package.py imports tools.hia_ndu_package.CONTRACTS",
+      "tools/qualify_hia_ndu_native_wheel.py imports tools.hia_ndu_package.CONTRACTS",
+      "hepta/hia_ndu_native_policy.py uses hepta.hia_ndu_rank_native.CONTRACT_SHA256"
+    ],
+    "pending_source_scope": "This is the minimum proven direct closure in the exact files read. Final editing must inventory all actual changed files and all authority/contract references; no repository-wide text-search completeness is claimed.",
+    "qualification_sequence": [
+      "Pure source/contract controls preserve the complete historical reference, reject mixed old/new source maps, reject same-length or late replacements, and keep existing source/role/product limits.",
+      "Normal regeneration twice and complete source/manifest checks, including every unchanged authority rule; source-only PASS grants no compiler/native/installed qualification.",
+      "Independent exact-current native constructions check all 8 outputs, 5 rank products, 21 rank roles, full source-kit identity and terminal captures under original bounds.",
+      "Actual package policy and current installed component gates, including all source and product mutation refusals, default/prepared/persistent paths and cleanup; no inheritance from old 16+1 installed methods.",
+      "Matching exact-current whole cold, ordinary release, both public PEP517 build/install/source-rebuild cases and actual runtime MCP gates remain distinct qualification stages."
+    ],
+    "bootstrap_caveat": "The current descriptor can declare source identities and historical expected outputs without claiming a newly observed compiler. Actual constructor receipts must be generated later from the current compiler. If output bytes change, fail the original equality guards and investigate; do not silently widen expected outputs or copy old qualification."
+  },
+  "excluded_shortcuts": [
+    "Temporarily restoring old selfhost for package generation contradicts current source-kit compiler identity and package-owned source bytes.",
+    "Changing only a contract hash does not update source map, native package policy, stage18 recipe, installed runtime admission or provenance.",
+    "tools.build_hia_ndu_rank_components --observe-current still requires historical compiler SHA494833...; it only disables some historical output comparisons and reports passed:false.",
+    "tools.qualify_hia_ndu_rank_release retains historical compiler/prerequisite identities; do not repurpose that original fixture by replacing frozen pins.",
+    "Source-only generators, catalog construction and old component receipts do not grant matching whole-current cold/release/install qualification.",
+    "No skipped NDU generator, reduced source domain, removed readback, increased budget, or anonymous loader/Agent proof authoring is proposed."
+  ],
+  "historical_origin": {
+    "commit": "3aa6f770aea94a0d570b83838c038ad2ec99cce2",
+    "parent": "d45bd45658d8b9b1147683496750e9609c5be672",
+    "contract_git_blob_unchanged_at_f8b": true,
+    "readme": {
+      "path": "review-evidence/hia-ndu-native-rank-20261128-2ac5/README.md",
+      "sha256": "5f7ff02376426f64152ff56f49f0dfddac4d6db70ef19342cb53c7896fcb3f3b",
+      "scope": "Historical documentation explicitly separates actual component/default/construction/install receipts from whole-current integration; the file is read at its original commit, not falsely attributed to F8b."
+    },
+    "construction": {
+      "path": "review-evidence/hia-ndu-native-rank-20261128-2ac5/selected-reports/qualification/rank-sha-current-default-v8/construction.json",
+      "bytes": 1450,
+      "sha256": "b48f49f150eb656c9b3b504f97d537396a6e1898a1400f7b2c6110963131fded",
+      "scope": "Original compiler813129/494833 and exact contract17798/d0a4; not a result for new8055."
+    }
+  },
+  "coverage_limitations": [
+    "Only exact source file reads and original fixed evidence described here were analyzed; no current product was executed.",
+    "GitHub code search returns only default-branch indexed results, returned zero, and was not treated as absence of consumers in F8b.",
+    "The historical evidence paths are absent at F8b and were retrieved at origin3aa6; both original failed path reads are retained in tool records.",
+    "New descriptor shape, exact final changed-file inventory and fresh original qualification are still unimplemented."
+  ],
+  "source_files": {
+    "tools/generate_hia_ndu_package_members.py": {
+      "bytes": 14298,
+      "sha256": "957cf114114defbeb40ba23d23a16bdb2a51abe7b1b14a019f639fbd9ba54948",
+      "git_blob": "06c92f26482c844c1b4d1ae6230f13e65cfb0c8a",
+      "mode": 420
+    },
+    "tools/hia_ndu_package.py": {
+      "bytes": 17805,
+      "sha256": "f75a6a36de5a8813e314957dcfecb33b4c8d21a55d6297f83ba8d0f7eccd52bf",
+      "git_blob": "1657911d4a4630dff025ed62d01325abef5a664c",
+      "mode": 420
+    },
+    "tools/hia_ndu_release_members.py": {
+      "bytes": 11563,
+      "sha256": "d885e23c1efe7e2c85624ae9bee378a114cf875fc6611a8f0fc380815e9df7f5",
+      "git_blob": "8ca9b2389ba1d1ab048f6818f3022790095e4677",
+      "mode": 420
+    },
+    "tools/hia_ndu_rank_release.py": {
+      "bytes": 15123,
+      "sha256": "355a30ac7777e11598be7921859a4a9a0026637a870c0df0c11226c1205909c8",
+      "git_blob": "ab5e64d15a652fb729facab6a7ad23e51ead786f",
+      "mode": 420
+    },
+    "tools/hia_ndu_evaluator_release.py": {
+      "bytes": 4255,
+      "sha256": "ba913c64472172b13818b24604a74d9924916369842251436eb7b43f13e323b9",
+      "git_blob": "01beb5844790aeef05f06960d8964825fdbb4859",
+      "mode": 420
+    },
+    "hepta/hia_ndu_rank_native.py": {
+      "bytes": 17233,
+      "sha256": "be745c4ef401f78674a2ab1453ab8385595b5ca64138f7c5faad0261c3c623f5",
+      "git_blob": "4254c154e2402bb39f9ea0f36c7deb03e2ed9a2b",
+      "mode": 420
+    },
+    "hepta/hia_ndu_native_policy.py": {
+      "bytes": 9491,
+      "sha256": "5102db32159d6383dee34135a25418dfee0511b84bd480d286e450895f616d2a",
+      "git_blob": "6dd1ff681f109072feabfa15e364f773a99ac4e0",
+      "mode": 420
+    },
+    "tools/generate_hia_ndu_evaluator_recipe.py": {
+      "bytes": 2968,
+      "sha256": "42b9c56caecb36cfde3e429eb2f33e10db6f33ecc5b85dd1557b516b411a22bc",
+      "git_blob": "06e407cab0376d37348886320a0a71623e1dccbb",
+      "mode": 420
+    },
+    "tools/generate_hia_native_worker_sources.py": {
+      "bytes": 3102,
+      "sha256": "9e6987a23b27b0372cdd518452481419c72f0ce7c2fa5d3d0f60f0b9fa24b23b",
+      "git_blob": "7a88ef4897732f13193f21efe00a5199f1e0ee79",
+      "mode": 420
+    },
+    "tools/hia_native_cold_prepare.py": {
+      "bytes": 12785,
+      "sha256": "586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf",
+      "git_blob": "b60ffc8c6825687fa4bc96a1fdc24b5fde5c9f5c",
+      "mode": 420
+    },
+    "tools/hia_native_front_word_c2_prepare.py": {
+      "bytes": 4885,
+      "sha256": "dc0220f98833d234d9bf744efd465e9c20ebdcbfc283a3acd5692642aa1e64c1",
+      "git_blob": "6520a1fa60e20684a47f4c3b9d480837a6f76f27",
+      "mode": 420
+    },
+    "tools/qualify_hia_ndu_native_package.py": {
+      "bytes": 11698,
+      "sha256": "61d5efc56c740330915ff74dac6d7a2793b92b048d366b48f1cf421b55a02c22",
+      "git_blob": "ff5891e100687f2ef4bbc289da466f985241f60f",
+      "mode": 420
+    },
+    "tools/qualify_hia_ndu_native_wheel.py": {
+      "bytes": 16702,
+      "sha256": "863b650a9869c7c11b43d46ad052f35744cdc0e14007e2e0fa014941320b0ba8",
+      "git_blob": "3d70366f57d06a3dca4cf2b69a7e6543d17c928c",
+      "mode": 420
+    },
+    "tools/qualify_hia_ndu_rank_installed.py": {
+      "bytes": 14101,
+      "sha256": "56de448d95de67338e9183ff8efcc6d017f2fc53467c0c7646e20b3f077cc204",
+      "git_blob": "a0192bae330734df6feee75029932bb97e847dfd",
+      "mode": 420
+    },
+    "tools/qualify_hia_ndu_rank_release.py": {
+      "bytes": 14597,
+      "sha256": "ddb648d60598fda837a5f05f77078ccc657f7f1043937e5f48bf84809a7cbc4c",
+      "git_blob": "f8c80083688dc83279e443551440cbf6160250ab",
+      "mode": 420
+    },
+    "tools/build_hia_ndu_rank_components.py": {
+      "bytes": 10770,
+      "sha256": "727f8fc7e9499d675d60e13ff14d1a8b4b96e087cb09dddb60c2a595e8ef397d",
+      "git_blob": "86592bf3032f8c38a101987cc9c9c3f6922bd6ab",
+      "mode": 420
+    },
+    "tools/generate_hia_selfhost_contract.py": {
+      "bytes": 1556,
+      "sha256": "8bba0d916854d169955f54bd23b23bf8ccecf09c55cbd73895578e3dd47b2a99",
+      "git_blob": "f6da215967fe8ee310778fb4a89ab92213a53724",
+      "mode": 420
+    }
+  }
+}
