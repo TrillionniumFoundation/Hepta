@@ -90,14 +90,37 @@ historical primitive's ownership rule was not relaxed. The final empty-stream
 controls own short Python children and read their actual files, and explicitly
 do not mint a TerminalCallerMeasurement or a real submission capability.
 
-The local raw logs became inaccessible with the executor. They are not
-recreated or assigned new hashes here. The two previously reviewed submission
-source/test snapshots were reconstructed from complete tool messages and their
-known SHA256 values were independently matched on ai395. The later source
-additions were restored from complete edit messages and compiled as Python.
-See the recovery status file for the exact source identities. New remote
-control executions, when retained, are separate observations of the restored
-source, never replacements for the inaccessible logs.
+The local raw logs became temporarily inaccessible when the executor
+disconnected. The replacement executor retained the scratch evidence directory,
+so all six original logs were subsequently read in full and preserved under
+prior-cloud. The working source tree in /dev/shm was lost. The two previously
+reviewed submission source/test snapshots were reconstructed from complete tool
+messages and matched their known SHA256 values on ai395. The later additions
+were restored from complete edit messages and compiled as Python.
+
+New ai395 execution retained its own initial failure: five of thirty consumer
+controls refused because the supervisor's umask 077 materialized Git source
+files as 0600 while the frozen source closure requires the declared 0644/0755
+modes. Source bytes and production checks were unchanged. After restoring those
+Git-declared modes in the private checkout, all thirty controls passed in
+0.161 seconds. Eight unchanged freeze/cohort/budget controls passed separately
+in 0.016 seconds. These are new observations of the restored source.
+
+A separate real direct-child control on ai395 obtained an actual
+TerminalCallerMeasurement for a short Python caller that exited with code 7.
+Its original stdout and stderr were both zero-byte files. The unchanged
+historical validator reproduced its refusal, while the current reader consumed
+both actual files and preserved the 21,440,150 ns terminal observation. The
+current cost entry still refused an unqualified current submission capability.
+Complete original request, launch, terminal and raw stream files are retained.
+No actual study or parent capability was granted by this neutral control.
+
+The source and episode records are in
+[the current consumer evidence directory](../../docs/evidence/hia-current-consumers-20261205-7be5/).
+Prior logs are preserved as original files; no old result was reconstructed or
+relabeled as a new execution. The complete mode-preparation list remains on
+ai395; its retrieval status records the later MCP disconnect without claiming
+that unread remainder is present in this tree.
 
 ## Remaining integration
 

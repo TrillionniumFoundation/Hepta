@@ -1,0 +1,74 @@
+test_real_empty_stdout_stderr_remain_physical_originals_with_failed_cost (tests.test_hia_maintenance_current_consumers.CurrentCallerCostBoundaryControls.test_real_empty_stdout_stderr_remain_physical_originals_with_failed_cost) ... ERROR
+test_missing_original_empty_stream_is_not_invented_or_recreated (tests.test_hia_maintenance_current_consumers.CurrentCallerCostBoundaryControls.test_missing_original_empty_stream_is_not_invented_or_recreated) ... ERROR
+test_actual_wait_still_cannot_admit_an_unqualified_current_parent (tests.test_hia_maintenance_current_consumers.CurrentCallerCostBoundaryControls.test_actual_wait_still_cannot_admit_an_unqualified_current_parent) ... ERROR
+
+======================================================================
+ERROR: test_real_empty_stdout_stderr_remain_physical_originals_with_failed_cost (tests.test_hia_maintenance_current_consumers.CurrentCallerCostBoundaryControls.test_real_empty_stdout_stderr_remain_physical_originals_with_failed_cost)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/hia-p1-7be5b2c0120d/tests/test_hia_maintenance_current_consumers.py", line 169, in test_real_empty_stdout_stderr_remain_physical_originals_with_failed_cost
+    cap = self.real_empty_caller(code=7)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tests/test_hia_maintenance_current_consumers.py", line 159, in real_empty_caller
+    caller = costs.boundary.start_original_caller(namespace=namespace, episode_id="only-original",
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 430, in start_original_caller
+    "implementation": implementation, "observer": _proc_identity(os.getpid()), "clock": _clock(),
+                                                                                        ^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 133, in _clock
+    machine, unused = read_regular(Path("/etc/machine-id"), 4096)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 80, in read_regular
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 46, in require
+    raise MeasurementUnsettled("E_HIA_CALLER_MEASUREMENT: " + message)
+tools.hia_maintenance_caller_boundary.MeasurementUnsettled: E_HIA_CALLER_MEASUREMENT: complete bounded private or system regular file required
+
+======================================================================
+ERROR: test_missing_original_empty_stream_is_not_invented_or_recreated (tests.test_hia_maintenance_current_consumers.CurrentCallerCostBoundaryControls.test_missing_original_empty_stream_is_not_invented_or_recreated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/hia-p1-7be5b2c0120d/tests/test_hia_maintenance_current_consumers.py", line 185, in test_missing_original_empty_stream_is_not_invented_or_recreated
+    cap = self.real_empty_caller()
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tests/test_hia_maintenance_current_consumers.py", line 159, in real_empty_caller
+    caller = costs.boundary.start_original_caller(namespace=namespace, episode_id="only-original",
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 430, in start_original_caller
+    "implementation": implementation, "observer": _proc_identity(os.getpid()), "clock": _clock(),
+                                                                                        ^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 133, in _clock
+    machine, unused = read_regular(Path("/etc/machine-id"), 4096)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 80, in read_regular
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 46, in require
+    raise MeasurementUnsettled("E_HIA_CALLER_MEASUREMENT: " + message)
+tools.hia_maintenance_caller_boundary.MeasurementUnsettled: E_HIA_CALLER_MEASUREMENT: complete bounded private or system regular file required
+
+======================================================================
+ERROR: test_actual_wait_still_cannot_admit_an_unqualified_current_parent (tests.test_hia_maintenance_current_consumers.CurrentCallerCostBoundaryControls.test_actual_wait_still_cannot_admit_an_unqualified_current_parent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/hia-p1-7be5b2c0120d/tests/test_hia_maintenance_current_consumers.py", line 229, in test_actual_wait_still_cannot_admit_an_unqualified_current_parent
+    cap = self.real_empty_caller()
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tests/test_hia_maintenance_current_consumers.py", line 159, in real_empty_caller
+    caller = costs.boundary.start_original_caller(namespace=namespace, episode_id="only-original",
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 430, in start_original_caller
+    "implementation": implementation, "observer": _proc_identity(os.getpid()), "clock": _clock(),
+                                                                                        ^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 133, in _clock
+    machine, unused = read_regular(Path("/etc/machine-id"), 4096)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 80, in read_regular
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+  File "/dev/shm/hia-p1-7be5b2c0120d/tools/hia_maintenance_caller_boundary.py", line 46, in require
+    raise MeasurementUnsettled("E_HIA_CALLER_MEASUREMENT: " + message)
+tools.hia_maintenance_caller_boundary.MeasurementUnsettled: E_HIA_CALLER_MEASUREMENT: complete bounded private or system regular file required
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.138s
+
+FAILED (errors=3)
