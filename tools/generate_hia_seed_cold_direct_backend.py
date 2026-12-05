@@ -1,8 +1,10 @@
 """Author the direct-register successor of the private cold SHA compiler.
 
 The complete predecessor stays available. This profile retains its admission,
-resource bounds, scalar widths, traps and control-flow semantics. Nine physical
-registers carry dirty scalar values until an original boundary requires a spill.
+resource bounds, scalar widths, traps and control-flow semantics. Ten physical
+registers carry live dirty scalar values. Constants are materialized at first
+use or a proven live boundary; each block boundary is analyzed at its own
+instruction, and predecessor materialization remains outside a backedge target.
 Every select operand uses the same live cache. Nonvolatile registers are saved
 and restored by the original SysV entry and the workspace remains one MiB.
 
@@ -20,7 +22,7 @@ from tools.generate_hia_worker_config_json import document
 from hepta.hia_agent_assembly import render_assembly
 
 PARENT_SHA256 = "26f0cdfdd12c92a13aeeda92c5a090af32a93705fa40ad0869bdebc0aba464df"
-PROGRAM_SHA256 = "690ec8d0cbff28d1ac1bb0ba3048d6f14b709be6dc22eabf751d50feffc384c0"
+PROGRAM_SHA256 = '685fc36fc8ad8e767fbf8dee634052098f7247112486b1b61a7685766884a062'
 SOURCE = "examples/hia_bootstrap/seed_cold_direct_backend.hepta"
 
 CHANGED = ('generate', 'public_entry', 'instruction', 'scalar', 'resource', 'scalar_cache_reset', 'resource_fixed_access', 'extra_cache_clear', 'extra_cache_forget', 'extra_cached_load', 'extra_cache_assign', 'direct_read', 'direct_choose', 'direct_scalar')
@@ -29,16 +31,23 @@ FUNCTION_ORDER = ('seed_cold_sha_backend', 'header', 'boundary', 'boundaries', '
 REPLACEMENT_PROGRAM = r"""
 def generate(s: readbuf, o: mutbuf, w: mutbuf) -> u64:
     put(w, 835072, 0)
+    put(w, 835104, 1)
+    put(w, 835112, 0)
+    put(w, 835008, 0)
+    constant_slot = 0
+    while constant_slot < get(w, 56):
+        put(w, 840000 + constant_slot * 16, 0)
+        constant_slot = constant_slot + 1
     put(w, 0, 0)
     put(w, 16, 0)
     put(w, 24, 0)
     mark_shift_entries(s, w)
     dead_store_clear(s, w)
     cache_index = 0
-    while cache_index < 9:
+    while cache_index < 10:
         put(w, 834008 + cache_index * 32, 0)
         cache_index = cache_index + 1
-    scalar_cache_reset(o, w)
+    scalar_cache_reset(s, o, w)
     public_entry(o, w)
     at = get(w, 40)
     owner = 0
@@ -48,8 +57,9 @@ def generate(s: readbuf, o: mutbuf, w: mutbuf) -> u64:
         if at == get(w, 272 + owner * 32):
             put(w, 264 + owner * 32, get(w, 0))
             function_entry(o, w, get(w, 256 + owner * 32))
+        put(w, 835008, at)
         if get(w, 8192 + (at - get(w, 40) >> 6) * 8) != 0:
-            scalar_cache_reset(o, w)
+            scalar_cache_reset(s, o, w)
         position = get(w, 0)
         instruction(s, o, w, at)
         put(w, 8192 + (at - get(w, 40) >> 6) * 8, position)
@@ -59,7 +69,8 @@ def generate(s: readbuf, o: mutbuf, w: mutbuf) -> u64:
     return 0
 
 def public_entry(o: mutbuf, w: mutbuf) -> u64:
-    prologue(o, w, 144)
+    prologue(o, w, 160)
+    save(o, w, 3, 5, 0 - 144)
     save(o, w, 12, 5, 0 - 112)
     save(o, w, 13, 5, 0 - 120)
     save(o, w, 14, 5, 0 - 128)
@@ -84,12 +95,14 @@ def public_entry(o: mutbuf, w: mutbuf) -> u64:
     load(o, w, 13, 5, 0 - 120)
     load(o, w, 14, 5, 0 - 128)
     load(o, w, 15, 5, 0 - 136)
+    load(o, w, 3, 5, 0 - 144)
     normalize(o, w, 32)
     enc(o, w, 31, 0, 0, 0, 0, 0)
     enc(o, w, 30, 0, 0, 0, 0, 0)
     return 0
 
 def instruction(s: readbuf, o: mutbuf, w: mutbuf, at: u64) -> u64:
+    put(w, 835008, at)
     op = word(s, at)
     if op > 27 and op != 32:
         if op == 38:
@@ -98,19 +111,35 @@ def instruction(s: readbuf, o: mutbuf, w: mutbuf, at: u64) -> u64:
                 put(w, 232, 0)
                 put(w, 835008, at)
             else:
-                scalar_cache_reset(o, w)
+                scalar_cache_reset(s, o, w)
         else:
-            scalar_cache_reset(o, w)
+            scalar_cache_reset(s, o, w)
     if op <= 27:
-        scalar(s, o, w, at, op)
+        if op == 25 and get(w, 840000 + word(s, at + 16) * 16) == get(w, 835104):
+            constant_value = get(w, 840008 + word(s, at + 16) * 16)
+            if word(s, at + 40) < 64:
+                constant_value = constant_value & (1 << word(s, at + 40)) - 1
+            put(w, 840008 + word(s, at + 8) * 16, constant_value)
+            put(w, 840000 + word(s, at + 8) * 16, get(w, 835104))
+            put(w, 835112, 1)
+            extra_cache_forget(w, word(s, at + 8))
+            if get(w, 216) != 0 and get(w, 208) == word(s, at + 8):
+                put(w, 216, 0)
+            if get(w, 232) != 0 and get(w, 224) == word(s, at + 8):
+                put(w, 232, 0)
+        else:
+            scalar(s, o, w, at, op)
+            put(w, 840000 + word(s, at + 8) * 16, 0)
     elif op == 32:
+        put(w, 840008 + word(s, at + 8) * 16, word(s, at + 16))
+        put(w, 840000 + word(s, at + 8) * 16, get(w, 835104))
+        put(w, 835112, 1)
         extra_cache_forget(w, word(s, at + 8))
-        immediate(o, w, 1, word(s, at + 16))
-        extra_cache_assign(s, o, w, 1, word(s, at + 8), 1)
-        put(w, 224, word(s, at + 8))
-        put(w, 232, 1)
         if get(w, 216) != 0 and get(w, 208) == word(s, at + 8):
             put(w, 216, 0)
+        if get(w, 232) != 0 and get(w, 224) == word(s, at + 8):
+            put(w, 232, 0)
+        return 0
     elif op == 33:
         stage(s, o, w, word(s, at + 16), word(s, at + 24))
         address(o, w, 7, 5, get(w, 96))
@@ -137,6 +166,10 @@ def instruction(s: readbuf, o: mutbuf, w: mutbuf, at: u64) -> u64:
         edge(s, o, w, word(s, at + 24))
     else:
         resource_fixed_access(s, o, w, at)
+        constant_output = 0
+        while constant_output < word(s, at + 40):
+            put(w, 840000 + word(s, word(s, at + 32) + constant_output * 8) * 16, 0)
+            constant_output = constant_output + 1
     return 0
 
 def scalar(s: readbuf, o: mutbuf, w: mutbuf, at: u64, op: u64) -> u64:
@@ -273,8 +306,30 @@ def resource(s: readbuf, o: mutbuf, w: mutbuf, at: u64) -> u64:
     extra_cache_assign(s, o, w, 0, word(s, word(s, at + 32)), 1)
     return 0
 
-def scalar_cache_reset(o: mutbuf, w: mutbuf) -> u64:
+def scalar_cache_reset(s: readbuf, o: mutbuf, w: mutbuf) -> u64:
     extra_cache_clear(o, w)
+    if get(w, 835112) == 1:
+        at = get(w, 835008)
+        low = get(w, 272)
+        high = get(w, 48)
+        owner = 0
+        while owner + 1 < get(w, 72):
+            boundary = get(w, 304 + owner * 32)
+            if boundary > at:
+                high = boundary
+                owner = get(w, 72)
+            else:
+                low = boundary
+                owner = owner + 1
+        constant_slot = 0
+        while constant_slot < get(w, 56):
+            if get(w, 840000 + constant_slot * 16) == get(w, 835104):
+                if dead_store_live(s, w, constant_slot, at, 4611686018427387904 | (get(w, 835104) << 12) + constant_slot + 1, 0, low, high) == 1:
+                    immediate(o, w, 0, get(w, 840008 + constant_slot * 16))
+                    value_save(o, w, 0, constant_slot)
+            constant_slot = constant_slot + 1
+    put(w, 835112, 0)
+    put(w, 835104, get(w, 835104) + 1)
     put(w, 216, 0)
     put(w, 232, 0)
     return 0
@@ -320,10 +375,10 @@ def resource_fixed_access(s: readbuf, o: mutbuf, w: mutbuf, at: u64) -> u64:
 
 def extra_cache_clear(o: mutbuf, w: mutbuf) -> u64:
     index = 0
-    while index < 9:
+    while index < 10:
         row = 834000 + index * 32
         if get(w, row + 8) == 1 and get(w, row + 24) == 1:
-            value_save(o, w, choose(index < 3, 8 + index, choose(index < 5, index + 3, index + 7)), get(w, row))
+            value_save(o, w, choose(index == 9, 3, choose(index < 3, 8 + index, choose(index < 5, index + 3, index + 7))), get(w, row))
         put(w, row + 8, 0)
         put(w, row + 24, 0)
         index = index + 1
@@ -332,7 +387,7 @@ def extra_cache_clear(o: mutbuf, w: mutbuf) -> u64:
 
 def extra_cache_forget(w: mutbuf, slot: u64) -> u64:
     index = 0
-    while index < 9:
+    while index < 10:
         row = 834000 + index * 32
         if get(w, row) == slot:
             put(w, row + 8, 0)
@@ -341,11 +396,14 @@ def extra_cache_forget(w: mutbuf, slot: u64) -> u64:
     return 0
 
 def extra_cached_load(s: readbuf, o: mutbuf, w: mutbuf, reg: u64, slot: u64) -> u64:
+    if get(w, 840000 + slot * 16) == get(w, 835104):
+        immediate(o, w, reg, get(w, 840008 + slot * 16))
+        return 0
     index = 0
-    while index < 9:
+    while index < 10:
         row = 834000 + index * 32
         if get(w, row + 8) == 1 and get(w, row) == slot:
-            enc(o, w, 2, reg, choose(index < 3, 8 + index, choose(index < 5, index + 3, index + 7)), 0, 0, 0)
+            enc(o, w, 2, reg, choose(index == 9, 3, choose(index < 3, 8 + index, choose(index < 5, index + 3, index + 7))), 0, 0, 0)
             put(w, 835000, get(w, 835000) + 1)
             put(w, row + 16, get(w, 835000))
             return 0
@@ -357,11 +415,11 @@ def extra_cache_assign(s: readbuf, o: mutbuf, w: mutbuf, reg: u64, slot: u64, di
     chosen = 0
     oldest = 18446744073709551615
     index = 0
-    while index < 9:
+    while index < 10:
         row = 834000 + index * 32
         if get(w, row + 8) == 0:
             chosen = index
-            index = 9
+            index = 10
         else:
             if get(w, row + 16) < oldest:
                 chosen = index
@@ -369,8 +427,21 @@ def extra_cache_assign(s: readbuf, o: mutbuf, w: mutbuf, reg: u64, slot: u64, di
             index = index + 1
     row = 834000 + chosen * 32
     if get(w, row + 8) == 1 and get(w, row + 24) == 1:
-        value_save(o, w, choose(chosen < 3, 8 + chosen, choose(chosen < 5, chosen + 3, chosen + 7)), get(w, row))
-    enc(o, w, 2, choose(chosen < 3, 8 + chosen, choose(chosen < 5, chosen + 3, chosen + 7)), reg, 0, 0, 0)
+        at = get(w, 835008)
+        low = get(w, 272)
+        high = get(w, 48)
+        owner = 0
+        while owner + 1 < get(w, 72):
+            boundary = get(w, 304 + owner * 32)
+            if boundary > at:
+                high = boundary
+                owner = get(w, 72)
+            else:
+                low = boundary
+                owner = owner + 1
+        if dead_store_live(s, w, get(w, row), at + 64, 9223372036854775808 | (at << 6) + chosen + 48, 0, low, high) == 1:
+            value_save(o, w, choose(chosen == 9, 3, choose(chosen < 3, 8 + chosen, choose(chosen < 5, chosen + 3, chosen + 7))), get(w, row))
+    enc(o, w, 2, choose(chosen == 9, 3, choose(chosen < 3, 8 + chosen, choose(chosen < 5, chosen + 3, chosen + 7))), reg, 0, 0, 0)
     put(w, row, slot)
     put(w, row + 8, 1)
     put(w, 835000, get(w, 835000) + 1)
@@ -379,23 +450,28 @@ def extra_cache_assign(s: readbuf, o: mutbuf, w: mutbuf, reg: u64, slot: u64, di
     return 0
 
 def direct_read(s: readbuf, o: mutbuf, w: mutbuf, slot: u64, scratch: u64) -> u64:
+    if get(w, 840000 + slot * 16) == get(w, 835104):
+        immediate(o, w, scratch, get(w, 840008 + slot * 16))
+        return scratch
     index = 0
-    while index < 9:
+    while index < 10:
         row = 834000 + index * 32
         if get(w, row + 8) == 1 and get(w, row) == slot:
             put(w, 835000, get(w, 835000) + 1)
             put(w, row + 16, get(w, 835000))
-            return choose(index < 3, 8 + index, choose(index < 5, index + 3, index + 7))
+            return choose(index == 9, 3, choose(index < 3, 8 + index, choose(index < 5, index + 3, index + 7)))
         index = index + 1
     value_load(o, w, scratch, slot)
     return scratch
 
 def direct_choose(s: readbuf, o: mutbuf, w: mutbuf, at: u64, left: u64, right: u64) -> u64:
+    low = get(w, 272)
+    high = get(w, 48)
     target = word(s, at + 8)
     chosen = 18446744073709551615
     skip = 0
     index = 0
-    while index < 9:
+    while index < 10:
         row = 834000 + index * 32
         if get(w, row + 8) == 1 and get(w, row) == target:
             chosen = index
@@ -414,7 +490,7 @@ def direct_choose(s: readbuf, o: mutbuf, w: mutbuf, at: u64, left: u64, right: u
                 low = boundary
                 owner = owner + 1
         index = 0
-        while index < 9 and chosen == 18446744073709551615:
+        while index < 10 and chosen == 18446744073709551615:
             row = 834000 + index * 32
             slot = get(w, row)
             if get(w, row + 8) == 1 and (slot == word(s, at + 16) or slot == word(s, at + 24)):
@@ -425,21 +501,22 @@ def direct_choose(s: readbuf, o: mutbuf, w: mutbuf, at: u64, left: u64, right: u
     if chosen == 18446744073709551615:
         index = 0
         oldest = 18446744073709551615
-        while index < 9:
+        while index < 10:
             row = 834000 + index * 32
-            physical = choose(index < 3, 8 + index, choose(index < 5, index + 3, index + 7))
+            physical = choose(index == 9, 3, choose(index < 3, 8 + index, choose(index < 5, index + 3, index + 7)))
             if get(w, row + 8) == 0:
                 chosen = index
-                index = 9
+                index = 10
             else:
                 if physical != left and physical != right and (get(w, row + 16) < oldest):
                     chosen = index
                     oldest = get(w, row + 16)
                 index = index + 1
     row = 834000 + chosen * 32
-    physical = choose(chosen < 3, 8 + chosen, choose(chosen < 5, chosen + 3, chosen + 7))
+    physical = choose(chosen == 9, 3, choose(chosen < 3, 8 + chosen, choose(chosen < 5, chosen + 3, chosen + 7)))
     if skip == 0 and get(w, row + 8) == 1 and (get(w, row + 24) == 1):
-        value_save(o, w, physical, get(w, row))
+        if dead_store_live(s, w, get(w, row), at + 64, 9223372036854775808 | (at << 6) + chosen + 16, 0, low, high) == 1:
+            value_save(o, w, physical, get(w, row))
     put(w, row, target)
     put(w, row + 8, 1)
     put(w, 835000, get(w, 835000) + 1)
@@ -450,42 +527,68 @@ def direct_choose(s: readbuf, o: mutbuf, w: mutbuf, at: u64, left: u64, right: u
 def direct_scalar(s: readbuf, o: mutbuf, w: mutbuf, at: u64, op: u64) -> u64:
     if op != 1 and op != 2 and (op != 3) and (op != 9) and (op != 10) and (op != 12) and (op != 13) and (op != 14):
         return 0
-    shift = 0
     width = word(s, at + 40)
+    known = 0
+    constant = 0
+    if get(w, 840000 + word(s, at + 24) * 16) == get(w, 835104):
+        known = 1
+        constant = get(w, 840008 + word(s, at + 24) * 16)
     if op == 9 or op == 10:
-        if at < get(w, 40) + 64 or get(w, 8192 + (at - get(w, 40) >> 6) * 8) != 0:
+        if at >= get(w, 40) + 64 and get(w, 8192 + (at - get(w, 40) >> 6) * 8) == 0:
+            if word(s, at - 64) == 32 and word(s, at - 56) == word(s, at + 24):
+                known = 1
+                constant = word(s, at - 48)
+        if known == 0 or constant >= width:
             return 0
-        if word(s, at - 64) != 32 or word(s, at - 56) != word(s, at + 24):
-            return 0
-        shift = word(s, at - 48)
-        if shift >= width:
-            return 0
+    mask32 = 0
+    immediate_kind = 0
+    if known == 1:
+        if op == 12 and constant == 4294967295 and (width >= 32):
+            mask32 = 1
+        if signed32(constant) == 1:
+            if op == 1 or op == 2 or op == 12 or (op == 13) or (op == 14):
+                immediate_kind = 1
+            elif op == 3:
+                immediate_kind = 2
     left = direct_read(s, o, w, word(s, at + 16), 0)
     right = 1
-    if op != 9 and op != 10:
+    if op != 9 and op != 10 and (mask32 == 0) and (immediate_kind == 0):
         right = direct_read(s, o, w, word(s, at + 24), 1)
     destination = direct_choose(s, o, w, at, left, right)
     if destination == right and left != right:
         enc(o, w, 2, 2, right, 0, 0, 0)
         right = 2
-    if destination != left:
+    if destination != left and mask32 == 0:
         enc(o, w, 2, destination, left, 0, 0, 0)
-    if op == 1:
+    if mask32 == 1:
+        if left >= 8 or destination >= 8:
+            emit(o, w, 64 | left >> 3 << 2 | destination >> 3)
+        emit(o, w, 137)
+        emit(o, w, 192 | (left & 7) << 3 | destination & 7)
+    elif immediate_kind != 0:
+        if immediate_kind == 1:
+            enc(o, w, 16, destination, 0, constant, choose(op == 1, 0, choose(op == 2, 3, choose(op == 12, 2, choose(op == 13, 1, 4)))), 0)
+        else:
+            emit(o, w, 72 | destination >> 3 << 2 | destination >> 3)
+            emit(o, w, 105)
+            emit(o, w, 192 | (destination & 7) << 3 | destination & 7)
+            little(o, w, constant, 4)
+    elif op == 1:
         enc(o, w, 9, destination, right, 0, 0, 0)
     elif op == 2:
         enc(o, w, 10, destination, right, 0, 0, 0)
     elif op == 3:
         enc(o, w, 18, destination, right, 0, 0, 0)
     elif op == 9 or op == 10:
-        enc(o, w, 17, destination, 0, shift, choose(op == 9, 0, 1), 0)
+        enc(o, w, 17, destination, 0, constant, choose(op == 9, 0, 1), 0)
     else:
         enc(o, w, op - 1, destination, right, 0, 0, 0)
-    if width == 32:
+    if width == 32 and mask32 == 0:
         if destination >= 8:
             emit(o, w, 69)
         emit(o, w, 137)
         emit(o, w, 192 | (destination & 7) << 3 | destination & 7)
-    elif width < 64:
+    elif width < 32:
         immediate(o, w, 11, (1 << width) - 1)
         enc(o, w, 11, destination, 11, 0, 0, 0)
     put(w, 216, 0)

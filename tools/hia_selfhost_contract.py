@@ -5920,3 +5920,12 @@ def validate_contract(root=ROOT):
     # constants and hosted constructor, but never calls this compatibility API.
     from tools.hia_release_contract import validate_release_contract
     return validate_release_contract(root)
+
+# Complete source controls for the cold register successor and literal CT36 inventory.
+SOURCE_FILES += (
+    'tests/fixtures/hia_cold_register_source_history_v1.json',
+    'tests/fixtures/hia_cold_transport_source_inventory_history_v1.json',
+    'tests/test_hia_cold_transport_source_inventory.py',
+    'tests/test_hia_seed_cold_register_backend.py',
+    'tools/hia_cold_register_source_history.py',
+)

@@ -1006,6 +1006,12 @@ SDIST_SUPPORT_FILES=tuple(dict.fromkeys(SDIST_SUPPORT_FILES))
 
 # Explicit successors; every prior resource and assertion remains present.
 SDIST_SUPPORT_FILES += (
+    'tests/fixtures/hia_cold_register_source_history_v1.json',
+    'tests/fixtures/hia_cold_transport_source_inventory_history_v1.json',
+    'tests/test_hia_cold_transport_source_inventory.py',
+    'tests/test_hia_seed_cold_register_backend.py',
+    'tools/hia_cold_register_source_history.py',
+
     'tests/fixtures/hia_cold_toolchain_profile_cache_history_v1.json',
     'docs/HIA_MCP_SEALED_CONFIG_BOOTSTRAP_V1.json',
     'examples/hia_bootstrap/mcp_service_sealed_config_bootstrap_v1.hepta',

@@ -812,6 +812,12 @@ def source_inventory(capture, contract, *, root=ROOT):
         return result
 
     hosted = set(names(one("SOURCE_FILES"), {"SOURCE_FILES"}))
+    for node in tree.body:
+        if (isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name)
+                and node.target.id == "SOURCE_FILES"):
+            require(isinstance(node.op, ast.Add),
+                    "literal additive source declaration required")
+            hosted.update(names(node.value, {"SOURCE_FILES"}))
     require(HOSTED_SOURCE_CONTRACT in hosted, "source declaration must bind itself")
     native = contract["source_identity"]["files"]
     require(type(native) is dict and native, "complete native source contract")

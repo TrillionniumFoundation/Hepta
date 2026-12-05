@@ -198,5 +198,16 @@ class DirectSourceAuthorityTests(unittest.TestCase):
             self.assertEqual((rows[name]["bytes"], rows[name]["sha256"]), expected)
 
 
+def load_tests(loader, tests, pattern):
+    from tools.hia_cold_register_source_history import predecessor_suite
+    from tests import test_hia_seed_cold_register_backend as current
+    return unittest.TestSuite([
+        predecessor_suite(loader, ROOT),
+        loader.loadTestsFromTestCase(DirectConstructionTests),
+        loader.loadTestsFromTestCase(DirectSourceAuthorityTests),
+        loader.loadTestsFromModule(current),
+    ])
+
+
 if __name__ == "__main__":
     unittest.main()
