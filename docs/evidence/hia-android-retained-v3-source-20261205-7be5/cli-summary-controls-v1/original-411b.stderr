@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/qq/hia-mobile-retained-v3-7be5-20261205/source/tools/qualify_hia_android_listener_retained_v3.py", line 264, in run
+    retained_v3=retained_reader.read_failed_v3(parent,observation,args.failed_gate,args.failed_owner,
+         texts[SOURCE_PATHS[5]],root/SOURCE_PATHS[5],gate,recovery,lan,reader,built,originals)
+  File "/home/qq/hia-mobile-retained-v3-7be5-20261205/source/tools/hia_android_retained_publication.py", line 148, in read_failed_v3
+    p.need(len(content_index) == FAILED_FILE_COUNT and sum(r["bytes"] for r in content_index.values()) == FAILED_TOTAL_BYTES
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and p.pin(p.canonical(content_index)) == FAILED_CONTENT_INDEX, "complete fixed 283-file failed prefix")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-mobile-retained-v3-7be5-20261205/source/tools/qualify_hia_android_listener_publication.py", line 61, in need
+    if not ok:raise ValueError(reason)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: complete fixed 283-file failed prefix
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/qq/hia-mobile-retained-v3-7be5-20261205/source/tools/qualify_hia_android_listener_retained_v3.py", line 389, in <module>
+    if __name__=="__main__":main()
+                            ~~~~^^
+  File "/home/qq/hia-mobile-retained-v3-7be5-20261205/source/tools/qualify_hia_android_listener_retained_v3.py", line 387, in main
+    run(parser.parse_args(argv))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-mobile-retained-v3-7be5-20261205/source/tools/qualify_hia_android_listener_retained_v3.py", line 372, in run
+    print(json.dumps({"status":gate.report["status"],"report":str(args.output/"RESULT.json"),
+          ^^^^
+NameError: name 'json' is not defined. Did you forget to import 'json'?
