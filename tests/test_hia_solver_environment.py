@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import csv
 from hashlib import sha256
+from importlib import metadata
 import importlib.util
 import io
 import json
@@ -31,6 +32,10 @@ class RecordedDistribution:
     def __init__(self, root):
         self.root = root
         self.records = {}
+        self.metadata_directory = root / ("z3_solver-" + self.version + ".dist-info")
+        self.metadata_directory.mkdir(parents=True)
+        (self.metadata_directory / "METADATA").write_text("Metadata-Version: 2.1\nName: z3-solver\nVersion: " + self.version + "\n")
+        self.metadata = metadata.PathDistribution(self.metadata_directory)
         suffix = "dll" if sys.platform in ("win32", "cygwin") else "dylib" if sys.platform == "darwin" else "so"
         self.library_name = "z3/lib/libz3." + suffix
         for name in ("z3/__init__.py", "z3/z3.py", "z3/z3core.py", "z3/z3types.py", "z3/z3consts.py"):
@@ -43,21 +48,16 @@ class RecordedDistribution:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
         self.records[name] = ("sha256=" + base64.urlsafe_b64encode(sha256(data).digest()).decode().rstrip("="), str(len(data)))
+        self.save_record()
 
     def locate_file(self, name):
         return self.root / name
 
-    @property
-    def files(self):
-        raise AssertionError("Distribution.files may omit missing payloads; read raw RECORD")
-
-    def read_text(self, name):
-        if name != "RECORD":
-            raise AssertionError(name)
+    def save_record(self):
         out = io.StringIO()
         writer = csv.writer(out, lineterminator="\n")
         writer.writerows((name, *values) for name, values in sorted(self.records.items()))
-        return out.getvalue()
+        (self.metadata_directory / "RECORD").write_text(out.getvalue())
 
     def module(self, *, library=None, version=environment.SOLVER_VERSION):
         native = SimpleNamespace(_name=str(library or self.locate_file(self.library_name)))
@@ -73,7 +73,7 @@ class SolverInstallationTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.distribution = RecordedDistribution(self.root / "package")
-        self.metadata = patch.object(environment.metadata, "distribution", return_value=self.distribution)
+        self.metadata = patch.object(environment.metadata, "distribution", return_value=self.distribution.metadata)
         self.metadata.start()
         self.addCleanup(self.metadata.stop)
 
@@ -85,7 +85,9 @@ class SolverInstallationTests(unittest.TestCase):
         return result
 
     def test_complete_raw_record_and_actual_loaded_library_are_bound(self):
-        with patch.object(environment.importlib, "import_module", return_value=self.distribution.module()):
+        with patch.object(environment.importlib, "import_module", return_value=self.distribution.module()), \
+                patch.object(metadata.PathDistribution, "read_text", side_effect=AssertionError("unbounded metadata read")), \
+                patch.object(metadata.PathDistribution, "files", new=property(lambda self: (_ for _ in ()).throw(AssertionError("filtered metadata inventory")))):
             result = environment.inspect_solver_installation()
         self.assertEqual(result["status"], "available")
         self.assertEqual(result["solver"]["library_sha256"], sha256(b"recorded native payload").hexdigest())
@@ -106,6 +108,7 @@ class SolverInstallationTests(unittest.TestCase):
 
     def test_deleted_native_record_does_not_make_missing_bundle_acceptable(self):
         del self.distribution.records[self.distribution.library_name]
+        self.distribution.save_record()
         self.failure("required_payload_unrecorded")
 
     def test_changed_native_bytes_do_not_match_valid_version_metadata(self):
@@ -150,13 +153,65 @@ class SolverInstallationTests(unittest.TestCase):
         self.assertEqual(before["catalog_sha256"], after["catalog_sha256"])
 
     def test_record_failure_is_reported_without_import_or_exception_escape(self):
-        with patch.object(self.distribution, "read_text", side_effect=OSError("unreadable")):
-            self.failure("installation_unavailable")
+        (self.distribution.metadata_directory / "RECORD").unlink()
+        with patch.object(environment.importlib, "import_module") as importer:
+            self.failure("payload_unavailable")
+        importer.assert_not_called()
 
     def test_record_changed_during_capture_is_not_a_valid_installation(self):
-        original = self.distribution.read_text("RECORD")
-        with patch.object(self.distribution, "read_text", side_effect=[original, original + "\n"]):
+        original = environment._read_file
+        record = self.distribution.metadata_directory / "RECORD"
+        def change_after_metadata(path, limit, observation):
+            result = original(path, limit, observation)
+            if path.name == "__init__.py":
+                record.write_bytes(record.read_bytes() + b"\n")
+            return result
+        with patch.object(environment, "_read_file", side_effect=change_after_metadata):
             self.failure("record_changed")
+
+    def test_oversized_record_is_rejected_before_read_or_binding_import(self):
+        record = self.distribution.metadata_directory / "RECORD"
+        with record.open("wb") as handle:
+            handle.truncate(environment.MAX_RECORD_BYTES + 1)
+        with patch.object(environment.importlib, "import_module") as importer:
+            self.failure("payload_bounds")
+        importer.assert_not_called()
+
+    def test_custom_distribution_and_noncanonical_metadata_are_rejected(self):
+        with patch.object(environment.metadata, "distribution", return_value=self.distribution):
+            self.failure("distribution_layout")
+        alternate = self.root / "different.dist-info"
+        alternate.mkdir()
+        with patch.object(environment.metadata, "distribution", return_value=metadata.PathDistribution(alternate)):
+            self.failure("distribution_layout")
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "POSIX FIFO support is required")
+    def test_record_and_metadata_fifos_fail_before_waiting_or_binding_import(self):
+        script = '''
+import json,sys
+from importlib import metadata
+from pathlib import Path
+from unittest.mock import patch
+from hepta.hia_solver_environment import inspect_solver_installation
+distribution=metadata.PathDistribution(Path(sys.argv[1]))
+with patch.object(metadata,"distribution",return_value=distribution):
+ result=inspect_solver_installation()
+print(json.dumps({"status":result["status"],"code":result["code"]}))
+'''
+        for name in ("RECORD", "METADATA"):
+            with self.subTest(name=name):
+                path = self.distribution.metadata_directory / name
+                original = path.read_bytes()
+                path.unlink()
+                os.mkfifo(path)
+                try:
+                    completed = subprocess.run([sys.executable, "-B", "-c", script, str(path.parent)],
+                        cwd=ROOT, text=True, capture_output=True, timeout=5)
+                finally:
+                    path.unlink()
+                    path.write_bytes(original)
+                self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+                self.assertEqual(json.loads(completed.stdout), {"status": "unavailable", "code": "payload_bounds"})
 
     @unittest.skipUnless(hasattr(os, "symlink"), "symlinks are required")
     def test_native_symlink_is_not_a_recorded_regular_payload(self):
@@ -218,6 +273,35 @@ else:
 
 @unittest.skipUnless(HAVE_SOLVER and NATIVE, "pinned Z3 and Linux x86-64 GNU ld are required")
 class ActualSolverInstallationTests(unittest.TestCase):
+    def test_guarded_proof_rejects_incomplete_bundle_before_loading_binding(self):
+        distribution = metadata.distribution("z3-solver")
+        with tempfile.TemporaryDirectory(prefix="hia-guarded-solver-broken-") as temporary:
+            folder = Path(temporary)
+            shutil.copytree(Path(distribution.locate_file("z3")), folder / "z3",
+                            ignore=shutil.ignore_patterns("lib", "__pycache__"))
+            (folder / "z3" / "lib").mkdir()
+            metadata_dir = folder / "z3_solver-4.15.4.0.dist-info"
+            metadata_dir.mkdir()
+            for name in ("METADATA", "WHEEL", "RECORD"):
+                (metadata_dir / name).write_text(distribution.read_text(name))
+            script = '''
+import json,sys
+sys.path.insert(0,sys.argv[1])
+from hepta.hia_guarded_optimization import propose_guarded_reduction,verify_guarded_optimization
+from tests.hia_artifact_session_fixture import checksum_program
+base=checksum_program("byte_sum")
+result=verify_guarded_optimization(base,propose_guarded_reduction(base,maximum=128))
+assert result["status"]=="unknown",result
+assert "E_HIA_SOLVER_ENVIRONMENT: payload_unavailable" in result["reason"],result
+assert result["obligations"]==[] and all(value is False for value in result["claims"].values()),result
+assert "z3" not in sys.modules,"incomplete binding was imported"
+print(json.dumps({"status":result["status"],"reason":result["reason"],"binding_imported":False}))
+'''
+            completed = subprocess.run([sys.executable, "-B", "-c", script, str(folder)],
+                cwd=ROOT, text=True, capture_output=True, timeout=15)
+            self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+            self.assertEqual(json.loads(completed.stdout)["status"], "unknown")
+
     def test_real_bundle_and_independent_native_proof(self):
         from hepta.hia_program import verify_program
         from hepta.hia_program_native import compile_program_machine, emit_program_machine

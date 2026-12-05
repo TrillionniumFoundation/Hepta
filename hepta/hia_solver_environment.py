@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import csv
+from email.parser import BytesParser
 from hashlib import sha256
 import importlib
 from importlib import metadata
@@ -28,6 +29,7 @@ DISTRIBUTION_VERSION = "4.15.4.0"
 SOLVER_VERSION = "4.15.4"
 MAX_FILE_BYTES = 128 * 1024 * 1024
 MAX_RECORD_BYTES = 1024 * 1024
+MAX_METADATA_BYTES = 1024 * 1024
 MAX_PACKAGE_BYTES = 256 * 1024 * 1024
 
 
@@ -63,21 +65,46 @@ def _read_file(path, limit, observation):
         _fail("payload_unavailable", "required solver payload cannot be read: " + type(error).__name__, observation)
 
 
-def _package_snapshot(observation):
+def _metadata_snapshot(observation):
     try:
         distribution = metadata.distribution("z3-solver")
     except metadata.PackageNotFoundError:
         _fail("distribution_missing", "install the declared verification extra", observation)
-    observation["distribution_version"] = distribution.version
-    if distribution.version != DISTRIBUTION_VERSION:
+    # The public read_text/version APIs may read an unbounded file or wait on a
+    # FIFO. This profile accepts the selected standard filesystem distribution
+    # only. CPython exposes its metadata path through _path; bind that path to
+    # the public package-root locator before opening any metadata ourselves.
+    if type(distribution) is not metadata.PathDistribution:
+        _fail("distribution_layout", "a standard filesystem wheel installation is required", observation)
+    directory = getattr(distribution, "_path", None)
+    root = distribution.locate_file("")
+    canonical = "z3_solver-" + DISTRIBUTION_VERSION + ".dist-info"
+    if not isinstance(directory, Path) or not isinstance(root, Path):
+        _fail("distribution_layout", "wheel metadata must use filesystem paths", observation)
+    if (directory.name != canonical or directory.is_symlink()
+            or directory.parent.resolve() != root.resolve()
+            or directory.resolve().parent != root.resolve()):
+        _fail("distribution_layout", "selected metadata is outside the canonical pinned wheel layout", observation)
+    raw_metadata = _read_file(directory / "METADATA", MAX_METADATA_BYTES, observation)
+    headers = BytesParser().parsebytes(raw_metadata, headersonly=True)
+    if headers.get_all("Name", []) != ["z3-solver"] or len(headers.get_all("Version", [])) != 1:
+        _fail("metadata_identity", "wheel metadata must identify exactly one z3-solver version", observation)
+    observation["distribution_version"] = headers["Version"]
+    observation["metadata_sha256"] = sha256(raw_metadata).hexdigest()
+    if headers["Version"] != DISTRIBUTION_VERSION:
         _fail("distribution_version", "z3-solver distribution is outside the pinned profile", observation)
-    raw_record = distribution.read_text("RECORD")
-    if not isinstance(raw_record, str) or not raw_record or len(raw_record.encode()) > MAX_RECORD_BYTES:
+    raw_record = _read_file(directory / "RECORD", MAX_RECORD_BYTES, observation)
+    if not raw_record:
         _fail("record_unavailable", "a bounded, complete wheel RECORD is required", observation)
-    observation["record_sha256"] = sha256(raw_record.encode()).hexdigest()
+    observation["record_sha256"] = sha256(raw_record).hexdigest()
+    return distribution, directory, raw_metadata, raw_record
+
+
+def _package_snapshot(observation):
+    distribution, directory, raw_metadata, raw_record = _metadata_snapshot(observation)
     try:
-        rows = list(csv.reader(io.StringIO(raw_record), strict=True))
-    except csv.Error:
+        rows = list(csv.reader(io.StringIO(raw_record.decode("utf-8")), strict=True))
+    except (csv.Error, UnicodeError):
         _fail("record_malformed", "wheel RECORD is not valid CSV", observation)
     if not rows or len(rows) > 2048:
         _fail("record_bounds", "wheel RECORD row count is outside the profile", observation)
@@ -130,8 +157,10 @@ def _package_snapshot(observation):
                       for path in package_root.rglob("*.py")}
     if actual_sources != set(binding_bytes):
         _fail("unrecorded_binding", "Python binding source inventory differs from wheel RECORD", observation)
-    if distribution.read_text("RECORD") != raw_record:
+    if _read_file(directory / "RECORD", MAX_RECORD_BYTES, observation) != raw_record:
         _fail("record_changed", "wheel RECORD changed during payload capture", observation)
+    if _read_file(directory / "METADATA", MAX_METADATA_BYTES, observation) != raw_metadata:
+        _fail("metadata_changed", "wheel METADATA changed during payload capture", observation)
     digest = sha256()
     for name, data in sorted(binding_bytes.items()):
         digest.update(name.removeprefix("z3/").encode() + b"\0" + data + b"\0")
