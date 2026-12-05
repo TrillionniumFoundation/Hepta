@@ -15,6 +15,125 @@ FIXTURE = 'tests/fixtures/hia_installed_resource_successors.json'
 FIXTURE_SHA256 = '1e67761e9fe72cdb4dba0c725de8b40ca980712406170d07a44358cf24b0319a'
 CURRENT_FIXTURE = 'tests/fixtures/hia_installed_resource_successors_v2.json'
 CURRENT_FIXTURE_SHA256 = '12f8de1c75026713cd2b4a2d46c972a5c3dee4fecb7192c220bf3506f505f2da'
+
+# Explicit current NDU input relation. The complete v2 fixture remains immutable;
+# these declarations grant no native-build, wheel, cold or behavioral evidence.
+NDU_COMPILER_SUCCESSOR = {
+    'schema': 'hepta.hia.installed-resource-ndu-compiler-successor.v1',
+    'predecessor_fixture_sha256': CURRENT_FIXTURE_SHA256,
+    'rank_contract': 'docs/HIA_NATIVE_NDU_RANK_BUILD.json',
+    'predecessor': {
+        'bytes': 17798,
+        'sha256': 'd0a4b5d83dd0f6802728adf19cd4b2e2349af72416c894420e612cb1fdd232fd',
+    },
+    'current': {
+        'bytes': 18096,
+        'sha256': 'd8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76',
+    },
+    'compiler_source': 'examples/hia_bootstrap/selfhost.hepta',
+    'previous_source_sha256': '4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359',
+    'current_source': {
+        'bytes': 474309,
+        'sha256': '658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e',
+    },
+    'compiler_image': {
+        'bytes': 645560,
+        'sha256': '0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2',
+    },
+    'resource_inventory_unchanged': True,
+    'historical_evidence_requalified': False,
+    'native_or_whole_wheel_qualification_claimed': False,
+}
+# Full predecessor bytes, retained so a clean checkout can independently replay
+# the declared relation. This is source evidence, never an executable artifact.
+_NDU_RANK_PREDECESSOR = (
+    'c-qCATW_Psk%sU6D}=fBO!|D-y)v>6Vr<}e6DK!|1<}V5V~JEq%FZOnf8VDljYLVbNeS4EZOm9C#j5VEdJo<G{o{*^i+63k+Ks>M'
+    '7W}>4ZEo9cxn8~dw~K%9-s8IuFYr?Rv>RJqu*SyVzx@32_Ocisc>P_D-KJbyS4wxMtnD?KWNfH@rV^A7KGqR(vo`A7o%Y@4+@qhP'
+    'I3LZs{a60;?wj8&udi=+rCyE2X0-LDZ;$1ovpJGT(yjYCtsW|?oRm?GcZ`p&`Jqc2Q$CO!VW*lZk7-*=NoA8#RB=8{<fgPA#^&fu'
+    'D3$Gz_&&Fhdh0ngXPm1#`mEBlzVo_mx>Zwcjmc`SYH%jyIYV(WA=4P!p2z=mwJ!Zw0?8|<jwH}akFk{zY%ku-n4Oy@*`lUP(MMmk'
+    'HjU8_uV)&mjA^3MgNe{KdefgJu)bQhPe-SpC3Wsd0@LM?N_5VX!0e4Fug+@<U|3cA)KOP6RGqQ-5MAhAmk>rQ*0iaLeVV}Tr}bj|'
+    't+c1bDhcra<BR(bzH7Ie%~<_>MPJ`6uZ}Nd(pH;%WE?KLWGT`-j4v%xF`;zbhttOTrgWV}*^rq=qfKBjOlUPx<SDe6%Ck!9>+7<V'
+    'l-}(}bMcVqdUH`${o-?q7yG>SZ{J>z&W{(n%jNds$-wTvb5(ZBAICz9bkWMyl?=yxes8_GE?3LHA0M=*Gg3TOzsUuiYo{EOqi(%v'
+    'ip9%iY8`@W%}uJRm1ezR$$AKhGVau($;?X&&&p@B{ITrDg6}^*_evitq2fo%$<H{3D!LBcvMshJnt14%6=jvv969Dh0;Sd#6g`xz'
+    'FGjI!_enfd$LERKtat0SzS_RPy8RqV<llbt)wloooid-N`1AXl@z>k2-93Ed*N-0=tB=doc=8QjAAAEr+t_YDzxCZ8l|6WCJ)ivI'
+    'Z@yFd>ARcq)5EX+;rW}pPdB4Ky!}0IKMeV1Gy0Ig>y0$UZX+%9IK$S&8cT7y_^7=t)hOfI40E{NJ^0YuwEQ$vqetbHTtf3EyP1^E'
+    '?%jQmb*Ch^Z{d#3*sgCkZAdnY%Vk-t`Yoef{jj+Ijt_PDxzhg+spf9=j^*oo02|Ip`0hJ?E?+xTD7o6Cd~<-jZg#XtnU>yxWUT_3'
+    '+8(W*RheOww{wI#eXw(?7@y|*y1qV|^W#^17+3S%{{sk6t4AqBX>e1UUrzVtw!%S+{kQyF!eGRVDK%XROgAiv>ImBysp4z`CGL}H'
+    '4PYK-xY}#)I`$G<Zq=LmjB_qY<Z^x0e<o?AQr5qm^ut$t;FVr>$C8fLPwlhKqoi3UQ<tpLwm^_MM%xLbQ%H8`*{jpBF|5>vG1EYz'
+    'Dm+KIzuvN{bJ>b;#A4glH~XBv7y9Vy2A!;S7l6W5A-9WXG{mo5EIXfA?v`Ww?-$EeA2(wquUw$OmaDS)^nNq0M%j)pd3U>ma7O2)'
+    'db_;pdk(uUyLP!;eS8nb_6wxjSl;Zm7awVo-NlpaKHTBQzI!(7tNq0O_kK7p+b|?^Aavx@GO9hB9+^}WjfFRqXezMG=P~ju#wOO>'
+    '4Wvj$bx_f!253CxQr&E^H(#48RM3-3c)9pCT4P=$vn$&lw#Tw*LF=g<MOHGwMsya@S)=M57889|?JNk;mP{A`Fs}upI}p~a8Tmvu'
+    'F6rQ2WV6x7QZXZV8%wK76OQk;EzSsa7TP&?Rq~`Yv`RK~CMa|lbIV?Z>8#Vv{c<WsLlfy`D&}Y^HP_(N><UKFx+BtSP^^)Q{Fo7<'
+    'K_OHvB47raCTgAhI-=Q6phx|3D%ranUuI&DuTQC=7CmF5r8UzNQVhXYK|G=xl(cuzsot_uaE|dxPlpD{bZj^=DH_$QkF1Y7mI_}S'
+    '-~_9|qtR6Mc$gAcG==;r8ZpF+IpZM42!_OGs{?u{$s#uU_~leA2FJeaqK!Y6%Cx3Vx<N~U6<bSDDrP`QE9SNUp_Y`2ZPmHEM0CPl'
+    'G;LfrTJ;m9lEAW;J+ui&fjvQ$7`2*ROA6u-G>jiezEH$jxSTSeP9{`F3^m(oB6571f~Fbzms1HbxcoAccvN=i#9-58?1c=RDbNc7'
+    'Do3Td3IKN|%{s6RRC45>p49MuDs8;a<(D&w)ZLMyO~*0;viR_@$hP2%O%~j+8h}%#blfaGu0zAs<uWQ06(H_7x~-_AL1mw)6h|Sx'
+    '%p@NzlmKWJTs2G7hsSb9jcn@hty7G@he$WlVS{c*qvzpUuOm+UZa2A}C=^7<5lGSMc+K{StYZC@M`?8`p_uBb8aQBsTho@M;q~Ga'
+    '<}@psyCTMPto&e3v=6WdU>(WjDAd}dv#f<1*_af|G%o8Q=#ov1wY2?|S?uH}h2}-asxj$)$~=WrrDE`$=@{xC#oC_mq{i4v*nxy2'
+    'BXr$hO|(}{4-<<5$h-xr2A$mprYmE^ZB(Y!6TJ)>A{CG1aujVLIC|3~!-4_dr~?$aPHCzfil>-SM8FhQBS|-_7Mn|^V!6Ght4~23'
+    'D)eYBN8z@BoFk$>U8~lk3zBN6Zt#Sv6`O;d2&tFqJKb%nf{jd>gBk0B$R~2K<|r{Ah1(8#($BGIJCT-17E}W)EgLpv_?SDzVQ>z}'
+    'mc$rC2WKquVF(<~6R8-*?;Oh|9ABayMhezd4VG1B0-8DGNQR19wW>prM&k=HhAl%@%w54qlC`V;1R>(q>5L<}97SCGA_Qs+Z9Q|C'
+    'bRa+GINQWYb+P`=DPfb07fikSn1C5GNUfCCPmyz=@{Z+l6zLRGVF_R86<)(-AWJ8!G;2w;HCkp?Y;rUR6e^L4!F1BoB>~B&;KgX8'
+    '>=7a|N1-kl%3&Z&iglp{E0a=Oqkg-!$(LCpHCzH}s%Sl0>C8#<*c~;oaP!eO{Lfy6Z`<X#mi?J`m*Zwv#Ibz9!@L)D{{C+3<o%&f'
+    'cz?es`{Bp?ZGb!fvzW^}A^(rhJ6>)3tKWX})#BT)zW?UWUoXD>k3TKG{_|JA`_ot7|Nak)|N7Hczx(Dl-~5{Qe*f)<zijv0b?+=#'
+    'T;cWFMntJ%(_C^0t?AIiy<w3vq^9tiBl|seF;3vaIcK1_{_e|jV*lamUw`x6*AGEU*9`<jb_0)j0+YZ^@5aIyN@t@}m(9HdOlMTN'
+    's-yGoD1f&Gx%0zD(BI1S4O8$dF@bfx-Z5k4=2zvTY)sa@g9`4$evbF8raBbuMasC`J3_$;N~anCU{DWb=X62a(B~}q47dedRfEo8'
+    '_)uOIb}_~D?;fM0cF{{hisCkF)|0XU-%2KMZ!sdsne0r{cjssG0?jj9jq0Hn^oi)O%?}?p>)TadtZ#P9YuRmB%*_~oACEb7&<$BR'
+    '#%R!F57cd7O7iq`4w@~^nXqg@c3%-+NDY)Ps>cQ6Fm&TBImn_fTDjTXZVoaD7VJQ~qP|m3@QqJMrD%{#*_&QUSJ4(vH7Y}q%#5)^'
+    'V6cS7yE*M!GP&!gr)dE5RpED_1m<2uRD^xJ;9P6688C(|*{We$*9!Rx43;jqSRx>ODh<hC^u_H8gt=NQSG%#neI6vB2HFudiC##s'
+    'GxXj&z>3<hNc&PkF)UTfc;^uzDF+lWEwN!8y>j7o3Eb}xJcbAAF{v3YK_7LBuMgSTD^(?wQLE8=UrHn+2#_MtjhV0*6gVi4W?vV6'
+    'yT1ByY#yVFDr&w>Otlg6ExkzF4KN*AAsyRY?-<2sn1L}=wV(#7-(n3RsMkg3wbfR-@-YFdr;g1y_(aihg~4}cN7cG%WoJ%CqhLWG'
+    '^g&B=P$f14l@$dALBDeOe_C&Tm{;qc9^=nE66=kqpscC=5M=kPhA6HFcxc$3YzMxErtlu$(X^MOLbKJUQ<%_J^D&n7&Zmk+gDTOd'
+    'Xo?7~1O$4dy70Zdq^L`s_$sX;1Qr->)3X=SjO|pc^=2$ezg}*)vfcC$7BkWie87qEv^9TQ9A@Baokp?arXYb{HOi($*_?n_;hTt)'
+    'tKy(egdIPYt6Mqn*o-+gV+AYzv^?x^?`f?VW`wF|uo;FHbnl@t#UPHfns_)T)<h3HRSJft3wb6$@D$g8`D0VA_NPIMC-co<tgpr^'
+    '>mwkF{V;?W8PAN))-!=}K7<6HvYHB;rcr|Y9a}=|jB^7Y#%#0TYZ?MSV7t1B6IBGpH!Ze|Wr#*G;N+*%;5{aJLPfyvK;t^)PQ<*2'
+    '^3{5^WV{DqF(pI!>ZfR)L3Q?+kO(#vk3*dzoi(0tV3pDJz9KKih{>QKoC>GHUf*7cB-%(}Ee??V{;c+3ty9&58E82|6dq%hl15C-'
+    '9%fan0-n9)J|j+0L%k_wh&|=5wTBnyYx20+jGMCAA92Z{&mqTR0C05{)i7k&APCCY2*@<oW7I*8p;Kl>w3|bS6)>}=!GMzb>ynT|'
+    'sgJyV`Ivy#SO%K`Yw!Y{fyb%Yv_dNQ8dklIOj)#mteTpI(MTVWUn4Ss`P3}jAMM>0{MC93pFYnZQ0y@bDjCn`MbssOJ;zD46f;YM'
+    'vCGwf?p69wPvet9fD{kv=A2%U!9MchYPtI1kXT~NtZp|#n>~Z7Xc<2m3lFGH3Y0F$E?PkwoEGylN1)wN^GsLmuSnqWNbxX%eHWt-'
+    'Fpfob$RJpVHh1|8t|fMGpv{DAKqiKcq{uCnHd_>x@%jYz*9IOFFho%WEE~yEVL3*~6CVwI5e}MD#?NYHSAYqcb|A=bmU3l)hN$Me'
+    '1TY{dnir!Fa^8ljOjS&RO1T+8t~S`a$=2#Xc`9R?HUod>>m1ZU_O|mO*UXvIe^Yjs3pooyR2;-s#ZXRN+#@B(aKuMD&<Ul5)sX`r'
+    'Ll-7&2jgzY3k&k6#5#4W+nKTNj>rxc;H9*prR4sJQF6Eo(L;i>(|+PF5Hz~eb%?oy^1?=YXi#=jEhOBAJ+}l7&+7J4`yhb^y61q$'
+    '$;=5hBWO%Jpo=?>ke>;bc2qPUlFNu~b+(kLaJf@yH{OuIi%F0Pz?)}ma|QUcDj?!WMMr=DPnGh(WI0yKYTPrkgt|AZOQ{{bb><{&'
+    'S%<Q@&*8Fc51_~w8!hE$r}fy*SVe-!QAlzzYivfND<>dq&6wSgQTHM7Uzi&CQ{Irk^KP)pjFud@=H-aApx^8qx{lFlcRfWAjaud0'
+    'hfWEZZgFr#Y%16~PAZV2DLg|1%oF1a14#hz`Jj*l0niz8rtET4vM;EL%A?~sSsFYiKG`R_lPpd)MZaC#3$gX#z_lFdB>FmQgbmWG'
+    'BJmN^u_#qs!CTebe1)qD?CY`_ri&QG4i0AjHBlFR)Z32->s}3FHyIJ@atSNIy>?E(2fIzNn@Kl%;6^S?(ICh#2N71Ms7fs1t75Ni'
+    'uj>=~@pzT&Y8u*GV8Bj~xn%J(!}3;8#}<O2NAcFAgG`xnFy3>e`}3=UKQA|GXrQt1RtV0hmBQ`E4*y}L5kxVv2#%jK&Vpvk_&k*V'
+    'RED;Io?bWdy{EcaZw^{sqcXf4DAH}k4AdSLn!aYN2^W)eNAcsY6~d3n2dZnuXM}1%0JOoY;@_e~*L{3G^OsVW+cFqb799E0HS~gI'
+    'O#*$Y)ZizY7sxHR@I)D+ICAR_U1~Z6RmK_N_lM|5td78n+>)x%A&0@X3Eb_kP_=>Sz+WSKtE1j?@dVbU(~L;3)T~&8b3@nVsxMau'
+    '#ZJ$*7AYxw#FT!Hkr$ZdVh}j4fIiJ5dlFn|1%jza1LGO-DDC7X!s9)mm(st=Sr=Gk(GLZa69i9fh$5t_93H2MvJBmqriTv9MN*`O'
+    '_E41EoM(r=S~o_1+dqzjS_@!?pA$*PeAWTwo7Pa$V2e{7(<w6%lw%SiET_Cu6OQ*jI*sW&d&VCxt?eDhi=OLzH58{2zCC3sdsfl>'
+    'K@45RTmY%bLF*wqoF&v|ixHBc?@-6Kyf%-|`@xSco8m>z!tn-QPrtLQa@k_48Ie9#u^3hZHiapoIYeb4MFei^fb`#(z>A5{v~*$R'
+    'dr^oToK_CeIG-b4v{|5!>Zksj?B2_ME8r8MVmilEj~6;WkL^Jjpyuq96IgBZtWL<aqxw|oli~=NE+QvQZOq&(=mgO)^B8VKx=UwI'
+    '|G~w>!$C7v{I6GF4sAXGw>quRO7qArM7_peAUp>Q&|PdJT2{e1iUq`}XIJ4<c?Zr+IRQaJ=2T+IC`b$)+Rnu(7k-^Z;=0J_v3oho'
+    'Wn_o}<_omJ`AaVMeh#84?1Ocsx~O{Lt0G8>x<b~Df^H~#B;^mRo^Md9%63#^z{Q}f>E}khS2gROR);fPk#Mv&dQHwx<rYE&&1yFV'
+    '#h8q^>CCjKgs_Wlgj%}-8StN=ls~`E4x=x|W^<@&1Wf>T02j?*(a$JL<kZYY0rl2}!FwuZ;k;f#mkoco04zWTp*`Q8!^>_9UN*{+'
+    '`IxsXylxzR(<Rx>2H@?GCDMwP2X0u9u-`ci=n^^R)Ne}V{?6Kgy7Y1w)}w4_A=-Pv(xMzQ2&;94-)gHRrO-=mMeeB^*Qpmd7z?b`'
+    'h;K^cSu+Ht!eg7n*~lIL;pGA|u}7JvI~T-cCM!GVq&W+HUy`7c>q(in6~^=B@HIvQjwQk~E){{AXe3~&TA^`4Mvvi?BPc`7>S?nL'
+    'uFEc5f~($^#O?LXK}Dcmo7^QB-9R@5OO3M6@PZ(~5K~^Og&2Lu?^rivQ`Te{Nx>f8pPRz{uGixJDS$)2m7?rpuo@*PgcZVGq)+Lg'
+    'M8ltY%&d}z762pKmM*qpzdWLN=KhKV@HrE>>Ep?91~Le51L;{^0|ln!N@osoy$htM2I#|$CiF+e0I@Jds&SN@t@3Y){;~{4!tTud'
+    'a|;LoovMjJVF7}}bwuM)KBYuW#OP{kRHCANZIX>|>f_ubHsh)A9+`47rmN7kvw`tYjjV+OkVY1yu8B7oxEVzy!=LgSHDO6zbm`o<'
+    '+i^Aa$I=IwD96Q4t_kF5RF&I=5CyJ^BKLbU>wSR)EZv4W&=3Rt@0|EN8~fR`zr8GSiZ{yj;{HL01K(rD$f&Q83Epy%J&z=F0n1yt'
+    '7o`+lr|Aw9r!tB+l%TJgv=Arf^Wk<?Znl@}gNb)`1VaT=S5^*=v>c;o6|lUWcDFInf5pf#n`IqX02~iybP8hW^Q-Ru)c=R&?nTYj'
+    'iLP`=8I!Y-M+{~Xcc0~IUMV)+-KKHfi3ty-B#$cWDVZj_Kke+n@9*8d?0Udn)6M8BGn%Ej(Q}GPDONU{3T2Shq#HaAQv*Su9yXyV'
+    'jDDK2oejSam%JBB9eBQ}8h)~Mw25-CiqFQ(5<&rF<=#%0LxCVSPkqzT%OgcBL=|hE9ggV@;q^iINI9W(hg>R4HL=KYw;}jJb%#6w'
+    'JwI^U@(fzZ;`*EHMO8e5B#_)2!kfd<qXT16@~{UC-*H4th1DI?ue-CYXob?0OSS>>*Rc;dSq)?QY31DY4dLxUc-cFT`0OHQO;Ynt'
+    'Te-iWTtWy$-FPWh-(<UAu5;m&2F#RglOyf)mbG^W;rBOzkQ-`XcEgmXQX*sz^@6J|C9g-L8EURb#t_5~##$&!F~`2uH-z^G;VoKQ'
+    '>Z$nNBDObFQ~)wKSYr$No-~w7Hje?^lqhFo+V1xO&|)U#H-rxd;k!^RQvi+9&`l}1wPzu9ujN8Fe}gnZ9&AY6K?@MX*k7}w@X8ry'
+    'Jx9XFgYY54oVLorNw>Cu<Z1wbk$ymh3^!zxTgx6$Ml8#zhf2z!i{w_>=ZBhJ7d{<?_k3Z9tunbix0>WQMT-cB`APtRF#U3A0l_63'
+    'tOoM{+W-q5q^c>tA$&fZeDJeqhmK45{DjF!Xj&8|q}nKR2hya`17(l?kV~%~5Cm_+Oik7F`tbS?^?>!bKRipgjD+)5)21FUyxuz}'
+    '50iCVF9uXL-o3-{%JVPLH@VM|&fj{uUA4=y`Zx{_TJh8r*<d(~7wc78vMT5_GQu0y#fr$8macl-J>XX5@IiY6E!1L9?J+(%Q`kRp'
+    'ceuC8YSL0D_?l%mH%-~kF8KYF<Ss#`1jUHQSp!fwe9#zTg*)rbY4@7YvduUSc3Dz#@EbnYLnK(ODO=eH4IQc+?WG9o*ZqMHYLmr~'
+    '<Mx^$B?u33a7x+TZ{a`OWH?Y5=%zYS@NU-q<8=;YDaWYOCB3&7`$q_;ZoqJmTY5Uk4I;Cz#(WB8P;~S1$&LyZO5vs(E9k}$Kpz>h'
+    '@^W@2+j_m3hV6$zTrYA}3PmC3X!2w+Cg)_p{ng5QDR(fx5V*x7Q#y@lON^k=(i9T>s;g5zilCCaYDFI63s%k!<(_v0bN#8cz1L6s'
+    '$ERK>s5s=5Km(_8)hYy2Wx8=js9LmDlqcK}PepDbR@wE8*13wT*Fod$^Leo!9R%SI<eTeNQ$^sCoRFYLW1duVq->gOTX)-{To8)#'
+    'aNvMuGHWsEs+19X{guJ*pDGh2d3aGqHk6Pk_;=Ssi_)$M6e&{jOg`u~y9>zanBxdoY7`wS6K$un(s?-?4c%a6>p<<`<vPSn6H_)A'
+    'Ay^HkLto4aEQ7!HCcw6Gh+X8oPRq@>2M*t@*H?FOpPmx@WxZT|_~YH9tmuT;<zm-lbsgeB^(yx+!E5Mbum*BVKk~0^7At5aYTaV&'
+    'a+YFGMcRJa?w<?4i`M1T(V+>IY`S$P7yJ@cQ;M@Ju>+nB6NpOU5AlQ<O~ME8EOH>(9v?0~kp2%xE-#<9Uo5Z7M+*Gm847%U3|~I`'
+    'kX%Fina|8kxqke8EDc0r&C`e9m#drG-HFevZ+C|u!Vtu0K0oC0ZoOH4T&~L1Vt<DTw0#y9nSxjOxeq_k(c!bA|H6*{mzMlPDc)TN'
+    '+l~G6u!qC`aPw*J&{cyADMdy{p~)2#{F2-Vv~;u#jW<TW+n<KX0|b`DyU0=2RO)%W=V6{zzCn*x16XO1Xf-x;c%O2~c{Ug#O_XB+'
+    '@o2-Id_lKEZS-4>Gfu+3c%E6Vy1%?If0w~~X7>H(I=Q<<zrT68{qW=6^Z8%=^Narl>IYl#'
+)
 COMPONENT_PATH = 'tests/hia_component_authoring_history.py'
 COMPONENT_FIXTURE = 'tests/fixtures/hia_installed_resource_component_history_v1.json'
 COMPONENT_FIXTURE_SHA256 = 'f52cf21fb923e7f19ba71fa4a0f41a0783e3d69c18eb2cbc438081872bd65c83'
@@ -78,6 +197,74 @@ def _current(raw):
     return value
 
 
+
+def ndu_rank_predecessor_bytes():
+    """Recover the complete original contract with strict extent and identity."""
+    from base64 import b85decode
+    from zlib import decompressobj, error
+
+    expected = NDU_COMPILER_SUCCESSOR['predecessor']
+    try:
+        decoder = decompressobj()
+        raw = decoder.decompress(b85decode(_NDU_RANK_PREDECESSOR), expected['bytes'] + 1)
+    except (ValueError, error) as exc:
+        raise ValueError('complete NDU predecessor encoding differs') from exc
+    if (not decoder.eof or decoder.unused_data or decoder.unconsumed_tail
+            or pin(raw) != expected):
+        raise ValueError('complete NDU predecessor contract differs')
+    return raw
+
+
+def _ndu_current(capture, value):
+    """Apply only the reviewed compiler/contract relation to the fixed inventory."""
+    relation = NDU_COMPILER_SUCCESSOR
+    if (relation['predecessor_fixture_sha256'] != CURRENT_FIXTURE_SHA256
+            or relation['resource_inventory_unchanged'] is not True
+            or relation['historical_evidence_requalified'] is not False
+            or relation['native_or_whole_wheel_qualification_claimed'] is not False):
+        raise ValueError('current NDU inventory successor scope differs')
+    prior = json.loads(ndu_rank_predecessor_bytes())
+    name, source = relation['rank_contract'], relation['compiler_source']
+    domain = value['inventory']
+    contracts = domain['ndu_contracts']
+    if (len(contracts) != 2 or contracts[1] != {
+            'path': name, 'sha256': relation['predecessor']['sha256']}
+            or domain['ndu_fixed_sources'].get(name) != relation['predecessor']['sha256']
+            or domain['ndu_fixed_sources'].get(source) != relation['previous_source_sha256']):
+        raise ValueError('complete predecessor NDU inventory differs')
+    previous_sources = {key: digest for key, digest in domain['ndu_fixed_sources'].items()
+                        if key not in {row['path'] for row in contracts}}
+    if (len(previous_sources) != 89 or previous_sources != prior['source_files']
+            or len(domain['ndu_fixed_sources']) != 91
+            or len(domain['ndu_native_members']) != 8):
+        raise ValueError('complete predecessor NDU source domain differs')
+    raw = capture.read(name)
+    if pin(raw) != relation['current']:
+        raise ValueError('current NDU compiler-successor contract differs')
+    current = json.loads(raw)
+    expected_sources = dict(previous_sources)
+    expected_sources[source] = relation['current_source']['sha256']
+    if (current['predecessor_contract_sha256'] != relation['predecessor']['sha256']
+            or current['source_files'] != expected_sources
+            or current['products'] != prior['products']
+            or current['rank_roles'] != prior['rank_roles']
+            or current['native_protocols'] != prior['native_protocols']
+            or current['source_kit_transport'] != prior['source_kit_transport']
+            or current['current_construction']['compiler'] != relation['compiler_image']
+            or pin(capture.read(source)) != relation['current_source']):
+        raise ValueError('current NDU compiler successor changed its reviewed domain')
+    # Leave all original declaration and caller-history objects intact. Only the
+    # two independently declared digest entries and their contract row advance.
+    current_domain = dict(domain)
+    current_domain['ndu_contracts'] = [dict(contracts[0]), {
+        'path': name, 'sha256': relation['current']['sha256']}]
+    current_domain['ndu_fixed_sources'] = dict(domain['ndu_fixed_sources'])
+    current_domain['ndu_fixed_sources'][name] = relation['current']['sha256']
+    current_domain['ndu_fixed_sources'][source] = relation['current_source']['sha256']
+    return {**value, 'inventory': current_domain,
+            'ndu_compiler_successor': json.loads(json.dumps(relation))}
+
+
 def records(root=None, *, take=Path.read_bytes):
     capture = _Capture(ROOT if root is None else root, take)
     try:
@@ -89,7 +276,7 @@ def records(root=None, *, take=Path.read_bytes):
 def current_records(root=None, *, take=Path.read_bytes):
     capture = _Capture(ROOT if root is None else root, take)
     try:
-        return _current(capture.read(CURRENT_FIXTURE))
+        return _ndu_current(capture, _current(capture.read(CURRENT_FIXTURE)))
     finally:
         capture.verify()
 
@@ -271,7 +458,7 @@ def reviewed_inventory(root, current_expected, *, take=Path.read_bytes):
     capture = _Capture(root, take)
     try:
         original = _parse(capture.read(FIXTURE))
-        value = _current(capture.read(CURRENT_FIXTURE))
+        value = _ndu_current(capture, _current(capture.read(CURRENT_FIXTURE)))
         _word_inventory_successor(capture, value)
         domain = value['inventory']
         baseline = set(domain['baseline']['names'])
@@ -380,7 +567,7 @@ def ndu_identity(archive, installed, root=None):
     root = ROOT if root is None else Path(root)
     capture = _Capture(root, Path.read_bytes)
     try:
-        domain = _current(capture.read(CURRENT_FIXTURE))['inventory']
+        domain = _ndu_current(capture, _current(capture.read(CURRENT_FIXTURE)))['inventory']
         contracts = []
         for row in domain['ndu_contracts']:
             raw = capture.read(row['path'])

@@ -1,6 +1,7 @@
 """Source and physical-custody controls for the native NDU wheel owner."""
 import ast
 from hashlib import sha256
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -12,6 +13,24 @@ from tools import hia_ndu_package as package
 
 
 class NativeNduPackageSourceTests(unittest.TestCase):
+    def test_native_controls_require_the_actual_wheel_producers_terminal_field(self):
+        from tools.qualify_hia_ndu_native_package import _checked_component_result
+
+        producer = {"schema": "hepta.hia.ndu-native-component-wheel.v1",
+                    "status": "PASS", "physical_inputs_unchanged": True}
+        self.assertEqual(_checked_component_result(json.dumps(producer)), producer)
+        changed = [
+            {**producer, "schema": "another.component.v1"},
+            {**producer, "status": "FAIL"},
+            {"schema": producer["schema"], "status": "PASS", "source_unchanged": True},
+            None, [],
+        ]
+        changed.extend({**producer, "physical_inputs_unchanged": value}
+                       for value in (False, 1, "true", None))
+        for value in changed:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                _checked_component_result(json.dumps(value))
+
     def test_complete_generated_program_and_original_limits(self):
         document = author.document()
         verify_program(document)

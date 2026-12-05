@@ -1,4 +1,5 @@
-"""Publication-name repair preserves the entire current NDU construction."""
+"""Compiler and publication-name successors retain the complete NDU DAG."""
+from copy import deepcopy
 from hashlib import sha256
 import ast
 from pathlib import Path
@@ -14,6 +15,42 @@ from tools.hia_ndu_rank_release import CONTRACT as RANK_CONTRACT, checked_contra
 ROOT = Path(__file__).resolve().parents[1]
 OLD_DAG_SHA256 = "023eb5138a07ffcfd712d150649b1f9a560a04f47d53ea38eb2e7221b5a0e0ad"
 OLD_INSTALLED_RUNNER_SHA256 = "a94f2749fc64aaf8971309af60f587973d99a5e6da46988a93cdaf9281b496ee"
+CURRENT_DAG_SHA256 = "4721557b573025991db6cbc7b730a1412d1fc2e8c9c6231e6530e9cbff722998"
+PREDECESSOR_DAG_SHA256 = "7e357ec3879db90a911685367db44996a1400b5bc0e6b01e1a942571eab9c0c5"
+COMPILER_DAG_CHANGES = (
+    (108, 9, 0, (75,),
+     "d0a4b5d83dd0f6802728adf19cd4b2e2349af72416c894420e612cb1fdd232fd",
+     "d8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76"),
+    (354, 9, 0, (239,),
+     "4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359",
+     "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e"),
+    (1209, 12, 884, (),
+     "d0a4b5d83dd0f6802728adf19cd4b2e2349af72416c894420e612cb1fdd232fd",
+     "d8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76"),
+)
+
+
+def compiler_predecessor(recipe):
+    """Invert exactly three typed identities, then bind the whole old DAG."""
+    raw = recipe.binary()
+    if (len(raw) != 101684 or sha256(raw).hexdigest() != CURRENT_DAG_SHA256
+            or len(recipe.nodes) != 1211 or len(recipe.published) != 8):
+        raise ValueError("complete current compiler-successor DAG differs")
+    result = deepcopy(recipe)
+    for index, operation, identity, args, before, after in COMPILER_DAG_CHANGES:
+        if result.nodes[index] != (operation, identity, args, bytes.fromhex(after)):
+            raise ValueError("typed compiler-successor DAG identity differs")
+        result.nodes[index] = operation, identity, args, bytes.fromhex(before)
+    old = result.binary()
+    if len(old) != 101684 or sha256(old).hexdigest() != PREDECESSOR_DAG_SHA256:
+        raise ValueError("complete compiler predecessor DAG differs")
+    # The forward relation binds every other node, argument, payload and name.
+    forward = deepcopy(result)
+    for index, operation, identity, args, before, after in COMPILER_DAG_CHANGES:
+        forward.nodes[index] = operation, identity, args, bytes.fromhex(after)
+    if forward.binary() != raw or recipe.binary() != raw:
+        raise ValueError("complete compiler DAG inverse/forward differs")
+    return result
 
 
 def declared(path, symbol):
@@ -26,6 +63,14 @@ def declared(path, symbol):
 
 
 class NduReleaseMemberNameTests(unittest.TestCase):
+    def test_complete_dag_is_in_the_normal_author_and_check_chain(self):
+        from tools.generate_hia_native_worker_sources import MODULES, AUTHORITY_MODULES
+        author = "tools.generate_hia_ndu_evaluator_recipe"
+        self.assertEqual(MODULES.count(author), 1)
+        for dependent in ("tools.generate_hia_release_extension_catalog",
+                          "tools.generate_hia_ndu_package_members", *AUTHORITY_MODULES):
+            self.assertLess(MODULES.index(author), MODULES.index(dependent))
+
     def test_eight_public_members_have_exact_internal_resource_bijection(self):
         expected = members.expected_members((ROOT / LEAF_CONTRACT).read_bytes(),
                                             (ROOT / RANK_CONTRACT).read_bytes())
@@ -49,6 +94,9 @@ class NduReleaseMemberNameTests(unittest.TestCase):
         self.assertEqual(set(recipe.published), {row[1] for row in members.MEMBERS})
         self.assertEqual(recipe.binary(),
                          (ROOT / "examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd").read_bytes())
+        # First recover the exact compiler predecessor.  The original complete
+        # publication-name inverse and its historical endpoint remain below.
+        recipe = compiler_predecessor(recipe)
         inverse = bytearray(struct.pack("<8s2Q", b"HIASTD01", len(recipe.nodes), len(recipe.published)))
         changes = []
         for operation, identity, args, payload in recipe.nodes:
@@ -61,6 +109,22 @@ class NduReleaseMemberNameTests(unittest.TestCase):
         self.assertEqual(len(changes), 8)
         self.assertEqual(len(inverse), 101685)
         self.assertEqual(sha256(inverse).hexdigest(), OLD_DAG_SHA256)
+
+    def test_compiler_dag_relation_refuses_changed_identity_or_unrelated_node(self):
+        for index in (0, 108, 354, 1209):
+            with self.subTest(node=index):
+                recipe = current_recipe()
+                operation, identity, args, payload = recipe.nodes[index]
+                recipe.nodes[index] = operation, identity, args, payload + b"\0"
+                with self.assertRaisesRegex(ValueError, "complete current"):
+                    compiler_predecessor(recipe)
+
+    def test_compiler_dag_relation_refuses_a_mixed_predecessor(self):
+        recipe = current_recipe()
+        index, operation, identity, args, before, _ = COMPILER_DAG_CHANGES[0]
+        recipe.nodes[index] = operation, identity, args, bytes.fromhex(before)
+        with self.assertRaisesRegex(ValueError, "complete current"):
+            compiler_predecessor(recipe)
 
     def test_two_complete_contracts_remain_fixed(self):
         leaf, rank = (ROOT / LEAF_CONTRACT).read_bytes(), (ROOT / RANK_CONTRACT).read_bytes()

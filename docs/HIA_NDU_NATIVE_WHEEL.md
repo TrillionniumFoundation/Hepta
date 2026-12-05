@@ -8,7 +8,7 @@ is generated. No post-install file overlay is used on this path.
 
 ## Closed native mapping
 
-`ndu_package_members.hepta` admits the complete products, the two unchanged
+`ndu_package_members.hepta` admits the complete products, both exact
 whole contracts and all 89 source files named by those contracts. The native
 policy determines the eight destination names and ZIP file modes.
 
@@ -25,10 +25,28 @@ policy determines the eight destination names and ZIP file modes.
 
 The original evaluator contract SHA256 remains
 `9d04ec9fab8a0f0ce2d467a951793fc92a890baae8cae985ab9cbfe7476b89a2`;
-the rank contract remains
+the current rank contract is
+`d8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76`.
+Its complete predecessor is
 `d0a4b5d83dd0f6802728adf19cd4b2e2349af72416c894420e612cb1fdd232fd`.
-Both complete JSON inputs, including their source inventories and resource
-names, are verified without changes.
+The compiler successor changes only the selfhost entry in the 89-source map.
+All five complete rank products, 21 role identities, eleven threshold chunks,
+native protocols and source-kit limits retain their predecessor values.
+
+`tools.build_hia_ndu_compiler_successor` freezes the new identity contract
+before two independent native constructions. Each construction builds a fresh
+normalizer and all evaluator/rank members through the ordinary source kits.
+It requires every complete product and role to match the retained identities.
+The constructor captures the actual compiler, native calls and every consumed
+source; the final readback must match those captured inputs. The frozen complete
+predecessor is available from `ndu_rank_predecessor_bytes()` in
+`tests.hia_installed_resource_history`, so a clean checkout can repeat the
+construction without a historical build directory.
+
+The new contract records the actual compiler identity and declares required
+constructions. It carries no inherited execution PASS. Current construction
+receipts remain separate from historical persistent-campaign qualifications,
+matching cold, full release and installed rebuild.
 
 ## ABI
 

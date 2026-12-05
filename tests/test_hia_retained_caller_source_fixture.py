@@ -62,6 +62,64 @@ class RetainedCallerSourceFixtureTests(unittest.TestCase):
     def fixture(self, domain='store-transaction', **kwargs):
         return subject.Fixture(self.root, domain, **kwargs)
 
+    def test_ndu_inventory_reader_replays_both_complete_source_relations(self):
+        from tools import hia_frozen_component_sources as engine
+
+        name = subject.NDU_INVENTORY_READER
+        raw = (self.root / name).read_bytes()
+        relation = subject.NDU_INVENTORY_READER_SUCCESSOR
+        prior_pin = {'bytes': 20746,
+                     'sha256': '3b2b829b58f206a74ba1aa010c5349c3d7610a3d63a8b8473a277a91a652be3e'}
+        previous = engine.history_inverse(raw, relation, prior_pin)
+        self.assertEqual(subject._pin(previous), prior_pin)
+        retained = subject.SOURCE_SUCCESSORS[name]
+        endpoint = {'bytes': retained['old_bytes'], 'sha256': retained['old_sha256']}
+        original = engine.history_inverse(previous, retained, endpoint)
+        self.assertEqual(subject._pin(original), endpoint)
+        state = self.fixture('journal-installed')
+        try:
+            review = state.report['current_source_successors']
+            self.assertEqual(review['complete_current_sources'][name], subject._pin(raw))
+            self.assertEqual(review['complete_prior_sources'][name], endpoint)
+            self.assertEqual(review['current_reader_source_relations'][name], {
+                'physical_current': subject._pin(raw), 'previous_current': prior_pin,
+                'complete_inverse_and_forward_replay_verified': True})
+            self.assertIs(state.report['original_native_qualification_transferred'], False)
+            self.assertIs(state.report['whole_native_qualified'], False)
+            state.verify()
+        finally:
+            state.close()
+
+    def test_ndu_inventory_reader_unknown_endpoints_and_boolean_offsets_refuse(self):
+        original = subject.NDU_INVENTORY_READER_SUCCESSOR
+        mutations = []
+        for field in ('old_sha256', 'new_sha256'):
+            row = json.loads(json.dumps(original))
+            row[field] = '0' * 64
+            mutations.append(row)
+        row = json.loads(json.dumps(original))
+        row['hunks'][0]['old_offset'] = True
+        mutations.append(row)
+        for row in mutations:
+            with self.subTest(relation=row['new_sha256']), patch.object(
+                    subject, 'NDU_INVENTORY_READER_SUCCESSOR', row):
+                with self.assertRaises(ValueError):
+                    self.fixture('journal-installed')
+
+    def test_ndu_inventory_reader_unknown_and_late_physical_bytes_refuse(self):
+        path = self.root / subject.NDU_INVENTORY_READER
+        with changed(path, raw=path.read_bytes() + b'\n# unreviewed inventory reader\n'):
+            with self.assertRaises(ValueError):
+                self.fixture('journal-installed')
+        state = self.fixture('journal-installed')
+        try:
+            with changed(path, raw=path.read_bytes() + b'\n'):
+                with self.assertRaises(ValueError):
+                    state.verify()
+            state.verify()
+        finally:
+            state.close()
+
     def test_complete_four_domains_keep_original_methods_and_explicit_false_qualification(self):
         for domain, (module, class_name) in subject.CLASSES.items():
             with self.subTest(domain=domain):
