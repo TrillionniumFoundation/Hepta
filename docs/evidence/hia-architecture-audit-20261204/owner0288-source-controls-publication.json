@@ -1,0 +1,64 @@
+{
+  "schema": "hepta.audit.owner0288.source-controls-publication.v1",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "branch": "audit/hia-owner-evidence-controls-20261205-b97a4df5-v2",
+  "head": "0288e6ff2aa7f89428b07532a806e593a3b76684",
+  "tree": "ea1bf13e81aa071444cf9bfa67f8fd3c2235c0dc",
+  "parent": "6ed1d5d18417efc51512a98f1b23ae02999072cf",
+  "run": 47462924005,
+  "job": 145492580685,
+  "all_steps_success": 9,
+  "controls": {
+    "original_methods": 50,
+    "added_methods": 26,
+    "actual_individual_successes": 76,
+    "actual_stderr_bytes": 13317,
+    "actual_stderr_sha256": "d5a3cb56e87ac7bf97cfbc0a3d599fb7d8de8259d8736156c2bd2b52fac9c296",
+    "elapsed_seconds": 1.188,
+    "skipped": 0,
+    "failures": 0,
+    "notes": "Nine original controls use ordinary Python fixtures; the combined 76 are not described as wholly process-free. No product or native campaign was started by this diagnostic control job."
+  },
+  "files": [
+    {
+      "path": "tests/hia_current_native_acceptance.py",
+      "bytes": 85786,
+      "sha256": "e2fdc06dec83f78975450abd4a7a40ec2e7d79755d582e7da2eca5f7401ef0f4",
+      "git_blob": "f21d11ccea03a13759ce03812b4bdb64bb777a44"
+    },
+    {
+      "path": "tests/test_hia_current_native_acceptance.py",
+      "bytes": 71052,
+      "sha256": "5af4a1e4b798c30a058c01ca85a81f8362b36b75770d4e4ed3a872a6a9c45b88",
+      "git_blob": "0a4f8ec87463beeae5b4d7e4a4af4488e1cc1fd7"
+    },
+    {
+      "path": ".github/workflows/hia-owner-failure-evidence-controls.yml",
+      "bytes": 13844,
+      "sha256": "0490d87159c7a42b7af5b53f91329cce7a0377831736378f1a32ae4a223608ff",
+      "git_blob": "4ad34f5f8c5c18a395cf6c7f9d04613d608ffa52"
+    }
+  ],
+  "previous_failed_workflow": {
+    "head": "1877b8c9a6eac06e3a226cf27b08f453f7e4125c",
+    "run": 47462046693,
+    "jobs": 0,
+    "tests_executed": 0,
+    "status": "WORKFLOW_VALIDATION_FAILURE",
+    "diagnosis": "Static context review found runner.temp in job-level env; replacement derives the same paths from RUNNER_TEMP in the preflight step and writes GITHUB_ENV.",
+    "original_validator_error_body_available": false,
+    "source_files_and_76_controls_changed": false
+  },
+  "diagnostic_scope": {
+    "owner_identity_and_complete_terminal_binding": true,
+    "original_data_preserved": true,
+    "original_business_request_replayed": false,
+    "original_UNKNOWN_reclassified": false,
+    "systemctl_and_journal_bounds_relaxed": false,
+    "current_product_qualification_granted": false
+  },
+  "evidence": [
+    "owner0288-original-controls-artifact-readback.json",
+    "owner0288-all-original-members.json"
+  ]
+}

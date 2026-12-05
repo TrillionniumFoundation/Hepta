@@ -1,0 +1,350 @@
+{
+  "schema": "hepta.audit.ndu.exact8b.final-dependency-grep.v1",
+  "scope": "READ_ONLY_FIXED_GIT_OBJECT_DEPENDENCY_DISCOVERY",
+  "base": "8b284fb584bf9c414b509a1511430e924aed9137",
+  "jobs": [
+    {
+      "intent": {
+        "schema": "hia.ndu.fixed-object-additional-history-dependency-grep.intent.v1",
+        "scope": "ONLY_READ_FIXED_GIT_OBJECTS_NO_AUTHORS_NO_PRODUCT_OR_NATIVE_EXECUTION",
+        "base_commit": "8b284fb584bf9c414b509a1511430e924aed9137",
+        "request": {
+          "host": "ai395",
+          "executable": "/usr/bin/git",
+          "args": [
+            "--no-replace-objects",
+            "-c",
+            "grep.threads=1",
+            "-C",
+            "/home/qq/.cache/hia-audit/collection-8b-cold-b97a4df5-v2/s",
+            "grep",
+            "--no-textconv",
+            "-l",
+            "-z",
+            "-F",
+            "-e",
+            "a356d933f72898d11021ceae6b6e2f66673e63d8bd116f92a40d5898a6a43660",
+            "-e",
+            "0e587076844ffc3355e0f43948828ba2b84c7d0a45be5ea313097f7985237cf3",
+            "-e",
+            "bd4cbb8a98151ba6c97d871840ab09f961857e6539345d82bf3182d34f73d148",
+            "-e",
+            "hia_slot_terminal_source_fixture",
+            "8b284fb584bf9c414b509a1511430e924aed9137",
+            "--"
+          ],
+          "cwd": "/home/qq/.cache/hia-audit/collection-8b-cold-b97a4df5-v2/s",
+          "env": {
+            "LANG": "C.UTF-8",
+            "LC_ALL": "C.UTF-8",
+            "TZ": "UTC",
+            "GIT_OPTIONAL_LOCKS": "0",
+            "GIT_NO_LAZY_FETCH": "1",
+            "GIT_NO_REPLACE_OBJECTS": "1",
+            "GIT_TERMINAL_PROMPT": "0",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": "/dev/null"
+          },
+          "idempotency_key": "audit-ndu-final-history-dependencies-exact8b-b97a4df5-v1",
+          "timeout_seconds": 30,
+          "cpu_quota_percent": 50,
+          "memory_max_bytes": 268435456,
+          "nice": 10
+        },
+        "needles": [
+          "a356d933f72898d11021ceae6b6e2f66673e63d8bd116f92a40d5898a6a43660",
+          "0e587076844ffc3355e0f43948828ba2b84c7d0a45be5ea313097f7985237cf3",
+          "bd4cbb8a98151ba6c97d871840ab09f961857e6539345d82bf3182d34f73d148",
+          "hia_slot_terminal_source_fixture"
+        ],
+        "source_inputs": [
+          {
+            "path": "tests/hia_slot_terminal_source_fixture.py",
+            "pin": {
+              "bytes": 8997,
+              "sha256": "a356d933f72898d11021ceae6b6e2f66673e63d8bd116f92a40d5898a6a43660",
+              "git_blob": "fae0ea1a95fc2615dcafad54454ae7762c3f70e2"
+            }
+          },
+          {
+            "path": "MANIFEST.in",
+            "pin": {
+              "bytes": 125159,
+              "sha256": "0e587076844ffc3355e0f43948828ba2b84c7d0a45be5ea313097f7985237cf3",
+              "git_blob": "fe9c881f8f37355ce9d2da4ee57d5e0a2b3deb80"
+            }
+          },
+          {
+            "path": "tools/hia_selfhost_contract.py",
+            "pin": {
+              "bytes": 351402,
+              "sha256": "bd4cbb8a98151ba6c97d871840ab09f961857e6539345d82bf3182d34f73d148",
+              "git_blob": "84b4d0d9c298e849470b933ba459f31faa4d842e"
+            }
+          }
+        ],
+        "reason": "The completed previous 60-file read found a frozen Slot source fixture pinning the retained reader. The compact preimage-span helper is limited to retained/current-generation/Slot readers and must be explicitly registered in MANIFEST.in and the hosted source contract. Search only the Slot reader complete hash/module and the two registration files complete hashes. The component/default/scoped candidates and all original component test bodies remain unchanged. No source author, normal prepare or native execution.",
+        "retained_budgets": {
+          "timeout_seconds": 30,
+          "cpu_quota_percent": 50,
+          "memory_max_bytes": 268435456,
+          "nice": 10
+        },
+        "output_requirements": [
+          "Preserve original process response and exact key; no retry on unknown launch.",
+          "Read all NUL-separated stdout bytes to EOF, matching hex/text/cursors and authoritative stored/seen totals.",
+          "Exit 0 or1 are complete grep results; retain any error, timeout, truncation, or incomplete durable status.",
+          "Every match is subsequently classified against complete exact F8b source; no substring absence is treated as proof of semantic closure."
+        ],
+        "previous_grep": {
+          "job_id": "1a243ec640b-e37d-cc1b",
+          "stdout_bytes": 5232,
+          "stdout_sha256": "d13beca0d5670d514cb92c964aabc0305ab63f1655706f7e028204e3ef4235f0",
+          "matched_paths": 60
+        },
+        "status": "SOURCE_PREPARED_NOT_SENT",
+        "supersedes_unsent_intent": {
+          "bytes": 4909,
+          "sha256": "56b81455ae3dd3cf0527c94fbea15caf48d937d8d7c098ab2a060391fb571da7",
+          "h_written": false,
+          "process_started": false
+        }
+      },
+      "status": {
+        "at_unix_ms": 1796436516722,
+        "audit_recorded": true,
+        "automatic_retry": false,
+        "cancelled": false,
+        "exit_code": 0,
+        "job_id": "1a243f5d49d-e37d-cc82",
+        "launch_nonce": "dafa58120d175fd91b5586f3c8c3fa3e",
+        "log_bytes": {
+          "stderr": {
+            "seen": 0,
+            "stored": 0
+          },
+          "stdout": {
+            "seen": 376,
+            "stored": 376
+          }
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "output_complete": true,
+        "output_durable": true,
+        "state": "succeeded",
+        "terminal_publication_confirmed": true,
+        "terminal_publication_protocol": 1,
+        "timed_out": false
+      },
+      "read": {
+        "audit_recorded": true,
+        "job_id": "1a243f5d49d-e37d-cc82",
+        "stderr": {
+          "bytes_hex": "",
+          "eof": true,
+          "next_offset": 0,
+          "offset": 0,
+          "size": 0,
+          "text": ""
+        },
+        "stdout": {
+          "bytes_hex": "386232383466623538346266396334313462353039613135313134333065393234616564393133373a2e6769746875622f776f726b666c6f77732f6869612d636f72652e796d6c00386232383466623538346266396334313462353039613135313134333065393234616564393133373a4d414e49464553542e696e00386232383466623538346266396334313462353039613135313134333065393234616564393133373a74657374732f6869615f736c6f745f7465726d696e616c5f736f757263655f666978747572652e707900386232383466623538346266396334313462353039613135313134333065393234616564393133373a74657374732f746573745f6869615f736c6f745f7465726d696e616c5f736f757263655f666978747572652e707900386232383466623538346266396334313462353039613135313134333065393234616564393133373a74657374732f746573745f6869615f736c6f745f776f726b65725f7465726d696e616c2e707900",
+          "eof": true,
+          "next_offset": 376,
+          "offset": 0,
+          "size": 376,
+          "text": "8b284fb584bf9c414b509a1511430e924aed9137:.github/workflows/hia-core.yml\u00008b284fb584bf9c414b509a1511430e924aed9137:MANIFEST.in\u00008b284fb584bf9c414b509a1511430e924aed9137:tests/hia_slot_terminal_source_fixture.py\u00008b284fb584bf9c414b509a1511430e924aed9137:tests/test_hia_slot_terminal_source_fixture.py\u00008b284fb584bf9c414b509a1511430e924aed9137:tests/test_hia_slot_worker_terminal.py\u0000"
+        }
+      }
+    },
+    {
+      "intent": {
+        "schema": "hia.ndu.fixed-object-final-control-dependency-grep.intent.v1",
+        "scope": "ONLY_READ_FIXED_GIT_OBJECTS_NO_AUTHORS_NO_PRODUCT_OR_NATIVE_EXECUTION",
+        "base_commit": "8b284fb584bf9c414b509a1511430e924aed9137",
+        "request": {
+          "host": "ai395",
+          "executable": "/usr/bin/git",
+          "args": [
+            "--no-replace-objects",
+            "-c",
+            "grep.threads=1",
+            "-C",
+            "/home/qq/.cache/hia-audit/collection-8b-cold-b97a4df5-v2/s",
+            "grep",
+            "--no-textconv",
+            "-l",
+            "-z",
+            "-F",
+            "-e",
+            "e14b1af38779dbb8c43ec6820b7f62c136063856e649afddd6729172560bd154",
+            "-e",
+            "5425b4ec8f5ca6ee8ccb318ac74c082cac7b680ddd6734818b4ee78630b195d6",
+            "-e",
+            "test_hia_retained_caller_source_fixture",
+            "-e",
+            "test_hia_caller_original_entry",
+            "8b284fb584bf9c414b509a1511430e924aed9137",
+            "--"
+          ],
+          "cwd": "/home/qq/.cache/hia-audit/collection-8b-cold-b97a4df5-v2/s",
+          "env": {
+            "LANG": "C.UTF-8",
+            "LC_ALL": "C.UTF-8",
+            "TZ": "UTC",
+            "GIT_OPTIONAL_LOCKS": "0",
+            "GIT_NO_LAZY_FETCH": "1",
+            "GIT_NO_REPLACE_OBJECTS": "1",
+            "GIT_TERMINAL_PROMPT": "0",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": "/dev/null"
+          },
+          "idempotency_key": "audit-ndu-final-control-dependencies-exact8b-b97a4df5-v1",
+          "timeout_seconds": 30,
+          "cpu_quota_percent": 50,
+          "memory_max_bytes": 268435456,
+          "nice": 10
+        },
+        "needles": [
+          "e14b1af38779dbb8c43ec6820b7f62c136063856e649afddd6729172560bd154",
+          "5425b4ec8f5ca6ee8ccb318ac74c082cac7b680ddd6734818b4ee78630b195d6",
+          "test_hia_retained_caller_source_fixture",
+          "test_hia_caller_original_entry"
+        ],
+        "source_candidates": [
+          {
+            "path": "tests/test_hia_retained_caller_source_fixture.py",
+            "original": {
+              "bytes": 25380,
+              "sha256": "e14b1af38779dbb8c43ec6820b7f62c136063856e649afddd6729172560bd154",
+              "git_blob": "b49eb8201b869cea5072de8abb5ebe1d9fb06ac8"
+            },
+            "candidate": {
+              "bytes": 25402,
+              "sha256": "9bfdbfe2fc62fccf300e3117d3d41098b8ff6350b1d6b276913bb302c315f5bb"
+            }
+          },
+          {
+            "path": "tests/test_hia_caller_original_entry.py",
+            "original": {
+              "bytes": 56858,
+              "sha256": "5425b4ec8f5ca6ee8ccb318ac74c082cac7b680ddd6734818b4ee78630b195d6",
+              "git_blob": "7bc5d0ebcfd7dc49a002ec7c3fc9d623676095e3"
+            },
+            "candidate": {
+              "bytes": 57196,
+              "sha256": "0b0b01459dfce2d16589e58f2e8c1f7a9b32f91b5e975415950698f320c90e6d"
+            }
+          }
+        ],
+        "reason": "After freezing the complete compact candidate, only these two newly changed original source-control files have old whole hashes not previously covered by the exact-object repository searches. The first change only adds the new real helper to setUpClass copy inventory; the second adds explicit helper copies in three private source groups and updates one positive assertion from eight workload sources to those eight plus the ninth captured helper. All original workload members and original negative loops remain. Search these full hashes and their direct module consumers once; no Python author, Runtime business, native, compilation or product execution.",
+        "retained_budgets": {
+          "timeout_seconds": 30,
+          "cpu_quota_percent": 50,
+          "memory_max_bytes": 268435456,
+          "nice": 10
+        },
+        "output_requirements": [
+          "Preserve original process response and exact key; no retry on unknown launch.",
+          "Read all NUL-separated stdout bytes to EOF, matching hex/text/cursors and authoritative stored/seen totals.",
+          "Exit 0 or1 are complete grep results; retain any error, timeout, truncation, or incomplete durable status.",
+          "Every match is subsequently classified against complete exact F8b source; no substring absence is treated as proof of semantic closure."
+        ],
+        "previous_completed_searches": [
+          {
+            "job_id": "1a243ec640b-e37d-cc1b",
+            "exact_stdout_bytes": 5232,
+            "paths": 60,
+            "readback_sha256": "83c07f77d68dac845baa21400864d304487015b72898721fe21b797f93dfa30d"
+          },
+          {
+            "job_id": "1a243f5d49d-e37d-cc82",
+            "request_digest": "027705a6c655714bb7441ceeecdf140bec0bb106c37d314b9316112dbfd5678d",
+            "stdout_bytes": 376,
+            "paths": 5,
+            "identity_source": "root full original status/read; agent has not independently read cc82"
+          }
+        ],
+        "status": "SOURCE_PREPARED_NOT_SENT"
+      },
+      "status": {
+        "at_unix_ms": 1796437924330,
+        "audit_recorded": true,
+        "automatic_retry": false,
+        "cancelled": false,
+        "exit_code": 0,
+        "job_id": "1a2440b4e59-e37d-cde7",
+        "launch_nonce": "ea488173f1e4c732fd08439c82ae1d5e",
+        "log_bytes": {
+          "stderr": {
+            "seen": 0,
+            "stored": 0
+          },
+          "stdout": {
+            "seen": 401,
+            "stored": 401
+          }
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "output_complete": true,
+        "output_durable": true,
+        "state": "succeeded",
+        "terminal_publication_confirmed": true,
+        "terminal_publication_protocol": 1,
+        "timed_out": false
+      },
+      "read": {
+        "audit_recorded": true,
+        "job_id": "1a2440b4e59-e37d-cde7",
+        "stderr": {
+          "bytes_hex": "",
+          "eof": true,
+          "next_offset": 0,
+          "offset": 0,
+          "size": 0,
+          "text": ""
+        },
+        "stdout": {
+          "bytes_hex": "386232383466623538346266396334313462353039613135313134333065393234616564393133373a4d414e49464553542e696e00386232383466623538346266396334313462353039613135313134333065393234616564393133373a74657374732f66697874757265732f6869615f696e7374616c6c65645f7265736f757263655f737563636573736f72735f76322e6a736f6e00386232383466623538346266396334313462353039613135313134333065393234616564393133373a74657374732f746573745f6869615f6167656e745f696e7374616c6c65645f7265736f75726365732e707900386232383466623538346266396334313462353039613135313134333065393234616564393133373a74657374732f746573745f6869615f72657461696e65645f636f6e74726f6c5f7265616465725f737563636573736f722e707900386232383466623538346266396334313462353039613135313134333065393234616564393133373a746f6f6c732f6869615f73656c66686f73745f636f6e74726163742e707900",
+          "eof": true,
+          "next_offset": 401,
+          "offset": 0,
+          "size": 401,
+          "text": "8b284fb584bf9c414b509a1511430e924aed9137:MANIFEST.in\u00008b284fb584bf9c414b509a1511430e924aed9137:tests/fixtures/hia_installed_resource_successors_v2.json\u00008b284fb584bf9c414b509a1511430e924aed9137:tests/test_hia_agent_installed_resources.py\u00008b284fb584bf9c414b509a1511430e924aed9137:tests/test_hia_retained_control_reader_successor.py\u00008b284fb584bf9c414b509a1511430e924aed9137:tools/hia_selfhost_contract.py\u0000"
+        }
+      }
+    }
+  ],
+  "findings_as_of_review": {
+    "candidate_not_yet_complete": true,
+    "additional_support_registration_required": true,
+    "normal_source_suite_registration_required": true,
+    "old_Agent_method_bodies_to_be_retained": 30,
+    "old_whole_source_identities_not_rewritten": true
+  },
+  "source_executions": 0,
+  "native_executions": 0,
+  "qualification_granted": false
+}

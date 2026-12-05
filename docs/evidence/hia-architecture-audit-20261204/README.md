@@ -1,6 +1,6 @@
 # 审计证据索引
 
-最新结果：[2026-12-04 20:00 EST 快照](checkpoint-20261205-0100.md)。Core退出码修复和完整模板生成已发布并通过新CI的源码重生成门；6ed自己的三份完整Rust门通过，安装失败由原收据定位为180秒cold超时；观察器独立20控制通过；编译器8055操作候选仍待语义与NDU当前来源闭包，14份历史最终报告已完整恢复。完整安装、MCP、平台与冻结证明阻塞继续分别处理。
+最新结果：[2026-12-04 21:47 EST 快照](checkpoint-20261205-0247.md)。编译器第二阶段已由原作者双次正常生成并保持原资源上限；Core PR 形式化与独立运输成功，主原生及 Core source 步骤仍失败。771e 原观察器失败的37成员完整回读，具体采样子条件与 tracer 终止缺口继续开放。当前 NDU 注册和来源闭包、实际安装 MCP 与平台门继续推进。较早 [20:00 EST 快照](checkpoint-20261205-0100.md)完整保留。
 
 较早已核结果见 [2026-12-04 15:55 EST 更新](checkpoint-20261204-2055.md)。[15:21 EST 记录](checkpoint-20261204-2021.md)作为较早快照保留；后续结果按各自提交与原任务解释。
 
@@ -8,6 +8,18 @@
 
 | 文件 | 内容与边界 |
 | --- | --- |
+| [checkpoint-20261205-0247.md](checkpoint-20261205-0247.md) | 21:47 EST 当前快照：第二阶段真实双生成成功；Core PR formal/运输成功与主原生/source 失败分别保留；观察器终止缺口继续开放 |
+| [checkpoint-20261205-0247-inventory.json](checkpoint-20261205-0247-inventory.json) | 本次全部新证据与索引的字节数和 SHA256；原 JSON 保留原始文本 |
+| [compiler-stage1-source-semantics-and-current-contract.json](compiler-stage1-source-semantics-and-current-contract.json) | c891 原失败、c978 八项语义通过和第二阶段真实 8129 操作；语义、原21、正常构造与 native 资格分别记录 |
+| [compiler-stage2-author-driver-report.json](compiler-stage2-author-driver-report.json) · [完整源码对](compiler-stage2-complete-source-pairs.json) · [精确变更](compiler-stage2-exact-source-delta.json) | ced5 正常作者八命令通过；三文件完整前后像与正反重建，127/1512/8129 且其余126函数不变 |
+| [core042ec-delivery-publication-and-current-gates.json](core042ec-delivery-publication-and-current-gates.json) | 4项正常交付、push owner超时、PR运输/形式化成功和 source/native/最终机器门失败的独立状态 |
+| [core042ec-pr-formal-full-log.txt](core042ec-pr-formal-full-log.txt) · [运输日志](core042ec-pr-transport-full-log.txt) · [主原生日志](core042ec-pr-native-full-log.txt) | 三份完整原 console；不同流程不能相互代替资格 |
+| [core042ec-original-owner-receipts-decoded.json](core042ec-original-owner-receipts-decoded.json) | 原 push owner完整二进制保留及独立解码：180.016秒超时、原3秒清理界限、ECHILD |
+| [observer771e-source-publication-and-original-failure.json](observer771e-source-publication-and-original-failure.json) · [全部37原成员](observer771e-all-original-members.json) | 原native确实execve；5.44ms采样拒绝、具体子条件UNKNOWN、tracer终止未确认；37项完整SHA/CRC独立核对 |
+| [observer5675-layout-peer-correction.json](observer5675-layout-peer-correction.json) | 原owner布局审查误判与两处偏移更正，原失败保留 |
+| [owner0288-source-controls-publication.json](owner0288-source-controls-publication.json) · [全部原成员](owner0288-all-original-members.json) | 76实际控制成功及完整回读；不恢复或重放既有UNKNOWN业务请求 |
+| [ndu-final-exact-object-dependency-searches.json](ndu-final-exact-object-dependency-searches.json) | cc82/cde7固定Git对象只读搜索的完整stdout/终态；支持文件和正常suite注册缺口仍在修复 |
+| [final7ae-original-cross-reference-complete.json](final7ae-original-cross-reference-complete.json) · [复核边界](final7ae-cross-reference-reviewed-findings.json) | 原14最终报告交叉核；405检查、79/81显式PASS、两项prepared模块差异，仅属历史7ae组合 |
 | [capability-matrix.json](capability-matrix.json) | 固定源码、语言/自举/证明/平台支持范围及已发布修复；明确保留未关闭事项 |
 | [proof-contract-matrix.md](proof-contract-matrix.md) | 独立源码审查：七份 Lean 模型、Safe Core v1–v6、加载 API 和 Agent 证明接纳的精确范围；该项自身不是新证明运行 |
 | [main-original-cold.json](main-original-cold.json) | 原 main 完整 cold 的精简投影，保留原报告 SHA 和固定点身份 |
