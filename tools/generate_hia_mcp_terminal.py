@@ -11,6 +11,7 @@ import re
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_artifact_publication import document
 from tools.generate_hia_json_decode import source_program as json_decoder
+from tools.generate_hia_sha256 import source_program as sha256_program
 from tools.generate_hia_mcp_request import (
     INVALID_ENVELOPE, LIMIT, OUTPUT_BYTES, ROOT, WIRE_HELPERS, comparison_table, tool_names,
 )
@@ -25,6 +26,7 @@ KEYS = (
     'target_slot', 'uri', 'change', 'kind', 'base_program', 'previous', 'expected_current',
     'active_artifact', 'claims', 'checks', 'claim', 'context', 'base_core_sha256', 'property',
     'id', 'profile', 'validator', 'validation_profile', 'checker', 'installation',
+    'current', 'epoch', 'generation', 'retained_generation', 'native_selection_sha256',
 )
 
 POLICY = r'''
@@ -69,7 +71,7 @@ def admit_terminal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     args = lookup(w, expected, KEY_ARGUMENTS)
     if args == NONE or get(w, args) != 6:
         return BAD_ENVELOPE
-    if terminal == 1 and bound_result(w, expected, args, response) == 0:
+    if terminal == 1 and bound_result(w, o, expected, args, response) == 0:
         return BAD_ENVELOPE
     start = get(w, response + 56)
     size = get(w, response + 64)
@@ -109,7 +111,7 @@ def same_string(w:mutbuf, left:u64, right:u64) -> u64:
 
 
 DOMAIN = r'''
-def bound_result(w:mutbuf, expected:u64, args:u64, response:u64) -> u64:
+def bound_result(w:mutbuf, o:mutbuf, expected:u64, args:u64, response:u64) -> u64:
     tool = lookup(w, expected, KEY_TOOL)
     role = tool_role(w, get(w, tool + 24), get(w, tool + 32))
     result = lookup(w, response, KEY_RESULT)
@@ -144,7 +146,7 @@ def bound_result(w:mutbuf, expected:u64, args:u64, response:u64) -> u64:
             chosen = lookup(w, change, KEY_BASE_PROGRAM)
         return same_reference(w, chosen, lookup(w, result, KEY_BASE_PROGRAM))
     if role == TOOL_HIA_VERIFY:
-        return bound_verification(w, expected, args, result)
+        return bound_verification(w, o, expected, args, result)
     if role == TOOL_HIA_EMIT:
         if bound_field(w, args, result, KEY_CANDIDATE) == 0:
             return 0
@@ -158,12 +160,105 @@ def bound_result(w:mutbuf, expected:u64, args:u64, response:u64) -> u64:
             return 0
         if same_reference(w, lookup(w, args, KEY_EXPECTED_CURRENT), lookup(w, result, KEY_PREVIOUS)) == 0:
             return 0
+        if bound_transition(w, args, result, role) == 0:
+            return 0
         if role == TOOL_HIA_ADOPT:
             return same_reference(w, lookup(w, args, KEY_CANDIDATE_ARTIFACT), lookup(w, result, KEY_ACTIVE_ARTIFACT))
         return 1
     return 0
 
-def bound_verification(w:mutbuf, expected:u64, args:u64, result:u64) -> u64:
+def bound_transition(w:mutbuf, args:u64, result:u64, role:u64) -> u64:
+    previous = lookup(w, args, KEY_EXPECTED_CURRENT)
+    current = lookup(w, result, KEY_CURRENT)
+    if previous == NONE or current == NONE or get(w, previous) != 6 or get(w, current) != 6:
+        return 0
+    before_epoch = lookup(w, previous, KEY_EPOCH)
+    after_epoch = lookup(w, current, KEY_EPOCH)
+    if decimal_u64(w, before_epoch, False) == 0 or decimal_u64(w, after_epoch, True) == 0:
+        return 0
+    before = decimal_value(w, before_epoch)
+    if before == NONE or decimal_value(w, after_epoch) != before + 1:
+        return 0
+    generation = lookup(w, current, KEY_GENERATION)
+    if role == TOOL_HIA_ROLLBACK:
+        return same_string(w, lookup(w, args, KEY_RETAINED_GENERATION), generation)
+    previous_generation = lookup(w, previous, KEY_GENERATION)
+    if decimal_u64(w, previous_generation, False) == 0 or decimal_u64(w, generation, False) == 0:
+        return 0
+    return choose(decimal_value(w, generation) > decimal_value(w, previous_generation), 1, 0)
+
+def decimal_u64(w:mutbuf, node:u64, canonical:bool) -> u64:
+    if node == NONE or get(w, node) != 4:
+        return 0
+    start = get(w, node + 24)
+    size = get(w, node + 32)
+    if size == 0:
+        return 0
+    index = 0
+    if canonical:
+        if size > 1 and byte(w, start) == 48:
+            return 0
+    else:
+        if byte(w, start) == 43:
+            index = 1
+    if index == size:
+        return 0
+    value = 0
+    while index < size:
+        digit = byte(w, start + index)
+        if digit < 48 or digit > 57:
+            return 0
+        digit = digit - 48
+        if value > 1844674407370955161 or (value == 1844674407370955161 and digit > 5):
+            return 0
+        value = value * 10 + digit
+        index = index + 1
+    return 1
+
+def decimal_value(w:mutbuf, node:u64) -> u64:
+    # Only called after decimal_u64 checked every digit and the u64 boundary.
+    start = get(w, node + 24)
+    size = get(w, node + 32)
+    index = choose(byte(w, start) == 43, 1, 0)
+    value = 0
+    while index < size:
+        value = value * 10 + byte(w, start + index) - 48
+        index = index + 1
+    return value
+
+def selection_helper(w:mutbuf, node:u64) -> u64:
+    if node == NONE:
+        return 0
+    if get(w, node) == 0:
+        return 1
+    if get(w, node) != 4 or get(w, node + 32) != 64:
+        return 0
+    start = get(w, node + 24)
+    index = 0
+    while index < 64:
+        value = byte(w, start + index)
+        if (value < 48 or value > 57) and (value < 97 or value > 102):
+            return 0
+        index = index + 1
+    return 1
+
+def selection_digest(w:mutbuf, node:u64, digest:mutbuf) -> u64:
+    if node == NONE or get(w, node) != 4 or get(w, node + 32) != 64:
+        return 0
+    start = get(w, node + 24)
+    index = 0
+    while index < 32:
+        value = byte(digest, index)
+        high = value >> 4
+        low = value & 15
+        if byte(w, start + index * 2) != choose(high < 10, high + 48, high + 87):
+            return 0
+        if byte(w, start + index * 2 + 1) != choose(low < 10, low + 48, low + 87):
+            return 0
+        index = index + 1
+    return 1
+
+def bound_verification(w:mutbuf, o:mutbuf, expected:u64, args:u64, result:u64) -> u64:
     if bound_field(w, args, result, KEY_CANDIDATE) == 0:
         return 0
     subject = lookup(w, args, KEY_SUBJECT)
@@ -177,6 +272,11 @@ def bound_verification(w:mutbuf, expected:u64, args:u64, result:u64) -> u64:
     count = get(w, claims + 32)
     if count < 1 or count > 4 or count != get(w, checks + 32):
         return 0
+    helper = lookup(w, expected, KEY_NATIVE_HELPERS_SHA256)
+    if selection_helper(w, helper) == 0:
+        return 0
+    if widen(selection_sha256(w, helper, o)) != 32:
+        return 0
     claim = get(w, claims + 24)
     while claim != NONE:
         claim_node = 64 + claim * 72
@@ -188,7 +288,7 @@ def bound_verification(w:mutbuf, expected:u64, args:u64, result:u64) -> u64:
                 return 0
             if same_string(w, claim_node, lookup(w, check_node, KEY_CLAIM)) != 0:
                 occurrences = occurrences + 1
-                if bound_check(w, expected, args, subject, check_node, claim_node) == 0:
+                if bound_check(w, o, expected, args, subject, check_node, claim_node) == 0:
                     return 0
             check = get(w, check_node + 16)
         if occurrences != 1:
@@ -196,7 +296,7 @@ def bound_verification(w:mutbuf, expected:u64, args:u64, result:u64) -> u64:
         claim = get(w, claim_node + 16)
     return 1
 
-def bound_check(w:mutbuf, expected:u64, args:u64, subject:u64, check:u64, claim:u64) -> u64:
+def bound_check(w:mutbuf, o:mutbuf, expected:u64, args:u64, subject:u64, check:u64, claim:u64) -> u64:
     scope = lookup(w, check, KEY_SUBJECT)
     if same_subject(w, subject, scope, False) == 0:
         return 0
@@ -219,7 +319,9 @@ def bound_check(w:mutbuf, expected:u64, args:u64, subject:u64, check:u64, claim:
     checker = lookup(w, check, KEY_CHECKER)
     if checker == NONE or get(w, checker) != 6:
         return 0
-    return bound_installation(w, expected, lookup(w, checker, KEY_INSTALLATION))
+    if bound_installation(w, expected, lookup(w, checker, KEY_INSTALLATION)) == 0:
+        return 0
+    return selection_digest(w, lookup(w, checker, KEY_NATIVE_SELECTION_SHA256), o)
 
 def bound_installation(w:mutbuf, expected:u64, installation:u64) -> u64:
     if installation == NONE or get(w, installation) != 6:
@@ -300,6 +402,83 @@ def same_text(w:mutbuf, start:u64, size:u64, other:u64, other_size:u64) -> u64:
 '''
 
 
+
+def selection_hash_program():
+    """Hash the fixed canonical selection object in HIA using the shared SHA body.
+
+    The JSON arena remains untouched. After decoding, the public output buffer
+    supplies the SHA schedule and its first 32 digest bytes; the admitted wire
+    span overwrites those scratch bytes only after every binding has passed.
+    """
+    source = sha256_program()
+    body, helpers = source.split('\ndef padded_byte(', 1)
+    signature = 'def sha256(s:readbuf, o:mutbuf, w:mutbuf) -> u32:'
+    guard = '    if length(s) > 8388608 or length(o) < 32 or length(w) < 1088:'
+    if body.count(signature) != 1 or body.count(guard) != 1:
+        raise ValueError('complete SHA author signature or scratch guard changed')
+    body = body.replace(signature,
+                        'def selection_sha256(nodes:mutbuf, helper:u64, w:mutbuf) -> u32:')
+    body = body.replace(guard, '    if length(w) < 1088:')
+    body = body.replace('length(s)', 'selection_size(nodes, helper)')
+    body = body.replace('padded_byte(s,', 'selection_padded_byte(nodes, helper,')
+    body = body.replace('store(o,', 'store(w,')
+    if re.search(r'\b(?:s|o)\b', body):
+        raise ValueError('unconverted SHA input or output reference')
+    rotate = '\ndef rotate(' + helpers.split('\ndef rotate(', 1)[1].split('\ndef get(', 1)[0]
+    prefix = b'{"native_helpers_sha256":'
+    suffix = b',"schema":"hepta.hia.agent.proof-native-selection.v1"}'
+    literal = []
+    for name, raw in (('selection_prefix', prefix), ('selection_suffix', suffix),
+                      ('selection_null', b'null')):
+        lines = [f'def {name}(index:u64) -> u64:']
+        for index, value in enumerate(raw):
+            lines.extend((f'    if index == {index}:', f'        return {value}'))
+        lines.append('    return 0')
+        literal.append('\n'.join(lines))
+    virtual_input = f'''
+def selection_size(w:mutbuf, helper:u64) -> u64:
+    return choose(get(w, helper) == 0, {len(prefix) + 4 + len(suffix)}, {len(prefix) + 66 + len(suffix)})
+
+def selection_padded_byte(w:mutbuf, helper:u64, index:u64, total:u64) -> u64:
+    size = selection_size(w, helper)
+    if index < size:
+        if index < {len(prefix)}:
+            return selection_prefix(index)
+        offset = index - {len(prefix)}
+        if get(w, helper) == 0:
+            if offset < 4:
+                return selection_null(offset)
+            return selection_suffix(offset - 4)
+        if offset == 0 or offset == 65:
+            return 34
+        if offset < 65:
+            return byte(w, get(w, helper + 24) + offset - 1)
+        return selection_suffix(offset - 66)
+    if index == size:
+        return 128
+    if index < total - 8:
+        return 0
+    return ((size << 3) >> ((total - 1 - index) * 8)) & 255
+'''
+    return body + rotate + virtual_input + '\n'.join(literal)
+
+def key_lookup_program():
+    # Preserve the one-based public key IDs while staying within the original
+    # native compiler's 256-block per-function limit as this table grows.
+    split = 32
+    dispatch = f'''def key_id(w:mutbuf, at:u64, extent:u64) -> u64:
+    head = key_id_head(w, at, extent)
+    if head != 0:
+        return head
+    tail = key_id_tail(w, at, extent)
+    if tail != 0:
+        return tail + {split}
+    return 0
+'''
+    return '\n'.join((dispatch, comparison_table('key_id_head', KEYS[:split]),
+                      comparison_table('key_id_tail', KEYS[split:])))
+
+
 def render():
     tools = (*tool_names(), 'hia_resource_read')
     constants = {f'KEY_{name.upper()}': str(index) for index, name in enumerate(KEYS, 1)}
@@ -312,11 +491,11 @@ def render():
     }.items():
         policy = policy.replace(name, str(value))
     layout = '\n'.join((
-        policy, comparison_table('key_id', KEYS), comparison_table('tool_role', tools),
+        policy, key_lookup_program(), comparison_table('tool_role', tools),
         comparison_table('patch_kind', ('patch',)),
         comparison_table('terminal_schema', ('hia-agent-worker-report-v1',)),
         comparison_table('terminal_status', ('completed', 'rejected')),
-        json_decoder(wire_spans=True),
+        json_decoder(wire_spans=True), selection_hash_program(),
     ))
     return render_assembly(document(layout, 'mcp_terminal_admission'))
 
