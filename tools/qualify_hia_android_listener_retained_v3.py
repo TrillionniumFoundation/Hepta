@@ -10,6 +10,7 @@ import argparse
 import ctypes
 from hashlib import sha256
 import ipaddress
+import json
 import os
 from pathlib import Path
 import re

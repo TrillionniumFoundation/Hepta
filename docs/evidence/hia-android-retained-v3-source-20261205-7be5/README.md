@@ -1,102 +1,143 @@
-# Retained installed Android v3 recovery observer
+# Retained installed Android v3 recovery
 
-This explicit source successor fixes the remote-file observation which ended the
-actual v3 qualification from source `229b08c005f2e6bb27138f703eeea210fcb91273`.
-The previous attempt remains **FAIL**, its original 600+3-second interval remains
-closed, and historical sequence 24 remains **UNKNOWN**.
+The independently observed body of the new retained-install gate completed all
+24 original LAN exchanges, 144 closed ADB calls, app restart, original-receipt
+recovery and controlled listener stop on the named XT2551-3 / leap device
+(arm64-v8a, Android SDK 36). **The actual device owner still exited 1**: after
+saving its completed body report, source 411b0442 lacked the import used by its
+final JSON summary. Neither its original exit status nor its saved report has
+been changed.
 
-The actual previous attempt installed the exact v3 APK and completed three new
-LAN exchanges. After its intentional force-stop, Android `adb exec-out` returned
-zero with empty stderr and complete stdout diagnostics saying the requested
-terminal/stop files did not exist. The old observer interpreted only exit 1 as
-absence, so it sent those diagnostic bytes to the unchanged strict record
-parser. The failure was not a damaged committed listener frame.
+The new independent read-only owner exited 0 after reading every original
+stream and source/physical binding again. It confirms the completed body;
+it does not reinterpret the original owner as successful, observe the device
+again, extend an old deadline or replay an unknown operation.
 
-## Changed source and preserved boundaries
+## Original failure and exact observer correction
 
-`hia_android_app_file_observation.py` classifies only the complete diagnostic
-for the exact requested filename. It preserves the raw original command record,
-streams and exit code. Exit-zero diagnostics on stdout and the existing exact
-exit-one forms are explicit absence only when the caller allows missing files.
-Partial, extra, wrong-file or ambiguous output is never absence. Data still has
-to pass its original parser. Required missing files refuse.
+The preceding source `229b08c005f2e6bb27138f703eeea210fcb91273` installed the v3
+APK and completed three LAN exchanges before failing. After force-stop, real
+`adb exec-out` returned exit 0, empty stderr and exact missing-file diagnostics
+for the expected terminal and stop files. The old observer treated only exit 1
+as absence and passed those bytes to the unchanged strict record parser.
 
-`hia_android_retained_publication.py` reads all **283 original gate files,
-13,373,943 bytes**, all nine terminal owner files, all **65** complete ADB
-records and the **three** original HMAC-bound LAN exchanges. It checks the
-fixed complete content-index commitment, original source/physical bindings,
-normal build archive, actual upgrade, all nine business receipts and both exact
-missing-file diagnostics. It retains the RST UNKNOWN and the later complete
-receipt separately. Complete terminal reads check file and directory identities
-again. Original private session material is retained privately and is not in
-this change.
+`tools/hia_android_app_file_observation.py` recognizes only the complete
+diagnostic for the exact requested file when the caller permits absence.
+Ambiguous, partial, extra or wrong-file output is refused. Raw streams and
+original exits are preserved, and actual data still uses the original parser.
 
-`qualify_hia_android_listener_retained_v3.py` is a separate admission path for
-the already-installed v3 APK. Before device work it reads the full failed prefix.
-Before a new session it requires the same complete installed APK/ELF, original
-state and nine receipts, stopped process, original origin frame, absent old
-stop/terminal, exact old 3/2 counters, same device boot and an actually expired
-old session. It performs no installation. The new session then uses the original
-**24-exchange body byte for byte**, including actual app restart, unchanged
-same-session deadline/key, nine retained receipts, known conflict, controlled
-stop and four separate record durability observations. Both optional force-stop
-reads and controlled-stop terminal polling use the new exact file projection.
+`tools/hia_android_retained_publication.py` reads the complete actual failed
+prefix: 283 files / 13,373,943 bytes, all nine owner files, 65 closed ADB records
+and three authenticated LAN exchanges. It checks the fixed complete content
+commitment, source/build/physical bindings, successful original installation,
+all nine receipts and both exact diagnostic streams. That attempt remains FAIL.
 
-All seven original owner/transport/reader helpers and the complete original
-publication observer remain byte-identical. The original protocol plan remains
-unchanged; the new explicit retained-install plan is separately named. Budgets
-remain 600 seconds work plus 3 seconds cleanup, NPROC=0 for host ADB clients,
-10 seconds per client exchange, 8 seconds per server connection, 600 seconds per
-new server session and at most 96 server connections. No new native business
-execution or arbitrary request ID is permitted. Unknown current operations stop
-without replay.
+The separate retained-v3 entry admits that already-installed exact APK and ELF.
+Before mutation it verifies original state/receipts, stopped process, old origin,
+absent old stop/terminal, exact old 3/2 counters, same boot and expired prior
+session. It performs no installation. The original 24-exchange body, all seven
+original owner/transport/reader helpers and original publication observer remain
+byte-identical. The terminal check covers all nine possible records of the
+three old/current instances, five present frames and four preserved absences,
+with exact complete namespace observations before and after and final PID.
 
-## Actual development controls
+Budgets remain 600 seconds work plus 3 seconds cleanup, NPROC=0 for ADB clients,
+10 seconds per client exchange, 8 seconds per server connection, 600 seconds
+per new server session and at most 96 server connections. The original nine
+business request IDs are reused only under the existing retained-receipt
+protocol. No new native business execution was permitted.
 
-On ai395, **17 tests passed, zero skipped, in 0.227 seconds**. They include the
-complete actual failed-prefix/owner/terminal read, real short subprocess stream
-controls, the original observed exit-zero diagnostics, actual FIFO/symlink/
-hardlink refusal and same-byte inode replacement. They also compare the complete
-24-exchange body and all seven helper Git blobs and check unchanged budgets.
-Synthetic protocol records in short-child controls are labelled as such.
+## The one actual new device execution
 
-These controls made **zero new ADB, TCP, native business or model calls**. They
-are not physical-device qualification and do not claim the current ADB server
-was independently qualified. The new production recovery gate has not launched.
-The source-preparation author initially reused a harness variable after executing
-a generator; its TypeError, original harness and complete streams are retained.
-That preparation failure involved no device call.
+Source commit: `411b0442c69e411d37a11f259e123a88be68e959`.
+Executed source manifest: 3323 bytes, SHA256
+`4fdbe9dd65d30bf9679f0a0489e2efb0a30ddda2d75242e10bcfed1117f51d5f`.
 
-## Frozen inputs for a new explicit attempt
+Original job: `1a2472d5a06-e37d-10c5e`, request digest
+`92cd0fef81d55a0eb90f9e88418edb42092d92c50824f83348b62b71873c3ed7`.
+Its complete public request, stdout, stderr, exit and witness are retained in
+`actual-device-owner/`. The actual owner is terminal, output-complete and durable,
+not timed out, and exit **1**. Body elapsed time was **25.794720428 seconds**.
+The first prepared intent was never launched; prepared intent v2 supplied this
+one execution. Both historical intentions remain unchanged.
 
-The current source manifest is
-`examples/hia_android_aarch64/listener_v3/RETAINED_DEVICE_SOURCE_PINS.json`
-(3323 bytes, SHA256 `4fdbe9dd65d30bf9679f0a0489e2efb0a30ddda2d75242e10bcfed1117f51d5f`).
-The fixed original failed report is 185385 bytes, SHA256
-`c59be577e1680c63d384550fecf9d7a83ba99baa7f3e4e699a8e7b337ce82b38`.
-The fixed original content-index is 40539 bytes, SHA256
-`6aaef5c4bc61d345f0af9bace3a08ceaab86e907d439c6c66b28737d9ef75eec`.
+The body saved `PASS_NEW_ANDROID_RETAINED_V3_RECOVERY_GATE`: all 144 ADB commands
+completed with exit 0, empty stderr and closed owner process groups; all 24 LAN
+exchanges, nine original receipts, RST receipt recovery, same-session app restart,
+controlled stop and four separate record durability observations completed.
+The complete saved report is 404217 bytes, SHA256
+`421ab17c7d53a7690ed717d36e75b35e778baba588583a4fc5c8a56d11591197`.
+Its complete 705-file / 26,830,635-byte content index is 101494 bytes, SHA256
+`5b46754e3c7320ec80196a32823ff704bd45318e34aec364824eeffda1ede909`.
+Private keys, device serial and private raw records are not published here.
 
-The original output and owner paths, original normal build archive, and original
-existing ADB server PID/start are mandatory explicit arguments. A future attempt
-requires a fresh episode/output and a distinct operation key, retaining all
-previous intervals and outcomes. None of these source checks grants an old
-request replay or an extension of the previous failed gate.
+## Independent full read-only settlement
 
-## Complete terminal record domain follow-up
+`tools/read_hia_android_retained_v3_terminal.py` is fixed to the actual 411b
+producer, complete manifest/report/index and exact original owner request,
+exit 1 and final-print NameError. It reads all 705 files and nine owner files;
+the complete 144 raw command streams; all 24 authenticated request/frame/server
+event joins; all receipt/state/private-session transitions; installed APK/ELF
+before and after; five strict frames, four absences, complete namespace and PID;
+and all four source/PID/boot-bound durability observations. All complete source,
+build and file/directory identities are checked again at the end.
 
-The first source freeze is retained at `6b0c7affc49f63940a85b2e9fa571b3bea81521e`.
-Its 17-control result remains unchanged. The follow-up closes a further
-observation gap: after the unchanged 24-exchange body, the new entry rereads
-all prior and current origin/stop/terminal records, including each absence
-observed at force-stop. It compares every complete original pin and applies
-the unchanged strict frame parser. The directory inventory must equal exactly
-the observed records both before and after the complete terminal read, and the
-current app PID must remain the observed PID. A later invented old result, an
-extra record, changed first origin or removed stop record refuses.
+It also rereads the retained historical domains: 371 historical files,
+259 earlier-publication files and 292 prior-v3 files including owner custody.
+The current body's explicit bound is 1024 files / 256 directories / 32 MiB
+total / 8 MiB per file; prior-domain bounds remain unchanged. The independent
+allowance is 55 seconds plus a 3-second outer cleanup interval. A Python audit
+hook prohibits process/network dispatch.
 
-Three new finite projection controls cover that complete domain; the complete
-suite, including the real original-prefix control, passed **20 tests, zero
-skips, in 0.315 seconds** on ai395. The existing 24-exchange body, helper source,
-all budgets and zero new native-business policy remain unchanged. No ADB/TCP
-call or physical qualification was performed by these development controls.
+Actual read-only job `1a2473969b1-e37d-10d3e` exited **0**, complete and durable.
+Its result is `PASS_READONLY_COMPLETED_ANDROID_V3_BODY`, elapsed **1.251189450
+seconds**, reading 714 current files / 26,834,885 bytes including the original
+owner. Complete public report and owner records are in `readonly-v1/`.
+This result explicitly retains original owner exit 1 and historical sequence
+24 UNKNOWN. It made zero new ADB, TCP, model or native business calls.
+
+## Summary-print fix and actual CLI control
+
+The current entry adds only `import json` to the executed 411b entry. Its new
+manifest is 3323 bytes, SHA256
+`93742907c00c1463bdd47844214871fd083cd213fe2d73280cd5d1ce8e38979f`.
+The fixed entry is 27158 bytes, SHA256
+`9ae50edc0e99f81ac209c31ce8bc294ac92545df8ef7bddc6ad89ddddcdf77e7`.
+This source has not been used to repeat device actions.
+
+The real isolated old and fixed CLI processes were run against a deliberately
+empty failed-prefix directory. Both correctly reject the missing complete
+283-file prefix before device selection and both keep the intended exit 1.
+The old CLI additionally reproduces the summary NameError; the fixed CLI prints
+a complete, valid FAIL JSON summary and retains the original admission error.
+Both reports contain zero commands and zero LAN exchanges. The actual development
+control owner `1a2473a6f22-e37d-10d52` exited 0. Exact harness, raw child streams,
+report and owner terminal records are under `cli-summary-controls-v1/`.
+These controls are not another physical-device qualification.
+
+## Retained earlier controls and complete originals
+
+The first source freeze `6b0c7affc49f63940a85b2e9fa571b3bea81521e` passed
+17 tests, zero skips, in 0.227 seconds. The terminal-record follow-up passed
+20 tests, zero skips, in 0.315 seconds. They include full actual failed-prefix
+reads, exact observed diagnostics, real short subprocesses, FIFO/symlink/hardlink
+and same-byte inode controls, byte-identical body/helper checks and unchanged
+budgets. Neutral synthetic projection controls are labelled. Initial source
+preparation's actual TypeError and streams remain retained.
+
+All 1654 unique original files, **80,298,948 complete bytes**, were copied into a
+private archive, each member reread by CRC and SHA256 and all original physical
+files reread unchanged. The archive is **20,780,781 bytes**, SHA256
+`39a5d6d7b3047b39e6aae1f1cbc5da356a40b0a0f9a31c63b21b1913b65ef5ef`.
+Its actual owner `1a2473dfd96-e37d-10d93` exited 0. The safe report, harness and
+owner observations are under `preservation-v1/`; the archive and its private
+inventory remain private.
+
+## Scope still open
+
+This closes the retained installed-v3 app-restart / LAN interruption / original
+receipt / listener-record recovery observation. It does not claim OS reboot,
+a new APK installation in this gate, new target-native business execution, an
+entire Hepta/runtime pair, direct AArch64 Linux delivery, iOS qualification or
+a resolved historical sequence 24. The old 41-connection gate and all earlier
+FAIL/UNKNOWN outcomes remain unchanged.
