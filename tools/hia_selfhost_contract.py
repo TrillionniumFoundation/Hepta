@@ -1080,6 +1080,8 @@ SOURCE_FILES = (
     'tests/test_hia_cold_codec_word_reductions.py',
     'tests/test_hia_cold_lz_dictionary.py',
     'tests/fixtures/hia_cold_archive_codec_loops_original.py.txt',
+    'tools/build_hia_worker_prepare_component.py',
+    'tests/test_hia_worker_prepare_component.py',
     'tools/hia_component_ndu_reader_source.py',
     'tests/test_hia_component_ndu_reader_source.py',
     'docs/HIA_JOB_CONTROL_V1.md',

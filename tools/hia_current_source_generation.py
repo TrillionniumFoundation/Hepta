@@ -1456,7 +1456,7 @@ def retained_stdio_source_predecessor(history, physical):
 
 
 INSTALLED_PROOF_SOURCE_FIXTURE = 'tests/fixtures/hia_retained_installed_proof_source_v1.json'
-INSTALLED_PROOF_SOURCE_FIXTURE_PIN = {'bytes': 25286, 'sha256': '9440425eedb4cfb9685176f03613d96c83343e76f5966fae9704ba014041e635'}
+INSTALLED_PROOF_SOURCE_FIXTURE_PIN = {'bytes': 25488, 'sha256': '15ff14746f228df6be3a612e916abde0f47165adad24b6e785e98a8e9df7edfb'}
 
 
 def retained_installed_proof_source_predecessor(history, physical):
