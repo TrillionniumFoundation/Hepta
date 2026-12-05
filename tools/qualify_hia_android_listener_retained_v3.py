@@ -138,14 +138,46 @@ def installed_failed_baseline(gate, old, recovery, reader, built, retained, orig
          "status cannot renew the old expired session or append an old-instance origin")
     return now, stable, private_raw, session, baseline
 
-def baseline_terminal(gate, retained, names_after_stop):
-    name = "lan-listener-" + retained["origin"]["instance"]
-    need(gate.file(name + "-origin.json") == retained["origin_raw"] and
-         gate.file(name + "-terminal.json", missing=True) is None and
-         gate.file(name + "-stop.json", missing=True) is None,
-         "terminal observation retains old failed-instance bytes and missing records")
-    need(retained["baseline_names"] <= record_names(gate) and retained["baseline_names"] <= names_after_stop,
-         "new episode never erases original instance inventory")
+def terminal_listener_records(gate, retained, recovery, terminal, names_after_stop, current_pid):
+    """Reread every actual named record and both force-stop absences."""
+    origins = gate.report["listener_origins"]
+    need(len(origins) == 2, "exact two current instances")
+    old_name = "lan-listener-" + retained["origin"]["instance"] + "-origin.json"
+    expected = {old_name: pin(retained["origin_raw"])}
+    for row in origins:
+        name = "lan-listener-" + row["value"]["instance"] + "-origin.json"
+        need(name not in expected, "distinct original and new listener instances")
+        expected[name] = row["record"]
+    forced = gate.report["forced_stop_record"]
+    need(forced["origin"] == origins[0]["record"] and forced["missing_terminal_is_not_fabricated"] is True,
+         "original force-stop capture retained")
+    first = "lan-listener-" + origins[0]["value"]["instance"]
+    final = "lan-listener-" + origins[1]["value"]["instance"]
+    previous = "lan-listener-" + retained["origin"]["instance"]
+    for suffix in ("stop", "terminal"):
+        expected[previous + "-" + suffix + ".json"] = None
+        expected[first + "-" + suffix + ".json"] = forced[suffix]
+        expected[final + "-" + suffix + ".json"] = terminal[suffix]
+    present = {name for name, value in expected.items() if value is not None}
+    need(record_names(gate) == present and retained["baseline_names"] <= names_after_stop,
+         "complete terminal record domain contains exactly observed original instances")
+    observed = {}
+    for name, wanted in sorted(expected.items()):
+        raw = gate.file(name, missing=wanted is None)
+        if wanted is None:
+            need(raw is None, "original missing record cannot acquire a later invented outcome")
+            observed[name] = None
+        else:
+            need(pin(raw) == wanted, "whole original record bytes unchanged at terminal")
+            recovery.record_payload(raw)
+            observed[name] = pin(raw)
+    need(record_names(gate) == present and physical_pid(gate) == current_pid,
+         "same complete record domain and app process after terminal read")
+    gate.report["terminal_listener_record_custody"] = {
+        "records": observed, "present_records": len(present),
+        "missing_records_preserved": sum(value is None for value in expected.values()),
+        "full_initial_and_terminal_bytes_equal": True, "original_outcomes_reclassified": False}
+    gate.save()
 
 def stopped_record(gate, old, recovery, origin, origin_raw):
  name="lan-listener-"+origin["instance"]
@@ -311,7 +343,7 @@ def run(args):
   need(physical_pid(gate)==next_pid,"same app process delivered the final stop observation")
   need(disk_originals(gate,recovery,reader,built,originals,"terminal")==stable,"all original state/receipts terminal unchanged")
   final=installed(gate,old,built["apk"],built["elf"],"terminal");need(final==now,"same complete installed package")
-  baseline_terminal(gate,retained_v3,names_after_stop)
+  terminal_listener_records(gate,retained_v3,recovery,terminal,names_after_stop,next_pid)
   gate.report["failed_v3_terminal_read"]=retained_reader.check_failed_v3(parent,retained_v3,gate.deadline)
   gate.report["historical_terminal_read"]=check_history(history,gate.deadline)
   gate.report["failed_publication_terminal_read"]=check_predecessor(retained_failure,gate.deadline)

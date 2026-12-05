@@ -71,7 +71,7 @@ That preparation failure involved no device call.
 
 The current source manifest is
 `examples/hia_android_aarch64/listener_v3/RETAINED_DEVICE_SOURCE_PINS.json`
-(3323 bytes, SHA256 `f540c6785f23c0ea809c9673d10f773c4df4b9ae68ad248e7ea6ef10bbe9fb40`).
+(3323 bytes, SHA256 `4fdbe9dd65d30bf9679f0a0489e2efb0a30ddda2d75242e10bcfed1117f51d5f`).
 The fixed original failed report is 185385 bytes, SHA256
 `c59be577e1680c63d384550fecf9d7a83ba99baa7f3e4e699a8e7b337ce82b38`.
 The fixed original content-index is 40539 bytes, SHA256
@@ -82,3 +82,21 @@ existing ADB server PID/start are mandatory explicit arguments. A future attempt
 requires a fresh episode/output and a distinct operation key, retaining all
 previous intervals and outcomes. None of these source checks grants an old
 request replay or an extension of the previous failed gate.
+
+## Complete terminal record domain follow-up
+
+The first source freeze is retained at `6b0c7affc49f63940a85b2e9fa571b3bea81521e`.
+Its 17-control result remains unchanged. The follow-up closes a further
+observation gap: after the unchanged 24-exchange body, the new entry rereads
+all prior and current origin/stop/terminal records, including each absence
+observed at force-stop. It compares every complete original pin and applies
+the unchanged strict frame parser. The directory inventory must equal exactly
+the observed records both before and after the complete terminal read, and the
+current app PID must remain the observed PID. A later invented old result, an
+extra record, changed first origin or removed stop record refuses.
+
+Three new finite projection controls cover that complete domain; the complete
+suite, including the real original-prefix control, passed **20 tests, zero
+skips, in 0.315 seconds** on ai395. The existing 24-exchange body, helper source,
+all budgets and zero new native-business policy remain unchanged. No ADB/TCP
+call or physical qualification was performed by these development controls.

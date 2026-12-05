@@ -202,6 +202,69 @@ class PhysicalAndSourceControls(unittest.TestCase):
             x=Path(t)/"bad.json";x.write_bytes(p.canonical(bad))
             with self.assertRaises(ValueError):entry.source_inputs(ROOT,x,sha256(x.read_bytes()).hexdigest())
 
+class CompleteTerminalRecordControls(unittest.TestCase):
+    """Neutral whole-record projection fixtures; no ADB/device authority."""
+    def fixture(self):
+        ids = ("1"*32, "2"*32, "3"*32)
+        names = ["lan-listener-"+x+"-origin.json" for x in ids]
+        raw = [frame({"instance":x,"development_only":True}) for x in ids]
+        data = dict(zip(names,raw))
+        for suffix in ("stop","terminal"):
+            data["lan-listener-"+ids[2]+"-"+suffix+".json"] = frame({"kind":suffix,"development_only":True})
+        old_record = {"origin":{"instance":ids[0]},"origin_raw":raw[0],"baseline_names":{names[0]}}
+        terminal = {suffix:p.pin(data["lan-listener-"+ids[2]+"-"+suffix+".json"]) for suffix in ("stop","terminal")}
+        class NeutralRecords:
+            def __init__(self):
+                self.data=data
+                self.report={"listener_origins":[{"value":{"instance":ids[i]},"record":p.pin(raw[i])} for i in (1,2)],
+                    "forced_stop_record":{"origin":p.pin(raw[1]),"stop":None,"terminal":None,
+                                          "missing_terminal_is_not_fabricated":True}}
+                self.late_addition=False
+            def adb(self,label,argv,**kwargs):
+                if label=="listener-record-inventory":
+                    return ("\n".join(sorted(self.data))+"\n").encode(),b"",{"returncode":0}
+                if label=="actual-own-pid":return b"123\n",b"",{"returncode":0}
+                raise AssertionError("no fixture process/device operation")
+            def file(self,name,*,missing=False):
+                value=self.data.get(name)
+                if value is None and not missing:raise ValueError("required neutral record absent")
+                if self.late_addition:
+                    self.data["lan-listener-"+"4"*32+"-origin.json"]=frame({"extra":True})
+                return value
+            def save(self):pass
+        return NeutralRecords(),old_record,terminal,{names[0],names[1]},123,names,ids
+
+    def call(self,items):
+        gate,old_record,terminal,names,pid,*unused=items
+        return entry.terminal_listener_records(gate,old_record,recovery,terminal,names,pid)
+
+    def test_every_observed_record_and_all_four_absences_have_terminal_read(self):
+        items=self.fixture();self.call(items)
+        row=items[0].report["terminal_listener_record_custody"]
+        self.assertEqual(row["present_records"],5)
+        self.assertEqual(row["missing_records_preserved"],4)
+        self.assertEqual(len(row["records"]),9)
+        self.assertTrue(row["full_initial_and_terminal_bytes_equal"])
+        self.assertFalse(row["original_outcomes_reclassified"])
+
+    def test_changed_first_origin_new_missing_outcome_or_extra_name_refuses(self):
+        for kind in ("old-origin","first-origin","stop-gone","invented-terminal","extra","late-extra"):
+            items=self.fixture();gate,unused,unused,unused,unused,names,ids=items
+            if kind=="old-origin":gate.data[names[0]]=frame({"changed":True})
+            elif kind=="first-origin":gate.data[names[1]]=frame({"changed":True})
+            elif kind=="stop-gone":gate.data.pop("lan-listener-"+ids[2]+"-stop.json")
+            elif kind=="invented-terminal":gate.data["lan-listener-"+ids[1]+"-terminal.json"]=frame({"invented":True})
+            elif kind=="extra":gate.data["lan-listener-"+"4"*32+"-origin.json"]=frame({"extra":True})
+            else:gate.late_addition=True
+            with self.subTest(kind=kind),self.assertRaises(ValueError):self.call(items)
+
+    def test_even_a_matching_pin_does_not_replace_the_original_strict_frame_parser(self):
+        items=self.fixture();gate,unused,unused,unused,unused,names,unused=items
+        gate.data[names[1]]=b"not a complete listener frame"
+        gate.report["listener_origins"][0]["record"]=p.pin(gate.data[names[1]])
+        gate.report["forced_stop_record"]["origin"]=p.pin(gate.data[names[1]])
+        with self.assertRaises(ValueError):self.call(items)
+
 class ActualRetainedPrefixControls(unittest.TestCase):
     def test_actual_original_283_files_owner_65_commands_three_lan_and_terminal_read(self):
         name=os.environ.get("HIA_RETAINED_V3_FAILED_GATE")
