@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<string>", line 8, in <module>
+    environment,observation=coordinator._normal_environment({"provider":selected},files)
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-p1-current-consumers-7be5b2c0120d-20261205/source/tools/hia_maintenance_current_coordinator.py", line 110, in _normal_environment
+    environment, observation = runner.inherited_normal_environment(plan["provider"])
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-p1-current-consumers-7be5b2c0120d-20261205/source/tools/hia_maintenance_current_runner.py", line 223, in inherited_normal_environment
+    require(encoded(actual) == encoded(variables),
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "normal HOME/CODEX_HOME and allowed environment must be inherited unchanged")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-p1-current-consumers-7be5b2c0120d-20261205/source/tools/hia_maintenance_current_runner.py", line 57, in require
+    raise ValueError("E_HIA_MAINTENANCE_RUNNER: " + message)
+ValueError: E_HIA_MAINTENANCE_RUNNER: normal HOME/CODEX_HOME and allowed environment must be inherited unchanged
