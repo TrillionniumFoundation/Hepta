@@ -1,0 +1,113 @@
+{
+  "schema": "hepta.hia.workspace-artifact-nested-hepta-admission-audit.v1",
+  "scope": "Explicit source-root admission fix only; all actual product/native45/native26/model/device qualifications remain false",
+  "parent_commit": "c6f727b6a5b4b4cebd14c28b6afcc698b5ccee95",
+  "parent_tree": "211a2352ea2d7d52b09969f15ebbbebbc5ab24fc",
+  "source_inputs": [
+    {
+      "bytes": 24681,
+      "git_blob": "e954b008907ae3822a130b8a32ba449d1a2f1510",
+      "path": "tools/hia_workspace_artifact_transport.py",
+      "sha256": "dd6ec47484625a44edca76b1d89899422a7cc124d90389c70ac17bb225b2f3a0"
+    },
+    {
+      "bytes": 28107,
+      "git_blob": "d9b20cd51cfb58e77e9cb4f034d46807c6fb9c94",
+      "path": "tools/hia_workspace_artifact_profile.py",
+      "sha256": "a886b6fa55a3ddb28260847d81b6712734d1aab852c717012e88dc1d4161dcec"
+    },
+    {
+      "bytes": 18514,
+      "git_blob": "e2769bd94ed56668fa97580c7c02ad4610a033a4",
+      "path": "tools/hia_workspace_artifact_namespace.py",
+      "sha256": "7c0394e4c4992dbc9b3519bede8a22e6aed22daf020ff3209b10c2dfbaf5ce13"
+    },
+    {
+      "bytes": 28498,
+      "git_blob": "ae544bc1ba0568e5f797459410329dc3feb858a1",
+      "path": "tests/test_hia_workspace_artifact_profile.py",
+      "sha256": "673503a25c18f7d7743377c3a0c9838fc20588113d960859d5315df7715dc9ff"
+    },
+    {
+      "bytes": 26745,
+      "git_blob": "ca9fd71b5bd755eecc422c2809f41ed3febfdc02",
+      "path": "tests/test_hia_workspace_artifact_namespace.py",
+      "sha256": "6a263c3ea03f0f2ff10a23ad620ef2de10dd52802610841a458934d449013988"
+    },
+    {
+      "bytes": 5239,
+      "git_blob": "2f450cb977a3f80be4e86acd1129f509d3c04084",
+      "path": "hepta/hia_artifact_delivery_protocol.py",
+      "sha256": "56b6fb99dde73ac04e9e3712a15eac166a726a6e671c2f948d3816ac5488c654"
+    },
+    {
+      "bytes": 14934,
+      "git_blob": "16494a2071ee75a4fed041bb7d5ddf7049acdfdc",
+      "path": "tools/hia_workspace_artifact_namespace_original.py",
+      "sha256": "10620b45034d8748d30aa6a7a96ec8ad251003c6641c38c2ae981b3623e894c7"
+    }
+  ],
+  "finding": {
+    "reviewed_runtime_scope": "2d400a43c534e20ba8e1dcac341e194ba3e99a65",
+    "actual_layout": "The original GHA workflow places admitted Hepta D beneath Runtime/hia-source. The original 45 observer adds that exact Hepta root to sys.path.",
+    "old_namespace": "16494a2071ee75a4fed041bb7d5ddf7049acdfdc",
+    "old_actual_control": "One ordinary-file legal nested-root acceptance control failed with NamespaceError: Runtime must not become an import search root.",
+    "old_control_errors": 1,
+    "old_control_seconds": "0.013"
+  },
+  "repair": {
+    "new_namespace": "e2769bd94ed56668fa97580c7c02ad4610a033a4",
+    "new_namespace_bytes": 18514,
+    "api": "load_workspace_profile(scope,captures,expected_runtime,*,hepta_source=None,hepta_commit=None)",
+    "defaults_never_authorize": true,
+    "explicit_product_root_and_commit_required": true,
+    "public_admission": "scope.admit_hepta(actual_source,actual_commit)",
+    "full_admission_before_after_terminal": true,
+    "exact_canonical_hepta_search_entry_only": true,
+    "relative_symlink_ancestor_alias_and_child_entries_refused": true,
+    "run_hepta_must_equal_original_root": true,
+    "transport_profile_unchanged": true,
+    "current_runtime_scope_unchanged": true
+  },
+  "source_relations": {
+    "whole_forward_inverse": true,
+    "retained_16_namespace_function_bodies_equal": true,
+    "retained_25_profile_file_equal": true,
+    "new_controls": 4,
+    "report_git_blob": "aa55f5a0769a772846e432b372209d1dc39973fb"
+  },
+  "actual_control": {
+    "job_id": "1a243ddd936-e37d-cb59",
+    "request_digest": "00e1e41fb710a2132a8bbbc4f026a6cfe658d70dfaf74f9ce0190147b90a02f7",
+    "intent_git_blob": "79df7eea99cba2ee6fcc47be6c67a877ac177e92",
+    "result_git_blob": "dc9539b16ffa070e58a84e22a0738947af4de859",
+    "stderr_git_blob": "df99d503a78d5cdf19604e2696dc62f1ad3f7680",
+    "original_job_git_blob": "1603560d3ca5a4b21b7d57551ec4e6de65cf5aff",
+    "tests_run": 45,
+    "retained_profile": 25,
+    "retained_namespace": 16,
+    "new_nested_source": 4,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "unittest_seconds": "0.858",
+    "original_timeout_seconds": 60,
+    "exit_code": 0,
+    "timed_out": false,
+    "full_eof": true,
+    "durable": true,
+    "stdout_bytes": 5112,
+    "stderr_bytes": 10069,
+    "all_seven_inputs_full_bytes_physical_unchanged": true
+  },
+  "boundaries": {
+    "actual_original_45_executed": false,
+    "actual_native_26_executed": false,
+    "actual_native_calls": 0,
+    "model_calls": 0,
+    "android_replayed": false,
+    "parent_qualified": false,
+    "whole_native_delivery_qualified": false
+  },
+  "future_integration": "Runtime owner explicitly captures and approves the three whole files in a successor R, then passes the actual admitted D root/commit; current R and F2/D2 gates are not patched."
+}
