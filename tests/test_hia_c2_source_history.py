@@ -18,6 +18,43 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class C2SourceHistoryTests(unittest.TestCase):
+    def test_current_cold_readback_binds_independently_declared_source_and_compiler(self):
+        from tests.hia_installed_resource_history import NDU_COMPILER_SUCCESSOR
+        raw = (ROOT / history.COLD_WORKFLOW).read_bytes()
+        source = (ROOT / NDU_COMPILER_SUCCESSOR["compiler_source"]).read_bytes()
+        self.assertEqual({"bytes": len(source), "sha256": history.pin(source)[1]},
+                         NDU_COMPILER_SUCCESSOR["current_source"])
+        rank = json.loads((ROOT / NDU_COMPILER_SUCCESSOR["rank_contract"]).read_bytes())
+        self.assertEqual(rank["current_construction"]["compiler"],
+                         NDU_COMPILER_SUCCESSOR["compiler_image"])
+        for expected in (NDU_COMPILER_SUCCESSOR["current_source"],
+                         NDU_COMPILER_SUCCESSOR["compiler_image"]):
+            self.assertIn(str(expected["bytes"]).encode(), raw)
+            self.assertIn(expected["sha256"].encode(), raw)
+        prior = history.cold_readback_predecessor(raw)
+        self.assertEqual(history.pin(prior), history.IDENTITIES[history.COLD_WORKFLOW][1])
+        self.assertIn(b"acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9", prior)
+        self.assertEqual(raw.count(b"qualification_wall_limit_seconds"),
+                         prior.count(b"qualification_wall_limit_seconds"))
+        self.assertEqual(raw.count(b"cleanup_wall_limit_seconds"),
+                         prior.count(b"cleanup_wall_limit_seconds"))
+
+    def test_current_cold_readback_refuses_wrong_source_compiler_and_missing_binding(self):
+        raw = (ROOT / history.COLD_WORKFLOW).read_bytes()
+        for before, after in (
+            (b"645560", b"641344"),
+            (b"0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+             b"acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"),
+            (b"474309", b"474308"),
+            (b"658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+             b"4280fe2c1b14ee1345e92dd55927b5f4dc2cca35f34da02cca85832151a61359"),
+            (b"          assert {'bytes': len(compiler_source)",
+             b"          # assert {'bytes': len(compiler_source)"),
+        ):
+            self.assertEqual(raw.count(before), 1)
+            with self.subTest(marker=before), self.assertRaisesRegex(ValueError, "unreviewed physical"):
+                history.workflow_predecessor(history.COLD_WORKFLOW, raw.replace(before, after))
+
     def test_current_recipes_bind_all_sixty_source_phase_node_counts(self):
         catalog = json.loads((ROOT / "docs/HIA_COLD_PLAN_CATALOG.json").read_bytes())
         self.assertEqual(history.reviewed_phase_catalog(catalog), 479890)
