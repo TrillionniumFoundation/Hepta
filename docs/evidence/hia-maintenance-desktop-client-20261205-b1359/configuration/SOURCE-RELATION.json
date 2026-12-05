@@ -1,0 +1,15 @@
+{
+  "upstream_commit": "ff6aec96948b70d94983af2641a6b67c94faeff5",
+  "cause": "CLI app-server calls LoaderOverrides::default; exec alone honors ignore_user_config. Normal app-server configuration observation must not imply ignored user/project configuration.",
+  "helper_edit": {
+    "before": "argv = [str(binary), \"--ignore-user-config\"]",
+    "after": "argv = [str(binary)]"
+  },
+  "test_edit": {
+    "before": "self.assertIn(\"--ignore-user-config\", command)",
+    "after": "self.assertNotIn(\"--ignore-user-config\", command)"
+  },
+  "all_other_source_and_assertions_unchanged": true,
+  "production_effect": "No ignored-user-config claim. Normal inherited configuration and managed policy are observed through the same client process. No HOME or CODEX_HOME override.",
+  "model_calls": 0
+}

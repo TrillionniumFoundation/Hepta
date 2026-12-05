@@ -1,0 +1,51 @@
+{
+  "schema": "hepta.exact-codex-desktop-preparation-intent.v1",
+  "host": "desktop",
+  "source": {
+    "bytes": 11252,
+    "sha256": "8bf18994761f2e389dad10a33414977c226ca92620c94da1f16e008ee39e20e1",
+    "git_blob": "e3fd37f1dd99cb75b22fef8a48479dc3e7fc19de"
+  },
+  "executable": "/usr/bin/python3",
+  "args_prefix": [
+    "-I",
+    "-B",
+    "-c"
+  ],
+  "cwd": "/tmp",
+  "idempotency_key": "hia-exact-codex-01592-desktop-preparation-20261205-b1359-v1",
+  "timeout_seconds": 303,
+  "memory_max_bytes": 1073741824,
+  "cpu_quota_percent": 20,
+  "nice": 19,
+  "work_seconds": 300,
+  "cpu_seconds": 120,
+  "normal_probe_work_seconds": 20,
+  "normal_probe_cleanup_seconds": 3,
+  "private_create_only_directory": "/tmp/hia-maintenance-codex-01592-desktop-20261205-b1359-v1",
+  "official_wheel": {
+    "release": "rust-v0.159.2",
+    "bytes": 138688522,
+    "sha256": "0e33d45dc6f5dcdae3e1d6432fd85a4dfe38b26bd080b6b14c60daad120c4769"
+  },
+  "client": {
+    "bytes": 286754152,
+    "sha256": "1748767b230ebfc3d4ab7e4e254920d0c0ad9691fd8c11f190e7d44511a4a92e"
+  },
+  "native_client_commands": [
+    [
+      "--version"
+    ],
+    [
+      "login",
+      "status"
+    ]
+  ],
+  "model_requests": 0,
+  "maintenance_cells": 0,
+  "authentication_mutations": 0,
+  "credential_copies": 0,
+  "raw_authentication_output_retained": false,
+  "environment_rule": "Carry only original values of PATH/HOME/CODEX_HOME/LANG/LC_ALL/XDG_CONFIG_HOME/TMPDIR to the normal client; do not overwrite the host environment. If a secret authentication environment variable exists, do not serialize it; leave that authentication observation unexecuted.",
+  "prior_local_preparation_replayed": false
+}

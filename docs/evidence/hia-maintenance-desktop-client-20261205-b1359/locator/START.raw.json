@@ -1,0 +1,35 @@
+{
+  "audit_recorded": true,
+  "job": {
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "\"\"\"Locate only explicit ordinary Codex entrypoints on the configured desktop.\"\"\"\nfrom hashlib import sha256\nimport json\nimport os\nfrom pathlib import Path\nimport platform\nimport resource\nimport shutil\nimport stat\nimport sys\nimport time\n\nstarted = time.monotonic_ns()\nresource.setrlimit(resource.RLIMIT_CPU, (10, 10))\nresource.setrlimit(resource.RLIMIT_AS, (256 << 20, 256 << 20))\npaths = [shutil.which(\"codex\"), str(Path.home() / \".local/bin/codex\"),\n         \"/opt/codex/bin/codex\", \"/usr/local/bin/codex\"]\nobservations, resolved = [], set()\nfor candidate in paths:\n    if candidate is None:\n        continue\n    path = Path(candidate)\n    row = {\"candidate\": str(path)}\n    try:\n        target = path.resolve(strict=True)\n        info = target.lstat()\n        row[\"target\"] = str(target)\n        if str(target) in resolved:\n            row[\"already_observed_target\"] = True\n            observations.append(row)\n            continue\n        resolved.add(str(target))\n        assert stat.S_ISREG(info.st_mode) and info.st_size <= 512 << 20\n        fd = os.open(target, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)\n        try:\n            before = os.fstat(fd)\n            identity = lambda s: (s.st_dev, s.st_ino, s.st_mode, s.st_uid, s.st_gid,\n                                  s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)\n            assert identity(before) == identity(info)\n            digest, count, prefix = sha256(), 0, b\"\"\n            while True:\n                raw = os.read(fd, 1 << 20)\n                if not raw:\n                    break\n                if not prefix:\n                    prefix = raw[:64]\n                digest.update(raw)\n                count += len(raw)\n            assert count == info.st_size and identity(before) == identity(os.fstat(fd)) == identity(target.lstat())\n            row.update(exists=True, bytes=count, sha256=digest.hexdigest(),\n                       original_physical_identity=list(identity(before)),\n                       executable=os.access(target, os.X_OK),\n                       format=\"ELF\" if prefix.startswith(b\"\\x7fELF\") else \"script-or-other\",\n                       first_64_bytes_hex=prefix.hex())\n        finally:\n            os.close(fd)\n    except FileNotFoundError:\n        row[\"exists\"] = False\n    observations.append(row)\nprint(json.dumps({\"schema\":\"hepta.normal-codex-entrypoint-observation.v1\",\"host\":\"desktop\",\n                  \"platform\":platform.system(),\"machine\":platform.machine(),\n                  \"python_version\":platform.python_version(),\"observations\":observations,\n                  \"scope\":\"PATH lookup and three explicitly named locations only; no credential files.\",\n                  \"client_processes\":0,\"model_requests\":0,\"filesystem_writes\":0,\n                  \"wall_ns\":str(time.monotonic_ns()-started)},sort_keys=True),flush=True)\n"
+    ],
+    "created_unix_ms": 1796432266109,
+    "cwd": "/tmp",
+    "env_keys": [],
+    "executable": "/usr/bin/python3",
+    "execution_mode": "operator",
+    "host": "desktop",
+    "id": "1a243b5037d-e37d-c83c",
+    "idempotency_key": "hia-normal-codex-entrypoint-desktop-20261205-b1359-v1",
+    "launch_error": null,
+    "launch_state": "launched",
+    "remote_job_dir": "/home/qian-qi/.local/state/hepta-runtime-mac-worker/jobs/1a243b5037d-e37d-c83c",
+    "request_digest": "673b2a3aa7a6a786a98e803792017a848805c5fb05029fdd02f00be61dc818a5",
+    "request_fingerprint": 7438585640941692806,
+    "ssh_target": "desktop-ts",
+    "system_jobctl": false,
+    "unit": "hepta-runtime-job-1a243b5037d-e37d-c83c"
+  },
+  "launch": {
+    "backend": "systemd",
+    "launcher_pid": null,
+    "ok": true,
+    "unit": "hepta-runtime-job-1a243b5037d-e37d-c83c"
+  },
+  "local_record_pending": false,
+  "reused": false
+}
