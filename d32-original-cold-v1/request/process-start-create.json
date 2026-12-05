@@ -1,0 +1,13 @@
+{
+  "args": [
+    "-I",
+    "-B",
+    "-"
+  ],
+  "cwd": "/home/alex/HeptaRuntimeTasks",
+  "executable": "/usr/bin/python3",
+  "host": "pocket4",
+  "idempotency_key": "hia-d32-original-cold-owned-a0c846c577cc-v1",
+  "stdin": "from pathlib import Path\nimport json,os\np=Path('/home/alex/HeptaRuntimeTasks/hia-d32-original-cold-a0c846c577cc-v1')\nassert p.parent.is_dir() and not p.exists() and not p.is_symlink()\np.mkdir(mode=0o700)\n(p/'inputs').mkdir(mode=0o700)\nprint(json.dumps({'created':str(p),'pid':os.getpid(),'native_executed':False},sort_keys=True))\n",
+  "timeout_seconds": 30
+}
