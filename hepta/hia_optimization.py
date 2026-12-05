@@ -281,16 +281,12 @@ def verify_optimization(base, candidate, policy=None):
     if policy["timeout_ms"] == 0:
         return finish("timeout", "verification deadline exhausted before solving")
     try:
-        from .hia_solver_environment import load_pinned_solver
-        z3 = load_pinned_solver()
+        from .hia_solver_environment import load_pinned_solver_with_identity
+        z3, report["solver"] = load_pinned_solver_with_identity(include_path=True)
     except ImportError as exc:
         return finish("unknown", "optional pinned z3-solver is unavailable: " + str(exc))
     if z3.get_version_string() != PINNED_Z3_VERSION:
         return finish("unknown", "SMT solver version differs from the qualified profile")
-    try:
-        report["solver"] = _solver_identity(z3)
-    except OptimizationRejected as exc:
-        return finish("unknown", str(exc))
     # Z3's default context cannot be concurrently manipulated. Every request
     # owns all its ASTs and solver in a separate context, including constants
     # and empty disjunctions. No process-global solver lock is assumed.

@@ -93,6 +93,22 @@ class SolverInstallationTests(unittest.TestCase):
         self.assertEqual(result["solver"]["library_sha256"], sha256(b"recorded native payload").hexdigest())
         self.assertIn(self.distribution.library_name + ".version", result["files"])
 
+    def test_load_identity_is_detached_and_never_reused_after_payload_change(self):
+        module = self.distribution.module()
+        with patch.object(environment.importlib, "import_module", return_value=module):
+            loaded, identity = environment.load_pinned_solver_with_identity(include_path=True)
+            self.assertIs(loaded, module)
+            self.assertEqual(identity["library_path"], str(self.distribution.locate_file(self.distribution.library_name)))
+            self.assertEqual(identity["library_sha256"], sha256(b"recorded native payload").hexdigest())
+            self.distribution.locate_file(self.distribution.library_name).write_bytes(b"replaced native payload")
+            with self.assertRaises(environment.SolverEnvironmentError) as final_boundary:
+                environment.solver_identity(module)
+            self.assertEqual(final_boundary.exception.code, "payload_identity")
+            with self.assertRaises(environment.SolverEnvironmentError) as next_load:
+                environment.load_pinned_solver_with_identity()
+            self.assertEqual(next_load.exception.code, "payload_identity")
+            self.assertEqual(identity["library_sha256"], sha256(b"recorded native payload").hexdigest())
+
     def test_missing_recorded_library_fails_before_import_without_distribution_files(self):
         self.distribution.locate_file(self.distribution.library_name).unlink()
         with patch.object(environment.importlib, "import_module") as importer:

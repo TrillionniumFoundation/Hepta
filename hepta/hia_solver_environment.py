@@ -220,13 +220,28 @@ def load_pinned_solver():
     return _observe()[0]
 
 
-def solver_identity(module, *, include_path=False):
-    """Recheck the exact binding/native payload at the proof boundary."""
-    observed = _observe(module)[1]
+def load_pinned_solver_with_identity(*, include_path=False):
+    """Return the module and identity from one fresh qualified capture.
+
+    Proof callers can consume the load-time identity without immediately
+    rereading the same complete package. Nothing is cached between calls;
+    solver_identity still performs the independent final-boundary recheck.
+    """
+    module, observed = _observe()
+    return module, _identity_from_observation(observed, include_path=include_path)
+
+
+def _identity_from_observation(observed, *, include_path):
     result = dict(observed["solver"])
     if include_path:
         result["library_path"] = observed["loaded_library_path"]
     return result
+
+
+def solver_identity(module, *, include_path=False):
+    """Recheck the exact binding/native payload at the proof boundary."""
+    observed = _observe(module)[1]
+    return _identity_from_observation(observed, include_path=include_path)
 
 
 def inspect_solver_installation():
