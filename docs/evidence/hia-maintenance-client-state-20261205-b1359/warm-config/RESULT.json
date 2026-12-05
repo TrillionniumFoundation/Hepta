@@ -1,0 +1,581 @@
+{
+  "configuration_observation": {
+    "argv": [
+      "/tmp/hia-maintenance-codex-01592-desktop-20261205-b1359-v1/codex",
+      "-c",
+      "model=\"gpt-6.1-sol\"",
+      "-c",
+      "approval_policy=\"never\"",
+      "-c",
+      "sandbox_mode=\"read-only\"",
+      "-c",
+      "web_search=\"disabled\"",
+      "-c",
+      "mcp_servers={}",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "model_reasoning_effort=\"low\"",
+      "-c",
+      "sqlite_home=\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/state\"",
+      "-c",
+      "log_dir=\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/logs\"",
+      "-c",
+      "model_provider=\"hia_maintenance_openai_no_resend_v1\"",
+      "-c",
+      "model_providers.hia_maintenance_openai_no_resend_v1={\"name\" = \"OpenAI\", \"wire_api\" = \"responses\", \"requires_openai_auth\" = true, \"supports_websockets\" = false, \"supports_standalone_web_search\" = true, \"request_max_retries\" = 0, \"stream_max_retries\" = 0, \"http_headers\" = {\"version\" = \"0.159.2\"}, \"env_http_headers\" = {\"OpenAI-Organization\" = \"OPENAI_ORGANIZATION\", \"OpenAI-Project\" = \"OPENAI_PROJECT\"}}",
+      "-c",
+      "features.unbounded_connection_retries=false",
+      "-c",
+      "features.shell_tool=false",
+      "-c",
+      "features.apps=false",
+      "-c",
+      "features.plugins=false",
+      "-c",
+      "features.memories=false",
+      "-c",
+      "features.multi_agent=false",
+      "-c",
+      "features.browser_use=false",
+      "-c",
+      "features.browser_use_external=false",
+      "-c",
+      "features.in_app_browser=false",
+      "-c",
+      "features.computer_use=false",
+      "-c",
+      "features.image_generation=false",
+      "-c",
+      "features.code_mode=false",
+      "-c",
+      "features.code_mode_host=false",
+      "app-server",
+      "--strict-config",
+      "--listen",
+      "stdio://"
+    ],
+    "client_pid": 1708503,
+    "client_returncode_observed": null,
+    "credential_copies": 0,
+    "error": {
+      "frames": [
+        {
+          "file": "driver.py",
+          "function": "<module>",
+          "line": 96
+        },
+        {
+          "file": "profile.py",
+          "function": "validate_configuration",
+          "line": 163
+        },
+        {
+          "file": "profile.py",
+          "function": "require",
+          "line": 48
+        }
+      ],
+      "type": "ValueError"
+    },
+    "explicit_gateway_oauth_requires_separate_login": true,
+    "initialization": {
+      "user_agent_sha256": "bb8f789fe0020e4af07c5fe385c523b176740bc2b0b00661df41af4681652132"
+    },
+    "model_requests": 0,
+    "notifications": [
+      {
+        "method": "remoteControl/status/changed",
+        "pin": {
+          "bytes": 201,
+          "sha256": "36acde00e9ddce6c9efcd93202299ac8b02d73bb19e78db432ec32a81f663b34"
+        }
+      }
+    ],
+    "original_stream_pins": {
+      "stderr": {
+        "bytes": 705,
+        "sha256": "4e928a6d60d2e83011f508a8878ad8b6eb8dabea6413eb7b8dbd0dcfc80f0cc0"
+      },
+      "stdout": {
+        "bytes": 57710,
+        "sha256": "067a75dedb90be5f3fb650f46da0c573b7641faa6286f01816f4654f7af6bec3"
+      }
+    },
+    "passed": false,
+    "phase": "WARM_CLIENT_CONFIGURATION_OBSERVATION_NOT_MAINTENANCE_CELL",
+    "raw_client_config_retained": false,
+    "raw_client_stderr_retained": false,
+    "remaining_stream_names": [
+      "stderr",
+      "stdout"
+    ],
+    "response_pins": [
+      {
+        "bytes": 223,
+        "id": 0,
+        "sha256": "2cea04b5776873bfc26f2ba98f7e1de7585815ef7ec05c1443f812e3b2ec4f0e"
+      },
+      {
+        "bytes": 40,
+        "id": 2,
+        "sha256": "1838828c4f553319bc315b6f7fec1dff7dc55586f971857bda4785a61b7076d3"
+      },
+      {
+        "bytes": 57246,
+        "id": 1,
+        "sha256": "86ad1cc398ff7462583363158bd3322f0a49a4f8d4ea8aab2167540c73b87ab6"
+      }
+    ],
+    "schema": "hepta.actual-client-configuration-read.v1",
+    "sent": [
+      {
+        "id": 0,
+        "method": "initialize",
+        "pin": {
+          "bytes": 180,
+          "sha256": "e9ccfef42ddd42935f18aa0ad927565af6dbd56a9edabf07d0938c3d947d5d6e"
+        }
+      },
+      {
+        "id": null,
+        "method": "initialized",
+        "pin": {
+          "bytes": 25,
+          "sha256": "a7a46480650892067559ec67217b69dce68c1eef6b65ec48662dddf6ccef0893"
+        }
+      },
+      {
+        "id": 2,
+        "method": "configRequirements/read",
+        "pin": {
+          "bytes": 44,
+          "sha256": "3344336e06cc2e6fb0b06d77227a74f53941028e02d8869311ce76f949c66a48"
+        }
+      },
+      {
+        "id": 1,
+        "method": "config/read",
+        "pin": {
+          "bytes": 143,
+          "sha256": "c6000ebab2e583de76bd780e43bfedd4cfc5e484c1d6e423e515a8ac89db783b"
+        }
+      }
+    ],
+    "streams_complete": false,
+    "thread_starts": 0,
+    "turn_starts": 0,
+    "validation_error": "E_HIA_MAINTENANCE_CLIENT_CONFIGURATION: effective requested capability restrictions differ"
+  },
+  "copied_previous_private_state": {
+    "goals_1.sqlite": {
+      "physical": [
+        2050,
+        36978714,
+        33152,
+        1,
+        1000,
+        1000,
+        4096,
+        "1796436485367892491",
+        "1796436485371892369"
+      ],
+      "pin": {
+        "bytes": 4096,
+        "git_blob": "1169d0b3c3467322c56b8c0007557076927f8305",
+        "sha256": "4eeb710c739848e62f0d53d04057e17375b4af741c9b441f2a546f6ed860c79f"
+      }
+    },
+    "goals_1.sqlite-wal": {
+      "physical": [
+        2050,
+        36978715,
+        33152,
+        1,
+        1000,
+        1000,
+        82432,
+        "1796436488586341490",
+        "1796436488586341490"
+      ],
+      "pin": {
+        "bytes": 82432,
+        "git_blob": "a23fdf83aa2fe5046e9f372a46be7d418631b729",
+        "sha256": "047944dd1ecd6a461204c64793aada1b2a956bc8c7c1243f70a813eb4eeee992"
+      }
+    },
+    "logs_2.sqlite": {
+      "physical": [
+        2050,
+        36978716,
+        33152,
+        1,
+        1000,
+        1000,
+        49152,
+        "1796436488612793136",
+        "1796436488612793136"
+      ],
+      "pin": {
+        "bytes": 49152,
+        "git_blob": "6a93e0b4d4c2b19ce6f0ee056224b700ceabb461",
+        "sha256": "03812846794db05ace124481539c4f6153900478b0ff66ce674e5e9aabf7ab1a"
+      }
+    },
+    "logs_2.sqlite-wal": {
+      "physical": [
+        2050,
+        36978719,
+        33152,
+        1,
+        1000,
+        1000,
+        135992,
+        "1796436488607793289",
+        "1796436488607793289"
+      ],
+      "pin": {
+        "bytes": 135992,
+        "git_blob": "832f2e5019d6fa2d49c75ef8503c28b3dbb45a6d",
+        "sha256": "79a0c6a020e673a2f7f820d0a7a21d930b14a2c50dec3ec445246572307e87d2"
+      }
+    },
+    "memories_1.sqlite": {
+      "physical": [
+        2050,
+        36978720,
+        33152,
+        1,
+        1000,
+        1000,
+        4096,
+        "1796436485392891726",
+        "1796436485396891603"
+      ],
+      "pin": {
+        "bytes": 4096,
+        "git_blob": "1169d0b3c3467322c56b8c0007557076927f8305",
+        "sha256": "4eeb710c739848e62f0d53d04057e17375b4af741c9b441f2a546f6ed860c79f"
+      }
+    },
+    "memories_1.sqlite-wal": {
+      "physical": [
+        2050,
+        36978721,
+        33152,
+        1,
+        1000,
+        1000,
+        94792,
+        "1796436488593358594",
+        "1796436488593358594"
+      ],
+      "pin": {
+        "bytes": 94792,
+        "git_blob": "967879ad4bafb24dbd9820b6230a4e5872c7551e",
+        "sha256": "518ee2c1101830222ed11b66ab2fffa90dfa00ccb7da6995b96ee86c4ba1cc92"
+      }
+    },
+    "queue_1.sqlite": {
+      "physical": [
+        2050,
+        36978722,
+        33152,
+        1,
+        1000,
+        1000,
+        4096,
+        "1796436485403891389",
+        "1796436485408891236"
+      ],
+      "pin": {
+        "bytes": 4096,
+        "git_blob": "1169d0b3c3467322c56b8c0007557076927f8305",
+        "sha256": "4eeb710c739848e62f0d53d04057e17375b4af741c9b441f2a546f6ed860c79f"
+      }
+    },
+    "queue_1.sqlite-wal": {
+      "physical": [
+        2050,
+        36978723,
+        33152,
+        1,
+        1000,
+        1000,
+        90672,
+        "1796436488600142881",
+        "1796436488600142881"
+      ],
+      "pin": {
+        "bytes": 90672,
+        "git_blob": "a96c01141e5471820b90b5cc9c8f4269c7da9389",
+        "sha256": "1dcde158da2e13dd01647f735918f4ee5469a0183a9f7f8e89cc145b01fe3590"
+      }
+    },
+    "state_5.sqlite": {
+      "physical": [
+        2050,
+        36978724,
+        33152,
+        1,
+        1000,
+        1000,
+        1839104,
+        "1796436661536443306",
+        "1796436661536443306"
+      ],
+      "pin": {
+        "bytes": 1839104,
+        "git_blob": "58fd6e12dc62011305f4e944f0c042d181dd5554",
+        "sha256": "64bf4448d8f2e78016b3ef28dd73a260f68d3deb09e20fcb30dbc58226109ff2"
+      }
+    },
+    "state_5.sqlite-wal": {
+      "physical": [
+        2050,
+        36978725,
+        33152,
+        1,
+        1000,
+        1000,
+        4214792,
+        "1796436661828428166",
+        "1796436661828428166"
+      ],
+      "pin": {
+        "bytes": 4214792,
+        "git_blob": "7203063df289cc5e865d54b8eb1a5c420b2f6928",
+        "sha256": "4e5f7b45233bf3680aae774244336da0fa8011c8d72a32797deeff40459caf2c"
+      }
+    }
+  },
+  "credential_copies": 0,
+  "elapsed_ns": "7070406750",
+  "error": {
+    "frames": [
+      {
+        "file": "<string>",
+        "function": "<module>",
+        "line": 127
+      },
+      {
+        "file": "<string>",
+        "function": "main",
+        "line": 112
+      },
+      {
+        "file": "<string>",
+        "function": "need",
+        "line": 12
+      }
+    ],
+    "type": "ValueError"
+  },
+  "home_override": false,
+  "input": {
+    "bytes": 33069,
+    "git_blob": "79a53de6420111b88d9c89988b03c3b6b4441068",
+    "sha256": "c44c751bd1ca1352de05b281203e8c3ceb72f7b6ba0e2f9caaaa62189b9b2f7d"
+  },
+  "maxrss_kib": 582196,
+  "model_requests": 0,
+  "normal_client_completed_state": {
+    "last_success_at": "1796436661",
+    "original_job": "1a243f55524-e37d-cc7e",
+    "status": "complete",
+    "thread_row_count": 506,
+    "updated_at": "1796436661"
+  },
+  "notification_control_reference": {
+    "notification_envelope_source": "openai/codex:c37c4956f1c3cbf21f293ca2aa41a6fec209bcfa",
+    "old_fixed_schema_negative_observed": true,
+    "tests": 11
+  },
+  "original_owner": {
+    "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 174708691,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 1787359717121171
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 1708501,
+        "pid": 1708502,
+        "ppid": 1708501,
+        "sid": 1708501,
+        "start_ticks": 178735625
+      },
+      {
+        "pgid": 1708501,
+        "pid": 1708503,
+        "ppid": 1708501,
+        "sid": 1708501,
+        "start_ticks": 178735632
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 1787356253905388,
+        "pid": 1708502
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 1787356254029716,
+        "pgid": 1708501,
+        "pid": 1708502,
+        "ppid": 1708501,
+        "sid": 1708501,
+        "start_ticks": 178735625
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 1787359717117145,
+        "pid": 1708502,
+        "si_code": 1,
+        "si_status": 1
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 1787359775364522,
+        "pgid": 1708501,
+        "pid": 1708503,
+        "ppid": 1708501,
+        "sid": 1708501,
+        "start_ticks": 178735632
+      },
+      {
+        "kind": "owned_child_sigkill",
+        "monotonic_ns": 1787359775385496,
+        "pid": 1708503,
+        "start_ticks": 178735632
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 1787359775476102,
+        "pid": 1708502,
+        "returncode": 1,
+        "start_ticks": 178735625
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 1787359840746923,
+        "pid": 1708503,
+        "returncode": 0,
+        "start_ticks": 178735632
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "interrupted_signals": [],
+    "parent_pid": 1708338,
+    "platform": "linux",
+    "qualification_pid": 1708502,
+    "qualification_seconds": 180,
+    "qualification_started": true,
+    "receipt_sha256": "bb6bac94ef4fc3d253d7e4d923934026662da377a73ed971c4e47e79d71581c2",
+    "request_sha256": "044f7b8b65641677989f0c7e442a7f39d9deb9ae5e23a10026feb8a5e041dc6b",
+    "returncode": 1,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "QUALIFICATION_FAILED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 1708501,
+    "supervisor_returncode": 1,
+    "timed_out": false
+  },
+  "original_owner_json": {
+    "pin": {
+      "bytes": 1935,
+      "git_blob": "a66cafa5dde5ca8df08b0d96ad3c90a7ded9d39f",
+      "sha256": "bb6bac94ef4fc3d253d7e4d923934026662da377a73ed971c4e47e79d71581c2"
+    },
+    "text": "{\"child_enumeration\":\"bounded proc PPID scan; final kernel waitid ECHILD required\",\"cleanup\":{\"attempted\":true,\"complete\":true,\"deadline_exceeded\":false,\"elapsed_ns\":174708691,\"errors\":[],\"leader_reaped\":true,\"observed_echild\":true,\"remaining_direct_children\":[],\"started_ns\":1787359717121171},\"cleanup_seconds\":3,\"direct_and_adopted_children\":[{\"pgid\":1708501,\"pid\":1708502,\"ppid\":1708501,\"sid\":1708501,\"start_ticks\":178735625},{\"pgid\":1708501,\"pid\":1708503,\"ppid\":1708501,\"sid\":1708501,\"start_ticks\":178735632}],\"event_overflow\":false,\"events\":[{\"kind\":\"qualification_started\",\"monotonic_ns\":1787356253905388,\"pid\":1708502},{\"kind\":\"owned_child_observed\",\"monotonic_ns\":1787356254029716,\"pgid\":1708501,\"pid\":1708502,\"ppid\":1708501,\"sid\":1708501,\"start_ticks\":178735625},{\"kind\":\"qualification_exit_observed\",\"monotonic_ns\":1787359717117145,\"pid\":1708502,\"si_code\":1,\"si_status\":1},{\"kind\":\"owned_child_observed\",\"monotonic_ns\":1787359775364522,\"pgid\":1708501,\"pid\":1708503,\"ppid\":1708501,\"sid\":1708501,\"start_ticks\":178735632},{\"kind\":\"owned_child_sigkill\",\"monotonic_ns\":1787359775385496,\"pid\":1708503,\"start_ticks\":178735632},{\"kind\":\"owned_child_reaped\",\"monotonic_ns\":1787359775476102,\"pid\":1708502,\"returncode\":1,\"start_ticks\":178735625},{\"kind\":\"owned_child_reaped\",\"monotonic_ns\":1787359840746923,\"pid\":1708503,\"returncode\":0,\"start_ticks\":178735632}],\"exit_observed_before_deadline\":true,\"historical_descendant_inventory_complete\":false,\"implementation_sha256\":\"36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2\",\"interrupted_signals\":[],\"parent_pid\":1708338,\"platform\":\"linux\",\"qualification_pid\":1708502,\"qualification_seconds\":180,\"qualification_started\":true,\"request_sha256\":\"044f7b8b65641677989f0c7e442a7f39d9deb9ae5e23a10026feb8a5e041dc6b\",\"returncode\":1,\"schema\":\"hepta.hia.selfhost-process-owner.v1\",\"status\":\"QUALIFICATION_FAILED\",\"subreaper_enabled\":true,\"supervisor_pid\":1708501,\"timed_out\":false}\n"
+  },
+  "original_owner_json_request_json": {
+    "pin": {
+      "bytes": 1328,
+      "git_blob": "a4b3e71d51dd088a24da76f792146bcd799da6c4",
+      "sha256": "044f7b8b65641677989f0c7e442a7f39d9deb9ae5e23a10026feb8a5e041dc6b"
+    },
+    "text": "{\"cleanup_seconds\":3,\"command\":[\"/usr/bin/python3\",\"-I\",\"-B\",\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/driver.py\",\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/configuration-request.json\",\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/native/owner.json.request.json\"],\"cwd\":\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1\",\"deadline_ns\":1787536115897041,\"env\":{\"HOME\":\"/home/qian-qi\",\"LANG\":\"zh_CN.UTF-8\",\"PATH\":\"/home/qian-qi/.elan/bin:/home/qian-qi/.cargo/bin:/home/qian-qi/.local/bin:/opt/gradle/current/bin:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:/opt/android-sdk/build-tools/35.0.1:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin\"},\"implementation_sha256\":\"36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2\",\"parent_pid\":1708338,\"qualification_seconds\":180,\"receipt_path\":\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/native/owner.json\",\"schema\":\"hepta.hia.selfhost-process-owner.v1\",\"started_ns\":1787356115897041,\"stderr_path\":\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/native/stderr\",\"stdout_path\":\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/native/stdout\"}\n"
+  },
+  "original_owner_json_stderr_log": {
+    "pin": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "text": ""
+  },
+  "original_owner_json_stdout_log": {
+    "pin": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "text": ""
+  },
+  "original_stderr": {
+    "pin": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "text": ""
+  },
+  "original_stdout": {
+    "pin": {
+      "bytes": 4618,
+      "git_blob": "3893b596562d8bba25bccddfa7f70cf13a725fee",
+      "sha256": "82c495df582ca4459247543520c61b09e6465c2ca62202cd244cdf835dee5c39"
+    },
+    "text": "{\n  \"argv\": [\n    \"/tmp/hia-maintenance-codex-01592-desktop-20261205-b1359-v1/codex\",\n    \"-c\",\n    \"model=\\\"gpt-6.1-sol\\\"\",\n    \"-c\",\n    \"approval_policy=\\\"never\\\"\",\n    \"-c\",\n    \"sandbox_mode=\\\"read-only\\\"\",\n    \"-c\",\n    \"web_search=\\\"disabled\\\"\",\n    \"-c\",\n    \"mcp_servers={}\",\n    \"-c\",\n    \"project_doc_max_bytes=0\",\n    \"-c\",\n    \"model_reasoning_effort=\\\"low\\\"\",\n    \"-c\",\n    \"sqlite_home=\\\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/state\\\"\",\n    \"-c\",\n    \"log_dir=\\\"/tmp/hia-maintenance-client-config-warm-desktop-20261205-b1359-v1/logs\\\"\",\n    \"-c\",\n    \"model_provider=\\\"hia_maintenance_openai_no_resend_v1\\\"\",\n    \"-c\",\n    \"model_providers.hia_maintenance_openai_no_resend_v1={\\\"name\\\" = \\\"OpenAI\\\", \\\"wire_api\\\" = \\\"responses\\\", \\\"requires_openai_auth\\\" = true, \\\"supports_websockets\\\" = false, \\\"supports_standalone_web_search\\\" = true, \\\"request_max_retries\\\" = 0, \\\"stream_max_retries\\\" = 0, \\\"http_headers\\\" = {\\\"version\\\" = \\\"0.159.2\\\"}, \\\"env_http_headers\\\" = {\\\"OpenAI-Organization\\\" = \\\"OPENAI_ORGANIZATION\\\", \\\"OpenAI-Project\\\" = \\\"OPENAI_PROJECT\\\"}}\",\n    \"-c\",\n    \"features.unbounded_connection_retries=false\",\n    \"-c\",\n    \"features.shell_tool=false\",\n    \"-c\",\n    \"features.apps=false\",\n    \"-c\",\n    \"features.plugins=false\",\n    \"-c\",\n    \"features.memories=false\",\n    \"-c\",\n    \"features.multi_agent=false\",\n    \"-c\",\n    \"features.browser_use=false\",\n    \"-c\",\n    \"features.browser_use_external=false\",\n    \"-c\",\n    \"features.in_app_browser=false\",\n    \"-c\",\n    \"features.computer_use=false\",\n    \"-c\",\n    \"features.image_generation=false\",\n    \"-c\",\n    \"features.code_mode=false\",\n    \"-c\",\n    \"features.code_mode_host=false\",\n    \"app-server\",\n    \"--strict-config\",\n    \"--listen\",\n    \"stdio://\"\n  ],\n  \"client_pid\": 1708503,\n  \"client_returncode_observed\": null,\n  \"credential_copies\": 0,\n  \"error\": {\n    \"frames\": [\n      {\n        \"file\": \"driver.py\",\n        \"function\": \"<module>\",\n        \"line\": 96\n      },\n      {\n        \"file\": \"profile.py\",\n        \"function\": \"validate_configuration\",\n        \"line\": 163\n      },\n      {\n        \"file\": \"profile.py\",\n        \"function\": \"require\",\n        \"line\": 48\n      }\n    ],\n    \"type\": \"ValueError\"\n  },\n  \"explicit_gateway_oauth_requires_separate_login\": true,\n  \"initialization\": {\n    \"user_agent_sha256\": \"bb8f789fe0020e4af07c5fe385c523b176740bc2b0b00661df41af4681652132\"\n  },\n  \"model_requests\": 0,\n  \"notifications\": [\n    {\n      \"method\": \"remoteControl/status/changed\",\n      \"pin\": {\n        \"bytes\": 201,\n        \"sha256\": \"36acde00e9ddce6c9efcd93202299ac8b02d73bb19e78db432ec32a81f663b34\"\n      }\n    }\n  ],\n  \"original_stream_pins\": {\n    \"stderr\": {\n      \"bytes\": 705,\n      \"sha256\": \"4e928a6d60d2e83011f508a8878ad8b6eb8dabea6413eb7b8dbd0dcfc80f0cc0\"\n    },\n    \"stdout\": {\n      \"bytes\": 57710,\n      \"sha256\": \"067a75dedb90be5f3fb650f46da0c573b7641faa6286f01816f4654f7af6bec3\"\n    }\n  },\n  \"passed\": false,\n  \"phase\": \"WARM_CLIENT_CONFIGURATION_OBSERVATION_NOT_MAINTENANCE_CELL\",\n  \"raw_client_config_retained\": false,\n  \"raw_client_stderr_retained\": false,\n  \"remaining_stream_names\": [\n    \"stderr\",\n    \"stdout\"\n  ],\n  \"response_pins\": [\n    {\n      \"bytes\": 223,\n      \"id\": 0,\n      \"sha256\": \"2cea04b5776873bfc26f2ba98f7e1de7585815ef7ec05c1443f812e3b2ec4f0e\"\n    },\n    {\n      \"bytes\": 40,\n      \"id\": 2,\n      \"sha256\": \"1838828c4f553319bc315b6f7fec1dff7dc55586f971857bda4785a61b7076d3\"\n    },\n    {\n      \"bytes\": 57246,\n      \"id\": 1,\n      \"sha256\": \"86ad1cc398ff7462583363158bd3322f0a49a4f8d4ea8aab2167540c73b87ab6\"\n    }\n  ],\n  \"schema\": \"hepta.actual-client-configuration-read.v1\",\n  \"sent\": [\n    {\n      \"id\": 0,\n      \"method\": \"initialize\",\n      \"pin\": {\n        \"bytes\": 180,\n        \"sha256\": \"e9ccfef42ddd42935f18aa0ad927565af6dbd56a9edabf07d0938c3d947d5d6e\"\n      }\n    },\n    {\n      \"id\": null,\n      \"method\": \"initialized\",\n      \"pin\": {\n        \"bytes\": 25,\n        \"sha256\": \"a7a46480650892067559ec67217b69dce68c1eef6b65ec48662dddf6ccef0893\"\n      }\n    },\n    {\n      \"id\": 2,\n      \"method\": \"configRequirements/read\",\n      \"pin\": {\n        \"bytes\": 44,\n        \"sha256\": \"3344336e06cc2e6fb0b06d77227a74f53941028e02d8869311ce76f949c66a48\"\n      }\n    },\n    {\n      \"id\": 1,\n      \"method\": \"config/read\",\n      \"pin\": {\n        \"bytes\": 143,\n        \"sha256\": \"c6000ebab2e583de76bd780e43bfedd4cfc5e484c1d6e423e515a8ac89db783b\"\n      }\n    }\n  ],\n  \"streams_complete\": false,\n  \"thread_starts\": 0,\n  \"turn_starts\": 0,\n  \"validation_error\": \"E_HIA_MAINTENANCE_CLIENT_CONFIGURATION: effective requested capability restrictions differ\"\n}\n"
+  },
+  "passed": false,
+  "phase": "WARM_CLIENT_CONFIGURATION_OBSERVATION_NOT_MAINTENANCE_CELL",
+  "preparation_cost_must_be_retained": true,
+  "schema": "hepta.client-state-preparation-owner.v1",
+  "sources": {
+    "driver": {
+      "bytes": 7306,
+      "git_blob": "ac314312c0cc8a7d3a75290a8be130775e3ea4f6",
+      "sha256": "3ba3e874bcc3bf31fabacd977f6667cff0caff6de35429b608fe3534a5a1ae9b"
+    },
+    "profile": {
+      "bytes": 11032,
+      "git_blob": "ac019abd06d3a5f43a0425608491e102e5322dae",
+      "sha256": "d9dab264dd18a6c88462cc8f632fc24f9cff562a33e752eb7f570357870b6083"
+    },
+    "tests": {
+      "bytes": 12400,
+      "git_blob": "ccb179239d5bfe79046f62f571d4f368a3e1f7c4",
+      "sha256": "00ba18964cdb16cb6f10697623af2209e075fb463414c3325980adf631d706fd"
+    }
+  },
+  "state_copy_policy": "Copy only the previous closed task's state and WAL; keep originals unchanged, omit SHM, never change the backfill marker or lease.",
+  "study_per_cell_wall_seconds_unchanged": 180,
+  "thread_starts": 0,
+  "turn_starts": 0,
+  "unchanged_normal_environment_keys": [
+    "HOME",
+    "LANG",
+    "PATH"
+  ],
+  "unchanged_validator_control_reference": {
+    "helper_sha256": "d9dab264dd18a6c88462cc8f632fc24f9cff562a33e752eb7f570357870b6083",
+    "job": "1a243cb411b-e37d-c9ce",
+    "reexecuted": false,
+    "tests_passed": 19
+  },
+  "user_config_mutations": 0
+}

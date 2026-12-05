@@ -1,0 +1,35 @@
+{
+  "audit_recorded": true,
+  "job": {
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "\"\"\"Read only backfill status and row counts from this task's closed private state database.\"\"\"\nfrom hashlib import sha256\nimport json,os,re,signal,sqlite3,stat,time\nfrom pathlib import Path\nstart=time.monotonic_ns()\nsignal.signal(signal.SIGALRM,lambda a,b:(_ for _ in ()).throw(TimeoutError(\"log metadata deadline\")))\nsignal.alarm(20);os.umask(0o077)\nsource=Path(\"/tmp/hia-maintenance-client-state-prepare-desktop-20261205-b1359-v1/state\")\ntarget=Path(\"/tmp/hia-client-prepared-backfill-metadata-20261205-b1359-v1\")\ndef need(v,m):\n if not v:raise ValueError(m)\ndef stamp(s):return [s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_uid,s.st_gid,s.st_size,str(s.st_mtime_ns),str(s.st_ctime_ns)]\ndef read(path):\n for parent in reversed(path.parents):need(stat.S_ISDIR(parent.lstat().st_mode),\"noncanonical parent\")\n fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n try:\n  before=os.fstat(fd);need(stat.S_ISREG(before.st_mode) and before.st_nlink==1 and before.st_size<=8<<20,\"bounded private log\")\n  raw=b\"\"\n  while True:\n   block=os.read(fd,65536)\n   if not block:break\n   raw+=block;need(len(raw)<=8<<20,\"extent\")\n  need(stamp(before)==stamp(os.fstat(fd))==stamp(path.lstat()),\"original log changed\")\n  return raw,stamp(before)\n finally:os.close(fd)\ntarget.mkdir(mode=0o700)\nneed(target.resolve(strict=True)==target,\"new private copy path\")\noriginals={};pins={}\nfor name in (\"state_5.sqlite\",\"state_5.sqlite-wal\"):\n raw,physical=read(source/name);originals[name]=(raw,physical)\n fd=os.open(target/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)\n try:\n  view=memoryview(raw)\n  while view:\n   n=os.write(fd,view);need(n>0,\"short log copy\");view=view[n:]\n  os.fsync(fd)\n finally:os.close(fd)\n need((target/name).read_bytes()==raw,\"private copied bytes differ\")\n pins[name]={\"bytes\":len(raw),\"sha256\":sha256(raw).hexdigest(),\"physical\":physical}\nconnection=sqlite3.connect((target/\"state_5.sqlite\").as_uri()+\"?mode=ro\",uri=True,timeout=2)\nconnection.execute(\"PRAGMA query_only=ON\")\nthread_count=connection.execute(\"SELECT count(*) FROM threads\").fetchone()[0]\nstate=[{\"id\":row[0],\"status\":row[1],\"last_success_at\":None if row[2] is None else str(row[2]),\"updated_at\":str(row[3])}\n for row in connection.execute(\"SELECT id,status,last_success_at,updated_at FROM backfill_state ORDER BY id\")]\nneed(len(state)==1 and state[0][\"id\"]==1,\"original backfill singleton\")\nconnection.close()\nfor name,value in originals.items():need(read(source/name)==value,\"original log changed during copy read\")\nreport={\"schema\":\"hepta.client-startup-backfill-metadata.v1\",\"original_job\":\"1a243dfe4af-e37d-cb7f\",\n \"originals\":pins,\"original_files_unchanged\":True,\"query_scope\":\"Only this task database backfill status and aggregate thread count; no message, thread id, account or credential values returned.\",\n \"backfill\":state,\"thread_row_count\":thread_count,\n \"native_executions\":0,\"model_requests\":0,\"credential_files_read\":0,\"new_private_copy\":str(target),\n \"elapsed_ns\":str(time.monotonic_ns()-start)}\nsignal.alarm(0);print(json.dumps(report,sort_keys=True,indent=2))\n"
+    ],
+    "created_unix_ms": 1796435928727,
+    "cwd": "/tmp",
+    "env_keys": [],
+    "executable": "/usr/bin/python3",
+    "execution_mode": "operator",
+    "host": "desktop",
+    "id": "1a243ece697-e37d-cc20",
+    "idempotency_key": "hia-client-prepared-backfill-metadata-20261205-b1359-v1",
+    "launch_error": null,
+    "launch_state": "launched",
+    "remote_job_dir": "/home/qian-qi/.local/state/hepta-runtime-mac-worker/jobs/1a243ece697-e37d-cc20",
+    "request_digest": "b2c127af1ceac91dee65ea1647d23cdd16ff11eb7c2d35d2230957fb54556d57",
+    "request_fingerprint": 12880620042314238237,
+    "ssh_target": "desktop-ts",
+    "system_jobctl": false,
+    "unit": "hepta-runtime-job-1a243ece697-e37d-cc20"
+  },
+  "launch": {
+    "backend": "systemd",
+    "launcher_pid": null,
+    "ok": true,
+    "unit": "hepta-runtime-job-1a243ece697-e37d-cc20"
+  },
+  "local_record_pending": false,
+  "reused": false
+}
