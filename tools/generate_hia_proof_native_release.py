@@ -10,6 +10,8 @@ from hashlib import sha256
 from pathlib import Path
 import json
 
+from tools.hia_current_proof_declaration import current_compiler_pin
+
 from tools.generate_hia_native_controller_release import (
     BOOT, FILTER_POLICY, WIDE_FILTER, ControllerRecipe, current_source_compiler,
     bind_checked_kit_body,
@@ -126,7 +128,13 @@ def build_recipe():
 
     r = ControllerRecipe()
     r.compile_exact(paths)
-    pin(r, r.import_product("hia-source-build"), current_source_compiler(record["compiler"]))
+    current = current_compiler_pin(record, root=ROOT)
+    compiler = (current_source_compiler(record["compiler"])
+                if current is None else current)
+    pin(r, r.import_product("hia-source-build"), compiler)
+    if current is not None:
+        pin(r, r.import_product("selfhost.image.bin"),
+            record["current_construction_custody"]["cold_generation"])
     for row in modules:
         assert row["two_compile_identical"] is True
         pin(r, r.source_views[row["path"]], row["source"])
