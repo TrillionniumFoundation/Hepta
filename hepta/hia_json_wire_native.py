@@ -21,7 +21,9 @@ SCHEMA = 'hepta.hia.json-wire-native.v1'
 SELECTOR = 'HEPTA_HIA_JSON_WIRE_MANIFEST'
 MAGIC = int.from_bytes(b'HIAWIR02', 'little')
 CACHED_MAGIC = int.from_bytes(b'HIAWIR03', 'little')
+FACTS_MAGIC = int.from_bytes(b'HIAWIR04', 'little')
 KEY_CACHE_BYTES = 1024 * 160
+FACT_CACHE_BYTES = 1024 * 40
 MAXIMUM = 8 << 20
 NONE, BOOL, INT, FLOAT, STRING, LIST, TUPLE, DICT, OPAQUE = range(9)
 SUMMARY, CHILD, POINTS, LIMBS, DIGIT_LIMIT, FORMAT_FLOAT = range(1, 7)
@@ -36,7 +38,11 @@ ORDINARY_PROFILE = {
     'arbitrary_renderer_callbacks': 'explicit_native_profile_refusal',
     'unselected_owner': 'retained_reference',
     'entire_python_call_domain_replaced': False,
-    'immutable_key_cache': 'HIAWIR03_only_for_fresh_stable_builtin_observer_without_renderer',
+    'immutable_key_cache': 'HIAWIR03_or_HIAWIR04_for_fresh_stable_builtin_observer_without_renderer',
+    'immutable_summary_cache': 'HIAWIR04_only_for_exact_None_bool_int_float_str_facts',
+    'immutable_summary_cache_entries': 1024,
+    'immutable_summary_cache_collision': 'replace_after_validated_immutable_summary',
+    'immutable_summary_cache_stores_counter': 'occupied_slots_not_cumulative_writes',
 }
 
 REASONS = {
@@ -213,7 +219,38 @@ def _immutable_key_capability(observer, renderer):
     return True
 
 
-def buffer_sizes(maximum, *, key_cache=False):
+_BUILTIN_FACT_PRIMITIVES = tuple(
+    (name, _BUILTIN_OBSERVER_METHODS['summary'][0].__builtins__[name])
+    for name in ('type', 'len', 'id', 'iter', 'next', 'int', 'float', 'str',
+                 'list', 'tuple', 'dict', 'bool', 'abs', 'ord', 'range'))
+_BUILTIN_FACT_KINDS = tuple(
+    (name, globals()[name])
+    for name in ('NONE', 'BOOL', 'INT', 'FLOAT', 'STRING', 'LIST', 'TUPLE', 'DICT', 'OPAQUE'))
+_BUILTIN_FACT_STRUCT = struct
+_BUILTIN_FACT_STRUCT_METHODS = tuple(
+    (name, getattr(struct, name)) for name in ('pack', 'unpack', 'unpack_from'))
+
+
+def _immutable_fact_capability():
+    """Keep summaries on the original protocol when transport primitives changed.
+
+    No data is inspected here. This extends the existing stable-definition
+    capability to the globals used by exact builtin SUMMARY observations;
+    asynchronous replacement of transport definitions remains outside it.
+    """
+    method = _BUILTIN_OBSERVER_METHODS['summary'][0]
+    namespace, builtins = method.__globals__, method.__builtins__
+    if any(namespace.get(name, builtins.get(name)) is not value
+           for name, value in _BUILTIN_FACT_PRIMITIVES):
+        return False
+    if any(namespace.get(name) is not value for name, value in _BUILTIN_FACT_KINDS):
+        return False
+    if struct is not _BUILTIN_FACT_STRUCT:
+        return False
+    return all(getattr(struct, name) is value for name, value in _BUILTIN_FACT_STRUCT_METHODS)
+
+
+def buffer_sizes(maximum, *, key_cache=False, fact_cache=False):
     """Physical allocation mirrors the published ABI; HIA admits the budget."""
     physical = maximum if type(maximum) is int and 0 <= maximum <= MAXIMUM else 0
     budget = min(physical, 262144)
@@ -224,6 +261,8 @@ def buffer_sizes(maximum, *, key_cache=False):
             + (physical + 64) * 2 + ((physical * 4 + 31) // 32) * 4 + 64 + 8192)
     if key_cache is True:
         size += KEY_CACHE_BYTES
+    if fact_cache is True:
+        size += FACT_CACHE_BYTES
     return physical, size
 
 
@@ -266,12 +305,13 @@ def _private_zeroed_buffer(size):
 class WireSession:
     """Opaque HIA continuation plus protocol transport, independently testable."""
     def __init__(self, image, observer, root, maximum, *, ensure_ascii, sort_keys,
-                 float_renderer=None, _renderer_profile=None, _builtin_keys=False):
+                 float_renderer=None, _renderer_profile=None, _builtin_keys=False, _builtin_facts=False):
         self.image, self.observer = image, observer
         self.float_renderer = float_renderer
-        self.key_cache = _builtin_keys is True and _immutable_key_capability(observer, float_renderer)
-        self._protocol_magic = CACHED_MAGIC if self.key_cache else MAGIC
-        output_size, workspace_size = buffer_sizes(maximum, key_cache=self.key_cache)
+        self.key_cache = (_builtin_keys is True or _builtin_facts is True) and _immutable_key_capability(observer, float_renderer)
+        self.fact_cache = self.key_cache and _builtin_facts is True and _immutable_fact_capability()
+        self._protocol_magic = FACTS_MAGIC if self.fact_cache else CACHED_MAGIC if self.key_cache else MAGIC
+        output_size, workspace_size = buffer_sizes(maximum, key_cache=self.key_cache, fact_cache=self.fact_cache)
         self.output_size = output_size
         self.output = _private_zeroed_buffer(max(1, output_size))
         self.workspace = _private_zeroed_buffer(workspace_size)
@@ -386,7 +426,7 @@ class NativeJsonWire(NativeHiaJsonImage):
         return WireSession(self, observer, observer.register(value), maximum,
                            ensure_ascii=ensure_ascii, sort_keys=sort_keys,
                            float_renderer=float_renderer, _renderer_profile=profile,
-                           _builtin_keys=True).run()
+                           _builtin_keys=True, _builtin_facts=True).run()
 
 
 def installed_json_wire(path):

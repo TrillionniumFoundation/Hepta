@@ -14,6 +14,23 @@ MAX_TOTAL = (1 << 61) - 1
 MAGIC = 0x3153484132353648
 
 
+def stream_helpers():
+    """Retain the eight ordered byte accesses without per-byte loop control.
+
+    This remains Core v8: each load and store keeps its original bounds check,
+    u64 index arithmetic and little-endian position. In particular, a short
+    put still writes every in-bounds prefix byte before the original trap.
+    """
+    source = HELPERS[HELPERS.index('\ndef rotate'):HELPERS.index('\ndef get')]
+    source += '\ndef get(w:mutbuf, index:u64) -> u64:\n    value = 0\n'
+    for i in range(8):
+        source += f'    value = value | (byte(w, index + {i}) << {i * 8})\n'
+    source += '    return value\n\ndef put(w:mutbuf, index:u64, value:u64) -> u64:\n'
+    for i in range(8):
+        source += f'    store(w, index + {i}, (value >> {i * 8}) & 255)\n'
+    return source + '    return 0\n'
+
+
 def source_program():
     source = '''def stream(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) < 1 or length(s) > 8388609 or length(o) < 32 or length(w) < 1184:
@@ -101,7 +118,7 @@ def compress(w:mutbuf) -> u64:
     for i, name in enumerate('abcdefgh'):
         source += f'    put(w, {1024 + i * 8}, (get(w, {1024 + i * 8}) + {name}) & 4294967295)\n'
     source += '    return 0\n'
-    return source + HELPERS[HELPERS.index('\ndef rotate'):]
+    return source + stream_helpers()
 
 
 def document():
