@@ -1584,6 +1584,13 @@ _PROOF_HISTORY = "tools/hia_agent_proof_source_history.py"
 _PROOF_HISTORY_PIN = {"bytes": 4000,
     "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7"}
 
+_DEADLINE_CALLER = "tests/test_hia_agent_native_tools.py"
+_DEADLINE_CURRENT = {"bytes": 57234,
+    "sha256": "fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769"}
+_DEADLINE_HISTORY = "tools/hia_agent_deadline_source_history.py"
+_DEADLINE_HISTORY_PIN = {"bytes": 13604,
+    "sha256": "f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8"}
+
 
 _SCOPED_HISTORY = 'tools/hia_scoped_caller_source_history.py'
 _SCOPED_HISTORY_PIN = {"bytes":7154,"sha256":"608b2a291cfe41d5314d15da320d835c03ee5453b9987e76d383a80ce94fe773"}
@@ -1674,6 +1681,24 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
         selected, selected_take, cold_history = physical, take_path, None
         journal_history = None
         proof_projection = None
+        deadline_projection = None
+        if name == _DEADLINE_CALLER and s.bytes_pin(physical) == _DEADLINE_CURRENT:
+            helper = take(_DEADLINE_HISTORY, _DEADLINE_HISTORY_PIN)
+            from tools import hia_agent_deadline_source_history as deadline_history
+            deadline_history.verify_executed_source(helper)
+            selected, deadline_projection = deadline_history.predecessor(physical)
+            deadline_projection = {
+                "reader": {"path": _DEADLINE_HISTORY, **s.bytes_pin(helper)},
+                **deadline_projection,
+            }
+            def deadline_take(path, *, caller=name, current=physical, prior=selected):
+                observed = take_path(path)
+                if Path(path).relative_to(ROOT).as_posix() == caller:
+                    if observed != current:
+                        raise ValueError("bootstrap deadline caller changed between source layers")
+                    return prior
+                return observed
+            selected_take = deadline_take
         if name == _PROOF_CALLER:
             helper = take(_PROOF_HISTORY, _PROOF_HISTORY_PIN)
             from tools import hia_agent_proof_source_history as proof_history
@@ -1738,6 +1763,17 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
             raw = bootstrap_caller_predecessor(ROOT, name, selected, old_pin, prior_take)
             if raw != selected:
                 predecessors[name] = {'physical': s.bytes_pin(physical), 'predecessor': s.bytes_pin(raw)}
+        if deadline_projection is not None:
+            if name not in predecessors:
+                raise ValueError("bootstrap deadline caller lost its complete prior scope relation")
+            predecessors[name] = {
+                "physical": s.bytes_pin(physical),
+                "predecessor": s.bytes_pin(raw),
+                "historical_input": s.bytes_pin(selected),
+                "additive_deadline_caller_source_history": deadline_projection,
+                "prior_scope_review": predecessors[name],
+                "prior_projection_is_physical_source": False,
+            }
         if proof_projection is not None:
             if name not in predecessors or not s.same(s.bytes_pin(raw), old_pin):
                 raise ValueError("bootstrap proof caller lost its complete original source relation")
@@ -1878,6 +1914,56 @@ def _read_caller_source_admission(scope_name, declaration, inner, captured):
     return proof
 
 
+def _read_current_caller_inventory(declaration, admission, inner):
+    """Derive the complete physical inventory without importing its producer."""
+    from tools import hia_agent_deadline_source_history as deadline
+    from tools import hia_agent_proof_source_history as checker
+    old = declaration['ordered_ids']
+    extras = {}
+    for history, class_name, slot in (
+            (deadline, 'AgentRunnerDeadlineTests', 'additive_deadline_caller_source_history'),
+            (checker, 'ProofContractTests', 'additive_proof_caller_source_history')):
+        if admission['captured_files'].get(history.CALLER) != history.CURRENT:
+            continue
+        relation = admission.get('reviewed_scope_predecessors', {}).get(history.CALLER, {}).get(slot)
+        if type(relation) is not dict:
+            raise ValueError('current caller inventory lacks its independently admitted source relation')
+        equal(relation.get('physical_current'), history.CURRENT, 'additional caller physical source differs')
+        equal(relation.get('complete_predecessor'), history.PRIOR, 'additional caller predecessor differs')
+        equal(relation.get('exact_additional_test_methods'), list(history.ADDED_METHODS),
+              'additional caller method declaration differs')
+        module = history.CALLER[:-3].replace('/', '.')
+        if module not in declaration['modules']:
+            raise ValueError('additional caller escaped the original module declaration')
+        extras[module] = [module + '.' + class_name + '.' + name for name in history.ADDED_METHODS]
+    ids = []
+    for module in declaration['modules']:
+        retained = [name for name in old if name.rsplit('.', 2)[0] == module]
+        ids += sorted(retained + extras.get(module, []))
+    new = {name for names in extras.values() for name in names}
+    if (len(set(old)) != len(old) or len(set(ids)) != len(ids) or set(old) & new
+            or len(ids) != len(old) + len(new) or [name for name in ids if name not in new] != old):
+        raise ValueError('complete caller inventory drops, duplicates or reorders a retained method')
+    expected = {
+        'schema': 'hepta.hia.complete-current-caller-inventory.v1',
+        'original_ordered_ids': list(old),
+        'additional_ordered_ids': [name for name in ids if name in new],
+        'complete_ordered_ids': ids,
+        'original_modules': list(declaration['modules']),
+        'original_outer_seconds': declaration['outer_seconds'],
+        'all_current_methods_unfiltered': True,
+        'original_inventory_bytes_unchanged': True,
+    }
+    if 'current_caller_inventory' in inner:
+        equal(inner['current_caller_inventory'], expected, 'complete current caller inventory differs')
+    elif new:
+        raise ValueError('additional current callers require their explicit complete inventory')
+    for name in ('planned', 'started', 'stopped'):
+        equal(inner[name], ids, 'complete caller IDs missing/reordered')
+    integer(inner['tests_run'], len(ids))
+    return ids
+
+
 def read_callers(directory,report_pin,*,require_cold):
     directory=Path(directory);captured=[]
     report=capture(directory/"report.json",report_pin,captured)
@@ -1910,15 +1996,15 @@ def read_callers(directory,report_pin,*,require_cold):
     if inner["schema"]!="hepta.hia.service-bootstrap-complete-callers.v2" or inner["status"]!="PASS":
         raise ValueError("full original caller inner report failed")
     equal(inner["scope"],scope,"inner caller scope differs")
-    ids=declaration["ordered_ids"];integer(len(ids),{"ordinary":112,"journal":21,"context":15}[scope])
-    for name in ("planned","started","stopped"):equal(inner[name],ids,"complete caller IDs missing/reordered")
+    integer(len(declaration["ordered_ids"]),{"ordinary":112,"journal":21,"context":15}[scope])
+    admission=_read_caller_source_admission(scope,declaration,inner,captured)
+    ids=_read_current_caller_inventory(declaration,admission,inner)
     equal(inner["modules"],declaration["modules"],"complete caller module order differs")
-    integer(inner["tests_run"],len(ids));integer(inner["outer_budget_seconds"],1800)
+    integer(inner["outer_budget_seconds"],1800)
     for name in ("failures","errors","skipped","selected_retained_calls"):equal(inner[name],[],"caller rejected "+name)
     if (inner["source_unchanged"] is not True or inner["old_admin_bundles_or_clear_environment_scopes_modified"] is not False
             or inner["whole_native"] is not False or report["whole_native_stack_qualified"] is not False):
         raise ValueError("caller scope/custody claims changed")
-    _read_caller_source_admission(scope,declaration,inner,captured)
     equal(inner["source_before"],inner["source_after"],"complete caller source changed")
     for name,digest in inner["source_before"].items():
         if Path(name).is_absolute() or ".." in Path(name).parts:raise ValueError("caller source leaves root")

@@ -1048,6 +1048,8 @@ SOURCE_FILES = (
     'tests/test_hia_agent_proof_source_history.py',
     'tests/test_hia_artifact_page_native_source_profile.py',
     'tools/hia_agent_proof_source_history.py',
+    'tools/hia_agent_deadline_source_history.py',
+    'tests/test_hia_service_bootstrap_current_callers.py',
     'docs/HIA_JOB_CONTROL_V1.md',
     'docs/HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json',
     'docs/HIA_JOB_CONTROL_V1_RELEASE.md',
