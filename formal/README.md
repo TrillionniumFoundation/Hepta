@@ -1,97 +1,106 @@
-# Checked abstract core and cross-execution tools
+# HIA mathematical models and their verification scope
 
-> Historical finite Core/native observations; removed harnesses are not
-> delivered product entry points or current-source qualification.
+This directory contains the retained HIA models. The removed `HeptaMemory.lean`
+and `HeptaCore.lean` models and their old installation harness are not current
+entry points. See [CURRENT](../docs/CURRENT.md) for the separate default,
+native-delivery and platform identities.
 
-## Common exit accounting model
+## Retained theorem inventory
 
-`hia_exit_accounting.py` independently models byte-allocation, empty-owner,
-loan, release and stopped-prefix counters over mathematical integers. Run
-`python tools/verify_hia_exit_accounting.py --output /tmp/hia-exit-accounting`
-with Z3 available. The runner retains 15 inductive/exit queries, their 15
-nonvacuity checks and four countermodels to broken rules; unknown answers fail.
-It does not import the production interpreter. Its aggregate drop guards do
-not prove individual-owner borrow safety, implementation correspondence or
-machine-integer overflow. This is solver evidence with Z3 in the trust base,
-not an extension of the Lean-kernel results below. See the
-[shared observation contract](../docs/HIA_COMMON_EXIT_OBSERVATION.md).
+The seven files contain 114 named `theorem` declarations. This is a source
+inventory, not evidence that a checker ran on the current source. Qualifiers
+can also generate theorems for particular imported programs; those generated
+declarations are not part of this fixed 114-declaration inventory.
 
-## Allocation identity and typed expression core
+| Model | Named theorems | Mathematical scope |
+| --- | ---: | --- |
+| [HiaSelectedCore.lean](HiaSelectedCore.lean) | 1 | Composition of an independent wrapping-u32 register machine |
+| [HiaRegisterSafety.lean](HiaRegisterSafety.lean) | 7 | Defined register reads, total execution of well-formed selected programs, and preservation after appending a dead literal |
+| [HiaCapabilityRenaming.lean](HiaCapabilityRenaming.lean) | 31 | Injective capability renaming, permitted projection, graph closure, rank and finite-trace preservation |
+| [HiaCapabilityLifecycle.lean](HiaCapabilityLifecycle.lean) | 22 | Abstract owner/loan/erase transitions, unique names, graph closure and absence of parent cycles |
+| [HiaCapabilityBorrow.lean](HiaCapabilityBorrow.lean) | 32 | Borrow compatibility, suspended access, exclusive accessible capabilities and preservation across admitted transitions |
+| [HiaInitializationPrefix.lean](HiaInitializationPrefix.lean) | 16 | Exact sequential writes initialize a prefix and a completed fill; skipped writes and early exits do not establish full initialization |
+| [HiaNduBudgetErasure.lean](HiaNduBudgetErasure.lean) | 5 | Budget erasure and minimum-feasible cost in finite deterministic trees with nonnegative scalar charges |
 
-`HeptaMemory.lean` adds 19 kernel-checked theorems. Its explicit memory model
-distinguishes allocation identity, generation and offset, rejects stale or
-retired pointers, forbids nonempty one-past reads, narrows view ranges without
-gaining write permission, and preserves pairwise loan compatibility on admission.
-Its separate closed expression model proves canonical forms, small-step type
-preservation, progress, trace preservation and the absence of a stuck reachable
-well-typed expression.
+`HiaRegisterSafety.lean` is appended to the exact selected register model by its
+qualifier; it is not a standalone file that imports those definitions.
+The capability lifecycle and borrow files import their prerequisite models.
 
-> Removed source/mixed-campaign reproduction command; its harness is not
-> delivered. No historical result is promoted to current qualification.
+These models are useful mathematical results. They do not establish that every
+production verifier, CFG transform, backend, allocator, loader or host effect
+implements their definitions. The capability graph trace does not model every
+instruction inside each production block. Initialization-prefix correctness
+still requires the production CFG checker to establish the exact fill schedule,
+allocation identity, absence of early reads or escapes, and the relevant
+domination condition. NDU budget theorems do not prove actual workload costs,
+agent predictions or application-wide performance improvement.
 
-This checker verifies the pinned Lean executable SHA-256, inventories every
-theorem's standard axiom dependencies and requires five rejected mutations:
-removing allocation identity, generation or extent checks, granting write
-permission to a read-only view, and making addition return a Boolean. The
-kernel diagnostics for each broken variant are retained.
+## Available default-branch proof commands
 
-The memory definitions use mathematical natural numbers and explicit abstract
-identities; actual allocator identity freshness, generation overflow, machine
-pointer representation, initialization, alignment, FFI and concurrent runtime
-implementation are not established. Allocation records are supplied assumptions;
-there is no global freshness or pointer unforgeability theorem. Pairwise view
-compatibility does not establish the validity or liveness of each admitted
-view. The expression core has wrapping words,
-Booleans, addition, equality and conditionals; it is not the complete production
-Hepta type system or checked-panic arithmetic semantics. No correspondence from
-the Python frontend, IR or native backends to either definition is proved.
+The selected-program, register-safety and initialization-prefix qualifiers
+accept an existing Lean executable matching
+[toolchain-lock.json](toolchain-lock.json). They bind the checker and declared
+support files, inspect theorem axiom inventories, and retain targeted rejected
+mutations. The pinned checker is Lean 4.19.0. The default tree does not supply
+the removed proof-checker installation command.
 
-## Earlier abstract resource and lowering core
+Run each into a new output directory:
 
-`HeptaCore.lean` contains 11 kernel-checked theorems about three explicit models:
+```sh
+python -B tools/qualify_hia_selected_formal.py \
+  --lean /absolute/pinned-lean/bin/lean \
+  --output-directory /absolute/new-selected-proof
 
-1. Loan-count resource state transitions preserve live/borrow consistency;
-   borrowed resources cannot be released, released resources cannot be borrowed,
-   and a successful release cannot be repeated.
-2. Task-group admission and channel occupancy transitions preserve their stated
-   task/input-byte/queue-slot bounds.
-3. A structural translation from wrapping-u64 expressions to a stack machine
-   preserves the evaluated value for every expression and initial stack.
+python -B tools/qualify_hia_register_safety.py \
+  --lean /absolute/pinned-lean/bin/lean \
+  --output-directory /absolute/new-register-proof
 
-`retired harness verify-formal` checks every theorem's axiom dependencies and rejects
-placeholder/custom axioms. The reported dependencies are standard `propext`
-and `Quot.sound`. Two negative mutations remove a resource guard and a task
-budget guard; Lean must reject the resulting broken proofs.
+python -B tools/qualify_hia_initialization_prefix.py \
+  --lean /absolute/pinned-lean/bin/lean \
+  --output-directory /absolute/new-initialization-proof
+```
 
-## Scope
+The selected-program experiment proves the exported Lean program against a
+fixed specification for all admitted u32 inputs. Its Python exporter and the
+production verifier are hash-bound and checked, but their correspondence to
+the Lean model is not itself proved. Optional native execution remains a
+finite differential observation.
 
-The model abstracts individual loan identities and lifetimes to a count. It
-does not model pointers, provenance, the actual AST/checker, Rust/GCC lowering,
-FFI, the allocator, physical hardware, scheduling, panic recovery or termination.
-The stack translation is defined in this proof file; it is not a proof that
-`emit_rust` or `emit_c` preserves semantics. Establishing those refinements is
-remaining work. Passing these proofs must never set the compiler's
-`whole_language_soundness_proved` claim to true.
+The later native candidates add an all-seven-file kernel inventory and native
+proof-owner workflow. Those commands and results belong to their exact branch
+and source identities; they must not be described as default-branch entry
+points or as a theorem of complete compiler correctness. A passed kernel step
+does not turn a failed later native construction or machine gate into success.
 
-## Reproduce
+## Independent exit-accounting solver model
 
-The pinned proof checker is [Lean 4.19.0](https://lean-lang.org/doc/reference/latest/releases/v4.19.0/).
-The optional installer downloads its official release, verifies the archived
-SHA-256, and selects the transitive modules listed in `proof-dependencies.txt`.
-It also installs the SHA-pinned Ubuntu AArch64 QEMU user emulator. It does not
-change system directories or shell configuration.
+[hia_exit_accounting.py](hia_exit_accounting.py) models byte allocation,
+empty owners, loans, release and stopped-prefix counters over mathematical
+integers. With Z3 available, run:
 
-> Removed source/mixed-campaign reproduction command; its harness is not
-> delivered. No historical result is promoted to current qualification.
+```sh
+python -B tools/verify_hia_exit_accounting.py \
+  --output /absolute/new-exit-accounting
+```
 
-The Lean installer requires the optional Python `zstandard` package; extracting
-the QEMU package requires `dpkg-deb`. These are verification dependencies, not
-runtime dependencies of Hepta programs or the compiler frontend. Existing Lean
-and QEMU executables can instead be supplied using `--lean` and `--qemu`.
+The runner retains 15 inductive/exit queries, their 15 nonvacuity checks and
+four countermodels to broken rules. Unknown results fail. It does not import
+the production interpreter. Its aggregate drop guards do not prove
+individual-owner borrow safety, implementation correspondence or
+machine-integer overflow. Z3 remains in this experiment's trust base; it is
+separate from Lean-kernel checking. See the
+[shared exit-observation contract](../docs/HIA_COMMON_EXIT_OBSERVATION.md).
 
-`artifacts/formal-validation.json` binds the source and actual Lean executable.
-`artifacts/cross-execution.json` records AArch64 execution under QEMU, including
-a deliberately wrong sum implementation that must fail. This is ISA execution
-under emulation, not physical-board or independently compiled foreign-C ABI
-qualification. The syscall harness is a Rust `no_std` program with valid arrays
-and explicit C-ABI calls into the Hepta library.
+## Connection to actual delivered programs
+
+The required chain is explicit language semantics, the stated property of an
+accepted program, verified lowering or independent translation validation,
+the actual emitted/linked/loaded bytes, and the declared execution environment.
+The separate [Safe Core machine validation](../docs/HIA_SAFE_CORE_MACHINE_VALIDATION.md)
+and [agent proof results](../docs/HIA_AGENT_PROOF_RESULTS.md) describe their
+finite profiles and trusted assumptions.
+
+The 114 mathematical declarations do not prove every HIA opcode, all pointer
+representations, arbitrary FFI, concurrency, OS behavior or hardware behavior.
+They do not justify setting whole-language soundness, whole-compiler
+correctness, whole-native delivery or unconditional safety claims to true.

@@ -115,7 +115,7 @@ Default Safe Core machine validation covers a finite x86/ELF profile.
 The native continuation extends scalar/call/decoder/CNF support and binds
 sealed executable mappings. Its function/block/operation bounds, proof
 implementation, ABI, host services and hardware assumptions remain explicit.
-The assurance chain is formal language semantics → admitted program property →
+The required assurance chain is formal language semantics → admitted program property →
 verified lowering or independent translation validation → actual emitted,
 linked and loaded bytes → the stated execution environment.
 
@@ -168,9 +168,10 @@ runs failed the same assertion; a successful separate push run does not
 erase those failures.
 
 Formal kernel checking and native cold are distinct. #1183 has a successful
-exact-head formal run and a failed prospective-merge cold run. Audited #1194
-runs pass the mathematical inventory but fail at native-owner construction
-before subsequent machine cases. Preserve each original run's scope.
+push formal run and a failed pull-request-event native-owner construction run;
+both checked out the same audited c68e773 source. Audited #1194 runs pass the
+mathematical inventory but fail at native-owner construction before subsequent
+machine cases. Preserve each original run's actual checkout and scope.
 
 ## Repairs produced during this audit
 
@@ -180,13 +181,38 @@ stdio six-command contract, and charges request preparation, process startup
 and report validation to the original runner allowance. Four controlled-clock
 regressions reproduced the budget gaps before their repairs. The final local
 entry/sealed-runner/lifecycle/deadline gate passed all 25 tests in 38.104s,
-without skips. This local gate uses the default wire route; it does not turn
-an unexecuted selected-native-wire or full CI run into success.
+without skips. This local gate uses the default wire route.
+
+A matching-source cold replay at aae24f4c779a2c119b768fcdef3b6c727d8eaf10
+completed its original 38 phases,
+11 outer and 5,049 inner checks in 176.745881175 seconds, under the unchanged
+180-second work and 3-second cleanup limits. B1, B2 and B3 were identical
+673,413-byte images. The complete selected-native JSON-wire group then ran
+95 tests: 94 passed and the original timeout case failed at 5.746385021993774
+seconds against its unchanged less-than-5-second assertion. The cold result
+does not erase this failure. An executor replacement later removed those local
+raw reports; their already-returned observations are retained as historical
+results, not reconstructed qualification receipts for a new source.
+
+Fresh development profiling located the dominant cost in native JSON-wire
+serialization and its continuation transport. Proof revalidation and durable
+artifact writes were much smaller. Profiling overhead is not an acceptance
+measurement; the original complete gate remains required after optimization.
+
+[Hepta #1198](https://github.com/TrillionniumFoundation/Hepta/pull/1198), stacked
+on #1194, restores the two complete cold-plan authors and derives mutation
+frame lengths from the captured compiler source. It preserves all 11,614
+original plan nodes and their work, adding four pure framing nodes per affected
+plan. Eight regression tests pass. The other 58 phase pins and the original
+60-phase inventory and 180+3-second budget remain unchanged. Its exact-source
+native freeze and complete cold result remain separately required.
 
 [Runtime #402](https://github.com/TrillionniumFoundation/hepta-runtime/pull/402)
 binds completed adopt/rollback results to the requested previous version,
 exact next epoch and retained rollback generation. The checked generation
 comparison preserves u64 precision and legitimate forward jumps after rollback.
+The exact-source HIA contract CI passed formatting and 40 tests under each of
+all-features and no-default-features. Complete runtime CI is a separate gate.
 
 [Runtime #403](https://github.com/TrillionniumFoundation/hepta-runtime/pull/403)
 fixes failed-executable publication: retain the diagnostic, account for short
@@ -197,6 +223,15 @@ required. Read-only observation of the original public manifest request found
 a historical failed exec and an incomplete receipt; this does not establish
 whether its configured path is still absent today, and the old job was not
 rerun or rewritten.
+
+An independent public `hia_describe(section=backend)` request subsequently
+completed, and its returned resource URIs resolved the current manifest,
+backend and target. Public discovery is therefore not wholly unavailable.
+The running public target still declares x86_64-unknown-linux-gnu, Core v1-v8
+and self_hosted=false; it is a different installation from the Core v9 native
+candidate. The old manifest request remains a historical failed job. Fresh
+isolated eleven-tool lifecycle qualification and release/source convergence
+remain required.
 
 These pull requests are reviewable repairs, not evidence that the corresponding
 installed release, prospective merge or whole-product acceptance already passed.
