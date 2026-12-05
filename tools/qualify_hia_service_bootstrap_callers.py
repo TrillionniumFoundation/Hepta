@@ -71,6 +71,15 @@ _PROOF_CALLER = "tests/test_hia_agent_native_proof_contract.py"
 _PROOF_HISTORY = "tools/hia_agent_proof_source_history.py"
 _PROOF_HISTORY_PIN = {"bytes": 4000,
     "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7"}
+_PROOF_CURRENT = {"bytes": 25975,
+    "sha256": "b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb"}
+
+_DEADLINE_CALLER = "tests/test_hia_agent_native_tools.py"
+_DEADLINE_CURRENT = {"bytes": 57234,
+    "sha256": "fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769"}
+_DEADLINE_HISTORY = "tools/hia_agent_deadline_source_history.py"
+_DEADLINE_HISTORY_PIN = {"bytes": 13604,
+    "sha256": "f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8"}
 
 
 _SCOPED_HISTORY = 'tools/hia_scoped_caller_source_history.py'
@@ -169,7 +178,27 @@ def admit_original_scope(root, scope_name):
         selected, selected_take, cold_history = physical, capture_path, None
         journal_history = None
         proof_projection = None
-        if name == _PROOF_CALLER:
+        deadline_projection = None
+        if name == _DEADLINE_CALLER and _source_pin(physical) == _DEADLINE_CURRENT:
+            helper = capture(_DEADLINE_HISTORY)
+            if _source_pin(helper) != _DEADLINE_HISTORY_PIN:
+                raise ValueError("bootstrap deadline caller complete source relation changed")
+            from tools import hia_agent_deadline_source_history as deadline_history
+            deadline_history.verify_executed_source(helper)
+            selected, deadline_projection = deadline_history.predecessor(physical)
+            deadline_projection = {
+                "reader": {"path": _DEADLINE_HISTORY, **_source_pin(helper)},
+                **deadline_projection,
+            }
+            def deadline_take(path, *, caller=name, current=physical, prior=selected):
+                observed = capture_path(path)
+                if Path(path).relative_to(root).as_posix() == caller:
+                    if observed != current:
+                        raise ValueError("bootstrap deadline caller changed between source layers")
+                    return prior
+                return observed
+            selected_take = deadline_take
+        if name == _PROOF_CALLER and _source_pin(physical) == _PROOF_CURRENT:
             helper = capture(_PROOF_HISTORY)
             if _source_pin(helper) != _PROOF_HISTORY_PIN:
                 raise ValueError("bootstrap proof caller complete source relation changed")
@@ -237,6 +266,17 @@ def admit_original_scope(root, scope_name):
             raw = bootstrap_caller_predecessor(root, name, selected, expected, prior_capture)
             if raw != selected:
                 predecessors[name] = {'physical': _source_pin(physical), 'predecessor': _source_pin(raw)}
+        if deadline_projection is not None:
+            if name not in predecessors:
+                raise ValueError("bootstrap deadline caller lost its complete prior scope relation")
+            predecessors[name] = {
+                "physical": _source_pin(physical),
+                "predecessor": _source_pin(raw),
+                "historical_input": _source_pin(selected),
+                "additive_deadline_caller_source_history": deadline_projection,
+                "prior_scope_review": predecessors[name],
+                "prior_projection_is_physical_source": False,
+            }
         if proof_projection is not None:
             if name not in predecessors or _source_pin(raw) != expected:
                 raise ValueError("bootstrap proof caller lost its complete original source relation")
@@ -344,6 +384,50 @@ def bind_scope_admission_to_source_capture(proof, source_digests):
             raise ValueError('bootstrap caller admission differs from source capture: ' + name)
 
 
+def current_caller_inventory(scope, proof):
+    """Plan all physical methods after admitting their complete source relations."""
+    from tools import hia_agent_deadline_source_history as deadline
+    from tools import hia_agent_proof_source_history as checker
+    original = list(scope['ordered_ids'])
+    additions = []
+    relations = proof.get('reviewed_scope_predecessors', {})
+    for history, class_name, slot in (
+            (deadline, 'AgentRunnerDeadlineTests', 'additive_deadline_caller_source_history'),
+            (checker, 'ProofContractTests', 'additive_proof_caller_source_history')):
+        if proof['captured_files'].get(history.CALLER) != history.CURRENT:
+            continue
+        relation = relations.get(history.CALLER, {}).get(slot)
+        if (type(relation) is not dict
+                or relation.get('physical_current') != history.CURRENT
+                or relation.get('complete_predecessor') != history.PRIOR
+                or relation.get('exact_additional_test_methods') != list(history.ADDED_METHODS)):
+            raise ValueError('current caller methods lack their complete admitted source relation')
+        module = history.CALLER[:-3].replace('/', '.')
+        if module not in scope['modules']:
+            raise ValueError('additional caller module is outside its original scope')
+        additions.extend(module + '.' + class_name + '.' + name for name in history.ADDED_METHODS)
+    if (len(set(original)) != len(original) or len(set(additions)) != len(additions)
+            or set(original).intersection(additions)):
+        raise ValueError('current caller inventory repeats an original or additional method')
+    planned = []
+    for module in scope['modules']:
+        planned.extend(sorted(name for name in original + additions
+                              if name.rsplit('.', 2)[0] == module))
+    if ([name for name in planned if name not in additions] != original
+            or len(planned) != len(original) + len(additions)):
+        raise ValueError('current caller inventory lost or reordered an original method')
+    return {
+        'schema': 'hepta.hia.complete-current-caller-inventory.v1',
+        'original_ordered_ids': original,
+        'additional_ordered_ids': [name for name in planned if name in additions],
+        'complete_ordered_ids': planned,
+        'original_modules': list(scope['modules']),
+        'original_outer_seconds': scope['outer_seconds'],
+        'all_current_methods_unfiltered': True,
+        'original_inventory_bytes_unchanged': True,
+    }
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--scope',choices=('ordinary','journal','context'),required=True)
@@ -406,7 +490,8 @@ def main():
                 runtime_environment[prefix+'_DEVELOPMENT_MANIFEST']=str(args.journal_development_manifest.resolve(strict=True))
             else:
                 runtime_environment[prefix+'_DEVELOPMENT_COMPILER']=str(compiler)
-    planned=scope['ordered_ids'];started=[];stopped=[];selected_originals=[];unselected_originals=[]
+    inventory=current_caller_inventory(scope,source_admission)
+    planned=inventory['complete_ordered_ids'];started=[];stopped=[];selected_originals=[];unselected_originals=[]
     frames=Counter();entries=Counter();active=['outside-test']
     frames_by_test={};entries_by_test={}
     closed_ids=list(CLOSED_ADMINISTRATOR_IDS.get(args.scope,()))
@@ -498,7 +583,7 @@ def main():
         stack.enter_context(patch.object(image,'_entry',counted_entry))
         stack.enter_context(patch.dict(api._SERVICE_BOOTSTRAP_REFERENCES,{1:retained_init,2:retained_close,3:retained_profiles,4:retained_profile,5:retained_program}))
         suite,actual=load_declared_suite(scope['modules'])
-        if list(actual)!=planned:raise ValueError('runtime TestLoader differs from the complete pinned caller inventory')
+        if list(actual)!=planned:raise ValueError('runtime TestLoader differs from the complete admitted current caller inventory')
         result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(suite)
     if cold_inputs is not None:
         cold_inputs.unchanged()
@@ -523,6 +608,7 @@ def main():
         'old_administrator_bundle_enlarged':False,'all_original_methods_claimed_bootstrap_selected':False,
         'source_before':before,'source_after':after,'source_unchanged':stable,
         'caller_source_admission':source_admission,
+        'current_caller_inventory':inventory,
         'manifest_path':str(manifest),'manifest_sha256':sha256(manifest_raw).hexdigest(),
         'actual_image_sha256':image.image_sha256,'compiler_sha256':sha256(compiler_raw).hexdigest(),
         'elapsed_seconds':time.monotonic()-began,'outer_budget_seconds':scope['outer_seconds'],

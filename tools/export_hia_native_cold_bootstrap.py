@@ -42,17 +42,18 @@ DEVELOPMENT_PLANS = {
     BOOT + 'cold_source_bootstrap_plans/build-plan.json',
 }
 
-# This complete ordered catalog is the reviewed successor of the original
-# 479882-node graph: only four pure framing nodes in each source phase were
-# added. The original consumers and full graph mapping remain frozen in tests.
+# This complete ordered catalog preserves the original 479882-node graph.
+# Each mutation phase adds four pure framing nodes; the complete 504-node Core
+# reference derives its two changed structure assertions from checked source.
+# The original consumers and full graph mapping remain frozen in tests.
 CURRENT_PHASE_CATALOG_PIN = {
     'bytes': 10674,
-    'sha256': '06371382e3450724ec04843a3903c8befb05665c3e029394194fe9632fe795ef',
+    'sha256': '87686e9a518a7eec49575526e030ba8065910a50f183cb28154b55b5a429a36b',
 }
 CURRENT_QUALIFICATION_NODES = 479890
 CURRENT_NATIVE_METADATA_PIN = {
     'bytes': 139986,
-    'sha256': '330ac87af04ae385254f440207729c718816a20472a27ad89105beb5ed567b4d',
+    'sha256': 'e0f6769b8d3771dbaa1712e7d6b197b60edff74a95d1f4509d8725f672f4b2b9',
 }
 
 

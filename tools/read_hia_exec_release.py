@@ -36,12 +36,13 @@ COLD_CHECKS = {
     'origin_hashes_preserved', 'owned_process_tree_cleanup_confirmed',
     'source_export_hashes_preserved'}
 
-# This complete ordered catalog is the reviewed successor of the original
-# 479882-node graph: only four pure framing nodes in each source phase were
-# added. The original consumers and full graph mapping remain frozen in tests.
+# This complete ordered catalog preserves the original 479882-node graph.
+# Each mutation phase adds four pure framing nodes; the complete 504-node Core
+# reference derives its two changed structure assertions from checked source.
+# The original consumers and full graph mapping remain frozen in tests.
 CURRENT_PHASE_CATALOG_PIN = {
     'bytes': 10674,
-    'sha256': '06371382e3450724ec04843a3903c8befb05665c3e029394194fe9632fe795ef',
+    'sha256': '87686e9a518a7eec49575526e030ba8065910a50f183cb28154b55b5a429a36b',
 }
 CURRENT_QUALIFICATION_NODES = 479890
 

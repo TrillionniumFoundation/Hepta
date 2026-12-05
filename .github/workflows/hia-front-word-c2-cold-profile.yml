@@ -316,7 +316,16 @@ jobs:
           assert chain['source_count'] == 1910 and chain['qualification_nodes'] == 479890
           assert len(chain['phases']) == 60 and not chain['whole_native_delivery_qualified']
           assert cold['qualification_wall_limit_seconds'] == 180 and cold['cleanup_wall_limit_seconds'] == 3
-          expected = {'bytes': 641344, 'sha256': 'acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9'}
+          source_root = Path(os.environ['GITHUB_WORKSPACE'])
+          declaration_raw = (source_root / 'docs/HIA_NATIVE_NDU_RANK_BUILD.json').read_bytes()
+          assert {'bytes': len(declaration_raw), 'sha256': sha256(declaration_raw).hexdigest()} == {
+              'bytes': 18096, 'sha256': 'd8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76'}
+          declaration = json.loads(declaration_raw)
+          compiler_source = (source_root / 'examples/hia_bootstrap/selfhost.hepta').read_bytes()
+          assert {'bytes': len(compiler_source), 'sha256': sha256(compiler_source).hexdigest()} == {
+              'bytes': 474309, 'sha256': '658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e'}
+          assert declaration['source_files']['examples/hia_bootstrap/selfhost.hepta'] == sha256(compiler_source).hexdigest()
+          expected = declaration['current_construction']['compiler']
           for name in ('B1', 'B2', 'B3'):
               raw = (root / 'cold-chain/cold/qualification/base' / (name + '.flat')).read_bytes()
               assert {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()} == expected == chain['generations'][name]

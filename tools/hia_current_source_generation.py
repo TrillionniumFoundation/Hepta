@@ -552,6 +552,34 @@ def _retained_proof_caller_source(history, names):
         "scope": "EXPLICIT_RETAINED_PROOF_CALLER_SOURCE_DATA_ONLY", **review}
 
 
+DEADLINE_CALLER_SOURCE = 'tests/test_hia_agent_native_tools.py'
+DEADLINE_CALLER_HISTORY = 'tools/hia_agent_deadline_source_history.py'
+DEADLINE_CALLER_HISTORY_PIN = {'bytes': 13604,
+    'sha256': 'f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8'}
+DEADLINE_CALLER_RETAINED_PIN = {'bytes': 47052,
+    'sha256': '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2'}
+
+
+def _retained_deadline_caller_source(history, names):
+    """Keep the seven current methods in physical custody outside the old view."""
+    if DEADLINE_CALLER_SOURCE not in names:
+        return {}, None
+    physical = history.capture(history.root / DEADLINE_CALLER_SOURCE)
+    if pin(physical) == DEADLINE_CALLER_RETAINED_PIN:
+        return {}, None
+    helper = history.capture(history.root / DEADLINE_CALLER_HISTORY)
+    if pin(helper) != DEADLINE_CALLER_HISTORY_PIN:
+        raise ValueError('retained deadline caller complete source relation changed')
+    from tools import hia_agent_deadline_source_history as deadline
+    deadline.verify_executed_source(helper)
+    prior, review = deadline.predecessor(physical)
+    if pin(prior) != DEADLINE_CALLER_RETAINED_PIN:
+        raise ValueError('retained deadline caller recovered another complete predecessor')
+    return {DEADLINE_CALLER_SOURCE: prior}, {
+        'scope': 'EXPLICIT_RETAINED_DEADLINE_CALLER_SOURCE_DATA_ONLY',
+        'reader': {'path': DEADLINE_CALLER_HISTORY, **pin(helper)}, **review}
+
+
 RELEASE_INSTALL_SOURCE = "tests/test_hia_release_install.py"
 RELEASE_INSTALL_SOURCE_RELATION = {
     "old_bytes": 35511,
@@ -615,6 +643,74 @@ QUALIFIER_CALLER_SOURCES = (
 )
 
 
+ADDITIVE_GATE_HISTORY = 'tools/hia_additive_caller_gate_history.py'
+ADDITIVE_GATE_HISTORY_PIN = {'bytes': 8338,
+    'sha256': '8758ceaa089de80e8d4b04209e76536623faada21a03938bdf6dea1cc0fe6fda'}
+ADDITIVE_GATE_PRIOR = {'tools/qualify_hia_emission_callers.py': {'bytes': 10831,
+                                           'sha256': 'fd676590a944d191d8d06eff1b421ccb183c3d06c43d96445c6f92461453d90d'},
+ 'tools/qualify_hia_native_build_admission_callers.py': {'bytes': 11036,
+                                                         'sha256': 'eece82a138051c392a409c54850997e4104371b3588e8365b0ae3b6b2227d864'},
+ 'tools/qualify_hia_service_artifact_callers.py': {'bytes': 8797,
+                                                   'sha256': '6c4a8f1d514a2421738f004edc51c66a8f4d6184d48e7bcf5d76776abb5b0eee'},
+ 'tools/qualify_hia_service_discovery_callers.py': {'bytes': 21093,
+                                                    'sha256': 'cf1bb6aee879b4c4fc46ebca7941e0b6d06f2f4b7c776b7534aba19c73388c27'},
+ 'tools/qualify_hia_service_inspection_callers.py': {'bytes': 11661,
+                                                     'sha256': '223fea4a20e721bec4a24fed3c8821f3d756fff2c68e375de76b9da2c43f9ebe'},
+ 'tools/qualify_hia_service_lease_callers.py': {'bytes': 13895,
+                                                'sha256': '0dcfdc29275f41959c1400f860d736a2220e6e1ef68bb0c34a31b5dddf3a389a'},
+ 'tools/qualify_hia_service_read_callers.py': {'bytes': 11046,
+                                               'sha256': '89506a81ee2cbf39bd4dd9f5efdfbd1264fd516d306242cfd430ccbe441bc4fc'},
+ 'tools/qualify_hia_service_slot_callers.py': {'bytes': 13136,
+                                               'sha256': '77b81726ad1777d4e83603c66e5ea678c6362d6505ae206bf29800a5c37aea62'},
+ 'tools/qualify_hia_service_verification_callers.py': {'bytes': 20861,
+                                                       'sha256': '682205868e539cd199523130a9027e442a57121386ec7ce7f2cb2c1b4cadd0c6'},
+ 'tools/qualify_hia_store_artifact_profile_callers.py': {'bytes': 14867,
+                                                         'sha256': '59e7e38e653a47a4c0780c95f2d073cfa2e714f8e8001c13cf640a7d255857f9'},
+ 'tools/qualify_hia_store_file_capture_callers.py': {'bytes': 9030,
+                                                     'sha256': 'e9ca521a41babd335ae165eb39ea011823d8a1206fce366aaf4a44d993b0aeaa'},
+ 'tools/qualify_hia_store_transaction_callers.py': {'bytes': 8918,
+                                                    'sha256': '1ee5ae3cf9d14754009ae6652536730aa7b05204cf9513763221e11298adb754'},
+ 'tools/read_hia_store_file_capture_callers.py': {'bytes': 54868,
+                                                  'sha256': '4a668e26bc920b3f648e6fb0c546673a42f997a00afaf19e70ea0705bd8c0ffe'}}
+
+
+def additive_caller_gate_predecessors(history, names):
+    """Admit all thirteen current gates before exposing any old comparison data."""
+    selected = set(names).intersection(ADDITIVE_GATE_PRIOR)
+    if not selected:
+        return {}, None
+    physical = {name: history.capture(history.root / name) for name in sorted(selected)}
+    # A previously admitted complete older subdomain uses its unchanged reader.
+    # Applying the new relation always checks the whole thirteen-source group.
+    if all(pin(raw) == ADDITIVE_GATE_PRIOR[name] for name, raw in physical.items()):
+        return {}, None
+    reader = history.capture(history.root / ADDITIVE_GATE_HISTORY)
+    if pin(reader) != ADDITIVE_GATE_HISTORY_PIN:
+        raise ValueError('additive caller gate complete history reader changed')
+    from tools import hia_additive_caller_gate_history as relation
+    if (Path(relation.__file__).read_bytes() != reader
+            or set(relation.SOURCES) != set(ADDITIVE_GATE_PRIOR)):
+        raise ValueError('additive caller gate history imported another complete reader')
+    restored, state = relation.prepare(history.root, selected, take=history.capture)
+    if (state is None or set(restored) != selected
+            or {name: pin(raw) for name, raw in restored.items()}
+                != {name: ADDITIVE_GATE_PRIOR[name] for name in selected}
+            or state['review']['complete_predecessor_sources'] != ADDITIVE_GATE_PRIOR):
+        raise ValueError('additive caller gate retained complete endpoints differ')
+    verify_additive_caller_gate_sources(history, state)
+    return restored, state
+
+
+def verify_additive_caller_gate_sources(history, state):
+    if state is None:
+        return
+    from tools import hia_additive_caller_gate_history as relation
+    relation.verify_executed_source(history.capture(history.root / ADDITIVE_GATE_HISTORY))
+    relation.verify_unchanged(state)
+    # Finish the nested callbacks before independent reads of every actual input.
+    _terminal_physical(history)
+
+
 def _qualifier_caller_sources(history, names):
     """Recover the fixed Source2 domain; current physical inputs stay separate."""
     from hashlib import sha1
@@ -651,6 +747,8 @@ def _qualifier_caller_sources(history, names):
         raise ValueError('qualifier immutable inverse engine differs')
     physical = {name: history.capture(history.root / name) for name in QUALIFIER_DOMAIN_INPUTS}
     actual = dict(physical)
+    gate_sources, gate_history = additive_caller_gate_predecessors(history, QUALIFIER_DOMAIN_INPUTS)
+    actual.update(gate_sources)
     entry_projection = None
     control = QUALIFIER_ORIGINAL_CONTROL['path']
     original_control_pin = {key: QUALIFIER_ORIGINAL_CONTROL[key] for key in ('bytes', 'sha256')}
@@ -683,7 +781,8 @@ def _qualifier_caller_sources(history, names):
     cold_inputs = {name: actual[name] for name in QUALIFIER_CALLER_SOURCES}
     if any(pin(raw) != cold.KNOWN_CURRENT[name] for name, raw in cold_inputs.items()):
         raise ValueError('qualifier existing cold source identities differ')
-    cold_sources, custody = cold.prepare(history.root, cold_inputs, take=history.capture)
+    selected_take = history.capture if gate_history is None else gate_history['prior_take']
+    cold_sources, custody = cold.prepare(history.root, cold_inputs, take=selected_take)
     restored = {}
     for name, raw in actual.items():
         row = value['files'][name]
@@ -702,6 +801,8 @@ def _qualifier_caller_sources(history, names):
         'current_commit': value['current_commit'], 'original_commit': value['original_commit'],
         'source_count': len(QUALIFIER_DOMAIN_INPUTS),
         'complete_physical_sources': {name: pin(raw) for name, raw in physical.items()},
+        'complete_relation_current_sources': {name: pin(raw) for name, raw in actual.items()},
+        'additive_gate_source_history': (gate_history['review'] if gate_history is not None else None),
         'original_class_entry_projection': entry_projection,
         'original_evaluation_worker_reader_projection': evaluation_worker_projection,
         'original_proof_caller_projection': proof_caller_projection,
@@ -714,6 +815,7 @@ def _qualifier_caller_sources(history, names):
         'physical_projection_is_current_source': False,
         'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
     }
+    verify_additive_caller_gate_sources(history, gate_history)
     return restored, custody
 
 
@@ -794,6 +896,8 @@ COMPONENT_ENTRY_ORIGINAL = {'bytes': 8216,
     'sha256': '123e60ae86247238f758979f0022aefbbe584835afad19a43e9410f9c7b371f3'}
 COMPONENT_ENTRY_READER = 'tools/hia_component_reader_source.py'
 COMPONENT_ENTRY_READER_PIN = {'bytes': 62012, 'sha256': 'd4ae73f0e068366cac458f155b40dfadb7afe7ca4744dbe732a2e916eea7d14a'}
+COMPONENT_ENTRY_NDU_READER = 'tools/hia_component_ndu_reader_source.py'
+COMPONENT_ENTRY_NDU_READER_PIN = {'bytes': 6142, 'sha256': '8b7464205bc7803246e5cca85621af69d88d27a946b54bb17afd2f4267edb128'}
 
 
 CURRENT_RESOURCE_INPUTS = {'tests/fixtures/hia_installed_resource_component_history_v1.json': {'bytes': 3454,
@@ -923,15 +1027,41 @@ BOOTSTRAP_PROOF_SOURCE_SUCCESSORS = {
 def _current_resource_sources(history):
     """Capture all five actual companion inputs before using the current relation."""
     captured = {}
+    reader_review = None
     for name, expected in CURRENT_RESOURCE_INPUTS.items():
         raw = history.capture(history.root / name)
         if pin(raw) != expected:
-            raise ValueError('original393 current resource group is mixed or unreviewed: ' + name)
+            if name != RESOURCE_HISTORY:
+                raise ValueError('original393 current resource group is mixed or unreviewed: ' + name)
+            engine_raw = history.capture(history.root / ENGINE)
+            from tools import hia_frozen_component_sources as engine
+            if (sha256(engine_raw).hexdigest() != ENGINE_SHA256
+                    or Path(engine.__file__).read_bytes() != engine_raw):
+                raise ValueError('original393 resource reader inverse engine changed')
+            relation_reader = history.capture(history.root / STORE_TEST_ENTRY_READER)
+            _, relation_review = _store_test_ndu_reader_predecessor(history, relation_reader, engine)
+            from tests import hia_retained_caller_source_fixture as retained
+            if Path(retained.__file__).read_bytes() != relation_reader:
+                raise ValueError('original393 resource relation imported another current reader')
+            previous = retained._ndu_inventory_reader_predecessor(name, raw, engine)
+            if (retained.NDU_INVENTORY_READER != name or pin(previous) != expected
+                    or _forward_source_relation(previous, retained.NDU_INVENTORY_READER_SUCCESSOR,
+                                                engine) != raw):
+                raise ValueError('original393 resource complete reader replay differs')
+            reader_review = {
+                'path': name, 'complete_physical_current': pin(raw),
+                'complete_retained_comparison': pin(previous),
+                'existing_relation_reader': {'path': STORE_TEST_ENTRY_READER, **pin(relation_reader)},
+                'existing_relation_reader_comparison': relation_review,
+                'complete_inverse_and_forward_replay_verified': True,
+                'historical_reader_executed_as_current': False,
+                'physical_capture_rewritten': False,
+            }
         captured[name] = raw
     from tests import hia_installed_resource_history as resources
     if Path(resources.__file__).read_bytes() != captured[RESOURCE_HISTORY]:
         raise ValueError('original393 imported another complete current resource reader')
-    return resources
+    return resources, reader_review
 
 
 def _forward_source_relation(original, row, engine):
@@ -965,7 +1095,10 @@ def _scoped_source_predecessors(history, names, unified_review):
         if unified_review is not None and unified_review.get('physical_profile') == 'current':
             raise ValueError('original393 scoped successor reverted within a current group')
         return {}, None
-    if actual_pins != SCOPED_SOURCE_CURRENT:
+    gate_sources, gate_history = additive_caller_gate_predecessors(history, selected)
+    comparison = {name: gate_sources.get(name, raw) for name, raw in actual.items()}
+    comparison_pins = {name: pin(raw) for name, raw in comparison.items()}
+    if comparison_pins != SCOPED_SOURCE_CURRENT:
         raise ValueError('original393 scoped successor group is mixed or unreviewed')
     _current_resource_sources(history)
     frozen = {}
@@ -995,7 +1128,7 @@ def _scoped_source_predecessors(history, names, unified_review):
     if Path(engine.__file__).read_bytes() != raw:
         raise ValueError('original393 scoped successor imported another inverse engine')
     projected = {}
-    for name, raw in actual.items():
+    for name, raw in comparison.items():
         new_row, old_row = new['files'][name], old['files'][name]
         prior = {'bytes': old_row['old_bytes'], 'sha256': old_row['old_sha256']}
         if ({'bytes': new_row['old_bytes'], 'sha256': new_row['old_sha256']} != prior
@@ -1006,9 +1139,12 @@ def _scoped_source_predecessors(history, names, unified_review):
         projected[name] = _forward_source_relation(original, old_row, engine)
         if pin(projected[name]) != SCOPED_SOURCE_PRIOR[name]:
             raise ValueError('original393 scoped successor retained current differs: ' + name)
+    verify_additive_caller_gate_sources(history, gate_history)
     return projected, {
         'scope': 'EXPLICIT_ORIGINAL393_SCOPED_SOURCE_DATA_ONLY',
         'complete_physical_current': actual_pins,
+        'complete_relation_current': comparison_pins,
+        'additive_gate_source_history': (gate_history['review'] if gate_history is not None else None),
         'complete_retained_current': {n: pin(r) for n, r in projected.items()},
         'complete_fixed_authorities': dict(SCOPED_SOURCE_AUTHORITIES),
         'complete_inverse_and_forward_replay_verified': True,
@@ -1106,12 +1242,19 @@ def _scoped_reader_predecessor(history, names, qualifiers, qualifier_review):
     if (SCOPED_READER not in names
             or not set(SCOPED_SOURCE_CURRENT) <= set(names)
             or {name: pin(raw) for name, raw in qualifiers.items()} != SCOPED_SOURCE_PRIOR
-            or qualifier_review.get('complete_physical_current') != SCOPED_SOURCE_CURRENT
+            or qualifier_review.get('complete_relation_current',
+                                    qualifier_review.get('complete_physical_current')) != SCOPED_SOURCE_CURRENT
             or qualifier_review.get('complete_retained_current') != SCOPED_SOURCE_PRIOR
             or qualifier_review.get('complete_fixed_authorities') != SCOPED_SOURCE_AUTHORITIES):
         raise ValueError('original393 scoped reader omitted its complete qualifier group')
     physical = {name: history.capture(history.root / name) for name in SCOPED_SOURCE_CURRENT}
-    if {name: pin(raw) for name, raw in physical.items()} != SCOPED_SOURCE_CURRENT:
+    physical_pins = {name: pin(raw) for name, raw in physical.items()}
+    gate_sources, gate_history = additive_caller_gate_predecessors(history, SCOPED_SOURCE_CURRENT)
+    comparison_pins = {name: pin(gate_sources.get(name, raw)) for name, raw in physical.items()}
+    gate_review = gate_history['review'] if gate_history is not None else None
+    if (comparison_pins != SCOPED_SOURCE_CURRENT
+            or qualifier_review.get('complete_physical_current') != physical_pins
+            or qualifier_review.get('additive_gate_source_history') != gate_review):
         raise ValueError('original393 scoped reader has a mixed physical qualifier group')
     physical_reader = history.capture(history.root / SCOPED_READER)
     raw = physical_reader
@@ -1142,9 +1285,12 @@ def _scoped_reader_predecessor(history, names, qualifiers, qualifier_review):
     original = engine.history_inverse(raw, row, prior)
     if _forward_source_relation(original, row, engine) != raw:
         raise ValueError('original393 scoped reader forward replay differs')
+    verify_additive_caller_gate_sources(history, gate_history)
     return {SCOPED_READER: original}, {
         'scope': 'EXPLICIT_ORIGINAL393_COMPLETE_SCOPED_READER_GROUP',
-        'complete_physical_current': {**SCOPED_SOURCE_CURRENT, SCOPED_READER: pin(physical_reader)},
+        'complete_physical_current': {**physical_pins, SCOPED_READER: pin(physical_reader)},
+        'complete_relation_current': {**comparison_pins, SCOPED_READER: pin(physical_reader)},
+        'additive_gate_source_history': gate_review,
         'current_reader_source_successor': successor_review,
         'complete_retained_current': {**SCOPED_SOURCE_PRIOR, SCOPED_READER: prior},
         'complete_fixed_authorities': dict(SCOPED_SOURCE_AUTHORITIES),
@@ -1154,6 +1300,26 @@ def _scoped_reader_predecessor(history, names, qualifiers, qualifier_review):
         'current_product_execution_qualified': False,
         'whole_native_stack_qualified': False,
     }
+
+
+BOOTSTRAP_MATRIX_READER = 'tests/hia_bootstrap_historical_matrix.py'
+BOOTSTRAP_MATRIX_READER_PIN = {'bytes': 13988,
+    'sha256': 'bb5b60ef2512c4f08bca46a06e9ff7a6b76ddde4d2e202cafcb70bf6fb73a086'}
+
+
+def _bootstrap_matrix_reader(history):
+    raw = history.capture(history.root / BOOTSTRAP_MATRIX_READER)
+    if pin(raw) != BOOTSTRAP_MATRIX_READER_PIN:
+        raise ValueError('Bootstrap complete historical matrix reader changed')
+    from tests import hia_bootstrap_historical_matrix as matrix
+    if Path(matrix.__file__).read_bytes() != raw:
+        raise ValueError('Bootstrap matrix source relation imported another reader')
+    return matrix
+
+
+def bootstrap_matrix_source_predecessors(history, names):
+    matrix = _bootstrap_matrix_reader(history)
+    return matrix.matrix_source_predecessors(history.root, names, take=history.capture)
 
 
 def _bootstrap_source_predecessor(history, names):
@@ -1175,10 +1341,19 @@ def _bootstrap_source_predecessor(history, names):
     if Path(engine.__file__).read_bytes() != engine_raw:
         raise ValueError('original393 bootstrap imported another inverse engine')
     successor_review = None
+    current_pair_review = None
     restored_reader = {}
     if pin(raw) != current:
         if BOOTSTRAP_QUALIFIER_READER not in names:
             raise ValueError('original393 bootstrap proof pair omitted its independent reader')
+        successor = BOOTSTRAP_PROOF_SOURCE_SUCCESSORS[BOOTSTRAP_QUALIFIER]
+        if pin(raw) != {'bytes': successor['new_bytes'], 'sha256': successor['new_sha256']}:
+            matrix = _bootstrap_matrix_reader(history)
+            pair, current_pair_review = matrix.caller_pair_source_predecessors(
+                history.root, names, take=history.capture)
+            if set(pair) != {BOOTSTRAP_QUALIFIER, BOOTSTRAP_QUALIFIER_READER}:
+                raise ValueError('original393 current Bootstrap source pair was not restored')
+            raw, reader = pair[BOOTSTRAP_QUALIFIER], pair[BOOTSTRAP_QUALIFIER_READER]
         actual = {BOOTSTRAP_QUALIFIER: raw, BOOTSTRAP_QUALIFIER_READER: reader}
         predecessors = {BOOTSTRAP_QUALIFIER: current,
                         BOOTSTRAP_QUALIFIER_READER: BOOTSTRAP_QUALIFIER_READER_PIN}
@@ -1210,11 +1385,63 @@ def _bootstrap_source_predecessor(history, names):
         'scope': 'EXPLICIT_ORIGINAL393_BOOTSTRAP_SOURCE_DATA_ONLY',
         'physical_current': pin(physical), 'retained_current': old,
         'physical_independent_reader': pin(physical_reader),
+        'current_caller_pair_source_successor': current_pair_review,
         'proof_caller_source_successor': successor_review,
         'complete_inverse_and_forward_replay_verified': True,
         'physical_capture_rewritten': False,
         'current_product_execution_qualified': False,
         'whole_native_stack_qualified': False,
+    }
+
+
+STDIO_SOURCE = 'tests/test_hia_agent_stdio.py'
+STDIO_SOURCE_FIXTURE = 'tests/fixtures/hia_retained_stdio_source_v1.json'
+STDIO_SOURCE_FIXTURE_PIN = {'bytes': 11439,
+    'sha256': '4cda5b65388990c94870f1a7cea210f2dd2e983fd8a1cfb529344bae14de5576'}
+
+
+def retained_stdio_source_predecessor(history, physical):
+    """Retain the original131 complete stdio module as comparison data only."""
+    if history.capture(history.root / STDIO_SOURCE) != physical:
+        raise ValueError('retained stdio argument differs from its physical source')
+    expected = UNIFIED393_CURRENT[STDIO_SOURCE]
+    if pin(physical) == expected:
+        return physical, None
+    frozen = history.capture(history.root / STDIO_SOURCE_FIXTURE)
+    if pin(frozen) != STDIO_SOURCE_FIXTURE_PIN:
+        raise ValueError('retained stdio complete source relation changed')
+    value = json.loads(frozen, object_pairs_hook=_pairs)
+    if (set(value) != {'schema', 'scope', 'path', 'original_commit', 'current_commit',
+                      'original_git_blob', 'current_git_blob', 'relation',
+                      'current_test_module_rewritten', 'current_tests_qualified_by_historical_view',
+                      'original_fixed_authorities_changed', 'original_budgets_changed'}
+            or value['schema'] != 'hepta.hia.retained-stdio-complete-source.v1'
+            or value['scope'] != 'EXPLICIT_ORIGINAL131_STDIO_SOURCE_DATA_ONLY'
+            or value['path'] != STDIO_SOURCE
+            or any(value[key] is not False for key in (
+                'current_test_module_rewritten', 'current_tests_qualified_by_historical_view',
+                'original_fixed_authorities_changed', 'original_budgets_changed'))):
+        raise ValueError('retained stdio source comparison scope differs')
+    engine_raw = history.capture(history.root / ENGINE)
+    from tools import hia_frozen_component_sources as engine
+    if (sha256(engine_raw).hexdigest() != ENGINE_SHA256
+            or Path(engine.__file__).read_bytes() != engine_raw):
+        raise ValueError('retained stdio immutable inverse engine differs')
+    old = engine.history_inverse(physical, value['relation'], expected)
+    from hashlib import sha1
+    blob = lambda raw: sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+    if (blob(physical) != value['current_git_blob']
+            or blob(old) != value['original_git_blob']
+            or _forward_source_relation(old, value['relation'], engine) != physical):
+        raise ValueError('retained stdio complete Git source replay differs')
+    return old, {
+        'scope': value['scope'], 'path': STDIO_SOURCE,
+        'authority': {'path': STDIO_SOURCE_FIXTURE, **pin(frozen)},
+        'complete_physical_current': pin(physical), 'complete_retained_comparison': pin(old),
+        'original_git_blob': value['original_git_blob'], 'current_git_blob': value['current_git_blob'],
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False, 'current_test_module_rewritten': False,
+        'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
     }
 
 
@@ -1229,8 +1456,12 @@ def _unified393_sources(history, names):
     actual = {name: pin(raw) for name, raw in physical.items()}
     if actual == UNIFIED393_PRIOR:
         return {}, None
-    profile = 'current' if actual == UNIFIED393_CURRENT else 'retained'
-    if actual not in (UNIFIED393_CURRENT, UNIFIED393_LEGACY_CURRENT):
+    relation_current = dict(physical)
+    relation_current[STDIO_SOURCE], stdio_review = retained_stdio_source_predecessor(
+        history, physical[STDIO_SOURCE])
+    comparison = {name: pin(raw) for name, raw in relation_current.items()}
+    profile = 'current' if comparison == UNIFIED393_CURRENT else 'retained'
+    if comparison not in (UNIFIED393_CURRENT, UNIFIED393_LEGACY_CURRENT):
         raise ValueError('unified original393 physical source group is mixed or unreviewed')
     frozen = history.capture(history.root / UNIFIED393_FIXTURE)
     if pin(frozen) != UNIFIED393_FIXTURE_PIN:
@@ -1265,9 +1496,10 @@ def _unified393_sources(history, names):
     if (len(cold.KNOWN_CURRENT) != 131
             or {name: cold.KNOWN_CURRENT[name] for name in UNIFIED393_PRIOR} != UNIFIED393_PRIOR):
         raise ValueError('unified original393 lost the complete original 131-source endpoints')
-    resources = _current_resource_sources(history) if profile == 'current' else None
+    resources, resource_review = (_current_resource_sources(history)
+                                  if profile == 'current' else (None, None))
     projected = {}
-    for name, raw in physical.items():
+    for name, raw in relation_current.items():
         row = value['files'][name]
         if ({'bytes': row['new_bytes'], 'sha256': row['new_sha256']} != UNIFIED393_LEGACY_CURRENT[name]
                 or {'bytes': row['old_bytes'], 'sha256': row['old_sha256']} != UNIFIED393_PRIOR[name]):
@@ -1290,10 +1522,15 @@ def _unified393_sources(history, names):
         'physical_profile': profile,
         'source_commits': dict(UNIFIED393_COMMITS),
         'complete_current_sources': actual,
+        'complete_relation_current_sources': comparison,
+        'current_stdio_source_relation': stdio_review,
         'complete_original_sources': {name: pin(raw) for name, raw in projected.items()},
         'complete_original_authorities': {name: pin(history.captures[name])
                                           for name in UNIFIED393_AUTHORITIES},
-        'current_resource_companions': (dict(CURRENT_RESOURCE_INPUTS) if resources is not None else None),
+        'current_resource_companions': ({name: pin(history.captures[name])
+            for name in CURRENT_RESOURCE_INPUTS} if resources is not None else None),
+        'retained_resource_companions': (dict(CURRENT_RESOURCE_INPUTS) if resources is not None else None),
+        'current_resource_reader_relation': resource_review,
         'complete_inverse_and_forward_replay_verified': True,
         'original_131_source_domain_count': 131,
         'physical_capture_rewritten': False, 'original_fixed_authorities_changed': False,
@@ -1321,13 +1558,24 @@ def _original_component_entry(history, names, unified_review):
     from tools import hia_component_reader_source as relation
     if Path(relation.__file__).read_bytes() != reader:
         raise ValueError('unified original393 imported another component relation reader')
-    original, held = relation.prepare(history.root, raw, take=history.capture)
+    ndu_review = None
+    if pin(history.capture(history.root / RESOURCE_HISTORY)) == relation.HISTORY_PIN:
+        original, held = relation.prepare(history.root, raw, take=history.capture)
+    else:
+        adapter_raw = history.capture(history.root / COMPONENT_ENTRY_NDU_READER)
+        if pin(adapter_raw) != COMPONENT_ENTRY_NDU_READER_PIN:
+            raise ValueError('unified original393 complete NDU component adapter changed')
+        from tools import hia_component_ndu_reader_source as ndu
+        if Path(ndu.__file__).read_bytes() != adapter_raw:
+            raise ValueError('unified original393 imported another NDU component adapter')
+        original, held, ndu_review = ndu.prepare(history.root, raw, take=history.capture)
     if pin(original) != COMPONENT_ENTRY_ORIGINAL:
         raise ValueError('unified original393 component reader predecessor differs')
     guard = (held.root, held.take, held.scope, held.sealed, held.review_raw)
     review = {
         'scope': 'EXPLICIT_ORIGINAL393_COMPONENT_READER_VIEW',
         'comparison_admission': held.review,
+        'current_ndu_comparison': ndu_review,
         'physical_current_reader': pin(raw), 'historical_view_reader': pin(original),
         'historical_view_contains_original_executing_reader': True,
         'physical_capture_rewritten': False, 'current_product_execution_qualified': False,
@@ -1382,6 +1630,57 @@ STORE_TEST_ENTRY_READER_EXECUTION_SUCCESSOR = {'old_bytes': 198949,
             'new_hex': '2020202066697874757265203d20284669787475726528726f6f742c20646f6d61696e2c20657865637574655f72657461696e65645f7265616465723d54727565290a202020202020202020202020202020696620646f6d61696e203d3d202761727469666163742d7465726d696e616c2720656c7365204669787475726528726f6f742c20646f6d61696e29290a'}]}
 
 
+STORE_TEST_ENTRY_READER_NDU_FIXTURE = 'tests/fixtures/hia_retained_fixture_ndu_reader_source_v1.json'
+STORE_TEST_ENTRY_READER_NDU_FIXTURE_PIN = {'bytes': 65763,
+    'sha256': '1e8090cf882514c8ef99374ebaf1383d651dad325efbe60716717acf96c0892e'}
+
+
+def _store_test_ndu_reader_predecessor(history, physical, engine):
+    """Compare the complete NDU successor while executing its actual reader."""
+    if history.capture(history.root / STORE_TEST_ENTRY_READER) != physical:
+        raise ValueError('retained Store NDU reader argument differs from its physical source')
+    from hashlib import sha1
+    frozen = history.capture(history.root / STORE_TEST_ENTRY_READER_NDU_FIXTURE)
+    if pin(frozen) != STORE_TEST_ENTRY_READER_NDU_FIXTURE_PIN:
+        raise ValueError('retained Store NDU reader complete source authority changed')
+    value = json.loads(frozen, object_pairs_hook=_pairs)
+    if (set(value) != {'schema', 'scope', 'path', 'current_source_commit',
+                      'original_git_blob', 'current_git_blob', 'relation',
+                      'current_reader_execution_required', 'old_reader_executed_as_current',
+                      'original_test_methods_changed', 'original_fixed_authorities_changed',
+                      'original_budgets_changed', 'qualification_transferred'}
+            or value['schema'] != 'hepta.hia.retained-fixture-ndu-reader-source.v1'
+            or value['scope'] != 'COMPLETE_READER_COMPARISON_DATA_ONLY'
+            or value['path'] != STORE_TEST_ENTRY_READER
+            or value['current_reader_execution_required'] is not True
+            or any(value[key] is not False for key in (
+                'old_reader_executed_as_current', 'original_test_methods_changed',
+                'original_fixed_authorities_changed', 'original_budgets_changed',
+                'qualification_transferred'))):
+        raise ValueError('retained Store NDU reader source scope differs')
+    successor = STORE_TEST_ENTRY_READER_EXECUTION_SUCCESSOR
+    previous = {'bytes': successor['new_bytes'], 'sha256': successor['new_sha256']}
+    old = engine.history_inverse(physical, value['relation'], previous)
+    blob = lambda raw: sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+    if (blob(physical) != value['current_git_blob']
+            or blob(old) != value['original_git_blob']
+            or _forward_source_relation(old, value['relation'], engine) != physical):
+        raise ValueError('retained Store NDU reader complete Git source replay differs')
+    return old, {
+        'scope': value['scope'], 'path': value['path'],
+        'authority': {'path': STORE_TEST_ENTRY_READER_NDU_FIXTURE, **pin(frozen)},
+        'complete_physical_current': pin(physical),
+        'complete_retained_comparison': pin(old),
+        'current_git_blob': value['current_git_blob'],
+        'original_git_blob': value['original_git_blob'],
+        'complete_inverse_and_forward_replay_verified': True,
+        'current_reader_execution_required': True,
+        'historical_reader_executed_as_current': False,
+        'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+    }
+
+
 def _store_test_entry_source(history, names):
     if STORE_TEST_ENTRY not in names:
         return {}, None, None
@@ -1403,20 +1702,27 @@ def _store_test_entry_source(history, names):
                 or Path(engine.__file__).read_bytes() != engine_raw):
             raise ValueError('retained Store entry reader inverse engine changed')
         successor_review = None
+        ndu_review = None
         if pin(reader) != current:
             successor = STORE_TEST_ENTRY_READER_EXECUTION_SUCCESSOR
             selected = {'bytes': successor['new_bytes'], 'sha256': successor['new_sha256']}
             retained = {'bytes': successor['old_bytes'], 'sha256': successor['old_sha256']}
+            if pin(reader) != selected:
+                reader, ndu_review = _store_test_ndu_reader_predecessor(history, reader, engine)
             if pin(reader) != selected or retained != current:
                 raise ValueError('retained Store test entry complete reader changed')
+            execution_current = reader
             reader = engine.history_inverse(reader, successor, retained)
-            if _forward_source_relation(reader, successor, engine) != physical_reader:
+            if _forward_source_relation(reader, successor, engine) != execution_current:
                 raise ValueError('retained Store reader successor forward replay differs')
             successor_review = {
                 'physical_current': selected, 'retained_reader': retained,
                 'complete_inverse_and_forward_replay_verified': True,
                 'historical_reader_executed_as_current': False,
             }
+            if ndu_review is not None:
+                successor_review['physical_current'] = pin(physical_reader)
+                successor_review['retained_relation_current'] = selected
         if pin(reader) != current or previous != STORE_TEST_ENTRY_READER_PIN:
             raise ValueError('retained Store test entry complete reader changed')
         prior_reader = engine.history_inverse(reader, row, previous)
@@ -1425,6 +1731,7 @@ def _store_test_entry_source(history, names):
             'path': STORE_TEST_ENTRY_READER,
             'physical_current': pin(physical_reader),
             'current_reader_source_successor': successor_review,
+            'current_ndu_reader_source_successor': ndu_review,
             'complete_prior_comparison': pin(prior_reader),
             'complete_inverse_and_forward_replay_verified': True,
             'original_fixed_authority_changed': False,
@@ -1435,6 +1742,8 @@ def _store_test_entry_source(history, names):
         history.root, STORE_TEST_ENTRY, raw, take=history.capture)
     if pin(original) != STORE_TEST_ENTRY_ORIGINAL:
         raise ValueError('retained Store test entry differs from its fixed original')
+    if reader_review is not None:
+        reader_review['current_reader_execution_verified'] = True
     return {STORE_TEST_ENTRY: original}, held, reader_review
 
 
@@ -1839,7 +2148,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
                          project_registration=False, project_store_sources=False,
                          project_qualifier_caller=False, project_caller_entries=False,
                          project_artifact_inventory=False, project_delivery_source9=False,
-                         project_native_cold_ci=False):
+                         project_native_cold_ci=False, project_bootstrap_matrix=False):
     """Materialize an explicitly selected prior domain and retain actual inputs."""
     if type(project_registration) is not bool:
         raise ValueError('Store registration view must be explicitly boolean')
@@ -1855,6 +2164,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         raise ValueError('Delivery Source9 projection must be explicitly boolean')
     if type(project_native_cold_ci) is not bool:
         raise ValueError('original393 native-CI projection must be explicitly boolean')
+    if type(project_bootstrap_matrix) is not bool:
+        raise ValueError('Bootstrap matrix projection must be explicitly boolean')
     if project_native_cold_ci and (project_artifact_inventory or project_delivery_source9
                                    or project_qualifier_caller):
         raise ValueError('original393 native-CI cannot mix a different retained domain')
@@ -1875,6 +2186,12 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             yield result
         return
     _, history = prepare(root, take=take, project_reader=True)
+    gate_sources, gate_history = ({}, None)
+    if project_store_sources or project_qualifier_caller:
+        gate_sources, gate_history = additive_caller_gate_predecessors(history, names)
+    gate_review = gate_history['review'] if gate_history is not None else None
+    gate_review_before = json.dumps(gate_review, sort_keys=True)
+    gate_sources_before = dict(gate_sources)
     registration_history = None
     if project_registration:
         from tools import hia_store_registration_source_history as registration
@@ -1905,6 +2222,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     cold_support_sources, cold_support_review = ({}, None)
     proof_sources, proof_review = ({}, None)
     release_sources, release_review = ({}, None)
+    matrix_sources, matrix_review = ({}, None)
+    deadline_sources, deadline_review = ({}, None)
     if project_store_sources:
         store_sources, store_review = _retained_store_sources(history, names)
         store_test_sources, store_test_history, store_test_reader_review = _store_test_entry_source(history, names)
@@ -1920,8 +2239,13 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         # this same physical addition before replaying its unchanged fixture.
         if not project_qualifier_caller:
             proof_sources, proof_review = _retained_proof_caller_source(history, names)
+    if project_store_sources or project_bootstrap_matrix:
+        matrix_sources, matrix_review = bootstrap_matrix_source_predecessors(history, names)
+        deadline_sources, deadline_review = _retained_deadline_caller_source(history, names)
     proof_review_before = json.dumps(proof_review, sort_keys=True)
     release_review_before = json.dumps(release_review, sort_keys=True)
+    matrix_review_before = json.dumps(matrix_review, sort_keys=True)
+    deadline_review_before = json.dumps(deadline_review, sort_keys=True)
     scoped_review_before = json.dumps(scoped_review, sort_keys=True)
     scoped_reader_review_before = json.dumps(scoped_reader_review, sort_keys=True)
     bootstrap_review_before = json.dumps(bootstrap_review, sort_keys=True)
@@ -1956,7 +2280,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         if type(name) is not str:
             raise ValueError('original source view has a non-string source name')
         actual = history.capture(history.root / name)
-        raw = qualifier_sources.get(name, store_sources.get(name, history.prior_sources.get(name, actual)))
+        raw = qualifier_sources.get(name, store_sources.get(name,
+            history.prior_sources.get(name, gate_sources.get(name, actual))))
         if registration_history is not None and name == registration.SOURCE:
             raw = registration_history['prior']
         if caller_history is not None and name in caller_views.CURRENT:
@@ -1997,6 +2322,14 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             if raw not in (actual, proof_sources[name]):
                 raise ValueError("retained proof caller and another source projection differ")
             raw = proof_sources[name]
+        if name in matrix_sources:
+            if raw not in (actual, matrix_sources[name]):
+                raise ValueError('Bootstrap matrix and another source projection differ')
+            raw = matrix_sources[name]
+        if name in deadline_sources:
+            if raw not in (actual, deadline_sources[name]):
+                raise ValueError('retained deadline caller and another source projection differ')
+            raw = deadline_sources[name]
         if name in native_ci_sources:
             if raw not in (actual, native_ci_sources[name]):
                 raise ValueError('original393 native-CI and another source projection differ')
@@ -2028,8 +2361,11 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['retained_cold_compiler_source_history'] = cold_support_review
     record['retained_proof_caller_source_history'] = proof_review
     record['retained_release_install_source_history'] = release_review
+    record['retained_bootstrap_matrix_source_history'] = matrix_review
+    record['retained_deadline_caller_source_history'] = deadline_review
     record['retained_original_component_reader_history'] = component_review
     record['caller_qualifier_source_history'] = qualifier_review
+    record['additive_caller_gate_source_history'] = gate_review
     record['original_caller_class_source_history'] = class_review
     record['original_native_cold_ci_source_history'] = native_ci_review
     record['original393_current_test_predecessors'] = current_test_review
@@ -2070,10 +2406,17 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             if ((held.root, held.take, held.scope, held.sealed, held.review_raw) != guard
                     or (tuple(sorted(held.captured.items())), tuple(sorted(held.loaded.items()))) != guard[3]):
                 raise ValueError('unified original393 component custody changed after callbacks')
+        verify_additive_caller_gate_sources(history, gate_history)
+        if (gate_sources != gate_sources_before
+                or json.dumps(record.get('additive_caller_gate_source_history'),
+                              sort_keys=True) != gate_review_before):
+            raise ValueError('additive caller gate original view changed during its fixed controls')
         if (store_test_history is not None or unified_review is not None or component_history is not None
                 or scoped_review is not None or bootstrap_review is not None
                 or cold_support_review is not None or proof_review is not None
-                or release_review is not None or current_test_review is not None):
+                or release_review is not None or matrix_review is not None
+                or deadline_review is not None
+                or current_test_review is not None or gate_history is not None):
             _terminal_physical(history)
         if json.dumps(record.get('retained_original_component_reader_history'), sort_keys=True) != component_review_before:
             raise ValueError('unified original393 component reader review changed')
@@ -2091,6 +2434,14 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
                 or json.dumps(record.get('retained_proof_caller_source_history'),
                               sort_keys=True) != proof_review_before):
             raise ValueError('retained proof caller source review changed')
+        if (json.dumps(matrix_review, sort_keys=True) != matrix_review_before
+                or json.dumps(record.get('retained_bootstrap_matrix_source_history'),
+                              sort_keys=True) != matrix_review_before):
+            raise ValueError('retained Bootstrap matrix source review changed')
+        if (json.dumps(deadline_review, sort_keys=True) != deadline_review_before
+                or json.dumps(record.get('retained_deadline_caller_source_history'),
+                              sort_keys=True) != deadline_review_before):
+            raise ValueError('retained deadline caller source review changed')
         if json.dumps(record.get('retained_cold_compiler_source_history'), sort_keys=True) != cold_support_review_before:
             raise ValueError('retained cold compiler source review changed')
         if json.dumps(record.get('retained_unified393_source_history'), sort_keys=True) != unified_review_before:

@@ -4,6 +4,8 @@ The nine ordinary modules (112) and the artifact-store module (18) retain their
 own ordered inventories, original fixture setup and all deadlines. Explicit
 administrator-bundle modules remain separate; this command does not add the
 new Store image to them or claim a whole-project dynamic caller closure.
+
+Current additive caller methods are included under the unchanged original budgets.
 """
 from __future__ import annotations
 import argparse
@@ -65,7 +67,7 @@ def admit_original_sources(root, original, *, terminal_evidence=None):
     names = {*original['prior_ordinary_9_modules'], *original['prior_separate_8_modules'], ARTIFACT_MODULE}
     records = {original['modules'][module]['source']: original['modules'][module]['sha256']
                for module in sorted(names)}
-    from tests.hia_caller_terminal_admission import capture_caller_terminal_admission
+    from tools.hia_additive_caller_source_admission import capture_caller_terminal_admission
     if terminal_evidence is not None and type(terminal_evidence) is not list:
         raise ValueError('terminal admission evidence must be an explicit list')
     terminal = capture_caller_terminal_admission(root, records, authority=FIXTURE_NAME)
@@ -100,6 +102,7 @@ def main():
     parser.add_argument('--evidence', type=Path, required=True)
     args = parser.parse_args()
     from tools.run_hia_unittest_gate import load_declared_suite
+    from tools.hia_additive_caller_source_admission import complete_current_inventory, bind_source_capture
     from tools.hia_selfhost_contract import file_digests
     from tools.build_hia_store_artifact_profile import INPUTS
     from hepta import hia_agent_store as api
@@ -108,17 +111,21 @@ def main():
     original, modules, expected = original_inventory()
     terminal_evidence = []
     count_adjustments = admit_original_sources(ROOT, original, terminal_evidence=terminal_evidence)
+    if len(terminal_evidence) != 1:
+        raise ValueError('current callers require one complete source admission')
+    inventory = complete_current_inventory(modules, expected, terminal_evidence[0])
     suite, planned = load_declared_suite(modules)
     planned = list(planned)
-    if planned != expected:
+    if planned != inventory['complete_ordered_ids']:
         raise ValueError('complete original 130-method Store caller inventory differs')
     pinned_modules = {*modules, *original['prior_separate_8_modules']}
     original_files = {original['modules'][module]['source']: original['modules'][module]['sha256']
                       for module in pinned_modules}
     def source_pins():
-        paths = {*INPUTS, *original_files, FIXTURE_NAME, 'tools/qualify_hia_store_artifact_profile_callers.py'}
+        paths = {*INPUTS, *original_files, *terminal_evidence[0]['captured_files'], FIXTURE_NAME, 'tools/qualify_hia_store_artifact_profile_callers.py'}
         return {**file_digests(), **{name: sha256((ROOT / name).read_bytes()).hexdigest() for name in sorted(paths)}}
     before = source_pins()
+    bind_source_capture(terminal_evidence[0], before)
     args.evidence.mkdir(mode=0o700, parents=True, exist_ok=False)
     if args.cold_report is not None:
         from tools.build_hia_store_artifact_profile import build
@@ -198,7 +205,7 @@ def main():
     ordinary_ids = original['prior_ordinary_112_ordered_ids']
     observed_artifact_entries = sum(sum(per_test_entries[name].values()) for name in artifact_ids)
     observed_ordinary_entries = sum(sum(per_test_entries[name].values()) for name in ordinary_ids)
-    passed = (clean and stable and started == stopped == planned and result.testsRun == 130
+    passed = (clean and stable and started == stopped == planned and result.testsRun == len(planned)
               and not reference_calls and observed_artifact_entries > 0 and observed_ordinary_entries > 0
               and entries['continuation:0'] > 0 and entries['continuation:1'] > 0 and entries['continuation:2'] > 0)
     groups = {'ordinary_112': {'modules': original['prior_ordinary_9_modules'], 'ordered_ids': ordinary_ids,
@@ -214,6 +221,7 @@ def main():
     report = {'schema': 'hepta.hia.store-artifact-profile-ten-original-callers.v1',
         'status': 'PASS' if passed else 'FAIL', 'scope': scope,
         'original_baseline_commit': original['base_commit'], 'original_groups': groups,
+        'current_caller_inventory': inventory,
         'original_modules': modules, 'planned': planned, 'started': started, 'stopped': stopped,
         'actual_tests': result.testsRun, 'wall_seconds': time.monotonic() - begin,
         'errors': [(test.id(), error) for test, error in result.errors],

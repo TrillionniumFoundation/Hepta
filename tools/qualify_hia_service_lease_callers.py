@@ -3,6 +3,8 @@
 Original modules, ordered identities, work and deadlines are preserved. Existing
 administrator bundles are not enlarged, and subprocess poison is not inferred
 from the parent process. This gate does not replace other owner/provider gates.
+
+Current additive caller methods are included under the unchanged original budgets.
 """
 from __future__ import annotations
 
@@ -29,6 +31,7 @@ FIXTURE_SHA256 = 'dec08c099ea1d262f1a3d32dc34801c816484bda6724fac60f5a8a1d5d8c40
 
 def run_child(args):
     from tools.run_hia_unittest_gate import load_declared_suite
+    from tools.hia_additive_caller_source_admission import complete_current_inventory, bind_source_capture
     from tools.hia_selfhost_contract import file_digests
     from tools.build_hia_service_lease import INPUTS
     initial_sources = file_digests()
@@ -80,7 +83,8 @@ def run_child(args):
     suite, planned = load_declared_suite(modules)
     planned = list(planned)
     declared_ids = original['ordinary_ordered_ids'] if args.scope == 'ordinary' else callers['direct_ordered_ids']
-    if planned != declared_ids:
+    inventory = complete_current_inventory(modules, declared_ids, terminal_evidence[0])
+    if planned != inventory['complete_ordered_ids']:
         raise ValueError('original complete caller inventory differs')
 
     def source_pins():
@@ -92,6 +96,7 @@ def run_child(args):
                                     for name in sorted(paths)}}
 
     before = source_pins()
+    bind_source_capture(terminal_evidence[0], before)
     if (any(before.get(name) != digest for name, digest in initial_sources.items())
             or any(before.get(name) != row['sha256'] for name, row in terminal_sources.items())):
         raise ValueError('Lease source changed between admission, module loading and source seal')
@@ -168,13 +173,14 @@ def run_child(args):
         sha256(Path(name).read_bytes()).hexdigest() == digest for name, digest in bundle.items())
     anomalies = ('errors', 'failures', 'skipped', 'expectedFailures', 'unexpectedSuccesses')
     clean = result.wasSuccessful() and all(not getattr(result, name) for name in anomalies)
-    passed = (clean and stable and started == stopped == planned and result.testsRun == len(declared_ids)
+    passed = (clean and stable and started == stopped == planned and result.testsRun == len(planned)
               and not reference_calls and sum(frame_counts.values()) > 0
               and all(entries[str(event)] > 0 for event in (0, 1, 2, 4)))
     report = {
         'schema': 'hepta.hia.service-lease-nine-ordinary-callers.v1',
         'status': 'PASS' if passed else 'FAIL', 'scope': scope,
         'original_baseline_commit': original['base_commit'],
+        'current_caller_inventory': inventory,
         'original_modules': modules, 'planned': planned, 'started': started, 'stopped': stopped,
         'actual_tests': result.testsRun, 'wall_seconds': time.monotonic() - begin,
         'errors': [(test.id(), error) for test, error in result.errors],

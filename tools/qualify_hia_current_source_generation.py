@@ -685,11 +685,35 @@ def main():
              'tests/test_hia_artifact_inventory_source_history.py',
              'tools/hia_delivery_source9_history.py',
              'tests/test_hia_delivery_source9_history.py',
-             'tests/fixtures/hia_delivery_source9_current_to_original_v1.json')
+             'tests/fixtures/hia_delivery_source9_current_to_original_v1.json',
+             'tests/hia_bootstrap_historical_matrix.py',
+             'tests/test_hia_service_bootstrap_historical_matrix.py',
+             'tests/fixtures/hia_bootstrap_historical_matrix_sources_v1.json',
+             'tests/fixtures/hia_bootstrap_current_caller_reader_sources_v1.json',
+             history.STORE_TEST_ENTRY_READER_NDU_FIXTURE,
+             'tests/test_hia_retained_fixture_ndu_reader_source.py',
+             history.STDIO_SOURCE_FIXTURE,
+             'tests/test_hia_retained_stdio_source.py',
+             history.COMPONENT_ENTRY_NDU_READER,
+             'tests/test_hia_component_ndu_reader_source.py',
+             history.ADDITIVE_GATE_HISTORY,
+             'tests/fixtures/hia_additive_caller_gate_sources_v1.json',
+             'tests/test_hia_additive_caller_gate_history.py',
+             'tests/test_hia_additive_caller_generation.py',
+             'tests/hia_retained_solver_contract_data.py',
+             'tests/test_hia_retained_solver_contract_data.py',
+             'tests/hia_retained_metadata_data.py',
+             'tests/test_hia_retained_metadata_data.py',
+             'tests/test_hia_retained_additive_gate_data.py')
     paths = sorted(set(paths) | set(extra))
     modules = sorted(set('/'.join(name.split('.')[:2]) + '.py' for name in selectors))
     raw_modules = {n: (source / n).read_bytes() for n in modules}
     physical_modules = dict(raw_modules)
+    matrix_history = history.PhysicalHistory(source, Path.read_bytes)
+    matrix_sources, matrix_relation = history.bootstrap_matrix_source_predecessors(
+        matrix_history, raw_modules)
+    for name, raw in matrix_sources.items():
+        raw_modules[name] = raw
     from tests import hia_caller_original_preparation as entry
     entry.verify_executed_source(source)
     for name, raw in raw_modules.items():
@@ -711,6 +735,7 @@ def main():
               'scope': scope,
               'original_selectors': list(selectors), 'expected_tests': expected_tests,
               'original_timeout_seconds': timeout_seconds,
+              'bootstrap_matrix_source_relation': matrix_relation,
               'physical_current_source_qualified': False,
               'current_product_execution_qualified': False,
               'whole_native_stack_qualified': False, 'passed': False}
@@ -718,6 +743,7 @@ def main():
         (output / 'result.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n')
     save()
     try:
+        history._terminal_physical(matrix_history)
         if core_domain:
             result['core_source_partition'] = audit_core_source_partition(source / '.github/workflows/hia-core.yml')
         with history.original_source_view(
@@ -730,6 +756,7 @@ def main():
                 project_delivery_source9=args.domain == 'core-delivery-source',
                 project_native_cold_ci=args.domain == 'original393') as (view, review, custody):
             result['source_preparation'] = review
+            history._terminal_physical(matrix_history)
             view_modules = {name: (view / name).read_bytes() for name in raw_modules}
             if core_domain:
                 result['core_source_methods'] = verify_core_source_domain(args.domain, view_modules, retained=True)
@@ -799,6 +826,7 @@ def main():
                 if receipt.is_file():
                     result['consumption_pin'] = history.pin(receipt.read_bytes())
             history.verify_unchanged(custody)
+            history._terminal_physical(matrix_history)
         result['source_preparation'] = review
         save()
     except BaseException as error:

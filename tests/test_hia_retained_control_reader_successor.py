@@ -131,5 +131,10 @@ class RetainedControlReaderSuccessorTests(unittest.TestCase):
                 held.close()
 
 
+from tests.test_hia_retained_fixture_ndu_reader_source import RetainedFixtureNduReaderSourceTests
+from tests.test_hia_retained_stdio_source import RetainedStdioSourceTests
+from tests.test_hia_component_ndu_reader_source import ComponentNduReaderSourceTests
+
+
 if __name__ == '__main__':
     unittest.main()

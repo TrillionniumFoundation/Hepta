@@ -3,6 +3,8 @@
 Original modules, ordered identities, work and deadlines are preserved. Existing
 administrator bundles are not enlarged, and subprocess poison is not inferred
 from the parent process. This gate does not replace other owner/provider gates.
+
+Current additive caller methods are included under the unchanged original budgets.
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ def main():
     parser.add_argument('--evidence', type=Path, required=True)
     args = parser.parse_args()
     from tools.run_hia_unittest_gate import load_declared_suite
+    from tools.hia_additive_caller_source_admission import complete_current_inventory, bind_source_capture
     from tools.hia_selfhost_contract import file_digests
     from tools.build_hia_service_artifact import INPUTS
     from tools.qualify_hia_emission_callers import admit_original_sources
@@ -44,26 +47,31 @@ def main():
     original = json.loads(raw)
     modules = original['ordinary_modules']
     original_files = {record['path']: record['sha256'] for record in original['callers'].values()}
-    count_adjustments = admit_original_sources(ROOT, original)
+    terminal_evidence = []
+    count_adjustments = admit_original_sources(ROOT, original, terminal_evidence=terminal_evidence)
     if (len(modules) != 9 or original['ordinary_count'] != 112
             or len(original['ordinary_ordered_ids']) != 112
             or len(original['callers']) != 17
             or sum(len(row['recorded_ids']) for row in original['callers'].values()) != 240
             or original['separate_scope_count'] != 128):
         raise ValueError('the complete original caller modules differ')
+    if len(terminal_evidence) != 1:
+        raise ValueError('current callers require one complete source admission')
+    inventory = complete_current_inventory(modules, original['ordinary_ordered_ids'], terminal_evidence[0])
     suite, planned = load_declared_suite(modules)
     planned = list(planned)
-    if planned != original['ordinary_ordered_ids']:
+    if planned != inventory['complete_ordered_ids']:
         raise ValueError('original complete 112-method caller inventory differs')
 
     def source_pins():
-        paths = {*INPUTS, *original_files, FIXTURE_NAME,
+        paths = {*INPUTS, *original_files, *terminal_evidence[0]['captured_files'], FIXTURE_NAME,
                  'tools/qualify_hia_service_artifact_callers.py',
                  'tools/qualify_hia_emission_callers.py'}
         return {**file_digests(), **{name: sha256((ROOT / name).read_bytes()).hexdigest()
                                     for name in sorted(paths)}}
 
     before = source_pins()
+    bind_source_capture(terminal_evidence[0], before)
     args.evidence.mkdir(mode=0o700, parents=True, exist_ok=False)
     if args.cold_report is not None:
         from tools.build_hia_service_artifact import build
@@ -127,7 +135,7 @@ def main():
         sha256(Path(name).read_bytes()).hexdigest() == digest for name, digest in bundle.items())
     anomalies = ('errors', 'failures', 'skipped', 'expectedFailures', 'unexpectedSuccesses')
     clean = result.wasSuccessful() and all(not getattr(result, name) for name in anomalies)
-    passed = (clean and stable and started == stopped == planned and result.testsRun == 112
+    passed = (clean and stable and started == stopped == planned and result.testsRun == len(planned)
               and not reference_calls and sum(frame_counts.values()) > 0
               and all(entries[str(event)] > 0 for event in (0, 1, 2)))
     report = {
@@ -135,6 +143,8 @@ def main():
         'status': 'PASS' if passed else 'FAIL', 'scope': scope,
         'original_baseline_commit': original['base_commit'],
         'original_modules': modules, 'planned': planned, 'started': started, 'stopped': stopped,
+        'current_caller_inventory': inventory,
+        'original_terminal_test_source_admission': terminal_evidence,
         'actual_tests': result.testsRun, 'wall_seconds': time.monotonic() - begin,
         'errors': [(test.id(), error) for test, error in result.errors],
         'failures': [(test.id(), error) for test, error in result.failures],
