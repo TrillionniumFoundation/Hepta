@@ -3,7 +3,7 @@ name: HIA archive reverse fingerprint native source authoring
 on:
   push:
     branches:
-      - 'research/hia-archive-reverse-fingerprint-source-author-20261205-b1359'
+      - 'research/hia-archive-reverse-fingerprint-source-author-20261205-b1359-v2'
     paths:
       - '.github/workflows/hia-archive-reverse-fingerprint-source-authoring.yml'
   workflow_dispatch:
@@ -105,6 +105,7 @@ jobs:
           python -B -m unittest -v tests.test_hia_cold_archive_payload tests.test_hia_cold_archive_lz_word \
             tests.test_hia_cold_archive_validated_backref tests.test_hia_cold_archive_component_projection \
             tests.test_hia_cold_archive_reverse_fingerprint \
+            tests.test_hia_archive_source_author_guard \
             2>&1 | tee "$HIA_DERIVATION/archive-payload-source-controls.log"
       - name: Produce the new archive through its normal author
         id: normal_archive_author
@@ -238,7 +239,7 @@ jobs:
               original = subprocess.check_output(['/usr/bin/git', 'show', 'HEAD:' + name], cwd=source)
               assert pin(original) == {key: archive_author['before'][name][key] for key in ('bytes', 'sha256')}, name
               assert pin((source / name).read_bytes()) == expected_pin and original != archive_raw, name
-              assert new_files[name] == expected_pin['sha256'] and old_files[name] == new_files[name]
+              assert new_files[name] == expected_pin['sha256'] and old_files[name] != new_files[name]
           authority = (source / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes()
           assert pin(authority) == {
               'bytes': 115086, 'sha256': '6c78183b76f8e322552a43a31c5be2a3fa9cafd94ec64a939c06411d5e377e45'}

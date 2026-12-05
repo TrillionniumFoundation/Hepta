@@ -1,0 +1,36 @@
+{
+  "schema": "hepta.a5-author-postcondition-source-relation.v1",
+  "original_failed_run": 47480084330,
+  "original_failed_job": 145548688915,
+  "source_before": {
+    "bytes": 26734,
+    "sha256": "4f78a2e31df6d849ada443cc17dadf82be82100341cb3f5d3dd59fa28e23c5b2",
+    "git_blob": "9de81daba36664dab45f799257a909839b34c97c"
+  },
+  "source_after": {
+    "bytes": 26794,
+    "sha256": "16ec315bc6b48b9ebe36deb47181c8692d4d4d736089196fb9d28de3292a98ff",
+    "git_blob": "8231b2cff05815091c03c309af9e14e0456afe22"
+  },
+  "exact_changes": [
+    {
+      "purpose": "unique first source episode after known failed guard",
+      "before": "'research/hia-archive-reverse-fingerprint-source-author-20261205-b1359'",
+      "after": "'research/hia-archive-reverse-fingerprint-source-author-20261205-b1359-v2'"
+    },
+    {
+      "purpose": "retain all seventy source controls and add four guard regressions",
+      "before": "            tests.test_hia_cold_archive_reverse_fingerprint \\\n",
+      "after": "            tests.test_hia_cold_archive_reverse_fingerprint \\\n            tests.test_hia_archive_source_author_guard \\\n"
+    },
+    {
+      "purpose": "archive native_patch must change while retained_d3_fix stays equal",
+      "before": "    assert pin((source / name).read_bytes()) == expected_pin and original != archive_raw, name\n    assert new_files[name] == expected_pin['sha256'] and old_files[name] == new_files[name]\n",
+      "after": "    assert pin((source / name).read_bytes()) == expected_pin and original != archive_raw, name\n    assert new_files[name] == expected_pin['sha256'] and old_files[name] != new_files[name]\n"
+    }
+  ],
+  "normal_producer_unchanged": true,
+  "whole_native_qualified": false,
+  "previous_run_not_reexecuted": true,
+  "whole_byte_inverse": true
+}

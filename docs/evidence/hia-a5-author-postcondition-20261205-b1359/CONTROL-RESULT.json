@@ -1,0 +1,65 @@
+{
+  "address_space_bytes": 268435456,
+  "corrected_guard": {
+    "complete_stderr": "test_actual_changed_archive_is_required_and_accepted (__main__.main.<locals>.CorrectedA5.test_actual_changed_archive_is_required_and_accepted) ... ok\ntest_retained_input_stays_exact_and_rejects_change (__main__.main.<locals>.CorrectedA5.test_retained_input_stays_exact_and_rejects_change) ... ok\ntest_unchanged_archive_cannot_satisfy_new_source_delta (__main__.main.<locals>.CorrectedA5.test_unchanged_archive_cannot_satisfy_new_source_delta) ... ok\ntest_wrong_new_digest_is_rejected (__main__.main.<locals>.CorrectedA5.test_wrong_new_digest_is_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.004s\n\nOK\n",
+    "errors": 0,
+    "failures": 0,
+    "skips": 0,
+    "successful": true,
+    "tests": 4
+  },
+  "ended_ns": 53148024725454,
+  "model_calls": 0,
+  "native_executions": 0,
+  "normal_author_executions": 0,
+  "original_failed_job": 145548688915,
+  "original_failed_run": 47480084330,
+  "original_unchanged_guard": {
+    "complete_stderr": "test_actual_changed_archive_is_required_and_accepted (__main__.main.<locals>.OriginalA5.test_actual_changed_archive_is_required_and_accepted) ... FAIL\n\n======================================================================\nFAIL: test_actual_changed_archive_is_required_and_accepted (__main__.main.<locals>.OriginalA5.test_actual_changed_archive_is_required_and_accepted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/hia-a5-author-guard-fix-20261205-b1359-v1/test_hia_archive_source_author_guard.py\", line 69, in test_actual_changed_archive_is_required_and_accepted\n    self.assertTrue(self.accepted(\"native_patch\", OLD_ARCHIVE_SHA256,\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        ACTUAL_A5_ARCHIVE_SHA256, ACTUAL_A5_ARCHIVE_SHA256))\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nFAILED (failures=1)\n",
+    "errors": 0,
+    "failures": 1,
+    "skips": 0,
+    "successful": false,
+    "tests": 1
+  },
+  "passed": true,
+  "schema": "hepta.a5-author-postcondition-control.v1",
+  "self_endpoint_excludes_final_serialization_and_exit": true,
+  "source_after": {
+    "test_hia_archive_source_author_guard.py": {
+      "bytes": 4054,
+      "git_blob": "b3c775bc2fcc3316493a88b6fe2ee7fba33cb95c",
+      "sha256": "5429530f8a251a3aba4c2595ca3738ff27b8cc388efefceac3c4eb6411ca9903"
+    },
+    "workflow-after.yml": {
+      "bytes": 26794,
+      "git_blob": "8231b2cff05815091c03c309af9e14e0456afe22",
+      "sha256": "16ec315bc6b48b9ebe36deb47181c8692d4d4d736089196fb9d28de3292a98ff"
+    },
+    "workflow-before.yml": {
+      "bytes": 26734,
+      "git_blob": "9de81daba36664dab45f799257a909839b34c97c",
+      "sha256": "4f78a2e31df6d849ada443cc17dadf82be82100341cb3f5d3dd59fa28e23c5b2"
+    }
+  },
+  "source_before": {
+    "test_hia_archive_source_author_guard.py": {
+      "bytes": 4054,
+      "git_blob": "b3c775bc2fcc3316493a88b6fe2ee7fba33cb95c",
+      "sha256": "5429530f8a251a3aba4c2595ca3738ff27b8cc388efefceac3c4eb6411ca9903"
+    },
+    "workflow-after.yml": {
+      "bytes": 26794,
+      "git_blob": "8231b2cff05815091c03c309af9e14e0456afe22",
+      "sha256": "16ec315bc6b48b9ebe36deb47181c8692d4d4d736089196fb9d28de3292a98ff"
+    },
+    "workflow-before.yml": {
+      "bytes": 26734,
+      "git_blob": "9de81daba36664dab45f799257a909839b34c97c",
+      "sha256": "4f78a2e31df6d849ada443cc17dadf82be82100341cb3f5d3dd59fa28e23c5b2"
+    }
+  },
+  "started_ns": 53148012648452,
+  "whole_cold_qualified": false,
+  "work_limit_seconds": 120
+}
