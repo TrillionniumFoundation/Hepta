@@ -27,6 +27,12 @@ jobs:
             tests.test_hia_retained_control_reader_successor \
             tests.test_hia_retained_solver_contract_data \
             tests.test_hia_retained_metadata_data \
+            tests.test_hia_retained_installed_proof_source \
+            tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests \
+            tests.test_hia_cold_journal_raw_bypass \
+            tests.test_hia_cold_codec_word_reductions \
+            tests.test_hia_cold_lz_dictionary \
+            tests.test_hia_worker_prepare_component.WorkerPrepareComponentAdmissionTests \
             2>&1 | tee "$RUNNER_TEMP/hia-current-caller-sources.log"
       - uses: actions/upload-artifact@v4
         if: always()

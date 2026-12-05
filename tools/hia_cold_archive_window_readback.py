@@ -27,16 +27,22 @@ import zipfile
 
 BASE = "b11771029bb1356fc5363fd9836dba5e4ad7b3d8"
 OLD_AUTHOR = "991a617a949744a648a3f1def9033f0aaf2f55ea"
-NEW_AUTHOR = "7a853f3113e8c924d3b1d45f402f28679e1a3c47"
+NEW_AUTHOR = "b68a8f9fca2a69b9e6ed68b082785dde0a71d298"
 AUTHOR = "tools/generate_hia_cold_master_archive.py"
 ORIGINAL_AUTHOR = "tests/fixtures/hia_cold_archive_window_original_author.py.txt"
+WINDOW_AUTHOR = "tests/fixtures/hia_cold_archive_payload_original_author.py.txt"
+WINDOW_AUTHOR_PIN = "7a853f3113e8c924d3b1d45f402f28679e1a3c47"
+ORIGINAL_CODEC = "tests/fixtures/hia_cold_archive_codec_loops_original.py.txt"
+ORIGINAL_CODEC_PIN = "5370387cef547eb3849965c32bdb91bb9253799e"
 DEPENDENCIES = {
     "tools/generate_hia_cold_master_common.py": "a5ebb4e05b9f32cbfc50b879a3bfb2afa37f25a2",
     "tools/generate_hia_release_owner.py": "022855709d5ac3e1a2ffe6f7644f346ba0c1d65b",
     "tools/hia_cold_byte_loops.py": "b6c5c59c996a47ba19e0318a8ea18993096cb57f",
-    "tools/hia_cold_codec_loops.py": "5370387cef547eb3849965c32bdb91bb9253799e",
+    "tools/hia_cold_codec_loops.py": "97d5b567d78a8e3d3e6ec1994f8f5dd195378e32",
     "tools/hia_cold_journal_backrefs.py": "761ff13fb2517dc0598c4a43c9a81ba6780b91d2",
     "tools/hia_cold_master_syscalls.S": "191c9820de491d99e962b6a769d3f44d1c85ee79",
+    "tools/hia_cold_archive_payload.py": "210edef908a0b2f2d1e8bfaf563b5927fa94d823",
+    "tools/hia_cold_archive_lz_word.py": "1b99ae855d2bf28c0e9666f7852938eb23cddcc1",
 }
 ARCHIVE_PIN = {
     "bytes": 345269229,
@@ -124,18 +130,37 @@ def policy_source(author, inputs):
         "accelerate": transforms[0]["accelerate"],
         "specialize": transforms[1]["specialize"],
     }
+    for path, name in (("tools/hia_cold_archive_payload.py", "specialize_archive_payload"),
+                       ("tools/hia_cold_archive_lz_word.py", "specialize_archive_lz_word")):
+        transform = {"__name__": "_pinned_archive_source_transform"}
+        exec(compile(inputs[path], path, "exec"), transform)
+        scope[name] = transform[name]
     return compile_function(author, "source", scope)()
 
 
 def bound_sources(root):
-    paths = {**DEPENDENCIES, AUTHOR: NEW_AUTHOR, ORIGINAL_AUTHOR: OLD_AUTHOR}
+    paths = {**DEPENDENCIES, AUTHOR: NEW_AUTHOR, ORIGINAL_AUTHOR: OLD_AUTHOR,
+             WINDOW_AUTHOR: WINDOW_AUTHOR_PIN, ORIGINAL_CODEC: ORIGINAL_CODEC_PIN}
     inputs = {}
     for path, expected in paths.items():
         raw = source_bytes(root / path)
         require(pin(raw)["git_blob"] == expected, "source identity: " + path)
         inputs[path] = raw
     before = policy_source(inputs[ORIGINAL_AUTHOR], inputs)
-    after = policy_source(inputs[AUTHOR], inputs)
+    after = policy_source(inputs[WINDOW_AUTHOR], inputs)
+    # Retain the exact window-only comparison after the production author adds
+    # the separately controlled payload and token-read layers. Bind the entire
+    # actual candidate to that ordered composition as well.
+    from tools.hia_cold_archive_payload import specialize_archive_payload
+    from tools.hia_cold_archive_lz_word import specialize_archive_lz_word
+    require(policy_source(inputs[AUTHOR], inputs) ==
+            specialize_archive_lz_word(specialize_archive_payload(after)),
+            "complete production candidate equals the three controlled layers")
+    historical = dict(inputs)
+    historical["tools/hia_cold_codec_loops.py"] = inputs[ORIGINAL_CODEC]
+    for path in (ORIGINAL_AUTHOR, WINDOW_AUTHOR, AUTHOR):
+        require(policy_source(inputs[path], inputs) == policy_source(inputs[path], historical),
+                "archive policy unchanged by packing-only codec extension: " + path)
     return inputs, before, after
 
 

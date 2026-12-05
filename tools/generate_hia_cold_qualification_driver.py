@@ -1070,11 +1070,103 @@ HELPERS = ('writing','writing_at','reading','copying','transfer','seal_buffer',
            'get','getn','put')
 
 
-def policy_source(*, word=True, digest_memo=True):
+RAW_INDEX_ENABLED = r'''def raw_index_enabled(w:mutbuf, size:u64) -> u64:
+    if length(w) != 4194304 or size < 64 or size > 16384:
+        return 1
+    first = word_load(w, 700000)
+    span = size - 8
+    if word_load(w, 700000 + (span >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 2) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 3) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 4) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 5) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + ((span * 6) >> 3)) != first:
+        return 1
+    if word_load(w, 700000 + span) != first:
+        return 1
+    return 0
+'''
+
+
+def with_raw_index_bypass(source):
+    """Select the original pack path when eight words happen to agree.
+
+    This predicate is not a content equality check. Unexamined bytes may differ.
+    Returning zero only bypasses the optional private pre-encode lookup; the
+    unchanged encoder, independent decoder, full raw comparison, encoded FNV,
+    SHA-256, physical boundary index and complete journal remain mandatory.
+    Non-bypassed chunks retain the original full-content private fingerprint.
+    The unused private word 1501288 prevents bypassed chunks from publishing
+    an index entry with a stale fingerprint. Every 1101 transition resets it.
+    """
+    tree = ast.parse(source)
+    functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    if (len(functions) != len(tree.body) or 'raw_index_enabled' in functions
+            or any(isinstance(n, ast.Constant) and n.value == 1501288
+                   for n in ast.walk(tree))):
+        raise ValueError('private raw-index helper or state word already present')
+    entry = functions['advance']
+    if (not isinstance(entry.body[0], ast.If)
+            or ast.unparse(entry.body[0].test)
+            != 'length(o) != 128 or length(w) != 4194304'):
+        raise ValueError('private raw-index workspace admission differs')
+    count = functions['archive_count']
+    if ast.unparse(count.body[0]) != 'count = minimum(16384, remaining)':
+        raise ValueError('private raw-index chunk bound differs')
+    before = '''    if phase == 1101:
+        count = get(w, 1500288)
+        if count >= 64:
+            fingerprint = chunk_fingerprint(w, 700000, count)'''
+    after = '''    if phase == 1101:
+        count = get(w, 1500288)
+        put(w, 1501288, 0)
+        if count >= 64:
+            if raw_index_enabled(w, count) == 0:
+                return resume(s, o, w, 1140)
+            put(w, 1501288, 1)
+            fingerprint = chunk_fingerprint(w, 700000, count)'''
+    store_before = '''def raw_cache_store(w:mutbuf, offset:u64, amount:u64) -> u64:
+    if get(w, 1500288) < 64 or amount < 64:
+        return 0'''
+    store_after = '''def raw_cache_store(w:mutbuf, offset:u64, amount:u64) -> u64:
+    if get(w, 1500288) < 64 or amount < 64 or get(w, 1501288) == 0:
+        return 0'''
+    if source.count(before) != 1 or source.count(store_before) != 1:
+        raise ValueError('private raw-index transition or publication differs')
+    return source.replace(before, after).replace(store_before, store_after) + '\n' + RAW_INDEX_ENABLED
+
+
+def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_word_reductions=None,
+                  codec_lz_dictionary=None):
     if type(digest_memo) is not bool:
         raise ValueError("digest_memo must be an explicit boolean")
+    # Retained frame/word controls select their complete historical author
+    # using digest_memo=False.  Keep that view byte-identical unless the new
+    # independent layer is explicitly requested.  Ordinary authoring selects
+    # both current layers; every combination remains separately inspectable.
+    if raw_index_bypass is None:
+        raw_index_bypass = digest_memo
+    if type(raw_index_bypass) is not bool:
+        raise ValueError("raw_index_bypass must be an explicit boolean")
+    if codec_word_reductions is None:
+        codec_word_reductions = digest_memo
+    if type(codec_word_reductions) is not bool:
+        raise ValueError("codec_word_reductions must be an explicit boolean")
+    # Explicitly disabling this layer reproduces the complete cab8 author.
+    # Older source profiles that disable word reductions retain their bytes.
+    if codec_lz_dictionary is None:
+        codec_lz_dictionary = codec_word_reductions
+    if type(codec_lz_dictionary) is not bool:
+        raise ValueError("codec_lz_dictionary must be an explicit boolean")
     from tools.hia_cold_chunk_digest_memo import add_digest_memo
     body = add_digest_memo(SOURCE) if digest_memo else SOURCE
+    if raw_index_bypass:
+        body = with_raw_index_bypass(body)
     nodes = {n.name: ast.get_source_segment(RELEASE_HELPERS,n)
              for n in ast.parse(RELEASE_HELPERS).body if isinstance(n,ast.FunctionDef)}
     helpers = '\n\n'.join(nodes[name] for name in HELPERS)
@@ -1111,7 +1203,9 @@ def policy_source(*, word=True, digest_memo=True):
                     raise ValueError('unexpected get call shape')
                 node.func = ast.copy_location(ast.Name(id='word_load', ctx=ast.Load()), node.func)
             return node
-    text = specialize(ast.unparse(ast.fix_missing_locations(InlineWordReads().visit(tree))), packing=True)
+    text = specialize(ast.unparse(ast.fix_missing_locations(InlineWordReads().visit(tree))),
+                      packing=True, word_reductions=codec_word_reductions,
+                      lz_dictionary=codec_lz_dictionary)
     return guarded_driver_frame(text) if word else text
 
 

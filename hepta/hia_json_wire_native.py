@@ -218,6 +218,37 @@ def _immutable_key_capability(observer, renderer):
     return True
 
 
+_BUILTIN_FACT_PRIMITIVES = tuple(
+    (name, _BUILTIN_OBSERVER_METHODS['summary'][0].__builtins__[name])
+    for name in ('type', 'len', 'id', 'iter', 'next', 'int', 'float', 'str',
+                 'list', 'tuple', 'dict', 'bool', 'abs', 'ord', 'range'))
+_BUILTIN_FACT_KINDS = tuple(
+    (name, globals()[name])
+    for name in ('NONE', 'BOOL', 'INT', 'FLOAT', 'STRING', 'LIST', 'TUPLE', 'DICT', 'OPAQUE'))
+_BUILTIN_FACT_STRUCT = struct
+_BUILTIN_FACT_STRUCT_METHODS = tuple(
+    (name, getattr(struct, name)) for name in ('pack', 'unpack', 'unpack_from'))
+
+
+def _immutable_fact_capability():
+    """Keep summaries on the original protocol when transport primitives changed.
+
+    No data is inspected here. This extends the existing stable-definition
+    capability to the globals used by exact builtin SUMMARY observations;
+    asynchronous replacement of transport definitions remains outside it.
+    """
+    method = _BUILTIN_OBSERVER_METHODS['summary'][0]
+    namespace, builtins = method.__globals__, method.__builtins__
+    if any(namespace.get(name, builtins.get(name)) is not value
+           for name, value in _BUILTIN_FACT_PRIMITIVES):
+        return False
+    if any(namespace.get(name) is not value for name, value in _BUILTIN_FACT_KINDS):
+        return False
+    if struct is not _BUILTIN_FACT_STRUCT:
+        return False
+    return all(getattr(struct, name) is value for name, value in _BUILTIN_FACT_STRUCT_METHODS)
+
+
 def buffer_sizes(maximum, *, key_cache=False):
     """Physical allocation mirrors the published ABI; HIA admits the budget."""
     physical = maximum if type(maximum) is int and 0 <= maximum <= MAXIMUM else 0
@@ -276,7 +307,8 @@ class WireSession:
         self.image, self.observer = image, observer
         self.float_renderer = float_renderer
         self.key_cache = _builtin_keys is True and _immutable_key_capability(observer, float_renderer)
-        self.summary_cache = self.key_cache and _immutable_summaries is True
+        self.summary_cache = (self.key_cache and _immutable_summaries is True
+                              and _immutable_fact_capability())
         self.paired_children = self.summary_cache and _paired_children is True
         self._protocol_magic = (PAIRED_MAGIC if self.paired_children else
                                SUMMARY_MAGIC if self.summary_cache else
