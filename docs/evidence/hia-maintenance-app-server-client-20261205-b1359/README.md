@@ -1,0 +1,25 @@
+# Native maintenance client candidate and original observations
+
+Source commit: b85519448554509e73edfa2c841f85e7cf32672f. Sole parent: 046c25d474b14318b685cf0534c8ef2867c2a228. The eight added source/test files leave all 8,699 original leaves unchanged; both complete sets of 300 Git trees and the new commit bytes were independently hashed.
+
+## Qualified scope
+
+The candidate contains one normally authenticated Codex 0.159.2 app-server connection, exact process-scoped capability checks, an original absolute owner deadline, private complete protocol bytes after configuration, six original cumulative token counters, explicit five-counter compatibility projection, and terminal cleanup/readback. The final wrapper endpoint includes evidence construction. A settled over-budget attempt keeps its known usage and is a failure. An unknown attempt cannot fund another proposal.
+
+Actual finite controls: 19 configuration + 38 protocol + 5 owned synthetic transport + 9 complete wrapper = 71 passing methods. The original final-accounting counterexample fails against the previous provider because it reports completed after its final endpoint exceeds the deadline; the new provider preserves 14 synthetic tokens and reports failed. The separate query controls pass 13 methods; the normal refresh query passes five. These use synthetic endpoints or pure fixtures, not official model calls.
+
+The archive preserves 602 complete original synthetic files, including actual process owner receipts, stdout/stderr, test observations, captured sources, and synthetic state. Its manifest pins all 623 original files. Twenty-one owner-request files remain private because they contain normal environment values; their complete hashes and physical identities are retained. Concatenate the 16 parts listed in controls/provider-synthetic-originals-parts-INDEX.json, decode base64, then verify the 780,694-byte ZIP SHA-256 8115eabeda0af4e9be0c95cc856b244b0f01fe7311795f6289ef1bd67d12f7d6. Every included member was actually read back with ZIP CRC and full SHA-256 checks. These synthetic raw files are labelled and do not stand in for native evidence.
+
+## Actual official-client preparation
+
+- Native v1, desktop 1a2441e6755-e37d-cf70: failed in 16.429403381 s before any turn. TOML empty-table overlays preserved two configured MCP servers. The candidate now disables exactly the observed names using ordinary per-process options and verifies the effective values; it does not alter managed requirements or user configuration.
+- Native v2, desktop 1a244244033-e37d-cfd4: failed in 16.583488825 s. Effective configuration and the fresh thread passed. One turn request was fully written, but the earlier parser rejected an official warning before receiving the turn response. Original usage is UNKNOWN, not zero. The candidate handles the official passive warning and retains subsequent raw protocol bytes privately. That repair has finite controls; no later official model success is claimed.
+- The first original-log database diagnostic failed before reading the database because SQLite deserialize could not open the WAL-mode image. The corrected immutable read succeeded and found no selected-thread log rows. Missing rows do not establish zero usage.
+- Original-thread-only account/usage/read, desktop 1a2443df2fe-e37d-d243: failed in 11.014386860 s with RPC -32603 / HTTP 401 / token_revoked. It sent no new thread or turn. Only the exact original thread was requested. The full native observation, original owner cleanup and complete original-result pagination are preserved.
+- Normal official account/read with refreshToken=true, desktop 1a24441d7b4-e37d-d29c: failed in 8.130965909 s. Its response was account=null, requiresOpenaiAuth=true, workspaceRouting=null. No subsequent usage query or model request was sent. No observer read, copied, replaced, or exported credentials, and HOME/CODEX_HOME were not changed. Normal interactive login on desktop is required and was requested asynchronously while other work continued.
+
+All four native/preparation outcomes retain their original failed statuses. They do not retry the old turn, qualify a study cell, establish the exact model weights or HTTP count, or prove an economic advantage. Their budgets remain the original 180-second invocation with the unchanged owner and three-second cleanup. The preceding normal-client state preparation is separately recorded at e1edd171c260b73565162398add80bfe3e96d6d8 and f63cad658bfe6885cd3abcadcca3ec9f1cc14b1e; this evidence does not fold it into a successful cold qualification.
+
+## Remaining joins
+
+No held-out task has been opened and no study cell has run. The new independent reader and current-parent admission/runner are being integrated separately. Final common-source F4/D4/Runtime installation, actual eleven-tool MCP use, adoption/rollback/restart, original loaded bytes, all research arms, and named-device acceptance still require their own actual complete evidence. This candidate does not inherit those passes from another source or installation.

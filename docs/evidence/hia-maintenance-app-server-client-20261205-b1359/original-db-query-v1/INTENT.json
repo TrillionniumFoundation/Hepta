@@ -1,0 +1,29 @@
+{
+  "schema": "hepta.original-public-preflight-cost-read-intent.v1",
+  "request": {
+    "host": "desktop",
+    "executable": "/usr/bin/python3",
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "\"\"\"Read only the terminated original public-fixture thread's private log records.\"\"\"\nfrom hashlib import sha256\nimport json,os,re,resource,signal,sqlite3,stat,time\nfrom pathlib import Path\nSTART=time.monotonic_ns()\nPATH=Path(\"/tmp/hia-maintenance-native-app-server-preflight-desktop-20261205-b1359-v2/state/logs_2.sqlite\")\nTHREAD=\"01a24424-7079-7030-8a88-fc1d2a6b26d6\"\nEXPECTED=\"aae6236204d1cf6902c2750c6e87c0c937a6bdebb00bd603145b77925761baba\"\ndef need(x,m):\n if not x:raise ValueError(m)\ndef stamp(s):return [s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,str(s.st_mtime_ns),str(s.st_ctime_ns)]\ndef read():\n for p in PATH.parents:need(stat.S_ISDIR(p.lstat().st_mode),\"canonical fixed parents\")\n fd=os.open(PATH,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n try:\n  s=os.fstat(fd);need(stat.S_ISREG(s.st_mode) and s.st_nlink==1 and s.st_size==49152,\"fixed original DB extent\")\n  raw=b\"\"\n  while True:\n   block=os.read(fd,65536)\n   if not block:break\n   raw+=block;need(len(raw)<=49152,\"bounded DB\")\n  need(stamp(s)==stamp(os.fstat(fd))==stamp(PATH.lstat()) and sha256(raw).hexdigest()==EXPECTED,\"fixed original DB changed\")\n  return raw,stamp(s)\n finally:os.close(fd)\nresource.setrlimit(resource.RLIMIT_CORE,(0,0));signal.alarm(25)\nraw,physical=read()\nconnection=sqlite3.connect(\":memory:\");connection.deserialize(raw)\nconnection.execute(\"PRAGMA query_only=ON\")\nrows=connection.execute(\"SELECT id,ts,ts_nanos,level,target,feedback_log_body FROM logs WHERE thread_id=? ORDER BY id LIMIT 257\",(THREAD,)).fetchall()\nneed(len(rows)<=256,\"bounded exact original thread records\")\nout=[]\nfor identifier,ts,ns,level,target,body in rows:\n need(type(body) in (str,type(None)),\"log body type\")\n body=body or \"\";need(len(body.encode())<=65536,\"bounded selected body\")\n matches=[]\n for match in re.finditer(r\"\\b(input_tokens|output_tokens|cached_input_tokens|cache_write_input_tokens|reasoning_output_tokens|total_tokens|totalTokens|inputTokens|outputTokens|cachedInputTokens|cacheWriteInputTokens|reasoningOutputTokens)\\b\\s*[=:]\\s*(\\d{1,19})\\b\",body):\n  matches.append({\"field\":match.group(1),\"decimal\":match.group(2)})\n out.append({\"id\":str(identifier),\"ts\":str(ts),\"ts_nanos\":str(ns),\"level\":level,\"target\":target,\"body_pin\":{\"bytes\":len(body.encode()),\"sha256\":sha256(body.encode()).hexdigest()},\"counter_candidates\":matches})\nconnection.close()\nneed(read()==(raw,physical),\"original private log DB changed during projection\")\nprint(json.dumps({\"schema\":\"hepta.original-public-preflight-log-projection.v1\",\"original_job\":\"1a244244033-e37d-cfd4\",\"thread_id\":THREAD,\"source_db\":{\"bytes\":len(raw),\"sha256\":EXPECTED,\"physical\":physical},\"selected_rows\":out,\"raw_log_bodies_published\":False,\"credentials_read\":False,\"model_requests\":0,\"original_model_usage_qualified\":False,\"missing_log_counter_is_not_zero_usage\":True,\"elapsed_ns\":str(time.monotonic_ns()-START)},sort_keys=True,indent=2))\n"
+    ],
+    "cwd": "/tmp",
+    "idempotency_key": "hia-native-preflight-v2-original-thread-log-read-desktop-20261205-b1359-v1",
+    "timeout_seconds": 30,
+    "cpu_quota_percent": 20,
+    "memory_max_bytes": 134217728,
+    "nice": 19
+  },
+  "source": {
+    "bytes": 2873,
+    "sha256": "902b50c6bcee8a8b2e5c78871f71d61ef182843620f6b7d6c7323bb4d4c32d36",
+    "git_blob": "4d468b1ac940b7e03e08772cfc227aad13653ce2"
+  },
+  "original_terminal_job": "1a244244033-e37d-cfd4",
+  "original_report_blob": "adcf4f89392e5655d9991c580d67daaa10ac58ea",
+  "read_only": true,
+  "new_model_requests": 0,
+  "raw_log_body_publication": false
+}

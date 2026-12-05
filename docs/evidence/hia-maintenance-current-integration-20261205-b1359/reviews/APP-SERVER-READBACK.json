@@ -1,0 +1,311 @@
+{
+  "evidence_read": {
+    "controls_reexecuted_by_reviewer": false,
+    "observed_new": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 9
+    },
+    "observed_old": {
+      "failures": 1,
+      "tests": 1
+    },
+    "producer_controls_result_git_blob": "f2d8dcf074f558eab27ad0062d3d678cc2a90436",
+    "producer_result_read_only": true,
+    "reader_43_controls_reported_by_author_not_reexecuted_or_independently_raw_joined": true
+  },
+  "prior_review_observer_failure": {
+    "reason": "The first AST observation expected one changed reader definition and correctly stopped when validate_selection was also changed. The observed additional change requires the explicit v2 evidence_layout. No product module was imported or executed; the original failed review script and output are retained."
+  },
+  "provider_changed_definitions": [
+    "MaintenanceProvider",
+    "MaintenanceProvider.invoke"
+  ],
+  "reader_added": [
+    "post_configuration_readback"
+  ],
+  "reader_changed": [
+    "read_completed_attempt",
+    "validate_selection"
+  ],
+  "reader_other_definitions_whole_source_unchanged": [
+    "AppServerReadback",
+    "AppServerReadback.__init__",
+    "AppServerReadback.binding",
+    "AppServerReadback.check_files",
+    "Files",
+    "Files.__init__",
+    "Files._read",
+    "Files.binding",
+    "Files.check_clock",
+    "Files.read",
+    "Files.referenced",
+    "Files.terminal",
+    "UnsettledProvider",
+    "UnsettledProvider.__init__",
+    "_chunk_bytes",
+    "_configuration_projection",
+    "_owner_readback",
+    "_parent",
+    "_stamp",
+    "absolute",
+    "content",
+    "digest",
+    "encoded",
+    "expected_wire",
+    "integer",
+    "native_and_environment",
+    "pin",
+    "reference",
+    "require",
+    "same",
+    "source_closure",
+    "strict_json",
+    "usage_readback",
+    "wire_readback"
+  ],
+  "relations": [
+    {
+      "complete_forward_equal": true,
+      "complete_inverse_equal": true,
+      "current": "reader-v4.py",
+      "edits": [
+        {
+          "after": "SCHEMA = \"hepta.hia.maintenance-app-server-readback.v2\"\nSELECTION_SCHEMA = \"hepta.hia.maintenance-app-server-selection.v2\"\nEVIDENCE_LAYOUT = \"private-post-configuration-wire-v1\"\n",
+          "after_line_interval": [
+            25,
+            28
+          ],
+          "before": "SCHEMA = \"hepta.hia.maintenance-app-server-readback.v1\"\nSELECTION_SCHEMA = \"hepta.hia.maintenance-app-server-selection.v1\"\n",
+          "before_line_interval": [
+            25,
+            27
+          ]
+        },
+        {
+          "after": "        \"normal_environment\", \"disabled_mcp_servers\", \"evidence_layout\"}, \"explicit app-server provider selection\")\n",
+          "after_line_interval": [
+            120,
+            121
+          ],
+          "before": "        \"normal_environment\", \"disabled_mcp_servers\"}, \"explicit app-server provider selection\")\n",
+          "before_line_interval": [
+            119,
+            120
+          ]
+        },
+        {
+          "after": "    require(value[\"evidence_layout\"] == EVIDENCE_LAYOUT,\n            \"complete private post-configuration wire is required for this new reader\")\n",
+          "after_line_interval": [
+            123,
+            125
+          ],
+          "before": "",
+          "before_line_interval": [
+            122,
+            122
+          ]
+        },
+        {
+          "after": "def post_configuration_readback(cfg, report, receipt, parsed, output, files):\n    \"\"\"Replay only actual retained suffix lines after validated configuration.\n\n    The four excluded initial responses are never synthesized. Their reported\n    pins and validated projection are the explicitly limited prelude, subject\n    to the caller's source/owner authentication. Every later response, event,\n    answer, warning and usage update is reprocessed from its complete private\n    original bytes. No raw private response is included in the returned report.\n    \"\"\"\n    row = report.get(\"private_post_configuration_wire\")\n    require(type(row) is dict and set(row) == {\n        \"path\", \"bytes\", \"sha256\", \"lines\", \"complete_received_suffix\",\n        \"contains_initial_configuration_response\", \"published_raw\"}\n        and row[\"path\"] == str(output / \"post-configuration-wire.jsonl\")\n        and row[\"complete_received_suffix\"] is True\n        and row[\"contains_initial_configuration_response\"] is False\n        and row[\"published_raw\"] is False, \"complete private original suffix identity\")\n    integer(row[\"bytes\"], 1, 16 << 20); integer(row[\"lines\"], 1, 4096); digest(row[\"sha256\"])\n    raw = files.read(row[\"path\"], maximum=16 << 20, mode=0o600)\n    require(pin(raw) == {key: row[key] for key in (\"bytes\", \"sha256\")}\n            and raw.endswith(b\"\\n\"), \"whole private suffix bytes differ or have no final EOF line\")\n    actual = files.rows[row[\"path\"]][\"physical\"]\n    driver_physical = [actual[0], actual[1], actual[2], actual[5], actual[3], actual[4],\n                       actual[6], str(actual[7]), str(actual[8])]\n    retained = receipt.get(\"private_post_configuration_wire\")\n    require(type(retained) is dict and set(retained) == {\"path\", \"pin\", \"physical\", \"raw_delivery_policy\"}\n            and retained[\"path\"] == row[\"path\"] and content(retained[\"pin\"], 16 << 20) == pin(raw)\n            and same(retained[\"physical\"], driver_physical)\n            and retained[\"raw_delivery_policy\"] == \"private original; publish only digest until reviewed\",\n            \"wrapper private suffix physical custody differs from complete original bytes\")\n    lines = [line + b\"\\n\" for line in raw.split(b\"\\n\")[:-1]]\n    require(len(lines) == row[\"lines\"] and all(1 < len(line) <= 1 << 20 for line in lines),\n            \"complete bounded suffix line inventory\")\n    values = [strict_json(line) for line in lines]\n    require(all(type(value) is dict and (\"id\" not in value or\n                type(value[\"id\"]) is int and value[\"id\"] in (3, 4)) for value in values),\n            \"suffix contains an excluded initial response, server request or foreign id\")\n    after = [{\"method\": value.get(\"method\"), \"pin\": pin(line)}\n             for line, value in zip(lines, values) if \"id\" not in value]\n    notifications = parsed.get(\"notifications\")\n    require(type(notifications) is list and len(notifications) >= len(after)\n            and same(notifications[len(notifications) - len(after):], after),\n            \"post-configuration event inventory differs from private original lines\")\n    before = notifications[:len(notifications) - len(after)]\n    require(all(type(item) is dict and set(item) == {\"method\", \"pin\"}\n                and item.get(\"method\") in protocol.PASSIVE | {\"warning\"}\n                for item in before), \"unreviewed pre-configuration event claims\")\n    for item in before:\n        require(content(item[\"pin\"], 1 << 20)[\"bytes\"] > 1, \"original prefix notification pin\")\n    conversation = protocol.Conversation(model=cfg[\"model\"], cwd=cfg[\"cwd\"],\n        prompt=cfg[\"prompt\"].encode(), response_schema=cfg[\"response_schema\"],\n        disabled_mcp_servers=cfg[\"disabled_mcp_servers\"])\n    # This is a named validation boundary, not manufactured server input.\n    # wire_readback already authenticated the exact ordered request records;\n    # _configuration_projection checked the actual captured source projection.\n    conversation.configuration = deepcopy(parsed[\"configuration\"])\n    conversation.capabilities = deepcopy(parsed[\"capability_observations\"])\n    conversation.gateway = deepcopy(parsed[\"gateway\"])\n    conversation.pending = 3\n    conversation.request_ids = {0, 5, 2, 1, 3}\n    conversation.sent = deepcopy(parsed[\"requests\"][:5])\n    conversation.responses = deepcopy(parsed[\"responses\"][:4])\n    conversation.notifications = deepcopy(before)\n    conversation.lines = 4 + len(before)\n    generated_requests = []\n    for line in lines:\n        generated_requests.extend(conversation.receive(line))\n    require(same(generated_requests, [expected_wire(cfg, parsed)[-1]]),\n            \"actual private suffix did not yield exactly the original sole turn request\")\n    replayed = conversation.result(stream_complete=True)\n    require(same(replayed, parsed) and replayed[\"stream_valid\"] is True,\n            \"original suffix answer, usage or completed protocol differs from reported projection\")\n    require(report[\"original_stream_pins\"][\"stdout\"][\"bytes\"] >= len(raw),\n            \"private suffix exceeds the original whole stdout extent\")\n    return {\"path\": row[\"path\"], **pin(raw), \"lines\": len(lines),\n            \"physical\": deepcopy(actual), \"complete_suffix_replayed\": True,\n            \"initial_configuration_response_reconstructed\": False,\n            \"initial_response_pins_only\": deepcopy(parsed[\"responses\"][:4]),\n            \"raw_published\": False}\n\n\n",
+          "after_line_interval": [
+            560,
+            641
+          ],
+          "before": "",
+          "before_line_interval": [
+            557,
+            557
+          ]
+        },
+        {
+          "after": "        suffix = post_configuration_readback(cfg, report, receipt, parsed, output, files)\n",
+          "after_line_interval": [
+            777,
+            778
+          ],
+          "before": "",
+          "before_line_interval": [
+            693,
+            693
+          ]
+        },
+        {
+          "after": "        total_elapsed = integer(receipt.get(\"total_observed_wall_ns\"))\n        require(total_elapsed == elapsed,\n                \"one final wrapper endpoint must include every original receipt and source readback cost\")\n        require(cfg[\"invocation_started_ns\"] + total_elapsed >= owner_binding[\"cleanup_ended_ns\"],\n                \"wrapper final endpoint precedes its actual original owner cleanup\")\n",
+          "after_line_interval": [
+            791,
+            796
+          ],
+          "before": "",
+          "before_line_interval": [
+            706,
+            706
+          ]
+        },
+        {
+          "after": "        within = (started_ns + total_elapsed <= deadline_ns and total_elapsed <= remaining\n                  and usage[\"charged_model_tokens\"] <= tokens)\n",
+          "after_line_interval": [
+            803,
+            805
+          ],
+          "before": "        within = started_ns + elapsed <= deadline_ns and elapsed <= remaining and usage[\"charged_model_tokens\"] <= tokens\n",
+          "before_line_interval": [
+            713,
+            714
+          ]
+        },
+        {
+          "after": "",
+          "after_line_interval": [
+            816,
+            816
+          ],
+          "before": "        total_elapsed = integer(receipt.get(\"total_observed_wall_ns\"), elapsed)\n        require(total_elapsed >= elapsed, \"wrapper observation costs disappeared\")\n",
+          "before_line_interval": [
+            725,
+            727
+          ]
+        },
+        {
+          "after": "            \"private_post_configuration_wire\": suffix,\n",
+          "after_line_interval": [
+            824,
+            825
+          ],
+          "before": "",
+          "before_line_interval": [
+            735,
+            735
+          ]
+        },
+        {
+          "after": "            \"client_stdout_retention\": \"whole stream hash and complete private post-configuration suffix; excluded initial responses are not reconstructed\",\n",
+          "after_line_interval": [
+            832,
+            833
+          ],
+          "before": "            \"client_stdout_retention\": \"whole stream hash plus retained original usage texts; private configuration is not reconstructed\",\n",
+          "before_line_interval": [
+            742,
+            743
+          ]
+        }
+      ],
+      "original": "reader-old.py"
+    },
+    {
+      "complete_forward_equal": true,
+      "complete_inverse_equal": true,
+      "current": "provider-v4.py",
+      "edits": [
+        {
+          "after": "",
+          "after_line_interval": [
+            253,
+            253
+          ],
+          "before": "            ended = time.monotonic_ns()\n            elapsed = ended - started\n",
+          "before_line_interval": [
+            253,
+            255
+          ]
+        },
+        {
+          "after": "            receipt[\"process\"] = {\"status\": \"exited\" if settled else \"unsettled\",\n",
+          "after_line_interval": [
+            266,
+            267
+          ],
+          "before": "            within = (settled and ended <= deadline and elapsed <= remaining_wall_ns\n                      and parsed[\"charged_model_tokens\"] <= remaining_tokens)\n            receipt[\"process\"] = {\"status\": \"exited\" if settled else \"unsettled\", \"wall_ns\": elapsed,\n",
+          "before_line_interval": [
+            268,
+            271
+          ]
+        },
+        {
+          "after": "",
+          "after_line_interval": [
+            272,
+            272
+          ],
+          "before": "            receipt[\"within_original_remaining_allowance\"] = bool(within)\n            receipt[\"status\"] = \"completed\" if within and parsed[\"answer\"] is not None else \"failed\"\n            receipt[\"recoverable_content_rejection\"] = bool(within and parsed[\"content_rejected_with_known_usage\"])\n            self.blocked_reason = None if within else \"original_provider_protocol_or_budget_not_qualified\"\n",
+          "before_line_interval": [
+            276,
+            280
+          ]
+        },
+        {
+          "after": "",
+          "after_line_interval": [
+            276,
+            276
+          ],
+          "before": "        receipt[\"total_observed_wall_ns\"] = time.monotonic_ns() - started\n",
+          "before_line_interval": [
+            284,
+            285
+          ]
+        },
+        {
+          "after": "        # One final endpoint includes source readback and receipt construction.\n        # A settled but over-budget attempt keeps its known usage as a failure.\n        ended = time.monotonic_ns()\n        elapsed = ended - started\n        receipt[\"total_observed_wall_ns\"] = elapsed\n        if receipt[\"process\"] is not None:\n            receipt[\"process\"][\"wall_ns\"] = elapsed\n        if \"error\" not in receipt:\n            within = (receipt[\"provider_process_and_usage_settled\"]\n                      and ended <= deadline and elapsed <= remaining_wall_ns\n                      and receipt[\"charged_model_tokens\"] <= remaining_tokens)\n            receipt[\"within_original_remaining_allowance\"] = bool(within)\n            receipt[\"status\"] = \"completed\" if within and receipt[\"answer\"] is not None else \"failed\"\n            receipt[\"recoverable_content_rejection\"] = bool(within and parsed[\"content_rejected_with_known_usage\"])\n            self.blocked_reason = None if within else \"original_provider_protocol_or_budget_not_qualified\"\n",
+          "after_line_interval": [
+            278,
+            293
+          ],
+          "before": "",
+          "before_line_interval": [
+            287,
+            287
+          ]
+        }
+      ],
+      "original": "provider-v3.py"
+    }
+  ],
+  "result": "NO_BLOCKING_SOURCE_FINDING_IN_REVIEWED_RELATION",
+  "reviewed_relationships": [
+    "The producer samples the final wrapper endpoint after its complete source, executable, seed, configuration and private-suffix readbacks. Both process.wall_ns and total_observed_wall_ns receive that one elapsed value.",
+    "The reader requires exact integer wall fields, total==process.wall, final endpoint>=actual original owner cleanup, and invocation_deadline=min(original cell deadline, invocation_start+original remaining). It computes within from that same final endpoint, remaining elapsed and actual inclusive model token count.",
+    "A fully settled over-deadline or over-token attempt is accepted only as provider_status failed with within false. Its complete original six-counter updates, charge and denominator remain retained; no count is zeroed or changed to an unknown charge merely for exceeding budget.",
+    "Owner request, actual driver argv, original source identity, request bytes, cleanup/ECHILD and lifecycle endpoints remain the original reader logic. Seven writes and the single turn request remain completely bound; a partial write cannot settle.",
+    "The new private suffix is read completely at mode0600, with whole SHA and all nine physical fields checked against the producer capture, then added to the same terminal full-byte physical re-read.",
+    "Only actual suffix lines after the validated configuration boundary are replayed through the captured Conversation. It must generate exactly the original turn request and produce exactly the entire retained protocol result, including original answer, warning, usage and terminal state.",
+    "The explicit v2 selection requires the named private-post-configuration-wire-v1 evidence_layout; the prior selection schema cannot be silently granted the new raw-suffix claim.",
+    "The four excluded initial response contents are explicitly not reconstructed; only their original pins and validated source/owner projection are relied on. This independent source review does not turn those pins into a raw full-stream claim.",
+    "Missing usage, nonterminal effects, invalid source/custody or malformed original evidence still raise UnsettledProvider and do not gain parent or task authority."
+  ],
+  "schema": "hepta.maintenance-app-server-v4-independent-source-review.v1",
+  "scope": {
+    "authentication_qualified": false,
+    "cell_qualified": false,
+    "model_requests": 0,
+    "native_executions": 0,
+    "original_source_only_review": true,
+    "parent_qualified": false,
+    "product_modules_imported": false
+  },
+  "source_pins": {
+    "provider-v3.py": {
+      "bytes": 18889,
+      "git_blob": "8975d0b575488be44cc103fcdc2b6375437b4dba",
+      "sha256": "df20bff0d4d149c24d90e247134b69fb077aded3ad8fd824fabe78678131c0c3"
+    },
+    "provider-v4.py": {
+      "bytes": 19191,
+      "git_blob": "977527379e9204fd3f8c803a38fd17c0f11bc9f2",
+      "sha256": "c0d9af313c16bede31aed53797a8590af0167a8cc519aab110a140977ad7a15d"
+    },
+    "reader-old.py": {
+      "bytes": 43888,
+      "git_blob": "9f2f7106003eef5976970875729062581e1a4f86",
+      "sha256": "1e6fae8791c9d3472760e9492e20c98a035a7b8ff3a361f066ffd6ca6e647b19"
+    },
+    "reader-v4.py": {
+      "bytes": 49921,
+      "git_blob": "977d72661feb34274a4164263949154bd6b3028d",
+      "sha256": "585a5ffb2de26103a6bf69a1fdbe39dc3ed46682bb119931ee47e7e663f1ba75"
+    }
+  },
+  "whole_source_bytes_and_physical_before_after_equal": true
+}
