@@ -564,8 +564,8 @@ def _retained_proof_caller_source(history, names):
 
 DEADLINE_CALLER_SOURCE = 'tests/test_hia_agent_native_tools.py'
 DEADLINE_CALLER_HISTORY = 'tools/hia_agent_deadline_source_history.py'
-DEADLINE_CALLER_HISTORY_PIN = {'bytes': 13604,
-    'sha256': 'f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8'}
+DEADLINE_CALLER_HISTORY_PIN = {'bytes': 18808,
+    'sha256': '68b03d2222d7a75e317afab1f20729608fe0a0afbcad311db5431b2531adb3a9'}
 DEADLINE_CALLER_RETAINED_PIN = {'bytes': 47052,
     'sha256': '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2'}
 
@@ -654,8 +654,8 @@ QUALIFIER_CALLER_SOURCES = (
 
 
 ADDITIVE_GATE_HISTORY = 'tools/hia_additive_caller_gate_history.py'
-ADDITIVE_GATE_HISTORY_PIN = {'bytes': 8338,
-    'sha256': '8758ceaa089de80e8d4b04209e76536623faada21a03938bdf6dea1cc0fe6fda'}
+ADDITIVE_GATE_HISTORY_PIN = {'bytes': 10412,
+    'sha256': 'a6fe782e88421f57b954f30a0f3068f89160ed81094956b82ef0899dfaeb3aa2'}
 ADDITIVE_GATE_PRIOR = {'tools/qualify_hia_emission_callers.py': {'bytes': 10831,
                                            'sha256': 'fd676590a944d191d8d06eff1b421ccb183c3d06c43d96445c6f92461453d90d'},
  'tools/qualify_hia_native_build_admission_callers.py': {'bytes': 11036,
@@ -1313,8 +1313,8 @@ def _scoped_reader_predecessor(history, names, qualifiers, qualifier_review):
 
 
 BOOTSTRAP_MATRIX_READER = 'tests/hia_bootstrap_historical_matrix.py'
-BOOTSTRAP_MATRIX_READER_PIN = {'bytes': 13988,
-    'sha256': 'bb5b60ef2512c4f08bca46a06e9ff7a6b76ddde4d2e202cafcb70bf6fb73a086'}
+BOOTSTRAP_MATRIX_READER_PIN = {'bytes': 18345,
+    'sha256': 'f96e23b4306a78e7f366b80043f58aa5606d6766cc58644cdfb82d91870a435e'}
 
 
 def _bootstrap_matrix_reader(history):

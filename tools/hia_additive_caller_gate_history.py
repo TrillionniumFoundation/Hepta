@@ -112,6 +112,15 @@ class _Capture:
                 raise ValueError('caller gate history input changed at terminal reread')
 
 
+# Complete current reader successor; the original thirteen-source authority
+# remains fixed and receives only its exactly reconstructed comparison bytes.
+DEADLINE_READER = 'tools/read_hia_store_file_capture_callers.py'
+DEADLINE_READER_CURRENT = {'bytes': 60075, 'sha256': '30ae8b41d14f90041ade857c276ece0533476615db5d3ca3c2e72a44bb787a57'}
+DEADLINE_READER_PREVIOUS = {'bytes': 60075, 'sha256': '641caff600d30476d09257c564ef7a548c8bf989ef4ecc34af83a2c1d5a239f1'}
+DEADLINE_HELPER_BEFORE = b'25d8cd345221f0ba06b135ce281935061eae908a3c8ac550a5203c638c1b3e70'
+DEADLINE_HELPER_AFTER = b'6524a216840675799e4022d3fb8d0a8cb0bdcf8bc12ba6f925ad7168dcfe6fa1'
+
+
 def prepare(root, names, *, take=Path.read_bytes):
     """Return selected predecessors and a separate physical-custody state."""
     selected = set(names).intersection(SOURCES)
@@ -135,15 +144,35 @@ def prepare(root, names, *, take=Path.read_bytes):
             raise ValueError('caller gate complete source relation scope differs')
         physical = {name: capture.read(capture.root / name) for name in SOURCES}
         observed = {name: pin(raw) for name, raw in physical.items()}
+        comparison = dict(physical)
+        deadline_reader_review = None
+        current_reader = physical[DEADLINE_READER]
+        if pin(current_reader) == DEADLINE_READER_CURRENT:
+            if current_reader.count(DEADLINE_HELPER_AFTER) != 1:
+                raise ValueError('caller gate current deadline helper binding differs')
+            previous = current_reader.replace(DEADLINE_HELPER_AFTER, DEADLINE_HELPER_BEFORE, 1)
+            if (pin(previous) != DEADLINE_READER_PREVIOUS
+                    or previous.count(DEADLINE_HELPER_BEFORE) != 1
+                    or previous.replace(DEADLINE_HELPER_BEFORE, DEADLINE_HELPER_AFTER, 1) != current_reader):
+                raise ValueError('caller gate complete deadline reader inverse/forward differs')
+            comparison[DEADLINE_READER] = previous
+            deadline_reader_review = {
+                'scope': 'EXACT_DEADLINE_HELPER_READER_SOURCE_DATA_ONLY',
+                'physical_current': pin(current_reader),
+                'complete_pre_fixture': pin(previous),
+                'complete_inverse_and_forward_replay_verified': True,
+                'physical_capture_rewritten': False,
+                'current_product_execution_qualified': False}
+        compared = {name: pin(raw) for name, raw in comparison.items()}
         original = {name: row['original'] for name, row in relation['files'].items()}
         current = {name: row['current'] for name, row in relation['files'].items()}
-        if observed == original:
+        if compared == original:
             return {}, None
-        if observed != current:
+        if compared != current:
             raise ValueError('caller gate complete source group is mixed or unreviewed')
         prior = {}
         for name, row in relation['files'].items():
-            raw = physical[name]
+            raw = comparison[name]
             old = _splice(raw, row['splices'], reverse=True)
             if (pin(old) != original[name] or blob(old) != row['original_git_blob']
                     or blob(raw) != row['current_git_blob']
@@ -156,6 +185,8 @@ def prepare(root, names, *, take=Path.read_bytes):
             'reader': {'path': SELF, **pin(own)},
             'authority': {'path': FIXTURE, **pin(frozen)},
             'complete_physical_sources': observed,
+            'complete_comparison_sources': compared,
+            'deadline_reader_source_successor': deadline_reader_review,
             'complete_predecessor_sources': original,
             'complete_inverse_and_forward_replay_verified': True,
             'physical_capture_rewritten': False,

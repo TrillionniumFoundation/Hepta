@@ -151,6 +151,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
+      - name: Install pinned source test prerequisites
+        run: >
+          python -B -m pip install --no-deps
+          attrs==26.1.0 jsonschema==4.26.0 jsonschema-specifications==2025.9.1
+          packaging==26.4 pip==25.0.1 referencing==0.37.0 rpds-py==2026.9.1
+          setuptools==78.1.1 typing_extensions==4.16.0 wheel==0.46.3
+          z3-solver==4.15.4.0
       - name: Bind the clean exact source and original construction roots
         id: inputs
         shell: bash
