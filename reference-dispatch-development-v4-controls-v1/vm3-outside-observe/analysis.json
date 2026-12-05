@@ -1,0 +1,165 @@
+{
+  "schema": "hepta.reference-dispatch.outside-observe-evidence.v1",
+  "benchmark_rerun": false,
+  "profiles": {
+    "old": {
+      "wall_ns": "2617077987",
+      "child_total_ns": "2929590086",
+      "child_other_ns": "312512099",
+      "controller_total_ns": "6674317297",
+      "owner_observed_ns": "3002383740"
+    },
+    "vm2": {
+      "wall_ns": "3372728488",
+      "child_total_ns": "4278702912",
+      "child_other_ns": "905974424",
+      "controller_total_ns": "6887921662",
+      "owner_observed_ns": "4360897500"
+    },
+    "vm3": {
+      "wall_ns": "2833358242",
+      "child_total_ns": "18331114280",
+      "child_other_ns": "15497756038",
+      "controller_total_ns": "22118197028",
+      "owner_observed_ns": "18436747035"
+    }
+  },
+  "existing_artifact_windows": {
+    "old": {
+      "runtime_to_admitted_mtime_ns": "194183274",
+      "admitted_to_report_mtime_ns": "2640499323",
+      "clock": "filesystem realtime st_mtime_ns; these are artifact-write windows, not isolated preparation timings"
+    },
+    "vm2": {
+      "runtime_to_admitted_mtime_ns": "801338213",
+      "admitted_to_report_mtime_ns": "3398526991",
+      "clock": "filesystem realtime st_mtime_ns; these are artifact-write windows, not isolated preparation timings"
+    },
+    "vm3": {
+      "runtime_to_admitted_mtime_ns": "15376031464",
+      "admitted_to_report_mtime_ns": "2859391141",
+      "clock": "filesystem realtime st_mtime_ns; these are artifact-write windows, not isolated preparation timings"
+    }
+  },
+  "clock_limit": "Filesystem realtime st_mtime_ns of actual retained artifacts, not an isolated monotonic prepare timer.",
+  "window_source_order": {
+    "observer_pin": {
+      "bytes": 20382,
+      "git_blob": "33338dd7a547b8c3bdafd0ae479c624f148bd62b",
+      "sha256": "2ebde93fb80a04e0ab0456e5c1e00f937bafc4b844f8d39c4cfd0e9029a7568c"
+    },
+    "start": "write_json(output / 'runtime.json', runtime)",
+    "ordered_calls": [
+      "load_observer(oracle_root, options.capture_version)",
+      "prepare_backend(root, options.backend, options.manifest): assemble_program(native.SOURCE.read_bytes()) then prepare_independent_runtime(...)",
+      "namespace['install_audit'](...)",
+      "namespace['load_originals'](...)",
+      "bind_actual_public(...)",
+      "diagnostic_observe_all: unchanged admission and immutable block identity checks"
+    ],
+    "end": "save('admitted-selection.json', ...) before CollectorWitness construction and profiled observe"
+  },
+  "inference": "The extra outside-observe cost is located in the initialization window containing VM preparation, rather than the later complete-profile JSON serialization. This evidence does not isolate the prepare function from the other listed setup work.",
+  "actual_static_source": {
+    "pin": {
+      "bytes": 113306,
+      "git_blob": "90db24e5f19ae1b81c89f716aa9280d1b5d5688c",
+      "sha256": "d67c3102bc84c4cc266ade0106ab418876b70f7d85752908048517c91a4e4ee2"
+    },
+    "blocks": 639,
+    "instructions": 1823
+  },
+  "candidate_mechanisms": {
+    "source": {
+      "bytes": 58955,
+      "git_blob": "b9c5827570e6c897bd889b93f77433f989c78018",
+      "sha256": "5b33daa10d17603d7d161932192b291216a8871f08b495f87c322ebb801bb8e4"
+    },
+    "whole_original_operation_sha256_computed_once_instead_of_each_block": true,
+    "operation_scope_scan_reused_from_independent_checked_branch_instead_of_each_instruction": true,
+    "no_speed_or_setup_saving_measured_yet": true
+  },
+  "artifacts": [
+    {
+      "path": "/home/alex/HeptaRuntimeTasks/hia-f30-slot-vm-profile-a0c846c577cc-v1/evidence/observation/runtime.json",
+      "version": "66306:83023073:1250:1796426330686420780:1796426330686420780",
+      "pin": {
+        "bytes": 1250,
+        "git_blob": "8778eee38f6ac0534cc82ae154d9c4d86539051b",
+        "sha256": "9e90c17b64d25b76400268ae6542565a3578222d7e0e39d3d26e2e6cbd97e888"
+      }
+    },
+    {
+      "path": "/home/alex/HeptaRuntimeTasks/hia-f30-slot-vm-profile-a0c846c577cc-v1/evidence/observation/admitted-selection.json",
+      "version": "66306:83023074:3902:1796426330880604054:1796426330880604054",
+      "pin": {
+        "bytes": 3902,
+        "git_blob": "7674d3c715f9ea0d4186dc50a61cd4bce400dc39",
+        "sha256": "f7b44e32fa61516b55682b02a33f6b2aca5713ea780277aa6d677b3fabaa0f18"
+      }
+    },
+    {
+      "path": "/home/alex/HeptaRuntimeTasks/hia-f30-slot-vm-profile-a0c846c577cc-v1/evidence/observation/report.json",
+      "version": "66306:83023084:3858:1796426333521103377:1796426333521103377",
+      "pin": {
+        "bytes": 3858,
+        "git_blob": "4c3f9cc54ee06810c264e88b61deb401df4ccc2a",
+        "sha256": "16bf7a14b503f69f6226a064ae9e1411e61be7c9cbf9acd53e3146a1e898231b"
+      }
+    },
+    {
+      "path": "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v2-profile-a0c846c577cc-v1/evidence/observation/runtime.json",
+      "version": "66306:84023300:1266:1796430126629473613:1796430126629473613",
+      "pin": {
+        "bytes": 1266,
+        "git_blob": "ba3b2ba941255705351edac6189d165f73d78938",
+        "sha256": "5b67305691da77c7c1ec7d5a0cceae8063d7cb72d7cc46b3bab1f19aa5ef8130"
+      }
+    },
+    {
+      "path": "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v2-profile-a0c846c577cc-v1/evidence/observation/admitted-selection.json",
+      "version": "66306:84023301:3899:1796430127430811826:1796430127430811826",
+      "pin": {
+        "bytes": 3899,
+        "git_blob": "73feeba29367472c0512062a0c610755c351f6b8",
+        "sha256": "eb18158c77dbc3b802ff2b427f3be942c56b30f416c2b7581b80ec5ce94a70ad"
+      }
+    },
+    {
+      "path": "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v2-profile-a0c846c577cc-v1/evidence/observation/report.json",
+      "version": "66306:84023311:3873:1796430130829338817:1796430130829338817",
+      "pin": {
+        "bytes": 3873,
+        "git_blob": "2cbe7ff2fbe0ab79697269bebcc875d4deca7bde",
+        "sha256": "c2737b38fbedb35c9e912b1a596f26eb71bb7659ba8958487de8b352a5dd044b"
+      }
+    },
+    {
+      "path": "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v3-profile-a0c846c577cc-v1/evidence/observation/runtime.json",
+      "version": "66306:84031622:1269:1796433789327107889:1796433789327107889",
+      "pin": {
+        "bytes": 1269,
+        "git_blob": "b466be89dd907c9b8d7f0faafdb64cd3a0ce15bb",
+        "sha256": "0e7a5ca98bc335e7606cf3b74ea7254ccf39cad29eb7f483ebe116c7e0dc7973"
+      }
+    },
+    {
+      "path": "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v3-profile-a0c846c577cc-v1/evidence/observation/admitted-selection.json",
+      "version": "66306:84031398:3899:1796433804703139353:1796433804703139353",
+      "pin": {
+        "bytes": 3899,
+        "git_blob": "9d3513dc2677eeb3c2852af788762e9b1e918927",
+        "sha256": "efc7a1a32de4ebba616f18393a886d602becff3adde623436a6fb2c50eb5816d"
+      }
+    },
+    {
+      "path": "/home/alex/HeptaRuntimeTasks/hia-source49-reference-v3-profile-a0c846c577cc-v1/evidence/observation/report.json",
+      "version": "66306:84031633:3876:1796433807562530494:1796433807562530494",
+      "pin": {
+        "bytes": 3876,
+        "git_blob": "eeb343048c6579417d71700842fcdeee7d9620d7",
+        "sha256": "a6b6f780437c5eb5f7856d5e7eeb221b5a61fde65d128274dc4245f63861cbb8"
+      }
+    }
+  ]
+}

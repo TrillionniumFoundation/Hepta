@@ -1,0 +1,44 @@
+{
+  "schema": "hepta.reference-block.metadata-alias-controls-delta.v1",
+  "before": {
+    "bytes": 32408,
+    "git_blob": "55bb70e91bea7ec1ed7c7e7af9fa7e5768f6f3a1",
+    "sha256": "09d260614d685edd863350445b832b1ee5a00a4a79ab710590cd71f27e06480b"
+  },
+  "after": {
+    "bytes": 37217,
+    "git_blob": "c48c8f1f4540a252f74411f12f3c8e8388c41eb2",
+    "sha256": "b4fe70a85b60e906150101e5f3edbd5c330500b6b9d982edb89d1533036c46c6"
+  },
+  "changes": [
+    {
+      "before": "                    actual.body[1].value.slice = ast.Constant(value=1)\n",
+      "after": "                    actual.body[2].body[0].value.args[0].id = \"_ref_meta_1_original\"\n"
+    },
+    {
+      "before": "                    actual.body[:10] = actual.body[5:10] + actual.body[:5]\n                elif target == \"lost\":\n                    del actual.body[:5]\n                else:\n                    actual.body.extend(copy.deepcopy(actual.body[:5]))",
+      "after": "                    actual.body[:8] = actual.body[4:8] + actual.body[:4]\n                elif target == \"lost\":\n                    del actual.body[:4]\n                else:\n                    actual.body.extend(copy.deepcopy(actual.body[:4]))"
+    },
+    {
+      "before": "                actual, guard = arguments[0], arguments[0].body[3]\n                if target == \"current\":\n                    actual.body[2] = ast.parse(",
+      "after": "                actual, guard = arguments[0], arguments[0].body[2]\n                if target == \"current\":\n                    actual.body[1] = ast.parse("
+    },
+    {
+      "before": "                actual, guard = arguments[0], arguments[0].body[3]\n                if target == \"initialize\":",
+      "after": "                actual, guard = arguments[0], arguments[0].body[2]\n                if target == \"initialize\":"
+    },
+    {
+      "before": "                    actual.body[4] = ast.Pass()\n",
+      "after": "                    actual.body[3] = ast.Pass()\n"
+    },
+    {
+      "before": "\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+      "after": "\n    def test_compiled_block_defaults_bind_each_fixed_field_by_identity(self):\n        captured = []\n        original = dispatch._ReferenceBlockProof.bind\n\n        def capture(proof, actual, metadata, index):\n            captured.append((proof, actual, metadata, index))\n            return original(proof, actual, metadata, index)\n\n        with patch.object(dispatch._ReferenceBlockProof, \"bind\", capture):\n            self.simple()\n        self.assertEqual(len(captured), 1)\n        proof, actual, metadata, index = captured[0]\n        defaults = actual.__defaults__\n        self.assertIs(defaults[5], type)\n        self.assertEqual(len(defaults), 6 + 7 * len(metadata))\n        for position, expected in enumerate(\n                value for record in metadata for value in record):\n            self.assertIs(defaults[6 + position], expected)\n        for position in range(len(defaults)):\n            changed = list(defaults)\n            changed[position] = object()\n            try:\n                actual.__defaults__ = tuple(changed)\n                with self.subTest(parameter=position):\n                    with self.assertRaisesRegex(ValueError, \"actual parameter binding\"):\n                        proof.bind(actual, metadata, index)\n            finally:\n                actual.__defaults__ = defaults\n        proof.bind(actual, metadata, index)\n\n    def test_block_alias_inverse_rejects_each_field_and_cross_instruction_reads(self):\n        captured = self.captured_block()\n        for field in (\"original\", \"op\", \"attrs\", \"names\", \"outputs\", \"typ\", \"scalar_op\"):\n            def mutate(arguments, field=field):\n                node = next(node for node in ast.walk(arguments[0].body[2])\n                            if isinstance(node, ast.Name)\n                            and node.id == \"_ref_meta_0_\" + field)\n                node.id = \"_ref_meta_1_\" + field\n            with self.subTest(field=field):\n                self.reject_block(captured, mutate)\n        for replacement in (\"op\", \"_ref_meta_999_op\"):\n            def mutate(arguments, replacement=replacement):\n                node = next(node for node in ast.walk(arguments[0].body[2])\n                            if isinstance(node, ast.Name) and node.id == \"_ref_meta_0_op\")\n                node.id = replacement\n            with self.subTest(unbound_or_foreign=replacement):\n                self.reject_block(captured, mutate)\n        def written(arguments):\n            arguments[0].body[2].orelse.insert(\n                -1, ast.parse(\"_ref_meta_0_op = 'const'\").body[0])\n        self.reject_block(captured, written)\n\n    def test_bound_builtin_type_ignores_the_mutable_runtime_name(self):\n        program, factory, actual, record = self.simple()\n        prior = IndependentMachine(program, *LIMITS)\n        with patch.object(runtime, \"type\", create=True,\n                          side_effect=AssertionError(\"mutable runtime type was consulted\")) as changed:\n            self.assertEqual(prior.invoke(prior.functions[\"f0\"], []), [5])\n            self.assertEqual(actual.invoke(actual.functions[\"f0\"], []), [5])\n        changed.assert_not_called()\n        self.assertEqual((prior.steps, actual.steps), (5, 5))\n        self.assertIs(record[2][5], type)\n        self.assertNotIn(\"invoke\", vars(actual))\n\n    def test_changed_alias_name_producer_is_rejected_before_execution(self):\n        original = dispatch._block_metadata_names\n        def changed(index):\n            names = list(original(index))\n            names[0] += \"_different\"\n            return tuple(names)\n        with patch.object(dispatch, \"_block_metadata_names\", changed):\n            with self.assertRaisesRegex(ValueError, \"signature\"):\n                self.simple()\n\n    def test_many_fixed_parameters_preserve_original_step_boundaries(self):\n        operations = [c(\"v\" + str(index), \"u64\", index) for index in range(36)]\n        document = m(f(\"many\", [], [\"u64\"], [], [\n            b(\"entry\", [], operations, ret(\"v35\"))]))\n        program, factory = prepare_independent_runtime(verify_program(document))\n        record = factory.operations.reference_blocks[\"many\"][\"entry\"]\n        self.assertGreater(record[0].__code__.co_argcount, 255)\n        for limit in (0, 1, 2, 18, 37, 38, 39):\n            with self.subTest(max_steps=limit):\n                actual = factory(program, limit, 1 << 20, None, 128)\n                prior = IndependentMachine(program, limit, 1 << 20, None, 128)\n                self.assertEqual(\n                    original_independence.IndependentBlockControls.result(\n                        actual, actual.functions[\"many\"], []),\n                    original_independence.IndependentBlockControls.result(\n                        prior, prior.functions[\"many\"], []))\n                self.assertNotIn(\"invoke\", vars(actual))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    }
+  ],
+  "old_ids_preserved": 24,
+  "added_ids": 5,
+  "original_independence_dispatch_prepared_unchanged": 39,
+  "source_control_total": 68,
+  "status": "NOT_EXECUTED"
+}
