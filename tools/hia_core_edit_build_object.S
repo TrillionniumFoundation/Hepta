@@ -3000,6 +3000,8 @@ native_status:
  mov edx,0xfffffffd
  cmp rax,rdx
  je io_failure
+ # Keep Core rejections separate from file-reader diagnostic status codes.
+ jmp invalid
 source_stat_refused:
  cmp eax,4
  je source_read_failed
