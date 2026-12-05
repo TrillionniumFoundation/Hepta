@@ -12,6 +12,7 @@ from tools import generate_hia_cold_qualification_driver as driver
 from tools import generate_hia_seed_bulk_backend as seed
 from tools.generate_hia_worker_config_json import document as seed_document
 from tools.hia_cold_codec_loops import specialize
+from tools import hia_cold_codec_loops as codec_loops
 from tools import hia_cold_fixed_write_groups as fixed_writes
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +25,9 @@ def original(author, function):
             # fixed-write layer. Its complete original bytes remain pinned.
             with patch.object(fixed_writes, 'guarded_literal_write_groups',
                               lambda source: (source, ())):
-                source = function()
+                with patch.object(codec_loops, 'guarded_word_dictionary',
+                                  lambda source: source):
+                    source = function()
             if sha256(source.encode()).hexdigest() != '3f37c6d525d5f96ae7bdb675aa982438d5e95c0183a2f055948ebbf0a6a67036':
                 raise ValueError('complete historical unspecialized codec view differs')
             return source
@@ -35,7 +38,8 @@ def specialized(author, function):
     source = function()
     # The native-document assertion below consumes the complete current text.
     # Only codec shape assertions use the full, source-pinned inverse here.
-    return fixed_writes.original_source(source) if author is driver else source
+    return (fixed_writes.original_source(codec_loops.original_word_dictionary(source))
+            if author is driver else source)
 
 
 def functions(source):

@@ -1116,6 +1116,8 @@ def policy_source(*, word=True, digest_memo=True):
     if word is True and digest_memo is True:
         from tools.hia_cold_fixed_write_groups import guarded_literal_write_groups
         text, _groups = guarded_literal_write_groups(text)
+        from tools.hia_cold_codec_loops import guarded_word_dictionary
+        text = guarded_word_dictionary(text)
     return text
 
 
