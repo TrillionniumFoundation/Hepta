@@ -44,6 +44,40 @@ SHARED_GIT_BLOBS = {
 }
 
 
+_PROVIDER_OBSERVATION_FIELDS = {"observed_readback_interval", "complete_bytes_read"}
+_PROVIDER_BINDING_FIELDS = {
+    "schema", "status", "provider_status", "within_original_remaining_allowance",
+    "request", "receipt", "driver", "original_owner", "wire",
+    "configuration_projection", "usage", "sources", "original_stream_pins",
+    "physical_files", "private_post_configuration_wire", "original_invocation_interval",
+    "parent_qualified", "cell_qualified", "private_audit_authorized",
+    "model_weight_attested", "provider_http_request_count",
+    "client_stdout_retention", "client_stderr_retention",
+}
+
+
+def provider_original_binding(binding):
+    """A new observation must not change the original physical evidence identity.
+
+    The complete capability is retained and rechecked separately. Only these
+    two explicitly named reader costs are excluded; unknown future fields are
+    refused instead of being silently dropped. Original provider work, inclusive
+    usage, ownership, wire bytes and every source/physical identity remain bound.
+    """
+    require(type(binding) is dict and set(binding) ==
+            _PROVIDER_BINDING_FIELDS | _PROVIDER_OBSERVATION_FIELDS
+            and binding["schema"] == provider_reader.readback.SCHEMA,
+            "complete known current provider binding fields required")
+    observed = binding["observed_readback_interval"]
+    require(type(observed) is dict and set(observed) == {"started_ns", "ended_ns"}
+            and type(observed["started_ns"]) is type(observed["ended_ns"]) is int
+            and 0 <= observed["started_ns"] <= observed["ended_ns"]
+            and type(binding["complete_bytes_read"]) is int and binding["complete_bytes_read"] > 0,
+            "actual complete provider observation costs required")
+    return {key: deepcopy(value) for key, value in binding.items()
+            if key in _PROVIDER_BINDING_FIELDS}
+
+
 class Readback(shared.Readback):
     """Keep real app-server capabilities through the final physical reread."""
     def __init__(self, deadline_ns):
@@ -66,6 +100,7 @@ class Readback(shared.Readback):
         binding = capability.binding
         require(runner.encoded(capability.check_files()) == runner.encoded(binding),
                 "actual app-server turn changed at capture")
+        provider_original_binding(binding)
         self._providers.append((capability, deepcopy(binding)))
         self.before()
 
@@ -78,9 +113,15 @@ class Readback(shared.Readback):
                     "actual app-server evidence changed at final readback")
         self.before()
 
+    def provider_observations(self):
+        """Complete original observations, including their distinct read costs."""
+        self.before()
+        return [deepcopy(binding) for _, binding in self._providers]
+
     def binding(self):
         return {**super().binding(),
-                "app_server_capabilities": [deepcopy(binding) for _, binding in self._providers]}
+                "app_server_capabilities": [provider_original_binding(binding)
+                                            for _, binding in self._providers]}
 
 
 def _provider_turns(row, plan, cell, events, objects, origin, owner_end_ns, *,
@@ -286,6 +327,10 @@ class ClosedSubmissionSet(shared.ClosedSubmissionSet):
         require(arguments["binding"]["schema"] == SCHEMA,
                 "current submissions cannot relabel a historical evidence set")
         super().__init__(shared._CLOSED, **arguments)
+
+    @property
+    def provider_observations(self):
+        return self._readback.provider_observations()
 
     def ref_bytes(self, reference):
         """Read only an original file already captured by this closed set."""

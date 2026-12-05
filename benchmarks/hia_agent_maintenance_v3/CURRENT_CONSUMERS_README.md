@@ -15,7 +15,10 @@ remain mandatory before the public consumer APIs can succeed.
 | --- | --- |
 | hia_maintenance_current_submissions.py | Read the four original settled arms for one task from a complete forty-cell current plan. Consume actual app-server owner/receipt/private post-configuration wire and retain the real provider capability through final physical reread. |
 | hia_maintenance_current_audit.py | Produce the independent audit under an existing original 180+3 owner interval after actual current submissions close. Reuse the unchanged complete MCP/native/oracle/ABBA operations. This is a producer API; it neither creates its supervisor nor authenticates its terminal result. |
-| hia_maintenance_current_caller_costs.py | Join an actual TerminalCallerMeasurement with an already closed current learner. Read original launch, owner, source, plan and complete stdout/stderr bytes. Only the learner role is supported. Audit/publisher, unknown-prefix and whole-study economic coverage remain open. |
+| hia_maintenance_current_audit_runner.py | Launch the actual current independent audit through the unchanged 180+3 supervisor. A separate single-use publisher reopens the live original owner and all four submissions before reading stdin, then publishes from its own exact remaining-deadline child. |
+| hia_maintenance_current_audit_readback.py | Reopen current audit/learner/publisher originals under a separate read-only clock. Reuse the complete native/ELF/ABI/MCP/recovery relations. A distinct cost-only reader preserves unknown arm prefixes without opening private inputs. |
+| hia_maintenance_current_assessment.py | Convert only a complete current terminal capability to the unchanged finite-domain judge, and aggregate all forty original cells using the unchanged interval/usage algebra. |
+| hia_maintenance_current_caller_costs.py | Join actual TerminalCallerMeasurement capabilities with current learner, independent-audit and publisher originals. Join their observed intervals into current whole-study reports; complete economics remain UNSETTLED until the outstanding coverage evidence closes. |
 
 The exact current capability types are required. A dictionary, duck-typed
 object, serialized PASS or historical capability cannot grant entry. Current
@@ -46,9 +49,10 @@ changing that historical validator or substituting an empty-string default.
 The caller join explicitly returns economic_status UNSETTLED and
 complete_economic_wall_ns null. Direct-child exit does not authenticate
 descendant cleanup. The separate complete original owner chain must establish
-that relation. Preparation, independent audit/publication, final serialization
-tails, read-only observation costs and complete study coverage are not
-discarded or claimed complete.
+that relation. Actual audit and publisher owners and caller endpoints can now enter the same
+cost report. Preparation reconciliation, assessment caller endpoints, final
+serialization tails and complete study coverage are still named separately;
+their costs are not discarded or claimed complete.
 
 ## Strong-comparison freeze prerequisites
 
@@ -122,14 +126,112 @@ relabeled as a new execution. The complete mode-preparation list remains on
 ai395; its retrieval status records the later MCP disconnect without claiming
 that unread remainder is present in this tree.
 
-## Remaining integration
+## Current audit and terminal integration
 
-A current original audit launcher, private publisher and terminal physical
-readback still need explicit integration before private assessment can consume
-the current producer. Unknown learner prefixes and audit/publisher caller costs
-also remain unsupported by the new learner-only cost join. Complete assessment,
-whole-study cost aggregation, the actual F/D/R parent, externally committed
-unseen tasks and normal native account authorization remain prerequisites.
+The current launcher exposes the same two explicit modes, with a distinct
+source path and schema:
 
-This change preserves those blockers explicitly. It does not label source
-controls as a passed maintenance experiment or as evidence of NDU advantage.
+```text
+python -I -B tools/hia_maintenance_current_audit_runner.py launch \
+  --plan /absolute/PLAN.json --plan-sha256 <frozen-complete-plan-sha256> \
+  --task-id <original-task-id> --commitment-reference /absolute/COMMITMENT-REFERENCE.json
+
+python -I -B tools/hia_maintenance_current_audit_runner.py publish \
+  --plan /absolute/PLAN.json --plan-sha256 <same-plan-sha256> \
+  --task-id <same-task-id> --launch-sha256 <actual-original-launch-sha256>
+```
+
+The publisher receives the already committed private bytes on stdin only after
+it independently closes the original live-owner/source/four-submission gate.
+It may not create a new audit interval, replace an earlier publication or retry
+unknown work. The actual external caller should use the unchanged
+hia_maintenance_caller_boundary API before either original command if its
+complete direct-child endpoint is to enter economic reconciliation.
+
+The terminal entry points are current_audit_readback.read_audit and
+current_audit_readback.read_task_costs. The first requires the original audit
+launch digest and grants a current terminal capability only after complete
+physical readback. The second reads arms separately: a known failed or settled
+arm remains counted when another arm is unknown. Provider prefix tokens require
+both a complete actual outer owner and the real current app-server reader.
+Missing outer ownership or wire completion remains unknown, with original
+snapshots and missing obligations retained. No raw prefix becomes private input
+or judge authority.
+
+current_assessment.assess_task accepts only the current terminal audit
+capability. current_assessment.aggregate_study and
+current_caller_costs.aggregate_with_callers retain the original two calibration
+plus eight held-out tasks and all four arms. Caller joins use role learner,
+audit or publisher, and exact original CLI/plan/source/owner/process relations.
+They cannot introduce an unplanned task or replace a missing receipt.
+
+### Original identity and observation cost
+
+The first current submission reader mistakenly included each provider reader's
+new observed_readback_interval in the immutable original evidence binding.
+Two actual reads of the same unchanged original files therefore produced
+different submission hashes. That made independent publisher and terminal
+reconstruction impossible.
+
+The current reader now explicitly separates exactly two observation fields:
+observed_readback_interval and complete_bytes_read. Every source, wire, usage,
+original invocation/owner and physical-file identity remains in the original
+binding. The full actual provider capability and its complete observation are
+retained and rechecked, including the two cost fields. Unknown future fields are
+rejected. The producer and publisher record their own complete read-only
+observations, and terminal readback requires their original evidence projections
+to agree and their measured intervals to fit their actual original callers.
+Neither these nested observations nor a declared budget is added as a second
+copy of owner wall time.
+
+The unchanged cost algebra uses five normalized detail fields plus the
+inclusive input/output charge. All six original app-server counters, including
+totalTokens, remain in each complete original receipt and authenticated turn
+identity. The total is verified as inputTokens + outputTokens; detail counts
+are not charged again.
+
+### New development controls
+
+The audit-chain evidence subdirectory retains every attempted episode:
+
+- On exact source ab5a5320bd006a7d74aec4816885ef8a09ca70b3, the repeated-file-read
+  identity control failed as expected: the two complete observations had
+  different timestamps (one test, 0.033 seconds).
+- After separating original identity and observation costs, all thirty prior
+  controls plus five new provider-identity controls passed (35, 0.226 seconds).
+- The first complete-chain run had 42 passes and one error. A real original
+  owner wrote its canonical JSON with a final newline, while the new prefix
+  reader initially expected no newline. The reader now uses the original
+  named-file serialization; the unchanged supervisor is not modified.
+- After that correction, all 43 controls passed (0.638 seconds), including a
+  real current audit child refused before admission, its original actual
+  terminal readback, repeated-attempt rejection and proof that refused
+  publication left the complete stdin pipe unread.
+- A later new usage control initially asserted six normalized fields instead
+  of the existing five-field projection. That test failure is retained. The
+  corrected control verifies all six original counters in the complete retained
+  receipt, the five normalized fields, and the inclusive total relation.
+- The final 45-control episode passed in 0.690 seconds and additionally checks physical same-byte
+  replacement of a captured shared helper and unknown-cost preservation. Its
+  complete raw log, source pins and actual refused-owner originals are retained.
+
+These are development boundary controls. Provider protocol and parent/task
+records are explicitly neutral fixtures on real files. Actual short processes
+exercise only refusal/ownership/empty-stream boundaries. No current parent,
+successful private audit, native study comparison or NDU advantage is qualified.
+
+## Remaining execution and economic closure
+
+The current source interfaces for original audit launching, private publication,
+terminal custody, assessment, unknown prefixes and caller/whole-study cost
+joining are now present. Their full successful path still requires an actual
+joint qualified F/D/R parent, an externally committed unseen cohort, a tracked
+FROZEN profile and the originally authorized normal provider environment.
+Those inputs have not been fabricated or frozen by this change.
+
+Complete economics remain open until the actual shared-preparation intervals,
+external assessment/read-only caller endpoints, whole-study coverage inventory
+and final unobserved measurement/join tails are reconciled. The source controls
+do not substitute for those receipts. The historical coordinator is still a
+historical-profile entry point; current scheduling must use an explicit current
+adapter rather than relabel historical coordinator state.

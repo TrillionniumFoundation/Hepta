@@ -7,8 +7,8 @@ provider evidence or legacy admission capability is constructed.
 
 An original external owner must contain this entire producer in its existing
 180+3 interval. This module does not launch that owner, publish private input,
-authenticate a terminal audit or qualify a task/study result. Those downstream
-current-profile consumers remain separate obligations.
+authenticate a terminal audit or qualify a task/study result. The separate
+current launcher, terminal physical reader and assessment retain those duties.
 """
 from __future__ import annotations
 
@@ -216,6 +216,7 @@ def run_audit(*, plan_path, expected_plan_sha256, task_id, audit_id, owner_inter
         journal.run("setup", "read all four original closed submissions", close_originals)
         report["all_four_original_submissions_closed"] = True
         report["submissions_sha256"] = evidence.put(closed.binding)
+        report["submission_provider_observations"] = closed.provider_observations
         public = public_task(closed.public)
         plan_raw, _ = runner.read_regular(Path(plan_path), runner.LIMIT)
         plan = runner.validate_plan(plan_raw, expected_plan_sha256)
