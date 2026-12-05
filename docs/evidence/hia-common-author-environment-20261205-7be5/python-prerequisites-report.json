@@ -1,0 +1,136 @@
+{
+  "passed": true,
+  "pinned_versions": {
+    "attrs": "26.1.0",
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "packaging": "26.4",
+    "pip": "25.0.1",
+    "referencing": "0.37.0",
+    "rpds-py": "2026.9.1",
+    "setuptools": "78.1.1",
+    "typing_extensions": "4.16.0",
+    "wheel": "0.46.3"
+  },
+  "probe": {
+    "executable": "/home/qq/hia-release-7be5b2c0120d/native-install-venv-relocated-v1/bin/python3.12",
+    "packages": {
+      "attrs": "26.1.0",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "packaging": "26.4",
+      "pip": "25.0.1",
+      "referencing": "0.37.0",
+      "rpds-py": "2026.9.1",
+      "setuptools": "78.1.1",
+      "typing_extensions": "4.16.0",
+      "wheel": "0.46.3"
+    },
+    "prefix": "/home/qq/hia-release-7be5b2c0120d/native-install-venv-relocated-v1",
+    "python": "3.12.14 (main, Aug 13 2026, 02:47:42) [GCC 13.3.0]"
+  },
+  "python_executable": "/home/qq/hia-release-7be5b2c0120d/native-install-venv-relocated-v1/bin/python3.12",
+  "python_runtime_report": "/home/qq/hia-release-7be5b2c0120d/python-3.12.14-relocated-v2/report.json",
+  "python_runtime_report_sha256": "01da20367cab1b19eabd1ab707f47cfb7c1c220303df6f33dc7e01659f6398e9",
+  "qualification_performed": false,
+  "schema": "hia.exact-relocated-python-install-prerequisites.v1",
+  "started_unix_ns": 1796489594374957558,
+  "steps": [
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/python-3.12.14-relocated-v2/runtime/bin/python3.12",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "/home/qq/hia-release-7be5b2c0120d/native-install-venv-relocated-v1"
+      ],
+      "name": "venv",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/native-install-venv-relocated-v1/bin/python3.12",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "install",
+        "--no-input",
+        "--disable-pip-version-check",
+        "--no-deps",
+        "--report",
+        "/home/qq/hia-release-7be5b2c0120d/native-install-prerequisites-relocated-v1/pip-report.json",
+        "attrs==26.1.0",
+        "jsonschema==4.26.0",
+        "jsonschema-specifications==2025.9.1",
+        "packaging==26.4",
+        "pip==25.0.1",
+        "referencing==0.37.0",
+        "rpds-py==2026.9.1",
+        "setuptools==78.1.1",
+        "typing_extensions==4.16.0",
+        "wheel==0.46.3"
+      ],
+      "name": "install",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1993,
+        "sha256": "0f3118041e00c43d76683fcba9668c56c54f3a10c291b9e92119d03c2c94d681"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/native-install-venv-relocated-v1/bin/python3.12",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,json,importlib.metadata; expected={'attrs': '26.1.0', 'jsonschema': '4.26.0', 'jsonschema-specifications': '2025.9.1', 'packaging': '26.4', 'pip': '25.0.1', 'referencing': '0.37.0', 'rpds-py': '2026.9.1', 'setuptools': '78.1.1', 'typing_extensions': '4.16.0', 'wheel': '0.46.3'}; actual={k:importlib.metadata.version(k) for k in expected}; assert sys.version_info[:3]==(3,12,14); assert actual==expected; print(json.dumps({'python':sys.version,'executable':sys.executable,'prefix':sys.prefix,'packages':actual}))"
+      ],
+      "name": "probe",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 502,
+        "sha256": "e8e0e6058fffe625d6d6abccaf039a2fe08d5aeb83d94893fc1fff8d9e344e5f"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/native-install-venv-relocated-v1/bin/python3.12",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "freeze",
+        "--all"
+      ],
+      "name": "freeze",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 194,
+        "sha256": "16d2edded870ddb051e5a9d3641ff8eed46b944990d261c91293114aa4cd0b90"
+      }
+    }
+  ],
+  "venv": "/home/qq/hia-release-7be5b2c0120d/native-install-venv-relocated-v1"
+}

@@ -1,0 +1,174 @@
+{
+  "error": "Traceback (most recent call last):\n  File \"/home/qq/hia-release-7be5b2c0120d/prepare-common-source-v3.py\", line 134, in <module>\n    assert prep_rc==0 and capture_rc==0,(prep_rc,capture_rc)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (1, 0)\n",
+  "execution_umask": "0o022",
+  "historical_qualification_reused": false,
+  "initial_umask": "0o77",
+  "interpreter_evidence": "/home/qq/hia-release-7be5b2c0120d/python-3.12.14-official-v1/report.json",
+  "mode": "author",
+  "native_domain_before_author": {
+    "cleanup_seconds": 3,
+    "nodes": 479890,
+    "paths": 1910,
+    "phases": 60,
+    "work_seconds": 180
+  },
+  "outer_python": "3.12.14 (main, Aug 13 2026, 02:47:42) [GCC 13.3.0]",
+  "output": "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1",
+  "passed": false,
+  "python_executable": "/home/qq/hia-release-7be5b2c0120d/python-3.12.14-official-v1/runtime/bin/python3.12",
+  "requested_head": "bdf1e4e357fc051f9514582e2d67420f3a8ef19d",
+  "schema": "hia.common-source-native-preparation-orchestration.v1",
+  "source": "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source",
+  "source_derivation_only": true,
+  "source_identity": {
+    "head": "bdf1e4e357fc051f9514582e2d67420f3a8ef19d",
+    "tracked_status": "",
+    "tree": "c79c70658960baca45dfdca17556ec4d657b0edf"
+  },
+  "started_unix_ns": 1796488542807354810,
+  "steps": [
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/python-3.12.14-official-v1/runtime/bin/python3.12",
+        "-I",
+        "-B",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source/tools/capture_hia_front_word_c2_source_manifest.py",
+        "--authority-profile",
+        "inline-read-guarded-word-c2-1910",
+        "--source",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source",
+        "--expected-head",
+        "bdf1e4e357fc051f9514582e2d67420f3a8ef19d",
+        "--expected-tree",
+        "c79c70658960baca45dfdca17556ec4d657b0edf",
+        "--output",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source-input"
+      ],
+      "label": "source-input",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 301,
+        "sha256": "b6dbe51daa6b182a88d9bbcfd48ce92142501cc591cf0b6059d0105432a90acf"
+      },
+      "wall_ns": 1500535924
+    },
+    {
+      "argv": [
+        "/usr/bin/strace",
+        "-D",
+        "-f",
+        "--seccomp-bpf",
+        "-qq",
+        "-e",
+        "trace=execve,execveat",
+        "-o",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/trace-preflight.trace",
+        "/usr/bin/true"
+      ],
+      "label": "trace-preflight",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "wall_ns": 386190403
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/python-3.12.14-official-v1/runtime/bin/python3.12",
+        "-I",
+        "-B",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source/tools/hia_native_cold_preseed.py",
+        "--source",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source",
+        "--output",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/preseed",
+        "--root-receipt",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/original-roots/original-roots.json"
+      ],
+      "label": "preseed",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3110,
+        "sha256": "a386cc6edb4c1f73bc5cce14496b134ef02c127dd44c08ce756dd66e1873c510"
+      },
+      "wall_ns": 5207024549
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/python-3.12.14-official-v1/runtime/bin/python3.12",
+        "-I",
+        "-B",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source/tools/hia_native_front_word_c2_prepare.py",
+        "--frontend-vm-profile",
+        "inline-read-guarded-word-c2-v1",
+        "--source",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source",
+        "--base",
+        "bdf1e4e357fc051f9514582e2d67420f3a8ef19d",
+        "--preseed",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/preseed",
+        "--output",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/preparation"
+      ],
+      "label": "preparation",
+      "returncode": 1,
+      "stderr": {
+        "bytes": 614,
+        "sha256": "b4839570238030a1caf470759182fde8352425e23e21260710cf8dd907f6145c"
+      },
+      "stdout": {
+        "bytes": 292,
+        "sha256": "45e365221753476ee16ca789fc222fc3d352c96b834dcf3e50b82867307cf187"
+      },
+      "wall_ns": 74322649311
+    },
+    {
+      "argv": [
+        "/home/qq/hia-release-7be5b2c0120d/python-3.12.14-official-v1/runtime/bin/python3.12",
+        "-I",
+        "-B",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source/tools/capture_hia_native_preparation_products.py",
+        "--source",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source",
+        "--expected-head",
+        "bdf1e4e357fc051f9514582e2d67420f3a8ef19d",
+        "--preparation",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/preparation",
+        "--source-input",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/source-input",
+        "--output",
+        "/home/qq/hia-release-7be5b2c0120d/common-a-bdf1e4-author-022-v1/preparation-products"
+      ],
+      "label": "preparation-products",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4790,
+        "sha256": "bbe3105cbcfbbf24e0776cdaeea1da47c78052c77df77553622e0f07b071e939"
+      },
+      "wall_ns": 1662875567
+    }
+  ],
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false,
+  "workflow": {
+    "bytes": 30202,
+    "sha256": "8a68436c93568690577d44e597eeb267d052521ba509d5ceacc2774b3563fe6c"
+  }
+}
