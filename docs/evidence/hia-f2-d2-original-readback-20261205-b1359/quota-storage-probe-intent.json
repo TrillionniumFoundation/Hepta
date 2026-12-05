@@ -1,0 +1,21 @@
+{
+  "schema": "hepta.f2-d2-storage-probe-intent.v1",
+  "parent_job": "1a2437d0c42-e37d-c2fc",
+  "scope": "Read-only statvfs and this owned task directory metadata; no network/download/native.",
+  "request": {
+    "host": "rog",
+    "executable": "/usr/bin/python3",
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "import json,os,stat\nfrom pathlib import Path\nout={\"schema\":\"hepta.f2-d2-readonly-storage-probe.v1\",\"native_executions\":0,\"paths\":{}}\nfor name in (\"/tmp\",\"/home/qian-qi\",\"/dev/shm\",\"/tmp/hia-f2-d2-original-readback-20261204-b1359-rog-v1\"):\n    p=Path(name)\n    try:\n        s=p.stat(follow_symlinks=False); v=os.statvfs(p)\n        row={\"dev\":s.st_dev,\"ino\":s.st_ino,\"mode\":s.st_mode,\"uid\":s.st_uid,\"available_bytes\":v.f_bavail*v.f_frsize,\"free_inodes\":v.f_favail}\n        if name.endswith(\"-rog-v1\"):\n            row[\"owned_files\"]=[{\"name\":x.name,\"bytes\":x.lstat().st_size,\"mode\":x.lstat().st_mode} for x in p.iterdir()]\n        out[\"paths\"][name]=row\n    except OSError as e:\n        out[\"paths\"][name]={\"error\":type(e).__name__,\"errno\":e.errno}\nprint(json.dumps(out,sort_keys=True))\n"
+    ],
+    "cwd": "/tmp",
+    "idempotency_key": "hia-f2-d2-readback-storage-probe-b1359-rog-v1",
+    "timeout_seconds": 10,
+    "cpu_quota_percent": 20,
+    "memory_max_bytes": 134217728,
+    "nice": 19
+  }
+}

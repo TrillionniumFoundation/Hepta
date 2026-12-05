@@ -1,0 +1,206 @@
+{
+  "schema": "hepta.f2-d2-readback-original-owner-custody.v1",
+  "original_start_raw": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"-c\",\n      \"\\\"\\\"\\\"Read the two original F2 derivation artifacts without executing any member.\\n\\nA separate read-only episode. It never resumes or relabels the unconfirmed\\nlocal download. SHA256/CRC, all tar bytes and Git object identities are read;\\nunchanged F2 leaves are compared by their exact Git content addresses.\\n\\\"\\\"\\\"\\nimport base64\\nfrom hashlib import sha1, sha256\\nimport io\\nimport gzip\\nimport json\\nimport os\\nfrom pathlib import Path, PurePosixPath\\nimport resource\\nimport stat\\nimport struct\\nimport sys\\nimport tarfile\\nimport time\\nimport traceback\\nimport urllib.parse\\nimport urllib.request\\nimport zipfile\\n\\nHEAD = \\\"4783b6fae98d414f58b079385c32f7193c5d5c6f\\\"\\nTREE = \\\"c00bf22540d06794fedf8f81117a9ebb916d761a\\\"\\nRUN = 47445846910\\nJOB = 145434983611\\nARTIFACTS = {\\n    15901310768: (508635, \\\"95a2480e6c6b6b970e3679786569e78e5f26409c23d6d46844c309538f6fd2a7\\\"),\\n    15900521829: (61906685, \\\"b9192fc12ed42d98b000f6f3aac4b0986a2d59edcd9f49b89cbfc7dfb48f8115\\\"),\\n}\\nOBSERVER_ID = \\\"hia-f2-d2-original-readback-b1359-rog-v2\\\"\\nMAX_EXPANDED = 4 << 30\\nstarted = time.monotonic_ns()\\ndeadline = started + 180_000_000_000\\n\\n\\ndef check_time():\\n    if time.monotonic_ns() >= deadline:\\n        raise TimeoutError(\\\"fixed read-only artifact deadline\\\")\\n\\n\\ndef pin(raw):\\n    return {\\\"bytes\\\": len(raw), \\\"sha256\\\": sha256(raw).hexdigest(),\\n            \\\"git_blob\\\": sha1(b\\\"blob \\\" + str(len(raw)).encode() + b\\\"\\\\0\\\" + raw).hexdigest()}\\n\\n\\ndef strict_object(pairs):\\n    out = {}\\n    for key, value in pairs:\\n        if key in out:\\n            raise ValueError(\\\"duplicate JSON key\\\")\\n        out[key] = value\\n    return out\\n\\n\\ndef doc(raw):\\n    return json.loads(raw, object_pairs_hook=strict_object,\\n                      parse_constant=lambda x: (_ for _ in ()).throw(ValueError(\\\"nonfinite JSON\\\")))\\n\\n\\ndef encoded(value):\\n    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + \\\"\\\\n\\\").encode()\\n\\n\\ndef safe_member(name):\\n    path = PurePosixPath(name)\\n    assert name and not path.is_absolute() and \\\"..\\\" not in path.parts\\n    assert path.name != \\\"hia_current_native_agent_loaded.py\\\", \\\"excluded source\\\"\\n    assert str(path) == name.rstrip(\\\"/\\\")\\n    return path\\n\\n\\ndef tree_oid(tree):\\n    assert tree[\\\"truncated\\\"] is False\\n    rows = tree[\\\"tree\\\"]\\n    assert len(rows) == len({r[\\\"path\\\"] for r in rows})\\n    data = bytearray()\\n    for row in sorted(rows, key=lambda r: (r[\\\"path\\\"] + (\\\"/\\\" if r[\\\"type\\\"] == \\\"tree\\\" else \\\"\\\")).encode()):\\n        assert \\\"/\\\" not in row[\\\"path\\\"] and \\\"\\\\0\\\" not in row[\\\"path\\\"]\\n        mode = \\\"40000\\\" if row[\\\"type\\\"] == \\\"tree\\\" else row[\\\"mode\\\"]\\n        assert mode in (\\\"40000\\\", \\\"100644\\\", \\\"100755\\\", \\\"120000\\\")\\n        data.extend(mode.encode() + b\\\" \\\" + row[\\\"path\\\"].encode() + b\\\"\\\\0\\\" + bytes.fromhex(row[\\\"sha\\\"]))\\n    return sha1(b\\\"tree \\\" + str(len(data)).encode() + b\\\"\\\\0\\\" + data).hexdigest()\\n\\n\\ndef read_zip(item, wanted):\\n    check_time()\\n    artifact = item[\\\"metadata\\\"]\\n    aid = artifact[\\\"id\\\"]\\n    expected_size, expected_sha = ARTIFACTS[aid]\\n    assert artifact[\\\"size_in_bytes\\\"] == expected_size\\n    assert artifact[\\\"digest\\\"] == \\\"sha256:\\\" + expected_sha\\n    assert artifact[\\\"workflow_run\\\"][\\\"id\\\"] == RUN\\n    assert artifact[\\\"workflow_run\\\"][\\\"head_sha\\\"] == HEAD\\n    url = item[\\\"download_url\\\"]\\n    assert urllib.parse.urlsplit(url).scheme == \\\"https\\\"\\n    buffer = io.BytesIO()\\n    count, digest = 0, sha256()\\n    with urllib.request.urlopen(url, timeout=30) as response:\\n        response_identity = {key: response.headers.get(key) for key in (\\\"Content-Length\\\", \\\"ETag\\\", \\\"Last-Modified\\\")}\\n        while True:\\n            check_time()\\n            block = response.read(1 << 20)\\n            if not block:\\n                break\\n            count += len(block)\\n            assert count <= expected_size\\n            digest.update(block)\\n            buffer.write(block)\\n    assert count == expected_size and digest.hexdigest() == expected_sha\\n    print(json.dumps({\\\"stage\\\": \\\"whole_original_zip\\\", \\\"artifact\\\": aid,\\n                      \\\"bytes\\\": count, \\\"sha256\\\": digest.hexdigest()}), flush=True)\\n    rows, retained, total = [], {}, 0\\n    buffer.seek(0)\\n    with zipfile.ZipFile(buffer) as archive:\\n        infos = archive.infolist()\\n        assert len(infos) <= 20000 and len(infos) == len({i.filename for i in infos})\\n        for info in infos:\\n            safe_member(info.filename)\\n            assert not stat.S_ISLNK(info.external_attr >> 16)\\n        for info in infos:\\n            check_time()\\n            if info.is_dir():\\n                continue\\n            assert info.file_size <= 512 << 20\\n            total += info.file_size\\n            assert total <= MAX_EXPANDED\\n            keep = info.filename in wanted\\n            raw_parts, size, h = [], 0, sha256()\\n            with archive.open(info) as member:\\n                while True:\\n                    check_time()\\n                    block = member.read(1 << 20)\\n                    if not block:\\n                        break\\n                    h.update(block)\\n                    size += len(block)\\n                    if keep:\\n                        raw_parts.append(block)\\n            assert size == info.file_size\\n            row = {\\\"name\\\": info.filename, \\\"bytes\\\": size, \\\"sha256\\\": h.hexdigest(),\\n                   \\\"crc32\\\": info.CRC, \\\"compressed_bytes\\\": info.compress_size,\\n                   \\\"external_attr\\\": info.external_attr}\\n            rows.append(row)\\n            if keep:\\n                raw = b\\\"\\\".join(raw_parts)\\n                assert len(raw) <= 64 << 20\\n                retained[info.filename] = raw\\n    assert wanted <= retained.keys(), \\\"required original members absent\\\"\\n    view = buffer.getbuffer()\\n    assert len(view) == expected_size and sha256(view).hexdigest() == expected_sha\\n    view.release()\\n    buffer.close()\\n    report = {\\\"artifact\\\": aid, \\\"metadata\\\": artifact, \\\"archive\\\": {\\\"bytes\\\": count, \\\"sha256\\\": digest.hexdigest()},\\n              \\\"download_response_identity\\\": response_identity,\\n              \\\"capture_scope\\\": \\\"Private in-process complete byte buffer; whole SHA verified before and after all member reads. No filesystem physical identity is claimed.\\\",\\n              \\\"member_count\\\": len(rows), \\\"expanded_bytes\\\": total, \\\"members\\\": rows,\\n              \\\"all_members_complete_crc_and_sha256_read\\\": True}\\n    print(json.dumps({\\\"stage\\\": \\\"all_original_members\\\", \\\"artifact\\\": aid,\\n                      \\\"members\\\": len(rows), \\\"expanded_bytes\\\": total}), flush=True)\\n    return report, retained\\n\\ndef main():\\n    assert sys.platform == \\\"linux\\\"\\n    assert resource.getrusage(resource.RUSAGE_SELF).ru_maxrss < 200 * 1024\\n    resource.setrlimit(resource.RLIMIT_AS, (256 << 20, 256 << 20))\\n    resource.setrlimit(resource.RLIMIT_CPU, (60, 60))\\n    os.umask(0o077)\\n    raw_request = sys.stdin.buffer.read((1 << 20) + 1)\\n    assert 0 < len(raw_request) <= 1 << 20\\n    request = doc(raw_request)\\n    intent = request[\\\"intent\\\"]\\n    assert intent[\\\"head\\\"] == HEAD and intent[\\\"tree\\\"] == TREE\\n    assert intent[\\\"run\\\"] == RUN and intent[\\\"job\\\"] == JOB and intent[\\\"attempt\\\"] == 1\\n    assert intent[\\\"host\\\"] == \\\"rog\\\" and intent[\\\"observer_id\\\"] == OBSERVER_ID\\n    assert intent[\\\"output_channel\\\"] == \\\"durable_job_stdout\\\"\\n    assert intent[\\\"native_executions\\\"] == intent[\\\"model_calls\\\"] == 0\\n    args = Path(\\\"/proc/self/cmdline\\\").read_bytes().split(b\\\"\\\\0\\\")\\n    assert args.count(b\\\"-c\\\") == 1\\n    actual_code = args[args.index(b\\\"-c\\\") + 1]\\n    assert pin(actual_code)[\\\"git_blob\\\"] == intent[\\\"reader_git_blob\\\"]\\n    source = intent[\\\"source_tree_objects\\\"]\\n    assert source[\\\"\\\"][\\\"sha\\\"] == TREE\\n    for path, tree in source.items():\\n        assert tree_oid(tree) == tree[\\\"sha\\\"]\\n        if path:\\n            parent, _, name = path.rpartition(\\\"/\\\")\\n            ref = next(x for x in source[parent][\\\"tree\\\"] if x[\\\"path\\\"] == name)\\n            assert ref[\\\"sha\\\"] == tree[\\\"sha\\\"] and ref[\\\"type\\\"] == \\\"tree\\\"\\n    previous = intent[\\\"f2_original_leaves\\\"]\\n    expected = intent[\\\"original_log_manifest\\\"]\\n    assert expected[\\\"source\\\"] == {\\\"head\\\": HEAD, \\\"tree\\\": TREE, \\\"tracked_status\\\": \\\"\\\"}\\n    assert expected[\\\"github_run_id\\\"] == str(RUN) and expected[\\\"github_run_attempt\\\"] == \\\"1\\\"\\n    assert expected[\\\"source_derivation_only\\\"] is True\\n    assert expected[\\\"whole_cold_qualified\\\"] is False and expected[\\\"whole_native_delivery_qualified\\\"] is False\\n    assert len(expected[\\\"files\\\"]) == len(previous) == 13 and expected[\\\"files\\\"].keys() == previous.keys()\\n    for path, old in previous.items():\\n        parent, _, name = path.rpartition(\\\"/\\\")\\n        leaf = next(x for x in source[parent][\\\"tree\\\"] if x[\\\"path\\\"] == name)\\n        assert leaf == old\\n    items = {x[\\\"metadata\\\"][\\\"id\\\"]: x for x in request[\\\"artifacts\\\"]}\\n    assert set(items) == set(ARTIFACTS)\\n    delivery_report, delivery = read_zip(items[15901310768],\\n                                        {\\\"delivery.tar\\\", \\\"delivery-manifest.json\\\", \\\"ci-outcomes.json\\\"})\\n    manifest_raw = delivery[\\\"delivery-manifest.json\\\"]\\n    manifest = doc(manifest_raw)\\n    assert manifest == expected\\n    outcomes = doc(delivery[\\\"ci-outcomes.json\\\"])\\n    assert outcomes[\\\"expected_head\\\"] == HEAD and outcomes[\\\"source_derivation_only\\\"] is True\\n    assert outcomes[\\\"whole_cold_qualified\\\"] is False and outcomes[\\\"whole_native_delivery_qualified\\\"] is False\\n    assert all(x == {\\\"conclusion\\\": \\\"success\\\", \\\"outcome\\\": \\\"success\\\"} for x in outcomes[\\\"steps\\\"].values())\\n    tar_raw = delivery[\\\"delivery.tar\\\"]\\n    assert {k: pin(tar_raw)[k] for k in (\\\"bytes\\\", \\\"sha256\\\")} == manifest[\\\"archive\\\"]\\n    original_files, new_manifests = [], {}\\n    with tarfile.open(fileobj=io.BytesIO(tar_raw), mode=\\\"r:\\\") as archive:\\n        members = archive.getmembers()\\n        assert len(members) == 13 and len({m.name for m in members}) == 13\\n        assert {m.name for m in members} == set(manifest[\\\"files\\\"])\\n        for member in members:\\n            check_time()\\n            safe_member(member.name)\\n            assert member.isfile() and not member.issym() and not member.islnk()\\n            stream = archive.extractfile(member)\\n            assert stream is not None\\n            raw = stream.read()\\n            item = manifest[\\\"files\\\"][member.name]\\n            p = pin(raw)\\n            assert p == {k: item[k] for k in (\\\"bytes\\\", \\\"sha256\\\", \\\"git_blob\\\")}\\n            assert member.size == p[\\\"bytes\\\"] and member.mode == item[\\\"mode\\\"]\\n            assert item[\\\"git_mode\\\"] == (\\\"100755\\\" if member.mode & 0o111 else \\\"100644\\\")\\n            old = previous[member.name]\\n            identical = old[\\\"sha\\\"] == p[\\\"git_blob\\\"]\\n            assert old[\\\"mode\\\"] == item[\\\"git_mode\\\"]\\n            is_manifest = member.name.endswith(\\\"/manifest.json\\\")\\n            assert identical != is_manifest\\n            if is_manifest:\\n                raw.decode(\\\"utf-8\\\")\\n                new_manifests[member.name] = {\\\"content\\\": raw.decode(\\\"utf-8\\\"), **p}\\n            original_files.append({\\\"path\\\": member.name, **p, \\\"tar_mode\\\": member.mode,\\n                                   \\\"git_mode\\\": item[\\\"git_mode\\\"], \\\"f2_original_blob\\\": old[\\\"sha\\\"],\\n                                   \\\"unchanged_f2_git_content_address\\\": identical,\\n                                   \\\"independent_second_reference_byte_comparison\\\": False})\\n    assert len(new_manifests) == 2\\n    wanted = set(manifest[\\\"reports\\\"]) | {\\\"delivery-manifest.json\\\", \\\"ci-outcomes.json\\\"}\\n    evidence_report, evidence = read_zip(items[15900521829], wanted)\\n    assert evidence[\\\"delivery-manifest.json\\\"] == manifest_raw\\n    assert evidence[\\\"ci-outcomes.json\\\"] == delivery[\\\"ci-outcomes.json\\\"]\\n    reports = {}\\n    for name, expected_pin in manifest[\\\"reports\\\"].items():\\n        raw = evidence[name]\\n        assert {k: pin(raw)[k] for k in (\\\"bytes\\\", \\\"sha256\\\")} == expected_pin\\n        reports[name] = {\\\"pin\\\": pin(raw), \\\"original_member\\\": name,\\n                         \\\"complete_original_bytes_sha_verified\\\": True}\\n    check_time()\\n    result = {\\n        \\\"schema\\\": \\\"hepta.hia.f2-d2-original-artifact-readback.v1\\\",\\n        \\\"passed\\\": True, \\\"source_derivation_only\\\": True, \\\"whole_cold_qualified\\\": False,\\n        \\\"whole_native_delivery_qualified\\\": False, \\\"production_authority_changed\\\": False,\\n        \\\"head\\\": HEAD, \\\"tree\\\": TREE, \\\"run\\\": RUN, \\\"job\\\": JOB, \\\"attempt\\\": 1,\\n        \\\"original_job_log_git_blob\\\": intent[\\\"original_job_log_git_blob\\\"],\\n        \\\"reader\\\": pin(actual_code), \\\"intent\\\": pin(encoded(intent)), \\\"private_request_pin\\\": pin(raw_request),\\n        \\\"artifacts\\\": [{k: v for k, v in x.items() if k != \\\"members\\\"} for x in (delivery_report, evidence_report)], \\\"original_delivery_manifest\\\": manifest,\\n        \\\"original_delivery_manifest_bytes\\\": {\\\"content\\\": manifest_raw.decode(), **pin(manifest_raw)},\\n        \\\"original_ci_outcomes_bytes\\\": {\\\"content\\\": delivery[\\\"ci-outcomes.json\\\"].decode(), **pin(delivery[\\\"ci-outcomes.json\\\"])},\\n        \\\"delivery_tar\\\": pin(tar_raw), \\\"delivery_files\\\": original_files,\\n        \\\"new_manifests\\\": new_manifests, \\\"original_reports\\\": reports,\\n        \\\"all_13_tar_members_complete_byte_read\\\": True,\\n        \\\"unchanged_f2_git_content_addresses\\\": 11,\\n        \\\"changed_original_manifests\\\": 2,\\n        \\\"unchanged_comparison_scope\\\": \\\"Complete original tar bytes hashed to exact F2 Git tree OIDs; no second downloaded reference byte comparison is claimed.\\\",\\n        \\\"native_executions\\\": 0, \\\"model_calls\\\": 0, \\\"qualified_parent_created\\\": False,\\n        \\\"local_unconfirmed_download_replayed_or_relabelled\\\": False,\\n        \\\"product_cold_work_budget_ns\\\": 180_000_000_000,\\n        \\\"product_cold_cleanup_budget_ns\\\": 3_000_000_000,\\n        \\\"phase_workers\\\": 2, \\\"archive_workers\\\": 1,\\n        \\\"original_f2_native_timeout_preserved\\\": True,\\n        \\\"readonly_started_ns\\\": started, \\\"readonly_ended_ns\\\": time.monotonic_ns(),\\n        \\\"readonly_deadline_ns\\\": deadline,\\n        \\\"self_usage\\\": {\\\"user_seconds\\\": resource.getrusage(resource.RUSAGE_SELF).ru_utime,\\n                       \\\"system_seconds\\\": resource.getrusage(resource.RUSAGE_SELF).ru_stime,\\n                       \\\"maxrss_kib\\\": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss},\\n    }\\n    originals = {\\\"schema\\\": \\\"hepta.f2-d2-complete-original-reports.v1\\\",\\n                 \\\"head\\\": HEAD, \\\"tree\\\": TREE, \\\"run\\\": RUN, \\\"job\\\": JOB,\\n                 \\\"complete_artifact_readbacks\\\": [delivery_report, evidence_report],\\n                 \\\"original_reports\\\": {name: {\\\"content\\\": raw.decode(\\\"utf-8\\\"), **pin(raw)}\\n                                      for name, raw in evidence.items()},\\n                 \\\"original_delivery_manifest\\\": {\\\"content\\\": manifest_raw.decode(\\\"utf-8\\\"), **pin(manifest_raw)},\\n                 \\\"original_ci_outcomes\\\": {\\\"content\\\": delivery[\\\"ci-outcomes.json\\\"].decode(\\\"utf-8\\\"),\\n                                         **pin(delivery[\\\"ci-outcomes.json\\\"])},\\n                 \\\"new_manifests\\\": new_manifests}\\n    original_raw = encoded(originals)\\n    compressed = gzip.compress(original_raw, mtime=0)\\n    assert len(original_raw) <= 8 << 20 and len(compressed) <= 1 << 20\\n    result[\\\"complete_original_reports_payload\\\"] = {\\n        \\\"raw_json\\\": pin(original_raw), \\\"gzip\\\": pin(compressed),\\n        \\\"transport\\\": \\\"base64 in ORIGINAL_REPORTS_GZIP_BASE64 stdout record\\\"}\\n    result[\\\"output_files_created\\\"] = 0\\n    result[\\\"prior_readback_failed_job\\\"] = \\\"1a2437d0c42-e37d-c2fc\\\"\\n    result[\\\"storage_diagnostic\\\"] = {\\\"job\\\": \\\"1a2437f54a2-e37d-c333\\\",\\n                                   \\\"errno\\\": 122, \\\"message\\\": \\\"Disk quota exceeded\\\"}\\n    result[\\\"readonly_ended_ns\\\"] = time.monotonic_ns()\\n    result[\\\"self_usage\\\"] = {\\\"user_seconds\\\": resource.getrusage(resource.RUSAGE_SELF).ru_utime,\\n                            \\\"system_seconds\\\": resource.getrusage(resource.RUSAGE_SELF).ru_stime,\\n                            \\\"maxrss_kib\\\": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}\\n    check_time()\\n    result_raw = encoded(result)\\n    print(\\\"RESULT_PIN \\\" + json.dumps(pin(result_raw), sort_keys=True), flush=True)\\n    sys.stdout.buffer.write(b\\\"RESULT_BEGIN\\\\n\\\" + result_raw + b\\\"RESULT_END\\\\n\\\")\\n    sys.stdout.buffer.flush()\\n    print(\\\"ORIGINAL_REPORTS_GZIP_BASE64 \\\" + base64.b64encode(compressed).decode(\\\"ascii\\\"), flush=True)\\n    print(json.dumps({\\\"stage\\\": \\\"complete_original_readback\\\",\\n                      \\\"readonly_elapsed_ns\\\": result[\\\"readonly_ended_ns\\\"] - started,\\n                      \\\"native_executions\\\": 0, \\\"whole_cold_qualified\\\": False}), flush=True)\\n\\n\\ntry:\\n    main()\\nexcept BaseException as error:\\n    frames = traceback.extract_tb(error.__traceback__)\\n    print(json.dumps({\\\"stage\\\": \\\"original_artifact_readback_failed\\\", \\\"error_type\\\": type(error).__name__,\\n                      \\\"errno\\\": getattr(error, \\\"errno\\\", None),\\n                      \\\"frames\\\": [{\\\"function\\\": x.name, \\\"line\\\": x.lineno} for x in frames],\\n                      \\\"native_executions\\\": 0, \\\"whole_cold_qualified\\\": False}), flush=True)\\n    raise SystemExit(1)\\n\"\n    ],\n    \"created_unix_ms\": 1796429303761,\n    \"cwd\": \"/tmp\",\n    \"env_keys\": [],\n    \"executable\": \"/usr/bin/python3\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"rog\",\n    \"id\": \"1a24387cfd1-e37d-c421\",\n    \"idempotency_key\": \"hia-f2-d2-original-readback-b1359-rog-v3\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qian-qi/.local/state/hepta-runtime-mac-worker/jobs/1a24387cfd1-e37d-c421\",\n    \"request_digest\": \"1073a3060c05d87dc66d4ac02ce30586f724f5635b6b394c0e64eb73e6435eba\",\n    \"request_fingerprint\": 1185470373295413373,\n    \"ssh_target\": \"rog-ts\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a24387cfd1-e37d-c421\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a24387cfd1-e37d-c421\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}",
+  "original_terminal_status_raw": "{\n  \"at_unix_ms\": 1796429318201,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 0,\n  \"job_id\": \"1a24387cfd1-e37d-c421\",\n  \"launch_nonce\": \"68b0223f4453db07400869c4808122c6\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 0,\n      \"stored\": 0\n    },\n    \"stdout\": {\n      \"seen\": 543447,\n      \"stored\": 543447\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"succeeded\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}",
+  "original_stdout_git": "976f6d2e7c8e9d72b5c3af7ade52bbe17e3ecfb2",
+  "original_stdout_bytes": 543447,
+  "original_stderr_bytes": 0,
+  "original_result_git": "b2ad39fda9ad32285414a2d097760fdf1aa658be",
+  "result_pin": {
+    "bytes": 41753,
+    "git_blob": "b2ad39fda9ad32285414a2d097760fdf1aa658be",
+    "sha256": "cdf14cf60fa78b1f1097d3efd8ff8fcd71bc4950dd22c20431c1d86634b753f0"
+  },
+  "complete_read_cursors": [
+    {
+      "offset": 0,
+      "next_offset": 16384,
+      "eof": false
+    },
+    {
+      "offset": 16384,
+      "next_offset": 32768,
+      "eof": false
+    },
+    {
+      "offset": 32768,
+      "next_offset": 49152,
+      "eof": false
+    },
+    {
+      "offset": 49152,
+      "next_offset": 65536,
+      "eof": false
+    },
+    {
+      "offset": 65536,
+      "next_offset": 81920,
+      "eof": false
+    },
+    {
+      "offset": 81920,
+      "next_offset": 98304,
+      "eof": false
+    },
+    {
+      "offset": 98304,
+      "next_offset": 114688,
+      "eof": false
+    },
+    {
+      "offset": 114688,
+      "next_offset": 131072,
+      "eof": false
+    },
+    {
+      "offset": 131072,
+      "next_offset": 147456,
+      "eof": false
+    },
+    {
+      "offset": 147456,
+      "next_offset": 163840,
+      "eof": false
+    },
+    {
+      "offset": 163840,
+      "next_offset": 180224,
+      "eof": false
+    },
+    {
+      "offset": 180224,
+      "next_offset": 196608,
+      "eof": false
+    },
+    {
+      "offset": 196608,
+      "next_offset": 212992,
+      "eof": false
+    },
+    {
+      "offset": 212992,
+      "next_offset": 229376,
+      "eof": false
+    },
+    {
+      "offset": 229376,
+      "next_offset": 245760,
+      "eof": false
+    },
+    {
+      "offset": 245760,
+      "next_offset": 262144,
+      "eof": false
+    },
+    {
+      "offset": 262144,
+      "next_offset": 278528,
+      "eof": false
+    },
+    {
+      "offset": 278528,
+      "next_offset": 294912,
+      "eof": false
+    },
+    {
+      "offset": 294912,
+      "next_offset": 311296,
+      "eof": false
+    },
+    {
+      "offset": 311296,
+      "next_offset": 327680,
+      "eof": false
+    },
+    {
+      "offset": 327680,
+      "next_offset": 344064,
+      "eof": false
+    },
+    {
+      "offset": 344064,
+      "next_offset": 360448,
+      "eof": false
+    },
+    {
+      "offset": 360448,
+      "next_offset": 376832,
+      "eof": false
+    },
+    {
+      "offset": 376832,
+      "next_offset": 393216,
+      "eof": false
+    },
+    {
+      "offset": 393216,
+      "next_offset": 409600,
+      "eof": false
+    },
+    {
+      "offset": 409600,
+      "next_offset": 425984,
+      "eof": false
+    },
+    {
+      "offset": 425984,
+      "next_offset": 442368,
+      "eof": false
+    },
+    {
+      "offset": 442368,
+      "next_offset": 458752,
+      "eof": false
+    },
+    {
+      "offset": 458752,
+      "next_offset": 475136,
+      "eof": false
+    },
+    {
+      "offset": 475136,
+      "next_offset": 491520,
+      "eof": false
+    },
+    {
+      "offset": 491520,
+      "next_offset": 507904,
+      "eof": false
+    },
+    {
+      "offset": 507904,
+      "next_offset": 524288,
+      "eof": false
+    },
+    {
+      "offset": 524288,
+      "next_offset": 540672,
+      "eof": false
+    },
+    {
+      "offset": 540672,
+      "next_offset": 543447,
+      "eof": true
+    }
+  ],
+  "temporary_read_client_error": {
+    "offset": 327680,
+    "exception": "SyntaxError: Unexpected token 'r', response began remote hel",
+    "complete_error_response_was_not_retained": true,
+    "recovered_same_job_same_offset": true,
+    "no_execution_restarted": true
+  },
+  "original_source_and_intent": {
+    "reader_git": "2f01558e8ba2d25917e6a98f0614dabd51a63346",
+    "intent_git": "60dd3419fc36c080892e1a77c557a3f6bd3cfa7d"
+  },
+  "prior_failures_preserved": {
+    "quota_git": "f9ee48711c26cebe3f1bee9f34279e111dd95641",
+    "quota_diagnostic_git": "fff0667438c25df7ccb6907b41c13ba88bd34363",
+    "expired_handoff_git": "343960327d69c8f20c076eb76602316cbe4d59d8"
+  },
+  "native_executions": 0,
+  "whole_cold_qualified": false,
+  "total_economic_cost_complete": false,
+  "observer_scope": "Only this original artifact readback processor and its reported self usage; final stdout/remote supervisor and subsequent tool retrieval costs are not implied zero."
+}

@@ -1,0 +1,204 @@
+--- a/read_original_f2_v1.py
++++ b/read_original_f2_memory_v2.py
+@@ -7,6 +7,7 @@
+ import base64
+ from hashlib import sha1, sha256
+ import io
++import gzip
+ import json
+ import os
+ from pathlib import Path, PurePosixPath
+@@ -29,7 +30,7 @@
+     15901310768: (508635, "95a2480e6c6b6b970e3679786569e78e5f26409c23d6d46844c309538f6fd2a7"),
+     15900521829: (61906685, "b9192fc12ed42d98b000f6f3aac4b0986a2d59edcd9f49b89cbfc7dfb48f8115"),
+ }
++OBSERVER_ID = "hia-f2-d2-original-readback-b1359-rog-v2"
+-ROOT = Path("/tmp/hia-f2-d2-original-readback-20261204-b1359-rog-v1")
+ MAX_EXPANDED = 4 << 30
+ started = time.monotonic_ns()
+ deadline = started + 180_000_000_000
+@@ -63,23 +64,6 @@
+     return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + "\n").encode()
+ 
+ 
+-def write_new(path, raw, mode=0o400):
+-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+-    with path.open("xb") as target:
+-        target.write(raw)
+-        target.flush()
+-        os.fsync(target.fileno())
+-    path.chmod(mode)
+-
+-
+-def physical(path):
+-    s = path.stat(follow_symlinks=False)
+-    assert stat.S_ISREG(s.st_mode) and s.st_nlink == 1 and s.st_uid == os.getuid()
+-    return {"dev": s.st_dev, "ino": s.st_ino, "mode": s.st_mode, "uid": s.st_uid,
+-            "gid": s.st_gid, "nlink": s.st_nlink, "bytes": s.st_size,
+-            "mtime_ns": s.st_mtime_ns, "ctime_ns": s.st_ctime_ns}
+-
+-
+ def safe_member(name):
+     path = PurePosixPath(name)
+     assert name and not path.is_absolute() and ".." not in path.parts
+@@ -112,11 +96,9 @@
+     assert artifact["workflow_run"]["head_sha"] == HEAD
+     url = item["download_url"]
+     assert urllib.parse.urlsplit(url).scheme == "https"
++    buffer = io.BytesIO()
+-    directory = ROOT / str(aid)
+-    directory.mkdir(mode=0o700)
+-    target = directory / "ORIGINAL.zip"
+     count, digest = 0, sha256()
++    with urllib.request.urlopen(url, timeout=30) as response:
+-    with urllib.request.urlopen(url, timeout=30) as response, target.open("xb") as output:
+         response_identity = {key: response.headers.get(key) for key in ("Content-Length", "ETag", "Last-Modified")}
+         while True:
+             check_time()
+@@ -126,16 +108,13 @@
+             count += len(block)
+             assert count <= expected_size
+             digest.update(block)
++            buffer.write(block)
+-            output.write(block)
+-        output.flush()
+-        os.fsync(output.fileno())
+-    target.chmod(0o400)
+     assert count == expected_size and digest.hexdigest() == expected_sha
+-    before = physical(target)
+     print(json.dumps({"stage": "whole_original_zip", "artifact": aid,
+                       "bytes": count, "sha256": digest.hexdigest()}), flush=True)
+     rows, retained, total = [], {}, 0
++    buffer.seek(0)
++    with zipfile.ZipFile(buffer) as archive:
+-    with zipfile.ZipFile(target) as archive:
+         infos = archive.infolist()
+         assert len(infos) <= 20000 and len(infos) == len({i.filename for i in infos})
+         for info in infos:
+@@ -169,19 +148,20 @@
+                 raw = b"".join(raw_parts)
+                 assert len(raw) <= 64 << 20
+                 retained[info.filename] = raw
+-                write_new(directory / "members" / info.filename, raw)
+-    assert physical(target) == before
+     assert wanted <= retained.keys(), "required original members absent"
++    view = buffer.getbuffer()
++    assert len(view) == expected_size and sha256(view).hexdigest() == expected_sha
++    view.release()
++    buffer.close()
+     report = {"artifact": aid, "metadata": artifact, "archive": {"bytes": count, "sha256": digest.hexdigest()},
++              "download_response_identity": response_identity,
++              "capture_scope": "Private in-process complete byte buffer; whole SHA verified before and after all member reads. No filesystem physical identity is claimed.",
+-              "download_response_identity": response_identity, "physical_before_after": before,
+               "member_count": len(rows), "expanded_bytes": total, "members": rows,
+               "all_members_complete_crc_and_sha256_read": True}
+-    write_new(directory / "READBACK.json", encoded(report))
+     print(json.dumps({"stage": "all_original_members", "artifact": aid,
+                       "members": len(rows), "expanded_bytes": total}), flush=True)
+     return report, retained
+ 
+-
+ def main():
+     assert sys.platform == "linux"
+     assert resource.getrusage(resource.RUSAGE_SELF).ru_maxrss < 200 * 1024
+@@ -194,16 +174,13 @@
+     intent = request["intent"]
+     assert intent["head"] == HEAD and intent["tree"] == TREE
+     assert intent["run"] == RUN and intent["job"] == JOB and intent["attempt"] == 1
++    assert intent["host"] == "rog" and intent["observer_id"] == OBSERVER_ID
++    assert intent["output_channel"] == "durable_job_stdout"
+-    assert intent["host"] == "rog" and intent["output_directory"] == str(ROOT)
+     assert intent["native_executions"] == intent["model_calls"] == 0
+     args = Path("/proc/self/cmdline").read_bytes().split(b"\0")
+     assert args.count(b"-c") == 1
+     actual_code = args[args.index(b"-c") + 1]
+     assert pin(actual_code)["git_blob"] == intent["reader_git_blob"]
+-    ROOT.mkdir(mode=0o700, parents=False, exist_ok=False)
+-    write_new(ROOT / "REQUEST.private.json", raw_request, 0o600)
+-    write_new(ROOT / "reader.py", actual_code)
+-    write_new(ROOT / "INTENT.json", encoded(intent))
+     source = intent["source_tree_objects"]
+     assert source[""]["sha"] == TREE
+     for path, tree in source.items():
+@@ -261,7 +238,6 @@
+             if is_manifest:
+                 raw.decode("utf-8")
+                 new_manifests[member.name] = {"content": raw.decode("utf-8"), **p}
+-            write_new(ROOT / "delivery-members" / member.name, raw)
+             original_files.append({"path": member.name, **p, "tar_mode": member.mode,
+                                    "git_mode": item["git_mode"], "f2_original_blob": old["sha"],
+                                    "unchanged_f2_git_content_address": identical,
+@@ -275,7 +251,7 @@
+     for name, expected_pin in manifest["reports"].items():
+         raw = evidence[name]
+         assert {k: pin(raw)[k] for k in ("bytes", "sha256")} == expected_pin
++        reports[name] = {"pin": pin(raw), "original_member": name,
+-        reports[name] = {"pin": pin(raw), "path": str(ROOT / "15900521829/members" / name),
+                          "complete_original_bytes_sha_verified": True}
+     check_time()
+     result = {
+@@ -285,7 +261,7 @@
+         "head": HEAD, "tree": TREE, "run": RUN, "job": JOB, "attempt": 1,
+         "original_job_log_git_blob": intent["original_job_log_git_blob"],
+         "reader": pin(actual_code), "intent": pin(encoded(intent)), "private_request_pin": pin(raw_request),
++        "artifacts": [{k: v for k, v in x.items() if k != "members"} for x in (delivery_report, evidence_report)], "original_delivery_manifest": manifest,
+-        "artifacts": [delivery_report, evidence_report], "original_delivery_manifest": manifest,
+         "original_delivery_manifest_bytes": {"content": manifest_raw.decode(), **pin(manifest_raw)},
+         "original_ci_outcomes_bytes": {"content": delivery["ci-outcomes.json"].decode(), **pin(delivery["ci-outcomes.json"])},
+         "delivery_tar": pin(tar_raw), "delivery_files": original_files,
+@@ -306,10 +282,36 @@
+                        "system_seconds": resource.getrusage(resource.RUSAGE_SELF).ru_stime,
+                        "maxrss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss},
+     }
++    originals = {"schema": "hepta.f2-d2-complete-original-reports.v1",
++                 "head": HEAD, "tree": TREE, "run": RUN, "job": JOB,
++                 "complete_artifact_readbacks": [delivery_report, evidence_report],
++                 "original_reports": {name: {"content": raw.decode("utf-8"), **pin(raw)}
++                                      for name, raw in evidence.items()},
++                 "original_delivery_manifest": {"content": manifest_raw.decode("utf-8"), **pin(manifest_raw)},
++                 "original_ci_outcomes": {"content": delivery["ci-outcomes.json"].decode("utf-8"),
++                                         **pin(delivery["ci-outcomes.json"])},
++                 "new_manifests": new_manifests}
++    original_raw = encoded(originals)
++    compressed = gzip.compress(original_raw, mtime=0)
++    assert len(original_raw) <= 8 << 20 and len(compressed) <= 1 << 20
++    result["complete_original_reports_payload"] = {
++        "raw_json": pin(original_raw), "gzip": pin(compressed),
++        "transport": "base64 in ORIGINAL_REPORTS_GZIP_BASE64 stdout record"}
++    result["output_files_created"] = 0
++    result["prior_readback_failed_job"] = "1a2437d0c42-e37d-c2fc"
++    result["storage_diagnostic"] = {"job": "1a2437f54a2-e37d-c333",
++                                   "errno": 122, "message": "Disk quota exceeded"}
++    result["readonly_ended_ns"] = time.monotonic_ns()
++    result["self_usage"] = {"user_seconds": resource.getrusage(resource.RUSAGE_SELF).ru_utime,
++                            "system_seconds": resource.getrusage(resource.RUSAGE_SELF).ru_stime,
++                            "maxrss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
++    check_time()
+     result_raw = encoded(result)
++    print("RESULT_PIN " + json.dumps(pin(result_raw), sort_keys=True), flush=True)
++    sys.stdout.buffer.write(b"RESULT_BEGIN\n" + result_raw + b"RESULT_END\n")
++    sys.stdout.buffer.flush()
++    print("ORIGINAL_REPORTS_GZIP_BASE64 " + base64.b64encode(compressed).decode("ascii"), flush=True)
++    print(json.dumps({"stage": "complete_original_readback",
+-    write_new(ROOT / "RESULT.json", result_raw)
+-    print(json.dumps({"stage": "complete_original_readback", "result": pin(result_raw),
+-                      "path": str(ROOT / "RESULT.json"), "files": original_files,
+                       "readonly_elapsed_ns": result["readonly_ended_ns"] - started,
+                       "native_executions": 0, "whole_cold_qualified": False}), flush=True)
+ 
+@@ -317,12 +319,10 @@
+ try:
+     main()
+ except BaseException as error:
++    frames = traceback.extract_tb(error.__traceback__)
+-    if ROOT.exists():
+-        try:
+-            write_new(ROOT / "ERROR.private.txt", traceback.format_exc().encode(), 0o600)
+-        except BaseException:
+-            pass
+     print(json.dumps({"stage": "original_artifact_readback_failed", "error_type": type(error).__name__,
++                      "errno": getattr(error, "errno", None),
++                      "frames": [{"function": x.name, "line": x.lineno} for x in frames],
+                       "native_executions": 0, "whole_cold_qualified": False}), flush=True)
+     raise SystemExit(1)
+ 

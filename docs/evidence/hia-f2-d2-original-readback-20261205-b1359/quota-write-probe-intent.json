@@ -1,0 +1,22 @@
+{
+  "schema": "hepta.f2-d2-output-diagnostic-intent.v1",
+  "original_failed_job": "1a2437d0c42-e37d-c2fc",
+  "storage_probe_job": "1a2437e6263-e37d-c31d",
+  "scope": "Read same operator profile resource limits and one create-only 16-byte output probe in the verified task-owned directory; no artifact download or native execution.",
+  "request": {
+    "host": "rog",
+    "executable": "/usr/bin/python3",
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "import json,os,resource,stat\nfrom pathlib import Path\np=Path(\"/tmp/hia-f2-d2-original-readback-20261204-b1359-rog-v1\")\ns=p.stat(follow_symlinks=False)\nassert (s.st_dev,s.st_ino,s.st_uid,stat.S_IMODE(s.st_mode))==(51,6228846,os.getuid(),0o700)\nout={\"schema\":\"hepta.f2-d2-readonly-output-diagnostic.v1\",\"native_executions\":0,\"limits\":{}}\nfor name in (\"RLIMIT_AS\",\"RLIMIT_CPU\",\"RLIMIT_FSIZE\",\"RLIMIT_DATA\",\"RLIMIT_NOFILE\",\"RLIMIT_NPROC\"):\n    out[\"limits\"][name]=list(resource.getrlimit(getattr(resource,name)))\nresource.setrlimit(resource.RLIMIT_AS,(256<<20,256<<20))\nresource.setrlimit(resource.RLIMIT_CPU,(60,60))\ntarget=p/\"WRITE-DIAGNOSTIC.bin\"\nfd=None\ntry:\n    out[\"stage\"]=\"open\"\n    fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC|os.O_NOFOLLOW,0o600)\n    out[\"stage\"]=\"write\"\n    out[\"written\"]=os.write(fd,b\"readonly-output\\n\")\n    out[\"stage\"]=\"fsync\"\n    os.fsync(fd)\n    out[\"stage\"]=\"complete\"\nexcept OSError as e:\n    out[\"error\"]={\"type\":type(e).__name__,\"errno\":e.errno,\"message\":str(e)}\nfinally:\n    if fd is not None:\n        out[\"final_size\"]=os.fstat(fd).st_size\n        os.close(fd)\nprint(json.dumps(out,sort_keys=True))\n"
+    ],
+    "cwd": "/tmp",
+    "idempotency_key": "hia-f2-d2-output-error-diagnostic-b1359-rog-v1",
+    "timeout_seconds": 10,
+    "cpu_quota_percent": 20,
+    "memory_max_bytes": 268435456,
+    "nice": 19
+  }
+}
