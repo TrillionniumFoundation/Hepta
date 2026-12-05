@@ -1,0 +1,305 @@
+{
+  "schema": "hepta.hia.workspace-artifact-host-responsibility-source-audit.v2",
+  "scope": "read-only exact source relation and independent observer prototype; no native qualification",
+  "source_F": {
+    "commit": "4783b6fae98d414f58b079385c32f7193c5d5c6f",
+    "tree": "c00bf22540d06794fedf8f81117a9ebb916d761a"
+  },
+  "distribution_D": {
+    "commit": "5c3497f569949bc6ff2043a3bb0f25a5b00f226e",
+    "tree": "ff24da70108ed576e68c68a1d766f3e72bdb4839",
+    "actual_parent_qualified": false
+  },
+  "compared_source": {
+    "commit": "c3796719e1a57028d33ae3de28a67a39c14466d1",
+    "tree": "b12552eafd58fa5fe742761ad9228889cde56f2c"
+  },
+  "complete_bridge_relations": [
+    {
+      "path": "tools/compile_hia_core_workspace.py",
+      "git_blob": "6515c8fe0b478278254e9c0165295538c11037c8",
+      "mode": "100644",
+      "bytes": 9126,
+      "full_bytes_equal": true
+    },
+    {
+      "path": "tools/build_hia_core_workspace_pipeline.py",
+      "git_blob": "b6fd5e94c65d40c225b948ac20be25497fc502b7",
+      "mode": "100644",
+      "bytes": 7861,
+      "full_bytes_equal": true
+    },
+    {
+      "path": "hepta/hia_core_workspace_json_native.py",
+      "git_blob": "06ef2fd6cca55dd0695029c080d963947ba1b30a",
+      "mode": "100644",
+      "bytes": 3561,
+      "full_bytes_equal": true
+    },
+    {
+      "path": "hepta/hia_core_module_graph_native.py",
+      "git_blob": "4640f1775dd7d53e1951fba953d0edc8290df3c3",
+      "mode": "100644",
+      "bytes": 11356,
+      "full_bytes_equal": true
+    }
+  ],
+  "original_workspace_gate": {
+    "path": "tests/test_hia_core_workspace_pipeline.py",
+    "git_blob": "93a0439633e0e034fe8fdb41efb4086a75ec0510",
+    "bytes": 46933,
+    "original_total_three_module_suite_methods": 45,
+    "original_pipeline_methods": 21,
+    "actual_gate_in_this_work": false,
+    "project_modules": [
+      "app",
+      "sha_core",
+      "sha_helpers"
+    ],
+    "functions_per_module": [
+      1,
+      1,
+      4
+    ],
+    "original_modified_versions": [
+      8,
+      9
+    ],
+    "fresh_replay_processes": 5,
+    "requests_per_process": 11,
+    "words_per_digest": 4,
+    "native_original_compile_link_limits": {
+      "wall_seconds": 20,
+      "cpu_seconds": 10,
+      "address_space_bytes": 268435456
+    },
+    "original_host_functions_disabled": [
+      "json.loads for the original workspace payload",
+      "hepta.hia_core_workspace_json_native.link_workspace",
+      "hepta.hia_core_module_graph_native.link_workspace",
+      "hepta.hia_agent_assembly.render_assembly",
+      "hepta.hia_program.verify_program",
+      "hepta.hia_program_native.emit_program_machine"
+    ],
+    "remaining_payload_host_sites": [
+      "object Path.write_bytes",
+      "DSO Path.write_bytes",
+      "DSO Path.read_bytes plus hashlib SHA256",
+      "fresh replay DSO Path.read_bytes plus hashlib SHA256"
+    ],
+    "remaining_other_host_sites": [
+      "fixture authoring and independent expected SHA oracle before native phase",
+      "source/code/receipt evidence readback and hashing",
+      "active.json selection and saved request custody",
+      "sealed memfd transport and ctypes loading",
+      "test harness and process supervision"
+    ]
+  },
+  "release_roles": {
+    "table": {
+      "path": "examples/hia_bootstrap/release_member_sources.tsv",
+      "git_blob": "56ac9b1eeca4f2a0d32d3f075c7040b67e688df9",
+      "bytes": 26436
+    },
+    "selected": [
+      "hia-workspace-compile",
+      "hia-elf-link-direct-shared",
+      "hia-artifact"
+    ],
+    "artifact_payloads": [
+      "artifact_publication_policy.hepta",
+      "artifact_publication_packer.hepta",
+      "cold_sha256_stream.hepta"
+    ],
+    "same_package_member_count": 369,
+    "installation_controller_roles": 19,
+    "actual_installed_package_admitted_in_this_work": false
+  },
+  "native_store_original_sources": [
+    {
+      "path": "hepta/artifact_publication_native.py",
+      "git_blob": "accad46d7dafa65e12241d3f9bdba5d0eb0978d7",
+      "bytes": 17325
+    },
+    {
+      "path": "tools/generate_hia_artifact_publication.py",
+      "git_blob": "31d568170d05191c30cde16ad27bb4bc7f740587",
+      "bytes": 21833
+    },
+    {
+      "path": "tools/hia_artifact_publication_syscalls.S",
+      "git_blob": "4930a33114642bf3538c89b7fdbf66f91ef90302",
+      "bytes": 18977
+    },
+    {
+      "path": "hepta/hia_artifact_delivery_protocol.py",
+      "git_blob": "2f450cb977a3f80be4e86acd1129f509d3c04084",
+      "bytes": 5239
+    },
+    {
+      "path": "hepta/hia_artifact_delivery.py",
+      "git_blob": "599c703886e1832bb3ed001a0d92db0128365fcf",
+      "bytes": 7240
+    }
+  ],
+  "native_store_contract": {
+    "quota_bytes": 67108864,
+    "operations": [
+      "store-hash",
+      "store-put",
+      "store-get"
+    ],
+    "input": "fixed source-bound private entry: 16-byte nonce then original stdin; store-get consumes the nonce and exact lowercase 64-hex argv key",
+    "output": "store-put/hash exact typed sha256+bytes JSON; get complete payload; all require original 128-byte HIA acknowledgement and closed original owner",
+    "publication": [
+      "HIA full SHA",
+      "descriptor-rooted root with original owner/mode checks",
+      "random O_EXCL private staging",
+      "complete write and file fsync",
+      "complete byte/inode readback",
+      "linkat no replacement",
+      "existing same-digest full-byte dedup",
+      "directory fsync",
+      "only original owned-inode cleanup",
+      "no success receipt on unconfirmed delivery"
+    ],
+    "filesystem_nlink_one_claim": false,
+    "private_entry_is_original_declared_ABI": true,
+    "unknown": "retain original call identity, effects, receipts and costs; block later calls; never retry an unknown",
+    "namespace_SQL_journal_and_selection_replaced": false
+  },
+  "prototype": {
+    "transport": {
+      "path": "tools/hia_workspace_artifact_transport.py",
+      "git_blob": "e954b008907ae3822a130b8a32ba449d1a2f1510",
+      "bytes": 24681,
+      "sha256": "dd6ec47484625a44edca76b1d89899422a7cc124d90389c70ac17bb225b2f3a0"
+    },
+    "profile": {
+      "path": "tools/hia_workspace_artifact_profile.py",
+      "git_blob": "42edd05f45095389b5b1faec5ee8006b05817680",
+      "bytes": 28117,
+      "sha256": "0c818b673df29087081ffd9cab9a15ff44397cf13ab489a1a33cf7ee658eb5dc"
+    },
+    "tests": {
+      "path": "tests/test_hia_workspace_artifact_profile.py",
+      "git_blob": "ae544bc1ba0568e5f797459410329dc3feb858a1",
+      "bytes": 28498,
+      "sha256": "673503a25c18f7d7743377c3a0c9838fc20588113d960859d5315df7715dc9ff"
+    },
+    "planned_commands": {
+      "native_compile_link": 4,
+      "native_hash_put_dedup_get": 16,
+      "fresh_saved_request_replays": 5,
+      "mismatched_key_refusal_before_load": 1,
+      "total": 26
+    },
+    "aggregate": "only remaining interval of the actual live original 1800+3 owner; no new 1800",
+    "independent_caller_terminal_readback_required": true,
+    "qualified_parent_issued_by_prototype": false,
+    "product_source_or_native_authority_modified": false,
+    "original_observer_or_tests_modified": false
+  },
+  "actual_controls": {
+    "job": "1a243b9cef0-e37d-c882",
+    "host": "mac",
+    "request_digest": "7d12863b44e2ed3ac9364792b55c258ef9ef6808822a73aaa20f8aec4ef4a7f0",
+    "status": "succeeded",
+    "exit_code": 0,
+    "timeout_seconds": 60,
+    "timed_out": false,
+    "output_complete": true,
+    "output_durable": true,
+    "tests": 25,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "unittest_seconds": 0.539,
+    "full_stdout_bytes": 4323,
+    "full_stderr_bytes": 10672,
+    "source_full_bytes_physical_unchanged": true,
+    "all_original_24_method_bodies_unchanged": true,
+    "actual_native_commands": 0,
+    "actual_original45_executions": 0,
+    "model_calls": 0,
+    "synthetic_protocol_and_owner_rows_not_native_receipts": true
+  },
+  "qualification": {
+    "source_review_only": true,
+    "actual_extra_case_executed": false,
+    "whole_native_delivery_qualified": false,
+    "physical_mapping_or_sandbox_claim": false
+  },
+  "android_original_stage": {
+    "job_id": "1a2436b480f-e37d-c17a",
+    "status": "UNKNOWN",
+    "replayed": false
+  },
+  "historical_controls": {
+    "job": "1a243ab1077-e37d-c799",
+    "host": "mac",
+    "request_digest": "d85990dfcff516a5057523f688eaa4030044cc4425cf91f4d1a320365987289a",
+    "status": "succeeded",
+    "exit_code": 0,
+    "timeout_seconds": 60,
+    "timed_out": false,
+    "output_complete": true,
+    "tests": 24,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "unittest_seconds": 0.492,
+    "full_stdout_bytes": 3004,
+    "full_stderr_bytes": 4663,
+    "source_full_bytes_physical_unchanged": true,
+    "actual_native_commands": 0,
+    "actual_original45_executions": 0,
+    "model_calls": 0,
+    "synthetic_protocol_rows_not_native_receipts": true
+  },
+  "trace_review": {
+    "finding": "The first prototype did not observe execveat, clone3, open or openat2.",
+    "old_transport": "f375026811f6cc4e22690b85a2d327b328650fa6",
+    "actual_old_control": {
+      "tests": 1,
+      "failures": 5,
+      "errors": 0,
+      "skips": 0
+    },
+    "production_exact_changes": [
+      {
+        "before": "trace=execve,openat,clone,fork,vfork",
+        "after": "trace=execve,execveat,open,openat,openat2,clone,clone3,fork,vfork"
+      },
+      {
+        "before": "and all(x not in trace_raw for x in (b\"openat(\", b\"clone(\", b\"fork(\", b\"vfork(\")),",
+        "after": "and all(x not in trace_raw for x in (b\"execveat(\", b\"open(\", b\"openat(\", b\"openat2(\",\n                                                          b\"clone(\", b\"clone3(\", b\"fork(\", b\"vfork(\")),"
+      }
+    ],
+    "whole_forward_inverse": true,
+    "original_45_methods_not_modified": true,
+    "new_profile_trace_syscalls": [
+      "execve",
+      "execveat",
+      "open",
+      "openat",
+      "openat2",
+      "clone",
+      "clone3",
+      "fork",
+      "vfork"
+    ],
+    "remaining_one_execve_only": true
+  },
+  "evidence": {
+    "initial_source_audit": "8647c9530531acc48fc39bfcc1e1a8047c8827b8",
+    "initial_request": "4aa5b330ea67b8fba3eb6e6f68c130277734819c",
+    "initial_result": "aad178d4d0138ca16e72321f9ac97e222fecdce3",
+    "initial_stderr": "2e045a9bd776db59c7bd75f874c54d64733dcd32",
+    "initial_original_job": "3f4346e608b40c8e37989cbd8f0e8688d56c0633",
+    "trace_request": "04609609291390c67489982de31b8598c8db2d88",
+    "trace_result": "fb4ffc0a21d457e7e55200926afd70aae489f9f5",
+    "trace_stderr": "2e884d0905c0addb277ba60f0cc666c787bc1e68",
+    "trace_original_job": "049afa4a65efc1a2dbd8d23cd3654baf2a5f8ec8"
+  }
+}
