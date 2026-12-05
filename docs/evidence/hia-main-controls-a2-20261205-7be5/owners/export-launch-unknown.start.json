@@ -1,0 +1,35 @@
+{
+  "audit_recorded": true,
+  "job": {
+    "args": [
+      "-c",
+      "import hashlib,json,pathlib,subprocess,sys,time\nroot=pathlib.Path('/home/qq/hia-main-controls-7be5-20261205/source');base=root.parent\ngit=lambda *a:subprocess.check_output(['/usr/bin/git','-C',str(root),*a],timeout=20)\nnames=git('diff','--name-only','HEAD').decode().splitlines();files={}\nfor name in names:\n path=root/name;before=path.stat();raw=path.read_bytes();assert path.stat()==before;files[name]=raw.decode()\nraw=(json.dumps({'base':'f015e336b20b7a9f3c007fae892e4a7c4984fdaf','files':files},sort_keys=True,ensure_ascii=False)+'\\n').encode()\n(base/'PUBLIC-SOURCE-PACK-v1.json').write_bytes(raw)\npatch=git('diff','--no-ext-diff','HEAD');(base/'PUBLIC-SOURCE-PATCH-v1.diff').write_bytes(patch)\nprint(json.dumps({'files':len(files),'paths':names,'source_pack':{'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()},'patch':{'bytes':len(patch),'sha256':hashlib.sha256(patch).hexdigest()}},sort_keys=True))\n"
+    ],
+    "created_unix_ms": 1796492727226,
+    "cwd": "/tmp",
+    "env_keys": [],
+    "executable": "/usr/bin/python3",
+    "execution_mode": "operator",
+    "host": "ai395",
+    "id": "1a2474f93ba-e37d-10ef9",
+    "idempotency_key": "p0-main-control-complete-source-patch-export-7be5-20261205-v1",
+    "launch_error": "Remote launch outcome unavailable",
+    "launch_state": "launch_unknown",
+    "remote_job_dir": "/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a2474f93ba-e37d-10ef9",
+    "request_digest": "1dc5a4200f62068a3b0c915befcf10583d6e1c5867e7c2e2e2b839170d2f9a6a",
+    "request_fingerprint": 2145301255115900554,
+    "ssh_target": "ai395-lan",
+    "system_jobctl": false,
+    "unit": "hepta-runtime-job-1a2474f93ba-e37d-10ef9"
+  },
+  "launch": {
+    "automatic_retry": false,
+    "job_id": "1a2474f93ba-e37d-10ef9",
+    "outcome": "unknown",
+    "reconcile_via": "process_status",
+    "state": "launch_unknown",
+    "status_authoritative": false
+  },
+  "local_record_pending": false,
+  "reused": false
+}
