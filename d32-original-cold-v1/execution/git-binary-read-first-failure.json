@@ -1,0 +1,14 @@
+{
+  "schema": "hepta.data.reader.git-binary-response-correction.v1",
+  "first_attempt": {
+    "endpoint": "GET /git/blobs/1e0f18c8ee244e40ebb9a8709d331f9f72c953b1",
+    "reader_expected": "base64 JSON",
+    "actual": {
+      "error": "HTTPError: 400: GitHub Fetch only accepts UTF-8 text. (Response: None)",
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "outcome": "reader rejected; original raw unaffected"
+  },
+  "successor": "Use github_fetch_file encoding base64 against exact created data commit, compare complete original H base64.",
+  "native_executed": false
+}

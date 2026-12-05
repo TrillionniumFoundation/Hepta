@@ -1,0 +1,2948 @@
+{
+  "artifact_id": 15913627917,
+  "completed_records": 237466,
+  "full_phase_summary": {
+    "bytes": 194016,
+    "git_blob": "3316666ab7120f573fe6064026dd74440defd71a",
+    "sha256": "04c3886c88bafe194f853053a6fdb65d28970ba67e7f3b23c51b3c368e2d8715"
+  },
+  "full_trace": {
+    "bytes": 5649949,
+    "git_blob": "8db45dfb991a545d4614a42efab97374321169f8",
+    "sha256": "6714255a7c3bd30a91aba9426debc5bf8fdae1f380298f0a21125dd294b1371b"
+  },
+  "full_trace_lines": 54279,
+  "native_executed": false,
+  "observations": [
+    "Both scalar plans have all 23768 complete records, every status zero, no partial record or pending original plan node.",
+    "Original scalar driver PID24453 exits naturally0; modified scalar PID24452 receives SIGTERM from the cold master after its last child PID29428 has exited0.",
+    "Neither scalar archive exists in the complete original ZIP inventory; no master.receipt exists.",
+    "The last887/938 scalar process requests use the global clamped deadline. Their true construction timestamps are not encoded; the last unclamped process end must not be called the final case completion time.",
+    "The original trace selects exec calls and signals without timestamps and does not record fsync/pread/pwrite or SHA program counters. It supports order/PID relations, not tail wall-time attribution.",
+    "Original scalar driver exit0 implies its source terminal fsync, stream-SHA finalize, independent full-journal SHA equality and64B success output returned successfully. It does not imply the master had collected or archived it.",
+    "Modified scalar complete journal proves all nodes/serialized chunks were present; it does not locate the interrupt within dispatch, fsync, whole-journal SHA, comparison or success output."
+  ],
+  "original_full_zip": {
+    "bytes": 230935262,
+    "git_blob": "8a7d4e099f0f2a29ae7daf5633cf506d8b078205",
+    "sha256": "f906882988b3919a4a7716fa6b6161bc5ccb35d6803c596e3a4739fdfd7eebfc"
+  },
+  "original_gate_reclassified": false,
+  "original_job": 145533384133,
+  "original_owner": {
+    "all32_original_words": [
+      3544423407124826440,
+      2,
+      4454,
+      4446,
+      280274305323,
+      460274305323,
+      180,
+      3000000000,
+      4455,
+      18446744073709551607,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      9,
+      0,
+      3,
+      460280066596,
+      463280066596,
+      0,
+      1,
+      460323508131,
+      0,
+      4096,
+      16384,
+      65536,
+      1,
+      0,
+      0,
+      0
+    ],
+    "child_count": 3,
+    "children": [
+      {
+        "flags": 3,
+        "parent_pid": 4454,
+        "pgrp": 4446,
+        "pid": 4455,
+        "sid": 4446,
+        "start_ticks": 28354
+      },
+      {
+        "flags": 3,
+        "parent_pid": 4454,
+        "pgrp": 4446,
+        "pid": 24452,
+        "sid": 4446,
+        "start_ticks": 43024
+      },
+      {
+        "flags": 2,
+        "parent_pid": 4454,
+        "pgrp": 4446,
+        "pid": 24453,
+        "sid": 4446,
+        "start_ticks": 43027
+      }
+    ],
+    "cleanup_deadline_ns": 463280066596,
+    "cleanup_elapsed_ns": 43441535,
+    "cleanup_seconds": 3.0,
+    "cleanup_start_ns": 460280066596,
+    "deadline_ns": 460274305323,
+    "event_count": 9,
+    "events": [
+      {
+        "a": 0,
+        "b": 0,
+        "kind": 1,
+        "pid": 4455,
+        "time_ns": 283542111117
+      },
+      {
+        "a": 28354,
+        "b": 4446,
+        "kind": 2,
+        "pid": 4455,
+        "time_ns": 460280071475
+      },
+      {
+        "a": 28354,
+        "b": 9,
+        "kind": 4,
+        "pid": 4455,
+        "time_ns": 460280071475
+      },
+      {
+        "a": 43024,
+        "b": 4446,
+        "kind": 2,
+        "pid": 24452,
+        "time_ns": 460297635814
+      },
+      {
+        "a": 43024,
+        "b": 9,
+        "kind": 4,
+        "pid": 24452,
+        "time_ns": 460297635814
+      },
+      {
+        "a": 43027,
+        "b": 4446,
+        "kind": 2,
+        "pid": 24453,
+        "time_ns": 460297635814
+      },
+      {
+        "a": 28354,
+        "b": 18446744073709551607,
+        "kind": 5,
+        "pid": 4455,
+        "time_ns": 460297635814
+      },
+      {
+        "a": 43027,
+        "b": 0,
+        "kind": 5,
+        "pid": 24453,
+        "time_ns": 460297635814
+      },
+      {
+        "a": 43024,
+        "b": 18446744073709551601,
+        "kind": 5,
+        "pid": 24452,
+        "time_ns": 460314272737
+      }
+    ],
+    "every_pid_start_identity_has_terminal_reap": true,
+    "final_children_absent": true,
+    "final_echild_observed": true,
+    "leader_exit": -9,
+    "leader_exit_observed_before_cleanup": false,
+    "leader_pid": 4455,
+    "leader_reaped_in_cleanup": true,
+    "nested_elapsed_ns": 180005761273,
+    "receipt": {
+      "bytes": 760,
+      "git_blob": "9cf9eb50c445b557905b7f64f96967e386771b33",
+      "sha256": "81a3e8d3408649d2fa9bb15e384ce360dc8281bcc2d9072909ce6baa0e6ee426"
+    },
+    "report_ns": 460323508131,
+    "start_ns": 280274305323,
+    "status": 2,
+    "status_meaning": "qualification-timeout",
+    "timed_out": true,
+    "work_seconds": 180
+  },
+  "original_run": 47475355294,
+  "phase_count": 26,
+  "phases": [
+    {
+      "clamped_calls": 0,
+      "complete_records": 3394,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 31928,
+          "pid": 19377,
+          "raw": "19377 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 19377,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 32645,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=19377, si_uid=1001, si_status=0, si_utime=356 /* 3.56 s */, si_stime=50 /* 0.50 s */} ---",
+          "raw_si_stime": 50,
+          "raw_si_utime": 356,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.50",
+          "strace_si_utime_seconds_annotation": "3.56"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 19377,
+      "first_unclamped_request_start_ns": 372799982991,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 12111661,
+        "git_blob": "cce3edd44f8c51c5ee394a0b04b6d2df7ba0880e",
+        "sha256": "f5a68b0f40408b6950ec53291c52b4494ce30a425ba7f57ccce0e57254523af6"
+      },
+      "last_process": {
+        "child_pid": 19738,
+        "elapsed_ns": 1757908,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "10eef2744a6db7ac41b6a7977723e95f58be9e83",
+          "sha256": "069fad9e0ab2e298cd611435069238df34a1e03e459591a4155795f6c906b9c5"
+        },
+        "request_construction_time_ns": 398162214554,
+        "request_pid": 19377,
+        "request_pin": {
+          "bytes": 247,
+          "git_blob": "b00282186815b8191e9a6932f206390da76e03f2",
+          "sha256": "6a39ef01b78c176d90b7098950a2e86f1ede66f00c661729c893b7ddd40a0b66"
+        },
+        "sequence": 3370
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 32642,
+          "pid": 19738,
+          "raw": "19738 execveat(7, \"\", [\"child\"], 0x7f5620412280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 19738,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 32643,
+          "pid": 19737,
+          "raw": "19737 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=19738, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 19737,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 32644,
+          "pid": 19377,
+          "raw": "19377 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=19737, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 398163972462,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "base",
+      "phase_report": {
+        "bytes": 6131,
+        "git_blob": "2326e801ebf8aea0295ec6a2e77e819804843cee",
+        "sha256": "3b6a10184184a762ea61692ad27b6acb9cc47c8562944e96583165acfda84336"
+      },
+      "planned_records": 3394,
+      "process_calls": 179,
+      "status_counts": {
+        "0": 3394
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 21771158765,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 938,
+      "complete_records": 23768,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 43425,
+          "pid": 24452,
+          "raw": "24452 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 24452,
+          "code": "CLD_KILLED",
+          "kind": "child_signal",
+          "line": 54276,
+          "pid": 4454,
+          "raw": "4454  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=24452, si_uid=1001, si_status=SIGTERM, si_utime=1397 /* 13.97 s */, si_stime=205 /* 2.05 s */} ---",
+          "raw_si_stime": 205,
+          "raw_si_utime": 1397,
+          "status": "SIGTERM",
+          "strace_si_stime_seconds_annotation": "2.05",
+          "strace_si_utime_seconds_annotation": "13.97"
+        }
+      ],
+      "driver_observed_term_events": [
+        {
+          "kind": "term_signal",
+          "line": 54271,
+          "pid": 24452,
+          "raw": "24452 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=4455, si_uid=1001} ---",
+          "sender": 4455
+        },
+        {
+          "kind": "killed",
+          "line": 54275,
+          "pid": 24452,
+          "raw": "24452 +++ killed by SIGTERM +++",
+          "signal": "SIGTERM"
+        }
+      ],
+      "driver_pid_from_every_original_request": 24452,
+      "first_unclamped_request_start_ns": 431490933423,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 40989496,
+        "git_blob": "20de2593802aad7a6ee214ad9e2090786d132cae",
+        "sha256": "5470b2bcb4988d26786a6a298f5d0964218ef13badc1df702946b8101c3a0435"
+      },
+      "last_process": {
+        "child_pid": 29428,
+        "elapsed_ns": 1354311,
+        "global_deadline_clamped": true,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "dbbc4141df832f5f904947db9725912cc290be7b",
+          "sha256": "4e3baaa0a55fa3d14fa229d58c59e52513b52a066999c696eaa3b20a1d35f261"
+        },
+        "request_construction_time_ns": null,
+        "request_pid": 24452,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "52bebfce125505d97f799986ddaeebd7be91d0af",
+          "sha256": "171580719adcc795dc73292dd5ba82d234e5c8af0db6613d5b98102285dcd125"
+        },
+        "sequence": 23752
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 54267,
+          "pid": 29428,
+          "raw": "29428 execveat(13, \"\", [\"child\"], 0x7f4ebdeae280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 29428,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 54268,
+          "pid": 29427,
+          "raw": "29427 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=29428, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 29427,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 54269,
+          "pid": 24452,
+          "raw": "24452 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=29427, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 440268699004,
+      "original_archive_present": false,
+      "partial_decoded_record": null,
+      "phase": "modified-scalar-casts",
+      "phase_report": {
+        "bytes": 5773,
+        "git_blob": "12376d98b3599e062c1294ba027b2ad20a2b389b",
+        "sha256": "9b9b18ff8c2e7ddbea1d1ee1f8e1e7795c9b2a3cc695c02feeac69ed15850488"
+      },
+      "planned_records": 23768,
+      "process_calls": 1242,
+      "status_counts": {
+        "0": 23768
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 12724413693,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 22544,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 32648,
+          "pid": 19740,
+          "raw": "19740 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 19740,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 43423,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=19740, si_uid=1001, si_status=0, si_utime=1257 /* 12.57 s */, si_stime=187 /* 1.87 s */} ---",
+          "raw_si_stime": 187,
+          "raw_si_utime": 1257,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "1.87",
+          "strace_si_utime_seconds_annotation": "12.57"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 19740,
+      "first_unclamped_request_start_ns": 404044765283,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 47819640,
+        "git_blob": "3780755751b4e141df9b4c7a9656d6f6d65414cf",
+        "sha256": "3b4eb0f082dd5580e21a980fe5ab1e7f83882657f70a144c71df9acc82e191d3"
+      },
+      "last_process": {
+        "child_pid": 24447,
+        "elapsed_ns": 1877507,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "e976487463a5959b9ea0d0dfd6436d2d836d083b",
+          "sha256": "7fb6b88ce77e2c3851349fcd24202bd366de44a9d576f939263aaae4985fb916"
+        },
+        "request_construction_time_ns": 428809170209,
+        "request_pid": 19740,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "04989b7bc56bd70eea0c9363677a9fe5eb8322eb",
+          "sha256": "72e045db6f03041690455315511522ab2d60200eccfef8c1106c3551dfc1f10b"
+        },
+        "sequence": 22531
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 43416,
+          "pid": 24447,
+          "raw": "24447 execveat(13, \"\", [\"child\"], 0x7f0dda42d280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 24447,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 43418,
+          "pid": 24446,
+          "raw": "24446 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=24447, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 24446,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 43419,
+          "pid": 19740,
+          "raw": "19740 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=24446, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 428811047716,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "modified-signed",
+      "phase_report": {
+        "bytes": 5924,
+        "git_blob": "8d9632e0c8d7de4cbcf29ecd59cfe3dcda03e545",
+        "sha256": "595978d027b085721d9cd4b741e03c0ccb64176edf1549da2e92a7925b288dbb"
+      },
+      "planned_records": 22544,
+      "process_calls": 1176,
+      "status_counts": {
+        "0": 22544
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 11701753396,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 887,
+      "complete_records": 23768,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 43427,
+          "pid": 24453,
+          "raw": "24453 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 24453,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 54270,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=24453, si_uid=1001, si_status=0, si_utime=1417 /* 14.17 s */, si_stime=206 /* 2.06 s */} ---",
+          "raw_si_stime": 206,
+          "raw_si_utime": 1417,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "2.06",
+          "strace_si_utime_seconds_annotation": "14.17"
+        },
+        {
+          "child": 24453,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 54273,
+          "pid": 4454,
+          "raw": "4454  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=24453, si_uid=1001, si_status=0, si_utime=1417 /* 14.17 s */, si_stime=206 /* 2.06 s */} ---",
+          "raw_si_stime": 206,
+          "raw_si_utime": 1417,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "2.06",
+          "strace_si_utime_seconds_annotation": "14.17"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 24453,
+      "first_unclamped_request_start_ns": 431052328912,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 41013653,
+        "git_blob": "c26bc16f4e1aadcc742950e87218bb4d223429ae",
+        "sha256": "e0b1064330af84309d38e4132a451754b12c42101fea24e6af339e20930552f2"
+      },
+      "last_process": {
+        "child_pid": 29160,
+        "elapsed_ns": 3330371,
+        "global_deadline_clamped": true,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "118951da169116ad08f366c1982568c47852e35f",
+          "sha256": "e705b87f89e2d66fcd03d2879b26ab9943c9c1c20875b0614de59a7fecb3df3e"
+        },
+        "request_construction_time_ns": null,
+        "request_pid": 24453,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "50961f7af87f4111a716bc1911cd287031f7c2c6",
+          "sha256": "a77b06a2c2a0e81e284f840b70430da36e734784597f1913aebd4809f22748c4"
+        },
+        "sequence": 23752
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 53626,
+          "pid": 29160,
+          "raw": "29160 execveat(13, \"\", [\"child\"], 0x7fa4559b7280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 29160,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 53627,
+          "pid": 29159,
+          "raw": "29159 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=29160, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 29159,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 53628,
+          "pid": 24453,
+          "raw": "24453 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=29159, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 440248853907,
+      "original_archive_present": false,
+      "partial_decoded_record": null,
+      "phase": "original-scalar-casts",
+      "phase_report": {
+        "bytes": 5773,
+        "git_blob": "9df30dd2e1d1e21370e01524852f4d03f88beb19",
+        "sha256": "94a9fe39932411f30f2c47af22d6537aac94f5ac0f187d26959e3fef3d98dcb7"
+      },
+      "planned_records": 23768,
+      "process_calls": 1242,
+      "status_counts": {
+        "0": 23768
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 12398274589,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 22544,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 32649,
+          "pid": 19741,
+          "raw": "19741 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 19741,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 43426,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=19741, si_uid=1001, si_status=0, si_utime=1254 /* 12.54 s */, si_stime=193 /* 1.93 s */} ---",
+          "raw_si_stime": 193,
+          "raw_si_utime": 1254,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "1.93",
+          "strace_si_utime_seconds_annotation": "12.54"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 19741,
+      "first_unclamped_request_start_ns": 404037059070,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 47856947,
+        "git_blob": "cb80183b39a2b259ae3300ff4c862854e1aa6882",
+        "sha256": "678c66f341730783dafcb2be7aa0bdc5dabc6dc6d3e71a9e1214a82bf33c397d"
+      },
+      "last_process": {
+        "child_pid": 24449,
+        "elapsed_ns": 1951594,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "ca435d8c257e8c16f34564db1e2874012faf2630",
+          "sha256": "91e61829e262892d30f6c97e516f13d1dd37a96657c7c15a9ffef74236098e06"
+        },
+        "request_construction_time_ns": 428810701556,
+        "request_pid": 19741,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "c5da86cdfd52e2771a6b697c4a5b936786091ac5",
+          "sha256": "c2c6034233464a242224bf7b282c3cbfafd3f8dac3923cdb016184b4f26c8668"
+        },
+        "sequence": 22531
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 43420,
+          "pid": 24449,
+          "raw": "24449 execveat(13, \"\", [\"child\"], 0x7f40a3a0b280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 24449,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 43421,
+          "pid": 24448,
+          "raw": "24448 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=24449, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 24448,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 43422,
+          "pid": 19741,
+          "raw": "19741 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=24448, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 428812653150,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "original-signed",
+      "phase_report": {
+        "bytes": 5924,
+        "git_blob": "c22de45841697b1d302325d85c7f1b92f15e8380",
+        "sha256": "146d5ec4a924ffe24a477acff942106735a4d42c41865a0b2f953445d58377dd"
+      },
+      "planned_records": 22544,
+      "process_calls": 1176,
+      "status_counts": {
+        "0": 22544
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 11728099371,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 575,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 26355,
+          "pid": 16654,
+          "raw": "16654 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 16654,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 30321,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16654, si_uid=1001, si_status=0, si_utime=25 /* 0.25 s */, si_stime=2 /* 0.02 s */} ---",
+          "raw_si_stime": 2,
+          "raw_si_utime": 25,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.02",
+          "strace_si_utime_seconds_annotation": "0.25"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 16654,
+      "first_unclamped_request_start_ns": 364780819435,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 953542,
+        "git_blob": "a1369c36e048998746dbeb25ce0a994d48e04aa6",
+        "sha256": "547c8412abfe9ac694c108b5196729175b5aab67eb79090d3cd2ddcdcccb11a3"
+      },
+      "last_process": {
+        "child_pid": 18604,
+        "elapsed_ns": 1250879,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "57e738987b3033f306948fa69c96f0c454e9385b",
+          "sha256": "dcac964528378a4d97e3b8de2face77e0ed5169a6442c97c1645b12720d81bc3"
+        },
+        "request_construction_time_ns": 370472855783,
+        "request_pid": 16654,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "4434190a9a36bc3455b6eca960b74962fe85708d",
+          "sha256": "1ac72dc4138240163104cc809abc68fdd2d31420ded04bf273b20986cb2adee4"
+        },
+        "sequence": 535
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 30260,
+          "pid": 18604,
+          "raw": "18604 execveat(11, \"\", [\"child\"], 0x7f3d9ca41280 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>"
+        },
+        {
+          "child": 18604,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 30264,
+          "pid": 18602,
+          "raw": "18602 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18604, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 18602,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 30266,
+          "pid": 16654,
+          "raw": "16654 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18602, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 370474106662,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-allocator",
+      "phase_report": {
+        "bytes": 5888,
+        "git_blob": "6cd331d2e593750d7a36c9da5999fd9f8f63ad3c",
+        "sha256": "0be16564b10af5d1a2f3f3b694dc530fb2150727c91c33f1220c2e03a0c2d25d"
+      },
+      "planned_records": 575,
+      "process_calls": 35,
+      "status_counts": {
+        "0": 575
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 5557287404,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 5518,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 26347,
+          "pid": 16651,
+          "raw": "16651 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 16651,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 27934,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16651, si_uid=1001, si_status=0, si_utime=79 /* 0.79 s */, si_stime=16 /* 0.16 s */} ---",
+          "raw_si_stime": 16,
+          "raw_si_utime": 79,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.16",
+          "strace_si_utime_seconds_annotation": "0.79"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 16651,
+      "first_unclamped_request_start_ns": 364901938373,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 2838625,
+        "git_blob": "e36ec12ecbd3ebdf3eb5b7c9b43062506637ed70",
+        "sha256": "503f43696fb07e31a544fd05a44515e97e2d8637414f3c2b652989463cd6e18d"
+      },
+      "last_process": {
+        "child_pid": 17440,
+        "elapsed_ns": 1225171,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "93960c0fd50e8a4c6d59d61b016d30ec8138f27b",
+          "sha256": "12bceb0e88404763b57dbc45f8159ba33a142eea999aaa484acd598e167bd100"
+        },
+        "request_construction_time_ns": 367014204278,
+        "request_pid": 16651,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "9e268de6b5576cc62ba906f04aa2a9cf9a5623af",
+          "sha256": "2ee40c4db50f81d1a13dbfe80c94527211bd6050e8af7bc5697e5c327f4301e0"
+        },
+        "sequence": 5502
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 27931,
+          "pid": 17440,
+          "raw": "17440 execveat(11, \"\", [\"child\"], 0x7f949d74b280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 17440,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 27932,
+          "pid": 17439,
+          "raw": "17439 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17440, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 17439,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 27933,
+          "pid": 16651,
+          "raw": "16651 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17439, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 367015429449,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-bulk",
+      "phase_report": {
+        "bytes": 5819,
+        "git_blob": "98435973155a764d2faec054824e06d9654ff661",
+        "sha256": "017ab4808f48249ad6ec35ed916c0369c430d0f2d811100f25b4cec044fef03e"
+      },
+      "planned_records": 5518,
+      "process_calls": 358,
+      "status_counts": {
+        "0": 5518
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 1361815349,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 501,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 1786,
+          "pid": 4457,
+          "raw": "4457  execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 4457,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 5101,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4457, si_uid=1001, si_status=0, si_utime=168 /* 1.68 s */, si_stime=8 /* 0.08 s */} ---",
+          "raw_si_stime": 8,
+          "raw_si_utime": 168,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.08",
+          "strace_si_utime_seconds_annotation": "1.68"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 4457,
+      "first_unclamped_request_start_ns": 287643165743,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 6430191,
+        "git_blob": "05f4d25368f5b3683976b681b6c7d3d8891a285a",
+        "sha256": "ae2644c688c60da63818ef938db746e04dc1df325b6ce598ec6c9889305e5523"
+      },
+      "last_process": {
+        "child_pid": 6117,
+        "elapsed_ns": 1303096,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "0412d3ef2b3da971ead9b352a4a268109b12a708",
+          "sha256": "1eda41f7c5d051d8f584e00cdf8c077958c1932a52ec3e5b9369f18a295c86a2"
+        },
+        "request_construction_time_ns": 305014291572,
+        "request_pid": 4457,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "a814946d517ceed12ec491e67f81a3bc04bee0db",
+          "sha256": "53590a693249539342c15da7a2dc9dad406db6b5f9c7aae975ecdcc0889aec7e"
+        },
+        "sequence": 473
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 5098,
+          "pid": 6117,
+          "raw": "6117  execveat(11, \"\", [\"child\"], 0x7ff11a0e4280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 6117,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 5099,
+          "pid": 6116,
+          "raw": "6116  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=6117, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 6116,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 5100,
+          "pid": 4457,
+          "raw": "4457  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=6116, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 305015594668,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-capacity",
+      "phase_report": {
+        "bytes": 5930,
+        "git_blob": "a21b918ee7027e76ae3a3e0afd1c9d5dae8c7e07",
+        "sha256": "27dbaaf769d63a9dc3fea0590c623826c153285e34751d307882d22d6403f181"
+      },
+      "planned_records": 501,
+      "process_calls": 30,
+      "status_counts": {
+        "0": 501
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 16572320448,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 1653,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 25939,
+          "pid": 16447,
+          "raw": "16447 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 16447,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 26345,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16447, si_uid=1001, si_status=0, si_utime=51 /* 0.51 s */, si_stime=5 /* 0.05 s */} ---",
+          "raw_si_stime": 5,
+          "raw_si_utime": 51,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.05",
+          "strace_si_utime_seconds_annotation": "0.51"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 16447,
+      "first_unclamped_request_start_ns": 362880724456,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 2147817,
+        "git_blob": "0ecb75af2ca9f41d3a5421b6286acafb2c95e370",
+        "sha256": "68755debb540e66bccda40273bca6d867f3a5e95733e83e9c531696f421673b2"
+      },
+      "last_process": {
+        "child_pid": 16649,
+        "elapsed_ns": 1105709,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "7c963c99734219824f144951e06ef9f77d72b895",
+          "sha256": "2268518a631c5c66fd393a6b97bb38975b8675101d14e723dbd73ac37a005077"
+        },
+        "request_construction_time_ns": 364429265666,
+        "request_pid": 16447,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "3f40a34066fc307cfd68fa1cd37a722dc4fb8800",
+          "sha256": "b39b1a0531bfa1c09b78b50f3ab1a133e4ff2342a652f877b2167fa4c906f1cf"
+        },
+        "sequence": 1617
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 26342,
+          "pid": 16649,
+          "raw": "16649 execveat(11, \"\", [\"child\"], 0x7f7f5b82b280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 16649,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 26343,
+          "pid": 16648,
+          "raw": "16648 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16649, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 16648,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 26344,
+          "pid": 16447,
+          "raw": "16447 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16648, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 364430371375,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-cfg",
+      "phase_report": {
+        "bytes": 5940,
+        "git_blob": "c81163c04545a2f0696ec40931c7235da6285690",
+        "sha256": "a585ec0c5a36399c5bdba2880152382799f995b5bf69cf305318f837b11576c6"
+      },
+      "planned_records": 1653,
+      "process_calls": 99,
+      "status_counts": {
+        "0": 1653
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 1275901112,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 5554,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 20426,
+          "pid": 13740,
+          "raw": "13740 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 13740,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 25661,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13740, si_uid=1001, si_status=0, si_utime=63 /* 0.63 s */, si_stime=17 /* 0.17 s */} ---",
+          "raw_si_stime": 17,
+          "raw_si_utime": 63,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.17",
+          "strace_si_utime_seconds_annotation": "0.63"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 13740,
+      "first_unclamped_request_start_ns": 347187216087,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 2085048,
+        "git_blob": "bfd3c4eab27be86b03d92de6690f4529eb182139",
+        "sha256": "9ac0c34b08cbd649f8ec4b50d376409a0be01440eed91cbbb9412fb63fbb7fb7"
+      },
+      "last_process": {
+        "child_pid": 16269,
+        "elapsed_ns": 1100628,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "43c61409ad8660b24e05f5d9dac47634fe07baca",
+          "sha256": "d6bc416fb18f771f53ff70a0aa45ae8bebfbd98861cc8a6b684e4baba9ba7ab0"
+        },
+        "request_construction_time_ns": 360306109678,
+        "request_pid": 13740,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "3b218c5aa7da860cbefeeec392e36532d634e2b1",
+          "sha256": "f0b175e35c94bd0965c6b8cb7de5a6abfea1f781c0b4f9224bb2688afca7aba0"
+        },
+        "sequence": 5517
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 25578,
+          "pid": 16269,
+          "raw": "16269 execveat(11, \"\", [\"child\"], 0x7ff50ae13280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 16269,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 25579,
+          "pid": 16268,
+          "raw": "16268 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16269, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 16268,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 25580,
+          "pid": 13740,
+          "raw": "13740 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16268, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 360307210306,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-chain",
+      "phase_report": {
+        "bytes": 7395,
+        "git_blob": "491a7baa3aacd4b767dd2fa990bdaf831f2046a1",
+        "sha256": "29a2758b84b0696339738556f4aede1aa02d35ca91a3a517219834ee6ac14353"
+      },
+      "planned_records": 5554,
+      "process_calls": 345,
+      "status_counts": {
+        "0": 5554
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 12342951529,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 309,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 16348,
+          "pid": 11697,
+          "raw": "11697 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 11697,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 20438,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=11697, si_uid=1001, si_status=0, si_utime=49 /* 0.49 s */, si_stime=2 /* 0.02 s */} ---",
+          "raw_si_stime": 2,
+          "raw_si_utime": 49,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.02",
+          "strace_si_utime_seconds_annotation": "0.49"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 11697,
+      "first_unclamped_request_start_ns": 337920492082,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 1209704,
+        "git_blob": "7cbf0684f6bd7d609156ebdbbf88dfd5a0b97de6",
+        "sha256": "41f08eae298d52ce36114a930095905918b6a654972d45b9dc9ff36b3e9501b5"
+      },
+      "last_process": {
+        "child_pid": 13744,
+        "elapsed_ns": 2516046,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "8c303fb31ba512af3dfc42d73b0c1c7c9ee155e9",
+          "sha256": "5e918b91f818716929805d8f1c7a7d7e907f6b28d6404901c2f69399d6767018"
+        },
+        "request_construction_time_ns": 347148143115,
+        "request_pid": 11697,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "e2489e68ab551fb69f2be21eed3569fbe8cac492",
+          "sha256": "c56b0b517a8cc327a3bf34ef4601d240b4aa36b9ae7ed336efc20af33374cd34"
+        },
+        "sequence": 274
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 20434,
+          "pid": 13744,
+          "raw": "13744 execveat(10, \"\", [\"child\"], 0x7fe065484280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 13744,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 20435,
+          "pid": 13743,
+          "raw": "13743 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13744, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 13743,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 20436,
+          "pid": 11697,
+          "raw": "11697 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13743, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 347150659161,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-cli",
+      "phase_report": {
+        "bytes": 5744,
+        "git_blob": "b98898a7d82ab1999d0b919337a0eec270d1a6c8",
+        "sha256": "9f9d06d8758467bf4743f76315a9619030456ea8048d87254d7441f6b8a9ffef"
+      },
+      "planned_records": 309,
+      "process_calls": 19,
+      "status_counts": {
+        "0": 309
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 9056366114,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 504,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 25667,
+          "pid": 16313,
+          "raw": "16313 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 16313,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 25937,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16313, si_uid=1001, si_status=0, si_utime=35 /* 0.35 s */, si_stime=2 /* 0.02 s */} ---",
+          "raw_si_stime": 2,
+          "raw_si_utime": 35,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.02",
+          "strace_si_utime_seconds_annotation": "0.35"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 16313,
+      "first_unclamped_request_start_ns": 360557058792,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 1696308,
+        "git_blob": "db3e6135ef7ddbb8ce52f4b0b4729a90418ed037",
+        "sha256": "8951f4402e8973ee2c0260b51375ac2a7c6f3d539e04b90e1df33235987c7f2e"
+      },
+      "last_process": {
+        "child_pid": 16440,
+        "elapsed_ns": 91777067,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "0c844de7e6bc827e587a4eff793435722631439b",
+          "sha256": "83b0b70a7ba2d501ca7b79a9fa7e37cdeddc712e9a712eb7e9d86807491126db"
+        },
+        "request_construction_time_ns": 362434299477,
+        "request_pid": 16313,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "45599e8758435e189e47b67a7bac632766a8dbdd",
+          "sha256": "90b44ae2058740a3e5f6e2b01e7e8104560c3358dacdd97ca0617220ba5846ac"
+        },
+        "sequence": 488
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 25926,
+          "pid": 16440,
+          "raw": "16440 execveat(25, \"\", [\"child\"], 0x7f29700b2280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 16440,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 25927,
+          "pid": 16439,
+          "raw": "16439 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16440, si_uid=1001, si_status=0, si_utime=9 /* 0.09 s */, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 9,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": "0.09"
+        },
+        {
+          "child": 16439,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 25928,
+          "pid": 16313,
+          "raw": "16313 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16439, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 362526076544,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-core",
+      "phase_report": {
+        "bytes": 5882,
+        "git_blob": "c6eefc1d936d8b82d2dce9c374cbf137124fcfff",
+        "sha256": "81da46c36870d559d385e97ac751ee2d204780c9a7823cfd5385ebc7635b67da"
+      },
+      "planned_records": 504,
+      "process_calls": 33,
+      "status_counts": {
+        "0": 504
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 1783351482,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 12302,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 20802,
+          "pid": 13929,
+          "raw": "13929 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 13929,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 23760,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13929, si_uid=1001, si_status=0, si_utime=113 /* 1.13 s */, si_stime=38 /* 0.38 s */} ---",
+          "raw_si_stime": 38,
+          "raw_si_utime": 113,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.38",
+          "strace_si_utime_seconds_annotation": "1.13"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 13929,
+      "first_unclamped_request_start_ns": 354131430286,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 4178022,
+        "git_blob": "41e23642778adae22155afe8810d03d0f3d21a9b",
+        "sha256": "c8d5305ab0efbd419471ab68f4302ad7a328fc1a1c6fef23740da8dbc9f52d26"
+      },
+      "last_process": {
+        "child_pid": 15407,
+        "elapsed_ns": 1189447,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "64397ab00cdf00f4f3814e722257294ebf887e47",
+          "sha256": "c2854bdc7fb8f2ddc24e388898162c4087dc50b466543c929e797ae2c2488dda"
+        },
+        "request_construction_time_ns": 357978202032,
+        "request_pid": 13929,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "3e58deffc216ba421a1a7e328d0703d10cb466a8",
+          "sha256": "4bb7bf8ff90d827b506f196cb0ecb17996693bd8a04f9e6ef8dcbba918d55b1e"
+        },
+        "sequence": 12266
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 23757,
+          "pid": 15407,
+          "raw": "15407 execveat(11, \"\", [\"child\"], 0x7fba3098c280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 15407,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 23758,
+          "pid": 15406,
+          "raw": "15406 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=15407, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 15406,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 23759,
+          "pid": 13929,
+          "raw": "13929 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=15406, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 357979391479,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-effects",
+      "phase_report": {
+        "bytes": 5987,
+        "git_blob": "2c773566ac8526c1648237a718f7cb588e68ea03",
+        "sha256": "6913b490e7b19ae428c5d3cbed01e681dd36f823b9d8cf4cb6c0ead22c047179"
+      },
+      "planned_records": 12302,
+      "process_calls": 729,
+      "status_counts": {
+        "0": 12302
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 2415159553,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 1368,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 31105,
+          "pid": 18997,
+          "raw": "18997 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 18997,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 31924,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18997, si_uid=1001, si_status=0, si_utime=42 /* 0.42 s */, si_stime=5 /* 0.05 s */} ---",
+          "raw_si_stime": 5,
+          "raw_si_utime": 42,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.05",
+          "strace_si_utime_seconds_annotation": "0.42"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 18997,
+      "first_unclamped_request_start_ns": 371604507711,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 1207236,
+        "git_blob": "bff3aa93fa21fc754fb95cd656ebef84fcac1467",
+        "sha256": "1fd5ff1317fa8a961694f203eb2bbbc1afca143f6e2d0bee7742d385e4b1af53"
+      },
+      "last_process": {
+        "child_pid": 19375,
+        "elapsed_ns": 1097603,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "d2207d57412300c6d287f30814cd42840b58266b",
+          "sha256": "fd4c922465796d679a2c2c6388a1a8ddcd74d4563072254daab61bf39984823b"
+        },
+        "request_construction_time_ns": 371934974597,
+        "request_pid": 18997,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "72743217757517680e5205fc6d35343684297eb9",
+          "sha256": "19562910d6c845e93ca8a3e8d944a507a8d9fbee6c5dba8f1b3fedeba4c50beb"
+        },
+        "sequence": 1343
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 31921,
+          "pid": 19375,
+          "raw": "19375 execveat(11, \"\", [\"child\"], 0x7fe4b8328280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 19375,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 31922,
+          "pid": 19374,
+          "raw": "19374 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=19375, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 19374,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 31923,
+          "pid": 18997,
+          "raw": "18997 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=19374, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 371936072200,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-explicit-traps",
+      "phase_report": {
+        "bytes": 5932,
+        "git_blob": "19b80ccb7719523f2a662006d842f4ec21b8e461",
+        "sha256": "9f30d95cc25df8aae87f49a66d4d59ae948ef23601543a027f496a996b36f14e"
+      },
+      "planned_records": 1368,
+      "process_calls": 88,
+      "status_counts": {
+        "0": 1368
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 150575473,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 19310,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 16352,
+          "pid": 11698,
+          "raw": "11698 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 11698,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 20424,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=11698, si_uid=1001, si_status=0, si_utime=187 /* 1.87 s */, si_stime=62 /* 0.62 s */} ---",
+          "raw_si_stime": 62,
+          "raw_si_utime": 187,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.62",
+          "strace_si_utime_seconds_annotation": "1.87"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 11698,
+      "first_unclamped_request_start_ns": 338117901860,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 6754582,
+        "git_blob": "826af7dd54ceed5cc440792286531efbcf23f527",
+        "sha256": "a22b7d0821044782684dc2a01811b2eaca7b0d34a0113b60eefef395e8e73ed7"
+      },
+      "last_process": {
+        "child_pid": 13736,
+        "elapsed_ns": 1443317,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "0c7d472befec6509f3e17a2fe00da706f03edd84",
+          "sha256": "935af0f7e4977ae7a330a6297cf7c20e98395e05cf448306a693e2c153261aaf"
+        },
+        "request_construction_time_ns": 346722320152,
+        "request_pid": 11698,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "d4ba2d9ce3e91ac4567a18a67103d1206f965800",
+          "sha256": "0dd5445a8a0bcb614060fc0314c205dd2fe802c8380ce642c4e1f438d5f988b0"
+        },
+        "sequence": 19052
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 20417,
+          "pid": 13736,
+          "raw": "13736 execveat(10, \"\", [\"child\"], 0x7f413c050280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 13736,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 20418,
+          "pid": 13735,
+          "raw": "13735 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13736, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 13735,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 20419,
+          "pid": 11698,
+          "raw": "11698 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13735, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 346723763469,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-exports",
+      "phase_report": {
+        "bytes": 6647,
+        "git_blob": "24f1fafe63d7d768c70b1b79ec202f4f42b541d5",
+        "sha256": "7319e7bbe990b017af8a9fcc4eb775917cc05a663121c0f41de11724b1487abf"
+      },
+      "planned_records": 19310,
+      "process_calls": 1000,
+      "status_counts": {
+        "0": 19310
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 5782789629,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 10822,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 5102,
+          "pid": 6118,
+          "raw": "6118  execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 6118,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 10122,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=6118, si_uid=1001, si_status=0, si_utime=248 /* 2.48 s */, si_stime=26 /* 0.26 s */} ---",
+          "raw_si_stime": 26,
+          "raw_si_utime": 248,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.26",
+          "strace_si_utime_seconds_annotation": "2.48"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 6118,
+      "first_unclamped_request_start_ns": 305707524734,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 12069619,
+        "git_blob": "8d3ea720696835dce0062d3c2af964f97c056332",
+        "sha256": "a94d758f1386aa2c93c2a45077b1f06d495b2a69bcf2e5afb856969848b836e6"
+      },
+      "last_process": {
+        "child_pid": 8538,
+        "elapsed_ns": 1214008,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "6a7449f913f6c19e61aa89dde55320b4a07a6ab7",
+          "sha256": "ae0c538a5c033ba61af1efc7e3316e04c5915518c86351fbd5b9c2bb3afa58c2"
+        },
+        "request_construction_time_ns": 323212331321,
+        "request_pid": 6118,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "bef2ae7874fbe77f916c071b839fc4318742838f",
+          "sha256": "e04db7d3effa98dda89e57e6581968709aed0a521537a5914c92400534692d2f"
+        },
+        "sequence": 10706
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 9955,
+          "pid": 8538,
+          "raw": "8538  execveat(11, \"\", [\"child\"], 0x7fde77b10280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 8538,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 9957,
+          "pid": 8536,
+          "raw": "8536  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=8538, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 8536,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 9959,
+          "pid": 6118,
+          "raw": "6118  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=8536, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 323213545329,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-keyword",
+      "phase_report": {
+        "bytes": 5975,
+        "git_blob": "287136306c1e9ebbb1bc0f9d191bd6d3c1b5d8cf",
+        "sha256": "ec0c4233417921d008cdd5ae09e60a2f0dfabf9e8e2e28ccda246af31196dca4"
+      },
+      "planned_records": 10822,
+      "process_calls": 268,
+      "status_counts": {
+        "0": 10822
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 15417194876,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 3690,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 27936,
+          "pid": 17442,
+          "raw": "17442 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 17442,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 28830,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17442, si_uid=1001, si_status=0, si_utime=69 /* 0.69 s */, si_stime=10 /* 0.10 s */} ---",
+          "raw_si_stime": 10,
+          "raw_si_utime": 69,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.10",
+          "strace_si_utime_seconds_annotation": "0.69"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 17442,
+      "first_unclamped_request_start_ns": 367546584076,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 2078920,
+        "git_blob": "5c4d55c6a72ad8cfcfa034138953fccb975d89ab",
+        "sha256": "be0ee52f39a38dbc09cc0baa2225fa253000d69b39b377637ce9c45353fad69f"
+      },
+      "last_process": {
+        "child_pid": 17888,
+        "elapsed_ns": 1110006,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "9ba725c5273ef5ec433a6b57fd5a3d6f551f1252",
+          "sha256": "325d5294735c95c09d7650edc5a92960d35931dd7f64814669baf6270ff21440"
+        },
+        "request_construction_time_ns": 368822129663,
+        "request_pid": 17442,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "3bb52b3ad48f72c18d6eae1d0219a7feb6091095",
+          "sha256": "89b69b592b9d9e9560363797d4d8c6633fb0d6b1eab3de2b0ebbe5adf2f7963e"
+        },
+        "sequence": 3654
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 28827,
+          "pid": 17888,
+          "raw": "17888 execveat(11, \"\", [\"child\"], 0x7f90ebc7c280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 17888,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 28828,
+          "pid": 17887,
+          "raw": "17887 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17888, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 17887,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 28829,
+          "pid": 17442,
+          "raw": "17442 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17887, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 368823239669,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-loan",
+      "phase_report": {
+        "bytes": 5945,
+        "git_blob": "1c2ca8ff84829a2fe266bbaad7a98647674f9867",
+        "sha256": "8f632903dfc9181d04001d86e50629aa1ae793debb37ebc37607fb72183e3ea6"
+      },
+      "planned_records": 3690,
+      "process_calls": 223,
+      "status_counts": {
+        "0": 3690
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 811575296,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 18600,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 10404,
+          "pid": 8767,
+          "raw": "8767  execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 8767,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 16346,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=8767, si_uid=1001, si_status=0, si_utime=231 /* 2.31 s */, si_stime=58 /* 0.58 s */} ---",
+          "raw_si_stime": 58,
+          "raw_si_utime": 231,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.58",
+          "strace_si_utime_seconds_annotation": "2.31"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 8767,
+      "first_unclamped_request_start_ns": 324665809959,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 10766978,
+        "git_blob": "2d680d8dbf2faa4e80871d44abd152a4e5f0312b",
+        "sha256": "4901c0663257c176022e9fbe929924661cb61b70498723d31efcb6d5585a0b31"
+      },
+      "last_process": {
+        "child_pid": 11695,
+        "elapsed_ns": 1162755,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "2570b2a710420b0ccbdf3095f7d7cfcaf964d02b",
+          "sha256": "f9cbb9a8a03b08f939c33583f89aa588a657b4a373e7ba8c299d29ec1927353d"
+        },
+        "request_construction_time_ns": 337257234418,
+        "request_pid": 8767,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "b98701b9b05c7e0f55cc7b9a71ac5cc76925b6f7",
+          "sha256": "07021deac1dc2834b908c081975685af494a4336d493d5dccceedc60dbc71983"
+        },
+        "sequence": 18571
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 16343,
+          "pid": 11695,
+          "raw": "11695 execveat(11, \"\", [\"child\"], 0x7fb177023280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 11695,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 16344,
+          "pid": 11694,
+          "raw": "11694 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=11695, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 11694,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 16345,
+          "pid": 8767,
+          "raw": "8767  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=11694, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 337258397173,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-multi",
+      "phase_report": {
+        "bytes": 5989,
+        "git_blob": "fe0b27d46d97942d1baddf0937f862ef198db43c",
+        "sha256": "fe47281f1a6245befd6d6ee5e6e4a985a528d979625a216717c0868715a60d53"
+      },
+      "planned_records": 18600,
+      "process_calls": 1022,
+      "status_counts": {
+        "0": 18600
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 9663348771,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 8220,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 10124,
+          "pid": 8626,
+          "raw": "8626  execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 8626,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 16351,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=8626, si_uid=1001, si_status=0, si_utime=141 /* 1.41 s */, si_stime=32 /* 0.32 s */} ---",
+          "raw_si_stime": 32,
+          "raw_si_utime": 141,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.32",
+          "strace_si_utime_seconds_annotation": "1.41"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 8626,
+      "first_unclamped_request_start_ns": 323807878821,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 5966917,
+        "git_blob": "be82b3adf3a8b4fc4c693896d634d77a6f9a0369",
+        "sha256": "d6b41a79bafd4134ee1a23080e55d7be53792ddec87b5f812b9fc95a0cbccb47"
+      },
+      "last_process": {
+        "child_pid": 11413,
+        "elapsed_ns": 1758420251,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "73512c18d246b9f5d2d6d6b5f7c1ed6339f1c01e",
+          "sha256": "e14ed55d7a627540219635cbc6bdf742dd6df6828edc7b8547f5f38e99b243aa"
+        },
+        "request_construction_time_ns": 335919635118,
+        "request_pid": 8626,
+        "request_pin": {
+          "bytes": 239,
+          "git_blob": "be23fee72992c54bd58e14e5543e264e34b54801",
+          "sha256": "dd440b3b651087da3d1a92372e16b2f553a31264df424923bb1af879a3a5c42a"
+        },
+        "sequence": 8208
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 15781,
+          "pid": 11413,
+          "raw": "11413 execveat(58, \"\", [\"child\", \"--agent-compact\"], 0x7f1461dd9280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 11413,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 16349,
+          "pid": 11412,
+          "raw": "11412 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=11413, si_uid=1001, si_status=0, si_utime=173 /* 1.73 s */, si_stime=2 /* 0.02 s */} ---",
+          "raw_si_stime": 2,
+          "raw_si_utime": 173,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.02",
+          "strace_si_utime_seconds_annotation": "1.73"
+        },
+        {
+          "child": 11412,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 16350,
+          "pid": 8626,
+          "raw": "8626  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=11412, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 337678055369,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-names",
+      "phase_report": {
+        "bytes": 5688,
+        "git_blob": "13a6db95183365e0a069b718eab369b30b7184e4",
+        "sha256": "a87e75535f034123bcb2e37067d0889f836df531ba530bb2819f0d0c6b9a631c"
+      },
+      "planned_records": 8220,
+      "process_calls": 510,
+      "status_counts": {
+        "0": 8220
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 12074959742,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 3659,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 20440,
+          "pid": 13747,
+          "raw": "13747 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 13747,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 20800,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13747, si_uid=1001, si_status=0, si_utime=61 /* 0.61 s */, si_stime=7 /* 0.07 s */} ---",
+          "raw_si_stime": 7,
+          "raw_si_utime": 61,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.07",
+          "strace_si_utime_seconds_annotation": "0.61"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 13747,
+      "first_unclamped_request_start_ns": 347383612762,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 2657204,
+        "git_blob": "0ef1b5945b02327d034351644f46276444fe4398",
+        "sha256": "5c24d630847f1002188e23c20aceaddc023c14336c85aef7ccfab5a55c127d78"
+      },
+      "last_process": {
+        "child_pid": 13927,
+        "elapsed_ns": 5481144,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "b6c596a888ffec82f74505e6a28871baf5009127",
+          "sha256": "54ffcec5263fa6737c61c4a7d67493e7de393686150472bb15794759a1cfba7a"
+        },
+        "request_construction_time_ns": 353540361743,
+        "request_pid": 13747,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "0b0e7cec8b6d44c438f435ac0f56db3b7fa04dca",
+          "sha256": "18d24dffa2f6c55ef3476a3abd9c18ac5a54a084c53a08fc3316c869ad4ba84e"
+        },
+        "sequence": 3611
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 20797,
+          "pid": 13927,
+          "raw": "13927 execveat(38, \"\", [\"child\"], 0x7f189f7de280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 13927,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 20798,
+          "pid": 13926,
+          "raw": "13926 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13927, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 13926,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 20799,
+          "pid": 13747,
+          "raw": "13747 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13926, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 353545842887,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-observers",
+      "phase_report": {
+        "bytes": 5810,
+        "git_blob": "42801c123ade3a99889a49905f834d72bcdc61f1",
+        "sha256": "525f82f770ee035ef1d430de39e6db54d01054084c007d1770a6aaf9f15457d7"
+      },
+      "planned_records": 3659,
+      "process_calls": 66,
+      "status_counts": {
+        "0": 3659
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 5689293897,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 3135,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 30326,
+          "pid": 18634,
+          "raw": "18634 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 18634,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 31832,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18634, si_uid=1001, si_status=0, si_utime=50 /* 0.50 s */, si_stime=12 /* 0.12 s */} ---",
+          "raw_si_stime": 12,
+          "raw_si_utime": 50,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.12",
+          "strace_si_utime_seconds_annotation": "0.50"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 18634,
+      "first_unclamped_request_start_ns": 370732101115,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 1516666,
+        "git_blob": "80627b965ba72cce8f6b5a459399e4d04cba1826",
+        "sha256": "6cacf16ac5414e09a10576655138bdc0daae02709624abc0443c364d012e696c"
+      },
+      "last_process": {
+        "child_pid": 19298,
+        "elapsed_ns": 1234227,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "233574ebb6e7ce91510006c3cc4c3026aae846ba",
+          "sha256": "273908c105eb50657ae02d9adab9674dc078f928040c864735d9b356d798efbd"
+        },
+        "request_construction_time_ns": 371805996895,
+        "request_pid": 18634,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "c60535add26e6d151667c4105a6211809b55de75",
+          "sha256": "288fcbe068fed36a038f9a57b5c7cbc6eece0619fd738997f33b7745c4586400"
+        },
+        "sequence": 3098
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 31764,
+          "pid": 19298,
+          "raw": "19298 execveat(11, \"\", [\"child\"], 0x7f702b853280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 19298,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 31765,
+          "pid": 19297,
+          "raw": "19297 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=19298, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 19297,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 31766,
+          "pid": 18634,
+          "raw": "18634 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=19297, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 371807231122,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-owned",
+      "phase_report": {
+        "bytes": 6669,
+        "git_blob": "260ac6c318590c65e7302f47c13afd2b552027eb",
+        "sha256": "f8e5cf70a025e64977ffc47d28e0e10d221ea39ae5c630d5bb77fe6426386d50"
+      },
+      "planned_records": 3135,
+      "process_calls": 195,
+      "status_counts": {
+        "0": 3135
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 516104424,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 832,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 30448,
+          "pid": 18695,
+          "raw": "18695 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 18695,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 31102,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18695, si_uid=1001, si_status=0, si_utime=37 /* 0.37 s */, si_stime=4 /* 0.04 s */} ---",
+          "raw_si_stime": 4,
+          "raw_si_utime": 37,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.04",
+          "strace_si_utime_seconds_annotation": "0.37"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 18695,
+      "first_unclamped_request_start_ns": 370978982742,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 1131210,
+        "git_blob": "c49964513a2db551a9345e14b30ad01d947e3f80",
+        "sha256": "4a3741135229c0e044502b20a8745e8d6f9c0508d42c5a0dfb1d236909073d6b"
+      },
+      "last_process": {
+        "child_pid": 18976,
+        "elapsed_ns": 1377795,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "097fad09175e3cbd30ae0fba4a4ea56e6afd730f",
+          "sha256": "93584f2b62b895f3949d4a45e0987927601fa1a699d0c3a642034d18dbc873c4"
+        },
+        "request_construction_time_ns": 371233867565,
+        "request_pid": 18695,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "913351ce7c73fa4a1b759476a710d14cb046d331",
+          "sha256": "aa57e6234211fcc07c93465cad08fac17c061967fd79546eff817c76f1a0b581"
+        },
+        "sequence": 816
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 31061,
+          "pid": 18976,
+          "raw": "18976 execveat(11, \"\", [\"child\"], 0x7f5453911280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 18976,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 31062,
+          "pid": 18974,
+          "raw": "18974 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18976, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 18974,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 31063,
+          "pid": 18695,
+          "raw": "18695 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18974, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 371235245360,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-resource",
+      "phase_report": {
+        "bytes": 5782,
+        "git_blob": "913e56f3a8c7b8abb9c5fcb8925879dc6a596be3",
+        "sha256": "06150db4195d264232dd7711d1ffe398654616f4458060880b202e38fb8082d9"
+      },
+      "planned_records": 832,
+      "process_calls": 55,
+      "status_counts": {
+        "0": 832
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 134010113,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 19391,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 5094,
+          "pid": 6115,
+          "raw": "6115  execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 6115,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 10402,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=6115, si_uid=1001, si_status=0, si_utime=407 /* 4.07 s */, si_stime=59 /* 0.59 s */} ---",
+          "raw_si_stime": 59,
+          "raw_si_utime": 407,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.59",
+          "strace_si_utime_seconds_annotation": "4.07"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 6115,
+      "first_unclamped_request_start_ns": 306030999108,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 18499667,
+        "git_blob": "e54e33793cbac9356cce5b18fb1cb22ad3cf1a67",
+        "sha256": "ece70eb6675bc9f708415784b3fd4442f7ce6f9cfbc9140facd2f2c47dbffd25"
+      },
+      "last_process": {
+        "child_pid": 8621,
+        "elapsed_ns": 1219581,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "b3d3a5eec8b096d9df194cd3b97af1773a8b95ec",
+          "sha256": "ea81ab8b12252ddca8af1267f25291ef5694e56575457021e8dd5e01a72a8ee2"
+        },
+        "request_construction_time_ns": 323407277969,
+        "request_pid": 6115,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "b38e4382f2137df39f663972f08545ce980f4b5c",
+          "sha256": "30a1cbd427562e9e628a7dfbce4f5f45e6cf6ea2eb85085ab98fa4047b13b95f"
+        },
+        "sequence": 19375
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 10119,
+          "pid": 8621,
+          "raw": "8621  execveat(11, \"\", [\"child\"], 0x7ff229bd0280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 8621,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 10120,
+          "pid": 8620,
+          "raw": "8620  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=8621, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 8620,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 10121,
+          "pid": 6115,
+          "raw": "6115  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=8620, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 323408497550,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-scalar-casts",
+      "phase_report": {
+        "bytes": 5855,
+        "git_blob": "75e37be0d76f78bcef6745317e7c62361759ee08",
+        "sha256": "4ee5db35eaadec0c3b04c5ae6af53e7a544f8c332fe0afbc84ed795024dd64b3"
+      },
+      "planned_records": 19391,
+      "process_calls": 970,
+      "status_counts": {
+        "0": 19391
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 13794341220,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 6745,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 28832,
+          "pid": 17890,
+          "raw": "17890 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 17890,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 30447,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17890, si_uid=1001, si_status=0, si_utime=72 /* 0.72 s */, si_stime=22 /* 0.22 s */} ---",
+          "raw_si_stime": 22,
+          "raw_si_utime": 72,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.22",
+          "strace_si_utime_seconds_annotation": "0.72"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 17890,
+      "first_unclamped_request_start_ns": 369332819721,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 2163577,
+        "git_blob": "7540eec80d9a1d0bf960cd38a2e51a860582cd55",
+        "sha256": "275819f9d3035d9458a9484a10f1a7065b25b62a5aebb19b164561d4ea1b0721"
+      },
+      "last_process": {
+        "child_pid": 18694,
+        "elapsed_ns": 1296302,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "58cd6431bbef978a080d440d36a4bcae29b24fe9",
+          "sha256": "4724304d1c33db009b240b3f90e577d1cdf3acd899fc2f06054dae1600bfa32b"
+        },
+        "request_construction_time_ns": 370604293521,
+        "request_pid": 17890,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "bf15c63c3281578018cb4cef22e30d77d489a0d7",
+          "sha256": "2bdab6c690d645e7ffc480d4982bf6ecc586d6351d275aa11d69629291aa24ff"
+        },
+        "sequence": 6717
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 30444,
+          "pid": 18694,
+          "raw": "18694 execveat(11, \"\", [\"child\"], 0x7f92701cb280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 18694,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 30445,
+          "pid": 18693,
+          "raw": "18693 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18694, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 18693,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 30446,
+          "pid": 17890,
+          "raw": "17890 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18693, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 370605589823,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-select",
+      "phase_report": {
+        "bytes": 5942,
+        "git_blob": "55d207e9b5cff4e00a53e1c86bf8649078dbc083",
+        "sha256": "3d62e983e4e08a5b253212f64df9d7d0a8a2822f166321c02e4ad0fe0f5fa362"
+      },
+      "planned_records": 6745,
+      "process_calls": 400,
+      "status_counts": {
+        "0": 6745
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 546365527,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 15953,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 1787,
+          "pid": 4456,
+          "raw": "4456  execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 4456,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 5092,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4456, si_uid=1001, si_status=0, si_utime=343 /* 3.43 s */, si_stime=46 /* 0.46 s */} ---",
+          "raw_si_stime": 46,
+          "raw_si_utime": 343,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.46",
+          "strace_si_utime_seconds_annotation": "3.43"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 4456,
+      "first_unclamped_request_start_ns": 287600131519,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 19673055,
+        "git_blob": "354f1f5b44ee6797874fd55609c9e3159b2ca176",
+        "sha256": "39ab75478b55490a518eb033d0125b18d63f2c8808158dd8b1b306edc8b2d582"
+      },
+      "last_process": {
+        "child_pid": 6101,
+        "elapsed_ns": 1154543,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "3bd4ee101bf690cd90525f2bb51f524b357c24f6",
+          "sha256": "3eb94d4c998434f701e06a03441849c2d81804c1dffd0ab34a49f2cf85a354f5"
+        },
+        "request_construction_time_ns": 304342978384,
+        "request_pid": 4456,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "a2068b7f3e88c7d1408829c224aefe6e8e65ff77",
+          "sha256": "760729d726b1de0b8f6987ad56ea17de918bf3906bbdf4293d6a41254330e3fc"
+        },
+        "sequence": 15937
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 5065,
+          "pid": 6101,
+          "raw": "6101  execveat(11, \"\", [\"child\"], 0x7f4ffb84c280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 6101,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 5066,
+          "pid": 6100,
+          "raw": "6100  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=6101, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 6100,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 5067,
+          "pid": 4456,
+          "raw": "4456  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=6100, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 304344132927,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-signed",
+      "phase_report": {
+        "bytes": 5842,
+        "git_blob": "092ae84d7d9a144d02d140815556f32d8662b5c8",
+        "sha256": "faa368626f9bbc6fd88eebead866cf9040dfdbc99b4a5cf540056b3178e32270"
+      },
+      "planned_records": 15953,
+      "process_calls": 796,
+      "status_counts": {
+        "0": 15953
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 13610152125,
+      "whole_plan_consumed": true
+    },
+    {
+      "clamped_calls": 0,
+      "complete_records": 2807,
+      "driver_exec_events": [
+        {
+          "kind": "exec",
+          "line": 23762,
+          "pid": 15409,
+          "raw": "15409 execveat(3, \"\", [\"hia-cold-master\"], 0x7f3189f3fb38 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        }
+      ],
+      "driver_observed_exit_events": [
+        {
+          "child": 15409,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 26354,
+          "pid": 4455,
+          "raw": "4455  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=15409, si_uid=1001, si_status=0, si_utime=74 /* 0.74 s */, si_stime=11 /* 0.11 s */} ---",
+          "raw_si_stime": 11,
+          "raw_si_utime": 74,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": "0.11",
+          "strace_si_utime_seconds_annotation": "0.74"
+        }
+      ],
+      "driver_observed_term_events": [],
+      "driver_pid_from_every_original_request": 15409,
+      "first_unclamped_request_start_ns": 358571509984,
+      "first_unjournaled_plan_node": null,
+      "journal": {
+        "bytes": 1987356,
+        "git_blob": "0ffb726727d4194524fbf1cbf5c2ce396ee3d9de",
+        "sha256": "1b453267b75d923cc9c8eb93003d53b6a1f4de1dcd9832ebc0b10dfb3de82704"
+      },
+      "last_process": {
+        "child_pid": 16653,
+        "elapsed_ns": 1297773,
+        "global_deadline_clamped": false,
+        "receipt_pin": {
+          "bytes": 128,
+          "git_blob": "cd091e22ebf553ee2ff535f5752905a2cb5acd1e",
+          "sha256": "e70aed29bf2fce49d807602a9e335684694b6deb01fb51716ff85b90e2febec4"
+        },
+        "request_construction_time_ns": 364577306468,
+        "request_pid": 15409,
+        "request_pin": {
+          "bytes": 215,
+          "git_blob": "e2981f6528f96e48e9a4fe3c1f7c430a1792f671",
+          "sha256": "a7de0fd2aac2844f10c352c4e0dbbae1fcf7b2005e57f49c3063c81a3c746007"
+        },
+        "sequence": 2779
+      },
+      "last_process_trace_exec_and_reap": [
+        {
+          "kind": "exec",
+          "line": 26351,
+          "pid": 16653,
+          "raw": "16653 execveat(11, \"\", [\"child\"], 0x7f4b05dd7280 /* 4 vars */, AT_EMPTY_PATH) = 0"
+        },
+        {
+          "child": 16653,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 26352,
+          "pid": 16652,
+          "raw": "16652 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16653, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        },
+        {
+          "child": 16652,
+          "code": "CLD_EXITED",
+          "kind": "child_signal",
+          "line": 26353,
+          "pid": 15409,
+          "raw": "15409 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16652, si_uid=1001, si_status=0, si_utime=0, si_stime=0} ---",
+          "raw_si_stime": 0,
+          "raw_si_utime": 0,
+          "status": "0",
+          "strace_si_stime_seconds_annotation": null,
+          "strace_si_utime_seconds_annotation": null
+        }
+      ],
+      "last_unclamped_process_end_ns_is_not_last_case_time": 364578604241,
+      "original_archive_present": true,
+      "partial_decoded_record": null,
+      "phase": "reference-tail",
+      "phase_report": {
+        "bytes": 5972,
+        "git_blob": "126efd2ea0a839dc65ed0dafa99ef087a5f729c4",
+        "sha256": "920aca4ffcf7423c8548e2e7769ece3a5c16014d147b908b41e1216076ff2e69"
+      },
+      "planned_records": 2807,
+      "process_calls": 175,
+      "status_counts": {
+        "0": 2807
+      },
+      "sum_child_recorded_elapsed_ns_not_wall": 5530498723,
+      "whole_plan_consumed": true
+    }
+  ],
+  "qualification_granted": false,
+  "schema": "hepta.d32.original-verified-exec-only-phase-tail-readback.v1",
+  "sealed_archives": 24,
+  "sealed_nodes": 189930,
+  "selected_trace_lines": {
+    "bytes": 16281,
+    "git_blob": "ed857ba8069c0ae3a29c0a3a52e94504875c11b9",
+    "sha256": "927c51003ea1bf7d573d2dbebdd34b5a32d6b2b9d3c4281b18eae8dc2f66b6ab"
+  },
+  "source_head": "495810ff84ad91b2dd5547251274af2658d09f05",
+  "timing_bounds": {
+    "cleanup_start_ns": 460280066596,
+    "cold_start_ns": 280274305323,
+    "driver_exit_to_archive_wall_unknown": true,
+    "fsync_vs_full_SHA_split_unknown": true,
+    "global_deadline_ns": 460274305323,
+    "last_case_to_driver_exit_wall_unknown": true,
+    "modified_scalar_first_request_to_global_deadline_ns": 28783371900,
+    "original_scalar_first_request_to_global_deadline_ns": 29221976411,
+    "report_ns": 460323508131,
+    "these_are_upper_bounds_from_first_request_not_phase_wall": true
+  },
+  "whole_member_inventory": {
+    "bytes": 840750,
+    "git_blob": "a384a1b48e0b54bc4aa55f42baef6bb336065a7b",
+    "sha256": "6bf149d50762b4cafe88cf7e03e10d4f9b0916c462943005cbe9fefa785db568"
+  }
+}
