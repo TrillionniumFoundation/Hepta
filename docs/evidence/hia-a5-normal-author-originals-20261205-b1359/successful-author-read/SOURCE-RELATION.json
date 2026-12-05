@@ -1,0 +1,59 @@
+{
+  "schema": "hepta.a5-original-artifact-reader-inverse.v1",
+  "before": {
+    "bytes": 8111,
+    "sha256": "9a5e61a0045a0ec1fd95927221ed70216b9ed275c83df5a7d06e1ab401d231f9",
+    "git_blob": "36c5b9b0735c856e4db588215cec5a2c3c83005c"
+  },
+  "after": {
+    "bytes": 9772,
+    "sha256": "7bbc95ac90a865d26bf321c94346cbd7ecdac9527c3485788a0cb39a19c1a8ed",
+    "git_blob": "303d2b2df80cf1d212292ee3217ae3cb50665ecb"
+  },
+  "edits": [
+    [
+      "One bounded read of the original failed A5 author artifact; no execution.",
+      "One bounded read of the original successful A5 author artifact; no execution."
+    ],
+    [
+      "import io\n",
+      "import io\nimport tarfile\n"
+    ],
+    [
+      "15916240702",
+      "15916800682"
+    ],
+    [
+      "6593440",
+      "6991481"
+    ],
+    [
+      "4c04ecb19883db967c5201a95b6c2d50dffed1272a9bef3efe759d385faa6e8b",
+      "ccb2cba4bfc6826445d3efa79474cd35b77b96db68e3a15898327bdf89b59fcb"
+    ],
+    [
+      "3319dcd4fd5279974c4794f1d7de1ed9adea58b3",
+      "ea8a5eff31c1f39731730a9fe6c0e92667f4f092"
+    ],
+    [
+      "47480084330",
+      "47480988500"
+    ],
+    [
+      "145548688915",
+      "145551617887"
+    ],
+    [
+      "fixed failed source episode",
+      "fixed successful source episode"
+    ],
+    [
+      "\"original_ci_conclusion\": \"failure\"",
+      "\"original_ci_conclusion\": \"success\""
+    ]
+  ],
+  "added_original_tar_join": "        require(original(\"authored/examples/hia_bootstrap/cold_master_archive.hepta\") == produced,\n                \"authored original archive equals normal source\")\n        require(original(\"authored/docs/HIA_SELFHOST_CORE_SUPPORT.json\") == contract,\n                \"authored original contract equals native stdout\")\n        native_report = json.loads(original(\"native-source-authoring.json\"))\n        require(native_report == json.loads(public[\"native_log_result\"])\n            and native_report[\"passed\"] is True, \"whole native author report equals original log\")\n        tar_raw = original(\"authored-source.tar\")\n        require(len(tar_raw) <= 5242880, \"bounded original authored tar\")\n        with tarfile.open(fileobj=io.BytesIO(tar_raw), mode=\"r:\") as tar:\n            members = tar.getmembers()\n            expected = {\"docs/HIA_SELFHOST_CORE_SUPPORT.json\": contract,\n                        \"examples/hia_bootstrap/cold_master_archive.hepta\": produced}\n            require(len(members) == 2 and {x.name for x in members} == set(expected),\n                    \"exact two original authored tar members\")\n            for member in members:\n                require(member.isfile() and member.mode == 0o644\n                    and member.size == len(expected[member.name]), \"regular exact authored tar member\")\n                with tar.extractfile(member) as stream:\n                    raw = stream.read(member.size + 1)\n                require(raw == expected[member.name], \"complete original authored tar bytes\")\n        report[\"authored_tar\"] = pin(tar_raw)\n        report[\"archive_contract_log_original_report_tar_join\"] = True\n",
+  "whole_byte_inverse": true,
+  "no_budget_changes": true,
+  "no_native_execution": true
+}

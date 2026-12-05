@@ -1,0 +1,83 @@
+{
+  "schema": "hepta.hia.archive-reverse-fingerprint-independent-source-review.v1",
+  "scope": "Pure source review. No controls, authoring, native image, cold run, cache qualification, or performance measurement executed by this reviewer.",
+  "subject": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "git_blob": "2b76696cc5f25ce30bbc18591e3dc4f3df368175",
+    "bytes": 7523,
+    "candidate": "3319dcd4fd5279974c4794f1d7de1ed9adea58b3"
+  },
+  "sources": [
+    {
+      "path": "tools/hia_cold_archive_reverse_fingerprint.py",
+      "git_blob": "2b76696cc5f25ce30bbc18591e3dc4f3df368175",
+      "read_scope": "complete"
+    },
+    {
+      "path": "tools/generate_hia_cold_master_archive.py",
+      "git_blob": "0c5b5e3f3da1130d899061bd3070be40bdf36930",
+      "read_scope": "complete retained source fetched; complete admission/journal/cache-call and source-composition sections reviewed"
+    },
+    {
+      "path": "tools/hia_cold_archive_validated_backref.py",
+      "git_blob": "282a96f7f302022cdb000b6592706e1a40f0b45e",
+      "read_scope": "complete"
+    },
+    {
+      "path": "tools/hia_cold_journal_backrefs.py",
+      "git_blob": "761ff13fb2517dc0598c4a43c9a81ba6780b91d2",
+      "read_scope": "complete"
+    },
+    {
+      "path": "tools/generate_hia_cold_master_common.py",
+      "git_blob": "a5ebb4e05b9f32cbfc50b879a3bfb2afa37f25a2",
+      "read_scope": "complete"
+    },
+    {
+      "path": "tools/generate_hia_release_owner.py",
+      "git_blob": "022855709d5ac3e1a2ffe6f7644f346ba0c1d65b",
+      "read_scope": "complete bytes fetched; literal 2368 absence and helper-source relation inspected, not whole semantic review"
+    }
+  ],
+  "findings": [
+    {
+      "item": "Lifecycle marker admission",
+      "result": "No new source blocker found",
+      "detail": "The original p14 records the actual private memfd in w[2008]. Original p17..19 require all four seals, regular mode0600, owner, exact extent; hash_view of that memfd ends at p24, whose full SHA equality precedes the original 512KiB cache clear. The new sole w[2368]=w[2008] is inserted immediately after that clear. It does not substitute a caller-supplied descriptor or skip the original full SHA."
+    },
+    {
+      "item": "Cache population",
+      "result": "Retained known-byte provenance",
+      "detail": "The original sole chunk_cache_store call is in p503 after complete original unpack_chunk and successful journal_bytes. The new store retains the three forward fields, adds the actual descriptor at +24, and writes reverse offset+1, fingerprint, extent and actual descriptor. The first decode/framing remains required before either index can contain an admitted entry."
+    },
+    {
+      "item": "Hit constraints",
+      "result": "Mutual forward/reverse relation required",
+      "detail": "Lookup requires marker descriptor>=3 and equal to current w[2008], amount64..65536, offset and extent within the same sealed journal; it checks exact reverse offset+1/amount/descriptor and then exact forward fingerprint/offset+1/amount/descriptor. An index collision or overwritten forward entry causes a miss. Fingerprint is a table selector under retained sealed-byte identity, not treated as a cryptographic integrity witness."
+    },
+    {
+      "item": "Layout",
+      "result": "No index overlap found in reviewed layout",
+      "detail": "Each original 64-byte slot uses +0..23; new forward descriptor occupies +24..31 and reverse tuple +32..63. Index range8192 fills exactly the original 524288-byte cleared region [3342336,3866624), stopping before the existing copy scratch at3866624. Marker2368 is after journal-window fields ending2367; no literal2368 occurs in the original archive or retained release-owner source."
+    },
+    {
+      "item": "Miss and post-hit behavior",
+      "result": "Original rejection remains",
+      "detail": "The new p507 helper miss executes the original full chunk_fingerprint and chunk_cache_slot, followed by the unchanged original forward comparison and its finish74 rejection. The two direct preads, header/extent checks and per-chunk deadline are before this rewrite and unchanged. A4's opaque payload reuse versus full decoder selection and journal_bytes remain after lookup."
+    },
+    {
+      "item": "Source author relation",
+      "result": "Bounded explicit transformation",
+      "detail": "The parent validator restores the complete A4 decoder statement before checking the existing whole-policy shape SHA. The author then matches each unique old store/lookup/cache-clear, emits the replacement, and inverses all edits before checking the complete original policy again. validated_component_author checks the complete historical author's Git object, not just a fragment."
+    }
+  ],
+  "remaining_boundaries": [
+    "Trust in the existing syscall host, private workspace integrity, and immutable sealed memfd remains. This is not an arbitrary-host or hardware proof.",
+    "The optimization deliberately avoids repeat FNV scans on admitted hits; it does not preserve the count of hashing operations. A full cold result and timing require the actual normal producer/run.",
+    "No claim is made about the 19 author controls from another agent or the queued normal-author job based on this review."
+  ],
+  "verdict": "No blocking issue found in the specifically reviewed source transformation; actual component/cold qualification remains separate.",
+  "controls_reexecuted": 0,
+  "native_executions": 0,
+  "product_mutations": 0
+}
