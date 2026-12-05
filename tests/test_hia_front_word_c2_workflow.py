@@ -3,6 +3,7 @@ from pathlib import Path
 from hashlib import sha256
 import unittest
 from tests.hia_front_word_c2_retained_scope import scope
+from tools import hia_c2_source_history as history
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ".github/workflows/hia-native-source-derivation.yml"
@@ -192,11 +193,11 @@ def inverse(raw, replacements, expected):
 
 
 def inverse_normal(raw):
-    return inverse(raw, NORMAL_REPLACEMENTS, NORMAL_PIN)
+    return inverse(history.workflow_predecessor(WORKFLOW, raw), NORMAL_REPLACEMENTS, NORMAL_PIN)
 
 
 def inverse_cold(raw):
-    return inverse(raw, COLD_REPLACEMENTS, COLD_PIN)
+    return inverse(history.workflow_predecessor(COLD_WORKFLOW, raw), COLD_REPLACEMENTS, COLD_PIN)
 
 
 _retained = scope("front_workflow", workflow_inverse=inverse_normal)
@@ -221,7 +222,7 @@ class CombinedFrontendWordC2WorkflowTests(unittest.TestCase):
             for old, bad in ((b"timeout-minutes: 20", b"timeout-minutes: 21"),
                              (b"trace=execve,execveat", b"trace=execve"),
                              (b"'hia-seed-assembly', 2253647", b"'hia-seed-assembly', 2253648"),
-                             (b"479882", b"479881"),
+                             (b"479890", b"479881"),
                              (b"prep['source_count'] == 1910", b"prep['source_count'] >= 1898")):
                 self.assertIn(old, raw)
                 with self.subTest(name=name, mutation=bad), self.assertRaises(ValueError):

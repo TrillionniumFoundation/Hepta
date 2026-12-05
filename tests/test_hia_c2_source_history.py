@@ -1,0 +1,211 @@
+"""Current physical C2 checks, separate from exact historical test projections."""
+import ast
+import json
+from pathlib import Path
+import re
+import struct
+from types import CodeType
+import unittest
+from unittest.mock import patch
+
+from tools import hia_c2_source_history as history
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class C2SourceHistoryTests(unittest.TestCase):
+    def test_complete_preparation_and_frontend_author_have_exact_source_inverses(self):
+        prepared = history.preparation_predecessor((ROOT / history.PREPARATION).read_bytes())
+        self.assertEqual(history.pin(prepared), history.PRIOR_PREPARE)
+        profile = history.frontend_profile_predecessor((ROOT / history.FRONTEND_PROFILE).read_bytes())
+        self.assertEqual(history.pin(profile),
+                         (10908, "ed3bf939885294d98c5eba655f7f0236f5ade55c7ed114346feb2231a829c61e"))
+        self.assertNotIn(b"source-qualification-phases", prepared)
+        self.assertNotIn(b"hia_native_prepare_process", prepared)
+        relation = json.loads((ROOT / history.FIXTURE).read_bytes())
+        self.assertIs(relation["qualification_granted"], False)
+
+    def test_current_wrappers_keep_source_phase_calls_and_owned_invocation(self):
+        from tools import hia_native_cold_prepare as physical
+        from tools import hia_native_front_inline_c2_prepare as inline
+        from tools import hia_native_front_word_c2_prepare as word
+        from tools import hia_native_prepare_process as process
+
+        self.assertEqual(history.pin(Path(physical.__file__).read_bytes()), history.CURRENT_PREPARE)
+        before = dict(vars(physical))
+        for wrapper in (inline, word):
+            fn = wrapper.preparation_function()
+            with self.subTest(wrapper=wrapper.__name__):
+                self.assertEqual(vars(physical), before)
+                self.assertIsNot(fn.__globals__, vars(physical))
+                self.assertEqual({key for key in before if fn.__globals__[key] is not before[key]}, {"main"})
+                self.assertEqual(fn.__code__.co_consts.count("source-qualification-phases"), 1)
+                self.assertEqual(fn.__code__.co_consts.count("source-qualification-phases-check"), 1)
+                self.assertIn("tools.generate_hia_cold_source_phase_plans", fn.__code__.co_consts)
+                invoke, = (value for value in fn.__code__.co_consts
+                           if isinstance(value, CodeType) and value.co_name == "invoke")
+                self.assertIn("capture", invoke.co_names)
+                self.assertIn("tools.hia_native_prepare_process", invoke.co_names)
+                self.assertIn("timed_out", invoke.co_consts)
+                self.assertIn("preparation_completed", invoke.co_consts)
+                self.assertIn("ownership", invoke.co_varnames)
+        self.assertEqual((process.MAX_WORK_SECONDS, process.CLEANUP_SECONDS), (120, 3))
+
+    def test_physical_metadata_binds_all_sixty_phases_and_the_eight_added_nodes(self):
+        raw = (ROOT / history.METADATA).read_bytes()
+        physical = json.loads(raw)
+        historical = json.loads(history.metadata_predecessor(raw))
+        current = physical["native_cold_qualification"]
+        prior = historical["native_cold_qualification"]
+        self.assertEqual((current["qualification_wall_limit_seconds"], current["cleanup_wall_limit_seconds"]),
+                         (180, 3))
+        self.assertEqual(current["checks"], prior["checks"])
+        self.assertEqual(len(current["checks"]), 14)
+        old_rows, new_rows = prior["phase_plan_catalog"], current["phase_plan_catalog"]
+        self.assertEqual((len(old_rows), len(new_rows)), (60, 60))
+        self.assertEqual(sum(row["node_count"] for row in old_rows), 479882)
+        self.assertEqual(sum(row["node_count"] for row in new_rows), 479890)
+        self.assertEqual(json.loads((ROOT / "docs/HIA_COLD_PLAN_CATALOG.json").read_bytes()), new_rows)
+        changed = []
+        for before, after in zip(old_rows, new_rows):
+            if before != after:
+                changed.append(after["id"])
+                self.assertEqual(after["node_count"], before["node_count"] + 4)
+                self.assertEqual({key: value for key, value in before.items()
+                                  if key not in ("node_count", "plan_sha256")},
+                                 {key: value for key, value in after.items()
+                                  if key not in ("node_count", "plan_sha256")})
+            plan = (ROOT / "examples/hia_bootstrap/cold_plans" / (after["id"] + ".hiacases")).read_bytes()
+            self.assertEqual(plan[:8], b"HIAQPL01")
+            self.assertEqual(struct.unpack_from("<3Q", plan, 8), (after["node_count"], 0, 0))
+            self.assertEqual(history.pin(plan)[1], after["plan_sha256"])
+        self.assertEqual(changed, ["reference-names", "base"])
+        restored = json.loads(raw)
+        restored["native_cold_qualification"]["phase_plan_catalog"] = old_rows
+        self.assertEqual(restored, historical)
+
+    def test_every_original_combined_test_byte_and_ast_remains_recoverable(self):
+        raw = (ROOT / history.COMBINED_TESTS).read_bytes()
+        old = history.combined_test_predecessor(raw)
+        self.assertEqual(history.pin(old),
+                         (9022, "e311848c7c740bf64524aa22ced4d914b77930841d8ef73b314e4f176cd4e1bb"))
+        original, selected = ast.parse(old), ast.parse(raw)
+        original_class, = (node for node in original.body if isinstance(node, ast.ClassDef))
+        selected_class, = (node for node in selected.body if isinstance(node, ast.ClassDef))
+        self.assertEqual([node.name for node in original_class.body if isinstance(node, ast.FunctionDef)],
+                         [node.name for node in selected_class.body if isinstance(node, ast.FunctionDef)])
+        # The sole changed method statement explicitly reads a historical view.
+        metadata_call = ast.parse('meta = json.loads(history.metadata_predecessor((ROOT / "docs/HIA_NATIVE_SELFHOST_METADATA.json").read_bytes()))["native_cold_qualification"]').body[0]
+        prior_call = ast.parse('meta = json.loads((ROOT / "docs/HIA_NATIVE_SELFHOST_METADATA.json").read_bytes())["native_cold_qualification"]').body[0]
+        dump = lambda node: ast.dump(node, include_attributes=False)
+        found = 0
+        for method in selected_class.body:
+            if isinstance(method, ast.FunctionDef):
+                for index, node in enumerate(method.body):
+                    if dump(node) == dump(metadata_call):
+                        method.body[index] = prior_call
+                        found += 1
+        self.assertEqual(found, 1)
+        self.assertEqual(dump(selected_class), dump(original_class))
+
+    def test_unreviewed_physical_inputs_and_historical_substitution_are_refused(self):
+        for name in history.IDENTITIES:
+            raw = (ROOT / name).read_bytes()
+            old = history._restore(name, raw)
+            for changed in (raw[:-1], raw + b"\n", raw[:-1] + bytes([raw[-1] ^ 1]), old):
+                with self.subTest(path=name), self.assertRaisesRegex(ValueError, "unreviewed physical"):
+                    history._restore(name, changed)
+        with self.assertRaisesRegex(ValueError, "immutable bytes"):
+            history.metadata_predecessor(bytearray((ROOT / history.METADATA).read_bytes()))
+
+    def test_current_workflows_require_new_nodes_and_run_framing_and_ownership_controls(self):
+        for name, count in ((history.NORMAL_WORKFLOW, 1), (history.COLD_WORKFLOW, 3)):
+            raw = (ROOT / name).read_bytes()
+            prior = history.workflow_predecessor(name, raw)
+            with self.subTest(workflow=name):
+                self.assertEqual(raw.count(b"479890"), count)
+                self.assertNotIn(b"479882", raw)
+                self.assertEqual(prior.count(b"479882"), count)
+                modules = lambda value: re.findall(rb"tests\.test_[A-Za-z0-9_]+", value)
+                old_modules, new_modules = modules(prior), modules(raw)
+                for module in set(old_modules):
+                    self.assertEqual(new_modules.count(module), old_modules.count(module))
+                self.assertEqual(new_modules.count(b"tests.test_hia_cold_source_phase_plans"), 1)
+                self.assertEqual(new_modules.count(b"tests.test_hia_native_prepare_process"), 1)
+                self.assertEqual(new_modules.count(b"tests.test_hia_cold_catalog_consumers"), 1)
+                for marker in (b"timeout-minutes: 20", b"--kill-after=3s", b"--qualification-seconds 180"):
+                    self.assertEqual(raw.count(marker), prior.count(marker))
+                with self.assertRaisesRegex(ValueError, "unreviewed physical"):
+                    history.workflow_predecessor(name, raw.replace(b"479890", b"479882", 1))
+        normal = (ROOT / history.NORMAL_WORKFLOW).read_bytes()
+        for name in (history.FIXTURE, "tools/hia_c2_source_history.py",
+                     "tools/hia_native_prepare_process.py", "tests/test_hia_c2_source_history.py",
+                     "tests/test_hia_native_prepare_process.py", "tests/test_hia_cold_catalog_consumers.py",
+                     "tests/fixtures/hia_cold_catalog_consumers/**",
+                     "tools/export_hia_native_cold_bootstrap.py", "tools/read_hia_exec_release.py"):
+            trigger = "tests/fixtures/hia_c2_source_history/**" if name == history.FIXTURE else name
+            self.assertIn(("      - '" + trigger + "'\n").encode(), normal)
+
+    def test_complete_original_workflow_test_is_retained_with_reviewed_current_control(self):
+        raw = (ROOT / history.WORKFLOW_TESTS).read_bytes()
+        old = history.workflow_test_predecessor(raw)
+        self.assertIn(b'(b"479882", b"479881")', old)
+        self.assertIn(b'(b"479890", b"479881")', raw)
+        old_tree, current_tree = ast.parse(old), ast.parse(raw)
+        old_class, = (node for node in old_tree.body if isinstance(node, ast.ClassDef))
+        current_class, = (node for node in current_tree.body if isinstance(node, ast.ClassDef))
+        self.assertEqual([node.name for node in old_class.body if isinstance(node, ast.FunctionDef)],
+                         [node.name for node in current_class.body if isinstance(node, ast.FunctionDef)])
+        # The original mutation still refuses a smaller workload. Its positive
+        # target is the reviewed current count, never an inequality or a skip.
+        mutations = [node for node in ast.walk(current_class)
+                     if isinstance(node, ast.Constant) and node.value == b"479890"]
+        self.assertEqual(len(mutations), 1)
+        mutations[0].value = b"479882"
+        self.assertEqual(ast.dump(current_class, include_attributes=False),
+                         ast.dump(old_class, include_attributes=False))
+
+    def test_reviewed_catalog_requires_all_fields_order_and_actual_metadata(self):
+        metadata = (ROOT / history.METADATA).read_bytes()
+        entries = json.loads(metadata)["native_cold_qualification"]["phase_plan_catalog"]
+        self.assertEqual(history.reviewed_phase_catalog(entries, metadata=metadata), 479890)
+        self.assertEqual(history.reviewed_phase_catalog(entries), 479890)
+        variants = [entries[:-1], list(reversed(entries)),
+                    json.loads(history.metadata_predecessor(metadata))["native_cold_qualification"]["phase_plan_catalog"]]
+        changed = json.loads(json.dumps(entries))
+        changed[0]["node_count"] += 1
+        changed[1]["node_count"] -= 1
+        self.assertEqual(sum(row["node_count"] for row in changed), 479890)
+        variants.append(changed)
+        for field, value in (("plan_sha256", "0" * 64), ("extra", "unreviewed"),
+                             ("node_count", float(entries[0]["node_count"]))):
+            changed = json.loads(json.dumps(entries))
+            changed[0][field] = value
+            variants.append(changed)
+        for changed in variants:
+            with self.subTest(catalog=history.pin(json.dumps(changed).encode())), \
+                 self.assertRaisesRegex(ValueError, "unreviewed complete current"):
+                history.reviewed_phase_catalog(changed, metadata=metadata)
+        with self.assertRaisesRegex(ValueError, "complete ordered"):
+            history.reviewed_phase_catalog(tuple(entries), metadata=metadata)
+        with self.assertRaisesRegex(ValueError, "unreviewed physical"):
+            history.reviewed_phase_catalog(entries, metadata=metadata + b"\n")
+
+    def test_changed_relation_or_retained_fixture_cannot_authorize_a_projection(self):
+        physical = (ROOT / history.PREPARATION).read_bytes()
+        relation = (ROOT / history.FIXTURE).read_bytes()
+        with patch.object(Path, "read_bytes", return_value=relation + b"\n"), \
+             self.assertRaisesRegex(ValueError, "complete C2 source history fixture changed"):
+            history.preparation_predecessor(physical)
+        raw = (ROOT / history.COMBINED_TESTS).read_bytes()
+        actual_read = Path.read_bytes
+        def changed_fixture(path):
+            value = actual_read(path)
+            return value + b"\n" if path == ROOT / history.RETAINED_TEST_FIXTURE else value
+        with patch.object(Path, "read_bytes", changed_fixture), \
+             self.assertRaisesRegex(ValueError, "complete original C2 test fixture changed"):
+            history.combined_test_predecessor(raw)
+
+
+if __name__ == "__main__":
+    unittest.main()

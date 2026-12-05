@@ -16,6 +16,7 @@ import struct
 from tools import generate_hia_cold_toolchain_build as original
 from tools import hia_front_inline_c2_profile as front
 from tools import hia_reference_word_cold_profile as reference
+from tools import hia_c2_source_history as history
 
 PROFILE = "inline-read-guarded-word-c2-v1"
 FRONT_AUTHOR_PIN = (10908, "ed3bf939885294d98c5eba655f7f0236f5ade55c7ed114346feb2231a829c61e")
@@ -42,7 +43,7 @@ def pin(raw):
 
 def authors():
     front.authors()
-    require(pin(Path(front.__file__).read_bytes()) == FRONT_AUTHOR_PIN,
+    require(pin(history.frontend_profile_predecessor(Path(front.__file__).read_bytes())) == FRONT_AUTHOR_PIN,
             "complete retained frontend caller changed")
     require(pin(Path(reference.__file__).read_bytes()) == REFERENCE_AUTHOR_PIN,
             "complete retained reference caller changed")
@@ -217,6 +218,7 @@ def generate(root=original.ROOT, entry=True):
     authors()
     require(pin((root / "tools/hia_native_cold_prepare.py").read_bytes()) == PREPARE_PIN,
             "complete original preparation caller changed")
+    history.preparation_predecessor((root / "tools/hia_native_cold_prepare.py").read_bytes())
     authority = (root / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json").read_bytes()
     require(authority == compose_authority(authority), "combined authority requires explicit current selection")
     build = graph(root, entry=entry)

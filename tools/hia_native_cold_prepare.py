@@ -26,6 +26,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     source = args.source.resolve(strict=True)
+    if source != Path(__file__).resolve().parents[1]:
+        raise ValueError("preparation must run from the selected source directory")
     output = args.output
     env = os.environ.copy()
     for name in ("PYTHONPATH", "PYTHONHOME"):
@@ -46,18 +48,23 @@ def main():
         (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     def invoke(label, command, raw=None, timeout=120, child_env=None):
         started = time.monotonic_ns()
-        process = subprocess.run(command, input=raw, cwd=source, env=env if child_env is None else child_env,
-                                 capture_output=True, timeout=timeout)
-        (output / (label + ".stdout")).write_bytes(process.stdout)
-        (output / (label + ".stderr")).write_bytes(process.stderr)
+        from tools.hia_native_prepare_process import capture
+        process, ownership = capture(command, raw=raw, cwd=source,
+            env=env if child_env is None else child_env, output=output, label=label,
+            timeout=timeout, started_ns=started)
         row = {"label": label, "argv": command, "returncode": process.returncode,
                "stdout": pin(process.stdout), "stderr": pin(process.stderr),
-               "wall_elapsed_ns": time.monotonic_ns() - started}
+               "wall_elapsed_ns": time.monotonic_ns() - started,
+               "process_ownership": ownership}
         if raw is not None:
             row["input"] = pin(raw)
         report["calls"].append(row)
         save()
         print("SOURCE_PREP_STEP", label, process.returncode, flush=True)
+        if ownership.get("timed_out"):
+            raise subprocess.TimeoutExpired(command, timeout, output=process.stdout, stderr=process.stderr)
+        if not ownership.get("preparation_completed"):
+            raise RuntimeError("preparation child ownership did not complete: " + str(ownership.get("status")))
         assert process.returncode == 0, row
         return process.stdout
     def module(label, name, arguments):
@@ -68,8 +75,8 @@ def main():
     def write_json(path, value):
         path.write_text(json.dumps(value, indent=2) + "\n")
     try:
-        module("release-source-dependencies", "tools.hia_native_release_dependencies", ["--check-source-files"])
         sys.path.insert(0, str(source))
+        module("release-source-dependencies", "tools.hia_native_release_dependencies", ["--check-source-files"])
         from tools.hia_native_worker_source_authority import load_native_source_authority, _object
         from tools.generate_hia_cold_toolchain_build import generate, encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE
         from tools.generate_hia_cold_source_bootstrap import build_plans

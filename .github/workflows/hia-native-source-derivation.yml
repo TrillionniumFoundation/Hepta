@@ -42,6 +42,17 @@ on:
       - 'tools/export_hia_native_cold_bootstrap.py'
       - 'tools/hia_native_cold_preseed.py'
       - 'tools/hia_native_cold_prepare.py'
+      - 'tools/hia_c2_source_history.py'
+      - 'tools/hia_native_prepare_process.py'
+      - 'tests/test_hia_c2_source_history.py'
+      - 'tests/test_hia_native_prepare_process.py'
+      - 'tests/test_hia_cold_catalog_consumers.py'
+      - 'tests/fixtures/hia_cold_catalog_consumers/**'
+      - 'tests/fixtures/hia_c2_source_history/**'
+      - 'tools/generate_hia_cold_source_phase_plans.py'
+      - 'tools/hia_cold_qualification_plan_parts.py'
+      - 'tools/hia_cold_qualification_chain_plan.py'
+      - 'tests/test_hia_cold_source_phase_plans.py'
       - 'tools/hia_cold_chunk_digest_memo.py'
       - 'tools/generate_hia_cold_qualification_driver.py'
       - 'tools/qualify_hia_cold_driver_frame.py'
@@ -252,6 +263,8 @@ jobs:
             tests.test_hia_front_word_c2_profile tests.test_hia_front_inline_reads \
             tests.test_hia_reference_word_access \
             tests.test_hia_front_word_c2_workflow \
+            tests.test_hia_cold_source_phase_plans tests.test_hia_native_prepare_process \
+            tests.test_hia_cold_catalog_consumers \
             tests.test_hia_seed_private_literals tests.test_hia_seed_endian_composition \
             tests.test_hia_artifact_page_native_source_profile \
             tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \
@@ -309,7 +322,7 @@ jobs:
           assert prep['frontend_vm_profile'] == 'inline-read-guarded-word-c2-v1'
           assert captured_profile == {'name': 'inline-read-guarded-word-c2-1910', 'paths': 1910,
           'complete_authority': {'bytes': 115086, 'sha256': '6c78183b76f8e322552a43a31c5be2a3fa9cafd94ec64a939c06411d5e377e45'}}
-          assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882
+          assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890
           expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
           captured = json.loads((root / 'source-input/report.json').read_bytes())
           identity = json.loads((root / 'source-identity.json').read_bytes())

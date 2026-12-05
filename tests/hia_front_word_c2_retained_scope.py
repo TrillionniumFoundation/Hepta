@@ -8,6 +8,7 @@ import ast
 import copy
 from pathlib import Path
 from tools import hia_front_word_c2_profile as current
+from tools import hia_c2_source_history as history
 
 ROOT = Path(__file__).resolve().parents[1]
 PINS = {
@@ -53,6 +54,8 @@ def scope(kind, *, workflow_inverse=None):
     elif kind == "front_profile":
         replace_statement('cls.authority = (ROOT / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json").read_bytes()',
                           'cls.authority = _frontend_authority((ROOT / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json").read_bytes())')
+        replace_statement('metadata = json.loads((ROOT / "docs/HIA_NATIVE_SELFHOST_METADATA.json").read_bytes())',
+                          'metadata = json.loads(_metadata_predecessor((ROOT / "docs/HIA_NATIVE_SELFHOST_METADATA.json").read_bytes()))')
     elif kind == "front_capture":
         replace_statement("CURRENT_RAW = (ROOT / AUTHORITY).read_bytes()",
                           "CURRENT_RAW = _frontend_authority((ROOT / AUTHORITY).read_bytes())")
@@ -78,6 +81,7 @@ def scope(kind, *, workflow_inverse=None):
     namespace = {"__name__": "tests._front_word_retained_" + kind, "__file__": str(path),
                  "_ancestor_authority": current.complete_common_authority,
                  "_frontend_authority": current.inverse_authority,
+                 "_metadata_predecessor": history.metadata_predecessor,
                  "_retained_common_scope": lambda: scope("common"),
                  "_workflow_inverse": workflow_inverse}
     exec(compile(ast.fix_missing_locations(selected), str(path), "exec"), namespace)
