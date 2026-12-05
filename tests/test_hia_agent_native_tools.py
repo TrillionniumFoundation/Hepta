@@ -717,6 +717,124 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class AgentRunnerDeadlineTests(unittest.TestCase):
+    """One runner allowance covers request preparation and child execution."""
+
+    def reference(self, runner, timeout_ms):
+        from hepta.hia_program import verify_program
+        return runner.run_reference_batch(verify_program(add_program()),
+            [{"function": "transform", "arguments": [1]}],
+            timeout_ms=timeout_ms, memory_bytes=256 << 20)
+
+    def test_expired_serialization_does_not_start_a_child(self):
+        from types import SimpleNamespace
+        from hepta import hia_agent_runner as runner
+        original_wire = runner.wire
+        observed_ns = [1_000_000_000]
+
+        def prepare(value):
+            payload = original_wire(value)
+            observed_ns[0] += 20_000_000
+            return payload
+
+        with (patch.object(runner, "time", SimpleNamespace(monotonic_ns=lambda: observed_ns[0])),
+              patch.object(runner, "wire", side_effect=prepare),
+              patch.object(runner.subprocess, "Popen", side_effect=AssertionError("expired child started"))):
+            result = self.reference(runner, 10)
+        self.assertEqual(result["status"], "budget_exceeded")
+        self.assertFalse(result["started"])
+        self.assertTrue(result["termination_confirmed"])
+        self.assertEqual(result["wall_ns"], "20000000")
+        self.assertIsNone(result["report"])
+
+    def test_child_gets_only_the_allowance_remaining_after_preparation_and_startup(self):
+        from types import SimpleNamespace
+        from hepta import hia_agent_runner as runner
+        original_wire, original_popen = runner.wire, subprocess.Popen
+        actual_clock, offset, timeouts = time.monotonic_ns, [0], []
+
+        def prepare(value):
+            payload = original_wire(value)
+            offset[0] += 100_000_000
+            return payload
+
+        def start(*args, **kwargs):
+            child = original_popen(*args, **kwargs)
+            original_communicate = child.communicate
+            offset[0] += 50_000_000
+
+            def communicate(*arguments, **options):
+                timeouts.append(options.get("timeout"))
+                return original_communicate(*arguments, **options)
+
+            child.communicate = communicate
+            return child
+
+        with (patch.object(runner, "time", SimpleNamespace(monotonic_ns=lambda: actual_clock() + offset[0])),
+              patch.object(runner, "wire", side_effect=prepare),
+              patch.object(runner.subprocess, "Popen", side_effect=start)):
+            result = self.reference(runner, 1000)
+        self.assertEqual(result["status"], "returned", result)
+        self.assertTrue(result["report"]["complete"])
+        self.assertTrue(result["termination_confirmed"])
+        self.assertGreater(timeouts[0], 0)
+        self.assertLessEqual(timeouts[0], 0.85)
+
+    def test_startup_expiry_terminates_original_child_without_sending_work(self):
+        from types import SimpleNamespace
+        from hepta import hia_agent_runner as runner
+        original_popen, actual_clock = subprocess.Popen, time.monotonic_ns
+        offset, payloads, children = [0], [], []
+
+        def start(*args, **kwargs):
+            child = original_popen(*args, **kwargs)
+            children.append(child)
+            original_communicate = child.communicate
+            offset[0] += 2_000_000_000
+
+            def communicate(*arguments, **options):
+                payloads.append(arguments[0] if arguments else options.get("input"))
+                return original_communicate(*arguments, **options)
+
+            child.communicate = communicate
+            return child
+
+        with (patch.object(runner, "time", SimpleNamespace(monotonic_ns=lambda: actual_clock() + offset[0])),
+              patch.object(runner.subprocess, "Popen", side_effect=start)):
+            result = self.reference(runner, 1000)
+        self.assertEqual(result["status"], "budget_exceeded", result)
+        self.assertTrue(result["started"])
+        self.assertTrue(result["termination_confirmed"])
+        self.assertTrue(all(payload is None for payload in payloads))
+        self.assertIsNotNone(children[0].poll())
+        self.assertGreaterEqual(int(result["wall_ns"]), 2_000_000_000)
+
+    def test_report_validation_expiry_cannot_return_success(self):
+        from types import SimpleNamespace
+        from hepta import hia_agent_runner as runner
+        original_loads, actual_clock = runner.json.loads, time.monotonic_ns
+        offset, validated = [0], []
+
+        def decode(*arguments, **options):
+            value = original_loads(*arguments, **options)
+            if (type(value) is dict and
+                    value.get("schema") == "hepta.hia.agent.reference-observation.v1"):
+                validated.append(value["complete"])
+                offset[0] += 2_000_000_000
+            return value
+
+        with (patch.object(runner, "time", SimpleNamespace(monotonic_ns=lambda: actual_clock() + offset[0])),
+              patch.object(runner.json, "loads", side_effect=decode)):
+            result = self.reference(runner, 1000)
+        self.assertEqual(validated, [True])
+        self.assertEqual(result["status"], "budget_exceeded", result)
+        self.assertTrue(result["started"])
+        self.assertTrue(result["termination_confirmed"])
+        self.assertEqual(result["returncode"], 0)
+        self.assertIsNone(result["report"])
+        self.assertGreaterEqual(int(result["wall_ns"]), 2_000_000_000)
+
+
 class AgentStoreDirectoryPermissionTests(unittest.TestCase):
     def test_preexisting_world_writable_artifact_directory_is_rejected(self):
         with tempfile.TemporaryDirectory(prefix="hia-store-permission-") as directory:
