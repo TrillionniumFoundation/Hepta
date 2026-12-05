@@ -1,0 +1,98 @@
+{
+  "schema": "hepta.hia.current-consumer-source-recovery.v1",
+  "parent": "c6f583538ffc5f866c313439abc747b3fa1ff1cb",
+  "date": "2026-12-05",
+  "source_only": true,
+  "restored_sources": {
+    "files": {
+      "recovered-reviewed-submissions-test.py": {
+        "bytes": 15085,
+        "matches_previous_review": true,
+        "sha256": "933547a72847bc232e96771a7f716dc207e42f055709128eb1870014b8efa7ce"
+      },
+      "recovered-reviewed-submissions.py": {
+        "bytes": 23865,
+        "matches_previous_review": true,
+        "sha256": "74b39f081f23c604a8f5984ed8ac64a27f670124fad20398104137c300a076d4"
+      },
+      "tests/test_hia_maintenance_current_consumers.py": {
+        "bytes": 15346,
+        "sha256": "2e0fc20b6e8e8dffd9102694653d3c3ce1a8d5443173f369afe7eb7fe9feb8a8"
+      },
+      "tests/test_hia_maintenance_current_submissions.py": {
+        "bytes": 15731,
+        "sha256": "640d366fc6d5553d765f300cdd499c3331170cf1aec73434c678edd93c9c25fd"
+      },
+      "tools/hia_maintenance_current_audit.py": {
+        "bytes": 20922,
+        "sha256": "86de1cabe1e0f898de86236f483a042e0c36738f55ec676e06d46be1954279cf"
+      },
+      "tools/hia_maintenance_current_caller_costs.py": {
+        "bytes": 15981,
+        "sha256": "c6701bcca1935dc442b7feb064dbccf85188b14468885991420a80e270f72718"
+      },
+      "tools/hia_maintenance_current_submissions.py": {
+        "bytes": 24245,
+        "sha256": "bb03116a449c63c43385de5db31241a05088c87a3d8c1835d5b643a174b519c7"
+      }
+    },
+    "root": "/home/qq/hia-p1-current-consumers-7be5b2c0120d-20261205"
+  },
+  "remote_recovery_job": {
+    "host": "ai395",
+    "job_id": "1a246c65bdc-e37d-104c2",
+    "complete_source_compile": true
+  },
+  "prior_local_observations": {
+    "raw_logs_currently_accessible": false,
+    "logs_recreated": false,
+    "claimed_recovered_log_hashes": [],
+    "reported_results": [
+      {
+        "suite": "initial current submissions",
+        "tests": 13,
+        "pass": 13,
+        "seconds": 0.441
+      },
+      {
+        "suite": "current submissions with restricted accessor",
+        "tests": 15,
+        "pass": 15,
+        "seconds": 0.312
+      },
+      {
+        "suite": "initial current consumers",
+        "tests": 30,
+        "pass": 27,
+        "errors": 3,
+        "cause": "system executable uid 65534 refused by unchanged measurement primitive"
+      },
+      {
+        "suite": "focused measurement attempt after private executable copy",
+        "tests": 3,
+        "errors": 3,
+        "cause": "/etc/machine-id uid 65534 refused by unchanged measurement primitive"
+      },
+      {
+        "suite": "physical-stream current consumers",
+        "tests": 30,
+        "pass": 30,
+        "seconds": 0.5,
+        "terminal_measurement_capability_minted": false
+      },
+      {
+        "suite": "unchanged current-runner freeze assertions",
+        "tests": 8,
+        "pass": 8,
+        "seconds": 0.066
+      }
+    ]
+  },
+  "new_remote_control_execution": "not yet run in this source checkpoint",
+  "qualified_parent": false,
+  "private_audit_executed": false,
+  "model_calls": 0,
+  "study_qualified": false,
+  "whole_study_economics": "UNSETTLED",
+  "historical_source_files_modified": false
+}
