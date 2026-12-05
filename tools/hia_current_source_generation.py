@@ -2197,3 +2197,334 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
         if store_review is not None:
             store_review['terminal_reread_identical'] = True
         record['terminal_reread_identical'] = True
+
+
+# Complete F9 native repair and additive cold entry relations. The immutable
+# original readers and fixtures remain unchanged; this data selects source tests only.
+COLD_NATIVE_SOURCE_ENTRY_INPUTS = {'tests/test_hia_seed_cold_direct_backend.py': {'bytes': 12044, 'sha256': 'f8e309b5c3738e5fdd69a337f63273d6984af9d59b8675b9b4866dbc1f8825ff'}, 'tests/test_hia_seed_cold_sha_backend.py': {'bytes': 9078, 'sha256': 'f3329082fe757ea13882dfa0fdb58c18809f8feb5539d846e3d7ee1c96454c28'}}
+COLD_NATIVE_SOURCE_PRIOR = {'docs/HIA_SELFHOST_CORE_SUPPORT.json': {'bytes': 372420, 'sha256': 'c5bfe7546b87c9ef37f4268b1f364c512d1f72b30b6ecb10113ee6fc93e40b9f'}, 'examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta': {'bytes': 287070, 'sha256': 'c4e8518190c702d11c5958e9d3fb50f2f3c6ed8f050b9949bfc0a08da29303b1'}, 'examples/hia_bootstrap/source_core_edit_link.hepta': {'bytes': 356937, 'sha256': '9c840729b3838aaadd2c3e8c8e4c1b3af8e28163f70a1749029a8b25cd4bf427'}, 'examples/hia_bootstrap/source_filter_member.hepta': {'bytes': 465633, 'sha256': '14bfd83f88f26550fa66f67ef9be961bf7fa7e1d81b73e3a433d1bce69ca42ae'}, 'tools/hia_cold_direct_profile_history.py': {'bytes': 5994, 'sha256': 'abad77f8b590ee8d52e6e5d17936b8fd8433849f4d7a63b1f58bf4671bafc8f4'}, 'tools/hia_cold_register_source_history.py': {'bytes': 6859, 'sha256': '967b5c2f29467111442608355db1fafb42198309d840cac6e44df4c7b29d28e8'}, 'tools/hia_core_edit_build_object.S': {'bytes': 60461, 'sha256': '4162815817acec62157a5632a98604aafb1afcce6aac99aaaae21a01c7c4bb44'}}
+COLD_NATIVE_SOURCE_CURRENT = {'docs/HIA_SELFHOST_CORE_SUPPORT.json': {'bytes': 372420, 'sha256': '9a19ce0acbc7e241b3a95f27fa1b7a385a38f6f5d69f1b689d0434c340fed453'}, 'examples/hia_bootstrap/core_edit/nominal_build_adapter.hepta': {'bytes': 287030, 'sha256': '9d14f8414beb607a9f13b697d8661b63ff7abe79213a2b83c78114d67d925f59'}, 'examples/hia_bootstrap/source_core_edit_link.hepta': {'bytes': 356935, 'sha256': '6b39b24e6f9d8015f11d08545945c33409984e40f065b34389e5209343656e98'}, 'examples/hia_bootstrap/source_filter_member.hepta': {'bytes': 467211, 'sha256': '2f3e45be14a68843a4159bfe1c7f58e11558b0a8a44be2764d5302abb629d86c'}, 'tools/hia_cold_direct_profile_history.py': {'bytes': 6381, 'sha256': '0b61838a40da8aea29ae73045efd8c6b75b6892bd03325535c0c5d5ce7dc93ca'}, 'tools/hia_cold_register_source_history.py': {'bytes': 7249, 'sha256': '15ddaf94aad12eed2a6de783c820d41c4023ad6800284d56382bcfe8670e647f'}, 'tools/hia_core_edit_build_object.S': {'bytes': 60549, 'sha256': '45efed807fd4a88bc4efa72ea5663267f52cab2d3c7ef25447d107c63996a48e'}}
+_COLD_NATIVE_SOURCE_RELATIONS_SHA256 = 'f425d33c7861335ebf32f0e6060798d3bf16191f93fcae83b171d37db12c9505'
+_COLD_NATIVE_SOURCE_RELATIONS_ZLIB = (
+    'eNrtPWmPJbeN/2U+O7YO6sq3wPEiBow4sL3ALhaLRp2ZTuzpwUw7m8Dwf1+SYlW/J7K75woWC8SD8XRXSRQl8Sal+uXFfvvj9vbF'
+    'b395sd4tb7/4w9e/u/n+q2/+7Q/ffv/DzZfffvfVzff//qc/ffvdD5//5e3dK2r28udXf8X2//XLi1fb/9y83P7+4rcvYssQfYSc'
+    'Y439p5BTDjFHF0v2+D7j08hPGj4BbJfxj+cnMeN/1I56xYItArf2MeD7GqlJwX89Q4aYGQK1StgvxfbiM0bmbt/fbvcvfutrdTl9'
+    '9uLux1UQRACAoCs29gyoRcdAHQ5BCHv8DQHh34rtaDqEFA6A7TK2ybHjmQj1TNOiNwF7NJxwQ8SpiUOUHb4HQh3f4BOetH/RkblG'
+    '8NfPrtaQhosECrsSsgSx8Uo5RDDxCnr83fE0gNHF/+Ow9B89J2Qq9wVG2yHOiaHidPBNwzcJoTtGjZ7R6mWacKzDGoaaW3CXa4jd'
+    'I28vbinNjgFX+osbR39oawKhQytNbQkR/Jc2GTeTiCPT8LT+vJi0/pk2tdAa0l4gVNwfXgKcGMIjQsr4NsQyrGFHcFjDvlG8OkxL'
+    'RC80WGXEiaJos5NsWOJtL0xDlVvTu8QIOEaE2jMtEwIIh6aYeFsDUytRb5BdQjBqDQu46zXsrJG5Q2R2IWoKvBFMa4wubT0ReWIS'
+    'CLxBzCzMJtSmMPIEhVa38KT79Gj9gdvSM+rfnxPCSa0hITisYaJhO6Ez92beBs+ohs5IHYVIPE4rRshGnkRfSxqa0ArMRlEmEphq'
+    'gXnXM2R+yVSbGcXKCF6uYAQXAIYVzEJDif9PYgNnysACPy2CVKQ5M0sQKwDTKDFZ/zf29eGnjIRQsefN9szJnTwi71kg5If16+j9'
+    '+t8d6fkf9yRJYwlAnEOP3r6cQsqIdpt8WzY3LfNStgB+jlNLeyj75OcyxZrw7573tOa2+znXtjocbsEB9m2FFGXgYQh6dA6xpHnf'
+    'SoI817K0bY9lh5Dr7HckiCX5sPq9hDm6OW/L7J33cdvyvrS4gZvb/uLXz15sf59+eo364IuXt9PNfHd3//b+zfT6i+XuzXazrbf3'
+    'X7y6++n21fTjzfzzLY49rdPr++3N5y+31/fTo8ohsiA69iyL6HEsijrvj8InutquNp1kVjxojIU4aYnC4ofEA21wGzcHgQykDYwF'
+    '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'
+    'TbGlcBs0FBjbYz6eMHgO/0IGBrJAQFzoGRobDpn2ah5pvxwVf+sweJ9pXvw2UCuE1XjdKpPtMcoi7LMjRi1OneRZDGR+vjLGLH4J'
+    'k0wmlH8OC5wTrQn97k/B4/Bf2j/Eh2cfmZ3gXXB+wKozI4+0vR+MJ+aNPyOxCaywFjIAPU6uEVW+A2QWNR+/M25Sgbzrk78qPtdG'
+    'EYKu0ChA3Jw9RYXArSgltim0CWnKQdqQ6Zc8lzTn2sK8otsYEsrpxS1pTctW1qXFZboWIA8onQNM87SWstc5NbdtdUVuy1taPVrl'
+    'ea44CMqLCm2HFaVrnD2KrXlHWefnaV/qDob4eLP9GSXG9uZGok//kh//kh//f+QHBQUZGhkd//dSJNf0lClCrwcpUvjTLldSxKd1'
+    'nfYG07T6sG1rmPK6lRoXdNxX8As4tMjWXJ0LFU0QlENhXvat5uKQtst+LUUeUHoIYecypyXsgb7p5OkT5iE7tBvTihJj2mcIvqEr'
+    'hjYNuGVa8gaw7rCgWdjWULc6SpEjSzj/fEuTnf+C9sjn3z8uPnALkV1hxoVNxRG7nwxHCz717eykSOzOIgYZXUg0XRJ8JtYlm3od'
+    'BAr1J3tzy7Rh9BtDKhxBLl2MEBkBixQSIQ5HXgkfjlyw/UsRZ6Uo/HWNntIU+H5UFS6pXSalsK3VlX2FqdZ5gQ1Nv7BNiWonMlqc'
+    'YZnmsMYFrcOQAMrqXVlybC1PULdhlx0c52sfRuCDHKn6Mi3bkukb7gg8hqlVbD7hRnvUCmhbTtPS2oT/bcFPDq3dBeYZUFngPr+a'
+    '7m//tt28/Rkbvn179wa3+6efbu95H9F4nVEN7Shd2x5WZJnFefRCvFvqtk6+pH1jFnn95vbuVDAngLihspwnpGMUW7tHCqxoZId1'
+    'wf1L29LmadlbrlTx8HZ5uf00YR/OhnyOZPc5Ka/fdOx+82a7n25fbetv+hD4+4/44u7V53/z3Pnu9YZ9v/qPP33z9Zdf/3Dz3Vc/'
+    '/O7rP371+5svv/3m9zfff/vv33351c0PX33/w/c33/7xm//ELj+/Wl5Or/68rTe4uvc326v7N7e0zL+8oN/ffsFPifjfIn9emeGI'
+    '9F+3V6uoT9kdjzSOqvzcmb1uyF7IgxR52dK+rrmhN1d2+gxsxF8qoABY0flApk5zm6HmvM6LR78BBdDODPgYIjiKjUVzpV4igTZI'
+    'czXsG3LDNtFNTWHdJ7evc6qLr9W1ve7bjHYKSYK8xbVs6AshSyRYAkqBX3/9X+ihg2c='
+)
+COLD_NATIVE_SOURCE_DOMAINS = {'cold-sha': {'reader': 'tools/hia_cold_direct_profile_history.py', 'reader_pin': {'bytes': 5994, 'sha256': 'abad77f8b590ee8d52e6e5d17936b8fd8433849f4d7a63b1f58bf4671bafc8f4'}, 'fixture': 'tests/fixtures/hia_cold_direct_profile_history_v1.json', 'fixture_pin': {'bytes': 1727687, 'sha256': '2d6b2fd85f306fad69f9cf9047eb444c808f877750415e81d69a37a4b0d06aae'}, 'test_pin': {'bytes': 8841, 'sha256': 'b3447b9c634660e0bb7d4295a4dba482f5be981716be357b0fb21da015371cdd'}, 'original_test_count': 10, 'method_ids': ['_hia_cold_direct_original_tests.ColdShaBackendSourceTests.test_complete_original_admission_and_unmodified_functions', '_hia_cold_direct_original_tests.ColdShaBackendSourceTests.test_exact_parent_and_generated_source', '_hia_cold_direct_original_tests.ColdShaBackendSourceTests.test_original_native_author_budgets', '_hia_cold_direct_original_tests.ColdShaBackendSourceTests.test_private_scratch_spans_fit_original_one_mib', '_hia_cold_direct_original_tests.ColdShaBackendSourceTests.test_unknown_parent_and_duplicate_function_refuse', '_hia_cold_direct_original_tests.ColdToolchainProfileCacheTests.test_all_unaffected_stage_bytes_and_publications_preserved', '_hia_cold_direct_original_tests.ColdToolchainProfileCacheTests.test_complete_predecessor_and_exact_source_inverse', '_hia_cold_direct_original_tests.ColdToolchainProfileCacheTests.test_original_and_current_sha_emissions_are_both_executed', '_hia_cold_direct_original_tests.ColdToolchainProfileCacheTests.test_post_cold_rebuild_independently_constructs_current_profile', '_hia_cold_direct_original_tests.ColdToolchainProfileCacheTests.test_same_profile_reuses_its_own_live_image']}, 'cold-direct': {'reader': 'tools/hia_cold_register_source_history.py', 'reader_pin': {'bytes': 6859, 'sha256': '967b5c2f29467111442608355db1fafb42198309d840cac6e44df4c7b29d28e8'}, 'fixture': 'tests/fixtures/hia_cold_register_source_history_v1.json', 'fixture_pin': {'bytes': 2726919, 'sha256': '1dc9cc1cb296444aaa3ac660ced9f173fcb6d2724eb19796d9c1916d21c32ee7'}, 'test_pin': {'bytes': 11340, 'sha256': '644434a357de63fabdf9e925289613d357ee0eb1b8abb9a8f87d441e0b8ce36d'}, 'original_test_count': 12, 'method_ids': ['_hia_cold_register_original_tests.DirectBackendSourceTests.test_actual_native_author_stays_inside_original_budgets', '_hia_cold_register_original_tests.DirectBackendSourceTests.test_complete_original_qualifier_is_recovered_without_losing_cases', '_hia_cold_register_original_tests.DirectBackendSourceTests.test_exact_qualified_source_and_entire_parent_inverse', '_hia_cold_register_original_tests.DirectBackendSourceTests.test_original_admission_and_every_unmodified_function', '_hia_cold_register_original_tests.DirectBackendSourceTests.test_unknown_parent_and_successor_are_rejected', '_hia_cold_register_original_tests.DirectConstructionTests.test_all_three_compiler_profiles_execute_and_the_current_image_is_selected', '_hia_cold_register_original_tests.DirectConstructionTests.test_exact_preseed_source_and_both_complete_earlier_domains_remain_admitted', '_hia_cold_register_original_tests.DirectConstructionTests.test_post_cold_build_constructs_the_current_backend_from_original_roots', '_hia_cold_register_original_tests.DirectSourceAuthorityTests.test_complete_current_git_and_descriptor_capture', '_hia_cold_register_original_tests.DirectSourceAuthorityTests.test_complete_original_source_suite_has_an_explicit_historical_domain', '_hia_cold_register_original_tests.DirectSourceAuthorityTests.test_every_predecessor_path_is_required_at_the_same_current_count', '_hia_cold_register_original_tests.DirectSourceAuthorityTests.test_exact_current_domain_extends_the_complete_1900_path_predecessor']}}
+_COLD_NATIVE_SOURCE_DOMAINS_SHA256 = 'f389288aa0dbf288e2cda98438106be07c4508a1489eba8235baef42ed829433'
+
+
+def _cold_native_source_relations():
+    """Read the fixed whole-source inverse without executing stored source data."""
+    import base64
+    import zlib
+    raw = zlib.decompress(base64.b64decode(_COLD_NATIVE_SOURCE_RELATIONS_ZLIB, validate=True))
+    if sha256(raw).hexdigest() != _COLD_NATIVE_SOURCE_RELATIONS_SHA256:
+        raise ValueError('cold native complete source relation changed')
+    value = json.loads(raw, object_pairs_hook=_pairs)
+    if (set(value) != {'schema', 'scope', 'prior_source_commit', 'native_successor_commit', 'files', 'unchanged_test_entries'}
+            or value['schema'] != 'hepta.hia.cold-native-retained-source-relation.v1'
+            or value['scope'] != 'EXPLICIT_RETAINED_COLD_SOURCE_TESTS_ONLY'
+            or value['prior_source_commit'] != '3e183ba800074f108388e12dc7225ec9bacf9682'
+            or value['native_successor_commit'] != '0afa6b0eefc799f2d55fc0173110c8eda175fe0a'
+            or set(value['files']) != set(COLD_NATIVE_SOURCE_PRIOR)
+            or set(COLD_NATIVE_SOURCE_CURRENT) != set(COLD_NATIVE_SOURCE_PRIOR)
+            or value['unchanged_test_entries'] != COLD_NATIVE_SOURCE_ENTRY_INPUTS):
+        raise ValueError('cold native complete source relation scope changed')
+    for name, row in value['files'].items():
+        if (COLD_NATIVE_SOURCE_PRIOR[name] != {'bytes': row['old_bytes'], 'sha256': row['old_sha256']}
+                or COLD_NATIVE_SOURCE_CURRENT[name] != {'bytes': row['new_bytes'], 'sha256': row['new_sha256']}):
+            raise ValueError('cold native fixed source endpoints changed: ' + name)
+    return value
+
+
+def _cold_native_source_predecessors(history):
+    """Bind the complete native/reader tuple and every unchanged test entry."""
+    if (history.capture(history.root / SELF) != _EXECUTED_SOURCE
+            or _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE):
+        raise ValueError('cold native source supervisor differs from its complete source')
+    relation = _cold_native_source_relations()
+    engine_raw = history.capture(history.root / ENGINE)
+    if sha256(engine_raw).hexdigest() != ENGINE_SHA256:
+        raise ValueError('cold native immutable inverse engine changed')
+    namespace = {'__name__': '_hia_cold_native_source_inverse',
+                 '__file__': str(history.root / ENGINE), '__package__': None}
+    exec(compile(engine_raw, str(history.root / ENGINE), 'exec', dont_inherit=True), namespace)
+    entries = {name: history.capture(history.root / name) for name in COLD_NATIVE_SOURCE_ENTRY_INPUTS}
+    if ({name: pin(raw) for name, raw in entries.items()} != COLD_NATIVE_SOURCE_ENTRY_INPUTS
+            or any(history._initial[name][1] != 0o644 for name in entries)):
+        raise ValueError('cold native complete unchanged test entry differs')
+    physical = {name: history.capture(history.root / name) for name in COLD_NATIVE_SOURCE_PRIOR}
+    if any(history._initial[name][1] != 0o644 for name in physical):
+        raise ValueError('cold native complete source mode changed')
+    observed = {name: pin(raw) for name, raw in physical.items()}
+    if observed == COLD_NATIVE_SOURCE_CURRENT:
+        prior = {name: namespace['history_inverse'](
+                    raw, relation['files'][name], COLD_NATIVE_SOURCE_PRIOR[name])
+                 for name, raw in physical.items()}
+        selected = 'complete-reviewed-successor'
+    elif observed == COLD_NATIVE_SOURCE_PRIOR:
+        prior = dict(physical)
+        selected = 'complete-original-tuple'
+    else:
+        raise ValueError('cold native source tuple is mixed or unreviewed')
+    return prior, {
+        'schema': relation['schema'], 'scope': relation['scope'],
+        'prior_source_commit': relation['prior_source_commit'],
+        'native_successor_commit': relation['native_successor_commit'],
+        'selected_source_tuple': selected, 'physical_sources': observed,
+        'unchanged_test_entries': {name: pin(raw) for name, raw in entries.items()},
+        'complete_prior_sources': {name: pin(raw) for name, raw in prior.items()},
+        'fixed_relation_sha256': _COLD_NATIVE_SOURCE_RELATIONS_SHA256,
+        'complete_inverse_and_forward_replay': True,
+        'physical_capture_rewritten': False,
+        'prior_projection_is_physical_source': False,
+        'current_product_execution_qualified': False,
+        'whole_native_stack_qualified': False,
+    }
+
+
+def cold_predecessor_suite(loader, root, domain):
+    """Run the original cold suite through its unchanged reader and fixed fixture.
+
+    This outer view binds complete current native, reader and test-entry bytes. The
+    original reader subsequently constructs its existing, deeper predecessor.
+    No original method, fixture expectation, reader or time budget is changed.
+    """
+    import tempfile
+    import types
+    import unittest
+
+    if domain not in COLD_NATIVE_SOURCE_DOMAINS:
+        raise ValueError('unknown retained cold source domain')
+    specification = COLD_NATIVE_SOURCE_DOMAINS[domain]
+    specification_raw = json.dumps(specification, sort_keys=True)
+    expected_domains = sha256(json.dumps(COLD_NATIVE_SOURCE_DOMAINS,
+        sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    if expected_domains != _COLD_NATIVE_SOURCE_DOMAINS_SHA256:
+        raise ValueError('retained cold complete domain specification changed')
+
+    class RetainedColdSourceSuite(unittest.TestSuite):
+        def __init__(self):
+            self.physical = PhysicalHistory(root, Path.read_bytes)
+            self.prior, source_review = _cold_native_source_predecessors(self.physical)
+            actual_reader = self.physical.capture(self.physical.root / specification['reader'])
+            reader = self.prior.get(specification['reader'], actual_reader)
+            if pin(reader) != specification['reader_pin']:
+                raise ValueError('retained cold original complete reader differs')
+            fixture = self.physical.capture(self.physical.root / specification['fixture'])
+            if pin(fixture) != specification['fixture_pin']:
+                raise ValueError('retained cold original complete fixture differs')
+            data = json.loads(fixture, object_pairs_hook=_pairs)
+            names = [row['path'] for row in data['files']]
+            if names != sorted(set(names)):
+                raise ValueError('retained cold original complete source set differs')
+            # The selected authority and reader are outer support inputs; the
+            # original reader still selects its exact unchanged inner file set.
+            names = sorted(set(names) | {specification['reader'], specification['fixture']})
+            self.temporary = tempfile.TemporaryDirectory(prefix='hia-current-cold-source-')
+            self.view = Path(self.temporary.name)
+            self.expected = {}
+            self.view_history = PhysicalHistory(self.view, Path.read_bytes)
+            self.retained = None
+            try:
+                for name in names:
+                    actual = self.physical.capture(self.physical.root / name)
+                    raw = self.prior.get(name, actual)
+                    mode = self.physical._initial[name][1]
+                    path = self.view / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    with path.open('xb') as stream:
+                        stream.write(raw)
+                    path.chmod(mode)
+                    if self.view_history.capture(path) != raw:
+                        raise ValueError('retained cold outer source readback differs')
+                    self.expected[name] = (raw, mode)
+                module = types.ModuleType('_hia_current_cold_original_reader')
+                module.__file__ = str(self.physical.root / specification['reader'])
+                exec(compile(reader, module.__file__, 'exec', dont_inherit=True), module.__dict__)
+                self.retained = module.predecessor_suite(loader, self.view)
+                pending, identities = [self.retained], []
+                while pending:
+                    item = pending.pop()
+                    if isinstance(item, unittest.TestSuite):
+                        pending.extend(reversed(list(item)))
+                    elif isinstance(item, unittest.TestCase):
+                        identities.append(item.id())
+                    else:
+                        raise ValueError('retained cold original suite contains a non-test')
+                if (identities != specification['method_ids']
+                        or len(identities) != specification['original_test_count']
+                        or self.retained.countTestCases() != len(identities)):
+                    raise ValueError('retained cold original method identity inventory differs')
+                self.source_history = {
+                    'scope': 'EXPLICIT_RETAINED_COLD_SOURCE_TESTS_ONLY', 'domain': domain,
+                    'physical_root': str(self.physical.root), 'outer_view': str(self.view),
+                    'native_source_relation': source_review,
+                    'original_reader': {'path': specification['reader'], **pin(reader)},
+                    'original_fixture': {'path': specification['fixture'], **pin(fixture)},
+                    'original_method_ids': identities, 'original_method_ids_unchanged': True,
+                    'physical_sources': {name: {**pin(raw), 'mode': mode}
+                                        for name, (raw, mode) in self.physical._initial.items()},
+                    'prior_sources': {name: {**pin(raw), 'mode': mode}
+                                      for name, (raw, mode) in self.expected.items()},
+                    'terminal_reread_identical': False,
+                    'current_product_execution_qualified': False,
+                    'whole_native_stack_qualified': False,
+                }
+                self.review_raw = json.dumps(self.source_history, sort_keys=True)
+                self.verify_sources()
+                super().__init__([self.retained])
+            except BaseException:
+                if self.retained is not None:
+                    self.retained.temporary.cleanup()
+                self.temporary.cleanup()
+                raise
+
+        def verify_sources(self):
+            if (json.dumps(COLD_NATIVE_SOURCE_DOMAINS[domain], sort_keys=True) != specification_raw
+                    or json.dumps(self.source_history, sort_keys=True) != self.review_raw):
+                raise ValueError('retained cold original source review changed')
+            prior, review = _cold_native_source_predecessors(self.physical)
+            if (prior != self.prior
+                    or review != self.source_history['native_source_relation']):
+                raise ValueError('retained cold current source relation changed')
+            _terminal_physical(self.physical)
+            _terminal_physical(self.view_history)
+            if self.view_history.captures != {name: row[0] for name, row in self.expected.items()}:
+                raise ValueError('retained cold outer source inventory changed')
+            present = {path.relative_to(self.view).as_posix()
+                       for path in self.view.rglob('*') if not path.is_dir()}
+            if present != set(self.expected):
+                raise ValueError('retained cold outer source namespace changed')
+
+        def run(self, result, debug=False):
+            try:
+                self.verify_sources()
+                return super().run(result, debug=debug)
+            finally:
+                try:
+                    self.verify_sources()
+                    self.source_history['terminal_reread_identical'] = True
+                finally:
+                    self.temporary.cleanup()
+
+    return RetainedColdSourceSuite()

@@ -64,27 +64,34 @@ def render_nominal(group):
                           literal_words=4 if constructor else 2)
 
 
-def refresh_nominal_constructor_pin():
-    """Bind the existing native policy to the current exact source/object pair.
+def refresh_nominal_policy_pins():
+    """Bind the native policy to the current build and constructor adapters.
 
-    The role-15 predicate and both complete SHA comparisons are preserved.
-    This materializes only eight digest words; no acceptance rule is changed.
+    The role-0 and role-15 predicates and complete source/object SHA checks
+    remain unchanged. Regenerate only their eight fixed digest words.
     """
     path = ROOT / 'examples/hia_bootstrap/source_core_edit_link.hepta'
     policy = path.read_text()
-    start = policy.index('fn pin_3(')
-    end = policy.index('\nfn ', start + 1)
-    block = policy[start:end]
-    source = read_adapter_source(NOMINAL_ADAPTER)
+    names = ('v28', 'v34', 'v41', 'v48', 'v79', 'v85', 'v92', 'v99')
+    adapters = (
+        ('pin_0', 'tools/hia_core_edit_build_object.S', b''),
+        ('pin_3', NOMINAL_ADAPTER, b'.set HIA_NOMINAL_BUILD,1\n'),
+    )
     with TemporaryDirectory(prefix='hia-nominal-policy-pin-') as temporary:
-        raw = assemble(Path(temporary), NOMINAL_ADAPTER, b'.set HIA_NOMINAL_BUILD,1\n' + source)
-    words = struct.unpack('<8Q', sha256(source).digest() + sha256(raw).digest())
-    for name, word in zip(('v28', 'v34', 'v41', 'v48', 'v79', 'v85', 'v92', 'v99'), words):
-        expression = r'(' + name + r':u64 = const\(\) \{"value":)\d+(\})'
-        block, count = re.subn(expression, lambda match: match[1] + str(word) + match[2], block)
-        if count != 1:
-            raise ValueError('nominal constructor digest word layout changed: ' + name)
-    path.write_text(policy[:start] + block + policy[end:])
+        for function, adapter, prefix in adapters:
+            start = policy.index('fn ' + function + '(')
+            end = policy.index('\nfn ', start + 1)
+            block = policy[start:end]
+            source = read_adapter_source(adapter)
+            raw = assemble(Path(temporary), adapter, prefix + source)
+            words = struct.unpack('<8Q', sha256(source).digest() + sha256(raw).digest())
+            for name, word in zip(names, words):
+                expression = r'(' + name + r':u64 = const\(\) \{"value":)\d+(\})'
+                block, count = re.subn(expression, lambda match: match[1] + str(word) + match[2], block)
+                if count != 1:
+                    raise ValueError('nominal adapter digest word layout changed: ' + function + '/' + name)
+            policy = policy[:start] + block + policy[end:]
+    path.write_text(policy)
 
 
 if __name__ == '__main__':
@@ -92,4 +99,4 @@ if __name__ == '__main__':
         (ROOT / group).write_text(render(group))
     for group in NOMINAL_TEMPLATE_GROUPS:
         (ROOT / group).write_text(render_nominal(group))
-    refresh_nominal_constructor_pin()
+    refresh_nominal_policy_pins()
