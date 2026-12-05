@@ -13,11 +13,11 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = "tests/fixtures/hia_c2_source_history/successor_v1.json"
-FIXTURE_PIN = (15980, '3aaecff8c993f511f1ba8d2571b6a9694606e31782a625811eca6793d018bdc9')
+FIXTURE_PIN = (16247, '84a890f01042b2aba27ed918f06d50e8a16358181beb87f764db9f677a32c03e')
 SCHEMA = "hepta.hia.c2-source-history.v1"
 HISTORICAL_COMMIT = "150231d03a58f2ecbc39ead56319219a6652c3df"
-PHYSICAL_BASE_COMMIT = "a0e58aa512801865def53aed8f5110d616342e1d"
-REVISION = "source-phase-framing-owned-preparation-products-and-recipes-v3"
+PHYSICAL_BASE_COMMIT = "f1254cf7c6787ea2a44721d715a8349064ae7c5c"
+REVISION = "source-phase-framing-owned-preparation-products-recipes-and-core-v4"
 PREPARATION = "tools/hia_native_cold_prepare.py"
 METADATA = "docs/HIA_NATIVE_SELFHOST_METADATA.json"
 FRONTEND_PROFILE = "tools/hia_front_inline_c2_profile.py"
@@ -31,7 +31,7 @@ RETAINED_WORKFLOW_TEST_FIXTURE = "tests/fixtures/hia_c2_source_history/combined_
 PRIOR_PREPARE = (12785, "586768b073e5338fa00ab4230e57e7d369c4524b42fc1477ee2cb2beb417b2cf")
 CURRENT_PREPARE = (13516, '51de10c4b71bbab74172d114a74126d1cb3e1c7404c3f75a88395d31d962a531')
 PRIOR_PHASE_CATALOG = (10674, "016f1642c7b46d513c125c688d0d1972c36a035e3e945d9672188c9e6f271963")
-CURRENT_PHASE_CATALOG = (10674, "06371382e3450724ec04843a3903c8befb05665c3e029394194fe9632fe795ef")
+CURRENT_PHASE_CATALOG = (10674, "87686e9a518a7eec49575526e030ba8065910a50f183cb28154b55b5a429a36b")
 CURRENT_QUALIFICATION_NODES = 479890
 # The complete current recipes preserve their original topology. Only the two
 # source-authored framing counts change; the 55-root ancestor stays historical.
@@ -53,7 +53,7 @@ IDENTITIES = {'tools/hia_native_cold_prepare.py': ((12785,
  'docs/HIA_NATIVE_SELFHOST_METADATA.json': ((139986,
                                              '6b83f6206d4a6acb1fcf59b028ec6f702487fdf3dcdc171cf9a17ac2010adc8d'),
                                             (139986,
-                                             '330ac87af04ae385254f440207729c718816a20472a27ad89105beb5ed567b4d')),
+                                             'e0f6769b8d3771dbaa1712e7d6b197b60edff74a95d1f4509d8725f672f4b2b9')),
  'tools/hia_front_inline_c2_profile.py': ((10908,
                                            'ed3bf939885294d98c5eba655f7f0236f5ade55c7ed114346feb2231a829c61e'),
                                           (11155, 'bbd4e7ce5eb594f9b48edb1f6a053451114b15543659cb6cf0f596723ecf6a59')),

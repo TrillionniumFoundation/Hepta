@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from hashlib import sha256
-from tests.hia_historical_diagnostic_controls import diagnostic_predecessor, historical_bootstrap_dependencies
+from tests.hia_bootstrap_historical_matrix import diagnostic_predecessor, historical_bootstrap_dependencies
 import json
 from pathlib import Path
 import tempfile

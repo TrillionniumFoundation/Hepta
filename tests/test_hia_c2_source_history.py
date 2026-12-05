@@ -203,7 +203,14 @@ class C2SourceHistoryTests(unittest.TestCase):
         for before, after in zip(old_rows, new_rows):
             if before != after:
                 changed.append(after["id"])
-                self.assertEqual(after["node_count"], before["node_count"] + 4)
+                if after["id"] == "reference-core":
+                    self.assertEqual((before["node_count"], after["node_count"]), (504, 504))
+                    self.assertEqual(before["plan_sha256"],
+                                     "1234727c5f130d51412fa2eaa7bd83d83fbc004cd1e8f86cf802a0cfedacc115")
+                    self.assertEqual(after["plan_sha256"],
+                                     "c270d00e9486451cec0dcbddaaf2f9839a1818879537d449cefe82c948841125")
+                else:
+                    self.assertEqual(after["node_count"], before["node_count"] + 4)
                 self.assertEqual({key: value for key, value in before.items()
                                   if key not in ("node_count", "plan_sha256")},
                                  {key: value for key, value in after.items()
@@ -212,7 +219,7 @@ class C2SourceHistoryTests(unittest.TestCase):
             self.assertEqual(plan[:8], b"HIAQPL01")
             self.assertEqual(struct.unpack_from("<3Q", plan, 8), (after["node_count"], 0, 0))
             self.assertEqual(history.pin(plan)[1], after["plan_sha256"])
-        self.assertEqual(changed, ["reference-names", "base"])
+        self.assertEqual(changed, ["reference-names", "reference-core", "base"])
         restored = json.loads(raw)
         restored["native_cold_qualification"]["phase_plan_catalog"] = old_rows
         self.assertEqual(restored, historical)

@@ -71,6 +71,8 @@ _PROOF_CALLER = "tests/test_hia_agent_native_proof_contract.py"
 _PROOF_HISTORY = "tools/hia_agent_proof_source_history.py"
 _PROOF_HISTORY_PIN = {"bytes": 4000,
     "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7"}
+_PROOF_CURRENT = {"bytes": 25975,
+    "sha256": "b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb"}
 
 _DEADLINE_CALLER = "tests/test_hia_agent_native_tools.py"
 _DEADLINE_CURRENT = {"bytes": 57234,
@@ -196,7 +198,7 @@ def admit_original_scope(root, scope_name):
                     return prior
                 return observed
             selected_take = deadline_take
-        if name == _PROOF_CALLER:
+        if name == _PROOF_CALLER and _source_pin(physical) == _PROOF_CURRENT:
             helper = capture(_PROOF_HISTORY)
             if _source_pin(helper) != _PROOF_HISTORY_PIN:
                 raise ValueError("bootstrap proof caller complete source relation changed")

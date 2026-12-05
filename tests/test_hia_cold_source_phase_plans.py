@@ -183,7 +183,8 @@ class ColdSourcePhasePlanTests(unittest.TestCase):
         root = Path(temporary)
         recipe = (author.ROOT / BUNDLE_RECIPE).read_bytes()
         paths = [*phase_sources(recipe), BUNDLE_RECIPE, author.CATALOG, author.METADATA,
-                 "examples/hia_bootstrap/bytesum.hepta"]
+                 "examples/hia_bootstrap/bytesum.hepta", author.COMPILER_SOURCE,
+                 author.CORE_INPUTS]
         for name in paths:
             destination = root / name
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -279,6 +280,102 @@ print(json.dumps(sorted(set(missing))))
             with self.assertRaisesRegex(ValueError, "selected source directory"):
                 author.main()
             self.assertEqual(list(Path(temporary).iterdir()), [])
+
+
+class ColdCoreSourceReferenceTests(unittest.TestCase):
+    """Preserve all 504 original nodes while deriving current source counts."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.inputs = author.core_reference_inputs(author.ROOT)
+        cls.source = (author.ROOT / author.COMPILER_SOURCE).read_bytes()
+        cls.old = Plan()
+        author.reference_core(cls.old, author.Imports(cls.old), cls.inputs)
+        cls.current = author.compose_reference_core(author.ROOT)
+
+    def test_frozen_inputs_reproduce_the_complete_original_504_node_plan(self):
+        self.assertEqual(self.inputs["structure"], {
+            "functions": 127, "blocks": 1502,
+            "backward_direct_calls": 1153, "direct_tail_self_calls": 1})
+        raw = self.old.pack()
+        self.assertEqual((len(raw), len(self.old.nodes), sha256(raw).hexdigest()),
+                         (64761, 504, "1234727c5f130d51412fa2eaa7bd83d83fbc004cd1e8f86cf802a0cfedacc115"))
+
+    def test_current_complete_graph_changes_only_two_source_derived_assertions(self):
+        old, current = nodes(self.old), nodes(self.current)
+        self.assertEqual(len(old), 504)
+        self.assertEqual(len(current), 504)
+        differences = []
+        counts = author.compiler_structure(self.source)
+        self.assertEqual(counts, {"functions": 127, "blocks": 1514,
+                                 "backward_direct_calls": 1156, "direct_tail_self_calls": 1})
+        for before, after in zip(old, current):
+            if before != after:
+                differences.append(before["index"])
+                self.assertIn(before["index"], (498, 499))
+                field = "blocks" if before["index"] == 498 else "backward_direct_calls"
+                self.assertEqual(before["label"], "core-reference:actual-" + field)
+                self.assertEqual(before["operation"], 7)
+                self.assertEqual(after["args"], (*before["args"][:3], counts[field], before["args"][4]))
+                self.assertEqual({k: v for k, v in before.items() if k != "args"},
+                                 {k: v for k, v in after.items() if k != "args"})
+        self.assertEqual(differences, [498, 499])
+        self.assertEqual(len(self.old.pack()), len(self.current.pack()))
+        self.assertEqual((author.ROOT / (author.PLANS + "reference-core.hiacases")).read_bytes(),
+                         self.current.pack())
+
+    def test_invalid_compiler_source_and_foreign_module_are_refused(self):
+        from hepta.hia_program import HIAProgramRejected
+
+        for source in (self.source[:-4], self.source.replace(b"selfhost\n", b"foreign\n", 1),
+                       self.source.replace(b'"function":"f36"', b'"function":"absent"', 1)):
+            with self.subTest(source_sha256=sha256(source).hexdigest()), \
+                    self.assertRaises((ValueError, HIAProgramRejected)):
+                author.compiler_structure(source)
+        for source in (self.source.decode(), bytearray(self.source)):
+            with self.subTest(type=type(source).__name__), self.assertRaisesRegex(ValueError, "immutable"):
+                author.compiler_structure(source)
+
+    def test_changed_source_requires_normal_regeneration_without_writing_on_check(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = ColdSourcePhasePlanTests.fixture_root(self, temporary)
+            author.generate(root)
+            paths = (*author.source_outputs(root), author.CORE_INPUTS)
+            before = {name: (root / name).read_bytes() for name in paths}
+            source = root / author.COMPILER_SOURCE
+            original = source.read_bytes()
+            source.write_bytes((root / "examples/hia_bootstrap/bytesum.hepta").read_bytes())
+            with self.assertRaisesRegex(ValueError, "source phase regeneration required.*reference-core"):
+                author.generate(root, check=True)
+            self.assertEqual(before, {name: (root / name).read_bytes() for name in paths})
+            generated = author.compose_reference_core(root)
+            actual = nodes(generated)
+            changed_counts = author.compiler_structure(source.read_bytes())
+            for index, field in enumerate(("functions", "blocks", "backward_direct_calls", "direct_tail_self_calls")):
+                self.assertEqual(actual[497 + index]["args"][3], changed_counts[field])
+            source.write_bytes(original)
+            self.assertEqual(author.generate(root, check=True)["changed"], [])
+
+    def test_unreviewed_reference_inputs_are_refused_before_any_publication(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = ColdSourcePhasePlanTests.fixture_root(self, temporary)
+            paths = (author.CATALOG, author.METADATA, author.PLANS + "reference-core.hiacases")
+            before = {name: (root / name).read_bytes() for name in paths}
+            fixture = root / author.CORE_INPUTS
+            original = fixture.read_bytes()
+            for raw in (original + b"\n", original.replace(b'"blocks": 1502', b'"blocks": 1514', 1), b'{}'):
+                self.assertNotEqual(raw, original)
+                fixture.write_bytes(raw)
+                with self.subTest(input_sha256=sha256(raw).hexdigest()), \
+                        self.assertRaisesRegex(ValueError, "complete retained Core reference inputs"):
+                    author.generate(root)
+                self.assertEqual(before, {name: (root / name).read_bytes() for name in paths})
+
+    def test_core_reference_author_dependencies_are_in_the_development_snapshot(self):
+        from tools.hia_selfhost_contract import SOURCE_FILES
+
+        self.assertIn(author.CORE_INPUTS, SOURCE_FILES)
+        self.assertIn("tools/hia_cold_qualification_reference_plan.py", SOURCE_FILES)
 
 
 if __name__ == "__main__":

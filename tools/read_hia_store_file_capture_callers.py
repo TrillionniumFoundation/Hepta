@@ -1,7 +1,8 @@
 """Read complete file-capture caller evidence against the same current cold build.
 
 This reader executes no product, test, compiler, VM or native entry. The original
-qualifier owns the complete 112-method run. Readback binds its retained raw files
+qualifier owns all 112 original methods and the admitted current additions.
+Readback binds its retained raw files
 and terminal CLI record; it does not manufacture process or whole-stack custody.
 """
 from __future__ import annotations
@@ -39,6 +40,10 @@ FIXTURE_SHA256 = 'dec08c099ea1d262f1a3d32dc34801c816484bda6724fac60f5a8a1d5d8c40
 SOURCE = 'examples/hia_bootstrap/store_file_capture.hepta'
 QUALIFIER = 'tools/qualify_hia_store_file_capture_callers.py'
 READER = 'tools/read_hia_store_file_capture_callers.py'
+_ADDITIVE_HISTORY = 'tools/hia_additive_caller_source_history.py'
+_ADDITIVE_HISTORY_PIN = {'bytes': 8628, 'sha256': '25d8cd345221f0ba06b135ce281935061eae908a3c8ac550a5203c638c1b3e70'}
+_CALLER_VIEW_HISTORY = 'tools/hia_caller_view_source_history.py'
+_CALLER_VIEW_HISTORY_PIN = {'bytes': 12966, 'sha256': 'b3d3046167f13d7a5a61e07c64b7159f2c670beabf4ef5141e1997f087da59e5'}
 COLD_CHECKS = {
     'export_manifest_matches_qualification', 'isolated_python_without_site',
     'nested_full_qualification_pass', 'nested_process_exit_zero',
@@ -645,10 +650,33 @@ def original_callers(repository, captures, *, terminal_evidence=None):
     current_line = ('        self.assertEqual(len(HELPERS), ' + str(len(keys)) + ')\n').encode('ascii')
     adjustments, caller_sources, diagnostic_sources = [], {}, {}
     successor_sources = {}
+    additive_histories = {}
+    caller_histories = {}
     for record in original['callers'].values():
         name, expected = record['path'], record['sha256']
         raw = captures.take(relative(repository, name))
         caller_sources[name] = digest(raw)
+        from tools import hia_additive_caller_source_history as additive
+        selected_take = captures.take
+        if name in additive.SOURCES and pin(raw) == additive.SOURCES[name]['physical']:
+            helper = captures.take(relative(repository, _ADDITIVE_HISTORY))
+            require(pin(helper) == _ADDITIVE_HISTORY_PIN,
+                    'complete additive caller source reader differs')
+            additive.verify_executed_source(helper)
+            raw, selected_take, state = additive.additive_predecessor(
+                repository, name, raw, take=captures.take)
+            require(state is not None, 'current caller lost its exact additive source relation')
+            additive_histories[name] = state
+        from tools import hia_caller_view_source_history as caller_view
+        if pin(raw) in (caller_view.CURRENT.get(name), caller_view.JOURNAL_CURRENT.get(name)):
+            helper = captures.take(relative(repository, _CALLER_VIEW_HISTORY))
+            require(pin(helper) == _CALLER_VIEW_HISTORY_PIN
+                    and Path(caller_view.__file__).read_bytes() == helper,
+                    'complete current caller-view reader differs')
+            projected, state = caller_view.prepare(repository, {name: raw}, take=selected_take)
+            require(state is not None, 'current caller lost its complete caller-view relation')
+            raw, selected_take = projected[name], state['prior_take']
+            caller_histories[name] = state
         if digest(raw) == expected:
             continue
         if name == WORKER_CALLER:
@@ -677,8 +705,8 @@ def original_callers(repository, captures, *, terminal_evidence=None):
                         and Path(current_history.__file__).read_bytes() == helper,
                         'current caller source composition helper differs')
             raw, result_history = current_history.result_predecessor(
-                repository, name, raw, take=captures.take)
-            raw = reviewed_source(repository, name, raw, take=captures.take)
+                repository, name, raw, take=selected_take)
+            raw = reviewed_source(repository, name, raw, take=selected_take)
             successor_sources[name] = {'physical': pin(physical), 'reviewed': pin(raw),
                                       'fixed_complete_source_relation': True,
                                       **({'native_result_source_history': result_history}
@@ -712,9 +740,59 @@ def original_callers(repository, captures, *, terminal_evidence=None):
     terminal_proof['reviewed_diagnostic_source_adjustments'] = diagnostic_sources
     if successor_sources:
         terminal_proof['complete_physical_source_successors'] = successor_sources
+    if additive_histories:
+        for state in additive_histories.values():
+            additive.verify_unchanged(state)
+        terminal_proof['additive_caller_source_admission'] = {
+            name: state['review'] for name, state in additive_histories.items()}
+    if caller_histories:
+        for state in caller_histories.values():
+            caller_view.verify_unchanged(state)
+        terminal_proof['complete_current_caller_view_admission'] = {
+            name: state['review'] for name, state in caller_histories.items()}
     if terminal_evidence is not None:
         terminal_evidence.append(terminal_proof)
     return original, planned, caller_sources, adjustments
+
+
+def current_caller_inventory(original, retained_ids, source_proof, report):
+    """Independently expand the fixed original inventory from admitted sources."""
+    from tools import hia_additive_caller_source_history as history
+    modules = original['ordinary_modules']
+    physical_sources = source_proof['actual_original_source_sha256']
+    expected_paths = {name for name, declaration in history.SOURCES.items()
+                      if physical_sources.get(name) == declaration['physical']['sha256']}
+    require(set(source_proof.get('additive_caller_source_admission', {})) == expected_paths,
+            'current inventory omits an admitted physical additive source relation')
+    additions = []
+    for name, relation in source_proof.get('additive_caller_source_admission', {}).items():
+        declaration = history.SOURCES.get(name)
+        require(declaration is not None and relation.get('physical_current') == declaration['physical'],
+                'current inventory has an unreviewed physical source')
+        expected = [name[:-3].replace('/', '.') + '.' + declaration['class'] + '.' + method
+                    for method in declaration['methods']]
+        require(relation.get('additional_method_ids') == expected,
+                'current inventory has an unreviewed additional method')
+        if name[:-3].replace('/', '.') in modules:
+            additions.extend(expected)
+    planned = []
+    for module in modules:
+        planned += sorted(name for name in list(retained_ids) + additions
+                          if name.rsplit('.', 2)[0] == module)
+    require(len(set(planned)) == len(planned) == len(retained_ids) + len(additions)
+            and [name for name in planned if name not in additions] == retained_ids,
+            'complete current inventory drops, duplicates or reorders an original method')
+    expected = {
+        'schema': 'hepta.hia.complete-current-caller-inventory.v1',
+        'original_ordered_ids': list(retained_ids),
+        'additional_ordered_ids': [name for name in planned if name in additions],
+        'complete_ordered_ids': planned, 'original_modules': list(modules),
+        'all_current_methods_unfiltered': True, 'original_inventory_bytes_unchanged': True,
+    }
+    if additions or 'current_caller_inventory' in report:
+        require(canonical(report.get('current_caller_inventory')) == canonical(expected),
+                'complete current caller inventory differs from independently admitted sources')
+    return planned
 
 
 def raw_method_log(repository, captures, path, planned):
@@ -767,7 +845,7 @@ def raw_method_log(repository, captures, path, planned):
     prefix = ''.join(lines) + '\n' + '-' * 70 + '\n'
     require(text.startswith(prefix), 'raw unittest log does not contain every original ID in order')
     tail = text[len(prefix):]
-    require(re.fullmatch(r'Ran 112 tests in [0-9]+\.[0-9]+s\n\nOK\n', tail) is not None,
+    require(re.fullmatch(r'Ran ' + str(len(planned)) + r' tests in [0-9]+\.[0-9]+s\n\nOK\n', tail) is not None,
             'raw unittest terminal differs or contains abnormal outcomes')
     return pin(raw)
 
@@ -810,6 +888,8 @@ def read_callers(repository, evidence, cold_path, producer_log):
     terminal_evidence = []
     original, planned, caller_sources, adjustments = original_callers(
         repository, captured, terminal_evidence=terminal_evidence)
+    require(len(terminal_evidence) == 1, 'current caller readback requires one complete source admission')
+    planned = current_caller_inventory(original, planned, terminal_evidence[0], report)
     cold = captured.json(cold_path)
     native = cold.get('schema') == NATIVE_COLD_SCHEMA
     native_sources = None
@@ -831,7 +911,7 @@ def read_callers(repository, evidence, cold_path, producer_log):
             and report['status'] == 'PASS'
             and report['scope'] == 'MATCHING_SOURCE_COLD_NINE_ORDINARY_STORE_FILE_CAPTURE_CALLER_MODULES',
             'complete file-capture caller result is not a matching-cold pass')
-    integer(report['actual_tests'], expected=112)
+    integer(report['actual_tests'], expected=len(planned))
     require(type(report['wall_seconds']) in (int, float)
             and math.isfinite(report['wall_seconds']) and 0 <= report['wall_seconds'] <= 1800,
             'caller elapsed wall observation exceeds the unchanged outer gate')
@@ -889,7 +969,7 @@ def read_callers(repository, evidence, cold_path, producer_log):
     captured.unchanged()
     return {'schema': 'hepta.hia.store-file-capture-caller-readback.v1',
         'status': 'PASS_READBACK_ONLY', 'scope': report['scope'],
-        'planned': planned, 'actual_tests': 112,
+        'planned': planned, 'actual_tests': len(planned),
         'report': pin(report_raw), 'tests_log': log_pin, 'producer_cli_log': pin(cli_raw),
         'same_current_cold_report_sha256': cold_sha,
         'compiler_sha256': digest(compiler), 'native_image_sha256': manifest['image_sha256'],

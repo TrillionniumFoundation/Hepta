@@ -1,4 +1,4 @@
-"""Reproduce the two cold phases that mutate the captured compiler source.
+"""Reproduce cold phases whose expectations depend on the compiler source.
 
 These are development authors for complete HIAQPL01 plans, not a runtime oracle.
 All original native calls, comparisons, diagnostics and publications remain in
@@ -19,12 +19,16 @@ if __package__ in {None, ""}:
 from tools.generate_hia_cold_qualification_plan import Plan
 from tools.hia_cold_qualification_chain_plan import append_chain
 from tools.hia_cold_qualification_names_plan import reference_names
+from tools.hia_cold_qualification_reference_plan import reference_core
 from tools.hia_cold_qualification_plan_parts import call, mutation_frame
 from tools.generate_hia_cold_observer_plan import qualify_observer_builds
 
 PLANS = "examples/hia_bootstrap/cold_plans/"
 CATALOG = "docs/HIA_COLD_PLAN_CATALOG.json"
 METADATA = "docs/HIA_NATIVE_SELFHOST_METADATA.json"
+CORE_INPUTS = "docs/HIA_COLD_CORE_CLI_REFERENCE_CASES.json"
+CORE_INPUTS_PIN = (2696265, "792cbbdf92f6c18ab9e7c94c6ca03467367507cb2292d9e56990c04293ef6516")
+COMPILER_SOURCE = "examples/hia_bootstrap/selfhost.hepta"
 
 
 class Imports(dict):
@@ -98,6 +102,61 @@ def compose_names():
     return plan
 
 
+def core_reference_inputs(root):
+    """Read the complete retained independent inputs before deriving a plan.
+
+    The historical admission/VM cases and their structure expectations remain
+    frozen.  Only a private copy receives the current checked source counts.
+    """
+    from tools.hia_native_worker_source_authority import _object
+
+    raw = (Path(root) / CORE_INPUTS).read_bytes()
+    if (len(raw), sha256(raw).hexdigest()) != CORE_INPUTS_PIN:
+        raise ValueError("complete retained Core reference inputs changed")
+    return json.loads(raw, object_pairs_hook=_object)["core"]
+
+
+def compiler_structure(source):
+    """Count the fully verified source using the original seed report rules.
+
+    This invokes the general Core checker, never seed emission, a native image
+    or a previous execution receipt.  No source or verification result is cached.
+    The actual native structure child remains an independent cold assertion.
+    """
+    from hepta.hia_agent_assembly import assemble_program
+
+    if type(source) is not bytes:
+        raise ValueError("complete immutable compiler source bytes required")
+    document = assemble_program(source).as_dict()
+    functions = document["functions"]
+    if (document["module"] != "selfhost"
+            or [fn["name"] for fn in functions]
+            != ["f" + str(index) for index in range(len(functions))]):
+        raise ValueError("compiler source module or canonical function order differs")
+    return {
+        "functions": len(functions),
+        "blocks": sum(len(fn["blocks"]) for fn in functions),
+        "backward_direct_calls": sum(
+            op["op"] == "call"
+            and int(op["attrs"]["function"][1:]) < int(fn["name"][1:])
+            for fn in functions for block in fn["blocks"] for op in block["ops"]),
+        "direct_tail_self_calls": sum(
+            bool(block["ops"]) and block["ops"][-1]["op"] == "call"
+            and block["ops"][-1]["attrs"]["function"] == fn["name"]
+            and len(block["ops"][-1]["out"]) == 1
+            and block["term"] == {"op": "ret", "values": [block["ops"][-1]["out"][0]["name"]]}
+            for fn in functions for block in fn["blocks"]),
+    }
+
+
+def compose_reference_core(root):
+    inputs = core_reference_inputs(root)
+    inputs["structure"] = compiler_structure((Path(root) / COMPILER_SOURCE).read_bytes())
+    plan = Plan()
+    reference_core(plan, Imports(plan), inputs)
+    return plan
+
+
 def plan_pin(raw):
     if (len(raw) < 32 or raw[:8] != b"HIAQPL01"
             or struct.unpack_from("<2Q", raw, 16) != (0, 0)):
@@ -109,10 +168,10 @@ def plan_pin(raw):
 
 
 def source_outputs(root):
-    """Validate the complete existing catalog before changing either phase.
+    """Validate the complete existing catalog before changing a source phase.
 
-    Only the two named plans and their exact catalog/metadata entries are
-    regenerated.  The remaining 58 source plans must retain their original
+    Only the three named plans and their exact catalog/metadata entries are
+    regenerated.  The remaining 57 source plans must retain their original
     hashes and node counts; the normal native admission checks are unchanged.
     """
     from tools.generate_hia_cold_report_admit import validate_catalog
@@ -139,7 +198,8 @@ def source_outputs(root):
         if actual != {key: row[key] for key in actual}:
             raise ValueError("existing phase is not bound by the catalog: " + row["id"])
 
-    plans = {"base": compose_base(root), "reference-names": compose_names()}
+    plans = {"base": compose_base(root), "reference-names": compose_names(),
+             "reference-core": compose_reference_core(root)}
     outputs = {}
     updated = deepcopy(catalog)
     for name, plan in plans.items():

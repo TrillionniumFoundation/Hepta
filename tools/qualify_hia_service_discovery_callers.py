@@ -4,6 +4,8 @@ Existing inputs, clear-environment scopes, subprocess bundles and method
 budgets are unchanged. A selected route cannot invoke a retained original.
 An explicitly unselected scope remains observable and is reported separately;
 this command does not enlarge an old administrator bundle.
+
+Current additive caller methods are included under the unchanged original budgets.
 """
 from __future__ import annotations
 import argparse
@@ -106,11 +108,16 @@ def admit_original_scope(root, scope_name):
         raise ValueError('complete discovery caller count differs')
     from tools import hia_native_cold_caller_history as native_history
     cold_histories, cold_adjustments = [], {}
+    additive_histories = {}
+    from tools.hia_additive_caller_source_admission import additive_predecessor, verify_unchanged
     journal_histories, journal_cold_histories, journal_successors = [], [], {}
     diagnostics, journals, predecessors = {}, {}, {}
     for name, expected in scope['files'].items():
         physical = capture(name)
         selected, selected_take, cold_history = physical, capture_path, None
+        selected, selected_take, additive = additive_predecessor(root, name, physical, take=capture_path)
+        if additive is not None:
+            additive_histories[name] = additive
         journal_history = None
         if name == _JOURNAL_CALLER and _source_pin(physical) == _JOURNAL_CURRENT:
             caller_bytes = capture(_CALLER_VIEW)
@@ -152,7 +159,7 @@ def admit_original_scope(root, scope_name):
         raw, predecessor_review = _review_scoped_caller(
             root, prior_capture, name, selected, expected)
         if predecessor_review is not None:
-            predecessors[name] = (predecessor_review if cold_history is None else {
+            predecessors[name] = (predecessor_review if cold_history is None and additive is None else {
                 **predecessor_review, 'physical': _source_pin(physical),
                 'historical_input': _source_pin(selected),
                 'prior_scope_review': predecessor_review,
@@ -207,6 +214,8 @@ def admit_original_scope(root, scope_name):
         native_history.verify_unchanged(history)
     for history in journal_histories:
         caller_view.verify_unchanged(history)
+    for state in additive_histories.values():
+        verify_unchanged(state)
     for name, raw in captured.items():
         if (root / name).read_bytes() != raw:
             raise ValueError('discovery caller captured bytes changed: ' + name)
@@ -223,6 +232,8 @@ def admit_original_scope(root, scope_name):
         **({'reviewed_scope_predecessors': predecessors} if predecessors else {}),
         **({'reviewed_native_cold_caller_adjustments': cold_adjustments}
            if cold_adjustments else {}),
+        **({'additive_caller_source_admission': {name: state['review'] for name, state in additive_histories.items()}}
+           if additive_histories else {}),
         'captured_files': {name: _source_pin(raw) for name, raw in captured.items()},
         'terminal_reread_identical': True, 'original_inventory_bytes_unchanged': True,
         'production_source_exceptions': [], 'whole_native': False,
@@ -292,7 +303,9 @@ def main():
                 runtime_environment[prefix+'_DEVELOPMENT_MANIFEST']=str(args.journal_development_manifest.resolve(strict=True))
             else:
                 runtime_environment[prefix+'_DEVELOPMENT_COMPILER']=str(compiler)
-    planned=scope['ordered_ids'];started=[];stopped=[];selected_originals=[];unselected_originals=[]
+    from tools.hia_additive_caller_source_admission import complete_current_inventory
+    inventory=complete_current_inventory(scope['modules'],scope['ordered_ids'],source_admission)
+    planned=inventory['complete_ordered_ids'];started=[];stopped=[];selected_originals=[];unselected_originals=[]
     frames=Counter();entries=Counter();active=['outside-test']
     class Result(unittest.TextTestResult):
         def startTest(self,test):
@@ -341,6 +354,7 @@ def main():
     report={'schema':'hepta.hia.service-discovery-complete-callers.v1','status':'PASS' if success else 'HOLD',
         'qualification_mode':mode,'scope':args.scope,'modules':scope['modules'],'planned':planned,
         'caller_source_admission':source_admission,
+        'current_caller_inventory':inventory,
         'started':started,'stopped':stopped,'tests_run':result.testsRun,
         'failures':[x.id() for x,_ in result.failures],'errors':[x.id() for x,_ in result.errors],
         'skipped':[(x.id(),reason) for x,reason in result.skipped],

@@ -17,7 +17,7 @@ ORIGINALS = {
     'export_hia_native_cold_bootstrap': (37417, '39f02e62a30e7e7ece8eb08a1c70cb287ff8e6c9a999f5a6bef733ccb012c5c4'),
     'read_hia_exec_release': (64973, '13f1375f16b812e4981d03fcf10d593f09e6a0ff89be71b8e70a9bb1aa250dbb'),
 }
-CURRENT_PIN = (10674, '06371382e3450724ec04843a3903c8befb05665c3e029394194fe9632fe795ef')
+CURRENT_PIN = (10674, '87686e9a518a7eec49575526e030ba8065910a50f183cb28154b55b5a429a36b')
 PRIOR_PIN = (10674, '016f1642c7b46d513c125c688d0d1972c36a035e3e945d9672188c9e6f271963')
 
 
@@ -62,10 +62,18 @@ class ColdCatalogConsumerTests(unittest.TestCase):
         for prior, current in zip(self.old_entries, self.entries):
             if prior != current:
                 changed.append(current['id'])
-                self.assertEqual(current['node_count'] - prior['node_count'], 4)
+                if current['id'] == 'reference-core':
+                    self.assertEqual(current['node_count'], prior['node_count'])
+                    self.assertEqual(current['node_count'], 504)
+                    self.assertEqual(prior['plan_sha256'],
+                                     '1234727c5f130d51412fa2eaa7bd83d83fbc004cd1e8f86cf802a0cfedacc115')
+                    self.assertEqual(current['plan_sha256'],
+                                     'c270d00e9486451cec0dcbddaaf2f9839a1818879537d449cefe82c948841125')
+                else:
+                    self.assertEqual(current['node_count'] - prior['node_count'], 4)
                 self.assertEqual({k: v for k, v in prior.items() if k not in ('node_count', 'plan_sha256')},
                                  {k: v for k, v in current.items() if k not in ('node_count', 'plan_sha256')})
-        self.assertEqual(changed, ['reference-names', 'base'])
+        self.assertEqual(changed, ['reference-names', 'reference-core', 'base'])
         for consumer in (exporter, reader):
             self.assertEqual(consumer.reviewed_phase_catalog(self.entries), 479890)
         self.assertEqual(history.reviewed_phase_catalog(self.entries, metadata=self.metadata_raw), 479890)

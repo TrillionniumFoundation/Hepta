@@ -53,11 +53,27 @@ class RetainedCallerSourceFixtureTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / 'source'
         self.root.mkdir()
-        for name, (raw, mode) in self.original.items():
-            path = self.root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(raw)
-            path.chmod(mode)
+        from tests.hia_retained_solver_contract_data import CONTRACT, PROOF, TOOLS, prepare
+        endpoint = subject.SOURCE_SUCCESSORS[CONTRACT]
+        proof_endpoint = self.authority['domains']['journal-callers']['current'][PROOF]
+        if proof_endpoint != self.authority['domains']['store-transaction']['current'][PROOF]:
+            raise ValueError('historical proof fixture endpoints disagree')
+        tools_endpoint = self.authority['domains']['journal-callers']['current'][TOOLS]
+        if tools_endpoint != self.authority['domains']['store-transaction']['current'][TOOLS]:
+            raise ValueError('historical deadline fixture endpoints disagree')
+        with prepare(ROOT, self.original, expected_prior={
+                'bytes': endpoint['new_bytes'], 'sha256': endpoint['new_sha256']},
+                expected_proof=proof_endpoint, expected_tools=tools_endpoint) as data:
+            for name, (raw, mode) in data.sources.items():
+                path = self.root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+                path.chmod(mode)
+            self.fixture_source_data_review = data.report
+        from tests.hia_retained_metadata_data import METHOD_IDS, metadata_data
+        if self.id() in METHOD_IDS:
+            self.fixture_metadata_data_review = self.enterContext(metadata_data(
+                ROOT, self.root, self.original, sys.modules[__name__], self.id()))
 
     def fixture(self, domain='store-transaction', **kwargs):
         return subject.Fixture(self.root, domain, **kwargs)

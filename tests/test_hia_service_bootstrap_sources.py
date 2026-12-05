@@ -151,6 +151,7 @@ class ServiceBootstrapStaticSourceTests(unittest.TestCase):
             with self.subTest(offset=offset), self.assertRaises(ValueError):
                 retained_bootstrap_service(bytes(changed))
 from tests.test_hia_service_bootstrap_current_callers import ServiceBootstrapCurrentCallerTests
+from tests.test_hia_service_bootstrap_historical_matrix import ServiceBootstrapHistoricalMatrixTests
 
 if __name__=='__main__':
     unittest.main()
