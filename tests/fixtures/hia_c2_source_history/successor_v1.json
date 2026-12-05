@@ -2,7 +2,7 @@
   "schema": "hepta.hia.c2-source-history.v1",
   "historical_commit": "150231d03a58f2ecbc39ead56319219a6652c3df",
   "physical_base_commit": "f1254cf7c6787ea2a44721d715a8349064ae7c5c",
-  "revision": "source-phase-framing-owned-preparation-products-recipes-and-core-v4",
+  "revision": "source-phase-framing-owned-preparation-products-recipes-core-and-source-test-deps-v5",
   "qualification_granted": false,
   "records": {
     "tools/hia_native_cold_prepare.py": {
@@ -179,8 +179,8 @@
         "237790b0f9b1bbac85f030312e86421532e87a2d168ecf036b204883ea00fd93"
       ],
       "physical": [
-        30202,
-        "8a68436c93568690577d44e597eeb267d052521ba509d5ceacc2774b3563fe6c"
+        30571,
+        "331e19561d903fe199150ead4422fd0193725de1154249acb81908382b2a3c97"
       ],
       "hunks": [
         {
@@ -190,20 +190,26 @@
           "new_text": "      - 'tools/hia_c2_source_history.py'\n      - 'tools/hia_native_prepare_process.py'\n      - 'tools/capture_hia_native_preparation_products.py'\n      - 'tests/test_hia_native_preparation_products.py'\n      - 'tests/test_hia_c2_source_history.py'\n      - 'tests/test_hia_native_prepare_process.py'\n      - 'tests/test_hia_cold_catalog_consumers.py'\n      - 'tests/fixtures/hia_cold_catalog_consumers/**'\n      - 'tests/fixtures/hia_c2_source_history/**'\n      - 'tools/generate_hia_cold_source_phase_plans.py'\n      - 'tools/hia_cold_qualification_plan_parts.py'\n      - 'tools/hia_cold_qualification_chain_plan.py'\n      - 'tests/test_hia_cold_source_phase_plans.py'\n"
         },
         {
+          "old_offset": 6714,
+          "new_offset": 7383,
+          "old_text": "",
+          "new_text": "      - name: Install pinned source test prerequisites\n        run: >\n          python -B -m pip install --no-deps\n          attrs==26.1.0 jsonschema==4.26.0 jsonschema-specifications==2025.9.1\n          packaging==26.4 pip==25.0.1 referencing==0.37.0 rpds-py==2026.9.1\n          setuptools==78.1.1 typing_extensions==4.16.0 wheel==0.46.3\n          z3-solver==4.15.4.0\n"
+        },
+        {
           "old_offset": 13325,
-          "new_offset": 13994,
+          "new_offset": 14363,
           "old_text": "",
           "new_text": "            tests.test_hia_cold_source_phase_plans tests.test_hia_native_prepare_process \\\n            tests.test_hia_cold_catalog_consumers tests.test_hia_native_preparation_products \\\n"
         },
         {
           "old_offset": 16839,
-          "new_offset": 17694,
+          "new_offset": 18063,
           "old_text": "          assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479882\n",
           "new_text": "          assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890\n"
         },
         {
           "old_offset": 17820,
-          "new_offset": 18675,
+          "new_offset": 19044,
           "old_text": "",
           "new_text": "      - name: Preserve actual preparation products for independent freezing\n        id: preparation_products\n        if: always()\n        shell: bash\n        run: |\n          set -euo pipefail\n          mkdir -p \"$HIA_DERIVATION\"\n          python -I -B tools/capture_hia_native_preparation_products.py \\\n            --source \"$GITHUB_WORKSPACE\" --expected-head \"$HIA_EXPECTED_HEAD\" \\\n            --preparation \"$HIA_DERIVATION/preparation\" \\\n            --source-input \"$HIA_DERIVATION/source-input\" \\\n            --output \"$HIA_DERIVATION/preparation-products\" \\\n            2>&1 | tee \"$HIA_DERIVATION/preparation-products.log\"\n"
         }
