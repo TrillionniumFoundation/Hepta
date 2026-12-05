@@ -577,6 +577,21 @@ class WireNativeTests(unittest.TestCase):
                 if node.targets[0].id in ('DISCOVERY_FILES', 'NATIVE_SOURCE_FILES', 'SOURCE_BUILD_FILES', 'COMPILER_BUILD_FILES', 'PUBLICATION_BUILD_FILES', 'BACKEND_BUILD_FILES','EMITTER_BUILD_FILES','BYTE_WRAPPER_BUILD_FILES','MACHINE_OBJECT_BUILD_FILES','EXECUTION_OBSERVATION_BUILD_FILES','CONTINUATION_BUILD_FILES'):
                     resources[node.targets[0].id] = ast.literal_eval(node.value)
         names = [*('docs/' + n for n in resources['DISCOVERY_FILES']), *resources['NATIVE_SOURCE_FILES'], *resources['SOURCE_BUILD_FILES'], *resources['COMPILER_BUILD_FILES'], *resources['PUBLICATION_BUILD_FILES'], *resources['BACKEND_BUILD_FILES'], *resources['EMITTER_BUILD_FILES'], *resources['BYTE_WRAPPER_BUILD_FILES'], *resources['MACHINE_OBJECT_BUILD_FILES'], *resources['EXECUTION_OBSERVATION_BUILD_FILES'], *resources['CONTINUATION_BUILD_FILES']]
+        # Stage the same explicit auxiliary resources as AgentResourceBuild.
+        # These are fixture inputs; the installed encoder assertions stay unchanged.
+        for module, symbols in (
+            ('hepta/hia_executable_capture.py', ('PACKAGE_RESOURCES',)),
+            ('hepta/hia_nominal_program_native.py', ('PACKAGE_RESOURCES',)),
+            ('setup.py', ('VM_INTEGER_DIVREM_RESOURCES', 'VM_INTEGER_ARITHMETIC_RESOURCES',
+                          'VM_INTEGER_SCALAR_RESOURCES', 'NOMINAL_BYTE_BOUNDARY_RESOURCES')),
+        ):
+            tree = ast.parse((ROOT / module).read_text())
+            for symbol in symbols:
+                declarations = [node for node in tree.body if isinstance(node, ast.Assign)
+                                and any(isinstance(target, ast.Name) and target.id == symbol
+                                        for target in node.targets)]
+                self.assertEqual(len(declarations), 1, (module, symbol))
+                names.extend(ast.literal_eval(declarations[0].value))
         self.assertIn('examples/hia_bootstrap/json_wire.hepta', names)
         for name in names:
             target = source / name
