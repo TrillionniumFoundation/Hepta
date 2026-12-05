@@ -1,0 +1,37 @@
+{
+  "audit_recorded": true,
+  "job": {
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "\"\"\"Read four exact members of an already whole-hashed original D2 ZIP.\"\"\"\nimport base64\nfrom hashlib import sha1, sha256\nimport gzip\nimport io\nimport json\nimport os\nimport resource\nimport signal\nimport sys\nimport time\nimport traceback\nimport urllib.parse\nimport urllib.request\nimport zipfile\nfrom pathlib import Path, PurePosixPath\n\nSIZE = 280729004\nARTIFACT = 15904576143\nstarted = time.monotonic_ns()\ndeadline = started + 180_000_000_000\n\ndef require(value, message):\n    if not value:\n        raise ValueError(message)\n\ndef pin(raw):\n    return {\"bytes\": len(raw), \"sha256\": sha256(raw).hexdigest(),\n            \"git_blob\": sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest()}\n\ndef no_children():\n    try:\n        os.waitpid(-1, os.WNOHANG)\n    except ChildProcessError:\n        return True\n    return False\n\ndef check_time():\n    if time.monotonic_ns() >= deadline:\n        raise TimeoutError(\"original member read deadline\")\n\nclass OriginalWholeFile(io.BytesIO):\n    def __init__(self, url, etag):\n        require(urllib.parse.urlsplit(url).scheme == \"https\", \"https required\")\n        super().__init__()\n        whole, count = sha256(), 0\n        headers = {\"If-Match\": etag} if etag else {}\n        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as response:\n            require(response.status == 200, \"whole original ZIP required\")\n            if etag:\n                require(response.headers.get(\"ETag\") == etag, \"original ETag differs\")\n            while True:\n                check_time()\n                block = response.read(1 << 20)\n                if not block:\n                    break\n                count += len(block)\n                require(count <= SIZE, \"original ZIP size bound\")\n                whole.update(block)\n                self.write(block)\n        require(count == SIZE and whole.hexdigest() ==\n                \"13689e15856c153d4783db2be5c1258337daa92451841db3ae914d8818395256\",\n                \"whole original ZIP differs\")\n        self.total = count\n        self.observations = [{\"first\": 0, \"last\": SIZE - 1, \"bytes\": count, \"sha256\": whole.hexdigest()}]\n        self.seek(0)\n    def verify_and_close(self):\n        view = self.getbuffer()\n        require(len(view) == SIZE and sha256(view).hexdigest() ==\n                \"13689e15856c153d4783db2be5c1258337daa92451841db3ae914d8818395256\",\n                \"whole original ZIP changed during member read\")\n        view.release()\n        self.close()\n\ndef main():\n    require(sys.platform == \"linux\", \"Linux reader required\")\n    resource.setrlimit(resource.RLIMIT_AS, (512 << 20, 512 << 20))\n    resource.setrlimit(resource.RLIMIT_CPU, (60, 60))\n    signal.signal(signal.SIGALRM, lambda a, b: (_ for _ in ()).throw(TimeoutError(\"member read deadline\")))\n    signal.alarm(180)\n    require(no_children(), \"unexpected child before read\")\n    request_raw = sys.stdin.buffer.read((1 << 20) + 1)\n    require(0 < len(request_raw) <= 1 << 20, \"request bound\")\n    request = json.loads(request_raw)\n    intent = request[\"intent\"]\n    require(intent[\"artifact\"] == ARTIFACT and intent[\"size\"] == SIZE, \"original artifact differs\")\n    require(intent[\"model_requests\"] == intent[\"native_executions\"] == intent[\"filesystem_writes\"] == 0, \"read-only intent differs\")\n    argv = Path(\"/proc/self/cmdline\").read_bytes().split(b\"\\0\")\n    require(argv.count(b\"-c\") == 1 and pin(argv[argv.index(b\"-c\") + 1]) == intent[\"reader\"], \"reader pin differs\")\n    source = OriginalWholeFile(request[\"url\"], intent[\"original_etag\"])\n    captured = {}\n    with zipfile.ZipFile(source) as archive:\n        entries = archive.infolist()\n        require(len(entries) == 2137 and len(entries) == len({x.filename for x in entries}), \"original member directory differs\")\n        for expected in intent[\"members\"]:\n            check_time()\n            info = archive.getinfo(expected[\"name\"])\n            require(info.filename == expected[\"name\"] and info.file_size == expected[\"bytes\"]\n                    and info.compress_size == expected[\"compressed_bytes\"] and info.CRC == expected[\"crc32\"]\n                    and info.external_attr == expected[\"external_attr\"], \"original member metadata differs\")\n            raw = archive.read(info)\n            require(pin(raw)[\"bytes\"] == expected[\"bytes\"] and pin(raw)[\"sha256\"] == expected[\"sha256\"],\n                    \"member bytes differ from prior whole-ZIP observation\")\n            captured[info.filename] = raw\n    source.verify_and_close()\n    require(no_children(), \"unexpected child after read\")\n    report = {\"schema\": \"hepta.d2-formal-original-four-members-whole-buffer.v2\", \"artifact\": ARTIFACT,\n        \"prior_original_whole_read_job\": \"1a243a0dd27-e37d-c6d2\",\n        \"whole_zip_sha256\": \"13689e15856c153d4783db2be5c1258337daa92451841db3ae914d8818395256\",\n        \"read_wall_ns\": str(time.monotonic_ns() - started), \"whole_zip_reads\": source.observations,\n        \"HTTP_bytes\": source.total, \"filesystem_writes\": 0, \"native_executions\": 0, \"model_requests\": 0,\n        \"no_children_before\": True, \"no_children_after\": True, \"members\": {}}\n    for name, raw in captured.items():\n        compressed = gzip.compress(raw, compresslevel=9, mtime=0)\n        report[\"members\"][name] = {\"original\": pin(raw), \"gzip\": pin(compressed),\n                                  \"gzip_base64\": base64.b64encode(compressed).decode()}\n    packed = (json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + \"\\n\").encode()\n    require(len(packed) <= 1 << 20, \"complete original output bound\")\n    signal.alarm(0)\n    sys.stdout.buffer.write(packed)\n    sys.stdout.buffer.flush()\n\ntry:\n    main()\nexcept BaseException as exc:\n    print(json.dumps({\"schema\": \"hepta.original-member-read-failure.v1\", \"type\": type(exc).__name__,\n        \"frames\": [{\"file\": Path(x.filename).name, \"line\": x.lineno, \"function\": x.name}\n                   for x in traceback.extract_tb(exc.__traceback__)],\n        \"elapsed_ns\": str(time.monotonic_ns() - started)}), flush=True)\n    raise SystemExit(1)\n"
+    ],
+    "created_unix_ms": 1796431513603,
+    "cwd": "/tmp",
+    "env_keys": [
+      "PYTHONDONTWRITEBYTECODE"
+    ],
+    "executable": "/usr/bin/python3",
+    "execution_mode": "operator",
+    "host": "rog",
+    "id": "1a243a98803-e37d-c77c",
+    "idempotency_key": "hia-d2-formal-original-four-members-rog-20261205-b1359-v2",
+    "launch_error": null,
+    "launch_state": "launched",
+    "remote_job_dir": "/home/qian-qi/.local/state/hepta-runtime-mac-worker/jobs/1a243a98803-e37d-c77c",
+    "request_digest": "05f470ea56934c36ffd7e229a2de1e2580cd6257d5b78e0bf9ef4ed6fc6bfd0c",
+    "request_fingerprint": 429092016284191798,
+    "ssh_target": "rog-ts",
+    "system_jobctl": false,
+    "unit": "hepta-runtime-job-1a243a98803-e37d-c77c"
+  },
+  "launch": {
+    "backend": "systemd",
+    "launcher_pid": null,
+    "ok": true,
+    "unit": "hepta-runtime-job-1a243a98803-e37d-c77c"
+  },
+  "local_record_pending": false,
+  "reused": false
+}
