@@ -53,6 +53,10 @@ class PreparationProductCaptureTests(unittest.TestCase):
             cls.rows.append({"path": name, "git_mode": "100644",
                              "git_blob": sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
                              **pin(raw)})
+        alias = cls.base / observer.DEVELOPMENT_ALIAS
+        alias.write_bytes((cls.base / observer.ALIAS_NATIVE_SOURCE).read_bytes())
+        alias.chmod(0o644)
+        (cls.base / "outside-author-output.txt").write_bytes(b"unreviewed tracked input\n")
         subprocess.run(["/usr/bin/git", "init", "-q", str(cls.base)], check=True)
         subprocess.run(["/usr/bin/git", "add", "--all"], cwd=cls.base, check=True)
         subprocess.run(["/usr/bin/git", "-c", "user.name=HIA fixture",
@@ -128,6 +132,9 @@ class PreparationProductCaptureTests(unittest.TestCase):
         extra = self.source / observer.DEVELOPMENT[1]
         extra.parent.mkdir(parents=True, exist_ok=True)
         extra.write_bytes(b"actual newly authored development output\n")
+        self.save_after()
+
+    def save_after(self):
         self.after = self.actual_pins()
         (self.preparation / "after-source-pins.json").write_bytes(encoded(self.after))
         self.prep_report.update(
@@ -152,7 +159,8 @@ class PreparationProductCaptureTests(unittest.TestCase):
         self.assertFalse(result["producer_rerun"])
         self.assertEqual(result["actual_changed_sources"], [NATIVE])
         self.assertEqual(result["actual_changed_development_artifacts"], [observer.DEVELOPMENT[1]])
-        self.assertEqual({row["path"] for row in result["files"]}, {NATIVE, *observer.DEVELOPMENT})
+        self.assertEqual({row["path"] for row in result["files"]},
+                         {NATIVE, *observer.DEVELOPMENT, observer.DEVELOPMENT_ALIAS})
         self.assertTrue((self.preparation / "report.json").read_bytes() ==
                         (self.output / "preparation-report.json").read_bytes())
         # The original workflow's zero-difference admission still refuses.
@@ -172,6 +180,66 @@ class PreparationProductCaptureTests(unittest.TestCase):
         actual = {name: pin((replay / name).read_bytes()) for name in self.after}
         self.assertEqual(actual, self.after)
         self.assertEqual(stat.S_IMODE((replay / NATIVE).stat().st_mode), 0o755)
+        self.assertEqual((replay / observer.DEVELOPMENT_ALIAS).read_bytes(),
+                         (replay / observer.ALIAS_NATIVE_SOURCE).read_bytes())
+
+    def test_actual_development_alias_replays_without_changing_original_pin_domains(self):
+        self.ready()
+        raw = b"actual paired native admission policy\n"
+        (self.source / observer.ALIAS_NATIVE_SOURCE).write_bytes(raw)
+        (self.source / observer.DEVELOPMENT_ALIAS).write_bytes(raw)
+        self.save_after()
+        result = self.capture()
+        row = next(row for row in result["files"] if row["path"] == observer.DEVELOPMENT_ALIAS)
+        self.assertEqual(row["kind"], "development_alias")
+        self.assertTrue(row["matches_native_bytes"] and row["changed"])
+        self.assertEqual(row["native_source"], observer.ALIAS_NATIVE_SOURCE)
+        original = subprocess.check_output(["/usr/bin/git", "show", "HEAD:" + observer.DEVELOPMENT_ALIAS],
+                                           cwd=self.source)
+        self.assertEqual(row["git_before"], {
+            "path": observer.DEVELOPMENT_ALIAS, "git_mode": "100644", **pin(original),
+            "git_blob": sha1(b"blob " + str(len(original)).encode() + b"\0" + original).hexdigest(),
+        })
+        self.assertEqual(result["actual_changed_development_aliases"], [observer.DEVELOPMENT_ALIAS])
+        self.assertIn(observer.DEVELOPMENT_ALIAS, result["tracked_changed_paths"])
+        self.assertEqual(set(self.prep_report["changed_sources"]), {NATIVE, observer.ALIAS_NATIVE_SOURCE})
+        self.assertEqual(result["actual_changed_development_artifacts"], [observer.DEVELOPMENT[1]])
+        for filename in ("preparation-before-source-pins.json", "preparation-after-source-pins.json",
+                         "observed-source-pins.json"):
+            value = json.loads((self.output / filename).read_bytes())
+            self.assertEqual(len(value), 1912)
+            self.assertNotIn(observer.DEVELOPMENT_ALIAS, value)
+        replay = self.root / "alias-replay"
+        subprocess.run(["/usr/bin/git", "clone", "--no-hardlinks", "-q", str(self.source), str(replay)],
+                       check=True)
+        for item in result["files"]:
+            target = replay / item["path"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((self.output / item["member"]).read_bytes())
+            target.chmod(item["mode"])
+        self.assertEqual({name: pin((replay / name).read_bytes()) for name in self.after}, self.after)
+        self.assertEqual((replay / observer.DEVELOPMENT_ALIAS).read_bytes(), raw)
+        self.assertEqual((replay / observer.ALIAS_NATIVE_SOURCE).read_bytes(), raw)
+
+    def test_development_alias_mismatch_or_symlink_is_refused(self):
+        self.ready()
+        alias = self.source / observer.DEVELOPMENT_ALIAS
+        alias.write_bytes(b"unmatched development policy\n")
+        with self.assertRaisesRegex(ValueError, "alias differs from native"):
+            self.capture()
+        alias.unlink()
+        alias.symlink_to(self.source / observer.ALIAS_NATIVE_SOURCE)
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            self.capture()
+        self.assertFalse(self.output.exists())
+
+    def test_unreviewed_tracked_change_cannot_be_silently_omitted(self):
+        self.ready()
+        (self.source / "outside-author-output.txt").write_bytes(b"changed outside reviewed author outputs\n")
+        self.assertEqual(self.actual_pins(), self.after)
+        with self.assertRaisesRegex(ValueError, "unreviewed tracked source change"):
+            self.capture()
+        self.assertFalse(self.output.exists())
 
     def test_mode_only_native_change_is_preserved_separately_from_content_delta(self):
         self.ready(native_change=False)

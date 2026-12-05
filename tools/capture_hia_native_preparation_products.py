@@ -1,9 +1,10 @@
 """Preserve actual preparation products without granting qualification.
 
-Only the fixed 1910 native paths and two development metadata outputs may be
-read as products. The original preparation and zero-difference gate are not
-rerun or relaxed. Flat payload members plus their exact repository paths and
-modes permit independent reconstruction, including previously untracked extras.
+Only the fixed 1910 native paths, two development metadata outputs and one
+reviewed admission-policy alias may be read as products. The alias remains
+outside the original 1912-entry pin maps. The original preparation and zero-
+difference gate are not rerun or relaxed. Flat payload members plus their exact
+repository paths and modes permit independent reconstruction of actual bytes.
 """
 from pathlib import Path
 from hashlib import sha1, sha256
@@ -30,6 +31,8 @@ DEVELOPMENT = (
     "examples/hia_bootstrap/cold_build_plans/build-plan.json",
     "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json",
 )
+DEVELOPMENT_ALIAS = "examples/hia_bootstrap/cold_report_admit.hepta"
+ALIAS_NATIVE_SOURCE = "examples/hia_bootstrap/source_release_cold_admit.hepta"
 RECEIPTS = ("report.json", "before-source-pins.json", "after-source-pins.json")
 MAXIMUM_RECEIPT_BYTES = 4 * 1024 * 1024
 
@@ -65,7 +68,7 @@ def _receipts(directory, names):
 
 
 def _product(reader, name):
-    if name not in DEVELOPMENT:
+    if name not in DEVELOPMENT and name != DEVELOPMENT_ALIAS:
         return reader.read(name)
     reader.verify()
     with SourceTree(reader.source / Path(name).parent) as parent:
@@ -116,6 +119,26 @@ def _identity(source, expected):
     return identity
 
 
+def _tracked_changes(source):
+    raw = _git(source, "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+               "--name-only", "-z", "HEAD", "--")
+    names = [name.decode("utf-8") for name in raw.split(b"\0") if name]
+    require(len(names) == len(set(names)), "duplicate tracked source change")
+    return sorted(names)
+
+
+def _alias_git_before(source, tracked):
+    row = tracked.get(DEVELOPMENT_ALIAS)
+    require(row is not None and row[0] in ("100644", "100755") and row[1] == "blob",
+            "reviewed development alias must be a committed regular file")
+    size = int(_git(source, "cat-file", "-s", row[2]))
+    require(0 <= size <= MAXIMUM_SOURCE_BYTES, "original development alias exceeds source bounds")
+    raw = _git(source, "cat-file", "blob", row[2])
+    require(len(raw) == size and sha1(b"blob " + str(size).encode() + b"\0" + raw).hexdigest() == row[2],
+            "original development alias Git bytes differ")
+    return {"path": DEVELOPMENT_ALIAS, "git_mode": row[0], "git_blob": row[2], **pin(raw)}
+
+
 def _committed_inputs(source, source_input, identity, paths, before, authority_raw):
     captured = _receipts(source_input, ("report.json", "source-manifest.hiasxm"))
     require(all(captured.values()), "complete original committed input capture is required")
@@ -155,7 +178,7 @@ def _committed_inputs(source, source_input, identity, paths, before, authority_r
     expected_manifest = b"HIASXM01" + struct.pack("<3Q", len(paths), 1, 0) + b"".join(framed)
     require(manifest == expected_manifest and report["manifest"] == pin(manifest),
             "original complete input manifest differs")
-    return captured, {row["path"]: (row["git_mode"], row["git_blob"]) for row in rows}
+    return captured, {row["path"]: (row["git_mode"], row["git_blob"]) for row in rows}, tracked
 
 
 def capture(source, preparation, source_input, expected_head, output):
@@ -165,11 +188,13 @@ def capture(source, preparation, source_input, expected_head, output):
     require(not output.is_relative_to(source), "diagnostic output must remain outside source")
     require(re.fullmatch("[0-9a-f]{40}", expected_head) is not None, "exact Git head required")
     identity = _identity(source, expected_head)
+    tracked_changes = _tracked_changes(source)
     receipts = _receipts(preparation, RECEIPTS)
     result = {
         "schema": SCHEMA, "status": "not_started",
         "source": str(source), "base_commit": expected_head,
         "source_identity_before": identity,
+        "tracked_changed_paths": tracked_changes,
         "complete_preparation_snapshot": False,
         "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
         "production_authority_granted": False, "producer_rerun": False,
@@ -184,6 +209,7 @@ def capture(source, preparation, source_input, expected_head, output):
         result["reason"] = "preparation before-source snapshot is absent"
         result["source_identity_after"] = _identity(source, expected_head)
         require(result["source_identity_after"] == identity, "source identity changed during capture")
+        require(_tracked_changes(source) == tracked_changes, "tracked source changes changed during capture")
         current_receipts = _receipts(preparation, RECEIPTS)
         require(all(_same_capture(value, current_receipts[name])
                     for name, value in receipts.items()), "preparation receipts changed during capture")
@@ -205,10 +231,16 @@ def capture(source, preparation, source_input, expected_head, output):
         for name in paths:
             relative_parts(name)
         names = sorted([*paths, *DEVELOPMENT])
+        require(ALIAS_NATIVE_SOURCE in paths and DEVELOPMENT_ALIAS not in names,
+                "reviewed alias/native relation differs from the fixed domain")
+        require(set(tracked_changes) <= set(names) | {DEVELOPMENT_ALIAS},
+                "unreviewed tracked source change outside author output domain: "
+                + repr(sorted(set(tracked_changes) - set(names) - {DEVELOPMENT_ALIAS})))
         before = _pin_map(receipts["before-source-pins.json"][0], names, allow_missing=DEVELOPMENT)
         after_capture = receipts["after-source-pins.json"]
         after = _pin_map(after_capture[0], names, allow_missing=()) if after_capture else None
-        inputs, git_sources = _committed_inputs(source, source_input, identity, paths, before, authority_raw)
+        inputs, git_sources, tracked = _committed_inputs(source, source_input, identity, paths, before, authority_raw)
+        alias_before = _alias_git_before(source, tracked)
         publications.extend(("input-" + name, value[0]) for name, value in inputs.items())
         preparation_report = _json(receipts["report.json"][0]) if receipts["report.json"] else {}
         require(type(preparation_report) is dict
@@ -229,15 +261,18 @@ def capture(source, preparation, source_input, expected_head, output):
                         "declared changed paths differ from complete source pins")
 
         observed, states, payloads, mode_changes = {}, {}, {}, []
+        native_alias_bytes = None
         for name in names:
             product = _product(reader, name)
             if product is None:
                 observed[name], states[name] = None, None
                 continue
             raw, info = product
+            if name == ALIAS_NATIVE_SOURCE:
+                native_alias_bytes = raw
             observed[name] = pin(raw)
             states[name] = file_identity(info)
-            git_mode = "100755" if info.st_mode & 0o111 else "100644"
+            git_mode = "100755" if info.st_mode & 0o100 else "100644"
             git_blob = sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
             mode_changed = name in git_sources and git_mode != git_sources[name][0]
             if name in git_sources:
@@ -257,6 +292,31 @@ def capture(source, preparation, source_input, expected_head, output):
                     "git_blob": git_blob,
                 })
         require(after is None or observed == after, "actual preparation bytes differ from after-source pins")
+        alias_capture = _product(reader, DEVELOPMENT_ALIAS)
+        require(alias_capture is not None or not complete, "complete preparation development alias is absent")
+        alias_record = {"path": DEVELOPMENT_ALIAS, "native_source": ALIAS_NATIVE_SOURCE,
+                        "git_before": alias_before, "present": alias_capture is not None,
+                        "matches_native_bytes": False, "changed": None, "mode_changed": None}
+        if alias_capture is not None:
+            raw, info = alias_capture
+            require(native_alias_bytes is not None and raw == native_alias_bytes,
+                    "development alias differs from native admission-policy source")
+            alias_pin = pin(raw)
+            alias_mode = "100755" if info.st_mode & 0o100 else "100644"
+            member = f"product-{len(payloads):06d}.bin"
+            payloads[DEVELOPMENT_ALIAS] = (member, raw)
+            alias_record.update(matches_native_bytes=True,
+                                changed=alias_pin != {key: alias_before[key] for key in ("bytes", "sha256")},
+                                mode_changed=alias_mode != alias_before["git_mode"])
+            result["files"].append({
+                "path": DEVELOPMENT_ALIAS, "member": member, "kind": "development_alias",
+                "native_source": ALIAS_NATIVE_SOURCE, "matches_native_bytes": True,
+                "changed": alias_record["changed"], "mode_changed": alias_record["mode_changed"],
+                "before": {key: alias_before[key] for key in ("bytes", "sha256")},
+                "git_before": alias_before, **alias_pin, "mode": stat.S_IMODE(info.st_mode),
+                "git_mode": alias_mode,
+                "git_blob": sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+            })
         # Re-read the fixed complete domain, not paths supplied by a receipt.
         # This also detects replacement or mutation of an earlier captured file.
         for name in names:
@@ -267,6 +327,8 @@ def capture(source, preparation, source_input, expected_head, output):
                 raw, info = product
                 require(observed[name] == pin(raw) and states[name] == file_identity(info),
                         "source changed during preparation-product capture")
+        require(_same_capture(alias_capture, _product(reader, DEVELOPMENT_ALIAS)),
+                "development alias changed during preparation-product capture")
         require(_same_capture((authority_raw, authority_info), reader.read(AUTHORITY, 1048576)),
                 "native authority changed during product capture")
         reader.verify()
@@ -277,15 +339,24 @@ def capture(source, preparation, source_input, expected_head, output):
                 "capture input receipt changed during product capture")
     final_identity = _identity(source, expected_head)
     require(final_identity == identity, "source Git identity changed during product capture")
+    require(_tracked_changes(source) == tracked_changes, "tracked source changes changed during capture")
+    missing = [name for name in names if observed[name] is None]
+    if alias_capture is None:
+        missing.append(DEVELOPMENT_ALIAS)
+    require(set(tracked_changes) <= set(payloads) | set(missing),
+            "tracked source change lacks an actual captured product or explicit absence")
     result.update(
         status="captured" if complete else "partial",
         complete_preparation_snapshot=complete,
         source_identity_after=final_identity,
         authority=pin(authority_raw), native_paths=len(paths), development_paths=list(DEVELOPMENT),
+        development_aliases=[alias_record],
+        actual_changed_development_aliases=[DEVELOPMENT_ALIAS]
+            if alias_record["changed"] or alias_record["mode_changed"] else [],
         actual_changed_sources=[name for name in paths if before[name] != observed[name]],
         actual_changed_development_artifacts=[name for name in DEVELOPMENT if before[name] != observed[name]],
         mode_changed_sources=mode_changes,
-        missing_paths=[name for name in names if observed[name] is None],
+        missing_paths=missing,
         observed_source_pins=pin(_encoded(observed)),
     )
     publications.extend(payloads[name] for name in payloads)
