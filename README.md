@@ -37,7 +37,7 @@ successful JSON presentation remain named foreign owners; this is not a
 standalone wholly native CLI.
 The independently built
 HIA-native stdio application supports `capabilities`, `verify`, `compile`,
-`render-assembly` and direct HIA-source `assemble` on
+`render-assembly`, direct HIA-source `assemble` and `check-assembly` on
 Linux x86-64 without Python at runtime; see [native stdio](docs/HIA_AGENT_STDIO_NATIVE.md).
 The ordinary `hia build --backend selfhost` route can explicitly select an
 operator-pinned HIA compiler for bounded primitive Core v8 ELF objects. Its
