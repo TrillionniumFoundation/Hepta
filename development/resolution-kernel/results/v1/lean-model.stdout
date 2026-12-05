@@ -1,0 +1,93 @@
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:11:10: error: unexpected token ':'; expected '(', '[', '{' or '⦃'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:13:10: error: unexpected identifier; expected 'instance'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:19:14: error: unexpected token 'variable'; expected '_' or identifier
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:19:22: error: unexpected token ':'; expected '(', '[', '{' or '⦃'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:19:52: error: unexpected token ','; expected '(', '[', '{' or '⦃'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:20:14: error: unexpected token 'variable'; expected '_' or identifier
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:20:22: error: unexpected token ':'; expected '(', '[', '{' or '⦃'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:20:52: error: unexpected token ','; expected '(', '[', '{' or '⦃'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:23:5: error: invalid field 'negative', the environment does not contain 'HiaResolutionKernel.Literal.negative'
+  literal
+has type
+  Literal
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:23:40: error: invalid field 'variable', the environment does not contain 'HiaResolutionKernel.Literal.variable'
+  literal
+has type
+  Literal
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:23:74: error: invalid field 'variable', the environment does not contain 'HiaResolutionKernel.Literal.variable'
+  literal
+has type
+  Literal
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:36:20: error: failed to synthesize
+  Decidable (literal = head)
+
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:42:22: error: unsolved goals
+case cons
+literal head : Literal
+tail : List Literal
+ih : member literal tail = true ↔ literal ∈ tail
+⊢ sorry () = true ∨ literal ∈ tail
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:41:11: warning: declaration uses 'sorry'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:74:48: error: unknown identifier 'positive'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:75:49: error: unknown identifier 'negative'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:83:29: error: unknown identifier 'positive'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:86:19: error: unknown identifier 'positive'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:83:47: error: unsolved goals
+pivot : Nat
+left right : Clause
+assignment : Assignment
+rightTrue : TrueClause assignment right
+bit : assignment pivot = false
+present : sorry ∈ left
+trueValue : sorry () = true
+⊢ False
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:88:4: error: tactic 'apply' failed, failed to unify
+  ?m.1325 ∈ ?m.1326 ++ ?m.1327
+with
+  literal ∈ resolve pivot left right
+case false.intro.intro
+pivot : Nat
+left right : Clause
+assignment : Assignment
+rightTrue : TrueClause assignment right
+bit : assignment pivot = false
+literal : Literal
+present : literal ∈ left
+trueValue : value assignment literal = true
+differs : literal ≠ sorry
+⊢ literal ∈ resolve pivot left right
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:93:29: error: unknown identifier 'negative'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:96:19: error: unknown identifier 'negative'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:93:47: error: unsolved goals
+pivot : Nat
+left right : Clause
+assignment : Assignment
+leftTrue : TrueClause assignment left
+bit : assignment pivot = true
+present : sorry ∈ right
+trueValue : sorry () = true
+⊢ False
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:98:4: error: tactic 'apply' failed, failed to unify
+  ?m.1498 ∈ ?m.1499 ++ ?m.1500
+with
+  literal ∈ resolve pivot left right
+case true.intro.intro
+pivot : Nat
+left right : Clause
+assignment : Assignment
+leftTrue : TrueClause assignment left
+bit : assignment pivot = true
+literal : Literal
+present : literal ∈ right
+trueValue : value assignment literal = true
+differs : literal ≠ sorry
+⊢ literal ∈ resolve pivot left right
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:86:6: warning: declaration uses 'sorry'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:190:21: error: failed to synthesize
+  Decidable (clause = [])
+
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:199:12: warning: declaration uses 'sorry'
+/home/alex/HeptaRuntimeTasks/hia-resolution-kernel-model-a0c846c577cc-v1/source/proof-kernel/HiaResolutionKernel.lean:192:8: warning: declaration uses 'sorry'
+'HiaResolutionKernel.check_sound' depends on axioms: [propext, sorryAx, Quot.sound]
