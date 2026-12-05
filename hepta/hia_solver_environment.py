@@ -123,6 +123,7 @@ def _package_snapshot(observation):
     observation["package_root"] = str(package_root)
     observed_files = observation["files"] = {}
     binding_bytes = {}
+    native_bytes = None
     total = 0
     for name, (encoded_hash, size_text) in sorted(records.items()):
         if not name.startswith("z3/"):
@@ -151,6 +152,8 @@ def _package_snapshot(observation):
         total += len(data)
         if total > MAX_PACKAGE_BYTES:
             _fail("package_bounds", "solver package exceeds the identity budget", observation)
+        if name == native_name:
+            native_bytes = data
         if name.endswith(".py"):
             binding_bytes[name] = data
     actual_sources = {"z3/" + str(path.relative_to(package_root)).replace(os.sep, "/")
@@ -165,7 +168,8 @@ def _package_snapshot(observation):
     for name, data in sorted(binding_bytes.items()):
         digest.update(name.removeprefix("z3/").encode() + b"\0" + data + b"\0")
     return {"package_root": package_root, "library": Path(distribution.locate_file(native_name)).resolve(),
-            "binding_sha256": digest.hexdigest(), "library_sha256": observed_files[native_name]["sha256"]}
+            "binding_sha256": digest.hexdigest(), "library_sha256": observed_files[native_name]["sha256"],
+            "library_bytes": native_bytes}
 
 
 def _loaded_identity(module, package, observation):
@@ -180,15 +184,20 @@ def _loaded_identity(module, package, observation):
         observation["loaded_library_path"] = str(library)
         if library != package["library"]:
             _fail("loaded_library_origin", "actual ctypes library differs from the bundled native payload", observation)
-        actual = sha256(_read_file(library, MAX_FILE_BYTES, observation)).hexdigest()
-        if actual != package["library_sha256"]:
+        actual = _read_file(library, MAX_FILE_BYTES, observation)
+        # Retain the full post-import reread. Equality with this observation's
+        # immutable, RECORD-checked bytes is stronger than recomputing their
+        # digest, and avoids hashing the large native payload twice. These
+        # bytes are not returned in observations/identities or cached across
+        # calls; the proof boundary still performs a fresh complete capture.
+        if actual != package["library_bytes"]:
             _fail("loaded_library_changed", "native payload changed after package capture", observation)
         version = module.get_version_string()
         observation["loaded_solver_version"] = version
         if version != SOLVER_VERSION:
             _fail("loaded_solver_version", "native Z3 version differs from the pinned binding profile", observation)
         return {"name": "Z3", "version": version,
-                "binding_sha256": package["binding_sha256"], "library_sha256": actual}
+                "binding_sha256": package["binding_sha256"], "library_sha256": package["library_sha256"]}
     except SolverEnvironmentError:
         raise
     except (AttributeError, IndexError, TypeError, ValueError, OSError) as error:

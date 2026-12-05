@@ -109,6 +109,20 @@ class SolverInstallationTests(unittest.TestCase):
             self.assertEqual(next_load.exception.code, "payload_identity")
             self.assertEqual(identity["library_sha256"], sha256(b"recorded native payload").hexdigest())
 
+    def test_same_size_native_change_during_import_is_rejected(self):
+        library = self.distribution.locate_file(self.distribution.library_name)
+        original = library.read_bytes()
+        changed = original[:-1] + bytes([original[-1] ^ 1])
+        self.assertEqual(len(original), len(changed))
+
+        def change_during_import(name):
+            self.assertEqual(name, "z3")
+            library.write_bytes(changed)
+            return self.distribution.module()
+
+        with patch.object(environment.importlib, "import_module", side_effect=change_during_import):
+            self.failure("loaded_library_changed")
+
     def test_missing_recorded_library_fails_before_import_without_distribution_files(self):
         self.distribution.locate_file(self.distribution.library_name).unlink()
         with patch.object(environment.importlib, "import_module") as importer:
