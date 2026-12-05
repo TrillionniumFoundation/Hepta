@@ -1,0 +1,9 @@
+# Resolution kernel source policy development
+
+The fixed policy and independent reference completed 9 controls / 1,062 complete requests on pocket4 under the unchanged 60-second process owner and 3-second cleanup budget. The actual work envelope was 0.567994259 seconds and cleanup 0.031037332 seconds; Python was 3.14.4. Every complete request/reply pair is retained in the gzip/base64 carrier and checked against its decoded 987,481-byte SHA256 `13b1ea24af2b36edd755b73ee1f1180c33ac192001c9f1b0095daf64cb0cb8ef`.
+
+The results comprise 45 accepted replies, 1,006 invalid replies, 6 budget-exhausted replies and 5 short-output returns. Controls include independent two-variable truth-table refutations, exact formula identities, all certificate byte positions, truncations, missing/future parents, reserved and extreme fields, maximum literals, SHA block boundaries and short memory views. These are finite development controls. They do not prove the parser/hash/native correspondence and are not an installed qualification.
+
+The author now loads its Core builder only when source_document is requested. BODY, constants, policy_source and Builder.expr remain whole-AST identical to the retained first author; the generated policy is still exactly 18,101 bytes / SHA256 `5ea9d8925adb1aa5821e7fad2bcd65c016434da65c12b4989d087117412cf83c`. Native lowering and replay are the next work item. The earlier Lean model, its actual first failure, corrected successful check, nine reference controls and fixed original toolchain evidence remain unchanged in the parent tree.
+
+The custody file lists exact new files and their Git identities. The full source and original owner records were transported with pinned versions; no source gate was rerun to produce the independent readback. The separate D32/R13 root reviews record integration progress without promoting the installed image or erasing the GitHub-domain cold failure.

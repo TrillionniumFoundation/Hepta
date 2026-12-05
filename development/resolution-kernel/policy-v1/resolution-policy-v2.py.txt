@@ -1,0 +1,507 @@
+def resolution_kernel(s: readbuf, o: mutbuf, w: mutbuf) -> u32:
+    if length(o) < 128:
+        return 4294967295
+    at = 0
+    while at < 128:
+        word_store(o, at, 0)
+        at = at + 8
+    word_store(o, 0, 3544423390196615496)
+    if length(s) < 32 or length(w) < 20975616:
+        return invalid(o, 1)
+    if word_load(s, 0) != 3544422290684987720:
+        return invalid(o, 2)
+    formula_bytes = word_load(s, 8)
+    proof_bytes = word_load(s, 16)
+    budget = word_load(s, 24)
+    if formula_bytes < 32 or formula_bytes > 32 + 4 * 16777216:
+        return invalid(o, 3)
+    if proof_bytes < 64 or proof_bytes > 134217728:
+        return invalid(o, 3)
+    if budget == 0 or budget > 100000000:
+        return invalid(o, 4)
+    if length(s) != 32 + formula_bytes + proof_bytes:
+        return invalid(o, 3)
+    if word_load(s, 32) != 3544388102543984968:
+        return invalid(o, 5)
+    variables = word_load(s, 40)
+    initial = word_load(s, 48)
+    tokens = word_load(s, 56)
+    if variables > 2097151 or initial > 1048576 or tokens > 16777216:
+        return invalid(o, 6)
+    if formula_bytes != 32 + 4 * tokens:
+        return invalid(o, 6)
+    proof = 32 + formula_bytes
+    if word_load(s, proof) != 3544416827486587208:
+        return invalid(o, 7)
+    steps = word_load(s, proof + 40)
+    final = word_load(s, proof + 48)
+    if word_load(s, proof + 56) != 0 or steps > 1048576 - initial:
+        return invalid(o, 8)
+    if 32 * steps > proof_bytes - 64:
+        return invalid(o, 8)
+    marks = 2 * variables + 2
+    used = tokens + marks
+    if used > budget:
+        return exhausted(o, 0)
+    word_store(o, 24, initial)
+    word_store(o, 32, steps)
+    word_store(o, 40, final)
+    word_store(o, 48, variables)
+    word_store(o, 56, used)
+    cursor = 64
+    start = 64
+    count = 0
+    clause = 0
+    while cursor < proof:
+        literal = read32(s, cursor)
+        if literal == 0:
+            if clause >= initial:
+                return invalid(o, 9)
+            word_store(w, 4096 + 16 * clause, start)
+            word_store(w, 4096 + 16 * clause + 8, count)
+            clause = clause + 1
+            count = 0
+            start = cursor + 4
+        else:
+            if literal < 2 or literal > 2 * variables + 1:
+                return invalid(o, 10)
+            count = count + 1
+        cursor = cursor + 4
+    if count != 0 or clause != initial:
+        return invalid(o, 9)
+    hash_range(s, w, 32, formula_bytes)
+    at = 0
+    while at < 32:
+        value = byte(w, 1536 + at)
+        if value != byte(s, proof + 8 + at):
+            return invalid(o, 11)
+        store(o, 64 + at, value)
+        at = at + 1
+    fill_range(w, 16781312, marks, 0)
+    cursor = proof + 64
+    step = 0
+    while step < steps:
+        if length(s) - cursor < 32:
+            return invalid(o, 12)
+        left = word_load(s, cursor)
+        right = word_load(s, cursor + 8)
+        pivot = word_load(s, cursor + 16)
+        amount = word_load(s, cursor + 24)
+        cursor = cursor + 32
+        if left >= initial + step or right >= initial + step:
+            return invalid(o, 13)
+        if pivot == 0 or pivot > variables:
+            return invalid(o, 14)
+        if amount > 16777216 or 4 * amount > length(s) - cursor:
+            return invalid(o, 12)
+        left_start = word_load(w, 4096 + 16 * left)
+        left_count = word_load(w, 4096 + 16 * left + 8)
+        right_start = word_load(w, 4096 + 16 * right)
+        right_count = word_load(w, 4096 + 16 * right + 8)
+        needed = 3 * (left_count + right_count) + 2 * amount
+        if needed > budget - used:
+            return exhausted(o, used)
+        used = used + needed
+        word_store(o, 56, used)
+        positive = 2 * pivot
+        negative = positive + 1
+        left_pivot = mark_parent(s, w, left_start, left_count, positive)
+        right_pivot = mark_parent(s, w, right_start, right_count, negative)
+        if left_pivot == 0 or right_pivot == 0:
+            return invalid(o, 15)
+        index = 0
+        while index < amount:
+            literal = read32(s, cursor + 4 * index)
+            if literal < 2 or literal > 2 * variables + 1:
+                return invalid(o, 10)
+            marker = byte(w, 16781312 + literal)
+            if marker & 1 == 0:
+                return invalid(o, 16)
+            store(w, 16781312 + literal, marker | 2)
+            index = index + 1
+        if complete_parent(s, w, left_start, left_count, positive) == 0:
+            return invalid(o, 16)
+        if complete_parent(s, w, right_start, right_count, negative) == 0:
+            return invalid(o, 16)
+        clear_parent(s, w, left_start, left_count)
+        clear_parent(s, w, right_start, right_count)
+        clear_parent(s, w, cursor, amount)
+        word_store(w, 4096 + 16 * (initial + step), cursor)
+        word_store(w, 4096 + 16 * (initial + step) + 8, amount)
+        cursor = cursor + 4 * amount
+        step = step + 1
+    if cursor != length(s):
+        return invalid(o, 17)
+    if final >= initial + steps:
+        return invalid(o, 18)
+    if word_load(w, 4096 + 16 * final + 8) != 0:
+        return invalid(o, 18)
+    hash_range(s, w, proof, proof_bytes)
+    at = 0
+    while at < 32:
+        store(o, 96 + at, byte(w, 1536 + at))
+        at = at + 1
+    word_store(o, 8, 1)
+    return 128
+
+def invalid(o: mutbuf, reason: u64) -> u32:
+    word_store(o, 8, 0)
+    word_store(o, 16, reason)
+    return 128
+
+def exhausted(o: mutbuf, used: u64) -> u32:
+    word_store(o, 8, 2)
+    word_store(o, 16, 19)
+    word_store(o, 56, used)
+    return 128
+
+def read32(s: readbuf, at: u64) -> u64:
+    return byte(s, at) | byte(s, at + 1) << 8 | byte(s, at + 2) << 16 | byte(s, at + 3) << 24
+
+def mark_parent(s: readbuf, w: mutbuf, start: u64, count: u64, drop: u64) -> u64:
+    index = 0
+    found = 0
+    while index < count:
+        literal = read32(s, start + 4 * index)
+        if literal == drop:
+            found = 1
+        else:
+            store(w, 16781312 + literal, byte(w, 16781312 + literal) | 1)
+        index = index + 1
+    return found
+
+def complete_parent(s: readbuf, w: mutbuf, start: u64, count: u64, drop: u64) -> u64:
+    index = 0
+    while index < count:
+        literal = read32(s, start + 4 * index)
+        if literal != drop:
+            if byte(w, 16781312 + literal) & 2 == 0:
+                return 0
+        index = index + 1
+    return 1
+
+def clear_parent(s: readbuf, w: mutbuf, start: u64, count: u64) -> u64:
+    index = 0
+    while index < count:
+        literal = read32(s, start + 4 * index)
+        store(w, 16781312 + literal, 0)
+        index = index + 1
+    return 0
+
+def hash_range(s: readbuf, w: mutbuf, start: u64, size: u64) -> u64:
+    sha_initialize(w)
+    cursor = 0
+    while size - cursor >= 64:
+        index = 0
+        while index < 64:
+            word_store(w, 1112 + index, word_load(s, start + cursor + index))
+            index = index + 8
+        sha_compress(w)
+        cursor = cursor + 64
+    used = size - cursor
+    index = 0
+    while index < 64:
+        store(w, 1112 + index, 0)
+        index = index + 1
+    index = 0
+    while index < used:
+        store(w, 1112 + index, byte(s, start + cursor + index))
+        index = index + 1
+    store(w, 1112 + used, 128)
+    if used >= 56:
+        sha_compress(w)
+        index = 0
+        while index < 64:
+            store(w, 1112 + index, 0)
+            index = index + 1
+    bits = size * 8
+    index = 0
+    while index < 8:
+        store(w, 1175 - index, bits >> 8 * index & 255)
+        index = index + 1
+    sha_compress(w)
+    index = 0
+    while index < 8:
+        value = word_load(w, 1024 + 8 * index)
+        store(w, 1536 + 4 * index, value >> 24 & 255)
+        store(w, 1537 + 4 * index, value >> 16 & 255)
+        store(w, 1538 + 4 * index, value >> 8 & 255)
+        store(w, 1539 + 4 * index, value & 255)
+        index = index + 1
+    return 0
+
+def sha_initialize(w: mutbuf) -> u64:
+    word_store(w, 0 + 0, 1116352408)
+    word_store(w, 0 + 8, 1899447441)
+    word_store(w, 0 + 16, 3049323471)
+    word_store(w, 0 + 24, 3921009573)
+    word_store(w, 0 + 32, 961987163)
+    word_store(w, 0 + 40, 1508970993)
+    word_store(w, 0 + 48, 2453635748)
+    word_store(w, 0 + 56, 2870763221)
+    word_store(w, 0 + 64, 3624381080)
+    word_store(w, 0 + 72, 310598401)
+    word_store(w, 0 + 80, 607225278)
+    word_store(w, 0 + 88, 1426881987)
+    word_store(w, 0 + 96, 1925078388)
+    word_store(w, 0 + 104, 2162078206)
+    word_store(w, 0 + 112, 2614888103)
+    word_store(w, 0 + 120, 3248222580)
+    word_store(w, 0 + 128, 3835390401)
+    word_store(w, 0 + 136, 4022224774)
+    word_store(w, 0 + 144, 264347078)
+    word_store(w, 0 + 152, 604807628)
+    word_store(w, 0 + 160, 770255983)
+    word_store(w, 0 + 168, 1249150122)
+    word_store(w, 0 + 176, 1555081692)
+    word_store(w, 0 + 184, 1996064986)
+    word_store(w, 0 + 192, 2554220882)
+    word_store(w, 0 + 200, 2821834349)
+    word_store(w, 0 + 208, 2952996808)
+    word_store(w, 0 + 216, 3210313671)
+    word_store(w, 0 + 224, 3336571891)
+    word_store(w, 0 + 232, 3584528711)
+    word_store(w, 0 + 240, 113926993)
+    word_store(w, 0 + 248, 338241895)
+    word_store(w, 0 + 256, 666307205)
+    word_store(w, 0 + 264, 773529912)
+    word_store(w, 0 + 272, 1294757372)
+    word_store(w, 0 + 280, 1396182291)
+    word_store(w, 0 + 288, 1695183700)
+    word_store(w, 0 + 296, 1986661051)
+    word_store(w, 0 + 304, 2177026350)
+    word_store(w, 0 + 312, 2456956037)
+    word_store(w, 0 + 320, 2730485921)
+    word_store(w, 0 + 328, 2820302411)
+    word_store(w, 0 + 336, 3259730800)
+    word_store(w, 0 + 344, 3345764771)
+    word_store(w, 0 + 352, 3516065817)
+    word_store(w, 0 + 360, 3600352804)
+    word_store(w, 0 + 368, 4094571909)
+    word_store(w, 0 + 376, 275423344)
+    word_store(w, 0 + 384, 430227734)
+    word_store(w, 0 + 392, 506948616)
+    word_store(w, 0 + 400, 659060556)
+    word_store(w, 0 + 408, 883997877)
+    word_store(w, 0 + 416, 958139571)
+    word_store(w, 0 + 424, 1322822218)
+    word_store(w, 0 + 432, 1537002063)
+    word_store(w, 0 + 440, 1747873779)
+    word_store(w, 0 + 448, 1955562222)
+    word_store(w, 0 + 456, 2024104815)
+    word_store(w, 0 + 464, 2227730452)
+    word_store(w, 0 + 472, 2361852424)
+    word_store(w, 0 + 480, 2428436474)
+    word_store(w, 0 + 488, 2756734187)
+    word_store(w, 0 + 496, 3204031479)
+    word_store(w, 0 + 504, 3329325298)
+    word_store(w, 0 + 1024, 1779033703)
+    word_store(w, 0 + 1032, 3144134277)
+    word_store(w, 0 + 1040, 1013904242)
+    word_store(w, 0 + 1048, 2773480762)
+    word_store(w, 0 + 1056, 1359893119)
+    word_store(w, 0 + 1064, 2600822924)
+    word_store(w, 0 + 1072, 528734635)
+    word_store(w, 0 + 1080, 1541459225)
+    word_store(w, 0 + 1088, 0)
+    word_store(w, 0 + 1096, 0)
+    word_store(w, 0 + 1104, 1)
+    word_store(w, 0 + 1176, 3554263975777875528)
+    return 0
+
+def sha_compress(w: mutbuf) -> u64:
+    i = 0
+    while i < 16:
+        source_at = 1112 + i * 4
+        schedule_at = 512 + i * 8
+        cold_input_word = word_load_be(w, 0 + source_at)
+        word_store(w, 0 + schedule_at, cold_input_word >> 32)
+        word_store(w, 0 + (schedule_at + 8), cold_input_word & 4294967295)
+        cold_input_word = word_load_be(w, 0 + (source_at + 8))
+        word_store(w, 0 + (schedule_at + 16), cold_input_word >> 32)
+        word_store(w, 0 + (schedule_at + 24), cold_input_word & 4294967295)
+        i = i + 4
+    while i < 64:
+        schedule_at = 512 + i * 8
+        x = word_load(w, 0 + (schedule_at - 120))
+        y = word_load(w, 0 + (schedule_at - 16))
+        cold_x = x * 4294967297
+        cold_y = y * 4294967297
+        sx = cold_x >> 7 ^ cold_x >> 18 ^ x >> 3
+        sy = cold_y >> 17 ^ cold_y >> 19 ^ y >> 10
+        value = word_load(w, 0 + (schedule_at - 128)) + sx + word_load(w, 0 + (schedule_at - 56)) + sy & 4294967295
+        word_store(w, 0 + schedule_at, value)
+        x = word_load(w, 0 + (schedule_at - 112))
+        y = word_load(w, 0 + (schedule_at - 8))
+        cold_x = x * 4294967297
+        cold_y = y * 4294967297
+        sx = cold_x >> 7 ^ cold_x >> 18 ^ x >> 3
+        sy = cold_y >> 17 ^ cold_y >> 19 ^ y >> 10
+        value = word_load(w, 0 + (schedule_at - 120)) + sx + word_load(w, 0 + (schedule_at - 48)) + sy & 4294967295
+        word_store(w, 0 + (schedule_at + 8), value)
+        x = word_load(w, 0 + (schedule_at - 104))
+        y = word_load(w, 0 + schedule_at)
+        cold_x = x * 4294967297
+        cold_y = y * 4294967297
+        sx = cold_x >> 7 ^ cold_x >> 18 ^ x >> 3
+        sy = cold_y >> 17 ^ cold_y >> 19 ^ y >> 10
+        value = word_load(w, 0 + (schedule_at - 112)) + sx + word_load(w, 0 + (schedule_at - 40)) + sy & 4294967295
+        word_store(w, 0 + (schedule_at + 16), value)
+        x = word_load(w, 0 + (schedule_at - 96))
+        y = word_load(w, 0 + (schedule_at + 8))
+        cold_x = x * 4294967297
+        cold_y = y * 4294967297
+        sx = cold_x >> 7 ^ cold_x >> 18 ^ x >> 3
+        sy = cold_y >> 17 ^ cold_y >> 19 ^ y >> 10
+        value = word_load(w, 0 + (schedule_at - 104)) + sx + word_load(w, 0 + (schedule_at - 32)) + sy & 4294967295
+        word_store(w, 0 + (schedule_at + 24), value)
+        i = i + 4
+    a = word_load(w, 0 + 1024)
+    b = word_load(w, 0 + 1032)
+    c = word_load(w, 0 + 1040)
+    d = word_load(w, 0 + 1048)
+    e = word_load(w, 0 + 1056)
+    f = word_load(w, 0 + 1064)
+    g = word_load(w, 0 + 1072)
+    h = word_load(w, 0 + 1080)
+    i = 0
+    round_at = i * 8
+    s1 = (e >> 6 | e << 26) ^ (e >> 11 | e << 21) ^ (e >> 25 | e << 7)
+    choose_bits = g ^ e & (f ^ g)
+    t1 = h + s1 + choose_bits + word_load(w, 0 + round_at) + word_load(w, 0 + (round_at + 512))
+    s0 = (a >> 2 | a << 30) ^ (a >> 13 | a << 19) ^ (a >> 22 | a << 10)
+    majority = a & b | c & (a | b)
+    t2 = s0 + majority
+    h = g
+    g = f
+    f = e
+    e = d + t1 & 4294967295
+    d = c
+    c = b
+    b = a
+    a = t1 + t2 & 4294967295
+    cold_e = e * 4294967297
+    s1 = cold_e >> 6 ^ cold_e >> 11 ^ cold_e >> 25
+    choose_bits = g ^ e & (f ^ g)
+    t1 = h + s1 + choose_bits + word_load(w, 0 + (round_at + 8)) + word_load(w, 0 + (round_at + 520))
+    cold_a = a * 4294967297
+    s0 = cold_a >> 2 ^ cold_a >> 13 ^ cold_a >> 22
+    majority = a & b | c & (a | b)
+    t2 = s0 + majority
+    h = g
+    g = f
+    f = e
+    e = d + t1 & 4294967295
+    d = c
+    c = b
+    b = a
+    a = t1 + t2 & 4294967295
+    cold_e = e * 4294967297
+    s1 = cold_e >> 6 ^ cold_e >> 11 ^ cold_e >> 25
+    choose_bits = g ^ e & (f ^ g)
+    t1 = h + s1 + choose_bits + word_load(w, 0 + (round_at + 16)) + word_load(w, 0 + (round_at + 528))
+    cold_a = a * 4294967297
+    s0 = cold_a >> 2 ^ cold_a >> 13 ^ cold_a >> 22
+    majority = a & b | c & (a | b)
+    t2 = s0 + majority
+    h = g
+    g = f
+    f = e
+    e = d + t1 & 4294967295
+    d = c
+    c = b
+    b = a
+    a = t1 + t2 & 4294967295
+    cold_e = e * 4294967297
+    s1 = cold_e >> 6 ^ cold_e >> 11 ^ cold_e >> 25
+    choose_bits = g ^ e & (f ^ g)
+    t1 = h + s1 + choose_bits + word_load(w, 0 + (round_at + 24)) + word_load(w, 0 + (round_at + 536))
+    cold_a = a * 4294967297
+    s0 = cold_a >> 2 ^ cold_a >> 13 ^ cold_a >> 22
+    majority = a & b | c & (a | b)
+    t2 = s0 + majority
+    h = g
+    g = f
+    f = e
+    e = d + t1 & 4294967295
+    d = c
+    c = b
+    b = a
+    a = t1 + t2 & 4294967295
+    i = i + 4
+    while i < 64:
+        round_at = i * 8
+        cold_e = e * 4294967297
+        s1 = cold_e >> 6 ^ cold_e >> 11 ^ cold_e >> 25
+        choose_bits = g ^ e & (f ^ g)
+        t1 = h + s1 + choose_bits + word_load(w, 0 + round_at) + word_load(w, 0 + (round_at + 512))
+        cold_a = a * 4294967297
+        s0 = cold_a >> 2 ^ cold_a >> 13 ^ cold_a >> 22
+        majority = a & b | c & (a | b)
+        t2 = s0 + majority
+        h = g
+        g = f
+        f = e
+        e = d + t1 & 4294967295
+        d = c
+        c = b
+        b = a
+        a = t1 + t2 & 4294967295
+        cold_e = e * 4294967297
+        s1 = cold_e >> 6 ^ cold_e >> 11 ^ cold_e >> 25
+        choose_bits = g ^ e & (f ^ g)
+        t1 = h + s1 + choose_bits + word_load(w, 0 + (round_at + 8)) + word_load(w, 0 + (round_at + 520))
+        cold_a = a * 4294967297
+        s0 = cold_a >> 2 ^ cold_a >> 13 ^ cold_a >> 22
+        majority = a & b | c & (a | b)
+        t2 = s0 + majority
+        h = g
+        g = f
+        f = e
+        e = d + t1 & 4294967295
+        d = c
+        c = b
+        b = a
+        a = t1 + t2 & 4294967295
+        cold_e = e * 4294967297
+        s1 = cold_e >> 6 ^ cold_e >> 11 ^ cold_e >> 25
+        choose_bits = g ^ e & (f ^ g)
+        t1 = h + s1 + choose_bits + word_load(w, 0 + (round_at + 16)) + word_load(w, 0 + (round_at + 528))
+        cold_a = a * 4294967297
+        s0 = cold_a >> 2 ^ cold_a >> 13 ^ cold_a >> 22
+        majority = a & b | c & (a | b)
+        t2 = s0 + majority
+        h = g
+        g = f
+        f = e
+        e = d + t1 & 4294967295
+        d = c
+        c = b
+        b = a
+        a = t1 + t2 & 4294967295
+        cold_e = e * 4294967297
+        s1 = cold_e >> 6 ^ cold_e >> 11 ^ cold_e >> 25
+        choose_bits = g ^ e & (f ^ g)
+        t1 = h + s1 + choose_bits + word_load(w, 0 + (round_at + 24)) + word_load(w, 0 + (round_at + 536))
+        cold_a = a * 4294967297
+        s0 = cold_a >> 2 ^ cold_a >> 13 ^ cold_a >> 22
+        majority = a & b | c & (a | b)
+        t2 = s0 + majority
+        h = g
+        g = f
+        f = e
+        e = d + t1 & 4294967295
+        d = c
+        c = b
+        b = a
+        a = t1 + t2 & 4294967295
+        i = i + 4
+    word_store(w, 0 + 1024, word_load(w, 0 + 1024) + a & 4294967295)
+    word_store(w, 0 + 1032, word_load(w, 0 + 1032) + b & 4294967295)
+    word_store(w, 0 + 1040, word_load(w, 0 + 1040) + c & 4294967295)
+    word_store(w, 0 + 1048, word_load(w, 0 + 1048) + d & 4294967295)
+    word_store(w, 0 + 1056, word_load(w, 0 + 1056) + e & 4294967295)
+    word_store(w, 0 + 1064, word_load(w, 0 + 1064) + f & 4294967295)
+    word_store(w, 0 + 1072, word_load(w, 0 + 1072) + g & 4294967295)
+    word_store(w, 0 + 1080, word_load(w, 0 + 1080) + h & 4294967295)
+    return 0
