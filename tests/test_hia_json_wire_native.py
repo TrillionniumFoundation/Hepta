@@ -570,13 +570,27 @@ class WireNativeTests(unittest.TestCase):
         shutil.copytree(ROOT / 'hepta', source / 'hepta', ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
         for name in ('setup.py', 'pyproject.toml', 'MANIFEST.in', 'README.md'):
             shutil.copyfile(ROOT / name, source / name)
-        tree = ast.parse((ROOT / 'hepta/hia_agent_contract.py').read_text())
-        resources = {}
-        for node in tree.body:
-            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-                if node.targets[0].id in ('DISCOVERY_FILES', 'NATIVE_SOURCE_FILES', 'SOURCE_BUILD_FILES', 'COMPILER_BUILD_FILES', 'PUBLICATION_BUILD_FILES', 'BACKEND_BUILD_FILES','EMITTER_BUILD_FILES','BYTE_WRAPPER_BUILD_FILES','MACHINE_OBJECT_BUILD_FILES','EXECUTION_OBSERVATION_BUILD_FILES','CONTINUATION_BUILD_FILES'):
-                    resources[node.targets[0].id] = ast.literal_eval(node.value)
-        names = [*('docs/' + n for n in resources['DISCOVERY_FILES']), *resources['NATIVE_SOURCE_FILES'], *resources['SOURCE_BUILD_FILES'], *resources['COMPILER_BUILD_FILES'], *resources['PUBLICATION_BUILD_FILES'], *resources['BACKEND_BUILD_FILES'], *resources['EMITTER_BUILD_FILES'], *resources['BYTE_WRAPPER_BUILD_FILES'], *resources['MACHINE_OBJECT_BUILD_FILES'], *resources['EXECUTION_OBSERVATION_BUILD_FILES'], *resources['CONTINUATION_BUILD_FILES']]
+        # Stage the resources consumed by the actual wheel builder, including
+        # independent components outside the Agent discovery tuples. Execute
+        # only its pure resource declarations, never setup() or build hooks.
+        tree = ast.parse((ROOT / 'setup.py').read_text())
+        resource_functions = {'agent_resources', 'executable_capture_resources', 'nominal_program_resources'}
+        declarations = [node for node in tree.body
+                        if (isinstance(node, ast.FunctionDef) and node.name in resource_functions)
+                        or (isinstance(node, ast.Assign) and len(node.targets) == 1
+                            and isinstance(node.targets[0], ast.Name)
+                            and node.targets[0].id.endswith('_RESOURCES'))]
+        self.assertEqual({node.name for node in declarations if isinstance(node, ast.FunctionDef)},
+                         resource_functions)
+        namespace = {'ROOT': ROOT, 'Path': Path, 'ast': ast}
+        exec(compile(ast.Module(body=declarations, type_ignores=[]), str(ROOT / 'setup.py'), 'exec'), namespace)
+        builder, = [node for node in tree.body if isinstance(node, ast.ClassDef)
+                    and node.name == 'AgentResourceBuild']
+        run, = [node for node in builder.body if isinstance(node, ast.FunctionDef) and node.name == 'run']
+        resource_loop, = [node for node in run.body if isinstance(node, ast.For)
+                          and isinstance(node.target, ast.Name) and node.target.id == 'name']
+        namespace['names'] = namespace['agent_resources']()
+        names = eval(compile(ast.Expression(resource_loop.iter), str(ROOT / 'setup.py'), 'eval'), namespace)
         self.assertIn('examples/hia_bootstrap/json_wire.hepta', names)
         for name in names:
             target = source / name
