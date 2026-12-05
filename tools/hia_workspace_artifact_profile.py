@@ -21,7 +21,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from tools.hia_workspace_artifact_transport import (
+from .hia_workspace_artifact_transport import (
     LiveOwner, NativeArtifactStore, NativeRefusal, OwnedCalls, UnknownArtifact,
     absolute, encoded, exact_json, load_protocol, pin, require,
 )
@@ -477,7 +477,7 @@ def run_retained_payload_case(*, hepta, installed_depot, members, captures, bind
                   "builds": builds, "replays": replays, "host_guard_probes": dict(guard.blocked),
                   "whole_native_delivery_qualified": False}
         try:
-            from tools.hia_workspace_artifact_transport import create
+            from .hia_workspace_artifact_transport import create
             create(output / "FAILURE.json", encoded(report), 0o600)
         except BaseException as persistence_error:
             error.add_note("failure record persistence also failed: " + type(persistence_error).__name__)
