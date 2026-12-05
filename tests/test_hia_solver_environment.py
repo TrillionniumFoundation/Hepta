@@ -295,6 +295,9 @@ class ActualSolverInstallationTests(unittest.TestCase):
             folder = Path(temporary)
             shutil.copytree(Path(distribution.locate_file("z3")), folder / "z3",
                             ignore=shutil.ignore_patterns("lib", "__pycache__"))
+            # A sealed installation may be read-only; only this private copy
+            # needs owner write permission to construct the missing-lib fixture.
+            (folder / "z3").chmod((folder / "z3").stat().st_mode | 0o200)
             (folder / "z3" / "lib").mkdir()
             metadata_dir = folder / "z3_solver-4.15.4.0.dist-info"
             metadata_dir.mkdir()
@@ -344,6 +347,7 @@ print(json.dumps({"status":result["status"],"reason":result["reason"],"binding_i
             folder = Path(temporary)
             package = Path(distribution.locate_file("z3"))
             shutil.copytree(package, folder / "z3", ignore=shutil.ignore_patterns("lib", "__pycache__"))
+            (folder / "z3").chmod((folder / "z3").stat().st_mode | 0o200)
             (folder / "z3" / "lib").mkdir()
             metadata_dir = folder / "z3_solver-4.15.4.0.dist-info"
             metadata_dir.mkdir()
