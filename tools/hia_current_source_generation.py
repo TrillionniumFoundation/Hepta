@@ -126,6 +126,7 @@ class PhysicalHistory:
         self.take = take
         self.captures = {}
         self._initial = {}
+        self._identities = {}
         self.prior_sources = {}
         self._prior = {}
         self.bootstrap_saved = None
@@ -149,11 +150,18 @@ class PhysicalHistory:
         if path.read_bytes() != raw or _stamp(before) != _stamp(path.lstat()):
             raise ValueError('source generation capture differs from physical input: ' + name)
         row = (raw, stat.S_IMODE(before.st_mode))
+        # A failed probe may restore bytes on the same inode and retry. Keep
+        # that original contract while refusing replacement by an equal file;
+        # the full stamp still guards each individual physical observation.
+        identity = (before.st_dev, before.st_ino)
+        if name in self._identities and self._identities[name] != identity:
+            raise ValueError('source generation physical file identity changed: ' + name)
         if name in self._initial and self._initial[name] != row:
             raise ValueError('source generation physical input changed: ' + name)
         if name in self.captures and self.captures[name] != raw:
             raise ValueError('source generation capture was rewritten: ' + name)
         self._initial[name] = row
+        self._identities[name] = identity
         self.captures[name] = raw
         return raw
 
@@ -316,7 +324,8 @@ def _source8_terminal_physical(history):
 def _terminal_physical(history):
     """Reread the complete outer domain without invoking any supplied callback."""
     if (history.prior_sources != history._prior
-            or history.captures != {n: row[0] for n, row in history._initial.items()}):
+            or history.captures != {n: row[0] for n, row in history._initial.items()}
+            or set(history._identities) != set(history._initial)):
         raise ValueError('source generation terminal actual or prior custody changed')
     for name, (expected, mode) in history._initial.items():
         path, _ = _name(history.root, history.root / name)
@@ -327,6 +336,7 @@ def _terminal_physical(history):
             cursor = cursor.parent
         before = path.lstat()
         if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                or (before.st_dev, before.st_ino) != history._identities[name]
                 or stat.S_IMODE(before.st_mode) != mode
                 or path.read_bytes() != expected
                 or _stamp(before) != _stamp(path.lstat())):
@@ -1445,6 +1455,59 @@ def retained_stdio_source_predecessor(history, physical):
     }
 
 
+INSTALLED_PROOF_SOURCE_FIXTURE = 'tests/fixtures/hia_retained_installed_proof_source_v1.json'
+INSTALLED_PROOF_SOURCE_FIXTURE_PIN = {'bytes': 25286, 'sha256': '9440425eedb4cfb9685176f03613d96c83343e76f5966fae9704ba014041e635'}
+
+
+def retained_installed_proof_source_predecessor(history, physical):
+    """Compare the complete added proof caller with its unchanged old source.
+
+    The physical current module and every old test remain intact. Only data
+    passed to the retained source reader uses this explicit predecessor.
+    """
+    if history.capture(history.root / RESOURCE_CALLER) != physical:
+        raise ValueError('installed proof argument differs from its physical source')
+    expected = UNIFIED393_CURRENT[RESOURCE_CALLER]
+    if pin(physical) in (expected, UNIFIED393_LEGACY_CURRENT[RESOURCE_CALLER]):
+        return physical, None
+    frozen = history.capture(history.root / INSTALLED_PROOF_SOURCE_FIXTURE)
+    if pin(frozen) != INSTALLED_PROOF_SOURCE_FIXTURE_PIN:
+        raise ValueError('installed proof complete source relation changed')
+    value = json.loads(frozen, object_pairs_hook=_pairs)
+    flags = ('current_test_module_rewritten', 'current_tests_qualified_by_historical_view',
+             'original_fixed_authorities_changed', 'original_budgets_changed')
+    if (set(value) != {'schema', 'scope', 'path', 'original_commit', 'imported_proof_commit',
+                      'original_git_blob', 'current_git_blob', 'relation', *flags}
+            or value['schema'] != 'hepta.hia.retained-installed-proof-complete-source.v1'
+            or value['scope'] != 'EXPLICIT_ORIGINAL131_INSTALLED_PROOF_SOURCE_DATA_ONLY'
+            or value['path'] != RESOURCE_CALLER
+            or value['original_commit'] != 'b4af29ffedf4882cd6f25baae5e2f82738d828de'
+            or value['imported_proof_commit'] != 'ed2fa6a1749c7cae6a53412442ada1e6b7abffe5'
+            or any(value[key] is not False for key in flags)):
+        raise ValueError('installed proof source comparison scope differs')
+    engine_raw = history.capture(history.root / ENGINE)
+    from tools import hia_frozen_component_sources as engine
+    if (sha256(engine_raw).hexdigest() != ENGINE_SHA256
+            or Path(engine.__file__).read_bytes() != engine_raw):
+        raise ValueError('installed proof immutable inverse engine differs')
+    old = engine.history_inverse(physical, value['relation'], expected)
+    from hashlib import sha1
+    blob = lambda raw: sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+    if (blob(physical) != value['current_git_blob']
+            or blob(old) != value['original_git_blob']
+            or _forward_source_relation(old, value['relation'], engine) != physical):
+        raise ValueError('installed proof complete Git source replay differs')
+    return old, {
+        'scope': value['scope'], 'path': RESOURCE_CALLER,
+        'authority': {'path': INSTALLED_PROOF_SOURCE_FIXTURE, **pin(frozen)},
+        'complete_physical_current': pin(physical), 'complete_retained_comparison': pin(old),
+        'original_git_blob': value['original_git_blob'], 'current_git_blob': value['current_git_blob'],
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False, 'current_test_module_rewritten': False,
+        'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
+    }
+
+
 def _unified393_sources(history, names):
     """Restore five complete files for the unchanged original 131-source reader."""
     selected = set(UNIFIED393_CURRENT).intersection(names)
@@ -1459,6 +1522,8 @@ def _unified393_sources(history, names):
     relation_current = dict(physical)
     relation_current[STDIO_SOURCE], stdio_review = retained_stdio_source_predecessor(
         history, physical[STDIO_SOURCE])
+    relation_current[RESOURCE_CALLER], installed_proof_review = retained_installed_proof_source_predecessor(
+        history, physical[RESOURCE_CALLER])
     comparison = {name: pin(raw) for name, raw in relation_current.items()}
     profile = 'current' if comparison == UNIFIED393_CURRENT else 'retained'
     if comparison not in (UNIFIED393_CURRENT, UNIFIED393_LEGACY_CURRENT):
@@ -1505,7 +1570,14 @@ def _unified393_sources(history, names):
                 or {'bytes': row['old_bytes'], 'sha256': row['old_sha256']} != UNIFIED393_PRIOR[name]):
             raise ValueError('unified original393 whole-file endpoints differ: ' + name)
         if resources is not None and name == RESOURCE_CALLER:
-            original = resources.current_predecessor(name, raw, root=history.root, take=history.capture)
+            def resource_comparison(path):
+                actual_raw = history.capture(path)
+                if Path(path) == history.root / RESOURCE_CALLER and installed_proof_review is not None:
+                    if actual_raw != physical[RESOURCE_CALLER]:
+                        raise ValueError('installed proof caller changed between source relations')
+                    return relation_current[RESOURCE_CALLER]
+                return actual_raw
+            original = resources.current_predecessor(name, raw, root=history.root, take=resource_comparison)
             if pin(original) != UNIFIED393_PRIOR[name]:
                 raise ValueError('unified original393 current resource predecessor differs')
             retained = _forward_source_relation(original, row, engine)
@@ -1524,6 +1596,7 @@ def _unified393_sources(history, names):
         'complete_current_sources': actual,
         'complete_relation_current_sources': comparison,
         'current_stdio_source_relation': stdio_review,
+        'current_installed_proof_source_relation': installed_proof_review,
         'complete_original_sources': {name: pin(raw) for name, raw in projected.items()},
         'complete_original_authorities': {name: pin(history.captures[name])
                                           for name in UNIFIED393_AUTHORITIES},
