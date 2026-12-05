@@ -9406,7 +9406,7 @@ block candidate15(input15:readbuf,name15:u64,size15:u64,body15:u64,extent15:u64)
   nameword15_6:u64 = const() {"value":0}
   nameword15_7:u64 = const() {"value":0}
   named15:bool = call(input15,name15,size15,nameword15_0,nameword15_1,nameword15_2,nameword15_3,nameword15_4,nameword15_5,nameword15_6,nameword15_7) {"function":"is_name"}
-  branch named15 matched15(input15,body15,extent15) absent(input15)
+  branch named15 matched15(input15,body15,extent15) candidate16(input15,name15,size15,body15,extent15)
 block matched15(source15:readbuf,at15:u64,length15:u64)
   moduleword15_0:u64 = const() {"value":10}
   moduleword15_1:u64 = const() {"value":7881991436233764714}
@@ -9421,6 +9421,31 @@ block matched15(source15:readbuf,at15:u64,length15:u64)
   zero15:u64 = const() {"value":0}
   role15:u64 = select(module15,magic15,zero15)
   ret(role15)
+block candidate16(input16:readbuf,name16:u64,size16:u64,body16:u64,extent16:u64)
+  nameword16_0:u64 = const() {"value":43}
+  nameword16_1:u64 = const() {"value":7954877983890696552}
+  nameword16_2:u64 = const() {"value":8534149166230941044}
+  nameword16_3:u64 = const() {"value":8390047098274935397}
+  nameword16_4:u64 = const() {"value":8030531046249493619}
+  nameword16_5:u64 = const() {"value":7307141185379595375}
+  nameword16_6:u64 = const() {"value":6386800}
+  nameword16_7:u64 = const() {"value":0}
+  named16:bool = call(input16,name16,size16,nameword16_0,nameword16_1,nameword16_2,nameword16_3,nameword16_4,nameword16_5,nameword16_6,nameword16_7) {"function":"is_name"}
+  branch named16 matched16(input16,body16,extent16) absent(input16)
+block matched16(source16:readbuf,at16:u64,length16:u64)
+  moduleword16_0:u64 = const() {"value":24}
+  moduleword16_1:u64 = const() {"value":7088510118424375159}
+  moduleword16_2:u64 = const() {"value":8097879449467645807}
+  moduleword16_3:u64 = const() {"value":3564141108800746079}
+  moduleword16_4:u64 = const() {"value":0}
+  moduleword16_5:u64 = const() {"value":0}
+  moduleword16_6:u64 = const() {"value":0}
+  moduleword16_7:u64 = const() {"value":0}
+  module16:bool = call(source16,at16,length16,moduleword16_0,moduleword16_1,moduleword16_2,moduleword16_3,moduleword16_4,moduleword16_5,moduleword16_6,moduleword16_7) {"function":"is_module"}
+  magic16:u64 = const() {"value":3544415714855176520}
+  zero16:u64 = const() {"value":0}
+  role16:u64 = select(module16,magic16,zero16)
+  ret(role16)
 block absent(missing_input:readbuf)
   none:u64 = const() {"value":0}
   ret(none)
