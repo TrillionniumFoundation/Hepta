@@ -1367,3 +1367,45 @@ class InstalledSourceMemberTests(unittest.TestCase):
                 self.assertEqual(self.invoke([builder, 'build'], packet),
                                  (self.release / name).read_bytes())
                 self.invoke([builder, 'build'], packet + b'x', refused=True)
+
+    def test_worker_root_bootstrap_member_is_named_and_bound(self):
+        from tools.build_hia_native_store_release import _member_with_object, _named_source_request
+        from tools.generate_hia_native_filter import read_adapter_binding, verify_adapter
+        from tools.generate_hia_worker_flow_packer import adapter_source, PORTS, PEERS
+        from tools import generate_hia_worker_bootstrap_root_v1 as current
+
+        product = 'hia-agent-discovery-bootstrap-root-v1'
+        alias = product + '.hepta'
+        source_name = 'worker_bootstrap_root_v1.hepta'
+        packer_name = 'worker_bootstrap_root_v1_packer.hepta'
+        recipes = (self.sources / 'release_member_sources.tsv').read_text().splitlines()[1:]
+        self.assertEqual([row for row in recipes if row.split('\t')[0] == product],
+                         ['\t'.join((product, packer_name, alias + '=' + source_name))])
+        source = (self.sources / source_name).read_bytes()
+        builder = self.member_builder(self.work / 'worker-root-member', packer_name)
+        wire = _named_source_request({alias: source}, tag=b'HIAIMG01')
+        elf, image = _member_with_object(self.invoke([builder, 'build'], wire))
+        self.assertEqual(image, self.invoke([self.seed, 'compile'], source))
+        adapter = adapter_source(current.adapter_flow(), (ROOT / PORTS).read_bytes(),
+                                 kind='discovery-bootstrap', peers=(ROOT / PEERS).read_bytes())
+        binding = read_adapter_binding((self.sources / packer_name).read_bytes(), adapter, calls=1)
+        verify_adapter(elf, image, binding, entries=(0,))
+        self.assertEqual(self.invoke([builder, 'build'],
+                         _named_source_request({alias: source}, tag=b'HIASRC01')), elf)
+
+        wrong_module = source.replace(b' worker_bootstrap_root_v1\n',
+                                      b' worker_bootstrap_root_v2\n', 1)
+        self.assertNotEqual(wrong_module, source)
+        bad_inputs = (
+            ('truncated', wire[:-1]),
+            ('trailing', wire + b'x'),
+            ('unknown-alias', _named_source_request(
+                {alias.replace('root-v1', 'root-v2'): source}, tag=b'HIAIMG01')),
+            ('wrong-module', _named_source_request({alias: wrong_module}, tag=b'HIAIMG01')),
+            ('missing-source', _named_source_request({}, tag=b'HIAMUL01')),
+            ('unexpected-companion', _named_source_request(
+                {alias: source, 'worker_bootstrap_root_v1.hepta': source}, tag=b'HIAMUL01')),
+        )
+        for label, malformed in bad_inputs:
+            with self.subTest(case=label):
+                self.invoke([builder, 'build'], malformed, refused=True)
