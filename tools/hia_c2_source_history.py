@@ -105,8 +105,40 @@ def _relation():
     return value["records"]
 
 
+def cold_readback_predecessor(physical):
+    """Retain the old complete gate after binding the current compiler source.
+
+    This exact relation changes only the stale final compiler identity. The
+    original compiler pin, phase checks, time budgets and delivery scope remain
+    independently recoverable through the immutable v1 relation below.
+    """
+    _require(pin(physical) == (
+        21395, "2cedbec97a9084ce58f6aa1725092acc0aeb2d0c9acd56558dd846dd7b24db6f"),
+        "unreviewed physical C2 compiler readback")
+    before = (
+        "          expected = {'bytes': 641344, 'sha256': 'acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9'}\n"
+    ).encode()
+    after = (
+        "          # The current source-owned compiler is independently pinned by the\n"
+        "          # NDU construction and installed-resource successor contracts.\n"
+        "          compiler_source = (Path(os.environ['GITHUB_WORKSPACE']) / 'examples/hia_bootstrap/selfhost.hepta').read_bytes()\n"
+        "          assert {'bytes': len(compiler_source), 'sha256': sha256(compiler_source).hexdigest()} == {\n"
+        "              'bytes': 474309, 'sha256': '658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e'}\n"
+        "          expected = {'bytes': 645560, 'sha256': '0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2'}\n"
+    ).encode()
+    _require(physical.count(after) == 1, "complete C2 compiler readback relation differs")
+    predecessor = physical.replace(after, before)
+    _require(pin(predecessor) == IDENTITIES[COLD_WORKFLOW][1]
+             and predecessor.count(before) == 1
+             and predecessor.replace(before, after) == physical,
+             "complete C2 compiler readback inverse/forward differs")
+    return predecessor
+
+
 def _restore(name, physical):
     _require(name in IDENTITIES, "unregistered C2 source history input")
+    if name == COLD_WORKFLOW:
+        physical = cold_readback_predecessor(physical)
     old_pin, current_pin = IDENTITIES[name]
     _require(pin(physical) == current_pin,
              "unreviewed physical C2 source: " + name)

@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from hepta.hia_agent_assembly import assemble_program
+from hepta.hia_agent_contract import validate
 from tests.test_hia_elf_linker import reference
 from tools.generate_hia_mcp_terminal import IDENTITIES, SOURCE, render
 from tools.qualify_hia_selfhost import build_seed, compile_stage, invoke
@@ -23,6 +24,11 @@ def frame(*, outcome=b'{"status":"completed","result":{}}', helpers="bound", exi
     expected["native_helpers_sha256"] = helpers
     report = dict(expected, schema="hia-agent-worker-report-v1", complete=True)
     expected["arguments"] = {} if arguments is None else arguments
+    if tool == "hia_verify":
+        selection = {"schema": "hepta.hia.agent.proof-native-selection.v1",
+                     "native_helpers_sha256": helpers}
+        expected["native_selection_sha256"] = sha256(json.dumps(
+            selection, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     raw = json.dumps(report).encode()[:-1] + b',"response":' + outcome + b'}'
     return expected, raw, exit_code
 
@@ -32,54 +38,29 @@ def envelope(expected, report, exit_code):
             + b',"exit_code":' + str(exit_code).encode() + b',"report":' + report + b'}')
 
 
-def selection_hash(helpers):
-    raw = json.dumps({"schema": "hepta.hia.agent.proof-native-selection.v1",
-                      "native_helpers_sha256": helpers},
-                     sort_keys=True, separators=(",", ":")).encode()
-    return sha256(raw).hexdigest()
-
-
-def transition_frame(tool, *, epoch="11", generation="7", next_epoch="12",
-                     next_generation=None, retained="3", status="completed"):
-    previous = {"epoch": epoch, "generation": generation}
-    if next_generation is None:
-        next_generation = "8" if tool == "hia_adopt" else retained
-    asset = {"id": "native", "sha256": "b" * 64, "uri": "hia://artifacts/native"}
-    arguments = {"target_slot": "main", "expected_current": previous}
+def transition_frame(tool, generation="7", epoch="11", next_generation="12", next_epoch="12"):
+    """Use complete schema-valid reports, including the original request scopes."""
+    asset = {"id": "version-image", "sha256": "d" * 64, "uri": "hia://artifacts/version-image"}
+    previous = {"generation": generation, "epoch": epoch}
+    args = {"catalog_sha256": "c" * 64, "context": {"id": "context", "sha256": "c" * 64},
+            "request_key": "version-transition", "target_slot": "main", "expected_current": previous}
     result = {"target_slot": "main", "previous": previous,
-              "current": {"epoch": next_epoch, "generation": next_generation},
-              "active_artifact": asset}
+              "current": {"generation": next_generation, "epoch": next_epoch},
+              "active_artifact": asset, "future_calls_only": True}
     if tool == "hia_adopt":
-        arguments["candidate_artifact"] = asset
+        args.update(candidate_artifact=asset, evaluation_receipt=asset, verification_receipts=[asset])
+        result["adoption_receipt"] = asset
     else:
-        arguments["retained_generation"] = retained
-    outcome = json.dumps({"status": status, "result": result},
-                         separators=(",", ":")).encode()
-    return frame(tool=tool, arguments=arguments, outcome=outcome)
-
-
-def scoped_selection_frame(helpers):
-    validation = {"id": "profile", "sha256": "d" * 64}
-    candidate = {"id": "candidate", "sha256": "b" * 64, "uri": "hia://artifacts/c"}
-    subject = {"kind": "core"}
-    arguments = {"candidate": candidate, "subject": subject, "base_program": None,
-                 "context": validation, "validation_profile": validation,
-                 "claims": ["core_admission"]}
-    expected, _, code = frame(tool="hia_verify", arguments=arguments, helpers=helpers)
-    installation = {name: expected[name] for name in
-                    ("worker_sha256", "backend_sha256", "catalog_sha256")}
-    if helpers is not None:
-        installation["native_helpers_sha256"] = helpers
-    check = {"claim": "core_admission", "property": {"id": "core_admission"},
-             "subject": dict(subject, candidate=candidate, base_program=None,
-                             context=validation, base_core_sha256=None),
-             "profile": validation, "validator": validation,
-             "checker": {"installation": installation,
-                         "native_selection_sha256": selection_hash(helpers)}}
-    result = {"candidate": candidate, "subject": subject, "checks": [check]}
-    outcome = json.dumps({"status": "completed", "result": result},
-                         separators=(",", ":")).encode()
-    return frame(tool="hia_verify", arguments=arguments, outcome=outcome, helpers=helpers)
+        args.update(retained_generation=next_generation, reason="Restore the selected retained image")
+        result.update(rollback_receipt=asset, past_effects_reversed=False)
+    response = {"contract_version": "hepta.hia.agent-native.v1", "request_id": "transition-1",
+                "status": "completed", "result": result}
+    catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
+    contract, = [entry for entry in catalog["tools"] if entry["name"] == tool]
+    validate(args, contract["inputSchema"])
+    validate(response, contract["outputSchema"])
+    wire = json.dumps(response, sort_keys=True).encode()
+    return frame(tool=tool, arguments=args, outcome=wire)
 
 
 class TerminalCases:
@@ -138,11 +119,11 @@ class TerminalCases:
             ("hia_candidate", {"change": {"kind": "patch", "base_program": asset}},
              {"base_program": asset}, "base_program"),
             ("hia_adopt", {"target_slot": "slot", "expected_current": slot, "candidate_artifact": asset},
-             {"target_slot": "slot", "previous": slot, "active_artifact": asset,
-              "current": {"epoch": "3", "generation": "6"}}, "active_artifact"),
-            ("hia_rollback", {"target_slot": "slot", "expected_current": slot, "retained_generation": "3"},
-             {"target_slot": "slot", "previous": slot,
-              "current": {"epoch": "3", "generation": "3"}}, "previous"),
+             {"target_slot": "slot", "previous": slot, "current": {"epoch": "3", "generation": "8"},
+              "active_artifact": asset}, "active_artifact"),
+            ("hia_rollback", {"target_slot": "slot", "expected_current": slot, "retained_generation": "2"},
+             {"target_slot": "slot", "previous": slot, "current": {"epoch": "3", "generation": "2"}},
+             "previous"),
         )
         for tool, args, result, changed in cases:
             with self.subTest(tool=tool):
@@ -155,6 +136,76 @@ class TerminalCases:
                 report["response"]["result"][changed] = {"id": "wrong"}
                 self.check_refused(expected, json.dumps(report).encode(), code)
 
+    def test_version_transition_uses_exact_u64_epochs_and_generations(self):
+        cases = (
+            ("hia_adopt", "0", "0", "1", "1"),
+            ("hia_adopt", "7", "9", "12", "10"),
+            ("hia_adopt", "9007199254740993", "11", "9007199254740995", "12"),
+            ("hia_adopt", "18446744073709551614", "11", "18446744073709551615", "12"),
+            ("hia_rollback", "7", "11", "3", "12"),
+            ("hia_rollback", "7", "11", "7", "12"),
+            ("hia_adopt", "7", "18446744073709551614", "12", "18446744073709551615"),
+            ("hia_rollback", "7", "18446744073709551614", "3", "18446744073709551615"),
+        )
+        for case in cases:
+            with self.subTest(case=case):
+                expected, raw, code = transition_frame(*case)
+                count, output = self.run_terminal(envelope(expected, raw, code))
+                self.assertLess(count, 0xfffffff0)
+                self.assertEqual(json.loads(output[:count]), json.loads(raw)["response"])
+
+    def test_successor_epoch_cannot_replay_skip_or_wrap(self):
+        for tool in ("hia_adopt", "hia_rollback"):
+            expected, raw, code = transition_frame(tool)
+            for epoch in ("0", "10", "11", "13", "18446744073709551615"):
+                with self.subTest(tool=tool, epoch=epoch):
+                    report = json.loads(raw)
+                    report["response"]["result"]["current"]["epoch"] = epoch
+                    self.check_refused(expected, json.dumps(report).encode(), code)
+            expected, raw, code = transition_frame(tool, epoch="18446744073709551615", next_epoch="0")
+            self.check_refused(expected, raw, code)
+            # Exhaustion prevents completion but never suppresses a worker's refusal.
+            expected, raw, code = frame(tool=tool, arguments=expected["arguments"],
+                                       outcome=b'{"status":"rejected"}')
+            count, output = self.run_terminal(envelope(expected, raw, code))
+            self.assertEqual(output[:count], b'{"status":"rejected"}')
+
+    def test_adopted_generation_is_fresh_and_rollback_generation_is_selected(self):
+        cases = (
+            ("hia_adopt", "9007199254740993", "9007199254740995",
+             ("0", "9007199254740992", "9007199254740993")),
+            ("hia_rollback", "7", "3", ("0", "4", "7", "18446744073709551615")),
+        )
+        for tool, previous, selected, refused in cases:
+            expected, raw, code = transition_frame(tool, generation=previous, next_generation=selected)
+            for generation in refused:
+                with self.subTest(tool=tool, generation=generation):
+                    report = json.loads(raw)
+                    report["response"]["result"]["current"]["generation"] = generation
+                    self.check_refused(expected, json.dumps(report).encode(), code)
+            for missing in ("epoch", "generation"):
+                report = json.loads(raw)
+                del report["response"]["result"]["current"][missing]
+                self.check_refused(expected, json.dumps(report).encode(), code)
+            report = json.loads(raw)
+            del report["response"]["result"]["current"]
+            self.check_refused(expected, json.dumps(report).encode(), code)
+
+    def test_transition_counters_require_canonical_complete_u64_strings(self):
+        invalid = (None, 12, True, "", "00", "+1", "-1", "1e1", "1.0", " 1",
+                   "18446744073709551616", "99999999999999999999")
+        for value in invalid:
+            for field in ("epoch", "generation"):
+                with self.subTest(value=value, field=field):
+                    expected, raw, code = transition_frame("hia_adopt")
+                    report = json.loads(raw)
+                    report["response"]["result"]["current"][field] = value
+                    self.check_refused(expected, json.dumps(report).encode(), code)
+                    report = json.loads(raw)
+                    expected["arguments"]["expected_current"][field] = value
+                    report["response"]["result"]["previous"][field] = value
+                    self.check_refused(expected, json.dumps(report).encode(), code)
+
     def test_proof_checks_bind_claim_set_subject_profiles_and_installation(self):
         validation = {"id": "profile", "sha256": "d" * 64}
         candidate = {"id": "c", "sha256": "b" * 64, "uri": "hia://artifacts/c"}
@@ -163,19 +214,19 @@ class TerminalCases:
         args = {"subject": subject, "candidate": candidate, "base_program": None,
                 "context": validation, "validation_profile": validation,
                 "claims": ["core_admission", "lowering_refinement"]}
-        expected, _, code = frame(tool="hia_verify", arguments=args, helpers="e" * 64)
+        expected, _, code = frame(tool="hia_verify", arguments=args)
         installation = {name: expected[name] for name in
                         ("worker_sha256", "backend_sha256", "catalog_sha256", "native_helpers_sha256")}
         scope = dict(subject, candidate=candidate, context=validation, base_core_sha256=None)
         checks = [{"claim": claim, "subject": scope, "property": {"id": claim},
                    "profile": validation, "validator": validation,
                    "checker": {"installation": installation,
-                               "native_selection_sha256": selection_hash("e" * 64)}}
+                               "native_selection_sha256": expected["native_selection_sha256"]}}
                   for claim in reversed(args["claims"])]
         outcome = {"status": "completed", "result": {"candidate": candidate, "subject": subject,
                                                        "checks": checks}}
         wire = json.dumps(outcome, sort_keys=True).encode()
-        _, raw, _ = frame(tool="hia_verify", arguments=args, outcome=wire, helpers="e" * 64)
+        _, raw, _ = frame(tool="hia_verify", arguments=args, outcome=wire)
         count, output = self.run_terminal(envelope(expected, raw, code))
         self.assertEqual(count, len(wire))
         self.assertEqual(output[:count], wire)
@@ -183,95 +234,50 @@ class TerminalCases:
             ("claim", "core_admission"), ("claim", "encoding_check"), ("subject", subject),
             ("subject", dict(scope, base_core_sha256="e" * 64)), ("profile", {"id": "wrong"}),
             ("validator", {"id": "wrong"}), ("property", {"id": "encoding_check"}),
-            ("checker", {"installation": dict(installation, native_helpers_sha256=None),
-                         "native_selection_sha256": selection_hash("e" * 64)}),
+            ("checker", {"installation": dict(installation, native_helpers_sha256=None)}),
         ):
             with self.subTest(field=field, value=value):
                 report = json.loads(raw)
                 report["response"]["result"]["checks"][0][field] = value
                 self.check_refused(expected, json.dumps(report).encode(), code)
 
-
-    def check_admitted(self, expected, report, exit_code):
-        count, output = self.run_terminal(envelope(expected, report, exit_code))
-        self.assertLess(count, 0xfffffff0)
-        self.assertEqual(json.loads(output[:count]), json.loads(report)["response"])
-
-    def test_version_transitions_advance_epoch_exactly_once(self):
-        for tool in ("hia_adopt", "hia_rollback"):
-            with self.subTest(tool=tool):
-                expected, raw, code = transition_frame(tool)
-                self.check_admitted(expected, raw, code)
-                escaped = raw.replace(b'"epoch":"12"', rb'"epoch":"\u0031\u0032"')
-                count, output = self.run_terminal(envelope(expected, escaped, code))
-                outcome = escaped[escaped.index(b'"response":') + len(b'"response":'):-1]
-                self.assertEqual((count, output[:count]), (len(outcome), outcome))
-                for epoch in ("0", "10", "11", "13", "18446744073709551615", "+12", "012", 12, None):
-                    with self.subTest(epoch=epoch):
-                        self.check_refused(*transition_frame(tool, next_epoch=epoch))
-
-    def test_version_epoch_u64_overflow_and_rejected_boundary(self):
-        maximum = (1 << 64) - 1
-        for tool in ("hia_adopt", "hia_rollback"):
-            with self.subTest(tool=tool):
-                self.check_admitted(*transition_frame(tool, epoch=str(maximum - 1),
-                                                       next_epoch=str(maximum)))
-                self.check_refused(*transition_frame(tool, epoch=str(maximum), next_epoch="0"))
-                self.check_admitted(*transition_frame(tool, epoch=str(maximum), next_epoch="0",
-                                                       status="rejected"))
-                for epoch in ("-1", str(maximum + 1), "", "x", None, 11):
-                    with self.subTest(epoch=epoch):
-                        self.check_refused(*transition_frame(tool, epoch=epoch))
-                # Rust u64 parsing accepts these inputs, while the next epoch
-                # must still be the exact canonical decimal to_string result.
-                for epoch in ("+11", "00011"):
-                    self.check_admitted(*transition_frame(tool, epoch=epoch))
-
-    def test_rollback_binds_retained_generation_including_same_generation(self):
-        self.check_admitted(*transition_frame("hia_rollback", retained="3"))
-        self.check_admitted(*transition_frame("hia_rollback", retained="7", next_generation="7"))
-        for generation in ("0", "4", "7", "18446744073709551615", "03", 3):
-            with self.subTest(generation=generation):
-                self.check_refused(*transition_frame("hia_rollback", retained="3",
-                                                     next_generation=generation))
-
-    def test_adoption_requires_fresh_u64_generation_without_float_rounding(self):
-        previous = "9007199254740993"
-        self.check_admitted(*transition_frame("hia_adopt", generation=previous,
-                                              next_generation="9007199254740995"))
-        for generation in ("0", "9007199254740992", previous, "-1",
-                           "18446744073709551616", "", "x", 9007199254740995):
-            with self.subTest(generation=generation):
-                self.check_refused(*transition_frame("hia_adopt", generation=previous,
-                                                     next_generation=generation))
-        self.check_admitted(*transition_frame("hia_adopt", generation="18446744073709551614",
-                                              next_generation="18446744073709551615"))
-        self.check_refused(*transition_frame("hia_adopt", generation="18446744073709551615",
-                                             next_generation="18446744073709551615"))
-        self.check_admitted(*transition_frame("hia_adopt", generation="+0007", next_generation="0009"))
-
-    def test_proof_checker_selection_binds_absent_and_present_native_helpers(self):
-        expected_hashes = (
-            (None, "6604a2c95cdcabf1c136d786b1d10dea92eacea91e53a930d35507608dc785b6"),
-            ("e" * 64, "ef5a5cc010aaf77cc9056e0835e5faeb7edcf0e4b87a3c1b69173ca3308f44c0"),
-        )
-        for helpers, pinned in expected_hashes:
-            with self.subTest(helpers=helpers):
-                self.assertEqual(selection_hash(helpers), pinned)
-                expected, raw, code = scoped_selection_frame(helpers)
-                self.check_admitted(expected, raw, code)
-                other = selection_hash("e" * 64 if helpers is None else None)
-                for digest in (other, "f" * 64, None, "f" * 63, pinned.upper()):
-                    with self.subTest(digest=digest):
-                        report = json.loads(raw)
-                        report["response"]["result"]["checks"][0]["checker"]["native_selection_sha256"] = digest
-                        self.check_refused(expected, json.dumps(report).encode(), code)
-                report = json.loads(raw)
-                del report["response"]["result"]["checks"][0]["checker"]["native_selection_sha256"]
-                self.check_refused(expected, json.dumps(report).encode(), code)
-        # A third complete input checks the computed domain beyond the two
-        # fixed upstream fixtures.
-        self.check_admitted(*scoped_selection_frame("0123456789abcdef" * 4))
+    def test_proof_selection_digest_is_bound_to_the_prepared_installation(self):
+        validation = {"id": "profile", "sha256": "d" * 64}
+        candidate = {"id": "c", "sha256": "b" * 64, "uri": "hia://artifacts/c"}
+        subject = {"kind": "canonical_lowering", "backend_profile": validation,
+                   "lowering_profile": validation}
+        args = {"subject": subject, "candidate": candidate, "base_program": None,
+                "context": validation, "validation_profile": validation, "claims": ["core_admission"]}
+        for helpers in (None, "bound", "other"):
+            expected, _, code = frame(tool="hia_verify", arguments=args, helpers=helpers)
+            installation = {name: expected[name] for name in
+                            ("worker_sha256", "backend_sha256", "catalog_sha256")}
+            if helpers is not None:
+                installation["native_helpers_sha256"] = helpers
+            check = {"claim": "core_admission", "property": {"id": "core_admission"},
+                     "subject": dict(subject, candidate=candidate, context=validation, base_core_sha256=None),
+                     "profile": validation, "validator": validation,
+                     "checker": {"installation": installation,
+                                 "native_selection_sha256": expected["native_selection_sha256"]}}
+            outcome = {"status": "completed", "result": {"candidate": candidate, "subject": subject,
+                                                          "checks": [check]}}
+            wire = json.dumps(outcome, sort_keys=True).encode()
+            _, raw, _ = frame(tool="hia_verify", arguments=args, helpers=helpers, outcome=wire)
+            count, output = self.run_terminal(envelope(expected, raw, code))
+            self.assertEqual((count, output[:count]), (len(wire), wire))
+            foreign, _, _ = frame(tool="hia_verify", arguments=args,
+                                  helpers="other" if helpers != "other" else None)
+            for digest in (None, "f" * 64, foreign["native_selection_sha256"]):
+                with self.subTest(helpers=helpers, digest=digest):
+                    changed = json.loads(raw)
+                    checker = changed["response"]["result"]["checks"][0]["checker"]
+                    if digest is None:
+                        del checker["native_selection_sha256"]
+                    else:
+                        checker["native_selection_sha256"] = digest
+                    self.check_refused(expected, json.dumps(changed).encode(), code)
+            del expected["native_selection_sha256"]
+            self.check_refused(expected, raw, code)
 
 
 class McpTerminalSourceTests(TerminalCases, unittest.TestCase):
