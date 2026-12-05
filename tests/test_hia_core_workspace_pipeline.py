@@ -205,6 +205,161 @@ class CoreWorkspacePipelineSourceTests(unittest.TestCase):
 
 
 
+class CoreWorkspacePipelineInputTests(unittest.TestCase):
+    """Real file custody controls; substituted execution is not qualification."""
+
+    def setUp(self):
+        temporary=tempfile.TemporaryDirectory(prefix='hia-workspace-input-custody-')
+        self.addCleanup(temporary.cleanup);self.folder=Path(temporary.name)
+
+    def test_capture_reads_exact_limit_and_empty_source_without_descriptor_leaks(self):
+        from tools.compile_hia_core_workspace import _capture_pipeline_file
+        path=self.folder/'ordinary';path.write_bytes(b'actual file bytes')
+        before=set(os.listdir('/proc/self/fd'))
+        raw,identity=_capture_pipeline_file(path,path.stat().st_size)
+        self.assertEqual(raw,b'actual file bytes')
+        self.assertEqual(identity[:2],(path.stat().st_dev,path.stat().st_ino))
+        path.write_bytes(b'')
+        self.assertEqual(_capture_pipeline_file(path,8,minimum=0)[0],b'')
+        with self.assertRaisesRegex(ValueError,'bounded regular file'):
+            _capture_pipeline_file(path,8)
+        self.assertEqual(set(os.listdir('/proc/self/fd')),before)
+
+    def test_fifo_directory_symlink_and_oversized_file_refuse_before_payload_read(self):
+        from tools.compile_hia_core_workspace import _capture_pipeline_file
+        fifo=self.folder/'fifo';os.mkfifo(fifo)
+        ordinary=self.folder/'ordinary';ordinary.write_bytes(b'actual file bytes')
+        link=self.folder/'link';link.symlink_to(ordinary)
+        oversized=self.folder/'oversized'
+        with oversized.open('wb') as stream:stream.truncate((1<<20)+1)
+        before=set(os.listdir('/proc/self/fd'))
+        with patch.object(os,'read',side_effect=AssertionError('read before ordinary-file admission')):
+            for path in (fifo,self.folder,link,oversized):
+                with self.subTest(path=path.name),self.assertRaises(ValueError):
+                    _capture_pipeline_file(path,1<<20)
+        self.assertEqual(set(os.listdir('/proc/self/fd')),before)
+
+    def test_physical_leaf_replacement_with_equal_bytes_during_capture_refuses(self):
+        from tools.compile_hia_core_workspace import _capture_pipeline_file
+        path=self.folder/'input';path.write_bytes(b'original equal bytes')
+        replacement=self.folder/'replacement';replacement.write_bytes(path.read_bytes())
+        actual_read=os.read;changed=False
+        def read(descriptor,size):
+            nonlocal changed
+            raw=actual_read(descriptor,size)
+            if raw and not changed:
+                changed=True;os.replace(replacement,path)
+            return raw
+        with patch.object(os,'read',side_effect=read):
+            with self.assertRaisesRegex(ValueError,'changed during capture'):
+                _capture_pipeline_file(path,1024)
+        self.assertTrue(changed)
+
+    def test_same_size_descriptor_mutation_during_capture_refuses(self):
+        from tools.compile_hia_core_workspace import _capture_pipeline_file
+        path=self.folder/'input';path.write_bytes(b'original file bytes')
+        actual_read=os.read;changed=False;before=path.stat()
+        def read(descriptor,size):
+            nonlocal changed
+            raw=actual_read(descriptor,size)
+            if raw and not changed:
+                changed=True;path.write_bytes(b'changed file bytes!')
+                os.utime(path,ns=(before.st_atime_ns,before.st_mtime_ns+1))
+            return raw
+        with patch.object(os,'read',side_effect=read):
+            with self.assertRaisesRegex(ValueError,'changed during capture'):
+                _capture_pipeline_file(path,1024)
+        self.assertTrue(changed)
+
+    def pipeline_fixture(self):
+        from tools import build_hia_core_workspace_pipeline as builder
+        # These structurally valid header fixtures are never executed and are
+        # not produced by a qualified compiler. Only file/descriptor custody is
+        # exercised in this class; native pipeline tests remain separate.
+        code=bytearray(64);code[:7]=b'\x7fELF\x02\x01\x01';struct.pack_into('<HH',code,16,2,62)
+        obj=bytearray(code);struct.pack_into('<H',obj,16,1)
+        sources={name:'a'*64 for name in builder.SOURCES}
+        executable=self.folder/'hia-workspace-compile';executable.write_bytes(code)
+        metadata={'schema':builder.SCHEMA,'status':'NATIVE_WORKSPACE_PIPELINE_BUILT',
+            'profile':builder.PROFILE,'mandatory_complete_primitive_Core_admission':True,
+            'source_manifest':sources,'source_sha256':sources,
+            'executable_path':executable.name,'executable_sha256':sha256(code).hexdigest()}
+        manifest=self.folder/'build.json';manifest.write_text(json.dumps(metadata))
+        return builder,sources,manifest,executable,bytes(code),bytes(obj)
+
+    def run_pipeline_fixture(self,*,change=None):
+        import fcntl
+        from tools.compile_hia_core_workspace import compile_pipeline
+        builder,sources,manifest,executable,code,obj=self.pipeline_fixture()
+        output=self.folder/'output';self.output=output;calls=[]
+        def execute(command,**options):
+            self.assertEqual(options['timeout'],20)
+            self.assertEqual(options['env'],{'PATH':''})
+            descriptor=options['pass_fds'][0];calls.append(descriptor)
+            self.assertEqual(command,['/proc/self/fd/'+str(descriptor)])
+            self.assertEqual(Path(command[0]).read_bytes(),code)
+            self.assertEqual(fcntl.fcntl(descriptor,1034)&15,15)
+            if change is not None:change(manifest,executable)
+            return subprocess.CompletedProcess(command,0,stdout=obj,stderr=b'')
+        with patch.object(builder,'current_sources',return_value=sources), \
+             patch.object(subprocess,'run',side_effect=execute):
+            try:
+                image=compile_pipeline(b'{}',manifest,output)
+            finally:
+                for descriptor in calls:
+                    with self.assertRaises(OSError):os.fstat(descriptor)
+        self.assertEqual(len(calls),1)
+        self.assertEqual(image.read_bytes(),obj)
+        receipt=json.loads((output/'workspace.receipt.json').read_bytes())
+        self.assertTrue(receipt['sealed_code_descriptor'])
+        self.assertFalse(receipt['whole_native_delivery_qualified'])
+
+    def test_public_capture_keeps_actual_seals_original_execution_budget_and_publication(self):
+        self.run_pipeline_fixture()
+
+    def test_final_manifest_or_executable_fifo_refuses_without_publication(self):
+        for which in ('manifest','executable'):
+            with self.subTest(which=which):
+                def change(manifest,executable):
+                    path=manifest if which=='manifest' else executable
+                    path.unlink();os.mkfifo(path)
+                with self.assertRaisesRegex(ValueError,'bounded regular file'):
+                    self.run_pipeline_fixture(change=change)
+                self.assertFalse(self.output.exists())
+                for name in ('build.json','hia-workspace-compile'):
+                    (self.folder/name).unlink()
+
+    def test_equal_byte_replacement_after_execution_refuses_original_file_custody(self):
+        for which in ('manifest','executable'):
+            with self.subTest(which=which):
+                def change(manifest,executable):
+                    path=manifest if which=='manifest' else executable
+                    replacement=self.folder/'replacement';replacement.write_bytes(path.read_bytes())
+                    os.replace(replacement,path)
+                with self.assertRaisesRegex(ValueError,'custody changed'):
+                    self.run_pipeline_fixture(change=change)
+                self.assertFalse(self.output.exists())
+
+    def test_cli_preserves_manifest_symlink_and_refuses_source_fifo(self):
+        source=self.folder/'source.json';source.write_bytes(b'{}')
+        manifest=self.folder/'build.json';manifest.write_bytes(b'{}')
+        link=self.folder/'manifest-link';link.symlink_to(manifest)
+        output=self.folder/'output'
+        base=[sys.executable,'-B','-m','tools.compile_hia_core_workspace',
+              '--output',str(output)]
+        rejected=subprocess.run([*base,'--source',str(source),'--pipeline-manifest',str(link)],
+                                capture_output=True,timeout=3,cwd=ROOT)
+        self.assertNotEqual(rejected.returncode,0)
+        self.assertIn(b'native workspace input is unavailable or redirected',rejected.stderr)
+        self.assertFalse(output.exists())
+        source.unlink();os.mkfifo(source)
+        rejected=subprocess.run([*base,'--source',str(source),'--pipeline-manifest',str(manifest)],
+                                capture_output=True,timeout=3,cwd=ROOT)
+        self.assertNotEqual(rejected.returncode,0)
+        self.assertIn(b'native workspace input must be a bounded regular file',rejected.stderr)
+        self.assertFalse(output.exists())
+
+
 class CoreWorkspacePipelineCustodyTests(unittest.TestCase):
     """Real Git/filesystem boundaries; substituted cold/compile/pack are not qualification."""
 

@@ -16,6 +16,39 @@ from hepta.hia_core_module_graph_native import installed_module_graph, link_work
 from tools.compile_hia_core_json import compile_core
 
 
+def _capture_pipeline_file(path, limit, *, minimum=1):
+    """Capture bounded ordinary bytes without waiting on a FIFO or following a leaf link.
+
+    The descriptor owns the read. Both its physical identity and the named leaf
+    must remain the same across the capture; equal replacement bytes do not
+    establish custody of the original installation file.
+    """
+    import os,stat
+    def identity(info):
+        return (info.st_dev,info.st_ino,info.st_mode,info.st_size,
+                info.st_mtime_ns,info.st_ctime_ns)
+    descriptor=None
+    try:
+        descriptor=os.open(path,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK)
+        before=os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode) or not minimum<=before.st_size<=limit:
+            raise ValueError('native workspace input must be a bounded regular file')
+        chunks=[];remaining=limit+1
+        while remaining:
+            chunk=os.read(descriptor,min(remaining,65536))
+            if not chunk:break
+            chunks.append(chunk);remaining-=len(chunk)
+        raw=b''.join(chunks);after=os.fstat(descriptor)
+        if (len(raw)!=before.st_size or identity(before)!=identity(after)
+                or identity(after)!=identity(os.stat(path,follow_symlinks=False))):
+            raise ValueError('native workspace input changed during capture')
+        return raw,identity(after)
+    except OSError as exc:
+        raise ValueError('native workspace input is unavailable or redirected') from exc
+    finally:
+        if descriptor is not None:os.close(descriptor)
+
+
 def _seal_code_descriptor(descriptor):
     """Require actual Linux kernel seals before executing captured code bytes."""
     import fcntl
@@ -67,8 +100,8 @@ def compile_pipeline(wire,manifest_path,output):
         raise ValueError('native workspace pipeline requires Linux x86-64')
     if type(wire) is not bytes or len(wire)>MAX_BYTES:
         raise ValueError('native workspace pipeline requires <=8 MiB immutable JSON wire bytes')
-    manifest_raw=manifest_path.read_bytes()
-    if len(manifest_raw)>1<<20:raise ValueError('native workspace manifest exceeds local custody profile')
+    manifest_capture=_capture_pipeline_file(manifest_path,1<<20)
+    manifest_raw=manifest_capture[0]
     metadata=json.loads(manifest_raw,object_pairs_hook=_unique_manifest_pairs);sources=current_sources()
     if (type(metadata) is not dict or metadata.get('schema')!=SCHEMA
             or metadata.get('status')!='NATIVE_WORKSPACE_PIPELINE_BUILT' or metadata.get('profile')!=PROFILE
@@ -77,7 +110,9 @@ def compile_pipeline(wire,manifest_path,output):
             or metadata.get('source_sha256')!={name:sources.get(name) for name in SOURCES}
             or metadata.get('executable_path')!='hia-workspace-compile'):
         raise ValueError('native workspace pipeline source identity mismatch')
-    code=(manifest_path.parent/'hia-workspace-compile').read_bytes()
+    code_path=manifest_path.parent/'hia-workspace-compile'
+    code_capture=_capture_pipeline_file(code_path,BUNDLE_LIMIT,minimum=64)
+    code=code_capture[0]
     if (not 64<=len(code)<=BUNDLE_LIMIT or sha256(code).hexdigest()!=metadata.get('executable_sha256')
             or code[:7]!=b'\x7fELF\x02\x01\x01' or struct.unpack_from('<HH',code,16)!=(2,62)):
         raise ValueError('native workspace pipeline executable identity mismatch')
@@ -98,7 +133,9 @@ def compile_pipeline(wire,manifest_path,output):
     obj=result.stdout
     if not 64<=len(obj)<=1<<20 or obj[:7]!=b'\x7fELF\x02\x01\x01' or struct.unpack_from('<HH',obj,16)!=(1,62):
         raise ValueError('native workspace pipeline did not return an ELF object')
-    if manifest_path.read_bytes()!=manifest_raw or current_sources()!=sources:
+    if (current_sources()!=sources
+            or _capture_pipeline_file(manifest_path,1<<20)!=manifest_capture
+            or _capture_pipeline_file(code_path,BUNDLE_LIMIT,minimum=64)!=code_capture):
         raise ValueError('native workspace pipeline custody changed during compilation')
     output.mkdir(mode=0o700);image=output/'core.o'
     with image.open('xb') as stream:stream.write(obj)
@@ -127,10 +164,10 @@ if __name__ == '__main__':
     if a.pipeline_manifest is not None:
         if a.frontend_manifest is not None or a.compiler is not None:p.error('complete pipeline cannot select separate frontend/compiler')
     elif a.frontend_manifest is None or a.compiler is None:p.error('separate workspace images require frontend-manifest and compiler')
-    with a.source.open('rb') as f: wire = f.read(MAX_BYTES + 1)
+    wire,_=_capture_pipeline_file(a.source,MAX_BYTES,minimum=0)
     print(compile_workspace(wire, a.graph_manifest.resolve() if a.graph_manifest else None,
                             a.frontend_manifest.resolve() if a.frontend_manifest else None,
                             a.compiler.resolve() if a.compiler else None, a.output.resolve(),
                             output_profile=a.output_profile,
                             workspace_json_manifest=a.workspace_json_manifest.resolve() if a.workspace_json_manifest else None,
-                            pipeline_manifest=a.pipeline_manifest.resolve() if a.pipeline_manifest else None))
+                            pipeline_manifest=a.pipeline_manifest.absolute() if a.pipeline_manifest else None))
