@@ -57,6 +57,8 @@ def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='fl
     if len(frame)>LIMIT:
         raise ValueError('Agent images exceed unchanged packer frame limit')
     result, packed = invoke(output,'agent-pack',packer,frame)
+    if type(result) is not dict or type(result.get('forbidden_compiler_modules_loaded')) is not list:
+        raise ValueError('native HIA Agent packer returned invalid module observations')
     raw = _check_pack_output(result, packed, artifact=packer_bytes, source=frame, capacity=LIMIT)
     inspection = inspect_executable(raw)
     if (not raw.endswith(catalog)

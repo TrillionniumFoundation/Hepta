@@ -240,6 +240,7 @@ _IMPLEMENTATION_INPUTS = (
     "hia_finite_context.py", "hia_guarded_batch.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_program_llvm.py",
     "hia_program_runtime.py", "hia_translation_validation.py", "hia_scalar_lowering_check.py",
     "hia_native_differential.py", "hia_adaptive.py", "clang_capture.py", "elf_shared_abi.py",
+    "hia_solver_environment.py", "hia_solver_identity.py", "hia_loaded_source.py",
 )
 
 

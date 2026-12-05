@@ -107,6 +107,20 @@ borrowed-memory errors, altered relocation and loader authorities, retained
 solver queries, unavailable solvers and mismatched final images. Consult
 `hepta/hia_safe_core.py` for the exact admitted profile, limits and assumptions.
 
+## Installed solver identity
+
+The Python reference validators also check the complete installed solver inputs:
+raw wheel RECORD entries, required native payloads, distribution provenance,
+binding hashes and the library path actually loaded by ctypes. Each proof keeps
+fresh bounded observations at its start and end; a missing or changed payload
+produces an unavailable/unknown result. The source tests in
+`tests.test_hia_solver_environment` include missing-file, symlink, race and
+same-size import-time mutation controls.
+
+This admission binds the observed installation. It does not attest loaded
+Python bytecode or arbitrary native memory, and it does not establish publisher
+provenance for an unsigned installation.
+
 ## Remaining proof boundary
 
 Kernel checking the abstract models does not establish implementation

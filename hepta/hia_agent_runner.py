@@ -242,12 +242,19 @@ def _reference_direct_call_request(protocol, function, arguments, *, parent, mem
     return payload + struct.pack(f'<{len(words) + len(loans)}Q', *words, *loans) + function
 
 
-def _run_owned_process(command, payload, *, cwd, timeout, has_reference_child=False, **options):
+def _run_owned_process(command, payload, *, cwd, timeout, deadline=None, has_reference_child=False, **options):
+    if deadline is None:
+        deadline = time.monotonic_ns() + math.ceil(timeout * 1_000_000_000)
     proc = subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, start_new_session=True, **options)
     timed_out = False
     try:
-        stdout, stderr = proc.communicate(payload, timeout=timeout)
+        remaining = (deadline - time.monotonic_ns()) / 1_000_000_000
+        if remaining <= 0:
+            # Startup consumes the original allowance; reap this child without
+            # sending work when Popen returns after its deadline.
+            raise subprocess.TimeoutExpired(proc.args, 0)
+        stdout, stderr = proc.communicate(payload, timeout=remaining)
     except subprocess.TimeoutExpired:
         timed_out = True
         stdout, stderr = _cancel_runner(proc, has_reference_child=has_reference_child)
@@ -300,7 +307,8 @@ class _IsolatedReference:
             if self.target is not None:
                 command.append(str(self.target))
             returncode, stdout, stderr, timed_out = _run_owned_process(
-                command, payload, cwd=root, timeout=timeout, pass_fds=descriptors, env={'PATH': ''})
+                command, payload, cwd=root, timeout=timeout, deadline=self.deadline,
+                pass_fds=descriptors, env={'PATH': ''})
         else:
             returncode, stdout, stderr, timed_out = _observe_native_direct_owner(
                 ['/proc/self/fd/' + str(self.supervisor)], payload, cwd=root, deadline=self.deadline,
@@ -362,7 +370,7 @@ def _direct_reference_program(artifact_bytes, cases, exports, *, owned=False):
 
 
 def _run_reference_direct(admitted, artifact_hash, executable, owned, evaluator,
-                          memory_bytes, timeout_ms, warmup, repetitions, owned_capable):
+                          memory_bytes, timeout_ms, warmup, repetitions, owned_capable, *, deadline):
     from .hia_agent_service import _vm_observation
     from .hia_native_helpers import pinned_direct_call_executable, pinned_direct_call_protocol
     from .hia_scalar_reference_native import sealed_reference_bytes, use_direct_reference
@@ -379,7 +387,6 @@ def _run_reference_direct(admitted, artifact_hash, executable, owned, evaluator,
                        retry_action="observe_original")
             supervisor = custody.enter_context(sealed_reference_bytes(owner[0]))
         cpu_seconds = max(1, math.ceil(timeout_ms / 1000))
-        deadline = time.monotonic_ns() + math.ceil(timeout_ms * 1_000_000)
         runner = _IsolatedReference(fd, memory_bytes, cpu_seconds, deadline, supervisor=supervisor)
         owned_runner = None
         if owned_capable:
@@ -431,7 +438,7 @@ def _run_direct_cases(artifact_bytes, executable, signatures, cases, snapshot_fi
                 except EvaluationPlanningExpired:
                     timed_out = True
                     break
-                if plans is not None and time.monotonic_ns() >= deadline:
+                if time.monotonic_ns() >= deadline:
                     timed_out = True
                     break
                 if protocol >= 4:
@@ -441,7 +448,8 @@ def _run_direct_cases(artifact_bytes, executable, signatures, cases, snapshot_fi
                         returncode = child_code
                 else:
                     returncode, out, err, timed_out = _run_owned_process(command, payload, cwd=cwd,
-                        timeout=max(0, (deadline - time.monotonic_ns()) / 1_000_000_000), **options)
+                        timeout=max(0, (deadline - time.monotonic_ns()) / 1_000_000_000),
+                        deadline=deadline, **options)
             stdout.extend(out)
             stderr.extend(err)
             decision = check_capture(protocol, returncode, timed_out, len(stdout), len(stderr), _REPORT_LIMIT, out)
@@ -472,7 +480,7 @@ def _observe_native_direct_owner(command, payload, *, cwd, deadline, pass_fds, e
             # transport grace is only for delivering its already reaped status.
             timeout = max(0, (deadline - time.monotonic_ns()) / 1_000_000_000) + 1
             owner_code, stdout, stderr, timed_out = _run_owned_process(
-                arguments, payload, cwd=cwd, timeout=timeout,
+                arguments, payload, cwd=cwd, timeout=timeout, deadline=deadline + 1_000_000_000,
                 pass_fds=(*pass_fds, write_status), env=env, has_reference_child=True)
         receipt = os.read(read_status, 25)
     finally:
@@ -573,6 +581,8 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
     if timeout_ms <= 0:
         return {"status": "budget_exceeded", "termination_confirmed": True,
                 "started": False, "wall_ns": "0", "returncode": None, "report": None}
+    started = time.monotonic_ns()
+    deadline = started + math.ceil(timeout_ms * 1_000_000)
     classify = _reference_runner_terminal
     if _evaluate_terminal:
         identity = _native_agent_identity()
@@ -586,7 +596,6 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
     if capture_buffers and len(cases) != 1:
         reject("E_HIA_BUFFER_CAPTURE", "buffer capture requires one owned synchronous invocation")
     artifact_hash = sha256(artifact_bytes).hexdigest()
-    started = time.monotonic_ns()
     from .hia_evaluation_native import EvaluationPlanningExpired
     from .hia_native_helpers import (
         pinned_direct_call_executable, pinned_direct_call_protocol, pinned_owned_reference_executable,
@@ -621,7 +630,6 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
         from .hia_evaluation_native import EvaluationUnknown
 
         raise EvaluationUnknown('installed HIA Evaluate planner requires the pinned native call owner')
-    deadline = started + math.ceil(timeout_ms * 1_000_000) if direct_call is not None else None
     has_reference_child = any(executable is not None for _, _, executable in executables)
     with (tempfile.TemporaryDirectory(prefix="hia-agent-run-") as directory,
           ExitStack() as custody):
@@ -676,21 +684,33 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             request[name] = {"fd": fd, "sha256": digest}
             process_options["pass_fds"] += (fd,)
         runner_root = Path(__file__).resolve().parent.parent
+        prepared = time.monotonic_ns()
+        if prepared >= deadline:
+            return {"status": "budget_exceeded", "termination_confirmed": True,
+                    "started": False, "wall_ns": str(prepared - started),
+                    "returncode": None, "report": None}
         if isolated_reference is not None:
             returncode, stdout, stderr, timed_out = _run_reference_direct(
                 isolated_reference, artifact_hash, scalar_executable, owned_executable,
-                reference_evaluator, memory_bytes, timeout_ms, warmup, repetitions, owned_capable)
+                reference_evaluator, memory_bytes, timeout_ms, warmup, repetitions, owned_capable,
+                deadline=deadline)
         elif direct_call is not None:
             returncode, stdout, stderr, timed_out, direct_receipts = _run_direct_cases(
                 artifact_bytes, direct_call[0], signatures, cases, snapshot_files, runner_root,
                 memory_bytes, deadline, direct_protocol, warmup, repetitions, plans)
         else:
             payload = wire(request)
+            prepared = time.monotonic_ns()
+            if prepared >= deadline:
+                return {"status": "budget_exceeded", "termination_confirmed": True,
+                        "started": False, "wall_ns": str(prepared - started),
+                        "returncode": None, "report": None}
             cpu_seconds = max(1, math.ceil(timeout_ms / 1000))
             command = [sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_runner",
                        str(os.getpid()), str(memory_bytes), str(cpu_seconds)]
             returncode, stdout, stderr, timed_out = _run_owned_process(command, payload, cwd=runner_root,
-                timeout=timeout_ms / 1000, has_reference_child=has_reference_child, **process_options)
+                timeout=max(0, (deadline - time.monotonic_ns()) / 1_000_000_000), deadline=deadline,
+                has_reference_child=has_reference_child, **process_options)
         # Read parent-created backing files only after terminal ownership is
         # confirmed. A trap must not hide writes that happened before it.
         snapshots, captured = [], []
@@ -707,6 +727,8 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                 if capture_buffers:
                     captured.append({**observation, "data": data})
             snapshots.append({"case": index, "buffers": observed})
+    # Parent-owned snapshots are part of the same invocation allowance.
+    timed_out = timed_out or time.monotonic_ns() >= deadline
     status = classify(returncode, timed_out, len(stdout), len(stderr), _REPORT_LIMIT)
     report = None
     if status is None:
@@ -745,9 +767,15 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             status, report = "invalid_report", None
         else:
             status = "returned"
+    stdout_digest, stderr_digest = sha256(stdout).hexdigest(), sha256(stderr).hexdigest()
+    finished = time.monotonic_ns()
+    # Decoding, checking and hashing the result cannot publish a late success.
+    # Invalid-report precedence and separately bounded cleanup remain unchanged.
+    if status == "returned" and finished >= deadline:
+        status, report = "budget_exceeded", None
     result = {"status": status, "termination_confirmed": True, "started": returncode is not None,
-            "wall_ns": str(time.monotonic_ns() - started), "returncode": returncode,
-            "stdout_sha256": sha256(stdout).hexdigest(), "stderr_sha256": sha256(stderr).hexdigest(),
+            "wall_ns": str(finished - started), "returncode": returncode,
+            "stdout_sha256": stdout_digest, "stderr_sha256": stderr_digest,
             "report": report}
     if direct_call is not None:
         result['direct_call_executable_sha256'] = direct_call[1]

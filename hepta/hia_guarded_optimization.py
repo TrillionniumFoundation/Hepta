@@ -348,7 +348,8 @@ def verify_guarded_optimization(base, proposal, policy=None):
     if time.monotonic_ns() >= deadline:
         return finish("timeout", "verification deadline exhausted before solving")
     try:
-        import z3 as z
+        from .hia_solver_environment import load_pinned_solver
+        z = load_pinned_solver()
         if z.get_version_string() != PINNED_Z3_VERSION:
             return finish("unknown", "SMT version differs from the qualified profile")
         report["solver"] = _solver_identity(z)

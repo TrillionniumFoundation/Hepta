@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+
+# Keep the location adapter in the existing Core and verified-kernel CI gate.
+from tests.test_hia_native_cold_generation_index import NativeColdGenerationIndexTests
 from unittest.mock import patch
 
 from tools.hia_cold_compiler import (compiler_from_cold_report, read_native_locations,

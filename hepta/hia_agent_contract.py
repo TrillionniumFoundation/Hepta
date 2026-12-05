@@ -403,7 +403,7 @@ def catalog():
 
 
 def installation_manifest():
-    """Hash actual installed source bytes, never infer a clean Git commit."""
+    """Hash installed source and optional solver inputs, never infer a clean Git commit."""
     native = selected_stream_hasher()
 
     def digest(data):
@@ -421,6 +421,8 @@ def installation_manifest():
         entries[native_source] = digest(_agent_resource_path(native_source).read_bytes())
     from .hia_program_native import _implementation_hash
     from .hia_native_helpers import native_helpers_identity
+    from .hia_solver_environment import solver_installation_fingerprint
+    entries["dependencies/z3-solver"] = solver_installation_fingerprint()
     return {"worker_sha256": digest(wire(entries)),
             "backend_sha256": _implementation_hash(),
             "catalog_sha256": entries["docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"],

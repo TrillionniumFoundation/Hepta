@@ -16,6 +16,9 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+# This public contract can precede the optimizer import in a client process.
+# Establish its solver observer before any subsequent optional Z3 import.
+from . import hia_solver_environment as _solver_environment
 from .hia_program import _decode, scalar_value_valid, verify_program
 from .hia_static_budget import analyze_static_budget
 
@@ -29,7 +32,7 @@ SOURCE_FILES = (
     "hia_optimization_contract.py", "hia_call_expansion.py", "hia_optimization.py",
     "hia_program.py", "hia_capability_flow.py", "hia_program_composite.py", "hia_schema.py", "hia_opcodes.py",
     "hia_json_preflight.py", "hia_static_budget.py", "hia_heap_bound.py",
-    "hia_program_runtime.py", "hia_bounded_memory.py",
+    "hia_program_runtime.py", "hia_bounded_memory.py", "hia_solver_environment.py", "hia_solver_identity.py", "hia_loaded_source.py",
 )
 
 # Statements about the selected semantic relation, not an extension of it.

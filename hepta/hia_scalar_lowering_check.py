@@ -63,6 +63,7 @@ def _width(token):
 _CHECKER_INPUTS = (
     "hia_scalar_lowering_check.py", "hia_optimization.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py",
     "hia_program_runtime.py", "hia_program_llvm.py", "hia_initialization.py", "hia_schema.py",
+    "hia_solver_environment.py", "hia_solver_identity.py", "hia_loaded_source.py",
 )
 
 
