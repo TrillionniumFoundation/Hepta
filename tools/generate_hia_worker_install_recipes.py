@@ -211,7 +211,7 @@ def publish_capsule_roles(r):
 
     The Store package is immutable. A current capsule may bind a successor
     product under an original logical name, so its launchers need a distinct
-    release directory containing exactly the union of the six role inventories.
+    release directory containing the union of the six role inventories.
     """
     if r.protocol.number != '03':
         raise ValueError('The capsule role directory belongs to protocol 03')
@@ -223,9 +223,25 @@ def publish_capsule_roles(r):
         body=r.import_product(selected)
         r.publish(CAPSULE_ROLE_DIRECTORY+'/'+name,body,0o500,r.digest(body))
 
+def publish_capsule_store_modules(r):
+    """Retain the Store module closure beside the selected protocol-03 roles.
+
+    The existing bootstrap child ABI passes one release directory to both the
+    role launchers and the Store loader. The four module products are already
+    built and admitted by the ordinary Store stage; publish their exact bytes
+    here without changing the immutable Store package or its logical roles.
+    """
+    if r.protocol.number != '03':
+        raise ValueError('The capsule Store module directory belongs to protocol 03')
+    for role in range(4):
+        name='module-'+str(role)+'.bin'
+        body=r.import_product(name)
+        r.publish(CAPSULE_ROLE_DIRECTORY+'/'+name,body,0o400,r.digest(body))
+
 def entry(r,m):
     if r.protocol.number == '03':
         publish_capsule_roles(r)
+        publish_capsule_store_modules(r)
     policy='examples/hia_bootstrap/installed_worker_entry.hepta';r.compile_paths([policy])
     config=r.bind(3,0,r.import_product('worker.json'),r.import_product('evaluate-full-worker-capsule.bin'),r.import_product('hia-agent-evaluate-full-launcher'),r.import_product('worker-identity-pins.bin'),r.import_product('worker-roots.bin'),r.package())
     code=r.concat(r.compiled[policy],config,r.length(config));wire=r.concat(r.literal(b'HIAWEP01'),r.length(code),code)

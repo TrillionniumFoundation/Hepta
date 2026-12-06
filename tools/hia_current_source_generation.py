@@ -3034,3 +3034,25 @@ def worker_capsule_predecessor_suite(loader, root):
 
 
 _cold_native_source_predecessors = _capsule_role_cold_source_predecessors
+
+
+# Keep the full F12 supervisor and helper domain. The additive Store-module
+# history has its own complete byte identity and retains the original loader.
+_WORKER_STORE_MODULE_HISTORY_PIN = {'bytes': 402384, 'sha256': 'b8dcb828a7387e24ac9dd4b1869936b6cf2e690647b2be3b4c210db4c07a05ef'}
+_retained_pre_store_module_history_module = _worker_capsule_role_history_module
+
+
+def _worker_capsule_role_history_module(history):
+    raw = history.capture(history.root / _WORKER_CAPSULE_ROLE_HISTORY)
+    if pin(raw) == _WORKER_CAPSULE_ROLE_HISTORY_PIN:
+        return _retained_pre_store_module_history_module(history)
+    if (pin(raw) != _WORKER_STORE_MODULE_HISTORY_PIN
+            or history._initial[_WORKER_CAPSULE_ROLE_HISTORY][1] != 0o644):
+        raise ValueError('complete Store-module source history module differs')
+    namespace = {'__name__': '_hia_worker_store_module_history_bound',
+                 '__file__': str(history.root / _WORKER_CAPSULE_ROLE_HISTORY),
+                 '__package__': None}
+    exec(compile(raw, namespace['__file__'], 'exec', dont_inherit=True), namespace)
+    if history.capture(history.root / _WORKER_CAPSULE_ROLE_HISTORY) != raw:
+        raise ValueError('Store-module source history changed after import')
+    return namespace
