@@ -132,3 +132,12 @@ class PredecessorSuite(unittest.TestSuite):
 
 def predecessor_suite(loader, root):
     return PredecessorSuite(loader, root)
+
+
+# Preserve the complete original reader above. Current sources enter an
+# explicit, fully bound source view before that original reader runs.
+def _current_source_predecessor_suite(loader, root):
+    from tools.hia_current_source_generation import cold_predecessor_suite
+    return cold_predecessor_suite(loader, root, 'cold-direct')
+
+predecessor_suite = _current_source_predecessor_suite
