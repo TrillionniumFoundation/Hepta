@@ -343,7 +343,7 @@ jobs:
           assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53
           assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1911
           assert not prep['changed_development_artifacts']
-          assert prep['frontend_vm_profile'] == 'inline-read-guarded-word-c2-v1'
+          assert prep['frontend_vm_profile'] == 'inline-read-guarded-word-c2-service-v1'
           assert captured_profile == {'name': 'inline-read-guarded-word-c2-service-1911', 'paths': 1911,
           'complete_authority': {'bytes': 115145, 'sha256': '1f30383fb4fe89048a101bad22135d5bee8a5aeec080f05ec9911e6c3a837c48'}}
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890

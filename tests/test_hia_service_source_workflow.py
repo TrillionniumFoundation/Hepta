@@ -1,9 +1,14 @@
 """Complete predecessor workflow controls and strict new workflow mutations."""
+import ast
 from pathlib import Path
 import re
+import shlex
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from tools import hia_front_word_c2_service_profile as current
+from tools import hia_native_front_word_c2_service_prepare as prepare
 from tools import hia_service_source_history as history
 from tests.hia_service_source_retained_scope import scope
 
@@ -14,6 +19,76 @@ CombinedFrontendWordC2WorkflowTests = _retained["CombinedFrontendWordC2WorkflowT
 
 
 class ServiceSourceWorkflowTests(unittest.TestCase):
+    def test_workflow_argument_real_report_source_and_assertion_agree(self):
+        selected = []
+        original = prepare.source_builder_preparation
+
+        def observe(node):
+            result = original(node)
+            selected.append(result)
+            return result
+
+        # Observe the actual selected main before compilation. This retains the
+        # author's complete inverse checks and does not run a native producer.
+        with patch.object(prepare, "source_builder_preparation", observe):
+            prepare.preparation_function()
+        self.assertEqual(len(selected), 1)
+        arguments = [node for node in ast.walk(selected[0]) if isinstance(node, ast.Call)
+                     and isinstance(node.func, ast.Attribute) and node.func.attr == "add_argument"
+                     and node.args and isinstance(node.args[0], ast.Constant)
+                     and node.args[0].value == "--frontend-vm-profile"]
+        self.assertEqual(len(arguments), 1)
+        choices = [node.value for node in arguments[0].keywords if node.arg == "choices"]
+        self.assertEqual(len(choices), 1)
+        allowed = ast.literal_eval(choices[0])
+        reports = [node.value for node in ast.walk(selected[0]) if isinstance(node, ast.Assign)
+                   and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+                   and node.targets[0].id == "report"]
+        self.assertEqual(len(reports), 1)
+        fields = [value for key, value in zip(reports[0].keys, reports[0].values)
+                  if isinstance(key, ast.Constant) and key.value == "frontend_vm_profile"]
+        self.assertEqual(len(fields), 1)
+        self.assertEqual(ast.dump(fields[0], include_attributes=False),
+                         ast.dump(ast.parse("args.frontend_vm_profile", mode="eval").body,
+                                  include_attributes=False))
+
+        def validate(raw):
+            lines = raw.decode("utf-8").splitlines()
+            starts = [index for index, line in enumerate(lines)
+                      if line.strip().startswith("python -I -B tools/hia_native_front_word_c2_service_prepare.py ")]
+            self.assertEqual(len(starts), 1)
+            index = starts[0]
+            command = []
+            while lines[index].rstrip().endswith("\\"):
+                command.append(lines[index].strip()[:-1])
+                index += 1
+            command.append(lines[index].strip())
+            argv = shlex.split(" ".join(command))
+            self.assertEqual(argv.count("--frontend-vm-profile"), 1)
+            argument = argv[argv.index("--frontend-vm-profile") + 1]
+            if argument not in allowed:
+                raise ValueError("workflow profile is not admitted by the actual preparation parser")
+            report = {"frontend_vm_profile": eval(compile(ast.Expression(fields[0]),
+                      "<actual-preparation-report-field>", "eval"),
+                      {"args": SimpleNamespace(frontend_vm_profile=argument)})}
+            checks = [line.strip() for line in lines
+                      if line.strip().startswith("assert prep['frontend_vm_profile']")]
+            self.assertEqual(len(checks), 1)
+            exec(compile(ast.parse(checks[0]), "<actual-workflow-profile-assertion>", "exec"),
+                 {"prep": report})
+            return report["frontend_vm_profile"]
+
+        raw = (ROOT / ".github/workflows/hia-native-source-derivation.yml").read_bytes()
+        self.assertEqual(validate(raw), current.PROFILE)
+        cli = b"--frontend-vm-profile " + current.PROFILE.encode()
+        assertion = b"prep['frontend_vm_profile'] == '" + current.PROFILE.encode() + b"'"
+        old = b"inline-read-guarded-word-c2-v1"
+        for index, changed in enumerate((raw.replace(cli, b"--frontend-vm-profile " + old, 1),
+                        raw.replace(assertion, b"prep['frontend_vm_profile'] == '" + old + b"'", 1),
+                        raw.replace(current.PROFILE.encode(), old))):
+            with self.subTest(case=index), self.assertRaises((ValueError, AssertionError)):
+                validate(changed)
+
     def test_both_complete_workflow_inverses_and_original_budgets(self):
         for name, (old_pin, new_pin) in history.IDENTITIES.items():
             raw = (ROOT / name).read_bytes()
