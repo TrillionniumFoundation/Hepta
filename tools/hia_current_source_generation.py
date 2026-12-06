@@ -371,6 +371,55 @@ def maybe_prepare(root, supplied, *, take=Path.read_bytes):
 
 
 
+JOURNAL_TOOLCHAIN_SOURCE = 'examples/hia_bootstrap/agent_journal.hepta'
+JOURNAL_TOOLCHAIN_CURRENT = {
+    'bytes': 420034,
+    'sha256': '96c00613f3c4af8801ff0aa33a722dcba97c6392585524346d9047778a2ef6c2',
+}
+JOURNAL_TOOLCHAIN_PIN_WORDS = (
+    (b'v51', b'2706119918561210300', b'11567650887217684730'),
+    (b'v72', b'11073368305366899625', b'6643283608036036020'),
+    (b'v94', b'14348978260216806977', b'14311754177619631418'),
+    (b'v116', b'2773088441559896415', b'8398713750839528252'),
+)
+
+
+def journal_toolchain_source_predecessor(raw):
+    """Recover the reviewed source-data view of D3's four compiler identity words."""
+    prior_pin = RETAINED_STORE_CURRENT[JOURNAL_TOOLCHAIN_SOURCE]
+    if pin(raw) == prior_pin:
+        return raw, None
+    if pin(raw) != JOURNAL_TOOLCHAIN_CURRENT:
+        raise ValueError('retained Journal toolchain complete physical source differs')
+    prior = raw
+    substitutions = []
+    for variable, old_word, new_word in JOURNAL_TOOLCHAIN_PIN_WORDS:
+        prefix = b'  ' + variable + b':u64 = const() {"value":'
+        old, new = prefix + old_word + b'}\n', prefix + new_word + b'}\n'
+        if prior.count(new) != 1:
+            raise ValueError('retained Journal toolchain identity word is not unique')
+        prior = prior.replace(new, old, 1)
+        substitutions.append((old, new))
+    if pin(prior) != prior_pin:
+        raise ValueError('retained Journal complete toolchain predecessor differs')
+    replay = prior
+    for old, new in substitutions:
+        if replay.count(old) != 1:
+            raise ValueError('retained Journal toolchain predecessor word is not unique')
+        replay = replay.replace(old, new, 1)
+    if replay != raw:
+        raise ValueError('retained Journal complete toolchain forward replay differs')
+    return prior, {
+        'scope': 'EXPLICIT_RETAINED_JOURNAL_SOURCE_DATA_ONLY',
+        'path': JOURNAL_TOOLCHAIN_SOURCE,
+        'physical_current': pin(raw), 'complete_relation_predecessor': prior_pin,
+        'changed_compiler_identity_words': 4,
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+    }
+
+
 def _retained_store_sources(history, names):
     """Admit complete reviewed Store and Journal inputs for the retained 393 domain."""
     if not set(RETAINED_STORE_CURRENT).issubset(names):
@@ -421,11 +470,14 @@ def _retained_store_sources(history, names):
     engine_raw = history.capture(history.root / ENGINE)
     if sha256(engine_raw).hexdigest() != ENGINE_SHA256 or Path(engine.__file__).read_bytes() != engine_raw:
         raise ValueError('retained Store source inverse engine differs')
-    projected = {}
+    projected, relation_current, journal_review = {}, {}, None
     for name, expected in RETAINED_STORE_CURRENT.items():
         current = history.capture(history.root / name)
+        if name == JOURNAL_TOOLCHAIN_SOURCE:
+            current, journal_review = journal_toolchain_source_predecessor(current)
         if pin(current) != expected:
             raise ValueError('retained Store physical source is mixed or unreviewed: ' + name)
+        relation_current[name] = pin(current)
         projected[name] = engine.history_inverse(current, value['files'][name],
                                                  RETAINED_STORE_PRIOR[name])
     review = {
@@ -434,6 +486,8 @@ def _retained_store_sources(history, names):
         'relation_authority': {'path': RETAINED_STORE_FIXTURE, **RETAINED_STORE_FIXTURE_PIN},
         'original_authorities': {name: pin(history.captures[name]) for name in RETAINED_STORE_AUTHORITIES},
         'complete_current': {name: pin(history.captures[name]) for name in RETAINED_STORE_CURRENT},
+        'complete_relation_current': relation_current,
+        'journal_toolchain_source_successor': journal_review,
         'complete_predecessors': {name: pin(raw) for name, raw in projected.items()},
         'complete_inverse_and_forward_replay_verified': True,
         'physical_capture_rewritten': False,
@@ -757,6 +811,8 @@ def _qualifier_caller_sources(history, names):
         raise ValueError('qualifier immutable inverse engine differs')
     physical = {name: history.capture(history.root / name) for name in QUALIFIER_DOMAIN_INPUTS}
     actual = dict(physical)
+    actual[JOURNAL_TOOLCHAIN_SOURCE], journal_toolchain_review = (
+        journal_toolchain_source_predecessor(physical[JOURNAL_TOOLCHAIN_SOURCE]))
     gate_sources, gate_history = additive_caller_gate_predecessors(history, QUALIFIER_DOMAIN_INPUTS)
     actual.update(gate_sources)
     entry_projection = None
@@ -812,6 +868,7 @@ def _qualifier_caller_sources(history, names):
         'source_count': len(QUALIFIER_DOMAIN_INPUTS),
         'complete_physical_sources': {name: pin(raw) for name, raw in physical.items()},
         'complete_relation_current_sources': {name: pin(raw) for name, raw in actual.items()},
+        'journal_toolchain_source_successor': journal_toolchain_review,
         'additive_gate_source_history': (gate_history['review'] if gate_history is not None else None),
         'original_class_entry_projection': entry_projection,
         'original_evaluation_worker_reader_projection': evaluation_worker_projection,
@@ -1866,7 +1923,17 @@ def _retained_cold_compiler_source(history, names):
 # Only the explicitly selected retained original393 view uses this relation.
 # Physical current tests and the current transport driver remain unchanged.
 NATIVE_COLD_CI_SOURCE = 'tests/test_hia_native_cold_ci.py'
-NATIVE_COLD_CI_PREDECESSORS = {'tests/test_hia_native_cold_ci.py': {'current': {'bytes': 16296,
+NATIVE_COLD_CI_PREDECESSORS = {
+ 'tests/test_hia_cold_compiler.py': {
+     'current': {'bytes': 9891, 'sha256': '9c76304d2ccaaf68a112a663046098ad0ec1032b5a9e831dc3b82d39abf342ba'},
+     'original': {'bytes': 9725, 'sha256': '4534eb389b79e6983a04f5a0ac3f64f8aa062a8fd308ee9f8751e353906d2596'},
+     'splices': [{
+         'current_offset': 200, 'original_offset': 200, 'original': '',
+         'current': '\n# Keep the location adapter in the existing Core and verified-kernel CI gate.\n'
+                    'from tests.test_hia_native_cold_generation_index import NativeColdGenerationIndexTests\n',
+     }],
+ },
+ 'tests/test_hia_native_cold_ci.py': {'current': {'bytes': 16296,
                                                   'sha256': '5861cf4272985e830bad2bf946aedc506eb082860f000b47386d01bfc215071a'},
                                       'original': {'bytes': 16027,
                                                    'sha256': '8e714013a25b171f762af7740566f0d77ace3617c6987aa84f57ca942be6449a'},
@@ -2098,12 +2165,57 @@ ORIGINAL393_TEST_FIXTURE = 'tests/fixtures/hia_original393_current_test_predeces
 ORIGINAL393_TEST_FIXTURE_PIN = {'bytes': 52366, 'sha256': 'c93faa86cc3a136ab11ee7f6ec1085b3658646ff067b9ddffeb4ac713635f552'}
 ORIGINAL393_TEST_PREDECESSORS = {
     'tests/test_hia_core_workspace_pipeline.py': {
-        'current': {'bytes': 46933, 'sha256': '7bfcc0c892e6bba2aea81cc8436c8f7a2591de17f5f28acb9b103c0e2130acb8'},
+        'current': {'bytes': 55776, 'sha256': '4f8987c4de42ae5d7090a03021a00b11f2f904b1ab2d21e5395caff95e354cc1'},
         'original': {'bytes': 23407, 'sha256': '056cc080e82bc10949e119a4922b92748871313df1ed803f9377a855e51c9ab2'}},
     'tests/test_hia_release_install.py': {
         'current': {'bytes': 35712, 'sha256': 'd0b8ab7ad1b63837a9fa26956a0a9848f06422c45ebed66c89af19e0e56159cc'},
         'original': {'bytes': 35511, 'sha256': 'e9066cee6b34ebdf59e68f12a1493c45c57a611860b09c7d18a507b78811a240'}},
 }
+
+
+WORKSPACE_TEST_SOURCE = 'tests/test_hia_core_workspace_pipeline.py'
+WORKSPACE_TEST_RELATION_CURRENT = {
+    'bytes': 46933,
+    'sha256': '7bfcc0c892e6bba2aea81cc8436c8f7a2591de17f5f28acb9b103c0e2130acb8',
+}
+WORKSPACE_INPUT_CONTROL_ADDITION = {
+    'offset': 11533, 'bytes': 8843,
+    'sha256': 'a208bc176770c3f0bcaf87d268a814a3b7186a9001b3529e15c7a7736c4eaf18',
+}
+
+
+def _original393_workspace_test_predecessor(physical):
+    """Retain the complete input-custody class while composing the fixed old view.
+
+    D2 adds only CoreWorkspacePipelineInputTests to the already reviewed test
+    module. Its current controls stay in the physical source and execute in
+    the current workspace gate. This data inverse is used only by the explicit
+    original393 historical view; it never qualifies those new controls.
+    """
+    if pin(physical) != ORIGINAL393_TEST_PREDECESSORS[WORKSPACE_TEST_SOURCE]['current']:
+        raise ValueError('original393 workspace complete physical successor differs')
+    row = WORKSPACE_INPUT_CONTROL_ADDITION
+    start, size = row['offset'], row['bytes']
+    addition = physical[start:start + size]
+    if pin(addition) != {'bytes': size, 'sha256': row['sha256']}:
+        raise ValueError('original393 workspace input-control addition differs')
+    prior = physical[:start] + physical[start + size:]
+    if pin(prior) != WORKSPACE_TEST_RELATION_CURRENT:
+        raise ValueError('original393 workspace complete relation predecessor differs')
+    if prior[:start] + addition + prior[start:] != physical:
+        raise ValueError('original393 workspace complete successor replay differs')
+    return prior, {
+        'scope': 'EXPLICIT_RETAINED_WORKSPACE_TEST_SOURCE_DATA_ONLY',
+        'path': WORKSPACE_TEST_SOURCE,
+        'physical_current': pin(physical),
+        'complete_relation_predecessor': pin(prior),
+        'retained_physical_addition': dict(row),
+        'retained_current_test_class': 'CoreWorkspacePipelineInputTests',
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False,
+        'current_test_controls_executed_by_historical_view': False,
+        'native_product_execution_claimed': False,
+    }
 
 
 def _original393_current_test_predecessors(history, names):
@@ -2147,6 +2259,8 @@ def _original393_current_test_predecessors(history, names):
     # successor. Both complete paths must converge on the same original bytes;
     # the intermediate relation endpoint is never called physical current.
     relation_current = dict(physical)
+    relation_current[WORKSPACE_TEST_SOURCE], workspace_review = (
+        _original393_workspace_test_predecessor(physical[WORKSPACE_TEST_SOURCE]))
     release_prior, release_review = _retained_release_install_source(history, names)
     if (set(release_prior) != {RELEASE_INSTALL_SOURCE}
             or release_review is None
@@ -2181,7 +2295,93 @@ def _original393_current_test_predecessors(history, names):
         'complete_relation_current_sources': {
             name: pin(source) for name, source in relation_current.items()},
         'common_release_source_composition': release_review,
+        'common_workspace_source_composition': workspace_review,
         'physical_current_git_blobs': {name: blob(source) for name, source in physical.items()},
+        'complete_original_sources': {name: pin(source) for name, source in restored.items()},
+        'git_blobs': value['git_blobs'],
+        'complete_inverse_and_forward_replay_verified': True,
+        'original_fixed_131_authority_modified': False,
+        'current_test_modules_rewritten': False,
+        'current_test_controls_executed_by_historical_view': False,
+        'native_product_execution_claimed': False,
+    }
+
+
+ORIGINAL393_INSTALL_FIXTURE = 'tests/fixtures/hia_original393_install_test_predecessors_v1.json'
+ORIGINAL393_INSTALL_FIXTURE_PIN = {
+    'bytes': 54673,
+    'sha256': '27d93662fadc930365024111b73091e0bd0a18af31034cb6b9c8d98a51f2f092',
+}
+ORIGINAL393_INSTALL_TESTS = {
+    'tests/test_hia_cli_native.py': {
+        'current': {'bytes': 57286, 'sha256': '9f1a5b0db2be30230c20a455e5a35d50169fee2a537f037333068c2ee4c3af91'},
+        'original': {'bytes': 62446, 'sha256': '81c45847a2c5f44cbdfee0632dc576954602067587cc8fe0eb35f740206601d6'},
+    },
+    'tests/test_hia_json_wire_native.py': {
+        'current': {'bytes': 35559, 'sha256': 'c56211237225060be60737ad4c5a31dcc3befe87d1c76d31fe0181e372faacbe'},
+        'original': {'bytes': 34001, 'sha256': 'ee0d0bc9bf0db4104320b6ad89303d8df399b0a7df0cd717e993aa20c6a1fc65'},
+    },
+}
+
+
+def _original393_install_test_predecessors(history, names):
+    """Bind current wheel fixtures before restoring the fixed nested 131-source view.
+
+    The original393 gate consumes these modules as source data. Current wheel
+    installation and the native-default CLI remain in their own original gates.
+    """
+    selected = set(ORIGINAL393_INSTALL_TESTS).intersection(names)
+    if not selected:
+        return {}, None
+    required = {SELF, ENGINE, ORIGINAL393_INSTALL_FIXTURE, *ORIGINAL393_INSTALL_TESTS}
+    if not required.issubset(names):
+        raise ValueError('original393 install-test view omitted its complete declared group')
+    if (history.capture(history.root / SELF) != _EXECUTED_SOURCE
+            or _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE):
+        raise ValueError('original393 install-test view imported another current reader')
+    raw = history.capture(history.root / ORIGINAL393_INSTALL_FIXTURE)
+    if pin(raw) != ORIGINAL393_INSTALL_FIXTURE_PIN:
+        raise ValueError('original393 install-test fixed relation changed')
+    value = json.loads(raw, object_pairs_hook=_pairs)
+    fields = {'schema', 'historical_source_commit', 'current_source_commit',
+              'original_fixed_131_authority_modified', 'current_test_controls_removed',
+              'native_product_execution_claimed', 'files', 'git_blobs'}
+    if (type(value) is not dict or set(value) != fields
+            or value['schema'] != 'hepta.hia.original393-install-test-predecessors.v1'
+            or value['historical_source_commit'] != '4681a60bba48409749160e49cd7d3a5a6018460d'
+            or value['current_source_commit'] != 'e108c77b530e675364b7f11319d86b83ade7bfec'
+            or any(value[name] is not False for name in (
+                'original_fixed_131_authority_modified', 'current_test_controls_removed',
+                'native_product_execution_claimed'))
+            or type(value['files']) is not dict or set(value['files']) != selected
+            or type(value['git_blobs']) is not dict or set(value['git_blobs']) != selected):
+        raise ValueError('original393 install-test relation domain differs')
+    from hashlib import sha1
+    from tools import hia_frozen_component_sources as engine
+    engine_raw = history.capture(history.root / ENGINE)
+    if (sha256(engine_raw).hexdigest() != ENGINE_SHA256
+            or Path(engine.__file__).read_bytes() != engine_raw):
+        raise ValueError('original393 install-test immutable inverse engine differs')
+    physical, restored = {}, {}
+    def blob(source):
+        return sha1(b'blob ' + str(len(source)).encode() + b'\0' + source).hexdigest()
+    for name, expected in ORIGINAL393_INSTALL_TESTS.items():
+        physical[name] = history.capture(history.root / name)
+        if pin(physical[name]) != expected['current']:
+            raise ValueError('original393 install-test physical source is unreviewed: ' + name)
+        row = value['files'][name]
+        restored[name] = engine.history_inverse(physical[name], row, expected['original'])
+        if (value['git_blobs'][name] != {
+                'current': blob(physical[name]), 'original': blob(restored[name])}
+                or _forward_source_relation(restored[name], row, engine) != physical[name]):
+            raise ValueError('original393 install-test complete forward relation differs')
+    return restored, {
+        'schema': 'hepta.hia.original393-install-test-predecessors-review.v1',
+        'scope': 'EXPLICIT_RETAINED_393_SOURCE_CONTROL_DOMAIN',
+        'reader': {'path': SELF, **pin(_EXECUTED_SOURCE)},
+        'inverse_engine': {'path': ENGINE, **pin(engine_raw)},
+        'relation': {'path': ORIGINAL393_INSTALL_FIXTURE, **pin(raw)},
+        'complete_physical_sources': {name: pin(source) for name, source in physical.items()},
         'complete_original_sources': {name: pin(source) for name, source in restored.items()},
         'git_blobs': value['git_blobs'],
         'complete_inverse_and_forward_replay_verified': True,
@@ -2341,11 +2541,14 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     class_review_before = json.dumps(class_review, sort_keys=True)
     native_ci_sources, native_ci_review = ({}, None)
     current_test_sources, current_test_review = ({}, None)
+    install_test_sources, install_test_review = ({}, None)
     if project_native_cold_ci:
         native_ci_sources, native_ci_review = _native_cold_ci_predecessor_sources(history, names)
         current_test_sources, current_test_review = _original393_current_test_predecessors(history, names)
+        install_test_sources, install_test_review = _original393_install_test_predecessors(history, names)
     native_ci_review_before = json.dumps(native_ci_review, sort_keys=True)
     current_test_review_before = json.dumps(current_test_review, sort_keys=True)
+    install_test_review_before = json.dumps(install_test_review, sort_keys=True)
     destination = Path(destination).absolute()
     destination.mkdir(mode=0o700, exist_ok=False)
     expected = {}
@@ -2411,6 +2614,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             if raw not in (actual, current_test_sources[name]):
                 raise ValueError('original393 current-test and another source projection differ')
             raw = current_test_sources[name]
+        if name in install_test_sources:
+            if raw not in (actual, install_test_sources[name]):
+                raise ValueError('original393 install-test and another source projection differ')
+            raw = install_test_sources[name]
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -2442,6 +2649,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['original_caller_class_source_history'] = class_review
     record['original_native_cold_ci_source_history'] = native_ci_review
     record['original393_current_test_predecessors'] = current_test_review
+    record['original393_install_test_predecessors'] = install_test_review
     record['historical_view'] = str(destination)
     record['store_registration_source_history'] = (
         registration_history['review'] if registration_history is not None else None)
@@ -2535,6 +2743,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raise ValueError('original393 native-CI source relation changed during its fixed controls')
         if json.dumps(record.get('original393_current_test_predecessors'), sort_keys=True) != current_test_review_before:
             raise ValueError('original393 current-test source relation changed during its fixed controls')
+        if json.dumps(record.get('original393_install_test_predecessors'), sort_keys=True) != install_test_review_before:
+            raise ValueError('original393 install-test source relation changed during its fixed controls')
         if json.dumps(record.get('caller_qualifier_source_history'), sort_keys=True) != qualifier_review_before:
             raise ValueError('qualifier caller source review changed during its fixed controls')
         if json.dumps(record.get('retained_store_source_history'), sort_keys=True) != store_review_before:
