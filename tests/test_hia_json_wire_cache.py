@@ -22,12 +22,12 @@ FIXTURE_EVIDENCE = 'HEPTA_HIA_JSON_WIRE_CACHE_FIXTURE_EVIDENCE'
 
 
 def run_observed(image, value, maximum=4096, *, cache, ensure_ascii=False,
-                 sort_keys=True, observer=None, renderer=None, summaries=False, paired=False):
+                 sort_keys=True, observer=None, renderer=None, summaries=False, paired=False, facts=False):
     observer = native.ForeignGraphObserver() if observer is None else observer
     session = native.WireSession(image, observer, observer.register(value), maximum,
                                  ensure_ascii=ensure_ascii, sort_keys=sort_keys,
                                  float_renderer=renderer, _builtin_keys=cache,
-                                 _immutable_summaries=summaries, _paired_children=paired)
+                                 _immutable_summaries=summaries, _paired_children=paired, _builtin_facts=facts)
     trace = []
     original = session.step
 
@@ -694,3 +694,221 @@ class WireCacheNativeTests(unittest.TestCase):
             self.assertEqual(calls, [(3, 4, 0)] if failing_part == 0 else [(3, 4, 0), (3, 4, 1)])
             with self.assertRaisesRegex(RuntimeError, 'no unconsumed observation'):
                 session.observe()
+
+    def test_immutable_summary_cache_keeps_all_other_observations(self):
+        shared = {'zeta': None, 'alpha': 17, 'beta': -17, 'flag': True,
+                  'text': '雪🧪', 'float': 1.25}
+        value = [shared, dict(shared), shared]
+        for ascii_flag in (False, True):
+            for sort_flag in (False, True):
+                with self.subTest(ascii=ascii_flag, sort=sort_flag):
+                    expected = outcome(lambda: program_tools._reference_bounded_json_wire(
+                        value, 4096, ensure_ascii=ascii_flag, sort_keys=sort_flag))
+                    old = run_observed(self.image, value, cache=True,
+                                       ensure_ascii=ascii_flag, sort_keys=sort_flag)
+                    new = run_observed(self.image, value, cache=True, facts=True,
+                                       ensure_ascii=ascii_flag, sort_keys=sort_flag)
+                    self.assertEqual(old[0], expected)
+                    self.assertEqual(new[0], expected)
+                    self.assertTrue(new[3].fact_cache)
+                    self.assertFalse(old[3].fact_cache)
+                    self.assertEqual(new[3]._protocol_magic, native.FACTS_MAGIC)
+                    without_summary = lambda trace: [(r[0], *r[2:]) for r in trace
+                                                      if r[0] != native.SUMMARY]
+                    self.assertEqual(without_summary(old[1]), without_summary(new[1]))
+                    self.assertLess(sum(r[0] == native.SUMMARY for r in new[1]),
+                                    sum(r[0] == native.SUMMARY for r in old[1]))
+                    stats = struct.unpack_from('<3Q', new[3].workspace, 720)
+                    self.assertGreater(stats[0], 0)
+                    self.assertGreater(stats[2], 0)
+
+
+    def test_summary_cache_preserves_budgets_cycles_subtypes_and_error_order(self):
+        class Text(str):
+            def __len__(self):
+                raise AssertionError('str subtype hook entered')
+        cycle = []
+        cycle.append(cycle)
+        value = 0
+        for _ in range(130):
+            value = [value]
+        examples = [
+            [{'same': 1}, {'same': 2, 'later': '\ud800'}],
+            [{'same': 'x' * 256}, {'later': '\ud800'}],
+            [{'same': 1}, cycle], {'same': float('nan')},
+            {'cache': {1: 0, '1': 1}}, [17] * 32,
+            {'cache': Text('value')}, {Text('cache'): 0}, value,
+        ]
+        for example in examples:
+            for maximum in (0, 1, 2, 16, 128, 4096):
+                with self.subTest(kind=type(example).__name__, maximum=maximum):
+                    expected = outcome(lambda: program_tools._reference_bounded_json_wire(
+                        example, maximum, ensure_ascii=False, sort_keys=True))
+                    old = run_observed(self.image, example, maximum, cache=True)
+                    new = run_observed(self.image, example, maximum, cache=True, facts=True)
+                    self.assertEqual(old[0], expected)
+                    self.assertEqual(new[0], expected)
+                    no_summary = lambda trace: [(r[0], *r[2:]) for r in trace
+                                               if r[0] != native.SUMMARY]
+                    self.assertEqual(no_summary(old[1]), no_summary(new[1]))
+
+
+    def test_summary_cache_capacity_conflicts_keep_the_original_domain(self):
+        keys = ['key-' + str(index).zfill(4) for index in range(1025)]
+        value = {key: None for key in keys}
+        observer = native.ForeignGraphObserver()
+        for index, key in enumerate(keys, 1):
+            self.assertEqual(observer.register(key), index)
+        result, trace, _, session = run_observed(
+            self.image, value, 230000, cache=True, facts=True, observer=observer)
+        self.assertEqual(result, outcome(lambda: program_tools._reference_bounded_json_wire(
+            value, 230000, ensure_ascii=False, sort_keys=True)))
+        hits, misses, stores = struct.unpack_from('<3Q', session.workspace, 720)
+        self.assertEqual(stores, 1024)
+        self.assertGreater(hits, 0)
+        self.assertGreater(misses, 1024)
+        base, = struct.unpack_from('<Q', session.workspace, 680)
+        self.assertEqual(base + native.FACT_CACHE_BYTES, len(session.workspace) - 8192)
+        occupied = 0
+        for slot in range(1024):
+            handle, *facts = struct.unpack_from('<5Q', session.workspace, base + slot * 40)
+            if handle:
+                occupied += 1
+                self.assertEqual(handle & 1023, slot)
+                self.assertEqual(tuple(facts), observer.summary(handle))
+        self.assertEqual(occupied, stores)
+        # The original first key must be observed again after a collision
+        # evicts its fact. The complete result still equals the original wire.
+        self.assertGreater(sum(row[0] == native.SUMMARY and row[2] == 1 for row in trace), 1)
+        self.assertEqual(observer.value(1), keys[0])
+        self.assertIs(observer.value(1025), keys[-1])
+
+
+    def test_summary_cache_custom_observers_and_changed_primitives_fall_back(self):
+        class Custom(native.ForeignGraphObserver):
+            pass
+        graph = [{'b': 17, 'a': 'value'}] * 3
+        for changed in ('custom', 'instance'):
+            observations = []
+            for facts in (False, True):
+                observer = Custom() if changed == 'custom' else native.ForeignGraphObserver()
+                if changed == 'instance':
+                    original = observer.summary
+                    observer.summary = lambda handle: original(handle)
+                result = run_observed(self.image, graph, cache=True, facts=facts, observer=observer)
+                self.assertFalse(result[3].key_cache)
+                self.assertFalse(result[3].fact_cache)
+                observations.append((result[0], result[1], bytes(result[3].workspace)))
+            self.assertEqual(observations[0], observations[1])
+        actual_len = len
+        with patch.object(native, 'len', lambda value: actual_len(value), create=True):
+            old = run_observed(self.image, graph, cache=True)
+            new = run_observed(self.image, graph, cache=True, facts=True)
+            self.assertTrue(new[3].key_cache)
+            self.assertFalse(new[3].fact_cache)
+            self.assertEqual(new[3]._protocol_magic, native.CACHED_MAGIC)
+            self.assertEqual((new[0], new[1], bytes(new[3].workspace)),
+                             (old[0], old[1], bytes(old[3].workspace)))
+        original_unpack = struct.unpack
+        with patch.object(native.struct, 'unpack', lambda *args: original_unpack(*args)):
+            new = run_observed(self.image, graph, cache=True, facts=True)
+            self.assertTrue(new[3].key_cache)
+            self.assertFalse(new[3].fact_cache)
+        for facts in (False, True):
+            calls = []
+            def render(number):
+                calls.append(number)
+                return '1.5'
+            result = run_observed(self.image, [1.5, 1.5], cache=True, facts=facts, renderer=render)
+            self.assertFalse(result[3].key_cache)
+            self.assertFalse(result[3].fact_cache)
+            self.assertEqual(result[0], ('ok', b'[1.5,1.5]'))
+            self.assertEqual(calls, [1.5, 1.5])
+
+
+    def test_summary_cache_reply_validation_precedes_cache_write(self):
+        for mutation in ('magic', 'sequence', 'opcode', 'short', 'trailing'):
+            observer = native.ForeignGraphObserver()
+            session = native.WireSession(self.image, observer, observer.register('value'), 128,
+                ensure_ascii=False, sort_keys=True, _builtin_keys=True, _builtin_facts=True)
+            self.assertTrue(session.fact_cache)
+            self.assertEqual(session.step(), 1)
+            packet = bytearray(session.observe())
+            if mutation == 'magic':
+                struct.pack_into('<Q', packet, 0, native.CACHED_MAGIC)
+            if mutation == 'sequence':
+                struct.pack_into('<Q', packet, 8, 0)
+            if mutation == 'opcode':
+                struct.pack_into('<Q', packet, 16, native.CHILD)
+            if mutation == 'short':
+                packet.pop()
+            if mutation == 'trailing':
+                packet.append(0)
+            with self.subTest(mutation=mutation):
+                self.assertEqual(session.step(bytes(packet)), 199)
+                self.assertEqual(struct.unpack_from('<Q', session.workspace, 736)[0], 0)
+        for maximum in (0, 1, 2, 16, 128):
+            observer = native.ForeignGraphObserver()
+            session = native.WireSession(self.image, observer,
+                observer.register([{'a': 17}] * 4), maximum,
+                ensure_ascii=False, sort_keys=True, _builtin_keys=True, _builtin_facts=True)
+            output = ctypes.create_string_buffer(maximum + 32)
+            workspace = ctypes.create_string_buffer(len(session.workspace) + 32)
+            ctypes.memset(output, 0xA5, len(output))
+            ctypes.memset(workspace, 0xA5, len(workspace))
+            size = len(session.workspace)
+            session.output = ctypes.cast(ctypes.byref(output, 16), ctypes.POINTER(ctypes.c_char))
+            session.workspace = (ctypes.c_char * size).from_buffer(workspace, 16)
+            ctypes.memset(session.workspace, 0, size)
+            outcome(session.run)
+            self.assertEqual(output.raw[:16] + output.raw[-16:], b'\xa5' * 32)
+            self.assertEqual(workspace.raw[:16] + workspace.raw[-16:], b'\xa5' * 32)
+
+
+    def test_summary_cache_is_private_to_each_concurrent_session(self):
+        from concurrent.futures import ThreadPoolExecutor
+        values = [[{'value': index, 'text': '雪' + str(index)}] * 3 for index in range(16)]
+        expected = [program_tools._reference_bounded_json_wire(value, 4096)
+                    for value in values]
+        with patch.object(json.JSONEncoder, 'iterencode',
+                          side_effect=AssertionError('host encoder entered')):
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                actual = list(pool.map(lambda value: self.image.encode_ordinary(value, 4096), values))
+        self.assertEqual(actual, expected)
+
+    def test_existing_summary_profiles_refuse_replaced_transport_primitives(self):
+        graph = [{'b': 17, 'a': 'value'}] * 3
+        original_len = len
+        original_unpack = struct.unpack
+        for name, replacement in (
+            ('len', lambda value: original_len(value)),
+            ('unpack', lambda *args: original_unpack(*args)),
+        ):
+            target = native if name == 'len' else native.struct
+            with self.subTest(primitive=name), patch.object(target, name, replacement, create=True):
+                old = run_observed(self.image, graph, cache=True)
+                for paired in (False, True):
+                    current = run_observed(self.image, graph, cache=True, summaries=True, paired=paired)
+                    self.assertTrue(current[3].key_cache)
+                    self.assertFalse(current[3].summary_cache)
+                    self.assertFalse(current[3].paired_children)
+                    self.assertEqual(current[3]._protocol_magic, native.CACHED_MAGIC)
+                    self.assertEqual((current[0], current[1], bytes(current[3].workspace)),
+                                     (old[0], old[1], bytes(old[3].workspace)))
+
+    def test_explicit_fact_profile_has_private_concurrent_sessions(self):
+        from concurrent.futures import ThreadPoolExecutor
+        values = [[{'value': index, 'text': '雪' + str(index)}] * 3 for index in range(16)]
+        expected = [program_tools._reference_bounded_json_wire(value, 4096, ensure_ascii=False)
+                    for value in values]
+        def execute(value):
+            result = run_observed(self.image, value, cache=True, facts=True, ensure_ascii=False)
+            self.assertTrue(result[3].fact_cache)
+            self.assertFalse(result[3].summary_cache)
+            self.assertFalse(result[3].paired_children)
+            self.assertEqual(result[3]._protocol_magic, native.FACTS_MAGIC)
+            return result[0]
+        with patch.object(json.JSONEncoder, 'iterencode', side_effect=AssertionError('host encoder entered')):
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                actual = list(pool.map(execute, values))
+        self.assertEqual(actual, [('ok', value) for value in expected])

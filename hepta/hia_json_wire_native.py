@@ -23,7 +23,10 @@ MAGIC = int.from_bytes(b'HIAWIR02', 'little')
 CACHED_MAGIC = int.from_bytes(b'HIAWIR03', 'little')
 SUMMARY_MAGIC = int.from_bytes(b'HIAWIR04', 'little')
 PAIRED_MAGIC = int.from_bytes(b'HIAWIR05', 'little')
+# Main's independently authored fact layout has its own wire version.
+FACTS_MAGIC = int.from_bytes(b'HIAWIR06', 'little')
 KEY_CACHE_BYTES = 1024 * 160
+FACT_CACHE_BYTES = 1024 * 40
 MAXIMUM = 8 << 20
 NONE, BOOL, INT, FLOAT, STRING, LIST, TUPLE, DICT, OPAQUE = range(9)
 SUMMARY, CHILD, POINTS, LIMBS, DIGIT_LIMIT, FORMAT_FLOAT = range(1, 7)
@@ -42,6 +45,11 @@ ORDINARY_PROFILE = {
     'immutable_key_cache': 'HIAWIR03_or_HIAWIR04_or_HIAWIR05_only_for_fresh_stable_builtin_observer_without_renderer',
     'immutable_summary_cache': 'HIAWIR04_or_HIAWIR05_reuses_only_observed_builtin_scalar_facts_under_the_same_builtin_capability',
     'paired_child_transport': 'HIAWIR05_only_combines_adjacent_encoding_dict_key_then_value_observations_under_the_same_builtin_capability',
+    'immutable_summary_capability': 'stable_exact_builtin_observer_and_unchanged_transport_primitives',
+    'evicting_summary_cache': 'explicit_HIAWIR06_only_for_exact_None_bool_int_float_str_facts',
+    'evicting_summary_cache_entries': 1024,
+    'evicting_summary_cache_collision': 'replace_after_validated_immutable_summary',
+    'evicting_summary_cache_stores_counter': 'occupied_slots_not_cumulative_writes',
 }
 
 REASONS = {
@@ -249,7 +257,7 @@ def _immutable_fact_capability():
     return all(getattr(struct, name) is value for name, value in _BUILTIN_FACT_STRUCT_METHODS)
 
 
-def buffer_sizes(maximum, *, key_cache=False):
+def buffer_sizes(maximum, *, key_cache=False, fact_cache=False):
     """Physical allocation mirrors the published ABI; HIA admits the budget."""
     physical = maximum if type(maximum) is int and 0 <= maximum <= MAXIMUM else 0
     budget = min(physical, 262144)
@@ -260,6 +268,8 @@ def buffer_sizes(maximum, *, key_cache=False):
             + (physical + 64) * 2 + ((physical * 4 + 31) // 32) * 4 + 64 + 8192)
     if key_cache is True:
         size += KEY_CACHE_BYTES
+    if fact_cache is True:
+        size += FACT_CACHE_BYTES
     return physical, size
 
 
@@ -303,17 +313,19 @@ class WireSession:
     """Opaque HIA continuation plus protocol transport, independently testable."""
     def __init__(self, image, observer, root, maximum, *, ensure_ascii, sort_keys,
                  float_renderer=None, _renderer_profile=None, _builtin_keys=False,
-                 _immutable_summaries=False, _paired_children=False):
+                 _immutable_summaries=False, _paired_children=False, _builtin_facts=False):
         self.image, self.observer = image, observer
         self.float_renderer = float_renderer
-        self.key_cache = _builtin_keys is True and _immutable_key_capability(observer, float_renderer)
-        self.summary_cache = (self.key_cache and _immutable_summaries is True
-                              and _immutable_fact_capability())
+        self.key_cache = (_builtin_keys is True or _builtin_facts is True) and _immutable_key_capability(observer, float_renderer)
+        facts_admitted = self.key_cache and _immutable_fact_capability()
+        self.fact_cache = facts_admitted and _builtin_facts is True
+        self.summary_cache = facts_admitted and _immutable_summaries is True and not self.fact_cache
         self.paired_children = self.summary_cache and _paired_children is True
-        self._protocol_magic = (PAIRED_MAGIC if self.paired_children else
+        self._protocol_magic = (FACTS_MAGIC if self.fact_cache else
+                               PAIRED_MAGIC if self.paired_children else
                                SUMMARY_MAGIC if self.summary_cache else
                                CACHED_MAGIC if self.key_cache else MAGIC)
-        output_size, workspace_size = buffer_sizes(maximum, key_cache=self.key_cache)
+        output_size, workspace_size = buffer_sizes(maximum, key_cache=self.key_cache, fact_cache=self.fact_cache)
         self.output_size = output_size
         self.output = _private_zeroed_buffer(max(1, output_size))
         self.workspace = _private_zeroed_buffer(workspace_size)

@@ -16,7 +16,10 @@ TEXT=dict(
  executable=',"executable":',host=',"host":',memory=',"memory_max_bytes":',
  stdin=',"nice":0,"stdin":',timeout=',"timeout_seconds":',
  expected_open='{"arguments":',backend=',"backend_sha256":',catalog=',"catalog_sha256":',
- helpers=',"native_helpers_sha256":',profile=',"profile_sha256":',request=',"request_sha256":',
+ helpers=',"native_helpers_sha256":',selection=',"native_selection_sha256":"',
+ selection_open='{"native_helpers_sha256":',
+ selection_close=',"schema":"hepta.hia.agent.proof-native-selection.v1"}',
+ profile=',"profile_sha256":',request=',"request_sha256":',
  tool=',"tool":',worker=',"worker_sha256":',
  default_entry='/usr/local/libexec/hepta-runtime-job-entry',
  environment_profile=',"hia_environment_profile":')
@@ -87,6 +90,26 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             value = (value << 4) | hex_digit_value(byte(w, at + index))
             index = index + 1
         put(w, 896, value)
+        return sha(o, w, 12, 0, 1)
+    if phase == 12:
+        if result != 0:
+            return 0
+        # Hash the exact admitted helper selection, including its absence.
+        # The wire is the canonical domain used by both Worker and Rust owner.
+        at = text_selection_open(w, SHA_INPUT + 1)
+        if get(w, S_NATIVE_PIN + 8) == 0:
+            at = text_null(w, at)
+        else:
+            at = qslot(w, at, S_NATIVE_PIN)
+        at = text_selection_close(w, at)
+        return sha(o, w, 13, 1, at - SHA_INPUT)
+    if phase == 13:
+        if result != 0:
+            return 0
+        return sha(o, w, 14, 2, 1)
+    if phase == 14:
+        if result != 32:
+            return 0
         expected(w)
         return enter(w, 2, 0)
     return 0
@@ -305,6 +328,16 @@ def expected(w:mutbuf) -> u64:
         at = text_null(w, at)
     else:
         at = qslot(w, at, S_NATIVE_PIN)
+    at = text_selection(w, at)
+    index = 0
+    while index < 32:
+        value = byte(w, SHA_OUTPUT + index)
+        store(w, at, hex_digit(value >> 4))
+        store(w, at + 1, hex_digit(value & 15))
+        at = at + 2
+        index = index + 1
+    store(w, at, 34)
+    at = at + 1
     at = text_profile(w, at)
     at = qslot(w, at, S_PROFILE_DIGEST)
     at = text_request(w, at)

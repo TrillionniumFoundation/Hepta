@@ -17,10 +17,11 @@ MAGIC = int.from_bytes(b'HIAWIR02', 'little')
 CACHED_MAGIC = int.from_bytes(b'HIAWIR03', 'little')
 SUMMARY_MAGIC = int.from_bytes(b'HIAWIR04', 'little')
 PAIRED_MAGIC = int.from_bytes(b'HIAWIR05', 'little')
+FACTS_MAGIC = int.from_bytes(b'HIAWIR06', 'little')
 # Header slots are part of the versioned continuation protocol. Arrays follow
 # the fixed header; the last 8192 bytes are the independently authored printer.
 FIELDS = {
-    'MAGIC': MAGIC, 'CACHED_MAGIC': CACHED_MAGIC, 'SUMMARY_MAGIC': SUMMARY_MAGIC, 'PAIRED_MAGIC': PAIRED_MAGIC, 'AWAIT': 8, 'SEQ': 16, 'PHASE': 24,
+    'MAGIC': MAGIC, 'CACHED_MAGIC': CACHED_MAGIC, 'SUMMARY_MAGIC': SUMMARY_MAGIC, 'PAIRED_MAGIC': PAIRED_MAGIC, 'FACTS_MAGIC': FACTS_MAGIC, 'AWAIT': 8, 'SEQ': 16, 'PHASE': 24,
     'MAX': 32, 'BUDGET': 40, 'ASCII': 48, 'SORT': 56, 'RENDERER': 64,
     'ROOT': 72, 'NODES': 80, 'QUEUED': 88, 'SP': 96, 'ACTIVE': 104,
     'OUT': 112, 'H': 120, 'DEPTH': 128, 'KIND': 136, 'SIZE': 144,
@@ -43,6 +44,9 @@ FIELDS = {
     'CACHE_STORES': 672, 'CACHE_BYTES': 163840,
     'SUMMARY_SOURCE': 680, 'SUMMARY_SIZE': 688, 'SUMMARY_HITS': 712,
     'SCALAR_STORES': 720, 'SCALAR_HITS': 728, 'SCALAR_BASE': 16480,
+    # Version 06 has a distinct fact header; 04/05 keep their original layout.
+    'FACTS_BASE': 680, 'FACT_KIND': 688, 'FACT_SIZE': 696, 'FACT_A': 704, 'FACT_B': 712,
+    'FACT_HITS': 720, 'FACT_MISSES': 728, 'FACT_STORES': 736, 'FACT_BYTES': 40960,
     'ACTIVE_BASE': 1024, 'FRAME_BASE': 4096,
 }
 
@@ -59,7 +63,7 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if read64(s, 0) == MAGIC:
             if length(s) != 104:
                 return 199
-        elif read64(s, 0) == CACHED_MAGIC or read64(s, 0) == SUMMARY_MAGIC or read64(s, 0) == PAIRED_MAGIC:
+        elif read64(s, 0) == CACHED_MAGIC or read64(s, 0) == SUMMARY_MAGIC or read64(s, 0) == PAIRED_MAGIC or read64(s, 0) == FACTS_MAGIC:
             if length(s) != 112 or read64(s, 104) != 1:
                 return 199
         else:
@@ -95,13 +99,15 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         temp_a = table + slots * 8
         temp_b = temp_a + maximum + 64
         limbs = temp_b + maximum + 64
-        required = limbs + ((maximum * 4 + 31) >> 5) * 4 + 64 + 8192 + choose(read64(s, 0) != MAGIC, CACHE_BYTES, 0)
+        required = limbs + ((maximum * 4 + 31) >> 5) * 4 + 64 + 8192 + choose(read64(s, 0) != MAGIC, CACHE_BYTES, 0) + choose(read64(s, 0) == FACTS_MAGIC, FACT_BYTES, 0)
         if length(w) != required or length(o) < maximum:
             return 199
         put(w, 0, read64(s, 0))
         put(w, CACHE_BASE, 0)
         if read64(s, 0) != MAGIC:
-            put(w, CACHE_BASE, required - 8192 - CACHE_BYTES)
+            put(w, CACHE_BASE, required - 8192 - CACHE_BYTES - choose(read64(s, 0) == FACTS_MAGIC, FACT_BYTES, 0))
+        if read64(s, 0) == FACTS_MAGIC:
+            put(w, FACTS_BASE, required - 8192 - FACT_BYTES)
         put(w, MAX, maximum)
         put(w, BUDGET, budget)
         put(w, ASCII, ascii_flag)
@@ -119,7 +125,7 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         push(w, read64(s, 24), 0, 0)
         put(w, PHASE, 1)
     else:
-        if (workspace_magic != MAGIC and workspace_magic != CACHED_MAGIC and workspace_magic != SUMMARY_MAGIC and workspace_magic != PAIRED_MAGIC) or get(w, AWAIT) == 0 or length(s) < 56:
+        if (workspace_magic != MAGIC and workspace_magic != CACHED_MAGIC and workspace_magic != SUMMARY_MAGIC and workspace_magic != PAIRED_MAGIC and workspace_magic != FACTS_MAGIC) or get(w, AWAIT) == 0 or length(s) < 56:
             return 199
         opcode = get(w, AWAIT)
         if read64(s, 0) != workspace_magic or read64(s, 8) != get(w, SEQ) or read64(s, 16) != opcode:
@@ -138,6 +144,8 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if opcode == 1 and (workspace_magic == SUMMARY_MAGIC or workspace_magic == PAIRED_MAGIC):
             summary_receive(s, w)
         put(w, AWAIT, 0)
+        if opcode == 1 and workspace_magic == FACTS_MAGIC:
+            facts_receive(s, w)
     while True:
         phase = get(w, PHASE)
         result = 199
@@ -174,6 +182,49 @@ def ask(w:mutbuf, opcode:u64, handle:u64, index:u64, count:u64, part:u64, phase:
     put(w, PHASE, phase)
     return 1
 
+def facts_receive(s:readbuf, w:mutbuf) -> u64:
+    # Only a complete, sequence/opcode/length-checked SUMMARY response reaches
+    # this helper. The original immutable-builtin capability owns the handle.
+    put(w, FACT_KIND, read64(s, 24))
+    put(w, FACT_SIZE, read64(s, 32))
+    put(w, FACT_A, read64(s, 40))
+    put(w, FACT_B, read64(s, 48))
+    if read64(s, 24) > 4:
+        return 0
+    handle = get(w, REQ_H)
+    if handle == 0:
+        return 0
+    slot = get(w, FACTS_BASE) + (handle & 1023) * 40
+    # A collision evicts only a cached immutable fact. Re-observation on a
+    # later miss retains the full domain; early one-use values cannot pin
+    # every slot and permanently exclude later frequently used identities.
+    if get(w, slot) == 0:
+        put(w, FACT_STORES, get(w, FACT_STORES) + 1)
+    put(w, slot + 8, read64(s, 24))
+    put(w, slot + 16, read64(s, 32))
+    put(w, slot + 24, read64(s, 40))
+    put(w, slot + 32, read64(s, 48))
+    put(w, slot, handle)
+    return 0
+
+
+def facts_restore(w:mutbuf, handle:u64) -> u64:
+    # Fresh private state and strong foreign references prevent stale/reused
+    # identities. Never cache a mutable container, subtype or digit-limit fact.
+    if handle == 0:
+        return 0
+    slot = get(w, FACTS_BASE) + (handle & 1023) * 40
+    if get(w, slot) != handle:
+        put(w, FACT_MISSES, get(w, FACT_MISSES) + 1)
+        return 0
+    put(w, FACT_KIND, get(w, slot + 8))
+    put(w, FACT_SIZE, get(w, slot + 16))
+    put(w, FACT_A, get(w, slot + 24))
+    put(w, FACT_B, get(w, slot + 32))
+    put(w, FACT_HITS, get(w, FACT_HITS) + 1)
+    return 1
+
+
 def summary_receive(s:readbuf, w:mutbuf) -> u64:
     # An actual reply remains the source of its facts; do not copy every
     # word through the continuation header. Only exact immutable scalar
@@ -193,6 +244,8 @@ def summary_receive(s:readbuf, w:mutbuf) -> u64:
     return 0
 
 def summary_field(s:readbuf, w:mutbuf, at:u64) -> u64:
+    if get(w, 0) == FACTS_MAGIC:
+        return get(w, FACT_KIND + at - 24)
     if get(w, 0) == SUMMARY_MAGIC or get(w, 0) == PAIRED_MAGIC:
         source = get(w, SUMMARY_SOURCE)
         if source == 1:
@@ -206,6 +259,11 @@ def summary_field(s:readbuf, w:mutbuf, at:u64) -> u64:
     return read64(s, at)
 
 def ask_summary(w:mutbuf, handle:u64, phase:u64) -> u64:
+    if get(w, 0) == FACTS_MAGIC:
+        if facts_restore(w, handle) != 0:
+            put(w, PHASE, phase)
+            return 0
+        return ask(w, 1, handle, 0, 0, 0, phase)
     # Only HIAWIR04 may reuse observed immutable scalar facts. Every original
     # HIA admission step still runs after lookup. No container summary,
     # cursor, value bytes, digit-limit observation or decision is cached.
