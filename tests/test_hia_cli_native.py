@@ -825,265 +825,173 @@ raise SystemExit(0 if passed else 1)
 
 
     def test_actual_installed_wheel_without_retained_cli_or_checkout_resources(self):
-        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, PUBLICATION_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
-        from tests.test_hia_agent_entry import fixture
-        from tests.test_hia_agent_installed_resources import (
-            EXECUTABLE_CAPTURE_RESOURCES, VM_INTEGER_DIVREM_RESOURCES,
-            VM_INTEGER_ARITHMETIC_RESOURCES, VM_INTEGER_SCALAR_RESOURCES,
-        )
+        """Exercise the current native-only wheel, not the retired Python companion."""
+        from tools import qualify_hia_native_default_distribution as qualification
+        from tools.build_hia_native_distribution import verify_native_wheel
+        from tests.hia_cli_installed_source_fixture import CommittedSourceFixture
+        import time
+
+        deadline = time.monotonic() + 360 * 60
+        fixture = CommittedSourceFixture.from_environment(ROOT)
+        self.addCleanup(fixture.verify)
         case = self.folder / "installed-control"
         case.mkdir(mode=0o700)
-        source, wheels, installed = case / "source", case / "wheels", case / "installed"
-        source.mkdir(mode=0o700)
-        resources = ((tuple("docs/" + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES
-                     + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES + PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES)
-        resources += (*EXECUTABLE_CAPTURE_RESOURCES, *VM_INTEGER_DIVREM_RESOURCES,
-                      *VM_INTEGER_ARITHMETIC_RESOURCES, *VM_INTEGER_SCALAR_RESOURCES)
-        required = {
-            "control": "examples/hia_bootstrap/cli_control.hepta",
-            "format": "examples/hia_bootstrap/cli_format.hepta",
-        }
-        for name in required.values():
-            self.assertIn(name, NATIVE_SOURCE_FILES)
-        contract = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
-        contract_bytes = (ROOT / contract).read_bytes()
-        pinned = json.loads(contract_bytes)['source_identity']['files']
-        self.assertTrue(set(resources).issubset(pinned))
-        for name, identity in {**pinned, contract: sha256(contract_bytes).hexdigest()}.items():
-            target = source / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            raw = (ROOT / name).read_bytes()
-            self.assertEqual(sha256(raw).hexdigest(), identity, name)
-            target.write_bytes(raw)
-        bundle = case / "bundle"
-        shutil.copytree(self.manifest.parent, bundle)
-        manifest = bundle / self.manifest.name
-        inputs = case / "input.hia"
-        inputs.write_text(json.dumps(fixture()))
+        source = case / "source"
+        selected = fixture.clone(source)
         packaging_python = os.environ.get("HEPTA_HIA_TEST_PACKAGING_PYTHON", sys.executable)
-        records = []
-        source_hashes = {name: sha256(path.read_bytes()).hexdigest() for name, path in SOURCES.items()}
+        # This is the current complete native-default workflow's original
+        # aggregate budget. Every inner native stage keeps its own deadline.
         report = {
-            "schema": "hepta.hia.cli-installed-control.v1", "status": "HOLD", "scope": self.scope,
-            "whole_native_delivery_qualified": False, "source_sha256_before": source_hashes,
-            "packaging_uses_declared_resources_only": True, "processes": records,
-            "original_manifest": str(self.manifest), "manifest": str(manifest),
+            "schema": "hepta.hia.cli-installed-native-default-control.v2",
+            "status": "HOLD", "scope": "CURRENT_NATIVE_ONLY_DEFAULT_WHEEL",
+            "source": selected, "companion_control_scope": self.scope,
+            "whole_native_delivery_qualified": False,
+            "python_import_api_provided": False,
+            "original_native_stage_deadlines_changed": False,
+            "processes": [], "post_checkout_removal": [], "refusals": [],
         }
 
-        def command(arguments, label, *, env=None):
-            result = subprocess.run(arguments, cwd=case, env=env, capture_output=True, timeout=1200 if label == "wheel" else 120)
-            (case / (label + ".stdout")).write_bytes(result.stdout)
-            (case / (label + ".stderr")).write_bytes(result.stderr)
-            records.append({"label": label, "argv": arguments, "returncode": result.returncode,
-                            "stdout_sha256": sha256(result.stdout).hexdigest(),
-                            "stderr_sha256": sha256(result.stderr).hexdigest()})
-            (case / "processes.json").write_text(json.dumps(records, sort_keys=True, indent=2) + "\n")
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            return result
+        def command(arguments, label):
+            remaining = deadline - time.monotonic()
+            self.assertGreater(remaining, 0, "original native-default deadline reached")
+            process = subprocess.run(arguments, cwd=case,
+                                     env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                                     capture_output=True, timeout=remaining)
+            (case / (label + ".stdout")).write_bytes(process.stdout)
+            (case / (label + ".stderr")).write_bytes(process.stderr)
+            report["processes"].append({
+                "label": label, "argv": list(map(str, arguments)),
+                "returncode": process.returncode,
+                "stdout_sha256": sha256(process.stdout).hexdigest(),
+                "stderr_sha256": sha256(process.stderr).hexdigest(),
+            })
+            self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
 
-        child = r'''
-import argparse,importlib.abc,importlib.metadata,io,json,os,sys
-from contextlib import redirect_stdout,redirect_stderr
-from hashlib import sha256
-from pathlib import Path
-installed=Path(sys.argv[1]).resolve(strict=True)
-manifest=Path(sys.argv[2]).resolve(strict=True)
-input_path=Path(sys.argv[3]).resolve(strict=True)
-sys.path.insert(0,str(installed))
-forbidden_entries={"tools":[],"retained_cli":[],"retained_parser":[]}
-class NoTools(importlib.abc.MetaPathFinder):
- def find_spec(self,fullname,path=None,target=None):
-  if fullname=="tools" or fullname.startswith("tools."):
-   forbidden_entries["tools"].append(fullname)
-   raise AssertionError("installed native CLI imported authoring tools")
-sys.meta_path.insert(0,NoTools())
-from hepta import cli
-from hepta.hia_cli_native import SOURCES,SELECTOR,installed_cli
-def forbidden_cli(*args,**kwargs):
- forbidden_entries["retained_cli"].append(True)
- raise AssertionError("retained CLI body entered")
-def forbidden_parser(*args,**kwargs):
- forbidden_entries["retained_parser"].append(True)
- raise AssertionError("retained argparse entered")
-cli._reference_hia_main=forbidden_cli
-argparse.ArgumentParser=forbidden_parser
-entries=[e for e in importlib.metadata.distribution("hia-core").entry_points
-         if e.group=="console_scripts" and e.name=="hia"]
-assert not entries
-physical_entry = installed / "bin/hia"
-assert physical_entry.read_bytes().startswith(b"\x7fELF")
-from hepta.hia_program_selfhost import SOURCE_FILES
-for relative in SOURCE_FILES:
- resource = physical_entry.parent / Path(relative).name
- assert resource.read_bytes() == (installed / "hepta/_data" / relative).read_bytes()
- assert resource.is_file() and not (resource.stat().st_mode & 0o111)
-import subprocess
-physical = subprocess.run([physical_entry, "--version"], cwd=installed, env={"PATH": ""}, capture_output=True)
-assert physical.returncode == 0 and physical.stdout == b"hia 0.3.0\n" and not physical.stderr
-def public_catalog():
- return subprocess.run([physical_entry, "catalog"], cwd=installed, env={"PATH": ""}, capture_output=True)
-catalog=public_catalog()
-assert catalog.returncode==0 and catalog.stdout and not catalog.stderr
-member=installed/"bin/hia-catalog"
-original=member.read_bytes()
-mode=member.stat().st_mode
-try:
- member.write_bytes(original[:-1]+bytes([original[-1]^1]))
- changed=public_catalog()
- assert changed.returncode!=0 and not changed.stdout and not changed.stderr
- member.write_bytes(original)
- member.chmod(0o777)
- writable=public_catalog()
- assert writable.returncode!=0 and not writable.stdout and not writable.stderr
-finally:
- member.write_bytes(original)
- member.chmod(mode)
-assert public_catalog().stdout==catalog.stdout
-entry=cli.hia_main
-os.environ[SELECTOR]=str(manifest)
-source_bytes={}
-for name,path in SOURCES.items():
- assert path.resolve(strict=True)==installed/"hepta/_data/examples/hia_bootstrap"/("cli_"+name+".hepta")
- source_bytes[name]=path.read_bytes()
-owner=installed_cli(str(manifest))
-native_returns={"control":[],"format":[]}
-for name,image in (("control",owner.control),("format",owner.formatter)):
- original=image._entry
- def record(*args,_name=name,_original=original):
-  result=_original(*args)
-  native_returns[_name].append(int(result))
-  return result
- image._entry=record
-calls=[]
-def call(argv):
- output,errors=io.StringIO(),io.StringIO()
- with redirect_stdout(output),redirect_stderr(errors):
-  try:kind,code="return",entry(argv)
-  except SystemExit as error:kind,code="exit",error.code
- value={"argv":argv,"kind":kind,"code":code,"stdout":output.getvalue(),"stderr":errors.getvalue()}
- calls.append(value)
- return value
-version=call(["--version"])
-assert version["kind"]=="exit" and version["code"]==0 and version["stdout"]=="hia "+cli.__version__+"\n" and version["stderr"]==""
-help_result=call(["--help"])
-assert help_result["code"]==0 and help_result["stderr"]=="" and all(name in help_result["stdout"] for name in cli.HIA_AGENT_ACTIONS)
-verified=call(["verify",str(input_path)])
-assert verified["kind"]=="return" and verified["code"]==0 and json.loads(verified["stdout"])["status"]=="standalone_core_checked"
-capabilities=call(["capabilities"])
-assert capabilities["kind"]=="return" and capabilities["code"]==0 and json.loads(capabilities["stdout"])["schema"]=="hepta.hia.agent-entry.v1"
-bad=call(["verify"])
-assert bad["kind"]=="exit" and bad["code"]==2 and "required: input" in bad["stderr"] and bad["stdout"]==""
-missing=call(["verify",str(input_path.with_suffix(".missing"))])
-assert missing["kind"]=="return" and missing["code"]==2 and json.loads(missing["stdout"])["diagnostics"][0]["code"]=="E_DRIVER"
-from unittest.mock import patch
-import hepta.hia_verified_kernel as verified_kernel
-import hepta.hia_program_native as direct_native
-shared_calls=[]
-def capture_shared(program,output,**options):
- shared_calls.append({"core_sha256":program.sha256,"output":output,"options":options})
- return {"ok":True,"scope":"installed-foreign-effect-transport-control"}
-with patch.object(verified_kernel,"build_verified_kernel",side_effect=capture_shared),patch.object(direct_native,"build_program_machine",side_effect=AssertionError("unverified shared fallback")):
- for isa in (None,"sse2","avx2","avx512"):
-  argv=["build",str(input_path),"-o",str(input_path.with_suffix(".so")),"--kind","shared"]
-  if isa is not None:argv += ["--target-isa",isa]
-  shared=call(argv)
-  assert shared["kind"]=="return" and shared["code"]==0 and json.loads(shared["stdout"])["ok"]
-assert [item["options"] for item in shared_calls]==[{"strategy":"auto","simd_isa":isa} for isa in ("native","sse2","avx2","avx512")]
-assert not input_path.with_suffix(".so").exists()
-refusals=[]
-def refuse(label,expected):
- before={name:len(values) for name,values in native_returns.items()}
- output,errors=io.StringIO(),io.StringIO()
- with redirect_stdout(output),redirect_stderr(errors):
-  try:entry(["--version"])
-  except expected as error:refusals.append({"case":label,"type":type(error).__name__,"message":str(error)})
-  else:raise AssertionError("selected invalid installation or bundle was accepted: "+label)
- assert output.getvalue()==errors.getvalue()==""
- assert before=={name:len(values) for name,values in native_returns.items()}
-for name,path in SOURCES.items():
- original=source_bytes[name]
- path.write_bytes(original+b"\n")
- try:refuse("changed-installed-"+name,ValueError)
- finally:path.write_bytes(original)
- held=path.with_suffix(path.suffix+".held")
- path.rename(held)
- try:refuse("missing-installed-"+name,FileNotFoundError)
- finally:held.rename(path)
- restored=call(["--version"])
- assert restored["code"]==0
-bundle_original=manifest.read_bytes()
-metadata=json.loads(bundle_original)
-for label,change in (("bundle-schema",{"schema":"unrecognized"}),
-                     ("bundle-child-traversal",{"control_manifest":"../outside.json"}),
-                     ("bundle-child-hash",{"control_manifest_sha256":"0"*64})):
- manifest.write_text(json.dumps({**metadata,**change}))
- try:refuse(label,ValueError)
- finally:manifest.write_bytes(bundle_original)
-os.environ[SELECTOR]=str(manifest.with_suffix(".missing"))
-try:refuse("missing-selected-bundle",FileNotFoundError)
-finally:os.environ[SELECTOR]=str(manifest)
-os.environ[SELECTOR]=""
-try:refuse("empty-selected-bundle",OSError)
-finally:os.environ[SELECTOR]=str(manifest)
-assert all(path.read_bytes()==source_bytes[name] for name,path in SOURCES.items())
-assert manifest.read_bytes()==bundle_original
-assert all(native_returns.values()) and not any(forbidden_entries.values())
-assert not any(name=="tools" or name.startswith("tools.") for name in sys.modules)
-assert sys.flags.isolated and sys.flags.no_site and os.environ["PATH"]==""
-print(json.dumps({"schema":"hepta.hia.cli-installed-execution.v1",
- "status":"PASS_INSTALLED_NATIVE_CLI_CONTROL","python":sys.version,
- "installed_source_paths":{name:str(path) for name,path in SOURCES.items()},
- "source_sha256":{name:sha256(raw).hexdigest() for name,raw in source_bytes.items()},
- "bundle_sha256":sha256(bundle_original).hexdigest(),"native_returns":native_returns,
- "console_entry_point":entries[0].value,"isolated_without_site":True,"empty_PATH":True,
- "forbidden_entries":forbidden_entries,"calls":calls,"refusals":refusals,
- "shared_build_transport":shared_calls,"shared_build_execution_qualified_by_this_control":False,
- "sources_and_bundle_restored":True,"whole_native_delivery_qualified":False},sort_keys=True))
-'''
+        def inventory(installed):
+            records = {}
+            for path in installed.rglob("*"):
+                if path.is_dir():
+                    self.assertFalse(path.is_symlink(), str(path))
+                    continue
+                self.assertTrue(path.is_file() and not path.is_symlink(), str(path))
+                name = path.relative_to(installed).as_posix()
+                self.assertFalse(name.lower().endswith((".py", ".pyc", ".pyo", ".pth", ".rs", ".sh")), name)
+                self.assertFalse(name.endswith("/entry_points.txt"), name)
+                raw = path.read_bytes()
+                records[name] = {"bytes": len(raw), "sha256": sha256(raw).hexdigest(),
+                                 "mode": stat.S_IMODE(path.stat().st_mode)}
+            return records
+
+        def native(installed, arguments, label):
+            remaining = deadline - time.monotonic()
+            self.assertGreater(remaining, 0, "original native-default deadline reached")
+            row = qualification.capture(case / "post-build-native", label,
+                [installed / "bin/hia", *arguments], native=True,
+                timeout=min(60, remaining))
+            return {key: row[key] for key in ("returncode", "stdout", "stderr")}
+
+        hidden = case / "unavailable-checkout"
         try:
-            command([packaging_python, "-B", "-m", "pip", "wheel", "--no-cache-dir", "--no-deps",
-                     "--no-index", "--no-build-isolation", "--wheel-dir", str(wheels), str(source)], "wheel-build")
-            wheel, = wheels.glob("*.whl")
-            with zipfile.ZipFile(wheel) as archive:
-                members = archive.namelist()
-                for name, resource in required.items():
-                    self.assertEqual(archive.read("hepta/_data/" + resource), SOURCES[name].read_bytes())
-                self.assertFalse(any(name.startswith(("tools/", "examples/")) for name in members))
-            command([packaging_python, "-B", "-m", "pip", "install", "--no-cache-dir", "--no-deps",
-                     "--no-index", "--target", str(installed), str(wheel)], "wheel-install")
-            script = case / "installed-control.py"
-            script.write_text(child)
-            env = environment({"PATH": "", "PYTHONPATH": ""})
-            result = command([sys.executable, "-I", "-S", "-B", str(script), str(installed),
-                              str(manifest), str(inputs)], "installed-execution", env=env)
-            observed = json.loads(result.stdout)
-            (case / "installed-execution.json").write_text(json.dumps(observed, sort_keys=True, indent=2) + "\n")
-            self.assertEqual(observed["schema"], "hepta.hia.cli-installed-execution.v1")
-            self.assertEqual(observed["status"], "PASS_INSTALLED_NATIVE_CLI_CONTROL")
-            self.assertEqual(observed["source_sha256"], source_hashes)
-            self.assertEqual(len(observed["refusals"]), 9)
-            self.assertTrue(observed["isolated_without_site"])
-            self.assertTrue(observed["empty_PATH"])
-            self.assertTrue(all(observed["native_returns"].values()))
-            self.assertFalse(any(observed["forbidden_entries"].values()))
-            report.update(status="PASS_INSTALLED_NATIVE_CLI_CONTROL",
-                          wheel={"path": str(wheel), "bytes": wheel.stat().st_size,
-                                 "sha256": sha256(wheel.read_bytes()).hexdigest()},
-                          installed_execution=observed)
+            output = case / "native-default"
+            command([packaging_python, "-B",
+                     str(source / "tools/qualify_hia_native_default_distribution.py"),
+                     "--source", str(source), "--output", str(output),
+                     "--build-default", "--reuse-cold-for-false"], "default-wheel-build-and-install")
+            actual = json.loads((output / "result.json").read_bytes())
+            self.assertIs(actual["passed"], True)
+            self.assertEqual(actual["source_head"], fixture.head)
+            self.assertEqual(actual["public_default_calls"], 2)
+            self.assertEqual(actual["actual_native_builds"], 2)
+            self.assertIs(actual["reference_build_called"], False)
+            self.assertIs(actual["terminal_source_unchanged"], True)
+            self.assertEqual([row["name"] for row in actual["cases"]],
+                             ["omitted", "explicit-false"])
+            example = "examples/hia_bootstrap/native_wheel_request.hepta"
+            sample = case / "input.hepta"
+            raw = (source / example).read_bytes()
+            self.assertEqual(sha256(raw).hexdigest(), fixture.files[example]["sha256"])
+            sample.write_bytes(raw)
+            calls = (("help", ["--help"]), ("version", ["--version"]),
+                     ("capabilities", ["capabilities"]), ("catalog", ["catalog"]),
+                     ("bad-command", ["missing-action"]),
+                     ("check-assembly", ["check-assembly", str(sample)]),
+                     ("import-assembly", ["import-assembly", str(sample)]))
+            installations = []
+            for row in actual["cases"]:
+                gate = row["artifact_gate"]
+                self.assertIs(gate["passed"], True)
+                self.assertEqual(gate["original_cli_cases"], 7)
+                self.assertIs(gate["all_installed_native_members_identical"], True)
+                self.assertIs(gate["no_hosted_runtime_files"], True)
+                self.assertIs(gate["terminal_inputs_unchanged"], True)
+                wheel, = (output / row["name"] / "wheels").glob("*.whl")
+                archive = verify_native_wheel(wheel, required_profile="collection")
+                self.assertEqual(archive["wheel"], gate["archive"]["wheel"])
+                installed = output / row["name"] / "artifact-gate/installed"
+                self.assertTrue((installed / "bin/hia").read_bytes().startswith(b"\x7fELF"))
+                before = inventory(installed)
+                expected = {name: native(installed, argv, row["name"] + "-before-" + name)
+                            for name, argv in calls}
+                self.assertEqual(expected["version"]["returncode"], 0)
+                self.assertEqual(expected["version"]["stdout"],
+                                 qualification.pin(b"hia 0.3.0\n"))
+                installations.append((row["name"], installed, before, expected))
+            # Only this test's private checkout is moved. The selected original
+            # committed source and other qualifications are never renamed.
+            source.rename(hidden)
+            self.assertFalse(source.exists())
+            for profile, installed, before, expected in installations:
+                for name, argv in calls:
+                    observed = native(installed, argv, profile + "-without-checkout-" + name)
+                    self.assertEqual(observed, expected[name], (profile, name))
+                    report["post_checkout_removal"].append(
+                        {"profile": profile, "case": name, "exact_result": observed})
+                member = installed / "bin/hia-catalog"
+                original, mode = member.read_bytes(), stat.S_IMODE(member.stat().st_mode)
+                try:
+                    member.chmod(mode | 0o200)
+                    member.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+                    member.chmod(mode)
+                    changed = native(installed, ["catalog"], profile + "-changed-catalog")
+                    self.assertNotEqual(changed["returncode"], 0)
+                    self.assertEqual(changed["stdout"], qualification.pin(b""))
+                    self.assertEqual(changed["stderr"], qualification.pin(b""))
+                    member.chmod(mode | 0o200)
+                    member.write_bytes(original)
+                    member.chmod(0o777)
+                    writable = native(installed, ["catalog"], profile + "-writable-catalog")
+                    self.assertNotEqual(writable["returncode"], 0)
+                    self.assertEqual(writable["stdout"], qualification.pin(b""))
+                    self.assertEqual(writable["stderr"], qualification.pin(b""))
+                    report["refusals"].append({"profile": profile, "changed": changed,
+                                               "writable": writable})
+                finally:
+                    member.chmod(mode | 0o200)
+                    member.write_bytes(original)
+                    member.chmod(mode)
+                self.assertEqual(native(installed, ["catalog"], profile + "-restored-catalog"),
+                                 expected["catalog"])
+                self.assertEqual(inventory(installed), before)
+            hidden.rename(source)
+            fixture.verify()
+            self.assertLess(time.monotonic(), deadline)
+            report.update(status="PASS_INSTALLED_NATIVE_DEFAULT_CONTROL",
+                          public_default_calls=actual["public_default_calls"],
+                          actual_native_builds=actual["actual_native_builds"],
+                          original_default_report_sha256=sha256((output / "result.json").read_bytes()).hexdigest(),
+                          no_python_console_or_companion=True,
+                          complete_installed_bytes_restored=True,
+                          private_checkout_unavailable_during_native_calls=True,
+                          selected_committed_source_unchanged=True)
             self.observations.append({"test": self.id(), "installed_report": str(case / "report.json"),
-                                      "native_returns": observed["native_returns"],
-                                      "refusal_cases": [row["case"] for row in observed["refusals"]]})
+                                      "profile": report["scope"], "public_default_calls": 2})
         except BaseException as error:
             report.update(error_type=type(error).__name__, error=str(error))
             raise
         finally:
-            report["source_sha256_after"] = {name: sha256(path.read_bytes()).hexdigest()
-                                             for name, path in SOURCES.items()}
-            report["original_sources_preserved"] = report["source_sha256_after"] == source_hashes
-            if not report["original_sources_preserved"]:
-                report["status"] = "HOLD"
+            if hidden.exists() and not source.exists():
+                hidden.rename(source)
             (case / "report.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
-        self.assertTrue(report["original_sources_preserved"])
 
 
 def _q(buffer, offset):

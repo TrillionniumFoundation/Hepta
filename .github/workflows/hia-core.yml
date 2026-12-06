@@ -2902,11 +2902,41 @@ jobs:
         env:
           HEPTA_HIA_WORKER_REPORT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_WORKER_REPORT_FIXTURE_EVIDENCE: ${{ runner.temp }}/worker-report-fixture
+      - name: Complete committed-source fixture controls for native CLI installation
+        run: python -B -m unittest -v tests.test_hia_cli_installed_source_fixture
+      - name: Verify explicit current native source compiler binding
+        run: python -B -m unittest -v tests.test_hia_native_source_compiler_binding
+      - name: Capture complete committed source for native CLI installation
+        id: cli_installed_source
+        env:
+          EXPECTED_SOURCE_HEAD: ${{ github.sha }}
+        run: |
+          python -B - <<'PY'
+          import hashlib, os, subprocess
+          from pathlib import Path
+          from tests.hia_cli_installed_source_fixture import capture_committed_source
+          root = Path.cwd()
+          head = os.environ["EXPECTED_SOURCE_HEAD"]
+          tree = subprocess.check_output(
+              ["/usr/bin/git", "--no-replace-objects", "rev-parse", head + "^{tree}"],
+              cwd=root, text=True).strip()
+          output = Path(os.environ["RUNNER_TEMP"]) / "hia-cli-source-input"
+          output.mkdir(mode=0o700)
+          receipt = output / "complete-source.json"
+          selected = capture_committed_source(root, head, tree, receipt)
+          raw = receipt.read_bytes()
+          assert selected == {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
+              stream.write("capture=" + str(receipt) + "\n")
+              stream.write("sha256=" + selected["sha256"] + "\n")
+          PY
       - name: Native fifteen-action CLI current selfhost routing and installed resources
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_cli_native
         env:
           HEPTA_HIA_CLI_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_CLI_FIXTURE_EVIDENCE: ${{ runner.temp }}/hia-cli-native
+          HEPTA_HIA_CLI_INSTALLED_SOURCE_CAPTURE: ${{ steps.cli_installed_source.outputs.capture }}
+          HEPTA_HIA_CLI_INSTALLED_SOURCE_CAPTURE_SHA256: ${{ steps.cli_installed_source.outputs.sha256 }}
       - name: Native Core module graph and actual workspace projects
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_module_graph_native
         env:
@@ -3456,6 +3486,7 @@ jobs:
             ${{ runner.temp }}/execution-observation-fixture/
             ${{ runner.temp }}/hia-candidate-budget/
             ${{ runner.temp }}/hia-cli-native/
+            ${{ runner.temp }}/hia-cli-source-input/
             ${{ runner.temp }}/hia-cold.native-cold/
             ${{ runner.temp }}/hia-cold.native-cold.observer/
             ${{ runner.temp }}/hia-cold.generations.json

@@ -228,8 +228,8 @@ def build_recipe():
     pin(r, frozen, {"bytes": len(raw), "sha256": sha256(raw).hexdigest()})
     r.publish(PUBLISHED[3], frozen, sha256(raw).hexdigest())
     resources = sorted(({proof_source_path(path) for path in record["source_files"]} - set(paths)) | {RECEIPT})
-    bind_checked_kit_body(r, r.small_builder, record["kits"]["small"])
-    bind_checked_kit_body(r, r.wide_builder, record["kits"]["wide"])
+    # pin_current_kit already retains each full extent and exact frozen prefix.
+    # Applying the generic body framing again would duplicate that operation.
     assert tuple(r.published) == PUBLISHED
     assert len(r.nodes) <= 8192 and r.next_handle <= 2049
     assert len(r.binary()) <= 1048576

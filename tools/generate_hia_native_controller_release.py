@@ -31,6 +31,9 @@ DELIVERY_WIRE = b'HIANCD01'
 DELIVERY_OK = b'HIAOKD01'
 
 
+SOURCE_COMPILER_BINDING_PROFILE = 'native-source-builder-affc4abc-v2'
+
+
 def current_source_compiler(historical):
     """Bind the executing source builder without rewriting a frozen receipt.
 
@@ -38,7 +41,11 @@ def current_source_compiler(historical):
     current cold chain reconstructs the same B3 compiler inside the current
     source-builder capsule. Release DAGs still check every original source,
     compiled module, wrapper and published product against the frozen receipt.
-    This separate identity binds their executing tool to that current capsule.
+    Profile v2 binds the actual D source-builder capsule recorded in
+    docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json. Its old profile and all
+    complete original recipes remain available as predecessor evidence.
+    Only the executing tool's length and SHA256 change; every source, module,
+    wrapper and product assertion remains byte-for-byte in the retained DAG.
     Unknown historical construction identities require a new qualification.
     """
     previous = {
@@ -48,8 +55,8 @@ def current_source_compiler(historical):
     if {key: historical.get(key) for key in previous} != previous:
         raise ValueError('unqualified source-compiler construction identity')
     return {
-        'bytes': 814475,
-        'sha256': 'd3f6ad17b19c179fa799e80d0220e2c20cfe17af2a007b40dd04c16219818073',
+        'bytes': 818691,
+        'sha256': 'affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb',
     }
 
 
