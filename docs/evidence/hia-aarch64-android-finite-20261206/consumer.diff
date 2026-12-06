@@ -1,0 +1,20 @@
+--- v1
++++ v2
+@@ -12,7 +12,7 @@
+ ADB='/usr/bin/adb'
+ ADB_PIN={'bytes':716968,'sha256':'05a1a4435e436230931acd8737fd68f31542d652731d3ca8c464cab7a42be226'}
+ DENOMINATORS={'scenarios':34,'positive_calls':354,'trap_processes':25,'negative_controls':2}
+-DEVICE_ROOT='/data/local/tmp/hia-cfc999-a64-native-finite-v1'
++DEVICE_ROOT='/data/local/tmp/hia-cfc999-a64-native-finite-v2'
+ DEVICE_REPORT={'bytes':68495,'sha256':'a9fd3451287de69d2889c36a7a07449ec45d14bd5d4d9eed85f60163886ead9b'}
+ PREPARED={'bytes':55461,'sha256':'a08f2a6e8970b9736c7180e5b2543fc869ca4102119704f3271aa6c4326c0ac2'}
+ 
+@@ -195,7 +195,7 @@
+             return raw
+         before=device_hashes('device-all-images-before')
+         for s,path in zip(specs,paths):
+-            r=command('execute-'+s['name'],['exec-out','/system/bin/toybox','timeout','-s','KILL','25',path],seconds=30,effect=True)
++            r=command('execute-'+s['name'],['shell','-T','/system/bin/toybox','timeout','-s','KILL','25',path],seconds=30,effect=True)
+             require(not r.raw_stderr,'finite application emitted stderr')
+             observed=parse_output(s,r.raw_stdout,r.returncode)
+             report['results'].append(dict(observed,name=s['name'],actual_status=r.returncode,
