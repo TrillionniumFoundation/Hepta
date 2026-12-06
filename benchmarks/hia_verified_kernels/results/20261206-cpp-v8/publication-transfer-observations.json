@@ -1,0 +1,222 @@
+{
+  "schema": "hia.cpp-v8.publication-transfer-observations.v1",
+  "scope": "post-campaign data transport; not a native measurement retry",
+  "aggregate": {
+    "bytes": 4921644,
+    "sha256": "32fe18662c8bef71c9c670f8f8c19abfde61a49aaeb9e54f187a1e397a3b9ebf",
+    "all_ten_parts_matched_remote_sha256": true,
+    "aggregate_sha256_matched": true,
+    "relay_sha256_matched": true
+  },
+  "relay_request": {
+    "host": "main",
+    "executable": "/usr/bin/python3",
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "import hashlib,json,pathlib,subprocess,time\nroot=pathlib.Path(\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1\");root.mkdir(mode=0o700)\np=root/\"full-evidence.tar.xz\";began=time.monotonic()\nargv=[\"/usr/bin/ssh\",\"-o\",\"BatchMode=yes\",\"-o\",\"StrictHostKeyChecking=yes\",\"ai395-lan\",\"/bin/cat\",\"/home/qq/hia-cfc999-direct-cpp-v8-20261206-v1/full-publication-evidence-xz-v1/full-evidence.tar.xz\"]\nwith p.open(\"xb\")as out:\n proc=subprocess.run(argv,stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.PIPE,timeout=60)\n(root/\"ssh.stderr\").write_bytes(proc.stderr)\nb=p.read_bytes();passed=proc.returncode==0 and len(b)==4921644 and hashlib.sha256(b).hexdigest()==\"32fe18662c8bef71c9c670f8f8c19abfde61a49aaeb9e54f187a1e397a3b9ebf\"\nparts=[]\nif passed:\n for i,q in enumerate(range(0,len(b),524280)):\n  raw=b[q:q+524280];f=root/(\"full-evidence.tar.xz.part%03d\"%i);f.write_bytes(raw);parts.append({\"path\":str(f),\"bytes\":len(raw),\"sha256\":hashlib.sha256(raw).hexdigest()})\nreport={\"schema\":\"hia.cpp-v8.exact-publication-relay.v1\",\"argv\":argv,\"returncode\":proc.returncode,\"stderr\":proc.stderr.decode(\"utf-8\",\"replace\"),\"bytes\":len(b),\"sha256\":hashlib.sha256(b).hexdigest(),\"passed\":passed,\"parts\":parts,\"wall_seconds\":time.monotonic()-began}\n(root/\"REPORT.json\").write_text(json.dumps(report,sort_keys=True,indent=2)+\"\\n\");print(json.dumps(report));raise SystemExit(0 if passed else 1)\n"
+    ],
+    "idempotency_key": "hia-cfc999-live-cpp-v8-exact-publication-main-relay-20261206-v1",
+    "timeout_seconds": 90
+  },
+  "relay_original_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job_id\": \"1a249e4f8c0-e37d-12ee5\",\n  \"stderr\": {\n    \"bytes_hex\": \"\",\n    \"eof\": true,\n    \"next_offset\": 0,\n    \"offset\": 0,\n    \"size\": 0,\n    \"text\": \"\"\n  },\n  \"stdout\": {\n    \"bytes_hex\": \"7b22736368656d61223a20226869612e6370702d76382e65786163742d7075626c69636174696f6e2d72656c61792e7631222c202261726776223a205b222f7573722f62696e2f737368222c20222d6f222c202242617463684d6f64653d796573222c20222d6f222c2022537472696374486f73744b6579436865636b696e673d796573222c202261693339352d6c616e222c20222f62696e2f636174222c20222f686f6d652f71712f6869612d6366633939392d6469726563742d6370702d76382d32303236313230362d76312f66756c6c2d7075626c69636174696f6e2d65766964656e63652d787a2d76312f66756c6c2d65766964656e63652e7461722e787a225d2c202272657475726e636f6465223a20302c2022737464657272223a2022222c20226279746573223a20343932313634342c2022736861323536223a202233326665313836363263386265663731633963363730663866386331396162666465363161343961616562396535346631383761316533393761336239656266222c2022706173736564223a20747275652c20227061727473223a205b7b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303030222c20226279746573223a203532343238302c2022736861323536223a202266633131343939336132383864326332323030376432616331383038656535383830663835643735666234623833313063373239316665623635653864366536227d2c207b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303031222c20226279746573223a203532343238302c2022736861323536223a202262383164613361396136633963376162626630623938623239313834613339323861316531633734666434383761343138313230373638626138613130343137227d2c207b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303032222c20226279746573223a203532343238302c2022736861323536223a202261393532623932363062656631353330616232393561646163343464303761656333663565663666323666343366636433633734363361343435383735656231227d2c207b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303033222c20226279746573223a203532343238302c2022736861323536223a202230613864303839646137616539663238636662656231616335326466366164386330373132646461626436643736353566313238376263323962613364336138227d2c207b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303034222c20226279746573223a203532343238302c2022736861323536223a202237333430656463346266616535306561303338653532373565323435613866333663653631363864333564303466653961306338396365333962313061366362227d2c207b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303035222c20226279746573223a203532343238302c2022736861323536223a202234316530613730383335353666343762306539613666363664623965313133393232373261373336356561323166383934306237343035633236343063626362227d2c207b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303036222c20226279746573223a203532343238302c2022736861323536223a202234306635393133646136343264373234663733306566396234633766656564363761353231376131613033636365653233636433373537376561373930323530227d2c207b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303037222c20226279746573223a203532343238302c2022736861323536223a202235356636363133306363333561336136633538313061313133316230373432633063663139316438373634396364346238343364353132373138363530376437227d2c207b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303038222c20226279746573223a203532343238302c2022736861323536223a202266623364656539613531383063303239393564663066386231656232643262623963323233633732646666626265373034333336613937313063633465386162227d2c207b2270617468223a20222f55736572732f7169616e71692f6869612d6366633939392d6370702d76382d7075626c69636174696f6e2d72656c61792d32303236313230362d76312f66756c6c2d65766964656e63652e7461722e787a2e70617274303039222c20226279746573223a203230333132342c2022736861323536223a202237376432353961316238656261643531653531396532353137663737623366303632323332393534636561643363306638306635346434643766656332333434227d5d2c202277616c6c5f7365636f6e6473223a20302e3238383836373931377d0a\",\n    \"eof\": true,\n    \"next_offset\": 2436,\n    \"offset\": 0,\n    \"size\": 2436,\n    \"text\": \"{\\\"schema\\\": \\\"hia.cpp-v8.exact-publication-relay.v1\\\", \\\"argv\\\": [\\\"/usr/bin/ssh\\\", \\\"-o\\\", \\\"BatchMode=yes\\\", \\\"-o\\\", \\\"StrictHostKeyChecking=yes\\\", \\\"ai395-lan\\\", \\\"/bin/cat\\\", \\\"/home/qq/hia-cfc999-direct-cpp-v8-20261206-v1/full-publication-evidence-xz-v1/full-evidence.tar.xz\\\"], \\\"returncode\\\": 0, \\\"stderr\\\": \\\"\\\", \\\"bytes\\\": 4921644, \\\"sha256\\\": \\\"32fe18662c8bef71c9c670f8f8c19abfde61a49aaeb9e54f187a1e397a3b9ebf\\\", \\\"passed\\\": true, \\\"parts\\\": [{\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part000\\\", \\\"bytes\\\": 524280, \\\"sha256\\\": \\\"fc114993a288d2c22007d2ac1808ee5880f85d75fb4b8310c7291feb65e8d6e6\\\"}, {\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part001\\\", \\\"bytes\\\": 524280, \\\"sha256\\\": \\\"b81da3a9a6c9c7abbf0b98b29184a3928a1e1c74fd487a418120768ba8a10417\\\"}, {\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part002\\\", \\\"bytes\\\": 524280, \\\"sha256\\\": \\\"a952b9260bef1530ab295adac44d07aec3f5ef6f26f43fcd3c7463a445875eb1\\\"}, {\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part003\\\", \\\"bytes\\\": 524280, \\\"sha256\\\": \\\"0a8d089da7ae9f28cfbeb1ac52df6ad8c0712ddabd6d7655f1287bc29ba3d3a8\\\"}, {\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part004\\\", \\\"bytes\\\": 524280, \\\"sha256\\\": \\\"7340edc4bfae50ea038e5275e245a8f36ce6168d35d04fe9a0c89ce39b10a6cb\\\"}, {\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part005\\\", \\\"bytes\\\": 524280, \\\"sha256\\\": \\\"41e0a7083556f47b0e9a6f66db9e11392272a7365ea21f8940b7405c2640cbcb\\\"}, {\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part006\\\", \\\"bytes\\\": 524280, \\\"sha256\\\": \\\"40f5913da642d724f730ef9b4c7feed67a5217a1a03ccee23cd37577ea790250\\\"}, {\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part007\\\", \\\"bytes\\\": 524280, \\\"sha256\\\": \\\"55f66130cc35a3a6c5810a1131b0742c0cf191d87649cd4b843d5127186507d7\\\"}, {\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part008\\\", \\\"bytes\\\": 524280, \\\"sha256\\\": \\\"fb3dee9a5180c02995df0f8b1eb2d2bb9c223c72dffbbe704336a9710cc4e8ab\\\"}, {\\\"path\\\": \\\"/Users/qianqi/hia-cfc999-cpp-v8-publication-relay-20261206-v1/full-evidence.tar.xz.part009\\\", \\\"bytes\\\": 203124, \\\"sha256\\\": \\\"77d259a1b8ebad51e519e2517f77b3f062232954cead3c0f80f54d4d7fec2344\\\"}], \\\"wall_seconds\\\": 0.288867917}\\n\"\n  }\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "failed_readonly_observations": [
+    {
+      "key": "hiaResumeCppPartChunk:0:262140:failed-original",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "McpServerError: Connection failed."
+          }
+        ],
+        "structuredContent": {
+          "error": "McpServerError: Connection failed.",
+          "error_code": "UNAVAILABLE",
+          "error_data": {
+            "type": "mcp_network_error",
+            "code": "network_error",
+            "message": "Connection failed.",
+            "url": "https://tunnel-service.gateway.unified-0.internal.api.openai.org/v1/mcp/tunnel_6aeeaa5f7b488191a6466ca467418530"
+          }
+        },
+        "isError": true
+      }
+    },
+    {
+      "key": "hiaResumeCppPartChunk:0:327675:failed-original",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\nConnection closed by 10.77.0.2 port 22"
+          }
+        ],
+        "structuredContent": {
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    },
+    {
+      "key": "hiaResumeCppPartChunk:0:393210:failed-original",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "McpServerError: Connection failed."
+          }
+        ],
+        "structuredContent": {
+          "error": "McpServerError: Connection failed.",
+          "error_code": "UNAVAILABLE",
+          "error_data": {
+            "type": "mcp_network_error",
+            "code": "network_error",
+            "message": "Connection failed.",
+            "url": "https://tunnel-service.gateway.unified-0.internal.api.openai.org/v1/mcp/tunnel_6aeeaa5f7b488191a6466ca467418530"
+          }
+        },
+        "isError": true
+      }
+    },
+    {
+      "key": "hiaResumeCppPartChunk:0:458745:failed-original",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "McpServerError: Connection failed."
+          }
+        ],
+        "structuredContent": {
+          "error": "McpServerError: Connection failed.",
+          "error_code": "UNAVAILABLE",
+          "error_data": {
+            "type": "mcp_network_error",
+            "code": "network_error",
+            "message": "Connection failed.",
+            "url": "https://tunnel-service.gateway.unified-0.internal.api.openai.org/v1/mcp/tunnel_6aeeaa5f7b488191a6466ca467418530"
+          }
+        },
+        "isError": true
+      }
+    },
+    {
+      "key": "hiaResumeCppPartChunk:1:65535",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\n{\"attempts\": [{\"address\": \"10.77.0.2\", \"check_ssh_banner\": true, \"elapsed_ms\": 879.303, \"errno\": null, \"error\": \"SSH banner deadline exceeded\", \"interface\": \"bridge0\", \"interface_bound\": true, \"interface_policy\": \"required\", \"port\": 22, \"source\": \"10.77.0.3\", \"status\": \"failed\", \"timeout\": 0.85, \"transport\": \"usb4\"}, {\"address\": \"192.168.0.11\", \"check_ssh_banner\": true, \"elapsed_ms\": 1258.085, \"errno\": null, \"error\": \"SSH banner deadline exceeded\", \"interface\": \"en0\", \"interface_bound\": true, \"interface_policy\": \"required\", \"port\": 22, \"source\": \"192.168.0.12\", \"status\": \"failed\", \"timeout\": 1.2, \"transport\": \"wifi\"}, {\"address\": \"192.168.0.5\", \"check_ssh_banner\": true, \"elapsed_ms\": 1296.875, \"errno\": null, \"error\": \"SSH banner deadline exceeded\", \"interface\": \"en0\", \"interface_bound\": true, \"interface_policy\": \"required\", \"port\": 22, \"source\": \"192.168.0.12\", \"status\": \"failed\", \"timeout\": 1.2, \"transport\": \"wifi\"}], \"elapsed_ms\": 3434.324, \"error\": \"no eligible reachable endpoint\", \"peer\": \"ai395\", \"selected\": null}\nmm_receive_fd: recvmsg: expected received 1 got 0\r\nproxy dialer did not pass back a connection"
+          }
+        ],
+        "structuredContent": {
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    },
+    {
+      "key": "hiaResumeCppPartChunk:1:65535:failed-original",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\nConnection closed by 10.77.0.2 port 22"
+          }
+        ],
+        "structuredContent": {
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    },
+    {
+      "key": "hiaResumeCppPartChunk:1:131070",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "McpServerError: Connection failed."
+          }
+        ],
+        "structuredContent": {
+          "error": "McpServerError: Connection failed.",
+          "error_code": "UNAVAILABLE",
+          "error_data": {
+            "type": "mcp_network_error",
+            "code": "network_error",
+            "message": "Connection failed.",
+            "url": "https://tunnel-service.gateway.unified-0.internal.api.openai.org/v1/mcp/tunnel_6aeeaa5f7b488191a6466ca467418530"
+          }
+        },
+        "isError": true
+      }
+    },
+    {
+      "key": "hiaResumeCppPartChunk:1:196605",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "McpServerError: Connection failed."
+          }
+        ],
+        "structuredContent": {
+          "error": "McpServerError: Connection failed.",
+          "error_code": "UNAVAILABLE",
+          "error_data": {
+            "type": "mcp_network_error",
+            "code": "network_error",
+            "message": "Connection failed.",
+            "url": "https://tunnel-service.gateway.unified-0.internal.api.openai.org/v1/mcp/tunnel_6aeeaa5f7b488191a6466ca467418530"
+          }
+        },
+        "isError": true
+      }
+    },
+    {
+      "key": "hiaResumeCppPartChunk:2:0",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\n{\"attempts\": [{\"address\": \"10.77.0.2\", \"check_ssh_banner\": true, \"elapsed_ms\": 864.194, \"errno\": null, \"error\": \"SSH banner deadline exceeded\", \"interface\": \"bridge0\", \"interface_bound\": true, \"interface_policy\": \"required\", \"port\": 22, \"source\": \"10.77.0.3\", \"status\": \"failed\", \"timeout\": 0.85, \"transport\": \"usb4\"}, {\"address\": \"192.168.0.11\", \"check_ssh_banner\": true, \"elapsed_ms\": 1287.881, \"errno\": null, \"error\": \"SSH banner deadline exceeded\", \"interface\": \"en0\", \"interface_bound\": true, \"interface_policy\": \"required\", \"port\": 22, \"source\": \"192.168.0.12\", \"status\": \"failed\", \"timeout\": 1.2, \"transport\": \"wifi\"}, {\"address\": \"192.168.0.5\", \"check_ssh_banner\": true, \"elapsed_ms\": 1286.744, \"errno\": null, \"error\": \"SSH banner deadline exceeded\", \"interface\": \"en0\", \"interface_bound\": true, \"interface_policy\": \"required\", \"port\": 22, \"source\": \"192.168.0.12\", \"status\": \"failed\", \"timeout\": 1.2, \"transport\": \"wifi\"}], \"elapsed_ms\": 3438.899, \"error\": \"no eligible reachable endpoint\", \"peer\": \"ai395\", \"selected\": null}\nmm_receive_fd: recvmsg: expected received 1 got 0\r\nproxy dialer did not pass back a connection"
+          }
+        ],
+        "structuredContent": {
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    },
+    {
+      "key": "hiaResumeCppPartChunk:2:0:failed-original",
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\nConnection closed by 10.77.0.2 port 22"
+          }
+        ],
+        "structuredContent": {
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    }
+  ],
+  "experimental_operations_replayed": false,
+  "unmetered_operator_cost": "unknown; not zero"
+}
