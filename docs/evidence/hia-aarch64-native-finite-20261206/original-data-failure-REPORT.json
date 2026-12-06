@@ -1,0 +1,135 @@
+{
+  "automatic_retries": 0,
+  "budget_seconds": 300,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hepta-hia-common-cfc999-verified6-D2-e108c77-20261206-v1/verified-workflow/Hepta",
+        "rev-parse",
+        "HEAD"
+      ],
+      "elapsed_seconds": 0.003996308005298488,
+      "label": "provider-head",
+      "leader_reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "mode": 384,
+        "sha256": "190145fa9cf13443981d03470e12fe4b68f43ad16e10c8aa20f6d716ad34fdfa"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hepta-hia-common-cfc999-verified6-D2-e108c77-20261206-v1/verified-workflow/Hepta",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "elapsed_seconds": 0.0013475349987857044,
+      "label": "provider-tree",
+      "leader_reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "mode": 384,
+        "sha256": "08f0d2bb2d462a32a6783da168c645d0df83b7a8406e29e660e6c7c22b34d15b"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hepta-hia-common-cfc999-verified6-D2-e108c77-20261206-v1/verified-workflow/Hepta",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "elapsed_seconds": 0.03154714498668909,
+      "label": "provider-tracked-status",
+      "leader_reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hepta-hia-common-cfc999-verified6-D2-e108c77-20261206-v1/verified-workflow/Hepta",
+        "ls-tree",
+        "-r",
+        "--name-only",
+        "-z",
+        "e108c77b530e675364b7f11319d86b83ade7bfec"
+      ],
+      "elapsed_seconds": 0.01556195599550847,
+      "label": "provider-source-names",
+      "leader_reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 455697,
+        "mode": 384,
+        "sha256": "4ab1c04f65b6222a504f689902545b2616d49a59fe4edcdeaef9bd403c0cb041"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/cp",
+        "-a",
+        "--reflink=auto",
+        "/home/qian-qi/hepta-hia-common-cfc999-verified6-D2-e108c77-20261206-v1/verified-workflow/Hepta",
+        "/home/qian-qi/hia-cfc999-a64-ROG-v6-input-v1/source"
+      ],
+      "elapsed_seconds": 0.9153349590051221,
+      "label": "copy-exact-D2-source",
+      "leader_reaped": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "elapsed_seconds_before_terminal_write": 1.0341775489941938,
+  "exception": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-cfc999-a64-ROG-input-data-owner-v2.py\", line 154, in <module>\n    assert (source / '.git').is_dir() and not (source / '.git').is_symlink()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "native_compiler_invocations": 0,
+  "passed": false,
+  "qualification_claim": false,
+  "schema": "hia.a64.ROG.input-data-preparation.v1"
+}

@@ -1,0 +1,16 @@
+{
+  "host": "rog",
+  "executable": "/usr/bin/python3.12",
+  "args": [
+    "-I",
+    "-B",
+    "-u",
+    "-c",
+    "import hashlib,json,os,stat\nidentity=lambda t:(t.st_dev,t.st_ino,t.st_mode,t.st_uid,t.st_gid,t.st_nlink,t.st_size,t.st_mtime_ns,t.st_ctime_ns)\ndef read(p,n,h):\n f=os.open(p,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK)\n with os.fdopen(f,'rb') as s:\n  a=os.fstat(s.fileno());b=s.read(n+1);c=os.fstat(s.fileno())\n assert stat.S_ISREG(a.st_mode) and a.st_nlink==1 and len(b)==n and identity(a)==identity(c)==identity(os.stat(p,follow_symlinks=False)) and hashlib.sha256(b).hexdigest()==h\n return b\nr=json.loads(read('/home/qian-qi/hia-cfc999-a64-ROG-v6-input-v2/REPORT.json',13003,'a6fa5a7ae1dd117386c3f34a3f82787d4d7d9c697e11ca1bffa0ef47dccc6956'))\nassert r['passed'] is True and r['qualification_claim'] is False and r['native_compiler_invocations']==0\nassert r['v6_source_copy']=={'files':8969,'bytes':591743879,'sha256':'63a35bd75c4ae014b46c4a58092c8c3bc727b5db4ed7e2a2f1cd56425853728b'}\np='/home/qian-qi/hia-cfc999-a64-native-finite-full-owner-rog-v2.py'\nb=read(p,68502,'4119ccf1d9fcf6ed3548ab0313b4cf68388509a9688bc0ba4c9188219d75e65c')\nexec(compile(b,p,'exec'),{'__name__':'__main__','__file__':p})\n"
+  ],
+  "idempotency_key": "hia-cfc999-live-a64-native-finite-full-rog-v2-20261206",
+  "timeout_seconds": 620,
+  "cpu_quota_percent": 200,
+  "memory_max_bytes": 2147483648,
+  "nice": 5
+}

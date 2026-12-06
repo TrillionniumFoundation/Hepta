@@ -1,0 +1,257 @@
+"""Copy exact frozen A64 development inputs; execute no qualification or Core."""
+import hashlib
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import shutil
+import signal
+import stat
+import subprocess
+import tarfile
+import time
+import traceback
+
+ROOT = Path('/home/qian-qi/hia-cfc999-a64-ROG-v6-input-v2')
+ARCHIVE = Path('/home/qian-qi/hia-cfc999-a64-ROG-v6-input-data-v1.tar.xz')
+PROVIDER = Path('/home/qian-qi/hepta-hia-common-cfc999-verified6-D2-e108c77-20261206-v1/verified-workflow/Hepta')
+QUALIFIED_PYTHON = PROVIDER.parent / 'qualification-python/bin/python'
+D2 = 'e108c77b530e675364b7f11319d86b83ade7bfec'
+D2_TREE = 'b1fc58ed414737109340bd1595a925f2dcdec637'
+ARCHIVE_SHA = '093679f4f25df630e112febcc4c1f715dafbaa0fe0695ec84971dfa053b95ccb'
+ROOT.mkdir(mode=0o700)
+BEGAN = time.monotonic()
+DEADLINE = BEGAN + 300
+REPORT = {'schema': 'hia.a64.ROG.input-data-preparation.v1', 'passed': False,
+          'qualification_claim': False, 'native_compiler_invocations': 0,
+          'budget_seconds': 300, 'automatic_retries': 0, 'commands': []}
+ENV = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C.UTF-8', 'PYTHONDONTWRITEBYTECODE': '1',
+       'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null',
+       'GIT_OPTIONAL_LOCKS': '0', 'GIT_NO_LAZY_FETCH': '1', 'TMPDIR': str(ROOT)}
+
+def clock():
+    if time.monotonic() >= DEADLINE:
+        raise TimeoutError('original 300-second data preparation budget expired')
+
+def identity(info):
+    return tuple(getattr(info, field) for field in (
+        'st_dev', 'st_ino', 'st_mode', 'st_uid', 'st_gid', 'st_nlink',
+        'st_size', 'st_mtime_ns', 'st_ctime_ns'))
+
+def file_pin(path, *, single_link=True):
+    clock()
+    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+    h = hashlib.sha256()
+    count = 0
+    with os.fdopen(fd, 'rb') as stream:
+        before = os.fstat(stream.fileno())
+        assert stat.S_ISREG(before.st_mode) and (not single_link or before.st_nlink == 1)
+        while data := stream.read(1 << 20):
+            h.update(data)
+            count += len(data)
+            clock()
+        assert identity(os.fstat(stream.fileno())) == identity(before)
+    assert identity(path.lstat()) == identity(before) and count == before.st_size
+    return {'bytes': count, 'sha256': h.hexdigest(), 'mode': stat.S_IMODE(before.st_mode)}
+
+def run(label, argv, budget=120):
+    clock()
+    started = time.monotonic()
+    remaining = min(budget, DEADLINE - started)
+    print(json.dumps({'event': 'data_command_started', 'label': label,
+                      'budget_seconds': remaining}), flush=True)
+    with (ROOT / (label + '.stdout')).open('xb') as out, (ROOT / (label + '.stderr')).open('xb') as err:
+        child = subprocess.Popen(argv, cwd=ROOT, env=ENV, stdin=subprocess.DEVNULL,
+            stdout=out, stderr=err, start_new_session=True)
+        try:
+            rc = child.wait(timeout=remaining)
+        except BaseException:
+            if child.poll() is None:
+                os.killpg(child.pid, signal.SIGKILL)
+                child.wait(timeout=3)
+            raise
+    row = {'label': label, 'argv': argv, 'returncode': rc,
+           'elapsed_seconds': time.monotonic() - started,
+           'stdout': file_pin(ROOT / (label + '.stdout')),
+           'stderr': file_pin(ROOT / (label + '.stderr')),
+           'leader_reaped': child.returncode is not None}
+    REPORT['commands'].append(row)
+    print(json.dumps({'event': 'data_command_finished', 'label': label,
+                      'returncode': rc, 'elapsed_seconds': row['elapsed_seconds']}), flush=True)
+    assert rc == 0, (label, rc)
+    return (ROOT / (label + '.stdout')).read_bytes()
+
+def unpack(raw):
+    result = {}
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:xz') as archive:
+        for member in archive.getmembers():
+            path = PurePosixPath(member.name)
+            assert path.parts and not path.is_absolute() and '..' not in path.parts
+            assert member.isfile() and 0 <= member.size <= 8 << 20
+            assert member.name not in result
+            data = archive.extractfile(member).read()
+            assert len(data) == member.size
+            result[member.name] = (data, member.mode)
+    return result
+
+def inventory(where, expected):
+    rows = {}
+    for number, (name, want) in enumerate(sorted(expected.items())):
+        if number % 128 == 0:
+            print(json.dumps({'event': 'input_copy_inventory', 'completed': number,
+                              'total': len(expected)}), flush=True)
+        got = file_pin(where / name)
+        assert got == {'bytes': want['bytes'], 'sha256': want['sha256'],
+                       'mode': int(want['git_mode'][-3:], 8)}, name
+        rows[name] = got
+    actual = set()
+    for directory, dirs, files in os.walk(where):
+        dirs[:] = [name for name in dirs if name != '.git']
+        assert all(not (Path(directory) / name).is_symlink() for name in dirs)
+        actual.update((Path(directory) / name).relative_to(where).as_posix() for name in files)
+    assert actual == set(expected), (sorted(actual - set(expected))[:10], sorted(set(expected) - actual)[:10])
+    return {'files': len(rows), 'bytes': sum(x['bytes'] for x in rows.values()),
+            'sha256': hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()).hexdigest()}
+
+def package_inventory(where):
+    rows = {}
+    for path in sorted(where.rglob('*')):
+        if path.is_dir():
+            assert not path.is_symlink()
+        else:
+            assert not path.is_symlink()
+            rows[path.relative_to(where).as_posix()] = file_pin(path)
+    return rows
+
+try:
+    assert shutil.disk_usage(ROOT).free >= 4 << 30
+    archive_pin = file_pin(ARCHIVE)
+    assert archive_pin['bytes'] == 858896 and archive_pin['sha256'] == ARCHIVE_SHA
+    payload = unpack(ARCHIVE.read_bytes())
+    raw_manifest = payload['DATA.json'][0]
+    assert len(raw_manifest) == 6996 and hashlib.sha256(raw_manifest).hexdigest() == '67b3597a9cb885c9c758640425e2f606adf860197eb744c1708acad1c8cd4e4e'
+    manifest = json.loads(raw_manifest)
+    assert set(payload) == set(manifest['files']) | {'DATA.json'}
+    assert len(manifest['files']) == 34
+    for name, want in manifest['files'].items():
+        data, mode = payload[name]
+        assert len(data) == want['bytes'] and hashlib.sha256(data).hexdigest() == want['sha256']
+        assert mode == want['mode']
+        destination = ROOT / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with destination.open('xb') as stream:
+            stream.write(data)
+        destination.chmod(mode)
+    (ROOT / 'DATA.json').write_bytes(raw_manifest)
+    git = ['/usr/bin/git', '--no-replace-objects', '-C', str(PROVIDER)]
+    assert run('provider-head', git + ['rev-parse', 'HEAD']).strip().decode() == D2
+    assert run('provider-tree', git + ['rev-parse', 'HEAD^{tree}']).strip().decode() == D2_TREE
+    assert run('provider-tracked-status', git + ['status', '--porcelain', '--untracked-files=no']).strip() == b''
+    names = run('provider-source-names', git + ['ls-tree', '-r', '--name-only', '-z', D2]).split(b'\0')
+    assert names[-1] == b'' and len(names) - 1 == 8954
+    source = ROOT / 'source'
+    # The qualified checkout may use a Git worktree indirection. Export only
+    # the exact public tracked tree and create an independent writable index;
+    # never inherit or modify its Git administration path.
+    source_archive = ROOT / 'exact-D2-source.tar'
+    run('archive-exact-D2-source', git + ['archive', '--format=tar',
+        '--output=' + str(source_archive), D2], budget=180)
+    source.mkdir(mode=0o700)
+    expected_names = {name.decode('utf-8') for name in names[:-1]}
+    extracted = set()
+    with tarfile.open(source_archive, mode='r:') as archive:
+        for member in archive:
+            clock()
+            relative = PurePosixPath(member.name)
+            assert relative.parts and not relative.is_absolute() and '..' not in relative.parts
+            assert '.git' not in relative.parts
+            destination = source / member.name
+            if member.isdir():
+                destination.mkdir(parents=True, exist_ok=True)
+                continue
+            assert member.isfile() and member.name in expected_names and member.name not in extracted
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with archive.extractfile(member) as incoming, destination.open('xb') as outgoing:
+                count = 0
+                while block := incoming.read(1 << 20):
+                    outgoing.write(block)
+                    count += len(block)
+                    clock()
+            assert count == member.size
+            destination.chmod(0o755 if member.mode & 0o111 else 0o644)
+            extracted.add(member.name)
+    assert extracted == expected_names and len(extracted) == 8954
+    private_git = ['/usr/bin/git', '--no-replace-objects', '-C', str(source)]
+    run('initialize-independent-source-index', private_git + ['init', '--quiet'])
+    run('index-exact-D2-source', private_git + ['add', '-f', '--all'])
+    assert run('independent-D2-tree', private_git + ['write-tree']).strip().decode() == D2_TREE
+    delta = unpack((ROOT / 'source-delta.tar.xz').read_bytes())
+    delta_manifest = json.loads(delta['source-delta-manifest.json'][0])
+    assert set(delta) == set(delta_manifest['files']) | {'source-delta-manifest.json'}
+    assert len(delta_manifest['files']) == 26 and delta_manifest['base_commit'] == D2
+    for name, want in delta_manifest['files'].items():
+        data, mode = delta[name]
+        assert len(data) == want['bytes'] and hashlib.sha256(data).hexdigest() == want['sha256'] and mode == want['mode']
+        path = source / name
+        assert not path.is_symlink()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists():
+            path.chmod(0o600)
+        path.write_bytes(data)
+        path.chmod(mode)
+    expected = json.loads((ROOT / 'candidate-complete-source-inventory.json').read_bytes())
+    assert expected['base_commit'] == D2 and len(expected['files']) == 8969
+    REPORT['v6_source_copy'] = inventory(source, expected['files'])
+    assert REPORT['v6_source_copy'] == {'files': 8969, 'bytes': 591743879,
+        'sha256': '63a35bd75c4ae014b46c4a58092c8c3bc727b5db4ed7e2a2f1cd56425853728b'}
+    query = "import json,pathlib,sys,sysconfig,importlib.metadata,z3;d=importlib.metadata.distribution('z3-solver');print(json.dumps({'python':sys.executable,'version':sys.version_info[:3],'base_prefix':sys.base_prefix,'purelib':sysconfig.get_paths()['purelib'],'z3_package':str(pathlib.Path(z3.__file__).parent),'z3_metadata':str(d._path),'z3_version':d.version}))"
+    qualification = json.loads(run('qualified-python-package-facts', [str(QUALIFIED_PYTHON), '-I', '-B', '-c', query]))
+    assert qualification['version'] == [3, 12, 3] and qualification['z3_version'] == '4.15.4.0'
+    original_python = QUALIFIED_PYTHON.resolve(strict=True)
+    original_python_pin = file_pin(original_python, single_link=False)
+    REPORT['qualified_python_resolved'] = {'entry': str(QUALIFIED_PYTHON), 'resolved': str(original_python), 'pin': original_python_pin}
+    package = Path(qualification['z3_package'])
+    metadata = Path(qualification['z3_metadata'])
+    assert package.parent == metadata.parent == Path(qualification['purelib'])
+    assert package.name == 'z3' and metadata.name == 'z3_solver-4.15.4.0.dist-info'
+    package_before, metadata_before = package_inventory(package), package_inventory(metadata)
+    run('private-Python-copies', [str(original_python), '-I', '-B', '-m', 'venv', '--copies', '--without-pip', str(ROOT / 'python')], budget=45)
+    private_python = ROOT / 'python/bin/python'
+    assert not private_python.is_symlink()
+    private_pin = file_pin(private_python)
+    assert private_pin['bytes'] == original_python_pin['bytes'] and private_pin['sha256'] == original_python_pin['sha256']
+    site = Path(run('private-Python-site', [str(private_python), '-I', '-B', '-c', "import sysconfig;print(sysconfig.get_paths()['purelib'])"]).decode().strip())
+    assert site.is_relative_to(ROOT / 'python')
+    run('copy-exact-qualified-z3', ['/usr/bin/cp', '-a', '--reflink=auto', str(package), str(metadata), str(site)])
+    assert package_inventory(site / package.name) == package_before
+    assert package_inventory(site / metadata.name) == metadata_before
+    assert package_inventory(package) == package_before and package_inventory(metadata) == metadata_before
+    assert file_pin(original_python, single_link=False) == original_python_pin
+    copied = json.loads(run('private-python-package-facts', [str(private_python), '-I', '-B', '-c', query]))
+    assert copied['version'] == qualification['version'] and copied['z3_version'] == qualification['z3_version']
+    package_manifest = {'original_facts': qualification, 'private_facts': copied,
+                        'z3_package': package_before, 'z3_metadata': metadata_before,
+                        'private_python_pin': private_pin}
+    (ROOT / 'python-data-manifest.json').write_text(json.dumps(package_manifest, sort_keys=True, indent=2) + '\n')
+    REPORT['python_data_manifest'] = file_pin(ROOT / 'python-data-manifest.json')
+    assert file_pin(ARCHIVE) == archive_pin
+    assert run('provider-head-after', git + ['rev-parse', 'HEAD']).strip().decode() == D2
+    assert run('provider-tracked-status-after', git + ['status', '--porcelain', '--untracked-files=no']).strip() == b''
+    REPORT.update(passed=True, source_input_provider=str(PROVIDER), source_base=D2,
+                  private_source=str(source), archive=archive_pin,
+                  private_python=str(private_python), private_python_pin=private_pin)
+except BaseException:
+    REPORT['exception'] = traceback.format_exc()
+REPORT['elapsed_seconds_before_terminal_write'] = time.monotonic() - BEGAN
+terminal = ROOT / 'REPORT.json'
+terminal.write_text(json.dumps(REPORT, sort_keys=True, indent=2) + '\n')
+if REPORT['passed']:
+    terminal_pin = file_pin(terminal)
+else:
+    raw = terminal.read_bytes()
+    assert len(raw) < 65536 and time.monotonic() <= DEADLINE + 3
+    terminal_pin = {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+print(json.dumps({'passed': REPORT['passed'], 'qualification_claim': False,
+                  'report': str(terminal), 'pin': terminal_pin,
+                  'exception': REPORT.get('exception')}), flush=True)
+raise SystemExit(0 if REPORT['passed'] else 1)
