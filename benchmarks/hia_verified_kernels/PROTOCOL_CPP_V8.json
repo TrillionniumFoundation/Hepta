@@ -1,0 +1,211 @@
+{
+  "schema": "hepta.hia.verified-kernel-microbench.v8.cpp-development",
+  "status": "frozen_protocol_no_results",
+  "base_source": {
+    "commit": "7cefea36b70420a8e9d69b0c36a6f013335c6f12",
+    "tree": "262cb104d3fb16da4b7d6f5072371429cb018eff"
+  },
+  "original_source_pins": [
+    {
+      "path": "tools/benchmark_hia_verified_kernels_layout.py",
+      "bytes": 18516,
+      "sha256": "54cce49b15be996a117bca542966c70f675363e6c1a826d1580e4b6e4af809fe"
+    },
+    {
+      "path": "tools/read_hia_verified_kernel_layout_campaign_v7.py",
+      "bytes": 20035,
+      "sha256": "4121ca7c0d583827ed2b9504bb411493eb6a202f07aa32db8ce65f263e6eb37f"
+    },
+    {
+      "path": "benchmarks/hia_verified_kernels/PROTOCOL_LAYOUT_V7.json",
+      "bytes": 3718,
+      "sha256": "f867238fe16e488b0b05797a913583130163dfaacf2ac6190446b176e0f118d2"
+    },
+    {
+      "path": "tools/benchmark_hia_verified_kernels.py",
+      "bytes": 21462,
+      "sha256": "261fc80917b1fe109b1b424150806705b9e27c7f54eb1d1be19e331dfbd244b7"
+    },
+    {
+      "path": "tools/read_hia_verified_kernel_campaign_v6.py",
+      "bytes": 44465,
+      "sha256": "3aa0cb7e0163fda50854a835acf664dcac7705b79206e3d0f1323939df29abb1"
+    },
+    {
+      "path": "benchmarks/hia_verified_kernels/PROTOCOL.json",
+      "bytes": 3939,
+      "sha256": "08e0cfb3c5790120ad24dc22fe93e9426fe22a6432b4637bf1673da043b6be1f"
+    },
+    {
+      "path": "benchmarks/hia_verified_kernels/driver.c",
+      "bytes": 5386,
+      "sha256": "d3a19775fe32845e3cd2eeaee52a8346415835d4adb796b06ac8fe99006a6626"
+    },
+    {
+      "path": "benchmarks/hia_verified_kernels/driver_layout.c",
+      "bytes": 8840,
+      "sha256": "f93e8d411b38bae2093d5a6e93c834adb2c7d97dc70dd1106f6affe7117af146"
+    },
+    {
+      "path": "benchmarks/hia_verified_kernels/reference.c",
+      "bytes": 1132,
+      "sha256": "4f119998bb7521ad882033d3d7666e10cce028c84084145aa2039fa9bdbcdf7a"
+    },
+    {
+      "path": "benchmarks/hia_verified_kernels/reference.rs",
+      "bytes": 1305,
+      "sha256": "06eca3fbe13a46757d1e5ef9782acab4f30e0d1abb6e8e2693d07021eae6b699"
+    }
+  ],
+  "cpp_source": {
+    "path": "benchmarks/hia_verified_kernels/reference.cpp",
+    "bytes": 1952,
+    "sha256": "52c0063e3126a6eee65819de0fb3c42342b713cb4d371a143a92ba615dfcc781"
+  },
+  "cpp_flags": [
+    "-O3",
+    "-march=native",
+    "-std=c++20",
+    "-fPIC",
+    "-shared",
+    "-fno-exceptions",
+    "-fno-rtti"
+  ],
+  "original_v7": {
+    "cases": 2281,
+    "samples": 47901,
+    "unchanged_runner": "tools/benchmark_hia_verified_kernels_layout.py",
+    "required_fresh": true
+  },
+  "comparison": {
+    "cases": 1661,
+    "samples": 34881,
+    "controlled_original": 1518,
+    "controlled_cpp": 138,
+    "scalar_original": 4,
+    "scalar_cpp": 1,
+    "shuffle_seed": 20261205,
+    "pre_shuffle_order": "canonical JSON ascending",
+    "same_fresh_libraries": true
+  },
+  "total": {
+    "cases": 3942,
+    "samples": 82782
+  },
+  "samples_per_case": 21,
+  "warmup_batches": 3,
+  "scalar_iterations": 10000000,
+  "lengths": [
+    0,
+    1,
+    7,
+    15,
+    16,
+    17,
+    31,
+    32,
+    33,
+    63,
+    64,
+    65,
+    127,
+    128,
+    129,
+    255,
+    256,
+    257,
+    4095,
+    4096,
+    4097,
+    65535,
+    65536
+  ],
+  "span_iterations": {
+    "0": 100000,
+    "1": 100000,
+    "7": 100000,
+    "15": 100000,
+    "16": 100000,
+    "17": 100000,
+    "31": 100000,
+    "32": 100000,
+    "33": 100000,
+    "63": 100000,
+    "64": 100000,
+    "65": 100000,
+    "127": 100000,
+    "128": 100000,
+    "129": 100000,
+    "255": 100000,
+    "256": 100000,
+    "257": 100000,
+    "4095": 10000,
+    "4096": 10000,
+    "4097": 10000,
+    "65535": 1000,
+    "65536": 1000
+  },
+  "layout": {
+    "arena_bytes": 262144,
+    "page_bytes": 4096,
+    "lower_offset": 4096,
+    "lower_base_phase": 0,
+    "copy_gaps": [
+      131072,
+      131136
+    ],
+    "copy_orders": [
+      "src-low",
+      "src-high"
+    ],
+    "reduction_gap": 131072,
+    "reduction_order": "src-low",
+    "relative_offsets": [
+      1,
+      16
+    ],
+    "offset_expression": "1 + (iteration & 15)"
+  },
+  "isa": {
+    "same_host": true,
+    "one_cpu_affinity": true,
+    "cpp": "-march=native",
+    "rust": "-C target-cpu=native",
+    "required_observations": [
+      "cpp predefined macros",
+      "rust target_feature cfg",
+      "compiler bytes and versions",
+      "all C++ disassembly and exported symbols",
+      "same host CPU flags",
+      "unchanged libc bytes and memcpy IFUNC offset"
+    ],
+    "scope": "Matching declared SIMD feature availability, not identical generated instructions or exclusive CPU ownership."
+  },
+  "costs": {
+    "service_deployment": "not applicable; local shared libraries are loaded by the measured drivers",
+    "builds_verification_measurement_failures": "complete subprocess argv, elapsed wall and original stdout/stderr are retained",
+    "whole_process_cost": "An independent owned process receipt must account setup, last persistence, process exit and cleanup; inner report alone is incomplete.",
+    "experimental_model_calls": 0,
+    "experimental_model_usage": "No model is invoked by this benchmark.",
+    "development_model_cost": "Unknown; assistant-assisted harness preparation is outside the subprocess meter and is not recorded as zero."
+  },
+  "claims": {
+    "performance_advantage": false,
+    "general_application_advantage": false,
+    "original_timing_reused": false,
+    "source_distribution_qualified": false
+  },
+  "current_linker_profile": {
+    "path": "benchmarks/hia_verified_kernels/CURRENT_LINKER_V8.json",
+    "bytes": 628,
+    "sha256": "22046b012b34012a2a386cd8211cba0537f5df5b9c66cb0c28cbf0b7f213b2fc"
+  },
+  "historical_readback": {
+    "unchanged_reader_retained": true,
+    "expected_current_difference": "GNU ld executable identity",
+    "current_reader": "tools/read_hia_verified_kernel_campaign_v6_current_linker_v8.py",
+    "all_cases_and_samples_retained": true,
+    "all_raw_binaries_commands_queries_and_sources_retained": true,
+    "original_failure_not_relabelled": true
+  }
+}
