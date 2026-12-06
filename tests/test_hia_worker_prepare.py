@@ -65,6 +65,15 @@ class WorkerPrepareSourceTests(unittest.TestCase):
         self.assertEqual((root / SOURCE_PATH).read_text(), render_assembly(document()))
 
 
+    def test_native_compiler_edge_parameter_bound(self):
+        # The ordinary source compiler admits at most 16 edge arguments.
+        # Admission SHA compression previously carried 17 through its round loop.
+        for function in document()['functions']:
+            for block in function['blocks']:
+                self.assertLessEqual(len(block['params']), 16,
+                                     (function['name'], block['id']))
+
+
 @unittest.skipUnless(os.environ.get('HIA_TEST_WORKER_PREPARE_EXE'), 'standalone Worker encoder required')
 class WorkerPrepareExecutableTests(unittest.TestCase):
     def invoke(self, data):
@@ -76,6 +85,60 @@ class WorkerPrepareExecutableTests(unittest.TestCase):
         self.assertEqual((result.returncode, result.stderr), (0, b''))
         self.assertEqual(result.stdout, reference(*fragments))
         return result.stdout
+
+
+    def test_admission_hash_preserves_bytes_across_chunk_boundaries(self):
+        lengths = (0, 1, 55, 56, 63, 64, 65, 119, 120, 127, 128, 129,
+                   4095, 4096, 4097, 262143, 262144, 262145, 524339)
+        for size in lengths:
+            original = bytes((index * 29 + 7) & 255 for index in range(size))
+            steps = (64, 4096) if size <= 4097 else (4096, 262144)
+            for step in steps:
+                with self.subTest(size=size, step=step):
+                    prior = 0
+                    state = (0,) * 8
+                    while True:
+                        chunk = original[prior:prior + step]
+                        terminal = prior + len(chunk) == size
+                        flags = int(prior == 0) | (2 if terminal else 0)
+                        wire = (struct.pack('<8s11Q', b'HIAAFH01', flags, prior,
+                                            len(chunk), *state) + chunk)
+                        result = self.invoke(wire)
+                        self.assertEqual((result.returncode, result.stderr), (0, b''))
+                        self.assertEqual(len(result.stdout), 152)
+                        magic, observed_flags, total, *state = struct.unpack_from('<8s10Q', result.stdout)
+                        self.assertEqual((magic, observed_flags, total),
+                                         (b'HIAAHO01', flags, prior + len(chunk)))
+                        self.assertTrue(all(word <= 0xffffffff for word in state))
+                        if terminal:
+                            expected = text_digest(original)
+                            self.assertEqual(result.stdout[88:], expected)
+                            digest = b''.join(word.to_bytes(4, 'big') for word in state)
+                            self.assertEqual(digest.hex().encode('ascii'), expected)
+                            break
+                        self.assertEqual(result.stdout[88:], bytes(64))
+                        prior = total
+
+    def test_admission_hash_refuses_invalid_chunk_state(self):
+        def wire(chunk=b'abc', *, flags=3, prior=0, state=(0,) * 8, declared=None):
+            return (struct.pack('<8s11Q', b'HIAAFH01', flags, prior,
+                                len(chunk) if declared is None else declared, *state) + chunk)
+
+        valid = wire()
+        invalid = (
+            valid[:-1], valid + b'x', b'badmagic' + valid[8:],
+            wire(flags=4), wire(flags=2, prior=1), wire(b'x' * 64, flags=1, prior=64),
+            wire(flags=2), wire(flags=1), wire(b'', flags=1),
+            wire(b'x' * 65, flags=0, prior=64), wire(state=(1,) + (0,) * 7),
+            wire(flags=2, prior=64, state=(1 << 32,) + (0,) * 7),
+            wire(b'x' * 64, flags=2, prior=(1 << 64) - 64),
+            wire(b'x' * 262145), wire(declared=4),
+        )
+        for index, malformed in enumerate(invalid):
+            with self.subTest(case=index):
+                result = self.invoke(malformed)
+                self.assertEqual((result.returncode, result.stdout, result.stderr), (2, b'', b''))
+
 
     def test_owner_record_matches_existing_immutable_bytes(self):
         job, nonce = 'job-42', '0123456789abcdef' * 2

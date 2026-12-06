@@ -416,6 +416,52 @@ class WireCacheNativeTests(unittest.TestCase):
             run = run_observed(self.image, graph, cache=True, summaries=True)
             self.assertFalse(run[3].summary_cache)
 
+    def test_replaced_transport_primitives_disable_summary_and_paired_caches(self):
+        graph = [{'same': 1.25, 'other': 1.25}] * 3
+        original_len, original_unpack = len, struct.unpack
+        for replacement in ('len', 'unpack'):
+            selected = (patch.object(native, 'len', lambda value: original_len(value), create=True)
+                        if replacement == 'len' else
+                        patch.object(native.struct, 'unpack', lambda *args: original_unpack(*args)))
+            with self.subTest(replacement=replacement), selected:
+                observations = []
+                for summaries, paired in ((False, False), (True, False), (True, True)):
+                    run = run_observed(self.image, graph, cache=True,
+                                       summaries=summaries, paired=paired)
+                    self.assertTrue(run[3].key_cache)
+                    self.assertFalse(run[3].summary_cache)
+                    self.assertFalse(run[3].paired_children)
+                    self.assertEqual(run[3]._protocol_magic, native.CACHED_MAGIC)
+                    observations.append((run[0], run[1], bytes(run[3].workspace)))
+                self.assertEqual(observations[1:], observations[:1] * 2)
+
+    def test_stateful_float_transport_keeps_actual_native_bytes_and_observation_count(self):
+        original_unpack = struct.unpack
+        graph = [{'same': 1.25, 'other': 1.25}] * 3
+
+        def observe(summaries, paired):
+            calls = []
+            def changed_unpack(format, *args):
+                result = original_unpack(format, *args)
+                if format == '<Q':
+                    calls.append(1)
+                    return original_unpack('<Q', struct.pack('<d', 1.25 if len(calls) % 2 else 2.5))
+                return result
+            with patch.object(native.struct, 'unpack', changed_unpack):
+                run = run_observed(self.image, graph, cache=True,
+                                   summaries=summaries, paired=paired)
+                self.assertFalse(run[3].summary_cache)
+                self.assertFalse(run[3].paired_children)
+                self.assertEqual(run[3]._protocol_magic, native.CACHED_MAGIC)
+            return run[0], run[1], bytes(run[3].workspace), len(calls)
+
+        baseline = observe(False, False)
+        self.assertEqual(baseline[0], ('ok',
+            b'[{"other":1.25,"same":2.5},{"other":1.25,"same":2.5},{"other":1.25,"same":2.5}]'))
+        self.assertEqual(baseline[3], 12)
+        self.assertEqual(observe(True, False), baseline)
+        self.assertEqual(observe(True, True), baseline)
+
     def test_summary_protocol_refuses_malformed_and_replayed_acknowledgements(self):
         def fresh():
             observer = native.ForeignGraphObserver()
