@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import base64
+from contextlib import contextmanager
 import copy
 from hashlib import sha1, sha256
 import json
 from pathlib import Path
 import tempfile
+import types
 import unittest
+from unittest.mock import patch
 import zlib
 
 from tools import generate_hia_job_control_v1_release as author
@@ -65,6 +68,123 @@ def encoded(value):
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
+# This explicit successor leaves the complete D3468 entry domain available to
+# the original five-publication control. These pins are full Git file bytes,
+# not a projected publication list or inherited native execution evidence.
+ENTRY_PREDECESSOR = "3468b306640f490e3b673a44117db00fc349d7ae"
+ENTRY_AUTHOR = "tools/generate_hia_worker_install_recipes.py"
+ENTRY_RECIPE = "examples/hia_bootstrap/worker_install_entry.hiastd"
+ENTRY_DOMAINS = {
+    "legacy_author": (16881, "8725422fe84a979423657d37df9b387e25d047ef3b653c293d89c2df8821f916",
+                      "ba87ce7add0e815f365652450699ca28e944247d"),
+    "workspace_author": (17092, "6b97b67fe020eb8f57ee5bced3420e9214355ea3a401f3b4797ecc5e5a71d1c7",
+                         "2c0b748f8b9c89ec2015717d285ab30690c40def"),
+    "legacy_recipe": (8933, "07ab2c12f01a915be7e909bf34ff4ce9563ff510745d36c1fc69c8179cbe6345",
+                      "6e287ce2e35a56fa275deca7af9515136b2b505e"),
+    "workspace_recipe": (14311, "ad448306b1c8f1b117948df5b8851bd1c5415b8b5bc08e2759325083fae608f3",
+                         "6dfcb22cca675305b506fd2b81399630a77390ed"),
+}
+WORKSPACE_PUBLICATIONS = ["hia-workspace-compile", "workspace-toolchain.json"]
+ENTRY_INVERSE = (
+    (b"        from tools.generate_hia_worker_install_workspace import WORKSPACE_ALIASES\n", b""),
+    (b"not in (*RELEASE_ALIASES,*WORKSPACE_ALIASES)", b"not in RELEASE_ALIASES"),
+    (b"unregistered native release alias", b"unregistered native MCP release alias"),
+    (b"        from tools.generate_hia_worker_install_workspace import publish_workspace\n"
+     b"        publish_workspace(r)\n", b""),
+)
+
+
+def entry_bytes(raw, domain):
+    size, digest, blob = ENTRY_DOMAINS[domain]
+    if (len(raw), sha256(raw).hexdigest(),
+            sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()) != (size, digest, blob):
+        raise ValueError("entry bytes are outside the complete " + domain + " domain")
+    return raw
+
+
+def predecessor_entry_author(raw):
+    if sha256(raw).hexdigest() == ENTRY_DOMAINS["legacy_author"][1]:
+        return entry_bytes(raw, "legacy_author")
+    current = entry_bytes(raw, "workspace_author")
+    for new, old in ENTRY_INVERSE:
+        if current.count(new) != 1:
+            raise ValueError("workspace entry inverse does not have one exact input")
+        current = current.replace(new, old, 1)
+    return entry_bytes(current, "legacy_author")
+
+
+def predecessor_entry_module():
+    path = ROOT / ENTRY_AUTHOR
+    raw = predecessor_entry_author(path.read_bytes())
+    module = types.ModuleType("_complete_D3468_worker_entry_fixture")
+    module.__file__ = str(path)
+    exec(compile(raw, str(path), "exec", dont_inherit=True), module.__dict__)
+    return module
+
+
+@contextmanager
+def predecessor_entry_scope():
+    """Run the unchanged historical method against its complete original input."""
+    from tools import generate_hia_worker_install_recipes as current
+    previous = predecessor_entry_module()
+    recipe = previous.WorkerRecipe("03")
+    previous.entry(recipe, None)
+    recipe.release_dead_views()
+    raw = entry_bytes(recipe.binary(), "legacy_recipe")
+    with tempfile.TemporaryDirectory(prefix="hia-entry-original-domain-") as folder:
+        root = Path(folder)
+        path = root / ENTRY_RECIPE
+        path.parent.mkdir(parents=True)
+        path.write_bytes(raw)
+        with patch.object(current, "WorkerRecipe", previous.WorkerRecipe), \
+             patch.object(current, "entry", previous.entry), patch.dict(globals(), {"ROOT": root}):
+            yield
+
+
+def current_workspace_entry():
+    from tools import generate_hia_worker_install_recipes as current
+    from tools import generate_hia_worker_install_workspace as workspace
+    previous = predecessor_entry_module()
+    legacy = previous.WorkerRecipe("03")
+    previous.entry(legacy, None)
+    observed = []
+    publish = workspace.publish_workspace
+    def observe(recipe):
+        # Observe every builder field before the actual production extension;
+        # the real extension still runs and produces the complete current DAG.
+        observed.append(copy.deepcopy(vars(recipe)))
+        return publish(recipe)
+    recipe = current.WorkerRecipe("03")
+    with patch.object(workspace, "publish_workspace", observe):
+        current.entry(recipe, None)
+    return recipe, legacy, observed
+
+
+def validate_workspace_entry(recipe, legacy, observed, raw):
+    if observed != [vars(legacy)] or recipe.nodes[:len(legacy.nodes)] != legacy.nodes:
+        raise ValueError("workspace entry changed the complete original construction")
+    if recipe.published != legacy.published + WORKSPACE_PUBLICATIONS:
+        raise ValueError("workspace entry does not append exactly its two fixed publications")
+    if (len(legacy.nodes), legacy.next_handle, len(recipe.nodes), recipe.next_handle) != (97, 88, 153, 142):
+        raise ValueError("workspace entry graph is outside its explicit source domain")
+    final = copy.deepcopy(recipe)
+    final.release_dead_views()
+    entry_bytes(raw, "workspace_recipe")
+    publications = []
+    for operation, _identity, _arguments, payload in final.nodes:
+        if operation in (20, 21):
+            publications.append(("@" if operation == 21 else "") + payload.decode("ascii"))
+        elif operation == 23:
+            fields = payload.split(b"\0")
+            if len(fields) != 2 or not all(fields):
+                raise ValueError("workspace entry has an incomplete native alias publication")
+            publications.append(fields[1].decode("ascii"))
+    if final.binary() != raw or publications != recipe.published:
+        raise ValueError("actual current entry differs from the complete checked-in native recipe")
+    if len(final.nodes) > 8192 or final.next_handle - 1 > 2048 or len(raw) > 1048576:
+        raise ValueError("workspace entry exceeds the original native bounds")
+
+
 class ProfileProjection(author.JobControlRecipe):
     """Project only the exact profile-concatenation graph onto supplied bytes.
 
@@ -90,6 +210,10 @@ class ProfileProjection(author.JobControlRecipe):
 
 
 class JobControlReleaseTests(unittest.TestCase):
+    def setUp(self):
+        if self._testMethodName == "test_default_worker_construction_prefix_and_original_roles_are_preserved":
+            self.enterContext(predecessor_entry_scope())
+
     @classmethod
     def setUpClass(cls):
         cls.recipe, cls.report = author.build_recipe(ROOT)
@@ -334,6 +458,50 @@ class JobControlReleaseTests(unittest.TestCase):
         altered["whole_cold_qualified"] = True
         with self.assertRaises(ValueError):
             admit_profile(encoded(altered))
+
+
+class WorkspaceEntrySuccessorTests(unittest.TestCase):
+    def test_complete_current_entry_preserves_original_state_and_exact_workspace_tail(self):
+        recipe, legacy, observed = current_workspace_entry()
+        self.assertEqual(observed, [vars(legacy)])
+        self.assertEqual(recipe.nodes[:len(legacy.nodes)], legacy.nodes)
+        self.assertEqual(recipe.published, legacy.published + WORKSPACE_PUBLICATIONS)
+        validate_workspace_entry(recipe, legacy, observed, (ROOT / ENTRY_RECIPE).read_bytes())
+
+    def test_missing_extra_reordered_duplicate_tail_and_changed_prefix_are_refused(self):
+        recipe, legacy, observed = current_workspace_entry()
+        raw = (ROOT / ENTRY_RECIPE).read_bytes()
+        for label, change in (
+            ("missing", lambda value: value.published.pop()),
+            ("extra", lambda value: value.published.append("unregistered-entry")),
+            ("reordered", lambda value: value.published.__setitem__(slice(-2, None), WORKSPACE_PUBLICATIONS[::-1])),
+            ("duplicate", lambda value: value.published.append(WORKSPACE_PUBLICATIONS[0])),
+            ("old-publication", lambda value: value.published.__setitem__(1, "other-worker")),
+            ("original-node", lambda value: value.nodes.__setitem__(0, (0, 0, (), b"changed"))),
+            ("extra-node", lambda value: value.nodes.append((0, 0, (), b"extra"))),
+        ):
+            altered = copy.deepcopy(recipe)
+            change(altered)
+            with self.subTest(case=label), self.assertRaises(ValueError):
+                validate_workspace_entry(altered, legacy, observed, raw)
+        altered_boundary = copy.deepcopy(observed)
+        altered_boundary[0]["next_handle"] += 1
+        with self.assertRaises(ValueError):
+            validate_workspace_entry(recipe, legacy, altered_boundary, raw)
+
+    def test_complete_predecessor_inverse_refuses_unregistered_source_and_recipe_changes(self):
+        current = (ROOT / ENTRY_AUTHOR).read_bytes()
+        previous = predecessor_entry_author(current)
+        self.assertEqual(predecessor_entry_author(previous), previous)
+        for new, _old in ENTRY_INVERSE:
+            for altered in (current.replace(new, b"", 1), current + new):
+                with self.subTest(fragment=new), self.assertRaises(ValueError):
+                    predecessor_entry_author(altered)
+        recipe, legacy, observed = current_workspace_entry()
+        raw = (ROOT / ENTRY_RECIPE).read_bytes()
+        for changed in (raw[:-1], raw + b"\0", bytes([raw[0] ^ 1]) + raw[1:]):
+            with self.assertRaises(ValueError):
+                validate_workspace_entry(recipe, legacy, observed, changed)
 
 
 if __name__ == "__main__":

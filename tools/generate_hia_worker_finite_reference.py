@@ -7,9 +7,10 @@ from hepta.hia_agent_assembly import render_assembly
 from hepta.hia_opcodes import EXECUTION_CHAIN_FIELDS, EXECUTION_RESOURCE_FIELDS, WIDTHS
 from hepta.hia_schema import PRIMITIVE_PROFILES, supports_feature
 from hepta.hia_optimization import PURE
+from hepta.hia_program import MAX_FUNCTIONS
 from hepta.hia_scalar_reference_native import OPCODES
 from hepta.hia_scalar_reference_wire import (
-    BRANCH, CONSTANT, JUMP, PROGRAM_MAGIC, PROGRAM_RESULT, RETURN, TRAP, TRAPS, TYPES,
+    BRANCH, CALL, CONSTANT, JUMP, PROGRAM_MAGIC, PROGRAM_RESULT, RETURN, TRAP, TRAPS, TYPES,
 )
 from tools.generate_hia_artifact_publication import document
 from tools.generate_hia_json_decode import source_program as json_decoder
@@ -36,6 +37,9 @@ MAX_INPUT = 8 << 20
 MAX_BLOCKS = 128
 MAX_OPERATIONS = 4096
 MAX_VALUES = 8192
+FUNCTION_BASE = 64 + 24 * (MAX_BLOCKS + MAX_VALUES)
+CALL_MAP_BYTES = FUNCTION_BASE + 32 * MAX_FUNCTIONS
+CALL_PROFILE = int.from_bytes(b'HIAFCF01', 'little')
 PROJECTION = int.from_bytes(b'HIAFRP01', 'little')
 JOIN = int.from_bytes(b'HIAFRJ01', 'little')
 COMPLETE_PROJECTION = int.from_bytes(b'HIAFIP01', 'little')
@@ -506,6 +510,260 @@ def eq_text(w:mutbuf, left:u64, right:u64) -> bool:
     return True
 '''
 
+# Keep POLICY's scalar helpers stable: Evaluate and retained observation
+# authors reuse them. Only this role's entry and instruction dispatch change.
+# Calls use the existing scalar_reference enter_call/complete_call frame ABI.
+CALL_GRAPH = r'''
+# The bounded table stores [function node, code start, longest call depth, code end].
+# A selected root uses breadth-first order, exactly as the reference VM wire.
+# NONE selects every function for the planner, including unexported bodies.
+def collect_call_graph(w:mutbuf, a:u64, functions:u64, root:u64) -> bool:
+    if kind(w, functions) != 5 or get(w, functions + 32) == 0 or get(w, functions + 32) > FN_MAX:
+        return False
+    put(w, a + 56, 0)
+    fn = choose(root == NONE, child(w, functions), root)
+    while fn != NONE:
+        if append_function(w, a, fn) == False:
+            return False
+        fn = choose(root == NONE, next(w, fn), NONE)
+    index = 0
+    while index < get(w, a + 56):
+        fn = get(w, a + FN_BASE + 32 * index)
+        blocks = lookup(w, fn, K_blocks)
+        if kind(w, blocks) != 5:
+            return False
+        block = child(w, blocks)
+        while block != NONE:
+            ops = lookup(w, block, K_ops)
+            if kind(w, ops) != 5:
+                return False
+            ins = child(w, ops)
+            while ins != NONE:
+                if call_name(w, lookup(w, ins, K_op)):
+                    name = lookup(w, lookup(w, ins, K_attrs), K_function)
+                    if function_row(w, a, name) == NONE:
+                        callee = named(w, functions, name, K_name)
+                        if callee == NONE or append_function(w, a, callee) == False:
+                            return False
+                ins = next(w, ins)
+            block = next(w, block)
+        index = index + 1
+    return call_graph_is_acyclic(w, a)
+
+def append_function(w:mutbuf, a:u64, fn:u64) -> bool:
+    count = get(w, a + 56)
+    name = lookup(w, fn, K_name)
+    if kind(w, name) != 4 or count == FN_MAX or function_row(w, a, name) != NONE:
+        return False
+    row = a + FN_BASE + count * 32
+    put(w, row, fn)
+    put(w, row + 8, 0)
+    put(w, row + 16, 0)
+    put(w, row + 24, 0)
+    put(w, a + 56, count + 1)
+    return True
+
+def function_row(w:mutbuf, a:u64, name:u64) -> u64:
+    index = 0
+    while index < get(w, a + 56):
+        row = a + FN_BASE + 32 * index
+        if eq_text(w, name, lookup(w, get(w, row), K_name)):
+            return row
+        index = index + 1
+    return NONE
+
+def call_graph_is_acyclic(w:mutbuf, a:u64) -> bool:
+    count = get(w, a + 56)
+    done = 0
+    while done < count:
+        prior = done
+        index = 0
+        while index < count:
+            row = a + FN_BASE + 32 * index
+            if get(w, row + 16) == 0:
+                depth = ready_call_depth(w, a, get(w, row))
+                if depth > 256:
+                    return False
+                if depth != 0:
+                    put(w, row + 16, depth)
+                    done = done + 1
+            index = index + 1
+        if done == prior:
+            return False
+    return True
+
+def ready_call_depth(w:mutbuf, a:u64, fn:u64) -> u64:
+    depth = 1
+    block = child(w, lookup(w, fn, K_blocks))
+    while block != NONE:
+        ins = child(w, lookup(w, block, K_ops))
+        while ins != NONE:
+            if call_name(w, lookup(w, ins, K_op)):
+                row = function_row(w, a, lookup(w, lookup(w, ins, K_attrs), K_function))
+                if row == NONE or get(w, row + 16) == 0:
+                    return 0
+                needed = get(w, row + 16) + 1
+                if needed > depth:
+                    depth = needed
+            ins = next(w, ins)
+        block = next(w, block)
+    return depth
+'''
+
+CALL_PROJECTION = r'''
+def project_functions(s:readbuf, o:mutbuf, w:mutbuf, a:u64, core:u64, fn:u64, args:u64) -> u64:
+    params = lookup(w, fn, K_params)
+    returns = lookup(w, fn, K_returns)
+    if kind(w, params) != 5 or kind(w, returns) != 5 or get(w, params + 32) != get(w, args + 32):
+        return BAD
+    if collect_call_graph(w, a, lookup(w, core, K_functions), fn) == False:
+        return BAD
+    put(w, a + 8, 1)
+    put(w, a + 16, 1)
+    cursor = 64 + 8 * get(w, a + 56)
+    index = 0
+    while index < get(w, a + 56):
+        row = a + FN_BASE + 32 * index
+        put(w, row + 8, cursor)
+        if index_called_function(w, a, get(w, row), cursor) == False:
+            return BAD
+        if graph_is_acyclic(w, a) == False:
+            return BAD
+        cursor = get(w, a)
+        if cursor > length(o):
+            return BAD
+        put(w, row + 24, cursor)
+        put(o, 64 + 8 * index, get(w, a + 40))
+        index = index + 1
+    index = 0
+    while index < get(w, a + 56):
+        row = a + FN_BASE + 32 * index
+        tail = get(w, a)
+        if index_called_function(w, a, get(w, row), get(w, row + 8)) == False:
+            return BAD
+        put(w, a, tail)
+        block_index = 0
+        while block_index < get(w, a + 24):
+            block = a + 64 + 24 * block_index
+            if project_block(s, o, w, a, get(w, block), get(w, block + 8)) == False:
+                return BAD
+            block_index = block_index + 1
+        index = index + 1
+    arg_at = reserve(o, w, a, get(w, args + 32))
+    if arg_at == NONE or arguments(s, o, w, params, args, arg_at) == False:
+        return BAD
+    count = get(w, a + 56)
+    if count > 1:
+        trailer = reserve(o, w, a, 4 + 2 * count)
+        if trailer == NONE:
+            return BAD
+        put(o, trailer, CALL_PROFILE)
+        put(o, trailer + 8, count)
+        put(o, trailer + 16, get(w, a + FN_BASE + 16))
+        put(o, trailer + 24, get(w, a + FN_BASE + 32 * (count - 1) + 24))
+        index = 0
+        while index < count:
+            row = a + FN_BASE + 32 * index
+            put(o, trailer + 32 + 16 * index, get(w, row + 8))
+            put(o, trailer + 40 + 16 * index, get(w, row + 24))
+            index = index + 1
+    put(o, 0, WIRE)
+    put(o, 8, 10000)
+    put(o, 16, 256)
+    put(o, 24, get(w, a + 8))
+    put(o, 32, get(w, a + 16))
+    put(o, 40, arg_at)
+    put(o, 48, get(w, args + 32))
+    put(o, 56, get(w, returns + 32))
+    return get(w, a)
+
+def index_called_function(w:mutbuf, a:u64, fn:u64, start:u64) -> bool:
+    blocks = lookup(w, fn, K_blocks)
+    effects = lookup(w, fn, K_effects)
+    params = lookup(w, fn, K_params)
+    returns = lookup(w, fn, K_returns)
+    if kind(w, blocks) != 5 or kind(w, effects) != 5 or kind(w, params) != 5 or kind(w, returns) != 5:
+        return False
+    if get(w, effects + 32) > 1 or (get(w, effects + 32) == 1 and trap_name(w, child(w, effects)) == False):
+        return False
+    if get(w, returns + 32) > 1 or (get(w, returns + 32) == 1 and type_code(w, child(w, returns)) == NONE):
+        return False
+    param = child(w, params)
+    while param != NONE:
+        if def_type(w, param) == NONE:
+            return False
+        param = next(w, param)
+    count = get(w, blocks + 32)
+    if count == 0 or count > BLOCK_MAX:
+        return False
+    put(w, a + 24, count)
+    if index_blocks(w, a, blocks, lookup(w, fn, K_entry)) == False:
+        return False
+    shift = start - 72
+    put(w, a, get(w, a) + shift)
+    put(w, a + 40, get(w, a + 40) + shift)
+    index = 0
+    while index < count:
+        row = a + 64 + 24 * index
+        put(w, row + 8, get(w, row + 8) + shift)
+        index = index + 1
+    return True
+
+def emit_finite_instruction(s:readbuf, o:mutbuf, w:mutbuf, a:u64, ins:u64, pc:u64) -> bool:
+    if call_name(w, lookup(w, ins, K_op)):
+        return emit_finite_call(o, w, a, ins, pc)
+    return emit_instruction(s, o, w, a, ins, pc)
+
+def emit_finite_call(o:mutbuf, w:mutbuf, a:u64, ins:u64, pc:u64) -> bool:
+    attrs = lookup(w, ins, K_attrs)
+    inputs = lookup(w, ins, K_args)
+    outputs = lookup(w, ins, K_out)
+    if object(w, attrs) == False or get(w, attrs + 32) != 1 or kind(w, inputs) != 5 or kind(w, outputs) != 5:
+        return False
+    row = function_row(w, a, lookup(w, attrs, K_function))
+    if row == NONE:
+        return False
+    callee = get(w, row)
+    params = lookup(w, callee, K_params)
+    returns = lookup(w, callee, K_returns)
+    if get(w, inputs + 32) != get(w, params + 32) or get(w, outputs + 32) != get(w, returns + 32):
+        return False
+    value = child(w, inputs)
+    param = child(w, params)
+    while value != NONE:
+        source = value_row(w, a, value)
+        if source == NONE or get(w, source + 8) != def_type(w, param):
+            return False
+        value = next(w, value)
+        param = next(w, param)
+    args = value_list(o, w, a, inputs)
+    count = get(w, outputs + 32)
+    at = reserve(o, w, a, count)
+    if args == NONE or at == NONE:
+        return False
+    value = child(w, outputs)
+    typ = child(w, returns)
+    index = 0
+    while value != NONE:
+        if def_type(w, value) != type_code(w, typ):
+            return False
+        slot = define_value(w, a, value)
+        if slot == NONE:
+            return False
+        put(o, at + 8 * index, slot)
+        value = next(w, value)
+        typ = next(w, typ)
+        index = index + 1
+    clear_command(o, pc)
+    put(o, pc, T_CALL)
+    put(o, pc + 8, (row - a - FN_BASE) >> 5)
+    put(o, pc + 16, args)
+    put(o, pc + 24, get(w, inputs + 32))
+    put(o, pc + 32, at)
+    put(o, pc + 40, count)
+    return True
+'''
+
 EVIDENCE = r'''
 def observation_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) < 8 or length(s) > INPUT_MAX or length(o) < 256 or length(w) < 65536:
@@ -788,8 +1046,10 @@ def key_reader(keys):
 def program(*, observation=False):
     values = dict(BAD=INVALID, NONE=NONE, INPUT_MAX=MAX_INPUT, WIRE=PROGRAM_MAGIC,
                   BLOCK_MAX=MAX_BLOCKS, OP_MAX=MAX_OPERATIONS, VALUE_MAX=MAX_VALUES,
-                  VALUE_BASE=64 + 24 * MAX_BLOCKS, MAP_BYTES=64 + 24 * (MAX_BLOCKS + MAX_VALUES),
-                  CONST=CONSTANT, RET=RETURN, T_TRAP=TRAP, T_JUMP=JUMP, T_BRANCH=BRANCH,
+                  VALUE_BASE=64 + 24 * MAX_BLOCKS, MAP_BYTES=CALL_MAP_BYTES,
+                  FN_BASE=FUNCTION_BASE, FN_MAX=MAX_FUNCTIONS,
+                  CALL_PROFILE=CALL_PROFILE,
+                  CONST=CONSTANT, RET=RETURN, T_CALL=CALL, T_TRAP=TRAP, T_JUMP=JUMP, T_BRANCH=BRANCH,
                   PROJECTION=PROJECTION, JOIN=JOIN, OBSERVED=FINITE_OBSERVATION, PROGRAM_REPLY=PROGRAM_RESULT,
                   COMPLETE_PROJECTION=COMPLETE_PROJECTION, COMPLETE_JOIN=COMPLETE_JOIN,
                   COMPLETE_OBSERVED=FINITE_COMPLETION,
@@ -818,7 +1078,12 @@ def program(*, observation=False):
             literal_match('trapped_name', 'trapped'), function(authority(), 'input_word'),
         )
     else:
-        policy = POLICY
+        policy = POLICY.replace('return project_fn(s, o, w, arena, fn, args)',
+            'return project_functions(s, o, w, arena, core, fn, args)')
+        policy = policy.replace(function(POLICY, 'project_fn'), '')
+        policy = policy.replace('if emit_instruction(s, o, w, a, ins, pc) == False:',
+            'if emit_finite_instruction(s, o, w, a, ins, pc) == False:')
+        policy = '\n'.join((policy, CALL_GRAPH, CALL_PROJECTION, literal_match('call_name', 'call')))
         core_ops = [(op, OPCODES[op]) for op in sorted(PURE - {'const', 'int.cast'})]
         readers = (
             enum_reader('opcode', [('const', CONSTANT), *core_ops]),

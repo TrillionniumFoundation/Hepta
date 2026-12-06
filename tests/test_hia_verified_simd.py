@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.hia_expected_trap import without_core_dump
 from unittest.mock import patch
 
 from hepta.hia_program import verify_program
@@ -189,12 +190,12 @@ class VerifiedSIMDTests(unittest.TestCase):
             path=self.cases[kind][2]
             for pointer,extent,count in read_cases:
                 code='import ctypes,resource;resource.setrlimit(resource.RLIMIT_CORE,(0,0));f=ctypes.CDLL('+repr(str(path))+').calculate;f.argtypes=[ctypes.c_void_p,ctypes.c_uint64,ctypes.c_uint64];f.restype=ctypes.c_uint64;f('+','.join(map(str,(pointer,extent,count)))+')'
-                r=subprocess.run([sys.executable,'-c',code],capture_output=True,timeout=10)
+                r=subprocess.run([sys.executable,'-c',without_core_dump(code)],capture_output=True,timeout=10)
                 self.assertEqual(r.returncode,-signal.SIGABRT,(kind,pointer,r.stderr))
         path=self.cases['copy_u8'][2]
         for args in ((0,1,0,1,1),(1,1,2,1,2),((1<<64)-1,2,1,2,2),(1,2,(1<<64)-1,2,2),(1,8,2,8,8)):
             code='import ctypes,resource;resource.setrlimit(resource.RLIMIT_CORE,(0,0));f=ctypes.CDLL('+repr(str(path))+').calculate;f.argtypes=[ctypes.c_void_p,ctypes.c_uint64,ctypes.c_void_p,ctypes.c_uint64,ctypes.c_uint64];f.restype=ctypes.c_uint64;f('+','.join(map(str,args))+')'
-            r=subprocess.run([sys.executable,'-c',code],capture_output=True,timeout=10)
+            r=subprocess.run([sys.executable,'-c',without_core_dump(code)],capture_output=True,timeout=10)
             self.assertEqual(r.returncode,-signal.SIGABRT,(args,r.stderr))
 
     @unittest.skipUnless(shutil.which('cc'),'C compiler required for isolated real guard-page test')

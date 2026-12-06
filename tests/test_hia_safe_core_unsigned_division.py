@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.hia_expected_trap import without_core_dump
 
 from hepta.hia_machine_x64 import Code
 from hepta.hia_program import verify_program
@@ -235,7 +236,7 @@ class UnsignedDivisionProfileTests(unittest.TestCase):
                 # retain real totality counterexamples and no published image.
                 with self.assertRaisesRegex(SafeCoreRejected, "model has no terminal outcome"):
                     self.validate(multiply_legacy.constant_core(7), obj, final)
-                process = subprocess.run([sys.executable, "-I", "-B", "-c", script, str(path)],
+                process = subprocess.run([sys.executable, "-I", "-B", "-c", without_core_dump(script), str(path)],
                                          capture_output=True, timeout=10)
                 self.assertEqual(process.returncode, -signal.SIGFPE, process.stderr)
 

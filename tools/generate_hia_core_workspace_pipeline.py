@@ -16,6 +16,7 @@ MAGIC=int.from_bytes(b'HIAWCP02','little')
 IMAGE_LIMIT=1<<20
 BUNDLE_LIMIT=4*IMAGE_LIMIT+4096
 WIRE_LIMIT=8<<20
+OUTPUT_MODE_OFFSET=WIRE_LIMIT+8
 JSON_OFFSET=WIRE_LIMIT+4096
 FRONTEND_OFFSET=JSON_OFFSET+(16<<20)
 ARENA_OFFSET=FRONTEND_OFFSET+(16<<20)
@@ -42,11 +43,23 @@ def template():
         emit('85 c0');branch('0f 84','invalid')
         emit('3d');word(maximum);branch('0f 87','invalid')
         emit('41 89 c5')
-    emit('48 83 3c 24 01');branch('0f 85','usage')
+    # The existing no-argument mode still returns the ELF object. The only
+    # additional argv form requests admitted linked Core JSON for the public
+    # Agent import path; it cannot bypass the mandatory admission stage.
+    emit('45 31 f6 48 83 3c 24 01');branch('0f 84','arguments_ready')
+    emit('48 83 3c 24 02');branch('0f 85','usage')
+    emit('48 8b 74 24 10')
+    # Compare bytes in order, stopping at the first mismatch, so even an empty
+    # or one-byte argv string is never read past its terminating NUL.
+    for index,value in enumerate(b'--core-json\0'):
+        emit('80 7e');code.extend((index,value));branch('0f 85','usage')
+    emit('41 be 01 00 00 00')
+    label('arguments_ready')
     emit('31 ff be');word(MAPPING_BYTES)
     emit('ba 03 00 00 00 41 ba 22 00 00 00 49 c7 c0 ff ff ff ff'
          ' 45 31 c9 b8 09 00 00 00 0f 05 48 3d 01 f0 ff ff')
     branch('0f 83','io');emit('49 89 c4 45 31 ed')
+    pointer('4d 89 b4 24',OUTPUT_MODE_OFFSET)
     label('read')
     emit('31 c0 31 ff 4b 8d 34 2c ba');word(WIRE_LIMIT+1)
     emit('4c 29 ea 0f 05 48 83 f8 fc');branch('0f 84','read')
@@ -68,6 +81,7 @@ def template():
     pointer('4d 8d 84 24',ARENA_OFFSET+CORE_STATE);emit('41 b9');word(CORE_ARENA)
     call('admission')
     refuse(0xfffffffe,'space');emit('85 c0');branch('0f 85','invalid')
+    pointer('49 83 bc 24',OUTPUT_MODE_OFFSET);emit('00');branch('0f 85','write_json')
     # Start the next image with exactly its fresh-arena initialization ABI.
     clear(FRONTEND_ARENA)
     pointer('49 8d bc 24',JSON_OFFSET);emit('4c 89 ee')
@@ -86,7 +100,9 @@ def template():
     emit('41 81 3c 24 7f 45 4c 46');branch('0f 85','invalid')
     emit('66 41 83 7c 24 10 01');branch('0f 85','invalid')
     emit('66 41 83 7c 24 12 3e');branch('0f 85','invalid')
-    emit('41 89 c6 4d 89 e7')
+    emit('41 89 c6 4d 89 e7');branch('e9','write')
+    label('write_json')
+    emit('4d 89 ee');pointer('4d 8d bc 24',JSON_OFFSET)
     label('write');emit('4d 85 f6');branch('0f 84','success')
     emit('b8 01 00 00 00 bf 01 00 00 00 4c 89 fe 4c 89 f2'
          ' 0f 05 48 83 f8 fc');branch('0f 84','write')

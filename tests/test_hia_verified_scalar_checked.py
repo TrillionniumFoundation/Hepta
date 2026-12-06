@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.hia_expected_trap import without_core_dump
 from unittest.mock import patch
 
 from hepta.hia_machine_x64 import Code
@@ -60,7 +61,7 @@ class CheckedRegisterTests(unittest.TestCase):
                   "fn=getattr(ctypes.CDLL(sys.argv[1]),sys.argv[2]); "
                   "fn.argtypes=[ctypes.c_uint64]*(len(sys.argv)-3); fn.restype=ctypes.c_uint64; "
                   "fn(*[int(value) for value in sys.argv[3:]])")
-        process = subprocess.run([sys.executable, "-I", "-B", "-c", script, str(path), export,
+        process = subprocess.run([sys.executable, "-I", "-B", "-c", without_core_dump(script), str(path), export,
                                   *map(str, values)], capture_output=True, timeout=10)
         self.assertEqual(process.returncode, -signal.SIGABRT, process.stderr)
 

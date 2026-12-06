@@ -278,22 +278,36 @@ class Session:
             build_receipt=candidate["build_receipt"], verification_receipts=list(receipts)))
 
 
-def scripted_loop(session, *, target_slot="qualification"):
-    """Exercise the 11 tools on an explicit client-selected Core simplification."""
+def scripted_loop(session, *, target_slot="qualification", baseline_program=None,
+                  candidate_program=None, workload=None):
+    """Exercise the original 11 tools on default or explicit frozen inputs.
+
+    An installed native workspace compiler can supply its exact Core stdout
+    as strings. This client neither parses nor reconstructs those programs;
+    hia_candidate remains the sole public import contract. All three explicit
+    inputs are required together so no default workload silently changes the
+    meaning of an independently compiled project.
+    """
     if not isinstance(target_slot, str) or not re.fullmatch(
             r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}", target_slot):
         raise ValueError("a bounded HIA target slot is required")
+    explicit = (baseline_program is not None, candidate_program is not None, workload is not None)
+    if any(explicit) and not all(explicit):
+        raise ValueError("explicit baseline, candidate and workload must be selected together")
+    if not any(explicit):
+        # GNU ld page layout can hide a few removed instructions. The default
+        # synthetic redundancy crosses a page boundary so artifact_bytes
+        # observes actual file savings, without substituting text size.
+        baseline_program = add_program(redundant_additions=128)
+        candidate_program = add_program(optimized=True)
+        workload = exhaustive_u8_workload()
     objective = {"schema": "hepta.hia.agent.objective.v1", "metric": "artifact_bytes",
         "required_claims": ["core_admission", "behavior_equivalence", "encoding_check"],
         "allow_unchanged": True, "min_improvement_ratio": 0.0}
-    session.freeze(exhaustive_u8_workload())
-    # GNU ld's page layout can keep the full shared-file size unchanged when a
-    # few instructions disappear. This explicit synthetic redundancy crosses a
-    # page boundary, so the selected artifact_bytes metric measures real file
-    # savings instead of silently substituting instruction/text size.
-    baseline = session.import_program(add_program(redundant_additions=128))
-    session.freeze(exhaustive_u8_workload(), baseline=baseline, objective=objective)
-    candidate = session.import_program(add_program(optimized=True))
+    session.freeze(workload)
+    baseline = session.import_program(baseline_program)
+    session.freeze(workload, baseline=baseline, objective=objective)
+    candidate = session.import_program(candidate_program)
     view = session.client.result("hia_inspect", session.arguments(mutable=False,
         program=baseline, view="summary"))
     session.read_json(view["view_artifact"])

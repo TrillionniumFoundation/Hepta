@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.hia_expected_trap import without_core_dump
 
 from hepta.hia_machine_x64 import Code
 from hepta.hia_verified_cpu import VerifiedCPURejected, probe_host_isa
@@ -161,7 +162,7 @@ int main(int argc,char**argv){
                           'f.restype=ctypes.c_uint64;'
                           'f.argtypes=[ctypes.c_void_p,ctypes.c_uint64,ctypes.c_void_p,ctypes.c_uint64,ctypes.c_uint64];'
                           'f(' + ','.join(map(str, args)) + ')')
-                result = subprocess.run([sys.executable, '-B', '-c', source], capture_output=True, timeout=10)
+                result = subprocess.run([sys.executable, '-B', '-c', without_core_dump(source)], capture_output=True, timeout=10)
                 self.assertEqual(result.returncode, -signal.SIGABRT, (isa, args, result.stderr))
 
     def test_explicit_byte_tail_retains_exact_historical_objects(self):

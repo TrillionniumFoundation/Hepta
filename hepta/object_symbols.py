@@ -259,3 +259,8 @@ def inspect_object_symbols(data: bytes, fmt: str, machine: int) -> dict[str, fro
     if not exported:
         raise ObjectSymbolsRejected("E_OBJECT_SYMBOL_EXPORT: no defined function exports")
     return {"defined": frozenset(exported), "undefined": frozenset(undefined)}
+
+
+# Bind the executing object checker to proof-local source identities.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

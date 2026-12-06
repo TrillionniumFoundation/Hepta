@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.hia_expected_trap import without_core_dump
 from unittest.mock import patch
 
 from hepta import hia_verified_kernel_load as loader
@@ -275,7 +276,7 @@ assert loaded.function(254, 1) == 255
 loaded.function(255, 1)
 raise AssertionError('checked overflow returned')
 '''
-        result = self.child(script, *self.cases['checked'][3:])
+        result = self.child(without_core_dump(script), *self.cases['checked'][3:])
         self.assertEqual(result.returncode, -signal.SIGABRT, result.stdout + result.stderr)
 
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required for the isolated GNU IFUNC control')
