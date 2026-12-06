@@ -19,6 +19,53 @@ CombinedFrontendWordC2WorkflowTests = _retained["CombinedFrontendWordC2WorkflowT
 
 
 class ServiceSourceWorkflowTests(unittest.TestCase):
+    def test_composite_author_is_selected_in_real_preparation_and_workflow(self):
+        from tools import hia_native_generation_composite_binding as composite
+        from tools.hia_selfhost_contract import SOURCE_FILES
+
+        selected = []
+        original = prepare.source_builder_preparation
+
+        def observe(node):
+            result = original(node)
+            selected.append(result)
+            return result
+
+        with patch.object(prepare, "source_builder_preparation", observe):
+            prepare.preparation_function()
+        self.assertEqual(len(selected), 1)
+        calls = [node for node in ast.walk(selected[0]) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Name) and node.func.id == "module"
+                 and len(node.args) >= 3 and isinstance(node.args[0], ast.Constant)]
+        expected = {
+            "source-builder-bindings": (composite.__name__, '["--root", str(source), "--write"]'),
+            "source-builder-bindings-check": (composite.__name__, '["--root", str(source)]'),
+            "source-builder-binding-controls": (
+                "unittest", '["-v", "tests.test_hia_native_generation_composite_binding"]'),
+        }
+        for label, (module, argv) in expected.items():
+            matches = [node for node in calls if node.args[0].value == label]
+            self.assertEqual(len(matches), 1, label)
+            self.assertEqual(ast.literal_eval(matches[0].args[1]), module)
+            self.assertEqual(ast.dump(matches[0].args[2], include_attributes=False),
+                             ast.dump(ast.parse(argv, mode="eval").body, include_attributes=False))
+        names = ("tools/hia_native_generation_composite_binding.py",
+                 "tests/test_hia_native_generation_composite_binding.py",
+                 "docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json")
+        for name in names:
+            self.assertEqual(SOURCE_FILES.count(name), 1)
+            self.assertTrue((ROOT / name).is_file())
+            for workflow in history.IDENTITIES:
+                self.assertIn(("      - '" + name + "'\n").encode(), (ROOT / workflow).read_bytes())
+        workflow = ".github/workflows/hia-native-source-derivation.yml"
+        raw = (ROOT / workflow).read_bytes()
+        selected_module = b"tests.test_hia_native_generation_composite_binding"
+        self.assertEqual(raw.count(selected_module), 1)
+        self.assertNotIn(b"tests.test_hia_native_source_builder_binding", raw)
+        for replacement in (b"tests.test_hia_native_source_builder_binding", b""):
+            with self.subTest(replacement=replacement), self.assertRaises(ValueError):
+                history.workflow_predecessor(workflow, raw.replace(selected_module, replacement))
+
     def test_workflow_argument_real_report_source_and_assertion_agree(self):
         selected = []
         original = prepare.source_builder_preparation

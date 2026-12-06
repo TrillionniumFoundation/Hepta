@@ -11,19 +11,19 @@ from tools import hia_front_word_c2_service_profile as current
 
 
 def source_builder_preparation(original):
-    """Add the explicit seven-graph author and its controls, retaining main."""
+    """Select the complete source-builder and composite authors, retaining main."""
     selected = copy.deepcopy(original)
     dump = lambda node: ast.dump(node, include_attributes=False)
     changes = (
         ('module("worker-native-authority", "tools.generate_hia_native_worker_sources", '
          '["--native-source-authority", str(authority_path)])',
-         'module("source-builder-bindings", "tools.hia_native_source_builder_binding", '
+         'module("source-builder-bindings", "tools.hia_native_generation_composite_binding", '
          '["--root", str(source), "--write"])', False),
         ('module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])',
-         'module("source-builder-bindings-check", "tools.hia_native_source_builder_binding", '
+         'module("source-builder-bindings-check", "tools.hia_native_generation_composite_binding", '
          '["--root", str(source)])\n'
          'module("source-builder-binding-controls", "unittest", '
-         '["-v", "tests.test_hia_native_source_builder_binding"])', True),
+         '["-v", "tests.test_hia_native_generation_composite_binding"])', True),
     )
     inserted = []
     for marker, additions, after in changes:
