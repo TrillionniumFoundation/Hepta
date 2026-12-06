@@ -1,0 +1,65 @@
+{
+  "added_cases": 1800,
+  "added_samples": 37800,
+  "added_scenarios": 139,
+  "batch_seed": 202612060000,
+  "command_timeout_seconds": 120,
+  "cpp_arms": [
+    "cpp-gcc-unseq",
+    "cpp-clang-unseq"
+  ],
+  "cpp_flags": [
+    "-O3",
+    "-march=native",
+    "-std=c++20",
+    "-fopenmp-simd",
+    "-fPIC",
+    "-shared",
+    "-fno-exceptions",
+    "-fno-rtti"
+  ],
+  "decoder": "iced-x86==1.21.0",
+  "driver_flags": [
+    "-O3",
+    "-std=c11",
+    "-fPIC",
+    "-shared"
+  ],
+  "isa_ceiling": "x86-64-v4",
+  "original_cases": 2281,
+  "original_samples": 47901,
+  "primary_hia": {
+    "copy": "verified-avx512-copy-endpoints-fast",
+    "scalar": "scalar-verified",
+    "sum": "verified-avx512-bounded-one",
+    "zero": "verified-avx512-bounded-one"
+  },
+  "proof_timeout_ms": 60000,
+  "samples_per_case": 21,
+  "scenario_seed": 20261206,
+  "schema": "hepta.hia.verified-kernel-microbench.v8.same-arena",
+  "source_sha256": {
+    "benchmarks/hia_verified_kernels/PROTOCOL.json": "08e0cfb3c5790120ad24dc22fe93e9426fe22a6432b4637bf1673da043b6be1f",
+    "benchmarks/hia_verified_kernels/PROTOCOL_LAYOUT_V7.json": "f867238fe16e488b0b05797a913583130163dfaacf2ac6190446b176e0f118d2",
+    "benchmarks/hia_verified_kernels/driver.c": "d3a19775fe32845e3cd2eeaee52a8346415835d4adb796b06ac8fe99006a6626",
+    "benchmarks/hia_verified_kernels/driver_compare.c": "1b8b4f7c2f2daa6660fc9003ac74e845b835e1c8df1512a6121010a4535708bd",
+    "benchmarks/hia_verified_kernels/driver_layout.c": "f93e8d411b38bae2093d5a6e93c834adb2c7d97dc70dd1106f6affe7117af146",
+    "benchmarks/hia_verified_kernels/reference_cpp.cpp": "69322ac9f671d3e768e4cd152446268fd8b150371a0c7bf896fca639bf28758b",
+    "docs/HIA_KERNEL_COMPARE_V8.md": "052f3b6dfd275c1ab2eb7e8706db41d72a43c208ac1023cc8d6fe9ab8b3ce3da",
+    "hepta/clang_capture.py": "6934e8a2f2dc0c53c135f590dce48811d14482d4c1b9c30cd5083505bd93ea6a",
+    "hepta/hia_safe_core_loaded.py": "4821bb782f8894ec0e2cbd5e7e41b31635dab571bb95762f471f09c5ef47cd69",
+    "hepta/hia_verified_cpu.py": "9561b18f92621d53a1aa7baa818399baec420fe495895adeac7c87b25c7f9b33",
+    "hepta/native_mapping_identity.py": "afc30eed4251825e119a2dd82e73f92cd21ecc3d967caae00327132e6b2250c6",
+    "tests/test_hia_kernel_compare.py": "dbffca18076ddcea83fb7f0dbb904dfc4bb3c9e270d0df2e3f1398dc5fabfbe4",
+    "tools/benchmark_hia_kernel_compare.py": "0f355dbc1fbcdf948ffe79997c8707490221e4a152cc35d40de95ec4348de86f",
+    "tools/benchmark_hia_verified_kernels.py": "261fc80917b1fe109b1b424150806705b9e27c7f54eb1d1be19e331dfbd244b7",
+    "tools/benchmark_hia_verified_kernels_layout.py": "54cce49b15be996a117bca542966c70f675363e6c1a826d1580e4b6e4af809fe",
+    "tools/hia_kernel_compare_loaded.py": "d983531ea4bd2b71fbae1836f6ede7f2c42bf4a4899e22d9996f2c3d986df41b",
+    "tools/read_hia_kernel_compare.py": "5c5b24d3d5bdc2768ff0fcd82e522ab547543e0f25a28802115c46a874f7a74c",
+    "tools/read_hia_verified_kernel_campaign_v6.py": "3aa0cb7e0163fda50854a835acf664dcac7705b79206e3d0f1323939df29abb1",
+    "tools/read_hia_verified_kernel_layout_campaign_v7.py": "4121ca7c0d583827ed2b9504bb411493eb6a202f07aa32db8ce65f263e6eb37f"
+  },
+  "total_cases": 4081,
+  "total_samples": 85701,
+  "warmup_batches": 3
+}
