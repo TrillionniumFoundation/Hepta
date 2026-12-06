@@ -1,0 +1,194 @@
+name: Native HIA AArch64 same-batch finite consumer
+
+on:
+  push:
+    branches:
+      - codex/hia-aarch64-native-finite-execute-cfc999-20261206
+    paths:
+      - .github/workflows/hia-aarch64-native-finite-consume.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-linux-aarch64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f1defcc186dbc44e87307be0b6e5a3b75ca95f68
+          path: Hepta
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install original fixed verifier dependency
+        run: |
+          python -m pip install --only-binary=:all: z3-solver==4.15.4.0
+      - name: Capture every original source byte before target execution
+        env:
+          CAPTURE_PHASE: before
+        run: |
+          python -I -B - <<'PY'
+          import hashlib,json,os,pathlib,stat,subprocess,time
+          root=pathlib.Path(os.environ["GITHUB_WORKSPACE"])/"Hepta"
+          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"hia-native-finite-consume"
+          out.mkdir(mode=0o700,exist_ok=True)
+          phase=os.environ["CAPTURE_PHASE"]
+          assert phase in ("before","after")
+          began=time.monotonic()
+          git=["git","--no-replace-objects","-C",str(root)]
+          def run(args):
+           environment=dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null", GIT_OPTIONAL_LOCKS="0", GIT_NO_LAZY_FETCH="1")
+           p=subprocess.run(git+args,env=environment,capture_output=True,check=True,timeout=20)
+           return p.stdout
+          assert run(["rev-parse","HEAD"]).strip()==b"f1defcc186dbc44e87307be0b6e5a3b75ca95f68"
+          assert run(["rev-parse","HEAD^{tree}"]).strip()==b"4a79f9d6f0c80756d219b975eab9ee8634cedd8c"
+          assert run(["status","--porcelain","--untracked-files=all"])==b""
+          entries=run(["ls-tree","-r","-z","--full-tree","HEAD"]).split(b"\0")
+          assert entries[-1]==b"" and len(entries)-1==8976
+          rows={}
+          fields=("st_dev","st_ino","st_mode","st_nlink","st_size","st_mtime_ns","st_ctime_ns")
+          for entry in entries[:-1]:
+           identity,name=entry.split(b"\t",1);mode,kind,oid=identity.split()
+           assert mode in (b"100644",b"100755")and kind==b"blob"
+           relative=pathlib.PurePosixPath(name.decode("utf-8"))
+           assert not relative.is_absolute()and".."not in relative.parts
+           path=root/relative;fd=os.open(path,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK)
+           with os.fdopen(fd,"rb")as f:
+            st=os.fstat(f.fileno());assert stat.S_ISREG(st.st_mode)and st.st_nlink==1
+            h=hashlib.sha256();g=hashlib.sha1(b"blob "+str(st.st_size).encode()+b"\0");n=0
+            while block:=f.read(1<<20):h.update(block);g.update(block);n+=len(block)
+            after=os.fstat(f.fileno())
+           assert all(getattr(st,k)==getattr(after,k)==getattr(path.lstat(),k)for k in fields)
+           assert n==st.st_size and g.hexdigest().encode()==oid and stat.S_IMODE(st.st_mode)==int(mode[-3:],8)
+           rows[str(relative)]={"bytes":n,"sha256":h.hexdigest(),"mode":stat.S_IMODE(st.st_mode)}
+          raw=json.dumps(rows,sort_keys=True,separators=(",",":")).encode()
+          assert sum(x["bytes"]for x in rows.values())==591800546
+          assert hashlib.sha256(raw).hexdigest()=="c3b2819470c6cf1f022eeeda3b0a41a772d4c4f4b7dedc00dbbb3b9b83a5fba6"
+          with(out/("whole-source-"+phase+".json")).open("xb")as f:f.write(raw)
+          if phase=="after":assert(out/"whole-source-before.json").read_bytes()==raw
+          result={"phase":phase,"source_commit":"f1defcc186dbc44e87307be0b6e5a3b75ca95f68","source_tree":"4a79f9d6f0c80756d219b975eab9ee8634cedd8c","files":len(rows),"bytes":sum(x["bytes"]for x in rows.values()),"canonical_sha256":hashlib.sha256(raw).hexdigest(),"elapsed_seconds":time.monotonic()-began}
+          (out/("whole-source-"+phase+"-receipt.json")).write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(result))
+          PY
+      - name: Admit the exact original native producer transport
+        run: |
+          python -I -B - <<'PY'
+          import hashlib,json,os,pathlib,tarfile,urllib.request
+          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"hia-native-finite-consume"
+          url="https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/78c613d63d9032ee7f3299467b5a48f61b61bbe6/docs/evidence/hia-aarch64-native-finite-20261206/prepared.tar.xz"
+          with urllib.request.urlopen(url,timeout=30)as stream:
+           raw=stream.read(402601)
+          assert len(raw)==402600 and hashlib.sha256(raw).hexdigest()=="b54612a745d6c370d277201674c53972cfa9e87a8967ca4660b3f169d56b39c0"
+          archive=out/"original-prepared.tar.xz"
+          with archive.open("xb")as f:f.write(raw)
+          prepared=out/"prepared";prepared.mkdir(mode=0o700)
+          seen=set();total=0
+          with tarfile.open(archive,"r:xz")as source:
+           for member in source:
+            relative=pathlib.PurePosixPath(member.name)
+            assert member.isfile()and not relative.is_absolute()and".."not in relative.parts
+            assert member.name not in seen and 0<=member.size<=16<<20
+            seen.add(member.name);total+=member.size;assert len(seen)<=414 and total<=64<<20
+            path=prepared/relative;path.parent.mkdir(parents=True,exist_ok=True)
+            with source.extractfile(member)as incoming,path.open("xb")as target:
+             count=0
+             while block:=incoming.read(1<<20):target.write(block);count+=len(block)
+            assert count==member.size
+            path.chmod(member.mode & 0o777)
+          assert len(seen)==414
+          manifest=prepared/"MANIFEST.json"
+          assert hashlib.sha256(manifest.read_bytes()).hexdigest()=="a08f2a6e8970b9736c7180e5b2543fc869ca4102119704f3271aa6c4326c0ac2"
+          receipt={"source_evidence_commit":"78c613d63d9032ee7f3299467b5a48f61b61bbe6","archive_bytes":len(raw),"archive_sha256":hashlib.sha256(raw).hexdigest(),"members":len(seen),"expanded_bytes":total,"prepared_manifest_sha256":hashlib.sha256(manifest.read_bytes()).hexdigest(),"core_recompiled":False,"automatic_retries":0}
+          (out/"transport.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(receipt))
+          PY
+      - name: Execute all same-batch native HIA Core objects
+        working-directory: Hepta
+        run: |
+          python -I -B tools/qualify_hia_aarch64_native_finite.py --prepared "$RUNNER_TEMP/hia-native-finite-consume/prepared" --manifest-sha256 a08f2a6e8970b9736c7180e5b2543fc869ca4102119704f3271aa6c4326c0ac2 --output "$RUNNER_TEMP/hia-native-finite-consume/native" --cc gcc --ld ld
+      - name: Capture every original source byte after target execution
+        if: always()
+        env:
+          CAPTURE_PHASE: after
+        run: |
+          python -I -B - <<'PY'
+          import hashlib,json,os,pathlib,stat,subprocess,time
+          root=pathlib.Path(os.environ["GITHUB_WORKSPACE"])/"Hepta"
+          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"hia-native-finite-consume"
+          out.mkdir(mode=0o700,exist_ok=True)
+          phase=os.environ["CAPTURE_PHASE"]
+          assert phase in ("before","after")
+          began=time.monotonic()
+          git=["git","--no-replace-objects","-C",str(root)]
+          def run(args):
+           environment=dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null", GIT_OPTIONAL_LOCKS="0", GIT_NO_LAZY_FETCH="1")
+           p=subprocess.run(git+args,env=environment,capture_output=True,check=True,timeout=20)
+           return p.stdout
+          assert run(["rev-parse","HEAD"]).strip()==b"f1defcc186dbc44e87307be0b6e5a3b75ca95f68"
+          assert run(["rev-parse","HEAD^{tree}"]).strip()==b"4a79f9d6f0c80756d219b975eab9ee8634cedd8c"
+          assert run(["status","--porcelain","--untracked-files=all"])==b""
+          entries=run(["ls-tree","-r","-z","--full-tree","HEAD"]).split(b"\0")
+          assert entries[-1]==b"" and len(entries)-1==8976
+          rows={}
+          fields=("st_dev","st_ino","st_mode","st_nlink","st_size","st_mtime_ns","st_ctime_ns")
+          for entry in entries[:-1]:
+           identity,name=entry.split(b"\t",1);mode,kind,oid=identity.split()
+           assert mode in (b"100644",b"100755")and kind==b"blob"
+           relative=pathlib.PurePosixPath(name.decode("utf-8"))
+           assert not relative.is_absolute()and".."not in relative.parts
+           path=root/relative;fd=os.open(path,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK)
+           with os.fdopen(fd,"rb")as f:
+            st=os.fstat(f.fileno());assert stat.S_ISREG(st.st_mode)and st.st_nlink==1
+            h=hashlib.sha256();g=hashlib.sha1(b"blob "+str(st.st_size).encode()+b"\0");n=0
+            while block:=f.read(1<<20):h.update(block);g.update(block);n+=len(block)
+            after=os.fstat(f.fileno())
+           assert all(getattr(st,k)==getattr(after,k)==getattr(path.lstat(),k)for k in fields)
+           assert n==st.st_size and g.hexdigest().encode()==oid and stat.S_IMODE(st.st_mode)==int(mode[-3:],8)
+           rows[str(relative)]={"bytes":n,"sha256":h.hexdigest(),"mode":stat.S_IMODE(st.st_mode)}
+          raw=json.dumps(rows,sort_keys=True,separators=(",",":")).encode()
+          assert sum(x["bytes"]for x in rows.values())==591800546
+          assert hashlib.sha256(raw).hexdigest()=="c3b2819470c6cf1f022eeeda3b0a41a772d4c4f4b7dedc00dbbb3b9b83a5fba6"
+          with(out/("whole-source-"+phase+".json")).open("xb")as f:f.write(raw)
+          if phase=="after":assert(out/"whole-source-before.json").read_bytes()==raw
+          result={"phase":phase,"source_commit":"f1defcc186dbc44e87307be0b6e5a3b75ca95f68","source_tree":"4a79f9d6f0c80756d219b975eab9ee8634cedd8c","files":len(rows),"bytes":sum(x["bytes"]for x in rows.values()),"canonical_sha256":hashlib.sha256(raw).hexdigest(),"elapsed_seconds":time.monotonic()-began}
+          (out/("whole-source-"+phase+"-receipt.json")).write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(result))
+          PY
+      - name: Require complete native denominator and source identity
+        run: |
+          python -I -B - <<'PY'
+          import json,os,pathlib,platform
+          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"hia-native-finite-consume"
+          v=json.loads((out/"native/REPORT.json").read_bytes())
+          assert v["passed"]is True and v["native_linux_execution"]is True and len(v["results"])==34
+          assert v["denominators"]=={"scenarios":34,"positive_calls":354,"trap_processes":25,"negative_controls":2}
+          assert v["prepared_manifest_sha256"]=="a08f2a6e8970b9736c7180e5b2543fc869ca4102119704f3271aa6c4326c0ac2"
+          assert(out/"whole-source-before.json").read_bytes()==(out/"whole-source-after.json").read_bytes()
+          assert platform.system()=="Linux"and platform.machine().lower()in("aarch64","arm64")and os.environ.get("RUNNER_ARCH")=="ARM64"
+          v={"passed":True,"scope":"same-batch native-HIA objects, finite callers, complete exact source checkout","source_commit":"f1defcc186dbc44e87307be0b6e5a3b75ca95f68","source_tree":"4a79f9d6f0c80756d219b975eab9ee8634cedd8c","prepared_manifest_sha256":v["prepared_manifest_sha256"],"denominators":v["denominators"],"native_linux_execution":True,"core_recompiled_on_target":False,"physical_board_attestation":False,"installed_package_qualified":False,"MCP_qualified":False,"whole_source_before_after_equal":True,"run_id":os.environ["GITHUB_RUN_ID"],"run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],"workflow_commit":os.environ["GITHUB_SHA"],"runner_arch":os.environ["RUNNER_ARCH"],"runner_name":os.environ["RUNNER_NAME"],"uname":list(platform.uname())}
+          (out/"WORKFLOW-RESULT.json").write_text(json.dumps(v,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(v))
+          PY
+      - name: Preserve every target command and original input
+        if: always()
+        run: |
+          python -I -B - <<'PY'
+          import os,pathlib,tarfile
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          source=root/"hia-native-finite-consume"
+          assert source.is_dir()
+          with tarfile.open(root/"hia-native-finite-consume.tar.gz","w:gz")as archive:
+              archive.add(source,arcname="hia-native-finite-consume")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-native-finite-consume
+          path: ${{ runner.temp }}/hia-native-finite-consume.tar.gz
+          if-no-files-found: error
