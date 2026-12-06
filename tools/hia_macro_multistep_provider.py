@@ -238,6 +238,14 @@ def verify_receipt(receipt, originals, provider):
     request = strict_json(originals[receipt['request_sha256']])
     if receipt['process'] is None:
         require(receipt['status'] == 'not_attempted' and receipt['raw'] is None, 'missing process receipt')
+        # These are the explicit pre-dispatch values returned by invoke. A
+        # missing process cannot supply model work, or erase an attempted
+        # failure whose usage remains unknown, when the campaign is replayed.
+        require({'usage', 'charged_model_tokens', 'answer', 'recoverable_content_rejection'} <= receipt.keys()
+            and receipt['usage'] is None and type(receipt['charged_model_tokens']) is int
+            and receipt['charged_model_tokens'] == 0 and receipt['answer'] is None
+            and receipt['recoverable_content_rejection'] is False,
+            'non-attempt requires explicit zero charge, no usage, no answer and no recoverable rejection')
         return request
     raw = {name:read_raw(item, originals) for name,item in receipt['raw'].items()}
     require(set(raw) == {'stdin.raw', 'stdout.raw', 'stderr.raw'}, 'three original streams required')
