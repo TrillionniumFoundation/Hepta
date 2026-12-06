@@ -705,7 +705,7 @@ def main():
              'tests/hia_retained_metadata_data.py',
              'tests/test_hia_retained_metadata_data.py',
              'tests/test_hia_retained_additive_gate_data.py')
-    paths = sorted(set(paths) | set(extra))
+    paths = sorted(set(paths) | set(extra) | {history.ORIGINAL393_INSTALL_FIXTURE})
     modules = sorted(set('/'.join(name.split('.')[:2]) + '.py' for name in selectors))
     raw_modules = {n: (source / n).read_bytes() for n in modules}
     physical_modules = dict(raw_modules)
@@ -720,8 +720,8 @@ def main():
         if name in entry.ENTRIES:
             raw_modules[name] = entry.original_control_source(name, raw)
     if args.domain == 'original393':
-        raw_modules[history.NATIVE_COLD_CI_SOURCE] = history.original_native_cold_ci_source(
-            history.NATIVE_COLD_CI_SOURCE, raw_modules[history.NATIVE_COLD_CI_SOURCE])
+        for name in raw_modules.keys() & history.NATIVE_COLD_CI_PREDECESSORS.keys():
+            raw_modules[name] = history.original_native_cold_ci_source(name, raw_modules[name])
     if args.domain == 'caller-qualifier' and history.pin(raw_modules[QUALIFIER_SOURCE]) != QUALIFIER_PIN:
         raise ValueError('original qualifier source module is not its complete fixed bytes')
     evaluation_worker_relation = None

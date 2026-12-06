@@ -5,6 +5,18 @@ on:
       - '.github/workflows/hia-original393-current-test-custody.yml'
       - 'tools/hia_current_source_generation.py'
       - 'tests/test_hia_original393_current_test_predecessors.py'
+      - 'tests/test_hia_common_release_393_composition.py'
+      - 'tests/test_hia_common_workspace_393_composition.py'
+      - 'tests/test_hia_core_workspace_pipeline.py'
+      - 'tests/test_hia_release_install.py'
+      - 'tests/test_hia_cli_native.py'
+      - 'tests/test_hia_json_wire_native.py'
+      - 'tests/test_hia_cold_compiler.py'
+      - 'tests/test_hia_native_cold_generation_index.py'
+      - 'tests/test_hia_original393_install_test_predecessors.py'
+      - 'examples/hia_bootstrap/agent_journal.hepta'
+      - 'tests/fixtures/hia_original393_install_test_predecessors_v1.json'
+      - 'tools/qualify_hia_current_source_generation.py'
       - 'tests/fixtures/hia_original393_current_test_predecessors_v1.json'
   workflow_dispatch:
 jobs:
@@ -23,6 +35,17 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py tests.test_hia_original393_current_test_predecessors \
             2>&1 | tee "$RUNNER_TEMP/hia-original393-current-test-custody.log"
+      - name: Check both current source compositions and retained workspace input controls
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_common_release_393_composition \
+            tests.test_hia_common_workspace_393_composition \
+            tests.test_hia_original393_install_test_predecessors \
+            tests.test_hia_retained393_store_sources \
+            tests.test_hia_native_cold_generation_index \
+            tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineInputTests \
+            2>&1 | tee "$RUNNER_TEMP/hia-original393-common-source-composition.log"
       - name: Execute the complete original 47-selector 393-test 900-second gate
         run: |
           set -euo pipefail
@@ -37,6 +60,7 @@ jobs:
           if-no-files-found: error
           path: |
             ${{ runner.temp }}/hia-original393-current-test-custody.log
+            ${{ runner.temp }}/hia-original393-common-source-composition.log
             ${{ runner.temp }}/hia-original393-current-test-view.log
             ${{ runner.temp }}/hia-original393-current-test-view/result.json
             ${{ runner.temp }}/hia-original393-current-test-view/tests.stdout
