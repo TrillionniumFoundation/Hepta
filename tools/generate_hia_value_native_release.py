@@ -9,6 +9,8 @@ import hashlib,json
 from tools.generate_hia_native_controller_release import (ControllerRecipe,BOOT,FILTER_POLICY,
     current_source_compiler,bind_checked_kit_body)
 
+from tools.hia_native_toolchain_binding import bind_recipe
+
 ROOT=Path(__file__).resolve().parents[1]
 RECIPE=BOOT+'release_stage_value.hiastd'
 RECEIPT='docs/HIA_NATIVE_VALUE_RELEASE_BUILD.json'
@@ -52,6 +54,7 @@ def build_recipe():
  pin(r,r.source(RECEIPT),dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest()))
  resources=sorted((set(receipt['source_files'])-set(paths))|{RECEIPT})
  bind_checked_kit_body(r,r.small_builder,receipt['kits']['small'])
+ bind_recipe(r, 'value', root=ROOT)
  assert tuple(r.published)==PUBLISHED
  assert len(r.nodes)<=8192 and r.next_handle<=2049 and len(r.binary())<=1048576
  return r,paths,resources

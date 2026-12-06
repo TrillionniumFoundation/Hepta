@@ -35,18 +35,17 @@ SOURCE_COMPILER_BINDING_PROFILE = 'native-source-builder-affc4abc-v2'
 
 
 def current_source_compiler(historical):
-    """Bind the executing source builder without rewriting a frozen receipt.
+    """Bind the executing source-builder capsule without rewriting a receipt.
 
-    The retained release receipts describe the earlier construction tool. The
-    current cold chain reconstructs the same B3 compiler inside the current
-    source-builder capsule. Release DAGs still check every original source,
-    compiled module, wrapper and published product against the frozen receipt.
-    Profile v2 binds the actual D source-builder capsule recorded in
-    docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json. Its old profile and all
-    complete original recipes remain available as predecessor evidence.
-    Only the executing tool's length and SHA256 change; every source, module,
-    wrapper and product assertion remains byte-for-byte in the retained DAG.
-    Unknown historical construction identities require a new qualification.
+    Profile v2 identifies the current source-builder capsule. The current cold
+    chain also has a different selfhost source and B3 image from the historical
+    component records. Their complete source, image and small/wide kit bindings
+    are declared separately in HIA_NATIVE_TOOLCHAIN_BINDING_V3.json, after
+    actual native construction and independent full-byte checking. The final
+    recipe binding preserves every original business source, compiled module,
+    wrapper, product assertion and native execution operation. Historical
+    construction records remain unchanged. Unknown construction identities
+    require their own qualification.
     """
     previous = {
         'bytes': 813129,

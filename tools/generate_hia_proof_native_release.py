@@ -15,6 +15,8 @@ from tools.generate_hia_native_controller_release import (
     bind_checked_kit_body,
 )
 
+from tools.hia_native_toolchain_binding import bind_recipe
+
 from tools.generate_hia_proof_cold_sha256_nonalias import SOURCE_PATH as PROOF_SHA_PATH, SOURCE_PIN as PROOF_SHA_PIN
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -230,6 +232,7 @@ def build_recipe():
     resources = sorted(({proof_source_path(path) for path in record["source_files"]} - set(paths)) | {RECEIPT})
     # pin_current_kit already retains each full extent and exact frozen prefix.
     # Applying the generic body framing again would duplicate that operation.
+    bind_recipe(r, 'proof', root=ROOT)
     assert tuple(r.published) == PUBLISHED
     assert len(r.nodes) <= 8192 and r.next_handle <= 2049
     assert len(r.binary()) <= 1048576
