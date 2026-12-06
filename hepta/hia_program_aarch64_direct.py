@@ -583,7 +583,12 @@ class _Emitter:
                              "size": len(c.data) - begin, "global": True})
         self.exports.append(name)
 
-    def render(self):
+    def render_machine(self):
+        """Lower Core to fresh instructions and call sites before object layout.
+
+        The public Linux entry retains its ELF writer. The separate Darwin
+        entry reviews its own public ABI before selecting a Mach-O writer.
+        """
         if self.document["schema"] not in CORE_SCHEMAS:
             _reject("Core schema lacks a reviewed direct AArch64 lowering", "E_HIA_PROGRAM_PROFILE")
         for fn in self.document["functions"]:
@@ -610,7 +615,10 @@ class _Emitter:
                     "E_HIA_PROGRAM_ABI")
         if not 1 <= len(self.exports) <= 128:
             _reject("between 1 and 128 scalar entrypoints are required")
-        text, relocations = self.c.finalize()
+        return self.c.finalize()
+
+    def render(self):
+        text, relocations = self.render_machine()
         return text, write_elf_object(text, self.symbols, relocations)
 
 
