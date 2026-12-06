@@ -290,7 +290,10 @@ SOURCE_BUILD_FILES = (
 
 # Additional Core JSON compiler build data, not source-builder repack roles or
 # loadable native-image adapters. Shared compiler/frontend inputs stay above.
-COMPILER_BUILD_FILES = ('examples/hia_bootstrap/core_json_cli_packer.hepta',)
+COMPILER_BUILD_FILES = (
+    'examples/hia_bootstrap/core_json_cli_packer.hepta',
+    'examples/hia_bootstrap/selfhost_aarch64.hepta',
+)
 
 # Complete multi-image backend source and typed ABI resources.
 BACKEND_BUILD_FILES = (

@@ -135,3 +135,8 @@ def qualified_object(data: bytes, fmt: str, machine: int) -> bool:
             pos += command_size
         return True
     return False
+
+
+# Bind the executing object checker to proof-local source identities.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

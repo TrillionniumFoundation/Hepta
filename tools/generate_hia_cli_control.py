@@ -34,7 +34,7 @@ TOKENS = (
 )
 SCHEMAS = tuple("hepta.hia.program.v" + str(n) for n in range(1, 10))
 CHOICES = {2: SCHEMAS, 4: ("auto", "native", "selfhost"), 5: ("object", "shared"),
-           6: ("x86_64-unknown-linux-gnu",), 19: ("native", "sse2", "avx2", "avx512")}
+           6: ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"), 19: ("native", "sse2", "avx2", "avx512")}
 DEFAULTS = {2: SCHEMAS[-1], 4: "auto", 5: "object",
             6: "x86_64-unknown-linux-gnu"}
 LITERALS = tuple(dict.fromkeys(
@@ -148,6 +148,10 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                         if get(w, FIELD_BASE + 19 * FIELD_STRIDE) > 1:
                             put(w, 24, 0)
                             refusal(w, 11, 0, 0, 0, 0)
+        if get(w, 8) == 0 and get(w, 16) == 9:
+            if field_equal(s, w, 6, AARCH64_LITERAL) == 1 and field_equal(s, w, 4, SELFHOST_LITERAL) == 0:
+                put(w, 24, 0)
+                refusal(w, 12, 0, 0, 0, 0)
         if get(w, 8) == 0:
             control_seed(w, get(w, 16), field_truth(w, 3), backend)
     index = 0
@@ -678,6 +682,7 @@ def source_program(*, argument_only=False):
                                         if node.name == "control_refuse"))
     values = dict(SYMBOLS)
     values["SELFHOST_LITERAL"] = LITERAL_IDS["selfhost"]
+    values["AARCH64_LITERAL"] = LITERAL_IDS["aarch64-unknown-linux-gnu"]
     values["AUTO_LITERAL"] = LITERAL_IDS["auto"]
     values["SHARED_LITERAL"] = LITERAL_IDS["shared"]
     values["NATIVE_LITERAL"] = LITERAL_IDS["native"]
