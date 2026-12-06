@@ -1,0 +1,62 @@
+--- original-v1.py
++++ proposed-v2.py
+@@ -1,25 +1,39 @@
+ import hashlib,json,os,pathlib,shutil,signal,stat,subprocess,time,traceback
+-root=pathlib.Path('/home/qian-qi/hia-cfc999-a64-D2-native-finite-v1');root.mkdir(mode=0o700);began=time.monotonic();deadline=began+600
++root=pathlib.Path('/home/qian-qi/hia-cfc999-a64-D2-native-finite-v2');root.mkdir(mode=0o700);began=time.monotonic();deadline=began+600
+ base=pathlib.Path('/home/qian-qi/hia-cfc999-a64-D2-native-v6');source=root/'source';files=DECLARED_FILE_CONTENTS
+ def pin(p):
+  s=p.lstat();assert stat.S_ISREG(s.st_mode)and s.st_nlink==1;h=hashlib.sha256();count=0
+  with p.open('rb')as f:
+   while b:=f.read(1<<20):h.update(b);count+=len(b);assert time.monotonic()<deadline
+  return {'bytes':count,'sha256':h.hexdigest(),'mode':stat.S_IMODE(s.st_mode)}
++def terminal_record_pin(p):
++ fd=os.open(p,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK)
++ with os.fdopen(fd,'rb')as f:
++  s=os.fstat(f.fileno());assert stat.S_ISREG(s.st_mode)and s.st_nlink==1 and 0<=s.st_size<=65536
++  b=f.read(65537);after=os.fstat(f.fileno())
++ path=p.lstat();fields=('st_dev','st_ino','st_mode','st_uid','st_gid','st_nlink','st_size','st_mtime_ns','st_ctime_ns')
++ assert all(getattr(s,k)==getattr(after,k)==getattr(path,k)for k in fields)
++ assert len(b)==s.st_size and time.monotonic()<=deadline+3
++ return {'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'mode':stat.S_IMODE(s.st_mode)}
+ def current(where,items):
+- rows={}
+- for name,want in sorted(items.items()):
++ rows={};observed_bytes=0
++ print(json.dumps({'event':'whole_source_capture_started','path':str(where),'files':len(items),'remaining_seconds':deadline-time.monotonic()}),flush=True)
++ for number,(name,want) in enumerate(sorted(items.items())):
++  if number%128==0 or want['bytes']>=8*1024*1024:print(json.dumps({'event':'whole_source_capture_progress','path':str(where),'completed':number,'verified_bytes':observed_bytes,'next_path':name,'next_bytes':want['bytes'],'remaining_seconds':deadline-time.monotonic()}),flush=True)
++  observed_bytes+=want['bytes']
+   got=pin(where/name);assert got['bytes']==want['bytes']and got['sha256']==want['sha256']and got['mode']==int(want.get('git_mode','100644')[-3:],8),name;rows[name]=got
+  return {'files':len(rows),'bytes':sum(v['bytes']for v in rows.values()),'sha256':hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(',',':')).encode()).hexdigest()}
+-report={'schema':'hia.a64.native-finite-producer-owner.v1','passed':False,'budget_seconds':600,'scope':'new development preparation; original D2/v6 sources unchanged; no target execution','source_base_public_commit':'ae414461b40e5b8165e9a81d99dc0f2bfe3a7d02','source_base_public_tree':'ce90ac00f9b8440cb0ca1772bae4236fa2170327','commands':[],'automatic_retries':0}
++report={'schema':'hia.a64.native-finite-producer-owner.v2','passed':False,'budget_seconds':600,'scope':'new development preparation; original D2/v6 sources unchanged; no target execution','source_base_public_commit':'ae414461b40e5b8165e9a81d99dc0f2bfe3a7d02','source_base_public_tree':'ce90ac00f9b8440cb0ca1772bae4236fa2170327','commands':[],'automatic_retries':0}
+ def run(label,argv,budget=120,env=None):
+  t=time.monotonic();remain=min(budget,deadline-t);assert remain>0
++ print(json.dumps({'event':'command_started','label':label,'budget_seconds':remain}),flush=True)
+  with(root/(label+'.stdout')).open('xb')as so,(root/(label+'.stderr')).open('xb')as se:
+   p=subprocess.Popen(argv,env=env,cwd=root,stdin=subprocess.DEVNULL,stdout=so,stderr=se,start_new_session=True)
+   try:rc=p.wait(timeout=remain)
+   except BaseException:
+    if p.poll()is None:os.killpg(p.pid,signal.SIGKILL);p.wait(timeout=3)
+    raise
++ print(json.dumps({'event':'command_finished','label':label,'returncode':rc,'wall_seconds':time.monotonic()-t}),flush=True)
+  row={'label':label,'argv':argv,'returncode':rc,'wall_seconds':time.monotonic()-t,'stdout':pin(root/(label+'.stdout')),'stderr':pin(root/(label+'.stderr')),'leader_reaped':p.returncode is not None};report['commands'].append(row);assert rc==0,(label,rc)
+  return(root/(label+'.stdout')).read_bytes()
+ try:
+@@ -46,10 +60,14 @@
+  run('actual-native-object-preparation',[str(py),'-I','-B',str(source/'tools/prepare_hia_aarch64_native_finite.py'),'--output',str(root/'prepared'),'--compiler-manifest',str(manifest),'--compiler-manifest-sha256',manifest_pin['sha256']],budget=max(.001,deadline-time.monotonic()),env={'PATH':'/usr/bin:/bin','LC_ALL':'C.UTF-8','TMPDIR':str(root),'PYTHONDONTWRITEBYTECODE':'1'})
+  result=json.loads((root/'prepared/REPORT.json').read_bytes());assert result['preparation_controls_passed']is True and result['passed']is False and result['native_linux_execution']is False and len(result['results'])==34
+  report['prepared_report']=pin(root/'prepared/REPORT.json');report['prepared_manifest']=pin(root/'prepared/MANIFEST.json')
++ reader_entry="import runpy,sys;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('tests.hia_aarch64_native_finite_reader_controls',run_name='__main__')"
++ run('actual-reader-path-and-binding-controls',[str(py),'-I','-B','-c',reader_entry,str(source),'--prepared',str(root/'prepared'),'--manifest-sha256',report['prepared_manifest']['sha256'],'--output',str(root/'reader-controls')],budget=max(.001,deadline-time.monotonic()),env={'PATH':'/usr/bin:/bin','LC_ALL':'C.UTF-8','TMPDIR':str(root),'PYTHONDONTWRITEBYTECODE':'1'})
++ reader=json.loads((root/'reader-controls/REPORT.json').read_bytes());assert reader['passed']is True and reader['tests_run']==16 and reader['failures']==reader['errors']==reader['skipped']==0
++ report['reader_report']=pin(root/'reader-controls/REPORT.json')
+  report['source_after']=current(source,expected);assert report['source_after']==report['source_before']
+  report['original_source_after']=current(base/'source',old);assert report['original_source_after']==report['original_source_before']
+  assert pin(py)==report['python']and pin(manifest)==manifest_pin
+  report['passed']=True
+ except BaseException:report['exception']=traceback.format_exc()
+-report['wall_seconds']=time.monotonic()-began;p=root/'REPORT.json';p.write_text(json.dumps(report,sort_keys=True,indent=2)+'\n');print(json.dumps({'passed':report['passed'],'report':str(p),'pin':pin(p),'exception':report.get('exception')}),flush=True)
++report['wall_seconds']=time.monotonic()-began;p=root/'REPORT.json';p.write_text(json.dumps(report,sort_keys=True,indent=2)+'\n');print(json.dumps({'passed':report['passed'],'report':str(p),'pin':pin(p) if report['passed'] else terminal_record_pin(p),'exception':report.get('exception')}),flush=True)
+ raise SystemExit(0 if report['passed']else 1)
