@@ -20,6 +20,7 @@ class WorkerCapsuleRoleDirectorySourceTests(unittest.TestCase):
         cls.history = generation._worker_capsule_role_history_module(cls.physical)
         cls.previous, cls.review = cls.history['project'](cls.physical, generation.__dict__)
         cls.data = cls.history['relation']()
+        cls.store_data = cls.history['store_module_relation']()
         if cls.previous is None:
             raise ValueError('current role-directory tests require the current source tuple')
 
@@ -100,8 +101,41 @@ class WorkerCapsuleRoleDirectorySourceTests(unittest.TestCase):
         from tools.generate_hia_worker_capsule_check import KINDS
         recipe = recipes(ROOT / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json', protocol='03')['entry']
         expected = list(dict.fromkeys('worker-capsule-roles-v1/' + n for k in KINDS for n in roles(k)))
+        expected += ['worker-capsule-roles-v1/module-' + str(n) + '.bin' for n in range(4)]
         self.assertEqual([n for n in recipe.published if n.startswith('worker-capsule-roles-v1/')], expected)
         self.assertEqual(recipe.binary(), (ROOT / 'examples/hia_bootstrap/worker_install_entry.hiastd').read_bytes())
+
+    def test_store_module_publication_has_the_complete_admitted_loader_closure(self):
+        from tools.generate_hia_worker_install_recipes import WorkerRecipe, publish_capsule_store_modules
+        plan = json.loads((ROOT / 'examples/hia_bootstrap/agent_store/build-plan.json').read_bytes())
+        self.assertEqual(plan['schema'], 'hepta.hia.agent-store-build-plan.v1')
+        self.assertEqual([row['role'] for row in plan['modules']], list(range(4)))
+
+        class Capture(WorkerRecipe):
+            def __init__(self):
+                super().__init__('03')
+                self.outputs = []
+
+            def publish(self, name, value, mode=0o400, expected=0):
+                self.outputs.append((name, value, mode, expected))
+                super().publish(name, value, mode, expected)
+
+        recipe = Capture()
+        publish_capsule_store_modules(recipe)
+        names = ['module-' + str(n) + '.bin' for n in range(4)]
+        self.assertEqual([row[0] for row in recipe.outputs],
+                         ['worker-capsule-roles-v1/' + name for name in names])
+        self.assertEqual(set(recipe.imports), set(names))
+        for (path, value, mode, expected), name in zip(recipe.outputs, names):
+            with self.subTest(module=name):
+                self.assertEqual(value, recipe.imports[name])
+                self.assertEqual(mode, 0o400)
+                self.assertNotEqual(expected, 0)
+                self.assertIn((13, expected, (value,), b''), recipe.nodes)
+                self.assertIn((20, 0, (value, 0o400, expected), path.encode()), recipe.nodes)
+        for protocol in ('01', '02'):
+            with self.subTest(protocol=protocol), self.assertRaises(ValueError):
+                publish_capsule_store_modules(WorkerRecipe(protocol))
 
     def test_only_current_entry_and_six_manifests_use_the_private_directory(self):
         from tools.generate_hia_worker_install_bind import policy_source
@@ -162,7 +196,7 @@ class WorkerCapsuleRoleDirectorySourceTests(unittest.TestCase):
             self.assertEqual(bytes(output[at + 8:at + 8 + size]), expected.encode() + b'\0')
 
     def test_whole_endpoints_reject_mixed_unknown_bytes_and_wrong_mode(self):
-        names = set(self.data['after']) | set(self.data['support']) | {
+        names = set(self.data['after']) | set(self.data['support']) | set(self.store_data['after']) | {
             'tools/hia_current_source_generation.py', 'tools/hia_worker_capsule_role_history.py'}
         with tempfile.TemporaryDirectory(prefix='hia-role-history-controls-') as area:
             root = Path(area)
@@ -188,6 +222,53 @@ class WorkerCapsuleRoleDirectorySourceTests(unittest.TestCase):
             (root / 'tests/test_hia_worker_capsule_roles.py').write_bytes((root / 'tests/test_hia_worker_capsule_roles.py').read_bytes() + b'\n')
             with self.assertRaises(ValueError):
                 self.generation._terminal_physical(history)
+
+    def test_store_module_relation_preserves_f12_and_rejects_each_complete_endpoint(self):
+        names = set(self.data['after']) | set(self.data['support']) | set(self.store_data['after']) | {
+            'tools/hia_current_source_generation.py', 'tools/hia_worker_capsule_role_history.py'}
+        with tempfile.TemporaryDirectory(prefix='hia-store-module-history-controls-') as area:
+            root = Path(area)
+            actual = {name: (ROOT / name).read_bytes() for name in names}
+            for name, value in actual.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(value)
+                path.chmod(0o644)
+
+            def history():
+                return self.generation.PhysicalHistory(root, Path.read_bytes)
+
+            for name in self.store_data['after']:
+                path = root / name
+                path.write_bytes(actual[name] + b'\n')
+                with self.subTest(path=name, mutation='unknown complete bytes'), self.assertRaises(ValueError):
+                    self.history['project'](history(), self.generation.__dict__)
+                path.write_bytes(actual[name])
+                path.chmod(0o600)
+                with self.subTest(path=name, mutation='mode'), self.assertRaises(ValueError):
+                    self.history['project'](history(), self.generation.__dict__)
+                path.chmod(0o644)
+
+            inverse = self.history['engine'](history(), self.generation.__dict__)
+            previous = {name: inverse(actual[name], row, self.store_data['before'][name])
+                        for name, row in self.store_data['files'].items()}
+            for name, value in previous.items():
+                (root / name).write_bytes(value)
+                with self.subTest(path=name, mutation='mixed F12 endpoint'), self.assertRaises(ValueError):
+                    self.history['project'](history(), self.generation.__dict__)
+                (root / name).write_bytes(actual[name])
+            for name, value in previous.items():
+                (root / name).write_bytes(value)
+            self.assertEqual(self.history['project'](history(), self.generation.__dict__),
+                             self.history['_retained_pre_store_module_project'](history(), self.generation.__dict__))
+            for name in previous:
+                (root / name).write_bytes(actual[name])
+            bound = history()
+            self.history['project'](bound, self.generation.__dict__)
+            name = 'examples/hia_bootstrap/agent_store/build-plan.json'
+            (root / name).write_bytes(actual[name] + b'\n')
+            with self.assertRaises(ValueError):
+                self.generation._terminal_physical(bound)
 
 
 if __name__ == '__main__':
