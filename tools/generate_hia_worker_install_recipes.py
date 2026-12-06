@@ -6,7 +6,7 @@ from tools.generate_hia_release_core_recipe import CoreRecipe
 from tools.hia_worker_protocol_model import worker_model
 from tools.hia_worker_protocols import protocol as selected_protocol, recipe_path, PROTOCOLS
 from tools.generate_hia_worker_install_owner import STAGES
-from tools.generate_hia_worker_install_bind import PROFILE_IMAGES,REFERENCES
+from tools.generate_hia_worker_install_bind import PROFILE_IMAGES,REFERENCES,CAPSULE_ROLE_DIRECTORY
 from tools.generate_hia_worker_capsule_check import KINDS
 ROOT=Path(__file__).resolve().parents[1]
 BOOT=Path('examples/hia_bootstrap')
@@ -206,7 +206,26 @@ def capsule(r,kind):
     r.publish(kind+'-worker-capsule.bin',raw)
     r.publish(kind+'-worker.json',r.bind(7,ordinal,raw,r.import_product('hia-agent-'+kind+'-launcher'),r.package()))
 
+def publish_capsule_roles(r):
+    """Publish each logical capsule role from its selected, admitted product.
+
+    The Store package is immutable. A current capsule may bind a successor
+    product under an original logical name, so its launchers need a distinct
+    release directory containing exactly the union of the six role inventories.
+    """
+    if r.protocol.number != '03':
+        raise ValueError('The capsule role directory belongs to protocol 03')
+    for name in dict.fromkeys(name for kind in KINDS for name in roles(kind)):
+        selected=name
+        if name=='hia-agent-discovery-bootstrap-carrier':
+            from tools.generate_hia_worker_bootstrap_root_v1 import PRODUCT
+            selected=PRODUCT
+        body=r.import_product(selected)
+        r.publish(CAPSULE_ROLE_DIRECTORY+'/'+name,body,0o500,r.digest(body))
+
 def entry(r,m):
+    if r.protocol.number == '03':
+        publish_capsule_roles(r)
     policy='examples/hia_bootstrap/installed_worker_entry.hepta';r.compile_paths([policy])
     config=r.bind(3,0,r.import_product('worker.json'),r.import_product('evaluate-full-worker-capsule.bin'),r.import_product('hia-agent-evaluate-full-launcher'),r.import_product('worker-identity-pins.bin'),r.import_product('worker-roots.bin'),r.package())
     code=r.concat(r.compiled[policy],config,r.length(config));wire=r.concat(r.literal(b'HIAWEP01'),r.length(code),code)

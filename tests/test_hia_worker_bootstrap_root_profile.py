@@ -106,5 +106,14 @@ class WorkerInstallReceiptProfileSourceTests(unittest.TestCase):
             assembly=modules[name].render("03")[0].encode()
             self.assertEqual(pin(assembly),history[name+"_HIA"])
         self.assertEqual(pin((ROOT/"examples/hia_bootstrap/source_worker_install_bind.hepta").read_bytes()),history["current_HIA"])
+def load_tests(loader, tests, pattern):
+    from tools.hia_current_source_generation import worker_capsule_predecessor_suite
+    from tests import test_hia_worker_capsule_roles as current
+    return unittest.TestSuite([
+        worker_capsule_predecessor_suite(loader, ROOT),
+        loader.loadTestsFromModule(current),
+    ])
+
+
 if __name__=="__main__":
     unittest.main()

@@ -16,6 +16,7 @@ from tools.generate_hia_selfhost import compact_authoring_cfg, total_scalar_func
 from hepta.hia_agent_assembly import render_assembly
 
 ROOT = Path(__file__).resolve().parents[1]
+CAPSULE_ROLE_DIRECTORY = 'worker-capsule-roles-v1'
 PROFILE_IMAGES = (
     ('store_sha256', 'hia-agent-store', 16777216),
     ('artifact_sha256', 'hia-artifact', 1048576),
@@ -437,6 +438,19 @@ def policy_source(protocol='03'):
         'LIT_ARTIFACT_PREFIX': b'{"id":"hia-artifact-v1","sha256":"',
         'LIT_PIN_SEPARATOR': b'","',
     }.items(): literal(raw, name)
+    source_body = SOURCE
+    if selected.number == '03':
+        # This protocol's capsules select a successor bootstrap under the
+        # original logical role name. Bind the private, normally published role
+        # directory; the original Store package and old protocols stay intact.
+        literal(CAPSULE_ROLE_DIRECTORY.encode() + b'\0', 'LIT_CAPSULE_RELEASE')
+        original_release = ('    literal(o, w, LIT_STORE)\n'
+                            '    hex_input(s, o, w, piece(w, 5), 32)\n'
+                            '    output_byte(o, w, 0)\n')
+        if source_body.count(original_release) != 1:
+            raise ValueError('Worker entry release section changed')
+        source_body = source_body.replace(original_release,
+                                          '    literal(o, w, LIT_CAPSULE_RELEASE)\n', 1)
     profile = {'schema':'hepta.hia.native-helpers.v24','target':'linux-x86_64-lp64','abi':'hia-byte-six-argument-v1',
                'base_bundle':'schedulers.json' if selected.number=='01' else 'core-worker.json','base_bundle_sha256':'@1@','release_path':'store/@0@'}
     for index, (field, _, _) in enumerate(PROFILE_IMAGES, 2): profile[field] = f'@{index}@'
@@ -475,7 +489,7 @@ def policy_source(protocol='03'):
         body += f'    if kind == {i}:\n        return manifest_template_{i}(o, w)\n'
     body += '    return 0\n'
     for i, kind in enumerate(('read','readonly','native','evaluate-replay','evaluate-intake','evaluate-full'),1):
-        record={'schema':'hepta.hia.'+kind+'-worker.v1','launcher':'store/@2@/hia-agent-'+kind+'-launcher','launcher_sha256':'@1@','release':'store/@2@','capsule':kind+'-worker-capsule.bin','capsule_sha256':'@0@'}
+        record={'schema':'hepta.hia.'+kind+'-worker.v1','launcher':'store/@2@/hia-agent-'+kind+'-launcher','launcher_sha256':'@1@','release':CAPSULE_ROLE_DIRECTORY if selected.number=='03' else 'store/@2@','capsule':kind+'-worker-capsule.bin','capsule_sha256':'@0@'}
         raw=(json.dumps(record,sort_keys=True,separators=(',',':'))+'\n').encode();at=0
         body += f'\ndef manifest_template_{i}(o:mutbuf, w:mutbuf) -> u64:\n'
         for match in re.finditer(rb'@(\d+)@',raw):
@@ -528,7 +542,7 @@ def policy_source(protocol='03'):
     init += '    return 0\n\ndef literal_size(index:u64) -> u64:\n'
     for i, raw in enumerate(constants): init += f'    if index == {i}:\n        return {len(raw)}\n'
     init += '    return 0\n'
-    source = SOURCE + CAPSULE_SOURCE + RESULT_SOURCE + body + init + sha_functions()
+    source = source_body + CAPSULE_SOURCE + RESULT_SOURCE + body + init + sha_functions()
     for name, value in sorted(replacements.items(), key=lambda item: -len(item[0])):
         source = source.replace(name, str(value))
     # The bound prefix consists of exactly these two NUL-terminated vectors.
