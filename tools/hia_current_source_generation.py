@@ -2998,3 +2998,39 @@ def _job_control_cold_source_predecessors(history):
 
 
 _cold_native_source_predecessors = _job_control_cold_source_predecessors
+
+
+# Preserve the complete F11 supervisor above. The current capsule-role sources
+# enter their exact predecessor only for the unchanged historical source tests.
+_WORKER_CAPSULE_ROLE_HISTORY = 'tools/hia_worker_capsule_role_history.py'
+_WORKER_CAPSULE_ROLE_HISTORY_PIN = {'bytes': 362144, 'sha256': 'dd1020f18cf3ac3cc0241c2ccd605bf08dbeca0ce74f3cd14588f994a2b3e817'}
+_retained_pre_capsule_role_cold_source_predecessors = _cold_native_source_predecessors
+
+
+def _worker_capsule_role_history_module(history):
+    raw = history.capture(history.root / _WORKER_CAPSULE_ROLE_HISTORY)
+    if (pin(raw) != _WORKER_CAPSULE_ROLE_HISTORY_PIN
+            or history._initial[_WORKER_CAPSULE_ROLE_HISTORY][1] != 0o644):
+        raise ValueError('complete capsule-role source history module differs')
+    namespace = {'__name__': '_hia_worker_capsule_role_history_bound',
+                 '__file__': str(history.root / _WORKER_CAPSULE_ROLE_HISTORY),
+                 '__package__': None}
+    exec(compile(raw, namespace['__file__'], 'exec', dont_inherit=True), namespace)
+    if history.capture(history.root / _WORKER_CAPSULE_ROLE_HISTORY) != raw:
+        raise ValueError('capsule-role source history changed after import')
+    return namespace
+
+
+def _capsule_role_cold_source_predecessors(history):
+    module = _worker_capsule_role_history_module(history)
+    return module['cold_predecessors'](
+        history, globals(), _retained_pre_capsule_role_cold_source_predecessors)
+
+
+def worker_capsule_predecessor_suite(loader, root):
+    history = PhysicalHistory(root, Path.read_bytes)
+    module = _worker_capsule_role_history_module(history)
+    return module['original_worker_suite'](loader, root, globals(), history)
+
+
+_cold_native_source_predecessors = _capsule_role_cold_source_predecessors
