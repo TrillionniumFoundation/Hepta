@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.hia_expected_trap import without_core_dump
 
 from hepta.hia_program import verify_program
 from hepta.hia_program_native import emit_program_machine, compile_program_machine
@@ -362,7 +363,7 @@ raise AssertionError('checked operation unexpectedly returned')
             ("u64", "int.shr.checked", (7, 64)), ("u64", "int.shr.checked", (7, 256)),
             ("u8", "int.neg.checked", (1,)), ("usize", "int.neg.checked", (MASK64,)),
         ):
-            process = subprocess.run([sys.executable, "-B", "-c", script,
+            process = subprocess.run([sys.executable, "-B", "-c", without_core_dump(script),
                 *map(str, self.cases[typ, operation][3:]), *map(str, values)],
                 cwd=ROOT, capture_output=True, text=True, timeout=45)
             self.assertEqual(process.returncode, -signal.SIGABRT, process.stdout + process.stderr)

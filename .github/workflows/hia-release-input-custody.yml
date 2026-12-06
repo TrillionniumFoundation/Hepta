@@ -7,6 +7,27 @@ on:
       - 'tools/capture_hia_native_source_manifest.py'
       - 'tools/capture_hia_front_word_c2_source_manifest.py'
       - 'tools/hia_front_word_c2_profile.py'
+      - 'tools/hia_front_word_c2_service_profile.py'
+      - 'tools/hia_native_front_word_c2_service_prepare.py'
+      - 'tools/capture_hia_front_word_c2_service_source_manifest.py'
+      - 'tools/capture_hia_native_service_preparation_products.py'
+      - 'tools/hia_service_source_history.py'
+      - 'tests/hia_service_source_retained_scope.py'
+      - 'tests/test_hia_service_source_profile.py'
+      - 'tests/test_hia_service_source_capture.py'
+      - 'tests/test_hia_service_source_workflow.py'
+      - 'tests/test_hia_service_preparation_products.py'
+      - 'tests/fixtures/hia_service_source_profile_v1.json'
+      - 'tools/hia_native_source_builder_binding.py'
+      - 'tests/test_hia_native_source_builder_binding.py'
+      - 'docs/HIA_NATIVE_SOURCE_BUILDER_BINDING_V1.json'
+      - 'tests/hia_expected_trap.py'
+      - 'tools/generate_hia_worker_install_workspace.py'
+      - 'tests/test_hia_agent_workspace_loop.py'
+      - 'tests/test_hia_worker_finite_calls.py'
+      - 'tests/test_hia_workspace_installed_entry.py'
+      - 'tests/test_hia_agent_workspace_import.py'
+      - 'tools/hia_selfhost_contract.py'
       - 'tools/hia_front_inline_c2_profile.py'
       - 'tests/test_hia_front_word_c2_source_capture.py'
       - 'tests/hia_front_word_c2_retained_scope.py'
@@ -39,6 +60,27 @@ on:
       - 'tools/capture_hia_native_source_manifest.py'
       - 'tools/capture_hia_front_word_c2_source_manifest.py'
       - 'tools/hia_front_word_c2_profile.py'
+      - 'tools/hia_front_word_c2_service_profile.py'
+      - 'tools/hia_native_front_word_c2_service_prepare.py'
+      - 'tools/capture_hia_front_word_c2_service_source_manifest.py'
+      - 'tools/capture_hia_native_service_preparation_products.py'
+      - 'tools/hia_service_source_history.py'
+      - 'tests/hia_service_source_retained_scope.py'
+      - 'tests/test_hia_service_source_profile.py'
+      - 'tests/test_hia_service_source_capture.py'
+      - 'tests/test_hia_service_source_workflow.py'
+      - 'tests/test_hia_service_preparation_products.py'
+      - 'tests/fixtures/hia_service_source_profile_v1.json'
+      - 'tools/hia_native_source_builder_binding.py'
+      - 'tests/test_hia_native_source_builder_binding.py'
+      - 'docs/HIA_NATIVE_SOURCE_BUILDER_BINDING_V1.json'
+      - 'tests/hia_expected_trap.py'
+      - 'tools/generate_hia_worker_install_workspace.py'
+      - 'tests/test_hia_agent_workspace_loop.py'
+      - 'tests/test_hia_worker_finite_calls.py'
+      - 'tests/test_hia_workspace_installed_entry.py'
+      - 'tests/test_hia_agent_workspace_import.py'
+      - 'tools/hia_selfhost_contract.py'
       - 'tools/hia_front_inline_c2_profile.py'
       - 'tests/test_hia_front_word_c2_source_capture.py'
       - 'tests/hia_front_word_c2_retained_scope.py'
@@ -77,7 +119,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-      HIA_SOURCE_AUTHORITY_PROFILE: 'inline-read-guarded-word-c2-1910'
+      HIA_SOURCE_AUTHORITY_PROFILE: 'inline-read-guarded-word-c2-service-1911'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -93,7 +135,7 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_source_snapshot_authority \
-            tests.test_hia_front_word_c2_source_capture \
+            tests.test_hia_service_source_capture \
             tests.test_hia_release_native_inputs \
             tests.test_hia_release_install.NativePackerAdmissionRegressionTests \
             tests.test_hia_native_sdist_modes \
@@ -129,6 +171,9 @@ jobs:
           from tools.capture_hia_front_word_c2_source_manifest import (
               PROFILE as CURRENT_AUTHORITY_PROFILE,
               selected_authority_paths as selected_current_authority_paths)
+          from tools.capture_hia_front_word_c2_service_source_manifest import (
+              PROFILE as SERVICE_AUTHORITY_PROFILE,
+              selected_authority_paths as selected_service_authority_paths)
           root = Path(os.environ['GITHUB_WORKSPACE']).resolve()
           expected = os.environ['HIA_EXPECTED_HEAD']
           def git(path, *args):
@@ -140,7 +185,10 @@ jobs:
           authority_profile = os.environ['HIA_SOURCE_AUTHORITY_PROFILE']
           authority_path = root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
           authority_raw = authority_path.read_bytes()
-          if authority_profile == CURRENT_AUTHORITY_PROFILE:
+          if authority_profile == SERVICE_AUTHORITY_PROFILE:
+              authority_paths = selected_service_authority_paths(authority_raw, authority_profile)
+              assert source_domain(contract) == 'native' and set(sources) == set(authority_paths)
+          elif authority_profile == CURRENT_AUTHORITY_PROFILE:
               authority_paths = selected_current_authority_paths(authority_raw, authority_profile)
               assert source_domain(contract) == 'native' and set(sources) == set(authority_paths)
           elif authority_profile == 'retained-1881':

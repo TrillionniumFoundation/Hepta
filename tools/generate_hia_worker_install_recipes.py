@@ -50,8 +50,9 @@ class WorkerRecipe(CoreRecipe):
         self.node(20,(value,mode,expected),name.encode());self.published.append(name)
     def publish_release_alias(self,source,name,value,mode,expected):
         from tools.generate_hia_worker_install_mcp_profile import RELEASE_ALIASES
-        if self.protocol.number!='03' or (source,name,mode) not in RELEASE_ALIASES or not expected:
-            raise ValueError('unregistered native MCP release alias')
+        from tools.generate_hia_worker_install_workspace import WORKSPACE_ALIASES
+        if self.protocol.number!='03' or (source,name,mode) not in (*RELEASE_ALIASES,*WORKSPACE_ALIASES) or not expected:
+            raise ValueError('unregistered native release alias')
         self.node(23,(value,mode,expected),source.encode('ascii')+b'\0'+name.encode('ascii'))
         self.published.append(name)
     def retain(self,name,value):
@@ -224,6 +225,8 @@ def entry(r,m):
     if r.protocol.number == '03':
         from tools.generate_hia_worker_install_mcp_profile import publish_default_mcp
         publish_default_mcp(r)
+        from tools.generate_hia_worker_install_workspace import publish_workspace
+        publish_workspace(r)
 
 def recipes(native_source_authority=None, *, protocol='03'):
     m=worker_model(ROOT,native_source_authority,protocol=protocol);result={}

@@ -151,11 +151,21 @@ def emit_complete_batch(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     size = input_word(s, 40)
     if (plan_ok(s) == False or size < 80 or size > 1048584
             or input_word(s, 72) != EMIT_FINITE_PROGRAM or input_word(s, 80) != 10000
-            or input_word(s, 120) != get(w, EMIT_COMPLETE_ARITY)):
+            or input_word(s, 88) != 256 or input_word(s, 120) != get(w, EMIT_COMPLETE_ARITY)):
         return BAD
-    put(o, HEADER, EMIT_COMPLETE_BATCH_REQUEST)
+    arguments = input_word(s, 112)
+    count = input_word(s, 120)
+    if arguments > size - 8 or count > 12 or count * 8 > size - 8 - arguments:
+        return BAD
+    extra = size - 8 - arguments - count * 8
+    calls = extra != 0
+    # The batch consumer rechecks the entire unique trailer and graph. The
+    # selector only recognizes its bounded extent in the sealed projection.
+    if calls and (extra < 64 or extra > 16416 or extra & 15 != 0):
+        return BAD
+    put(o, HEADER, choose(calls, EMIT_COMPLETE_CALL_BATCH_REQUEST, EMIT_COMPLETE_BATCH_REQUEST))
     put(o, HEADER + 8, 10000)
-    put(o, HEADER + 16, 1)
+    put(o, HEADER + 16, choose(calls, 256, 1))
     put(o, 384, get(w, EMIT_COMPLETE_KINDS))
     put(o, 392, get(w, EMIT_COMPLETE_KINDS + 8))
     fragment(o, 0, input_word(s, 32), 32, size - 32)
@@ -229,7 +239,7 @@ def complete_replay_constants():
     integers = ('REQUIRED', 'FLAGS', 'COUNT', 'INDEX', 'TALLY', 'EXTENT', 'ARITY', 'TUPLES', 'TYPE', 'KINDS')
     tags = {
         'PROJECTION': b'HIAFIP01', 'PLAN_TAG': b'HIAVFD01', 'SELECT_TAG': b'HIAVFS01',
-        'BATCH_REQUEST': b'HIAVFB01', 'BATCH_REPLY': b'HIAVFR01', 'TRANSCRIPT_REQUEST': b'HIAVFT01',
+        'BATCH_REQUEST': b'HIAVFB01', 'CALL_BATCH_REQUEST': b'HIAVFB02', 'BATCH_REPLY': b'HIAVFR01', 'TRANSCRIPT_REQUEST': b'HIAVFT01',
         'TRANSCRIPT_REPLY': b'HIAVFJ01', 'JOIN': b'HIAVFC02',
     }
     return {

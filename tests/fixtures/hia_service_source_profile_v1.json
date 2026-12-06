@@ -1,0 +1,146 @@
+{
+  "files": {
+    ".github/workflows/hia-native-source-derivation.yml": {
+      "current": {
+        "bytes": 31430,
+        "sha256": "13e35a9d38d5ee11ed14c0ddd60c51302c3948edfb327dcadf2567afe6b4c778"
+      },
+      "predecessor": {
+        "bytes": 30202,
+        "sha256": "8a68436c93568690577d44e597eeb267d052521ba509d5ceacc2774b3563fe6c"
+      },
+      "replacements": [
+        {
+          "after": "      - 'tools/hia_front_word_c2_profile.py'\n      - 'tools/hia_front_word_c2_service_profile.py'\n      - 'tools/hia_native_front_word_c2_service_prepare.py'\n      - 'tools/capture_hia_front_word_c2_service_source_manifest.py'\n      - 'tools/capture_hia_native_service_preparation_products.py'\n      - 'tools/hia_service_source_history.py'\n      - 'tests/hia_service_source_retained_scope.py'\n      - 'tests/test_hia_service_source_profile.py'\n      - 'tests/test_hia_service_source_capture.py'\n      - 'tests/test_hia_service_source_workflow.py'\n      - 'tests/test_hia_service_preparation_products.py'\n      - 'tests/fixtures/hia_service_source_profile_v1.json'\n",
+          "before": "      - 'tools/hia_front_word_c2_profile.py'\n",
+          "count": 1
+        },
+        {
+          "after": "python -I -B tools/capture_hia_front_word_c2_service_source_manifest.py",
+          "before": "python -I -B tools/capture_hia_front_word_c2_source_manifest.py",
+          "count": 1
+        },
+        {
+          "after": "python -I -B tools/hia_native_front_word_c2_service_prepare.py",
+          "before": "python -I -B tools/hia_native_front_word_c2_prepare.py",
+          "count": 1
+        },
+        {
+          "after": "python -I -B tools/capture_hia_native_service_preparation_products.py",
+          "before": "python -I -B tools/capture_hia_native_preparation_products.py",
+          "count": 1
+        },
+        {
+          "after": "--authority-profile inline-read-guarded-word-c2-service-1911",
+          "before": "--authority-profile inline-read-guarded-word-c2-1910",
+          "count": 1
+        },
+        {
+          "after": "--frontend-vm-profile inline-read-guarded-word-c2-service-v1",
+          "before": "--frontend-vm-profile inline-read-guarded-word-c2-v1",
+          "count": 1
+        },
+        {
+          "after": "prep['source_count'] == 1911",
+          "before": "prep['source_count'] == 1910",
+          "count": 1
+        },
+        {
+          "after": "{'name': 'inline-read-guarded-word-c2-service-1911', 'paths': 1911,",
+          "before": "{'name': 'inline-read-guarded-word-c2-1910', 'paths': 1910,",
+          "count": 1
+        },
+        {
+          "after": "'complete_authority': {'bytes': 115145, 'sha256': '1f30383fb4fe89048a101bad22135d5bee8a5aeec080f05ec9911e6c3a837c48'",
+          "before": "'complete_authority': {'bytes': 115086, 'sha256': '6c78183b76f8e322552a43a31c5be2a3fa9cafd94ec64a939c06411d5e377e45'",
+          "count": 1
+        },
+        {
+          "after": "tests.test_hia_service_source_capture",
+          "before": "tests.test_hia_front_word_c2_source_capture",
+          "count": 1
+        },
+        {
+          "after": "tests.test_hia_service_source_profile",
+          "before": "tests.test_hia_front_word_c2_profile",
+          "count": 1
+        },
+        {
+          "after": "tests.test_hia_service_source_workflow",
+          "before": "tests.test_hia_front_word_c2_workflow",
+          "count": 1
+        },
+        {
+          "after": "tests.test_hia_service_preparation_products",
+          "before": "tests.test_hia_native_preparation_products",
+          "count": 1
+        },
+        {
+          "after": "      - 'tests/fixtures/hia_service_source_profile_v1.json'\n      - 'tools/hia_native_source_builder_binding.py'\n      - 'tests/test_hia_native_source_builder_binding.py'\n      - 'docs/HIA_NATIVE_SOURCE_BUILDER_BINDING_V1.json'\n      - 'tests/hia_expected_trap.py'\n      - 'tools/generate_hia_worker_install_workspace.py'\n      - 'tests/test_hia_agent_workspace_loop.py'\n      - 'tests/test_hia_worker_finite_calls.py'\n      - 'tests/test_hia_workspace_installed_entry.py'\n",
+          "before": "      - 'tests/fixtures/hia_service_source_profile_v1.json'\n",
+          "count": 1
+        },
+        {
+          "after": "tests.test_hia_cold_catalog_consumers tests.test_hia_service_preparation_products \\\n            tests.test_hia_native_source_builder_binding \\",
+          "before": "tests.test_hia_cold_catalog_consumers tests.test_hia_service_preparation_products \\",
+          "count": 1
+        },
+        {
+          "after": "      - 'tests/test_hia_workspace_installed_entry.py'\n      - 'tests/test_hia_agent_workspace_import.py'\n      - 'tools/hia_selfhost_contract.py'\n",
+          "before": "      - 'tests/test_hia_workspace_installed_entry.py'\n",
+          "count": 1
+        }
+      ]
+    },
+    ".github/workflows/hia-release-input-custody.yml": {
+      "current": {
+        "bytes": 13272,
+        "sha256": "a4d73e17c29bf400419be0a89b153b031f1cd1e3532ab905beddeaa04ef7bfba"
+      },
+      "predecessor": {
+        "bytes": 10554,
+        "sha256": "bd579fd060f743e329277d5b7d4001ae52b3ad21787bc5388d5e51fc214f2fe1"
+      },
+      "replacements": [
+        {
+          "after": "      - 'tools/hia_front_word_c2_profile.py'\n      - 'tools/hia_front_word_c2_service_profile.py'\n      - 'tools/hia_native_front_word_c2_service_prepare.py'\n      - 'tools/capture_hia_front_word_c2_service_source_manifest.py'\n      - 'tools/capture_hia_native_service_preparation_products.py'\n      - 'tools/hia_service_source_history.py'\n      - 'tests/hia_service_source_retained_scope.py'\n      - 'tests/test_hia_service_source_profile.py'\n      - 'tests/test_hia_service_source_capture.py'\n      - 'tests/test_hia_service_source_workflow.py'\n      - 'tests/test_hia_service_preparation_products.py'\n      - 'tests/fixtures/hia_service_source_profile_v1.json'\n",
+          "before": "      - 'tools/hia_front_word_c2_profile.py'\n",
+          "count": 2
+        },
+        {
+          "after": "HIA_SOURCE_AUTHORITY_PROFILE: 'inline-read-guarded-word-c2-service-1911'",
+          "before": "HIA_SOURCE_AUTHORITY_PROFILE: 'inline-read-guarded-word-c2-1910'",
+          "count": 1
+        },
+        {
+          "after": "tests.test_hia_service_source_capture",
+          "before": "tests.test_hia_front_word_c2_source_capture",
+          "count": 1
+        },
+        {
+          "after": "          from tools.capture_hia_front_word_c2_source_manifest import (\n              PROFILE as CURRENT_AUTHORITY_PROFILE,\n              selected_authority_paths as selected_current_authority_paths)\n          from tools.capture_hia_front_word_c2_service_source_manifest import (\n              PROFILE as SERVICE_AUTHORITY_PROFILE,\n              selected_authority_paths as selected_service_authority_paths)\n",
+          "before": "          from tools.capture_hia_front_word_c2_source_manifest import (\n              PROFILE as CURRENT_AUTHORITY_PROFILE,\n              selected_authority_paths as selected_current_authority_paths)\n",
+          "count": 1
+        },
+        {
+          "after": "          if authority_profile == SERVICE_AUTHORITY_PROFILE:\n              authority_paths = selected_service_authority_paths(authority_raw, authority_profile)\n              assert source_domain(contract) == 'native' and set(sources) == set(authority_paths)\n          elif authority_profile == CURRENT_AUTHORITY_PROFILE:\n",
+          "before": "          if authority_profile == CURRENT_AUTHORITY_PROFILE:\n",
+          "count": 1
+        },
+        {
+          "after": "      - 'tests/fixtures/hia_service_source_profile_v1.json'\n      - 'tools/hia_native_source_builder_binding.py'\n      - 'tests/test_hia_native_source_builder_binding.py'\n      - 'docs/HIA_NATIVE_SOURCE_BUILDER_BINDING_V1.json'\n      - 'tests/hia_expected_trap.py'\n      - 'tools/generate_hia_worker_install_workspace.py'\n      - 'tests/test_hia_agent_workspace_loop.py'\n      - 'tests/test_hia_worker_finite_calls.py'\n      - 'tests/test_hia_workspace_installed_entry.py'\n",
+          "before": "      - 'tests/fixtures/hia_service_source_profile_v1.json'\n",
+          "count": 2
+        },
+        {
+          "after": "      - 'tests/test_hia_workspace_installed_entry.py'\n      - 'tests/test_hia_agent_workspace_import.py'\n      - 'tools/hia_selfhost_contract.py'\n",
+          "before": "      - 'tests/test_hia_workspace_installed_entry.py'\n",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "predecessor_commit": "3468b306640f490e3b673a44117db00fc349d7ae",
+  "qualification_granted": false,
+  "schema": "hepta.hia.service-source-profile-history.v1"
+}

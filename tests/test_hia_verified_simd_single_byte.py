@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.hia_expected_trap import without_core_dump
 from unittest.mock import patch
 
 from hepta.hia_safe_core_elf import _ELF, SafeCoreELFRejected
@@ -246,7 +247,7 @@ class SingleByteReductionNativeTests(unittest.TestCase):
                         'f=ctypes.CDLL(' + repr(str(path)) + ').calculate;'
                         'f.argtypes=[ctypes.c_void_p,ctypes.c_uint64,ctypes.c_uint64];'
                         'f.restype=ctypes.c_uint64;f(' + ','.join(map(str, (pointer, extent, count))) + ')')
-                result = subprocess.run([sys.executable, '-c', code], capture_output=True, timeout=10)
+                result = subprocess.run([sys.executable, '-c', without_core_dump(code)], capture_output=True, timeout=10)
                 self.assertEqual(result.returncode, -signal.SIGABRT, (key, pointer, extent, count, result.stderr))
 
 

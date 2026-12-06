@@ -84,7 +84,7 @@ WORKER_RUNNER_CHILD = '''def runner_child(s:readbuf, o:mutbuf, w:mutbuf, phase:u
 '''
 
 def release_alias_source():
-    """Only the four fixed MCP destinations may alias a whole retained product.
+    """Only fixed MCP and workspace destinations may alias a retained product.
 
     The shared registry keeps its original release names. Physical output uses
     the fixed destination; the added registry row uses a reserved logical name
@@ -92,8 +92,9 @@ def release_alias_source():
     and its complete digest check remain the only file-writing path.
     """
     from tools.generate_hia_worker_install_mcp_profile import RELEASE_ALIASES
+    from tools.generate_hia_worker_install_workspace import WORKSPACE_ALIASES
     choices=[]
-    for source,name,mode in RELEASE_ALIASES:
+    for source,name,mode in (*RELEASE_ALIASES,*WORKSPACE_ALIASES):
         payload=(source+'\0'+name).encode('ascii')
         checks=[]
         for at in range(0,len(payload),8):

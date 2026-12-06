@@ -14,7 +14,8 @@ from tools.generate_hia_json_decode import source_program as json_decoder
 from tools.generate_hia_mcp_request import WIRE_HELPERS
 from tools.generate_hia_worker_emit_verification import literal_match
 from tools.generate_hia_worker_finite_reference import (
-    INVALID, MAX_BLOCKS, MAX_INPUT, MAX_OPERATIONS, NONE, POLICY as REFERENCE, enum_reader, key_reader,
+    CALL_GRAPH, CALL_MAP_BYTES, FUNCTION_BASE, INVALID, MAX_BLOCKS, MAX_INPUT, MAX_OPERATIONS,
+    NONE, POLICY as REFERENCE, enum_reader, key_reader,
 )
 from tools.generate_hia_worker_inspection_effect import function
 
@@ -22,7 +23,8 @@ SOURCE = Path('examples/hia_bootstrap/worker_finite_domain.hepta')
 MAGIC = int.from_bytes(b'HIAVFD01', 'little')
 INELIGIBLE = int.from_bytes(b'HIAVFI01', 'little')
 KEYS = ('functions', 'exports', 'name', 'blocks', 'params', 'returns', 'effects',
-        'entry', 'id', 'ops', 'term', 'op', 'args', 'target', 'then', 'else', 'type', 'schema')
+        'entry', 'id', 'ops', 'term', 'op', 'args', 'target', 'then', 'else', 'type', 'schema',
+        'attrs', 'function')
 
 POLICY = r'''
 # [independently admitted base Core, independently admitted candidate Core].
@@ -68,6 +70,8 @@ def plan_functions(o:mutbuf, w:mutbuf, a:u64, base:u64, candidate:u64, ledgers:u
         return BAD
     count = get(w, left + 32)
     if count == 0 or count > FN_MAX or count != get(w, right + 32):
+        return BAD
+    if collect_call_graph(w, a, left, NONE) == False or collect_call_graph(w, a, right, NONE) == False:
         return BAD
     put(w, a + 48, 0)
     cursor = 32
@@ -152,7 +156,7 @@ def pure_dag(w:mutbuf, a:u64, fn:u64) -> bool:
         op = child(w, lookup(w, block, K_ops))
         while op != NONE:
             name = lookup(w, op, K_op)
-            if opcode(w, name) == NONE and cast_name(w, name) == False:
+            if opcode(w, name) == NONE and cast_name(w, name) == False and call_name(w, name) == False:
                 return False
             op = next(w, op)
         block = next(w, block)
@@ -222,11 +226,11 @@ def program():
               'def_type', 'block_row', 'named', 'object', 'kind', 'child', 'next', 'eq_text')
     values = dict(BAD=INVALID, NONE=NONE, NOT_PUBLIC=NONE - 1, PLAN=MAGIC, INELIGIBLE=INELIGIBLE,
                   INPUT_MAX=MAX_INPUT, FN_MAX=MAX_FUNCTIONS, BLOCK_MAX=MAX_BLOCKS,
-                  OP_MAX=MAX_OPERATIONS, MAP_BYTES=64 + 24 * MAX_BLOCKS,
+                  OP_MAX=MAX_OPERATIONS, MAP_BYTES=CALL_MAP_BYTES, FN_BASE=FUNCTION_BASE,
                   RET=RETURN, T_TRAP=TRAP, T_JUMP=JUMP, T_BRANCH=BRANCH,
                   BOOL_TYPE=TYPES.index('bool'), U8_TYPE=TYPES.index('u8'), I8_TYPE=TYPES.index('i8'))
     values.update({f'K_{name}': index for index, name in enumerate(KEYS, 1)})
-    policy = '\n'.join((POLICY, *(function(REFERENCE, name) for name in shared)))
+    policy = '\n'.join((POLICY, CALL_GRAPH, *(function(REFERENCE, name) for name in shared)))
     policy = re.sub(r'\b(' + '|'.join(values) + r')\b', lambda match: str(values[match[0]]), policy)
     ops = [('const', CONSTANT), *((op, OPCODES[op]) for op in sorted(PURE - {'const', 'int.cast'}))]
     return '\n'.join((
@@ -236,7 +240,7 @@ def program():
         enum_reader('term_code', (('ret', RETURN), ('trap', TRAP), ('jump', JUMP), ('branch', BRANCH))),
         enum_reader('chain_ledger', [(schema, int(supports_feature(schema, 'recursive_chain')))
                                      for schema in PRIMITIVE_PROFILES]),
-        literal_match('trap_name', 'trap'), literal_match('cast_name', 'int.cast'),
+        literal_match('trap_name', 'trap'), literal_match('cast_name', 'int.cast'), literal_match('call_name', 'call'),
         json_decoder(wire_spans=True),
     ))
 
