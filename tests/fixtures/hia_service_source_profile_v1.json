@@ -2,8 +2,8 @@
   "files": {
     ".github/workflows/hia-native-source-derivation.yml": {
       "current": {
-        "bytes": 31630,
-        "sha256": "1ddda958bdbe247b69f3c805a708d8a5792d5df8dd52b1c7d83703b8c4c24fdd"
+        "bytes": 32376,
+        "sha256": "4a74999c1e4c18fe1d549acbccaada35966eb8849679375e396c368dab9ce0b3"
       },
       "predecessor": {
         "bytes": 30202,
@@ -104,13 +104,33 @@
           "after": "tests.test_hia_native_generation_composite_binding",
           "before": "tests.test_hia_native_source_builder_binding",
           "count": 1
+        },
+        {
+          "after": "      - 'docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json'\n      - 'tools/hia_native_generation_catalog_binding.py'\n      - 'tests/test_hia_native_generation_catalog_binding.py'\n      - 'docs/HIA_NATIVE_GENERATION_CATALOG_BINDING_V1.json'\n      - 'tools/generate_hia_generation_identity_catalog.py'\n      - 'tests/test_hia_generation_identity_catalog_author.py'\n      - 'tests/fixtures/hia_generation_identity_catalog_before_v1.json'\n      - 'tests/fixtures/hia_generation_identity_catalog_before_v1.hepta.txt'\n      - 'docs/HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json'\n      - 'examples/hia_bootstrap/generation_component_identity_catalog.hepta'\n",
+          "before": "      - 'docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json'\n",
+          "count": 1
+        },
+        {
+          "after": "tests.test_hia_native_generation_catalog_binding",
+          "before": "tests.test_hia_native_generation_composite_binding",
+          "count": 1
+        },
+        {
+          "after": "      - 'tests/test_hia_generation_identity_catalog_author.py'\n      - 'tests/test_hia_scalar_reference_sealing.py'\n",
+          "before": "      - 'tests/test_hia_generation_identity_catalog_author.py'\n",
+          "count": 1
+        },
+        {
+          "after": "            tests.test_hia_native_generation_catalog_binding \\\n            tests.test_hia_generation_identity_catalog_author tests.test_hia_scalar_reference_sealing \\\n",
+          "before": "            tests.test_hia_native_generation_catalog_binding \\\n",
+          "count": 1
         }
       ]
     },
     ".github/workflows/hia-release-input-custody.yml": {
       "current": {
-        "bytes": 13644,
-        "sha256": "b1d93c32cc892fa6c2c0ddc004a16b14f6a862425ce10fbfc0aa0d5536b93f9b"
+        "bytes": 14932,
+        "sha256": "c3a0b3eb1d85a1737c259438afded4eb103c2489ad728ec8f9b6c85453403c18"
       },
       "predecessor": {
         "bytes": 10554,
@@ -155,6 +175,16 @@
         {
           "after": "      - 'docs/HIA_NATIVE_SOURCE_BUILDER_BINDING_V1.json'\n      - 'tools/hia_native_generation_composite_binding.py'\n      - 'tests/test_hia_native_generation_composite_binding.py'\n      - 'docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json'\n",
           "before": "      - 'docs/HIA_NATIVE_SOURCE_BUILDER_BINDING_V1.json'\n",
+          "count": 2
+        },
+        {
+          "after": "      - 'docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json'\n      - 'tools/hia_native_generation_catalog_binding.py'\n      - 'tests/test_hia_native_generation_catalog_binding.py'\n      - 'docs/HIA_NATIVE_GENERATION_CATALOG_BINDING_V1.json'\n      - 'tools/generate_hia_generation_identity_catalog.py'\n      - 'tests/test_hia_generation_identity_catalog_author.py'\n      - 'tests/fixtures/hia_generation_identity_catalog_before_v1.json'\n      - 'tests/fixtures/hia_generation_identity_catalog_before_v1.hepta.txt'\n      - 'docs/HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json'\n      - 'examples/hia_bootstrap/generation_component_identity_catalog.hepta'\n",
+          "before": "      - 'docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json'\n",
+          "count": 2
+        },
+        {
+          "after": "      - 'tests/test_hia_generation_identity_catalog_author.py'\n      - 'tests/test_hia_scalar_reference_sealing.py'\n",
+          "before": "      - 'tests/test_hia_generation_identity_catalog_author.py'\n",
           "count": 2
         }
       ]

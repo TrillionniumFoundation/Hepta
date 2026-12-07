@@ -19,8 +19,8 @@ CombinedFrontendWordC2WorkflowTests = _retained["CombinedFrontendWordC2WorkflowT
 
 
 class ServiceSourceWorkflowTests(unittest.TestCase):
-    def test_composite_author_is_selected_in_real_preparation_and_workflow(self):
-        from tools import hia_native_generation_composite_binding as composite
+    def test_catalog_author_is_selected_in_real_preparation_and_workflow(self):
+        from tools import hia_native_generation_catalog_binding as composite
         from tools.hia_selfhost_contract import SOURCE_FILES
 
         selected = []
@@ -41,7 +41,7 @@ class ServiceSourceWorkflowTests(unittest.TestCase):
             "source-builder-bindings": (composite.__name__, '["--root", str(source), "--write"]'),
             "source-builder-bindings-check": (composite.__name__, '["--root", str(source)]'),
             "source-builder-binding-controls": (
-                "unittest", '["-v", "tests.test_hia_native_generation_composite_binding"]'),
+                "unittest", '["-v", "tests.test_hia_native_generation_catalog_binding", "tests.test_hia_generation_identity_catalog_author", "tests.test_hia_scalar_reference_sealing"]'),
         }
         for label, (module, argv) in expected.items():
             matches = [node for node in calls if node.args[0].value == label]
@@ -49,9 +49,9 @@ class ServiceSourceWorkflowTests(unittest.TestCase):
             self.assertEqual(ast.literal_eval(matches[0].args[1]), module)
             self.assertEqual(ast.dump(matches[0].args[2], include_attributes=False),
                              ast.dump(ast.parse(argv, mode="eval").body, include_attributes=False))
-        names = ("tools/hia_native_generation_composite_binding.py",
-                 "tests/test_hia_native_generation_composite_binding.py",
-                 "docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json")
+        names = ("tools/hia_native_generation_catalog_binding.py",
+                 "tests/test_hia_native_generation_catalog_binding.py",
+                 "docs/HIA_NATIVE_GENERATION_CATALOG_BINDING_V1.json")
         for name in names:
             self.assertEqual(SOURCE_FILES.count(name), 1)
             self.assertTrue((ROOT / name).is_file())
@@ -59,7 +59,7 @@ class ServiceSourceWorkflowTests(unittest.TestCase):
                 self.assertIn(("      - '" + name + "'\n").encode(), (ROOT / workflow).read_bytes())
         workflow = ".github/workflows/hia-native-source-derivation.yml"
         raw = (ROOT / workflow).read_bytes()
-        selected_module = b"tests.test_hia_native_generation_composite_binding"
+        selected_module = b"tests.test_hia_native_generation_catalog_binding"
         self.assertEqual(raw.count(selected_module), 1)
         self.assertNotIn(b"tests.test_hia_native_source_builder_binding", raw)
         for replacement in (b"tests.test_hia_native_source_builder_binding", b""):

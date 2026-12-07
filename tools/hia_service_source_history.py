@@ -10,14 +10,14 @@ from tools import hia_front_word_c2_service_profile as current
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = "tests/fixtures/hia_service_source_profile_v1.json"
-FIXTURE_PIN = (9889, "2f31f99739c77c0d888e91188b4f6bbb1f49f6a562258af49f2a0f0ffe9c6d60")
+FIXTURE_PIN = (12577, "50c530e1b27a23a91815e7132f479d35c88e95f9814ee3e8e34e970116539b44")
 IDENTITIES = {
     ".github/workflows/hia-native-source-derivation.yml": (
         (30202, "8a68436c93568690577d44e597eeb267d052521ba509d5ceacc2774b3563fe6c"),
-        (31630, "1ddda958bdbe247b69f3c805a708d8a5792d5df8dd52b1c7d83703b8c4c24fdd")),
+        (32376, "4a74999c1e4c18fe1d549acbccaada35966eb8849679375e396c368dab9ce0b3")),
     ".github/workflows/hia-release-input-custody.yml": (
         (10554, "bd579fd060f743e329277d5b7d4001ae52b3ad21787bc5388d5e51fc214f2fe1"),
-        (13644, "b1d93c32cc892fa6c2c0ddc004a16b14f6a862425ce10fbfc0aa0d5536b93f9b")),
+        (14932, "c3a0b3eb1d85a1737c259438afded4eb103c2489ad728ec8f9b6c85453403c18")),
 }
 
 
