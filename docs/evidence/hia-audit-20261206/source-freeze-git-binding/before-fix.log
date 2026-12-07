@@ -1,0 +1,25 @@
+test_core_filemode_cannot_hide_a_changed_committed_base_mode (tests.test_hia_source_freeze_git_binding.FreezeGitBindingTests.test_core_filemode_cannot_hide_a_changed_committed_base_mode) ... FAIL
+test_hidden_stale_journal_cannot_be_restamped_as_committed_before_bytes (tests.test_hia_source_freeze_git_binding.FreezeGitBindingTests.test_hidden_stale_journal_cannot_be_restamped_as_committed_before_bytes) ... FAIL
+
+======================================================================
+FAIL: test_core_filemode_cannot_hide_a_changed_committed_base_mode (tests.test_hia_source_freeze_git_binding.FreezeGitBindingTests.test_core_filemode_cannot_hide_a_changed_committed_base_mode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cec2f5406bb5/source-freeze-review/tests/test_hia_source_freeze_git_binding.py", line 48, in test_core_filemode_cannot_hide_a_changed_committed_base_mode
+    with self.assertRaisesRegex(ValueError, "committed base bytes or Git mode"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_hidden_stale_journal_cannot_be_restamped_as_committed_before_bytes (tests.test_hia_source_freeze_git_binding.FreezeGitBindingTests.test_hidden_stale_journal_cannot_be_restamped_as_committed_before_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cec2f5406bb5/source-freeze-review/tests/test_hia_source_freeze_git_binding.py", line 127, in test_hidden_stale_journal_cannot_be_restamped_as_committed_before_bytes
+    with self.assertRaisesRegex(ValueError, "committed base bytes or Git mode"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.747s
+
+FAILED (failures=2)

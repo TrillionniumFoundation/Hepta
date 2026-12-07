@@ -1,0 +1,86 @@
+{
+  "base_commit": "53c7fda79bd13306bf6a5c72b2a9257ee1609c94",
+  "environment": {
+    "git": "git version 2.56.1",
+    "machine": "x86_64",
+    "platform": "Linux",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+  },
+  "executions": [
+    {
+      "command": "python -B -m unittest tests.test_hia_source_freeze_git_binding -v",
+      "exit_code": 1,
+      "log": "before-fix.log",
+      "result": "Both negative controls accepted invalid inputs and failed assertions that ValueError should be raised.",
+      "subject": "original C3 tool"
+    },
+    {
+      "command": "python -B -m unittest tests.test_hia_source_freeze_git_binding -v",
+      "exit_code": 0,
+      "log": "after-fix.log",
+      "result": "2 tests passed, including restoration positive control.",
+      "subject": "fixed tool"
+    },
+    {
+      "command": "python -B -m unittest tests.test_hia_source_freeze tests.test_hia_source_freeze_git_binding -v",
+      "exit_code": 0,
+      "log": "combined-after-fix.log",
+      "result": "7 original plus 2 new tests passed.",
+      "subject": "fixed tool"
+    }
+  ],
+  "files": {
+    "after-fix.log": {
+      "bytes": 508,
+      "sha256": "454daeae23b9be8e78c513da1ea9e119a4955cb7ad73deedc7c9d332f361ef14"
+    },
+    "before-fix.log": {
+      "bytes": 2063,
+      "sha256": "cb29255f5398c3441b36f3e2c2a50622d5121a97233885cabd8e1233a207401d"
+    },
+    "combined-after-fix.log": {
+      "bytes": 1482,
+      "sha256": "0520f99189e3293b17a4f797fa423d4a403b3f3999ad442b73e1bf5d185e31c5"
+    },
+    "tests/test_hia_source_freeze_git_binding.py": {
+      "bytes": 7196,
+      "sha256": "cb712dba8a0a719b0954fa063c0f10e437ec427d16fd202275fc98ecfa003cb9"
+    },
+    "tools/build_hia_source_freeze.py": {
+      "bytes": 12623,
+      "sha256": "8c2eec61a63ee61af17f3f79ef500edb2d77a3800fd7baa5d1614702abfdc3fb"
+    }
+  },
+  "original_source": {
+    "files": {
+      "docs/HIA_NATIVE_SOURCE_AUTHORITY.json": {
+        "bytes": 115086,
+        "sha256": "6c78183b76f8e322552a43a31c5be2a3fa9cafd94ec64a939c06411d5e377e45"
+      },
+      "tests/test_hia_source_freeze.py": {
+        "bytes": 9365,
+        "sha256": "52f0dfdb39b27a680153bebe52f7266f9b46a145780eb4eaa51abd2c422ad1ca"
+      },
+      "tools/build_hia_source_freeze.py": {
+        "bytes": 11784,
+        "sha256": "e769c74169604b39e3b3f25400a26322f559d0b5f434a747e19b7ec51319a68b"
+      },
+      "tools/capture_hia_native_preparation_products.py": {
+        "bytes": 20380,
+        "sha256": "ddbbb3c92d34f0b9dc8dc75ea3d89f3b02975327c8ef6c5d49ee64290243f9a7"
+      },
+      "tools/capture_hia_native_source_manifest.py": {
+        "bytes": 13539,
+        "sha256": "a05749148b044ba20a1fb8e7b495f72905f98f87af5583dc02dfff2371c3b189"
+      }
+    },
+    "scope": "five exact repository files; empty package markers for isolated unittest import",
+    "source_commit": "53c7fda79bd13306bf6a5c72b2a9257ee1609c94"
+  },
+  "patch": {
+    "bytes": 12060,
+    "sha256": "28d50873b9e200e32ad61e046fc9f8b516c9c9ac6247d0ee632dae0acdb7d24c"
+  },
+  "schema": "hepta.hia.audit.source-freeze-git-binding.v1",
+  "scope": "Observation-fixture integrity tests only; no claim of HIA native execution or cold qualification."
+}

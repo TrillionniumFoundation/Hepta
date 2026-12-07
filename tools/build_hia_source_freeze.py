@@ -99,7 +99,23 @@ def freeze(source, derivation, expected_head, output):
                 and prepared["whole_cold_qualified"] is False
                 and prepared["whole_native_delivery_qualified"] is False,
                 "preparation does not match the original current author profile")
-        capture._committed_inputs(source, derivation / "source-input", identity, paths, before, authority_raw)
+        _, _, tracked = capture._committed_inputs(
+            source, derivation / "source-input", identity, paths, before, authority_raw)
+
+        def read_committed(name):
+            # Git status can hide changes through index flags or core.filemode.
+            # Bind every base read actually used below to the selected HEAD,
+            # rather than trusting an observation's independent SHA/blob fields.
+            raw, info = base.read(name)
+            mode = "100755" if info.st_mode & stat.S_IXUSR else "100644"
+            entry = tracked.get(name)
+            require(entry is not None and entry[1] == "blob"
+                    and entry[0] == mode and entry[2] == blob(raw),
+                    "committed base bytes or Git mode differ: " + name)
+            return raw, info
+
+        require(read_committed(capture.AUTHORITY)[0] == authority_raw,
+                "committed source authority differs")
         changes = {name for name in names if before[name] != after[name]}
         for field, domain in (("changed_sources", paths),
                               ("changed_development_artifacts", capture.DEVELOPMENT)):
@@ -120,7 +136,7 @@ def freeze(source, derivation, expected_head, output):
                     and member not in members, "invalid or duplicate flat product member")
             members.add(member)
             raw = saved.read(member)[0]
-            old_raw, info = base.read(name)
+            old_raw, info = read_committed(name)
             mode = "100755" if info.st_mode & stat.S_IXUSR else "100644"
             require(pin(raw) == {key: row[key] for key in ("bytes", "sha256")}
                     and blob(raw) == row["git_blob"] and row["git_mode"] == mode
@@ -131,16 +147,16 @@ def freeze(source, derivation, expected_head, output):
                     "captured product kind differs")
             payloads[name], modes[name] = raw, mode
         require(payloads[capture.DEVELOPMENT_ALIAS] == payloads.get(
-                capture.ALIAS_NATIVE_SOURCE, base.read(capture.ALIAS_NATIVE_SOURCE)[0]),
+                capture.ALIAS_NATIVE_SOURCE, read_committed(capture.ALIAS_NATIVE_SOURCE)[0]),
                 "admission-policy alias differs from native source")
         candidate = {}
         for name in names:
-            raw = base.read(name)[0]
+            raw = read_committed(name)[0]
             require(pin(raw) == before[name], "committed source differs from the complete before snapshot")
             chosen = payloads.get(name, raw)
             require(pin(chosen) == after[name], "candidate differs from the complete after snapshot")
             candidate[name] = after[name]["sha256"]
-        old_contract = capture._json(base.read(CONTRACT)[0])
+        old_contract = capture._json(read_committed(CONTRACT)[0])
         new_contract = capture._json(payloads[CONTRACT])
         expected_contract = json.loads(json.dumps(old_contract))
         expected_contract["source_identity"]["files"] = {
@@ -153,7 +169,7 @@ def freeze(source, derivation, expected_head, output):
         require(len(calls) == 1 and calls[0]["returncode"] == 0 and calls[0]["stdout"] == pin(native),
                 "native producer observation is absent or failed")
         wire = prep.read("contract-producer-input.hiascg")[0]
-        metadata = payloads.get(METADATA, base.read(METADATA)[0])
+        metadata = payloads.get(METADATA, read_committed(METADATA)[0])
         inventory = b"HIASPI01" + struct.pack("<Q", len(paths)) + b"".join(
             struct.pack("<Q", len(name.encode("ascii")))
             + bytes.fromhex(before[name]["sha256"] if name == CONTRACT else candidate[name])
@@ -161,7 +177,7 @@ def freeze(source, derivation, expected_head, output):
         expected_wire = b"HIASCG01" + struct.pack("<3Q", len(metadata), len(inventory), 0) + metadata + inventory
         require(wire == expected_wire and calls[0]["input"] == pin(wire),
                 "native producer input does not bind the actual candidate inventory")
-        changed = sorted(name for name, raw in payloads.items() if raw != base.read(name)[0])
+        changed = sorted(name for name, raw in payloads.items() if raw != read_committed(name)[0])
         require(set(report["tracked_changed_paths"]) == set(changed), "tracked source changes differ from export")
         publications, output_rows = [], []
         for index, name in enumerate(changed):
