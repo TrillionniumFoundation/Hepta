@@ -18,6 +18,7 @@ from unittest.mock import patch
 
 from hepta.hia_program import VerifiedProgram, execute_program, verify_program
 from hepta.hia_program_native import (
+    CORE_SCHEMAS,
     HIAProgramNativeRejected, build_program_machine, emit_program_machine,
 )
 from hepta.hia_program_runtime import HIAProgramTrap
@@ -268,8 +269,11 @@ class DirectNativeProfileReview(unittest.TestCase):
         # The already reviewed machine profile must still reject them, rather
         # than silently miscompile through broad "int." or "bool." prefixes.
         future = []
+        future_schema_version = 1 + max(
+            int(schema.rsplit(".v", 1)[1]) for schema in CORE_SCHEMAS
+        )
         document = _document([function("entrypoint", [], ["u8"], [], [
-            block("entry", [], [constant("answer", "u8", 7)], ret("answer"))])], version=10)
+            block("entry", [], [constant("answer", "u8", 7)], ret("answer"))])], version=future_schema_version)
         future.append(("schema", document))
         for opcode, typ in (("bool.nand", "bool"), ("int.add.saturating", "u8")):
             params = [("a", typ), ("b", typ)]
