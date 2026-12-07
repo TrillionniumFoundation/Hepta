@@ -158,6 +158,11 @@ class ServiceSourceWorkflowTests(unittest.TestCase):
                          (b"prep['source_count'] == 1911", b"prep['source_count'] == 1910"),
                          (current.AUTHORITY_PROFILE.encode(), b"inline-read-guarded-word-c2-1910"),
                          (b"tests.test_hia_service_source_capture", b""),
+                         (b"len(seeds['sources']) == 16", b"len(seeds['sources']) == 14"),
+                         (b"len(seeds['invocations']) == 61", b"len(seeds['invocations']) == 53"),
+                         (b"tests.test_hia_cold_owner_source_root", b""),
+                         (b"tests.test_hia_cold_owner_scan", b""),
+                         (b"tests.test_hia_ndu_constructor_sealing", b""),
                          (current.AUTHORITY_PIN[1].encode(), b"0" * 64)):
             self.assertIn(old, raw)
             with self.subTest(marker=old), self.assertRaises(ValueError):

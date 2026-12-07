@@ -2,8 +2,8 @@
   "files": {
     ".github/workflows/hia-native-source-derivation.yml": {
       "current": {
-        "bytes": 32376,
-        "sha256": "4a74999c1e4c18fe1d549acbccaada35966eb8849679375e396c368dab9ce0b3"
+        "bytes": 32812,
+        "sha256": "30c69836057ab3e313839cd62ded7aa0fc3ff1338aea466c6c71a4a6f872a08a"
       },
       "predecessor": {
         "bytes": 30202,
@@ -123,6 +123,21 @@
         {
           "after": "            tests.test_hia_native_generation_catalog_binding \\\n            tests.test_hia_generation_identity_catalog_author tests.test_hia_scalar_reference_sealing \\\n",
           "before": "            tests.test_hia_native_generation_catalog_binding \\\n",
+          "count": 1
+        },
+        {
+          "after": "      - 'tools/hia_native_cold_preseed.py'\n      - 'tools/hia_cold_owner_source_root.py'\n      - 'tools/generate_hia_cold_replay_owner.py'\n      - 'examples/hia_bootstrap/cold_replay_owner.hepta'\n      - 'tests/test_hia_cold_owner_source_root.py'\n      - 'tests/test_hia_cold_owner_scan.py'\n      - 'tests/test_hia_ndu_constructor_sealing.py'\n",
+          "before": "      - 'tools/hia_native_cold_preseed.py'\n",
+          "count": 1
+        },
+        {
+          "after": "            tests.test_hia_cold_catalog_consumers tests.test_hia_service_preparation_products \\\n            tests.test_hia_cold_owner_source_root tests.test_hia_cold_owner_scan \\\n            tests.test_hia_ndu_constructor_sealing \\\n",
+          "before": "            tests.test_hia_cold_catalog_consumers tests.test_hia_service_preparation_products \\\n",
+          "count": 1
+        },
+        {
+          "after": "assert seeds['passed'] and len(seeds['sources']) == 16 and len(seeds['invocations']) == 61",
+          "before": "assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53",
           "count": 1
         }
       ]
