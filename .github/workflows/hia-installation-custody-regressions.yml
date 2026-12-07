@@ -1,0 +1,92 @@
+name: HIA installation custody regressions
+
+# Supplemental Linux sealing and initial-member policy controls.
+# Native derivation, installation and cold qualification retain their own gates.
+on:
+  push:
+    paths:
+      - '.github/workflows/hia-installation-custody-regressions.yml'
+      - 'docs/HIA_SQLITE_CONNECTION_CATALOG.json'
+      - 'hepta/hia_agent_read_page_native.py'
+      - 'hepta/hia_agent_store_native.py'
+      - 'hepta/hia_cell_frame.py'
+      - 'hepta/hia_native_continuation.py'
+      - 'hepta/hia_native_image.py'
+      - 'hepta/hia_scalar_reference_native.py'
+      - 'hepta/hia_slot_mechanical.py'
+      - 'tools/build_hia_worker_release.py'
+      - 'tools/build_hia_ndu_evaluator.py'
+      - 'tools/generate_hia_worker_install_owner.py'
+      - 'tools/generate_hia_worker_install_workspace.py'
+      - 'tools/generate_hia_worker_install_recipes.py'
+      - 'tools/generate_hia_worker_install_mcp_profile.py'
+      - 'examples/hia_bootstrap/worker_install_dag.hepta'
+      - 'tests/test_hia_scalar_reference_sealing.py'
+      - 'tests/test_hia_ndu_constructor_sealing.py'
+      - 'tests/test_hia_workspace_fixed_member_alias.py'
+      - 'tests/test_hia_worker_release_alias.py'
+      - 'tests/test_hia_worker_install_owner_generation.py'
+      - 'tests/test_hia_release_owner_constants.py'
+      - 'tests/test_hia_job_control_v1_release.py'
+      - 'tests/hia_worker_release_alias_controls.py'
+      - 'tests/hia_independent_vm.py'
+      - 'tools/run_hia_unittest_gate.py'
+  pull_request:
+    paths:
+      - '.github/workflows/hia-installation-custody-regressions.yml'
+      - 'docs/HIA_SQLITE_CONNECTION_CATALOG.json'
+      - 'hepta/hia_agent_read_page_native.py'
+      - 'hepta/hia_agent_store_native.py'
+      - 'hepta/hia_cell_frame.py'
+      - 'hepta/hia_native_continuation.py'
+      - 'hepta/hia_native_image.py'
+      - 'hepta/hia_scalar_reference_native.py'
+      - 'hepta/hia_slot_mechanical.py'
+      - 'tools/build_hia_worker_release.py'
+      - 'tools/build_hia_ndu_evaluator.py'
+      - 'tools/generate_hia_worker_install_owner.py'
+      - 'tools/generate_hia_worker_install_workspace.py'
+      - 'tools/generate_hia_worker_install_recipes.py'
+      - 'tools/generate_hia_worker_install_mcp_profile.py'
+      - 'examples/hia_bootstrap/worker_install_dag.hepta'
+      - 'tests/test_hia_scalar_reference_sealing.py'
+      - 'tests/test_hia_ndu_constructor_sealing.py'
+      - 'tests/test_hia_workspace_fixed_member_alias.py'
+      - 'tests/test_hia_worker_release_alias.py'
+      - 'tests/test_hia_worker_install_owner_generation.py'
+      - 'tests/test_hia_release_owner_constants.py'
+      - 'tests/test_hia_job_control_v1_release.py'
+      - 'tests/hia_worker_release_alias_controls.py'
+      - 'tests/hia_independent_vm.py'
+      - 'tools/run_hia_unittest_gate.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installation-custody:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Run complete sealing, fixed-member and original Worker controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=3s 120s \
+            python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_scalar_reference_sealing \
+            tests.test_hia_ndu_constructor_sealing \
+            tests.test_hia_workspace_fixed_member_alias \
+            tests.test_hia_worker_release_alias \
+            tests.test_hia_worker_install_owner_generation \
+            tests.test_hia_release_owner_constants \
+            tests.test_hia_job_control_v1_release

@@ -192,8 +192,8 @@ def _sealed_frame(frame):
     with os.fdopen(os.memfd_create('hia-worker-probe', os.MFD_ALLOW_SEALING), 'w+b') as source:
         source.write(frame)
         source.flush()
-        fcntl.fcntl(source, fcntl.F_ADD_SEALS, fcntl.F_SEAL_SEAL | fcntl.F_SEAL_SHRINK |
-                    fcntl.F_SEAL_GROW | fcntl.F_SEAL_WRITE)
+        fcntl.fcntl(source, getattr(fcntl, 'F_ADD_SEALS', 1033), getattr(fcntl, 'F_SEAL_SEAL', 1) | getattr(fcntl, 'F_SEAL_SHRINK', 2) |
+                    getattr(fcntl, 'F_SEAL_GROW', 4) | getattr(fcntl, 'F_SEAL_WRITE', 8))
         source.seek(0)
         yield source
 
@@ -582,7 +582,7 @@ def _verify_native_job_owner(supervisor, prepare, scratch):
                     raise OSError('native owner probe input write made no progress')
                 offset += size
             os.fchmod(fd, mode)
-            fcntl.fcntl(fd, fcntl.F_ADD_SEALS, 15)
+            fcntl.fcntl(fd, getattr(fcntl, 'F_ADD_SEALS', 1033), 15)
             os.lseek(fd, 0, os.SEEK_SET)
             return fd
         def output(name):

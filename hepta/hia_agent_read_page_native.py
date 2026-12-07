@@ -205,8 +205,8 @@ class NativeAgentReadPage(NativeHiaJsonImage):
 
         if os.pwrite(fd, header, 0) != len(header):
             raise OSError('short write of HIA retained page frame')
-        fcntl.fcntl(fd, fcntl.F_ADD_SEALS, (fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW |
-                    fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL))
+        fcntl.fcntl(fd, getattr(fcntl, 'F_ADD_SEALS', 1033), (getattr(fcntl, 'F_SEAL_WRITE', 8) | getattr(fcntl, 'F_SEAL_GROW', 4) |
+                    getattr(fcntl, 'F_SEAL_SHRINK', 2) | getattr(fcntl, 'F_SEAL_SEAL', 1)))
         return self._standalone_page(executable, fd)
 
     @staticmethod

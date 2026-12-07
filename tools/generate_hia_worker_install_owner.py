@@ -86,7 +86,9 @@ WORKER_RUNNER_CHILD = '''def runner_child(s:readbuf, o:mutbuf, w:mutbuf, phase:u
 def release_alias_source():
     """Only fixed MCP and workspace destinations may alias a retained product.
 
-    The shared registry keeps its original release names. Physical output uses
+    Both retained source members and DAG products keep their original names.
+    The source must occur exactly once across their two admitted tables.
+    Physical output uses
     the fixed destination; the added registry row uses a reserved logical name
     that ordinary publication cannot create. Existing no-replace publication
     and its complete digest check remain the only file-writing path.
@@ -117,7 +119,8 @@ def release_alias_source():
     operation = get(w, 1500048)
     arguments = get(w, 1500064)
     count = get(w, 1599904)
-    if operation != 23 or arguments != 3 or count >= 768:
+    fixed = get(w, 104)
+    if operation != 23 or arguments != 3 or count >= 768 or fixed > 256:
         return 0
     source_size = 0
     destination_size = 0
@@ -137,6 +140,15 @@ def release_alias_source():
     source = 0
     source_count = 0
     duplicate = 0
+    i = 0
+    while i < fixed:
+        row = 294912 + i * 32
+        row_size = get(w, row + 24)
+        source_matches = same(w, get(w, row + 16), name, source_size)
+        selected_source = row_size == source_size and source_matches == 1
+        source_count = source_count + choose(selected_source, 1, 0)
+        source = choose(selected_source, row, source)
+        i = i + 1
     i = 0
     while i < count:
         row = 1600000 + i * 160
