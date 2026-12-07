@@ -16,10 +16,11 @@ SOURCE_PATH = 'examples/hia_bootstrap/json_wire.hepta'
 MAGIC = int.from_bytes(b'HIAWIR02', 'little')
 CACHED_MAGIC = int.from_bytes(b'HIAWIR03', 'little')
 FACTS_MAGIC = int.from_bytes(b'HIAWIR04', 'little')
+PAIRED_MAGIC = int.from_bytes(b'HIAWIR05', 'little')
 # Header slots are part of the versioned continuation protocol. Arrays follow
 # the fixed header; the last 8192 bytes are the independently authored printer.
 FIELDS = {
-    'MAGIC': MAGIC, 'CACHED_MAGIC': CACHED_MAGIC, 'FACTS_MAGIC': FACTS_MAGIC, 'AWAIT': 8, 'SEQ': 16, 'PHASE': 24,
+    'MAGIC': MAGIC, 'CACHED_MAGIC': CACHED_MAGIC, 'FACTS_MAGIC': FACTS_MAGIC, 'PAIRED_MAGIC': PAIRED_MAGIC, 'AWAIT': 8, 'SEQ': 16, 'PHASE': 24,
     'MAX': 32, 'BUDGET': 40, 'ASCII': 48, 'SORT': 56, 'RENDERER': 64,
     'ROOT': 72, 'NODES': 80, 'QUEUED': 88, 'SP': 96, 'ACTIVE': 104,
     'OUT': 112, 'H': 120, 'DEPTH': 128, 'KIND': 136, 'SIZE': 144,
@@ -49,13 +50,16 @@ SOURCE = r'''
 def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(w) < 32768 + 8192:
         return 199
-    if get(w, 0) == 0:
+    # Reuse the original private protocol read through admission only.
+    # No writer changes it before that branch finishes.
+    protocol = get(w, 0)
+    if protocol == 0:
         if length(s) != 104 and length(s) != 112:
             return 199
         if read64(s, 0) == MAGIC:
             if length(s) != 104:
                 return 199
-        elif read64(s, 0) == CACHED_MAGIC or read64(s, 0) == FACTS_MAGIC:
+        elif read64(s, 0) == CACHED_MAGIC or read64(s, 0) == FACTS_MAGIC or read64(s, 0) == PAIRED_MAGIC:
             if length(s) != 112 or read64(s, 104) != 1:
                 return 199
         else:
@@ -91,15 +95,15 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         temp_a = table + slots * 8
         temp_b = temp_a + maximum + 64
         limbs = temp_b + maximum + 64
-        required = limbs + ((maximum * 4 + 31) >> 5) * 4 + 64 + 8192 + choose(read64(s, 0) != MAGIC, CACHE_BYTES, 0) + choose(read64(s, 0) == FACTS_MAGIC, FACT_BYTES, 0)
+        required = limbs + ((maximum * 4 + 31) >> 5) * 4 + 64 + 8192 + choose(read64(s, 0) != MAGIC, CACHE_BYTES, 0) + facts_extent(s)
         if length(w) != required or length(o) < maximum:
             return 199
         put(w, 0, read64(s, 0))
         put(w, CACHE_BASE, 0)
         put(w, FACTS_BASE, 0)
         if read64(s, 0) != MAGIC:
-            put(w, CACHE_BASE, required - 8192 - CACHE_BYTES - choose(read64(s, 0) == FACTS_MAGIC, FACT_BYTES, 0))
-        if read64(s, 0) == FACTS_MAGIC:
+            put(w, CACHE_BASE, required - 8192 - CACHE_BYTES - facts_extent(s))
+        if facts_extent(s) != 0:
             put(w, FACTS_BASE, required - 8192 - FACT_BYTES)
         put(w, MAX, maximum)
         put(w, BUDGET, budget)
@@ -118,10 +122,10 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         push(w, read64(s, 24), 0, 0)
         put(w, PHASE, 1)
     else:
-        if (get(w, 0) != MAGIC and get(w, 0) != CACHED_MAGIC and get(w, 0) != FACTS_MAGIC) or get(w, AWAIT) == 0 or length(s) < 56:
+        if (protocol != MAGIC and protocol != CACHED_MAGIC and protocol != FACTS_MAGIC and protocol != PAIRED_MAGIC) or get(w, AWAIT) == 0 or length(s) < 56:
             return 199
         opcode = get(w, AWAIT)
-        if read64(s, 0) != get(w, 0) or read64(s, 8) != get(w, SEQ) or read64(s, 16) != opcode:
+        if read64(s, 0) != protocol or read64(s, 8) != get(w, SEQ) or read64(s, 16) != opcode:
             return 199
         expected = 56
         if opcode == 3 or opcode == 4:
@@ -151,6 +155,14 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 put(w, PHASE, 4294967295)
             return result
     return 199
+
+def facts_extent(s:readbuf) -> u64:
+    # Keep version branching outside the crowded initialization live set.
+    # The caller has already admitted this complete initial frame.
+    version = read64(s, 0)
+    if version == FACTS_MAGIC or version == PAIRED_MAGIC:
+        return FACT_BYTES
+    return 0
 
 def flag_truth(kind:u64, value:u64) -> u64:
     if kind == 0:
@@ -209,6 +221,18 @@ def facts_restore(w:mutbuf, handle:u64) -> u64:
         return 0
     slot = get(w, FACTS_BASE) + (handle & 1023) * 40
     if get(w, slot) != handle:
+        # An admitted immutable string key also owns its original length.
+        # Compare the complete retained handle; the low bits only select a slot.
+        # This never supplies container facts or skips HIA admission.
+        if get(w, CACHE_BASE) != 0:
+            key_slot = get(w, CACHE_BASE) + (handle & 1023) * 160
+            if get(w, key_slot) == handle:
+                put(w, FACT_KIND, 4)
+                put(w, FACT_SIZE, get(w, key_slot + 8))
+                put(w, FACT_A, 0)
+                put(w, FACT_B, 0)
+                put(w, FACT_HITS, get(w, FACT_HITS) + 1)
+                return 1
         put(w, FACT_MISSES, get(w, FACT_MISSES) + 1)
         return 0
     put(w, FACT_KIND, get(w, slot + 8))
@@ -944,6 +968,16 @@ def encode(s:readbuf, o:mutbuf, w:mutbuf, phase:u64) -> u64:
         put(w, PREFIX, choose(index == 0, 91, 44))
         put(w, frame + 24, index + 1)
         return ask(w, 2, get(w, frame), index, 0, 0, 102)
+    if phase == 115:
+        frame = frame_at(w)
+        record = get(w, RECORDS) + (get(w, frame + 32) + get(w, frame + 24)) * 64
+        if read64(s, 24) == 0:
+            return 199
+        put(w, record, read64(s, 24))
+        if read64(s, 32) == 0:
+            return 199
+        put(w, record + 8, read64(s, 32))
+        return ask(w, 1, get(w, record), 0, 0, 0, 114)
     if phase >= 111 and phase <= 114:
         frame = frame_at(w)
         index = get(w, frame + 24)
@@ -956,6 +990,8 @@ def encode(s:readbuf, o:mutbuf, w:mutbuf, phase:u64) -> u64:
                 put(w, SORT_WIDTH, 1)
                 put(w, PHASE, 120)
                 return 0
+            if get(w, 0) == PAIRED_MAGIC:
+                return ask(w, 7, get(w, frame), index, 0, 0, 115)
             return ask(w, 2, get(w, frame), index, 0, 0, 112)
         if phase == 112:
             if read64(s, 24) == 0:
@@ -1002,6 +1038,8 @@ def encode(s:readbuf, o:mutbuf, w:mutbuf, phase:u64) -> u64:
             put(w, frame + 56, get(w, record + 8))
             put(w, frame + 40, get(w, record + 48))
             return ask(w, 1, get(w, record), 0, 0, 0, 143)
+        if get(w, 0) == PAIRED_MAGIC:
+            return ask(w, 7, get(w, frame), index, 0, 0, 145)
         return ask(w, 2, get(w, frame), index, 0, 0, 141)
     if phase == 141:
         frame = frame_at(w)
@@ -1010,6 +1048,11 @@ def encode(s:readbuf, o:mutbuf, w:mutbuf, phase:u64) -> u64:
     if phase == 142:
         frame = frame_at(w)
         put(w, frame + 56, read64(s, 24))
+        return ask(w, 1, get(w, frame + 48), 0, 0, 0, 143)
+    if phase == 145:
+        frame = frame_at(w)
+        put(w, frame + 48, read64(s, 24))
+        put(w, frame + 56, read64(s, 32))
         return ask(w, 1, get(w, frame + 48), 0, 0, 0, 143)
     if phase == 143:
         frame = frame_at(w)
@@ -1320,7 +1363,7 @@ def source_program():
             for statement in node.body:
                 if (isinstance(statement, ast.If)
                         and ast.dump(statement.test, include_attributes=False) == ast.dump(
-                            ast.parse('get(w, 0) == 0', mode='eval').body, include_attributes=False)):
+                            ast.parse('protocol == 0', mode='eval').body, include_attributes=False)):
                     if initialization is not None:
                         raise ValueError('ambiguous JSON wire initialization branch')
                     initialization = statement
