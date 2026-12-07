@@ -251,5 +251,56 @@ class CoreWorkflowContractTests(unittest.TestCase):
                       script('Core source and independent reference controls'))
 
 
+    def test_original_core_caller_inventories_match_complete_loaded_tests(self):
+        modules = (
+            'tests.test_hia_program_native', 'tests.test_hia_program_native_review',
+            'tests.test_hia_machine_lowering_edges', 'tests.test_hia_native_byte_abi',
+        )
+        # Loading names does not execute setUpClass or any native test body.
+        def flatten(suite):
+            for item in suite:
+                if isinstance(item, unittest.TestSuite):
+                    yield from flatten(item)
+                else:
+                    yield item.id()
+        loader = unittest.TestLoader()
+        loaded = list(flatten(loader.loadTestsFromNames(modules)))
+        self.assertEqual(loader.errors, [])
+        self.assertEqual(len(loaded), 54)
+        self.assertEqual(len(set(loaded)), 54)
+        expected_group = ast.parse(
+            "('original-core', CORE_MODULES, 54, CORE_IDS, True)",
+            mode='eval').body
+        for family in ('machine_object', 'byte_wrapper', 'core_emitter', 'core_lowering'):
+            with self.subTest(family=family):
+                path = ROOT / ('tools/qualify_hia_' + family + '_callers.py')
+                tree = ast.parse(path.read_text())
+                assignments = {
+                    node.targets[0].id: ast.literal_eval(node.value)
+                    for node in tree.body
+                    if isinstance(node, ast.Assign) and len(node.targets) == 1
+                    and isinstance(node.targets[0], ast.Name)
+                    and node.targets[0].id in ('CORE_MODULES', 'CORE_IDS')
+                }
+                self.assertEqual(assignments['CORE_MODULES'], modules)
+                self.assertEqual(assignments['CORE_IDS'], loaded)
+                denominators = [
+                    ast.literal_eval(value)
+                    for node in ast.walk(tree) if isinstance(node, ast.Dict)
+                    for key, value in zip(node.keys, node.values)
+                    if isinstance(key, ast.Constant)
+                    and key.value == 'original_core_denominator'
+                ]
+                self.assertEqual(denominators, [54])
+                groups = [
+                    node for node in ast.walk(tree)
+                    if isinstance(node, ast.Tuple) and node.elts
+                    and isinstance(node.elts[0], ast.Constant)
+                    and node.elts[0].value == 'original-core'
+                ]
+                self.assertEqual(len(groups), 1)
+                self.assertEqual(ast.dump(groups[0]), ast.dump(expected_group))
+
+
 if __name__ == '__main__':
     unittest.main()

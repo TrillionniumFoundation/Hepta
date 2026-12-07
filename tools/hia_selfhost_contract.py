@@ -400,6 +400,7 @@ SOURCE_FILES = (
     'docs/HIA_AGENT_MACRO_POLICY.md',
     'docs/HIA_DIRECT_BYTE_BOOTSTRAP.md',
     'docs/HIA_AGENT_PROOF_RESULTS.md',
+    'tests/test_hia_agent_tool_discovery.py',
     'docs/HIA_SAFE_CORE_MACHINE_VALIDATION.md',
     'docs/HIA_AGENT_BUFFER_LIFECYCLE.md',
     'docs/HIA_AGENT_SNAPSHOT_NATIVE.md',

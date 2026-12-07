@@ -165,6 +165,8 @@ jobs:
           sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Complete agent tool discovery and independent native proof requests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_tool_discovery
       - name: Original build and execution deadlines
         run: |
           python -B - <<'PY'

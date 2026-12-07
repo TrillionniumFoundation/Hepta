@@ -1,0 +1,72 @@
+
+/tmp/hia-affine-benchmark-cec2f540/hia_mul_explicit_v4.so:     file format elf64-x86-64
+
+
+Disassembly of section .plt:
+
+0000000000001000 <abort@plt-0x10>:
+    1000:	ff 35 e2 1f 00 00    	push   0x1fe2(%rip)        # 2fe8 <_GLOBAL_OFFSET_TABLE_+0x8>
+    1006:	ff 25 e4 1f 00 00    	jmp    *0x1fe4(%rip)        # 2ff0 <_GLOBAL_OFFSET_TABLE_+0x10>
+    100c:	0f 1f 40 00          	nopl   0x0(%rax)
+
+0000000000001010 <abort@plt>:
+    1010:	ff 25 e2 1f 00 00    	jmp    *0x1fe2(%rip)        # 2ff8 <abort@GLIBC_2.2.5>
+    1016:	68 00 00 00 00       	push   $0x0
+    101b:	e9 e0 ff ff ff       	jmp    1000 <abort@plt-0x10>
+
+Disassembly of section .text:
+
+0000000000001020 <__hia_native_fn_0>:
+    1020:	55                   	push   %rbp
+    1021:	48 89 e5             	mov    %rsp,%rbp
+    1024:	48 83 ec 70          	sub    $0x70,%rsp
+    1028:	4c 8b 94 24 00 00 00 	mov    0x0(%rsp),%r10
+    102f:	00 
+    1030:	48 89 9d 90 ff ff ff 	mov    %rbx,-0x70(%rbp)
+    1037:	48 89 b5 f8 ff ff ff 	mov    %rsi,-0x8(%rbp)
+    103e:	48 8b 87 00 00 00 00 	mov    0x0(%rdi),%rax
+    1045:	49 89 c0             	mov    %rax,%r8
+    1048:	e9 00 00 00 00       	jmp    104d <__hia_native_fn_0+0x2d>
+    104d:	b8 03 00 00 00       	mov    $0x3,%eax
+    1052:	49 89 c1             	mov    %rax,%r9
+    1055:	4c 89 c0             	mov    %r8,%rax
+    1058:	4c 89 c9             	mov    %r9,%rcx
+    105b:	48 0f af c1          	imul   %rcx,%rax
+    105f:	48 c1 e0 38          	shl    $0x38,%rax
+    1063:	48 c1 e8 38          	shr    $0x38,%rax
+    1067:	48 89 c3             	mov    %rax,%rbx
+    106a:	b8 01 00 00 00       	mov    $0x1,%eax
+    106f:	49 89 c0             	mov    %rax,%r8
+    1072:	48 89 d8             	mov    %rbx,%rax
+    1075:	4c 89 c1             	mov    %r8,%rcx
+    1078:	48 01 c8             	add    %rcx,%rax
+    107b:	48 c1 e0 38          	shl    $0x38,%rax
+    107f:	48 c1 e8 38          	shr    $0x38,%rax
+    1083:	49 89 c1             	mov    %rax,%r9
+    1086:	4c 8b 9d f8 ff ff ff 	mov    -0x8(%rbp),%r11
+    108d:	4c 89 c8             	mov    %r9,%rax
+    1090:	49 89 83 00 00 00 00 	mov    %rax,0x0(%r11)
+    1097:	48 8b 9d 90 ff ff ff 	mov    -0x70(%rbp),%rbx
+    109e:	c9                   	leave
+    109f:	c3                   	ret
+    10a0:	e8 6b ff ff ff       	call   1010 <abort@plt>
+    10a5:	0f 0b                	ud2
+
+00000000000010a7 <affine>:
+    10a7:	55                   	push   %rbp
+    10a8:	48 89 e5             	mov    %rsp,%rbp
+    10ab:	48 83 ec 10          	sub    $0x10,%rsp
+    10af:	4c 8b 94 24 00 00 00 	mov    0x0(%rsp),%r10
+    10b6:	00 
+    10b7:	48 89 f8             	mov    %rdi,%rax
+    10ba:	48 c1 e0 38          	shl    $0x38,%rax
+    10be:	48 c1 e8 38          	shr    $0x38,%rax
+    10c2:	48 89 85 f0 ff ff ff 	mov    %rax,-0x10(%rbp)
+    10c9:	48 8d bd f0 ff ff ff 	lea    -0x10(%rbp),%rdi
+    10d0:	48 8d b5 f8 ff ff ff 	lea    -0x8(%rbp),%rsi
+    10d7:	e8 44 ff ff ff       	call   1020 <__hia_native_fn_0>
+    10dc:	48 8b 85 f8 ff ff ff 	mov    -0x8(%rbp),%rax
+    10e3:	48 c1 e0 38          	shl    $0x38,%rax
+    10e7:	48 c1 e8 38          	shr    $0x38,%rax
+    10eb:	c9                   	leave
+    10ec:	c3                   	ret

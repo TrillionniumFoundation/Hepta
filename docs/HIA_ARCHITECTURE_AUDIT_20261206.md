@@ -18,7 +18,8 @@ HIA 是有独立语法、类型、显式控制流、资源语义和直接机器�
 | hepta-runtime main | 0d6496483b0119bc8a55ee08779ac4e4d4ec0366 | 完整递归树 5,306 文件、161,991,437 bytes |
 | 当前 native Hepta 候选 | 5fdc95fb83b8fc1283cc5c66c2e0acec1780dc52 | 含 journal 与十四个 release DAG 修复；不能与 main 混同 |
 | 当前 runtime pair-v4 | f6023ff67bd51e90ca48ea3858498f3c0adf6cf2 | 当前源码/发行包 tuple 存在真实身份错误 |
-| 本次 source-freeze 准备提交 | 53c7fda79bd13306bf6a5c72b2a9257ee1609c94 | 以 5fd 为父；尚非生成并验收的 F3/D3 |
+| 本次 source-freeze 准备提交 | 2348fcfe3e232ced40e2c9accb46facb42cbfbcc（C6） | C3→C4→C5→C6 保留原修复与严格历史对比；精确 C6 原 author 已启动，尚无 F3/D3 |
+| main 本轮实测快照 | 7731beccacec3d9b0b5c8bb8b6fc5196bef3e49e | 531-source、真正 source-only cold 与原 91 selected callers 已实际通过；原 native 第 20 门禁另有 inventory 回归待修复 |
 
 main tree 分别为 9970524c338769e3934cdb3e4795c7c234cf5683 和 d6b9a47719781b41a9660420ba44b2311b9ef63f。首次 remote snapshot 分别观察到 972 与 1,327 个分支；没有把它们都算成逐行审完。[清点摘要](evidence/hia-audit-20261206/repository-inventory.json)按目录和后缀记录范围。
 
@@ -56,6 +57,8 @@ HIA 抽象指令并非与每条 CPU 指令一一对应。lowering、物理寄存
 
 当前 native runtime 候选仍明确 general_runtime_136_handlers_replaced=false、whole_worker_qualified=false、production_activated=false。关闭完整 core blocker 要列出公共语义面、逐项替换宿主 owner，并保留原输入输出、错误、取消、恢复和 caller gate；不能只数 .hepta 文件或生成代码行数。
 
+当前 native 开发分支的默认安装路线也必须与 main 区分：[原生 wheel 合同](https://github.com/TrillionniumFoundation/Hepta/blob/bdcf0030dfd29593ec417e5fb4c33071b8756330/docs/HIA_NATIVE_PYTHON_DISTRIBUTION.md)已将默认 wheel 定义为原生 CLI/Worker，Python 负责安装和独立读回，旧 import hepta API 要显式选择 reference wheel。[原生 source builder](https://github.com/TrillionniumFoundation/Hepta/blob/bdcf0030dfd29593ec417e5fb4c33071b8756330/docs/HIA_NATIVE_SOURCE_BUILD.md)支持从安装版编译 selfhost.hepta、两代 source-kit 重打包和独立重建 B3。这些实现和合同不能被忽略；同样不能替代当前修改源码必须重跑的 source/cold/release/installed 验收。
+
 语言自举本身不要求重写操作系统，也不自动要求把 hepta-runtime 的全部通用主机工具改成 HIA。应分别验收“语言 core/汇编器/后端能从可检查根生成自身”和“整个主机服务全栈改写”。后者的 136-handler 状态不能单独用于否认前者；必要边界是哪些宿主依赖仍决定语言语义，哪些只是明示的系统调用/文件/进程适配，以及共同发行能否完整重放。不能人为增加与目标无关的迁移工作，再把它当作自举永远无法完成的理由。
 
 ## 4. MCP、陌生 agent 与 contextual AI-native 优化
@@ -78,6 +81,8 @@ hepta-runtime 作为稳定工具入口有必要且已有实现。审计的两个
 direct backend 是执行与验证边界；agent 接入面应是类型化工具合同。绕过 Core/plan/verification 的任意机器码不因 AI-native 而安全。
 
 本会话真实只读 MCP manifest/read 曾成功，描述含 grammar、profiles、成本 schema 和 cold-start workflow，明确 cold_start_learning_or_net_benefit_proved=false。后续 observation 出现 publication-invalid、HIA_OBSERVATION_UNAVAILABLE 和 SSH255；没有把这些算完整 MCP 健康通过，也没有制造新请求身份掩盖未知状态。
+
+后续真实重读了当前已部署 MCP 的 manifest 和 compiler/backend/target/validation 四份 profile，六次操作均返回 completed。实际安装仍是 worker 7f767953… / backend 929d12c5…，声明 direct、无 LLVM codegen、无外部 assembler、无隐式盈利性优化，同时 backend.self_hosted=false；它不是本次待验收 native 分支已经部署的证明。当前 MCP 的独立机器码 refinement 入口进一步限于一个 unsigned scalar、无外部 borrowed/foreign entry 的 shared ELF。原始工具响应保存在 [live-mcp-discovery](evidence/hia-audit-20261206/live-mcp-discovery/)；这些是发现/读取观测，不是代码执行、采纳、冷启动学习或净收益实验。
 
 ## 5. NDU 的宏观作用与现有负面证据
 
@@ -131,6 +136,22 @@ Agent 可利用数据分布、固定输入约束、跨函数算法和设备特�
 
 可关闭的目标是“在定义的业务和设备上，对强 baseline 有可重放收益”，不是所有程序总更快。
 
+### 本轮新增的有限 ABI 性能对照
+
+在精确 b01c3587（后端与 7731 对应源码相同）上实际构建并加载四种 HIA 产物和 GCC 14.2 C++ O3+LTO 对照。函数为 u8 `(3*x+1) mod256`，每个实际 ELF 先对全部 256 输入独立检查；计时为同一 C 函数指针循环，31 轮固定种子打乱顺序，每产物每轮两百万次调用，固定单核。
+
+| 产物 | median ns/call | 逐轮配对中位耗时 / C++ |
+| --- | ---: | ---: |
+| HIA 三次加法 canonical | 4.7723 | 2.0360 |
+| HIA 乘加 canonical | 4.8347 | 2.0598 |
+| HIA 明确 v3 register plan | 4.5485 | 1.9756 |
+| HIA 明确 v4 leaf register plan | 4.6558 | 1.9495 |
+| C++ GCC14.2 O3+LTO | 2.4705 | 1.0000 |
+
+计时后，对保留的四对 object/final ELF 做了独立 verifier 检查：fresh process 禁止导入 producer，未重发任何机器码；canonical 两份与 v3/v4 显式 plan 各一份均 smt_validated，20项查询及实际字节哈希完整保留。原计时 OBSERVED 中“当时尚未做独立证明”的 false 状态不回写；补充证据单列。此结果仅授予这四份有限样本，在 checker/solver/caller/loader 模型假设内成立，不能推广到全部 machine plans。
+
+这是当前实现的实际有限反例，不是整个语言的普遍排名。完整反汇编显示 C++ 导出为 LEA+RET，而 HIA 标量 ABI 仍有参数规范化、数组参数/结果适配和内部调用；因此可检查的 ABI 专用 lowering/栈消除/显式融合计划是具体优化方向。v4 此处仅 direct API 范围，未冒充当前 MCP profile。主机未独占、频率未控制，费用不含模型/搜索/证明/构建/部署；没有本机 Rust 编译器，未编造 Rust 数据。原 155 行测量、source/plan/receipt、十个实际二进制及完整反汇编见 [完整实验](evidence/hia-audit-20261206/affine-abi-benchmark/README.zh-CN.md)。
+
 ## 8. 跨平台、手机和 LAN
 
 | 平台/路径 | 已有证据 | 仍未闭合 |
@@ -173,7 +194,12 @@ Linux workflow 665e9989、执行 source f1defcc1、prepared-object source 78c613
 - runtime catalog 6 项通过；source-freeze custody 7 项通过，后者 fixture 不宣称 native 执行。
 - 后续独立复核又发现并修复 source-freeze 的 Git 字节/模式绑定缺口：原七项与两个新增负控合跑 9/9 通过，1.731 秒，修复前两项均错误接受。修复已在 C4 bdcf0030dfd29593ec417e5fb4c33071b8756330 提交，原始 before/after 日志在 PR1229。
 - MCP 写入后续修复的原九项与六项新控制合跑 15/15，通过 1.815 秒；独立真实 accepted→EPIPE、过期 buffered response、late-select 零字节写入检查通过；根工作区再跑 transport + workflow 共 28 项通过 4.294 秒。源码合同仍为 918 条，最终 SHA-256 为 4dc362d5a6627f21e052b84e135377406ac604b901a5193bea00f52ba20093ee。此次新增回归有已封存的[真实写入证据](evidence/hia-audit-20261206/transport-write/transport-write-15tests.json)和[独立复核](evidence/hia-audit-20261206/transport-independent/REVIEW.json)。
-- 正式最终 matching-source cold CI 仍需新提交的实际执行结果。
+- 后续对精确 7731becc 在独立 Linux 主机运行原 workflow shell：完整 source suite **531/531 PASS**，333.379 秒，源码与生成契约 clean。
+- 同一源码的原始 source-only cold **COLD_SELFHOST_REPLAY_PASS**：11/11 外层检查、内部 5,049/5,049 checks（不是 5,049 个 unittest），内部工作 69.734714438 秒；保留原 180 秒工作预算和 3 秒清理预算。B1=B2=B3、M1≠M2=M3≠B3；真正 fresh home、独立进程、无继承 Git/cache/image，使用可信 Python B0。该隔离协议不是安全沙箱，也不是完整编译器正确性证明。
+- 该 cold report 直接喂给原完整 91 selected-wire callers：**91/91 PASS**，125.058 秒，78,000 ordinary native wire calls，全部十一工具进入指定 owner，retained owner / Python encoder entries 为空；零 skip/exclusion/expected failure。此轮 scope 是 **MATCHING_SOURCE_COLD_SELECTED_CALLERS**。不得借给后来修改过的源快照。
+- 同一原 native workflow 的后续 9–10 门禁通过。11 首次因私有 toolchain 只有 clang-20、缺 generic clang 别名而产生环境错误；保留原失败，补上指向同一验证二进制的私有 clang/clang++ 别名后，原 11–19 完整通过（11 为 260 项，12 为 24 项，13 为 11 项，19 为 11 项）。
+- 原第 20 门禁 fail-fast 拒绝 `complete original caller identity differs: original-core`。原因是本次在 DirectObjectTests 新增的四个 deadline 回归已进入实际 suite，但 frozen inventory 仍为旧 50 项。旧 50 项均保留，已对四份同类 harness 明确追加四个身份、完整计数增为 54，旧 50 项相对顺序与方法均保留；新增完整清单回归在旧文件上真实四个 subtest 失败，修复后原 workflow/contract 共 21 项通过。21–65 在旧快照尚未执行；不得把上述局部通过写成完整 native workflow 通过。修复会改变 source，须重新生成契约并重新跑匹配的新 cold。
+- 正式 GitHub Actions run 曾一直 queued；上述为保留原命令与门槛的独立实际执行，不能标作 GitHub Actions 已完成。Linux 主机版本和工具链分发差异保存在 evidence，不能据耗时比较得出性能提升。
 
 deadline 修复拒绝迟到发布、启动和成功结果，不对宿主内部验证/编码作硬抢占；kill/reap 清理可能超出执行预算，未确认不会伪报终止。3 MiB 仅是 cache 持有源内容上限，不是进程总内存上限。
 
@@ -198,16 +224,55 @@ runtime f6023ff 将 source 4079ba8c753b9399a0112e3b8f05856f770f69bc 与 distribu
 
 后续 C4 bdcf0030 修复了上述独立复核发现的真实缺口：Git clean 可被 assume-unchanged/core.filemode 隐藏变化，现每次实际 base 读取都重新计算 Git blob 并检查模式。C4 的原 workflow run 为 47731620826；截至本轮后续观察仍 queued。隔离本地实际执行通过精确 Git/source identity、七个原始根与完整 1,910 输入捕获，但原 tracing 步骤因 PTRACE_TRACEME/PTRACE_ATTACH 不获许可而停止，always capture 记录 not_started/complete=false；没有运行 native producer，更没有 F3。完整 45-file 原始记录已封存为[本地 C4 hold](evidence/hia-audit-20261206/current-source-preparation/local-c4-trace-hold.tar.gz)，SHA-256 dfb93ba635dd4a532b429dd9627350378cac0c0ab4ce5f53501ba154a90f4a78。未修改系统权限或绕过 trace gate。
 
-同一会话已授权的另一 Linux 主机通过原样 strace 和公开 GitHub 精确 C4 单头可达性，已开始独立受限 checkout；这只是继续实际执行的前置条件，不授予 source preparation、发行或完整 runtime 通过。后续实际产物应按精确 source 和原 gate 单独接纳。
+另一独立 Linux 主机随后用原样 strace 和私有官方 Python 3.12.14 继续精确源码派生。这里的 patch 版本与 workflow 一致，分发来源不同，均有实际记录。C4 的 inputs、1,910 源域捕获、trace、preseed 通过；原 direct_edges **173 tests / 2 errors**，分别暴露修复后的 journal 不在严格历史投影与原 workflow 缺 jsonschema 依赖。always capture 正确记录 native producer 尚未开始，未生成 F3。
+
+C5 b87fb64a 保留当前 journal 实际字节，只在历史比较字典内加入精确的四常量行逆变换；Source9 复用已有的严格历史映射；增加 jsonschema==4.26.0 明确依赖。原 17 个 shell body 逐字节不变，原工作/清理预算不变，原 16+5 个 C2/Source9 测试方法不变，新增八个反例控制。独立 root 在精确 C5 clean checkout 上 **38/38 PASS**，89.986 秒。
+
+C5 随后执行原完整 author，direct_edges **185 tests / 1 failure**，176.898 秒，外层 201.3156 秒，正常 cleanup，无 timeout。唯一失败是 PreparationProductWorkflowTests 旧名称清单仍期待增加依赖前的 workflow；其余 184 项通过。C6 最小 157-byte 修复仅令 normal workflow 的历史名称比较经过既有、精确 pin 的 dependency-predecessor，随后所有基于当前 raw workflow 的 source、gate、always capture、expected head、输出和唯一性检查保留；cold 分支不变。独立本地三项测试通过，全部 8,983 个 tracked files 引用扫描完成，无旧整文件 SHA 的外部固定依赖。C6 已以 2348fcfe3e232ced40e2c9accb46facb42cbfbcc 发布，tree=725a36470fa9f9b1b6cfe868a0d07fd5cfa37abe 与独立构造一致，parent=C5。clean 精确 checkout 全部 raw bytes/modes 已核验，04:11:52 UTC 启动原完整 author。随后原185项源码门禁全部通过161.991秒，完整direct_edges含endian native通过280.373秒，digest_memo通过43.290秒（47项source与真实current-source-compiler frame）。当前已进入实际preparation生产阶段，尚未终态；不得把这些步骤通过当作F3/D3或whole-cold通过。
+
+执行过程中一个未知状态的远端 targeted job 被错误地换新 key 重试，违反原 shell 工具要求。该操作已停止，原 job 保留 UNKNOWN；新 job 的真实 38 PASS 仅作为新 job 的观察，不替换原身份。上述 root 独立 C5 38 PASS 是另外的本地精确源码执行。另一个 C6 targeted 远端 unknown 也没有被重标；三项 C6 通过来自明确区分的独立本地检查。未知 archive 任务未被新 key 重试。
+
+GitHub API 配额曾返回 403；本地 Git 没有预配置写入身份。未获取或替换凭据，未用另一个账号绕开限制；本地修复、实际实验和证据整理继续进行。04:10 UTC 原连接恢复，C6 通过树/父提交核验及 compare-and-swap 正常发布。恢复发布不等于 native qualification 通过。
 
 禁止用 restamp manifest、放松 exact-F/target、忽略 D 源域变化、借旧 cold report、放宽五秒门槛或删调用测试取得“完成”。详见[云端保留的溯源证据](evidence/hia-audit-20261206/source-lineage-review.json)。
 
-## 11. 下一步验收清单
+## 11. 陌生 agent 冷接入：实际失败与修复候选
+
+本次另开没有仓库上下文的 agent，只用实际安装的 MCP discovery/documents，从零处理 u8 仿射函数 `(3*x+1) mod 256`。基线是 `((x+x)+x)+1`，等价候选是 `(x+(x+1))+x`，负控是 `(x+(x+2))+x`。02:52:54–03:08:33 UTC，共 56 次顺序 HIA/恢复调用；三项 Core admission 和一次 shared image 的直接发码完成，256 输入 workload 被保留但没有执行。
+
+实际堵点是工具注册把 `hia_verify` 参数投影成 `unknown & unknown & unknown`，已发现资源没有完整输入 schema。六次明确 INVALID_ARGUMENT 暴露了部分必填字段后，只剩不可操作的 allOf 错误。不能据此推断验证算法不支持；仓库中的完整 server catalog 实际存在。冷实验没有完成等价性证明、负控反驳、actual machine refinement 或 evaluation/adopt/rollback。native_execution_observed=false；费用不完整，不能宣布 NDU 净收益或执行性能。
+
+对此已形成独立修复候选 b01c3587d94d6d5383b11e138d0761c114bfb9bc（parent 7731becc）：
+
+- manifest.resources.tool_catalog 发布原 catalog 的完整不可变字节，digest 必须等于 catalog_sha256；发现期间漂移拒绝 E_HIA_CATALOG_STALE。
+- verification_examples 提供 canonical、Core equivalence、emitted native 三个完整请求形状，明确绑定实际 context、candidate、baseline、native artifact 和同一 build receipt；所有 placeholder 都显式 unissued。
+- 发布前直接用原 hia_verify.inputSchema 校验模板；没有修改原 catalog、validator、allowset 或证明门槛。
+- 解释 canonical whole-Core lowering refinement 当前 unsupported，Core admission 不等于 equivalence，encoding_check 不等于独立 native refinement。
+- 原 91 ordinary domain tests + 四个新 discovery tests + 八个 contract tests，实际 **103/103 PASS**、零 skip、217.238 秒。新 fixture 只依赖发现资源构造请求，实际得到合法候选等价证明、负控反驳、shared image encoding 和独立 native Safe Core refinement；完整 trace 保留。
+
+这是修复后的独立本地 service 验证，不回填前一次冷实验，不代表 live MCP 已升级，不代表已经在新源码上跑过 matching selected-native cold，也没有在生产 slot 采纳任何候选。原 90 PASS / 1 stale-contract error 的第一次运行同样保留，之后通过正常 generator 更新合同 918→919 source files 后完整重跑。
+
+### 修复后真正陌生 agent 复验
+
+随后再开一个没有前面 HIA 上下文的 agent，仅允许读取 registry、manifest、公开 schema/grammar/profile/example 和自己的文件。实际使用 b01 的隔离服务 adapter，明确不是 Rust MCP transport。119 次域工具调用，另有四次只读 registry，距首个 manifest 至报告生成 687.189 秒；全 catalog 四页及其他资源均完整读回并验 digest，未读取源码或既有测试。
+
+三份程序首次导入成功，没有 HIA 语法或 schema 拒绝；good 相对 baseline 全 256 输入 equivalence proved，negative 在 x=0 给出 1→2 真反例。两份 shared 发射、encoding check 成功。最初 native refinement 因隔离环境缺项目声明的 pinned Z3 而返回终态响应中的 claim unknown，queries=[]；严格 evaluate 随后正确拒绝 E_HIA_CLAIM_REQUIRED。操作者在独立 venv 安装 z3-solver==4.15.4.0（运行库4.15.4，libz3 SHA56d9977b…d4d8f3），没有改源码、旧 context、Core、object 或 ELF，也没有覆盖原失败。
+
+第二环境新验证请求对同一实际字节均 proved：caller contract nonvacuity 为 SAT，四类违反性质的查询均 UNSAT，producer_reemission_used=false。原严格 objective 随后完成全部 256 输入，VM/native 四路观察全匹配，termination confirmed。每份 native report 有1,280 measured calls、5 repetitions、warmup=1。**严格评估 outcome=regressed**：baseline379,214ns、candidate628,087ns，improvement_ratio=-0.6562864240；此前独立的 measurement-only context 曾给 improved15.73%。两次相同机器码方向相反，不能宣称稳定优化收益。费用中的模型 tokens/模型 wall/操作者安装成本未知，保留 null，external_costs_complete=false。
+
+这是经环境依赖修复后完成的真实冷学习，不是第一次无干预完全成功。没有调用 adopt/rollback，也没有升级 live 服务。全部119组请求响应依原完整 schema 校验、53份工件读回验 SHA；940个原始文件、10,698,697B解压内容完整封存，归档974,115B SHA0a858932a86ccbf8dc157ee2464a688a2e765f9331ab4a2e294838918c12926d。见[冷学习报告](evidence/hia-audit-20261206/mcp-fixed-cold/README.zh-CN.md)与[完整原始包](evidence/hia-audit-20261206/mcp-fixed-cold/full-raw-evidence.tar.gz)。
+
+### 主线整合与持续回归
+
+MCP 修复与四份 caller 清单修复已在一个新候选整合，正常生成919项源码合同。独立复核核对全部919pins、原完整catalog与分页，确认 verification/receipt/replay 核心逻辑逐字未改。另发现新discovery tests 尚未进入 CI，因此在安装原有固定依赖后添加单独严格 gate；所有原 shell body、命令/门槛保持，native 原5–65对应新6–66，新的discovery gate为第5步，cold第8、原91第9。整合后原workflow/contract加新discovery共25项通过7.420秒。该新候选仍须新完整source与matching cold/native qualification，不承接7731的执行资格。
+
+## 12. 下一步验收清单
 
 | 优先级 | 仍未关闭 | 关闭标准 |
 | --- | --- | --- |
 | P0 | F/D/runtime/source catalog 错配 | 真正生成冻结的 F3/D3/R；源域与交付域合法；完整当前候选 acceptance |
-| P0 | 最终修复 matching-source cold | 新 SHA 原 workflow 全部完成，无 skip/旧报告替代；原 91 callers 与所有 owner gates |
+| P0 | 最终修复 matching-source cold | 修复第 20 frozen inventory，融合 discovery 修复后生成新契约；新 SHA 原 workflow 全部完成，无 skip/旧报告替代；原 91 callers 与所有 owner gates |
+| P0 | 冷接入完整契约与真实端点 | 发布并 qualification discovery 修复；新陌生 agent 经实际端点完成发现、编写、等价/负控、actual machine proof、执行测量；费用和权限完整记录 |
 | P0 | 长期 MCP/observation 恢复 | 同一安装候选、原 request identity 的 durable launch/observe/断线/重启/取消/回滚/lease |
 | P1 | 全 core/产品宿主依赖 | 公开语义逐项 HIA owner 与原 caller 验收；列清 OS/allocator/FFI 假设；普通安装走验收过的原生路径 |
 | P1 | 证明桥接 | profile 的 source/Core/actual machine/loaded byte correspondence；反例与 mutation 负控；plan 独立验证 |
